@@ -88,12 +88,6 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-081 | List ordering (status sort) | Goals | goals G34 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-082 | Scroll-to-top | Goals | goals G35 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-083 | Archived / Completed visibility | Goals | goals G36 | audited (goals checkpoints · Q14 hold for migration) |
-
-### Pages pending feature inventory (Q11 queue — FEAT-084+ reserved)
-
-| Page | Design status | Inventory |
-|---|---|---|
-| Dashboard | confirmed | PENDING (checkpoint run) |
 | FEAT-084 | Top app bar | Portfolio · App shell | portfolio PF-A1 | audited (portfolio CP1 + PSRS) |
 | FEAT-085 | HOLDINGS | PAYOUT DETAILS tabs | Portfolio · App shell | portfolio PF-A2 | audited (portfolio CP1 + PSRS) |
 | FEAT-086 | Bottom nav + FAB + board scroll buttons | Portfolio · App shell | portfolio PF-A3 | audited (portfolio CP1 + PSRS) |
@@ -130,6 +124,13 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-117 | ₹ / date / grouping rules | Portfolio · Cross-cutting | portfolio PF-X4 | audited (portfolio CP1 + PSRS) |
 | FEAT-118 | Local-first + no double-post | Portfolio · Cross-cutting | portfolio PF-X5 | audited (portfolio CP1 + PSRS) |
 | FEAT-119 | Scope assumptions | Portfolio · Cross-cutting | portfolio PF-X6 | audited (portfolio CP1 + PSRS) |
+
+
+### Pages pending feature inventory (Q11 queue)
+
+| Page | Design status | Inventory |
+|---|---|---|
+| Dashboard | confirmed | PENDING (checkpoint run) |
 | Settings | confirmed | PENDING |
 | Alerts | confirmed | PENDING |
 | Search | confirmed | PENDING |
