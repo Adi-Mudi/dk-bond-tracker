@@ -75,7 +75,7 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-068 | Auto returns column | Goals | goals G21 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-069 | Linked bonds (with links) | Goals | goals G22 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-070 | Archive only lifecycle | Goals | goals G23 | audited (goals checkpoints · Q14 hold for migration) |
-| FEAT-071 | Auto tracking source | Goals | goals G24 | audited (goals checkpoints · Q14 hold for migration) |
+| FEAT-071 | Auto tracking source (rule) | Goals | goals G24 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-072 | Monthly → target exclusivity (rule) | Goals | goals G25 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-073 | Psychology rules (rule) | Goals | goals G26 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-074 | Edit goal | Goals | goals G27 | audited (goals checkpoints · Q14 hold for migration) |
