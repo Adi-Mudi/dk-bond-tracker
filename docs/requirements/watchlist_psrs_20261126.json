@@ -5,7 +5,7 @@
  "version": "1.1",
  "status": "accepted",
  "project": "dk-bond-tracker",
- "source_design": "frontend/confirmed/watchlist/watchlist_all_sections.html (RELOCKED Nordic Mist 2026-11-29, md5 936ba16a6462d0e41e794b060a50e186, stitch 91967b25c7e3451483c43f0fbf40b68b; content parity vs dark v1 =381/381 lines)",
+ "source_design": "frontend/confirmed/watchlist/watchlist_all_sections.html (RELOCKED Nordic Mist 2026-11-29, md5 936ba16a6462d0e41e794b060a50e186, stitch 91967b25c7e3451483c43f0fbf40b68b; content parity vs dark v1 = 381/381 lines)",
  "source_view": "frontend/confirmed/watchlist/watchlist_features.html",
  "derived_from": "Developer feature inventory 2026-11-26 (40 features) + CP1 H1-H7 states/scroll/shell additions (2026-11-28); ISO/IEC/IEEE 29148 full content model as of 2026-11-29 (functional + interfaces + performance + data + attributes + assumptions); RTM shape mapped onto project psrs format",
  "phase_legend": {
@@ -233,16 +233,16 @@
   },
   {
    "id": "WL-C8",
-   "text": "The form SHALL capture the interest credit day of month (1-31).",
+   "text": "Add Bond SHALL show Interest Credit Day as readonly AUTO (never user-entered; the separate Move credit-day 1-31 stays a Move-form field).",
    "category": "form",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "the credit-day input",
-     "when": "a day 1-31 is entered and saved",
-     "then": "the value persists with the position"
+     "given": "Add Bond form opened after fetch",
+     "when": "the Interest Credit Day field renders",
+     "then": "the field is readonly with an auto chip; no numeric entry is possible"
     }
    ]
   },
@@ -661,14 +661,14 @@
    "acceptance_criteria": [
     {
      "given": "long ledger list",
-     "when": "user scrolls past1 screen",
+     "when": "user scrolls past 1 screen",
      "then": "TOP shows; on <1-screen lists it never renders"
     }
    ]
   },
   {
    "id": "WL-H4",
-   "text": "The ledger SHALL paginate with Load More beyond100 rows — never infinite scroll.",
+   "text": "The ledger SHALL paginate with Load More beyond 100 rows — never infinite scroll.",
    "category": "ledger",
    "check_method": "ui_review",
    "status": "accepted",
@@ -692,7 +692,7 @@
     {
      "given": "mixed-status seed data",
      "when": "the ledger renders",
-     "then": "card order matches the4-tier ranking"
+     "then": "card order matches the 4-tier ranking"
     }
    ]
   },
@@ -758,7 +758,7 @@
   },
   {
    "id": "WL-X3",
-   "text": "The Add Bond form and ledger SHALL respond within1 second under normal local load (save, pane switch).",
+   "text": "The Add Bond form and ledger SHALL respond within 1 second under normal local load (save, pane switch).",
    "category": "performance",
    "check_method": "test",
    "status": "accepted",
@@ -773,7 +773,7 @@
   },
   {
    "id": "WL-X4",
-   "text": "Amounts SHALL use ₹ with Indian digit grouping; dates SHALL use DD Mon YYYY; ISINs12-char uppercase.",
+   "text": "Amounts SHALL use ₹ with Indian digit grouping; dates SHALL use DD Mon YYYY; ISINs 12-char uppercase.",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
@@ -958,8 +958,8 @@
    "id": "TC-WL-C8",
    "title": "Credit day capture (WL-C8)",
    "type": "ui",
-   "steps": "1. Enter day 15. 2. Save. 3. Reopen.",
-   "expected": "the value persists with the position",
+   "steps": "1. Open Add Bond form after a successful fetch. 2. Inspect Interest Credit Day. 3. Attempt to type in it.",
+   "expected": "the field is readonly with an auto chip; no numeric entry is possible",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -1229,7 +1229,7 @@
    "title": "ledger check (WL-H5)",
    "type": "logic",
    "steps": "1. Prepare the state described by WL-H5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "card order matches the4-tier ranking",
+   "expected": "card order matches the 4-tier ranking",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -1581,11 +1581,15 @@
   },
   {
    "date": "2026-11-29",
-   "note": "v1.1: +WL-H1..H7 (CP1 states/scroll/shell features) +WL-X1..X6 (ISO29148 interfaces/performance/data/attributes/assumptions); source_design refreshed to Nordic relock (md5 936ba16a, stitch 91967b25); tests+bindings extended to53/53"
+   "note": "v1.1: +WL-H1..H7 (CP1 states/scroll/shell features) +WL-X1..X6 (ISO29148 interfaces/performance/data/attributes/assumptions); source_design refreshed to Nordic relock (md5 936ba16a, stitch 91967b25); tests+bindings extended to 53/53"
   },
   {
    "date": "2026-11-29",
    "note": "synced 40 legacy TC expected strings to AC then-texts (C2 integrity, portfolio R2 pattern)"
+  },
+  {
+   "date": "2026-11-29",
+   "note": "R1 fixes: WL-C8 -> readonly AUTO truth (retired numeric spec); spacing sweep on v1.1 additions"
   }
  ]
 }
