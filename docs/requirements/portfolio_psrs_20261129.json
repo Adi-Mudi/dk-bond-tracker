@@ -332,7 +332,7 @@
     {
      "given": "detail with mixed payment states",
      "when": "viewed",
-     "then": "rows appear scheduled → current → old; rows1-2 show Scheduled/Current chips, older rows show Paid amount only"
+     "then": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only"
     }
    ]
   },
@@ -691,7 +691,7 @@
    "title": "payout check (PF-P2)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "each cell shows exactly one state with the correct colour; Paid shows ✓ + amount",
+   "expected": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -763,7 +763,7 @@
    "title": "detail check (PF-D5)",
    "type": "logic",
    "steps": "1. Prepare the state described by PF-D5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "rows appear in scheduled → current → old order; each row has status chip + amount",
+   "expected": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -799,7 +799,7 @@
    "title": "payment check (PF-E4)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-E4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "four options listed; auto-match preselects one and the user can change it",
+   "expected": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -808,7 +808,7 @@
    "title": "logic check (PF-E5)",
    "type": "logic",
    "steps": "1. Prepare the state described by PF-E5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and badge shows reconciled",
+   "expected": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -1094,6 +1094,10 @@
   {
    "date": "2026-11-29",
    "note": "R1 fixes: PF-E4 six payment types incl. Gross interest + Early exit; PF-E5 dual equations; PF-D5 chip wording (Scheduled/Current, older rows chipless Paid); PF-P2 Settled cell state; spacing fixes"
+  },
+  {
+   "date": "2026-11-29",
+   "note": "R2 fixes: TC expected fields synced for PF-P2/PF-D5/PF-E4/PF-E5; rows 1-2 spacing"
   }
  ]
 }
