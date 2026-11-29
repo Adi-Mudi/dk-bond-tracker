@@ -5,6 +5,7 @@ Entry point (ADR-003, 2026-11-29). One line per folder — what it contains. The
 ```
 docs/
 ├── README.md                                  # this file — entry point
+├── glossary.md                                # one authoritative definition per term (sourced from the official standard)
 ├── planning/                                  # four living docs — whole app, updated in place
 │   ├── feature-inventory.md               # FI — Level 1  (FEAT-NNN allocated here)
 │   ├── component-inventory.md             # CI — Level 2
@@ -37,6 +38,7 @@ docs/
 
 | Folder | What lives there | Status |
 |---|---|---|
+| `glossary.md` | Glossary — alphabetical term definitions with sources | **exists** |
 | `planning/` | FI · CI · FCM · RTM — the app-wide planning truth (47+36 features tracked so far) | **exists** |
 | `features/` | One spec per feature, `FEAT-NNN-[name].md` | reserved (DOC.14) |
 | `contracts/` | `shared-conventions.md` + per-feature L1–L4 yaml | reserved (DOC.14) |
