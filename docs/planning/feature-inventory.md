@@ -94,7 +94,42 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Page | Design status | Inventory |
 |---|---|---|
 | Dashboard | confirmed | PENDING (checkpoint run) |
-| Portfolio | confirmed | PENDING |
+| FEAT-084 | Top app bar | Portfolio · App shell | portfolio PF-A1 | audited (portfolio CP1 + PSRS) |
+| FEAT-085 | HOLDINGS | PAYOUT DETAILS tabs | Portfolio · App shell | portfolio PF-A2 | audited (portfolio CP1 + PSRS) |
+| FEAT-086 | Bottom nav + FAB + board scroll buttons | Portfolio · App shell | portfolio PF-A3 | audited (portfolio CP1 + PSRS) |
+| FEAT-087 | Manual sync | Portfolio · App shell | portfolio PF-A4 | audited (portfolio CP1 + PSRS) |
+| FEAT-088 | Filter chips + Showing caption | Portfolio · Holdings | portfolio PF-H1 | audited (portfolio CP1 + PSRS) |
+| FEAT-089 | Holding card anatomy | Portfolio · Holdings | portfolio PF-H2 | audited (portfolio CP1 + PSRS) |
+| FEAT-090 | Payout-block label logic | Portfolio · Holdings | portfolio PF-H3 | audited (portfolio CP1 + PSRS) |
+| FEAT-091 | Status pills (4 states) | Portfolio · Holdings | portfolio PF-H4 | audited (portfolio CP1 + PSRS) |
+| FEAT-092 | Card row order + date format | Portfolio · Holdings | portfolio PF-H5 | audited (portfolio CP1 + PSRS) |
+| FEAT-093 | Row tap → Bond Detail | Portfolio · Holdings | portfolio PF-H6 | audited (portfolio CP1 + PSRS) |
+| FEAT-094 | Locked roster (8 cards) | Portfolio · Holdings | portfolio PF-H8 | audited (portfolio CP1 + PSRS) |
+| FEAT-095 | Cashflow matrix + CY selector | Portfolio · Payout | portfolio PF-P1 | audited (portfolio CP1 + PSRS) |
+| FEAT-096 | Matrix cell states | Portfolio · Payout | portfolio PF-P2 | audited (portfolio CP1 + PSRS) |
+| FEAT-097 | TOTAL INFLOW row | Portfolio · Payout | portfolio PF-P3 | audited (portfolio CP1 + PSRS) |
+| FEAT-098 | Cell tap → Payment Edit | Portfolio · Payout | portfolio PF-P4 | audited (portfolio CP1 + PSRS) |
+| FEAT-099 | Current-month-first columns | Portfolio · Payout | portfolio PF-P5 | audited (portfolio CP1 + PSRS) |
+| FEAT-100 | Push-nav to Bond Detail | Portfolio · Bond Detail | portfolio PF-D1 | audited (portfolio CP1 + PSRS) |
+| FEAT-101 | Returns overview | Portfolio · Bond Detail | portfolio PF-D2 | audited (portfolio CP1 + PSRS) |
+| FEAT-102 | Rating audit | Portfolio · Bond Detail | portfolio PF-D3 | audited (portfolio CP1 + PSRS) |
+| FEAT-103 | Instrument facts + refresh | Portfolio · Bond Detail | portfolio PF-D4 | audited (portfolio CP1 + PSRS) |
+| FEAT-104 | Payments mini-ledger | Portfolio · Bond Detail | portfolio PF-D5 | audited (portfolio CP1 + PSRS) |
+| FEAT-105 | Sheet open + cycle context | Portfolio · Payment Edit | portfolio PF-E1 | audited (portfolio CP1 + PSRS) |
+| FEAT-106 | Amount input | Portfolio · Payment Edit | portfolio PF-E2 | audited (portfolio CP1 + PSRS) |
+| FEAT-107 | TDS toggle (interest only) | Portfolio · Payment Edit | portfolio PF-E3 | audited (portfolio CP1 + PSRS) |
+| FEAT-108 | Payment type select | Portfolio · Payment Edit | portfolio PF-E4 | audited (portfolio CP1 + PSRS) |
+| FEAT-109 | Breakdown equation | Portfolio · Payment Edit | portfolio PF-E5 | audited (portfolio CP1 + PSRS) |
+| FEAT-110 | Credit date | Portfolio · Payment Edit | portfolio PF-E6 | audited (portfolio CP1 + PSRS) |
+| FEAT-111 | Remarks chips (required) | Portfolio · Payment Edit | portfolio PF-E7 | audited (portfolio CP1 + PSRS) |
+| FEAT-112 | Confirm & Save / Cancel | Portfolio · Payment Edit | portfolio PF-E8 | audited (portfolio CP1 + PSRS) |
+| FEAT-113 | Exit handling | Portfolio · Payment Edit | portfolio PF-E9 | audited (portfolio CP1 + PSRS) |
+| FEAT-114 | Depository fetch interface | Portfolio · Cross-cutting | portfolio PF-X1 | audited (portfolio CP1 + PSRS) |
+| FEAT-115 | Repository write path | Portfolio · Cross-cutting | portfolio PF-X2 | audited (portfolio CP1 + PSRS) |
+| FEAT-116 | Response time ≤1s | Portfolio · Cross-cutting | portfolio PF-X3 | audited (portfolio CP1 + PSRS) |
+| FEAT-117 | ₹ / date / grouping rules | Portfolio · Cross-cutting | portfolio PF-X4 | audited (portfolio CP1 + PSRS) |
+| FEAT-118 | Local-first + no double-post | Portfolio · Cross-cutting | portfolio PF-X5 | audited (portfolio CP1 + PSRS) |
+| FEAT-119 | Scope assumptions | Portfolio · Cross-cutting | portfolio PF-X6 | audited (portfolio CP1 + PSRS) |
 | Settings | confirmed | PENDING |
 | Alerts | confirmed | PENDING |
 | Search | confirmed | PENDING |
@@ -103,4 +138,4 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 
 Counts: **83 allocated** (5 app shell + 42 watchlist-specific + 36 goals) · 7 pages pending · next free ID = FEAT-084.
 
-**Collection verification (2026-11-29):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
+**Collection verification (2026-11-29; portfolio added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
