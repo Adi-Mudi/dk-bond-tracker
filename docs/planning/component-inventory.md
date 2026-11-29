@@ -1,51 +1,112 @@
 # Component Inventory (CI) — Level 2
 
 Living document · whole app · updated in place (ADR-003) · 2026-11-29
-Shared = reused on ≥2 pages (identical look/behaviour everywhere). Page-specific = built with its page.
+Names are verbatim from the page inventory docs. **Shared** = reused on ≥2 pages, identical look/behaviour everywhere (props in · callbacks out · no store coupling). **Page-specific** = built with its page (NEW pills mark not-yet-built).
 
-## 1 · Universal elements (E1–E22 — design-system contract)
+## 1 · Universal elements (E1–E22 — design-system contract, source: app_essentials § Elements)
 
-| ID | Element | Role |
-|---|---|---|
-| E1 | Top App Bar | shell — brand · sync · bell+badge · avatar · back-variant |
-| E2 | Bottom Nav | shell — 5 tabs |
-| E3 | GOALS/FORM tabs | goals element (see also KIT33 watchlist variant) |
-| E4 | Stat cell / strip | counts readout |
-| E5 | Goal card | goals |
-| E6 | Rhythm row | goals |
-| E7 | Check-in form | goals (removed from UI — history) |
-| E8 | Button | variant prop — primary/secondary/ghost/destructive/link |
-| E9 | Text Input | type prop — text/number/date/autocomplete/readonly |
-| E10 | Overflow menu ⋮ | modal bottom sheet on watchlist |
-| E11 | Banner | info/warning/error + Retry |
-| E12 | Empty State | icon + copy + CTA |
-| E13 | Status Pill | 4-tier colour+text |
-| E14 | Progress Rail | 6–8px unlabelled |
-| E15 | IconButton | ≥48dp + SR label |
-| E16 | Checkbox | row-tappable |
-| E17 | Radio | single-select group |
-| E18 | Toggle | settings switch (shared) |
-| E19 | Divider | 1dp rule |
-| E20 | Badge | count chip >9 → 9+ |
-| E21 | Tooltip | hover/focus hint (desktop-only use) |
-| E22 | Avatar | circle image/initials |
+| ID | Element | Anatomy / role | Scope |
+|---|---|---|---|
+| E1 | Top App Bar | back (detail) · title · sync/bell/theme/avatar (fixed order) | SHARED |
+| E2 | Bottom Nav | Dashboard · Portfolio · Watchlist · Goals · More | SHARED |
+| E3 | GOALS/FORM tabs | buttons "GOALS (n)" / "FORM (n)", sticky top of frames 01–04 | Goals page |
+| E4 | Stat cell / strip | MONTHS (never TARGET) · SAVED · ON TRACK · tabular ₹ | SHARED |
+| E5 | Goal card | name · dates · Saved ₹ · months signal (one only) · status pill · Check-in + Details | Goals page |
+| E6 | Rhythm row | month · invested ₹ · returns +₹ · pill (Due Soon/MISSED/done) | Goals page |
+| E7 | Check-in form | Amount · Date · Note (optional) · Record check-in + Save draft — inline, local-first | Goals page |
+| E8 | Buttons | primary / secondary / ghost / destructive / link-style · verb label ≤4 words · press −6% / 150ms · size naming sm/md/lg shared across all elements | SHARED |
+| E9 | Text input | label above (no asterisk) · helper/error below (icon+text, never colour alone) · height = theme input token (no raw px) | SHARED |
+| E10 | Overflow menu ⋮ | page-allowed items only (goals: Edit goal · Archive goal — no Remove ever) | SHARED |
+| E11 | Banner | icon + headline + body (info / warning) | SHARED |
+| E12 | Empty state | icon · headline · body · CTA | SHARED |
+| E13 | Status pill | Behind / Due Soon / On Track / Completed — colour + TEXT paired | SHARED |
+| E14 | Progress rail | thin bar, no numbers/targets on it | SHARED |
+| E15 | IconButton | icon only · mandatory screen-reader ACTION label · invisible ≥48dp hit area · split from Button so a11y is unmissable | SHARED |
+| E16 | Checkbox | box + label · single or group | SHARED |
+| E17 | Radio | circle + label · group only | SHARED |
+| E18 | Toggle (switch) | track + thumb + label | SHARED |
+| E19 | Divider | 1dp rule · spacing from E3 scale | SHARED |
+| E20 | Badge | count/short label chip · colour + text | SHARED |
+| E21 | Tooltip | anchored hint · hover/focus opens | SHARED |
+| E22 | Avatar | circle · image or initials | SHARED |
 
 ## 2 · Shared kit registry
 
-`frontend/confirmed/essentials/app_components.html` — **40-type kit + 8 page-specific (P1–P8)**, audited (Essential 16 PASS). Kit ids cited by the FCM: FAB + (kit #15), KIT33 Segmented, KIT27 Rating Watch alert card, KIT36 Guarded remove dialog, KIT19 Severity chip, KIT31 Callout note, KIT9 Computed read-out.
+`frontend/confirmed/essentials/app_components.html` — **40-type kit + 8 page-specific (P1–P8)**, audited (Essential 16 PASS). Kit ids cited by the FCM: FAB + · KIT33 Segmented control · KIT27 Rating Watch alert card · KIT36 Guarded remove dialog · KIT19 Severity chip · KIT31 Callout note · KIT9 Computed read-out · KIT16 hold-2s (page W4 variant).
 
-## 3 · Watchlist set — 36 (21 shared + 15 page-specific)
+## 3 · Watchlist set — 21 shared + 15 page-specific = 36 (source: watchlist_components.html)
 
-Shared on watchlist: E1 · E2 · E4 · E8 · E9 · E10 · E11 · E12 · E13 · **E14 (inventory row — NOT rendered: CP4 confirmed no rail on watchlist cards, no FCM row)** · E15 · E16 · E17 · E20 · FAB + (kit #15) · KIT33 Segmented · KIT27 Rating Watch alert card · KIT36 Guarded remove dialog · KIT19 Severity chip · KIT31 Callout note · KIT9 Computed read-out
-Page-specific: W1 Company Card · W2 Nested Row (HELD/WATCH) · W3 Multi-Broker Compare · W4 Hold-2s Confirm · W5 Fetch States ×4 · W6 Auto/You-Enter chips · W7 COMING SOON chip · W8 Best Yield chip · W9 Move Context Card · W10 Ledger Skeleton · W11 Load More · W12 Detail Header (E1 variant) · W13 Suggestion chips · W14 Scroll-to-top · W15 Locked ISIN chip — source: `frontend/confirmed/watchlist/watchlist_components.html` (CP2 PASS).
+| ID | Component | Flags | Size |
+|---|---|---|---|
+| E1 | Top App Bar | (+ detail back-variant) | organism |
+| E2 | Bottom Nav |  | organism |
+| E8 | Button | variant prop | atom |
+| E9 | Text Input | type variants | atom |
+| E10 | Overflow menu ⋮ |  | molecule |
+| E11 | Banner |  | molecule |
+| E12 | Empty State |  | organism |
+| E13 | Status Pill | 4-tier variant | atom |
+| E14 | Progress Rail |  | atom |
+| E16 | Checkbox |  | atom |
+| E15 | IconButton |  | atom |
+| E17 | Radio |  | atom |
+| FAB | FAB + (create) | reused kit | atom |
+| E4 | Stat cell / strip |  | molecule |
+| KIT33 | Segmented control (tabs) |  | molecule |
+| KIT27 | Rating Watch alert card |  | molecule |
+| KIT36 | Guarded remove dialog |  | organism |
+| KIT19 | Severity chip |  | atom |
+| E20 | Badge |  | atom |
+| KIT31 | Callout note |  | molecule |
+| KIT9 | Computed read-out |  | atom |
 
-## 4 · Goals set — 21 (10 shared + 11 page-specific)
+| W1 | Company Card | NEW | organism |
+| W2 | Nested Row (HELD/WATCH) | NEW variant prop | molecule |
+| W3 | Multi-Broker Compare + Radio | NEW | molecule |
+| W4 | Hold-2s Confirm | NEW | atom |
+| W5 | Fetch States ×4 | NEW state prop | molecule |
+| W6 | Auto/You-Enter Chips | NEW | atom |
+| W7 | COMING SOON chip | NEW | atom |
+| W8 | Best Yield chip | NEW | atom |
+| W9 | Move Top Context Card | NEW | molecule |
+| W10 | Ledger Skeleton | NEW H1 | organism |
+| W11 | Load More | NEW H4 | atom |
+| W12 | Detail Header | E1 variant | organism |
+| W13 | Suggestion chips | NEW | atom |
+| W14 | Scroll-to-top (TOP) | NEW H3 | atom |
+| W15 | Locked ISIN chip | NEW | atom |
 
-Shared: E1 · E2 · FAB · E8 · E9 · E10 · E11 · E12 · E13 · E14
-Page-specific: G1 GOALS/FORM tabs · G2 Goal Card · G3 Months Signal · G4 Auto Readout Card · G5 Create/Edit Form · G6 Detail/Form Top Bar · G7 Saved-so-Far card · G8 Derivation Table · G9 Linked Bonds card · G10 Linked Bond Row · G11 Scroll-to-top — source: `frontend/confirmed/goals/goals_components.html` (goals checkpoints PASS · Q14 hold).
+Note: E14 Progress Rail is an inventory row but NOT rendered on watchlist cards (CP4: board renders no rail — no FCM row).
+
+## 4 · Goals set — 10 shared + 11 page-specific = 21 (source: goals_components.html)
+
+| ID | Component | Flags | Size |
+|---|---|---|---|
+| E1 | Top App Bar |  | organism |
+| E2 | Bottom Nav |  | organism |
+| FAB | FAB + (create) | reused kit | atom |
+| E8 | Buttons |  | atom |
+| E9 | Text Input |  | atom |
+| E10 | Overflow menu ⋮ |  | molecule |
+| E11 | Banner |  | molecule |
+| E12 | Empty State |  | organism |
+| E13 | Status Pill |  | atom |
+| E14 | Progress Rail |  | atom |
+
+| G1 | GOALS/FORM tabs | NEW | molecule |
+| G2 | Goal Card | NEW | organism |
+| G3 | Months Signal | NEW | atom |
+| G4 | Auto Readout Card | NEW | molecule |
+| G5 | Create Form | NEW | organism |
+| G6 | Detail/Form Top Bar | E1 variant | organism |
+| G7 | Saved-so-Far card | NEW | molecule |
+| G8 | Derivation Table | LOCKED | organism |
+| G9 | Linked Bonds card | NEW | molecule |
+| G10 | Linked Bond Row | LOCKED | molecule |
+| G11 | Scroll-to-top | NEW | atom |
 
 ## 5 · Pages pending component inventory (Q11 queue)
 
 Dashboard · Portfolio · Settings · Alerts · Search · CSV Export · About — designs confirmed; inventory runs with each page's checkpoint.
 
-Counts: watchlist 36 ✓ · goals 21 ✓ · universal 22 elements + 40-type kit ✓ · 7 pages pending.
+**Collection verification (2026-11-29):** watchlist 21+15=36 rows verbatim vs `frontend/confirmed/watchlist/watchlist_components.html` · goals 10+11=21 rows verbatim vs `frontend/confirmed/goals/goals_components.html` · elements 22 rows vs `app_essentials.html` § Elements. Counts: universal 22 · kit pointer 40-type · watchlist 36 ✓ · goals 21 ✓ · 7 pages pending.
