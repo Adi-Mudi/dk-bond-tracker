@@ -98,7 +98,7 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 
 ## Pages pending map (Q11 queue)
 
-Dashboard · Portfolio · Settings · Alerts · Search · CSV Export · About — map rows appear once the page's FI/CI checkpoint passes.
+Dashboard · Settings · Alerts · Search · CSV Export · About — map rows appear once the page's FI/CI checkpoint passes. Portfolio DONE (CP1+CP2,36 rows FEAT-084…119 above).
 
 
 ## Portfolio (FEAT-084 – FEAT-119)
