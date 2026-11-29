@@ -32,7 +32,7 @@ Names are verbatim from the page inventory docs. **Shared** = reused on ≥2 pag
 
 ## 2 · Shared kit registry
 
-`frontend/confirmed/essentials/app_components.html` — **40-type kit + 8 page-specific (P1–P8)**, audited (Essential 16 PASS). Kit ids cited by the FCM: FAB + · KIT33 Segmented control · KIT27 Rating Watch alert card · KIT36 Guarded remove dialog · KIT19 Severity chip · KIT31 Callout note · KIT9 Computed read-out · KIT16 hold-2s (page W4 variant).
+`frontend/confirmed/essentials/app_components.html` — **40-type kit + 8 page-specific (P1–P8)**, audited (Essential 16 PASS). Kit ids cited by the FCM: FAB + · KIT33 Segmented control · KIT27 Rating Watch alert card · KIT36 Guarded remove dialog · KIT19 Severity chip · KIT31 Callout note · KIT9 Computed read-out (7 ids). Kit #16 hold-2s confirm exists in the registry (app_components #16) but the FCM cites the page id W4 Hold-2s Confirm instead.
 
 ## 3 · Watchlist set — 21 shared + 15 page-specific = 36 (source: watchlist_components.html)
 
@@ -60,6 +60,10 @@ Names are verbatim from the page inventory docs. **Shared** = reused on ≥2 pag
 | KIT31 | Callout note |  | molecule |
 | KIT9 | Computed read-out |  | atom |
 
+**Page-specific (NEW — build first):**
+
+| ID | Component | Flags | Size |
+|---|---|---|---|
 | W1 | Company Card | NEW | organism |
 | W2 | Nested Row (HELD/WATCH) | NEW variant prop | molecule |
 | W3 | Multi-Broker Compare + Radio | NEW | molecule |
@@ -93,6 +97,10 @@ Note: E14 Progress Rail is an inventory row but NOT rendered on watchlist cards 
 | E13 | Status Pill |  | atom |
 | E14 | Progress Rail |  | atom |
 
+**Page-specific (NEW — build first):**
+
+| ID | Component | Flags | Size |
+|---|---|---|---|
 | G1 | GOALS/FORM tabs | NEW | molecule |
 | G2 | Goal Card | NEW | organism |
 | G3 | Months Signal | NEW | atom |
