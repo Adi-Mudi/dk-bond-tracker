@@ -142,6 +142,6 @@ Dashboard · Portfolio · Settings · Alerts · Search · CSV Export · About �
 | FEAT-118 | PF-X5 | Local-first + no double-post | E11 Banner · F19 Action bar (submit lock) |
 | FEAT-119 | PF-X6 | Scope assumptions | scope note (no UI component) |
 
-Map coverage: 47 watchlist + 36 goals + 36 portfolio = **119 / 119 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (11) cited via FEAT-084…119. CI rows not cited here are app-wide elements outside these pages (E18/E19/E21/E22... wait E18 IS cited via PF-E3) — see CI notes for legacy E3–E7 and E14 no-rail. Non-UI rows (X2/X4/X6) cite repository/rules notes intentionally.
+Map coverage: 47 watchlist + 36 goals + 36 portfolio = **119 / 119 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (11) cited via FEAT-084…119. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip, E22 Avatar) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6) cite repository/rules notes intentionally.
 
 **Collection verification (2026-11-29):** all 83 Feature names verbatim vs `planning/feature-inventory.md` (37 names synced this pass); every component citation resolves to a `planning/component-inventory.md` row by ID with the CI canonical name (component fragments synced this pass); sources = watchlist CP4 designs + goals traceability, re-checked against the verified FI/CI.
