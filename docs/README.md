@@ -13,6 +13,8 @@ docs/
 ├── features/                                  # one spec file per feature   [reserved — spec stage]
 │   └── FEAT-001-[name].md …                  # ID matches Feature Inventory and RTM
 ├── contracts/                                 # four contract levels per feature  [reserved — contract stage]
+│   ├── shared-conventions.md
+│   └── FEAT-NNN-[name]/L1..L4 .yaml           # FE↔Controller / Controller↔Service / Service↔Repository / Repository↔DB
 ├── design/                                    # design docs: foundations · guidelines · patterns · governance · changelog (ADR-004)
 │   ├── README.md                           # design entry + reading order
 │   ├── foundations/themes.md               # 4 locked themes · Nordic PRIMARY
@@ -20,13 +22,12 @@ docs/
 │   ├── patterns/README.md                  # pattern index (recipes)
 │   ├── governance.md                       # owners · status · deprecation
 │   └── changelog.md                        # design change log
-│   ├── shared-conventions.md
-│   └── FEAT-NNN-[name]/L1..L4 .yaml           # FE↔Controller / Controller↔Service / Service↔Repository / Repository↔DB
 ├── architecture/
 │   └── decisions/
 │       ├── 001-docs-structure.json            # ADR series — numbered, never renumbered
 │       ├── 002-docs-folder-tree.json            # superseded by 003
-│       └── 003-planning-stage-tree.json       # current tree decision
+│       ├── 003-planning-stage-tree.json       # planning-stage tree (current)
+│       └── 004-design-docs-folder.json        # design docs folder (current)
 ├── onboarding/
 │   └── setup.md                           # how to run the project locally  [reserved — root README covers today]
 ├── requirements/                              # PSRS suites (born-JSON, per initiative)
@@ -40,7 +41,7 @@ docs/
 | `features/` | One spec per feature, `FEAT-NNN-[name].md` | reserved (DOC.14) |
 | `contracts/` | `shared-conventions.md` + per-feature L1–L4 yaml | reserved (DOC.14) |
 | `design/` | Design docs: foundations · guidelines · patterns · governance · changelog | **exists** |
-| `architecture/decisions/` | ADR series `NNN-title` | exists (001–003) |
+| `architecture/decisions/` | ADR series `NNN-title` | exists (001–004) |
 | `onboarding/` | `setup.md` — run the project locally | reserved (README §setup covers today) |
 | `requirements/` | PSRS requirement suites (JSON) | exists |
 | `design_audit/` | Audit report HTML | exists |
