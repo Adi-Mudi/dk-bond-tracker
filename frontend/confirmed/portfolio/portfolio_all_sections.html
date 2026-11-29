@@ -14,6 +14,7 @@
       body { overscroll-behavior:none; }
       main > :first-child { margin-top:0 !important; }
       main > :last-child { margin-bottom:0 !important; }
+      ::selection { background: #28595B; color: #FFFFFF; }
     }
     ::-webkit-scrollbar { display:none; }
     .scrollbar-none::-webkit-scrollbar { display:none; }
@@ -26,15 +27,18 @@
       theme: {
         extend: {
           colors: {
-            "primary": "#003dc1",
-            "primary-container": "#2456e6",
-            "background": "#faf8ff",
-            "surface": "#faf8ff",
-            "ink": "#16212e",
-            "slate": "#55606e",
-            "mist": "#8592a1",
-            "hairline": "#e3e8ee",
-            "error": "#ba1a1a"
+            "primary": "#28595B",
+            "primary-container": "#28595B",
+            "background": "#EFF2F5",
+            "surface": "#FFFFFF",
+            "raised": "#E4E9EF",
+            "border-ui": "#CFD7E2",
+            "ink": "#18212C",
+            "secondary-ink": "#525F70",
+            "success-val": "#28614E",
+            "warning-val": "#8C5409",
+            "error-val": "#9C3B44",
+            "settled-val": "#525F70"
           },
           fontFamily: {
             sans: ["'Inter', system-ui, sans-serif"],
@@ -45,28 +49,40 @@
     };
   </script>
 </head>
-<body class="bg-[#0D1520] font-sans text-[#E8EEF5] min-h-screen"><div class="fixed top-6 right-8 z-50 flex flex-col gap-2 pointer-events-auto"><button class="bg-[#16212E] hover:bg-[#1E2C3B] border border-[#2A3A4C] text-[#2456e6] text-xs font-semibold px-3 py-2 rounded-lg shadow-xl flex items-center gap-1.5 cursor-pointer backdrop-blur transition-all" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"><span class="material-symbols-outlined text-[16px]">arrow_upward</span><span>TOP</span></button></div><div class="fixed bottom-6 right-8 z-50 flex flex-col gap-2 pointer-events-auto"><button class="bg-[#16212E] hover:bg-[#1E2C3B] border border-[#2A3A4C] text-[#2456e6] text-xs font-semibold px-3 py-2 rounded-lg shadow-xl flex items-center gap-1.5 cursor-pointer backdrop-blur transition-all" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})"><span class="material-symbols-outlined text-[16px]">arrow_downward</span><span>BOTTOM</span></button></div>
-<main class="w-full max-w-[1920px] mx-auto px-6 lg:px-8 py-10 selection:bg-[#2456E6] selection:text-white overflow-x-auto">
+<body class="bg-[#EFF2F5] font-sans text-[#18212C] min-h-screen">
+<div class="fixed top-6 right-8 z-50 flex flex-col gap-2 pointer-events-auto">
+<button class="bg-[#FFFFFF] hover:bg-[#F8FAFC] border border-[#CFD7E2] text-[#18212C] text-xs font-semibold px-3 py-2 rounded-lg shadow-md flex items-center gap-1.5 cursor-pointer transition-all" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+<span class="material-symbols-outlined text-[16px] text-[#28595B]">arrow_upward</span>
+<span>TOP</span>
+</button>
+</div>
+<div class="fixed bottom-6 right-8 z-50 flex flex-col gap-2 pointer-events-auto">
+<button class="bg-[#FFFFFF] hover:bg-[#F8FAFC] border border-[#CFD7E2] text-[#18212C] text-xs font-semibold px-3 py-2 rounded-lg shadow-md flex items-center gap-1.5 cursor-pointer transition-all" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})">
+<span class="material-symbols-outlined text-[16px] text-[#28595B]">arrow_downward</span>
+<span>BOTTOM</span>
+</button>
+</div>
+<main class="w-full max-w-[1920px] mx-auto px-6 lg:px-8 py-10 overflow-x-auto">
 <div class="flex flex-col w-full min-h-screen">
 <!-- BOARD HEADER -->
-<header class="w-full max-w-[1800px] mx-auto mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#2A3A4C] pb-6">
+<header class="w-full max-w-[1800px] mx-auto mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#CFD7E2] pb-6">
 <div class="flex flex-col gap-2">
-<div class="inline-flex items-center gap-2 self-start px-2.5 py-1 rounded-full bg-[#16212E] border border-[#2A3A4C] text-[11px] font-semibold tracking-wider text-[#7A8A99] uppercase">
-<span class="w-1.5 h-1.5 rounded-full bg-[#2456E6] animate-pulse"></span>
+<div class="inline-flex items-center gap-2 self-start px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#CFD7E2] text-[11px] font-semibold tracking-wider text-[#525F70] uppercase shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28595B] animate-pulse"></span>
             DK BOND TRACKER • PORTFOLIO REVIEW
           </div>
-<h1 class="text-2xl md:text-3xl font-bold tracking-tight text-[#E8EEF5]"><span class="align-middle mr-2">Portfolio — Full Connected Flow (4-Column Review Board)</span><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16212E] border border-[#2A3A4C] text-[#F59E0B] text-xs font-mono font-medium tracking-normal align-middle"><svg class="w-3.5 h-3.5 text-[#F59E0B] flex-shrink-0" fill="currentColor" viewbox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"></path></svg><span class="font-semibold uppercase tracking-wider text-[11px]">LOCKED</span><span class="text-[#7A8A99] font-mono text-[11px]">2026-11-25</span></span></h1>
-<p class="text-sm text-[#7A8A99]">End-to-end downstream audit: Holdings ledger, Payout Cashflow matrix, push-nav Bond Detail, and modal Payment Edit bottom sheet.</p>
+<h1 class="text-2xl md:text-3xl font-bold tracking-tight text-[#18212C]"><span class="align-middle mr-2">Portfolio — Full Connected Flow (4-Column Review Board)</span><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#CFD7E2] text-[#8C5409] text-xs font-mono font-medium tracking-normal align-middle shadow-sm"><svg class="w-3.5 h-3.5 text-[#8C5409] flex-shrink-0" fill="currentColor" viewbox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"></path></svg><span class="font-semibold uppercase tracking-wider text-[11px]">LOCKED</span><span class="text-[#525F70] font-mono text-[11px]">2026-11-25</span></span></h1>
+<p class="text-sm text-[#525F70]">End-to-end downstream audit: Holdings ledger, Payout Cashflow matrix, push-nav Bond Detail, and modal Payment Edit bottom sheet.</p>
 </div>
 <!-- Top Right Metadata Badges -->
 <div class="flex items-center gap-3">
-<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16212E] border border-[#2A3A4C] text-xs font-mono text-[#E8EEF5]">
-<span class="material-symbols-outlined text-[16px] text-[#7A8A99]">devices</span>
-<span>Viewport: <strong class="text-white font-semibold">412dp</strong></span>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#CFD7E2] text-xs font-mono text-[#18212C] shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-[#525F70]">devices</span>
+<span>Viewport: <strong class="text-[#18212C] font-semibold">412dp</strong></span>
 </div>
-<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16212E] border border-[#2A3A4C] text-xs font-mono text-[#E8EEF5]">
-<span class="w-2 h-2 rounded-full bg-[#2456E6]"></span>
-<span>Theme: <strong class="text-white font-semibold">Midnight Ledger</strong></span>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#CFD7E2] text-xs font-mono text-[#18212C] shadow-sm">
+<span class="w-2 h-2 rounded-full bg-[#28595B]"></span>
+<span>Theme: <strong class="text-[#18212C] font-semibold">Nordic Mist (Light)</strong></span>
 </div>
 </div>
 </header>
@@ -79,17 +95,17 @@
 <!-- Column Label / Header -->
 <div class="w-[412px] flex items-center justify-between mb-3 px-1">
 <div class="flex items-center gap-2">
-<span class="text-xs font-bold tracking-widest text-[#2456E6] uppercase font-mono">01 — HOLDINGS</span>
-<span class="text-xs text-[#7A8A99]">/ Core Ledger</span>
+<span class="text-xs font-bold tracking-widest text-[#28595B] uppercase font-mono">01 — HOLDINGS</span>
+<span class="text-xs text-[#525F70]">/ Core Ledger</span>
 </div>
-<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#16212E] border border-[#2A3A4C] text-[#E8EEF5]">
+<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#E4E9EF] border border-[#CFD7E2] text-[#18212C]">
               Primary List
             </span>
 </div>
 <!-- Phone Frame 1 -->
-<div class="relative w-[412px] h-[860px] bg-[#0E1724] border-2 border-[#2A3A4C] rounded-[32px] shadow-2xl overflow-hidden flex flex-col select-none">
+<div class="relative w-[412px] h-[860px] bg-[#FFFFFF] border-2 border-[#CFD7E2] rounded-[32px] shadow-xl overflow-hidden flex flex-col select-none">
 <!-- Status Bar Simulator (Decorative Hardware Area) -->
-<div class="w-full h-7 bg-[#16212E] px-5 flex items-center justify-between text-[11px] text-[#7A8A99] font-medium border-b border-[#2A3A4C]/40 flex-shrink-0">
+<div class="w-full h-7 bg-[#FFFFFF] px-5 flex items-center justify-between text-[11px] text-[#525F70] font-medium border-b border-[#CFD7E2]/60 flex-shrink-0">
 <span>09:41</span>
 <div class="flex items-center gap-1.5">
 <span class="material-symbols-outlined text-[13px]">network_cell</span>
@@ -98,55 +114,55 @@
 </div>
 </div>
 <!-- 56px Top App Bar (Locked Mobile Chrome) -->
-<div class="h-14 bg-[#16212E] px-4 flex items-center justify-between border-b border-[#2A3A4C] flex-shrink-0 z-20">
-<span class="text-[16px] font-bold text-[#E8EEF5] tracking-tight">DK Bond Tracker</span>
+<div class="h-14 bg-[#FFFFFF] px-4 flex items-center justify-between border-b border-[#CFD7E2] flex-shrink-0 z-20">
+<span class="text-[16px] font-bold text-[#18212C] tracking-tight">DK Bond Tracker</span>
 <div class="flex items-center gap-2">
 <!-- 1. Sync Icon -->
-<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] transition-colors" title="Sync Ledger">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] transition-colors" title="Sync Ledger">
 <span class="material-symbols-outlined text-[19px]">sync</span>
 </button>
 <!-- 2. Notification Bell with Unread Badge -->
-<button class="relative w-8 h-8 rounded-full flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] transition-colors" title="Notifications">
+<button class="relative w-8 h-8 rounded-full flex items-center justify-center text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] transition-colors" title="Notifications">
 <span class="material-symbols-outlined text-[19px]">notifications</span>
-<span class="absolute top-1 right-1 w-3.5 h-3.5 bg-[#FF8A80] text-[#0D1520] text-[9px] font-bold rounded-full flex items-center justify-center leading-none">2</span>
+<span class="absolute top-1 right-1 w-3.5 h-3.5 bg-[#9C3B44] text-[#FFFFFF] text-[9px] font-bold rounded-full flex items-center justify-center leading-none">2</span>
 </button>
 <!-- 3. User Avatar DK -->
-<div class="w-8 h-8 rounded-full bg-[#1E2C3B] border border-[#2A3A4C] flex items-center justify-center ml-0.5">
-<span class="text-[11px] font-bold text-[#E8EEF5]">DK</span>
+<div class="w-8 h-8 rounded-full bg-[#E4E9EF] border border-[#CFD7E2] flex items-center justify-center ml-0.5">
+<span class="text-[11px] font-bold text-[#18212C]">DK</span>
 </div>
 </div>
 </div>
 <!-- Sticky Section Tabs Bar -->
-<div class="bg-[#16212E] px-4 py-2 border-b border-[#2A3A4C] flex gap-2 flex-shrink-0 z-10">
-<button class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#2456E6] text-white flex items-center justify-center gap-1.5 shadow-sm">
+<div class="bg-[#FFFFFF] px-4 py-2 border-b border-[#CFD7E2] flex gap-2 flex-shrink-0 z-10">
+<button class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#28595B] text-white flex items-center justify-center gap-1.5 shadow-sm">
 <span>Holdings</span>
 <span class="px-1.5 py-0.2 bg-white/20 rounded text-[10px] font-bold">14</span>
 </button>
-<button class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] flex items-center justify-center transition-colors">
+<button class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] flex items-center justify-center transition-colors">
 <span>Payout Details</span>
 </button>
 </div>
 <!-- Phone 1 Scrollable Content Area -->
-<div class="flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-4 pt-3.5 pb-24 scrollbar-none">
+<div class="flex-1 overflow-y-auto overflow-x-hidden flex flex-col px-4 pt-3.5 pb-24 scrollbar-none bg-[#EFF2F5]/40">
 <!-- Compact Control Header: Filter Chips & Counter/Search Bar with clear natural flow -->
 <div class="flex flex-col gap-2.5 mb-3 flex-shrink-0">
 <!-- Filter Chips -->
 <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs whitespace-nowrap">
-<span class="px-2.5 py-1 rounded-full bg-[#2456E6]/15 border border-[#2456E6] text-[#E8EEF5] font-semibold text-[11px]">All Holdings 14</span>
-<span class="px-2.5 py-1 rounded-full bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99] hover:text-[#E8EEF5] text-[11px]">Active Accruing 12</span>
-<span class="px-2.5 py-1 rounded-full bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99] hover:text-[#E8EEF5] text-[11px]">Maturing / Redeemed 2</span>
+<span class="px-2.5 py-1 rounded-full bg-[#28595B] text-white font-semibold text-[11px] shadow-sm">All Holdings 14</span>
+<span class="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70] hover:text-[#18212C] text-[11px]">Active Accruing 12</span>
+<span class="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70] hover:text-[#18212C] text-[11px]">Maturing / Redeemed</span>
 </div>
 <!-- Action bar & counter -->
 <div class="flex items-center justify-between pt-0.5">
-<span class="text-[11px] text-[#7A8A99] font-mono">Showing 7 of 14</span>
+<span class="text-[11px] text-[#525F70] font-mono">Showing 8 of 14</span>
 <div class="flex items-center gap-1">
-<button class="w-7 h-7 rounded bg-[#16212E] border border-[#2A3A4C] flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5]">
+<button class="w-7 h-7 rounded bg-[#FFFFFF] border border-[#CFD7E2] flex items-center justify-center text-[#525F70] hover:text-[#18212C] shadow-sm">
 <span class="material-symbols-outlined text-[15px]">filter_list</span>
 </button>
-<button class="w-7 h-7 rounded bg-[#16212E] border border-[#2A3A4C] flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5]">
+<button class="w-7 h-7 rounded bg-[#FFFFFF] border border-[#CFD7E2] flex items-center justify-center text-[#525F70] hover:text-[#18212C] shadow-sm">
 <span class="material-symbols-outlined text-[15px]">search</span>
 </button>
-<button class="w-7 h-7 rounded bg-[#16212E] border border-[#2A3A4C] flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5]">
+<button class="w-7 h-7 rounded bg-[#FFFFFF] border border-[#CFD7E2] flex items-center justify-center text-[#525F70] hover:text-[#18212C] shadow-sm">
 <span class="material-symbols-outlined text-[15px]">swap_vert</span>
 </button>
 </div>
@@ -154,172 +170,239 @@
 </div>
 <!-- Holdings Cards Stack with strict 12px rhythm (gap-3) and zero clipping -->
 <div class="flex flex-col gap-3">
-<!-- CARD 1: DANGER FIRST (Edelweiss) - Fully visible, unclipped -->
-<div class="bg-[#1C1820] border border-[#FF8A80]/40 border-l-[3px] border-l-[#FF8A80] rounded-xl p-3 shadow-sm flex flex-col gap-2 relative overflow-hidden flex-shrink-0">
+<!-- Card 1: Edelweiss (Delayed) -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] border-l-[3px] border-l-[#9C3B44] rounded-xl p-3 shadow-sm flex flex-col gap-2 relative overflow-hidden flex-shrink-0">
 <div class="flex items-start justify-between gap-2">
 <div class="flex flex-col">
-<div class="flex items-center gap-1.5">
-<h3 class="text-sm font-semibold text-[#E8EEF5] leading-tight">Edelweiss Financial Services</h3>
+<h3 class="text-sm font-semibold text-[#18212C] leading-tight">Edelweiss Financial Services</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE532F07BY2 • Tranche II</span>
 </div>
-<span class="text-[10px] text-[#7A8A99] font-mono mt-0.5">INE532F07BY2 • Tranche II</span>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#9C3B44]/10 text-[#9C3B44] border border-[#9C3B44]/30 whitespace-nowrap">CRIL A-</span>
 </div>
-<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FF8A80]/15 text-[#FF8A80] border border-[#FF8A80]/30 whitespace-nowrap">
-                      CRIL A-
-                    </span>
-</div>
-<div class="flex items-end justify-between pt-1.5 border-t border-[#2A3A4C]/50">
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
 <div class="flex flex-col">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Invested</span>
-<span class="text-xs font-semibold text-[#E8EEF5] font-mono">₹ 2,50,000</span>
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#18212C] font-mono">₹ 2,50,000</span>
 </div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#9C3B44] font-semibold">Missed Payout</span>
 <div class="flex items-center gap-1.5">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Next:</span>
-<!-- Status pill BEFORE date -->
-<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#FF8A80]/20 text-[#FF8A80] flex items-center gap-1 border border-[#FF8A80]/30">
-<span class="w-1.5 h-1.5 rounded-full bg-[#FF8A80]"></span>
-                        Delayed
-                      </span>
-<span class="text-xs font-mono font-medium text-[#FF8A80]">10 Oct 2024</span>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#9C3B44]/10 text-[#9C3B44] flex items-center gap-1 border border-[#9C3B44]/30">
+<span class="w-1.5 h-1.5 rounded-full bg-[#9C3B44]"></span>Delayed
+        </span>
+<span class="text-xs font-mono font-medium text-[#9C3B44]">10 Oct 2024</span>
 </div>
 </div>
-</div><div class="bg-[#16212E] border border-[#F59E0B]/30 border-l-[3px] border-l-[#F59E0B] rounded-xl p-3 shadow-sm flex flex-col gap-2 relative overflow-hidden flex-shrink-0"><div class="flex items-start justify-between gap-2"><div class="flex flex-col"><div class="flex items-center gap-1.5"><h3 class="text-sm font-semibold text-[#E8EEF5] leading-tight">HDFC Bank Limited</h3></div><span class="text-[10px] text-[#7A8A99] font-mono mt-0.5">INE040A08419 • Subordinated</span></div><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1E2C3B] text-[#7A8A99] border border-[#2A3A4C] whitespace-nowrap">CRIL AAA</span></div><div class="flex items-end justify-between pt-1.5 border-t border-[#2A3A4C]/50"><div class="flex flex-col"><span class="text-[10px] uppercase font-mono text-[#7A8A99]">Invested</span><span class="text-xs font-semibold text-[#E8EEF5] font-mono">₹ 10,00,000</span></div><div class="flex items-center gap-1.5"><span class="text-[10px] uppercase font-mono text-[#7A8A99]">Next:</span><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F59E0B]/20 text-[#F59E0B] flex items-center gap-1 border border-[#F59E0B]/30"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>Maturing</span><span class="text-xs font-mono font-medium text-[#F59E0B]">24 Oct 2024</span></div></div></div>
-<!-- CARD 2: ON-GOING (Power Finance Corporation) -->
-<div class="bg-[#16212E] border-2 border-[#2456E6] rounded-xl p-3 shadow-lg shadow-[#2456E6]/20 flex flex-col gap-2 flex-shrink-0 relative">
-<div class="absolute -top-3 -right-2 bg-[#2456E6] text-white px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-tight shadow-md flex items-center gap-1 z-20">
+</div>
+</div>
+<!-- Card 2: HDFC Bank (Maturing) -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] border-l-[3px] border-l-[#8C5409] rounded-xl p-3 shadow-sm flex flex-col gap-2 relative overflow-hidden flex-shrink-0">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col">
+<h3 class="text-sm font-semibold text-[#18212C] leading-tight">HDFC Bank Limited</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE040A08419 • Subordinated</span>
+</div>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4E9EF] text-[#525F70] border border-[#CFD7E2] whitespace-nowrap">CRIL AAA</span>
+</div>
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#18212C] font-mono">₹ 10,00,000</span>
+</div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Next Payout</span>
+<div class="flex items-center gap-1.5">
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#8C5409]/10 text-[#8C5409] flex items-center gap-1 border border-[#8C5409]/30">
+<span class="w-1.5 h-1.5 rounded-full bg-[#8C5409]"></span>Maturing
+        </span>
+<span class="text-xs font-mono font-medium text-[#8C5409]">24 Oct 2024</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Power Finance Corporation (Active / Interactive Tap) -->
+<div class="bg-[#FFFFFF] border-2 border-[#28595B] rounded-xl p-3 shadow-md flex flex-col gap-2 flex-shrink-0 relative">
+<div class="absolute -top-3 -right-2 bg-[#28595B] text-white px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-tight shadow-sm flex items-center gap-1 z-20">
 <span class="material-symbols-outlined text-[12px]">touch_app</span>
 <span>TAP ROW → opens BOND DETAIL</span>
 </div>
 <div class="flex items-start justify-between gap-2">
 <div class="flex flex-col">
-<h3 class="text-sm font-semibold text-[#E8EEF5] leading-tight">Power Finance Corporation</h3>
-<span class="text-[10px] text-[#7A8A99] font-mono mt-0.5">INE134E07531 • Series 2023</span>
+<h3 class="text-sm font-semibold text-[#18212C] leading-tight">Power Finance Corporation</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE134E07531 • Series 2023</span>
 </div>
-<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1E2C3B] text-[#7A8A99] border border-[#2A3A4C] whitespace-nowrap">
-CARE AAA
-</span>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4E9EF] text-[#525F70] border border-[#CFD7E2] whitespace-nowrap">CARE AAA</span>
 </div>
-<div class="flex items-end justify-between pt-1.5 border-t border-[#2A3A4C]/50">
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
 <div class="flex flex-col">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Invested</span>
-<span class="text-xs font-semibold text-[#E8EEF5] font-mono">₹ 7,50,000</span>
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#18212C] font-mono">₹ 7,50,000</span>
 </div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Next Payout</span>
 <div class="flex items-center gap-1.5">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Next:</span>
-<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#166534]/30 text-[#4ADE80] flex items-center gap-1 border border-[#166534]/50">
-<span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></span>
-On-going
-</span>
-<span class="text-xs font-mono font-medium text-[#E8EEF5]">15 Nov 2024</span>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#28614E]/10 text-[#28614E] flex items-center gap-1 border border-[#28614E]/30">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28614E]"></span>On-going
+        </span>
+<span class="text-xs font-mono font-medium text-[#18212C]">15 Nov 2024</span>
 </div>
 </div>
-<div class="mt-1 pt-1.5 border-t border-[#2456E6]/30 flex items-center gap-1.5 bg-[#2456E6]/10 px-2 py-1 rounded text-[10px] text-[#93B4FF] font-mono">
-<span class="material-symbols-outlined text-[13px] text-[#93B4FF]">smartphone</span>
+</div>
+<div class="mt-1 pt-1.5 border-t border-[#28595B]/20 flex items-center gap-1.5 bg-[#28595B]/5 px-2 py-1 rounded text-[10px] text-[#28595B] font-mono">
+<span class="material-symbols-outlined text-[13px] text-[#28595B]">smartphone</span>
 <span>Bond Detail: facts, payments, actions — back returns here</span>
 </div>
 </div>
-<!-- CARD 3: ON-GOING (REC Limited) -->
-<div class="bg-[#16212E] border border-[#2A3A4C] rounded-xl p-3 shadow-sm flex flex-col gap-2 flex-shrink-0">
+<!-- Card 4: REC Limited -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 shadow-sm flex flex-col gap-2 flex-shrink-0">
 <div class="flex items-start justify-between gap-2">
 <div class="flex flex-col">
-<h3 class="text-sm font-semibold text-[#E8EEF5] leading-tight">REC Limited</h3>
-<span class="text-[10px] text-[#7A8A99] font-mono mt-0.5">INE020B08DF6 • 54EC Bond</span>
+<h3 class="text-sm font-semibold text-[#18212C] leading-tight">REC Limited</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE020B08DF6 • 54EC Bond</span>
 </div>
-<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1E2C3B] text-[#7A8A99] border border-[#2A3A4C] whitespace-nowrap">
-                      CRIL AAA
-                    </span>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4E9EF] text-[#525F70] border border-[#CFD7E2] whitespace-nowrap">CRIL AAA</span>
 </div>
-<div class="flex items-end justify-between pt-1.5 border-t border-[#2A3A4C]/50">
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
 <div class="flex flex-col">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Invested</span>
-<span class="text-xs font-semibold text-[#E8EEF5] font-mono">₹ 5,00,000</span>
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#18212C] font-mono">₹ 5,00,000</span>
 </div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Next Payout</span>
 <div class="flex items-center gap-1.5">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Next:</span>
-<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#166534]/30 text-[#4ADE80] flex items-center gap-1 border border-[#166534]/50">
-<span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></span>
-                        On-going
-                      </span>
-<span class="text-xs font-mono font-medium text-[#E8EEF5]">30 Dec 2024</span>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#28614E]/10 text-[#28614E] flex items-center gap-1 border border-[#28614E]/30">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28614E]"></span>On-going
+        </span>
+<span class="text-xs font-mono font-medium text-[#18212C]">30 Dec 2024</span>
 </div>
 </div>
 </div>
-<!-- CARD 4: ON-GOING (Tata Capital Financial Services) -->
-<div class="bg-[#16212E] border border-[#2A3A4C] rounded-xl p-3 shadow-sm flex flex-col gap-2 flex-shrink-0">
+</div>
+<!-- Card 5: Tata Capital Financial Services -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 shadow-sm flex flex-col gap-2 flex-shrink-0">
 <div class="flex items-start justify-between gap-2">
 <div class="flex flex-col">
-<h3 class="text-sm font-semibold text-[#E8EEF5] leading-tight">Tata Capital Financial</h3>
-<span class="text-[10px] text-[#7A8A99] font-mono mt-0.5">INE306N07LG1 • Secured</span>
+<h3 class="text-sm font-semibold text-[#18212C] leading-tight">Tata Capital Financial Services</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE306N07LG1 • Secured</span>
 </div>
-<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1E2C3B] text-[#7A8A99] border border-[#2A3A4C] whitespace-nowrap">
-                      ICRA AAA
-                    </span>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4E9EF] text-[#525F70] border border-[#CFD7E2] whitespace-nowrap">ICRA AAA</span>
 </div>
-<div class="flex items-end justify-between pt-1.5 border-t border-[#2A3A4C]/50">
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
 <div class="flex flex-col">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Invested</span>
-<span class="text-xs font-semibold text-[#E8EEF5] font-mono">₹ 5,00,000</span>
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#18212C] font-mono">₹ 5,00,000</span>
 </div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Next Payout</span>
 <div class="flex items-center gap-1.5">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Next:</span>
-<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#166534]/30 text-[#4ADE80] flex items-center gap-1 border border-[#166534]/50">
-<span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></span>
-                        On-going
-                      </span>
-<span class="text-xs font-mono font-medium text-[#E8EEF5]">05 Nov 2024</span>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#28614E]/10 text-[#28614E] flex items-center gap-1 border border-[#28614E]/30">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28614E]"></span>On-going
+        </span>
+<span class="text-xs font-mono font-medium text-[#18212C]">05 Nov 2024</span>
 </div>
 </div>
 </div>
-<!-- CARD 5: MATURED LAST (Dimmed / Opacity-60) -->
-<div class="bg-[#16212E]/60 border border-[#2A3A4C]/70 rounded-xl p-3 shadow-sm flex flex-col gap-2 opacity-60 flex-shrink-0">
+</div>
+<!-- Card 6: Nuclear Power Corporation -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 shadow-sm flex flex-col gap-2 flex-shrink-0">
 <div class="flex items-start justify-between gap-2">
 <div class="flex flex-col">
-<h3 class="text-sm font-semibold text-[#E8EEF5] leading-tight">Shree Cement NCD</h3>
-<span class="text-[10px] text-[#7A8A99] font-mono mt-0.5">INE070A07060 • Series I</span>
+<h3 class="text-sm font-semibold text-[#18212C] leading-tight">Nuclear Power Corporation</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE752E08536 • Series XXVIII</span>
 </div>
-<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1E2C3B] text-[#7A8A99] border border-[#2A3A4C] whitespace-nowrap">
-                      CRIL AAA
-                    </span>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4E9EF] text-[#525F70] border border-[#CFD7E2] whitespace-nowrap">CRIL AAA</span>
 </div>
-<div class="flex items-end justify-between pt-1.5 border-t border-[#2A3A4C]/40">
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
 <div class="flex flex-col">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Invested</span>
-<span class="text-xs font-semibold text-[#7A8A99] font-mono">₹ 3,00,000</span>
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#18212C] font-mono">₹ 4,00,000</span>
 </div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Next Payout</span>
 <div class="flex items-center gap-1.5">
-<span class="text-[10px] uppercase font-mono text-[#7A8A99]">Status:</span>
-<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#2A3A4C] text-[#7A8A99] flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-[#7A8A99]"></span>
-                        Matured
-                      </span>
-<span class="text-xs font-mono font-medium text-[#7A8A99]">Settled</span>
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#28614E]/10 text-[#28614E] flex items-center gap-1 border border-[#28614E]/30">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28614E]"></span>On-going
+        </span>
+<span class="text-xs font-mono font-medium text-[#18212C]">22 Feb 2025</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 7: State Bank of India -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 shadow-sm flex flex-col gap-2 flex-shrink-0">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col">
+<h3 class="text-sm font-semibold text-[#18212C] leading-tight">State Bank of India</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE062A08066 • Tier 2 Infra</span>
+</div>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4E9EF] text-[#525F70] border border-[#CFD7E2] whitespace-nowrap">CRIL AA+</span>
+</div>
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#18212C] font-mono">₹ 3,00,000</span>
+</div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Next Payout</span>
+<div class="flex items-center gap-1.5">
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#28614E]/10 text-[#28614E] flex items-center gap-1 border border-[#28614E]/30">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28614E]"></span>On-going
+        </span>
+<span class="text-xs font-mono font-medium text-[#18212C]">12 Mar 2025</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 8: Shree Cement NCD (Settled) -->
+<div class="bg-[#FFFFFF]/70 border border-[#CFD7E2] rounded-xl p-3 shadow-sm flex flex-col gap-2 opacity-65 flex-shrink-0">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col">
+<h3 class="text-sm font-semibold text-[#525F70] leading-tight">Shree Cement NCD</h3>
+<span class="text-[10px] text-[#525F70] font-mono mt-0.5">INE070A07078 • Series I</span>
+</div>
+<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E4E9EF] text-[#525F70] border border-[#CFD7E2] whitespace-nowrap">CRISIL AAA</span>
+</div>
+<div class="flex items-end justify-between pt-1.5 border-t border-[#CFD7E2]/60">
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Invested</span>
+<span class="text-xs font-semibold text-[#525F70] font-mono">₹ 2,00,000</span>
+</div>
+<div class="flex flex-col items-end gap-0.5">
+<span class="text-[10px] uppercase font-mono text-[#525F70]">Last Payout</span>
+<div class="flex items-center gap-1.5">
+<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#E4E9EF] text-[#525F70] flex items-center gap-1 border border-[#CFD7E2]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#525F70]"></span>Settled
+        </span>
+<span class="text-xs font-mono font-medium text-[#525F70]">15 Aug 2024</span>
 </div>
 </div>
 </div>
 </div>
 </div>
-<!-- Floating Action Button (FAB) (Positioned bottom: 88px, right: 16px) -->
-<button class="absolute bottom-[88px] right-4 w-14 h-14 rounded-full bg-[#2456E6] text-white flex items-center justify-center shadow-lg shadow-[#2456E6]/40 hover:bg-[#1a44c2] transition-transform active:scale-95 z-30" title="Add Investment">
+</div>
+<!-- Floating Action Button (FAB) -->
+<button class="absolute bottom-[88px] right-4 w-14 h-14 rounded-full bg-[#28595B] text-white flex items-center justify-center shadow-lg hover:bg-[#1e4547] transition-transform active:scale-95 z-30" title="Add Investment">
 <span class="material-symbols-outlined text-[28px]">add</span>
 </button>
-<!-- Fixed Bottom Navigation Bar (5 Items) -->
-<div class="h-16 bg-[#16212E] border-t border-[#2A3A4C] px-2 flex items-center justify-between flex-shrink-0 z-20">
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<!-- Fixed Bottom Navigation Bar -->
+<div class="h-16 bg-[#FFFFFF] border-t border-[#CFD7E2] px-2 flex items-center justify-between flex-shrink-0 z-20">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">dashboard</span>
 <span class="text-[10px] font-medium leading-none">Dashboard</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#2456E6]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#28595B]">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
 <span class="text-[10px] font-bold leading-none">Portfolio</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">visibility</span>
 <span class="text-[10px] font-medium leading-none">Watchlist</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">track_changes</span>
 <span class="text-[10px] font-medium leading-none">Goals</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">more_horiz</span>
 <span class="text-[10px] font-medium leading-none">More</span>
 </button>
@@ -333,17 +416,17 @@ On-going
 <!-- Column Label / Header -->
 <div class="w-[412px] flex items-center justify-between mb-3 px-1">
 <div class="flex items-center gap-2">
-<span class="text-xs font-bold tracking-widest text-[#2456E6] uppercase font-mono">02 — PAYOUT DETAILS</span>
-<span class="text-xs text-[#7A8A99]">/ Timeline Engine</span>
+<span class="text-xs font-bold tracking-widest text-[#28595B] uppercase font-mono">02 — PAYOUT DETAILS</span>
+<span class="text-xs text-[#525F70]">/ Timeline Engine</span>
 </div>
-<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#16212E] border border-[#2A3A4C] text-[#E8EEF5]">
+<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#E4E9EF] border border-[#CFD7E2] text-[#18212C]">
               Cashflow Matrix
             </span>
 </div>
 <!-- Phone Frame 2 -->
-<div class="relative w-[412px] h-[860px] bg-[#0E1724] border-2 border-[#2A3A4C] rounded-[32px] shadow-2xl overflow-hidden flex flex-col select-none">
-<!-- Status Bar Simulator (Decorative Hardware Area) -->
-<div class="w-full h-7 bg-[#16212E] px-5 flex items-center justify-between text-[11px] text-[#7A8A99] font-medium border-b border-[#2A3A4C]/40 flex-shrink-0">
+<div class="relative w-[412px] h-[860px] bg-[#FFFFFF] border-2 border-[#CFD7E2] rounded-[32px] shadow-xl overflow-hidden flex flex-col select-none">
+<!-- Status Bar Simulator -->
+<div class="w-full h-7 bg-[#FFFFFF] px-5 flex items-center justify-between text-[11px] text-[#525F70] font-medium border-b border-[#CFD7E2]/60 flex-shrink-0">
 <span>09:41</span>
 <div class="flex items-center gap-1.5">
 <span class="material-symbols-outlined text-[13px]">network_cell</span>
@@ -351,339 +434,333 @@ On-going
 <span class="material-symbols-outlined text-[13px]">battery_full</span>
 </div>
 </div>
-<!-- 56px Top App Bar (Locked Mobile Chrome) -->
-<div class="h-14 bg-[#16212E] px-4 flex items-center justify-between border-b border-[#2A3A4C] flex-shrink-0 z-20">
-<span class="text-[16px] font-bold text-[#E8EEF5] tracking-tight">DK Bond Tracker</span>
+<!-- 56px Top App Bar -->
+<div class="h-14 bg-[#FFFFFF] px-4 flex items-center justify-between border-b border-[#CFD7E2] flex-shrink-0 z-20">
+<span class="text-[16px] font-bold text-[#18212C] tracking-tight">DK Bond Tracker</span>
 <div class="flex items-center gap-2">
-<!-- 1. Sync Icon -->
-<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] transition-colors" title="Sync Ledger">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] transition-colors" title="Sync Ledger">
 <span class="material-symbols-outlined text-[19px]">sync</span>
 </button>
-<!-- 2. Notification Bell with Unread Badge -->
-<button class="relative w-8 h-8 rounded-full flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] transition-colors" title="Notifications">
+<button class="relative w-8 h-8 rounded-full flex items-center justify-center text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] transition-colors" title="Notifications">
 <span class="material-symbols-outlined text-[19px]">notifications</span>
-<span class="absolute top-1 right-1 w-3.5 h-3.5 bg-[#FF8A80] text-[#0D1520] text-[9px] font-bold rounded-full flex items-center justify-center leading-none">2</span>
+<span class="absolute top-1 right-1 w-3.5 h-3.5 bg-[#9C3B44] text-[#FFFFFF] text-[9px] font-bold rounded-full flex items-center justify-center leading-none">2</span>
 </button>
-<!-- 3. User Avatar DK -->
-<div class="w-8 h-8 rounded-full bg-[#1E2C3B] border border-[#2A3A4C] flex items-center justify-center ml-0.5">
-<span class="text-[11px] font-bold text-[#E8EEF5]">DK</span>
+<div class="w-8 h-8 rounded-full bg-[#E4E9EF] border border-[#CFD7E2] flex items-center justify-center ml-0.5">
+<span class="text-[11px] font-bold text-[#18212C]">DK</span>
 </div>
 </div>
 </div>
 <!-- Sticky Section Tabs Bar (Payout Details is ACTIVE) -->
-<div class="bg-[#16212E] px-4 py-2 border-b border-[#2A3A4C] flex gap-2 flex-shrink-0 z-10">
-<button class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] flex items-center justify-center transition-colors">
+<div class="bg-[#FFFFFF] px-4 py-2 border-b border-[#CFD7E2] flex gap-2 flex-shrink-0 z-10">
+<button class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] flex items-center justify-center transition-colors">
 <span>Holdings</span>
-<span class="ml-1 text-[11px] text-[#7A8A99]">14</span>
+<span class="ml-1 text-[11px] text-[#525F70]">14</span>
 </button>
-<button class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#2456E6] text-white flex items-center justify-center gap-1.5 shadow-sm">
+<button class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#28595B] text-white flex items-center justify-center gap-1.5 shadow-sm">
 <span>Payout Details</span>
 </button>
 </div>
 <!-- Phone 2 Matrix Content Area -->
-<div class="flex-1 overflow-y-auto flex flex-col pt-3 pb-24 scrollbar-none">
-<!-- Compact Matrix Header with standard inset padding -->
+<div class="flex-1 overflow-y-auto flex flex-col pt-3 pb-24 scrollbar-none bg-[#EFF2F5]/30">
+<!-- Compact Matrix Header -->
 <div class="flex items-center justify-between mb-2.5 px-4 flex-shrink-0">
 <div class="flex items-center gap-2">
-<h2 class="text-xs font-bold uppercase tracking-wider text-[#E8EEF5]">Cashflow Matrix</h2>
-<span class="px-1.5 py-0.5 rounded bg-[#16212E] border border-[#2A3A4C] text-[10px] text-[#7A8A99] font-mono">10 Instruments</span>
+<h2 class="text-xs font-bold uppercase tracking-wider text-[#18212C]">Cashflow Matrix</h2>
+<span class="px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[10px] text-[#525F70] font-mono shadow-sm">10 Instruments</span>
 </div>
-<div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#2456E6]/15 border border-[#2456E6]/40 text-[#E8EEF5] text-[11px] font-mono">
-<span class="w-1.5 h-1.5 rounded-full bg-[#2456E6]"></span>
+<div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#28595B]/10 border border-[#28595B]/30 text-[#28595B] text-[11px] font-mono font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28595B]"></span>
 <span>CY 2026</span>
 </div>
 </div>
-<!-- Full-Bleed Edge-to-Edge Matrix Container flush to phone edges -->
-<div class="w-full border-t border-b border-[#2A3A4C] bg-[#16212E] overflow-x-auto relative scrollbar-none flex-shrink-0 shadow-sm">
+<!-- Full-Bleed Edge-to-Edge Matrix Container -->
+<div class="w-full border-t border-b border-[#CFD7E2] bg-[#FFFFFF] overflow-x-auto relative scrollbar-none flex-shrink-0 shadow-sm">
 <table class="w-full min-w-[500px] border-collapse text-left font-mono text-xs">
-<!-- Sticky Header Row -->
 <thead>
-<tr class="bg-[#1E2C3B] text-[11px] border-b border-[#2A3A4C] text-[#7A8A99]">
-<!-- Frozen / Sticky Issuer Column pinned to left -->
-<th class="p-2.5 font-semibold sticky left-0 bg-[#1E2C3B] z-20 w-[156px] min-w-[156px] max-w-[156px] border-r border-[#2A3A4C] text-[#E8EEF5]">
+<tr class="bg-[#E4E9EF] text-[11px] border-b border-[#CFD7E2] text-[#525F70]">
+<th class="p-2.5 font-semibold sticky left-0 bg-[#E4E9EF] z-20 w-[156px] min-w-[156px] max-w-[156px] border-r border-[#CFD7E2] text-[#18212C]">
   Issuer / ISIN
 </th>
-<!-- Current Month Highlighted FIRST/LEFT -->
-<th class="p-2.5 font-bold text-center min-w-[110px] bg-[#2456E6]/20 text-[#E8EEF5] border-r border-[#2A3A4C]">
+<th class="p-2.5 font-bold text-center min-w-[110px] bg-[#28595B]/15 text-[#28595B] border-r border-[#CFD7E2]">
 <div class="flex items-center justify-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-[#28614E]"></span>
   Dec 2026
 </div>
 </th>
-<th class="p-2.5 font-medium text-center min-w-[100px] border-r border-[#2A3A4C]">Jan 2027</th>
-<th class="p-2.5 font-medium text-center min-w-[100px] border-r border-[#2A3A4C]">Feb 2027</th>
-<th class="p-2.5 font-medium text-center min-w-[100px]">Mar 2027</th>
+<th class="p-2.5 font-medium text-center min-w-[100px] border-r border-[#CFD7E2] text-[#525F70]">Jan 2027</th>
+<th class="p-2.5 font-medium text-center min-w-[100px] border-r border-[#CFD7E2] text-[#525F70]">Feb 2027</th>
+<th class="p-2.5 font-medium text-center min-w-[100px] text-[#525F70]">Mar 2027</th>
 </tr>
 </thead>
 <tbody>
-<!-- TOP TOTALS ROW: MONTHLY TOTAL INFLOW -->
-<tr class="bg-[#16212E] font-bold text-[#E8EEF5] border-b-2 border-[#2A3A4C]">
-<td class="p-2.5 sticky left-0 bg-[#16212E] border-r border-[#2A3A4C] text-[10px] tracking-tight uppercase font-mono text-[#2456E6] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- TOP TOTALS ROW -->
+<tr class="bg-[#F8FAFC] font-bold text-[#18212C] border-b-2 border-[#CFD7E2]">
+<td class="p-2.5 sticky left-0 bg-[#F8FAFC] border-r border-[#CFD7E2] text-[10px] tracking-tight uppercase font-mono text-[#28595B] z-10 w-[156px] min-w-[156px] max-w-[156px]">
   TOTAL INFLOW
 </td>
-<td class="p-2.5 text-center font-bold text-[#4ADE80] border-r border-[#2A3A4C] bg-[#2456E6]/5">
+<td class="p-2.5 text-center font-bold text-[#28614E] border-r border-[#CFD7E2] bg-[#28595B]/5">
   ₹ 32,850
 </td>
-<td class="p-2.5 text-center font-bold text-[#E8EEF5] border-r border-[#2A3A4C]">
+<td class="p-2.5 text-center font-bold text-[#18212C] border-r border-[#CFD7E2]">
   ₹ 11,437
 </td>
-<td class="p-2.5 text-center font-bold text-[#E8EEF5] border-r border-[#2A3A4C]">
+<td class="p-2.5 text-center font-bold text-[#18212C] border-r border-[#CFD7E2]">
   ₹ 17,700
 </td>
-<td class="p-2.5 text-center font-bold text-[#E8EEF5]">
+<td class="p-2.5 text-center font-bold text-[#18212C]">
   ₹ 42,100
 </td>
 </tr>
-<!-- ROW 1: DANGER FIRST (Edelweiss) -->
-<tr class="border-b border-[#2A3A4C]/60 bg-[#1C1820]/40">
-<td class="p-2.5 sticky left-0 bg-[#1A1A24] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 1: Edelweiss Fin -->
+<tr class="border-b border-[#CFD7E2]/70 bg-[#FFF5F5]/60">
+<td class="p-2.5 sticky left-0 bg-[#FFF5F5] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#E8EEF5] leading-tight">Edelweiss Fin</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE532F07BY2</span>
+<span class="font-bold text-[12px] text-[#18212C] leading-tight">Edelweiss Fin</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE532F07BY2</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#FF8A80]/20 text-[#FF8A80] font-sans font-semibold">Danger</span>
-<span class="text-[9px] text-[#7A8A99] font-mono">A-</span>
+<span class="text-[9px] px-1 rounded bg-[#9C3B44]/15 text-[#9C3B44] font-sans font-semibold">Danger</span>
+<span class="text-[9px] text-[#525F70] font-mono">A-</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C] bg-[#FF8A80]/5">
-<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FF8A80]/20 text-[#FF8A80] border border-[#FF8A80]/40 whitespace-nowrap">
-<span class="w-1 h-1 rounded-full bg-[#FF8A80]"></span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2] bg-[#9C3B44]/5">
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#9C3B44]/15 text-[#9C3B44] border border-[#9C3B44]/30 whitespace-nowrap">
+<span class="w-1 h-1 rounded-full bg-[#9C3B44]"></span>
   Due 15 Dec
 </span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#2456E6]/20 text-[#93B4FF] border border-[#2456E6]/30 whitespace-nowrap">
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#28595B]/10 text-[#28595B] border border-[#28595B]/20 whitespace-nowrap">
   Sched 15 Feb
 </span>
 </td>
 <td class="p-2.5 text-center">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 </tr>
-<!-- ROW 2: MATURING (HDFC Bank) -->
-<tr class="border-b border-[#2A3A4C]/60 bg-[#16212E]">
-<td class="p-2.5 sticky left-0 bg-[#16212E] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 2: HDFC Bank -->
+<tr class="border-b border-[#CFD7E2]/70 bg-[#FFFFFF]">
+<td class="p-2.5 sticky left-0 bg-[#FFFFFF] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#E8EEF5] leading-tight">HDFC Bank</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE040A08419</span>
+<span class="font-bold text-[12px] text-[#18212C] leading-tight">HDFC Bank</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE040A08419</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#F59E0B]/20 text-[#F59E0B] font-sans font-semibold">Maturing</span>
-<span class="text-[9px] text-[#7A8A99] font-mono">AAA</span>
+<span class="text-[9px] px-1 rounded bg-[#8C5409]/15 text-[#8C5409] font-sans font-semibold">Maturing</span>
+<span class="text-[9px] text-[#525F70] font-mono">AAA</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/30 whitespace-nowrap">
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#8C5409]/15 text-[#8C5409] border border-[#8C5409]/30 whitespace-nowrap">
   Due 24 Oct
 </span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 <td class="p-2.5 text-center">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 </tr>
-<!-- ROW 3: WATCH (Piramal Capital) -->
-<tr class="border-b border-[#2A3A4C]/60 bg-[#1C1820]/20">
-<td class="p-2.5 sticky left-0 bg-[#1A1B27] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 3: Piramal Capital -->
+<tr class="border-b border-[#CFD7E2]/70 bg-[#FFFDF5]">
+<td class="p-2.5 sticky left-0 bg-[#FFFDF5] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#E8EEF5] leading-tight">Piramal Capital</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE641A07137</span>
+<span class="font-bold text-[12px] text-[#18212C] leading-tight">Piramal Capital</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE641A07137</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#F59E0B]/20 text-[#F59E0B] font-sans font-semibold">Watch</span>
-<span class="text-[9px] text-[#7A8A99] font-mono">AA</span>
+<span class="text-[9px] px-1 rounded bg-[#8C5409]/15 text-[#8C5409] font-sans font-semibold">Watch</span>
+<span class="text-[9px] text-[#525F70] font-mono">AA</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#FF8A80]/20 text-[#FF8A80] border border-[#FF8A80]/40 whitespace-nowrap">
-<span class="w-1 h-1 rounded-full bg-[#FF8A80]"></span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#9C3B44]/15 text-[#9C3B44] border border-[#9C3B44]/30 whitespace-nowrap">
+<span class="w-1 h-1 rounded-full bg-[#9C3B44]"></span>
   Due 28 Dec
 </span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 <td class="p-2.5 text-center">
-<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#2456E6]/20 text-[#93B4FF] border border-[#2456E6]/30 whitespace-nowrap">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#28595B]/10 text-[#28595B] border border-[#28595B]/20 whitespace-nowrap">
   Sched 28 Mar
 </span>
 </td>
 </tr>
-<!-- ROW 4: ON-GOING (Power Finance) -->
-<tr class="border-b border-[#2A3A4C]/60 hover:bg-[#1E2C3B]/50">
-<td class="p-2.5 sticky left-0 bg-[#16212E] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 4: Power Finance -->
+<tr class="border-b border-[#CFD7E2]/70 hover:bg-[#E4E9EF]/40 bg-[#FFFFFF]">
+<td class="p-2.5 sticky left-0 bg-[#FFFFFF] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#E8EEF5] leading-tight">Power Finance</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE134E07531</span>
+<span class="font-bold text-[12px] text-[#18212C] leading-tight">Power Finance</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE134E07531</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#166534]/30 text-[#4ADE80] font-sans font-semibold">On-going</span>
-<span class="text-[9px] text-[#7A8A99] font-mono">AAA</span>
+<span class="text-[9px] px-1 rounded bg-[#28614E]/15 text-[#28614E] font-sans font-semibold">On-going</span>
+<span class="text-[9px] text-[#525F70] font-mono">AAA</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C] bg-[#166534]/10">
-<div class="inline-flex items-center gap-1 text-[11px] font-bold text-[#4ADE80]">
+<td class="p-2.5 text-center border-r border-[#CFD7E2] bg-[#28614E]/5">
+<div class="inline-flex items-center gap-1 text-[11px] font-bold text-[#28614E]">
 <span class="material-symbols-outlined text-[13px]">check</span>
 <span>₹ 34,250</span>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 <td class="p-2.5 text-center">
-<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#2456E6]/20 text-[#93B4FF] border border-[#2456E6]/30 whitespace-nowrap">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#28595B]/10 text-[#28595B] border border-[#28595B]/20 whitespace-nowrap">
   Sched 15 Mar
 </span>
 </td>
 </tr>
-<!-- ROW 5: ON-GOING (Tata Capital) -->
-<tr class="border-b border-[#2A3A4C]/60 hover:bg-[#1E2C3B]/50">
-<td class="p-2.5 sticky left-0 bg-[#16212E] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 5: Tata Capital (Tap Target) -->
+<tr class="border-b border-[#CFD7E2]/70 hover:bg-[#E4E9EF]/40 bg-[#FFFFFF]">
+<td class="p-2.5 sticky left-0 bg-[#FFFFFF] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#E8EEF5] leading-tight">Tata Capital</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE306N07LG1</span>
+<span class="font-bold text-[12px] text-[#18212C] leading-tight">Tata Capital</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE306N07LG1</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#166534]/30 text-[#4ADE80] font-sans font-semibold">On-going</span>
-<span class="text-[9px] text-[#7A8A99] font-mono">AAA</span>
+<span class="text-[9px] px-1 rounded bg-[#28614E]/15 text-[#28614E] font-sans font-semibold">On-going</span>
+<span class="text-[9px] text-[#525F70] font-mono">AAA</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2456E6] bg-[#2456E6]/15 relative">
-<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2456E6] text-white px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-tight shadow-md flex items-center gap-1 z-30 whitespace-nowrap">
+<td class="p-2.5 text-center border-r border-[#28595B] bg-[#28595B]/10 relative">
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#28595B] text-white px-2 py-0.5 rounded-full text-[9px] font-mono font-bold tracking-tight shadow-sm flex items-center gap-1 z-30 whitespace-nowrap">
 <span class="material-symbols-outlined text-[11px]">touch_app</span>
 <span>TAP CELL → PAYMENT EDIT</span>
 </div>
-<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#2456E6] text-white border border-[#2456E6] shadow-sm whitespace-nowrap">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#28595B] text-white border border-[#28595B] shadow-sm whitespace-nowrap">
 Sched 10 Jan
 </span>
-<div class="mt-1 text-[9px] text-[#93B4FF] font-mono leading-tight flex items-center justify-center gap-0.5">
+<div class="mt-1 text-[9px] text-[#28595B] font-mono leading-tight flex items-center justify-center gap-0.5 font-medium">
 <span class="material-symbols-outlined text-[10px]">splitscreen</span>
 <span>Bottom sheet modal</span>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 <td class="p-2.5 text-center">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 </tr>
-<!-- ROW 6: ON-GOING (L&T Finance) -->
-<tr class="border-b border-[#2A3A4C]/60 hover:bg-[#1E2C3B]/50">
-<td class="p-2.5 sticky left-0 bg-[#16212E] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 6: L&T Finance -->
+<tr class="border-b border-[#CFD7E2]/70 hover:bg-[#E4E9EF]/40 bg-[#FFFFFF]">
+<td class="p-2.5 sticky left-0 bg-[#FFFFFF] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#E8EEF5] leading-tight">L&amp;T Finance</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE498L07BC2</span>
+<span class="font-bold text-[12px] text-[#18212C] leading-tight">L&amp;T Finance</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE498L07BC2</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#166534]/30 text-[#4ADE80] font-sans font-semibold">On-going</span>
-<span class="text-[9px] text-[#7A8A99] font-mono">AAA</span>
+<span class="text-[9px] px-1 rounded bg-[#28614E]/15 text-[#28614E] font-sans font-semibold">On-going</span>
+<span class="text-[9px] text-[#525F70] font-mono">AAA</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#2456E6]/20 text-[#93B4FF] border border-[#2456E6]/30 whitespace-nowrap">
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#28595B]/10 text-[#28595B] border border-[#28595B]/20 whitespace-nowrap">
   Sched 20 Feb
 </span>
 </td>
 <td class="p-2.5 text-center">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 </tr>
-<!-- ROW 7: ON-GOING (Muthoot Finance) -->
-<tr class="border-b border-[#2A3A4C]/60 hover:bg-[#1E2C3B]/50">
-<td class="p-2.5 sticky left-0 bg-[#16212E] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 7: Muthoot Finance -->
+<tr class="border-b border-[#CFD7E2]/70 hover:bg-[#E4E9EF]/40 bg-[#FFFFFF]">
+<td class="p-2.5 sticky left-0 bg-[#FFFFFF] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#E8EEF5] leading-tight">Muthoot Finance</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE414G07CJ9</span>
+<span class="font-bold text-[12px] text-[#18212C] leading-tight">Muthoot Finance</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE414G07CJ9</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#166534]/30 text-[#4ADE80] font-sans font-semibold">On-going</span>
-<span class="text-[9px] text-[#7A8A99] font-mono">AA+</span>
+<span class="text-[9px] px-1 rounded bg-[#28614E]/15 text-[#28614E] font-sans font-semibold">On-going</span>
+<span class="text-[9px] text-[#525F70] font-mono">AA+</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C] bg-[#166534]/10">
-<div class="inline-flex items-center gap-1 text-[11px] font-bold text-[#4ADE80]">
+<td class="p-2.5 text-center border-r border-[#CFD7E2] bg-[#28614E]/5">
+<div class="inline-flex items-center gap-1 text-[11px] font-bold text-[#28614E]">
 <span class="material-symbols-outlined text-[13px]">check</span>
 <span>₹ 31,000</span>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C]">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<td class="p-2.5 text-center border-r border-[#CFD7E2]">
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 <td class="p-2.5 text-center">
-<span class="text-[11px] text-[#7A8A99]">—</span>
+<span class="text-[11px] text-[#525F70]">—</span>
 </td>
 </tr>
-<!-- ROW 8: MATURED (Shree Cement) -->
-<tr class="opacity-50 bg-[#131B24]">
-<td class="p-2.5 sticky left-0 bg-[#131B24] border-r border-[#2A3A4C] z-10 w-[156px] min-w-[156px] max-w-[156px]">
+<!-- ROW 8: Shree Cement -->
+<tr class="opacity-60 bg-[#F8FAFC]">
+<td class="p-2.5 sticky left-0 bg-[#F8FAFC] border-r border-[#CFD7E2] z-10 w-[156px] min-w-[156px] max-w-[156px]">
 <div class="flex flex-col gap-0.5">
-<span class="font-bold text-[12px] text-[#7A8A99] leading-tight">Shree Cement</span>
-<span class="font-mono text-[10px] text-[#7A8A99] tracking-tight select-all">INE070A07060</span>
+<span class="font-bold text-[12px] text-[#525F70] leading-tight">Shree Cement</span>
+<span class="font-mono text-[10px] text-[#525F70] tracking-tight select-all">INE070A07060</span>
 <div class="flex items-center gap-1 mt-0.5">
-<span class="text-[9px] px-1 rounded bg-[#2A3A4C] text-[#7A8A99] font-sans font-semibold">Matured</span>
+<span class="text-[9px] px-1 rounded bg-[#E4E9EF] text-[#525F70] font-sans font-semibold">Matured</span>
 </div>
 </div>
 </td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C] text-[10px] text-[#7A8A99]">Settled</td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C] text-[10px] text-[#7A8A99]">—</td>
-<td class="p-2.5 text-center border-r border-[#2A3A4C] text-[10px] text-[#7A8A99]">—</td>
-<td class="p-2.5 text-center text-[10px] text-[#7A8A99]">—</td>
+<td class="p-2.5 text-center border-r border-[#CFD7E2] text-[10px] text-[#525F70]">Settled</td>
+<td class="p-2.5 text-center border-r border-[#CFD7E2] text-[10px] text-[#525F70]">—</td>
+<td class="p-2.5 text-center border-r border-[#CFD7E2] text-[10px] text-[#525F70]">—</td>
+<td class="p-2.5 text-center text-[10px] text-[#525F70]">—</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<!-- Floating Action Button (FAB) (Positioned bottom: 88px, right: 16px) -->
-<button class="absolute bottom-[88px] right-4 w-14 h-14 rounded-full bg-[#2456E6] text-white flex items-center justify-center shadow-lg shadow-[#2456E6]/40 hover:bg-[#1a44c2] transition-transform active:scale-95 z-30" title="Add Investment">
+<!-- Floating Action Button (FAB) -->
+<button class="absolute bottom-[88px] right-4 w-14 h-14 rounded-full bg-[#28595B] text-white flex items-center justify-center shadow-lg hover:bg-[#1e4547] transition-transform active:scale-95 z-30" title="Add Investment">
 <span class="material-symbols-outlined text-[28px]">add</span>
 </button>
-<!-- Fixed Bottom Navigation Bar (5 Items) -->
-<div class="h-16 bg-[#16212E] border-t border-[#2A3A4C] px-2 flex items-center justify-between flex-shrink-0 z-20">
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<!-- Fixed Bottom Navigation Bar -->
+<div class="h-16 bg-[#FFFFFF] border-t border-[#CFD7E2] px-2 flex items-center justify-between flex-shrink-0 z-20">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">dashboard</span>
 <span class="text-[10px] font-medium leading-none">Dashboard</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#2456E6]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#28595B]">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
 <span class="text-[10px] font-bold leading-none">Portfolio</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">visibility</span>
 <span class="text-[10px] font-medium leading-none">Watchlist</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">track_changes</span>
 <span class="text-[10px] font-medium leading-none">Goals</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">more_horiz</span>
 <span class="text-[10px] font-medium leading-none">More</span>
 </button>
@@ -697,17 +774,17 @@ Sched 10 Jan
 <!-- Column Label / Header -->
 <div class="w-[412px] flex items-center justify-between mb-3 px-1">
 <div class="flex items-center gap-2">
-<span class="text-xs font-bold tracking-widest text-[#2456E6] uppercase font-mono">03 — BOND DETAIL</span>
-<span class="text-xs text-[#7A8A99]">(from Holdings row)</span>
+<span class="text-xs font-bold tracking-widest text-[#28595B] uppercase font-mono">03 — BOND DETAIL</span>
+<span class="text-xs text-[#525F70]">(from Holdings row)</span>
 </div>
-<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#16212E] border border-[#2A3A4C] text-[#E8EEF5]">
+<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#E4E9EF] border border-[#CFD7E2] text-[#18212C]">
   DETAIL
 </span>
 </div>
 <!-- Phone Frame 3 -->
-<div class="relative w-[412px] h-[860px] bg-[#0E1724] border-2 border-[#2A3A4C] rounded-[32px] shadow-2xl overflow-hidden flex flex-col select-none">
+<div class="relative w-[412px] h-[860px] bg-[#FFFFFF] border-2 border-[#CFD7E2] rounded-[32px] shadow-xl overflow-hidden flex flex-col select-none">
 <!-- Status Bar -->
-<div class="w-full h-7 bg-[#16212E] px-5 flex items-center justify-between text-[11px] text-[#7A8A99] font-medium border-b border-[#2A3A4C]/40 flex-shrink-0">
+<div class="w-full h-7 bg-[#FFFFFF] px-5 flex items-center justify-between text-[11px] text-[#525F70] font-medium border-b border-[#CFD7E2]/60 flex-shrink-0">
 <span>09:41</span>
 <div class="flex items-center gap-1.5">
 <span class="material-symbols-outlined text-[13px]">network_cell</span>
@@ -716,172 +793,172 @@ Sched 10 Jan
 </div>
 </div>
 <!-- Top App Bar -->
-<div class="h-14 bg-[#16212E] px-4 flex items-center justify-between border-b border-[#2A3A4C] flex-shrink-0 z-20">
-<span class="text-[16px] font-bold text-[#E8EEF5] tracking-tight">DK Bond Tracker</span>
+<div class="h-14 bg-[#FFFFFF] px-4 flex items-center justify-between border-b border-[#CFD7E2] flex-shrink-0 z-20">
+<span class="text-[16px] font-bold text-[#18212C] tracking-tight">DK Bond Tracker</span>
 <div class="flex items-center gap-2">
-<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] transition-colors" title="Sync Ledger">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] transition-colors" title="Sync Ledger">
 <span class="material-symbols-outlined text-[19px]">sync</span>
 </button>
-<button class="relative w-8 h-8 rounded-full flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5] hover:bg-[#1E2C3B] transition-colors" title="Notifications">
+<button class="relative w-8 h-8 rounded-full flex items-center justify-center text-[#525F70] hover:text-[#18212C] hover:bg-[#E4E9EF] transition-colors" title="Notifications">
 <span class="material-symbols-outlined text-[19px]">notifications</span>
-<span class="absolute top-1 right-1 w-3.5 h-3.5 bg-[#FF8A80] text-[#0D1520] text-[9px] font-bold rounded-full flex items-center justify-center leading-none">2</span>
+<span class="absolute top-1 right-1 w-3.5 h-3.5 bg-[#9C3B44] text-[#FFFFFF] text-[9px] font-bold rounded-full flex items-center justify-center leading-none">2</span>
 </button>
-<div class="w-8 h-8 rounded-full bg-[#1E2C3B] border border-[#2A3A4C] flex items-center justify-center ml-0.5">
-<span class="text-[11px] font-bold text-[#E8EEF5]">DK</span>
+<div class="w-8 h-8 rounded-full bg-[#E4E9EF] border border-[#CFD7E2] flex items-center justify-center ml-0.5">
+<span class="text-[11px] font-bold text-[#18212C]">DK</span>
 </div>
 </div>
 </div>
 <!-- Push-Nav Subheader Bar: Back to Portfolio -->
-<div class="bg-[#16212E] px-4 py-2.5 border-b border-[#2A3A4C] flex items-center justify-between flex-shrink-0 z-10">
-<button class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2456E6] hover:text-[#93B4FF] transition-colors">
+<div class="bg-[#F8FAFC] px-4 py-2.5 border-b border-[#CFD7E2] flex items-center justify-between flex-shrink-0 z-10">
+<button class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#28595B] hover:text-[#1e4547] transition-colors">
 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
 <span>Portfolio</span>
 </button>
-<span class="text-[10px] font-mono text-[#7A8A99] uppercase tracking-wider">Bond Facts &amp; Ledger</span>
+<span class="text-[10px] font-mono text-[#525F70] uppercase tracking-wider">Bond Facts &amp; Ledger</span>
 </div>
 <!-- Phone 3 Scrollable Content -->
-<div class="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3 pb-24 scrollbar-none"><!-- Issuer Header Card -->
-<div class="bg-[#16212E] border border-[#2A3A4C] rounded-xl p-3 flex flex-col gap-1.5 shadow-sm">
+<div class="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3 pb-24 scrollbar-none bg-[#EFF2F5]/30">
+<!-- Issuer Header Card -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 flex flex-col gap-1.5 shadow-sm">
 <div class="flex items-start justify-between gap-2">
 <div>
-<h2 class="text-sm font-bold text-[#E8EEF5] leading-tight">Tata Capital Financial Services</h2>
-<span class="text-[11px] font-mono text-[#7A8A99]">INE306N07LG1 • Secured NCD</span>
+<h2 class="text-sm font-bold text-[#18212C] leading-tight">Tata Capital Financial Services</h2>
+<span class="text-[11px] font-mono text-[#525F70]">INE306N07LG1 • Secured NCD</span>
 </div>
-<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#166534]/30 text-[#4ADE80] border border-[#166534]/50 flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#28614E]/10 text-[#28614E] border border-[#28614E]/30 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28614E]"></span>
 On-going
 </span>
 </div>
 </div>
 <!-- Invested vs Received Summary Card -->
-<div class="bg-[#16212E] border border-[#2A3A4C] rounded-xl p-3 flex flex-col gap-2.5 shadow-sm">
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 flex flex-col gap-2.5 shadow-sm">
 <div class="flex items-center justify-between">
-<span class="text-[10px] font-mono text-[#7A8A99] uppercase">Returns Overview</span>
-<span class="px-1.5 py-0.5 rounded bg-[#2456E6]/15 text-[#93B4FF] border border-[#2456E6]/30 font-mono text-[10px] font-bold">XIRR 9.15%</span>
+<span class="text-[10px] font-mono text-[#525F70] uppercase font-semibold">Returns Overview</span>
+<span class="px-1.5 py-0.5 rounded bg-[#28595B]/10 text-[#28595B] border border-[#28595B]/30 font-mono text-[10px] font-bold">XIRR 9.15%</span>
 </div>
 <div class="grid grid-cols-2 gap-2 text-xs font-mono">
 <div>
-<span class="text-[10px] text-[#7A8A99] block">Invested</span>
-<span class="text-[#E8EEF5] font-semibold text-[13px]">₹ 5,00,000</span>
+<span class="text-[10px] text-[#525F70] block">Invested</span>
+<span class="text-[#18212C] font-semibold text-[13px]">₹ 5,00,000</span>
 </div>
 <div>
-<span class="text-[10px] text-[#7A8A99] block">Received</span>
-<span class="text-[#4ADE80] font-semibold text-[13px]">₹ 1,42,000</span>
+<span class="text-[10px] text-[#525F70] block">Received</span>
+<span class="text-[#28614E] font-semibold text-[13px]">₹ 1,42,000</span>
 </div>
 </div>
-<div class="w-full bg-[#1E2C3B] h-1.5 rounded-full overflow-hidden flex">
-<div class="bg-[#4ADE80] h-full w-[28.5%]"></div>
+<div class="w-full bg-[#E4E9EF] h-1.5 rounded-full overflow-hidden flex">
+<div class="bg-[#28614E] h-full w-[28.5%]"></div>
 </div>
-<div class="flex justify-between text-[10px] font-mono text-[#7A8A99]">
+<div class="flex justify-between text-[10px] font-mono text-[#525F70]">
 <span>28.5% returned</span>
 <span>Remaining: ₹ 3,58,000</span>
 </div>
 </div>
-<!-- ALERT CARD MOVED TO TOP: Rating Mismatch (directly under returns overview, above instrument facts) -->
-<div class="p-2.5 rounded-lg bg-[#16212E] border border-[#2A3A4C] flex items-start gap-2 text-xs shadow-sm">
-<span class="material-symbols-outlined text-[16px] text-[#4ADE80] flex-shrink-0 mt-0.5">verified</span>
+<!-- Rating Mismatch Card -->
+<div class="p-2.5 rounded-lg bg-[#FFFFFF] border border-[#CFD7E2] flex items-start gap-2 text-xs shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-[#28614E] flex-shrink-0 mt-0.5">verified</span>
 <div class="flex flex-col">
 <div class="flex items-center justify-between">
-<span class="font-semibold text-[#E8EEF5] text-[11px]">Rating Mismatch: None</span>
-<span class="text-[9px] px-1.5 py-0.2 rounded bg-[#166534]/30 text-[#4ADE80] font-mono">Audit Pass</span>
+<span class="font-semibold text-[#18212C] text-[11px]">Rating Mismatch: None</span>
+<span class="text-[9px] px-1.5 py-0.2 rounded bg-[#28614E]/10 text-[#28614E] font-mono font-medium ml-2">Audit Pass</span>
 </div>
-<span class="text-[10px] text-[#7A8A99] mt-0.5">CRISIL AAA match confirmed across NSDL &amp; CDSL.</span>
+<span class="text-[10px] text-[#525F70] mt-0.5">CRISIL AAA match confirmed across NSDL &amp; CDSL.</span>
 </div>
 </div>
 <!-- Instrument Facts Grid -->
-<div class="bg-[#16212E] border border-[#2A3A4C] rounded-xl p-3 flex flex-col gap-2 shadow-sm">
-<span class="text-[10px] font-mono text-[#7A8A99] uppercase font-bold tracking-wider">Instrument Facts</span>
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 flex flex-col gap-2 shadow-sm">
+<span class="text-[10px] font-mono text-[#525F70] uppercase font-bold tracking-wider">Instrument Facts</span>
 <div class="grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs">
-<div class="flex justify-between border-b border-[#2A3A4C]/40 pb-1">
-<span class="text-[#7A8A99] text-[11px]">Issuer Type</span>
-<span class="font-mono font-medium text-[#E8EEF5] text-[11px]">NBFC</span>
+<div class="flex justify-between border-b border-[#CFD7E2]/60 pb-1">
+<span class="text-[#525F70] text-[11px]">Issuer Type</span>
+<span class="font-mono font-medium text-[#18212C] text-[11px]">NBFC</span>
 </div>
-<div class="flex justify-between border-b border-[#2A3A4C]/40 pb-1">
-<span class="text-[#7A8A99] text-[11px]">Payout</span>
-<span class="font-mono font-medium text-[#E8EEF5] text-[11px]">Annual</span>
+<div class="flex justify-between border-b border-[#CFD7E2]/60 pb-1">
+<span class="text-[#525F70] text-[11px]">Payout</span>
+<span class="font-mono font-medium text-[#18212C] text-[11px]">Annual</span>
 </div>
-<div class="flex justify-between border-b border-[#2A3A4C]/40 pb-1">
-<span class="text-[#7A8A99] text-[11px]">Credit Day</span>
-<span class="font-mono font-medium text-[#E8EEF5] text-[11px]">18th</span>
+<div class="flex justify-between border-b border-[#CFD7E2]/60 pb-1">
+<span class="text-[#525F70] text-[11px]">Credit Day</span>
+<span class="font-mono font-medium text-[#18212C] text-[11px]">18th</span>
 </div>
-<div class="flex justify-between border-b border-[#2A3A4C]/40 pb-1">
-<span class="text-[#7A8A99] text-[11px]">Listed</span>
-<span class="font-mono font-medium text-[#E8EEF5] text-[11px]">NSE / BSE</span>
+<div class="flex justify-between border-b border-[#CFD7E2]/60 pb-1">
+<span class="text-[#525F70] text-[11px]">Listed</span>
+<span class="font-mono font-medium text-[#18212C] text-[11px]">NSE / BSE</span>
 </div>
 <div class="col-span-2 flex justify-between pt-0.5">
-<span class="text-[#7A8A99] text-[11px]">Maturity Date</span>
-<span class="font-mono font-semibold text-[#E8EEF5] text-[11px]">18 Jan 2029</span>
+<span class="text-[#525F70] text-[11px]">Maturity Date</span>
+<span class="font-mono font-semibold text-[#18212C] text-[11px]">18 Jan 2029</span>
 </div>
 </div>
 </div>
 <!-- Refresh Depository Feeds Action Button -->
-<button class="w-full py-2 rounded-lg bg-[#16212E] border border-[#2A3A4C] hover:bg-[#1E2C3B] text-xs font-semibold text-[#E8EEF5] flex items-center justify-center gap-1.5 transition-colors shadow-sm">
-<span class="material-symbols-outlined text-[15px] text-[#2456E6]">refresh</span>
+<button class="w-full py-2 rounded-lg bg-[#FFFFFF] border border-[#CFD7E2] hover:bg-[#F8FAFC] text-xs font-semibold text-[#18212C] flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-[#28595B]">refresh</span>
 <span>Refresh Depository Feeds</span>
 </button>
-<!-- Payments Mini-Ledger (CURRENT FIRST, OLD LAST) -->
-<div class="bg-[#16212E] border border-[#2A3A4C] rounded-xl p-3 flex flex-col gap-2 shadow-sm">
+<!-- Payments Mini-Ledger -->
+<div class="bg-[#FFFFFF] border border-[#CFD7E2] rounded-xl p-3 flex flex-col gap-2 shadow-sm">
 <div class="flex items-baseline justify-between">
-<span class="text-[10px] font-mono text-[#7A8A99] uppercase font-bold tracking-wider">Payments Mini-Ledger</span>
-<span class="text-[9px] font-mono text-[#93B4FF] bg-[#2456E6]/10 px-1.5 py-0.5 rounded border border-[#2456E6]/20">scheduled first, current next, old last</span>
+<span class="text-[10px] font-mono text-[#525F70] uppercase font-bold tracking-wider">Payments Mini-Ledger</span>
+<span class="text-[9px] font-mono text-[#28595B] bg-[#28595B]/10 px-1.5 py-0.5 rounded border border-[#28595B]/20">scheduled first, current next, old last</span>
 </div>
 <div class="flex flex-col gap-1.5">
-<!-- 1. Scheduled / Future (Top): 15 Jan 2027 -->
-<div class="flex items-center justify-between p-2 rounded bg-[#1E2C3B]/60 text-xs border border-[#2456E6]/30">
+<!-- 1. Scheduled / Future -->
+<div class="flex items-center justify-between p-2 rounded bg-[#F8FAFC] text-xs border border-[#28595B]/30">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[#93B4FF] text-[15px]">schedule</span>
-<span class="font-mono text-[#E8EEF5] text-[11px] font-semibold">15 Jan 2027</span>
-<span class="px-1 rounded bg-[#2456E6]/20 text-[#93B4FF] text-[9px] font-mono uppercase">Scheduled</span>
+<span class="material-symbols-outlined text-[#28595B] text-[15px]">schedule</span>
+<span class="font-mono text-[#18212C] text-[11px] font-semibold">15 Jan 2027</span>
+<span class="px-1 rounded bg-[#28595B]/15 text-[#28595B] text-[9px] font-mono uppercase font-semibold">Scheduled</span>
 </div>
-<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#2456E6]/20 text-[#93B4FF] border border-[#2456E6]/30">Sched ₹ 23,125</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-[#28595B]/10 text-[#28595B] border border-[#28595B]/20">Sched ₹ 23,125</span>
 </div>
-<!-- 2. Current Month (Middle): 15 Nov 2026 -->
-<div class="flex items-center justify-between p-2 rounded bg-[#1E2C3B]/60 text-xs border border-[#2456E6]/40 relative overflow-hidden">
+<!-- 2. Current Month -->
+<div class="flex items-center justify-between p-2 rounded bg-[#F8FAFC] text-xs border border-[#28614E]/40 relative overflow-hidden">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[#4ADE80] text-[15px]">check_circle</span>
-<span class="font-mono text-[#E8EEF5] text-[11px] font-semibold">15 Nov 2026</span>
-<span class="px-1 rounded bg-[#2456E6]/20 text-[#93B4FF] text-[9px] font-mono uppercase">Current</span>
+<span class="material-symbols-outlined text-[#28614E] text-[15px]">check_circle</span>
+<span class="font-mono text-[#18212C] text-[11px] font-semibold">15 Nov 2026</span>
+<span class="px-1 rounded bg-[#28595B]/15 text-[#28595B] text-[9px] font-mono uppercase font-semibold">Current</span>
 </div>
-<span class="font-mono font-bold text-[#4ADE80] text-[11px]">Paid ₹ 23,125</span>
+<span class="font-mono font-bold text-[#28614E] text-[11px]">Paid ₹ 23,125</span>
 </div>
-<!-- 3. Old / Past Month (Bottom): 15 Oct 2026 -->
-<div class="flex items-center justify-between p-2 rounded bg-[#1E2C3B]/60 text-xs border border-[#2A3A4C]/50 opacity-70">
+<!-- 3. Old / Past Month -->
+<div class="flex items-center justify-between p-2 rounded bg-[#F8FAFC] text-xs border border-[#CFD7E2] opacity-70">
 <div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[#4ADE80] text-[15px]">check_circle</span>
-<span class="font-mono text-[#7A8A99] text-[11px]">15 Oct 2026</span>
+<span class="material-symbols-outlined text-[#525F70] text-[15px]">check_circle</span>
+<span class="font-mono text-[#525F70] text-[11px]">15 Oct 2026</span>
 </div>
-<span class="font-mono font-medium text-[#7A8A99] text-[11px]">Paid ₹ 23,125</span>
+<span class="font-mono font-medium text-[#525F70] text-[11px]">Paid ₹ 23,125</span>
 </div>
 </div>
 </div>
-<!-- RECORD PREMATURE EXIT PANEL (Replaces Remove Position) -->
 </div>
 <!-- Fixed Bottom Navigation Bar -->
-<div class="h-16 bg-[#16212E] border-t border-[#2A3A4C] px-2 flex items-center justify-between flex-shrink-0 z-20">
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<div class="h-16 bg-[#FFFFFF] border-t border-[#CFD7E2] px-2 flex items-center justify-between flex-shrink-0 z-20">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">dashboard</span>
 <span class="text-[10px] font-medium leading-none">Dashboard</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#2456E6]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#28595B]">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
 <span class="text-[10px] font-bold leading-none">Portfolio</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">visibility</span>
 <span class="text-[10px] font-medium leading-none">Watchlist</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">track_changes</span>
 <span class="text-[10px] font-medium leading-none">Goals</span>
 </button>
-<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#7A8A99]">
+<button class="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#525F70]">
 <span class="material-symbols-outlined text-[20px]">more_horiz</span>
 <span class="text-[10px] font-medium leading-none">More</span>
 </button>
 </div>
 </div>
 <!-- Column Footer Note -->
-<p class="mt-2 text-[11px] text-[#7A8A99] text-center max-w-[380px]">
+<p class="mt-2 text-[11px] text-[#525F70] text-center max-w-[380px]">
   Opened by tapping a Holdings row — Back returns to Portfolio.
 </p>
 </div>
@@ -892,17 +969,17 @@ On-going
 <!-- Column Label / Header -->
 <div class="w-[412px] flex items-center justify-between mb-3 px-1">
 <div class="flex items-center gap-2">
-<span class="text-xs font-bold tracking-widest text-[#2456E6] uppercase font-mono">04 — PAYMENT EDIT</span>
-<span class="text-xs text-[#7A8A99]">(from matrix cell)</span>
+<span class="text-xs font-bold tracking-widest text-[#28595B] uppercase font-mono">04 — PAYMENT EDIT</span>
+<span class="text-xs text-[#525F70]">(from matrix cell)</span>
 </div>
-<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#16212E] border border-[#2A3A4C] text-[#E8EEF5]">
+<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#E4E9EF] border border-[#CFD7E2] text-[#18212C]">
   SHEET
 </span>
 </div>
 <!-- Phone Frame 4 -->
-<div class="relative w-[412px] h-[860px] bg-[#0E1724] border-2 border-[#2A3A4C] rounded-[32px] shadow-2xl overflow-hidden flex flex-col select-none">
+<div class="relative w-[412px] h-[860px] bg-[#FFFFFF] border-2 border-[#CFD7E2] rounded-[32px] shadow-xl overflow-hidden flex flex-col select-none">
 <!-- Status Bar -->
-<div class="w-full h-7 bg-[#16212E] px-5 flex items-center justify-between text-[11px] text-[#7A8A99] font-medium border-b border-[#2A3A4C]/40 flex-shrink-0">
+<div class="w-full h-7 bg-[#FFFFFF] px-5 flex items-center justify-between text-[11px] text-[#525F70] font-medium border-b border-[#CFD7E2]/60 flex-shrink-0">
 <span>09:41</span>
 <div class="flex items-center gap-1.5">
 <span class="material-symbols-outlined text-[13px]">network_cell</span>
@@ -911,56 +988,394 @@ On-going
 </div>
 </div>
 <!-- Top App Bar -->
-<div class="h-14 bg-[#16212E] px-4 flex items-center justify-between border-b border-[#2A3A4C] flex-shrink-0 z-20">
-<span class="text-[16px] font-bold text-[#E8EEF5] tracking-tight">DK Bond Tracker</span>
+<div class="h-14 bg-[#FFFFFF] px-4 flex items-center justify-between border-b border-[#CFD7E2] flex-shrink-0 z-20">
+<span class="text-[16px] font-bold text-[#18212C] tracking-tight">DK Bond Tracker</span>
 <div class="flex items-center gap-2">
-<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#7A8A99] hover:text-[#E8EEF5] transition-colors">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-[#525F70] hover:text-[#18212C] transition-colors">
 <span class="material-symbols-outlined text-[19px]">sync</span>
 </button>
-<div class="w-8 h-8 rounded-full bg-[#1E2C3B] border border-[#2A3A4C] flex items-center justify-center ml-0.5">
-<span class="text-[11px] font-bold text-[#E8EEF5]">DK</span>
+<div class="w-8 h-8 rounded-full bg-[#E4E9EF] border border-[#CFD7E2] flex items-center justify-center ml-0.5">
+<span class="text-[11px] font-bold text-[#18212C]">DK</span>
 </div>
 </div>
 </div>
 <!-- Tabs Bar (dimmed underneath) -->
-<div class="bg-[#16212E] px-4 py-2 border-b border-[#2A3A4C] flex gap-2 flex-shrink-0 z-10 opacity-40">
-<button class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#7A8A99]">Holdings</button>
-<button class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#2456E6] text-white">Payout Details</button>
+<div class="bg-[#FFFFFF] px-4 py-2 border-b border-[#CFD7E2] flex gap-2 flex-shrink-0 z-10 opacity-40">
+<button class="flex-1 py-1.5 rounded-lg text-xs font-medium text-[#525F70]">Holdings</button>
+<button class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#28595B] text-white">Payout Details</button>
 </div>
 <!-- Dimmed Background Matrix Context -->
-<div class="flex-1 p-4 opacity-30 flex flex-col gap-2 overflow-hidden">
-<div class="h-6 bg-[#16212E] rounded w-1/3 mb-2"></div>
-<div class="h-10 bg-[#16212E] rounded border border-[#2A3A4C]"></div>
-<div class="h-10 bg-[#16212E] rounded border border-[#2A3A4C]"></div>
-<div class="h-10 bg-[#16212E] rounded border border-[#2A3A4C]"></div>
-<div class="h-10 bg-[#16212E] rounded border border-[#2A3A4C]"></div>
+<div class="flex-1 p-4 opacity-30 flex flex-col gap-2 overflow-hidden bg-[#EFF2F5]/30">
+<div class="h-6 bg-[#E4E9EF] rounded w-1/3 mb-2"></div>
+<div class="h-10 bg-[#FFFFFF] rounded border border-[#CFD7E2]"></div>
+<div class="h-10 bg-[#FFFFFF] rounded border border-[#CFD7E2]"></div>
+<div class="h-10 bg-[#FFFFFF] rounded border border-[#CFD7E2]"></div>
+<div class="h-10 bg-[#FFFFFF] rounded border border-[#CFD7E2]"></div>
 </div>
 <!-- Bottom Sheet Modal Overlay -->
-<div class="absolute inset-0 bg-[#0D1520]/60 z-30 flex flex-col justify-end">
-<div class="flex items-center gap-1.5 text-[11px] text-[#7A8A99] py-1.5 px-4 mb-1"><span class="w-1.5 h-1.5 rounded-full bg-[#2456E6]"></span><span>Cell selected: <strong class="text-white font-medium">Tata Capital · Dec 2026</strong> (from Payout Details)</span></div><div class="bg-[#16212E] border-t-2 border-[#2456E6] rounded-t-[24px] p-4 flex flex-col gap-3 shadow-2xl relative max-h-[86%] overflow-y-auto scrollbar-none"><!-- Drag Handle -->
-<div class="w-10 h-1 bg-[#2A3A4C] rounded-full mx-auto mb-1"></div>
+<div class="absolute inset-0 bg-[#18212C]/40 z-30 flex flex-col justify-end backdrop-blur-[1px]">
+<div class="flex items-center gap-1.5 text-[11px] text-[#FFFFFF] py-1.5 px-4 mb-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#28595B]"></span>
+<span>Cell selected: <strong class="text-white font-medium">Tata Capital · Dec 2026</strong> (from Payout Details)</span>
+</div>
+<div class="bg-[#FFFFFF] border-t-2 border-[#28595B] rounded-t-[24px] p-4 flex flex-col gap-3 shadow-2xl relative max-h-[86%] overflow-y-auto scrollbar-none">
+<!-- Drag Handle -->
+<div class="w-10 h-1 bg-[#CFD7E2] rounded-full mx-auto mb-1"></div>
 <!-- Sheet Header -->
 <div class="flex items-start justify-between gap-2">
 <div>
-<h3 class="text-sm font-bold text-[#E8EEF5] leading-tight">Edit Payment — Tata Capital · Dec 2026</h3>
-<p class="text-[11px] text-[#7A8A99] font-mono mt-0.5">Cycle #4 · Scheduled Gross ₹ 45,750 (Expected Net ₹ 41,175)</p>
+<h3 class="text-sm font-bold text-[#18212C] leading-tight">Edit Payment — Tata Capital · Dec 2026</h3>
+<p class="text-[11px] text-[#525F70] font-mono mt-0.5">Cycle #4 · Scheduled Gross ₹ 45,750 (Expected Net ₹ 41,175)</p>
 </div>
-<button class="w-6 h-6 rounded-full bg-[#1E2C3B] text-[#7A8A99] hover:text-[#E8EEF5] flex items-center justify-center">
+<button class="w-6 h-6 rounded-full bg-[#E4E9EF] text-[#525F70] hover:text-[#18212C] flex items-center justify-center">
 <span class="material-symbols-outlined text-[16px]">close</span>
 </button>
 </div>
 <!-- Form Fields -->
-<div class="flex flex-col gap-2.5 pt-1"><!-- HIDDEN CONTROLS FIRST --><input checked="" class="hidden" id="ty1" name="type" type="radio"/><input class="hidden" id="ty2" name="type" type="radio"/><input class="hidden" id="ty3" name="type" type="radio"/><input class="hidden" id="ty4" name="type" type="radio"/><input class="hidden" id="ty5" name="type" type="radio"/><input class="hidden" id="ty6" name="type" type="radio"/><input checked="" class="hidden" id="tds-on" name="tds" type="radio"/><input class="hidden" id="tds-off" name="tds" type="radio"/><!-- PURE CSS LOGIC --><style>/* Dropdown Summary Label Selection */.sel-1, .sel-2, .sel-3, .sel-4, .sel-5, .sel-6 { display: none; }#ty1:checked ~ * .sel-1 { display: inline; }#ty2:checked ~ * .sel-2 { display: inline; }#ty3:checked ~ * .sel-3 { display: inline; }#ty4:checked ~ * .sel-4 { display: inline; }#ty5:checked ~ * .sel-5 { display: inline; }#ty6:checked ~ * .sel-6 { display: inline; }/* Dropdown Option Highlight */.op-1 .ty-check, .op-2 .ty-check, .op-3 .ty-check, .op-4 .ty-check, .op-5 .ty-check, .op-6 .ty-check { display: none; }#ty1:checked ~ * .op-1, #ty2:checked ~ * .op-2, #ty3:checked ~ * .op-3, #ty4:checked ~ * .op-4, #ty5:checked ~ * .op-5, #ty6:checked ~ * .op-6 { background: rgba(36,86,230,0.15) !important; border-color: #2456E6 !important; color: #E8EEF5 !important; }#ty1:checked ~ * .op-1 .ty-check, #ty2:checked ~ * .op-2 .ty-check, #ty3:checked ~ * .op-3 .ty-check, #ty4:checked ~ * .op-4 .ty-check, #ty5:checked ~ * .op-5 .ty-check, #ty6:checked ~ * .op-6 .ty-check { display: inline-flex !important; }#ty1:checked ~ * .op-1 .ty-dot, #ty2:checked ~ * .op-2 .ty-dot, #ty3:checked ~ * .op-3 .ty-dot, #ty4:checked ~ * .op-4 .ty-dot, #ty5:checked ~ * .op-5 .ty-dot, #ty6:checked ~ * .op-6 .ty-dot { display: none !important; }/* TDS Toggle Pill Switch */.tds-sw-on { display: none; }.tds-sw-off { display: none; }#tds-on:checked ~ * .tds-sw-on { display: flex; }#tds-off:checked ~ * .tds-sw-off { display: flex; }/* Dynamic Equation Breakdown Display */.eq-panel { display: none; }#ty1:checked ~ * .eq-1 { display: flex; }#ty2:checked ~ * .eq-2 { display: flex; }#ty3:checked ~ * .eq-3 { display: flex; }#ty4:checked ~ * .eq-4 { display: flex; }#ty5:checked ~ * .eq-5 { display: flex; }#ty6:checked ~ * .eq-6 { display: flex; }/* Equation TDS Variants */.var-off { display: none !important; }.var-on { display: flex !important; }#tds-off:checked ~ * .eq-1 .var-on, #tds-off:checked ~ * .eq-3 .var-on, #tds-off:checked ~ * .eq-5 .var-on { display: none !important; }#tds-off:checked ~ * .eq-1 .var-off, #tds-off:checked ~ * .eq-3 .var-off, #tds-off:checked ~ * .eq-5 .var-off { display: flex !important; }/* Section Visibility */.ty-exit { display: none; }#ty6:checked ~ .ty-exit { display: flex !important; }#ty6:checked ~ .ty-shared { display: none !important; }</style><!-- ROW A — AMOUNT + TDS SWITCH --><div class="p-2.5 rounded-lg bg-[#0E1724] border border-[#2A3A4C] flex flex-col gap-1.5"><div class="flex items-start justify-between gap-3"><div class="flex-1 flex flex-col gap-1"><label class="text-[11px] font-medium text-[#E8EEF5] flex items-center justify-between"><span>Amount you see in bank *</span><span class="text-[9px] font-mono text-[#93B4FF] uppercase">Auto-matching</span></label><div class="relative flex items-center"><span class="absolute left-3 text-sm font-mono font-bold text-[#93B4FF]">₹</span><input class="w-full bg-[#16212E] border border-[#2456E6]/60 rounded-lg pl-7 pr-3 py-1.5 text-sm font-mono font-bold text-[#E8EEF5] focus:outline-none focus:border-[#2456E6] shadow-inner" type="text" value="41,175"/></div><p class="text-[10px] text-[#7A8A99] font-mono leading-tight mt-0.5">From your bank statement — we'll figure out what it is</p></div><!-- TDS Switch Pill Control --><div class="flex flex-col items-end gap-1 flex-shrink-0 pt-0.5"><span class="text-[10px] font-mono uppercase text-[#7A8A99] font-semibold">TDS</span><!-- Active state: TDS ON (10%) --><label class="tds-sw-on cursor-pointer items-center bg-[#16212E] border border-[#2456E6] rounded-full p-0.5 shadow-sm" for="tds-off" title="Tap to disable TDS"><span class="px-2 py-0.5 rounded-full bg-[#2456E6] text-white text-[10px] font-mono font-bold">10%</span><span class="px-1.5 text-[10px] font-mono text-[#7A8A99]">0%</span></label><!-- Active state: TDS OFF (0%) --><label class="tds-sw-off cursor-pointer items-center bg-[#16212E] border border-[#2A3A4C] rounded-full p-0.5 shadow-sm" for="tds-on" title="Tap to enable 10% TDS"><span class="px-1.5 text-[10px] font-mono text-[#7A8A99]">10%</span><span class="px-2 py-0.5 rounded-full bg-[#2A3A4C] text-[#E8EEF5] text-[10px] font-mono font-bold">0%</span></label><p class="text-[9px] text-[#7A8A99] font-mono leading-tight text-right">Enable = TDS calc<br/>Disable = zero</p></div></div></div><!-- ROW B — PAYMENT TYPE DROPDOWN --><div class="flex flex-col gap-1"><div class="flex items-center justify-between px-1"><span class="text-[10px] font-mono uppercase tracking-wider text-[#7A8A99] font-semibold">Payment type</span><span class="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-[#166534]/30 text-[#4ADE80] border border-[#166534]/50">Matched from amount</span></div><details class="group relative"><summary class="flex items-center justify-between bg-[#0E1724] border border-[#2A3A4C] hover:border-[#2456E6]/60 rounded-lg px-3 py-2 cursor-pointer text-xs text-[#E8EEF5] list-none"><div class="font-medium"><span class="sel-1">Interest after TDS</span><span class="sel-2">Gross interest</span><span class="sel-3">Interest + Principal</span><span class="sel-4">Principal only</span><span class="sel-5">Maturity redemption</span><span class="sel-6">Early exit</span></div><span class="material-symbols-outlined text-[16px] text-[#7A8A99] group-open:rotate-180 transition-transform">expand_more</span></summary><div class="mt-1.5 bg-[#0E1724] border border-[#2A3A4C] rounded-lg p-1.5 flex flex-col gap-1 shadow-xl z-20"><label class="op-1 flex items-center justify-between p-2 rounded-md bg-[#16212E] border border-[#2A3A4C]/60 hover:border-[#2456E6]/40 cursor-pointer transition-colors text-xs" for="ty1"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full border border-[#2A3A4C] bg-[#1E2C3B] ty-dot flex-shrink-0"></span><span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#2456E6] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span><span class="font-medium">Interest after TDS</span></div><span class="font-mono text-[11px] text-[#7A8A99]">₹ 41,175</span></label><label class="op-2 flex items-center justify-between p-2 rounded-md bg-[#16212E] border border-[#2A3A4C]/60 hover:border-[#2456E6]/40 cursor-pointer transition-colors text-xs" for="ty2"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full border border-[#2A3A4C] bg-[#1E2C3B] ty-dot flex-shrink-0"></span><span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#2456E6] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span><span class="font-medium">Gross interest</span></div><span class="font-mono text-[11px] text-[#7A8A99]">₹ 45,750</span></label><label class="op-3 flex items-center justify-between p-2 rounded-md bg-[#16212E] border border-[#2A3A4C]/60 hover:border-[#2456E6]/40 cursor-pointer transition-colors text-xs" for="ty3"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full border border-[#2A3A4C] bg-[#1E2C3B] ty-dot flex-shrink-0"></span><span class="ty-check items-center justify-center w-3.5 h-3.5 rounded-full bg-[#2456E6] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span><span class="font-medium">Interest + Principal</span></div><span class="font-mono text-[11px] text-[#7A8A99]">₹ 5,41,175</span></label><label class="op-4 flex items-center justify-between p-2 rounded-md bg-[#16212E] border border-[#2A3A4C]/60 hover:border-[#2456E6]/40 cursor-pointer transition-colors text-xs" for="ty4"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full border border-[#2A3A4C] bg-[#1E2C3B] ty-dot flex-shrink-0"></span><span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#2456E6] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span><span class="font-medium">Principal only</span></div><span class="font-mono text-[11px] text-[#7A8A99]">₹ 5,00,000</span></label><label class="op-5 flex items-center justify-between p-2 rounded-md bg-[#16212E] border border-[#2A3A4C]/60 hover:border-[#2456E6]/40 cursor-pointer transition-colors text-xs" for="ty5"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full border border-[#2A3A4C] bg-[#1E2C3B] ty-dot flex-shrink-0"></span><span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#2456E6] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span><span class="font-medium">Maturity redemption</span></div><span class="font-mono text-[11px] text-[#7A8A99]">₹ 5,41,175</span></label><label class="op-6 flex items-center justify-between p-2 rounded-md bg-[#16212E] border border-[#2A3A4C]/60 hover:border-[#2456E6]/40 cursor-pointer transition-colors text-xs" for="ty6"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full border border-[#2A3A4C] bg-[#1E2C3B] ty-dot flex-shrink-0"></span><span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#2456E6] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span><span class="font-medium">Early exit</span></div><span class="font-mono text-[11px] text-[#7A8A99]">—</span></label></div></details><p class="text-[10px] text-[#7A8A99] font-mono leading-tight px-1">Auto-matched from your amount — open to change.</p></div><!-- ROW C — DYNAMIC EQUATION BREAKDOWN --><div class="eq p-2.5 rounded-lg bg-[#0E1724] border border-[#2A3A4C] flex flex-col gap-1.5 shadow-sm"><div class="text-[10px] font-mono uppercase text-[#7A8A99] font-semibold flex items-center justify-between"><span>Breakdown Equation</span><span class="text-[#93B4FF] text-[9px]">Reconciled</span></div><!-- eq-1 --><div class="eq-panel eq-1 flex-col gap-1.5"><div class="var-on flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5"><div class="flex-1 p-1.5 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[9px] text-[#7A8A99] block">INTEREST</span><span class="text-[#E8EEF5] font-semibold">₹41,175</span></div><span class="text-[#7A8A99] font-bold">+</span><div class="flex-1 p-1.5 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[9px] text-[#FF8A80] block">TDS (10%)</span><span class="text-[#FF8A80] font-semibold">₹4,575</span></div><span class="text-[#7A8A99] font-bold">=</span><div class="flex-1 p-1.5 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center"><span class="text-[9px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹45,750</span></div></div><div class="var-off flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5"><div class="flex-1 p-1.5 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[9px] text-[#7A8A99] block">INTEREST</span><span class="text-[#E8EEF5] font-semibold">₹45,750</span></div><span class="text-[#7A8A99] font-bold">+</span><div class="flex-1 p-1.5 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[9px] text-[#7A8A99] block">TDS</span><span class="text-[#7A8A99] font-semibold">₹0</span></div><span class="text-[#7A8A99] font-bold">=</span><div class="flex-1 p-1.5 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center"><span class="text-[9px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹45,750</span></div></div></div><!-- eq-2 --><div class="eq-panel eq-2 flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5"><div class="flex-1 p-1.5 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[9px] text-[#7A8A99] block">INTEREST</span><span class="text-[#E8EEF5] font-semibold">₹45,750</span></div><span class="text-[#7A8A99] font-bold">+</span><div class="flex-1 p-1.5 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[9px] text-[#7A8A99] block">TDS</span><span class="text-[#7A8A99] font-semibold">₹0</span></div><span class="text-[#7A8A99] font-bold">=</span><div class="flex-1 p-1.5 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center"><span class="text-[9px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹45,750</span></div></div><!-- eq-3 --><div class="eq-panel eq-3 flex-col gap-1.5"><div class="var-on flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5"><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">INT</span><span class="text-[#E8EEF5]">₹41,175</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#FF8A80] block">TDS</span><span class="text-[#FF8A80]">₹4,575</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">PRINCIPAL</span><span class="text-[#E8EEF5]">₹5,00,000</span></div><span class="text-[#7A8A99]">=</span><div class="p-1 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center flex-1"><span class="text-[8px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹5,45,750</span></div></div><div class="var-off flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5"><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">INT</span><span class="text-[#E8EEF5]">₹45,750</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">TDS</span><span class="text-[#7A8A99]">₹0</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">PRINCIPAL</span><span class="text-[#E8EEF5]">₹5,00,000</span></div><span class="text-[#7A8A99]">=</span><div class="p-1 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center flex-1"><span class="text-[8px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹5,45,750</span></div></div></div><!-- eq-4 --><div class="eq-panel eq-4 flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5"><div class="flex-1 p-1.5 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[9px] text-[#7A8A99] block">PRINCIPAL</span><span class="text-[#E8EEF5] font-semibold">₹5,00,000</span></div><span class="text-[#7A8A99] font-bold">=</span><div class="flex-1 p-1.5 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center"><span class="text-[9px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹5,00,000</span></div></div><!-- eq-5 --><div class="eq-panel eq-5 flex-col gap-1.5"><div class="var-on flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5"><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">PRINCIPAL</span><span class="text-[#E8EEF5]">₹5,00,000</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">FINAL INT</span><span class="text-[#E8EEF5]">₹41,175</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#FF8A80] block">TDS</span><span class="text-[#FF8A80]">₹4,575</span></div><span class="text-[#7A8A99]">=</span><div class="p-1 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center flex-1"><span class="text-[8px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹5,45,750</span></div></div><div class="var-off flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5"><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">PRINCIPAL</span><span class="text-[#E8EEF5]">₹5,00,000</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">FINAL INT</span><span class="text-[#E8EEF5]">₹45,750</span></div><span class="text-[#7A8A99]">+</span><div class="p-1 rounded bg-[#16212E] border border-[#2A3A4C] text-center flex-1"><span class="text-[8px] text-[#7A8A99] block">TDS</span><span class="text-[#7A8A99]">₹0</span></div><span class="text-[#7A8A99]">=</span><div class="p-1 rounded bg-[#2456E6]/20 border border-[#2456E6]/40 text-center flex-1"><span class="text-[8px] text-[#93B4FF] block">TOTAL</span><span class="text-white font-bold">₹5,45,750</span></div></div></div><!-- eq-6 --><div class="eq-panel eq-6 p-2 rounded bg-[#16212E] border border-[#2A3A4C] text-center"><span class="text-[11px] font-mono text-[#93B4FF]">Sale proceeds (entered in Exit Details below)</span></div><p class="text-[9px] text-[#7A8A99] font-mono leading-none pt-0.5">TDS applies to interest only — never on principal.</p></div><!-- PRESERVED SECTIONS: TY-EXIT --><div class="ty-exit flex-col gap-2.5 pt-2 border-t border-[#2A3A4C]/60"><div class="flex flex-col gap-1"><label class="text-[11px] font-medium text-[#E8EEF5]">Exit Date *</label><input class="w-full bg-[#16212E] border border-[#2A3A4C] rounded-lg px-3 py-1.5 text-xs font-mono text-[#E8EEF5] focus:outline-none focus:border-[#2456E6]" type="date" value="2026-12-20"/></div><div class="flex flex-col gap-1"><label class="text-[11px] font-medium text-[#E8EEF5]">Liquidation Proceeds *</label><input class="w-full bg-[#16212E] border border-[#2A3A4C] rounded-lg px-3 py-1.5 text-xs font-mono text-[#E8EEF5] focus:outline-none focus:border-[#2456E6]" type="text" value="₹ 5,18,500"/></div><div class="flex flex-col gap-1.5"><label class="text-[11px] font-medium text-[#E8EEF5]">Exit Remarks *</label><div class="flex flex-wrap gap-1.5 text-[10px]"><span class="px-2 py-1 rounded bg-[#2456E6] text-white font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">check</span>Secondary Market Sale</span><span class="px-2 py-1 rounded bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99]">Issuer Call Option</span><span class="px-2 py-1 rounded bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99]">Put Exercised</span><span class="px-2 py-1 rounded bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99]">Other</span></div></div><input class="w-full bg-[#16212E] border border-[#2A3A4C] rounded-lg px-3 py-1.5 text-xs text-[#E8EEF5] placeholder-[#7A8A99] focus:outline-none focus:border-[#2456E6]" placeholder="Exit notes (optional)" type="text"/></div><!-- PRESERVED SECTIONS: TY-SHARED --><div class="ty-shared flex flex-col gap-2.5 pt-2 border-t border-[#2A3A4C]/60"><div class="flex flex-col gap-1"><label class="text-[11px] font-medium text-[#E8EEF5]">Credit Date</label><div class="flex items-center justify-between p-2 rounded-lg bg-[#16212E] border border-[#2A3A4C]"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[15px] text-[#7A8A99]">calendar_today</span><span class="font-mono text-xs text-[#E8EEF5]">18 Dec 2026</span></div><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#2456E6]/20 text-[#93B4FF] border border-[#2456E6]/30 font-mono">Scheduled</span></div></div><div class="flex flex-col gap-1.5"><label class="text-[11px] font-medium text-[#E8EEF5]">Remarks *</label><div class="flex flex-wrap gap-1.5 text-[10px]"><span class="px-2 py-1 rounded bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99]">On time</span><span class="px-2 py-1 rounded bg-[#2456E6] text-white font-medium flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">check</span>Late — bank holiday</span><span class="px-2 py-1 rounded bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99]">Late — other</span><span class="px-2 py-1 rounded bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99]">TDS adjusted</span><span class="px-2 py-1 rounded bg-[#16212E] border border-[#2A3A4C] text-[#7A8A99]">Other</span></div></div><input class="w-full bg-[#16212E] border border-[#2A3A4C] rounded-lg px-3 py-1.5 text-xs text-[#E8EEF5] placeholder-[#7A8A99] focus:outline-none focus:border-[#2456E6]" placeholder="Optional payment note..." type="text"/></div><!-- ACTION BAR --><div class="flex flex-col gap-2 pt-2 border-t border-[#2A3A4C]/60"><div class="flex items-center gap-2"><button class="flex-1 py-2.5 rounded-lg text-xs font-semibold bg-[#2456E6] hover:bg-[#1a44c2] text-white flex items-center justify-center gap-1.5 shadow-md transition-colors"><span>Confirm &amp; Save</span></button><button class="py-2.5 px-4 rounded-lg text-xs font-medium text-[#7A8A99] hover:text-[#E8EEF5] bg-[#16212E] border border-[#2A3A4C] transition-colors"><span>Cancel</span></button></div><p class="text-[10px] text-center text-[#7A8A99] font-mono">Saves your selected type.</p><p class="text-[9px] text-center text-[#93B4FF] font-mono leading-none">On save: matrix cell updates → inflow totals re-derive</p></div></div></div>
+<div class="flex flex-col gap-2.5 pt-1">
+<!-- HIDDEN CONTROLS FIRST -->
+<input checked="" class="hidden" id="ty1" name="type" type="radio"/>
+<input class="hidden" id="ty2" name="type" type="radio"/>
+<input class="hidden" id="ty3" name="type" type="radio"/>
+<input class="hidden" id="ty4" name="type" type="radio"/>
+<input class="hidden" id="ty5" name="type" type="radio"/>
+<input class="hidden" id="ty6" name="type" type="radio"/>
+<input checked="" class="hidden" id="tds-on" name="tds" type="radio"/>
+<input class="hidden" id="tds-off" name="tds" type="radio"/>
+<!-- PURE CSS LOGIC -->
+<style>
+/* Dropdown Summary Label Selection */
+.sel-1, .sel-2, .sel-3, .sel-4, .sel-5, .sel-6 { display: none; }
+#ty1:checked ~ * .sel-1 { display: inline; }
+#ty2:checked ~ * .sel-2 { display: inline; }
+#ty3:checked ~ * .sel-3 { display: inline; }
+#ty4:checked ~ * .sel-4 { display: inline; }
+#ty5:checked ~ * .sel-5 { display: inline; }
+#ty6:checked ~ * .sel-6 { display: inline; }
+
+/* Dropdown Option Highlight */
+.op-1 .ty-check, .op-2 .ty-check, .op-3 .ty-check, .op-4 .ty-check, .op-5 .ty-check, .op-6 .ty-check { display: none; }
+#ty1:checked ~ * .op-1, #ty2:checked ~ * .op-2, #ty3:checked ~ * .op-3, #ty4:checked ~ * .op-4, #ty5:checked ~ * .op-5, #ty6:checked ~ * .op-6 { background: rgba(40,89,91,0.08) !important; border-color: #28595B !important; color: #18212C !important; }
+#ty1:checked ~ * .op-1 .ty-check, #ty2:checked ~ * .op-2 .ty-check, #ty3:checked ~ * .op-3 .ty-check, #ty4:checked ~ * .op-4 .ty-check, #ty5:checked ~ * .op-5 .ty-check, #ty6:checked ~ * .op-6 .ty-check { display: inline-flex !important; }
+#ty1:checked ~ * .op-1 .ty-dot, #ty2:checked ~ * .op-2 .ty-dot, #ty3:checked ~ * .op-3 .ty-dot, #ty4:checked ~ * .op-4 .ty-dot, #ty5:checked ~ * .op-5 .ty-dot, #ty6:checked ~ * .op-6 .ty-dot { display: none !important; }
+
+/* TDS Toggle Pill Switch */
+.tds-sw-on { display: none; }
+.tds-sw-off { display: none; }
+#tds-on:checked ~ * .tds-sw-on { display: flex; }
+#tds-off:checked ~ * .tds-sw-off { display: flex; }
+
+/* Dynamic Equation Breakdown Display */
+.eq-panel { display: none; }
+#ty1:checked ~ * .eq-1 { display: flex; }
+#ty2:checked ~ * .eq-2 { display: flex; }
+#ty3:checked ~ * .eq-3 { display: flex; }
+#ty4:checked ~ * .eq-4 { display: flex; }
+#ty5:checked ~ * .eq-5 { display: flex; }
+#ty6:checked ~ * .eq-6 { display: flex; }
+
+/* Equation TDS Variants */
+.var-off { display: none !important; }
+.var-on { display: flex !important; }
+#tds-off:checked ~ * .eq-1 .var-on, #tds-off:checked ~ * .eq-3 .var-on, #tds-off:checked ~ * .eq-5 .var-on { display: none !important; }
+#tds-off:checked ~ * .eq-1 .var-off, #tds-off:checked ~ * .eq-3 .var-off, #tds-off:checked ~ * .eq-5 .var-off { display: flex !important; }
+
+/* Section Visibility */
+.ty-exit { display: none; }
+#ty6:checked ~ .ty-exit { display: flex !important; }
+#ty6:checked ~ .ty-shared { display: none !important; }
+</style>
+<!-- ROW A — AMOUNT + TDS SWITCH -->
+<div class="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#CFD7E2] flex flex-col gap-1.5">
+<div class="flex items-start justify-between gap-3">
+<div class="flex-1 flex flex-col gap-1">
+<label class="text-[11px] font-medium text-[#18212C] flex items-center justify-between">
+<span>Amount you see in bank *</span>
+<span class="text-[9px] font-mono text-[#28595B] uppercase font-semibold">Auto-matching</span>
+</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 text-sm font-mono font-bold text-[#28595B]">₹</span>
+<input class="w-full bg-[#FFFFFF] border border-[#28595B]/60 rounded-lg pl-7 pr-3 py-1.5 text-sm font-mono font-bold text-[#18212C] focus:outline-none focus:border-[#28595B] shadow-inner" type="text" value="41,175"/>
+</div>
+<p class="text-[10px] text-[#525F70] font-mono leading-tight mt-0.5">From your bank statement — we'll figure out what it is</p>
+</div>
+<!-- TDS Switch Pill Control -->
+<div class="flex flex-col items-end gap-1 flex-shrink-0 pt-0.5">
+<span class="text-[10px] font-mono uppercase text-[#525F70] font-semibold">TDS</span>
+<!-- Active state: TDS ON (10%) -->
+<label class="tds-sw-on cursor-pointer items-center bg-[#FFFFFF] border border-[#28595B] rounded-full p-0.5 shadow-sm" for="tds-off" title="Tap to disable TDS">
+<span class="px-2 py-0.5 rounded-full bg-[#28595B] text-white text-[10px] font-mono font-bold">10%</span>
+<span class="px-1.5 text-[10px] font-mono text-[#525F70]">0%</span>
+</label>
+<!-- Active state: TDS OFF (0%) -->
+<label class="tds-sw-off cursor-pointer items-center bg-[#FFFFFF] border border-[#CFD7E2] rounded-full p-0.5 shadow-sm" for="tds-on" title="Tap to enable 10% TDS">
+<span class="px-1.5 text-[10px] font-mono text-[#525F70]">10%</span>
+<span class="px-2 py-0.5 rounded-full bg-[#E4E9EF] text-[#18212C] text-[10px] font-mono font-bold">0%</span>
+</label>
+<p class="text-[9px] text-[#525F70] font-mono leading-tight text-right">Enable = TDS calc<br/>Disable = zero</p>
+</div>
+</div>
+</div>
+<!-- ROW B — PAYMENT TYPE DROPDOWN -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between px-1">
+<span class="text-[10px] font-mono uppercase tracking-wider text-[#525F70] font-semibold">Payment type</span>
+<span class="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-[#28614E]/10 text-[#28614E] border border-[#28614E]/30">Matched from amount</span>
+</div>
+<details class="group relative">
+<summary class="flex items-center justify-between bg-[#F8FAFC] border border-[#CFD7E2] hover:border-[#28595B]/60 rounded-lg px-3 py-2 cursor-pointer text-xs text-[#18212C] list-none shadow-sm">
+<div class="font-medium">
+<span class="sel-1">Interest after TDS</span>
+<span class="sel-2">Gross interest</span>
+<span class="sel-3">Interest + Principal</span>
+<span class="sel-4">Principal only</span>
+<span class="sel-5">Maturity redemption</span>
+<span class="sel-6">Early exit</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-[#525F70] group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="mt-1.5 bg-[#FFFFFF] border border-[#CFD7E2] rounded-lg p-1.5 flex flex-col gap-1 shadow-lg z-20">
+<label class="op-1 flex items-center justify-between p-2 rounded-md bg-[#F8FAFC] border border-[#CFD7E2]/60 hover:border-[#28595B]/40 cursor-pointer transition-colors text-xs" for="ty1">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full border border-[#CFD7E2] bg-[#FFFFFF] ty-dot flex-shrink-0"></span>
+<span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#28595B] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span>
+<span class="font-medium text-[#18212C]">Interest after TDS</span>
+</div>
+<span class="font-mono text-[11px] text-[#525F70]">₹ 41,175</span>
+</label>
+<label class="op-2 flex items-center justify-between p-2 rounded-md bg-[#F8FAFC] border border-[#CFD7E2]/60 hover:border-[#28595B]/40 cursor-pointer transition-colors text-xs" for="ty2">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full border border-[#CFD7E2] bg-[#FFFFFF] ty-dot flex-shrink-0"></span>
+<span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#28595B] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span>
+<span class="font-medium text-[#18212C]">Gross interest</span>
+</div>
+<span class="font-mono text-[11px] text-[#525F70]">₹ 45,750</span>
+</label>
+<label class="op-3 flex items-center justify-between p-2 rounded-md bg-[#F8FAFC] border border-[#CFD7E2]/60 hover:border-[#28595B]/40 cursor-pointer transition-colors text-xs" for="ty3">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full border border-[#CFD7E2] bg-[#FFFFFF] ty-dot flex-shrink-0"></span>
+<span class="ty-check items-center justify-center w-3.5 h-3.5 rounded-full bg-[#28595B] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span>
+<span class="font-medium text-[#18212C]">Interest + Principal</span>
+</div>
+<span class="font-mono text-[11px] text-[#525F70]">₹ 5,41,175</span>
+</label>
+<label class="op-4 flex items-center justify-between p-2 rounded-md bg-[#F8FAFC] border border-[#CFD7E2]/60 hover:border-[#28595B]/40 cursor-pointer transition-colors text-xs" for="ty4">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full border border-[#CFD7E2] bg-[#FFFFFF] ty-dot flex-shrink-0"></span>
+<span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#28595B] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span>
+<span class="font-medium text-[#18212C]">Principal only</span>
+</div>
+<span class="font-mono text-[11px] text-[#525F70]">₹ 5,00,000</span>
+</label>
+<label class="op-5 flex items-center justify-between p-2 rounded-md bg-[#F8FAFC] border border-[#CFD7E2]/60 hover:border-[#28595B]/40 cursor-pointer transition-colors text-xs" for="ty5">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full border border-[#CFD7E2] bg-[#FFFFFF] ty-dot flex-shrink-0"></span>
+<span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#28595B] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span>
+<span class="font-medium text-[#18212C]">Maturity redemption</span>
+</div>
+<span class="font-mono text-[11px] text-[#525F70]">₹ 5,41,175</span>
+</label>
+<label class="op-6 flex items-center justify-between p-2 rounded-md bg-[#F8FAFC] border border-[#CFD7E2]/60 hover:border-[#28595B]/40 cursor-pointer transition-colors text-xs" for="ty6">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full border border-[#CFD7E2] bg-[#FFFFFF] ty-dot flex-shrink-0"></span>
+<span class="ty-check items-center justify-center w-3 h-3 rounded-full bg-[#28595B] text-white text-[9px] flex-shrink-0"><span class="material-symbols-outlined text-[10px]">check</span></span>
+<span class="font-medium text-[#18212C]">Early exit</span>
+</div>
+<span class="font-mono text-[11px] text-[#525F70]">—</span>
+</label>
+</div>
+</details>
+<p class="text-[10px] text-[#525F70] font-mono leading-tight px-1">Auto-matched from your amount — open to change.</p>
+</div>
+<!-- ROW C — DYNAMIC EQUATION BREAKDOWN -->
+<div class="eq p-2.5 rounded-lg bg-[#F8FAFC] border border-[#CFD7E2] flex flex-col gap-1.5 shadow-sm">
+<div class="text-[10px] font-mono uppercase text-[#525F70] font-semibold flex items-center justify-between">
+<span>Breakdown Equation</span>
+<span class="text-[#28595B] text-[9px] font-bold">Reconciled</span>
+</div>
+<!-- eq-1 -->
+<div class="eq-panel eq-1 flex-col gap-1.5">
+<div class="var-on flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5">
+<div class="flex-1 p-1.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[9px] text-[#525F70] block">INTEREST</span>
+<span class="text-[#18212C] font-semibold">₹41,175</span>
+</div>
+<span class="text-[#525F70] font-bold">+</span>
+<div class="flex-1 p-1.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[9px] text-[#9C3B44] block">TDS (10%)</span>
+<span class="text-[#9C3B44] font-semibold">₹4,575</span>
+</div>
+<span class="text-[#525F70] font-bold">=</span>
+<div class="flex-1 p-1.5 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center shadow-xs">
+<span class="text-[9px] text-[#28595B] block font-semibold">TOTAL</span>
+<span class="text-[#28595B] font-bold">₹45,750</span>
+</div>
+</div>
+<div class="var-off flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5">
+<div class="flex-1 p-1.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[9px] text-[#525F70] block">INTEREST</span>
+<span class="text-[#18212C] font-semibold">₹45,750</span>
+</div>
+<span class="text-[#525F70] font-bold">+</span>
+<div class="flex-1 p-1.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[9px] text-[#525F70] block">TDS</span>
+<span class="text-[#525F70] font-semibold">₹0</span>
+</div>
+<span class="text-[#525F70] font-bold">=</span>
+<div class="flex-1 p-1.5 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center shadow-xs">
+<span class="text-[9px] text-[#28595B] block font-semibold">TOTAL</span>
+<span class="text-[#28595B] font-bold">₹45,750</span>
+</div>
+</div>
+</div>
+<!-- eq-2 -->
+<div class="eq-panel eq-2 flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5">
+<div class="flex-1 p-1.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[9px] text-[#525F70] block">INTEREST</span>
+<span class="text-[#18212C] font-semibold">₹45,750</span>
+</div>
+<span class="text-[#525F70] font-bold">+</span>
+<div class="flex-1 p-1.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[9px] text-[#525F70] block">TDS</span>
+<span class="text-[#525F70] font-semibold">₹0</span>
+</div>
+<span class="text-[#525F70] font-bold">=</span>
+<div class="flex-1 p-1.5 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center shadow-xs">
+<span class="text-[9px] text-[#28595B] block font-semibold">TOTAL</span>
+<span class="text-[#28595B] font-bold">₹45,750</span>
+</div>
+</div>
+<!-- eq-3 -->
+<div class="eq-panel eq-3 flex-col gap-1.5">
+<div class="var-on flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5">
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">INT</span><span class="text-[#18212C]">₹41,175</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#9C3B44] block">TDS</span><span class="text-[#9C3B44]">₹4,575</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">PRINCIPAL</span><span class="text-[#18212C]">₹5,00,000</span></div>
+<span class="text-[#525F70]">=</span>
+<div class="p-1 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center flex-1"><span class="text-[8px] text-[#28595B] block font-semibold">TOTAL</span><span class="text-[#28595B] font-bold">₹5,45,750</span></div>
+</div>
+<div class="var-off flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5">
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">INT</span><span class="text-[#18212C]">₹45,750</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">TDS</span><span class="text-[#525F70]">₹0</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">PRINCIPAL</span><span class="text-[#18212C]">₹5,00,000</span></div>
+<span class="text-[#525F70]">=</span>
+<div class="p-1 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center flex-1"><span class="text-[8px] text-[#28595B] block font-semibold">TOTAL</span><span class="text-[#28595B] font-bold">₹5,45,750</span></div>
+</div>
+</div>
+<!-- eq-4 -->
+<div class="eq-panel eq-4 flex items-center gap-1 text-[11px] font-mono overflow-x-auto pb-0.5">
+<div class="flex-1 p-1.5 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[9px] text-[#525F70] block">PRINCIPAL</span>
+<span class="text-[#18212C] font-semibold">₹5,00,000</span>
+</div>
+<span class="text-[#525F70] font-bold">=</span>
+<div class="flex-1 p-1.5 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center shadow-xs">
+<span class="text-[9px] text-[#28595B] block font-semibold">TOTAL</span>
+<span class="text-[#28595B] font-bold">₹5,00,000</span>
+</div>
+</div>
+<!-- eq-5 -->
+<div class="eq-panel eq-5 flex-col gap-1.5">
+<div class="var-on flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5">
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">PRINCIPAL</span><span class="text-[#18212C]">₹5,00,000</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">FINAL INT</span><span class="text-[#18212C]">₹41,175</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#9C3B44] block">TDS</span><span class="text-[#9C3B44]">₹4,575</span></div>
+<span class="text-[#525F70]">=</span>
+<div class="p-1 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center flex-1"><span class="text-[8px] text-[#28595B] block font-semibold">TOTAL</span><span class="text-[#28595B] font-bold">₹5,45,750</span></div>
+</div>
+<div class="var-off flex items-center gap-1 text-[10px] font-mono overflow-x-auto pb-0.5">
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">PRINCIPAL</span><span class="text-[#18212C]">₹5,00,000</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">FINAL INT</span><span class="text-[#18212C]">₹45,750</span></div>
+<span class="text-[#525F70]">+</span>
+<div class="p-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center flex-1"><span class="text-[8px] text-[#525F70] block">TDS</span><span class="text-[#525F70]">₹0</span></div>
+<span class="text-[#525F70]">=</span>
+<div class="p-1 rounded bg-[#28595B]/10 border border-[#28595B]/30 text-center flex-1"><span class="text-[8px] text-[#28595B] block font-semibold">TOTAL</span><span class="text-[#28595B] font-bold">₹5,45,750</span></div>
+</div>
+</div>
+<!-- eq-6 -->
+<div class="eq-panel eq-6 p-2 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-center shadow-xs">
+<span class="text-[11px] font-mono text-[#28595B] font-semibold">Sale proceeds (entered in Exit Details below)</span>
+</div>
+<p class="text-[9px] text-[#525F70] font-mono leading-none pt-0.5">TDS applies to interest only — never on principal.</p>
+</div>
+<!-- PRESERVED SECTIONS: TY-EXIT -->
+<div class="ty-exit flex-col gap-2.5 pt-2 border-t border-[#CFD7E2]">
+<div class="flex flex-col gap-1">
+<label class="text-[11px] font-medium text-[#18212C]">Exit Date *</label>
+<input class="w-full bg-[#FFFFFF] border border-[#CFD7E2] rounded-lg px-3 py-1.5 text-xs font-mono text-[#18212C] focus:outline-none focus:border-[#28595B]" type="date" value="2026-12-20"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-[11px] font-medium text-[#18212C]">Liquidation Proceeds *</label>
+<input class="w-full bg-[#FFFFFF] border border-[#CFD7E2] rounded-lg px-3 py-1.5 text-xs font-mono text-[#18212C] focus:outline-none focus:border-[#28595B]" type="text" value="₹ 5,18,500"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="text-[11px] font-medium text-[#18212C]">Exit Remarks *</label>
+<div class="flex flex-wrap gap-1.5 text-[10px]">
+<span class="px-2 py-1 rounded bg-[#28595B] text-white font-medium flex items-center gap-1 shadow-sm"><span class="material-symbols-outlined text-[12px]">check</span>Secondary Market Sale</span>
+<span class="px-2 py-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70]">Issuer Call Option</span>
+<span class="px-2 py-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70]">Put Exercised</span>
+<span class="px-2 py-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70]">Other</span>
+</div>
+</div>
+<input class="w-full bg-[#FFFFFF] border border-[#CFD7E2] rounded-lg px-3 py-1.5 text-xs text-[#18212C] placeholder-[#525F70] focus:outline-none focus:border-[#28595B]" placeholder="Exit notes (optional)" type="text"/>
+</div>
+<!-- PRESERVED SECTIONS: TY-SHARED -->
+<div class="ty-shared flex flex-col gap-2.5 pt-2 border-t border-[#CFD7E2]">
+<div class="flex flex-col gap-1">
+<label class="text-[11px] font-medium text-[#18212C]">Credit Date</label>
+<div class="flex items-center justify-between p-2 rounded-lg bg-[#FFFFFF] border border-[#CFD7E2]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[15px] text-[#525F70]">calendar_today</span>
+<span class="font-mono text-xs text-[#18212C]">18 Dec 2026</span>
+</div>
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#28595B]/10 text-[#28595B] border border-[#28595B]/30 font-mono">Scheduled</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="text-[11px] font-medium text-[#18212C]">Remarks *</label>
+<div class="flex flex-wrap gap-1.5 text-[10px]">
+<span class="px-2 py-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70]">On time</span>
+<span class="px-2 py-1 rounded bg-[#28595B] text-white font-medium flex items-center gap-1 shadow-sm"><span class="material-symbols-outlined text-[12px]">check</span>Late — bank holiday</span>
+<span class="px-2 py-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70]">Late — other</span>
+<span class="px-2 py-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70]">TDS adjusted</span>
+<span class="px-2 py-1 rounded bg-[#FFFFFF] border border-[#CFD7E2] text-[#525F70]">Other</span>
+</div>
+</div>
+<input class="w-full bg-[#FFFFFF] border border-[#CFD7E2] rounded-lg px-3 py-1.5 text-xs text-[#18212C] placeholder-[#525F70] focus:outline-none focus:border-[#28595B]" placeholder="Optional payment note..." type="text"/>
+</div>
+<!-- ACTION BAR -->
+<div class="flex flex-col gap-2 pt-2 border-t border-[#CFD7E2]">
+<div class="flex items-center gap-2">
+<button class="flex-1 py-2.5 rounded-lg text-xs font-semibold bg-[#28595B] hover:bg-[#1e4547] text-white flex items-center justify-center gap-1.5 shadow-md transition-colors">
+<span>Confirm &amp; Save</span>
+</button>
+<button class="py-2.5 px-4 rounded-lg text-xs font-medium text-[#525F70] hover:text-[#18212C] bg-[#FFFFFF] border border-[#CFD7E2] transition-colors">
+<span>Cancel</span>
+</button>
+</div>
+<p class="text-[10px] text-center text-[#525F70] font-mono">Saves your selected type.</p>
+<p class="text-[9px] text-center text-[#28595B] font-mono font-medium leading-none">On save: matrix cell updates → inflow totals re-derive</p>
+</div>
+</div>
+</div>
 </div>
 </div>
 <!-- Column Footer Note -->
-<p class="mt-2 text-[11px] text-[#7A8A99] text-center max-w-[380px]">
+<p class="mt-2 text-[11px] text-[#525F70] text-center max-w-[380px]">
   Modal overlay directly triggered from Payout matrix cell. Cell updates deterministically.
 </p>
-</div></div>
+</div>
+</div>
 <!-- BOARD FOOTER -->
-<footer class="w-full max-w-[1800px] mx-auto mt-12 pt-6 border-t border-[#2A3A4C]/60 flex items-center justify-center">
-<p class="text-xs font-mono uppercase tracking-[0.2em] text-[#7A8A99]">Full flow on one page: Holdings row → Bond Detail · matrix cell → Payment Edit — both return to Portfolio.</p>
+<footer class="w-full max-w-[1800px] mx-auto mt-12 pt-6 border-t border-[#CFD7E2] flex items-center justify-center">
+<p class="text-xs font-mono uppercase tracking-[0.2em] text-[#525F70]">Full flow on one page: Holdings row → Bond Detail · matrix cell → Payment Edit — both return to Portfolio.</p>
 </footer>
 </div>
 </main>
