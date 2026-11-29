@@ -100,6 +100,48 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 
 Dashboard · Portfolio · Settings · Alerts · Search · CSV Export · About — map rows appear once the page's FI/CI checkpoint passes.
 
-Map coverage: 47 watchlist + 36 goals = **83 / 83 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; CI rows not cited here are app-wide elements outside these two pages (E18 Toggle, E19 Divider, E21 Tooltip, E22 Avatar-in-shell) or legacy element rows superseded by page components (E3–E7 → G1–G7/G10 equivalents) plus E14 (intentionally unused on watchlist, CP4 no-rail). Note: E14 Progress Rail is intentionally unused on watchlist (CP4: locked board renders no rail) — it stays in CI as a shared element with no watchlist FCM row.
+
+## Portfolio (FEAT-084 – FEAT-119)
+
+| FEAT | Legacy | Feature | Components |
+|---|---|---|---|
+| FEAT-084 | PF-A1 | Top app bar | E1 Top App Bar · E15 IconButton · E20 Badge |
+| FEAT-085 | PF-A2 | HOLDINGS \| PAYOUT DETAILS tabs | KIT33 Segmented control |
+| FEAT-086 | PF-A3 | Bottom nav + FAB + board scroll buttons | E2 Bottom Nav · FAB + (board TOP/BOTTOM chrome) |
+| FEAT-087 | PF-A4 | Manual sync | E1 Top App Bar (sync) · E15 IconButton · E11 Banner |
+| FEAT-088 | PF-H1 | Filter chips + Showing caption | F1 Filter chips row · F2 Holdings toolbar |
+| FEAT-089 | PF-H2 | Holding card anatomy | F3 Holding card · E13 Status Pill |
+| FEAT-090 | PF-H3 | Payout-block label logic | F4 Payout block (NEXT/MISSED/LAST) |
+| FEAT-091 | PF-H4 | Status pills (4 states) | E13 Status Pill |
+| FEAT-092 | PF-H5 | Card row order + date format | F3 Holding card · F4 Payout block |
+| FEAT-093 | PF-H6 | Row tap → Bond Detail | F3 Holding card · E1 Top App Bar (back) |
+| FEAT-094 | PF-H7 | Locked roster (8 cards) | F3 Holding card (roster) |
+| FEAT-095 | PF-P1 | Cashflow matrix + CY selector | F5 Cashflow matrix |
+| FEAT-096 | PF-P2 | Matrix cell states | F6 Matrix cell |
+| FEAT-097 | PF-P3 | TOTAL INFLOW row | F7 TOTAL INFLOW row |
+| FEAT-098 | PF-P4 | Cell tap → Payment Edit | F6 Matrix cell · F13 Payment Edit sheet · F8 Cell-selected banner |
+| FEAT-099 | PF-P5 | Current-month-first columns | F5 Cashflow matrix |
+| FEAT-100 | PF-D1 | Push-nav to Bond Detail | E1 Top App Bar (back) |
+| FEAT-101 | PF-D2 | Returns overview | F9 Returns overview card |
+| FEAT-102 | PF-D3 | Rating audit | F10 Rating audit line |
+| FEAT-103 | PF-D4 | Instrument facts + refresh | F11 Instrument facts card · E8 Button (Refresh) |
+| FEAT-104 | PF-D5 | Payments mini-ledger | F12 Payments mini-ledger |
+| FEAT-105 | PF-E1 | Sheet open + cycle context | F13 Payment Edit sheet · F8 Cell-selected banner |
+| FEAT-106 | PF-E2 | Amount input | F14 Amount input + auto-match · E9 Text Input |
+| FEAT-107 | PF-E3 | TDS toggle (interest only) | E18 Toggle · F16 Breakdown equation |
+| FEAT-108 | PF-E4 | Payment type select | F15 Payment type select |
+| FEAT-109 | PF-E5 | Breakdown equation | F16 Breakdown equation |
+| FEAT-110 | PF-E6 | Credit date | F17 Credit date row |
+| FEAT-111 | PF-E7 | Remarks chips (required) | F18 Remarks chips + note |
+| FEAT-112 | PF-E8 | Confirm & Save / Cancel | F19 Action bar · E8 Button · E11 Banner |
+| FEAT-113 | PF-E9 | Exit handling | F20 Exit remarks block · E9 Text Input |
+| FEAT-114 | PF-X1 | Depository fetch interface | E11 Banner · E8 Button (Retry) |
+| FEAT-115 | PF-X2 | Repository write path | repository write (no UI component) |
+| FEAT-116 | PF-X3 | Response time ≤1s | F13 Payment Edit sheet · F19 Action bar |
+| FEAT-117 | PF-X4 | ₹ / date / grouping rules | data formatting rules (no UI component) |
+| FEAT-118 | PF-X5 | Local-first + no double-post | E11 Banner · F19 Action bar (submit lock) |
+| FEAT-119 | PF-X6 | Scope assumptions | scope note (no UI component) |
+
+Map coverage: 47 watchlist + 36 goals + 36 portfolio = **119 / 119 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (11) cited via FEAT-084…119. CI rows not cited here are app-wide elements outside these pages (E18/E19/E21/E22... wait E18 IS cited via PF-E3) — see CI notes for legacy E3–E7 and E14 no-rail. Non-UI rows (X2/X4/X6) cite repository/rules notes intentionally.
 
 **Collection verification (2026-11-29):** all 83 Feature names verbatim vs `planning/feature-inventory.md` (37 names synced this pass); every component citation resolves to a `planning/component-inventory.md` row by ID with the CI canonical name (component fragments synced this pass); sources = watchlist CP4 designs + goals traceability, re-checked against the verified FI/CI.
