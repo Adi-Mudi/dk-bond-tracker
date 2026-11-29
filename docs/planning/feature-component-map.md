@@ -61,40 +61,40 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 |---|---|---|---|
 | FEAT-048 | G01 | Bottom-nav destination | E2 Bottom Nav |
 | FEAT-049 | G02 | GOALS / FORM segmented tabs | G1 GOALS/FORM tabs |
-| FEAT-050 | G03 | FAB + (create) | FAB FAB + (create) |
+| FEAT-050 | G03 | FAB + (create) | FAB + (create) (reused kit) · E8 Buttons |
 | FEAT-051 | G04 | App bar | E1 Top App Bar |
-| FEAT-052 | G05 | Empty-first state | E12 Empty State |
-| FEAT-053 | G06 | Goal detail navigation | G2 Goal Card |
-| FEAT-054 | G07 | Goal card | G2 Goal Card |
+| FEAT-052 | G05 | Empty-first state | E12 Empty State · E8 Buttons · G1 GOALS/FORM tabs |
+| FEAT-053 | G06 | Goal detail navigation | G2 Goal Card · G6 Detail/Form Top Bar |
+| FEAT-054 | G07 | Goal card | G2 Goal Card · E13 Status Pill · E14 Progress Rail · E8 Buttons (Details btn) |
 | FEAT-055 | G08 | Months signal (one only) | G3 Months Signal (inside G2) |
 | FEAT-056 | G09 | Status pill (4-tier) | E13 Status Pill |
 | FEAT-057 | G10 | Progress rail | E14 Progress Rail |
 | FEAT-058 | G11 | Pace line | G2 Goal Card (pace row) |
-| FEAT-059 | G12 | Skeleton loading | G2 Goal Card |
-| FEAT-060 | G13 | Four inputs only | G5 Create Form |
+| FEAT-059 | G12 | Skeleton loading | G2 Goal Card (skeleton variant) |
+| FEAT-060 | G13 | Four inputs only | G5 Create Form · E9 Text Input ×4 |
 | FEAT-061 | G14 | Auto total months | G4 Auto Readout Card |
 | FEAT-062 | G15 | Auto target amount | G4 Auto Readout Card |
-| FEAT-063 | G16 | Save goal | E8 Buttons |
-| FEAT-064 | G17 | Overflow menu | E10 Overflow menu ⋮ |
-| FEAT-065 | G18 | Saved so far + rail | G7 Saved-so-Far card |
+| FEAT-063 | G16 | Save goal | E8 Buttons (primary) · E9 Text Input (validation) |
+| FEAT-064 | G17 | Overflow menu | E10 Overflow menu ⋮ · G6 Detail/Form Top Bar (⋮ trigger) |
+| FEAT-065 | G18 | Saved so far + rail | G7 Saved-so-Far card · E14 Progress Rail |
 | FEAT-066 | G19 | Month-wise derivation rows | G8 Derivation Table |
-| FEAT-067 | G20 | Auto invested column | G8 Derivation Table |
-| FEAT-068 | G21 | Auto returns column | G8 Derivation Table |
-| FEAT-069 | G22 | Linked bonds (with links) | G9 Linked Bonds card |
-| FEAT-070 | G23 | Archive only lifecycle | E10 Overflow menu ⋮ |
-| FEAT-071 | G24 | Auto tracking source (rule) | G8 Derivation Table (render path) |
-| FEAT-072 | G25 | Monthly → target exclusivity (rule) | G5 Create Form |
-| FEAT-073 | G26 | Psychology rules (rule) | G2 Goal Card |
-| FEAT-074 | G27 | Edit goal | E10 Overflow menu ⋮ (prefilled) E9 ×4 |
-| FEAT-075 | G28 | Detail missed-signal banner | E11 Banner |
-| FEAT-076 | G29 | Back navigation (form & detail) | shell nav E1 |
-| FEAT-077 | G30 | Static accent totals row | G8 Derivation Table |
-| FEAT-078 | G31 | Error / offline / save-failure + retry | E11 Banner |
-| FEAT-079 | G32 | Empty linked-bonds state | G9 Linked Bonds card |
-| FEAT-080 | G33 | Manual sync / refresh | E1 Top App Bar |
-| FEAT-081 | G34 | List ordering (status sort) | G2 Goal Card |
+| FEAT-067 | G20 | Auto invested column | G8 Derivation Table (→ INVESTED col) |
+| FEAT-068 | G21 | Auto returns column | G8 Derivation Table (→ RETURNS col) |
+| FEAT-069 | G22 | Linked bonds (with links) | G9 Linked Bonds card · G10 Linked Bond Row (→) |
+| FEAT-070 | G23 | Archive only lifecycle | E10 Overflow menu ⋮ (menu items) |
+| FEAT-071 | G24 | Auto tracking source (rule) | G8 Derivation Table + G9 Linked Bonds card (render path) |
+| FEAT-072 | G25 | Monthly → target exclusivity (rule) | G5 Create Form + G4 Auto Readout Card |
+| FEAT-073 | G26 | Psychology rules (rule) | G2 Goal Card/G3 Months Signal cards · G7 Saved-so-Far card · G8 Derivation Table (totals-only) |
+| FEAT-074 | G27 | Edit goal | E10 Overflow menu ⋮ · G5 Create Form (prefilled) · E9 Text Input ×4 |
+| FEAT-075 | G28 | Detail missed-signal banner | E11 Banner · G3 Months Signal |
+| FEAT-076 | G29 | Back navigation (form & detail) | E1 Top App Bar (shell nav) |
+| FEAT-077 | G30 | Static accent totals row | G8 Derivation Table (tfoot variant) |
+| FEAT-078 | G31 | Error / offline / save-failure + retry | E11 Banner · E8 Buttons (retry btn) |
+| FEAT-079 | G32 | Empty linked-bonds state | G9 Linked Bonds card (empty variant) · E12 Empty State |
+| FEAT-080 | G33 | Manual sync / refresh | E1 Top App Bar (sync icon) · G2 Goal Card (skeleton) |
+| FEAT-081 | G34 | List ordering (status sort) | G2 Goal Card (list query) |
 | FEAT-082 | G35 | Scroll-to-top | G11 Scroll-to-top |
-| FEAT-083 | G36 | Archived / Completed visibility | G2 Goal Card |
+| FEAT-083 | G36 | Archived / Completed visibility | G2 Goal Card (list query) |
 
 ## Pages pending map (Q11 queue)
 
