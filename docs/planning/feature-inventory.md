@@ -136,6 +136,6 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | CSV Export | confirmed | PENDING |
 | About | confirmed | PENDING |
 
-Counts: **83 allocated** (5 app shell + 42 watchlist-specific + 36 goals) · 7 pages pending · next free ID = FEAT-084.
+Counts: **119 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio) · 6 pages pending (dashboard, settings, alerts, search, csv, about) · next free ID = FEAT-120.
 
 **Collection verification (2026-11-29; portfolio added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
