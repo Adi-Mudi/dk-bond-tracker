@@ -14,8 +14,8 @@ If two documents disagree about a term, this file (and the source it cites) wins
 | Checkpoint (CP1–CP4) | The four per-page verification gates: CP1 feature inventory → CP2 component inventory → CP3 page seven-questions → CP4 component designs. A page is done only when each checkpoint verdicts PASS. | Q11 audit-first loop |
 | Component (design system) | A built piece with properties and states; variants are props of ONE component, never copies. | app_essentials Essential 17 vocabulary |
 | Component Inventory (CI) | Level-2 living document: every component with size tier, reuse scope (shared vs page-specific), flags and states. | ADR-003 |
-| Convention vs pattern vs component | Convention = widely shared expectation; pattern = reusable recipe with context; component = built piece; template = page-level arrangement; flow = sequence of screens. | app_essentials Essential 17 |
 | Contract (L1–L4) | Per-feature interface levels: L1 Front End↔Controller · L2 Controller↔Service · L3 Service↔Repository · L4 Repository↔Database; lives in `docs/contracts/`. | ADR-003 |
+| Convention vs pattern vs component | Convention = widely shared expectation; pattern = reusable recipe with context; component = built piece; template = page-level arrangement; flow = sequence of screens. | app_essentials Essential 17 |
 | CP (checkpoint) | See Checkpoint. | Q11 |
 | Deprecated (component status) | Do not use — see the migration note; removal follows a published migration path and a deprecation period. | app_essentials Essential 16 |
 | design bucket (Q13) | Everything the product looks like (screens, boards, themes, visuals) — changes ONLY via Stitch, never hand-edited. | Q13 edit-channel rule |
@@ -23,11 +23,11 @@ If two documents disagree about a term, this file (and the source it cites) wins
 | DOC.1–DOC.17 | The documentation standard's numbered rules (entry point, grouping, ADR format, gates, ownership, growth watch…). | docs/INDEX.json; ADR-001 |
 | Empty-state-first | Every page design starts from the empty/first-open state (zeroed stats, form hidden until +); content is added on top. | AGENTS.md (developer 2026-11-25) |
 | Essentials (E0–E17) | The app-wide standards documents (layout language, components, tokens, patterns & governance…). | app_essentials |
+| FCM (Feature-Component Map) | Level-3A living document: feature → the components it is built from. | ADR-003 |
+| FEAT-NNN | The global feature ID (e.g. FEAT-015), allocated only in the FI, referenced identically by FCM, RTM and specs. Legacy page IDs (watchlist A1–H7, goals G01–G36) stay as mapping columns. | ADR-003 |
 | Feature | A distinct capability a user can exercise that ships independently and delivers value; small and testable; includes hidden states (loading/empty/error). | FI checkpoint standard |
 | Feature Inventory (FI) | Level-1 living document: the ONE place `FEAT-NNN` IDs are allocated; every other doc references IDs that exist here. | ADR-003 |
 | Feature spec | One file per feature at `docs/features/FEAT-NNN-[name].md`; ID matches FI and RTM. | ADR-003 |
-| FCM (Feature-Component Map) | Level-3A living document: feature → the components it is built from. | ADR-003 |
-| FEAT-NNN | The global feature ID (e.g. FEAT-015), allocated only in the FI, referenced identically by FCM, RTM and specs. Legacy page IDs (watchlist A1–H7, goals G01–G36) stay as mapping columns. | ADR-003 |
 | First-open state | A page's initial state with zero data: LEDGER default, zeroed stats, empty placeholder, form hidden until FAB/tab. | watchlist/goals locked boards |
 | Grandfather | An existing document keeps its current home until the developer orders migration (DOC.15: move + update links in one commit + log). | ADR-001/002 |
 | Kit (shared component kit) | The40-type reusable component registry used across ≥2 pages (`app_components.html`); promoted only after use in a second place. | app_essentials Essential 16 |
@@ -41,8 +41,8 @@ If two documents disagree about a term, this file (and the source it cites) wins
 | Page-specific component | Built with its page (not reused); flagged NEW when not yet in the design system. | CI checkpoint 3 |
 | Pattern | A reusable recipe for a recurring problem (when to use, a11y, resize) — not a component until it recurs in >1 place with the same requirements. | app_essentials Essential 17 |
 | PSRS | Product/software requirements suite (born-JSON: prd + requirements + acceptance + tests + bindings), one file per initiative in `docs/requirements/`. | Global Rule 17; docs/requirements/ |
-| Q1–Q14 | Project workflow rules in the root AGENTS.md (worktree-per-issue, merge approval, edit-channel Q13, holds Q14…). | AGENTS.md |
 | Q11 loop | One track at a time: work → AGY audit → fix REALs → re-audit → PASS → next; minors accepted as-is (audit-efficiency addendum). | AGENTS.md Q11 |
+| Q1–Q14 | Project workflow rules in the root AGENTS.md (worktree-per-issue, merge approval, edit-channel Q13, holds Q14…). | AGENTS.md |
 | REAL / MINOR | Audit finding severity: REAL = must fix before PASS; MINOR = noted, accepted as-is. | Q11 addendum; audit reports |
 | Reference bucket (Q13) | Non-visual material (feature lists, inventories, maps, specs, audit reports, notes) — direct file edit allowed. | Q13 edit-channel rule |
 | RTM (Traceability Matrix) | Level-3B living document: feature → requirement (shall) → acceptance check, with release phase. | ADR-003 |
