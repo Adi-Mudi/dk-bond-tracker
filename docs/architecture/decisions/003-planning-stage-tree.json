@@ -1,0 +1,21 @@
+{
+ "adr": "ADR-003",
+ "title": "Docs planning-stage tree — README entry point, four living planning docs, per-feature specs, contracts",
+ "status": "accepted",
+ "date": "2026-11-29",
+ "context": "The developer provided the canonical docs tree (2026-11-29): docs/ with README.md entry point, planning/ holding four living docs (feature-inventory FI Level 1, component-inventory CI Level 2, feature-component-map FCM Level 3A, traceability-matrix RTM Level 3B — whole app, updated in place), features/ with one spec file per feature (FEAT-NNN-[name].md, ID matches FI and RTM), contracts/ (shared-conventions + per-feature L1..L4 yaml), architecture/decisions/NNN-*.md ADRs, onboarding/setup.md. This supersedes parts of ADR-002 (features/<feature-group>/ grouping; api/ and operations/ leaves) and adds two new folders (planning/, contracts/) that DOC.13 requires an ADR before creation.",
+ "decision": [
+  "README.md is THE human entry point: one line per folder saying what it contains; docs/INDEX.json stays the machine-readable surface map (root markdown loader role).",
+  "planning/ holds exactly four living documents, updated in place (never versioned copies): feature-inventory.md (FI, L1), component-inventory.md (CI, L2), feature-component-map.md (FCM, L3A), traceability-matrix.md (RTM, L3B).",
+  "FEAT-NNN is the global feature ID: allocated in FI, referenced by FCM and RTM, and used as the file name stem in features/FEAT-NNN-[name].md. Legacy page ids (watchlist A1-H7, goals G01-G36) keep a mapping column until page docs migrate (DOC.15).",
+  "features/ layout SUPERSEDES ADR-002: one file per feature (FEAT-NNN-[name].md), not per feature-group folder. The reserved features/ home now materializes as specs in the feature-spec stage.",
+  "contracts/ is a NEW folder: shared-conventions.md plus one sub-folder per feature with four contract levels (L1 FE-Controller, L2 Controller-Service, L3 Service-Repository, L4 Repository-DB). Reserved until the contract stage writes its first file (DOC.14).",
+  "api/ and operations/ leaves from ADR-002's tree are dropped from the canonical tree (superseded by this ADR); existing docs/requirements/ PSRS suites, design_audit/, and flat truth streams remain where they are (migration only when the developer orders it, DOC.15).",
+  "Supersession: ADR-002 status set to superseded for its tree-leaf decisions; numbering rules and INDEX-as-machine-map from ADR-001/002 remain in force."
+ ],
+ "consequences": [
+  "New folders planning/ and contracts/ are now recorded (DOC.13 satisfied) — planning/ materializes immediately with its four docs; contracts/ materializes at contract stage (DOC.14).",
+  "FI, CI, FCM, RTM become the app-wide planning truth, seeded from audited page docs (watchlist CP1-CP4, goals checkpoints, essentials registry); non-audited pages carry explicit PENDING markers until their Q11 checkpoint run.",
+  "Any feature spec, map row, or RTM row must use FEAT ids that exist in FI — single numbering authority."
+ ]
+}
