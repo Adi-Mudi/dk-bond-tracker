@@ -1,0 +1,978 @@
+{
+ "id": "dashboard_psrs_20261130",
+ "kind": "psrs",
+ "title": "Dashboard page — requirements & RTM (feature inventory v1, from locked 4-window review board)",
+ "version": "v1.0",
+ "status": "draft",
+ "project": "dk-bond-tracker",
+ "source_design": "frontend/confirmed/dashboard/dashboard_all_sections.html (RELOCKED 2026-11-30, md5 8adc3fe7ed19215240a49f8dc3cc6210, stitch bfb65e4d3acc450da0af38d9a0c78503)",
+ "source_view": "4 windows: 01 Dashboard (Primary Overview) · 02 Returns History (Coupon Ledger) · 03 Cashflow (Returns History detail / Payout Queue) · 04 Holding Detail (from card)",
+ "derived_from": "Developer Q1-Q10 rulings + detail-page request (2026-11-30 review round); feature inventory FEAT-120..150; component inventory section 5 (D1-D14 + 8 shared); ISO/IEC/IEEE 29148 acceptance model; RTM = test_bindings computed trace",
+ "phase_legend": {
+  "MVP": "in first build",
+  "v1.1": "later",
+  "split": "part MVP part later"
+ },
+ "totals": {
+  "features": 31,
+  "MVP": 31,
+  "v1.1": 0,
+  "split_rows_counted_in_MVP": 0,
+  "dropped": 0,
+  "acceptance_criteria": 36,
+  "test_cases": 31,
+  "bindings": 31
+ },
+ "requirements": [
+  {
+   "id": "DB-A1",
+   "text": "The dashboard app shell SHALL show brand, sync, notifications with badge, and avatar on every dashboard screen.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any dashboard screen (windows 01-04)",
+     "when": "it is opened",
+     "then": "top bar shows brand DK Bond Tracker, sync icon, bell with badge count 2, avatar DK — identical chrome on all 4 windows"
+    }
+   ]
+  },
+  {
+   "id": "DB-A2",
+   "text": "The dashboard root (window 01) SHALL present two top-level tabs — Dashboard | Returns History — with Dashboard active by default; the tab pair SHALL appear on the Dashboard root only.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root screen",
+     "when": "it is rendered",
+     "then": "a segmented control shows Dashboard (active, filled) and Returns History; tapping Returns History switches to the Returns History view (window 02)"
+    },
+    {
+     "given": "the Returns History / Cashflow screens (windows 02-03)",
+     "when": "they are rendered",
+     "then": "the top-level pair is replaced by the Ledger | Cashflow sub-tabs (FEAT-131); no duplicate top tab row is shown"
+    }
+   ]
+  },
+  {
+   "id": "DB-A3",
+   "text": "Every dashboard screen SHALL show the 5-tab bottom navigation (Dashboard · Portfolio · Watchlist · Goals · More) and the FAB + action button.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any dashboard screen",
+     "when": "it is rendered",
+     "then": "bottom nav highlights Dashboard; FAB + sits above the nav at the bottom-right, never covering ledger/content rows"
+    }
+   ]
+  },
+  {
+   "id": "DB-A4",
+   "text": "The app bar sync control SHALL refresh dashboard data on demand.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "a dashboard screen",
+     "when": "the user taps sync",
+     "then": "data refreshes in place; no navigation away; badge/counts update"
+    }
+   ]
+  },
+  {
+   "id": "DB-O1",
+   "text": "The Dashboard root SHALL show a constant KPI pair — Outstanding and Next Payout — in fixed positions at the top of the content area.",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root",
+     "when": "it is rendered",
+     "then": "two KPI cards show Outstanding ₹ 19.68L and Next Payout ₹ 32.8k side by side, same size, same position on every visit"
+    },
+    {
+     "given": "any window of the review board",
+     "when": "cards are compared across windows",
+     "then": "KPI/card placement is constant (Q5 ruling) — no per-card position drift"
+    }
+   ]
+  },
+  {
+   "id": "DB-O2",
+   "text": "The Dashboard root SHALL show status filter chips with live counts: All (14), Danger (1), Maturing (1), Matured (2).",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root",
+     "when": "it is rendered",
+     "then": "four chips render with counts; All is active by default; tapping a chip filters the holding list to that status"
+    },
+    {
+     "given": "counts change in data",
+     "when": "holdings are added/removed",
+     "then": "chip counts update to match; chip order stays All → Danger → Maturing → Matured"
+    }
+   ]
+  },
+  {
+   "id": "DB-O3",
+   "text": "The Dashboard root SHALL show an On-going summary bar combining the On-going count, Upcoming amount, and Interest received to date.",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root",
+     "when": "it is rendered",
+     "then": "one summary bar shows On-going (10), Upcoming ₹ 32.8k, Interest recd ₹ 1,35,870 in a single constant row above the holding cards"
+    }
+   ]
+  },
+  {
+   "id": "DB-O4",
+   "text": "Each holding card in the overview list SHALL show name, status pill, ISIN and instrument line, and one amounts row (Invested + Recd/date).",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root",
+     "when": "the holding list renders",
+     "then": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Recd ₹ (received), Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards"
+    }
+   ]
+  },
+  {
+   "id": "DB-O5",
+   "text": "Holding cards SHALL render 4-tier status pills: Danger, Maturing, On-going, Matured — colour + text always paired.",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root",
+     "when": "the holding list renders",
+     "then": "each card's pill shows both colour and text for its tier (Danger red, Maturing amber, On-going green, Matured muted); colour is never the only signal"
+    }
+   ]
+  },
+  {
+   "id": "DB-O6",
+   "text": "Holding cards SHALL be ordered by status priority: Danger → Maturing → On-going → Matured.",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root",
+     "when": "the holding list renders",
+     "then": "order is Piramal (Danger), HDFC Bank (Maturing), then On-going cards, then Matured last — matching the locked roster"
+    }
+   ]
+  },
+  {
+   "id": "DB-O7",
+   "text": "Tapping a holding card SHALL open the Holding Detail screen (window 04) for that holding.",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Dashboard root",
+     "when": "the user taps a holding card",
+     "then": "navigation opens Holding Detail pre-populated with that holding's data; back returns to the Dashboard root with scroll/filter state preserved"
+    }
+   ]
+  },
+  {
+   "id": "DB-R1",
+   "text": "The Returns History screens (windows 02-03) SHALL show Ledger | Cashflow sub-tabs with Ledger active by default.",
+   "category": "returns",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the user opens Returns History from the Dashboard top tab",
+     "when": "the view loads",
+     "then": "a segmented control shows Ledger (active) and Cashflow; switching sub-tabs swaps between window 02 and window 03 content without losing the app bar"
+    }
+   ]
+  },
+  {
+   "id": "DB-R2",
+   "text": "The Ledger view SHALL show a constant KPI pair — Total Received and TDS Deducted.",
+   "category": "returns",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Ledger view",
+     "when": "it is rendered",
+     "then": "two KPI cards show Total Received ₹ 1,35,870 and TDS Deducted -₹ 13,587 in the same fixed positions as the Dashboard KPI pair"
+    }
+   ]
+  },
+  {
+   "id": "DB-R3",
+   "text": "The Ledger view SHALL show the FY ledger header with Filter and CSV actions.",
+   "category": "returns",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Ledger view",
+     "when": "it is rendered",
+     "then": "header row shows FY 2026–27 Ledger on the left and Filter + CSV buttons on the right; both actions are tappable"
+    }
+   ]
+  },
+  {
+   "id": "DB-R4",
+   "text": "Ledger rows SHALL be monthly consolidated entries WITHOUT any company names — month, interest received, TDS, status only (Q6/Q9 ruling).",
+   "category": "returns",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Ledger view",
+     "when": "the month list renders",
+     "then": "each row shows only: month (e.g. Dec 2026), Interest received ₹ 32,800, TDS -₹ 3,280 — zero company/issuer text anywhere in the ledger list"
+    },
+    {
+     "given": "the source design is scanned",
+     "when": "company-name tokens are searched in the ledger section",
+     "then": "no HDFC/Tata/Muthoot/Piramal/L&T occurrences exist in ledger rows; companies appear only in Cashflow month detail (DB-C4) and Holding Detail (DB-D2)"
+    }
+   ]
+  },
+  {
+   "id": "DB-R5",
+   "text": "Each ledger row SHALL carry a Due or Paid status chip.",
+   "category": "returns",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Ledger view",
+     "when": "the month list renders",
+     "then": "current/pending month shows Due (amber chip); settled months show Paid (green chip); chip colour always paired with text"
+    }
+   ]
+  },
+  {
+   "id": "DB-R6",
+   "text": "Ledger rows SHALL be ordered chronologically, newest month first.",
+   "category": "returns",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Ledger view",
+     "when": "the month list renders",
+     "then": "order is Dec 2026 → Nov 2026 → Oct 2026 → Sep 2026 → Aug 2026"
+    }
+   ]
+  },
+  {
+   "id": "DB-C1",
+   "text": "The Cashflow view SHALL show a Cashflow Rhythm card with Monthly Run-rate and Tax TDS metrics.",
+   "category": "cashflow",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Cashflow view",
+     "when": "it is rendered",
+     "then": "rhythm card shows Monthly Run-rate ₹ 32,850 and Tax TDS -₹ 3,285 with a trend icon, in the same KPI-pair positions as other windows"
+    }
+   ]
+  },
+  {
+   "id": "DB-C2",
+   "text": "The Cashflow view SHALL show a month chip selector with the current month selected by default (December 2026, January 2027 available).",
+   "category": "cashflow",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Cashflow view",
+     "when": "it is rendered",
+     "then": "month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month"
+    }
+   ]
+  },
+  {
+   "id": "DB-C3",
+   "text": "The Cashflow view SHALL show a month summary row: month, payout count, inflow total, and TDS total for the selected month.",
+   "category": "cashflow",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "December 2026 is selected",
+     "when": "the breakdown renders",
+     "then": "summary row shows December 2026 · 2 payouts · Inflow ₹ 44,237 · (TDS -₹ 3,280)"
+    },
+    {
+     "given": "a different month chip is selected",
+     "when": "the breakdown re-renders",
+     "then": "summary row and payout rows show only that month's data (Q7 ruling)"
+    }
+   ]
+  },
+  {
+   "id": "DB-C4",
+   "text": "The Cashflow view SHALL list per-payout rows for the selected month: date chip, company, status, amount — companies are BY DESIGN here (Q7/Q9 ruling: monthly consolidated view only strips companies from the Ledger).",
+   "category": "cashflow",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "December 2026 is selected",
+     "when": "payout rows render",
+     "then": "each row shows date chip (DEC 15 / DEC 28), company (HDFC Credila Fin, Tata Cap Financial), status chip (Due/Scheduled), and amount (₹ 32,800 / ₹ 11,437)"
+    }
+   ]
+  },
+  {
+   "id": "DB-C5",
+   "text": "The Cashflow view SHALL offer a View Complete Schedule link to the full payout schedule.",
+   "category": "cashflow",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Cashflow view",
+     "when": "the user taps View Complete Schedule →",
+     "then": "navigation opens the complete payout schedule; link styled as button link-style, not a pill"
+    }
+   ]
+  },
+  {
+   "id": "DB-D1",
+   "text": "The Holding Detail screen SHALL show a detail top bar: back arrow, title Holding Detail, overflow menu.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Holding Detail is opened",
+     "when": "it is rendered",
+     "then": "top bar shows ← back, centered/left title Holding Detail, ⋮ overflow on the right — chrome matches other inner screens"
+    }
+   ]
+  },
+  {
+   "id": "DB-D2",
+   "text": "The Holding Detail screen SHALL show the holding header: name, status pill, and ISIN • instrument • rating line.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Holding Detail is opened for HDFC Bank Limited",
+     "when": "it is rendered",
+     "then": "header card shows HDFC Bank Limited, Maturing pill, INE040A08419 • Subordinated • CRISIL AAA"
+    }
+   ]
+  },
+  {
+   "id": "DB-D3",
+   "text": "The Holding Detail screen SHALL show a constant KPI pair — Invested and Next Payout (with date).",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Holding Detail is opened",
+     "when": "it is rendered",
+     "then": "KPI cards show Invested ₹ 10,00,000 and Next Payout ₹ 32.8k / 24 Oct 2024 in the same fixed positions as every other window's KPI pair"
+    }
+   ]
+  },
+  {
+   "id": "DB-D4",
+   "text": "The Holding Detail screen SHALL show an Interest received section: total received plus the last 3 months of receipts.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Holding Detail is opened",
+     "when": "it is rendered",
+     "then": "section shows Total received ₹ 1,35,870 then rows Oct 2026 ₹ 28,120, Sep 2026 ₹ 42,500, Aug 2026 ₹ 31,000"
+    }
+   ]
+  },
+  {
+   "id": "DB-D5",
+   "text": "The Holding Detail screen SHALL offer two stacked actions: primary View Returns History, secondary Back to Dashboard.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Holding Detail is opened",
+     "when": "the action area renders",
+     "then": "primary filled button View Returns History sits above outlined button Back to Dashboard; both full-width, tappable targets ≥48dp"
+    }
+   ]
+  },
+  {
+   "id": "DB-D6",
+   "text": "Back navigation from Holding Detail SHALL return to the Dashboard root preserving list state; the secondary action SHALL do the same explicitly.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "user is on Holding Detail",
+     "when": "they tap the top-bar back or Back to Dashboard",
+     "then": "navigation returns to Dashboard root with previous filter chip, scroll position, and KPI values preserved"
+    }
+   ]
+  },
+  {
+   "id": "DB-X1",
+   "text": "The dashboard SHALL use the Nordic Mist Light theme only (Q12 ruling) — one theme, no variants.",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any dashboard screen",
+     "when": "it is rendered",
+     "then": "palette is Nordic Mist Light: bg #EFF2F5, surface #FFFFFF, border #CFD7E2, ink #18212C, primary #28595B; no other theme colors appear"
+    }
+   ]
+  },
+  {
+   "id": "DB-X2",
+   "text": "The dashboard SHALL follow the 412dp single-column mobile layout standard with identical chrome on every screen.",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any dashboard screen at 412dp",
+     "when": "it is rendered",
+     "then": "one column, one row per card, identical app bar + bottom nav chrome; footer states ONE MOBILE LAYOUT STANDARD — 412dp"
+    }
+   ]
+  },
+  {
+   "id": "DB-X3",
+   "text": "Card and KPI placement SHALL be constant across all four windows (Q5 ruling).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "windows 01-04 are compared",
+     "when": "layout is checked",
+     "then": "KPI pairs, tab rows, and content blocks occupy the same relative positions in every window; no card floats to a different location per screen"
+    }
+   ]
+  }
+ ],
+ "prd_items": [
+  {
+   "id": "PRD-DB-1",
+   "text": "Design-only upgrade of the dashboard experience: overview at a glance (KPIs, status chips, On-going bar, holding cards), monthly consolidated returns ledger, cashflow payout schedule by month, and holding detail drill-in — all existing functionality preserved, zero behaviour change."
+  },
+  {
+   "id": "PRD-DB-2",
+   "text": "Clean, consistent, production-ready UI: one theme (Nordic Mist Light), constant card placement across windows, 412dp single-column standard, monthly ledger without company noise, and company detail reserved for cashflow month view and holding detail."
+  }
+ ],
+ "requirements_note": "Design requirements only — they specify WHAT the locked design shows; no new functionality is introduced by this document (Q3 scope: frontend design upgrade only).",
+ "test_cases": [
+  {
+   "id": "TC-DB-A1",
+   "title": "DB-A1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "top bar shows brand DK Bond Tracker, sync icon, bell with badge count 2, avatar DK — identical chrome on all 4 windows",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-A2",
+   "title": "DB-A2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "a segmented control shows Dashboard (active, filled) and Returns History; tapping Returns History switches to the Returns History view (window 02)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-A3",
+   "title": "DB-A3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-A3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "bottom nav highlights Dashboard; FAB + sits above the nav at the bottom-right, never covering ledger/content rows",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-A4",
+   "title": "DB-A4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-A4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "data refreshes in place; no navigation away; badge/counts update",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-O1",
+   "title": "DB-O1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-O1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "two KPI cards show Outstanding ₹ 19.68L and Next Payout ₹ 32.8k side by side, same size, same position on every visit",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-O2",
+   "title": "DB-O2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-O2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "four chips render with counts; All is active by default; tapping a chip filters the holding list to that status",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-O3",
+   "title": "DB-O3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-O3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "one summary bar shows On-going (10), Upcoming ₹ 32.8k, Interest recd ₹ 1,35,870 in a single constant row above the holding cards",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-O4",
+   "title": "DB-O4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-O4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Recd ₹ (received), Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-O5",
+   "title": "DB-O5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-O5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "each card's pill shows both colour and text for its tier (Danger red, Maturing amber, On-going green, Matured muted); colour is never the only signal",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-O6",
+   "title": "DB-O6 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-O6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "order is Piramal (Danger), HDFC Bank (Maturing), then On-going cards, then Matured last — matching the locked roster",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-O7",
+   "title": "DB-O7 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-O7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "navigation opens Holding Detail pre-populated with that holding's data; back returns to the Dashboard root with scroll/filter state preserved",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-R1",
+   "title": "DB-R1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-R1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "a segmented control shows Ledger (active) and Cashflow; switching sub-tabs swaps between window 02 and window 03 content without losing the app bar",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-R2",
+   "title": "DB-R2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-R2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "two KPI cards show Total Received ₹ 1,35,870 and TDS Deducted -₹ 13,587 in the same fixed positions as the Dashboard KPI pair",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-R3",
+   "title": "DB-R3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-R3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "header row shows FY 2026–27 Ledger on the left and Filter + CSV buttons on the right; both actions are tappable",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-R4",
+   "title": "DB-R4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-R4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "each row shows only: month (e.g. Dec 2026), Interest received ₹ 32,800, TDS -₹ 3,280 — zero company/issuer text anywhere in the ledger list",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-R5",
+   "title": "DB-R5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-R5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "current/pending month shows Due (amber chip); settled months show Paid (green chip); chip colour always paired with text",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-R6",
+   "title": "DB-R6 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-R6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "order is Dec 2026 → Nov 2026 → Oct 2026 → Sep 2026 → Aug 2026",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-C1",
+   "title": "DB-C1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-C1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "rhythm card shows Monthly Run-rate ₹ 32,850 and Tax TDS -₹ 3,285 with a trend icon, in the same KPI-pair positions as other windows",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-C2",
+   "title": "DB-C2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-C2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "month chips render horizontally; December 2026 is active (filled); tapping January 2027 re-renders the breakdown below for that month",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-C3",
+   "title": "DB-C3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-C3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "summary row shows December 2026 · 2 payouts · Inflow ₹ 44,237 · (TDS -₹ 3,280)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-C4",
+   "title": "DB-C4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-C4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "each row shows date chip (DEC 15 / DEC 28), company (HDFC Credila Fin, Tata Cap Financial), status chip (Due/Scheduled), and amount (₹ 32,800 / ₹ 11,437)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-C5",
+   "title": "DB-C5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-C5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "navigation opens the complete payout schedule; link styled as button link-style, not a pill",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-D1",
+   "title": "DB-D1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "top bar shows ← back, centered/left title Holding Detail, ⋮ overflow on the right — chrome matches other inner screens",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-D2",
+   "title": "DB-D2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-D2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "header card shows HDFC Bank Limited, Maturing pill, INE040A08419 • Subordinated • CRISIL AAA",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-D3",
+   "title": "DB-D3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "KPI cards show Invested ₹ 10,00,000 and Next Payout ₹ 32.8k / 24 Oct 2024 in the same fixed positions as every other window's KPI pair",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-D4",
+   "title": "DB-D4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-D4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "section shows Total received ₹ 1,35,870 then rows Oct 2026 ₹ 28,120, Sep 2026 ₹ 42,500, Aug 2026 ₹ 31,000",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-D5",
+   "title": "DB-D5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-D5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "primary filled button View Returns History sits above outlined button Back to Dashboard; both full-width, tappable targets ≥48dp",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-D6",
+   "title": "DB-D6 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-D6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "navigation returns to Dashboard root with previous filter chip, scroll position, and KPI values preserved",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-X1",
+   "title": "DB-X1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "palette is Nordic Mist Light: bg #EFF2F5, surface #FFFFFF, border #CFD7E2, ink #18212C, primary #28595B; no other theme colors appear",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-X2",
+   "title": "DB-X2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "one column, one row per card, identical app bar + bottom nav chrome; footer states ONE MOBILE LAYOUT STANDARD — 412dp",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DB-X3",
+   "title": "DB-X3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by DB-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "KPI pairs, tab rows, and content blocks occupy the same relative positions in every window; no card floats to a different location per screen",
+   "level": "LOCAL",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "DB-A1",
+   "test_case_id": "TC-DB-A1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-A2",
+   "test_case_id": "TC-DB-A2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-A3",
+   "test_case_id": "TC-DB-A3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-A4",
+   "test_case_id": "TC-DB-A4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-O1",
+   "test_case_id": "TC-DB-O1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-O2",
+   "test_case_id": "TC-DB-O2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-O3",
+   "test_case_id": "TC-DB-O3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-O4",
+   "test_case_id": "TC-DB-O4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-O5",
+   "test_case_id": "TC-DB-O5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-O6",
+   "test_case_id": "TC-DB-O6",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-O7",
+   "test_case_id": "TC-DB-O7",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-R1",
+   "test_case_id": "TC-DB-R1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-R2",
+   "test_case_id": "TC-DB-R2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-R3",
+   "test_case_id": "TC-DB-R3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-R4",
+   "test_case_id": "TC-DB-R4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-R5",
+   "test_case_id": "TC-DB-R5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-R6",
+   "test_case_id": "TC-DB-R6",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-C1",
+   "test_case_id": "TC-DB-C1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-C2",
+   "test_case_id": "TC-DB-C2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-C3",
+   "test_case_id": "TC-DB-C3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-C4",
+   "test_case_id": "TC-DB-C4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-C5",
+   "test_case_id": "TC-DB-C5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-D1",
+   "test_case_id": "TC-DB-D1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-D2",
+   "test_case_id": "TC-DB-D2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-D3",
+   "test_case_id": "TC-DB-D3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-D4",
+   "test_case_id": "TC-DB-D4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-D5",
+   "test_case_id": "TC-DB-D5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-D6",
+   "test_case_id": "TC-DB-D6",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-X1",
+   "test_case_id": "TC-DB-X1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-X2",
+   "test_case_id": "TC-DB-X2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DB-X3",
+   "test_case_id": "TC-DB-X3",
+   "covers": "full"
+  }
+ ],
+ "carry_over": [],
+ "changelog": [
+  {
+   "date": "2026-11-30",
+   "note": "v1.0 born from locked 4-window review board (developer 'all good lock'); 31 requirements (DB-A1..DB-X3), 31 acceptance criteria groups (34 AC rows), 31 test cases, 31 bindings; Q1-Q10 rulings folded in (ledger no-company DB-R4, month detail with companies DB-C4, constant placement DB-X3, Nordic-only DB-X1, detail page DB-D1..D6)"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "v1.0a: test_cases type 'ui' -> 'uat' (store extract enum TYPES = unit/integration/e2e/gate/performance/security/uat/regression; 'ui' was dropped as test_case_bad_type — peer page-PSRS docs watchlist/portfolio/goals still carry 'ui' and are dropped the same way, reported not changed)"
+  }
+ ]
+}

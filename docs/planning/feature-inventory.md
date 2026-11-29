@@ -1,6 +1,6 @@
 # Feature Inventory (FI) — Level 1
 
-Living document · whole app · updated in place (ADR-003) · 2026-11-29
+Living document · whole app · updated in place (ADR-003) · 2026-11-30
 Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that appear here.
 
 | FEAT | Feature | Area | Legacy ID | Status |
@@ -124,13 +124,44 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-117 | ₹ / date / grouping rules | Portfolio · Cross-cutting | portfolio PF-X4 | audited (portfolio CP1 + PSRS) |
 | FEAT-118 | Local-first + no double-post | Portfolio · Cross-cutting | portfolio PF-X5 | audited (portfolio CP1 + PSRS) |
 | FEAT-119 | Scope assumptions | Portfolio · Cross-cutting | portfolio PF-X6 | audited (portfolio CP1 + PSRS) |
+| FEAT-120 | Top app bar | Dashboard · App shell | dashboard DB-A1 | audited (dashboard relock + PSRS) |
+| FEAT-121 | Two top tabs (Dashboard \| Returns History) | Dashboard · App shell | dashboard DB-A2 | audited (dashboard relock + PSRS) |
+| FEAT-122 | Bottom nav (5 tabs) + FAB | Dashboard · App shell | dashboard DB-A3 | audited (dashboard relock + PSRS) |
+| FEAT-123 | Manual sync | Dashboard · App shell | dashboard DB-A4 | audited (dashboard relock + PSRS) |
+| FEAT-124 | KPI pair (Outstanding + Next Payout) | Dashboard · Overview (01) | dashboard DB-O1 | audited (dashboard relock + PSRS) |
+| FEAT-125 | Status filter chips with counts | Dashboard · Overview (01) | dashboard DB-O2 | audited (dashboard relock + PSRS) |
+| FEAT-126 | On-going summary bar | Dashboard · Overview (01) | dashboard DB-O3 | audited (dashboard relock + PSRS) |
+| FEAT-127 | Holding card anatomy | Dashboard · Overview (01) | dashboard DB-O4 | audited (dashboard relock + PSRS) |
+| FEAT-128 | 4-tier status pill states | Dashboard · Overview (01) | dashboard DB-O5 | audited (dashboard relock + PSRS) |
+| FEAT-129 | Status priority ordering | Dashboard · Overview (01) | dashboard DB-O6 | audited (dashboard relock + PSRS) |
+| FEAT-130 | Card tap → Holding Detail | Dashboard · Overview (01) | dashboard DB-O7 | audited (dashboard relock + PSRS) |
+| FEAT-131 | Ledger \| Cashflow sub-tabs | Dashboard · Returns History (02/03) | dashboard DB-R1 | audited (dashboard relock + PSRS) |
+| FEAT-132 | Returns KPI pair (Total Received + TDS Deducted) | Dashboard · Returns History (02) | dashboard DB-R2 | audited (dashboard relock + PSRS) |
+| FEAT-133 | FY ledger header + Filter + CSV | Dashboard · Returns History (02) | dashboard DB-R3 | audited (dashboard relock + PSRS) |
+| FEAT-134 | Monthly consolidated ledger row (no company names) | Dashboard · Returns History (02) | dashboard DB-R4 | audited (dashboard relock + PSRS) |
+| FEAT-135 | Due/Paid month status chip | Dashboard · Returns History (02) | dashboard DB-R5 | audited (dashboard relock + PSRS) |
+| FEAT-136 | Chronological month ordering | Dashboard · Returns History (02) | dashboard DB-R6 | audited (dashboard relock + PSRS) |
+| FEAT-137 | Cashflow Rhythm card | Dashboard · Cashflow (03) | dashboard DB-C1 | audited (dashboard relock + PSRS) |
+| FEAT-138 | Month chip selector | Dashboard · Cashflow (03) | dashboard DB-C2 | audited (dashboard relock + PSRS) |
+| FEAT-139 | Month summary row (payouts, inflow, TDS) | Dashboard · Cashflow (03) | dashboard DB-C3 | audited (dashboard relock + PSRS) |
+| FEAT-140 | Payout row (date + company + status + amount) | Dashboard · Cashflow (03) | dashboard DB-C4 | audited (dashboard relock + PSRS) |
+| FEAT-141 | View Complete Schedule link | Dashboard · Cashflow (03) | dashboard DB-C5 | audited (dashboard relock + PSRS) |
+| FEAT-142 | Detail top bar (back + title + overflow) | Dashboard · Holding Detail (04) | dashboard DB-D1 | audited (dashboard relock + PSRS) |
+| FEAT-143 | Holding header (name + pill + ISIN/type/rating) | Dashboard · Holding Detail (04) | dashboard DB-D2 | audited (dashboard relock + PSRS) |
+| FEAT-144 | Detail KPI pair (Invested + Next Payout) | Dashboard · Holding Detail (04) | dashboard DB-D3 | audited (dashboard relock + PSRS) |
+| FEAT-145 | Interest received section (total + last 3 months) | Dashboard · Holding Detail (04) | dashboard DB-D4 | audited (dashboard relock + PSRS) |
+| FEAT-146 | Detail actions (View Returns History / Back to Dashboard) | Dashboard · Holding Detail (04) | dashboard DB-D5 | audited (dashboard relock + PSRS) |
+| FEAT-147 | Back navigation semantics | Dashboard · Holding Detail (04) | dashboard DB-D6 | audited (dashboard relock + PSRS) |
+| FEAT-148 | Nordic Mist Light theme only | Dashboard · Cross-cutting | dashboard DB-X1 | audited (dashboard relock + PSRS) |
+| FEAT-149 | 412dp single-column layout standard | Dashboard · Cross-cutting | dashboard DB-X2 | audited (dashboard relock + PSRS) |
+| FEAT-150 | Constant card placement across windows | Dashboard · Cross-cutting | dashboard DB-X3 | audited (dashboard relock + PSRS) |
 
 
 ### Pages pending feature inventory (Q11 queue)
 
 | Page | Design status | Inventory |
 |---|---|---|
-| Dashboard | confirmed | PENDING (checkpoint run) |
+| Dashboard | confirmed | **DONE (relock 2026-11-30, 31 features FEAT-120…150)** |
 | Portfolio | confirmed | **DONE (CP1 2026-11-30, 36 features FEAT-084…119)** |
 | Settings | confirmed | PENDING |
 | Alerts | confirmed | PENDING |
@@ -138,6 +169,6 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | CSV Export | confirmed | PENDING |
 | About | confirmed | PENDING |
 
-Counts: **119 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio) · 6 pages pending (dashboard, settings, alerts, search, csv, about) · next free ID = FEAT-120.
+Counts: **150 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard) · 5 pages pending (settings, alerts, search, csv, about) · next free ID = FEAT-151.
 
-**Collection verification (2026-11-29; portfolio added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
+**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass) · dashboard 31/31 vs locked review board `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.

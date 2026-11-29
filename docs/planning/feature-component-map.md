@@ -1,6 +1,6 @@
 # Feature-Component Map (FCM) — Level 3A
 
-Living document · whole app · updated in place (ADR-003) · 2026-11-29
+Living document · whole app · updated in place (ADR-003) · 2026-11-30
 Feature → the components it is built from. Every FEAT ID resolves in `feature-inventory.md`; every component resolves in `component-inventory.md`.
 
 ## Watchlist (FEAT-001 – FEAT-047)
@@ -142,6 +142,42 @@ Dashboard · Settings · Alerts · Search · CSV Export · About — map rows ap
 | FEAT-118 | PF-X5 | Local-first + no double-post | E11 Banner · F19 Action bar (submit lock) |
 | FEAT-119 | PF-X6 | Scope assumptions | scope note (no UI component) |
 
-Map coverage: 47 watchlist + 36 goals + 36 portfolio = **119 / 119 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip, E22 Avatar) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6) cite repository/rules notes intentionally.
+## Dashboard (FEAT-120 – FEAT-150)
 
-**Collection verification (2026-11-29):** all 83 Feature names verbatim vs `planning/feature-inventory.md` (37 names synced this pass); every component citation resolves to a `planning/component-inventory.md` row by ID with the CI canonical name (component fragments synced this pass); sources = watchlist CP4 designs + goals traceability, re-checked against the verified FI/CI.
+| FEAT | Legacy | Feature | Components |
+|---|---|---|---|
+| FEAT-120 | DB-A1 | Top app bar | E1 Top App Bar · E15 IconButton · E20 Badge · E22 Avatar |
+| FEAT-121 | DB-A2 | Two top tabs (Dashboard \| Returns History) | KIT33 Segmented control (tabs) |
+| FEAT-122 | DB-A3 | Bottom nav (5 tabs) + FAB | E2 Bottom Nav · FAB + (create) |
+| FEAT-123 | DB-A4 | Manual sync | E1 Top App Bar · E15 IconButton |
+| FEAT-124 | DB-O1 | KPI pair (Outstanding + Next Payout) | D1 KPI Stat Card ×2 |
+| FEAT-125 | DB-O2 | Status filter chips with counts | D2 Status Filter Chip (count) · E13 Status Pill |
+| FEAT-126 | DB-O3 | On-going summary bar | D3 On-going Summary Bar |
+| FEAT-127 | DB-O4 | Holding card anatomy | D4 Holding Card (overview) · E13 Status Pill |
+| FEAT-128 | DB-O5 | 4-tier status pill states | E13 Status Pill (4-tier) |
+| FEAT-129 | DB-O6 | Status priority ordering | D4 Holding Card (overview) · E13 Status Pill (ordering) |
+| FEAT-130 | DB-O7 | Card tap → Holding Detail | D4 Holding Card (overview) · in-page navigation (no new component) |
+| FEAT-131 | DB-R1 | Ledger \| Cashflow sub-tabs | KIT33 Segmented control (tabs) |
+| FEAT-132 | DB-R2 | Returns KPI pair (Total Received + TDS Deducted) | D1 KPI Stat Card ×2 |
+| FEAT-133 | DB-R3 | FY ledger header + Filter + CSV | D5 Section Header + actions · E8 Buttons |
+| FEAT-134 | DB-R4 | Monthly consolidated ledger row (no company names) | D6 Ledger Month Row |
+| FEAT-135 | DB-R5 | Due/Paid month status chip | D6 Ledger Month Row · E13 Status Pill |
+| FEAT-136 | DB-R6 | Chronological month ordering | D6 Ledger Month Row (list order rule) |
+| FEAT-137 | DB-C1 | Cashflow Rhythm card | D7 Cashflow Rhythm Card · D1 KPI Stat Card |
+| FEAT-138 | DB-C2 | Month chip selector | D8 Month Chip Selector |
+| FEAT-139 | DB-C3 | Month summary row (payouts, inflow, TDS) | D9 Month Summary Row |
+| FEAT-140 | DB-C4 | Payout row (date + company + status + amount) | D10 Payout Row (date chip) · E13 Status Pill |
+| FEAT-141 | DB-C5 | View Complete Schedule link | E8 Buttons (link-style) |
+| FEAT-142 | DB-D1 | Detail top bar (back + title + overflow) | D11 Detail Top Bar (back variant) · E15 IconButton |
+| FEAT-143 | DB-D2 | Holding header (name + pill + ISIN/type/rating) | D12 Holding Detail Header · E13 Status Pill |
+| FEAT-144 | DB-D3 | Detail KPI pair (Invested + Next Payout) | D1 KPI Stat Card ×2 |
+| FEAT-145 | DB-D4 | Interest received section (total + last 3 months) | D13 Detail Section List |
+| FEAT-146 | DB-D5 | Detail actions (View Returns History / Back to Dashboard) | D14 Detail Action Stack · E8 Buttons |
+| FEAT-147 | DB-D6 | Back navigation semantics | D11 Detail Top Bar (back variant) · E8 Buttons |
+| FEAT-148 | DB-X1 | Nordic Mist Light theme only | design tokens (no UI component) |
+| FEAT-149 | DB-X2 | 412dp single-column layout standard | layout rule (no UI component) |
+| FEAT-150 | DB-X3 | Constant card placement across windows | D1 KPI Stat Card · D4 Holding Card (placement rule) |
+
+Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard = **150 / 150 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip, E22 Avatar on non-dashboard screens) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3) cite repository/rules notes intentionally.
+
+**Collection verification (2026-11-29; dashboard added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (31 dashboard names added this pass); every dashboard component citation resolves to a `planning/component-inventory.md` §5 row by ID with the CI canonical name; source = locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings) + verified FI/CI.
