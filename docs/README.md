@@ -13,6 +13,13 @@ docs/
 ├── features/                                  # one spec file per feature   [reserved — spec stage]
 │   └── FEAT-001-[name].md …                  # ID matches Feature Inventory and RTM
 ├── contracts/                                 # four contract levels per feature  [reserved — contract stage]
+├── design/                                    # design docs: foundations · guidelines · patterns · governance · changelog (ADR-004)
+│   ├── README.md                           # design entry + reading order
+│   ├── foundations/themes.md               # 4 locked themes · Nordic PRIMARY
+│   ├── guidelines/overview.md              # routing map to guideline sources
+│   ├── patterns/README.md                  # pattern index (recipes)
+│   ├── governance.md                       # owners · status · deprecation
+│   └── changelog.md                        # design change log
 │   ├── shared-conventions.md
 │   └── FEAT-NNN-[name]/L1..L4 .yaml           # FE↔Controller / Controller↔Service / Service↔Repository / Repository↔DB
 ├── architecture/
@@ -32,6 +39,7 @@ docs/
 | `planning/` | FI · CI · FCM · RTM — the app-wide planning truth (47+36 features tracked so far) | **exists** |
 | `features/` | One spec per feature, `FEAT-NNN-[name].md` | reserved (DOC.14) |
 | `contracts/` | `shared-conventions.md` + per-feature L1–L4 yaml | reserved (DOC.14) |
+| `design/` | Design docs: foundations · guidelines · patterns · governance · changelog | **exists** |
 | `architecture/decisions/` | ADR series `NNN-title` | exists (001–003) |
 | `onboarding/` | `setup.md` — run the project locally | reserved (README §setup covers today) |
 | `requirements/` | PSRS requirement suites (JSON) | exists |
