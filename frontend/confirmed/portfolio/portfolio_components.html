@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Component Inventory (CP2)</title>
+<style>
+  :root { --canvas:#EFF2F5; --surface:#FFFFFF; --raised:#E4E9EF; --hairline:#CFD7E2; --ink:#18212C; --muted:#525F70; --dim:#8A96A6; --accent:#28595B; --accent-soft:#1D4345; --green:#28614E; --amber:#8C5409; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--canvas); color:var(--ink); font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace; line-height:1.55; padding:40px 20px; }
+  .wrap { max-width:1000px; margin:0 auto; }
+  header { border-bottom:1px solid var(--hairline); padding-bottom:18px; margin-bottom:20px; }
+  .kicker { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent-soft); }
+  h1 { font-size:24px; font-weight:700; margin:6px 0 8px; }
+  .lede { font-size:13px; color:var(--muted); max-width:960px; }
+  .lede a { color:var(--accent-soft); }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .stat { background:var(--surface); border:1px solid var(--hairline); border-radius:8px; padding:7px 13px; font-size:11px; color:var(--muted); }
+  .stat b { color:var(--ink); font-size:14px; display:block; }
+  section { background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-soft); margin-bottom:10px; display:flex; gap:8px; align-items:center; }
+  h2 .count { background:var(--accent); color:#fff; border-radius:999px; font-size:10px; padding:2px 8px; letter-spacing:0; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:9px; text-transform:uppercase; letter-spacing:.07em; color:var(--dim); padding:6px 8px; border-bottom:1px solid var(--hairline); }
+  td { padding:7px 8px; border-bottom:1px dashed rgba(207,215,226,.6); vertical-align:top; color:var(--ink); }
+  td:first-child { color:var(--accent-soft); font-weight:700; white-space:nowrap; width:44px; }
+  .pill { display:inline-block; font-size:9px; padding:2px7px; border-radius:999px; border:1px solid; letter-spacing:.05em; }
+  .sh { color:var(--green); border-color:rgba(40,97,78,.4); background:rgba(40,97,78,.08); }
+  .nw { color:var(--accent-soft); border-color:rgba(29,67,69,.4); background:rgba(29,67,69,.08); }
+  .note { font-size:11.5px; color:var(--dim); margin-top:8px; }
+  footer { margin-top:22px; padding-top:12px; border-top:1px solid var(--hairline); font-size:11px; color:var(--dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">DK Bond Tracker · Portfolio · CP2 Component Inventory</div>
+  <h1>Portfolio — Component Inventory</h1>
+  <p class="lede">Every component on the Portfolio page: shared elements reused from the design system + page-specific <b>F-family</b> components (F = portfolio page family). Sources: locked <a href="portfolio_all_sections.html">all-sections design</a> (md5 3383dd3c…) + holdings/payout mobiles + <a href="portfolio_features.html">CP1 feature inventory</a> + kit registry <a href="../essentials/app_components.html">app_components</a>.</p>
+  <div class="stats">
+    <div class="stat"><b>11</b>shared</div>
+    <div class="stat"><b>20</b>page-specific (F1–F20)</div>
+    <div class="stat"><b>31</b>total</div>
+    <div class="stat"><b>LOCKED</b>design 2026-11-29</div>
+  </div>
+</header>
+
+<section>
+  <h2>1 · Shared components on portfolio <span class="count">11</span></h2>
+  <div class="note" style="color:var(--green)">Invariant: shared looks/behaves IDENTICALLY on every page. Independence: props in · callbacks out · no store coupling. Size: atom = smallest unit · molecule = small combination · organism = full region.</div>
+  <table>
+    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>Portfolio use</th><th>States</th><th>Edge cases</th></tr></thead>
+    <tbody>
+      <tr><td>E1</td><td><b>Top App Bar</b></td><td>organism</td><td>brand · sync · bell+badge · avatar · detail back-variant</td><td>default · scrolled · focused · loading(sync)</td><td>long title truncate · badge&gt;9→9+</td></tr>
+      <tr><td>E2</td><td><b>Bottom Nav</b></td><td>organism</td><td>5 tabs, Portfolio active (list frame)</td><td>default · active · focused</td><td>label truncate</td></tr>
+      <tr><td>E8</td><td><b>Button</b></td><td>atom</td><td>Confirm · Cancel · Refresh Depository · Retry · Details</td><td>enabled · pressed · focused · disabled · loading-lock</td><td>label wrap · disabled shows why</td></tr>
+      <tr><td>E9</td><td><b>Text Input</b></td><td>atom</td><td>amount · credit date · exit-remark note (type prop)</td><td>idle · focused · filled · error · disabled · read-only</td><td>long value scroll · missing → empty</td></tr>
+      <tr><td>E11</td><td><b>Banner</b></td><td>molecule</td><td>error strip + Retry (fetch/save failures)</td><td>info · warning · error · loading(retry)</td><td>long headline wraps</td></tr>
+      <tr><td>E12</td><td><b>Empty State</b></td><td>organism</td><td>zero-holdings first-open (hidden until empty)</td><td>empty only</td><td>CTA wrap</td></tr>
+      <tr><td>E13</td><td><b>Status Pill</b></td><td>atom</td><td>Delayed · Maturing · On-going · Settled (portfolio4-tier)</td><td>4 tiers</td><td>tier text wraps · colour always with text</td></tr>
+      <tr><td>E15</td><td><b>IconButton</b></td><td>atom</td><td>sync · bell · toolbar (tune/search/sort) triggers</td><td>default · pressed · focused · disabled</td><td>SR action label · ≥48dp hit</td></tr>
+      <tr><td>E18</td><td><b>Toggle</b></td><td>atom</td><td>TDS 10% / 0% switch</td><td>on · off · pressed · disabled</td><td>label wrap</td></tr>
+      <tr><td>E20</td><td><b>Badge</b></td><td>atom</td><td>bell notification count</td><td>default · zero(hidden) · &gt;9→9+</td><td>long label truncate</td></tr>
+      <tr><td>FAB +</td><td><b>FAB + (create)</b></td><td>atom</td><td>open Add-holdings flow (kit #15)</td><td>default · pressed · focused</td><td>icon-only → SR label · ≥48dp</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>2 · Kit registry pointers <span class="count">kit</span></h2>
+  <div class="note">Kit ids cited by portfolio features (via FCM): FAB + (kit #15) · E13 Status Pill (portfolio4-tier variant: Delayed/Maturing/On-going/Settled) · E18 Toggle (TDS) · E11 Banner (error strip). Full40-type kit: <a href="../essentials/app_components.html">app_components.html</a> (Essential 16 PASS).</div>
+</section>
+
+<section>
+  <h2>3 · Page-specific components (F-family) <span class="count">20</span> <span class="pill nw">NEW — build first</span></h2>
+  <div class="note" style="color:var(--accent-soft)">All NEW vs shared kit — each blocks its CP1 features (PF-* in portfolio_features.html). F = portfolio page family. Props in · callbacks out · no store coupling.</div>
+  <table>
+    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>States</th><th>Edge cases</th></tr></thead>
+    <tbody>
+      <tr><td>F1</td><td><b>Filter chips row</b></td><td>molecule</td><td>All Holdings 14 · Active Accruing 12 · Maturing / Redeemed</td><td>default · active-chip · pressed</td><td>chip label wrap · counts update live</td></tr>
+      <tr><td>F2</td><td><b>Holdings toolbar</b></td><td>molecule</td><td>tune · search · sort icons</td><td>default · pressed</td><td>≥48dp hit · SR labels</td></tr>
+      <tr><td>F3</td><td><b>Holding card</b></td><td>organism</td><td>name · rating pill · ISIN•series · INVESTED · payout block</td><td>expanded · skeleton · error(strip)</td><td>long company name wrap · missing values → —</td></tr>
+      <tr><td>F4</td><td><b>Payout block (label logic)</b></td><td>molecule</td><td>NEXT PAYOUT / MISSED PAYOUT / LAST PAYOUT + status pill + date</td><td>3 label states by status</td><td>date format DD Mon YYYY · pill colour+text</td></tr>
+      <tr><td>F5</td><td><b>Cashflow matrix</b></td><td>organism</td><td>issuer/ISIN rows × month columns + CY selector</td><td>loading(cell skeletons) · error(strip)</td><td>long issuer truncate · horizontal cell grid</td></tr>
+      <tr><td>F6</td><td><b>Matrix cell</b></td><td>atom</td><td>Due (red) · Sched · Paid ✓ · Settled · —</td><td>5 states</td><td>empty → — · colour never alone</td></tr>
+      <tr><td>F7</td><td><b>TOTAL INFLOW row</b></td><td>molecule</td><td>per-month column sums</td><td>value · loading</td><td>₹ Indian grouping · zero shows ₹0</td></tr>
+      <tr><td>F8</td><td><b>Cell-selected banner</b></td><td>molecule</td><td>Cell selected: issuer · month (sheet context)</td><td>shown · hidden</td><td>long issuer truncate</td></tr>
+      <tr><td>F9</td><td><b>Returns overview card</b></td><td>organism</td><td>Invested · Received · % returned · Remaining ₹ + XIRR badge</td><td>value · skeleton · error(strip)</td><td>₹ wrap · % rounding</td></tr>
+      <tr><td>F10</td><td><b>Rating audit line</b></td><td>molecule</td><td>mismatch state (None · Audit Pass) + agency note</td><td>pass · mismatch · unavailable</td><td>long note wrap</td></tr>
+      <tr><td>F11</td><td><b>Instrument facts card</b></td><td>organism</td><td>issuer type · credit day · maturity · payout freq + Refresh button</td><td>facts · loading(refetch) · error(last-known kept)</td><td>value wrap · retry available</td></tr>
+      <tr><td>F12</td><td><b>Payments mini-ledger</b></td><td>organism</td><td>rows scheduled-first/current/old-last + status chips + amounts</td><td>rows · loading(row skeletons) · empty</td><td>amount right-align · chip text wrap</td></tr>
+      <tr><td>F13</td><td><b>Payment Edit sheet</b></td><td>organism</td><td>modal bottom sheet shell + context header (Cycle #N · Scheduled Gross)</td><td>open · closing · error(preserved)</td><td>long context truncate · backdrop = cancel</td></tr>
+      <tr><td>F14</td><td><b>Amount input + auto-match</b></td><td>molecule</td><td>₹ input + Matched-from-amount hint</td><td>idle · focused · filled · error</td><td>₹ grouping · invalid keeps entries</td></tr>
+      <tr><td>F15</td><td><b>Payment type select</b></td><td>molecule</td><td>6 options: Interest after TDS · Gross interest · Interest+Principal · Principal only · Maturity redemption · Early exit</td><td>closed · open · selected</td><td>auto-match preselect · long labels wrap</td></tr>
+      <tr><td>F16</td><td><b>Breakdown equation</b></td><td>molecule</td><td>INTEREST + TDS(10%) = TOTAL (Gross: TDS ₹0) + reconciled badge</td><td>reconciled · unreconciled</td><td>₹ grouping · badge text</td></tr>
+      <tr><td>F17</td><td><b>Credit date row</b></td><td>molecule</td><td>date + Scheduled chip</td><td>scheduled · edited</td><td>DD Mon YYYY</td></tr>
+      <tr><td>F18</td><td><b>Remarks chips + note</b></td><td>molecule</td><td>required chips (On time · Late—bank holiday · Late—other · TDS adjusted · Other) + optional note</td><td>selected-chip · error(no chip)</td><td>chip labels wrap · note optional</td></tr>
+      <tr><td>F19</td><td><b>Action bar</b></td><td>molecule</td><td>Confirm &amp; Save · Cancel</td><td>default · saving(lock) · error(strip)</td><td>≥48dp · submit lock</td></tr>
+      <tr><td>F20</td><td><b>Exit remarks block</b></td><td>molecule</td><td>Exit Remarks * + Issuer Call Option</td><td>hidden · shown(exit mode)</td><td>mutually exclusive with payment save</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Gestures: tap-only page · no swipe-delete · system edge=back wins (sheet close) · payment sheet backdrop = cancel · submit lock prevents double-save. Variants rule: one component + variant/state props — never copies (F4 label logic, F6 cell states, F15 type select are models).</p>
+</section>
+
+<section>
+  <h2>4 · Pages pending component inventory (Q11 queue)</h2>
+  <div class="note">Dashboard · Settings · Alerts · Search · CSV Export · About — inventory runs with each page's checkpoint.</div>
+</section>
+
+<footer>
+  <span>PORTFOLIO · CP2 COMPONENT INVENTORY · 11 shared + 20 F-family = 31 · AGY-audited chain</span>
+  <span>against RELOCKED design · 2026-11-30</span>
+</footer>
+
+</div>
+</body>
+</html>
