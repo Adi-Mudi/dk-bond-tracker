@@ -90,7 +90,7 @@
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "holdings pane with14 holdings",
+     "given": "holdings pane with 14 holdings",
      "when": "a filter chip is tapped",
      "then": "the card list and the Showing X of 14 caption update to the filtered set"
     }
@@ -173,7 +173,7 @@
   },
   {
    "id": "PF-H7",
-   "text": "The locked roster SHALL show exactly the8 approved cards with approved amounts (incl. Nuclear ₹4,00,000, SBI ₹3,00,000, Shree ₹2,00,000).",
+   "text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹4,00,000, SBI ₹3,00,000, Shree ₹2,00,000).",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
@@ -182,7 +182,7 @@
     {
      "given": "holdings pane",
      "when": "viewed",
-     "then": "the8 cards, ISINs and amounts match the locked design exactly"
+     "then": "the 8 cards, ISINs and amounts match the locked design exactly"
     }
    ]
   },
@@ -203,16 +203,16 @@
   },
   {
    "id": "PF-P2",
-   "text": "Each matrix cell SHALL show one of: Due (red pill), Sched (date pill), Paid (green ✓ amount), or — for no activity.",
+   "text": "Each matrix cell SHALL show one of: Due (red pill), Sched (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
    "category": "payout",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "payout matrix",
+     "given": "payout matrix incl. matured rows",
      "when": "cells render",
-     "then": "each cell shows exactly one state with the correct colour; Paid shows ✓ + amount"
+     "then": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount"
     }
    ]
   },
@@ -323,7 +323,7 @@
   },
   {
    "id": "PF-D5",
-   "text": "The payments mini-ledger SHALL order rows scheduled-first, current, old-last with status chips (SCHEDULATED/CURRENT/PAID) and amounts.",
+   "text": "The payments mini-ledger SHALL order rows scheduled-first, current, old-last (caption on the card); the first two rows carry chips Scheduled and Current, older rows show the Paid amount without a chip.",
    "category": "detail",
    "check_method": "logic_review",
    "status": "accepted",
@@ -332,7 +332,7 @@
     {
      "given": "detail with mixed payment states",
      "when": "viewed",
-     "then": "rows appear in scheduled → current → old order; each row has status chip + amount"
+     "then": "rows appear scheduled → current → old; rows1-2 show Scheduled/Current chips, older rows show Paid amount only"
     }
    ]
   },
@@ -383,22 +383,22 @@
   },
   {
    "id": "PF-E4",
-   "text": "Payment type SHALL offer Interest after TDS, Interest + Principal, Principal only, Maturity redemption — auto-matched from amount, user-changeable.",
+   "text": "Payment type SHALL offer six options — Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit — auto-matched from amount and user-changeable.",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "payment sheet",
-     "when": "type dropdown opened",
-     "then": "four options listed; auto-match preselects one and the user can change it"
+     "given": "payment sheet with type dropdown opened",
+     "when": "the list renders",
+     "then": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it"
     }
    ]
   },
   {
    "id": "PF-E5",
-   "text": "Breakdown equation SHALL reconcile INTEREST + TDS (10%) = TOTAL for the selected type.",
+   "text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
@@ -407,7 +407,12 @@
     {
      "given": "interest payment of ₹41,175 with TDS on",
      "when": "the equation renders",
-     "then": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and badge shows reconciled"
+     "then": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled"
+    },
+    {
+     "given": "Gross interest type selected",
+     "when": "the equation renders",
+     "then": "INTEREST 45,750 + TDS 0 = TOTAL 45,750"
     }
    ]
   },
@@ -503,7 +508,7 @@
   },
   {
    "id": "PF-X3",
-   "text": "The payment sheet SHALL open within1 second and Confirm SHALL complete within1 second under normal load.",
+   "text": "The payment sheet SHALL open within 1 second and Confirm SHALL complete within 1 second under normal load.",
    "category": "performance",
    "check_method": "test",
    "status": "accepted",
@@ -668,7 +673,7 @@
    "title": "data check (PF-H7)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-H7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the8 cards, ISINs and amounts match the locked design exactly",
+   "expected": "the 8 cards, ISINs and amounts match the locked design exactly",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -1084,7 +1089,11 @@
  "changelog": [
   {
    "date": "2026-11-29",
-   "note": "v1.0 created from relocked design;36 requirements; includes MISSED/LAST PAYOUT logic (approved2026-11-29) and ISO29148 interface/performance/data/attribute/assumption rows"
+   "note": "v1.0 created from relocked design; 36 requirements; includes MISSED/LAST PAYOUT logic (approved 2026-11-29) and ISO29148 interface/performance/data/attribute/assumption rows"
+  },
+  {
+   "date": "2026-11-29",
+   "note": "R1 fixes: PF-E4 six payment types incl. Gross interest + Early exit; PF-E5 dual equations; PF-D5 chip wording (Scheduled/Current, older rows chipless Paid); PF-P2 Settled cell state; spacing fixes"
   }
  ]
 }
