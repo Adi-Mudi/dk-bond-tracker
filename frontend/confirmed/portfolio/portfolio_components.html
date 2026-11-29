@@ -24,7 +24,7 @@
   th { text-align:left; font-size:9px; text-transform:uppercase; letter-spacing:.07em; color:var(--dim); padding:6px 8px; border-bottom:1px solid var(--hairline); }
   td { padding:7px 8px; border-bottom:1px dashed rgba(207,215,226,.6); vertical-align:top; color:var(--ink); }
   td:first-child { color:var(--accent-soft); font-weight:700; white-space:nowrap; width:44px; }
-  .pill { display:inline-block; font-size:9px; padding:2px7px; border-radius:999px; border:1px solid; letter-spacing:.05em; }
+  .pill { display:inline-block; font-size:9px; padding:2px 7px; border-radius:999px; border:1px solid; letter-spacing:.05em; }
   .sh { color:var(--green); border-color:rgba(40,97,78,.4); background:rgba(40,97,78,.08); }
   .nw { color:var(--accent-soft); border-color:rgba(29,67,69,.4); background:rgba(29,67,69,.08); }
   .note { font-size:11.5px; color:var(--dim); margin-top:8px; }
@@ -58,7 +58,7 @@
       <tr><td>E9</td><td><b>Text Input</b></td><td>atom</td><td>amount · credit date · exit-remark note (type prop)</td><td>idle · focused · filled · error · disabled · read-only</td><td>long value scroll · missing → empty</td></tr>
       <tr><td>E11</td><td><b>Banner</b></td><td>molecule</td><td>error strip + Retry (fetch/save failures)</td><td>info · warning · error · loading(retry)</td><td>long headline wraps</td></tr>
       <tr><td>E12</td><td><b>Empty State</b></td><td>organism</td><td>zero-holdings first-open (hidden until empty)</td><td>empty only</td><td>CTA wrap</td></tr>
-      <tr><td>E13</td><td><b>Status Pill</b></td><td>atom</td><td>Delayed · Maturing · On-going · Settled (portfolio4-tier)</td><td>4 tiers</td><td>tier text wraps · colour always with text</td></tr>
+      <tr><td>E13</td><td><b>Status Pill</b></td><td>atom</td><td>Delayed · Maturing · On-going · Settled (portfolio 4-tier)</td><td>4 tiers</td><td>tier text wraps · colour always with text</td></tr>
       <tr><td>E15</td><td><b>IconButton</b></td><td>atom</td><td>sync · bell · toolbar (tune/search/sort) triggers</td><td>default · pressed · focused · disabled</td><td>SR action label · ≥48dp hit</td></tr>
       <tr><td>E18</td><td><b>Toggle</b></td><td>atom</td><td>TDS 10% / 0% switch</td><td>on · off · pressed · disabled</td><td>label wrap</td></tr>
       <tr><td>E20</td><td><b>Badge</b></td><td>atom</td><td>bell notification count</td><td>default · zero(hidden) · &gt;9→9+</td><td>long label truncate</td></tr>
@@ -69,35 +69,35 @@
 
 <section>
   <h2>2 · Kit registry pointers <span class="count">kit</span></h2>
-  <div class="note">Kit ids cited by portfolio features (via FCM): FAB + (kit #15) · E13 Status Pill (portfolio4-tier variant: Delayed/Maturing/On-going/Settled) · E18 Toggle (TDS) · E11 Banner (error strip). Full40-type kit: <a href="../essentials/app_components.html">app_components.html</a> (Essential 16 PASS).</div>
+  <div class="note">Kit ids cited by portfolio features (via FCM): FAB + (kit #15) · E13 Status Pill (portfolio 4-tier variant: Delayed/Maturing/On-going/Settled) · E18 Toggle (TDS) · E11 Banner (error strip). Full 40-type kit: <a href="../essentials/app_components.html">app_components.html</a> (Essential 16 PASS).</div>
 </section>
 
 <section>
   <h2>3 · Page-specific components (F-family) <span class="count">20</span> <span class="pill nw">NEW — build first</span></h2>
   <div class="note" style="color:var(--accent-soft)">All NEW vs shared kit — each blocks its CP1 features (PF-* in portfolio_features.html). F = portfolio page family. Props in · callbacks out · no store coupling.</div>
   <table>
-    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>States</th><th>Edge cases</th></tr></thead>
+    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>Anatomy / use</th><th>States</th><th>Edge cases</th></tr></thead>
     <tbody>
-      <tr><td>F1</td><td><b>Filter chips row</b></td><td>molecule</td><td>All Holdings 14 · Active Accruing 12 · Maturing / Redeemed</td><td>default · active-chip · pressed</td><td>chip label wrap · counts update live</td></tr>
-      <tr><td>F2</td><td><b>Holdings toolbar</b></td><td>molecule</td><td>tune · search · sort icons</td><td>default · pressed</td><td>≥48dp hit · SR labels</td></tr>
-      <tr><td>F3</td><td><b>Holding card</b></td><td>organism</td><td>name · rating pill · ISIN•series · INVESTED · payout block</td><td>expanded · skeleton · error(strip)</td><td>long company name wrap · missing values → —</td></tr>
-      <tr><td>F4</td><td><b>Payout block (label logic)</b></td><td>molecule</td><td>NEXT PAYOUT / MISSED PAYOUT / LAST PAYOUT + status pill + date</td><td>3 label states by status</td><td>date format DD Mon YYYY · pill colour+text</td></tr>
-      <tr><td>F5</td><td><b>Cashflow matrix</b></td><td>organism</td><td>issuer/ISIN rows × month columns + CY selector</td><td>loading(cell skeletons) · error(strip)</td><td>long issuer truncate · horizontal cell grid</td></tr>
-      <tr><td>F6</td><td><b>Matrix cell</b></td><td>atom</td><td>Due (red) · Sched · Paid ✓ · Settled · —</td><td>5 states</td><td>empty → — · colour never alone</td></tr>
-      <tr><td>F7</td><td><b>TOTAL INFLOW row</b></td><td>molecule</td><td>per-month column sums</td><td>value · loading</td><td>₹ Indian grouping · zero shows ₹0</td></tr>
-      <tr><td>F8</td><td><b>Cell-selected banner</b></td><td>molecule</td><td>Cell selected: issuer · month (sheet context)</td><td>shown · hidden</td><td>long issuer truncate</td></tr>
-      <tr><td>F9</td><td><b>Returns overview card</b></td><td>organism</td><td>Invested · Received · % returned · Remaining ₹ + XIRR badge</td><td>value · skeleton · error(strip)</td><td>₹ wrap · % rounding</td></tr>
-      <tr><td>F10</td><td><b>Rating audit line</b></td><td>molecule</td><td>mismatch state (None · Audit Pass) + agency note</td><td>pass · mismatch · unavailable</td><td>long note wrap</td></tr>
-      <tr><td>F11</td><td><b>Instrument facts card</b></td><td>organism</td><td>issuer type · credit day · maturity · payout freq + Refresh button</td><td>facts · loading(refetch) · error(last-known kept)</td><td>value wrap · retry available</td></tr>
-      <tr><td>F12</td><td><b>Payments mini-ledger</b></td><td>organism</td><td>rows scheduled-first/current/old-last + status chips + amounts</td><td>rows · loading(row skeletons) · empty</td><td>amount right-align · chip text wrap</td></tr>
-      <tr><td>F13</td><td><b>Payment Edit sheet</b></td><td>organism</td><td>modal bottom sheet shell + context header (Cycle #N · Scheduled Gross)</td><td>open · closing · error(preserved)</td><td>long context truncate · backdrop = cancel</td></tr>
-      <tr><td>F14</td><td><b>Amount input + auto-match</b></td><td>molecule</td><td>₹ input + Matched-from-amount hint</td><td>idle · focused · filled · error</td><td>₹ grouping · invalid keeps entries</td></tr>
-      <tr><td>F15</td><td><b>Payment type select</b></td><td>molecule</td><td>6 options: Interest after TDS · Gross interest · Interest+Principal · Principal only · Maturity redemption · Early exit</td><td>closed · open · selected</td><td>auto-match preselect · long labels wrap</td></tr>
-      <tr><td>F16</td><td><b>Breakdown equation</b></td><td>molecule</td><td>INTEREST + TDS(10%) = TOTAL (Gross: TDS ₹0) + reconciled badge</td><td>reconciled · unreconciled</td><td>₹ grouping · badge text</td></tr>
-      <tr><td>F17</td><td><b>Credit date row</b></td><td>molecule</td><td>date + Scheduled chip</td><td>scheduled · edited</td><td>DD Mon YYYY</td></tr>
-      <tr><td>F18</td><td><b>Remarks chips + note</b></td><td>molecule</td><td>required chips (On time · Late—bank holiday · Late—other · TDS adjusted · Other) + optional note</td><td>selected-chip · error(no chip)</td><td>chip labels wrap · note optional</td></tr>
-      <tr><td>F19</td><td><b>Action bar</b></td><td>molecule</td><td>Confirm &amp; Save · Cancel</td><td>default · saving(lock) · error(strip)</td><td>≥48dp · submit lock</td></tr>
-      <tr><td>F20</td><td><b>Exit remarks block</b></td><td>molecule</td><td>Exit Remarks * + Issuer Call Option</td><td>hidden · shown(exit mode)</td><td>mutually exclusive with payment save</td></tr>
+      <tr><td>F1</td><td><b>Filter chips row</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>All Holdings 14 · Active Accruing 12 · Maturing / Redeemed</td><td>default · active-chip · pressed</td><td>chip label wrap · counts update live</td></tr>
+      <tr><td>F2</td><td><b>Holdings toolbar</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>filter_list · search · swap_vert icons (board)</td><td>default · pressed</td><td>≥48dp hit · SR labels</td></tr>
+      <tr><td>F3</td><td><b>Holding card</b> <span class="pill nw">NEW</span></td><td>organism</td><td>name · rating pill · ISIN•series · INVESTED · payout block</td><td>expanded · skeleton · error(strip)</td><td>long company name wrap · missing values → —</td></tr>
+      <tr><td>F4</td><td><b>Payout block (label logic)</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>NEXT PAYOUT / MISSED PAYOUT / LAST PAYOUT + status pill + date</td><td>3 label states by status</td><td>date format DD Mon YYYY · pill colour+text</td></tr>
+      <tr><td>F5</td><td><b>Cashflow matrix</b> <span class="pill nw">NEW</span></td><td>organism</td><td>issuer/ISIN rows × month columns + CY selector</td><td>loading(cell skeletons) · error(strip)</td><td>long issuer truncate · horizontal cell grid</td></tr>
+      <tr><td>F6</td><td><b>Matrix cell</b> <span class="pill nw">NEW</span></td><td>atom</td><td>Due (red) · Sched · Paid ✓ · Settled · —</td><td>5 states</td><td>empty → — · colour never alone</td></tr>
+      <tr><td>F7</td><td><b>TOTAL INFLOW row</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>per-month column sums</td><td>value · loading</td><td>₹ Indian grouping · zero shows ₹0</td></tr>
+      <tr><td>F8</td><td><b>Cell-selected banner</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Cell selected: issuer · month (sheet context)</td><td>shown · hidden</td><td>long issuer truncate</td></tr>
+      <tr><td>F9</td><td><b>Returns overview card</b> <span class="pill nw">NEW</span></td><td>organism</td><td>Invested · Received · % returned · Remaining ₹ + XIRR badge</td><td>value · skeleton · error(strip)</td><td>₹ wrap · % rounding</td></tr>
+      <tr><td>F10</td><td><b>Rating audit line</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>mismatch state (None · Audit Pass) + agency note</td><td>pass · mismatch · unavailable</td><td>long note wrap</td></tr>
+      <tr><td>F11</td><td><b>Instrument facts card</b> <span class="pill nw">NEW</span></td><td>organism</td><td>issuer type · credit day · maturity · payout freq + Refresh button</td><td>facts · loading(refetch) · error(last-known kept)</td><td>value wrap · retry available</td></tr>
+      <tr><td>F12</td><td><b>Payments mini-ledger</b> <span class="pill nw">NEW</span></td><td>organism</td><td>rows scheduled-first/current/old-last + status chips + amounts</td><td>rows · loading(row skeletons) · empty</td><td>amount right-align · chip text wrap</td></tr>
+      <tr><td>F13</td><td><b>Payment Edit sheet</b> <span class="pill nw">NEW</span></td><td>organism</td><td>modal bottom sheet shell + context header (Cycle #N · Scheduled Gross)</td><td>open · closing · error(preserved)</td><td>long context truncate · backdrop = cancel</td></tr>
+      <tr><td>F14</td><td><b>Amount input + auto-match</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>₹ input + Matched-from-amount hint</td><td>idle · focused · filled · error</td><td>₹ grouping · invalid keeps entries</td></tr>
+      <tr><td>F15</td><td><b>Payment type select</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>6 options: Interest after TDS · Gross interest · Interest+Principal · Principal only · Maturity redemption · Early exit</td><td>closed · open · selected</td><td>auto-match preselect · long labels wrap</td></tr>
+      <tr><td>F16</td><td><b>Breakdown equation</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>INTEREST + TDS(10%) = TOTAL (Gross: TDS ₹0) + reconciled badge</td><td>reconciled · unreconciled</td><td>₹ grouping · badge text</td></tr>
+      <tr><td>F17</td><td><b>Credit date row</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>date + Scheduled chip</td><td>scheduled · edited</td><td>DD Mon YYYY</td></tr>
+      <tr><td>F18</td><td><b>Remarks chips + note</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>required chips (On time · Late—bank holiday · Late—other · TDS adjusted · Other) + optional note</td><td>selected-chip · error(no chip)</td><td>chip labels wrap · note optional</td></tr>
+      <tr><td>F19</td><td><b>Action bar</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Confirm &amp; Save · Cancel</td><td>default · saving(lock) · error(strip)</td><td>≥48dp · submit lock</td></tr>
+      <tr><td>F20</td><td><b>Exit remarks block</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Exit Remarks * + Issuer Call Option</td><td>hidden · shown(exit mode)</td><td>mutually exclusive with payment save</td></tr>
     </tbody>
   </table>
   <p class="note">Gestures: tap-only page · no swipe-delete · system edge=back wins (sheet close) · payment sheet backdrop = cancel · submit lock prevents double-save. Variants rule: one component + variant/state props — never copies (F4 label logic, F6 cell states, F15 type select are models).</p>
