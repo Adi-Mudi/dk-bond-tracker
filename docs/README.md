@@ -1,0 +1,40 @@
+# DK Bond Tracker — Documentation
+
+Entry point (ADR-003, 2026-11-29). One line per folder — what it contains. The machine-readable surface map is [INDEX.json](INDEX.json).
+
+```
+docs/
+├── README.md                                  # this file — entry point
+├── planning/                                  # four living docs — whole app, updated in place
+│   ├── feature-inventory.md               # FI — Level 1  (FEAT-NNN allocated here)
+│   ├── component-inventory.md             # CI — Level 2
+│   ├── feature-component-map.md           # FCM — Level 3A
+│   └── traceability-matrix.md             # RTM — Level 3B
+├── features/                                  # one spec file per feature   [reserved — spec stage]
+│   └── FEAT-001-[name].md …                  # ID matches Feature Inventory and RTM
+├── contracts/                                 # four contract levels per feature  [reserved — contract stage]
+│   ├── shared-conventions.md
+│   └── FEAT-NNN-[name]/L1..L4 .yaml           # FE↔Controller / Controller↔Service / Service↔Repository / Repository↔DB
+├── architecture/
+│   └── decisions/
+│       ├── 001-docs-structure.json            # ADR series — numbered, never renumbered
+│       ├── 002-docs-folder-tree.json            # superseded by 003
+│       └── 003-planning-stage-tree.json       # current tree decision
+├── requirements/                              # PSRS suites (born-JSON, per initiative)
+├── design_audit/                              # design-audit HTML artifacts
+└── [flat truth streams]                       # PRD/SRS/pseudocode… legacy born-JSON (see INDEX.json)
+```
+
+| Folder | What lives there | Status |
+|---|---|---|
+| `planning/` | FI · CI · FCM · RTM — the app-wide planning truth (47+36 features tracked so far) | **exists** |
+| `features/` | One spec per feature, `FEAT-NNN-[name].md` | reserved (DOC.14) |
+| `contracts/` | `shared-conventions.md` + per-feature L1–L4 yaml | reserved (DOC.14) |
+| `architecture/decisions/` | ADR series `NNN-title` | exists (001–003) |
+| `onboarding/` | `setup.md` — run the project locally | reserved (README §setup covers today) |
+| `requirements/` | PSRS requirement suites (JSON) | exists |
+| `design_audit/` | Audit report HTML | exists |
+
+**ID rule:** `FEAT-NNN` is allocated once in `planning/feature-inventory.md` and referenced identically by the FCM, the RTM, and every `features/FEAT-NNN-*.md` spec. Legacy page ids (watchlist `A1–H7`, goals `G01–G36`) stay as a mapping column until page docs migrate (DOC.15).
+
+**Other surfaces:** design/lock docs live in `frontend/confirmed/` (see its `INDEX.json`); session plans in `.IDE_Plans/` (gitignored); root `README.md` covers onboarding today.
