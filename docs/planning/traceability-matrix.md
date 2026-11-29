@@ -7,9 +7,8 @@ Feature → requirement (shall) → acceptance check. Phase = release target (MV
 
 | FEAT | Legacy | Feature | Phase | Requirement (shall) | Acceptance |
 |---|---|---|---|---|---|
-
 | FEAT-001 | A1 | Top app bar | MVP | Every screen SHALL show brand, sync, bell+badge, avatar | Open any screen → all 4 controls visible |
-| FEAT-002 | A2 | Sticky tabs | MVP | Watchlist SHALL show sticky ADD FORM | LEDGER tabs with live counts | Scroll content → tabs stay pinned; counts match data |
+| FEAT-002 | A2 | Sticky tabs | MVP | Watchlist SHALL show sticky ADD FORM \| LEDGER tabs with live counts | Scroll content → tabs stay pinned; counts match data |
 | FEAT-003 | A3 | Stat strip | MVP | Strip SHALL show WATCHING + ALERTS counts above content | Stats equal ledger/alert totals |
 | FEAT-004 | A4 | Bottom navigation | MVP | 5-tab nav SHALL mark Watchlist active and navigate on tap | Each tab navigates; Watchlist highlighted |
 | FEAT-005 | A5 | FAB + | MVP | FAB SHALL open Add Bond on Watchlist (page-specific route) | Tap + → form opens; on Goals → Goal form |
@@ -22,7 +21,7 @@ Feature → requirement (shall) → acceptance check. Phase = release target (MV
 | FEAT-012 | C5 | Identity fields | MVP | Identity SHALL auto-fill from fetch; ISIN locked immutable | Fetch success → fields filled; ISIN chip shows lock |
 | FEAT-013 | C6 | Economics fields | MVP | Economics SHALL mark auto vs user-entered fields | Render → chips correct; Yield empty for user |
 | FEAT-014 | C7 | Terms fields | MVP | Issuer, listing, maturity SHALL auto-fill from fetch | Fetch → three fields populated + auto chips |
-| FEAT-015 | C8 | Interest Credit Day | MVP | Form SHALL capture credit day of month (1–31) | Enter day → saved with the position |
+| FEAT-015 | C8 | Interest Credit Day | MVP | Add Bond SHALL show Interest Credit Day as readonly AUTO (never user-entered; the separate Move credit-day 1–31 stays a Move-form field) | Open Add form → day field readonly with auto chip; no numeric entry possible |
 | FEAT-016 | C9 | Default History | v1.1 | Field SHALL be disabled with COMING SOON until automation | Render → disabled + chip; no edit possible |
 | FEAT-017 | C10 | Secured NCD | MVP | Secured flag SHALL display with helper text | Render → value + "senior claim" helper visible |
 | FEAT-018 | C11 | Target fields | MVP | Targets SHALL accept user amounts, empty by default | Open → empty; typing → accepted |

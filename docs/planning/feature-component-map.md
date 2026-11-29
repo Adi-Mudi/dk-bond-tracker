@@ -7,7 +7,6 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 
 | FEAT | Legacy | Feature | Components |
 |---|---|---|---|
-
 | FEAT-001 | A1 | Top app bar | E1 Top App Bar · E15 IconButton · E20 Badge |
 | FEAT-002 | A2 | Sticky tabs | KIT33 Segmented control |
 | FEAT-003 | A3 | Stat strip | E4 Stat strip |
@@ -33,7 +32,7 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 | FEAT-023 | D2 | 4-tier status pill | E13 Status Pill (4-tier) |
 | FEAT-024 | D3 | Header counts | W1 Company Card (header counts) |
 | FEAT-025 | D4 | [HELD] rows | W2 Nested Row (kind=held) |
-| FEAT-026 | D5 | [WATCH] rows | W2 Nested Row (kind=watch) · E8 Button |
+| FEAT-026 | D5 | [WATCH] rows | W2 Nested Row (kind=watch) · E8 Button · W12 Detail Header (E1 back-variant, opens on Details) |
 | FEAT-027 | D6 | Multi-broker compare card | W3 Multi-Broker Compare · E17 Radio · W8 Best Yield chip · E8 Select |
 | FEAT-028 | D7 | Buy-step line | KIT31 Callout note |
 | FEAT-029 | D8 | Browse NSDL list | E8 Button (Browse NSDL) |
@@ -41,7 +40,7 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 | FEAT-031 | E2 | Link to Goal | E9 Text Input (goal select) · E8 Button |
 | FEAT-032 | E3 | Update-goals detour | E8 Button · E9 (entry preservation) |
 | FEAT-033 | E4 | Confirm Move | E8 Confirm · KIT31 Callout (broker record note) |
-| FEAT-034 | F1 | 4-step buried delete | E10 Overflow sheet · KIT36 Guarded dialog · W4 Hold-2s |
+| FEAT-034 | F1 | 4-step buried delete | W12 Detail Header (chain start) · E10 Overflow sheet · KIT36 Guarded dialog · W4 Hold-2s |
 | FEAT-035 | F2 | Bottom sheet actions | E10 Overflow sheet · E8 Button |
 | FEAT-036 | F3 | Type-ISIN guard | KIT36 Guarded dialog · W4 Hold-2s · E9 Text Input |
 | FEAT-037 | F4 | Guarded note | KIT31 Callout note |
@@ -53,14 +52,13 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 | FEAT-043 | H3 | Scroll-to-top (TOP) | W14 Scroll-to-top |
 | FEAT-044 | H4 | Load More | W11 Load More · E8 Button |
 | FEAT-045 | H5 | List ordering (4-tier) | E13 Status Pill (ordering) |
-| FEAT-046 | H6 | Back/Cancel entry preservation | E1 (back) · E9 (entries kept) |
+| FEAT-046 | H6 | Back/Cancel entry preservation | E1 (back) · W12 Detail Header · E9 (entries kept) |
 | FEAT-047 | H7 | Manual sync / refresh | E1 sync · E15 IconButton |
 
 ## Goals (FEAT-048 – FEAT-083)
 
 | FEAT | Legacy | Feature | Components |
 |---|---|---|---|
-
 | FEAT-048 | G01 | Bottom-nav destination | E2 Bottom Nav |
 | FEAT-049 | G02 | GOALS/FORM tabs | G1 Tabs |
 | FEAT-050 | G03 | FAB + (create) | FAB kit E8 Button |
@@ -102,4 +100,4 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 
 Dashboard · Portfolio · Settings · Alerts · Search · CSV Export · About — map rows appear once the page's FI/CI checkpoint passes.
 
-Map coverage: 47 watchlist + 36 goals = **83 / 83 allocated features mapped**.
+Map coverage: 47 watchlist + 36 goals = **83 / 83 allocated features mapped**. Note: E14 Progress Rail is intentionally unused on watchlist (CP4: locked board renders no rail) — it stays in CI as a shared element with no watchlist FCM row.

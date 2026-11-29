@@ -7,7 +7,6 @@ Shared = reused on ≥2 pages (identical look/behaviour everywhere). Page-specif
 
 | ID | Element | Role |
 |---|---|---|
-
 | E1 | Top App Bar | shell — brand · sync · bell+badge · avatar · back-variant |
 | E2 | Bottom Nav | shell — 5 tabs |
 | E3 | GOALS/FORM tabs | goals element (see also KIT33 watchlist variant) |
@@ -37,7 +36,7 @@ Shared = reused on ≥2 pages (identical look/behaviour everywhere). Page-specif
 
 ## 3 · Watchlist set — 36 (21 shared + 15 page-specific)
 
-Shared on watchlist: E1 · E2 · E4 · E8 · E9 · E10 · E11 · E12 · E13 · E14 · E15 · E16 · E17 · E20 · FAB + (kit #15) · KIT33 Segmented · KIT27 Rating Watch alert card · KIT36 Guarded remove dialog · KIT19 Severity chip · KIT31 Callout note · KIT9 Computed read-out
+Shared on watchlist: E1 · E2 · E4 · E8 · E9 · E10 · E11 · E12 · E13 · **E14 (inventory row — NOT rendered: CP4 confirmed no rail on watchlist cards, no FCM row)** · E15 · E16 · E17 · E20 · FAB + (kit #15) · KIT33 Segmented · KIT27 Rating Watch alert card · KIT36 Guarded remove dialog · KIT19 Severity chip · KIT31 Callout note · KIT9 Computed read-out
 Page-specific: W1 Company Card · W2 Nested Row (HELD/WATCH) · W3 Multi-Broker Compare · W4 Hold-2s Confirm · W5 Fetch States ×4 · W6 Auto/You-Enter chips · W7 COMING SOON chip · W8 Best Yield chip · W9 Move Context Card · W10 Ledger Skeleton · W11 Load More · W12 Detail Header (E1 variant) · W13 Suggestion chips · W14 Scroll-to-top · W15 Locked ISIN chip — source: `frontend/confirmed/watchlist/watchlist_components.html` (CP2 PASS).
 
 ## 4 · Goals set — 21 (10 shared + 11 page-specific)

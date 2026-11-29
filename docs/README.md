@@ -20,6 +20,8 @@ docs/
 │       ├── 001-docs-structure.json            # ADR series — numbered, never renumbered
 │       ├── 002-docs-folder-tree.json            # superseded by 003
 │       └── 003-planning-stage-tree.json       # current tree decision
+├── onboarding/
+│   └── setup.md                           # how to run the project locally  [reserved — root README covers today]
 ├── requirements/                              # PSRS suites (born-JSON, per initiative)
 ├── design_audit/                              # design-audit HTML artifacts
 └── [flat truth streams]                       # PRD/SRS/pseudocode… legacy born-JSON (see INDEX.json)

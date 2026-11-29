@@ -5,7 +5,6 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 
 | FEAT | Feature | Area | Legacy ID | Status |
 |---|---|---|---|---|
-
 | FEAT-001 | Top app bar | App shell (all pages) | watchlist A1 | audited (watchlist CP1/CP3) |
 | FEAT-002 | Sticky tabs | App shell (all pages) | watchlist A2 | audited (watchlist CP1/CP3) |
 | FEAT-003 | Stat strip | App shell (all pages) | watchlist A3 | audited (watchlist CP1/CP3) |
