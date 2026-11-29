@@ -1,0 +1,1264 @@
+{
+ "id": "goals_psrs_20261129",
+ "kind": "srs_rtm",
+ "title": "Goals page — requirements & RTM (from locked base + goals spec §4/§5, ISO/IEC/IEEE 29148)",
+ "version": "1.0",
+ "status": "accepted",
+ "project": "dk-bond-tracker",
+ "source_design": "frontend/confirmed/goals/goals_single_page_base.html (LOCKED, md5 a2c393b1d4bf47ba5fd6adf5a934b1f6) + goals_feature_spec.html §4 FR1-FR12 / §5 AC1-AC8",
+ "source_view": "frontend/confirmed/goals/goals_features.html (36 features G01-G36) + goals_traceability (36 rows) + GOALS-7Q + component designs21x7 (all AGY-PASS)",
+ "derived_from": "Developer order 2026-11-29 (Goals requirement document explicitly ordered; Q14 partial lift for this document only); ISO/IEC/IEEE 29148:2018 full content model; feature-level rows mapped from goals checkpoints",
+ "phase_legend": {
+  "MVP": "in first build",
+  "v1.1": "later",
+  "split": "part MVP part later"
+ },
+ "totals": {
+  "features": 42,
+  "MVP": 42,
+  "v1.1": 0,
+  "split_rows_counted_in_MVP": 0,
+  "dropped": 0
+ },
+ "requirements": [
+  {
+   "id": "GL-01",
+   "text": "The Goals tab SHALL open the Goals list with its own back stack (per-tab stacks preserved).",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "goals tab from another page",
+     "when": "tap Goals",
+     "then": "the Goals list opens with its own navigation stack"
+    }
+   ]
+  },
+  {
+   "id": "GL-02",
+   "text": "GOALS/FORM segmented tabs SHALL be sticky on the list frame and switch panes with live counts.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "goals list",
+     "when": "a tab is tapped",
+     "then": "pane switches; tabs stay sticky; counts match data"
+    }
+   ]
+  },
+  {
+   "id": "GL-03",
+   "text": "FAB + SHALL open the create form as a full-screen page (also reachable via FORM tab).",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "goals list",
+     "when": "FAB tapped",
+     "then": "full-screen create form opens"
+    }
+   ]
+  },
+  {
+   "id": "GL-04",
+   "text": "The app bar SHALL show title plus sync/bell/theme/avatar in fixed order (shared E1).",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any goals screen",
+     "when": "viewed",
+     "then": "all four controls present in fixed order"
+    }
+   ]
+  },
+  {
+   "id": "GL-05",
+   "text": "First open SHALL show zeroed stats, \"No goals yet\" + CTA; form hidden until FAB/FORM tap (FR1).",
+   "category": "state",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "zero goals",
+     "when": "page opened",
+     "then": "empty state + CTA shown; form hidden"
+    }
+   ]
+  },
+  {
+   "id": "GL-06",
+   "text": "Tapping Details SHALL open goal detail; back SHALL return to the list with position intact.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "goal card",
+     "when": "Details tapped",
+     "then": "detail opens; back restores list position"
+    }
+   ]
+  },
+  {
+   "id": "GL-07",
+   "text": "Each goal card SHALL show name, dates, Saved ₹, status pill, exactly one months signal, pace and Details — NEVER a target amount (FR2).",
+   "category": "card",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "goal list",
+     "when": "cards render",
+     "then": "all six elements present; no target or %-of-target text anywhere (AC2)"
+    }
+   ]
+  },
+  {
+   "id": "GL-08",
+   "text": "The months signal SHALL be exactly one: green X/Y ✓ or red N months missed — negative wins until resolved (AC3).",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "goal with mixed signals",
+     "when": "card renders",
+     "then": "only one signal shows; missed variant is red and sticky"
+    }
+   ]
+  },
+  {
+   "id": "GL-09",
+   "text": "Status pills SHALL use four tiers with colour + text.",
+   "category": "card",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "each status",
+     "when": "rendered",
+     "then": "colour always paired with text"
+    }
+   ]
+  },
+  {
+   "id": "GL-10",
+   "text": "Progress rail SHALL be an unlabelled6-8px fill (no numbers, no target).",
+   "category": "card",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "card with progress",
+     "when": "viewed",
+     "then": "rail renders 6-8px with no numeric labels"
+    }
+   ]
+  },
+  {
+   "id": "GL-11",
+   "text": "Pace line SHALL render as inert read-only text owned by the card.",
+   "category": "card",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "card with pace data",
+     "when": "viewed",
+     "then": "pace shows as text; not interactive"
+    }
+   ]
+  },
+  {
+   "id": "GL-12",
+   "text": "The list SHALL show card-shaped skeletons while loading — never a spinner.",
+   "category": "state",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "first load/refresh",
+     "when": "loading runs",
+     "then": "skeleton cards matching card layout until data lands"
+    }
+   ]
+  },
+  {
+   "id": "GL-34",
+   "text": "List SHALL sort by status order as specified (status sort).",
+   "category": "list",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "mixed statuses",
+     "when": "list renders",
+     "then": "order matches the status ranking"
+    }
+   ]
+  },
+  {
+   "id": "GL-35",
+   "text": "TOP scroll-to-top SHALL appear after more than one screen and never on short lists.",
+   "category": "state",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "long list",
+     "when": "scrolled past 1 screen",
+     "then": "TOP shows; short lists never show it"
+    }
+   ]
+  },
+  {
+   "id": "GL-36",
+   "text": "Archived/Completed goals SHALL follow the visibility rules (dimmed, ordered last).",
+   "category": "lifecycle",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "archived goals exist",
+     "when": "list renders",
+     "then": "archived/completed shown per rules, dimmed, last"
+    }
+   ]
+  },
+  {
+   "id": "GL-13",
+   "text": "Create form SHALL accept EXACTLY four inputs: name, start date, end date, amount ₹ monthly (FR3).",
+   "category": "form",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "create form",
+     "when": "opened",
+     "then": "exactly four inputs; no others"
+    }
+   ]
+  },
+  {
+   "id": "GL-14",
+   "text": "Form SHALL auto-compute total months from dates, read-only (FR4, AC1).",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "dates Jan2027 to Oct2028",
+     "when": "viewed",
+     "then": "total months shows 22; read-only"
+    }
+   ]
+  },
+  {
+   "id": "GL-15",
+   "text": "Form SHALL auto-compute target = Amount x months, read-only (FR4, AC1).",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "amount ₹50,000 and 22 months",
+     "when": "viewed",
+     "then": "target shows ₹11,00,000; read-only"
+    }
+   ]
+  },
+  {
+   "id": "GL-16",
+   "text": "Save goal SHALL persist via repository once (submit lock) and return to list.",
+   "category": "form",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "valid form",
+     "when": "Save tapped",
+     "then": "saved once; list shows new goal; button locked during save"
+    }
+   ]
+  },
+  {
+   "id": "GL-27",
+   "text": "Edit goal SHALL open prefilled; save updates the same goal.",
+   "category": "lifecycle",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "existing goal",
+     "when": "Edit then save",
+     "then": "fields prefilled; save updates in place"
+    }
+   ]
+  },
+  {
+   "id": "GL-17",
+   "text": "Overflow menu SHALL offer Edit goal and Archive goal ONLY — no Remove path exists (FR10, AC7).",
+   "category": "lifecycle",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any goal state",
+     "when": "menu opened",
+     "then": "exactly Edit + Archive; no delete affordance anywhere"
+    }
+   ]
+  },
+  {
+   "id": "GL-23",
+   "text": "Lifecycle SHALL end via Achieved (automatic) or Archived (user); portfolio and linked bonds are NEVER affected (FR11).",
+   "category": "lifecycle",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "archive tapped",
+     "when": "goal archived",
+     "then": "goal leaves active list; portfolio/holdings untouched"
+    }
+   ]
+  },
+  {
+   "id": "GL-29",
+   "text": "Back SHALL preserve entered values on form and detail (edge-swipe = system back).",
+   "category": "nav",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "values typed",
+     "when": "back used",
+     "then": "all entries preserved"
+    }
+   ]
+  },
+  {
+   "id": "GL-18",
+   "text": "Detail SHALL show Saved so far + unlabelled rail — never target or % (AC2).",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "detail opened",
+     "when": "viewed",
+     "then": "Saved ₹ + rail only; no target text"
+    }
+   ]
+  },
+  {
+   "id": "GL-19",
+   "text": "Detail SHALL show month-wise derivation rows: Month, Target, Invested, Returns, Running Total (dim) (FR5).",
+   "category": "table",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "detail opened",
+     "when": "viewed",
+     "then": "five columns per row as specified"
+    }
+   ]
+  },
+  {
+   "id": "GL-20",
+   "text": "Invested per month SHALL derive from portfolio purchase dates — never typed (FR6, AC4).",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "holding moved with purchase date M",
+     "when": "month M renders",
+     "then": "INVESTED cell auto-fills; no input control"
+    }
+   ]
+  },
+  {
+   "id": "GL-21",
+   "text": "Returns per month SHALL derive from bond interest — never typed; shown even with zero investment (FR7, AC4).",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "bond interest exists",
+     "when": "month renders",
+     "then": "RETURNS auto-fills; zero-invest months still show returns"
+    }
+   ]
+  },
+  {
+   "id": "GL-30",
+   "text": "Table SHALL end with ONE static accent totals row: months, completed, target, invested, returns — the only coloured row (FR8, AC5).",
+   "category": "table",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "table rendered",
+     "when": "viewed",
+     "then": "exactly one accent totals row; it is the only coloured row"
+    }
+   ]
+  },
+  {
+   "id": "GL-22",
+   "text": "Each linked-bond row SHALL show total interest received (not monthly) and open the bond detail on tap (FR9, AC6).",
+   "category": "linked",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "linked bonds exist",
+     "when": "row viewed then tapped",
+     "then": "total interest (e.g. ₹1,42,500) shown; tap opens detail"
+    }
+   ]
+  },
+  {
+   "id": "GL-32",
+   "text": "Empty linked-bonds SHALL show the empty-linked variant, not a blank block.",
+   "category": "state",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "no linked bonds",
+     "when": "detail opened",
+     "then": "empty-linked state with guidance shown"
+    }
+   ]
+  },
+  {
+   "id": "GL-28",
+   "text": "Detail SHALL show the missed-months signal banner when months were missed.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "goal with missed months",
+     "when": "detail opened",
+     "then": "banner names missed months"
+    }
+   ]
+  },
+  {
+   "id": "GL-24",
+   "text": "Invested/returns values SHALL auto-track from portfolio sources (rule) — never user-entered.",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "portfolio data changes",
+     "when": "goal table viewed",
+     "then": "values update from source without input"
+    }
+   ]
+  },
+  {
+   "id": "GL-25",
+   "text": "Monthly and target SHALL be exclusive (rule): one is entered, the other derived.",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "amount entered",
+     "when": "viewed",
+     "then": "derived value computes; both never typed"
+    }
+   ]
+  },
+  {
+   "id": "GL-26",
+   "text": "Psychology rules (rule): no target on reading surfaces; negative months signal takes precedence.",
+   "category": "logic",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any reading surface",
+     "when": "viewed",
+     "then": "no target displays; negative signal wins"
+    }
+   ]
+  },
+  {
+   "id": "GL-31",
+   "text": "Errors/offline/save-failure SHALL show a persistent strip with Retry; entries preserved.",
+   "category": "error",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "failure occurs",
+     "when": "error raised",
+     "then": "strip + Retry; typed values intact"
+    }
+   ]
+  },
+  {
+   "id": "GL-33",
+   "text": "Manual sync SHALL spin until refresh completes or errors.",
+   "category": "state",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any goals screen",
+     "when": "sync tapped",
+     "then": "icon spins until completed or error"
+    }
+   ]
+  },
+  {
+   "id": "GL-X1",
+   "text": "Invested/returns/linked data SHALL come from repository queries over portfolio data; query failure SHALL keep last-known values with an error strip.",
+   "category": "interface",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "derivation query fails",
+     "when": "table viewed",
+     "then": "last-known values remain; error strip shown"
+    }
+   ]
+  },
+  {
+   "id": "GL-X2",
+   "text": "Create/edit/archive SHALL persist through the local repository — UI never writes storage directly.",
+   "category": "interface",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "save/archive",
+     "when": "write path traced",
+     "then": "all writes via repository; no direct storage in UI"
+    }
+   ]
+  },
+  {
+   "id": "GL-X3",
+   "text": "List render and form open SHALL complete within 1 second under normal local load.",
+   "category": "performance",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "open goals / open form",
+     "when": "timed",
+     "then": "operation completes within 1s"
+    }
+   ]
+  },
+  {
+   "id": "GL-X4",
+   "text": "Money SHALL use ₹ with Indian digit grouping (₹20,00,000); dates DD Mon YYYY; exactly one months signal per card.",
+   "category": "data",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any money/date/signal",
+     "when": "inspected",
+     "then": "formats and single-signal rule hold throughout"
+    }
+   ]
+  },
+  {
+   "id": "GL-X5",
+   "text": "The page SHALL be local-first; Archive SHALL never modify portfolio holdings or linked bonds.",
+   "category": "attribute",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "airplane mode then archive",
+     "when": "used",
+     "then": "features work offline; portfolio untouched after archive"
+    }
+   ]
+  },
+  {
+   "id": "GL-X6",
+   "text": "Assumption: this requirements document was explicitly ordered on 2026-11-29; remaining Goals pipeline (RTM goals rows, docs migration, theme rollout, feature specs) stays gated by Q14 until further developer order; single-user local MVP.",
+   "category": "assumption",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "scope review",
+     "when": "read",
+     "then": "gated items listed; nothing beyond this document implied"
+    }
+   ]
+  }
+ ],
+ "prd_items": [
+  {
+   "id": "PRD-GL-1",
+   "text": "Core MVP: create/edit/archive goals, cards with one months signal, derived invested/returns table with totals, linked-bond interest totals, no Remove ever."
+  },
+  {
+   "id": "PRD-GL-2",
+   "text": "Post-MVP: goals detour from Watchlist Move (E2/E3, blocked by Q14), achievement analytics, multi-goal portfolio rollups."
+  }
+ ],
+ "test_cases": [
+  {
+   "id": "TC-GL-01",
+   "title": "shell check (GL-01)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-01. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "the Goals list opens with its own navigation stack",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-02",
+   "title": "shell check (GL-02)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-02. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "pane switches; tabs stay sticky; counts match data",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-03",
+   "title": "shell check (GL-03)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-03. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "full-screen create form opens",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-04",
+   "title": "shell check (GL-04)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-04. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "all four controls present in fixed order",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-05",
+   "title": "state check (GL-05)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-05. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "empty state + CTA shown; form hidden",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-06",
+   "title": "detail check (GL-06)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-06. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "detail opens; back restores list position",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-07",
+   "title": "card check (GL-07)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-07. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "all six elements present; no target or %-of-target text anywhere (AC2)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-08",
+   "title": "logic check (GL-08)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-08. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "only one signal shows; missed variant is red and sticky",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-09",
+   "title": "card check (GL-09)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-09. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "colour always paired with text",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-10",
+   "title": "card check (GL-10)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-10. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "rail renders 6-8px with no numeric labels",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-11",
+   "title": "card check (GL-11)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-11. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "pace shows as text; not interactive",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-12",
+   "title": "state check (GL-12)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-12. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "skeleton cards matching card layout until data lands",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-34",
+   "title": "list check (GL-34)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-34. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "order matches the status ranking",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-35",
+   "title": "state check (GL-35)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-35. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "TOP shows; short lists never show it",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-36",
+   "title": "lifecycle check (GL-36)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-36. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "archived/completed shown per rules, dimmed, last",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-13",
+   "title": "form check (GL-13)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-13. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "exactly four inputs; no others",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-14",
+   "title": "logic check (GL-14)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-14. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "total months shows 22; read-only",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-15",
+   "title": "logic check (GL-15)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-15. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "target shows ₹11,00,000; read-only",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-16",
+   "title": "form check (GL-16)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-16. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "saved once; list shows new goal; button locked during save",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-27",
+   "title": "lifecycle check (GL-27)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-27. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "fields prefilled; save updates in place",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-17",
+   "title": "lifecycle check (GL-17)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-17. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "exactly Edit + Archive; no delete affordance anywhere",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-23",
+   "title": "lifecycle check (GL-23)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-23. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "goal leaves active list; portfolio/holdings untouched",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-29",
+   "title": "nav check (GL-29)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-29. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "all entries preserved",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-18",
+   "title": "detail check (GL-18)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-18. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Saved ₹ + rail only; no target text",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-19",
+   "title": "table check (GL-19)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-19. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "five columns per row as specified",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-20",
+   "title": "logic check (GL-20)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-20. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "INVESTED cell auto-fills; no input control",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-21",
+   "title": "logic check (GL-21)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-21. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "RETURNS auto-fills; zero-invest months still show returns",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-30",
+   "title": "table check (GL-30)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-30. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "exactly one accent totals row; it is the only coloured row",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-22",
+   "title": "linked check (GL-22)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-22. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "total interest (e.g. ₹1,42,500) shown; tap opens detail",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-32",
+   "title": "state check (GL-32)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-32. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "empty-linked state with guidance shown",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-28",
+   "title": "detail check (GL-28)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-28. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "banner names missed months",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-24",
+   "title": "logic check (GL-24)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-24. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "values update from source without input",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-25",
+   "title": "logic check (GL-25)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-25. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "derived value computes; both never typed",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-26",
+   "title": "logic check (GL-26)",
+   "type": "logic",
+   "steps": "1. Prepare the state described by GL-26. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no target displays; negative signal wins",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-31",
+   "title": "error check (GL-31)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-31. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "strip + Retry; typed values intact",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-33",
+   "title": "state check (GL-33)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-33. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "icon spins until completed or error",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-X1",
+   "title": "interface check (GL-X1)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "last-known values remain; error strip shown",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-X2",
+   "title": "interface check (GL-X2)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "all writes via repository; no direct storage in UI",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-X3",
+   "title": "performance check (GL-X3)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "operation completes within 1s",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-X4",
+   "title": "data check (GL-X4)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "formats and single-signal rule hold throughout",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-X5",
+   "title": "attribute check (GL-X5)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-X5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "features work offline; portfolio untouched after archive",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-GL-X6",
+   "title": "assumption check (GL-X6)",
+   "type": "ui",
+   "steps": "1. Prepare the state described by GL-X6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "gated items listed; nothing beyond this document implied",
+   "level": "LOCAL",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "GL-01",
+   "test_case_id": "TC-GL-01",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-02",
+   "test_case_id": "TC-GL-02",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-03",
+   "test_case_id": "TC-GL-03",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-04",
+   "test_case_id": "TC-GL-04",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-05",
+   "test_case_id": "TC-GL-05",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-06",
+   "test_case_id": "TC-GL-06",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-07",
+   "test_case_id": "TC-GL-07",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-08",
+   "test_case_id": "TC-GL-08",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-09",
+   "test_case_id": "TC-GL-09",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-10",
+   "test_case_id": "TC-GL-10",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-11",
+   "test_case_id": "TC-GL-11",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-12",
+   "test_case_id": "TC-GL-12",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-34",
+   "test_case_id": "TC-GL-34",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-35",
+   "test_case_id": "TC-GL-35",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-36",
+   "test_case_id": "TC-GL-36",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-13",
+   "test_case_id": "TC-GL-13",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-14",
+   "test_case_id": "TC-GL-14",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-15",
+   "test_case_id": "TC-GL-15",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-16",
+   "test_case_id": "TC-GL-16",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-27",
+   "test_case_id": "TC-GL-27",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-17",
+   "test_case_id": "TC-GL-17",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-23",
+   "test_case_id": "TC-GL-23",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-29",
+   "test_case_id": "TC-GL-29",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-18",
+   "test_case_id": "TC-GL-18",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-19",
+   "test_case_id": "TC-GL-19",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-20",
+   "test_case_id": "TC-GL-20",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-21",
+   "test_case_id": "TC-GL-21",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-30",
+   "test_case_id": "TC-GL-30",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-22",
+   "test_case_id": "TC-GL-22",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-32",
+   "test_case_id": "TC-GL-32",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-28",
+   "test_case_id": "TC-GL-28",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-24",
+   "test_case_id": "TC-GL-24",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-25",
+   "test_case_id": "TC-GL-25",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-26",
+   "test_case_id": "TC-GL-26",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-31",
+   "test_case_id": "TC-GL-31",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-33",
+   "test_case_id": "TC-GL-33",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-X1",
+   "test_case_id": "TC-GL-X1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-X2",
+   "test_case_id": "TC-GL-X2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-X3",
+   "test_case_id": "TC-GL-X3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-X4",
+   "test_case_id": "TC-GL-X4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-X5",
+   "test_case_id": "TC-GL-X5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "GL-X6",
+   "test_case_id": "TC-GL-X6",
+   "covers": "full"
+  }
+ ],
+ "carry_over": [],
+ "changelog": [
+  {
+   "date": "2026-11-29",
+   "note": "v1.0 created per explicit developer order: 42 requirements (36 features GL-01..36 + ISO X-series GL-X1..X6), 42 tests, 42 bindings; sourced from goals spec FR1-FR12/AC1-AC8 + locked base + audited checkpoints; Q14 partial lift (this document only)"
+  }
+ ]
+}
