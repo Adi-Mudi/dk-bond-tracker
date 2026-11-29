@@ -109,7 +109,7 @@ Dashboard · Settings · Alerts · Search · CSV Export · About — map rows ap
 | FEAT-085 | PF-A2 | HOLDINGS \| PAYOUT DETAILS tabs | KIT33 Segmented control |
 | FEAT-086 | PF-A3 | Bottom nav + FAB + board scroll buttons | E2 Bottom Nav · FAB + (board TOP/BOTTOM chrome) |
 | FEAT-087 | PF-A4 | Manual sync | E1 Top App Bar (sync) · E15 IconButton · E11 Banner |
-| FEAT-088 | PF-H1 | Filter chips + Showing caption | F1 Filter chips row · F2 Holdings toolbar |
+| FEAT-088 | PF-H1 | Filter chips + Showing caption | F1 Filter chips row · F2 Holdings toolbar · E12 Empty State |
 | FEAT-089 | PF-H2 | Holding card anatomy | F3 Holding card · E13 Status Pill |
 | FEAT-090 | PF-H3 | Payout-block label logic | F4 Payout block (NEXT/MISSED/LAST) |
 | FEAT-091 | PF-H4 | Status pills (4 states) | E13 Status Pill |
@@ -142,6 +142,6 @@ Dashboard · Settings · Alerts · Search · CSV Export · About — map rows ap
 | FEAT-118 | PF-X5 | Local-first + no double-post | E11 Banner · F19 Action bar (submit lock) |
 | FEAT-119 | PF-X6 | Scope assumptions | scope note (no UI component) |
 
-Map coverage: 47 watchlist + 36 goals + 36 portfolio = **119 / 119 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (11) cited via FEAT-084…119. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip, E22 Avatar) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6) cite repository/rules notes intentionally.
+Map coverage: 47 watchlist + 36 goals + 36 portfolio = **119 / 119 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip, E22 Avatar) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6) cite repository/rules notes intentionally.
 
 **Collection verification (2026-11-29):** all 83 Feature names verbatim vs `planning/feature-inventory.md` (37 names synced this pass); every component citation resolves to a `planning/component-inventory.md` row by ID with the CI canonical name (component fragments synced this pass); sources = watchlist CP4 designs + goals traceability, re-checked against the verified FI/CI.
