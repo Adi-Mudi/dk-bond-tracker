@@ -6,7 +6,7 @@
  "status": "accepted",
  "project": "dk-bond-tracker",
  "source_design": "frontend/confirmed/goals/goals_single_page_base.html (LOCKED, md5 a2c393b1d4bf47ba5fd6adf5a934b1f6) + goals_feature_spec.html §4 FR1-FR12 / §5 AC1-AC8",
- "source_view": "frontend/confirmed/goals/goals_features.html (36 features G01-G36) + goals_traceability (36 rows) + GOALS-7Q + component designs21x7 (all AGY-PASS)",
+ "source_view": "frontend/confirmed/goals/goals_features.html (36 features G01-G36) + goals_traceability (36 rows) + GOALS-7Q + component designs 21x7 (all AGY-PASS)",
  "derived_from": "Developer order 2026-11-29 (Goals requirement document explicitly ordered; Q14 partial lift for this document only); ISO/IEC/IEEE 29148:2018 full content model; feature-level rows mapped from goals checkpoints",
  "phase_legend": {
   "MVP": "in first build",
@@ -130,7 +130,7 @@
    "id": "GL-08",
    "text": "The months signal SHALL be exactly one: green X/Y ✓ or red N months missed — negative wins until resolved (AC3).",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -158,7 +158,7 @@
   },
   {
    "id": "GL-10",
-   "text": "Progress rail SHALL be an unlabelled6-8px fill (no numbers, no target).",
+   "text": "Progress rail SHALL be an unlabelled 6-8px fill (no numbers, no target).",
    "category": "card",
    "check_method": "ui_review",
    "status": "accepted",
@@ -265,7 +265,7 @@
    "id": "GL-14",
    "text": "Form SHALL auto-compute total months from dates, read-only (FR4, AC1).",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -280,7 +280,7 @@
    "id": "GL-15",
    "text": "Form SHALL auto-compute target = Amount x months, read-only (FR4, AC1).",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -400,7 +400,7 @@
    "id": "GL-20",
    "text": "Invested per month SHALL derive from portfolio purchase dates — never typed (FR6, AC4).",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -415,7 +415,7 @@
    "id": "GL-21",
    "text": "Returns per month SHALL derive from bond interest — never typed; shown even with zero investment (FR7, AC4).",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -490,7 +490,7 @@
    "id": "GL-24",
    "text": "Invested/returns values SHALL auto-track from portfolio sources (rule) — never user-entered.",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -503,16 +503,16 @@
   },
   {
    "id": "GL-25",
-   "text": "Monthly and target SHALL be exclusive (rule): one is entered, the other derived.",
+   "text": "The form SHALL take ONLY the monthly amount; target SHALL derive automatically as Amount x months (read-only) — the old target-OR-monthly dual entry is removed with the locked form.",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "amount entered",
-     "when": "viewed",
-     "then": "derived value computes; both never typed"
+     "given": "create or edit form with amount ₹50,000 and dates spanning22 months",
+     "when": "the amount is entered",
+     "then": "target auto-derives as ₹11,00,000 read-only; the form never offers a target input"
     }
    ]
   },
@@ -520,7 +520,7 @@
    "id": "GL-26",
    "text": "Psychology rules (rule): no target on reading surfaces; negative months signal takes precedence.",
    "category": "logic",
-   "check_method": "ui_review",
+   "check_method": "logic_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -565,7 +565,7 @@
    "id": "GL-X1",
    "text": "Invested/returns/linked data SHALL come from repository queries over portfolio data; query failure SHALL keep last-known values with an error strip.",
    "category": "interface",
-   "check_method": "ui_review",
+   "check_method": "code_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -580,7 +580,7 @@
    "id": "GL-X2",
    "text": "Create/edit/archive SHALL persist through the local repository — UI never writes storage directly.",
    "category": "interface",
-   "check_method": "ui_review",
+   "check_method": "code_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -595,7 +595,7 @@
    "id": "GL-X3",
    "text": "List render and form open SHALL complete within 1 second under normal local load.",
    "category": "performance",
-   "check_method": "ui_review",
+   "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -625,7 +625,7 @@
    "id": "GL-X5",
    "text": "The page SHALL be local-first; Archive SHALL never modify portfolio holdings or linked bonds.",
    "category": "attribute",
-   "check_method": "ui_review",
+   "check_method": "test",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
@@ -955,8 +955,8 @@
    "id": "TC-GL-25",
    "title": "logic check (GL-25)",
    "type": "logic",
-   "steps": "1. Prepare the state described by GL-25. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "derived value computes; both never typed",
+   "steps": "1. Open create form. 2. Enter amount and dates only. 3. Attempt to find a target input.",
+   "expected": "target auto-derives as ₹11,00,000 read-only; the form never offers a target input",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -990,7 +990,7 @@
   {
    "id": "TC-GL-X1",
    "title": "interface check (GL-X1)",
-   "type": "ui",
+   "type": "code",
    "steps": "1. Prepare the state described by GL-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
    "expected": "last-known values remain; error strip shown",
    "level": "LOCAL",
@@ -999,7 +999,7 @@
   {
    "id": "TC-GL-X2",
    "title": "interface check (GL-X2)",
-   "type": "ui",
+   "type": "code",
    "steps": "1. Prepare the state described by GL-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
    "expected": "all writes via repository; no direct storage in UI",
    "level": "LOCAL",
@@ -1008,7 +1008,7 @@
   {
    "id": "TC-GL-X3",
    "title": "performance check (GL-X3)",
-   "type": "ui",
+   "type": "logic",
    "steps": "1. Prepare the state described by GL-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
    "expected": "operation completes within 1s",
    "level": "LOCAL",
@@ -1026,7 +1026,7 @@
   {
    "id": "TC-GL-X5",
    "title": "attribute check (GL-X5)",
-   "type": "ui",
+   "type": "logic",
    "steps": "1. Prepare the state described by GL-X5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
    "expected": "features work offline; portfolio untouched after archive",
    "level": "LOCAL",
@@ -1259,6 +1259,10 @@
   {
    "date": "2026-11-29",
    "note": "v1.0 created per explicit developer order: 42 requirements (36 features GL-01..36 + ISO X-series GL-X1..X6), 42 tests, 42 bindings; sourced from goals spec FR1-FR12/AC1-AC8 + locked base + audited checkpoints; Q14 partial lift (this document only)"
+  },
+  {
+   "date": "2026-11-29",
+   "note": "R1 fixes: GL-25 monthly-only input truth (dual-entry removed); spacing (unlabelled 6-8px, designs 21x7); check_method differentiated (logic_review/code_review/test/ui_review) per portfolio pattern"
   }
  ]
 }
