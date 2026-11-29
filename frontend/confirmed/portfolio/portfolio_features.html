@@ -40,7 +40,7 @@
 <header>
   <div class="kicker">DK Bond Tracker · Portfolio · CP1 Feature Inventory</div>
   <h1>Portfolio — Feature Inventory</h1>
-  <p class="lede">Every feature on the Portfolio page: stable ID, one-sentence user→outcome, hidden states, dependencies. Sources: locked <a href="portfolio_all_sections.html">all-sections design</a> (md5 3383dd3c…) + holdings/payout mobiles + <a href="../../docs/requirements/portfolio_psrs_20261129.json">portfolio PSRS</a> (36 requirements, AGY PASS). Global IDs: FEAT-084…FEAT-119 in <a href="../../docs/planning/feature-inventory.md">planning FI</a>.</p>
+  <p class="lede">Every feature on the Portfolio page: stable ID, one-sentence user→outcome, hidden states, dependencies. Sources: locked <a href="portfolio_all_sections.html">all-sections design</a> (md5 3383dd3c…) + holdings/payout mobiles + <a href="../../../docs/requirements/portfolio_psrs_20261129.json">portfolio PSRS</a> (36 requirements, AGY PASS). Global IDs: FEAT-084…FEAT-119 in <a href="../../../docs/planning/feature-inventory.md">planning FI</a>.</p>
   <div class="stats">
     <div class="stat"><b>36</b>features</div>
     <div class="stat"><b>6</b>groups (A/H/P/D/E/X)</div>
@@ -65,7 +65,7 @@
       <tr><td>PF-H4</td><td><b>Status pills (4 states)</b></td><td>User reads a pill → colour + text show Delayed/Maturing/On-going/Settled.</td><td>—</td><td>H2</td><td>MVP</td></tr>
       <tr><td>PF-H5</td><td><b>Card row order + date format</b></td><td>User scans rows → status pill before date; dates as DD Mon YYYY.</td><td>—</td><td>H2</td><td>MVP</td></tr>
       <tr><td>PF-H6</td><td><b>Row tap → Bond Detail</b></td><td>User taps a holding row → Bond Detail opens; back returns to the same scrolled list.</td><td>error: strip keeps position</td><td>shell A3</td><td>MVP</td></tr>
-      <tr><td>PF-H8</td><td><b>Locked roster (8 cards)</b></td><td>User views holdings → the eight approved cards with approved amounts appear exactly as locked.</td><td>empty: none of 8 → empty state</td><td>H2</td><td>MVP</td></tr>
+      <tr><td>PF-H7</td><td><b>Locked roster (8 cards)</b></td><td>User views holdings → the eight approved cards with approved amounts appear exactly as locked.</td><td>empty: none of 8 → empty state</td><td>H2</td><td>MVP</td></tr>
       <tr><td>PF-P1</td><td><b>Cashflow matrix + CY selector</b></td><td>User views the payout pane → issuer/ISIN rows against month columns with CY 2026 selector.</td><td>loading: cell skeletons</td><td>shell A2</td><td>MVP</td></tr>
       <tr><td>PF-P2</td><td><b>Matrix cell states</b></td><td>User reads a cell → Due (red), Sched, Paid ✓, Settled or — shows per row/month.</td><td>loading: skeleton cells</td><td>P1</td><td>MVP</td></tr>
       <tr><td>PF-P3</td><td><b>TOTAL INFLOW row</b></td><td>User reads the totals row → each month column sums to the inflow total.</td><td>—</td><td>P2</td><td>MVP</td></tr>
@@ -78,7 +78,7 @@
       <tr><td>PF-D5</td><td><b>Payments mini-ledger</b></td><td>User reviews payments → rows scheduled-first, current, old-last with status chips/amounts.</td><td>loading: row skeletons</td><td>D1</td><td>MVP</td></tr>
       <tr><td>PF-E1</td><td><b>Sheet open + cycle context</b></td><td>User taps a matrix cell → sheet shows Cycle #N · Scheduled Gross (Expected Net).</td><td>error: context preserved</td><td>P4</td><td>MVP</td></tr>
       <tr><td>PF-E2</td><td><b>Amount input</b></td><td>User types the bank amount → field accepts ₹ with auto-match hint.</td><td>error: invalid keeps entries</td><td>E1</td><td>MVP</td></tr>
-      <tr><td>PF-E3</td><td><b>TDS toggle (interest only)</b></td><td>User toggles TDS10%/0% → TDS applies to interest only, never to principal (rule line visible).</td><td>—</td><td>E2</td><td>MVP</td></tr>
+      <tr><td>PF-E3</td><td><b>TDS toggle (interest only)</b></td><td>User toggles TDS 10%/0% → TDS applies to interest only, never to principal (rule line visible).</td><td>—</td><td>E2</td><td>MVP</td></tr>
       <tr><td>PF-E4</td><td><b>Payment type select</b></td><td>User opens type → six options (incl. Gross interest, Early exit); auto-match preselects, user can change.</td><td>—</td><td>E2</td><td>MVP</td></tr>
       <tr><td>PF-E5</td><td><b>Breakdown equation</b></td><td>User views the equation → INTEREST + TDS = TOTAL reconciles (Gross: TDS ₹0).</td><td>error: unreconciled badge</td><td>E3, E4</td><td>MVP</td></tr>
       <tr><td>PF-E6</td><td><b>Credit date</b></td><td>User sets the credit date → chip shows Scheduled; DD Mon YYYY accepted.</td><td>—</td><td>E1</td><td>MVP</td></tr>
@@ -87,7 +87,7 @@
       <tr><td>PF-E9</td><td><b>Exit handling</b></td><td>User records an early exit → Exit Remarks required (e.g. Issuer Call Option); mutually exclusive with regular save.</td><td>—</td><td>E1</td><td>MVP</td></tr>
       <tr><td>PF-X1</td><td><b>Depository fetch interface</b></td><td>System fetches external facts on refresh → on failure last-known data stays with error + retry.</td><td>error: offline copy</td><td>D4</td><td>MVP</td></tr>
       <tr><td>PF-X2</td><td><b>Repository write path</b></td><td>Save/Move/Exit writes flow through the repository — UI never touches storage directly.</td><td>—</td><td>E8, E9</td><td>MVP</td></tr>
-      <tr><td>PF-X3</td><td><b>Response time ≤1s</b></td><td>User opens the sheet or confirms → operation completes within1 second.</td><td>—</td><td>E1, E8</td><td>MVP</td></tr>
+      <tr><td>PF-X3</td><td><b>Response time ≤1s</b></td><td>User opens the sheet or confirms → operation completes within 1 second.</td><td>—</td><td>E1, E8</td><td>MVP</td></tr>
       <tr><td>PF-X4</td><td><b>₹ / date / grouping rules</b></td><td>User reads any amount/date → ₹ Indian grouping (₹1,00,000) and DD Mon YYYY throughout.</td><td>—</td><td>all</td><td>MVP</td></tr>
       <tr><td>PF-X5</td><td><b>Local-first + no double-post</b></td><td>User works offline → all except refresh work; double-tap Confirm posts once only.</td><td>error: fetch fails offline</td><td>X1, X2</td><td>MVP</td></tr>
       <tr><td>PF-X6</td><td><b>Scope assumptions</b></td><td>Stakeholder reads scope → cross-page aggregation, CSV export, missed-payout alerts are out of scope here.</td><td>—</td><td>—</td><td>MVP</td></tr>
@@ -112,7 +112,7 @@
         <li><b>PF-H4</b> — Status pills (4 states): User reads a pill → colour + text show Delayed/Maturing/On-going/Settled.<span class="comps">hidden states: — · deps: H2</span></li>
         <li><b>PF-H5</b> — Card row order + date format: User scans rows → status pill before date; dates as DD Mon YYYY.<span class="comps">hidden states: — · deps: H2</span></li>
         <li><b>PF-H6</b> — Row tap → Bond Detail: User taps a holding row → Bond Detail opens; back returns to the same scrolled list.<span class="comps">hidden states: error: strip keeps position · deps: shell A3</span></li>
-        <li><b>PF-H8</b> — Locked roster (8 cards): User views holdings → the eight approved cards with approved amounts appear exactly as locked.<span class="comps">hidden states: empty: none of 8 → empty state · deps: H2</span></li>
+        <li><b>PF-H7</b> — Locked roster (8 cards): User views holdings → the eight approved cards with approved amounts appear exactly as locked.<span class="comps">hidden states: empty: none of 8 → empty state · deps: H2</span></li>
     </ol>
     <h2>C · Payout <span class="count">5</span></h2>
     <ol>
@@ -134,7 +134,7 @@
     <ol>
         <li><b>PF-E1</b> — Sheet open + cycle context: User taps a matrix cell → sheet shows Cycle #N · Scheduled Gross (Expected Net).<span class="comps">hidden states: error: context preserved · deps: P4</span></li>
         <li><b>PF-E2</b> — Amount input: User types the bank amount → field accepts ₹ with auto-match hint.<span class="comps">hidden states: error: invalid keeps entries · deps: E1</span></li>
-        <li><b>PF-E3</b> — TDS toggle (interest only): User toggles TDS10%/0% → TDS applies to interest only, never to principal (rule line visible).<span class="comps">hidden states: — · deps: E2</span></li>
+        <li><b>PF-E3</b> — TDS toggle (interest only): User toggles TDS 10%/0% → TDS applies to interest only, never to principal (rule line visible).<span class="comps">hidden states: — · deps: E2</span></li>
         <li><b>PF-E4</b> — Payment type select: User opens type → six options (incl. Gross interest, Early exit); auto-match preselects, user can change.<span class="comps">hidden states: — · deps: E2</span></li>
         <li><b>PF-E5</b> — Breakdown equation: User views the equation → INTEREST + TDS = TOTAL reconciles (Gross: TDS ₹0).<span class="comps">hidden states: error: unreconciled badge · deps: E3, E4</span></li>
         <li><b>PF-E6</b> — Credit date: User sets the credit date → chip shows Scheduled; DD Mon YYYY accepted.<span class="comps">hidden states: — · deps: E1</span></li>
@@ -146,7 +146,7 @@
     <ol>
         <li><b>PF-X1</b> — Depository fetch interface: System fetches external facts on refresh → on failure last-known data stays with error + retry.<span class="comps">hidden states: error: offline copy · deps: D4</span></li>
         <li><b>PF-X2</b> — Repository write path: Save/Move/Exit writes flow through the repository — UI never touches storage directly.<span class="comps">hidden states: — · deps: E8, E9</span></li>
-        <li><b>PF-X3</b> — Response time ≤1s: User opens the sheet or confirms → operation completes within1 second.<span class="comps">hidden states: — · deps: E1, E8</span></li>
+        <li><b>PF-X3</b> — Response time ≤1s: User opens the sheet or confirms → operation completes within 1 second.<span class="comps">hidden states: — · deps: E1, E8</span></li>
         <li><b>PF-X4</b> — ₹ / date / grouping rules: User reads any amount/date → ₹ Indian grouping (₹1,00,000) and DD Mon YYYY throughout.<span class="comps">hidden states: — · deps: all</span></li>
         <li><b>PF-X5</b> — Local-first + no double-post: User works offline → all except refresh work; double-tap Confirm posts once only.<span class="comps">hidden states: error: fetch fails offline · deps: X1, X2</span></li>
         <li><b>PF-X6</b> — Scope assumptions: Stakeholder reads scope → cross-page aggregation, CSV export, missed-payout alerts are out of scope here.<span class="comps">hidden states: — · deps: —</span></li>

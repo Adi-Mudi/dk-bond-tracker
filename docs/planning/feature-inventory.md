@@ -98,7 +98,7 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-091 | Status pills (4 states) | Portfolio · Holdings | portfolio PF-H4 | audited (portfolio CP1 + PSRS) |
 | FEAT-092 | Card row order + date format | Portfolio · Holdings | portfolio PF-H5 | audited (portfolio CP1 + PSRS) |
 | FEAT-093 | Row tap → Bond Detail | Portfolio · Holdings | portfolio PF-H6 | audited (portfolio CP1 + PSRS) |
-| FEAT-094 | Locked roster (8 cards) | Portfolio · Holdings | portfolio PF-H8 | audited (portfolio CP1 + PSRS) |
+| FEAT-094 | Locked roster (8 cards) | Portfolio · Holdings | portfolio PF-H7 | audited (portfolio CP1 + PSRS) |
 | FEAT-095 | Cashflow matrix + CY selector | Portfolio · Payout | portfolio PF-P1 | audited (portfolio CP1 + PSRS) |
 | FEAT-096 | Matrix cell states | Portfolio · Payout | portfolio PF-P2 | audited (portfolio CP1 + PSRS) |
 | FEAT-097 | TOTAL INFLOW row | Portfolio · Payout | portfolio PF-P3 | audited (portfolio CP1 + PSRS) |
@@ -131,6 +131,7 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Page | Design status | Inventory |
 |---|---|---|
 | Dashboard | confirmed | PENDING (checkpoint run) |
+| Portfolio | confirmed | **DONE (CP1 2026-11-30, 36 features FEAT-084…119)** |
 | Settings | confirmed | PENDING |
 | Alerts | confirmed | PENDING |
 | Search | confirmed | PENDING |
