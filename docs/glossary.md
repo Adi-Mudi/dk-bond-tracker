@@ -46,8 +46,8 @@ If two documents disagree about a term, this file (and the source it cites) wins
 | REAL / MINOR | Audit finding severity: REAL = must fix before PASS; MINOR = noted, accepted as-is. | Q11 addendum; audit reports |
 | Reference bucket (Q13) | Non-visual material (feature lists, inventories, maps, specs, audit reports, notes) — direct file edit allowed. | Q13 edit-channel rule |
 | RTM (Traceability Matrix) | Level-3B living document: feature → requirement (shall) → acceptance check, with release phase. | ADR-003 |
-| Shared component | Reused on ≥2 pages, looks/behaves IDENTICALLY everywhere; props in · callbacks out · no store coupling. | CI invariant; Essential 16 |
 | Seven Questions | The7-question design checklist: **1 DATA · 2 ACTIONS · 3 STATES · 4 SCROLL · 5 RULES · 6 CONNECTION · 7 SCREENS** — applied to the whole page (CP3) and to every component (CP4). Loading pattern rule: never show a spinner where a skeleton would work. | watchlist_seven_questions.html; goals7Q standard |
+| Shared component | Reused on ≥2 pages, looks/behaves IDENTICALLY everywhere; props in · callbacks out · no store coupling. | CI invariant; Essential 16 |
 | Status lifecycle (documents) | created → reviewed → approved → locked → archived. | Global store layer checklists |
 | Stitch | The design tool (project `16804812002355326779`): the ONLY channel for design changes (edit screen / design-system / generate), export via `stitch download`. | Q13; android-application-design skill |
 | Superseded | Replaced by a newer record (ADR status or document state); history is never deleted. | ADR-001 DOC.3/DOC.7 |
