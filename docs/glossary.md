@@ -11,7 +11,7 @@ If two documents disagree about a term, this file (and the source it cites) wins
 | Approved (component status) | Stable — use this. Component status vocabulary: approved · experimental · deprecated · removed. | app_essentials Essential 16/17 |
 | Atom / molecule / organism | Size tiers: smallest unit / small combination / full region — a communication aid for component inventory. | Component inventory standard (CI checkpoint 2) |
 | Born-JSON | New truth documents are authored as JSON at birth; markdown survives only as loader docs (AGENTS.md, SKILL.md) and legacy migration sources. | Global Rule 17 |
-| Checkpoint (CP1–CP4) | The four per-page verification gates: CP1 feature inventory → CP2 component inventory → CP3 page seven-questions → CP4 component designs. A page is done only when each checkpoint verdicts PASS. | Q11 audit-first loop |
+| Checkpoint (CP1–CP4) | The four per-page verification gates, in fixed order and fixed names: **CP1 Feature Inventory** (every feature, stable ID + user→outcome sentence) · **CP2 Component Inventory** (every component: size tier, shared/page-specific, states+edges, NEW flags) · **CP3 Page Seven Questions** (page answers exactly 7: DATA · ACTIONS · STATES · SCROLL · RULES · CONNECTION · SCREENS) · **CP4 Component Designs** (each component × the same 7 questions + GESTURE RULES + NESTING RULE). Each gate = AGY audit → fix REAL → re-audit → PASS (Q11). | AGENTS.md Q11; watchlist/goals checkpoint audits |
 | Component (design system) | A built piece with properties and states; variants are props of ONE component, never copies. | app_essentials Essential 17 vocabulary |
 | Component Inventory (CI) | Level-2 living document: every component with size tier, reuse scope (shared vs page-specific), flags and states. | ADR-003 |
 | Contract (L1–L4) | Per-feature interface levels: L1 Front End↔Controller · L2 Controller↔Service · L3 Service↔Repository · L4 Repository↔Database; lives in `docs/contracts/`. | ADR-003 |
@@ -47,6 +47,7 @@ If two documents disagree about a term, this file (and the source it cites) wins
 | Reference bucket (Q13) | Non-visual material (feature lists, inventories, maps, specs, audit reports, notes) — direct file edit allowed. | Q13 edit-channel rule |
 | RTM (Traceability Matrix) | Level-3B living document: feature → requirement (shall) → acceptance check, with release phase. | ADR-003 |
 | Shared component | Reused on ≥2 pages, looks/behaves IDENTICALLY everywhere; props in · callbacks out · no store coupling. | CI invariant; Essential 16 |
+| Seven Questions | The7-question design checklist: **1 DATA · 2 ACTIONS · 3 STATES · 4 SCROLL · 5 RULES · 6 CONNECTION · 7 SCREENS** — applied to the whole page (CP3) and to every component (CP4). Loading pattern rule: never show a spinner where a skeleton would work. | watchlist_seven_questions.html; goals7Q standard |
 | Status lifecycle (documents) | created → reviewed → approved → locked → archived. | Global store layer checklists |
 | Stitch | The design tool (project `16804812002355326779`): the ONLY channel for design changes (edit screen / design-system / generate), export via `stitch download`. | Q13; android-application-design skill |
 | Superseded | Replaced by a newer record (ADR status or document state); history is never deleted. | ADR-001 DOC.3/DOC.7 |
