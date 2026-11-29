@@ -89,7 +89,7 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-082 | Scroll-to-top | Goals | goals G35 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-083 | Archived / Completed visibility | Goals | goals G36 | audited (goals checkpoints · Q14 hold for migration) |
 | FEAT-084 | Top app bar | Portfolio · App shell | portfolio PF-A1 | audited (portfolio CP1 + PSRS) |
-| FEAT-085 | HOLDINGS | PAYOUT DETAILS tabs | Portfolio · App shell | portfolio PF-A2 | audited (portfolio CP1 + PSRS) |
+| FEAT-085 | HOLDINGS \| PAYOUT DETAILS tabs | Portfolio · App shell | portfolio PF-A2 | audited (portfolio CP1 + PSRS) |
 | FEAT-086 | Bottom nav + FAB + board scroll buttons | Portfolio · App shell | portfolio PF-A3 | audited (portfolio CP1 + PSRS) |
 | FEAT-087 | Manual sync | Portfolio · App shell | portfolio PF-A4 | audited (portfolio CP1 + PSRS) |
 | FEAT-088 | Filter chips + Showing caption | Portfolio · Holdings | portfolio PF-H1 | audited (portfolio CP1 + PSRS) |
