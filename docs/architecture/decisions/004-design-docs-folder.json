@@ -1,0 +1,19 @@
+{
+ "adr": "ADR-004",
+ "title": "Design documentation folder — community-researched structure for docs/design/",
+ "status": "accepted",
+ "date": "2026-11-29",
+ "context": "The developer tree (ADR-003) had no design branch — 'design is missing'. Community research (2026-11-29: Figma Make guidelines structure, Storybook design-system docs, Magic Patterns 5-layer model, LogRocket/Pegasus templates, Fluent/Carbon examples, MADR/Fowler ADR practice) converges on: (a) design docs split into Foundations(tokens) · Components · Patterns · Content/Guidelines · Governance, (b) short overview files that ROUTE to specifics (discoverability over length), (c) a changelog + named ownership so docs do not rot, (d) design docs capture structure while ADRs capture decisions — separate concerns, (e) one stable home per concern. This repo's design reality is spread across four places: frontend/confirmed/ (Q13 stitch-locked UI designs + essentials + themes — design bucket), src/design/ + docs/design_catalog.json (excalidraw architecture diagrams), docs/design_audit/ (audit reports), and code (src/design module). No single docs/design/ home existed for the design DOCUMENTATION layer.",
+ "decision": [
+  "Create docs/design/ as the design-documentation home with exactly: README.md (entry + community reading order: overview → foundations → guidelines → patterns → governance → changelog), foundations/ (tokens & themes docs), guidelines/ (UX/chrome/a11y/microcopy — routing pointers), patterns/ (repeated-layout recipes), governance.md (owners, status lifecycle, review/deprecation path), changelog.md (design change log).",
+  "Boundary rule: docs/design/ holds design DOCS only. Stitch-locked UI designs stay in frontend/confirmed/ (Q13 design bucket — Stitch pipeline only); architecture excalidraw artifacts stay in src/design/ indexed by docs/design_catalog.json; audit reports stay in docs/design_audit/; docs/design/ links to each, never duplicates them (source-vs-mirror: fix the source).",
+  "Seed honesty: foundations/guidelines/patterns/governance seeds are ROUTING pages pointing at the current sources of truth (app_essentials, 4-theme boards, STITCH_LOCK_REGISTRY); content migrates here only when the developer orders it (DOC.15 grandfather pattern).",
+  "Design decision records: significant visual/UX decisions that need a record use the ADR series (architecture/decisions/) — not a second record format (community: avoid decision-format sprawl); the changelog records the change events, ADRs record the why.",
+  "INDEX.json gains docs/design/ purposes; docs/README.md tree gains the design branch; DOC.13 satisfied by this record committing before folder creation."
+ ],
+ "consequences": [
+  "docs/design/ becomes the discoverable entry for design documentation with a community-standard reading order.",
+  "Clear four-way separation prevents future 'where does design live' ambiguity: docs/design (docs) · frontend/confirmed (locked UI, Stitch-only edits) · src/design+catalog (diagrams) · docs/design_audit (reports).",
+  "Changelog gives the design layer the version-tracking community practice demands (first entries: structure creation + Nordic Mist lock)."
+ ]
+}
