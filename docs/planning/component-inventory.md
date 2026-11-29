@@ -115,6 +115,6 @@ Note: E14 Progress Rail is an inventory row but NOT rendered on watchlist cards 
 
 ## 5 · Pages pending component inventory (Q11 queue)
 
-Dashboard · Settings · Alerts · Search · CSV Export · About — designs confirmed; inventory runs with each page's checkpoint. **Portfolio DONE (CP2 2026-11-30:11 shared + 20 F-family =31; see portfolio_components.html).**
+Dashboard · Settings · Alerts · Search · CSV Export · About — designs confirmed; inventory runs with each page's checkpoint. **Portfolio DONE (CP2 2026-11-30: 11 shared + 20 F-family =31; see portfolio_components.html).**
 
-**Collection verification (2026-11-29):** watchlist 21+15=36 rows verbatim vs `frontend/confirmed/watchlist/watchlist_components.html` · goals 10+11=21 rows verbatim vs `frontend/confirmed/goals/goals_components.html` · elements 22 rows vs `app_essentials.html` § Elements. Counts: universal 22 · kit pointer 40-type · watchlist 36 ✓ · goals 21 ✓ · 7 pages pending.
+**Collection verification (2026-11-29):** watchlist 21+15=36 rows verbatim vs `frontend/confirmed/watchlist/watchlist_components.html` · goals 10+11=21 rows verbatim vs `frontend/confirmed/goals/goals_components.html` · elements 22 rows vs `app_essentials.html` § Elements. Counts: universal 22 · kit pointer 40-type · watchlist 36 ✓ · goals 21 ✓ · portfolio 31 ✓ (11 shared + 20 F-family) · 6 pages pending (dashboard, settings, alerts, search, csv, about).
