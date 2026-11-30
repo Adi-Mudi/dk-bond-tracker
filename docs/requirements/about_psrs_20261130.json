@@ -1,0 +1,432 @@
+{
+ "id": "about_psrs_20261130",
+ "kind": "psrs",
+ "title": "About page — requirements & RTM (feature inventory v1, from locked 3-frame redesign)",
+ "version": "v1.0",
+ "status": "draft",
+ "project": "dk-bond-tracker",
+ "source_design": "frontend/confirmed/about/about_all_sections.html (RELOCKED 2026-11-30, md5 6e117ccfdf833ade587550f30d9b0a63, stitch a0ebdb1c61fe48648628c5c6d50a28f1)",
+ "source_view": "3 frames: 01 First Open / Initial · 02 About / Minimal Provenance · 03 Update Popup / Modal",
+ "derived_from": "Research (mobile minimalism, one idea per screen, trust/privacy plain, 48px targets) + kept locked 11-27 behaviors (quiet init, hairline provenance rows, silent update modal on newer version only, offline-by-design footer) + eye-off top-bar addition (cross-page consistency) + no-export ruling (AB-X3); feature inventory FEAT-205..217; component inventory section 9 (B1-B6 + 8 shared); RTM = test_bindings computed trace",
+ "phase_legend": {
+  "MVP": "in first build",
+  "v1.1": "later",
+  "split": "part MVP part later"
+ },
+ "totals": {
+  "features": 13,
+  "MVP": 13,
+  "v1.1": 0,
+  "split_rows_counted_in_MVP": 0,
+  "dropped": 0,
+  "acceptance_criteria": 14,
+  "test_cases": 13,
+  "bindings": 13
+ },
+ "requirements": [
+  {
+   "id": "AB-A1",
+   "text": "The about screen top bar SHALL show brand, hide-amounts eye (next to sync), sync, bell with badge, and avatar.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any about screen",
+     "when": "it renders",
+     "then": "action cluster: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar DK; exactly one eye button"
+    }
+   ]
+  },
+  {
+   "id": "AB-A2",
+   "text": "About SHALL be a bottom-nav destination with About active; FAB hidden.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any about screen",
+     "when": "it renders",
+     "then": "bottom nav Dashboard/Portfolio/Watchlist/Goals/About with About active; FAB hidden"
+    }
+   ]
+  },
+  {
+   "id": "AB-F1",
+   "text": "First open SHALL show an identity block: app name, version, and tagline.",
+   "category": "first_open",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the user opens About with no update check yet",
+     "when": "the screen renders",
+     "then": "centered block: DK Bond Tracker, Version 1.0.4-dev, tagline Local-first fixed income ledger & CAS reconciliation."
+    }
+   ]
+  },
+  {
+   "id": "AB-F2",
+   "text": "First open SHALL offer Check for updates with an Update status row (not checked by default).",
+   "category": "first_open",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "First open renders",
+     "when": "controls appear",
+     "then": "primary Check for updates button (accent) + status row schedule Update status — not checked in slate; tapping check runs the update check and updates the status row"
+    }
+   ]
+  },
+  {
+   "id": "AB-P1",
+   "text": "The About content header SHALL show version with a Verified Stable pill.",
+   "category": "provenance",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "About content view",
+     "when": "it renders",
+     "then": "Version 1.0.4-dev + Verified Stable green pill (#28614E/#E6F4EA) side by side"
+    }
+   ]
+  },
+  {
+   "id": "AB-P2",
+   "text": "Provenance SHALL be hairline rows: Release notes (v1.0.4 ›), Source code (github.com/dk-bond-tracker, external icon), Feedback & Desk SLA (24 banking hours ›), License (MIT Community ›).",
+   "category": "provenance",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "About content view",
+     "when": "rows render",
+     "then": "four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable"
+    }
+   ]
+  },
+  {
+   "id": "AB-P3",
+   "text": "Provenance SHALL end with the offline-by-design footer.",
+   "category": "provenance",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "About content view",
+     "when": "footer renders",
+     "then": "shield callout: Offline by design — data never leaves your device."
+    }
+   ]
+  },
+  {
+   "id": "AB-U1",
+   "text": "The update modal SHALL appear ONLY when a newer version exists — silent on current builds.",
+   "category": "update",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "app opens with current version",
+     "when": "no newer version exists",
+     "then": "no modal is shown anywhere on About or at launch"
+    },
+    {
+     "given": "a newer version exists",
+     "when": "check completes",
+     "then": "the update modal appears automatically"
+    }
+   ]
+  },
+  {
+   "id": "AB-U2",
+   "text": "The update modal SHALL show icon, headline Update available, version bump, release-notes body, and close control.",
+   "category": "update",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the modal is triggered",
+     "when": "it renders",
+     "then": "auto_awesome icon, Update available, v1.0.4 → v1.0.5, body Automated Section 193 10% TDS calculation toggle…, close X top-right; card radius 16 over dimmed scrim"
+    }
+   ]
+  },
+  {
+   "id": "AB-U3",
+   "text": "The update modal SHALL offer three actions: primary Update now, secondary Later, text link Remind me tomorrow.",
+   "category": "update",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the modal is triggered",
+     "when": "actions render",
+     "then": "stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating"
+    }
+   ]
+  },
+  {
+   "id": "AB-X1",
+   "text": "About SHALL use Nordic Mist Light only — no theme/appearance picker (Q12).",
+   "category": "cross_cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any about screen",
+     "when": "it renders",
+     "then": "palette #EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B; zero theme options"
+    }
+   ]
+  },
+  {
+   "id": "AB-X2",
+   "text": "About SHALL NOT offer factory reset / destructive purge (developer ruling).",
+   "category": "cross_cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the design is scanned",
+     "when": "destructive controls are searched",
+     "then": "no factory reset / clear-all exists; footer badge reads ZERO DESTRUCTIVE PURGE"
+    }
+   ]
+  },
+  {
+   "id": "AB-X3",
+   "text": "About SHALL NOT contain export or CSV surfaces (no-export ruling 2026-11-30).",
+   "category": "cross_cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the design is scanned",
+     "when": "export tokens are searched",
+     "then": "no CSV, no export button, no share control exists anywhere on the board; backup remains Google Drive via Google auth only (Settings)"
+    }
+   ]
+  }
+ ],
+ "prd_items": [
+  {
+   "id": "PRD-AB-1",
+   "text": "Design-only about upgrade: quiet first-open init, hairline provenance (version/notes/source/feedback/license), offline-by-design trust line, and a silent update modal that appears only on newer versions — preserving about.py check_for_updates/release-popup behavior."
+  },
+  {
+   "id": "PRD-AB-2",
+   "text": "Minimal trust-forward UI: Nordic Mist only, eye-off privacy control in top bar, zero export surfaces, zero destructive purge."
+  }
+ ],
+ "requirements_note": "Design requirements only — WHAT the locked design shows; about.py / updater.py backend unchanged.",
+ "test_cases": [
+  {
+   "id": "TC-AB-A1",
+   "title": "AB-A1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "action cluster: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar DK; exactly one eye button",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-A2",
+   "title": "AB-A2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "bottom nav Dashboard/Portfolio/Watchlist/Goals/About with About active; FAB hidden",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-F1",
+   "title": "AB-F1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-F1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "centered block: DK Bond Tracker, Version 1.0.4-dev, tagline Local-first fixed income ledger & CAS reconciliation.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-F2",
+   "title": "AB-F2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-F2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "primary Check for updates button (accent) + status row schedule Update status — not checked in slate; tapping check runs the update check and updates the status row",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-P1",
+   "title": "AB-P1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-P1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Version 1.0.4-dev + Verified Stable green pill (#28614E/#E6F4EA) side by side",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-P2",
+   "title": "AB-P2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "four thin hairline rows with label + value + chevron/external icon in order: Release notes, Source code, Feedback & Desk SLA, License; each row ≥48px tappable",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-P3",
+   "title": "AB-P3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-P3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "shield callout: Offline by design — data never leaves your device.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-U1",
+   "title": "AB-U1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-U1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no modal is shown anywhere on About or at launch | THEN: the update modal appears automatically",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-U2",
+   "title": "AB-U2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-U2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "auto_awesome icon, Update available, v1.0.4 → v1.0.5, body Automated Section 193 10% TDS calculation toggle…, close X top-right; card radius 16 over dimmed scrim",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-U3",
+   "title": "AB-U3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-U3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "stacked full-width: Update now (accent fill), Later (outline), Remind me tomorrow (text link); all ≥48px; Later/Remind dismiss the modal without updating",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-X1",
+   "title": "AB-X1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "palette #EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B; zero theme options",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-X2",
+   "title": "AB-X2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no factory reset / clear-all exists; footer badge reads ZERO DESTRUCTIVE PURGE",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AB-X3",
+   "title": "AB-X3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AB-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no CSV, no export button, no share control exists anywhere on the board; backup remains Google Drive via Google auth only (Settings)",
+   "level": "LOCAL",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "AB-A1",
+   "test_case_id": "TC-AB-A1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-A2",
+   "test_case_id": "TC-AB-A2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-F1",
+   "test_case_id": "TC-AB-F1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-F2",
+   "test_case_id": "TC-AB-F2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-P1",
+   "test_case_id": "TC-AB-P1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-P2",
+   "test_case_id": "TC-AB-P2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-P3",
+   "test_case_id": "TC-AB-P3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-U1",
+   "test_case_id": "TC-AB-U1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-U2",
+   "test_case_id": "TC-AB-U2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-U3",
+   "test_case_id": "TC-AB-U3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-X1",
+   "test_case_id": "TC-AB-X1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-X2",
+   "test_case_id": "TC-AB-X2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AB-X3",
+   "test_case_id": "TC-AB-X3",
+   "covers": "full"
+  }
+ ],
+ "carry_over": [],
+ "changelog": [
+  {
+   "date": "2026-11-30",
+   "note": "v1.0 born from about RELOCK (developer 'all good, proceed'); 13 requirements (AB-A1..AB-X3), 14 AC rows, 13 uat tests (expecteds merged from birth), 13 bindings; silent-update-trigger + no-export ruling folded"
+  }
+ ]
+}

@@ -209,6 +209,19 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-202 | Local-index info callout | Search · No result | search SE-N5 | audited (search relock + PSRS) |
 | FEAT-203 | Nordic Mist Light only (no theme picker) | Search · Cross-cutting | search SE-X1 | audited (search relock + PSRS) |
 | FEAT-204 | No factory reset (zero destructive purge) | Search · Cross-cutting | search SE-X2 | audited (search relock + PSRS) |
+| FEAT-205 | Top bar (eye + sync + bell badge + avatar) | About · App shell | about AB-A1 | audited (about relock + PSRS) |
+| FEAT-206 | Bottom nav destination (About active) | About · App shell | about AB-A2 | audited (about relock + PSRS) |
+| FEAT-207 | Identity block (name + version + tagline) | About · First open | about AB-F1 | audited (about relock + PSRS) |
+| FEAT-208 | Check for updates + Update status row | About · First open | about AB-F2 | audited (about relock + PSRS) |
+| FEAT-209 | Version header + Verified Stable pill | About · Provenance | about AB-P1 | audited (about relock + PSRS) |
+| FEAT-210 | Provenance hairline rows (notes/source/feedback/license) | About · Provenance | about AB-P2 | audited (about relock + PSRS) |
+| FEAT-211 | Offline-by-design footer | About · Provenance | about AB-P3 | audited (about relock + PSRS) |
+| FEAT-212 | Update modal trigger (only on newer version) | About · Update | about AB-U1 | audited (about relock + PSRS) |
+| FEAT-213 | Update modal content (version bump + release notes) | About · Update | about AB-U2 | audited (about relock + PSRS) |
+| FEAT-214 | Update modal actions (Update now / Later / Remind) | About · Update | about AB-U3 | audited (about relock + PSRS) |
+| FEAT-215 | Nordic Mist Light only (no theme picker) | About · Cross-cutting | about AB-X1 | audited (about relock + PSRS) |
+| FEAT-216 | No factory reset (zero destructive purge) | About · Cross-cutting | about AB-X2 | audited (about relock + PSRS) |
+| FEAT-217 | No export/CSV (no-export ruling) | About · Cross-cutting | about AB-X3 | audited (about relock + PSRS) |
 
 
 ### Pages pending feature inventory (Q11 queue)
@@ -221,8 +234,8 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Alerts | confirmed | **DONE (relock 2026-11-30, 16 features FEAT-170…185)** |
 | Search | confirmed | **DONE (relock 2026-11-30, 19 features FEAT-186…204)** |
 | CSV Export | removed | **REMOVED (no-export ruling 2026-11-30 — Google Drive backup only)** |
-| About | confirmed | PENDING |
+| About | confirmed | **DONE (relock 2026-11-30, 13 features FEAT-205…217)** |
 
-Counts: **204 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search) · 1 page pending (about) · next free ID = FEAT-205.
+Counts: **217 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search + 13 about) · 0 pages pending · next free ID = FEAT-218. **ALL PAGES INVENTORIED.**
 
-**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30; search added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` · search 19/19 vs locked `frontend/confirmed/search/search_all_sections.html` (3 frames, RELOCK 2026-11-30). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
+**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30; search added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` · search 19/19 vs locked `frontend/confirmed/search/search_all_sections.html` (3 frames, RELOCK 2026-11-30) · about 13/13 vs locked `frontend/confirmed/about/about_all_sections.html` (3 frames, RELOCK 2026-11-30). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
