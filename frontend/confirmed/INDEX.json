@@ -100,14 +100,14 @@
    "kind": "system-level static layout (not a page) — every page inherits it",
    "source_track": "Direct Stitch design (PM), grounded in APP_SKELETON §1 (removed — provenance) + DESIGN.md §5 + locked pages' chrome audit",
    "source_screens": {
-    "static_layout": "398d626c974b459cbff5523b1534a50d"
+    "static_layout": "0db6e36a89c84e9b940076b6f4b6aa4f"
    },
-   "confirmed_by": "developer 2026-11-24 ('locked, layout')",
+   "confirmed_by": "developer 2026-11-24 ('locked, layout'); RELOCKED 2026-11-30 ('design log approved, import all')",
    "status": "confirmed",
    "contract": {
-    "top_bar": "56px — brand DK Bond Tracker left; sync, bell, avatar right; NO page title, NO search in bar, NO verified badge (mobile)",
+    "top_bar": "56px — brand DK Bond Tracker left; right cluster order: SYNC (status, FIRST) → eye-off (Toggle Hide Amounts) → bell (badge 2) → avatar DK; sync = web fetch with always-visible relative last-fetched time (just now / 2h ago / yesterday / 24h ago); states Synced/Syncing/Success accent, FAILURE red #9C3B44 until next successful fetch; NO page title, NO search in bar",
     "bottom_nav": "5 items Dashboard/Portfolio/Watchlist/Goals/More — active = page indicator",
-    "fab": "56px #2456E6 right:16 bottom:104 Add Bond",
+    "fab": "56px #28595B (Nordic accent; was #2456E6) right:16 bottom:104 Add Bond",
     "dynamic_zone": "page content only, 16px padding, 8px grid; search lives here",
     "excluded": [
      "navigation drawer",
@@ -117,15 +117,17 @@
      "search in bar",
      "web sidebar (Android-only)"
     ],
-    "flutter": "Scaffold + NavigationBar + FloatingActionButton (endFloat)"
+    "flutter": "Scaffold + NavigationBar + FloatingActionButton (endFloat)",
+    "theme": "Nordic Mist Light only (Q12, Zero Theme Switcher); NO export"
    },
    "completeness_check": {
-    "date": "2026-11-24",
+    "date": "2026-11-30",
     "by": "PM",
     "result": "PASS",
-    "r5": "frame HTML + stitch source + manifest (25 rows) + notes (grounding/contract/sequencing) + INDEX contract — full detail present"
+    "r5": "frame HTML + stitch source + manifest + notes + INDEX contract (sync status order/time/red-failure, FAB recolor) — imported after developer approval"
    },
-   "pending_alignment": "dashboard_mobile bar (drop title, add sync) + portfolio bar (add avatar) — pending per plan steps 2-3"
+   "pending_alignment": "dashboard_mobile bar (drop title, add sync) + portfolio bar (add avatar) — pending per plan steps 2-3",
+   "lock_note": "RELOCKED 2026-11-30 — Nordic Mist shell spec + SYNC STATUS UPGRADE: sync first in cluster (Sync→eye→bell→avatar), always-visible last-fetched relative time (just now/2h ago/yesterday/24h ago), red #9C3B44 failure state until next successful fetch, sync state legend; FAB #28595B (was #2456E6); eye-off in contract; import md5 c1e152fad1a14dfdca5eb59b8ce4e797"
   },
   {
    "page": "watchlist",
@@ -433,6 +435,12 @@
    "by": "PM",
    "result": "PASS",
    "r6": "about RELOCKED from stitch a0ebdb1c61fe48648628c5c6d50a28f1 (developer 'all good, proceed'): Nordic Mist 3-frame (first-open init / minimal provenance hairline rows / silent update modal on newer version only); eye-off added to top bar (cross-page consistency); NO export/CSV, NO theme picker, NO factory reset; same-filename import md5 6e117ccfdf833ade587550f30d9b0a63; dark v1 archived canvas_archive/12247414898024903709.html"
+  },
+  {
+   "date": "2026-11-30",
+   "by": "PM",
+   "result": "PASS",
+   "r6": "app_frame RELOCKED from stitch 0db6e36a89c84e9b940076b6f4b6aa4f (developer 'design log approved, import all'): Nordic Mist shell spec + SYNC STATUS UPGRADE (sync first in cluster, always-visible last-fetched relative time, red failure until next success, state legend), FAB recolored #28595B, eye-off in contract; same-filename import md5 c1e152fad1a14dfdca5eb59b8ce4e797; dark v1 archived canvas_archive/3022714201790711516.html (md5 8cba50b8); FOLLOW-UP: page top-bars need sync-first sweep to match contract; portfolio mobile parity pending"
   }
  ],
  "stitch_lock_registry": "frontend/confirmed/STITCH_LOCK_REGISTRY.json — authoritative list of locked Stitch screens; work ONLY with these",
