@@ -223,6 +223,30 @@ Alerts · Search · CSV Export · About — map rows appear once the page's FI/C
 | FEAT-184 | AL-X2 | Rating Mismatch rename + upgrade=good/downgrade=danger | rules note (no UI component) |
 | FEAT-185 | AL-X3 | No factory reset (zero destructive purge) | exclusion rule (no UI component) |
 
-Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts = **185 / 185 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150; settings S-family (10) + shared instances cited via FEAT-151…169; alerts A-family (4) + shared instances cited via FEAT-170…185. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3, ST-X1…X4, AL-X1…X3) cite repository/rules notes intentionally.
+## Search (FEAT-186 – FEAT-204)
 
-**Collection verification (2026-11-29; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (16 alerts names added this pass); every alerts component citation resolves to a `planning/component-inventory.md` §7 row by ID with the CI canonical name; source = locked `frontend/confirmed/alerts/alerts_all_sections.html` (3 frames, severity reclass 2026-11-30) + verified FI/CI.
+| FEAT | Legacy | Feature | Components |
+|---|---|---|---|
+| FEAT-186 | SE-A1 | Top bar (eye + sync + bell badge + avatar) | E1 Top App Bar · E15 IconButton (visibility_off, sync, notifications) · E20 Badge (bell count) · E22 Avatar |
+| FEAT-187 | SE-A2 | Bottom nav + content-mounted search (app-bar invariance) | E2 Bottom Nav · E1 Top App Bar (invariant) |
+| FEAT-188 | SE-F1 | Search field with clear X + Cancel | Q1 Search Field Bar · E9 Text Input · E15 IconButton (clear) · E8 Buttons (Cancel) |
+| FEAT-189 | SE-F2 | Scope pills with counts | Q2 Scope Pill (count) |
+| FEAT-190 | SE-E1 | No-recent zero state + helper | E12 Empty State |
+| FEAT-191 | SE-E2 | Discovery Capabilities list | Q3 Discovery Capability Row |
+| FEAT-192 | SE-R1 | Match status line (N matches + INDEXED) | E20 Badge (INDEXED chip) |
+| FEAT-193 | SE-R2 | Grouped sections with counts | Q4 Result Group Header |
+| FEAT-194 | SE-R3 | Portfolio result cards | Q5 Portfolio Result Card · E13 Status Pill (On-going, AA rating chips) |
+| FEAT-195 | SE-R4 | Watchlist candidate card | Q6 Watchlist Candidate Card · E13 Status Pill (Watchlist) · E8 Buttons (View Covenants) |
+| FEAT-196 | SE-R5 | Linked goals card (progress + masked yield) | Q7 Linked Goal Card · E14 Progress Rail |
+| FEAT-197 | SE-R6 | Masked amounts by privacy toggle | Q5/Q6/Q7 (masked amount slot) · E11 Banner (privacy footer) |
+| FEAT-198 | SE-N1 | Exact ISIN Detected + Direct Fetch badges | E20 Badge · E13 Status Pill |
+| FEAT-199 | SE-N2 | ISIN result card | Q8 ISIN Direct Card · E13 Status Pill (AA CARE) |
+| FEAT-200 | SE-N3 | Fetch from Depository & Add to Watchlist | Q8 ISIN Direct Card · E8 Buttons (primary) |
+| FEAT-201 | SE-N4 | Zero-match block + Register New ISIN | Q9 Zero-Match Block · E8 Buttons (outline Register) |
+| FEAT-202 | SE-N5 | Local-index info callout | E11 Banner (info) |
+| FEAT-203 | SE-X1 | Nordic Mist Light only (no theme picker) | design tokens (no UI component) |
+| FEAT-204 | SE-X2 | No factory reset (zero destructive purge) | exclusion rule (no UI component) |
+
+Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search = **204 / 204 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150; settings S-family (10) + shared instances cited via FEAT-151…169; alerts A-family (4) + shared instances cited via FEAT-170…185; search Q-family (9) + shared instances cited via FEAT-186…204. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3, ST-X1…X4, AL-X1…X3, SE-X1…X2) cite repository/rules notes intentionally.
+
+**Collection verification (2026-11-29; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30; search added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (19 search names added this pass); every search component citation resolves to a `planning/component-inventory.md` §8 row by ID with the CI canonical name; source = locked `frontend/confirmed/search/search_all_sections.html` (3 frames, RELOCK 2026-11-30) + verified FI/CI.

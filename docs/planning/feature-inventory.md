@@ -190,6 +190,25 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-183 | Nordic Mist Light only (no theme picker) | Alerts · Cross-cutting | alerts AL-X1 | audited (alerts relock + PSRS) |
 | FEAT-184 | Rating Mismatch rename + upgrade=good/downgrade=danger | Alerts · Cross-cutting | alerts AL-X2 | audited (alerts relock + PSRS) |
 | FEAT-185 | No factory reset (zero destructive purge) | Alerts · Cross-cutting | alerts AL-X3 | audited (alerts relock + PSRS) |
+| FEAT-186 | Top bar (eye + sync + bell badge + avatar) | Search · App shell | search SE-A1 | audited (search relock + PSRS) |
+| FEAT-187 | Bottom nav + content-mounted search (app-bar invariance) | Search · App shell | search SE-A2 | audited (search relock + PSRS) |
+| FEAT-188 | Search field with clear X + Cancel | Search · Field | search SE-F1 | audited (search relock + PSRS) |
+| FEAT-189 | Scope pills with counts | Search · Field | search SE-F2 | audited (search relock + PSRS) |
+| FEAT-190 | No-recent zero state + helper | Search · First open | search SE-E1 | audited (search relock + PSRS) |
+| FEAT-191 | Discovery Capabilities list | Search · First open | search SE-E2 | audited (search relock + PSRS) |
+| FEAT-192 | Match status line (N matches + INDEXED) | Search · Results | search SE-R1 | audited (search relock + PSRS) |
+| FEAT-193 | Grouped sections with counts | Search · Results | search SE-R2 | audited (search relock + PSRS) |
+| FEAT-194 | Portfolio result cards | Search · Results | search SE-R3 | audited (search relock + PSRS) |
+| FEAT-195 | Watchlist candidate card | Search · Results | search SE-R4 | audited (search relock + PSRS) |
+| FEAT-196 | Linked goals card (progress + masked yield) | Search · Results | search SE-R5 | audited (search relock + PSRS) |
+| FEAT-197 | Masked amounts by privacy toggle | Search · Results | search SE-R6 | audited (search relock + PSRS) |
+| FEAT-198 | Exact ISIN Detected + Direct Fetch badges | Search · No result | search SE-N1 | audited (search relock + PSRS) |
+| FEAT-199 | ISIN result card | Search · No result | search SE-N2 | audited (search relock + PSRS) |
+| FEAT-200 | Fetch from Depository & Add to Watchlist | Search · No result | search SE-N3 | audited (search relock + PSRS) |
+| FEAT-201 | Zero-match block + Register New ISIN | Search · No result | search SE-N4 | audited (search relock + PSRS) |
+| FEAT-202 | Local-index info callout | Search · No result | search SE-N5 | audited (search relock + PSRS) |
+| FEAT-203 | Nordic Mist Light only (no theme picker) | Search · Cross-cutting | search SE-X1 | audited (search relock + PSRS) |
+| FEAT-204 | No factory reset (zero destructive purge) | Search · Cross-cutting | search SE-X2 | audited (search relock + PSRS) |
 
 
 ### Pages pending feature inventory (Q11 queue)
@@ -200,10 +219,10 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Settings | confirmed | **DONE (relock 2026-11-30, 19 features FEAT-151…169)** |
 | Portfolio | confirmed | **DONE (CP1 2026-11-30, 36 features FEAT-084…119)** |
 | Alerts | confirmed | **DONE (relock 2026-11-30, 16 features FEAT-170…185)** |
-| Search | confirmed | PENDING |
+| Search | confirmed | **DONE (relock 2026-11-30, 19 features FEAT-186…204)** |
 | CSV Export | confirmed | PENDING |
 | About | confirmed | PENDING |
 
-Counts: **185 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts) · 3 pages pending (search, csv, about) · next free ID = FEAT-186.
+Counts: **204 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search) · 2 pages pending (csv, about) · next free ID = FEAT-205.
 
-**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass) · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings) · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames, 2026-11-30 relock rulings) · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` (3 frames, severity reclass 2026-11-30). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
+**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30; search added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` · search 19/19 vs locked `frontend/confirmed/search/search_all_sections.html` (3 frames, RELOCK 2026-11-30). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
