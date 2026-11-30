@@ -2,6 +2,8 @@
 
 Date: 2026-11-23 · Track: design-track-a · Method: live fetch of each source on 2026-11-23 (FetchURL/curl).
 
+> **SUPERSEDED THEME CONCLUSION (2026-11-30):** the research below originally concluded PRIMARY = Midnight Ledger (dark) with light alternates. Developer **Q12 ruling** later fixed the product to **Nordic Mist Light only** — the multi-theme conclusion is historical; `DESIGN.md` v3.0 is the current token contract. Research methodology and cited sources remain valid.
+
 Purpose: gather cited best practices and benchmark practices from leading web apps and leading Android/finance apps before redesigning all DK Bond Tracker screens. Each entry: source URL + what we take from it.
 
 ## A. Best-practice sources

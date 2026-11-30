@@ -87,3 +87,15 @@ Scope: dashboard frontend design ONLY — no functionality changes (Q1-Q10 rulin
 3. **Fullwidth layout fix** (screen bfb65e4d): board row was `justify-center` inside a 1540px cap → 4×412px columns overflowed 348px → col01 permanently left-clipped 174px (title, Dashboard tab, OUTSTANDING unreachable). Fix: `justify-start` + `w-fit` container, no cap. Verified via headless layout metrics (zero overflow) + full render.
 4. **Ledger company-name removal verified 3 ways** (source extract, DOM dump, render): col02 = `Dec 2026 · Due · Interest received ₹32,800 · TDS -₹3,280` only; company strings live only in col01 cards, col03 month detail, col04 detail — all by design.
 5. **Lock**: same-filename overwrite of `dashboard_all_sections.html` (R2), md5 8adc3fe7ed19215240a49f8dc3cc6210; dark v1 archived `canvas_archive/12373319985318901807.html` (md5 88fadfce); registry + INDEX + stitch source updated.
+
+## Design-file parity pass (2026-11-30, developer "don't miss design files again")
+
+Problem: after the 4-window RELOCK, three confirmed design files were still the old 2026-11-25 dark-theme exports (their Stitch screens were byte-identical to local — never updated): dashboard_mobile.html, dashboard_returns_mobile.html, dashboard_cashflow_tab.html.
+
+Process (import → verify → remove old, per developer order):
+1. **Import**: each window exported VERBATIM as a standalone file from the locked board column (single source of truth = screen bfb65e4d; no generative re-edit, so zero drift risk).
+2. **Verify BEFORE replace**: (a) section markup byte-identical to the board column; (b) token gates — all new-design markers present (Nordic #EFF2F5/#28595B, window-specific content, ledger clean of companies in window 02), old-theme markers absent (ledger-canvas/Midnight/#0D1520); (c) headless Chrome render of all 3 visually inspected — correct theme, layout, content per window. ALL PASS.
+3. **Remove old**: old files archived to canvas_archive/<old_screen_id>.html (md5 ecf44dd2 / 2e5969e5 / 7ece81cd), then overwritten in place (R2).
+4. **Provenance**: registry entries for all 3 now point at screen bfb65e4d (archived_screen_id = old screen); stitch-source JSONs updated with column + import md5; manifest refreshed.
+
+New import md5s: dashboard_mobile 6078698e · dashboard_returns f58e124c · dashboard_cashflow_tab d727716b.
