@@ -98,7 +98,7 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 
 ## Pages pending map (Q11 queue)
 
-Dashboard · Settings · Alerts · Search · CSV Export · About — map rows appear once the page's FI/CI checkpoint passes. Portfolio DONE (CP1+CP2,36 rows FEAT-084…119 above).
+Alerts · Search · CSV Export · About — map rows appear once the page's FI/CI checkpoint passes. Dashboard DONE (31 rows FEAT-120…150) · Settings DONE (19 rows FEAT-151…169) · Portfolio DONE (CP1+CP2, 36 rows FEAT-084…119) above.
 
 
 ## Portfolio (FEAT-084 – FEAT-119)
@@ -178,6 +178,30 @@ Dashboard · Settings · Alerts · Search · CSV Export · About — map rows ap
 | FEAT-149 | DB-X2 | 412dp single-column layout standard | layout rule (no UI component) |
 | FEAT-150 | DB-X3 | Constant card placement across windows | D1 KPI Stat Card · D4 Holding Card (placement rule) |
 
-Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard = **150 / 150 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip, E22 Avatar on non-dashboard screens) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3) cite repository/rules notes intentionally.
+## Settings (FEAT-151 – FEAT-169)
 
-**Collection verification (2026-11-29; dashboard added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (31 dashboard names added this pass); every dashboard component citation resolves to a `planning/component-inventory.md` §5 row by ID with the CI canonical name; source = locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings) + verified FI/CI.
+| FEAT | Legacy | Feature | Components |
+|---|---|---|---|
+| FEAT-151 | ST-A1 | Top-bar hide-amounts eye (next to sync) | E15 IconButton (visibility_off, sync, notifications) · E1 Top App Bar · E20 Badge (bell count) · E22 Avatar |
+| FEAT-152 | ST-A2 | Settings destination + subscreen back bars | E2 Bottom Nav · S10 Subscreen Header (back + title) |
+| FEAT-153 | ST-O1 | Settings overview landing (current-value rows) | S1 Settings Overview Row · S2 Settings Group Header |
+| FEAT-154 | ST-O2 | Privacy & Display group rows | S1 Settings Overview Row · S2 Settings Group Header · E20 Badge (NEW) |
+| FEAT-155 | ST-O3 | Alerts + Vault + System group rows | S1 Settings Overview Row · E20 Badge (NEW / COMING SOON) |
+| FEAT-156 | ST-P1 | Hide amounts on startup switch | S3 Switch Row (label + helper) · E18 Toggle |
+| FEAT-157 | ST-P2 | Biometric authentication switch | S3 Switch Row (label + helper) · E18 Toggle |
+| FEAT-158 | ST-P3 | App lock timeout (segmented) | S4 Segmented Option Row · KIT33 Segmented control · E20 Badge (NEW) |
+| FEAT-159 | ST-P4 | System & Environment spec rows + offline badge | S5 Spec Row (read-only label/value) · S9 Info Callout |
+| FEAT-160 | ST-N1 | Email alert master switch (OFF default) | S6 Master Switch Card · E18 Toggle · S9 Info Callout · E20 Badge (NEW) |
+| FEAT-161 | ST-N2 | Alert preference toggles (all default ON) | S7 Alert Toggle Card · E18 Toggle |
+| FEAT-162 | ST-N3 | Notification history + local-only footer | S5 Spec Row (read-only label/value) · S9 Info Callout |
+| FEAT-163 | ST-D1 | Google Drive backup (connect flow, no local files) | S8 Connect Service Card (Google Drive) · E8 Buttons (Connect Google Drive) |
+| FEAT-164 | ST-D2 | Auto-fetch COMING SOON (disabled controls) | S6 Master Switch Card (disabled) · E20 Badge (COMING SOON) · S9 Info Callout |
+| FEAT-165 | ST-D3 | Ledger snapshot status | S5 Spec Row (read-only label/value) · S9 Info Callout |
+| FEAT-166 | ST-X1 | Nordic Mist Light only (no theme picker) | design tokens (no UI component) |
+| FEAT-167 | ST-X2 | No export/share formats (non-sharing ruling) | exclusion rule (no UI component) |
+| FEAT-168 | ST-X3 | No factory reset (existing delete flows only) | exclusion rule (no UI component) |
+| FEAT-169 | ST-X4 | Documented defaults (alerts + biometric ON, others OFF) | defaults rule (no UI component) |
+
+Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard + 19 settings = **169 / 169 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150; settings S-family (10) + shared instances cited via FEAT-151…169. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3, ST-X1…X4) cite repository/rules notes intentionally.
+
+**Collection verification (2026-11-29; dashboard added 2026-11-30; settings added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (19 settings names added this pass); every settings component citation resolves to a `planning/component-inventory.md` §6 row by ID with the CI canonical name; source = locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames, 2026-11-30 relock rulings) + verified FI/CI.

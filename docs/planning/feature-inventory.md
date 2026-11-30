@@ -155,6 +155,25 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-148 | Nordic Mist Light theme only | Dashboard · Cross-cutting | dashboard DB-X1 | audited (dashboard relock + PSRS) |
 | FEAT-149 | 412dp single-column layout standard | Dashboard · Cross-cutting | dashboard DB-X2 | audited (dashboard relock + PSRS) |
 | FEAT-150 | Constant card placement across windows | Dashboard · Cross-cutting | dashboard DB-X3 | audited (dashboard relock + PSRS) |
+| FEAT-151 | Top-bar hide-amounts eye (next to sync) | Settings · App shell | settings ST-A1 | audited (settings relock + PSRS) |
+| FEAT-152 | Settings destination + subscreen back bars | Settings · App shell | settings ST-A2 | audited (settings relock + PSRS) |
+| FEAT-153 | Settings overview landing (current-value rows) | Settings · Overview | settings ST-O1 | audited (settings relock + PSRS) |
+| FEAT-154 | Privacy & Display group rows | Settings · Overview | settings ST-O2 | audited (settings relock + PSRS) |
+| FEAT-155 | Alerts + Vault + System group rows | Settings · Overview | settings ST-O3 | audited (settings relock + PSRS) |
+| FEAT-156 | Hide amounts on startup switch | Settings · Privacy & General | settings ST-P1 | audited (settings relock + PSRS) |
+| FEAT-157 | Biometric authentication switch | Settings · Privacy & General | settings ST-P2 | audited (settings relock + PSRS) |
+| FEAT-158 | App lock timeout (segmented) | Settings · Privacy & General | settings ST-P3 | audited (settings relock + PSRS) |
+| FEAT-159 | System & Environment spec rows + offline badge | Settings · Privacy & General | settings ST-P4 | audited (settings relock + PSRS) |
+| FEAT-160 | Email alert master switch (OFF default) | Settings · Notifications | settings ST-N1 | audited (settings relock + PSRS) |
+| FEAT-161 | Alert preference toggles (all default ON) | Settings · Notifications | settings ST-N2 | audited (settings relock + PSRS) |
+| FEAT-162 | Notification history + local-only footer | Settings · Notifications | settings ST-N3 | audited (settings relock + PSRS) |
+| FEAT-163 | Google Drive backup (connect flow, no local files) | Settings · Data & Backup | settings ST-D1 | audited (settings relock + PSRS) |
+| FEAT-164 | Auto-fetch COMING SOON (disabled controls) | Settings · Data & Backup | settings ST-D2 | audited (settings relock + PSRS) |
+| FEAT-165 | Ledger snapshot status | Settings · Data & Backup | settings ST-D3 | audited (settings relock + PSRS) |
+| FEAT-166 | Nordic Mist Light only (no theme picker) | Settings · Cross-cutting | settings ST-X1 | audited (settings relock + PSRS) |
+| FEAT-167 | No export/share formats (non-sharing ruling) | Settings · Cross-cutting | settings ST-X2 | audited (settings relock + PSRS) |
+| FEAT-168 | No factory reset (existing delete flows only) | Settings · Cross-cutting | settings ST-X3 | audited (settings relock + PSRS) |
+| FEAT-169 | Documented defaults (alerts + biometric ON, others OFF) | Settings · Cross-cutting | settings ST-X4 | audited (settings relock + PSRS) |
 
 
 ### Pages pending feature inventory (Q11 queue)
@@ -162,13 +181,13 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Page | Design status | Inventory |
 |---|---|---|
 | Dashboard | confirmed | **DONE (relock 2026-11-30, 31 features FEAT-120…150)** |
+| Settings | confirmed | **DONE (relock 2026-11-30, 19 features FEAT-151…169)** |
 | Portfolio | confirmed | **DONE (CP1 2026-11-30, 36 features FEAT-084…119)** |
-| Settings | confirmed | PENDING |
 | Alerts | confirmed | PENDING |
 | Search | confirmed | PENDING |
 | CSV Export | confirmed | PENDING |
 | About | confirmed | PENDING |
 
-Counts: **150 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard) · 5 pages pending (settings, alerts, search, csv, about) · next free ID = FEAT-151.
+Counts: **169 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings) · 4 pages pending (alerts, search, csv, about) · next free ID = FEAT-170.
 
-**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass) · dashboard 31/31 vs locked review board `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
+**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass) · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings) · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames, 2026-11-30 relock rulings). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
