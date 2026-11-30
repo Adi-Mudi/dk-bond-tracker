@@ -222,6 +222,15 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-215 | Nordic Mist Light only (no theme picker) | About · Cross-cutting | about AB-X1 | audited (about relock + PSRS) |
 | FEAT-216 | No factory reset (zero destructive purge) | About · Cross-cutting | about AB-X2 | audited (about relock + PSRS) |
 | FEAT-217 | No export/CSV (no-export ruling) | About · Cross-cutting | about AB-X3 | audited (about relock + PSRS) |
+| FEAT-218 | Sync-first top-bar order (Sync → eye → bell → avatar) | App frame · Contract | app_frame AF-A2 | audited (app_frame relock + PSRS) |
+| FEAT-219 | Sync last-fetched relative time (always visible) | App frame · Contract | app_frame AF-A3 | audited (app_frame relock + PSRS) |
+| FEAT-220 | Sync failure red state (until next success) | App frame · Contract | app_frame AF-A5 | audited (app_frame relock + PSRS) |
+| FEAT-221 | Nordic FAB accent #28595B (was #2456E6) | App frame · Contract | app_frame AF-A7 | audited (app_frame relock + PSRS) |
+| FEAT-222 | Universal elements contract (E1–E22) | Essentials · Design system | essentials ES-1 | audited (essentials docs 2026-11-30) |
+| FEAT-223 | Shared component kit (40-type registry) | Essentials · Design system | essentials ES-2 | audited (essentials docs 2026-11-30) |
+| FEAT-224 | Elements gallery specimens | Essentials · Design system | essentials ES-3 | audited (essentials docs 2026-11-30) |
+| FEAT-225 | Components reuse map (shared vs page-specific) | Essentials · Design system | essentials ES-4 | audited (essentials docs 2026-11-30) |
+| FEAT-226 | Design-system attachment (DS binding) | Essentials · Design system | essentials ES-5 | audited (essentials docs 2026-11-30) |
 
 
 ### Pages pending feature inventory (Q11 queue)
@@ -235,7 +244,9 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Search | confirmed | **DONE (relock 2026-11-30, 19 features FEAT-186…204)** |
 | CSV Export | removed | **REMOVED (no-export ruling 2026-11-30 — Google Drive backup only)** |
 | About | confirmed | **DONE (relock 2026-11-30, 13 features FEAT-205…217)** |
+| App frame | confirmed | **DONE (relock 2026-11-30, 4 contract features FEAT-218…221 + shell FEAT-001…005)** |
+| Essentials | confirmed | **DONE (docs 2026-11-30, 5 design-system features FEAT-222…226)** |
 
-Counts: **217 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search + 13 about) · 0 pages pending · next free ID = FEAT-218. **ALL PAGES INVENTORIED.**
+Counts: **226 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search + 13 about + 4 app-frame + 5 essentials) · 0 pages pending · next free ID = FEAT-227. **ALL PAGES + APP FRAME + ESSENTIALS INVENTORIED.**
 
-**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30; search added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` · search 19/19 vs locked `frontend/confirmed/search/search_all_sections.html` (3 frames, RELOCK 2026-11-30) · about 13/13 vs locked `frontend/confirmed/about/about_all_sections.html` (3 frames, RELOCK 2026-11-30). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
+**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30; search added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` · search 19/19 vs locked `frontend/confirmed/search/search_all_sections.html` (3 frames, RELOCK 2026-11-30) · about 13/13 vs locked `frontend/confirmed/about/about_all_sections.html` (3 frames, RELOCK 2026-11-30) · app_frame 4 contract features vs locked `frontend/confirmed/app_frame/static_layout.html` (sync status upgrade) · essentials 5 vs locked kit docs (CI §1/§2). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.

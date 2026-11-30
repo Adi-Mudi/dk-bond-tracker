@@ -1,0 +1,191 @@
+{
+ "id": "essentials_psrs_20261130",
+ "kind": "psrs",
+ "title": "Essentials (design system) — requirements & RTM (from locked kit docs)",
+ "version": "v1.0",
+ "status": "draft",
+ "project": "dk-bond-tracker",
+ "source_design": "frontend/confirmed/essentials/ (elements_gallery.html + components_reuse_map.html + app_essentials/app_components kit docs, CI §1/§2)",
+ "source_view": "universal elements E1–E22 + 40-type kit + gallery + reuse map + DS binding",
+ "derived_from": "Documentation completeness round (2026-11-30): essentials gets the full 4-doc treatment per developer; existing CI §1/§2 are the component inventory; FI FEAT-222..226; FCM Design system section; single theme Q12; RTM = test_bindings computed trace",
+ "phase_legend": {
+  "MVP": "in first build",
+  "v1.1": "later",
+  "split": "part MVP part later"
+ },
+ "totals": {
+  "features": 5,
+  "MVP": 5,
+  "v1.1": 0,
+  "split_rows_counted_in_MVP": 0,
+  "dropped": 0,
+  "acceptance_criteria": 5,
+  "test_cases": 5,
+  "bindings": 5
+ },
+ "requirements": [
+  {
+   "id": "ES-1",
+   "text": "The design system SHALL define 22 universal elements (E1–E22) as the shared contract: Top App Bar, Bottom Nav, buttons, inputs, toggles, pills, badges, avatar, etc. — reused on ≥2 pages with identical look/behaviour (props in, callbacks out, no store coupling).",
+   "category": "design_system",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any page builds a shared element",
+     "when": "the element is instantiated",
+     "then": "it matches the E-id contract from app_essentials § Elements (E1–E22); page-specific look is forbidden for shared elements"
+    }
+   ]
+  },
+  {
+   "id": "ES-2",
+   "text": "The shared kit SHALL maintain a 40-type registry (app_components) covering FAB, segmented control, severity chip, guarded dialogs, callouts, computed read-outs, etc.",
+   "category": "design_system",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "a component is needed on a page",
+     "when": "the designer looks it up",
+     "then": "the kit registry lists the type with its id (KIT/FAB family); pages cite kit ids in the FCM instead of inventing duplicates"
+    }
+   ]
+  },
+  {
+   "id": "ES-3",
+   "text": "The elements gallery SHALL ship specimen cards for the universal elements with Nordic tokens and rules baked in.",
+   "category": "design_system",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the gallery is opened",
+     "when": "specimens render",
+     "then": "each element shows a live specimen + rule annotations on Nordic Mist tokens; future edits attach design-system 4248452823204668669"
+    }
+   ]
+  },
+  {
+   "id": "ES-4",
+   "text": "The components reuse map SHALL separate Section A (reusable everywhere) from Section B (page-only) so shared vs page-specific stays auditable.",
+   "category": "design_system",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the reuse map is opened",
+     "when": "sections render",
+     "then": "Section A lists cross-page components; Section B lists page-only components; every FCM citation resolves to one side"
+    }
+   ]
+  },
+  {
+   "id": "ES-5",
+   "text": "All page designs SHALL bind to the canonical design-system asset (4248452823204668669) so future edits propagate from the DS.",
+   "category": "design_system",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "a locked page is edited via Stitch",
+     "when": "the edit runs",
+     "then": "the screen carries the design-system binding; DS-level changes propagate to bound screens"
+    }
+   ]
+  }
+ ],
+ "prd_items": [
+  {
+   "id": "PRD-ES-1",
+   "text": "Design-system documentation: one canonical element contract (E1–E22), a 40-type shared kit, specimen gallery, reuse map, and design-system binding — so every page reuses shared components instead of duplicating them."
+  }
+ ],
+ "requirements_note": "Design requirements only — the kit/gallery/reuse-map contracts; kit building follows these docs.",
+ "test_cases": [
+  {
+   "id": "TC-ES-1",
+   "title": "ES-1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ES-1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "it matches the E-id contract from app_essentials § Elements (E1–E22); page-specific look is forbidden for shared elements",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ES-2",
+   "title": "ES-2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ES-2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "the kit registry lists the type with its id (KIT/FAB family); pages cite kit ids in the FCM instead of inventing duplicates",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ES-3",
+   "title": "ES-3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ES-3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "each element shows a live specimen + rule annotations on Nordic Mist tokens; future edits attach design-system 4248452823204668669",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ES-4",
+   "title": "ES-4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ES-4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Section A lists cross-page components; Section B lists page-only components; every FCM citation resolves to one side",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ES-5",
+   "title": "ES-5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ES-5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "the screen carries the design-system binding; DS-level changes propagate to bound screens",
+   "level": "LOCAL",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "ES-1",
+   "test_case_id": "TC-ES-1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ES-2",
+   "test_case_id": "TC-ES-2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ES-3",
+   "test_case_id": "TC-ES-3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ES-4",
+   "test_case_id": "TC-ES-4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ES-5",
+   "test_case_id": "TC-ES-5",
+   "covers": "full"
+  }
+ ],
+ "carry_over": [],
+ "changelog": [
+  {
+   "date": "2026-11-30",
+   "note": "v1.0 born from RELOCK/import 2026-11-30; 5 requirements, 5 AC rows, 5 uat tests, 5 bindings; expecteds merged from birth"
+  }
+ ]
+}
