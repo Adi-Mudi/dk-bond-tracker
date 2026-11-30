@@ -155,8 +155,21 @@ Note: E14 Progress Rail is an inventory row but NOT rendered on watchlist cards 
 | S9 | Info Callout | NEW | molecule |
 | S10 | Subscreen Header (back + title) | E1 variant | organism |
 
-## 7 · Pages pending component inventory (Q11 queue)
+## 7 · Alerts set — 8 shared + 4 page-specific = 12 (source: alerts_all_sections.html)
 
-Alerts · Search · CSV Export · About — designs confirmed; inventory runs with each page's checkpoint. **Portfolio DONE (CP2 2026-11-30: 12 shared + 20 F-family = 32; see portfolio_components.html). Dashboard DONE (relock 2026-11-30: 8 shared + 14 D-family = 22; see §5). Settings DONE (relock 2026-11-30: 8 shared + 10 S-family = 18; see §6).**
+**Shared instances (cite CI canonical ids):** E1 Top App Bar (eye-off + sync + notifications bell + avatar) · E2 Bottom Nav (More active) · E8 Buttons (list-card text Dismiss / Open · detail primary Open bond · detail tonal secondary Dismiss) · E12 Empty State (icon + headline + helper) · E13 Status Pill (severity pill on detail only — danger red pair) · E15 IconButton (eye, sync, notifications bell, back) · E20 Badge (bell count) · E22 Avatar (DK circle in top bar).
 
-**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30):** watchlist 21+15=36 rows verbatim vs `frontend/confirmed/watchlist/watchlist_components.html` · goals 10+11=21 rows verbatim vs `frontend/confirmed/goals/goals_components.html` · elements 22 rows vs `app_essentials.html` § Elements · dashboard 8 shared + 14 D-family vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows) · settings 8 shared + 10 S-family vs locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames). Counts: universal 22 · kit pointer 40-type · watchlist 36 ✓ · goals 21 ✓ · portfolio 32 ✓ (12 shared + 20 F-family) · dashboard 22 ✓ (8 shared + 14 D-family) · settings 18 ✓ (8 shared + 10 S-family) · 4 pages pending (alerts, search, csv, about).
+**Page-specific (NEW — build first):**
+
+| ID | Component | Flags | Size |
+|---|---|---|---|
+| A1 | Severity Filter Chip (count) | NEW | molecule |
+| A2 | One-line Alert Card | NEW | molecule |
+| A3 | Advisory Detail Card | NEW | organism |
+| A4 | Detail Action Stack | NEW | molecule |
+
+## 8 · Pages pending component inventory (Q11 queue)
+
+Search · CSV Export · About — designs confirmed; inventory runs with each page's checkpoint. **Portfolio DONE (CP2 2026-11-30: 12 shared + 20 F-family = 32; see portfolio_components.html). Dashboard DONE (relock 2026-11-30: 8 shared + 14 D-family = 22; see §5). Settings DONE (relock 2026-11-30: 8 shared + 10 S-family = 18; see §6). Alerts DONE (relock 2026-11-30: 8 shared + 4 A-family = 12; see §7).**
+
+**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30):** watchlist 21+15=36 rows verbatim vs `frontend/confirmed/watchlist/watchlist_components.html` · goals 10+11=21 rows verbatim vs `frontend/confirmed/goals/goals_components.html` · elements 22 rows vs `app_essentials.html` § Elements · dashboard 8 shared + 14 D-family vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows) · settings 8 shared + 10 S-family vs locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames) · alerts 8 shared + 4 A-family vs locked `frontend/confirmed/alerts/alerts_all_sections.html` (3 frames). Counts: universal 22 · kit pointer 40-type · watchlist 36 ✓ · goals 21 ✓ · portfolio 32 ✓ (12 shared + 20 F-family) · dashboard 22 ✓ (8 shared + 14 D-family) · settings 18 ✓ (8 shared + 10 S-family) · alerts 12 ✓ (8 shared + 4 A-family) · 3 pages pending (search, csv, about).

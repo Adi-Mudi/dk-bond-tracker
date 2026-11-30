@@ -1,0 +1,537 @@
+{
+ "id": "alerts_psrs_20261130",
+ "kind": "psrs",
+ "title": "Alerts page — requirements & RTM (feature inventory v1, from locked 3-frame redesign)",
+ "version": "v1.0",
+ "status": "draft",
+ "project": "dk-bond-tracker",
+ "source_design": "frontend/confirmed/alerts/alerts_all_sections.html (RELOCKED 2026-11-30, md5 f63b56f9b93ee303b8f63da50e15b6b6, stitch 0904930cfe7a426d8eb4571853e9d643)",
+ "source_view": "3 frames: 01 Empty / All Clear · 02 Alerts / Active List · 03 Detail / Advisory",
+ "derived_from": "Developer severity rulings (2026-11-30): danger card red outline, rating downgrade = danger-level (identical red styling), upgrade=good/downgrade=danger; notification research (severity levels, Material timestamp anatomy, M3 day-word copy, inbox badge); kept locked 11-25 behaviors (one-line cards, severity order, chips, Rating Mismatch rename, positive alerts, quiet zero state); feature inventory FEAT-170..185; component inventory section 7 (A1-A4 + 8 shared); RTM = test_bindings computed trace",
+ "phase_legend": {
+  "MVP": "in first build",
+  "v1.1": "later",
+  "split": "part MVP part later"
+ },
+ "totals": {
+  "features": 16,
+  "MVP": 16,
+  "v1.1": 0,
+  "split_rows_counted_in_MVP": 0,
+  "dropped": 0,
+  "acceptance_criteria": 19,
+  "test_cases": 16,
+  "bindings": 16
+ },
+ "requirements": [
+  {
+   "id": "AL-A1",
+   "text": "The alerts top bar SHALL show brand, hide-amounts eye (next to sync), sync, notifications bell with badge, and avatar.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any alerts screen",
+     "when": "it is rendered",
+     "then": "action cluster order: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar DK; exactly one eye button"
+    }
+   ]
+  },
+  {
+   "id": "AL-A2",
+   "text": "Alerts SHALL be a bottom-nav destination (More active); the advisory detail SHALL show a Back to Alerts sub-bar BELOW the standard brand top bar, with bottom nav visible.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any alerts screen",
+     "when": "it renders",
+     "then": "bottom nav shows Dashboard/Portfolio/Watchlist/Goals/More with More active; FAB hidden"
+    },
+    {
+     "given": "advisory detail opens",
+     "when": "it renders",
+     "then": "standard brand top bar stays; a separate sub-bar below it holds arrow_back + Back to Alerts; back returns to the list with filter and scroll preserved"
+    }
+   ]
+  },
+  {
+   "id": "AL-F1",
+   "text": "The alerts list and empty states SHALL show severity filter chips with live counts: ALL, DANGER, MISMATCH, PAYOUTS — ALL active by default.",
+   "category": "filter",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "empty state",
+     "when": "it renders",
+     "then": "chips show ALL (0) DANGER (0) MISMATCH (0) PAYOUTS (0), ALL active"
+    },
+    {
+     "given": "active list",
+     "when": "it renders",
+     "then": "chips show ALL (8) DANGER (1) MISMATCH (3) PAYOUTS (4); tapping a chip filters the feed to that severity"
+    }
+   ]
+  },
+  {
+   "id": "AL-E1",
+   "text": "With zero alerts the screen SHALL show a quiet zero state: icon, headline No alerts, helper line.",
+   "category": "empty",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the user has no alerts",
+     "when": "the alerts screen opens",
+     "then": "centered notifications_off icon, headline No alerts, helper Risk and reminders appear here; chips remain visible at (0)"
+    }
+   ]
+  },
+  {
+   "id": "AL-L1",
+   "text": "Alerts SHALL render as concise ONE-LINE severity cards (title + timestamp + single action) — no stats strip, plain English.",
+   "category": "list",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the active list renders",
+     "when": "cards appear",
+     "then": "each card is a single line: severity-tinted title, small day-word timestamp, one trailing action (Dismiss or Open); no multi-line paragraphs"
+    }
+   ]
+  },
+  {
+   "id": "AL-L2",
+   "text": "Alert cards SHALL be ordered by severity: Danger first, Rating Mismatch second, payout reminders last.",
+   "category": "list",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the active list renders",
+     "when": "cards are ordered",
+     "then": "order is Danger: Piramal missed payment → Rating Mismatch: Piramal Capital → HDFC/Tata/L&T payout reminders (current-first dates)"
+    }
+   ]
+  },
+  {
+   "id": "AL-L3",
+   "text": "Danger-level alerts SHALL carry a red outline — including rating DOWNGRADES (developer ruling: downgrade = dangerous, same level as missed payment); only upgrades would be good.",
+   "category": "list",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the active list renders",
+     "when": "danger-level cards appear",
+     "then": "BOTH Danger: Piramal missed payment AND Rating Mismatch: Piramal Capital show a 2px solid #9C3B44 red outline + red left color bar (identical severity styling); the Rating Mismatch title prefix is tinted #9C3B44"
+    },
+    {
+     "given": "payout reminder cards render",
+     "when": "positive cards appear",
+     "then": "HDFC/Tata/L&T cards use shadow-sm with NO colored outline and green/muted left bars — never red"
+    }
+   ]
+  },
+  {
+   "id": "AL-L4",
+   "text": "Each alert card SHALL show a day-word timestamp (Material copy rule: day words, never a bare 'today').",
+   "category": "list",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the active list renders",
+     "when": "timestamps appear",
+     "then": "cards show Yesterday, Mon 24 Oct, Sun 23 Oct … in small slate text; the word today never appears alone"
+    }
+   ]
+  },
+  {
+   "id": "AL-L5",
+   "text": "Each alert card SHALL offer exactly one direct action: Dismiss for danger items, Open for reviewable items.",
+   "category": "list",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the active list renders",
+     "when": "actions appear",
+     "then": "Danger card shows Dismiss; Rating Mismatch and payout cards show Open; actions are ≥36px targets, one per card"
+    }
+   ]
+  },
+  {
+   "id": "AL-L6",
+   "text": "Payout reminders SHALL render as positive alerts (green/muted, plain hairline) — upgrades and upcoming payouts are good news.",
+   "category": "list",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the active list renders",
+     "when": "payout cards appear",
+     "then": "titles like HDFC payout in 3 days carry green/muted accents, shadow-sm card with no colored outline, Open action — never red"
+    }
+   ]
+  },
+  {
+   "id": "AL-D1",
+   "text": "The advisory detail SHALL show a Back to Alerts sub-bar below the standard top bar.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "advisory detail opens",
+     "when": "it renders",
+     "then": "standard brand top bar (eye/sync/bell/avatar) remains; below it a sub-bar shows arrow_back + Back to Alerts; bottom nav visible with More active"
+    }
+   ]
+  },
+  {
+   "id": "AL-D2",
+   "text": "The advisory detail SHALL show a single-card review: red outline, severity pill (danger red pair), day-word timestamp, title, body.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "a Rating Mismatch advisory opens",
+     "when": "it renders",
+     "then": "card has 2px #9C3B44 outline; pill Rating Mismatch on #FCE8E6/#9C3B44; timestamp Mon 24 Oct; title Piramal Capital 10.25% NCD; body CRISIL placed instrument on rating mismatch watch…"
+    }
+   ]
+  },
+  {
+   "id": "AL-D3",
+   "text": "The advisory detail SHALL offer two stacked actions: primary Open bond, secondary Dismiss.",
+   "category": "detail",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "advisory detail renders",
+     "when": "actions appear",
+     "then": "full-width primary Open bond (accent fill) above full-width tonal secondary Dismiss (bg-surface-container); both >=48px; Dismiss returns to the list"
+    }
+   ]
+  },
+  {
+   "id": "AL-X1",
+   "text": "Alerts SHALL use Nordic Mist Light only — no theme/appearance picker (Q12).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any alerts screen",
+     "when": "it renders",
+     "then": "palette #EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B; zero theme options on the board"
+    }
+   ]
+  },
+  {
+   "id": "AL-X2",
+   "text": "Rating wording SHALL be Rating Mismatch (renamed from Rating Watch); rating UPGRADES are good (green), DOWNGRADES are danger (red).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the design is scanned",
+     "when": "rating wording is checked",
+     "then": "labels read Rating Mismatch everywhere (no Rating Watch); downgrade advisory uses danger red; positive/upgrade tone stays green"
+    }
+   ]
+  },
+  {
+   "id": "AL-X3",
+   "text": "Alerts SHALL NOT offer factory reset / destructive purge (developer ruling).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the design is scanned",
+     "when": "destructive controls are searched",
+     "then": "no factory reset / clear-all exists; footer badge reads ZERO DESTRUCTIVE PURGE"
+    }
+   ]
+  }
+ ],
+ "prd_items": [
+  {
+   "id": "PRD-AL-1",
+   "text": "Design-only alerts upgrade: quiet zero state, glanceable severity feed (danger-level including rating downgrades, red outline), day-word timestamps, one-tap Dismiss/Open, single-card advisory with direct actions — preserving existing alerts.py severity + notification routes."
+  },
+  {
+   "id": "PRD-AL-2",
+   "text": "Trust-forward severity UX: severity never color-only (text labels always), positive payouts stay calm (plain hairline), Nordic Mist only, zero destructive purge."
+  }
+ ],
+ "requirements_note": "Design requirements only — WHAT the locked design shows; backend (alerts.py, notifications clear-watermark) unchanged.",
+ "test_cases": [
+  {
+   "id": "TC-AL-A1",
+   "title": "AL-A1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "action cluster order: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar DK; exactly one eye button",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-A2",
+   "title": "AL-A2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "bottom nav shows Dashboard/Portfolio/Watchlist/Goals/More with More active; FAB hidden | THEN: standard brand top bar stays; a separate sub-bar below it holds arrow_back + Back to Alerts; back returns to the list with filter and scroll preserved",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-F1",
+   "title": "AL-F1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-F1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "chips show ALL (0) DANGER (0) MISMATCH (0) PAYOUTS (0), ALL active | THEN: chips show ALL (8) DANGER (1) MISMATCH (3) PAYOUTS (4); tapping a chip filters the feed to that severity",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-E1",
+   "title": "AL-E1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "centered notifications_off icon, headline No alerts, helper Risk and reminders appear here; chips remain visible at (0)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-L1",
+   "title": "AL-L1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "each card is a single line: severity-tinted title, small day-word timestamp, one trailing action (Dismiss or Open); no multi-line paragraphs",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-L2",
+   "title": "AL-L2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "order is Danger: Piramal missed payment → Rating Mismatch: Piramal Capital → HDFC/Tata/L&T payout reminders (current-first dates)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-L3",
+   "title": "AL-L3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "BOTH Danger: Piramal missed payment AND Rating Mismatch: Piramal Capital show a 2px solid #9C3B44 red outline + red left color bar (identical severity styling); the Rating Mismatch title prefix is tinted #9C3B44 | THEN: HDFC/Tata/L&T cards use shadow-sm with NO colored outline and green/muted left bars — never red",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-L4",
+   "title": "AL-L4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "cards show Yesterday, Mon 24 Oct, Sun 23 Oct … in small slate text; the word today never appears alone",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-L5",
+   "title": "AL-L5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Danger card shows Dismiss; Rating Mismatch and payout cards show Open; actions are ≥36px targets, one per card",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-L6",
+   "title": "AL-L6 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-L6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "titles like HDFC payout in 3 days carry green/muted accents, shadow-sm card with no colored outline, Open action — never red",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-D1",
+   "title": "AL-D1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "standard brand top bar (eye/sync/bell/avatar) remains; below it a sub-bar shows arrow_back + Back to Alerts; bottom nav visible with More active",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-D2",
+   "title": "AL-D2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-D2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "card has 2px #9C3B44 outline; pill Rating Mismatch on #FCE8E6/#9C3B44; timestamp Mon 24 Oct; title Piramal Capital 10.25% NCD; body CRISIL placed instrument on rating mismatch watch…",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-D3",
+   "title": "AL-D3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "full-width primary Open bond (accent fill) above full-width tonal secondary Dismiss (bg-surface-container); both >=48px; Dismiss returns to the list",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-X1",
+   "title": "AL-X1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "palette #EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B; zero theme options on the board",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-X2",
+   "title": "AL-X2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "labels read Rating Mismatch everywhere (no Rating Watch); downgrade advisory uses danger red; positive/upgrade tone stays green",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AL-X3",
+   "title": "AL-X3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AL-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no factory reset / clear-all exists; footer badge reads ZERO DESTRUCTIVE PURGE",
+   "level": "LOCAL",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "AL-A1",
+   "test_case_id": "TC-AL-A1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-A2",
+   "test_case_id": "TC-AL-A2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-F1",
+   "test_case_id": "TC-AL-F1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-E1",
+   "test_case_id": "TC-AL-E1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-L1",
+   "test_case_id": "TC-AL-L1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-L2",
+   "test_case_id": "TC-AL-L2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-L3",
+   "test_case_id": "TC-AL-L3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-L4",
+   "test_case_id": "TC-AL-L4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-L5",
+   "test_case_id": "TC-AL-L5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-L6",
+   "test_case_id": "TC-AL-L6",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-D1",
+   "test_case_id": "TC-AL-D1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-D2",
+   "test_case_id": "TC-AL-D2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-D3",
+   "test_case_id": "TC-AL-D3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-X1",
+   "test_case_id": "TC-AL-X1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-X2",
+   "test_case_id": "TC-AL-X2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AL-X3",
+   "test_case_id": "TC-AL-X3",
+   "covers": "full"
+  }
+ ],
+ "carry_over": [],
+ "changelog": [
+  {
+   "date": "2026-11-30",
+   "note": "v1.0 born from alerts RELOCK (developer 'all good lock'); 16 requirements (AL-A1..AL-X3), all AC merged into test expecteds from birth, 16 uat tests, 16 bindings; severity reclass folded (downgrade = danger red, AL-L3)"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "v1.1 AGY R1 fixes: F-AL-01 CI 8 shared (E22+bell) + derived_from; F-AL-02 FEAT-176 E13 removed (FCM); F-AL-03 detail Dismiss = tonal secondary; F-AL-04 AL-L3 AC wording matches HTML (outline+bar, Rating Mismatch prefix tint, payout shadow-sm no border); F-AL-05 back = sub-bar below standard top bar (AL-A2/AL-D1/FCM); all TC expecteds regenerated merged"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "v1.2 AGY R2 nits: F-AL-06 FCM names realigned to FI; F-AL-07 E8 list Dismiss noted + AL-L6 hairline->shadow-sm wording; verdict AGREE F-AL-01..05 all FIXED"
+  }
+ ]
+}

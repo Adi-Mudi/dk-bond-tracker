@@ -202,6 +202,27 @@ Alerts · Search · CSV Export · About — map rows appear once the page's FI/C
 | FEAT-168 | ST-X3 | No factory reset (existing delete flows only) | exclusion rule (no UI component) |
 | FEAT-169 | ST-X4 | Documented defaults (alerts + biometric ON, others OFF) | defaults rule (no UI component) |
 
-Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard + 19 settings = **169 / 169 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150; settings S-family (10) + shared instances cited via FEAT-151…169. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3, ST-X1…X4) cite repository/rules notes intentionally.
+## Alerts (FEAT-170 – FEAT-185)
 
-**Collection verification (2026-11-29; dashboard added 2026-11-30; settings added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (19 settings names added this pass); every settings component citation resolves to a `planning/component-inventory.md` §6 row by ID with the CI canonical name; source = locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames, 2026-11-30 relock rulings) + verified FI/CI.
+| FEAT | Legacy | Feature | Components |
+|---|---|---|---|
+| FEAT-170 | AL-A1 | Top bar (eye + sync + bell badge + avatar) | E1 Top App Bar · E15 IconButton (visibility_off, sync, notifications) · E20 Badge (bell count) · E22 Avatar |
+| FEAT-171 | AL-A2 | Bottom nav destination + detail back bar | E2 Bottom Nav · E8 Buttons (back sub-bar) |
+| FEAT-172 | AL-F1 | Severity filter chips with counts | A1 Severity Filter Chip (count) |
+| FEAT-173 | AL-E1 | Quiet zero state (No alerts) | E12 Empty State |
+| FEAT-174 | AL-L1 | One-line severity cards | A2 One-line Alert Card |
+| FEAT-175 | AL-L2 | Severity order (Danger > Mismatch > reminders) | A2 One-line Alert Card (list order rule) |
+| FEAT-176 | AL-L3 | Danger-level red outline (downgrade = danger) | A2 One-line Alert Card (red 2px outline + red left bar modifier) |
+| FEAT-177 | AL-L4 | Day-word timestamps | A2 One-line Alert Card (timestamp slot) |
+| FEAT-178 | AL-L5 | Per-card actions (Dismiss / Open) | A2 One-line Alert Card · E8 Buttons (Dismiss / Open) |
+| FEAT-179 | AL-L6 | Positive payout reminders (plain hairline) | A2 One-line Alert Card (positive variant) |
+| FEAT-180 | AL-D1 | Advisory back bar (Back to Alerts) | E8 Buttons (back sub-bar below standard top bar) · E1 Top App Bar (standard, unchanged) |
+| FEAT-181 | AL-D2 | Advisory card (red outline + pill + body) | A3 Advisory Detail Card · E13 Status Pill (danger red pair) |
+| FEAT-182 | AL-D3 | Detail actions (Open bond / Dismiss) | A4 Detail Action Stack · E8 Buttons (primary Open bond / tonal secondary Dismiss) |
+| FEAT-183 | AL-X1 | Nordic Mist Light only (no theme picker) | design tokens (no UI component) |
+| FEAT-184 | AL-X2 | Rating Mismatch rename + upgrade=good/downgrade=danger | rules note (no UI component) |
+| FEAT-185 | AL-X3 | No factory reset (zero destructive purge) | exclusion rule (no UI component) |
+
+Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts = **185 / 185 allocated features mapped**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150; settings S-family (10) + shared instances cited via FEAT-151…169; alerts A-family (4) + shared instances cited via FEAT-170…185. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3, ST-X1…X4, AL-X1…X3) cite repository/rules notes intentionally.
+
+**Collection verification (2026-11-29; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (16 alerts names added this pass); every alerts component citation resolves to a `planning/component-inventory.md` §7 row by ID with the CI canonical name; source = locked `frontend/confirmed/alerts/alerts_all_sections.html` (3 frames, severity reclass 2026-11-30) + verified FI/CI.

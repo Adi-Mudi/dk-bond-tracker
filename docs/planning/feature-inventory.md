@@ -174,6 +174,22 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-167 | No export/share formats (non-sharing ruling) | Settings · Cross-cutting | settings ST-X2 | audited (settings relock + PSRS) |
 | FEAT-168 | No factory reset (existing delete flows only) | Settings · Cross-cutting | settings ST-X3 | audited (settings relock + PSRS) |
 | FEAT-169 | Documented defaults (alerts + biometric ON, others OFF) | Settings · Cross-cutting | settings ST-X4 | audited (settings relock + PSRS) |
+| FEAT-170 | Top bar (eye + sync + bell badge + avatar) | Alerts · App shell | alerts AL-A1 | audited (alerts relock + PSRS) |
+| FEAT-171 | Bottom nav destination + detail back bar | Alerts · App shell | alerts AL-A2 | audited (alerts relock + PSRS) |
+| FEAT-172 | Severity filter chips with counts | Alerts · Filter | alerts AL-F1 | audited (alerts relock + PSRS) |
+| FEAT-173 | Quiet zero state (No alerts) | Alerts · Empty | alerts AL-E1 | audited (alerts relock + PSRS) |
+| FEAT-174 | One-line severity cards | Alerts · List | alerts AL-L1 | audited (alerts relock + PSRS) |
+| FEAT-175 | Severity order (Danger > Mismatch > reminders) | Alerts · List | alerts AL-L2 | audited (alerts relock + PSRS) |
+| FEAT-176 | Danger-level red outline (downgrade = danger) | Alerts · List | alerts AL-L3 | audited (alerts relock + PSRS) |
+| FEAT-177 | Day-word timestamps | Alerts · List | alerts AL-L4 | audited (alerts relock + PSRS) |
+| FEAT-178 | Per-card actions (Dismiss / Open) | Alerts · List | alerts AL-L5 | audited (alerts relock + PSRS) |
+| FEAT-179 | Positive payout reminders (plain hairline) | Alerts · List | alerts AL-L6 | audited (alerts relock + PSRS) |
+| FEAT-180 | Advisory back bar (Back to Alerts) | Alerts · Detail | alerts AL-D1 | audited (alerts relock + PSRS) |
+| FEAT-181 | Advisory card (red outline + pill + body) | Alerts · Detail | alerts AL-D2 | audited (alerts relock + PSRS) |
+| FEAT-182 | Detail actions (Open bond / Dismiss) | Alerts · Detail | alerts AL-D3 | audited (alerts relock + PSRS) |
+| FEAT-183 | Nordic Mist Light only (no theme picker) | Alerts · Cross-cutting | alerts AL-X1 | audited (alerts relock + PSRS) |
+| FEAT-184 | Rating Mismatch rename + upgrade=good/downgrade=danger | Alerts · Cross-cutting | alerts AL-X2 | audited (alerts relock + PSRS) |
+| FEAT-185 | No factory reset (zero destructive purge) | Alerts · Cross-cutting | alerts AL-X3 | audited (alerts relock + PSRS) |
 
 
 ### Pages pending feature inventory (Q11 queue)
@@ -183,11 +199,11 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Dashboard | confirmed | **DONE (relock 2026-11-30, 31 features FEAT-120…150)** |
 | Settings | confirmed | **DONE (relock 2026-11-30, 19 features FEAT-151…169)** |
 | Portfolio | confirmed | **DONE (CP1 2026-11-30, 36 features FEAT-084…119)** |
-| Alerts | confirmed | PENDING |
+| Alerts | confirmed | **DONE (relock 2026-11-30, 16 features FEAT-170…185)** |
 | Search | confirmed | PENDING |
 | CSV Export | confirmed | PENDING |
 | About | confirmed | PENDING |
 
-Counts: **169 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings) · 4 pages pending (alerts, search, csv, about) · next free ID = FEAT-170.
+Counts: **185 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts) · 3 pages pending (search, csv, about) · next free ID = FEAT-186.
 
-**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass) · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings) · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames, 2026-11-30 relock rulings). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
+**Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 (36 name syncs applied this pass) · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` (4 windows, Q1-Q10 rulings) · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` (4 frames, 2026-11-30 relock rulings) · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` (3 frames, severity reclass 2026-11-30). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
