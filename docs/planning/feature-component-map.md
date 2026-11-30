@@ -98,7 +98,7 @@ Feature → the components it is built from. Every FEAT ID resolves in `feature-
 
 ## Pages pending map (Q11 queue)
 
-Alerts · Search · CSV Export · About — map rows appear once the page's FI/CI checkpoint passes. Dashboard DONE (31 rows FEAT-120…150) · Settings DONE (19 rows FEAT-151…169) · Portfolio DONE (CP1+CP2, 36 rows FEAT-084…119) above.
+About — map rows appear once the page's FI/CI checkpoint passes. Dashboard DONE (31 rows FEAT-120…150) · Settings DONE (19 rows FEAT-151…169) · Alerts DONE (16 rows FEAT-170…185) · Search DONE (19 rows FEAT-186…204) · Portfolio DONE (CP1+CP2, 36 rows FEAT-084…119) above. CSV Export REMOVED (no-export ruling 2026-11-30).
 
 
 ## Portfolio (FEAT-084 – FEAT-119)
@@ -159,7 +159,7 @@ Alerts · Search · CSV Export · About — map rows appear once the page's FI/C
 | FEAT-130 | DB-O7 | Card tap → Holding Detail | D4 Holding Card (overview) · in-page navigation (no new component) |
 | FEAT-131 | DB-R1 | Ledger \| Cashflow sub-tabs | KIT33 Segmented control (tabs) |
 | FEAT-132 | DB-R2 | Returns KPI pair (Total Received + TDS Deducted) | D1 KPI Stat Card ×2 |
-| FEAT-133 | DB-R3 | FY ledger header + Filter + CSV | D5 Section Header + actions · E8 Buttons |
+| FEAT-133 | DB-R3 | FY ledger header + Filter (no export — NO-EXPORT ruling) | D5 Section Header + actions · E8 Buttons |
 | FEAT-134 | DB-R4 | Monthly consolidated ledger row (no company names) | D6 Ledger Month Row |
 | FEAT-135 | DB-R5 | Due/Paid month status chip | D6 Ledger Month Row · E13 Status Pill |
 | FEAT-136 | DB-R6 | Chronological month ordering | D6 Ledger Month Row (list order rule) |

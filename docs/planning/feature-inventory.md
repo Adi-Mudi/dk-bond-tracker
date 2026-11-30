@@ -137,7 +137,7 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | FEAT-130 | Card tap → Holding Detail | Dashboard · Overview (01) | dashboard DB-O7 | audited (dashboard relock + PSRS) |
 | FEAT-131 | Ledger \| Cashflow sub-tabs | Dashboard · Returns History (02/03) | dashboard DB-R1 | audited (dashboard relock + PSRS) |
 | FEAT-132 | Returns KPI pair (Total Received + TDS Deducted) | Dashboard · Returns History (02) | dashboard DB-R2 | audited (dashboard relock + PSRS) |
-| FEAT-133 | FY ledger header + Filter + CSV | Dashboard · Returns History (02) | dashboard DB-R3 | audited (dashboard relock + PSRS) |
+| FEAT-133 | FY ledger header + Filter (no export — NO-EXPORT ruling) | Dashboard · Returns History (02) | dashboard DB-R3 | audited (dashboard relock + PSRS; export removed 2026-11-30) |
 | FEAT-134 | Monthly consolidated ledger row (no company names) | Dashboard · Returns History (02) | dashboard DB-R4 | audited (dashboard relock + PSRS) |
 | FEAT-135 | Due/Paid month status chip | Dashboard · Returns History (02) | dashboard DB-R5 | audited (dashboard relock + PSRS) |
 | FEAT-136 | Chronological month ordering | Dashboard · Returns History (02) | dashboard DB-R6 | audited (dashboard relock + PSRS) |
@@ -220,9 +220,9 @@ Source of the global `FEAT-NNN` IDs. FCM and RTM must reference only IDs that ap
 | Portfolio | confirmed | **DONE (CP1 2026-11-30, 36 features FEAT-084…119)** |
 | Alerts | confirmed | **DONE (relock 2026-11-30, 16 features FEAT-170…185)** |
 | Search | confirmed | **DONE (relock 2026-11-30, 19 features FEAT-186…204)** |
-| CSV Export | confirmed | PENDING |
+| CSV Export | removed | **REMOVED (no-export ruling 2026-11-30 — Google Drive backup only)** |
 | About | confirmed | PENDING |
 
-Counts: **204 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search) · 2 pages pending (csv, about) · next free ID = FEAT-205.
+Counts: **204 allocated** (5 shell + 42 watchlist-specific + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search) · 1 page pending (about) · next free ID = FEAT-205.
 
 **Collection verification (2026-11-29; portfolio added 2026-11-30; dashboard added 2026-11-30; settings added 2026-11-30; alerts added 2026-11-30; search added 2026-11-30):** every Feature name matches its page source verbatim — watchlist 47/47 vs `frontend/confirmed/watchlist/watchlist_features.html` §1 · goals 36/36 vs `frontend/confirmed/goals/goals_features.html` §1 · dashboard 31/31 vs locked `frontend/confirmed/dashboard/dashboard_all_sections.html` · settings 19/19 vs locked `frontend/confirmed/settings/settings_all_sections.html` · alerts 16/16 vs locked `frontend/confirmed/alerts/alerts_all_sections.html` · search 19/19 vs locked `frontend/confirmed/search/search_all_sections.html` (3 frames, RELOCK 2026-11-30). Spec files (future stage) will be named `features/FEAT-NNN-[slug].md` using exactly the Feature column above.
