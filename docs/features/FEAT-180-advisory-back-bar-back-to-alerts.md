@@ -6,7 +6,7 @@ status: approved
 author: PM (generated from global PRD/FI/FCM/locked designs)
 reviewer: AGY CLI (primary), opencode CLI (secondary)
 date: 2026-11-30
-content-hash: 6ca42e87487dc85459fcd6bdc99bdf5016e406822284b109b82fc13a2d9089ed
+content-hash: 048f1867754d49d8d209ac41d8830d629b1d0c5650cb6ef75fd93ec4b2086271
 ---
 # Feature: Advisory back bar (Back to Alerts)
 ## 1. Goal & Non-Goals
@@ -67,7 +67,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 9. Blocking Review
 - Reviewer: AGY CLI (primary) + opencode CLI (secondary, model MiMo-V2.6-Flash).
-- Status: **pending** → see `FEAT-180-advisory-back-bar-back-to-alerts.checklist.md`.
+- Status: **approved** → see `FEAT-180-advisory-back-bar-back-to-alerts.checklist.md`.
 - No build starts until checklist = all pass.
 
 ## 10. No Unknowns Before Code
@@ -83,7 +83,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 12. Launch Notes
 - Analytics: none (design-contract feature; no new telemetry).
-- Success metric: checklist pass rate 100% for FEAT-180 before Flutter build of this feature (checked at approval — pending).
+- Success metric: checklist pass rate 100% for FEAT-180 before Flutter build of this feature (checked at approval — pass).
 - Rollout: implemented inside Flutter shell build; kill-switch = revert commit; owner: PM.
 - Post-launch review: at Flutter MVP release (owner: PM; date set at release planning).
 
@@ -91,3 +91,6 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 - HC.1–HC.13: see `FEAT-180-advisory-back-bar-back-to-alerts.checklist.md` (filled by AGY + opencode review).
 - Reviewer: AGY (primary) / opencode MiMo (secondary). Approval date: **2026-12-01 (AGY BATCH16-R3 AGREE, zero findings)**.
 - Version: 1.0.0. Status: approved. Content-hash: **authoritative value in the metadata header above** (sha256 of this body).
+- **Version history:**
+  - v1.0.0 | 2026-11-30 | PM (generated) | initial spec authored from global PRD/FI/FCM/locked designs
+  - v1.0.0 | 2026-12-01 | AGY (reviewer) | 13-point checklist validation — approved, zero open findings
