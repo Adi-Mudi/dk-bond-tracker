@@ -39,7 +39,7 @@ docs/
 | Folder | What lives there | Status |
 |---|---|---|
 | `glossary.md` | Glossary — alphabetical term definitions with sources | **exists** |
-| `planning/` | FI · CI · FCM · RTM — the app-wide planning truth (47+36 features tracked so far) | **exists** |
+| `planning/` | FI · CI · FCM · RTM — the app-wide planning truth (226 features tracked in FI) | **exists** |
 | `features/` | One spec per feature, `FEAT-NNN-[name].md` | reserved (DOC.14) |
 | `contracts/` | `shared-conventions.md` + per-feature L1–L4 yaml | reserved (DOC.14) |
 | `design/` | Design docs: foundations · guidelines · patterns · governance · changelog | **exists** |

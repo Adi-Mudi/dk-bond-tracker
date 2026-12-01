@@ -125,7 +125,7 @@ Note: E14 Progress Rail is an inventory row but NOT rendered on watchlist cards 
 | D2 | Status Filter Chip (count) | NEW | atom |
 | D3 | On-going Summary Bar | NEW | molecule |
 | D4 | Holding Card (overview) | NEW | organism |
-| D5 | Section Header + actions (FY + Filter/CSV) | NEW | molecule |
+| D5 | Section Header + actions (FY + Filter) | NEW | molecule |
 | D6 | Ledger Month Row | NEW | molecule |
 | D7 | Cashflow Rhythm Card | NEW | molecule |
 | D8 | Month Chip Selector | NEW | molecule |

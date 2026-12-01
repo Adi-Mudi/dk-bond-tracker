@@ -61,6 +61,6 @@ Rows intentionally not yet migrated: requirements + acceptance live in `frontend
 
 ## Pages pending RTM (Q11 queue)
 
-Dashboard · Portfolio · Settings · Alerts · Search · CSV Export · About — after their FI checkpoint (FEAT-084+).
+Dashboard · Portfolio · Settings · Alerts · Search · About — after their FI checkpoint (FEAT-084+).
 
-Coverage: **47 rows written** (40 from the watchlist RTM + 7 H-rows authored from the audited feature set) · 36 goals pending (Q14) · 7 pages pending.
+Coverage: superseded by the global RTM (`docs/requirements/dk_bond_tracker_global_rtm_20261130.json`); this page matrix was the pre-consolidation snapshot (47 rows).
