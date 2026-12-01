@@ -1,0 +1,224 @@
+@startuml dk_bond_tracker_domain_model_v1
+title DK Bond Tracker — Domain Model v1 (UML class diagram, DDD annotations)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package "Holdings & Payments context" {
+  class "Bond\n<<aggregate root>>" as Bond {
+    +id : Integer
+    +isin : Isin {unique}
+    +company : Text
+    +name : Text
+    +amount : Money
+    +watch_state : WatchState
+    +status : BondStatus
+    +credit_day : CreditDay
+    +start_date : Date
+    +end_date : Date
+    +tenure_months : Integer
+    +maturity_date : Date
+    +listing_status : ListingStatus
+    +face_value : Money
+    +qty : Quantity
+    +watch_investment : Money
+    +interest_payout : Money
+    +payment_type : PaymentType
+    +tlp_amount : Money
+    +created_at : Timestamp
+    --
+    +recordPayment() 
+    +applyStatusChange()
+    +moveToWatchlist()
+    +promoteToHolding()
+  }
+
+  class "PaymentLedgerEntry\n<<entity, child of Bond>>" as PLE {
+    +id : Integer
+    +month : MonthKey
+    +amount : Money
+    +paid : Boolean
+    +tds_applied : Boolean
+    --
+    +markPaid()
+    +applyTds()
+  }
+
+  class "BondMaster\n<<reference entity, keyed by Isin>>" as BM {
+    +isin : Isin {PK}
+    +company : Text
+    +coupon : Rate
+    +payout_cycle : PayoutCycle
+    +face_value : Money
+    +rating : Rating
+    +rating_agency : RatingAgency
+    +issuer_type : IssuerType
+    +secured : Boolean
+    +listing_status : ListingStatus
+    +maturity : Date
+    +source : Text
+    +fetched_at : Timestamp
+    --
+    +refreshFromDepository()
+  }
+
+  Bond "1" *-- "0..*" PLE : contains >
+  Bond "0..*" --> "0..1" BM : facts resolved by ISIN >
+}
+
+package "Watchlist context" {
+  note as WNote
+  note bottom of WNote
+    Watchlist is NOT a separate table.
+    Bond.watch_state = 'watching' | 'holding'
+    Candidates live in Bond; never auto-promoted.
+  end note
+}
+
+package "Goals context" {
+  class "Goal\n<<aggregate root>>" as Goal {
+    +id : Integer
+    +name : Text
+    +monthly_amount : Money
+    +start_date : Date
+    +end_date : Date
+    +target_amount : Money {derived, read-only}
+    +total_months : Integer {derived, read-only}
+    +note : Text
+    +lifecycle : GoalLifecycle
+    --
+    +deriveTarget()
+    +save()
+    +edit()
+    +archive()
+    +achieve() {automatic}
+  }
+
+  class "GoalMonthRow\n<<value object, derived>>" as GMR {
+    +month : MonthKey
+    +target : Money
+    +invested : Money {derived from purchases}
+    +returns : Money {derived from interest}
+    +running_total : Money
+  }
+
+  class "LinkedBondRef\n<<value object>>" as LBR {
+    +isin : Isin
+    +total_interest_received : Money
+  }
+
+  Goal "1" *-- "0..*" GMR : derivation rows >
+  Goal "0..*" --> "0..*" Bond : linked via portfolio data >
+  Goal "1" *-- "0..*" LBR : linked bonds >
+}
+
+package "Alerts & Notifications context" {
+  class "Alert\n<<aggregate root>>" as Alert {
+    +id : Integer
+    +severity : Severity
+    +message : Text
+    +read : Boolean
+    +created_at : Timestamp
+    --
+    +dismiss()
+    +markRead()
+    +acknowledge()
+  }
+
+  class "AlertPrefs\n<<entity, key-value>>" as AP {
+    +key : Text {PK}
+    +value : Text
+    --
+    +get()
+    +set()
+  }
+
+  Alert "0..*" --> "0..1" AP : preference-gated >
+}
+
+package "Settings & Backup context" {
+  class "AppPrefs\n<<entity, key-value>>" as Pref {
+    +key : Text {PK}
+    +value : Text
+    --
+    +hideAmounts()
+    +biometricLock()
+    +appLockTimeout()
+  }
+  note right of Pref
+    Local-first domain constraints:
+    - no export / CSV surfaces
+    - no factory reset (ZERO DESTRUCTIVE PURGE)
+    - single Nordic Mist Light theme
+  end note
+}
+
+package "Shared value objects" {
+  class Isin <<value object>> {
+    +code : String {12 chars, uppercase}
+    --
+    +normalize()
+    +validate()
+  }
+  class Money <<value object>> {
+    +amount : Decimal {INR}
+    +masked : Boolean
+  }
+  class BondStatus <<value object>> {
+    +tier : Danger | Maturing | On-going | Matured
+    +label : Text {colour + text, never colour-only}
+  }
+  class WatchState <<enumeration>> {
+    holding
+    watching
+  }
+  class Severity <<enumeration>> {
+    Danger
+    Mismatch
+    Reminder
+  }
+  class GoalLifecycle <<enumeration>> {
+    Active
+    Achieved {automatic}
+    Archived {user}
+  }
+  class CreditDay <<value object>> {
+    +day : Integer {1..31}
+  }
+}
+
+Bond --> Isin : identified by >
+Bond --> Money : amounts >
+Bond --> BondStatus : state >
+Bond --> WatchState : membership >
+Alert --> Severity : graded by >
+Goal --> GoalLifecycle : lifecycle >
+Goal --> Money : amounts >
+PLE --> Money : amount >
+PLE --> MonthKey : period >
+
+class MonthKey <<value object>> {
+  +ym : String {YYYY-MM}
+}
+
+' ---- domain events ----
+class "Domain events" as DE {
+  BondCreated
+  PaymentRecorded
+  PaymentEdited
+  BondStatusChanged
+  GoalCreated
+  GoalArchived
+  GoalAchieved
+  AlertRaised
+  AlertDismissed
+  DepositoryFetched
+  SyncCompleted
+  BackupConnected
+}
+
+Bond ..> DE : raises >
+Goal ..> DE : raises >
+Alert ..> DE : raises >
+BM ..> DE : raises >
+
+@enduml
