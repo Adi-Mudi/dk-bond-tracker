@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goals — Seven Questions (Design-Complete Check)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#0D1520',
+            surface: '#16212E',
+            'surface-raised': '#1A2736',
+            hairline: '#2A3A4C',
+            accent: '#2456E6',
+            ink: '#E8EEF5',
+            muted: '#8592A1',
+            slate: '#A8B6C4',
+            'paid-green': '#6FD898',
+            'due-red': '#FF8A80',
+            'upcoming-amber': '#FFC46B',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0D1520;
+      color: #E8EEF5;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-ink antialiased p-8 md:p-12 lg:p-16 flex flex-col items-center justify-start">
+  
+  <div class="w-full max-w-5xl mx-auto space-y-8">
+    
+    <!-- Top Meta Breadcrumb & Lock Tag -->
+    <header class="space-y-4 border-b border-hairline/70 pb-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-2 text-xs font-mono uppercase tracking-wider text-muted">
+          <span class="inline-block w-2 h-2 rounded-full bg-paid-green"></span>
+          <span>DK BOND TRACKER</span>
+          <span>•</span>
+          <span>SYSTEM ARCHITECTURE &amp; VERIFICATION</span>
+        </div>
+        <div class="flex items-center space-x-3 font-mono text-xs">
+          <div class="flex items-center space-x-1.5 px-3 py-1 rounded bg-paid-green/10 border border-paid-green/30 text-paid-green font-medium">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span>LOCKED AUDIT</span>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-muted">REF: 7Q-GOALS-V5</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-ink uppercase font-sans">
+          GOALS — SEVEN QUESTIONS (design-complete check)
+        </h1>
+        <p class="text-sm md:text-base text-muted max-w-3xl">
+          Every page answers all seven before components are built. End-to-end verification and data contracts for financial milestone allocations.
+        </p>
+      </div>
+
+      <!-- Quick Nav Chips -->
+      <div class="flex flex-wrap gap-2 pt-2 text-xs font-mono">
+        <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-slate flex items-center space-x-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+          <span>Q1 Data</span>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-slate flex items-center space-x-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>Q2 Actions</span>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-slate flex items-center space-x-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span>Q3 States</span>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-slate flex items-center space-x-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          <span>Q4 Scroll</span>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-slate flex items-center space-x-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+          <span>Q5 Rules</span>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-slate flex items-center space-x-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+          <span>Q6 Connect</span>
+        </span>
+        <span class="px-2.5 py-1 rounded bg-surface border border-hairline text-slate flex items-center space-x-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+          <span>Q7 Screens</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Checklist Cards Stack -->
+    <main class="space-y-6">
+
+      <!-- Q1 DATA -->
+      <section class="bg-surface border border-hairline rounded-xl p-6 md:p-7 shadow-sm transition-all hover:border-hairline/90">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline/60">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono font-semibold text-xs flex items-center justify-center">01</span>
+            <div class="flex items-baseline space-x-2">
+              <span class="font-mono text-sm font-semibold tracking-wide text-blue-400">Q1 DATA</span>
+              <span class="text-muted">—</span>
+              <h2 class="text-base font-semibold text-ink">What data does it show?</h2>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase">DATA CONTRACT</span>
+        </div>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-blue-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Form inputs (EXACTLY 4):</strong> goal name · start date · end date · amount ₹ monthly → target + total months auto-derive (read-only). Nothing else typed (no Saved, Note, invested — locked base).</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-blue-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Field → source map:</strong> goal name/dates/amount → local <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">goals</code> store (user at create/edit) · Saved so far → store (migrated/derived) · card dates + months-left → derived from dates (store) · pace ₹/mo → derived (plan ÷ months) · status pill + months signal + urgency tier → derived (schedule vs invested) · tab counts GOALS (n)/FORM (n) → derived (store) · INVESTED column → <b>PORTFOLIO purchase dates</b> (Watchlist → Move to Portfolio) · RETURNS column → <b>PORTFOLIO bond interest</b> · linked-bond name/ISIN/rate/total-interest → PORTFOLIO holdings + bond master · derivation Month/Target/Running Total → derived (schedule math) · missed-banner months → derived (schedule vs invested) · UI copy (labels/buttons) → hardcoded design strings.</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-blue-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Not displayed:</strong> progress % text is NEVER shown (psychology rule AC2) — only the unlabelled progress rail; target amounts appear only inside derivation math + totals row.</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-blue-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Locked-base sections covered:</strong> 5-column Derivation Table (Month · Target · Invested · Returns · Running Total-dim) · static accent totals row · missed-signal detail banner · linked-bond rows (name · ISIN · rate · total interest received).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q2 ACTIONS -->
+      <section class="bg-surface border border-hairline rounded-xl p-6 md:p-7 shadow-sm transition-all hover:border-hairline/90">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline/60">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-semibold text-xs flex items-center justify-center">02</span>
+            <div class="flex items-baseline space-x-2">
+              <span class="font-mono text-sm font-semibold tracking-wide text-emerald-400">Q2 ACTIONS</span>
+              <span class="text-muted">—</span>
+              <h2 class="text-base font-semibold text-ink">What can the user do?</h2>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase">INTERACTIVITY</span>
+        </div>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-emerald-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Create:</strong> FAB+ or FORM tab → full-screen create form (4 inputs) → Save goal (submit lock, no double-tap) · empty-state CTA "Create first goal"</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-emerald-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Navigate:</strong> goal card → Details (detail frame) · GOALS/FORM segmented tabs (list frame) · bottom nav (own back stack) · Back arrow + system edge-swipe return (form/detail → list)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-emerald-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Detail management (top-bar ⋮ ONLY):</strong> Edit goal → prefilled form · Archive goal — NO Remove (locked; goals end via Achieved/Archived). No inline Goal Actions card exists (removed with old board).</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-emerald-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Detail data actions:</strong> linked-bond row tap → bond detail page · derivation table scrolls (>24 months)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-emerald-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Shell app bar:</strong> Sync Ledger (manual refresh, G33) · Notifications · Change Theme · avatar</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-emerald-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">List extras:</strong> scroll-to-top (list &gt;1 screen, G35) · error Retry (G31) · <strong>gestures: tap-only</strong> — no swipe-delete, no long-press, system edge = back</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q3 STATES -->
+      <section class="bg-surface border border-hairline rounded-xl p-6 md:p-7 shadow-sm transition-all hover:border-hairline/90">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline/60">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono font-semibold text-xs flex items-center justify-center">03</span>
+            <div class="flex items-baseline space-x-2">
+              <span class="font-mono text-sm font-semibold tracking-wide text-amber-400">Q3 STATES</span>
+              <span class="text-muted">—</span>
+              <h2 class="text-base font-semibold text-ink">All four + loading pattern</h2>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase">LIFE CYCLE</span>
+        </div>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-amber-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Working ✓:</strong> normal list/detail render · missed-signal banner + "N months missed" are WORKING business states (not errors)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-amber-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Loading (pattern CHOSEN: SKELETON — layout known):</strong> list = goal-card skeletons · detail = Saved-card + derivation-table skeleton rows + linked-bonds skeleton · sync icon spins during G33 refresh · Save goal = inline button spinner + submit lock (spinner allowed — one-off submit, no layout to preview)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-amber-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Empty ✓:</strong> list → "No goals yet — Create first goal" (G05) · detail linked section → empty state when0 holdings (G32/E12)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-amber-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Error ✓ (G31):</strong> fetch/offline/save-failure → persistent specific message + Retry · entries preserved on failed save · never blank, never vanishing toast</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-amber-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Visibility states:</strong> archived/completed goals stay visible (dimmed, last, G36) — never silently hidden</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-amber-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Rule:</strong> never a spinner where a skeleton works (E15); spinner only for one-off submit/refresh</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q4 SCROLL -->
+      <section class="bg-surface border border-hairline rounded-xl p-6 md:p-7 shadow-sm transition-all hover:border-hairline/90">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline/60">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-mono font-semibold text-xs flex items-center justify-center">04</span>
+            <div class="flex items-baseline space-x-2">
+              <span class="font-mono text-sm font-semibold tracking-wide text-cyan-400">Q4 SCROLL</span>
+              <span class="text-muted">—</span>
+              <h2 class="text-base font-semibold text-ink">Three answers</h2>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase">VIEWPORT BEHAVIOR</span>
+        </div>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-cyan-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Load-more: SHOW-ALL chosen</strong> — goals list renders every goal in one scroll (personal lists are short); no pagination, no infinite scroll. Revisit only if a user passes ~30 goals (then Load-More, not infinite — footer stays reachable).</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-cyan-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Sticky:</strong> top app bar + GOALS/FORM tabs pinned above the scroll viewport; bottom nav always fixed. Detail frame: fixed top bar (Back · title · ⋮) above the scroll; derivation table header row sticks inside table scroll; static totals row (tfoot) stays at table foot.</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-cyan-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Scroll-to-top:</strong> floating control appears after1 screen down (G35) → smooth scroll to top · short list = never renders</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-cyan-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Detail table:</strong> &gt;24 months → vertical scroll + horizontal column scroll (Running Total visible via scroll) · static totals row remains reachable at foot</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-cyan-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Layout flow:</strong> cards single column, consistent16px gaps (matches locked base)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q5 RULES -->
+      <section class="bg-surface border border-hairline rounded-xl p-6 md:p-7 shadow-sm transition-all hover:border-hairline/90">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline/60">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 font-mono font-semibold text-xs flex items-center justify-center">05</span>
+            <div class="flex items-baseline space-x-2">
+              <span class="font-mono text-sm font-semibold tracking-wide text-rose-400">Q5 RULES</span>
+              <span class="text-muted">—</span>
+              <h2 class="text-base font-semibold text-ink">Hidden rules (written note)</h2>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 uppercase">BUSINESS LOGIC</span>
+        </div>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Target formula (locked):</strong> target = Amount (₹ monthly) &times; total months (dates) — e.g. &#8377;35,000 &times;22 = &#8377;7,70,000 plan; the detail totals row shows saved + invested + returns as the derived outcome (&#8377;20,00,000). The old saved+growth formula is RETIRED with the dual-entry form.</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Validation:</strong> all4 inputs required · goal name non-empty · end date &gt; start date (reversed/equal → error, entries preserved) · amount &#8377; &gt;0 · submit lock on Save goal (one tap = one action)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Permissions:</strong> N/A — local-first roleless MVP (same as components note)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Psychology (G26):</strong> zero target amounts on cards/detail/stat surfaces (only derivation math shows totals) · months signal = exactly one, negative sticky until resolved</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Ordering/visibility (G34/G36):</strong> soonest end-date first · Completed last dimmed · archived stay visible (dim) · zero-investment months still show returns (G21) · &#8377; INR Indian grouping everywhere (FR12)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Preservation invariant:</strong> linked bonds never deleted with goal (watchlist pattern)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Removal removed from design (2026-11-27):</strong> no Remove option anywhere — goals end via Achieved (auto at 100%) or Archived; linked bonds / portfolio never touched by either</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-rose-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Urgency tier hierarchy:</strong> Behind &gt; Due Soon &gt; On Track &gt; Completed (dim)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q6 CONNECTION -->
+      <section class="bg-surface border border-hairline rounded-xl p-6 md:p-7 shadow-sm transition-all hover:border-hairline/90">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline/60">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/30 text-purple-400 font-mono font-semibold text-xs flex items-center justify-center">06</span>
+            <div class="flex items-baseline space-x-2">
+              <span class="font-mono text-sm font-semibold tracking-wide text-purple-400">Q6 CONNECTION</span>
+              <span class="text-muted">—</span>
+              <h2 class="text-base font-semibold text-ink">How it talks (written note)</h2>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase">INTEGRATION</span>
+        </div>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-purple-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Local endpoints (Flask):</strong> GET <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">/goals</code> (list) · POST <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">/goals</code> (create) · POST <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">/goals/&lt;id&gt;/edit</code> (update — POST-only) — <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">/checkin</code> and <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">/delete</code> RETIRED with locked base. Views: src/views/goals.py (goals_page, goals_edit).</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-purple-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Repository methods:</strong> src/goals.py <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">list_goals(conn, today=None)</code> · <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">add_goal(...)</code> · <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">update_goal(conn, goal_id, name, target_amount, target_end_date, saved_amount=None)</code> — local store CRUD (name/start/end/amount in → goal row out)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-purple-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Derivation query:</strong> src/queries/summary.py <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">goal_derived(conn)</code> — takes the connection only → returns <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface-raised border border-hairline text-ink">{goal_id: {invested, returns, bonds}}</code> (invested from portfolio purchase dates, returns from bond interest, bonds = linked holdings); month rows composed by list_goals/edit views</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-purple-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Flutter side:</strong> local repository class (Essential5 boundary) — raw store access never in widgets · Dio wiring = contract phase (no remote API yet)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q7 SCREENS -->
+      <section class="bg-surface border border-hairline rounded-xl p-6 md:p-7 shadow-sm transition-all hover:border-hairline/90">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline/60">
+          <div class="flex items-center space-x-3">
+            <span class="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/30 text-teal-400 font-mono font-semibold text-xs flex items-center justify-center">07</span>
+            <div class="flex items-baseline space-x-2">
+              <span class="font-mono text-sm font-semibold tracking-wide text-teal-400">Q7 SCREENS</span>
+              <span class="text-muted">—</span>
+              <h2 class="text-base font-semibold text-ink">How it looks everywhere</h2>
+            </div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20 uppercase">PLATFORM PARITY</span>
+        </div>
+        <div class="mt-4 space-y-2.5 text-sm">
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-teal-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Phone 412dp:</strong> LOCKED ✓ — single-column stack across the3 frames (list · full-screen form · detail); cards/readouts stack vertically; derivation table scrolls horizontally in its wrapper (5 columns never fit412dp without scroll); labels wrap, long names truncate to2 lines</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-teal-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Tablet/Desktop:</strong> Compact-only MVP (decided #1)</div>
+          </div>
+          <div class="flex items-start space-x-3 text-slate">
+            <span class="text-teal-400 font-mono mt-0.5">•</span>
+            <div><strong class="text-ink font-medium">Responsive reflow:</strong> POST-MVP — not in Compact-only MVP scope (locked decision #1); tablet/desktop reflow deferred</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer Audit Specification -->
+    <footer class="pt-8 border-t border-hairline/60 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-muted">
+      <div class="flex items-center space-x-2">
+        <span class="w-2 h-2 rounded-full bg-due-red"></span>
+        <span>AGY 7Q: R1 FAIL (7 REAL,2 MINOR) → fixes → R2 (2026-11-28) · prior R3 2026-11-27 Remove-verified</span>
+      </div>
+      <div>
+        <span>DK BOND TRACKER • ARCHITECTURE GOVERNANCE v4.0</span>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

@@ -19,5 +19,6 @@ All decisions below are developer rulings from 2026-11-24, applied via Stitch MC
 | 13 | Scheduled dates wanted like Due | Sched pills carry dates (`Sched Nov 18` …) |
 | 14 | Card order | NEXT PAYOUT: status pill BEFORE date |
 | 15 | Platform | Android-only after this phase; this package is the mobile deliverable |
+| 16 | Rework 2026-11-29 (relock) | col01 Holdings replaced with locked holdings_mobile content (8 cards, NEXT PAYOUT label above status+date); MISSED PAYOUT for Delayed, LAST PAYOUT for Settled; Nordic Mist theme; cols 02-04 kept from Payment-Edit final |
 
-Rejected/superseded: embedded payout view, FEED badge, body page title, scroll hint, wide dropdown filters, PNG exports (HTML only).
+Rejected/superseded: embedded payout view, FEED badge, body page title, scroll hint, wide dropdown filters, PNG exports (HTML only); dark Midnight all-sections v1 (archived canvas_archive/17724748058526920687.html); inline "NEXT:" label (replaced by NEXT PAYOUT).

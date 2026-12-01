@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Goals Page — Component Inventory (Documentation Handoff)</title>
+<style>
+  :root{--canvas:#0D1520;--surface:#16212E;--raised:#1C2C40;--hairline:#2A3A4C;--ink:#E8EEF5;--muted:#8592A1;--dim:#55606E;--accent:#2456E6;--soft:#93B4FF;--green:#4ADE80;--amber:#F59E0B;--red:#FF8A80}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--canvas);color:var(--ink);font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace;line-height:1.55;padding:40px 20px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{border-bottom:1px solid var(--hairline);padding-bottom:18px;margin-bottom:18px}
+  .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft)}
+  h1{font-size:24px;font-weight:700;margin:6px 0 8px}
+  .lede{font-size:13px;color:var(--muted);max-width:940px}
+  .lede a{color:var(--soft)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .stat{background:var(--surface);border:1px solid var(--hairline);border-radius:8px;padding:7px 13px;font-size:11px;color:var(--muted)}
+  .stat b{color:var(--ink);font-size:14px;display:block}
+  section{background:var(--surface);border:1px solid var(--hairline);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+  h2 .count{background:var(--accent);color:#fff;border-radius:999px;font-size:10px;padding:2px 8px;letter-spacing:0}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);padding:6px 8px;border-bottom:1px solid var(--hairline)}
+  td{padding:7px 8px;border-bottom:1px dashed rgba(42,58,76,.5);vertical-align:top;color:var(--muted)}
+  td b{color:var(--ink)}
+  td.id{color:var(--soft);font-weight:700;width:38px;white-space:nowrap}
+  .pill{display:inline-block;font-size:9px;padding:2px7px;border-radius:999px;border:1px solid;letter-spacing:.05em;white-space:nowrap}
+  .sh{color:var(--green);border-color:rgba(74,222,128,.5);background:rgba(74,222,128,.1)}
+  .pg{color:var(--amber);border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1)}
+  .nw{color:var(--soft);border-color:rgba(147,180,255,.5);background:rgba(36,86,230,.15)}
+  .rm{color:var(--red);border-color:rgba(255,138,128,.5);background:rgba(255,138,128,.1)}
+  .note{font-size:11.5px;color:var(--dim);margin-top:8px}
+  footer{margin-top:22px;padding-top:12px;border-top:1px solid var(--hairline);font-size:11px;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">DK Bond Tracker · Documentation Handoff · Page: Goals</div>
+  <h1>Goals Page — Component Inventory</h1>
+  <p class="lede">Every component rendered on the Goals page (base design screen <span style="color:var(--soft)">6e072293…</span>). Shared components keep their contracts in <a href="../essentials/app_essentials.html#elements">app_essentials § Universal Elements</a>; goals-specific components are defined here. Pair list: <a href="goals_features.html">goals_features.html</a> (36 features) · <a href="goals_component_designs.html">goals_component_designs.html</a> (7-question designs ×21).</p>
+  <div class="stats">
+    <div class="stat"><b>21</b>live components</div>
+    <div class="stat"><b>10</b>shared</div>
+    <div class="stat"><b>11</b>goals-specific</div>
+    <div class="stat"><b>5</b>removed (history)</div>
+  </div>
+</header>
+
+<section>
+  <h2>Shared components (contract lives in Universal Elements) <span class="count">10</span></h2>
+  <p class="note" style="color:var(--green)">Invariant: a shared component looks and behaves <b>identically on every page</b> — if it looks different somewhere, something is broken. Size labels: <b>atom</b> (smallest unit) · <b>molecule</b> (small combination) · <b>organism</b> (full region with nav/controls). Permission views: N/A — local-first roleless MVP.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>Anatomy</th><th>States</th><th>Edge cases</th></tr></thead>
+    <tbody>
+      <tr><td class="id">E1</td><td><b>Top App Bar</b></td><td>organism</td><td>back (detail/form) · title · sync / bell(+badge) / theme / avatar (fixed order) — back-variant covers Goals detail AND form top bars (G6 = this variant, not a copy)</td><td>default · scrolled · focused · loading(sync spin)</td><td>long title truncates · badge count &gt;9 → "9+"</td></tr>
+      <tr><td class="id">E2</td><td><b>Bottom Nav</b></td><td>organism</td><td>Dashboard · Portfolio · Watchlist · <b>Goals</b> · More</td><td>default · active tab · focused</td><td>long labels truncate</td></tr>
+      <tr><td class="id">FAB</td><td><b>FAB + (create)</b> <span class="pill sh">reused kit</span></td><td>atom</td><td>circular + icon · page-specific action (Goals → open form full-screen) · kit: app_components #15</td><td>default · pressed · focused</td><td>icon-only → SR label via IconButton rule</td></tr>
+      <tr><td class="id">E8</td><td><b>Buttons</b></td><td>atom</td><td><b>variant=primary|secondary|ghost|destructive|link-style</b> · size=sm|md|lg · verb labels ≤4 words; press −6%/150ms — ONE component, variant prop (never copies)</td><td>enabled · pressed · focused · disabled · loading-lock</td><td>long labels wrap · disabled shows why</td></tr>
+      <tr><td class="id">E9</td><td><b>Text Input</b></td><td>atom</td><td>label above (no asterisk) · input (+ date-picker / ₹-suffix sub-variants via type prop) · helper/error below (icon+text)</td><td>idle · focused · filled · error · disabled · read-only · loading(fetch)</td><td>long value scrolls · missing value → empty</td></tr>
+      <tr><td class="id">E10</td><td><b>Overflow menu ⋮</b></td><td>molecule</td><td>trigger + popup: <b>Edit goal · Archive goal ONLY</b> (no Remove — locked)</td><td>closed · open · focused</td><td>many items → popup scrolls</td></tr>
+      <tr><td class="id">E11</td><td><b>Banner</b></td><td>molecule</td><td>icon + headline + body — missed-signal (G28) + error/retry (G31)</td><td>info · warning · error · loading(retry in-flight)</td><td>long headline wraps · retry → spinner in button</td></tr>
+      <tr><td class="id">E12</td><td><b>Empty State</b></td><td>organism</td><td>icon · headline · body · CTA (Goals: "No goals yet" + "Create first goal")</td><td>empty only (guarded)</td><td>long CTA wraps · zero-goals AND zero-linked variants</td></tr>
+      <tr><td class="id">E13</td><td><b>Status Pill</b></td><td>atom</td><td>Behind · Due Soon · On Track · Completed — colour + TEXT always paired</td><td>4 tiers · focused(inert)</td><td>long tier text wraps, never truncates meaning</td></tr>
+      <tr><td class="id">E14</td><td><b>Progress Rail</b></td><td>atom</td><td>thin bar, no numbers/targets on it</td><td>0–100% deterministic · loading(skeleton)</td><td>0% empty · &gt;100% clamped · missing saved →0%</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Goals-specific components <span class="count">11</span> <span class="pill nw">NEW — build first</span></h2>
+  <p class="note" style="color:var(--soft)">All rows below are <b>NEW</b> (not in the design system yet) — each must be built before its traceability features (G01–G36) can ship. <b>Independence contract:</b> data arrives via props · events leave via callbacks · no direct store access (repository injected) · Goals-specific copy = prop values, never baked in — droppable onto any page. Permission views: N/A (local-first MVP).</p>
+  <table>
+    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>Anatomy</th><th>States</th><th>Edge cases</th></tr></thead>
+    <tbody>
+      <tr><td class="id">G1</td><td><b>GOALS/FORM tabs</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>segmented control: GOALS (n) · FORM (n) — counts via props</td><td>either active · focused · loading(counts)</td><td>count0 → "(0)"</td></tr>
+      <tr><td class="id">G2</td><td><b>Goal Card</b> <span class="pill nw">NEW</span></td><td>organism</td><td>name · dates · Saved ₹ · <b>months signal</b> · pace line · <b>Details button only</b> (Check-in removed)</td><td>on-plan · missed (red) · skeleton · pressed · focused · loading · error(strip)</td><td>long name wraps2 lines · missing saved → ₹0 · rail0%</td></tr>
+      <tr><td class="id">G3</td><td><b>Months Signal</b> <span class="pill nw">NEW</span></td><td>atom</td><td>green <b>X/Y months ✓</b> OR red <b>N months missed</b> — exactly one; negative sticky until resolved</td><td>positive · negative (precedence) · loading</td><td>long miss list → "N months missed" only</td></tr>
+      <tr><td class="id">G4</td><td><b>Auto Readout Card</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Total months (dates) · Target amount ₹ (Amount × months) — ₹ icon, never $ · helper: "Both calculated automatically — nothing else to fill" · Edit-prefilled mode (G27)</td><td>computing · final · read-only · error(invalid dates)</td><td>0 months / reversed dates → error · &gt;24 months → scroll</td></tr>
+      <tr><td class="id">G5</td><td><b>Create Form</b> <span class="pill nw">NEW</span></td><td>organism</td><td>exactly4 inputs (name · start · end · amount ₹) + readouts + Save goal · date-picker &amp; ₹-suffix input variants · prefilled mode for Edit (G27)</td><td>pristine · filling · validation-error · submitting · loading · error(save)</td><td>long name overflow · date reversed → validation keeps entries</td></tr>
+      <tr><td class="id">G6</td><td><b>Detail/Form Top Bar</b> <span class="pill sh">E1 variant</span></td><td>organism</td><td><b>NOT a separate component</b> — E1 back-variant (back · title · ⋮ trigger) used by detail + form frames</td><td>via E1 (default · focused · loading)</td><td>via E1 (long title truncate)</td></tr>
+      <tr><td class="id">G7</td><td><b>Saved-so-Far card</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Saved ₹ amount + progress rail (no target shouting)</td><td>value · zero · loading · error(strip)</td><td>₹0 zero state · missing store → skeleton</td></tr>
+      <tr><td class="id">G8</td><td><b>Derivation Table</b> <span class="pill nw">LOCKED</span></td><td>organism</td><td>title "Month-wise Derivation (Jan 2027 → Oct 2028)" ·5 cols (Month · Target · Invested · Returns · Running Total dim) · month rows · gap row · final row · <b>static accent tfoot (G30)</b></td><td>totals always visible · rows live-update · loading(skeleton rows) · error(strip)</td><td>0-month table · &gt;24 months → vertical scroll · long issuer wraps</td></tr>
+      <tr><td class="id">G9</td><td><b>Linked Bonds card</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>header "Linked Bonds (auto-allocating yield)" + row list</td><td>list · empty-none (→ G32/E12) · loading · error</td><td>0 linked → empty state · long list scrolls</td></tr>
+      <tr><td class="id">G10</td><td><b>Linked Bond Row</b> <span class="pill nw">LOCKED</span></td><td>molecule</td><td>bond name · ISIN · rate · <b>total interest received</b> (₹1,42,500 / ₹1,24,000) · <b>chevron → bond detail (event via callback)</b></td><td>default · pressed · focused · loading</td><td>long bond name wraps · missing ISIN → "—"</td></tr>
+      <tr><td class="id">G11</td><td><b>Scroll-to-top</b> <span class="pill nw">NEW</span></td><td>atom</td><td>floating control — appears only when list &gt;1 screen; tap → smooth scroll to top</td><td>hidden · visible · pressed · focused</td><td>short list → never renders</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Gestures: everything tap-only; no swipe-destructive (no Remove); long-press unused; system edge-swipe = back (wins). Variants rule: one component + variant/size/type props — never N copies (E8 = the model).</p>
+  <p class="note" style="color:var(--green)">Scope note (E15/E17): G1 ↔ ⬡ E3 · G2 ↔ ⬡ E5 — page-scoped Goals contracts (owner: goals-audit · approved), anatomy-only in Universal Elements, NOT shared-library members. E1–E22 contracts carry Owner + Status columns.</p>
+</section>
+
+<section>
+  <h2>Removed from design (history — do not rebuild) <span class="count">5</span></h2>
+  <table>
+    <thead><tr><th>Component</th><th>Was</th><th>Removed</th></tr></thead>
+    <tbody>
+      <tr><td class="id">✗</td><td><b>Check-in Form</b> (Amount/Date/Note + Record)</td><td>2026-11-28 — invested auto from purchase dates; no manual purpose</td></tr>
+      <tr><td class="id">✗</td><td><b>Save draft</b> button</td><td>2026-11-28 — same reason</td></tr>
+      <tr><td class="id">✗</td><td><b>Monthly Target / Monthly Invested cards</b> (detail)</td><td>2026-11-28 — data lives in derivation table columns</td></tr>
+      <tr><td class="id">✗</td><td><b>Guarded Delete / Remove UI</b></td><td>2026-11-27 — no removal path (Archive only, locked)</td></tr>
+      <tr><td class="id">✗</td><td><b>Target-amount displays</b> (cards/detail/stats)</td><td>2026-11-27 — psychology rule; only derivation math shows totals</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <span>GOALS · COMPONENT INVENTORY ·21 live (10 shared +11 page) +5 removed · handoff step2 · audit-synced E1–E17 · inventory-check fixed</span>
+  <span>source: base design + Universal Elements + AGY audits ·2026-11-28</span>
+</footer>
+
+</div>
+</body>
+</html>

@@ -20,11 +20,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 DB_CANDIDATES = [
     ROOT / "store" / "dk-bond-tracker_store.db",
-    ROOT / "store" / "agents_rules_store.db",
-    ROOT / "store" / "store.db",
 ]
 REPO = "Adi-Mudi/dk-bond-tracker"
 DISCUSSION_DEFAULT = "https://github.com/Adi-Mudi/dk-bond-tracker/discussions/123"

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Component Inventory (CP2 · full)</title>
+<style>
+  :root { --canvas:#EFF2F5; --surface:#FFFFFF; --raised:#E4E9EF; --hairline:#CFD7E2; --ink:#18212C; --muted:#525F70; --dim:#8A96A6; --accent:#28595B; --accent-soft:#1D4345; --green:#28614E; --amber:#8C5409; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--canvas); color:var(--ink); font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace; line-height:1.55; padding:40px 20px; }
+  .wrap { max-width:1020px; margin:0 auto; }
+  header { border-bottom:1px solid var(--hairline); padding-bottom:18px; margin-bottom:20px; }
+  .kicker { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent-soft); }
+  h1 { font-size:24px; font-weight:700; margin:6px 0 8px; }
+  .lede { font-size:13px; color:var(--muted); max-width:960px; }
+  .lede a { color:var(--accent-soft); }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .stat { background:var(--surface); border:1px solid var(--hairline); border-radius:8px; padding:7px 13px; font-size:11px; color:var(--muted); }
+  .stat b { color:var(--ink); font-size:14px; display:block; }
+  section { background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-soft); margin-bottom:10px; display:flex; gap:8px; align-items:center; }
+  h2 .count { background:var(--accent); color:#fff; border-radius:999px; font-size:10px; padding:2px 8px; letter-spacing:0; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:9px; text-transform:uppercase; letter-spacing:.07em; color:var(--dim); padding:6px 8px; border-bottom:1px solid var(--hairline); }
+  td { padding:7px 8px; border-bottom:1px dashed rgba(207,215,226,.6); vertical-align:top; color:var(--ink); }
+  td:first-child { color:var(--accent-soft); font-weight:700; white-space:nowrap; width:52px; }
+  .pill { display:inline-block; font-size:9px; padding:2px 7px; border-radius:999px; border:1px solid; letter-spacing:.05em; }
+  .sh { color:var(--green); border-color:rgba(40,97,78,.4); background:rgba(40,97,78,.08); }
+  .nw { color:var(--accent-soft); border-color:rgba(29,67,69,.4); background:rgba(29,67,69,.08); }
+  .note { font-size:11.5px; color:var(--dim); margin-top:8px; }
+  footer { margin-top:22px; padding-top:12px; border-top:1px solid var(--hairline); font-size:11px; color:var(--dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">DK Bond Tracker · Portfolio · CP2 Component Inventory (full detail)</div>
+  <h1>Portfolio — Component Inventory</h1>
+  <p class="lede">Full component inventory: universal design-system contract (E1–E22), shared components used on portfolio, kit cross-references, page-specific F-family (F = portfolio), history and pending. Sources: locked <a href="portfolio_all_sections.html">all-sections</a> (md5 3383dd3c…) + holdings/payout mobiles + <a href="portfolio_features.html">CP1</a> + <a href="../essentials/app_essentials.html">app_essentials</a> + kit <a href="../essentials/app_components.html">app_components</a>.</p>
+  <div class="stats">
+    <div class="stat"><b>22</b>universal elements</div>
+    <div class="stat"><b>12</b>shared on portfolio</div>
+    <div class="stat"><b>20</b>page-specific (F1–F20)</div>
+    <div class="stat"><b>LOCKED</b>design 2026-11-29</div>
+  </div>
+</header>
+
+<section>
+  <h2>0 · Count truth &amp; scope <span class="count">reconciled</span></h2>
+  <div class="note">No primitives gallery board exists for portfolio (unlike watchlist) — canonical inventory = THIS file. Counts: 22 universal elements (design-system contract) · 12 shared used on portfolio · 20 F-family page-specific = 32 portfolio components. Kit P1 "Payout matrix + cycle cell" (Portfolio) = F5 cross-ref. Dark Midnight design v1 superseded by Nordic relock 2026-11-29 (archived canvas_archive/17724748058526920687.html) — component set unchanged by the retheme.</div>
+</section>
+
+<section>
+  <h2>1 · Universal elements E1–E22 (design-system contract) <span class="count">22</span></h2>
+  <div class="note">Defined ONCE in app_essentials § Elements, composed by every page. Scope SHARED = identical everywhere.</div>
+  <table>
+    <thead><tr><th>ID</th><th>Element</th><th>Anatomy / role</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr><td>E1</td><td><b>Top App Bar</b></td><td>back (detail) · title · sync/bell/theme/avatar (fixed order)</td><td>SHARED</td></tr>
+      <tr><td>E2</td><td><b>Bottom Nav</b></td><td>Dashboard · Portfolio · Watchlist · Goals · More</td><td>SHARED</td></tr>
+      <tr><td>E3</td><td><b>GOALS/FORM tabs</b></td><td>buttons "GOALS (n)" / "FORM (n)", sticky top of frames 01–04</td><td>Goals page</td></tr>
+      <tr><td>E4</td><td><b>Stat cell / strip</b></td><td>MONTHS (never TARGET) · SAVED · ON TRACK · tabular ₹</td><td>SHARED</td></tr>
+      <tr><td>E5</td><td><b>Goal card</b></td><td>name · dates · Saved ₹ · months signal (one only) · status pill · Check-in + Details</td><td>Goals page</td></tr>
+      <tr><td>E6</td><td><b>Rhythm row</b></td><td>month · invested ₹ · returns +₹ · pill (Due Soon/MISSED/done)</td><td>Goals page</td></tr>
+      <tr><td>E7</td><td><b>Check-in form</b></td><td>Amount · Date · Note (optional) · Record check-in + Save draft — inline, local-first</td><td>Goals page</td></tr>
+      <tr><td>E8</td><td><b>Buttons</b></td><td>primary / secondary / ghost / destructive / link-style · verb label ≤4 words · press −6% / 150ms · size naming sm/md/lg shared across all elements</td><td>SHARED</td></tr>
+      <tr><td>E9</td><td><b>Text input</b></td><td>label above (no asterisk) · helper/error below (icon+text, never colour alone) · height = theme input token (no raw px)</td><td>SHARED</td></tr>
+      <tr><td>E10</td><td><b>Overflow menu ⋮</b></td><td>page-allowed items only (goals: Edit goal · Archive goal — no Remove ever)</td><td>SHARED</td></tr>
+      <tr><td>E11</td><td><b>Banner</b></td><td>icon + headline + body (info / warning)</td><td>SHARED</td></tr>
+      <tr><td>E12</td><td><b>Empty state</b></td><td>icon · headline · body · CTA</td><td>SHARED</td></tr>
+      <tr><td>E13</td><td><b>Status pill</b></td><td>Behind / Due Soon / On Track / Completed — colour + TEXT paired</td><td>SHARED</td></tr>
+      <tr><td>E14</td><td><b>Progress rail</b></td><td>thin bar, no numbers/targets on it</td><td>SHARED</td></tr>
+      <tr><td>E15</td><td><b>IconButton</b></td><td>icon only · mandatory screen-reader ACTION label · invisible ≥48dp hit area · split from Button so a11y is unmissable</td><td>SHARED</td></tr>
+      <tr><td>E16</td><td><b>Checkbox</b></td><td>box + label · single or group</td><td>SHARED</td></tr>
+      <tr><td>E17</td><td><b>Radio</b></td><td>circle + label · group only</td><td>SHARED</td></tr>
+      <tr><td>E18</td><td><b>Toggle (switch)</b></td><td>track + thumb + label</td><td>SHARED</td></tr>
+      <tr><td>E19</td><td><b>Divider</b></td><td>1dp rule · spacing from E3 scale</td><td>SHARED</td></tr>
+      <tr><td>E20</td><td><b>Badge</b></td><td>count/short label chip · colour + text</td><td>SHARED</td></tr>
+      <tr><td>E21</td><td><b>Tooltip</b></td><td>anchored hint · hover/focus opens</td><td>SHARED</td></tr>
+      <tr><td>E22</td><td><b>Avatar</b></td><td>circle · image or initials</td><td>SHARED</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>2 · Shared components on portfolio <span class="count">12</span></h2>
+  <div class="note" style="color:var(--green)">Invariant: shared looks/behaves IDENTICALLY on every page. Independence: props in · callbacks out · no store coupling. Size: atom = smallest unit · molecule = small combination · organism = full region. States list = working · loading · empty · error where applicable.</div>
+  <table>
+    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>Portfolio use</th><th>States</th><th>Edge cases</th></tr></thead>
+    <tbody>
+      <tr><td>E1</td><td><b>Top App Bar</b> <span class="pill sh">shared</span></td><td>organism</td><td>brand · sync · bell+badge · avatar · detail back-variant</td><td>default · scrolled · focused · loading(sync) · empty(badge hidden) · error(page strip)</td><td>long title truncate · badge&gt;9→9+</td></tr>
+      <tr><td>E2</td><td><b>Bottom Nav</b> <span class="pill sh">shared</span></td><td>organism</td><td>5 tabs, Portfolio active (list frame)</td><td>default · active · focused · empty n/a · error n/a</td><td>label truncate</td></tr>
+      <tr><td>KIT33</td><td><b>Segmented control (tabs)</b> <span class="pill sh">shared</span></td><td>molecule</td><td>HOLDINGS | PAYOUT DETAILS segmented tabs (kit #33)</td><td>default · active · pressed · focused · loading(count sync)</td><td>long labels truncate · counts live</td></tr>
+      <tr><td>E8</td><td><b>Button</b> <span class="pill sh">shared</span></td><td>atom</td><td>Confirm · Cancel · Refresh Depository · Retry · Details</td><td>enabled · pressed · focused · disabled · loading-lock · empty n/a</td><td>label wrap · disabled shows why</td></tr>
+      <tr><td>E9</td><td><b>Text Input</b> <span class="pill sh">shared</span></td><td>atom</td><td>amount · credit date · exit-remark note (type prop)</td><td>idle · focused · filled · error · disabled · read-only · loading(date variant)</td><td>long value scroll · missing → empty</td></tr>
+      <tr><td>E11</td><td><b>Banner</b> <span class="pill sh">shared</span></td><td>molecule</td><td>error strip + Retry (fetch/save failures)</td><td>info · warning · error · loading(retry) · empty(hidden)</td><td>long headline wraps</td></tr>
+      <tr><td>E12</td><td><b>Empty State</b> <span class="pill sh">shared</span></td><td>organism</td><td>zero-holdings first-open (hidden until empty)</td><td>empty only · loading n/a · error n/a</td><td>CTA wrap</td></tr>
+      <tr><td>E13</td><td><b>Status Pill</b> <span class="pill sh">shared</span></td><td>atom</td><td>portfolio 4-tier: Delayed · Maturing · On-going · Settled</td><td>4 tiers · loading(placeholder) · empty n/a</td><td>tier text wraps · colour always with text</td></tr>
+      <tr><td>E15</td><td><b>IconButton</b> <span class="pill sh">shared</span></td><td>atom</td><td>sync · bell · toolbar (filter_list/search/swap_vert) triggers</td><td>default · pressed · focused · disabled · loading(sync spin)</td><td>SR action label · ≥48dp hit</td></tr>
+      <tr><td>E18</td><td><b>Toggle</b> <span class="pill sh">shared</span></td><td>atom</td><td>TDS 10% / 0% switch</td><td>on · off · pressed · disabled · empty n/a</td><td>label wrap</td></tr>
+      <tr><td>E20</td><td><b>Badge</b> <span class="pill sh">shared</span></td><td>atom</td><td>bell notification count</td><td>default · zero(hidden) · &gt;9→9+ · loading n/a</td><td>long label truncate</td></tr>
+      <tr><td>FAB +</td><td><b>FAB + (create)</b> <span class="pill sh">shared</span></td><td>atom</td><td>open Add-holdings flow (kit #15)</td><td>default · pressed · focused · disabled</td><td>icon-only → SR label · ≥48dp</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>3 · Kit cross-references <span class="count">kit</span></h2>
+  <div class="note">FAB + = kit #15 · F5 Cashflow matrix ≈ kit P1 Payout matrix + cycle cell (Portfolio) · E13 Status Pill = portfolio 4-tier variant (Delayed/Maturing/On-going/Settled) · E18 Toggle drives TDS 10%/0% · E11 Banner = error strip + Retry. Full 40-type kit + P1–P8 page-specific registry: <a href="../essentials/app_components.html">app_components.html</a> (Essential 16 PASS). FCM cites: FAB + · KIT33 · E13 · E18 · E11.</div>
+</section>
+
+<section>
+  <h2>4 · Page-specific components (F-family) <span class="count">20</span> <span class="pill nw">NEW — build first</span></h2>
+  <div class="note" style="color:var(--accent-soft)">All NEW vs shared kit — each blocks its CP1 features (PF-* in portfolio_features.html; FCM rows FEAT-084…119). F = portfolio page family. Props in · callbacks out · no store coupling.</div>
+  <table>
+    <thead><tr><th>ID</th><th>Component</th><th>Size</th><th>Anatomy / use</th><th>States</th><th>Edge cases</th></tr></thead>
+    <tbody>
+      <tr><td>F1</td><td><b>Filter chips row</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>All Holdings 14 · Active Accruing 12 · Maturing / Redeemed</td><td>default · active-chip · pressed · loading(count sync) · error(n/a)</td><td>chip label wrap · counts update live</td></tr>
+      <tr><td>F2</td><td><b>Holdings toolbar</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>filter_list · search · swap_vert icons (board)</td><td>default · pressed · focused · disabled</td><td>≥48dp hit · SR labels</td></tr>
+      <tr><td>F3</td><td><b>Holding card</b> <span class="pill nw">NEW</span></td><td>organism</td><td>name · rating pill · ISIN•series · INVESTED · payout block</td><td>expanded · skeleton(loading) · error(strip) · empty(n/a)</td><td>long company name wrap · missing values → —</td></tr>
+      <tr><td>F4</td><td><b>Payout block (label logic)</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>NEXT PAYOUT / MISSED PAYOUT / LAST PAYOUT + status pill + date</td><td>3 label states by status · loading n/a · error n/a</td><td>date DD Mon YYYY · pill colour+text</td></tr>
+      <tr><td>F5</td><td><b>Cashflow matrix</b> <span class="pill nw">NEW</span></td><td>organism</td><td>issuer/ISIN rows × month columns + CY selector (≈ kit P1 Payout matrix)</td><td>loading(cell skeletons) · error(strip) · empty(rows none) · value</td><td>long issuer truncate · horizontal cell grid</td></tr>
+      <tr><td>F6</td><td><b>Matrix cell</b> <span class="pill nw">NEW</span></td><td>atom</td><td>Due (red) · Sched · Paid ✓ · Settled · —</td><td>5 states · loading(skeleton) · error(n/a)</td><td>empty → — · colour never alone</td></tr>
+      <tr><td>F7</td><td><b>TOTAL INFLOW row</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>per-month column sums</td><td>value · loading · empty(₹0) · error(strip)</td><td>₹ Indian grouping · zero shows ₹0</td></tr>
+      <tr><td>F8</td><td><b>Cell-selected banner</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Cell selected: issuer · month (sheet context)</td><td>shown · hidden · loading n/a</td><td>long issuer truncate</td></tr>
+      <tr><td>F9</td><td><b>Returns overview card</b> <span class="pill nw">NEW</span></td><td>organism</td><td>Invested · Received · % returned · Remaining ₹ + XIRR badge</td><td>value · skeleton · error(strip) · empty n/a</td><td>₹ wrap · % rounding</td></tr>
+      <tr><td>F10</td><td><b>Rating audit line</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>mismatch state (None · Audit Pass) + agency note</td><td>pass · mismatch · unavailable · loading n/a</td><td>long note wrap</td></tr>
+      <tr><td>F11</td><td><b>Instrument facts card</b> <span class="pill nw">NEW</span></td><td>organism</td><td>issuer type · credit day · maturity · payout freq + Refresh button</td><td>facts · loading(refetch) · error(last-known kept) · empty n/a</td><td>value wrap · retry available</td></tr>
+      <tr><td>F12</td><td><b>Payments mini-ledger</b> <span class="pill nw">NEW</span></td><td>organism</td><td>rows scheduled-first/current/old-last + status chips + amounts</td><td>rows · loading(row skeletons) · empty(no payments) · error(strip)</td><td>amount right-align · chip text wrap</td></tr>
+      <tr><td>F13</td><td><b>Payment Edit sheet</b> <span class="pill nw">NEW</span></td><td>organism</td><td>modal bottom sheet shell + context header (Cycle #N · Scheduled Gross)</td><td>open · closing · error(preserved) · loading(save)</td><td>long context truncate · backdrop = cancel</td></tr>
+      <tr><td>F14</td><td><b>Amount input + auto-match</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>₹ input + Matched-from-amount hint</td><td>idle · focused · filled · error · loading n/a</td><td>₹ grouping · invalid keeps entries</td></tr>
+      <tr><td>F15</td><td><b>Payment type select</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>6 options: Interest after TDS · Gross interest · Interest+Principal · Principal only · Maturity redemption · Early exit</td><td>closed · open · selected · loading n/a</td><td>auto-match preselect · long labels wrap</td></tr>
+      <tr><td>F16</td><td><b>Breakdown equation</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>INTEREST + TDS(10%) = TOTAL (Gross: TDS ₹0) + reconciled badge</td><td>reconciled · unreconciled · loading n/a</td><td>₹ grouping · badge text</td></tr>
+      <tr><td>F17</td><td><b>Credit date row</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>date + Scheduled chip</td><td>scheduled · edited · error(invalid date)</td><td>DD Mon YYYY</td></tr>
+      <tr><td>F18</td><td><b>Remarks chips + note</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>required chips (On time · Late—bank holiday · Late—other · TDS adjusted · Other) + optional note</td><td>selected-chip · error(no chip) · empty(note optional)</td><td>chip labels wrap · note optional</td></tr>
+      <tr><td>F19</td><td><b>Action bar</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Confirm &amp; Save · Cancel</td><td>default · saving(lock) · error(strip) · empty n/a</td><td>≥48dp · submit lock</td></tr>
+      <tr><td>F20</td><td><b>Exit remarks block</b> <span class="pill nw">NEW</span></td><td>molecule</td><td>Exit Remarks * + Issuer Call Option</td><td>hidden · shown(exit mode) · error(missing remark)</td><td>mutually exclusive with payment save</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Gestures: tap-only page · no swipe-delete · system edge=back wins (sheet close) · payment sheet backdrop = cancel · submit lock prevents double-save. Variants rule: one component + variant/state props — never copies (F4 label logic, F6 cell states, F15 type select are models).</p>
+</section>
+
+<section>
+  <h2>5 · Removed / superseded <span class="count">history</span></h2>
+  <table>
+    <thead><tr><th>Item</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Dark Midnight all-sections v1 (pre-Nordic)</td><td>superseded by Nordic relock 2026-11-29 — archived canvas_archive/17724748058526920687.html; component set unchanged</td></tr>
+      <tr><td>Payment-era specimen copy</td><td>N/A — no gallery board for portfolio (canonical = this file + locked design)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>6 · Pages pending component inventory (Q11 queue)</h2>
+  <div class="note">Dashboard · Settings · Alerts · Search · CSV Export · About — inventory runs with each page's checkpoint. Portfolio DONE (CP2 2026-11-30).</div>
+</section>
+
+<footer>
+  <span>PORTFOLIO · CP2 COMPONENT INVENTORY (full) · 22 universal + 12 shared + 20 F-family · AGY-audited chain</span>
+  <span>against RELOCKED design · 2026-11-30</span>
+</footer>
+
+</div>
+</body>
+</html>

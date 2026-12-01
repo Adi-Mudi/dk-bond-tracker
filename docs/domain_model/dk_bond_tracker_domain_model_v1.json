@@ -1,0 +1,319 @@
+{
+  "id": "dk-bond-tracker-domain-model-v1",
+  "kind": "domain_model",
+  "title": "DK Bond Tracker — Domain Model (UML + DDD)",
+  "version": "1.0.0",
+  "status": "draft",
+  "project": "DK Bond Tracker",
+  "date": "2026-12-01",
+  "author": "PM (derived from SQLite schema, global PRD/RTM, and planning feature inventory)",
+  "standard": {
+    "notation": "UML class diagram (OMG UML 2.5), requirements-level domain model per Larman OOA",
+    "annotations": "DDD tactical tags (Evans/Fowler): aggregate root, entity, value object, reference entity, domain event",
+    "diagram_as_code": "PlantUML",
+    "diagram_file": "docs/domain_model/dk_bond_tracker_domain_model_v1.puml",
+    "scope": "whole app domain — Holdings & Payments, Watchlist, Goals, Alerts & Notifications, Settings & Backup",
+    "sources": [
+      "src/db.py (SQLite schema: bonds, payment_ledger, financial_goals, notifications, alert_prefs, bond_master)",
+      "docs/requirements/dk_bond_tracker_global_prd_20261130.json"
+    ]
+  },
+  "ubiquitous_language": [
+    {
+      "term": "Bond",
+      "definition": "A fixed-income instrument the user holds (watch_state=holding) or watches (watch_state=watching). One row in bonds; identity = id, business key = ISIN."
+    },
+    {
+      "term": "ISIN",
+      "definition": "12-character uppercase alphanumeric instrument code; unique per bond; normalized to uppercase before validation."
+    },
+    {
+      "term": "Watchlist",
+      "definition": "Not a separate entity — the set of Bonds with watch_state='watching'. Never auto-promoted to holding."
+    },
+    {
+      "term": "Holding",
+      "definition": "A Bond with watch_state='holding'; appears in portfolio with invested/returns derivations."
+    },
+    {
+      "term": "PaymentLedgerEntry",
+      "definition": "One monthly payout record for a Bond (month, amount, paid flag, TDS flag). Unique per (bond, month)."
+    },
+    {
+      "term": "TDS",
+      "definition": "Tax deducted at source applied to interest only — never to principal. Boolean per ledger entry."
+    },
+    {
+      "term": "BondMaster",
+      "definition": "Depository reference facts for an ISIN (coupon, rating, issuer type, payout cycle). Fetched, not user-entered."
+    },
+    {
+      "term": "Goal",
+      "definition": "A savings target with monthly amount and date range; target and months are derived read-only; invested/returns derive from portfolio."
+    },
+    {
+      "term": "Target amount",
+      "definition": "monthly_amount x total_months — computed, never typed (exclusivity rule replaces old target-OR-monthly input)."
+    },
+    {
+      "term": "Goal lifecycle",
+      "definition": "Active → Achieved (automatic at target) or Archived (user). No delete path; portfolio and linked bonds never affected."
+    },
+    {
+      "term": "Months signal",
+      "definition": "Exactly one per goal card: green X/Y when on track, red N months missed when behind; negative wins until resolved."
+    },
+    {
+      "term": "Alert",
+      "definition": "A notification row with severity Danger | Mismatch | Reminder; dismissed or opened from the alerts feed."
+    },
+    {
+      "term": "Severity order",
+      "definition": "Danger > Rating Mismatch > payout reminders; ties newest-first."
+    },
+    {
+      "term": "Credit day",
+      "definition": "Interest credit day of month, integer 1..31."
+    },
+    {
+      "term": "Hide amounts",
+      "definition": "Privacy toggle masking all Money values (₹ ••••); presentation-only, does not change stored values."
+    },
+    {
+      "term": "Local-first",
+      "definition": "All domain data lives in on-device SQLite; no export/CSV surfaces; no factory reset; backup via Google Drive only."
+    }
+  ],
+  "bounded_contexts": [
+    {
+      "name": "Holdings & Payments",
+      "aggregates": [
+        "Bond",
+        "BondMaster"
+      ],
+      "responsibility": "Instrument lifecycle, payment ledger, status derivation, depository facts."
+    },
+    {
+      "name": "Watchlist",
+      "aggregates": [
+        "Bond (watch_state=watching)"
+      ],
+      "responsibility": "Candidate tracking, compare cards, promote/demote — modeled as state on Bond, not a separate store."
+    },
+    {
+      "name": "Goals",
+      "aggregates": [
+        "Goal"
+      ],
+      "responsibility": "Savings targets, derived month rows, archive-only lifecycle, linked-bond references."
+    },
+    {
+      "name": "Alerts & Notifications",
+      "aggregates": [
+        "Alert"
+      ],
+      "responsibility": "Severity-graded feed, dismiss/open actions, preference gating."
+    },
+    {
+      "name": "Settings & Backup",
+      "aggregates": [
+        "AppPrefs",
+        "AlertPrefs"
+      ],
+      "responsibility": "Key-value preferences (hide amounts, biometric, lock timeout), Drive backup, local-first constraints."
+    },
+    {
+      "name": "Search (supporting)",
+      "aggregates": [
+        "read-only index over Bond, Goal, BondMaster"
+      ],
+      "responsibility": "Query across local ledger + depository master + goal allocations; no writes."
+    }
+  ],
+  "aggregates": [
+    {
+      "name": "Bond",
+      "root": "Bond",
+      "persistence": "bonds",
+      "entities": [
+        {
+          "name": "PaymentLedgerEntry",
+          "persistence": "payment_ledger"
+        }
+      ],
+      "value_objects": [
+        "Isin",
+        "Money",
+        "BondStatus",
+        "WatchState",
+        "CreditDay",
+        "ListingStatus",
+        "MonthKey"
+      ],
+      "reference_entities": [
+        {
+          "name": "BondMaster",
+          "persistence": "bond_master",
+          "key": "isin"
+        }
+      ],
+      "associations": [
+        {
+          "to": "PaymentLedgerEntry",
+          "multiplicity": "1..*",
+          "kind": "composition"
+        },
+        {
+          "to": "BondMaster",
+          "multiplicity": "0..1",
+          "kind": "reference by ISIN"
+        }
+      ],
+      "invariants": [
+        "ISIN is unique and exactly 12 characters after uppercase normalization",
+        "credit_day is an integer in 1..31",
+        "watch_state is exactly 'holding' or 'watching'; no automatic promotion between them",
+        "BondStatus tier is one of Danger | Maturing | On-going | Matured and always renders colour + text (never colour-only)",
+        "payment_ledger rows are unique per (bond_id, month)",
+        "TDS applies to interest only, never to principal",
+        "list ordering: Danger > Maturing > On-going > Matured, deterministic within tier"
+      ],
+      "domain_events": [
+        "BondCreated",
+        "PaymentRecorded",
+        "PaymentEdited",
+        "BondStatusChanged",
+        "DepositoryFetched"
+      ]
+    },
+    {
+      "name": "Goal",
+      "root": "Goal",
+      "persistence": "financial_goals",
+      "entities": [],
+      "value_objects": [
+        "GoalLifecycle",
+        "Money",
+        "MonthKey",
+        "LinkedBondRef",
+        "GoalMonthRow (derived)"
+      ],
+      "associations": [
+        {
+          "to": "Bond",
+          "multiplicity": "0..*",
+          "kind": "derived link via portfolio purchase dates and interest"
+        },
+        {
+          "to": "GoalMonthRow",
+          "multiplicity": "0..*",
+          "kind": "derived value object"
+        }
+      ],
+      "invariants": [
+        "exactly four user inputs: name, start date, end date, monthly amount",
+        "total_months derives from dates; target_amount = monthly_amount x total_months — both read-only",
+        "lifecycle ends only via Achieved (automatic) or Archived (user); no delete path",
+        "archive/achieve never modifies portfolio or linked bonds",
+        "invested and returns per month derive from portfolio sources — never user-typed",
+        "reading surfaces (card, detail) show no target amount",
+        "negative months signal takes precedence over green progress until resolved"
+      ],
+      "domain_events": [
+        "GoalCreated",
+        "GoalEdited",
+        "GoalArchived",
+        "GoalAchieved"
+      ]
+    },
+    {
+      "name": "Alert",
+      "root": "Alert",
+      "persistence": "notifications",
+      "entities": [],
+      "value_objects": [
+        "Severity"
+      ],
+      "associations": [
+        {
+          "to": "AlertPrefs",
+          "multiplicity": "0..1",
+          "kind": "preference gating"
+        }
+      ],
+      "invariants": [
+        "severity is exactly Danger | Mismatch | Reminder",
+        "feed order: Danger > Mismatch > reminders, ties newest-first",
+        "one action per card: Dismiss on danger, Open on reviewable",
+        "dismiss removes the card and decrements the count"
+      ],
+      "domain_events": [
+        "AlertRaised",
+        "AlertDismissed",
+        "AlertOpened"
+      ]
+    },
+    {
+      "name": "AppPrefs / AlertPrefs",
+      "root": "AppPrefs, AlertPrefs",
+      "persistence": "alert_prefs (shared key-value store; prefs.py accessors)",
+      "entities": [],
+      "value_objects": [],
+      "associations": [],
+      "invariants": [
+        "keys are unique",
+        "hide amounts is presentation-only — stored Money values never change",
+        "domain constraints: no export/CSV, no factory reset, single Nordic Mist Light theme"
+      ],
+      "domain_events": [
+        "BackupConnected",
+        "PrefChanged"
+      ]
+    }
+  ],
+  "domain_constraints": [
+    "Local-first: all writes go to on-device SQLite; UI never accesses tables directly — repository layer only",
+    "No export, CSV, or share surfaces anywhere in the domain",
+    "No factory reset or destructive purge (ZERO DESTRUCTIVE PURGE)",
+    "Single theme: Nordic Mist Light only — no theme variants in any aggregate rendering",
+    "Repository writes are single transactions with rollback on failure; submit-lock prevents double post"
+  ],
+  "persistence_map": [
+    {
+      "table": "bonds",
+      "aggregate": "Bond",
+      "role": "aggregate root"
+    },
+    {
+      "table": "payment_ledger",
+      "aggregate": "Bond",
+      "role": "child entity (FK bond_id, UNIQUE bond_id+month)"
+    },
+    {
+      "table": "bond_master",
+      "aggregate": "Bond",
+      "role": "reference entity keyed by ISIN"
+    },
+    {
+      "table": "financial_goals",
+      "aggregate": "Goal",
+      "role": "aggregate root"
+    },
+    {
+      "table": "notifications",
+      "aggregate": "Alert",
+      "role": "aggregate root"
+    },
+    {
+      "table": "alert_prefs",
+      "aggregate": "AppPrefs/AlertPrefs",
+      "role": "key-value preferences"
+    }
+  ],
+  "notes": [
+    "Requirements-level domain model — concepts and rules only, no software design classes (per Larman: domain model and design model stay separate).",
+    "Watchlist has no table by design; Bond.watch_state carries it (schema migration in src/db.py).",
+    "Goal month rows, linked-bond refs, and target/months are derived at read time — not persisted.",
+    "Search is a read-only context: it indexes Bond, Goal, and BondMaster data without owning writes."
+  ]
+}

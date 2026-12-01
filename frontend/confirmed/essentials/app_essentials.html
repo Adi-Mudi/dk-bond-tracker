@@ -413,12 +413,12 @@
 <header>
   <div class="kicker">DK Bond Tracker · Universal Foundation</div>
   <h1>App Essentials — Visual Guide</h1>
-  <p class="lede">The foundation every page shares. Not watchlist-specific — these apply to Dashboard, Portfolio, Watchlist, Goals, Settings, everything. This page explains the list and goes deep on <b style="color:var(--ink)">Essential 1: State Management</b> with visuals.</p>
+  <p class="lede">The foundation every page shares. Not watchlist-specific — these apply to Dashboard, Portfolio, Watchlist, Goals, Settings, everything. This page explains the list and goes deep on <b style="color:var(--ink)">Essential 1: State Management</b> with visuals. Element contracts live in <a href="#elements" style="color:var(--accent-soft)">Universal Elements</a> (below); registry → <a href="app_components.html" style="color:var(--accent-soft)">app_components</a> · features → <a href="app_features.html" style="color:var(--accent-soft)">app_features</a> · Stitch rules → <a href="stitch_design_md_draft.md" style="color:var(--accent-soft)">DESIGN.md draft</a>.</p>
   <div class="stats">
-    <div class="stat"><b>9</b>groups</div>
-    <div class="stat"><b>30</b>essentials</div>
-    <div class="stat"><b>13</b>already covered</div>
-    <div class="stat"><b>17</b>to build in Flutter</div>
+    <div class="stat"><b>15</b>deep dives</div>
+    <div class="stat"><b>14</b>universal elements</div>
+    <div class="stat"><b>4</b>locked themes (Stitch)</div>
+    <div class="stat"><b>6/6</b>decisions ✓</div>
   </div>
 </header>
 
@@ -458,7 +458,7 @@
       <div class="screen">
         <div class="name">Dashboard</div>
         <div class="bubble"><b>Chart range picked</b> local</div>
-        <div class="bubble"><b>Refresh spinning?</b> local</div>
+        <div class="bubble"><b>Refresh spinning?</b> ← app-wide</div>
         <div class="bubble"><b>reads bond cache</b> ← app-wide</div>
       </div>
     </div>
@@ -542,13 +542,15 @@
     <thead><tr><th>#</th><th>State piece</th><th>Scope</th><th>Held by</th><th>Status</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>Bond / ledger cache (all positions)</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag has">bonds.db exists</span></td></tr>
-      <tr><td>2</td><td>Theme — Midnight Ledger tokens</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag has">designed</span></td></tr>
+      <tr><td>2</td><td>Theme (active of 4 locked: Nordic Mist PRIMARY · Harbor · Warm · Fjord)</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag has">4 locked themes</span></td></tr>
       <tr><td>3</td><td>Privacy mask (hide ₹ default + eye)</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag has">standing rule</span></td></tr>
       <tr><td>4</td><td>Alerts / notifications feed</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag has">alerts.py exists</span></td></tr>
       <tr><td>5</td><td>Sync status (last synced, spinning)</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag build">to build</span></td></tr>
       <tr><td>6</td><td>Current tab / nav state</td><td><span class="pill p">app-wide</span></td><td>Riverpod + go_router</td><td><span class="tag build">to build</span></td></tr>
       <tr><td>7</td><td>User settings (credit day, TDS default, export prefs)</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag build">to build</span></td></tr>
       <tr><td>8</td><td>ISIN fetch session result</td><td><span class="pill p">app-wide</span></td><td>Riverpod</td><td><span class="tag has">4 states designed</span></td></tr>
+      <tr><td>9</td><td>Goals store (local-first: name/dates/amount/saved/status)</td><td><span class="pill p">app-wide</span></td><td>Riverpod + local goals repository</td><td><span class="tag has">designed (local-first)</span></td></tr>
+      <tr><td>10</td><td>Goals ← Portfolio holdings/returns (read view, no duplicate copy)</td><td><span class="pill p">app-wide</span></td><td>Riverpod (reads #1 bond/ledger cache)</td><td><span class="tag has">derived via #1</span></td></tr>
       <tr><td>—</td><td>Dropdown open · field text · chip tap · accordion · switch · scroll</td><td><span class="pill g">local</span></td><td>setState()</td><td><span class="tag has">excluded from plan</span></td></tr>
     </tbody>
   </table>
@@ -557,6 +559,7 @@
 <!-- ============ ESSENTIAL 2 DEEP DIVE ============ -->
 <section>
   <h2 id="e2"><span class="num">2</span> Navigation — how users move between pages</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · R1 HISTORY — CLOSED (FAIL 3 REAL, 2 MINOR, all fixed) · report: .IDE_Plans/audit_reports/essential2_audit_report.html</p>
   <p class="muted">Four parts: the <b style="color:var(--ink)">page map</b> (what connects to what), the <b style="color:var(--ink)">menu pattern</b> (tabs vs drawer), the <b style="color:var(--ink)">behaviour</b> (how pages open + what Back does), and <b style="color:var(--ink)">guards &amp; deep links</b> (special entry rules).</p>
 
   <h3>Visual · The page map — every page and its connections</h3>
@@ -573,6 +576,7 @@
       <div class="pm-tab">
         <div class="t">Portfolio</div>
         <div class="kids">
+          <div class="pm-kid sheet">FAB + → Add Bond sheet</div>
           <div class="pm-kid page">Holdings list → Bond detail</div>
           <div class="pm-kid sheet">matrix cell → Payment sheet</div>
           <div class="pm-kid page">Payout details</div>
@@ -591,8 +595,11 @@
       <div class="pm-tab">
         <div class="t">Goals</div>
         <div class="kids">
-          <div class="pm-kid sheet">FAB + → Goal form</div>
+          <div class="pm-kid page">FAB + → Goal form (full-screen)</div>
           <div class="pm-kid page">goal cards → detail</div>
+          <div class="pm-kid page">GOALS ⇄ FORM tab → list / form</div>
+          <div class="pm-kid sheet">⋮ → Edit / Archive sheet</div>
+          <div class="pm-kid page">linked bond → Bond detail</div>
         </div>
       </div>
       <div class="pm-tab">
@@ -604,6 +611,7 @@
         </div>
       </div>
     </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:8px;text-align:center">top bar edges (every page): bell → Alerts · search icon → Search</div>
     <div class="legend">
       <span><i style="background:rgba(74,222,128,.2);border-color:rgba(74,222,128,.5)"></i>full-screen page</span>
       <span><i style="background:rgba(192,132,252,.2);border-color:rgba(192,132,252,.5)"></i>bottom sheet (task on top of context)</span>
@@ -663,11 +671,11 @@
   <div class="grid3">
     <div class="card">
       <h4 style="color:var(--accent-soft)">Full-screen</h4>
-      <ul><li>Real pages: Bond detail, Settings, Search <span>Back = return to previous page</span></li></ul>
+      <ul><li>Real pages: Bond detail, Settings, Search, Goal form <span>Back = return to previous page</span></li><li>Back on tab root → Dashboard <span>Dashboard root → exit (minimize)</span></li></ul>
     </div>
     <div class="card">
       <h4 style="color:var(--purple)">Bottom sheet</h4>
-      <ul><li>Quick tasks: Payment Edit, Add Bond, action sheet <span>Back = close sheet, KEEP typed entries</span></li></ul>
+      <ul><li>Quick tasks: Payment Edit, Add Bond, action sheet <span>Back = close sheet, KEEP typed entries</span></li><li>Visible exits: X · Cancel · scrim <span>same as Back — never trapped (M8)</span></li></ul>
     </div>
     <div class="card">
       <h4 style="color:var(--red)">Dialog</h4>
@@ -700,10 +708,10 @@
   <table>
     <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>Page map</td><td><span class="pill g">designed</span></td><td>5-column boards + per-page navigation_flow.md</td></tr>
+      <tr><td>Page map</td><td><span class="pill g">designed</span></td><td>locked base designs + per-page navigation_flow.md</td></tr>
       <tr><td>Tab pattern (5 tabs + More)</td><td><span class="pill g">designed</span></td><td>bottom nav in every frame</td></tr>
       <tr><td>Back rules per surface</td><td><span class="pill g">documented</span></td><td>sheet keeps entries · Goals detour returns intact</td></tr>
-      <tr><td>go_router with per-tab stacks</td><td><span class="pill a">build</span></td><td>Flutter — one navigator per tab</td></tr>
+      <tr><td>go_router with per-tab stacks</td><td><span class="pill a">build</span></td><td>Flutter — page list · URL parsing · redirect guards · one navigator per tab</td></tr>
       <tr><td>More menu contents</td><td><span class="pill a">build</span></td><td>Settings/About/Alerts/Search/Export</td></tr>
       <tr><td>Deep-link routes</td><td><span class="pill a">build</span></td><td>notification → page wiring</td></tr>
       <tr><td>Guards (auth, when cloud arrives)</td><td><span class="pill p">slot ready</span></td><td>task-guards already designed</td></tr>
@@ -714,6 +722,7 @@
 <!-- ============ ESSENTIAL 3 DEEP DIVE ============ -->
 <section>
   <h2 id="e3"><span class="num">3</span> Design System — visual language defined once</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · R1 HISTORY — CLOSED (FAIL 3 REAL, 2 MINOR, all fixed) · report: .IDE_Plans/audit_reports/essential3_audit_report.html</p>
   <p class="muted">One source of truth for how the app looks: colours, text styles, spacing, components — defined once, referenced everywhere. This is the structural fix for the original complaint: duplicate components, mismatched colors, broken layouts.</p>
 
   <h3>Visual · Colour tokens (Midnight Ledger — your dark set)</h3>
@@ -721,13 +730,13 @@
     <div class="sw"><div class="color" style="background:#0D1520;color:#8592A1">canvas</div><div class="meta"><b>background</b><span>#0D1520 · app base</span></div></div>
     <div class="sw"><div class="color" style="background:#16212E;color:#8592A1">surface</div><div class="meta"><b>surface</b><span>#16212E · cards/sheets</span></div></div>
     <div class="sw"><div class="color" style="background:#2456E6;color:#fff">primary</div><div class="meta"><b>primary</b><span>#2456E6 · actions</span></div></div>
-    <div class="sw"><div class="color" style="background:#93B4FF;color:#0D1520">on-primary</div><div class="meta"><b>on-primary</b><span>#93B4FF · text on blue</span></div></div>
+    <div class="sw"><div class="color" style="background:#93B4FF;color:#0D1520">on-primary</div><div class="meta"><b>on-primary</b><span>#93B4FF · icons on blue · ⚠2.88:1 lift</span></div></div>
     <div class="sw"><div class="color" style="background:#1C2C40;color:#8592A1">raised</div><div class="meta"><b>surface-raised</b><span>#1C2C40 · nested</span></div></div>
     <div class="sw"><div class="color" style="background:#2A3A4C;color:#E8EEF5">hairline</div><div class="meta"><b>border</b><span>#2A3A4C · outlines</span></div></div>
     <div class="sw"><div class="color" style="background:#F87171;color:#fff">error</div><div class="meta"><b>error</b><span>#F87171 · destructive</span></div></div>
     <div class="sw"><div class="color" style="background:#4ADE80;color:#0D1520">success</div><div class="meta"><b>success</b><span>#4ADE80 · positive</span></div></div>
   </div>
-  <p class="muted" style="font-size:11px;margin-top:8px">Rule: widgets reference <b style="color:var(--ink)">tokens</b>, never raw hex. Change the token → whole app updates. (Light values defined alongside — see mode section.)</p>
+  <p class="muted" style="font-size:11px;margin-top:8px">Rule: widgets reference <b style="color:var(--ink)">tokens</b>, never raw hex. Change the token → whole app updates. (Light values = the light family — see mode section.) <b>Secondary:</b> single-accent by design — no second brand colour; error/success/warning carry semantics. Extended tokens: ink <code>#E8EEF5</code> · muted <code>#8592A1</code> · warning <code>#F59E0B</code> · dim <code>#55606E</code> ⚠ fails 4.5:1, lift before ship · on-primary <code>#93B4FF</code> ⚠2.88:1 on primary — lift before ship (full table in the design-system skill).</p>
 
   <h3>Locked theme set — 4 static palettes (developer-locked 2026-11-27)</h3>
   <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Universal: these are the approved palettes for <b style="color:var(--ink)">app_theme.dart</b> alternate themes. Midnight Ledger = legacy default until migration; only the four below are locked. Static tokens only — no dynamic engines. Live boards: <b style="color:var(--accent-soft)">frontend/confirmed/themes/theme_showcase.html</b> (visual) · <b style="color:var(--accent-soft)">theme_proposals.html</b> (full hex + risks).</div>
@@ -735,7 +744,7 @@
     <thead><tr><th>Theme</th><th>Mode</th><th>Background</th><th>Primary</th><th>Ink</th><th>Character</th></tr></thead>
     <tbody>
       <tr><td><b>✓ Nordic Mist</b></td><td>light · cool stone</td><td><code>#EFF2F5</code></td><td><code>#28595B</code></td><td><code>#18212C</code></td><td>modern airy clarity</td></tr>
-      <tr><td><b>✓ Harbor Navy</b></td><td>dark · maritime</td><td><code>#101824</code></td><td><code>#8AAEDB</code></td><td><code>#DFE6F0</code></td><td>classic finance softened</td></tr>
+      <tr><td><b>✓ Harbor Navy</b></td><td>dark · maritime</td><td><code>#101824</code></td><td><code>#8AAEDB</code></td><td><code>#E7EEF8</code></td><td>classic finance softened</td></tr>
       <tr><td><b>✓ Warm Ledger</b></td><td>light · warm ivory</td><td><code>#F4F0E8</code></td><td><code>#264362</code></td><td><code>#1F2421</code></td><td>paper-ledger daylight</td></tr>
       <tr><td><b>✓ Deep Fjord</b></td><td>dark · spruce-teal</td><td><code>#0F1A1C</code></td><td><code>#75B5B8</code></td><td><code>#DCE7E7</code></td><td>deep-water night calm</td></tr>
     </tbody>
@@ -748,8 +757,9 @@
       <h4 style="color:var(--accent-soft)">The set &amp; sizes</h4>
       <ul>
         <li><b>Material Symbols (line)</b> — the one icon set, everywhere</li>
-        <li>Sizes: <b>13px</b> in-bar controls · <b>11px</b> inline/labels · <b>16px</b> sheet/section icons</li>
-        <li>Style: outline (line) only — no mixed filled/outline</li>
+        <li>Sizes: <b>13px</b> in-bar controls · <b>11px</b> inline/labels · <b>16px</b> sheet/section icons <span>(board-px)</span> · Flutter scale: <b>16dp</b> inline · <b>24dp</b> standard UI · <b>32dp</b> prominent — icon matches adjacent text weight (24sp heading ↔ 24dp icon, not 16dp)</li>
+        <li>Style variants (meaning-locked): outline = default/inactive · fill = selected/active (open tab, toggle on) · slash = unavailable — never interchangeable; boards show outline as the neutral default</li>
+        <li>Format: vector (SVG / native asset) — scales across densities · one named <b>AppIcon</b> component (size · colour · accessibility label props) — every icon routes through it</li>
         <li>Colour: <code>currentColor</code> — icons inherit ink/muted of the active theme (never hardcoded)</li>
       </ul>
     </div>
@@ -763,7 +773,8 @@
       </ul>
     </div>
   </div>
-  <p class="muted" style="font-size:11px;margin-top:8px">Icon specimen lives in the showcase board. <b>Usage table:</b> sync→top bar · bell→top bar · palette/theme→top bar3rd · eye→privacy mask (top bar or settings) · chevron→disclosure (dropdown/accordion) · calendar→date fields · check→selected chips/rows · add/FAB→create flows · inventory→NSDL browse · close→sheets · history/edit/share/delete→overflow sheet · compare→ledger · bookmarks→empty state · warning→alerts/severity. Every icon-button carries a Semantics label (A11y B4 — build).</p>
+  <p class="muted" style="font-size:11px;margin-top:8px">Icon specimen lives in the showcase board. <b>Usage table:</b> sync→top bar · bell→top bar · palette/theme→top bar (3rd) · eye→privacy mask (top bar or settings) · chevron→disclosure (dropdown/accordion) · calendar→date fields · check→selected chips/rows · add/FAB→create flows · inventory→NSDL browse · close→sheets · history/edit/share/delete→overflow sheet · compare→ledger · bookmarks→empty state · warning→alerts/severity. Every icon-button carries a Semantics label describing its ACTION, not appearance (A11y B4 — build) · decorative icons get an empty label (screen readers skip) · icon hit areas stay ≥48×48dp (Essential 7).</p>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">ICONOGRAPHY AUDIT STATUS (E10 — lives here per nav hole): <b style="color:var(--green)">R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · R1 HISTORY — CLOSED (FAIL 3 REAL, 2 MINOR, all fixed) · report: .IDE_Plans/audit_reports/essential10_audit_report.html</p>
 
   <h3>Visual · Typography scale — named styles, not raw numbers</h3>
   <div class="type-scale">
@@ -773,7 +784,7 @@
     <div class="type-row"><span class="spec">Caption / label · 12sp reg</span><span class="demo t-cap">Gross ₹45,750 − TDS ₹4,575 (10%)</span></div>
     <div class="type-row"><span class="spec">Button label · 14sp medium</span><span class="demo t-btn">Confirm &amp; Save</span></div>
   </div>
-  <p class="muted" style="font-size:11px;margin-top:8px">Code uses <b style="color:var(--ink)">AppText.body</b> — never <span style="font-family:monospace">fontSize: 14</span> floating in a widget.</p>
+  <p class="muted" style="font-size:11px;margin-top:8px">One font family: <b style="color:var(--ink)">Inter</b> (Stitch token — body + headline; JetBrains Mono only for ISIN / micro accents). Code uses <b style="color:var(--ink)">AppText.title / AppText.heading / AppText.body / AppText.caption / AppText.button</b> — never <span style="font-family:monospace">fontSize: 14</span> floating in a widget. Design helpers at8–11px fold into <b>AppText.micro</b> (10sp) or lift to12sp — no anonymous sizes.</p>
 
   <h3>Visual · Spacing scale — only these five numbers</h3>
   <div class="diagram">
@@ -784,7 +795,7 @@
       <div class="sp"><div class="bar" style="width:48px;height:48px"></div><div class="lbl">24 dp</div></div>
       <div class="sp"><div class="bar" style="width:64px;height:64px"></div><div class="lbl">32 dp</div></div>
     </div>
-    <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:12px">Gaps pick from this scale only · one radius for cards · one radius for buttons · never a one-off 13dp</div>
+    <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:12px">Gaps pick from this scale only · card radius 12 · button radius 8 (locked base) · never a one-off 13dp · icon sizes (11/13/16) are component tokens, not gaps</div>
   </div>
 
   <h3>Visual · Component styles — defined once, previewed once</h3>
@@ -802,13 +813,14 @@
   <div class="mode2">
     <div class="mode dark">
       <div class="mt">Dark (design-first)</div>
-      <div class="card2"><span class="dot" style="background:#2456E6"></span>Midnight Ledger · your locked set</div>
+      <div class="card2"><span class="dot" style="background:#101824"></span>Dark family: Harbor Navy · Deep Fjord — full dark values</div>
     </div>
     <div class="mode light">
       <div class="mt">Light (paired tokens)</div>
-      <div class="card2"><span class="dot" style="background:#2456E6"></span>Same tokens, light values — Flutter swaps when the phone switches mode</div>
+      <div class="card2"><span class="dot" style="background:#EFF2F5"></span>Light family: Nordic Mist ★ · Warm Ledger — full light values</div>
     </div>
   </div>
+  <p class="muted" style="font-size:11px;margin-top:8px">Mode pairing: Flutter <b style="color:var(--ink)">ThemeMode.system</b> swaps light ↔ dark families when the phone switches mode; the app-bar palette button overrides per user choice. Every token gets a value in BOTH families — semantic colours (error/success/warning) stay constant across themes; surface-raised / on-primary derive from each theme's surface / primary. Full per-theme matrix lives in <b style="color:var(--ink)">app_theme.dart</b> (status: build). Midnight Ledger = legacy dark, no light pair — migrates into the dark family.</p>
 
   <h3>Visual · One-source-of-truth rule</h3>
   <div class="ssot">
@@ -829,18 +841,31 @@
   <table>
     <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>Dark token set (Midnight Ledger)</td><td><span class="pill g">exists</span></td><td>locked in every design board</td></tr>
+      <tr><td>Dark token set (Midnight Ledger)</td><td><span class="pill g">exists</span></td><td>legacy dark — new boards use the4 locked themes</td></tr>
       <tr><td>Type + spacing scales</td><td><span class="pill g">in designs</span></td><td>need naming as TextStyle/scale constants</td></tr>
-      <tr><td>Light-mode token values</td><td><span class="pill a">build</span></td><td>paired values for every token</td></tr>
+      <tr><td>Light-mode token values</td><td><span class="pill a">build</span></td><td> LIGHT family = Nordic/Warm · DARK family = Harbor/Fjord · full matrix in app_theme.dart</td></tr>
       <tr><td>app_theme.dart + component themes</td><td><span class="pill a">build</span></td><td>Flutter — the single source file</td></tr>
       <tr><td>Design tool</td><td><span class="pill b">Stitch</span></td><td>Google Stitch (our Stitch CLI) — design exploration + export toward Flutter/Figma; authority stays app_theme.dart</td></tr>
     </tbody>
   </table>
+
+  <h3 id="themes">Locked theme palettes — 4 (Stitch design systems · tokens read from Stitch 2026-11-27)</h3>
+  <table>
+    <thead><tr><th>Theme</th><th>Mode</th><th>Background</th><th>Surface</th><th>Border</th><th>Ink</th><th>Accent (Primary)</th><th>Stitch system id</th></tr></thead>
+    <tbody>
+      <tr><td><b>Nordic Mist</b> ★ PRIMARY</td><td>LIGHT</td><td>#F8FAFC</td><td>#EFF2F5</td><td>#CFD7E2</td><td>#18212C</td><td>#28595B</td><td class="mono">15691284188091282126</td></tr>
+      <tr><td>Harbor Navy</td><td>DARK</td><td>#101824</td><td>#1F2D42</td><td>#2E405C</td><td>#E7EEF8</td><td>#8AAEDB</td><td class="mono">13809503264236306665</td></tr>
+      <tr><td>Warm Ledger</td><td>LIGHT</td><td>#F4F0E8</td><td>#FBF9F4</td><td>#D8D0C2</td><td>#1F2421</td><td>#264362</td><td class="mono">4866842091132901509</td></tr>
+      <tr><td>Deep Fjord</td><td>DARK</td><td>#0F1A1C</td><td>#162528</td><td>#2D4449</td><td>#DCE7E7</td><td>#75B5B8</td><td class="mono">8829077228986680915</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:11px;margin-top:6px">Stitch tokens: type = Inter (body + headline) · radius = 12px (ROUND_TWELVE, matched to board cards) · colour mode per theme. Same table mirrored in <a href="stitch_design_md_draft.md" style="color:var(--accent-soft)">DESIGN.md draft</a> — paste it into Stitch web → project DESIGN.md.</p>
 </section>
 
 <!-- ============ ESSENTIAL 4 DEEP DIVE ============ -->
 <section>
   <h2 id="e4"><span class="num">4</span> Responsiveness — how the layout adapts to screen size</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · R1 HISTORY — CLOSED (FAIL 3 REAL, 2 MINOR, all fixed) · report: .IDE_Plans/audit_reports/essential4_audit_report.html</p>
   <p class="muted">Same app on phone, small tablet, wide tablet/desktop. Four steps: <b style="color:var(--ink)">plan breakpoints → plan layout per size → let code detect automatically → test every size</b>. Decided once, applied everywhere.</p>
 
   <h3>Step 1 · Plan your breakpoints — the three size classes</h3>
@@ -850,7 +875,7 @@
       <div class="ruler-seg m"><b>Medium</b><span>600–840 dp · Small tablet</span></div>
       <div class="ruler-seg e"><b>Expanded</b><span>&gt; 840 dp · Wide tablet / desktop</span></div>
     </div>
-    <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:10px">First decision: <b style="color:var(--ink)">which sizes does the app support?</b> — declared BEFORE any page is designed · your boards are locked at 412dp = Compact (phone)</div>
+    <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:10px">First decision: <b style="color:var(--ink)">which sizes does the app support?</b> — declared BEFORE any page is designed · your boards are locked at 412dp = Compact (phone) · 412 is a reference viewport, never a hardcoded code width</div>
   </div>
 
   <h3>Step 2 · Plan the layout for each size — write the rules before code</h3>
@@ -861,6 +886,7 @@
         <li><b>Menu:</b> bottom tab bar</li>
         <li><b>Columns:</b> 1</li>
         <li><b>Stacks:</b> stat cards vertical</li>
+        <li><b>Wide tables:</b> h-scroll</li>
         <li><b>Your status:</b> all locked boards = this size</li>
       </ul>
       <div class="mock">
@@ -876,6 +902,7 @@
         <li><b>Menu:</b> side navigation rail</li>
         <li><b>Columns:</b> 2</li>
         <li><b>Side-by-side:</b> form + preview</li>
+        <li><b>Stat cards:</b> row</li>
         <li><b>Your status:</b> not designed yet</li>
       </ul>
       <div class="mock">
@@ -889,6 +916,7 @@
         <li><b>Menu:</b> side navigation rail</li>
         <li><b>Columns:</b> 3</li>
         <li><b>Wide tables:</b> full ledger visible</li>
+        <li><b>Stat cards:</b> row</li>
         <li><b>Your status:</b> not designed yet</li>
       </ul>
       <div class="mock">
@@ -914,19 +942,19 @@
 
   <h3>Step 4 · Test every screen at every declared size</h3>
   <div class="testgrid">
-    <div class="tcell"><b>1 · Browser drag</b>narrow ↔ wide<br>watch Compact → Medium → Expanded<br><span class="ok">✓ your review boards make this easy</span></div>
-    <div class="tcell"><b>2 · Emulators</b>phone frame + tablet frame<br>Flutter device catalogue<br><span class="ok">✓ automated</span></div>
+    <div class="tcell"><b>1 · Browser drag</b>narrow ↔ wide<br>watch Compact → Medium → Expanded<br><span style="font-size:10px;color:var(--muted)">tablet widths activate when un-deferred · MVP = Compact fluidity</span><br><span class="ok">✓ your review boards make this easy</span></div>
+    <div class="tcell"><b>2 · Emulators</b>phone frame (every MVP run) + tablet frame (when un-deferred)<br>Flutter device catalogue<br><span class="ok">✓ automated</span></div>
     <div class="tcell"><b>3 · Real device</b>at least one physical phone<br>final acceptance<br><span class="ok">✓ every release</span></div>
   </div>
   <p class="muted" style="font-size:11px;margin-top:8px">Acceptance rule: <b style="color:var(--ink)">every page and every component works at every size you declared support for.</b></p>
 
-  <h3>Status — the one decision waiting on you</h3>
+  <h3>Status</h3>
   <table>
     <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>Compact (phone) designs</td><td><span class="pill g">done</span></td><td>all boards locked at 412dp</td></tr>
+      <tr><td>Compact (phone) designs</td><td><span class="pill g">done</span></td><td>all boards locked at 412dp (reference viewport)</td></tr>
       <tr><td>Support declaration (phone-only vs +tablet)</td><td><span class="pill g">DECIDED</span></td><td>Compact-only for MVP (locked decisions table) — Medium/Expanded deferred</td></tr>
-      <tr><td>Breakpoint layout table (Step 2)</td><td><span class="pill a">build</span></td><td>write once support is declared</td></tr>
+      <tr><td>Breakpoint layout table (Step 2)</td><td><span class="pill g">written</span></td><td>Compact row live · Medium/Expanded deferred with MVP</td></tr>
       <tr><td>LayoutBuilder auto-switching</td><td><span class="pill a">build</span></td><td>Flutter — one-time instruction to the agent</td></tr>
       <tr><td>Size test matrix</td><td><span class="pill a">build</span></td><td>browser + emulators + one real phone</td></tr>
     </tbody>
@@ -936,15 +964,16 @@
 <!-- ============ ESSENTIAL 5 DEEP DIVE ============ -->
 <section>
   <h2 id="e5"><span class="num">5</span> API Calls — how the app talks to the back end</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 PASS (0 REAL,4 MINOR) → minors fixed → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential5_audit_report.html</p>
   <p class="muted">One client, one URL, one checkpoint for tokens/logging/retry, timeouts everywhere, one offline policy — and raw network code only ever lives in repository classes. Tool: <b style="color:var(--ink)">Dio</b>.</p>
 
   <h3>Visual · Where network code lives — the only legal path</h3>
   <div class="stack-flow">
     <div class="layer"><b>Widget / Page</b><span>never sees a URL or Dio</span></div>
     <div class="layer"><b>ViewModel / State</b><span>asks repository, holds result</span></div>
-    <div class="layer key"><b>Repository (per domain: bonds, users, payments)</b><span>raw JSON → typed objects or meaningful errors</span></div>
+    <div class="layer key"><b>Repository (per domain: bonds, alerts, goals)</b><span>raw JSON → typed objects or meaningful errors</span></div>
     <div class="gate">⇄ INTERCEPTOR GATE ⇄<small>stamps auth token · logging · retry — automatically on every request</small></div>
-    <div class="layer key"><b>Dio instance #1 — base address written ONCE</b><span>https://api…/v1 · connect + receive timeouts set here</span></div>
+    <div class="layer key"><b>Dio instance #1 — base address written ONCE</b><span>https://api…/v1 · connect5s + receive15s timeouts set here</span></div>
     <div class="layer"><b>Server</b><span>validates again — the last guard</span></div>
   </div>
 
@@ -966,17 +995,17 @@
     <div class="card">
       <h4 style="color:var(--amber)">Timeouts — fail fast</h4>
       <ul>
-        <li>Connect timeout + receive timeout <span>set once on the Dio instance</span></li>
+        <li>Connect timeout <b>5s</b> + receive timeout <b>15s</b> <span>set once on the Dio instance (locked #8)</span></li>
         <li>"A spinner that never resolves is a bug, not a loading state" <span>dead network → quick fail → offline UI takes over</span></li>
-        <li>Links to your 4 fetch states <span>Checking must always reach Offline / Not Found</span></li>
+        <li>Links to your 4 fetch states + the Error state in the six-question checklist <span>Checking must always reach Offline / Not Found</span></li>
       </ul>
     </div>
     <div class="card">
       <h4 style="color:var(--accent-soft)">Error &amp; offline policy — decided once</h4>
       <ul>
-        <li>Clear offline message · retry button · <b>never a blank screen</b></li>
+        <li>Clear offline message · retry button · <b>never a blank screen, never raw error</b></li>
         <li>One shared handler, not per-endpoint code <span>your designed offline copy is the spec</span></li>
-        <li>Expired token → interceptor refreshes silently, pending requests retried <span>future slot — local-first today</span></li>
+        <li>Expired token → interceptor refreshes silently, pending requests retried <span>user sees a brief delay — not a forced logout · future slot, local-first today</span></li>
       </ul>
     </div>
   </div>
@@ -986,9 +1015,10 @@
     <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
     <tbody>
       <tr><td>Offline/error copy + 4 fetch states</td><td><span class="pill g">designed</span></td><td>watchlist col01 + error board</td></tr>
-      <tr><td>Dio instance + base addresses + timeouts</td><td><span class="pill a">build</span></td><td>one-time setup</td></tr>
+      <tr><td>Dio instance + base addresses + timeouts</td><td><span class="pill a">build</span></td><td>one-time setup · connect5s · receive15s</td></tr>
+      <tr><td>Shared error/offline handler</td><td><span class="pill a">build</span></td><td>one policy widget — screens request it, never repaint it</td></tr>
       <tr><td>Interceptor (token/log/retry)</td><td><span class="pill a">build</span></td><td>auth = future slot</td></tr>
-      <tr><td>Repository classes (bonds, users, payments)</td><td><span class="pill a">build</span></td><td>mirrors back-end repository layer</td></tr>
+      <tr><td>Repository classes (bonds, alerts, goals)</td><td><span class="pill a">build</span></td><td>mirrors back-end repository layer</td></tr>
       <tr><td>Silent token refresh</td><td><span class="pill p">slot ready</span></td><td>when cloud/auth arrives</td></tr>
     </tbody>
   </table>
@@ -997,6 +1027,7 @@
 <!-- ============ ESSENTIAL 6 DEEP DIVE ============ -->
 <section>
   <h2 id="e6"><span class="num">6</span> Forms — how the app collects user input</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 PASS (0 REAL,2 MINOR) → minors fixed → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential6_audit_report.html</p>
   <p class="muted">Two guards, never one: the <b style="color:var(--green)">form validates for comfort</b>, the <b style="color:var(--purple)">back end validates for trust</b>. Forms = first guard, back end = last guard.</p>
 
   <h3>Visual · The two-guards rule</h3>
@@ -1023,6 +1054,7 @@
       <tr><td>Remove: typed ISIN</td><td>exact match + hold 2s</td><td>on confirm</td></tr>
     </tbody>
   </table>
+  <p class="muted" style="font-size:11px;margin-top:6px">Pattern sample — every form's spec carries its own exhaustive field table (B5 / checklist #3). All four trigger modes covered: while typing · on leaving · on submit · on confirm. Date/text/dropdown fields (Add Bond14 · Goals4) follow the same pattern in their form specs.</p>
 
   <h3>Error messages — state the rule, not the category</h3>
   <div class="grid2">
@@ -1037,6 +1069,7 @@
       <div class="msg-good">red border + icon + text — three signals, not one</div>
     </div>
   </div>
+  <p class="muted" style="font-size:11px;margin-top:6px">Placement: the error sits <b style="color:var(--ink)">below its field</b> · long forms also show a summary on submit — then scroll to the first error.</p>
 
   <h3>Visual · Submit &amp; failure behaviour</h3>
   <div class="diagram">
@@ -1045,7 +1078,7 @@
       <div class="arrow">→</div>
       <div class="flowbox">Button DISABLED + spinner<br><span style="color:var(--muted);font-size:10px">one tap = one action</span></div>
       <div class="arrow">→</div>
-      <div class="flowbox green">Success</div>
+      <div class="flowbox green">Success<span style="display:block;font-size:9px;font-weight:400">specific — "Payment saved"</span></div>
       <span style="color:var(--dim);font-size:12px">or</span>
       <div class="flowbox" style="border-color:var(--red);color:var(--red)">Specific back-end error</div>
     </div>
@@ -1074,7 +1107,7 @@
       <tr><td>Error message style (rule + icon + text)</td><td><span class="pill g">pattern set</span></td><td>dup-ISIN banner is the reference</td></tr>
       <tr><td>Submit lock + loading on payment/move/save</td><td><span class="pill a">build</span></td><td>Flutter — shared SubmitButton widget</td></tr>
       <tr><td>Preserve-on-fail + scroll-to-error</td><td><span class="pill a">build</span></td><td>form framework defaults</td></tr>
-      <tr><td>Draft autosave on exit</td><td><span class="pill a">build</span></td><td>generalizes your Goals-detour rule</td></tr>
+      <tr><td>Draft autosave on exit</td><td><span class="pill a">build</span></td><td>universal mid-form autosave rule</td></tr>
     </tbody>
   </table>
 </section>
@@ -1082,9 +1115,10 @@
 <!-- ============ ESSENTIAL 7 DEEP DIVE ============ -->
 <section>
   <h2 id="e7"><span class="num">7</span> Accessibility — usable by everyone</h2>
-  <p class="muted">Works for screen-reader users, poor eyesight, small-button difficulty. Test on a real device with <b style="color:var(--ink)">TalkBack (Android) / VoiceOver (iPhone)</b>: swipe right = move focus, double-tap = activate.</p>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 PASS (0 REAL,4 MINOR) → minors fixed → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential7_audit_report.html</p>
+  <p class="muted">Works for screen-reader users, poor eyesight, small-button difficulty. Test on a real Android device with <b style="color:var(--ink)">TalkBack</b>: swipe right = move focus, double-tap = activate. Conformance target: <b style="color:var(--ink)">WCAG 2.2 AA</b> (see § Mandatory Bar).</p>
 
-  <h3>Visual · Colour contrast — 4.5:1 body · 3:1 large (18sp+) · disabled exempt</h3>
+  <h3>Visual · Colour contrast — 4.5:1 body · 3:1 large (WCAG ≥24px regular / ≥18.67px bold) · disabled exempt</h3>
   <div class="contrast-row">
     <div class="cpair pass">
       <div class="sample" style="color:#E8EEF5">Primary text on canvas — readable</div>
@@ -1123,10 +1157,11 @@
       <div class="sr-item"><b>DK Bond Tracker</b><span class="said">"DK Bond Tracker, heading"</span></div>
       <div class="sr-item focus"><b>⟳ sync</b><span class="said">"Sync Ledger, button" ← announced</span></div>
       <div class="sr-item"><b>🔔 2</b><span class="said">"Notifications, 2 new, button"</span></div>
+      <div class="sr-item"><b>🎨 theme</b><span class="said">"Change theme, button"</span></div>
       <div class="sr-item"><b>👁 eye</b><span class="said">"Hide amounts, button"</span></div>
       <div class="sr-item"><b>DK</b><span class="said">"Account, button"</span></div>
     </div>
-    <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:10px">Flutter tool: <b style="color:var(--ink)">Semantics</b> widget · a button with only an icon still announces what it does</div>
+    <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:10px">Flutter tool: <b style="color:var(--ink)">Semantics</b> widget · labels on buttons, icons, <b style="color:var(--ink)">and images</b> — an icon-only button still announces what it does</div>
   </div>
 
   <h3>Visual · Text scaling — system font size must not break layout</h3>
@@ -1136,7 +1171,7 @@
       <div class="txt">Gross ₹45,750 − TDS ₹4,575 (10%) · Interest received</div>
     </div>
     <div class="scale-card s130">
-      <div class="cap">130% system scale — text grows, row reflows</div>
+      <div class="cap">200% system scale — text grows, row reflows</div>
       <div class="txt">Gross ₹45,750 − TDS ₹4,575 (10%) · Interest received</div>
     </div>
   </div>
@@ -1159,7 +1194,7 @@
   <div class="testgrid">
     <div class="tcell"><b>TalkBack pass</b>Android real device<br>swipe right · double-tap<br><span class="ok">✓ core flows completable</span></div>
     <div class="tcell"><b>Contrast audit</b>on the tokens<br>4.5:1 body · 3:1 large<br><span class="ok">✓ one check, whole app</span></div>
-    <div class="tcell"><b>Font at 130%</b>every page<br>no overlap / truncate<br><span class="ok">✓ + 48dp targets spot-check</span></div>
+    <div class="tcell"><b>Font at 200%</b>every page<br>no overlap / truncate<br><span class="ok">✓ + 48dp targets spot-check</span></div>
   </div>
 
   <h3>Status</h3>
@@ -1170,7 +1205,7 @@
       <tr><td>Non-color cues (severity = text+color)</td><td><span class="pill g">designed</span></td><td>chips always carry words</td></tr>
       <tr><td>Dim-text contrast token (#55606E)</td><td><span class="pill a">FIX</span></td><td>≈2.4:1 fails — lift to ≥4.5:1 in app_theme.dart</td></tr>
       <tr><td>Semantics labels on icon buttons</td><td><span class="pill a">build</span></td><td>sync, bell, eye, ⋮, FAB, chevrons</td></tr>
-      <tr><td>Text-scale test pass (130%)</td><td><span class="pill a">build</span></td><td>esp. 9–11px helper rows</td></tr>
+      <tr><td>Text-scale test pass (200%)</td><td><span class="pill a">build</span></td><td>esp. 9–11px helper rows</td></tr>
       <tr><td>Keyboard/focus for web boards</td><td><span class="pill a">build</span></td><td>visible rings, Tab order</td></tr>
     </tbody>
   </table>
@@ -1179,6 +1214,7 @@
 <!-- ============ ESSENTIAL 8 DEEP DIVE ============ -->
 <section>
   <h2 id="e8"><span class="num">8</span> Animations &amp; Transitions — how things move in the app</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 FAIL (1 REAL,1 MINOR) → fixes → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential8_audit_report.html</p>
   <p class="muted">Motion decided once, inherited everywhere. Purpose only (guide · feedback · smooth) — no decoration. Careless animation kills frame rate; the rules below prevent that.</p>
 
   <h3>Visual · Page transitions &amp; overlays — the three standards</h3>
@@ -1216,7 +1252,7 @@
     <div class="press-demo">
       <div class="pbtn">Save Payment (rest)</div>
       <div class="pbtn down">Save Payment (pressed)</div>
-      <div style="font-size:11px;color:var(--muted)">scale down ~10% on press + dim to ~62% brightness → return on release · 150ms</div>
+      <div style="font-size:11px;color:var(--muted)">scale down ~10% on press + dim to ~62% opacity → return on release · 150ms</div>
     </div>
     <div style="font-size:11px;color:var(--dim);text-align:center;margin-top:10px">Chips &amp; toggles slide/fade to their new state (TDS switch, remarks chips, payout-type select) — zero animation = flat, dead-feeling app</div>
   </div>
@@ -1240,9 +1276,9 @@
   <div class="numflash">
     <div class="nfc"><div class="v up">9.75% ↑</div><div class="hint">flash green + arrow</div></div>
     <div class="nfc"><div class="v dn">₹41,175 ↓</div><div class="hint">flash red + arrow</div></div>
-    <div class="nfc"><div class="v">₹ 5,41,175</div><div class="hint">or change instantly — your choice, decided once</div></div>
+    <div class="nfc"><div class="v">₹ 5,41,175</div><div class="hint">no change → no flash (locked #2: directional changes flash + arrow)</div></div>
   </div>
-  <p class="muted" style="font-size:11px;margin-top:8px">If colour carries the signal, always pair with arrow ↑↓ or +/− so colourblind users receive it too (same rule as severity chips). Applies when totals re-derive after Save Payment.</p>
+  <p class="muted" style="font-size:11px;margin-top:8px">If colour carries the signal, always pair with arrow ↑↓ or +/− so colourblind users receive it too (same rule as severity chips). Decision locked #2: directional changes flash green↑/red↓ with arrow — the instant-change option is retired. Applies when totals re-derive after Save Payment.</p>
 
   <h3>Rules · reduced motion + performance</h3>
   <div class="grid2">
@@ -1301,6 +1337,7 @@
 <!-- ============ ESSENTIAL 9 DEEP DIVE ============ -->
 <section>
   <h2 id="e9"><span class="num">9</span> Microcopy — the words inside the app</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 FAIL (1 REAL,3 MINOR) → fixes → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential9_audit_report.html</p>
   <p class="muted">Every short text the user reads: labels, errors, empty states, helpers, placeholders. One writing standard, applied everywhere — <b style="color:var(--ink)">inconsistent words confuse users more than inconsistent colours.</b></p>
 
   <h3>Visual · Voice fixed, tone adapts</h3>
@@ -1342,7 +1379,7 @@
 
   <h3>Visual · Buttons — verb + result, 1–4 words (the ladder)</h3>
   <div class="ladder">
-    <div class="lrung best"><span class="rank">best</span><b>"Save Payment (₹ 41,175)"</b><span class="why">verb + result + exact outcome — your current label ✓</span></div>
+    <div class="lrung best"><span class="rank">best</span><b>"Save payment (₹ 41,175)"</b><span class="why">verb + result + exact outcome — sentence case ✓ (rename from Title-Case "Save Payment")</span></div>
     <div class="lrung"><span class="rank">ok</span><b>"Save changes"</b><span class="why">verb + what it affects</span></div>
     <div class="lrung"><span class="rank">weak</span><b>"Save"</b><span class="why">verb, but result unspecified</span></div>
     <div class="lrung worst"><span class="rank">never</span><b>"OK" · "Confirm" · "Yes / No" alone</b><span class="why">"Confirm" → say "Delete account" instead; Yes/No must name the action</span></div>
@@ -1386,10 +1423,11 @@
 
   <h3>Visual · Formatting standard — decide once, document, apply everywhere</h3>
   <table>
-    <thead><tr><th>Kind</th><th>Your standard (de-facto → formalize)</th><th>Example</th></tr></thead>
+    <thead><tr><th>Kind</th><th>Your standard (locked where marked)</th><th>Example</th></tr></thead>
     <tbody>
       <tr><td>Dates</td><td>Day · Month · Year, English month</td><td>18 Dec 2026</td></tr>
       <tr><td>Currency</td><td>₹ · Indian lakh grouping · space after ₹</td><td>₹ 5,41,175</td></tr>
+      <tr><td>Decimal separator</td><td>dot (.) — Indian standard</td><td>9.75% · 1,234.56</td></tr>
       <tr><td>Percentages</td><td>2 decimals + p.a. for rates</td><td>9.75% p.a. · 10%</td></tr>
       <tr><td>Clock</td><td>follow device locale —12h default in India <span class="pill g">DECIDED</span></td><td>locked #3</td></tr>
       <tr><td>Respect region</td><td>follow user language/number settings</td><td>—</td></tr>
@@ -1402,7 +1440,7 @@
     <div class="job"><b>Second person</b>"Your data is safe" — not "My account" / "the user's account"</div>
     <div class="job"><b>Translate-ready</b>no idioms · short sentences · button width fits longer languages</div>
   </div>
-  <p class="muted" style="font-size:11px;margin-top:8px">Inclusive language: no gender assumptions, no culture-specific references. Contractions allowed (don't / we'll) — friendly, still professional.</p>
+  <p class="muted" style="font-size:11px;margin-top:8px">Inclusive language: no gender assumptions, no culture-specific references. Contractions allowed (don't / we'll) — friendly, still professional. Punctuation: periods end error/helper sentences · buttons and labels carry no trailing period · never "!" in errors.</p>
 
   <h3>Status</h3>
   <table>
@@ -1421,6 +1459,7 @@
 <!-- ============ ESSENTIAL 11 DEEP DIVE ============ -->
 <section>
   <h2 id="e11"><span class="num">11</span> Secure Storage — keeping sensitive data locked away</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 FAIL (2 REAL,2 MINOR) → fixes → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential11_audit_report.html</p>
   <p class="muted">Decided once, app-wide: what is sensitive, where it lives, what never gets stored, when it's wiped. The classification is a written rule — not a per-screen judgement call.</p>
 
   <h3>Visual · Part 1 — classify every stored item</h3>
@@ -1436,7 +1475,7 @@
     <div class="cbox harm">
       <h5>⚙ Harmless → ordinary storage</h5>
       <ul>
-        <li>Theme choice <span>Midnight Ledger</span></li>
+        <li>Theme choice <span>active of 4 locked — Nordic Mist ★</span></li>
         <li>Last opened tab</li>
         <li>Display settings <span>hide-amounts toggle, TDS default, credit-day pref</span></li>
       </ul>
@@ -1485,7 +1524,7 @@
     </div>
     <div class="card" style="padding:12px">
       <h4 style="color:var(--accent-soft);font-size:11px">Out of logs</h4>
-      <p style="font-size:11px;margin:0">Sensitive values never in logs, crash reports, or analytics — logs are for debugging, not storing secrets (ties to logging essential)</p>
+      <p style="font-size:11px;margin:0">Sensitive values never in logs, crash reports, or analytics — logs are for debugging, not storing secrets (ties to Essential 12 — shared redaction list)</p>
     </div>
   </div>
 
@@ -1498,7 +1537,9 @@
       <tr><td>Classification doc (which items are sensitive)</td><td><span class="pill a">write when auth/fetch ships</span></td><td>two-box rule above becomes the doc</td></tr>
       <tr><td>Secure vault wiring (Keychain / EncryptedPrefs)</td><td><span class="pill p">slot ready</span></td><td>needed with first auth token or persisted identifier</td></tr>
       <tr><td>App-switcher hide for sensitive screens</td><td><span class="pill a">build</span></td><td>extends the privacy-mask concept</td></tr>
-      <tr><td>Log scrubbing (no values in logs)</td><td><span class="pill a">build</span></td><td>when logging lands</td></tr>
+      <tr><td>Wipe-on-logout / expiry (Part 4)</td><td><span class="pill p">slot ready</span></td><td>rule written — add post-logout vault-empty test when auth exists</td></tr>
+      <tr><td>Sensitive field no-copy / cut / autocomplete (Part 5)</td><td><span class="pill a">build</span></td><td>enforce on PAN-class fields when they exist</td></tr>
+      <tr><td>Log scrubbing (no values in logs)</td><td><span class="pill a">build</span></td><td>when Essential 12 redaction list lands</td></tr>
     </tbody>
   </table>
 </section>
@@ -1506,6 +1547,7 @@
 <!-- ============ ESSENTIAL 12 DEEP DIVE ============ -->
 <section>
   <h2 id="e12"><span class="num">12</span> Crash &amp; Error Reporting — the app's black-box recorder</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 FAIL (1 REAL,2 MINOR) → fixes → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential12_audit_report.html</p>
   <p class="muted">When the app breaks on a user's device, you won't know unless the app tells you. Captures failures automatically, in the background, without disturbing the user — decided once, app-wide.</p>
 
   <h3>Visual · Part 1 — what gets captured</h3>
@@ -1521,7 +1563,7 @@
     <div class="arrow-row" style="margin-top:0">
       <div class="flowbox">App startup</div>
       <div class="arrow">→</div>
-      <div class="flowbox hl">ONE global error handler<br><span style="color:var(--muted);font-size:10px">FlutterError.onError + PlatformDispatcher</span></div>
+      <div class="flowbox hl">ONE global error handler<br><span style="color:var(--muted);font-size:10px">FlutterError.onError + PlatformDispatcher + ErrorWidget.builder</span></div>
       <div class="arrow">→</div>
       <div class="flowbox green">User sees: calm friendly error screen<br><span style="color:var(--muted);font-size:10px">never blank · never raw error</span></div>
       <div class="arrow">+</div>
@@ -1570,8 +1612,10 @@
   <table>
     <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>Friendly error/offline screen copy</td><td><span class="pill g">designed</span></td><td>error board + offline copy = the user-facing half</td></tr>
+      <tr><td>Friendly error/offline screen copy</td><td><span class="pill g">designed</span></td><td>error board + offline copy = network half</td></tr>
+      <tr><td>Generic crash-recovery screen ("Something went wrong — restart/continue")</td><td><span class="pill a">design needed</span></td><td>B7 — distinct from offline copy; design with global handler</td></tr>
       <tr><td>Never-blank / never-raw rule</td><td><span class="pill g">decided</span></td><td>Essential 5 policy, same wording</td></tr>
+      <tr><td>Report context (version / device / OS / nav steps)</td><td><span class="pill g">decided</span></td><td>Part 4 rules written — wire with global handler</td></tr>
       <tr><td>Global handler at startup</td><td><span class="pill a">build</span></td><td>Flutter — one registration, not per-page</td></tr>
       <tr><td>Reporting tool + redaction config</td><td><span class="pill p">slot ready</span></td><td>Crashlytics/Sentry-class when real users exist; redact list from E11</td></tr>
       <tr><td>Severity routing + root-cause grouping</td><td><span class="pill a">build</span></td><td>decide severities when tooling lands</td></tr>
@@ -1583,6 +1627,7 @@
 <!-- ============ ESSENTIAL 13 DEEP DIVE ============ -->
 <section>
   <h2 id="e13"><span class="num">13</span> Gestures — the app-wide gesture map and rules</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 FAIL (3 REAL,2 MINOR) → fixes → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential13_audit_report.html</p>
   <p class="muted">A gesture = a physical move (tap · long-press · swipe · pull · drag). Decided once at app level — every screen follows. Never redefine a standard gesture; if it fights the system, <b style="color:var(--ink)">the system wins</b>. Per-component choices live inside this frame.</p>
 
   <h3>Part 1 · The gesture map</h3>
@@ -1642,7 +1687,7 @@
   <div class="feedback4">
     <div class="fb"><b>Press</b>highlight + scale (locked: 0.90 + dim 62%)</div>
     <div class="fb"><b>Drag</b>item follows the finger</div>
-    <div class="fb"><b>Pull</b>loading indicator appears</div>
+    <div class="fb"><b>Pull</b>loading indicator appears (if pull ever added — #6 keeps refresh button-only today)</div>
     <div class="fb gap"><b>Long-press</b>⚠ progress ring / ripple — NOT yet designed (hold-2s gap)</div>
   </div>
   <p class="muted" style="font-size:11px;margin-top:8px">No feedback = user doesn't know it worked → repeats the gesture → double actions.</p>
@@ -1670,8 +1715,8 @@
       <tr><td>Tap-only core + guarded delete lock</td><td><span class="pill g">compliant</span></td><td>Parts 1/2/4 already satisfied</td></tr>
       <tr><td>Sheet drag handle (discoverability)</td><td><span class="pill g">designed</span></td><td>Part 6 ✓</td></tr>
       <tr><td>Hold-2s progress ring/ripple</td><td><span class="pill a">build</span></td><td>Part 5 gap — Stitch component</td></tr>
-      <tr><td>Pull-to-refresh decision</td><td><span class="pill a">DECIDE</span></td><td>button-only vs +pull (pending your call)</td></tr>
-      <tr><td>Sheet swipe-dismiss rule</td><td><span class="pill a">write</span></td><td>mirror of back rule: keeps entries</td></tr>
+      <tr><td>Pull-to-refresh</td><td><span class="pill g">DECIDED</span></td><td>sync-button only for MVP — no pull gesture (locked #6)</td></tr>
+      <tr><td>Sheet swipe-dismiss rule</td><td><span class="pill g">DECIDED</span></td><td>drag-down dismisses + keeps entries (#9) — Flutter wiring = build</td></tr>
       <tr><td>Gesture-nav device test</td><td><span class="pill a">build</span></td><td>Part 3 — no hardware-back phones</td></tr>
       <tr><td>Tap-equivalent checklist in reviews</td><td><span class="pill a">build</span></td><td>Part 7 enforcement</td></tr>
     </tbody>
@@ -1681,6 +1726,7 @@
 <!-- ============ ESSENTIAL 14 DEEP DIVE ============ -->
 <section>
   <h2 id="e14"><span class="num">14</span> Action Feedback — telling the user what just happened</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">R1 PASS (0 REAL,2 MINOR) → minors fixed → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · report: .IDE_Plans/audit_reports/essential14_audit_report.html</p>
   <p class="muted">After every action the app answers: what happened. Silent success → double-taps and confusion. Message style, weight and timing decided once, same on every screen. Pairs with Motion (the press) and Forms (the lock).</p>
 
   <h3>Part 1 · The weight ladder — lightest that does the job</h3>
@@ -1693,7 +1739,7 @@
     <div class="lrung2 r2">
       <span class="w">Snackbar + Undo</span>
       <span class="what">has a consequence or an undo option</span>
-      <span class="exx">"Entry removed — Undo"</span>
+      <span class="exx">"Alert dismissed — Undo"</span>
     </div>
     <div class="lrung2 r3">
       <span class="w">Dialog</span>
@@ -1910,6 +1956,120 @@
   </table>
 </section>
 
+<!-- ============ UNIVERSAL ELEMENTS ============ -->
+<section>
+  <h2 id="elements"><span class="num">⬡</span> Universal Elements — the shared building blocks (every page)</h2>
+  <p class="muted" style="font-size:11px;border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.06);border-radius:8px;padding:6px 10px;margin-top:6px">AUDIT STATUS: <b style="color:var(--green)">Base Elements R2 PASS (0/0) · Patterns &amp; Governance R1 FAIL (4 REAL,2 MINOR) → fixes → R2 PASS — 0 REAL, 0 MINOR</b> (2026-11-28, AGY) · reports: .IDE_Plans/audit_reports/essential15_baseelements_audit_report.html + essential17_patterns_gov_audit_report.html</p>
+  <p class="muted">Same elements, many pages: defined ONCE here, composed by every page, enforced in Stitch via <b style="color:var(--ink)">DESIGN.md</b> (<a href="stitch_design_md_draft.md" style="color:var(--accent-soft)">draft</a>) and the theme design-systems below. <b style="color:var(--ink)">Visual masters (Stitch-generated · Nordic PRIMARY):</b> <a href="elements_gallery.html" style="color:var(--accent-soft)">elements_gallery.html</a> (E1–E14 specimens) · <a href="components_reuse_map.html" style="color:var(--accent-soft)">components_reuse_map.html</a> (shared vs page-scoped). Inventory/usage matrix lives in <a href="app_components.html" style="color:var(--accent-soft)">app_components.html</a>; feature list in <a href="app_features.html" style="color:var(--accent-soft)">app_features.html</a>.</p>
+
+  <h3>Locked global rules (hard constraints on every generation)</h3>
+  <div class="card" style="margin-bottom:12px">
+    <ul>
+      <li><b>No target amounts on reading surfaces</b> — cards/detail/stats never show ₹20,00,000 or %-of-target; the Target input exists only in Create Form (exclusivity design).</li>
+      <li><b>Progress = months, exactly one signal</b> — on plan: <code>X/Y months ✓</code> (green) · any miss: <code>N months missed</code> (red) — <b>negative wins and stays until resolved</b>.</li>
+      <li><b>Rhythm rows show invested AND returns</b> — <code>✓ ₹35,000 invested · +₹1,820 returns</code>; MISSED months still show returns (motivation).</li>
+      <li><b>Goals have no Remove</b> — menus = Edit goal · Archive goal only; goals end via Achieved or Archived.</li>
+      <li><b>₹ INR only</b> · <b>Compact-only MVP (412dp)</b> · skeleton loading for lists · no asterisks on labels · one label per concept (<i>Save goal · Record check-in · Save draft · Archive goal</i>).</li>
+    </ul>
+  </div>
+
+  <h3>Stitch design systems (attach on every edit with --design-system)</h3>
+  <table style="margin-bottom:12px">
+    <thead><tr><th>Theme</th><th>System id</th><th>Mode</th><th>Accent</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Nordic Mist</td><td class="mono">15691284188091282126</td><td>LIGHT</td><td>#28595B</td><td><b style="color:var(--green)">PRIMARY — implementation base</b></td></tr>
+      <tr><td>Harbor Navy</td><td class="mono">13809503264236306665</td><td>DARK</td><td>#8AAEDB</td><td>variant</td></tr>
+      <tr><td>Warm Ledger</td><td class="mono">4866842091132901509</td><td>LIGHT</td><td>#264362</td><td>variant</td></tr>
+      <tr><td>Deep Fjord</td><td class="mono">8829077228986680915</td><td>DARK</td><td>#75B5B8</td><td>variant</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Element contracts E1–E22 (anatomy · states · labels · scope)</h3>
+  <table>
+    <thead><tr><th>#</th><th>Element</th><th>Anatomy (defined once)</th><th>States</th><th>Scope</th><th>Owner</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>E1</td><td><b>Top App Bar</b></td><td>back (detail) · title · sync/bell/theme/avatar (fixed order)</td><td>default · scrolled · focused</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E2</td><td><b>Bottom Nav</b></td><td>Dashboard · Portfolio · Watchlist · Goals · More</td><td>default · active tab · focused</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E3</td><td><b>GOALS/FORM tabs</b></td><td>buttons "GOALS (n)" / "FORM (n)", sticky top of frames 01–04</td><td>default · either active · focused</td><td>Goals page</td><td>goals-audit</td><td>approved</td></tr>
+      <tr><td>E4</td><td><b>Stat cell / strip</b></td><td>MONTHS (never TARGET) · SAVED · ON TRACK · tabular ₹</td><td>zero · value · skeleton</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E5</td><td><b>Goal card</b></td><td>name · dates · Saved ₹ · <b>months signal (one only)</b> · status pill · Check-in + Details</td><td>on-plan · missed (red) · skeleton · pressed · focused</td><td>Goals page</td><td>goals-audit</td><td>approved</td></tr>
+      <tr><td>E6</td><td><b>Rhythm row</b></td><td>month · invested ₹ · <b>returns +₹</b> · pill (Due Soon/MISSED/done)</td><td>done · missed · due-soon · future</td><td>Goals page</td><td>goals-audit</td><td>approved</td></tr>
+      <tr><td>E7</td><td><b>Check-in form</b></td><td>Amount · Date · Note (optional) · Record check-in + Save draft — inline, local-first</td><td>idle · filled · saving · validation error</td><td>Goals page</td><td>goals-audit</td><td>approved</td></tr>
+      <tr><td>E8</td><td><b>Buttons</b></td><td>primary / secondary / ghost / destructive / link-style · verb label ≤4 words · press −6% / 150ms · size naming sm/md/lg shared across all elements</td><td>enabled · pressed · focused · disabled · loading-lock</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E9</td><td><b>Text input</b></td><td>label above (no asterisk) · helper/error below (icon+text, never colour alone) · height = theme input token (no raw px)</td><td>idle · focused · filled · error · disabled · read-only</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E10</td><td><b>Overflow menu ⋮</b></td><td>page-allowed items only (goals: Edit goal · Archive goal — no Remove ever)</td><td>closed · open · focused</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E11</td><td><b>Banner</b></td><td>icon + headline + body (info / warning)</td><td>info · warning</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E12</td><td><b>Empty state</b></td><td>icon · headline · body · CTA</td><td>empty only (guarded)</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E13</td><td><b>Status pill</b></td><td>Behind / Due Soon / On Track / Completed — colour + TEXT paired</td><td>4 tiers</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E14</td><td><b>Progress rail</b></td><td>thin bar, no numbers/targets on it</td><td>0–100% deterministic</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E15</td><td><b>IconButton</b></td><td>icon only · mandatory screen-reader ACTION label · invisible ≥48dp hit area · split from Button so a11y is unmissable</td><td>default · pressed · focused · disabled</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E16</td><td><b>Checkbox</b></td><td>box + label · single or group</td><td>unchecked · checked · indeterminate · pressed · focused · disabled</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E17</td><td><b>Radio</b></td><td>circle + label · group only</td><td>unselected · selected · pressed · focused · disabled</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E18</td><td><b>Toggle (switch)</b></td><td>track + thumb + label</td><td>on · off · pressed · focused · disabled</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E19</td><td><b>Divider</b></td><td>1dp rule · spacing from E3 scale</td><td>static</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E20</td><td><b>Badge</b></td><td>count/short label chip · colour + text</td><td>default · zero(hidden)</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E21</td><td><b>Tooltip</b></td><td>anchored hint · hover/focus opens</td><td>hidden · shown</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+      <tr><td>E22</td><td><b>Avatar</b></td><td>circle · image or initials</td><td>default</td><td>SHARED</td><td>developer</td><td>approved</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:11px;margin-top:8px"><b>Scope note:</b> E3/E5/E6/E7 are <b>page-scoped Goals composites</b> — registered here for anatomy only, NOT shared-library members (skill include/exclude: ≥2-page reuse required). <b>Disabled = last resort</b> — must meet contrast + show why unavailable. <b>Overflow:</b> every element documents truncate / wrap / scroll for long text, images, translations. <b>Naming:</b> semantic names are contracts — rename only with alias + deprecation period + rationale · <b>NEVER ButtonV2</b>. Each contract ships ≥1 Do/Don't pair (gallery) · owner + status + deprecation path per row · anatomy diagrams label container / label / icon-slot / <b>focus-ring</b>.</p>
+  <p class="muted" style="font-size:11px;margin-top:6px"><b>Theming test:</b> theme switch must not edit component files (tokens only) · <b>tokens ≠ contrast</b> — every element visually checked in all4 locked themes before approved · <b>focus ring</b> never removed without an equivalent, ≥3:1, visible in light + dark · <b>≥8dp between adjacent interactive targets</b> (gallery gap-1/gap-1.5 must lift) · project tap target ≥48dp governs (stricter than44dp).</p>
+  <p class="muted" style="font-size:11px;margin-top:6px">Flow: change a contract HERE → mirror into DESIGN.md draft → regenerate screens with <code>--design-system &lt;id&gt;</code>. New element = added here FIRST, then generated. <b>Audit before adding:</b> screenshot unique elements → cluster → count → canonicalize (reduce before you add) · new atom needs a documented reason + existing-set-cannot-cover + repeats across &gt;1 screen. Page-level components stay in each page's audit; shared-kit inventory stays in app_components.</p>
+
+  <h3>Patterns — recipe index (Essential 17)</h3>
+  <p class="muted" style="font-size:11px;margin-top:4px"><b>Vocabulary:</b> <i>convention</i> = shared expectation (logo links home) · <i>pattern</i> = reusable recipe for a recurring problem (documented context + consequences) · <i>component</i> = built piece with properties/states · <i>template</i> = page-level arrangement · <i>flow</i> = sequence of screens. Mixing these words = arguing about the wrong thing.</p>
+  <p class="muted" style="font-size:11px;margin-top:4px"><b>Pattern = recipe, not component:</b> names which elements/components to combine and how — stays a written recipe until recurrence justifies a higher-level component (promotion threshold = copy-paste maintenance risk + &gt;1 place same requirements → E16). Each pattern documents: when-to-use · a11y requirements · screen-size adaptation · shared layout/content-order/spacing decisions written ONCE. <b>Scenario tests per pattern:</b> zero / few / many items · scroll vs paginate vs continuous load · success/warning/error/info appearances · every breakpoint. <b>≥1 Do/Don't pair per pattern.</b> <b>Words included:</b> buttons state exact outcome · errors name what/why/next · empty states say what belongs + how to add · labels consistent everywhere.</p>
+  <table style="margin-top:8px">
+    <thead><tr><th>Pattern</th><th>Home (recipe today)</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Data table / list with actions</td><td>E16 Scroll &amp; Lists + E14 Progress + overflow E10</td><td>approved</td></tr>
+      <tr><td>Form validation — inline errors + success</td><td>E6 Forms + E9 input + E14 feedback</td><td>approved</td></tr>
+      <tr><td>Empty states</td><td>E12 element + E9 Microcopy words</td><td>approved</td></tr>
+      <tr><td>Loading states</td><td>E15 Loading Patterns</td><td>approved</td></tr>
+      <tr><td>Error recovery flows</td><td>E5 API error kinds + E12 crash friendly screen</td><td>approved</td></tr>
+      <tr><td>Onboarding sequence</td><td>— none yet (local-first MVP)</td><td>experimental</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Governance — decisions behind the rules (Essential 17)</h3>
+  <p class="muted" style="font-size:11px;margin-top:4px"><b>One named owner per area</b> — tokens · elements · components · patterns each have ONE owner (shared ownership = no ownership; findable in five minutes): developer = approver for all areas · curator = this essentials file · goals-audit owns Goals-page contracts. <b>Written proposal for non-trivial changes</b> — what / why / alternatives considered / migration plan; risk-weighted: token tweak = fast path, breaking change never skips full review. <b>One source, no reconciliation</b> — mirrors (DESIGN.md draft, galleries, Storybook/Figma later) reflect #elements, never define it; source/mirror disagree → fix the mirror, never both ways. <b>Status vocabulary (visible on every row):</b> approved (stable, use this) · experimental (trial, may change) · deprecated (do not use, see migration) · removed. <b>Exceptions</b> — one-off outside the system gets a code comment + named owner + removal date; looks deliberate, never accidental drift. <b>Decision Log with rationale</b> — significant library/pattern/token/exception decisions record WHY (not just what) in #decisions below. <b>Drift signs (address root cause):</b> repeated local overrides of one component · duplicate components for one problem · unclear ownership · slow/absent approval · recurring arguments about the same exceptions. <b>Review usage before adding</b> — existing covers it? every addition compounds review/QA/code cost. <b>Documentation honest</b> — docs update in the SAME change step, never a separate task; stale docs worse than none.</p>
+</section>
+
+<!-- ============ MANDATORY BAR ============ -->
+<section>
+  <h2 id="bar"><span class="num">⚠</span> Mandatory Bar — Android-first (Material3 + WCAG2.2 AA · HIG reference only)</h2>
+  <p class="muted">The non-negotiable quality bar for <b style="color:var(--ink)">every screen and every element</b>, swept from Material3 + Android docs + W3C WCAG2.2 AA + industry practice (2026-11-27; Apple HIG = reference principles only, no iOS target). <b style="color:var(--ink)">Conformance target: WCAG 2.2 Level AA</b> (POUR ·55 testable A+AA criteria). Visual demo: <a href="mandatory_bar_visual.html" style="color:var(--accent-soft)">mandatory_bar_visual.html</a>. Rules live HERE; pages and elements consume them.</p>
+  <table>
+    <thead><tr><th>#</th><th>Mandatory rule</th><th>Authority</th><th>Owned by</th></tr></thead>
+    <tbody>
+      <tr><td>M1</td><td>Touch targets ≥ <b>48×48dp</b> (invisible hit area included)</td><td>Material3</td><td>E8/E9 + element DoD</td></tr>
+      <tr><td>M2</td><td>Contrast <b>4.5:1 body ·3:1 large</b> (large = ≥24px regular or ≥18.67px bold) — light AND dark</td><td>WCAG AA</td><td>Essential3 +7</td></tr>
+      <tr><td>M3</td><td>Never colour alone — colour + <b>text</b> (+ icon when it speeds)</td><td>WCAG · HIG ref</td><td>Essential7 +14</td></tr>
+      <tr><td>M4</td><td>Text-scale test at <b>200%</b> — reflow, no clip/overlap (text styles, not fixed px)</td><td>Android / WCAG</td><td>Essential7</td></tr>
+      <tr><td>M5</td><td><b>TalkBack label</b> on every interactive element; test core flows on a real device</td><td>Android a11y</td><td>Essential7 + element DoD</td></tr>
+      <tr><td>M6</td><td>Operable by keyboard/focus (web boards) and by TalkBack swipe/double-tap</td><td>WCAG</td><td>Essential7</td></tr>
+      <tr><td>M7</td><td><b>Safe-area insets</b> — content never under status bar or gesture bar (edge-to-edge)</td><td>Android</td><td>Essential4 + app shell</td></tr>
+      <tr><td>M8</td><td>Every sheet/dialog has <b>≥1 visible exit</b> (X / Cancel / scrim) and system back works — never trapped</td><td>Material · HIG ref</td><td>Essential2 + overlays</td></tr>
+      <tr><td>M9</td><td>Semantic colour tokens, dark-aware — system-adapting values over hardcodes</td><td>Material3</td><td>Essential3</td></tr>
+      <tr><td>M10</td><td><b>Reduce Motion</b> (OS "Remove animations") → swap motion for fades/state changes</td><td>WCAG · Android</td><td>Essential8</td></tr>
+      <tr><td>M11</td><td><b>WCAG 2.2 AA = our conformance target</b> (POUR: Perceivable · Operable · Understandable · Robust)</td><td>W3C</td><td>this bar</td></tr>
+      <tr><td>M12</td><td><b>Failure matrix</b> — all twelve end in a recoverable state, never blank (list below)</td><td>industry</td><td>Essential5/6/12/15</td></tr>
+      <tr><td>M13</td><td><b>Real-device testing</b> — physical phone, realistic content (desktop preview ≠ phone)</td><td>industry · NN/g</td><td>Essential4/7 ✓ exists</td></tr>
+      <tr><td>M14</td><td><b>Platform idiom</b> — Android = Material patterns; never ship web/desktop habits</td><td>industry</td><td>this bar</td></tr>
+      <tr><td>M15</td><td><b>Thumb zone</b> — primary actions in the lower/reachable arc; top corners = secondary only</td><td>industry</td><td>Essential2</td></tr>
+      <tr><td>M16</td><td><b>A11y in the Definition of Done</b> — no element/screen is "done" until a11y checks pass</td><td>industry (Carbon/UXPin)</td><td>elements skill ✓</td></tr>
+      <tr><td>M17</td><td><b>Material Symbols</b> only; meaningful icons get labels, decorative icons hidden from TalkBack</td><td>Material3</td><td>Essential3 ✓ set exists</td></tr>
+      <tr><td>M18</td><td><b>Review-grade flows</b> — every flow completes with TalkBack on; no trapped modal; no fixed-size text</td><td>Android quality gates</td><td>page checklists</td></tr>
+    </tbody>
+  </table>
+
+  <h3>M12 · Failure matrix (design these BEFORE building — each ends recoverable, never blank)</h3>
+  <p class="muted" style="font-size:12px">offline → saved view + retry · loading → skeleton (never whole-page spinner) · duplicate tap → button locked + spinner · expired token → silent refresh + retry · timeout → fail fast + retry · server error → plain message + retry · stale cache → show age + refresh · process restart → state restored · partial failure → show what worked, retry what failed · import conflict → show both, user picks · validation error → field-level, entries preserved · crash → friendly error screen + report.</p>
+
+  <h3>Scan result (2026-11-27, all10 pages vs this bar)</h3>
+  <p class="muted" style="font-size:12px">Bar evidence per page: watchlist strongest (TalkBack/dismiss/failure) · dashboard/portfolio/app_frame partial · goals thin · <b style="color:var(--amber)">settings, search, alerts = ZERO bar evidence</b> (never checked) · NO page documents200% or Reduce Motion. → Page-fix queue after this foundation lock; pages are fixed ONE AT A TIME (Q11), goals first.</p>
+</section>
+
 <!-- ============ LOCKED DECISIONS ============ -->
 <section>
   <h2 id="decisions"><span class="num">✓</span> Locked decisions —6 pending items resolved (2026-11-27)</h2>
@@ -1938,7 +2098,7 @@
     <div class="gcard">
       <h4>Foundation (4)</h4>
       <ol>
-        <li><b><a href="#e1" style="color:var(--accent-soft)">1 State Management</a></b> — local vs app-wide · Riverpod locked ·8-piece inventory</li>
+        <li><b><a href="#e1" style="color:var(--accent-soft)">1 State Management</a></b> — local vs app-wide · Riverpod locked ·10-piece inventory</li>
         <li><b><a href="#e2" style="color:var(--accent-soft)">2 Navigation</a></b> — page map · tabs/More · back rules · deep links</li>
         <li><b><a href="#e3" style="color:var(--accent-soft)">3 Design System</a></b> — tokens · type/spacing · <b>4 locked themes</b> · icon rules</li>
         <li><b><a href="#e4" style="color:var(--accent-soft)">4 Responsiveness</a></b> — size classes · <b>Compact-only MVP decided</b> · scroll-fix history</li>
@@ -1969,9 +2129,10 @@
       <h4>Companion documents</h4>
       <ol>
         <li><b>Locked decisions</b> —6/6 resolved <a href="#decisions" style="color:var(--green)">✓ table</a></li>
-        <li><b>Component audit</b> —40 types AGY-verified · <span style="color:var(--amber)">16 ⚠ = build fix list</span> → component_audit.html</li>
-        <li><b>Themes</b> —4 locked (01/03/04/07) → theme_proposals.html · theme_showcase.html</li>
-        <li><b>Watchlist</b> — features · psrs (DB projection ON HOLD) · seven-questions</li>
+        <li><b>Element contracts</b> — <a href="#elements" style="color:var(--accent-soft)">Universal Elements E1–E14</a> + locked rules + Stitch system ids</li>
+        <li><b>Component audit</b> —40 types AGY-verified · <span style="color:var(--amber)">16 ⚠ = build fix list</span> → <a href="component_audit.html" style="color:var(--accent-soft)">component_audit.html</a></li>
+        <li><b>Themes</b> —4 locked (01/03/04/07) — see themes/ via frontend/confirmed/INDEX.json</li>
+        <li><b>Watchlist</b> and other page docs → see frontend/confirmed/INDEX.json (no downward links from foundation)</li>
       </ol>
     </div>
   </div>
@@ -1999,6 +2160,8 @@
   <a href="#e14">14 · Feedback</a>
   <a href="#e15">15 · Loading</a>
   <a href="#e16">16 · Scroll</a>
+  <a href="#elements">Elements</a>
+  <a href="#bar">Bar</a>
   <a href="#all">Index</a>
   <a href="#" class="top">↑ Top</a>
 </nav>

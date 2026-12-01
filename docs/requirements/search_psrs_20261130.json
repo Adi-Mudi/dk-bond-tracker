@@ -1,0 +1,620 @@
+{
+ "id": "search_psrs_20261130",
+ "kind": "psrs",
+ "title": "Search page — requirements & RTM (feature inventory v1, from locked 3-frame redesign)",
+ "version": "v1.0",
+ "status": "superseded",
+ "project": "dk-bond-tracker",
+ "source_design": "frontend/confirmed/search/search_all_sections.html (RELOCKED 2026-11-30, md5 2cadba7e0a525bf3378bf39bedd5a1b2, stitch 1609c0459ffc496c9f089885d08206cb)",
+ "source_view": "3 frames: 01 First Open / Scope & Zero State · 02 Results / Grouped Entities · 03 No Result & ISIN Direct",
+ "derived_from": "Research (Apple HIG search fields — clear X/Cancel/scope bar; Algolia/Baymard empty-query surface + never dead-end zero-result; Setproduct recents) + kept locked 11-25 behaviors (empty-first, grouped multi-entity, masked amounts, ISIN quick + register, Discovery Capabilities) + layout bug fix (scope pills stacked below field); feature inventory FEAT-186..204; component inventory section 8 (Q1-Q9 + 11 shared); RTM = test_bindings computed trace",
+ "phase_legend": {
+  "MVP": "in first build",
+  "v1.1": "later",
+  "split": "part MVP part later"
+ },
+ "totals": {
+  "features": 19,
+  "MVP": 19,
+  "v1.1": 0,
+  "split_rows_counted_in_MVP": 0,
+  "dropped": 0,
+  "acceptance_criteria": 21,
+  "test_cases": 19,
+  "bindings": 19
+ },
+ "requirements": [
+  {
+   "id": "SE-A1",
+   "text": "The search screen top bar SHALL show brand, hide-amounts eye (next to sync), sync, bell with badge, and avatar.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any search screen",
+     "when": "it renders",
+     "then": "action cluster: eye-off → sync → bell with badge → avatar DK; exactly one eye button"
+    }
+   ]
+  },
+  {
+   "id": "SE-A2",
+   "text": "Search SHALL mount in the dynamic content viewport preserving global app-bar invariance; bottom nav visible with More active.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any search screen",
+     "when": "it renders",
+     "then": "standard brand top bar unchanged (app-bar invariance note present); bottom nav Dashboard/Portfolio/Watchlist/Goals/More with More active; FAB hidden"
+    }
+   ]
+  },
+  {
+   "id": "SE-F1",
+   "text": "The search field SHALL include magnifier icon, query input, clear (X) control, and a Cancel button (Apple HIG).",
+   "category": "field",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any search screen",
+     "when": "the field renders",
+     "then": "field shows magnifier + query (or placeholder Search bonds, ISIN, goals…) + clear X; Cancel sits to the right of the field"
+    },
+    {
+     "given": "the user taps clear",
+     "when": "query is cleared",
+     "then": "input empties; scope pills and zero-state remain; Cancel exits search mode"
+    }
+   ]
+  },
+  {
+   "id": "SE-F2",
+   "text": "Scope pills SHALL filter results by entity with live counts: All, Portfolio, Watchlist, Goals — All active by default; changing scope keeps the query and updates counts.",
+   "category": "field",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any search screen",
+     "when": "pills render",
+     "then": "four pills render fully visible below the field (no clipping/overlap): All always shows its count (e.g. All (0) / All (4)); Portfolio / Watchlist / Goals show (n) counts when they have matches, and render without a count when zero — All is active by default"
+    },
+    {
+     "given": "the user switches scope",
+     "when": "a non-All pill is tapped",
+     "then": "query text stays; counts and results update to that entity"
+    }
+   ]
+  },
+  {
+   "id": "SE-E1",
+   "text": "First open SHALL show a calm zero state: No recent searches + helper describing what to query.",
+   "category": "first_open",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the user opens search with no history",
+     "when": "the screen renders",
+     "then": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-digit ISIN codes (e.g. INE306N...), or mapped financial milestones"
+    }
+   ]
+  },
+  {
+   "id": "SE-E2",
+   "text": "First open SHALL list Discovery Capabilities: 12-digit ISIN lookup, Depository Covenants, Financial Goals with subtitles.",
+   "category": "first_open",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the user opens search",
+     "when": "capabilities render",
+     "then": "three rows: 12# 12-digit ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools"
+    }
+   ]
+  },
+  {
+   "id": "SE-R1",
+   "text": "Results SHALL show a match status line with total count and INDEXED chip.",
+   "category": "results",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "a query matches items",
+     "when": "results render",
+     "then": "status line reads N matches found across active ledger & watch with INDEXED chip"
+    }
+   ]
+  },
+  {
+   "id": "SE-R2",
+   "text": "Results SHALL be grouped by entity with section headers and counts: Portfolio Holdings, Watchlist Candidates, Linked Financial Goals.",
+   "category": "results",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the query Tata matches 4 items",
+     "when": "results render",
+     "then": "sections appear in order: PORTFOLIO HOLDINGS (2) DIRECT DEMAT, WATCHLIST CANDIDATES (1) MONITORED, LINKED FINANCIAL GOALS (1) ALLOCATION"
+    }
+   ]
+  },
+  {
+   "id": "SE-R3",
+   "text": "Portfolio result cards SHALL show name, mono ISIN, rating chip, status pill, payout/line detail, and masked amount.",
+   "category": "results",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Portfolio section renders",
+     "when": "cards appear",
+     "then": "each card: company name, INE mono id, rating chip (AAA CRISIL / AAA ICRA), On-going pill, payout or line detail (Payout: 18 Jan 2027 / Green Infra · 8.40%), masked amount ₹ •••• with bracketed principal"
+    }
+   ]
+  },
+  {
+   "id": "SE-R4",
+   "text": "Watchlist candidate cards SHALL show name, mono ISIN, yield chip, Watchlist pill, broker line, and View Covenants link.",
+   "category": "results",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Watchlist section renders",
+     "when": "card appears",
+     "then": "Tata Motors Finance Limited · INE601U07238 · 9.60% p.a. chip · Watchlist pill · Broker: Grip / Zerodha · View Covenants → link"
+    }
+   ]
+  },
+  {
+   "id": "SE-R5",
+   "text": "Linked goal cards SHALL show goal name, target line, progress percent, and masked mapped yield.",
+   "category": "results",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Linked Goals section renders",
+     "when": "card appears",
+     "then": "Child Higher Education Fund · Target: Oct 2028 · 2 Linked Tata Bonds · 57.5% progress · Mapped Yield ₹ •••• / 20,00,000"
+    }
+   ]
+  },
+  {
+   "id": "SE-R6",
+   "text": "Amounts SHALL be masked by default per the privacy toggle (₹ ••••) with a visible footer explaining it.",
+   "category": "results",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "privacy toggle is on (default)",
+     "when": "results render",
+     "then": "all money values show masked dots; footer reads Amounts masked by default per privacy toggle (••••)"
+    }
+   ]
+  },
+  {
+   "id": "SE-N1",
+   "text": "When the query is an exact 12-digit ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
+   "category": "no_result",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the user queries INE641A07137",
+     "when": "detection runs",
+     "then": "badges Exact ISIN Detected (green) and DIRECT FETCH READY appear above the result card"
+    }
+   ]
+  },
+  {
+   "id": "SE-N2",
+   "text": "The ISIN result card SHALL show name, ISIN · coupon line, and rating pill.",
+   "category": "no_result",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "exact ISIN detected",
+     "when": "card renders",
+     "then": "Piramal Capital & Housing Fin · INE641A07137 · 10.25% Monthly NCD · AA CARE pill"
+    }
+   ]
+  },
+  {
+   "id": "SE-N3",
+   "text": "The ISIN result SHALL offer a primary action: Fetch from Depository & Add to Watchlist.",
+   "category": "no_result",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "exact ISIN detected",
+     "when": "actions render",
+     "then": "full-width primary accent button Fetch from Depository & Add to Watchlist → is present and tappable"
+    }
+   ]
+  },
+  {
+   "id": "SE-N4",
+   "text": "Zero local matches SHALL show a recovery block: headline, helper stating the query, and Register New ISIN action — never a dead end (research rule).",
+   "category": "no_result",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "no local bond/goal matches",
+     "when": "recovery renders",
+     "then": "search_off icon, headline No matches found in active ledger, helper We couldn't find an existing bond or goal matching this query in your local storage, outline action + Register New ISIN to Watchlist"
+    }
+   ]
+  },
+  {
+   "id": "SE-N5",
+   "text": "The no-result screen SHALL show a local-index info callout describing what search indexes.",
+   "category": "no_result",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the no-result screen renders",
+     "when": "callout appears",
+     "then": "info line: Search indexes local IndexedDB ledger, NSDL master database, and goal allocation pipelines simultaneously"
+    }
+   ]
+  },
+  {
+   "id": "SE-X1",
+   "text": "Search SHALL use Nordic Mist Light only — no theme/appearance picker (Q12).",
+   "category": "cross_cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any search screen",
+     "when": "it renders",
+     "then": "palette #EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B; zero theme options"
+    }
+   ]
+  },
+  {
+   "id": "SE-X2",
+   "text": "Search SHALL NOT offer factory reset / destructive purge (developer ruling).",
+   "category": "cross_cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the design is scanned",
+     "when": "destructive controls are searched",
+     "then": "no factory reset / clear-all exists; footer badge reads ZERO DESTRUCTIVE PURGE"
+    }
+   ]
+  }
+ ],
+ "prd_items": [
+  {
+   "id": "PRD-SE-1",
+   "text": "Design-only search upgrade: one field across Portfolio/Watchlist/Goals with scope pills, calm first-open state with capabilities, grouped masked results, and exact-ISIN recovery with fetch/register actions — preserving search.py backend behavior."
+  },
+  {
+   "id": "PRD-SE-2",
+   "text": "Research-backed search UX: clear + Cancel on field, never dead-end zero results, query visible with nearest match + one action, privacy masking default, Nordic Mist only."
+  }
+ ],
+ "requirements_note": "Design requirements only — WHAT the locked design shows; search.py / IndexedDB / NSDL index behavior unchanged.",
+ "test_cases": [
+  {
+   "id": "TC-SE-A1",
+   "title": "SE-A1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "action cluster: eye-off → sync → bell with badge → avatar DK; exactly one eye button",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-A2",
+   "title": "SE-A2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "standard brand top bar unchanged (app-bar invariance note present); bottom nav Dashboard/Portfolio/Watchlist/Goals/More with More active; FAB hidden",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-F1",
+   "title": "SE-F1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-F1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "field shows magnifier + query (or placeholder Search bonds, ISIN, goals…) + clear X; Cancel sits to the right of the field | THEN: input empties; scope pills and zero-state remain; Cancel exits search mode",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-F2",
+   "title": "SE-F2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-F2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "four pills render fully visible below the field (no clipping/overlap): All always shows its count (e.g. All (0) / All (4)); Portfolio / Watchlist / Goals show (n) counts when they have matches, and render without a count when zero — All is active by default | THEN: query text stays; counts and results update to that entity",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-E1",
+   "title": "SE-E1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-digit ISIN codes (e.g. INE306N...), or mapped financial milestones",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-E2",
+   "title": "SE-E2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-E2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "three rows: 12# 12-digit ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-R1",
+   "title": "SE-R1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-R1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "status line reads N matches found across active ledger & watch with INDEXED chip",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-R2",
+   "title": "SE-R2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-R2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "sections appear in order: PORTFOLIO HOLDINGS (2) DIRECT DEMAT, WATCHLIST CANDIDATES (1) MONITORED, LINKED FINANCIAL GOALS (1) ALLOCATION",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-R3",
+   "title": "SE-R3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-R3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "each card: company name, INE mono id, rating chip (AAA CRISIL / AAA ICRA), On-going pill, payout or line detail (Payout: 18 Jan 2027 / Green Infra · 8.40%), masked amount ₹ •••• with bracketed principal",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-R4",
+   "title": "SE-R4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-R4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Tata Motors Finance Limited · INE601U07238 · 9.60% p.a. chip · Watchlist pill · Broker: Grip / Zerodha · View Covenants → link",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-R5",
+   "title": "SE-R5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-R5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Child Higher Education Fund · Target: Oct 2028 · 2 Linked Tata Bonds · 57.5% progress · Mapped Yield ₹ •••• / 20,00,000",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-R6",
+   "title": "SE-R6 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-R6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "all money values show masked dots; footer reads Amounts masked by default per privacy toggle (••••)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-N1",
+   "title": "SE-N1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-N1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "badges Exact ISIN Detected (green) and DIRECT FETCH READY appear above the result card",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-N2",
+   "title": "SE-N2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-N2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Piramal Capital & Housing Fin · INE641A07137 · 10.25% Monthly NCD · AA CARE pill",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-N3",
+   "title": "SE-N3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-N3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "full-width primary accent button Fetch from Depository & Add to Watchlist → is present and tappable",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-N4",
+   "title": "SE-N4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-N4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "search_off icon, headline No matches found in active ledger, helper We couldn't find an existing bond or goal matching this query in your local storage, outline action + Register New ISIN to Watchlist",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-N5",
+   "title": "SE-N5 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-N5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "info line: Search indexes local IndexedDB ledger, NSDL master database, and goal allocation pipelines simultaneously",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-X1",
+   "title": "SE-X1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "palette #EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B; zero theme options",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-SE-X2",
+   "title": "SE-X2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by SE-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no factory reset / clear-all exists; footer badge reads ZERO DESTRUCTIVE PURGE",
+   "level": "LOCAL",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "SE-A1",
+   "test_case_id": "TC-SE-A1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-A2",
+   "test_case_id": "TC-SE-A2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-F1",
+   "test_case_id": "TC-SE-F1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-F2",
+   "test_case_id": "TC-SE-F2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-E1",
+   "test_case_id": "TC-SE-E1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-E2",
+   "test_case_id": "TC-SE-E2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-R1",
+   "test_case_id": "TC-SE-R1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-R2",
+   "test_case_id": "TC-SE-R2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-R3",
+   "test_case_id": "TC-SE-R3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-R4",
+   "test_case_id": "TC-SE-R4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-R5",
+   "test_case_id": "TC-SE-R5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-R6",
+   "test_case_id": "TC-SE-R6",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-N1",
+   "test_case_id": "TC-SE-N1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-N2",
+   "test_case_id": "TC-SE-N2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-N3",
+   "test_case_id": "TC-SE-N3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-N4",
+   "test_case_id": "TC-SE-N4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-N5",
+   "test_case_id": "TC-SE-N5",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-X1",
+   "test_case_id": "TC-SE-X1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "SE-X2",
+   "test_case_id": "TC-SE-X2",
+   "covers": "full"
+  }
+ ],
+ "carry_over": [],
+ "changelog": [
+  {
+   "date": "2026-11-30",
+   "note": "v1.0 born from search RELOCK (developer 'import all'); 19 requirements (SE-A1..SE-X2), 21 AC rows, 19 uat tests (expecteds merged from birth), 19 bindings; Apple HIG field controls + layout bug fix folded in"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "v1.1 AGY R1 fixes: F-SE-01 E11 Banner added to CI §8 (dangling id resolved); F-SE-02 E14 Progress Rail on CI + FEAT-196; F-SE-03 E15 bell + E20 INDEXED/ISIN badges noted; F-SE-04 SE-F2 AC clarified (counts on non-All pills only when matches exist); shared 9->11, total 20; TC expecteds regenerated"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "SUPERSEDED by global PRD consolidation (developer Q3/Q4); content preserved verbatim in global doc; this file kept for git history only"
+  }
+ ],
+ "superseded_by": "docs/requirements/dk_bond_tracker_global_prd_20261130.json"
+}

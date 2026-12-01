@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Feature Inventory (CP1)</title>
+<style>
+  :root { --canvas:#EFF2F5; --surface:#FFFFFF; --raised:#E4E9EF; --hairline:#CFD7E2; --ink:#18212C; --muted:#525F70; --dim:#8A96A6; --accent:#28595B; --accent-soft:#1D4345; --green:#28614E; --amber:#8C5409; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--canvas); color:var(--ink); font-family:'JetBrains Mono','SF Mono',ui-monospace,monospace; line-height:1.55; padding:40px 20px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  header { border-bottom:1px solid var(--hairline); padding-bottom:18px; margin-bottom:20px; }
+  .kicker { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent-soft); }
+  h1 { font-size:24px; font-weight:700; margin:6px 0 8px; }
+  .lede { font-size:13px; color:var(--muted); max-width:940px; }
+  .lede a { color:var(--accent-soft); }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .stat { background:var(--surface); border:1px solid var(--hairline); border-radius:8px; padding:7px 13px; font-size:11px; color:var(--muted); }
+  .stat b { color:var(--ink); font-size:14px; display:block; }
+  section { background:var(--surface); border:1px solid var(--hairline); border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-soft); margin-bottom:10px; display:flex; gap:8px; align-items:center; }
+  h2 .count { background:var(--accent); color:#fff; border-radius:999px; font-size:10px; padding:2px 8px; letter-spacing:0; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-size:9px; text-transform:uppercase; letter-spacing:.07em; color:var(--dim); padding:6px 8px; border-bottom:1px solid var(--hairline); }
+  td { padding:7px 8px; border-bottom:1px dashed rgba(207,215,226,.6); vertical-align:top; color:var(--ink); }
+  td:first-child { color:var(--accent-soft); font-weight:700; white-space:nowrap; width:58px; }
+  ol { list-style:none; }
+  li { padding:7px 0; font-size:12.5px; border-bottom:1px dashed rgba(207,215,226,.6); color:var(--ink); }
+  li:last-child { border-bottom:none; }
+  li b { color:var(--accent-soft); }
+  li .comps { display:block; color:var(--muted); font-size:11px; margin-top:3px; font-weight:400; }
+  li .comps::before { content:"▸ "; color:var(--dim); }
+  .note { font-size:11.5px; color:var(--dim); margin-top:8px; }
+  footer { margin-top:22px; padding-top:12px; border-top:1px solid var(--hairline); font-size:11px; color:var(--dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">DK Bond Tracker · Portfolio · CP1 Feature Inventory</div>
+  <h1>Portfolio — Feature Inventory</h1>
+  <p class="lede">Every feature on the Portfolio page: stable ID, one-sentence user→outcome, hidden states, dependencies. Sources: locked <a href="portfolio_all_sections.html">all-sections design</a> (md5 3383dd3c…) + holdings/payout mobiles + <a href="../../../docs/requirements/portfolio_psrs_20261129.json">portfolio PSRS</a> (36 requirements, AGY PASS). Global IDs: FEAT-084…FEAT-119 in <a href="../../../docs/planning/feature-inventory.md">planning FI</a>.</p>
+  <div class="stats">
+    <div class="stat"><b>36</b>features</div>
+    <div class="stat"><b>6</b>groups (A/H/P/D/E/X)</div>
+    <div class="stat"><b>36</b>PSRS-linked</div>
+    <div class="stat"><b>LOCKED</b>design 2026-11-29</div>
+  </div>
+</header>
+
+<section>
+  <h2>1 · Overall feature list <span class="count">36</span></h2>
+  <div class="note">IDs PF-* are the page-local ids (same ids as the PSRS requirements). FEAT-084…119 are the global ids in the planning Feature Inventory. Phase = release target (all MVP per locked design).</div>
+  <table>
+    <thead><tr><th>ID</th><th>Feature</th><th>User does → outcome</th><th>Hidden states</th><th>Deps</th><th>Phase</th></tr></thead>
+    <tbody>
+      <tr><td>PF-A1</td><td><b>Top app bar</b></td><td>User sees brand, sync, bell with badge and avatar on every portfolio screen → taps open shell actions.</td><td>loading: sync spins; empty: badge hidden</td><td>shell</td><td>MVP</td></tr>
+      <tr><td>PF-A2</td><td><b>HOLDINGS | PAYOUT DETAILS tabs</b></td><td>User taps a tab → the pane switches with live counts (Holdings 14).</td><td>loading: count skeletons</td><td>shell</td><td>MVP</td></tr>
+      <tr><td>PF-A3</td><td><b>Bottom nav + FAB + board scroll buttons</b></td><td>User navigates pages or taps TOP/BOTTOM → jumps to board ends; FAB available on list.</td><td>empty: TOP hidden on short lists</td><td>shell</td><td>MVP</td></tr>
+      <tr><td>PF-A4</td><td><b>Manual sync</b></td><td>User taps sync → icon spins until refresh completes or errors; cooldown shows a wait message.</td><td>error: strip + retry</td><td>shell</td><td>MVP</td></tr>
+      <tr><td>PF-H1</td><td><b>Filter chips + Showing caption</b></td><td>User taps All Holdings / Active Accruing / Maturing-Redeemed → card list and "Showing X of 14" update.</td><td>empty: filtered set empty → empty state</td><td>shell A2</td><td>MVP</td></tr>
+      <tr><td>PF-H2</td><td><b>Holding card anatomy</b></td><td>User reads a card → name, rating pill, ISIN·series, INVESTED amount and payout block are visible.</td><td>loading: skeleton; error: strip above</td><td>H1</td><td>MVP</td></tr>
+      <tr><td>PF-H3</td><td><b>Payout-block label logic</b></td><td>User reads the payout block → NEXT PAYOUT for On-going/Maturing, MISSED PAYOUT for Delayed, LAST PAYOUT for Settled.</td><td>—</td><td>H2</td><td>MVP</td></tr>
+      <tr><td>PF-H4</td><td><b>Status pills (4 states)</b></td><td>User reads a pill → colour + text show Delayed/Maturing/On-going/Settled.</td><td>—</td><td>H2</td><td>MVP</td></tr>
+      <tr><td>PF-H5</td><td><b>Card row order + date format</b></td><td>User scans rows → status pill before date; dates as DD Mon YYYY.</td><td>—</td><td>H2</td><td>MVP</td></tr>
+      <tr><td>PF-H6</td><td><b>Row tap → Bond Detail</b></td><td>User taps a holding row → Bond Detail opens; back returns to the same scrolled list.</td><td>error: strip keeps position</td><td>shell A3</td><td>MVP</td></tr>
+      <tr><td>PF-H7</td><td><b>Locked roster (8 cards)</b></td><td>User views holdings → the eight approved cards with approved amounts appear exactly as locked.</td><td>empty: none of 8 → empty state</td><td>H2</td><td>MVP</td></tr>
+      <tr><td>PF-P1</td><td><b>Cashflow matrix + CY selector</b></td><td>User views the payout pane → issuer/ISIN rows against month columns with CY 2026 selector.</td><td>loading: cell skeletons</td><td>shell A2</td><td>MVP</td></tr>
+      <tr><td>PF-P2</td><td><b>Matrix cell states</b></td><td>User reads a cell → Due (red), Sched, Paid ✓, Settled or — shows per row/month.</td><td>loading: skeleton cells</td><td>P1</td><td>MVP</td></tr>
+      <tr><td>PF-P3</td><td><b>TOTAL INFLOW row</b></td><td>User reads the totals row → each month column sums to the inflow total.</td><td>—</td><td>P2</td><td>MVP</td></tr>
+      <tr><td>PF-P4</td><td><b>Cell tap → Payment Edit</b></td><td>User taps a cell → Payment Edit sheet opens with "Cell selected: issuer · month" context.</td><td>error: sheet keeps context on failure</td><td>P2, E1</td><td>MVP</td></tr>
+      <tr><td>PF-P5</td><td><b>Current-month-first columns</b></td><td>User views the matrix → current month column is first and highlighted.</td><td>—</td><td>P1</td><td>MVP</td></tr>
+      <tr><td>PF-D1</td><td><b>Push-nav to Bond Detail</b></td><td>User taps a holding row → Bond Detail opens with company + status; back returns to portfolio.</td><td>error: strip</td><td>H6</td><td>MVP</td></tr>
+      <tr><td>PF-D2</td><td><b>Returns overview</b></td><td>User reads the overview → Invested, Received, % returned, Remaining ₹ and XIRR badge show.</td><td>loading: skeleton values</td><td>D1</td><td>MVP</td></tr>
+      <tr><td>PF-D3</td><td><b>Rating audit</b></td><td>User checks the audit line → mismatch state (e.g. None · Audit Pass) with agency note shows.</td><td>error: audit unavailable state</td><td>D1</td><td>MVP</td></tr>
+      <tr><td>PF-D4</td><td><b>Instrument facts + refresh</b></td><td>User reads facts → issuer type, credit day, maturity, payout frequency; taps Refresh Depository Feeds to refetch.</td><td>error: last-known kept + retry</td><td>D1</td><td>MVP</td></tr>
+      <tr><td>PF-D5</td><td><b>Payments mini-ledger</b></td><td>User reviews payments → rows scheduled-first, current, old-last with status chips/amounts.</td><td>loading: row skeletons</td><td>D1</td><td>MVP</td></tr>
+      <tr><td>PF-E1</td><td><b>Sheet open + cycle context</b></td><td>User taps a matrix cell → sheet shows Cycle #N · Scheduled Gross (Expected Net).</td><td>error: context preserved</td><td>P4</td><td>MVP</td></tr>
+      <tr><td>PF-E2</td><td><b>Amount input</b></td><td>User types the bank amount → field accepts ₹ with auto-match hint.</td><td>error: invalid keeps entries</td><td>E1</td><td>MVP</td></tr>
+      <tr><td>PF-E3</td><td><b>TDS toggle (interest only)</b></td><td>User toggles TDS 10%/0% → TDS applies to interest only, never to principal (rule line visible).</td><td>—</td><td>E2</td><td>MVP</td></tr>
+      <tr><td>PF-E4</td><td><b>Payment type select</b></td><td>User opens type → six options (incl. Gross interest, Early exit); auto-match preselects, user can change.</td><td>—</td><td>E2</td><td>MVP</td></tr>
+      <tr><td>PF-E5</td><td><b>Breakdown equation</b></td><td>User views the equation → INTEREST + TDS = TOTAL reconciles (Gross: TDS ₹0).</td><td>error: unreconciled badge</td><td>E3, E4</td><td>MVP</td></tr>
+      <tr><td>PF-E6</td><td><b>Credit date</b></td><td>User sets the credit date → chip shows Scheduled; DD Mon YYYY accepted.</td><td>—</td><td>E1</td><td>MVP</td></tr>
+      <tr><td>PF-E7</td><td><b>Remarks chips (required)</b></td><td>User picks a remark chip (On time / Late — bank holiday / Late — other / TDS adjusted / Other) + optional note.</td><td>error: chip demanded on save</td><td>E1</td><td>MVP</td></tr>
+      <tr><td>PF-E8</td><td><b>Confirm &amp; Save / Cancel</b></td><td>User confirms → payment saved once (submit lock), sheet closes, matrix updates; Cancel writes nothing.</td><td>error: strip + entries kept</td><td>E2-E7</td><td>MVP</td></tr>
+      <tr><td>PF-E9</td><td><b>Exit handling</b></td><td>User records an early exit → Exit Remarks required (e.g. Issuer Call Option); mutually exclusive with regular save.</td><td>—</td><td>E1</td><td>MVP</td></tr>
+      <tr><td>PF-X1</td><td><b>Depository fetch interface</b></td><td>System fetches external facts on refresh → on failure last-known data stays with error + retry.</td><td>error: offline copy</td><td>D4</td><td>MVP</td></tr>
+      <tr><td>PF-X2</td><td><b>Repository write path</b></td><td>Save/Move/Exit writes flow through the repository — UI never touches storage directly.</td><td>—</td><td>E8, E9</td><td>MVP</td></tr>
+      <tr><td>PF-X3</td><td><b>Response time ≤1s</b></td><td>User opens the sheet or confirms → operation completes within 1 second.</td><td>—</td><td>E1, E8</td><td>MVP</td></tr>
+      <tr><td>PF-X4</td><td><b>₹ / date / grouping rules</b></td><td>User reads any amount/date → ₹ Indian grouping (₹1,00,000) and DD Mon YYYY throughout.</td><td>—</td><td>all</td><td>MVP</td></tr>
+      <tr><td>PF-X5</td><td><b>Local-first + no double-post</b></td><td>User works offline → all except refresh work; double-tap Confirm posts once only.</td><td>error: fetch fails offline</td><td>X1, X2</td><td>MVP</td></tr>
+      <tr><td>PF-X6</td><td><b>Scope assumptions</b></td><td>Stakeholder reads scope → cross-page aggregation, CSV export, missed-payout alerts are out of scope here.</td><td>—</td><td>—</td><td>MVP</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>2 · Per-feature detail (user does X → outcome Y) <span class="count">36</span></h2>
+    <h2>A · App shell <span class="count">4</span></h2>
+    <ol>
+        <li><b>PF-A1</b> — Top app bar: User sees brand, sync, bell with badge and avatar on every portfolio screen → taps open shell actions.<span class="comps">hidden states: loading: sync spins; empty: badge hidden · deps: shell</span></li>
+        <li><b>PF-A2</b> — HOLDINGS | PAYOUT DETAILS tabs: User taps a tab → the pane switches with live counts (Holdings 14).<span class="comps">hidden states: loading: count skeletons · deps: shell</span></li>
+        <li><b>PF-A3</b> — Bottom nav + FAB + board scroll buttons: User navigates pages or taps TOP/BOTTOM → jumps to board ends; FAB available on list.<span class="comps">hidden states: empty: TOP hidden on short lists · deps: shell</span></li>
+        <li><b>PF-A4</b> — Manual sync: User taps sync → icon spins until refresh completes or errors; cooldown shows a wait message.<span class="comps">hidden states: error: strip + retry · deps: shell</span></li>
+    </ol>
+    <h2>B · Holdings <span class="count">7</span></h2>
+    <ol>
+        <li><b>PF-H1</b> — Filter chips + Showing caption: User taps All Holdings / Active Accruing / Maturing-Redeemed → card list and "Showing X of 14" update.<span class="comps">hidden states: empty: filtered set empty → empty state · deps: shell A2</span></li>
+        <li><b>PF-H2</b> — Holding card anatomy: User reads a card → name, rating pill, ISIN·series, INVESTED amount and payout block are visible.<span class="comps">hidden states: loading: skeleton; error: strip above · deps: H1</span></li>
+        <li><b>PF-H3</b> — Payout-block label logic: User reads the payout block → NEXT PAYOUT for On-going/Maturing, MISSED PAYOUT for Delayed, LAST PAYOUT for Settled.<span class="comps">hidden states: — · deps: H2</span></li>
+        <li><b>PF-H4</b> — Status pills (4 states): User reads a pill → colour + text show Delayed/Maturing/On-going/Settled.<span class="comps">hidden states: — · deps: H2</span></li>
+        <li><b>PF-H5</b> — Card row order + date format: User scans rows → status pill before date; dates as DD Mon YYYY.<span class="comps">hidden states: — · deps: H2</span></li>
+        <li><b>PF-H6</b> — Row tap → Bond Detail: User taps a holding row → Bond Detail opens; back returns to the same scrolled list.<span class="comps">hidden states: error: strip keeps position · deps: shell A3</span></li>
+        <li><b>PF-H7</b> — Locked roster (8 cards): User views holdings → the eight approved cards with approved amounts appear exactly as locked.<span class="comps">hidden states: empty: none of 8 → empty state · deps: H2</span></li>
+    </ol>
+    <h2>C · Payout <span class="count">5</span></h2>
+    <ol>
+        <li><b>PF-P1</b> — Cashflow matrix + CY selector: User views the payout pane → issuer/ISIN rows against month columns with CY 2026 selector.<span class="comps">hidden states: loading: cell skeletons · deps: shell A2</span></li>
+        <li><b>PF-P2</b> — Matrix cell states: User reads a cell → Due (red), Sched, Paid ✓, Settled or — shows per row/month.<span class="comps">hidden states: loading: skeleton cells · deps: P1</span></li>
+        <li><b>PF-P3</b> — TOTAL INFLOW row: User reads the totals row → each month column sums to the inflow total.<span class="comps">hidden states: — · deps: P2</span></li>
+        <li><b>PF-P4</b> — Cell tap → Payment Edit: User taps a cell → Payment Edit sheet opens with "Cell selected: issuer · month" context.<span class="comps">hidden states: error: sheet keeps context on failure · deps: P2, E1</span></li>
+        <li><b>PF-P5</b> — Current-month-first columns: User views the matrix → current month column is first and highlighted.<span class="comps">hidden states: — · deps: P1</span></li>
+    </ol>
+    <h2>D · Bond Detail <span class="count">5</span></h2>
+    <ol>
+        <li><b>PF-D1</b> — Push-nav to Bond Detail: User taps a holding row → Bond Detail opens with company + status; back returns to portfolio.<span class="comps">hidden states: error: strip · deps: H6</span></li>
+        <li><b>PF-D2</b> — Returns overview: User reads the overview → Invested, Received, % returned, Remaining ₹ and XIRR badge show.<span class="comps">hidden states: loading: skeleton values · deps: D1</span></li>
+        <li><b>PF-D3</b> — Rating audit: User checks the audit line → mismatch state (e.g. None · Audit Pass) with agency note shows.<span class="comps">hidden states: error: audit unavailable state · deps: D1</span></li>
+        <li><b>PF-D4</b> — Instrument facts + refresh: User reads facts → issuer type, credit day, maturity, payout frequency; taps Refresh Depository Feeds to refetch.<span class="comps">hidden states: error: last-known kept + retry · deps: D1</span></li>
+        <li><b>PF-D5</b> — Payments mini-ledger: User reviews payments → rows scheduled-first, current, old-last with status chips/amounts.<span class="comps">hidden states: loading: row skeletons · deps: D1</span></li>
+    </ol>
+    <h2>E · Payment Edit <span class="count">9</span></h2>
+    <ol>
+        <li><b>PF-E1</b> — Sheet open + cycle context: User taps a matrix cell → sheet shows Cycle #N · Scheduled Gross (Expected Net).<span class="comps">hidden states: error: context preserved · deps: P4</span></li>
+        <li><b>PF-E2</b> — Amount input: User types the bank amount → field accepts ₹ with auto-match hint.<span class="comps">hidden states: error: invalid keeps entries · deps: E1</span></li>
+        <li><b>PF-E3</b> — TDS toggle (interest only): User toggles TDS 10%/0% → TDS applies to interest only, never to principal (rule line visible).<span class="comps">hidden states: — · deps: E2</span></li>
+        <li><b>PF-E4</b> — Payment type select: User opens type → six options (incl. Gross interest, Early exit); auto-match preselects, user can change.<span class="comps">hidden states: — · deps: E2</span></li>
+        <li><b>PF-E5</b> — Breakdown equation: User views the equation → INTEREST + TDS = TOTAL reconciles (Gross: TDS ₹0).<span class="comps">hidden states: error: unreconciled badge · deps: E3, E4</span></li>
+        <li><b>PF-E6</b> — Credit date: User sets the credit date → chip shows Scheduled; DD Mon YYYY accepted.<span class="comps">hidden states: — · deps: E1</span></li>
+        <li><b>PF-E7</b> — Remarks chips (required): User picks a remark chip (On time / Late — bank holiday / Late — other / TDS adjusted / Other) + optional note.<span class="comps">hidden states: error: chip demanded on save · deps: E1</span></li>
+        <li><b>PF-E8</b> — Confirm &amp; Save / Cancel: User confirms → payment saved once (submit lock), sheet closes, matrix updates; Cancel writes nothing.<span class="comps">hidden states: error: strip + entries kept · deps: E2-E7</span></li>
+        <li><b>PF-E9</b> — Exit handling: User records an early exit → Exit Remarks required (e.g. Issuer Call Option); mutually exclusive with regular save.<span class="comps">hidden states: — · deps: E1</span></li>
+    </ol>
+    <h2>F · Cross-cutting <span class="count">6</span></h2>
+    <ol>
+        <li><b>PF-X1</b> — Depository fetch interface: System fetches external facts on refresh → on failure last-known data stays with error + retry.<span class="comps">hidden states: error: offline copy · deps: D4</span></li>
+        <li><b>PF-X2</b> — Repository write path: Save/Move/Exit writes flow through the repository — UI never touches storage directly.<span class="comps">hidden states: — · deps: E8, E9</span></li>
+        <li><b>PF-X3</b> — Response time ≤1s: User opens the sheet or confirms → operation completes within 1 second.<span class="comps">hidden states: — · deps: E1, E8</span></li>
+        <li><b>PF-X4</b> — ₹ / date / grouping rules: User reads any amount/date → ₹ Indian grouping (₹1,00,000) and DD Mon YYYY throughout.<span class="comps">hidden states: — · deps: all</span></li>
+        <li><b>PF-X5</b> — Local-first + no double-post: User works offline → all except refresh work; double-tap Confirm posts once only.<span class="comps">hidden states: error: fetch fails offline · deps: X1, X2</span></li>
+        <li><b>PF-X6</b> — Scope assumptions: Stakeholder reads scope → cross-page aggregation, CSV export, missed-payout alerts are out of scope here.<span class="comps">hidden states: — · deps: —</span></li>
+    </ol>
+</section>
+
+<section>
+  <h2>3 · Checkpoint-1 checks <span class="count">7/7</span></h2>
+  <div class="note">Completeness vs screen: all four board columns + shell covered (A=shell, B=holdings col01, C=payout col02, D=detail col03, E=payment col04, X=cross-cutting). Distinct &amp; small: each row ships independently (PSRS 1:1). Hidden states: loading/empty/error listed per feature. Matches Level-2 (PSRS requirements). Dependencies mapped (Deps column). Stable IDs + one sentence each. Open questions: none — all sourced from the locked design + PASSed PSRS (2026-11-29).</div>
+</section>
+
+<footer>
+  <span>PORTFOLIO · CP1 FEATURE INVENTORY · 36 features (FEAT-084…119) · AGY-audited chain</span>
+  <span>against RELOCKED design · 2026-11-30</span>
+</footer>
+
+</div>
+</body>
+</html>

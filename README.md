@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
-  <img src="https://img.shields.io/badge/version-1.0.4-informational.svg" alt="Version 1.0.4">
+  <img src="https://img.shields.io/badge/version-1.0.12-informational.svg" alt="Version 1.0.12">
   <img src="https://img.shields.io/badge/python-3.10%2B-blue.svg" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Flask-3.1.3-black.svg" alt="Flask 3.1.3">
   <img src="https://img.shields.io/badge/platform-Android-informational.svg" alt="Android">
@@ -60,7 +60,7 @@ To stop the app, press `Ctrl+C` in the terminal.
 
 ## Android
 
-Download `dk-bond-tracker-android-v1.0.4-dev-debug.apk` from the [latest release](https://github.com/Adi-Mudi/dk-bond-tracker/releases), then install it. The app runs the same Flask core on-device and shows it in a WebView.
+Download `dk-bond-tracker-android-v1.0.12-dev-debug.apk` from the [latest release](https://github.com/Adi-Mudi/dk-bond-tracker/releases), then install it. The app runs the same Flask core on-device and shows it in a WebView.
 
 > **This APK is a debug build.** It carries an ephemeral signature, so it cannot upgrade an existing install in place — Android rejects it with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Uninstall any previous copy first. Producing a release-signed APK needs the project keystore, which is deliberately not in the repository; see [`android/SIGNING.md`](android/SIGNING.md).
 
@@ -178,6 +178,21 @@ Designed but not built yet, tracked in [Discussion #194](https://github.com/Adi-
 - **No release-signed Android APK.** Only a debug build is producible here; the keystore is not in the repository.
 - **No market pricing.** Market value and unrealised market P&L wait on a settled price source.
 - **The repository is private**, so release download links require GitHub access. Anonymous downloads return 404 by design.
+
+## Working format — one track at a time
+
+The project deliberately works on **one thing at a time**: one page, one task, or one team — never several tracks in parallel. Each track runs the full loop before anything new starts:
+
+1. **Work it** to completion
+2. **Audit it** — an independent auditor (AGY / reviewer) verifies against the checklist
+3. **Fix every finding** the audit returns
+4. **Re-audit** until the verdict is **PASS**
+
+Only then does the next track begins. "Done" means the audit says PASS — not "looks finished". Findings never carry over: they are fixed (or explicitly deferred by the developer) before moving on. This keeps reviews cheap, context focused, and every finished piece verified rather than assumed.
+
+**Efficiency rule (added same day):** one audit round only — REAL findings get fixed, MINOR findings are accepted. Each design phase designates **one primary design** (the base for implementation) and then moves to implementation instead of more audit rounds.
+
+**One-design rule (added 2026-11-28):** develop **ONE design only** (single theme/base) until the developer confirms it complete — components, states, everything. Multi-theme or other-team expansion happens only **after** that confirmation, so a still-changing design is never multiplied. Review requests share only files that already exist and were verified.
 
 ## Contributing
 

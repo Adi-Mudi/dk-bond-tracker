@@ -1,0 +1,644 @@
+{
+ "id": "settings_psrs_20261130",
+ "kind": "psrs",
+ "title": "Settings page — requirements & RTM (feature inventory v1, from locked 4-frame redesign)",
+ "version": "v1.0",
+ "status": "superseded",
+ "project": "dk-bond-tracker",
+ "source_design": "frontend/confirmed/settings/settings_all_sections.html (RELOCKED 2026-11-30 v5, md5 643a8a9262f6b080bc72101e7e782669, stitch a0fdb756aab542e6854bf48cb1923d68)",
+ "source_view": "4 frames: 01 Settings Overview · 02 Privacy & General · 03 Notifications (Email alert) · 04 Data & Backup",
+ "derived_from": "Developer round-2/3 settings rulings (2026-11-30): hide amounts two places, export/share removed, Google Drive-only backup, alerts default ON, auto-fetch COMING SOON, Email alert rename, no theme picker, no factory reset; Apple HIG + Android settings pattern research; feature inventory FEAT-151..169; component inventory section 6 (S1-S10 + 8 shared); RTM = test_bindings computed trace",
+ "phase_legend": {
+  "MVP": "in first build",
+  "v1.1": "later",
+  "split": "part MVP part later"
+ },
+ "totals": {
+  "features": 19,
+  "MVP": 19,
+  "v1.1": 0,
+  "split_rows_counted_in_MVP": 0,
+  "dropped": 0,
+  "acceptance_criteria": 25,
+  "test_cases": 19,
+  "bindings": 19
+ },
+ "requirements": [
+  {
+   "id": "ST-A1",
+   "text": "The top app bar SHALL carry a hide-amounts eye control (visibility_off) immediately left of the sync icon on every screen (drawn on the settings board; developer ruling: hide amounts lives in TWO places — top bar AND settings).",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any screen with the standard top bar",
+     "when": "it is rendered",
+     "then": "action cluster order is: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar; exactly ONE eye button per bar, no duplicates"
+    },
+    {
+     "given": "the user taps the eye",
+     "when": "amounts are toggled",
+     "then": "portfolio totals/payouts mask to dots (or unmask) in place; state matches the Hide amounts setting"
+    }
+   ]
+  },
+  {
+   "id": "ST-A2",
+   "text": "Settings SHALL be reachable as a bottom-nav destination; every settings subscreen SHALL show a back bar (back arrow + title) and keep the bottom nav visible with Settings active.",
+   "category": "shell",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any screen",
+     "when": "the user opens Settings from bottom nav",
+     "then": "Settings destination highlights in the 5-tab bar"
+    },
+    {
+     "given": "any settings subscreen (Privacy and General / Notifications / Data and Backup)",
+     "when": "it is opened",
+     "then": "top bar shows ← back + screen title; bottom nav stays visible with Settings active; FAB hidden"
+    }
+   ]
+  },
+  {
+   "id": "ST-O1",
+   "text": "The Settings root SHALL be an overview landing: grouped rows, each showing label + current value + chevron.",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the user opens Settings",
+     "when": "the root renders",
+     "then": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron"
+    },
+    {
+     "given": "a value changes in a subscreen",
+     "when": "the user returns to the root",
+     "then": "the overview row shows the updated value"
+    }
+   ]
+  },
+  {
+   "id": "ST-O2",
+   "text": "The overview SHALL group Privacy & Display rows: Hide amounts, Biometric lock, App lock timeout (NEW).",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Settings root renders",
+     "when": "the Privacy & Display group is shown",
+     "then": "three rows present in order: Hide amounts (Off), Biometric lock (On), App lock timeout with NEW pill (Immediate)"
+    }
+   ]
+  },
+  {
+   "id": "ST-O3",
+   "text": "The overview SHALL group Alerts & Communications, Vault & Data Management, and System & Trust rows with their badges.",
+   "category": "overview",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Settings root renders",
+     "when": "remaining groups are shown",
+     "then": "Alerts (3 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)"
+    }
+   ]
+  },
+  {
+   "id": "ST-P1",
+   "text": "Privacy & General SHALL provide a Hide amounts on startup switch with helper copy.",
+   "category": "privacy",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Privacy and General subscreen",
+     "when": "it is rendered",
+     "then": "switch row shows label Hide amounts on startup, helper Replaces portfolio totals and payouts with dots until tapped, switch OFF by default"
+    }
+   ]
+  },
+  {
+   "id": "ST-P2",
+   "text": "Privacy & General SHALL provide a Biometric authentication switch with helper copy.",
+   "category": "privacy",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Privacy and General subscreen",
+     "when": "it is rendered",
+     "then": "switch row shows Biometric authentication, helper Fingerprint or Face Unlock on resume, switch ON"
+    }
+   ]
+  },
+  {
+   "id": "ST-P3",
+   "text": "Privacy & General SHALL provide an App lock timeout option set: Immediate / 1 min / 5 min / Never, default Immediate (NEW).",
+   "category": "privacy",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Privacy and General subscreen",
+     "when": "it is rendered",
+     "then": "segmented option row with four options; Immediate selected; NEW pill shown; tapping another option moves the selection"
+    }
+   ]
+  },
+  {
+   "id": "ST-P4",
+   "text": "Privacy & General SHALL show read-only System & Environment spec rows plus the offline-by-design badge.",
+   "category": "privacy",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Privacy and General subscreen",
+     "when": "it is rendered",
+     "then": "spec rows: Version 1.0.4-dev (#4102), Storage Engine IndexedDB AES-256, Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave"
+    }
+   ]
+  },
+  {
+   "id": "ST-N1",
+   "text": "Notifications SHALL provide an Email alert master switch, OFF by default, with a helper line — no disabled/greyed input skeleton in the static design (renamed from Email dispatch; developer: the greyed loading look was not good).",
+   "category": "notifications",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Notifications subscreen",
+     "when": "it is rendered",
+     "then": "section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn"
+    },
+    {
+     "given": "implementation",
+     "when": "the switch turns ON",
+     "then": "email field + Send test email become available (they are not part of the OFF-state static design)"
+    }
+   ]
+  },
+  {
+   "id": "ST-N2",
+   "text": "Notifications SHALL list three alert preference toggles, ALL enabled by default, with descriptions and a defaults caption.",
+   "category": "notifications",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Notifications subscreen",
+     "when": "it is rendered",
+     "then": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Watch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled ECS credits), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled"
+    }
+   ]
+  },
+  {
+   "id": "ST-N3",
+   "text": "Notifications SHALL show Notification History retention and the local-only footer.",
+   "category": "notifications",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Notifications subscreen",
+     "when": "it is rendered",
+     "then": "Notification History row: Audit Log Retention 90 Days; footer callout: Alerts run locally; zero server telemetry"
+    }
+   ]
+  },
+  {
+   "id": "ST-D1",
+   "text": "Data & Backup SHALL provide Google Drive-only backup — no local file export/import anywhere (developer ruling: personal data never leaves except via the user's Google account).",
+   "category": "data",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Data and Backup subscreen",
+     "when": "it is rendered",
+     "then": "section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected"
+    },
+    {
+     "given": "the design is scanned",
+     "when": "local backup controls are searched",
+     "then": "no Export backup CSV, no Import backup file, no local backup formats exist on the board"
+    }
+   ]
+  },
+  {
+   "id": "ST-D2",
+   "text": "Auto-fetch SHALL be presented as COMING SOON: OFF, controls disabled, heads-up helper (developer ruling: mark the option coming soon).",
+   "category": "data",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Data and Backup subscreen",
+     "when": "it is rendered",
+     "then": "Auto-Fetch Service section shows COMING SOON badge, master switch OFF and disabled, Sync now button disabled, Last synced — never, helper: Heads-up: auto-fetch is coming soon — not yet available…"
+    },
+    {
+     "given": "the Settings root renders",
+     "when": "the overview Auto-fetch row is shown",
+     "then": "row shows COMING SOON pill with value Never synced"
+    }
+   ]
+  },
+  {
+   "id": "ST-D3",
+   "text": "Data & Backup SHALL show Ledger Snapshot Status and the local-first encryption footer.",
+   "category": "data",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "Data and Backup subscreen",
+     "when": "it is rendered",
+     "then": "snapshot rows: DB Schema v2.4.1, Hashing Engine SHA-256 Ready, Records Ingested 0 (Factory state); footer callout: Strict local-first ledger. All backups client-side encrypted"
+    }
+   ]
+  },
+  {
+   "id": "ST-X1",
+   "text": "Settings SHALL use Nordic Mist Light only — no theme/appearance picker anywhere (Q12).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "any settings screen",
+     "when": "it is rendered",
+     "then": "palette is Nordic Mist Light (#EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B); zero Appearance/Theme rows, zero Midnight/Paper/Sepia/System options"
+    }
+   ]
+  },
+  {
+   "id": "ST-X2",
+   "text": "Settings SHALL NOT expose export-format or share controls of any kind (developer ruling: personal finance app never shares personal information).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the settings design is scanned",
+     "when": "share/export tokens are searched",
+     "then": "no Export format, no PDF, no CSV share, no Link, no share-preview block exists anywhere on the board"
+    }
+   ]
+  },
+  {
+   "id": "ST-X3",
+   "text": "Settings SHALL NOT offer factory reset / delete-all-data (developer ruling: personal tracker keeps only the existing per-item delete flows).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the settings design is scanned",
+     "when": "destructive purge controls are searched",
+     "then": "no factory reset, no clear-all, no delete-all control exists; the footer badge reads ZERO DESTRUCTIVE PURGE"
+    }
+   ]
+  },
+  {
+   "id": "ST-X4",
+   "text": "Settings defaults SHALL be documented: all alert toggles ON; hide amounts OFF; biometric ON; email alert OFF; auto-fetch OFF; Google Drive not connected.",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "factory-default state",
+     "when": "the app is first opened",
+     "then": "defaults match: alerts 3 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected"
+    }
+   ]
+  }
+ ],
+ "prd_items": [
+  {
+   "id": "PRD-ST-1",
+   "text": "Design-only settings upgrade: one-tap privacy controls, glanceable overview with current values, local-first alerts with optional email, Google Drive-only backup, and clearly-marked coming-soon auto-fetch — preserving existing backend behavior (SMTP test, backup import route, auto-fetch consent) behind the new presentation."
+  },
+  {
+   "id": "PRD-ST-2",
+   "text": "Clean trust-forward UI: Nordic Mist Light only, no sharing/export surface, no destructive purge, documented defaults, privacy statement visible at a glance."
+  }
+ ],
+ "requirements_note": "Design requirements only — they specify WHAT the locked design shows; backend routes (settings.py SMTP/import/auto-fetch) keep working but their local-file UI is intentionally not presented (rulings X2/X3).",
+ "test_cases": [
+  {
+   "id": "TC-ST-A1",
+   "title": "ST-A1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "action cluster order is: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar; exactly ONE eye button per bar, no duplicates | THEN: portfolio totals/payouts mask to dots (or unmask) in place; state matches the Hide amounts setting",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-A2",
+   "title": "ST-A2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Settings destination highlights in the 5-tab bar | THEN: top bar shows ← back + screen title; bottom nav stays visible with Settings active; FAB hidden",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-O1",
+   "title": "ST-O1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-O1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "grouped rows render with current values: Hide amounts Off, Biometric lock On, App lock timeout Immediate, Alerts 3 active, Email alert Not configured, Backup Google Drive only Not connected, Auto-fetch COMING SOON Never synced, Privacy statement, Version 1.0.4-dev; each row ends in a chevron | THEN: the overview row shows the updated value",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-O2",
+   "title": "ST-O2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-O2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "three rows present in order: Hide amounts (Off), Biometric lock (On), App lock timeout with NEW pill (Immediate)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-O3",
+   "title": "ST-O3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-O3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Alerts (3 active), Email alert (Not configured), Backup (Google Drive only · Not connected), Auto-fetch with COMING SOON pill (Never synced), Privacy statement with NEW pill + helper line, Version (1.0.4-dev)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-P1",
+   "title": "ST-P1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-P1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "switch row shows label Hide amounts on startup, helper Replaces portfolio totals and payouts with dots until tapped, switch OFF by default",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-P2",
+   "title": "ST-P2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "switch row shows Biometric authentication, helper Fingerprint or Face Unlock on resume, switch ON",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-P3",
+   "title": "ST-P3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-P3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "segmented option row with four options; Immediate selected; NEW pill shown; tapping another option moves the selection",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-P4",
+   "title": "ST-P4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-P4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "spec rows: Version 1.0.4-dev (#4102), Storage Engine IndexedDB AES-256, Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-N1",
+   "title": "ST-N1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-N1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "section EMAIL ALERT shows switch row Email alert with NEW pill, value Off, helper: Local notifications only — turn on to also get alerts by email; no greyed email input or greyed test button is drawn | THEN: email field + Send test email become available (they are not part of the OFF-state static design)",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-N2",
+   "title": "ST-N2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-N2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Watch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled ECS credits), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-N3",
+   "title": "ST-N3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-N3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Notification History row: Audit Log Retention 90 Days; footer callout: Alerts run locally; zero server telemetry",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-D1",
+   "title": "ST-D1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "section Google Drive Backup shows: Backup to Google Drive row (Not connected, chevron), helper: Backup syncs only through your Google account — no local file backup, Connect Google Drive button, status: No backup yet — Google Drive not connected | THEN: no Export backup CSV, no Import backup file, no local backup formats exist on the board",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-D2",
+   "title": "ST-D2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-D2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "Auto-Fetch Service section shows COMING SOON badge, master switch OFF and disabled, Sync now button disabled, Last synced — never, helper: Heads-up: auto-fetch is coming soon — not yet available… | THEN: row shows COMING SOON pill with value Never synced",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-D3",
+   "title": "ST-D3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "snapshot rows: DB Schema v2.4.1, Hashing Engine SHA-256 Ready, Records Ingested 0 (Factory state); footer callout: Strict local-first ledger. All backups client-side encrypted",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-X1",
+   "title": "ST-X1 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "palette is Nordic Mist Light (#EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B); zero Appearance/Theme rows, zero Midnight/Paper/Sepia/System options",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-X2",
+   "title": "ST-X2 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no Export format, no PDF, no CSV share, no Link, no share-preview block exists anywhere on the board",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-X3",
+   "title": "ST-X3 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "no factory reset, no clear-all, no delete-all control exists; the footer badge reads ZERO DESTRUCTIVE PURGE",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-X4",
+   "title": "ST-X4 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "defaults match: alerts 3 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected",
+   "level": "LOCAL",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "ST-A1",
+   "test_case_id": "TC-ST-A1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-A2",
+   "test_case_id": "TC-ST-A2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-O1",
+   "test_case_id": "TC-ST-O1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-O2",
+   "test_case_id": "TC-ST-O2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-O3",
+   "test_case_id": "TC-ST-O3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-P1",
+   "test_case_id": "TC-ST-P1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-P2",
+   "test_case_id": "TC-ST-P2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-P3",
+   "test_case_id": "TC-ST-P3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-P4",
+   "test_case_id": "TC-ST-P4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-N1",
+   "test_case_id": "TC-ST-N1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-N2",
+   "test_case_id": "TC-ST-N2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-N3",
+   "test_case_id": "TC-ST-N3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-D1",
+   "test_case_id": "TC-ST-D1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-D2",
+   "test_case_id": "TC-ST-D2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-D3",
+   "test_case_id": "TC-ST-D3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-X1",
+   "test_case_id": "TC-ST-X1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-X2",
+   "test_case_id": "TC-ST-X2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-X3",
+   "test_case_id": "TC-ST-X3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-X4",
+   "test_case_id": "TC-ST-X4",
+   "covers": "full"
+  }
+ ],
+ "carry_over": [],
+ "changelog": [
+  {
+   "date": "2026-11-30",
+   "note": "v1.0 born from settings RELOCK (developer 'all good locked'); 19 requirements (ST-A1..ST-X4), 25 AC rows, 19 uat test cases, 19 bindings; round-2/3 rulings folded (hide amounts two places, no export/share, Google-only backup, alerts default ON, auto-fetch COMING SOON, Email alert rename, no theme picker, no factory reset)"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "v1.1 AGY audit fixes: ST-D2 AC drops non-existent Enable auto-fetch child (F-SET-02); all multi-AC test expecteds now merge every AC assertion (F-SET-06); source_design -> v5 md5 643a8a92 (F-SET-01 design fix)"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "v1.2 AGY R2 nits: derived_from 7->8 shared (F-SET-08); verdict AGREE, F-SET-01..07 all FIXED"
+  },
+  {
+   "date": "2026-11-30",
+   "note": "SUPERSEDED by global PRD consolidation (developer Q3/Q4); content preserved verbatim in global doc; this file kept for git history only"
+  }
+ ],
+ "superseded_by": "docs/requirements/dk_bond_tracker_global_prd_20261130.json"
+}

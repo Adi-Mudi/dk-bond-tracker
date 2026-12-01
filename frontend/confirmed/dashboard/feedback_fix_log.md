@@ -77,3 +77,25 @@ Coverage: the redesign now ships 34 screen views (32 screens + 2 dashboard tab s
 
 - D13 round: research (4 sources) → DESIGN.md v2.0 (3-theme token system, primary designated) → 32-screen re-render (4 batch edits; re-edits where the sweep caught misses) → touch-target pass (F-TRKA-01 fold-in from A1 via C4) → HTML re-export + manifest v3.0 (HTML-mandatory per brief v6) → connected gallery (brief v5) → sweep + verification → commit.
 - Add-on rounds folded: brief v6 (HTML-only review surface) and D14 (clean-minimal sanity pass) landed mid-pipeline — both applied before the final sweep; the final sweep is the post-D14 state (0/32 flagged).
+
+## 4-window redesign + RELOCK (2026-11-30, developer "all good lock")
+
+Scope: dashboard frontend design ONLY — no functionality changes (Q1-Q10 rulings).
+
+1. **Q1-Q10 review round** (stitch screen b970bddde): two top tabs Dashboard | Returns History (col01 only); Ledger|Cashflow sub-bars on col02/03 only; ledger = monthly consolidated with NO company names (`Month · Interest received ₹X · TDS · Due/Paid`); cashflow = month chips (December 2026 default) + per-month payout detail (companies by design there, Q7); On-going summary bar `Upcoming ₹32.8k · Interest recd ₹1,35,870`; constant card layout across windows; Nordic Mist Light only (Q12); chips `All (14) · Danger (1) · Maturing (1) · Matured (2)` + `On-going (10)`.
+2. **New window 04 — HOLDING DETAIL** (screen 48d6a32c): tap-through from holding cards — HDFC Bank example: INE040A08419 · Subordinated · CRISIL AAA, INVESTED ₹10,00,000, NEXT PAYOUT ₹32.8k (24 Oct 2024), Interest received total ₹1,35,870 + last 3 months, `View Returns History` / `Back to Dashboard`.
+3. **Fullwidth layout fix** (screen bfb65e4d): board row was `justify-center` inside a 1540px cap → 4×412px columns overflowed 348px → col01 permanently left-clipped 174px (title, Dashboard tab, OUTSTANDING unreachable). Fix: `justify-start` + `w-fit` container, no cap. Verified via headless layout metrics (zero overflow) + full render.
+4. **Ledger company-name removal verified 3 ways** (source extract, DOM dump, render): col02 = `Dec 2026 · Due · Interest received ₹32,800 · TDS -₹3,280` only; company strings live only in col01 cards, col03 month detail, col04 detail — all by design.
+5. **Lock**: same-filename overwrite of `dashboard_all_sections.html` (R2), md5 8adc3fe7ed19215240a49f8dc3cc6210; dark v1 archived `canvas_archive/12373319985318901807.html` (md5 88fadfce); registry + INDEX + stitch source updated.
+
+## Design-file parity pass (2026-11-30, developer "don't miss design files again")
+
+Problem: after the 4-window RELOCK, three confirmed design files were still the old 2026-11-25 dark-theme exports (their Stitch screens were byte-identical to local — never updated): dashboard_mobile.html, dashboard_returns_mobile.html, dashboard_cashflow_tab.html.
+
+Process (import → verify → remove old, per developer order):
+1. **Import**: each window exported VERBATIM as a standalone file from the locked board column (single source of truth = screen bfb65e4d; no generative re-edit, so zero drift risk).
+2. **Verify BEFORE replace**: (a) section markup byte-identical to the board column; (b) token gates — all new-design markers present (Nordic #EFF2F5/#28595B, window-specific content, ledger clean of companies in window 02), old-theme markers absent (ledger-canvas/Midnight/#0D1520); (c) headless Chrome render of all 3 visually inspected — correct theme, layout, content per window. ALL PASS.
+3. **Remove old**: old files archived to canvas_archive/<old_screen_id>.html (md5 ecf44dd2 / 2e5969e5 / 7ece81cd), then overwritten in place (R2).
+4. **Provenance**: registry entries for all 3 now point at screen bfb65e4d (archived_screen_id = old screen); stitch-source JSONs updated with column + import md5; manifest refreshed.
+
+New import md5s: dashboard_mobile 6078698e · dashboard_returns f58e124c · dashboard_cashflow_tab d727716b.
