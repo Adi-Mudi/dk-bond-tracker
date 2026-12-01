@@ -33,7 +33,7 @@ docs/
 │   └── setup.md                           # how to run the project locally  [reserved — root README covers today]
 ├── requirements/                              # PSRS suites (born-JSON, per initiative)
 ├── design_audit/                              # design-audit HTML artifacts
-└── [flat truth streams]                       # PRD/SRS/pseudocode… legacy born-JSON (see INDEX.json)
+└── [root JSON docs]                          # architecture/RTM add-position, brainstorm, INDEX, misc (see INDEX.json)
 ```
 
 | Folder | What lives there | Status |
