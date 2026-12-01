@@ -6,7 +6,7 @@ status: approved
 author: PM (generated from global PRD/FI/FCM/locked designs)
 reviewer: AGY CLI (primary), opencode CLI (secondary)
 date: 2026-11-30
-content-hash: f9fa37ab7345bcb008f8e0f0a30a0a5266d5d9e4762fe24a85f1349318b55a0b
+content-hash: 777f2e1f12b74f08bbff2a6b3785a1b90770c0bcb9a9c8053d60cecfcae721ac
 ---
 # Feature: Settings destination + subscreen back bars
 ## 1. Goal & Non-Goals
@@ -74,7 +74,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 9. Blocking Review
 - Reviewer: AGY CLI (primary) + opencode CLI (secondary, model MiMo-V2.6-Flash).
-- Status: **approved** → see `FEAT-152-settings-destination-subscreen-back-bars.checklist.md`.
+- Status: **pending** → see `FEAT-152-settings-destination-subscreen-back-bars.checklist.md`.
 - No build starts until checklist = all pass.
 
 ## 10. No Unknowns Before Code
@@ -90,7 +90,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 12. Launch Notes
 - Analytics: none (design-contract feature; no new telemetry).
-- Success metric: checklist pass rate 100% for FEAT-152 before Flutter build of this feature (checked at approval — pass).
+- Success metric: checklist pass rate 100% for FEAT-152 before Flutter build of this feature (checked at approval — pending).
 - Rollout: implemented inside Flutter shell build; kill-switch = revert commit; owner: PM.
 - Post-launch review: at Flutter MVP release (owner: PM; date set at release planning).
 
@@ -98,6 +98,3 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 - HC.1–HC.13: see `FEAT-152-settings-destination-subscreen-back-bars.checklist.md` (filled by AGY + opencode review).
 - Reviewer: AGY (primary) / opencode MiMo (secondary). Approval date: **2026-12-01 (AGY BATCH14-R2 AGREE, zero findings)**.
 - Version: 1.0.0. Status: approved. Content-hash: **authoritative value in the metadata header above** (sha256 of this body).
-- **Version history:**
-  - v1.0.0 | 2026-11-30 | PM (generated) | initial spec authored from global PRD/FI/FCM/locked designs
-  - v1.0.0 | 2026-12-01 | AGY (reviewer) | 13-point checklist validation — approved, zero open findings

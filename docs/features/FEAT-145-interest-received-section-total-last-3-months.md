@@ -6,7 +6,7 @@ status: approved
 author: PM (generated from global PRD/FI/FCM/locked designs)
 reviewer: AGY CLI (primary), opencode CLI (secondary)
 date: 2026-11-30
-content-hash: 34439480dad00b73f72d754cbbbe2b11ae4534ade06e01a562c43477ec433db3
+content-hash: a52f676a1dcd04815ee110f8e7a64260f124c7ab437531475be07c5e114785c3
 ---
 # Feature: Interest received section (total + last 3 months)
 ## 1. Goal & Non-Goals
@@ -67,7 +67,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 9. Blocking Review
 - Reviewer: AGY CLI (primary) + opencode CLI (secondary, model MiMo-V2.6-Flash).
-- Status: **approved** → see `FEAT-145-interest-received-section-total-last-3-months.checklist.md`.
+- Status: **pending** → see `FEAT-145-interest-received-section-total-last-3-months.checklist.md`.
 - No build starts until checklist = all pass.
 
 ## 10. No Unknowns Before Code
@@ -83,7 +83,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 12. Launch Notes
 - Analytics: none (design-contract feature; no new telemetry).
-- Success metric: checklist pass rate 100% for FEAT-145 before Flutter build of this feature (checked at approval — pass).
+- Success metric: checklist pass rate 100% for FEAT-145 before Flutter build of this feature (checked at approval — pending).
 - Rollout: implemented inside Flutter shell build; kill-switch = revert commit; owner: PM.
 - Post-launch review: at Flutter MVP release (owner: PM; date set at release planning).
 
@@ -91,6 +91,3 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 - HC.1–HC.13: see `FEAT-145-interest-received-section-total-last-3-months.checklist.md` (filled by AGY + opencode review).
 - Reviewer: AGY (primary) / opencode MiMo (secondary). Approval date: **2026-12-01 (AGY BATCH13-R2 AGREE, zero findings)**.
 - Version: 1.0.0. Status: approved. Content-hash: **authoritative value in the metadata header above** (sha256 of this body).
-- **Version history:**
-  - v1.0.0 | 2026-11-30 | PM (generated) | initial spec authored from global PRD/FI/FCM/locked designs
-  - v1.0.0 | 2026-12-01 | AGY (reviewer) | 13-point checklist validation — approved, zero open findings

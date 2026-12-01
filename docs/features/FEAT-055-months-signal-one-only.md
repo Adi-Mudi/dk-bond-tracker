@@ -6,7 +6,7 @@ status: approved
 author: PM (generated from global PRD/FI/FCM/locked designs)
 reviewer: AGY CLI (primary), opencode CLI (secondary)
 date: 2026-11-30
-content-hash: 1e138c03a5ed255b9f803f68ae6b80715c1291c1381aff80e62da7f9a8fb030b
+content-hash: 430e65bbfbeb71b78bb6bd3f4e3881f51f326d930fabcdbde3f17af6fb288408
 ---
 # Feature: Months signal (one only)
 ## 1. Goal & Non-Goals
@@ -67,7 +67,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 9. Blocking Review
 - Reviewer: AGY CLI (primary) + opencode CLI (secondary, model MiMo-V2.6-Flash).
-- Status: **approved** → see `FEAT-055-months-signal-one-only.checklist.md`.
+- Status: **pending** → see `FEAT-055-months-signal-one-only.checklist.md`.
 - No build starts until checklist = all pass.
 
 ## 10. No Unknowns Before Code
@@ -83,7 +83,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 12. Launch Notes
 - Analytics: none (design-contract feature; no new telemetry).
-- Success metric: checklist pass rate 100% for FEAT-055 before Flutter build of this feature (checked at approval — pass).
+- Success metric: checklist pass rate 100% for FEAT-055 before Flutter build of this feature (checked at approval — pending).
 - Rollout: implemented inside Flutter shell build; kill-switch = revert commit; owner: PM.
 - Post-launch review: at Flutter MVP release (owner: PM; date set at release planning).
 
@@ -91,6 +91,3 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 - HC.1–HC.13: see `FEAT-055-months-signal-one-only.checklist.md` (filled by AGY + opencode review).
 - Reviewer: AGY (primary) / opencode MiMo (secondary). Approval date: **2026-12-01 (AGY BATCH21 AGREE, zero findings)**.
 - Version: 1.0.0. Status: approved. Content-hash: **authoritative value in the metadata header above** (sha256 of this body).
-- **Version history:**
-  - v1.0.0 | 2026-11-30 | PM (generated) | initial spec authored from global PRD/FI/FCM/locked designs
-  - v1.0.0 | 2026-12-01 | AGY (reviewer) | 13-point checklist validation — approved, zero open findings

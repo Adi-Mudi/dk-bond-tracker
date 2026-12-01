@@ -6,7 +6,7 @@ status: approved
 author: PM (generated from global PRD/FI/FCM/locked designs)
 reviewer: AGY CLI (primary), opencode CLI (secondary)
 date: 2026-11-30
-content-hash: 32c93596a8a1725274a2cb3309f66d39b65712992d2bd2a7cd1d5109089d9c66
+content-hash: cc6c970414a7fd46b67ca869960dfb7b2343f9aa238c528bca9bfd66a63c5bea
 ---
 # Feature: Bottom nav destination + detail back bar
 ## 1. Goal & Non-Goals
@@ -74,7 +74,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 9. Blocking Review
 - Reviewer: AGY CLI (primary) + opencode CLI (secondary, model MiMo-V2.6-Flash).
-- Status: **approved** → see `FEAT-171-bottom-nav-destination-detail-back-bar.checklist.md`.
+- Status: **pending** → see `FEAT-171-bottom-nav-destination-detail-back-bar.checklist.md`.
 - No build starts until checklist = all pass.
 
 ## 10. No Unknowns Before Code
@@ -90,7 +90,7 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 
 ## 12. Launch Notes
 - Analytics: none (design-contract feature; no new telemetry).
-- Success metric: checklist pass rate 100% for FEAT-171 before Flutter build of this feature (checked at approval — pass).
+- Success metric: checklist pass rate 100% for FEAT-171 before Flutter build of this feature (checked at approval — pending).
 - Rollout: implemented inside Flutter shell build; kill-switch = revert commit; owner: PM.
 - Post-launch review: at Flutter MVP release (owner: PM; date set at release planning).
 
@@ -98,6 +98,3 @@ Testable scenes for THIS feature (from mapped requirements + locked contract):
 - HC.1–HC.13: see `FEAT-171-bottom-nav-destination-detail-back-bar.checklist.md` (filled by AGY + opencode review).
 - Reviewer: AGY (primary) / opencode MiMo (secondary). Approval date: **2026-12-01 (AGY BATCH15 AGREE, zero findings)**.
 - Version: 1.0.0. Status: approved. Content-hash: **authoritative value in the metadata header above** (sha256 of this body).
-- **Version history:**
-  - v1.0.0 | 2026-11-30 | PM (generated) | initial spec authored from global PRD/FI/FCM/locked designs
-  - v1.0.0 | 2026-12-01 | AGY (reviewer) | 13-point checklist validation — approved, zero open findings
