@@ -27,7 +27,7 @@ If two documents disagree about a term, this file (and the source it cites) wins
 | FEAT-NNN | The global feature ID (e.g. FEAT-015), allocated only in the FI, referenced identically by FCM, RTM and specs. Legacy page IDs (watchlist A1–H7, goals G01–G36) stay as mapping columns. | ADR-003 |
 | Feature | A distinct capability a user can exercise that ships independently and delivers value; small and testable; includes hidden states (loading/empty/error). | FI checkpoint standard |
 | Feature Inventory (FI) | Level-1 living document: the ONE place `FEAT-NNN` IDs are allocated; every other doc references IDs that exist here. | ADR-003 |
-| Feature spec | One file per feature at `docs/features/FEAT-NNN-[name].md`; ID matches FI and RTM. | ADR-003 |
+| Feature spec | Per-feature specification artifact type; IDs (FEAT-NNN) live in the planning Feature Inventory and RTM (docs/features/ reserved, empty as of 2026-12-01). | ADR-003 |
 | First-open state | A page's initial state with zero data: LEDGER default, zeroed stats, empty placeholder, form hidden until FAB/tab. | watchlist/goals locked boards |
 | Grandfather | An existing document keeps its current home until the developer orders migration (DOC.15: move + update links in one commit + log). | ADR-001/002 |
 | Kit (shared component kit) | The40-type reusable component registry used across ≥2 pages (`app_components.html`); promoted only after use in a second place. | app_essentials Essential 16 |
