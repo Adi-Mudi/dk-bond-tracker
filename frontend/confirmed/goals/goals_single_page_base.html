@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Goals — Single Page (Base Design · Nordic)</title>
@@ -24,7 +23,7 @@
     --nordic-border-subtle: #E2E8F0;
     --nordic-ink: #18212C;
     --nordic-ink-muted: #525F70;
-    --nordic-ink-subtle: #79889B;
+    --nordic-ink-subtle: #5C6B7A;
     --nordic-accent: #28595B;
     --nordic-accent-light: #E6F0F0;
     --nordic-success: #2B6144;
@@ -520,17 +519,11 @@
     font-weight: 500;
   }
 
-  .btn-group-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
   .btn-secondary {
     background: var(--nordic-surface);
     color: var(--nordic-ink);
     border: 1px solid var(--nordic-border);
-    padding: 7px 12px;
+    padding: 7px 14px;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 600;
@@ -539,17 +532,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .btn-checkin {
-    background: #182D3C;
-    color: #FFFFFF;
-    border: none;
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
   }
 
   /* Floating Action Button (FAB) */
@@ -704,8 +686,27 @@
     gap: 8px;
   }
 
-  /* Frame 03: Goal Detail */
-  .detail-overview-card {
+  /* Frame 03: Milestone Detail */
+  .missed-signal-banner {
+    background: var(--nordic-error-bg);
+    border: 1px solid rgba(156, 59, 68, 0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .missed-signal-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--nordic-error);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .saved-so-far-card {
     background: var(--nordic-card-lowest);
     border: 1px solid var(--nordic-border);
     border-radius: 12px;
@@ -713,68 +714,20 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+    box-shadow: 0 1px 3px rgba(24, 33, 44, 0.04);
   }
 
-  .detail-stats-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* Locked / Read-only Fields */
-  .spec-grid-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .spec-stat-box {
-    background: var(--nordic-surface);
-    border: 1px solid var(--nordic-border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .spec-stat-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 10.5px;
+  .saved-so-far-card .amount-sublabel {
+    font-size: 11px;
     font-weight: 700;
     color: var(--nordic-ink-muted);
-    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
 
-  .badge-tag-sm {
-    font-size: 9px;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-weight: 700;
-  }
-
-  .badge-locked {
-    background: #E2E8F0;
-    color: #475569;
-  }
-
-  .badge-auto {
-    background: #E0E7FF;
-    color: #3730A3;
-  }
-
-  .spec-stat-value {
-    font-size: 15px;
+  .saved-so-far-card .amount-value {
+    font-size: 24px;
     font-weight: 700;
     color: var(--nordic-ink);
-  }
-
-  .spec-stat-caption {
-    font-size: 10px;
-    color: var(--nordic-ink-subtle);
-    line-height: 1.3;
   }
 
   /* Derivation Table Spec */
@@ -786,16 +739,17 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    box-shadow: 0 1px 3px rgba(24, 33, 44, 0.04);
   }
 
   .derivation-card-header {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 3px;
   }
 
   .derivation-table-title {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--nordic-ink);
     letter-spacing: -0.01em;
@@ -804,6 +758,7 @@
   .derivation-subheading {
     font-size: 10.5px;
     color: var(--nordic-ink-muted);
+    line-height: 1.4;
   }
 
   .table-scroll-wrapper {
@@ -833,6 +788,11 @@
     padding-left: 2px;
   }
 
+  .five-col-table th.col-dim {
+    color: var(--nordic-ink-muted);
+    opacity: 1.0;
+  }
+
   .five-col-table td {
     padding: 7px 4px;
     text-align: right;
@@ -844,6 +804,12 @@
   .five-col-table td:first-child {
     text-align: left;
     padding-left: 2px;
+    font-weight: 500;
+  }
+
+  .five-col-table td.cell-running-total {
+    color: #525F70;
+    opacity: 1.0;
     font-weight: 500;
   }
 
@@ -866,104 +832,25 @@
     color: var(--nordic-success);
   }
 
+  .five-col-table tr.final-row td.cell-running-total {
+    color: #28595B;
+    opacity: 1.0;
+    font-weight: 700;
+  }
+
   .return-growth {
     color: var(--nordic-success);
     font-weight: 600;
   }
 
-  .table-derivation-footer {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px 10px;
+  .table-totals-banner {
+    padding: 9px 10px;
     background: var(--nordic-surface);
     border-radius: 8px;
-    font-size: 10.5px;
-  }
-
-  .footer-formula {
-    font-weight: 700;
-    color: var(--nordic-ink);
-  }
-
-  .footer-note-sync {
-    color: var(--nordic-ink-muted);
     font-size: 10px;
-  }
-
-  /* Inline Check-in Form Card */
-  .checkin-card {
-    background: var(--nordic-card-lowest);
-    border: 1px solid var(--nordic-border);
-    border-radius: 12px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .checkin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .checkin-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--nordic-ink);
-  }
-
-  .form-row-compact {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .form-row-compact label {
-    font-size: 11px;
     font-weight: 600;
-    color: var(--nordic-ink-muted);
-  }
-
-  .form-row-compact input {
-    background: var(--nordic-surface);
-    border: 1px solid var(--nordic-border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
     color: var(--nordic-ink);
-    outline: none;
-  }
-
-  .checkin-actions-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .btn-checkin-primary {
-    flex: 1;
-    background: var(--nordic-accent);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 9px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .btn-checkin-draft {
-    flex: 1;
-    background: var(--nordic-surface);
-    color: var(--nordic-ink);
-    border: 1px solid var(--nordic-border);
-    border-radius: 8px;
-    padding: 9px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+    line-height: 1.45;
   }
 
   /* Linked Bonds Section */
@@ -975,6 +862,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    box-shadow: 0 1px 3px rgba(24, 33, 44, 0.04);
   }
 
   .section-label-chip {
@@ -1106,6 +994,9 @@
 <div class="token-chip"><span class="color-swatch" style="background: #CFD7E2;"></span>border #CFD7E2</div>
 <div class="token-chip"><span class="color-swatch" style="background: #18212C;"></span>ink #18212C</div>
 <div class="token-chip"><span class="color-swatch" style="background: #28595B;"></span>accent #28595B</div>
+<div class="token-chip"><span class="color-swatch" style="background: #2B6144;"></span>success #2B6144</div>
+<div class="token-chip"><span class="color-swatch" style="background: #8A5300;"></span>warn #8A5300</div>
+<div class="token-chip"><span class="color-swatch" style="background: #9C3B44;"></span>error #9C3B44</div>
 </div>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: flex-end;">
@@ -1145,7 +1036,16 @@
 <div class="app-bar-left">
 <span class="app-bar-title">Goals</span>
 </div>
-<div class="app-bar-actions"><button aria-label="Sync Ledger" class="icon-btn" title="Sync Ledger"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg></button><button aria-label="Hide Amounts" class="icon-btn" title="Hide Amounts"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" x2="23" y1="1" y2="23"></line></svg></button><button aria-label="Notifications" class="icon-btn" title="Notifications"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span class="notif-badge-pill">2</span></button><div class="avatar-chip" title="Dinesh Kumar">DK</div></div>
+<div class="app-bar-actions">
+<button aria-label="Sync Ledger" class="icon-btn" title="Sync Ledger">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+</button>
+<button aria-label="Notifications" class="icon-btn" title="Notifications">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+<span class="notif-badge-pill">2</span>
+</button>
+<div class="avatar-chip" title="Dinesh Kumar">DK</div>
+</div>
 </header>
 <!-- Segmented Tabs (GOALS (3) / FORM (0)) -->
 <div class="segmented-tabs-bar">
@@ -1154,7 +1054,7 @@
 <button class="segment-btn">FORM (0)</button>
 </div>
 </div>
-<!-- Scrollable Goals Roster (Strict Psychology Rule A: ZERO Target amounts on cards) -->
+<!-- Scrollable Goals Roster (Strict Psychology Rule A: ZERO Target amounts on cards, ONLY Details button) -->
 <div class="scroll-viewport">
 <!-- Card 1: Commercial Property Downpayment -->
 <div class="goal-card">
@@ -1184,10 +1084,7 @@
 </div>
 <div class="goal-card-actions">
 <span class="pace-hint mono">₹ 20,000/mo pace</span>
-<div class="btn-group-row">
-<button class="btn-checkin">Check-in</button>
 <button class="btn-secondary">Details</button>
-</div>
 </div>
 </div>
 <!-- Card 2: Child Higher Education Fund -->
@@ -1195,7 +1092,7 @@
 <div class="goal-card-header">
 <div class="goal-card-info">
 <div class="goal-card-title" style="color: var(--nordic-accent);">Child Higher Education Fund</div>
-<div class="goal-card-dates">Target: Oct 2028 · 22 Mos Left</div>
+<div class="goal-card-dates">Target: Oct 2028 · Completed Oct 2028</div>
 </div>
 <div class="status-pill ontrack">
 <span class="status-pill-dot"></span>
@@ -1218,10 +1115,7 @@
 </div>
 <div class="goal-card-actions">
 <span class="pace-hint mono">₹ 35,000/mo pace</span>
-<div class="btn-group-row">
-<button class="btn-checkin">Check-in</button>
 <button class="btn-secondary" style="border-color: var(--nordic-accent); color: var(--nordic-accent);">Details</button>
-</div>
 </div>
 </div>
 <!-- Card 3: Annual Family Vacation 2027 -->
@@ -1252,10 +1146,7 @@
 </div>
 <div class="goal-card-actions">
 <span class="pace-hint mono">₹ 10,000/mo pace</span>
-<div class="btn-group-row">
-<button class="btn-checkin">Check-in</button>
 <button class="btn-secondary">Details</button>
-</div>
 </div>
 </div>
 </div>
@@ -1312,7 +1203,9 @@
 </button>
 <span class="app-bar-title">New Goal</span>
 </div>
-<div class="app-bar-actions"><button aria-label="Sync Ledger" class="icon-btn" title="Sync Ledger"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg></button><button aria-label="Hide Amounts" class="icon-btn" title="Hide Amounts"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" x2="23" y1="1" y2="23"></line></svg></button><button aria-label="Notifications" class="icon-btn" title="Notifications"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span class="notif-badge-pill">2</span></button><div class="avatar-chip" title="Dinesh Kumar">DK</div></div>
+<div class="app-bar-actions">
+<div class="avatar-chip" title="Dinesh Kumar">DK</div>
+</div>
 </header>
 <!-- Clean Form Viewport (Strictly 4 inputs + 2 auto cards + helper + save button) -->
 <div class="scroll-viewport">
@@ -1321,7 +1214,7 @@
 <div class="form-field-group">
 <label class="field-label">Goal name</label>
 <div class="field-input-box">
-<span>Child Higher Education Fund</span>
+<span>Emergency Buffer Fund</span>
 </div>
 </div>
 <!-- INPUT 2: Start Date -->
@@ -1358,10 +1251,10 @@
                 22 (Jan 2027 → Oct 2028)
               </div>
 </div>
-<!-- AUTO READOUT CARD 2 -->
+<!-- AUTO READOUT CARD 2 (INR ₹ icon strictly, zero $ anywhere) -->
 <div class="readout-card">
 <div class="readout-card-title">
-<svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="14"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+<span style="font-size: 14px; font-weight: 800; line-height: 1; font-family: 'Inter', sans-serif;">₹</span>
 <span>Target amount</span>
 </div>
 <div class="readout-card-detail mono">
@@ -1381,7 +1274,7 @@
 </div>
 </div>
 </section>
-<!-- FRAME 03 — GOAL DETAIL -->
+<!-- FRAME 03 — MILESTONE DETAIL -->
 <section class="frame-column">
 <div class="frame-label-header">
 <span class="frame-step-num">03 · MILESTONE DETAIL</span>
@@ -1397,7 +1290,7 @@
 <svg fill="currentColor" height="14" viewbox="0 0 24 24" width="14"><rect fill="none" height="12" rx="2" stroke="currentColor" stroke-width="2" width="18" x="2" y="6"></rect><path d="M20 10h2v4h-2z"></path></svg>
 </div>
 </div>
-<!-- App Bar: Back arrow, Title, Overflow Menu -->
+<!-- (a) App Bar: Back arrow, Title, Overflow Menu Icon -->
 <header class="app-bar">
 <div class="app-bar-left">
 <button aria-label="Back to Goals" class="app-bar-btn">
@@ -1405,9 +1298,13 @@
 </button>
 <span class="app-bar-title" style="font-size: 15px;">Child Higher Education Fund</span>
 </div>
-<div class="app-bar-actions"><button aria-label="Sync Ledger" class="icon-btn" title="Sync Ledger"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg></button><button aria-label="Hide Amounts" class="icon-btn" title="Hide Amounts"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" x2="23" y1="1" y2="23"></line></svg></button><button aria-label="Notifications" class="icon-btn" title="Notifications"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span class="notif-badge-pill">2</span></button><div class="avatar-chip" title="Dinesh Kumar">DK</div><button aria-label="Goal Options" class="icon-btn" style="color: var(--nordic-accent);"><svg fill="none" height="20" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="20"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></div>
+<div class="app-bar-actions">
+<button aria-label="Goal Options" class="icon-btn" style="color: var(--nordic-accent);">
+<svg fill="none" height="20" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="20"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+</button>
+</div>
 </header>
-<!-- Overflow Menu Simulation (Showing strictly ONLY Edit goal and Archive goal) -->
+<!-- Overflow Menu Popover: ONLY Edit goal and Archive goal (Safe) -->
 <div class="overflow-popover-sim">
 <div class="menu-action-item">
 <svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -1419,53 +1316,33 @@
 <span class="menu-badge-locked">Safe</span>
 </div>
 </div>
-<!-- Detail Viewport Content -->
+<!-- Detail Viewport Content in Exact Order:
+             (b) Red signal: 2 months missed
+             (c) SAVED SO FAR card
+             (d) MONTH-WISE DERIVATION TABLE with totals row
+             (e) LINKED BONDS card
+             (NO Monthly Target card, NO Monthly Invested card, NO Check-in section) -->
 <div class="scroll-viewport">
-<!-- Top Progress Summary Card -->
-<div class="detail-overview-card">
-<div class="detail-stats-row">
-<div class="amount-wrap">
-<span class="amount-sublabel">Saved So Far</span>
-<span class="amount-value mono" style="font-size: 20px;">₹ 11,50,000</span>
+<!-- (b) Red Signal Banner -->
+<div class="missed-signal-banner"><div class="missed-signal-left">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="15"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+<span>2 months missed</span>
 </div>
-<div class="months-signal-badge missed">
-                2 months missed
-              </div>
+<span class="mono" style="font-size: 11px; font-weight: 600; color: var(--nordic-error);">Nov &amp; Dec 2026 missed before start</span></div>
+<!-- (c) SAVED SO FAR Card -->
+<div class="saved-so-far-card">
+<div class="amount-wrap">
+<span class="amount-sublabel">SAVED SO FAR</span>
+<span class="amount-value mono">₹ 11,50,000</span>
 </div>
 <!-- Clean unlabelled progress rail -->
 <div class="progress-rail">
 <div class="progress-bar-fill" style="width: 58%;"></div>
 </div>
-<!-- Locked / Read-Only Fields -->
-<div class="spec-grid-row">
-<!-- Monthly Target Plan (LOCKED) -->
-<div class="spec-stat-box">
-<div class="spec-stat-header">
-<span>Monthly Target (₹)</span>
-<span class="badge-tag-sm badge-locked">🔒 PLAN</span>
 </div>
-<div class="spec-stat-value mono">50,000</div>
-<div class="spec-stat-caption">NEVER editable after goal creation</div>
-</div>
-<!-- Monthly Invested (AUTO) -->
-<div class="spec-stat-box">
-<div class="spec-stat-header">
-<span>Monthly Invested (₹)</span>
-<span class="badge-tag-sm badge-auto">AUTO</span>
-</div>
-<div class="spec-stat-value mono">35,000</div>
-<div class="spec-stat-caption">auto from Watchlist → Move to Portfolio</div>
-</div>
-</div>
-</div>
-<!-- 5-COLUMN MONTH-WISE DERIVATION TABLE -->
+<!-- (d) 5-COLUMN MONTH-WISE DERIVATION TABLE -->
 <div class="derivation-table-card">
-<div class="derivation-card-header">
-<div>
-<div class="derivation-table-title">Month-wise derivation — 22 months</div>
-<div class="derivation-subheading mono">Jan 2027 → Oct 2028 · 5-Column Audit Matrix</div>
-</div>
-</div>
+<div class="derivation-card-header"><div class="derivation-table-title">Month-wise Derivation (Jan 2027 → Oct 2028)</div></div>
 <div class="table-scroll-wrapper">
 <table class="five-col-table mono">
 <thead>
@@ -1474,106 +1351,78 @@
 <th>TARGET</th>
 <th>INVESTED</th>
 <th>RETURNS</th>
-<th>RUNNING TOTAL</th>
+<th class="col-dim">RUNNING TOTAL</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>Jan 2027</td>
-<td>₹50,000</td>
+<td>₹35,000</td>
 <td>₹35,000</td>
 <td class="return-growth">+₹3,600</td>
-<td style="font-weight: 600;">₹11,88,600</td>
+<td class="cell-running-total">₹11,88,600</td>
 </tr>
 <tr>
 <td>Feb 2027</td>
-<td>₹50,000</td>
+<td>₹35,000</td>
 <td>₹35,000</td>
 <td class="return-growth">+₹3,600</td>
-<td style="font-weight: 600;">₹12,27,200</td>
+<td class="cell-running-total">₹12,27,200</td>
 </tr>
 <tr>
 <td>Mar 2027</td>
-<td>₹50,000</td>
+<td>₹35,000</td>
 <td>₹35,000</td>
 <td class="return-growth">+₹3,600</td>
-<td style="font-weight: 600;">₹12,65,800</td>
+<td class="cell-running-total">₹12,65,800</td>
 </tr>
 <tr class="gap-row">
 <td colspan="5">· · · 17 more months · · ·</td>
 </tr>
 <tr>
 <td>Sep 2028</td>
-<td>₹50,000</td>
+<td>₹35,000</td>
 <td>₹35,000</td>
 <td class="return-growth">+₹3,600</td>
-<td style="font-weight: 600;">₹19,60,600</td>
+<td class="cell-running-total">₹19,60,600</td>
 </tr>
-<tr class="final-row">
+<tr>
 <td>Oct 2028 ✓</td>
-<td>₹50,000</td>
+<td>₹35,000</td>
 <td>₹35,000</td>
 <td class="return-growth">+₹4,400</td>
-<td style="font-weight: 700;">₹20,00,000</td>
-</tr>
-</tbody>
-</table>
+<td class="cell-running-total">₹20,00,000</td>
+</tr></tbody>
+<tfoot style="border-top: 2px solid #28595B; background: rgba(40, 89, 91, 0.12); font-weight: 700;"><tr style="border-bottom: none;"><td style="padding: 8px 4px 6px 2px; font-size: 11px; text-align: left; color: #28595B; font-weight: 700;">22 months · 22 completed</td><td style="padding: 8px 4px 6px; text-align: right; color: #28595B; font-weight: 700;">₹20,00,000</td><td style="padding: 8px 4px 6px; text-align: right; color: #28595B; font-weight: 700;">₹7,70,000</td><td style="padding: 8px 4px 6px; text-align: right; color: #28595B; font-weight: 700;">₹80,000</td><td style="padding: 8px 4px 6px; text-align: right; color: #28595B; font-weight: 700;">₹20,00,000</td></tr></tfoot></table>
 </div>
-<div class="table-derivation-footer">
-<div class="footer-formula mono">
-                → Target ₹20,00,000 = saved ₹11,50,000 + invested ₹7,70,000 + returns ₹80,000
-              </div>
-<div class="footer-note-sync">
-                Target = plan · Invested + Returns = auto from the portfolio — nothing typed here.
-              </div>
+<!-- ONE totals row spanning across -->
 </div>
-</div>
-<!-- CHECK-IN SECTION -->
-<div class="checkin-card">
-<div class="checkin-header">
-<span class="checkin-title">Record Monthly Check-in</span>
-<span class="badge-tag-sm" style="background: var(--nordic-surface); color: var(--nordic-ink-muted);">DEC 2026</span>
-</div>
-<div class="form-row-compact">
-<label>Amount (₹)</label>
-<input class="mono" placeholder="Enter amount" type="text" value="35,000"/>
-</div>
-<div class="form-row-compact">
-<label>Date</label>
-<input class="mono" type="text" value="15 Dec 2026"/>
-</div>
-<div class="form-row-compact">
-<label>Note (Optional)</label>
-<input placeholder="e.g. Deposit UTR / Zerodha fund transfer note" type="text"/>
-</div>
-<div class="checkin-actions-row">
-<button class="btn-checkin-draft">Save draft</button>
-<button class="btn-checkin-primary">Record check-in</button>
-</div>
-</div>
-<!-- LINKED BONDS SECTION -->
-<div class="linked-bonds-card">
-<div class="section-label-chip">
+<!-- (e) LINKED BONDS Card -->
+<div class="linked-bonds-card"><div class="section-label-chip">
 <svg fill="none" height="12" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="12"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-<span>Linked Bonds (Auto-Allocating Yield)</span>
+<span>Linked Bonds (auto-allocating yield)</span>
 </div>
-<!-- Bond 1 -->
-<div class="bond-item-row">
-<div>
-<div class="bond-name">Tata Capital Fin Services</div>
+<!-- Bond 1 (Interactive Link Row) -->
+<a class="bond-item-row" href="#" onmouseout="this.style.backgroundColor='var(--nordic-surface)'; this.querySelector('.bond-name').style.textDecoration='none';" onmouseover="this.style.backgroundColor='#E2E8F0'; this.querySelector('.bond-name').style.textDecoration='underline';" style="text-decoration: none; cursor: pointer; transition: background-color 0.15s ease, transform 0.1s ease; border: 1px solid transparent;">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<div class="bond-name" style="display: inline-flex; align-items: center; gap: 4px;">Tata Capital Fin Services</div>
 <div class="bond-isin mono">INE306N07LG1 · 9.60% p.a.</div>
 </div>
-<div class="bond-yield mono">₹ 1,820/mo</div>
+<div style="display: flex; align-items: center; gap: 8px;">
+<div class="bond-yield mono">₹ 1,42,500 received</div>
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="color: var(--nordic-ink-subtle); flex-shrink: 0;" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg>
 </div>
-<!-- Bond 2 -->
-<div class="bond-item-row">
-<div>
-<div class="bond-name">L&amp;T Finance Holdings</div>
+</a>
+<!-- Bond 2 (Interactive Link Row) -->
+<a class="bond-item-row" href="#" onmouseout="this.style.backgroundColor='var(--nordic-surface)'; this.querySelector('.bond-name').style.textDecoration='none';" onmouseover="this.style.backgroundColor='#E2E8F0'; this.querySelector('.bond-name').style.textDecoration='underline';" style="text-decoration: none; cursor: pointer; transition: background-color 0.15s ease, transform 0.1s ease; border: 1px solid transparent;">
+<div style="display: flex; flex-direction: column; gap: 2px;">
+<div class="bond-name" style="display: inline-flex; align-items: center; gap: 4px;">L&amp;T Finance Holdings</div>
 <div class="bond-isin mono">INE498L07185 · 9.25% p.a.</div>
 </div>
-<div class="bond-yield mono">₹ 1,780/mo</div>
+<div style="display: flex; align-items: center; gap: 8px;">
+<div class="bond-yield mono">₹ 1,24,000 received</div>
+<svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" style="color: var(--nordic-ink-subtle); flex-shrink: 0;" viewbox="0 0 24 24" width="16"><polyline points="9 18 15 12 9 6"></polyline></svg>
 </div>
-</div>
+</a></div>
 </div>
 </div>
 </section>
@@ -1589,5 +1438,4 @@
 <div class="mono" style="font-size: 11px;">DK BOND TRACKER v4.0 · CANONICAL REVIEW BOARD</div>
 </footer>
 </div>
-</body>
-</html>
+</body></html>
