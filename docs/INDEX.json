@@ -1,74 +1,75 @@
 {
-  "doc": "INDEX — documentation map (DOC.1)",
-  "version": "1.1",
-  "date": "2026-11-29",
-  "rule17_note": "Truth docs are born-JSON streams; this index names every documentation surface and folder so any reader finds a document without guessing.",
-  "surfaces": [
-    {
-      "name": "docs/",
-      "purpose": "Committed truth streams (born-JSON): architecture + RTM add-position workflows, brainstorm, and requirements/ global PRD/RTM + PSRS suites (legacy flat PRD/SRS/AF/pseudocode/test-plan/dev-order suite removed 2026-12-01). Gitignored on dev by store policy — committed copy travels via the db-store lane (AGENTS Q9) and projections via store-projector.",
-      "folders": {
-        "docs/requirements/": "PSRS requirement suites (one JSON per initiative) — DOC.2 grouping by feature/initiative.",
-        "docs/design_audit/": "Design audit HTML artifacts referenced by requirements.",
-        "docs/architecture/decisions/": "ADR series as NNN-decision-title files (DOC.3): 001-docs-structure · 002-docs-folder-tree (SUPERSEDED by 003) · 003-planning-stage-tree (current tree, 2026-11-29) · 004-design-docs-folder (design docs home, 2026-11-29).",
-        "docs/features/": "One spec file per feature: FEAT-NNN-[name].md, ID matches FI and RTM (ADR-003 supersedes ADR-002 group layout). Reserved until spec stage (DOC.14); goals grandfathered in frontend/confirmed/goals/ until migration ordered.",
-        "docs/README.md": "Human entry point (ADR-003): one line per folder — what each contains; links this machine map.",
-        "docs/planning/": "Four living docs, updated in place (ADR-003): feature-inventory.html (FI L1) · component-inventory.html (CI L2) · feature-component-map.csv (FCM L3A, FCM.1) · traceability-matrix.csv (RTM L3B, RTM.1). FEAT-NNN allocated in FI.",
-        "docs/domain_model/": "Domain model (DM.1-DM.23 checkpoint): dk_bond_tracker_domain_model_v1.json (entities/attributes/relationships/invariants/boundaries/events) + dk_bond_tracker_domain_model_v1.puml (class diagram) + dk_bond_tracker_erd_v1.puml (master ER).",
-        "docs/contracts/": "Per-feature contract levels: shared-conventions.md + FEAT-NNN-[name]/L1..L4 yaml (ADR-003). Reserved until contract stage (DOC.14).",
-        "docs/design/": "Design-documentation home (ADR-004): README (reading order) · foundations/ tokens+themes · guidelines/ UX routing pages · patterns/ layout recipes · governance.md · changelog.md. Links (never duplicates) frontend/confirmed/ locked designs, src/design+design_catalog, docs/design_audit/.",
-                        "docs/dk_bond_tracker_security_plan_v1.json": "Security Plan v1.0.3 (draft): scope/data classification, roles, STRIDE + domain abuse cases, operations matrix, SEC-01..SEC-20 (ASVS 5.0 Level 2 baseline), session policy once, freeze-before-first-feature build gate, secure-SDLC + release gates, verification plan, GDPR/ISO/SOC2 evidence, approval record (A.8.26), open items SEC-P1..P10.",
-"docs/documentation_issues_and_gate_v1.json": "Documentation — Issues & Gate (process standard v1.0.0): one ticket + one gate per feature across feature/component/contract/database layers — pre-issue six checks, issue title/body/sub-tasks/closing rules (close only on all-AC-ticked + CI green → RTM Verified), documentation issue classes (REAL/MINOR), gate inventory + rules, audit→fix→re-audit loop, channels, roles, records. CI enforcement pending.",
-"docs/dk_bond_tracker_test_plan_v1.json": "Test Plan v1.0.2 (draft): ONE overall plan for the whole app (ISO/IEC/IEEE 29119-3) — 4 test levels (unit/integration/UI-staging headed Waydroid/UAT) with entry/exit, requirements-based strategy + risk register (RISK-1..5, graduated depth) + per-layer coverage targets, fast-commit/slow-schedule cadence, traceability to traceability-matrix.csv + global PRD/RTM, defect flow via Issues & Gate (bugfix→regression test, severity-at-open), release gate = signed exit + one-page Test Summary Report, roles Q5/Q7; rules TP.1..TP.16; Android-only 412dp scope; honest baseline 853 passed/432 skipped (390 retired #337 + 41 collection + 1 NSDL_LIVE), 248 TC bindings, 226 RTM rows Draft, 9/9 designs confirmed Nordic Mist; Flutter tooling in L1/L2+CI; open items TP-P1..P5 (P5 = contract tests when contracts/ opens); approval record null-until-signed. AGY: TP audit R2 COVERS; TPL checklist R1 GAPS (F-TPL-01..06) fixed, R2 COVERS.",
-"docs/planning/glossary.csv": "Glossary (GL.1-GL.10): one plain meaning per term (columns Term|Meaning|Aliases|Status|Source), alphabetical CSV. Owner: PM. Status: all draft (approval pass pending). Rename rule (GL.9): renaming a term in code/specs/contracts updates this file in the same commit — rename without glossary fails review. Sweep (GL.10) quarterly: last 2026-11-29, next due 2027-02-28. Wins over other docs on term meaning (one source, ADR-001)."
-      },
-      "index": "docs/README.md (human) + docs/INDEX.json (machine)"
-    },
-    {
-      "name": ".IDE_Plans/",
-      "purpose": "Session-local planning: brainstorm, outline, stage plans, audit_reports (AGY verdicts), design_drafts. Fully gitignored; persisted via DB projection.",
-      "folders": {
-        ".IDE_Plans/audit_reports/": "Per-track AGY audit reports (HTML) — verdict history.",
-        ".IDE_Plans/design_drafts/": "Pre-lock design drafts (D19 lifecycle).",
-        ".IDE_Plans/archive/": "Completed plan documents (user-confirmed archive only)."
-      }
-    },
-    {
-      "name": "frontend/confirmed/",
-      "purpose": "Design & approval reference (Q13 bucket B): locked page designs, essentials, themes, handoff docs. INDEX.json maps page folders; feature specs + traceability live beside their page (DOC.5).",
-      "folders": {
-        "frontend/confirmed/INDEX.json": "Page-design index (DOC.1 for design docs).",
-        "frontend/confirmed/essentials/": "Foundation standards: app_essentials (16+ essentials), app_components registry, app_structure contract, app_features.",
-        "frontend/confirmed/goals/": "Goals page: locked base, features (36), components (21), traceability, feature_spec (canonical template home — DOC.2).",
-        "frontend/confirmed/<page>/": "watchlist · dashboard · portfolio · settings · alerts · search · about · app_frame — per-page design + handoff docs.",
-        "frontend/confirmed/themes/": "Locked theme boards (Nordic/Harbor/Warm/Fjord)."
-      }
-    },
-    {
-      "name": "root markdown",
-      "purpose": "Loader/entry docs only.",
-      "folders": {
-        "README.md": "Project entry + onboarding (DOC.4 onboarding home).",
-        "RELEASING.md": "Release process.",
-        "AGENTS.md": "Agent rules loader (Q1-Q13).",
-        "docs/architecture/decisions/001-docs-structure.json": "Docs layout contract (DOC.9/10/13/15/16) — the structure decision record.",
-        "docs/architecture/decisions/002-docs-folder-tree.json": "Folder tree planned before first document — SUPERSEDED (tree leaves: features/<group>/, api/, operations/) by ADR-003 (2026-11-29); numbering + INDEX rules remain.",
-        "docs/architecture/decisions/003-planning-stage-tree.json": "Current tree decision (ADR-003): README entry point · planning/ FI·CI·FCM·RTM · per-FEAT features/ specs · contracts/ L1-L4 · api//operations/ dropped.",
-        "docs/architecture/decisions/004-design-docs-folder.json": "Design documentation folder (ADR-004): docs/design/ = README reading order · foundations/ · guidelines/ routing · patterns/ · governance.md · changelog.md; boundary vs frontend/confirmed (Stitch UI) · src/design+catalog (diagrams) · design_audit."
-      }
-    },
-    {
-      "name": "reserved (created on demand — DOC.14)",
-      "purpose": "Standard top-level set from DOC.9 exists in the contract; folders materialize only when real documents need them.",
-      "folders": {
-        "docs/features/": "reserved — one spec per feature as FEAT-NNN-[name].md (ADR-003 layout, supersedes ADR-002 per-group plan); created at spec stage (DOC.14).",
-        "docs/api/": "DROPPED from canonical tree (ADR-003, 2026-11-29).",
-        "docs/onboarding/": "reserved — onboarding/setup.md per ADR-003; root README covers setup today (DOC.14).",
-        "docs/operations/": "DROPPED from canonical tree (ADR-003, 2026-11-29).",
-        "docs/contracts/": "reserved — shared-conventions.md + FEAT-NNN/L1..L4 yaml (ADR-003); created at contract stage (DOC.14)."
-      }
-    }
-  ],
-  "link_rule": "References only forward: foundation (essentials) must not link down to feature specs — go through this INDEX (DOC.11).",
-  "owner_rule": "Every folder above has an owner in .github/CODEOWNERS (DOC.12)."
+ "doc": "INDEX — documentation map (DOC.1)",
+ "version": "1.1",
+ "date": "2026-11-29",
+ "rule17_note": "Truth docs are born-JSON streams; this index names every documentation surface and folder so any reader finds a document without guessing.",
+ "surfaces": [
+  {
+   "name": "docs/",
+   "purpose": "Committed truth streams (born-JSON): architecture + RTM add-position workflows, brainstorm, and requirements/ global PRD/RTM + PSRS suites (legacy flat PRD/SRS/AF/pseudocode/test-plan/dev-order suite removed 2026-12-01). Gitignored on dev by store policy — committed copy travels via the db-store lane (AGENTS Q9) and projections via store-projector.",
+   "folders": {
+    "docs/requirements/": "PSRS requirement suites (one JSON per initiative) — DOC.2 grouping by feature/initiative.",
+    "docs/design_audit/": "Design audit HTML artifacts referenced by requirements.",
+    "docs/architecture/decisions/": "ADR series as NNN-decision-title files (DOC.3): 001-docs-structure · 002-docs-folder-tree (SUPERSEDED by 003) · 003-planning-stage-tree (current tree, 2026-11-29) · 004-design-docs-folder (design docs home, 2026-11-29).",
+    "docs/features/": "One spec file per feature: FEAT-NNN-[name].md, ID matches FI and RTM (ADR-003 supersedes ADR-002 group layout). Reserved until spec stage (DOC.14); goals grandfathered in frontend/confirmed/goals/ until migration ordered.",
+    "docs/README.md": "Human entry point (ADR-003): one line per folder — what each contains; links this machine map.",
+    "docs/planning/": "Four living docs, updated in place (ADR-003): feature-inventory.html (FI L1) · component-inventory.html (CI L2) · feature-component-map.csv (FCM L3A, FCM.1) · traceability-matrix.csv (RTM L3B, RTM.1). FEAT-NNN allocated in FI.",
+    "docs/domain_model/": "Domain model (DM.1-DM.23 checkpoint): dk_bond_tracker_domain_model_v1.json (entities/attributes/relationships/invariants/boundaries/events) + dk_bond_tracker_domain_model_v1.puml (class diagram) + dk_bond_tracker_erd_v1.puml (master ER).",
+    "docs/contracts/": "Per-feature contract levels: shared-conventions.md + FEAT-NNN-[name]/L1..L4 yaml (ADR-003). Reserved until contract stage (DOC.14).",
+    "docs/design/": "Design-documentation home (ADR-004): README (reading order) · foundations/ tokens+themes · guidelines/ UX routing pages · patterns/ layout recipes · governance.md · changelog.md. Links (never duplicates) frontend/confirmed/ locked designs, src/design+design_catalog, docs/design_audit/.",
+    "docs/dk_bond_tracker_security_plan_v1.json": "Security Plan v1.0.3 (draft): scope/data classification, roles, STRIDE + domain abuse cases, operations matrix, SEC-01..SEC-20 (ASVS 5.0 Level 2 baseline), session policy once, freeze-before-first-feature build gate, secure-SDLC + release gates, verification plan, GDPR/ISO/SOC2 evidence, approval record (A.8.26), open items SEC-P1..P10.",
+    "docs/documentation_issues_and_gate_v1.json": "Documentation — Issues & Gate (process standard v1.0.0): one ticket + one gate per feature across feature/component/contract/database layers — pre-issue six checks, issue title/body/sub-tasks/closing rules (close only on all-AC-ticked + CI green → RTM Verified), documentation issue classes (REAL/MINOR), gate inventory + rules, audit→fix→re-audit loop, channels, roles, records. CI enforcement pending.",
+    "docs/dk_bond_tracker_test_plan_v1.json": "Test Plan v1.0.2 (draft): ONE overall plan for the whole app (ISO/IEC/IEEE 29119-3) — 4 test levels (unit/integration/UI-staging headed Waydroid/UAT) with entry/exit, requirements-based strategy + risk register (RISK-1..5, graduated depth) + per-layer coverage targets, fast-commit/slow-schedule cadence, traceability to traceability-matrix.csv + global PRD/RTM, defect flow via Issues & Gate (bugfix→regression test, severity-at-open), release gate = signed exit + one-page Test Summary Report, roles Q5/Q7; rules TP.1..TP.16; Android-only 412dp scope; honest baseline 853 passed/432 skipped (390 retired #337 + 41 collection + 1 NSDL_LIVE), 248 TC bindings, 226 RTM rows Draft, 9/9 designs confirmed Nordic Mist; Flutter tooling in L1/L2+CI; open items TP-P1..P5 (P5 = contract tests when contracts/ opens); approval record null-until-signed. AGY: TP audit R2 COVERS; TPL checklist R1 GAPS (F-TPL-01..06) fixed, R2 COVERS.",
+    "docs/planning/glossary.csv": "Glossary (GL.1-GL.10): one plain meaning per term (columns Term|Meaning|Aliases|Status|Source), alphabetical CSV. Owner: PM. Status: all draft (approval pass pending). Rename rule (GL.9): renaming a term in code/specs/contracts updates this file in the same commit — rename without glossary fails review. Sweep (GL.10) quarterly: last 2026-11-29, next due 2027-02-28. Wins over other docs on term meaning (one source, ADR-001).",
+    "docs/dk_bond_tracker_nfr_v1.json": "Non-functional Requirements v1.0.0 (draft): ONE home for all NFRs — ISO/IEC 25010:2023 nine-category sweep (each category = measurable NFR-* record or explicit NA_DECISION), ISO/IEC/IEEE 29148 writing rules, existing-coverage map (Security Plan/TP.10 referenced one-source, not duplicated), 21 NFR records + 6 NA decisions, verification matrix routing to Test Plan L1-L4, rules NFR.1..NFR.10, open targets NFR-P1..P3 (draft thresholds pending Developer), approval record null-until-signed."
+   },
+   "index": "docs/README.md (human) + docs/INDEX.json (machine)"
+  },
+  {
+   "name": ".IDE_Plans/",
+   "purpose": "Session-local planning: brainstorm, outline, stage plans, audit_reports (AGY verdicts), design_drafts. Fully gitignored; persisted via DB projection.",
+   "folders": {
+    ".IDE_Plans/audit_reports/": "Per-track AGY audit reports (HTML) — verdict history.",
+    ".IDE_Plans/design_drafts/": "Pre-lock design drafts (D19 lifecycle).",
+    ".IDE_Plans/archive/": "Completed plan documents (user-confirmed archive only)."
+   }
+  },
+  {
+   "name": "frontend/confirmed/",
+   "purpose": "Design & approval reference (Q13 bucket B): locked page designs, essentials, themes, handoff docs. INDEX.json maps page folders; feature specs + traceability live beside their page (DOC.5).",
+   "folders": {
+    "frontend/confirmed/INDEX.json": "Page-design index (DOC.1 for design docs).",
+    "frontend/confirmed/essentials/": "Foundation standards: app_essentials (16+ essentials), app_components registry, app_structure contract, app_features.",
+    "frontend/confirmed/goals/": "Goals page: locked base, features (36), components (21), traceability, feature_spec (canonical template home — DOC.2).",
+    "frontend/confirmed/<page>/": "watchlist · dashboard · portfolio · settings · alerts · search · about · app_frame — per-page design + handoff docs.",
+    "frontend/confirmed/themes/": "Locked theme boards (Nordic/Harbor/Warm/Fjord)."
+   }
+  },
+  {
+   "name": "root markdown",
+   "purpose": "Loader/entry docs only.",
+   "folders": {
+    "README.md": "Project entry + onboarding (DOC.4 onboarding home).",
+    "RELEASING.md": "Release process.",
+    "AGENTS.md": "Agent rules loader (Q1-Q13).",
+    "docs/architecture/decisions/001-docs-structure.json": "Docs layout contract (DOC.9/10/13/15/16) — the structure decision record.",
+    "docs/architecture/decisions/002-docs-folder-tree.json": "Folder tree planned before first document — SUPERSEDED (tree leaves: features/<group>/, api/, operations/) by ADR-003 (2026-11-29); numbering + INDEX rules remain.",
+    "docs/architecture/decisions/003-planning-stage-tree.json": "Current tree decision (ADR-003): README entry point · planning/ FI·CI·FCM·RTM · per-FEAT features/ specs · contracts/ L1-L4 · api//operations/ dropped.",
+    "docs/architecture/decisions/004-design-docs-folder.json": "Design documentation folder (ADR-004): docs/design/ = README reading order · foundations/ · guidelines/ routing · patterns/ · governance.md · changelog.md; boundary vs frontend/confirmed (Stitch UI) · src/design+catalog (diagrams) · design_audit."
+   }
+  },
+  {
+   "name": "reserved (created on demand — DOC.14)",
+   "purpose": "Standard top-level set from DOC.9 exists in the contract; folders materialize only when real documents need them.",
+   "folders": {
+    "docs/features/": "reserved — one spec per feature as FEAT-NNN-[name].md (ADR-003 layout, supersedes ADR-002 per-group plan); created at spec stage (DOC.14).",
+    "docs/api/": "DROPPED from canonical tree (ADR-003, 2026-11-29).",
+    "docs/onboarding/": "reserved — onboarding/setup.md per ADR-003; root README covers setup today (DOC.14).",
+    "docs/operations/": "DROPPED from canonical tree (ADR-003, 2026-11-29).",
+    "docs/contracts/": "reserved — shared-conventions.md + FEAT-NNN/L1..L4 yaml (ADR-003); created at contract stage (DOC.14)."
+   }
+  }
+ ],
+ "link_rule": "References only forward: foundation (essentials) must not link down to feature specs — go through this INDEX (DOC.11).",
+ "owner_rule": "Every folder above has an owner in .github/CODEOWNERS (DOC.12)."
 }
