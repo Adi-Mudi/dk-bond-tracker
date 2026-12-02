@@ -1,7 +1,7 @@
 # Traceability Matrix (RTM) — Level 3B
 
 Living document · whole app · updated in place (ADR-003) · 2026-11-29
-Feature → requirement (shall) → acceptance check. Phase = release target (MVP · v1.1 · split). Feature IDs resolve in `feature-inventory.md`; component impact reads via the FCM.
+Feature → requirement (shall) → acceptance check. Phase = release target (MVP · v1.1 · split). Feature IDs resolve in `feature-inventory.html`; component impact reads via the FCM.
 
 ## App shell + Watchlist (FEAT-001 – FEAT-047)
 

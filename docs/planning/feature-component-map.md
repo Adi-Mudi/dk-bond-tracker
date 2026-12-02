@@ -1,7 +1,7 @@
 # Feature-Component Map (FCM) — Level 3A
 
 Living document · whole app · updated in place (ADR-003) · 2026-11-30
-Feature → the components it is built from. Every FEAT ID resolves in `feature-inventory.md`; every component resolves in `component-inventory.md`.
+Feature → the components it is built from. Every FEAT ID resolves in `feature-inventory.html`; every component resolves in `component-inventory.html`.
 
 ## Watchlist (FEAT-001 – FEAT-047)
 
@@ -289,4 +289,4 @@ About — map rows appear once the page's FI/CI checkpoint passes. Dashboard DON
 
 Map coverage: 47 watchlist + 36 goals + 36 portfolio + 31 dashboard + 19 settings + 16 alerts + 19 search + 13 about + 4 app-frame + 5 essentials = **226 / 226 allocated features mapped — ALL PAGES + APP FRAME + ESSENTIALS**. Reverse coverage: every watchlist (36) and goals (21) page component is cited by ≥1 row; portfolio F-family (20) + shared (12) cited via FEAT-084…119; dashboard D-family (14) + shared instances cited via FEAT-120…150; settings S-family (10) + shared instances cited via FEAT-151…169; alerts A-family (4) + shared instances cited via FEAT-170…185; search Q-family (9) + shared instances cited via FEAT-186…204; about B-family (6) + shared instances cited via FEAT-205…217; app-frame FA1 + shared cited via FEAT-218…221; essentials contract rows cited via FEAT-222…226. CI rows not cited here are app-wide elements outside these pages (E19 Divider, E21 Tooltip) plus legacy E3–E7 and E14 no-rail — see CI notes. Non-UI rows (X2/X4/X6, DB-X1…X3, ST-X1…X4, AL-X1…X3, SE-X1…X2, AB-X1…X3, AB-U1) cite repository/rules notes intentionally.
 
-**Collection verification (2026-11-29; dashboard/settings/alerts/search added 2026-11-30; about added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.md` (13 about names added this pass); every about component citation resolves to a `planning/component-inventory.md` §9 row by ID with the CI canonical name; source = locked `frontend/confirmed/about/about_all_sections.html` (3 frames, RELOCK 2026-11-30) · app-frame 4 rows vs locked `frontend/confirmed/app_frame/static_layout.html` (sync status upgrade) · essentials 5 rows vs CI §1/§2 kit docs + verified FI/CI.
+**Collection verification (2026-11-29; dashboard/settings/alerts/search added 2026-11-30; about added 2026-11-30):** all Feature names verbatim vs `planning/feature-inventory.html` (13 about names added this pass); every about component citation resolves to a `planning/component-inventory.html` row by ID with the CI canonical name; source = locked `frontend/confirmed/about/about_all_sections.html` (3 frames, RELOCK 2026-11-30) · app-frame 4 rows vs locked `frontend/confirmed/app_frame/static_layout.html` (sync status upgrade) · essentials 5 rows vs CI §1/§2 kit docs + verified FI/CI.
