@@ -5,7 +5,7 @@ Entry point (ADR-003, 2026-11-29). One line per folder — what it contains. The
 ```
 docs/
 ├── README.md                                  # this file — entry point
-├── planning/glossary.md                       # Glossary (GL.1-GL.10): one plain meaning per term (aliases, status, owner, sweep)
+├── planning/glossary.csv                     # Glossary (GL.1-GL.10): one plain meaning per term (aliases, status, owner, sweep)
 ├── planning/                                  # four living docs — whole app, updated in place
 │   ├── feature-inventory.html             # FI — Level 1  (FEAT-NNN allocated here; living HTML per FI.1)
 │   ├── component-inventory.html           # CI — Level 2 (living HTML per CI.1)
@@ -39,7 +39,7 @@ docs/
 
 | Folder | What lives there | Status |
 |---|---|---|
-| `planning/glossary.md` | Glossary — alphabetical term definitions (meaning, aliases, status, source), GL.1-GL.10 | **exists** |
+| `planning/glossary.csv` | Glossary — alphabetical term definitions (meaning, aliases, status, source), GL.1-GL.10 | **exists** |
 | `planning/` | FI · CI · FCM · RTM — the app-wide planning truth (226 features tracked in FI) | **exists** |
 | `features/` | One spec per feature, `FEAT-NNN-[name].md` | reserved (DOC.14) |
 | `contracts/` | `shared-conventions.md` + per-feature L1–L4 yaml | reserved (DOC.14) |
