@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-v1",
  "kind": "nfr",
  "title": "DK Bond Tracker — Non-functional Requirements",
- "version": "1.0.4",
+ "version": "1.0.5",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -660,11 +660,23 @@
    },
    {
     "id": "NFR-P4",
-    "item": "Developer signs v1.0.2 draft thresholds: restore RTO (10s restart / 5 min restore), capacity bounds (500 bonds / 10k ledger / 1k alerts / 5k cache), log retention (7d/5MB), alert latency (next-open / 5 min), CI budget (15 min)",
+    "item": "Developer signs draft thresholds: restart RTO <=10s / restore RTO <=5min, capacity bounds (500 bonds/10k ledger/1k alerts/5k cache + scroll p99 <=100ms), log retention 7d/5MB, alert latency next-open/5min, CI budget <=15min, cold first-open <=3.5s (NFR-PERF-004), WCAG AA level, soak 30min/0 crashes — includes all items added through v1.0.5",
     "severity": "MAJOR",
     "owner": "Developer"
    }
-  ]
+  ],
+  "7_quarterly_review": {
+   "rule": "One review, one record (NR3.4 / NFR.10). Owner: PM; approver: Developer.",
+   "last_review": "2026-12-02 (baseline established with v1.0.5)",
+   "next_due": "2027-02-28",
+   "checklist": [
+    "still ambitious? (target not quietly weakened)",
+    "still achievable? (target not impossibly hard)",
+    "reality check vs current device/build numbers",
+    "changes -> version bump + re-run proving tests (NFR.9) + Developer re-approve"
+   ],
+   "record_home": "append a dated entry here; supersede old numbers explicitly, never overwrite silently"
+  }
  },
  "rules": [
   {
@@ -701,11 +713,11 @@
   },
   {
    "id": "NFR.9",
-   "rule": "This document has an approval record: approver, approval date, version-at-approval (null until signed). Changes bump the version and re-approve."
+   "rule": "This document has an approval record: approver, approval date, version-at-approval (null until signed). Changes bump the version and re-approve. Changing any numeric target additionally RE-OPENS its proving test: re-run the test, record the new baseline against the build, then approve — silent target edits are drift."
   },
   {
    "id": "NFR.10",
-   "rule": "Re-review this document when data sensitivity, platform scope, or the Security Plan baseline changes — quality targets are not write-once."
+   "rule": "Quarterly target review (cadence aligned with Glossary GL.10): every number re-checked — still ambitious? still achievable? — with ONE recorded review entry per quarter (last 2026-12-02, next due 2027-02-28). Also re-review immediately when data sensitivity, platform scope, or the Security Plan baseline changes."
   },
   {
    "id": "NFR.11",
@@ -714,6 +726,14 @@
   {
    "id": "NFR.12",
    "rule": "Priority semantics: Must = blocks the release exit gate; Should = tracked and degrades gracefully. Priority is locked with the target at write time — never re-argued during an incident. Every record carries Must or Should."
+  },
+  {
+   "id": "NFR.13",
+   "rule": "Feature specs (GitHub issue bodies per Issues & Gate) record which NFR categories/NFR-* IDs apply to the feature plus any special per-feature target — they NEVER restate the base numbers. One home for every number: this document."
+  },
+  {
+   "id": "NFR.14",
+   "rule": "Every NFR measurement result carries the build/commit it was measured on — a passing number with no build reference is a note, not evidence (extends Test Plan TP.7 / RTM.7 to NFR results). The release Test Summary Report includes NFR baselines with build tags."
   }
  ],
  "approval_record": {
@@ -726,6 +746,6 @@
  "status_of_enforcement": {
   "human_loop": "active (nine-category sweep at feature review, pre-release verification matrix)",
   "ci_enforcement": "none yet — NFR checks are review-time inspections, not CI rules",
-  "first_review": "AGY-NFR-AUDIT R2 COVERS; NR registry R3-COVERS; NR recheck 9/9; AGY-NR2-CHECK R1 GAPS -> R2 COVERS at fc4f647c"
+  "first_review": "AGY-NFR-AUDIT R2 COVERS; NR registry R3-COVERS; NR recheck 9/9; NR2 R2 COVERS; AGY-NR3-CHECK R1 GAPS (F-NR3-01..06) fixed in v1.0.5; NR3 R2 pending"
  }
 }
