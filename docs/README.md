@@ -9,7 +9,7 @@ docs/
 ├── planning/                                  # four living docs — whole app, updated in place
 │   ├── feature-inventory.html             # FI — Level 1  (FEAT-NNN allocated here; living HTML per FI.1)
 │   ├── component-inventory.html           # CI — Level 2 (living HTML per CI.1)
-│   ├── feature-component-map.md           # FCM — Level 3A
+│   ├── feature-component-map.csv           # FCM — Level 3A (living CSV per FCM.1)
 │   └── traceability-matrix.md             # RTM — Level 3B
 ├── features/                                  # one spec file per feature   [reserved — spec stage]
 │   └── FEAT-001-[name].md …                  # ID matches Feature Inventory and RTM
