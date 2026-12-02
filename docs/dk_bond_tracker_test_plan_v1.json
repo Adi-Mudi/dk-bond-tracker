@@ -1,0 +1,176 @@
+{
+ "id": "dk-bond-tracker-test-plan-v1",
+ "kind": "test_plan",
+ "title": "DK Bond Tracker — Test Plan",
+ "version": "1.0.0",
+ "status": "draft",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-02",
+ "author": "PM",
+ "reviewer": "AGY CLI (pending first review)",
+ "approver": "Developer (pending)",
+ "standard_basis": [
+  "ISO/IEC/IEEE 29119-3:2021 test documentation — Test Plan (supersedes IEEE 829): one plan per test level or project, test records per requirement",
+  "ISO/IEC/IEEE 29119-1 concepts and definitions; 29119-2 test techniques; 29119-4 test processes",
+  "ISO/IEC/IEEE 29148 requirements engineering — already cited by docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+  "ISTQB test levels (unit/integration/system/acceptance), entry/exit criteria, risk-based testing",
+  "Project standards: RTM.1/RTM.2 (traceability-matrix.csv), docs/documentation_issues_and_gate_v1.json, AGENTS.md Q5/Q7/Q8/Q10, global PRD/RTM (248 bindings)"
+ ],
+ "covers": "One overall test plan for the whole app — test levels, entry/exit criteria, environment, traceability and defect flow. Per-feature test cases live in the global PRD (248 TC-*); per-feature evidence lives as one row each in docs/planning/traceability-matrix.csv. There is no separate plan file per feature.",
+ "sections": {
+  "1_scope_and_objectives": {
+   "in_scope": [
+    "Python backend (src/) — Flask endpoints, validators, repository/service layers, depository fetch pipeline, Drive backup flow, updater",
+    "Local SQLite database (data/bonds.db schema behaviour: constraints, uniqueness, cascade/archive rules)",
+    "Flutter frontend (frontend/app — currently skeleton; all future UI code) against the locked designs in frontend/confirmed/",
+    "Android build + on-device behaviour (Waydroid staging, headed mode per Q10)",
+    "Planning-doc consistency gates that tests rely on: FI/CI/FCM/RTM ID stability"
+   ],
+   "out_of_scope": [
+    "Functionality changes — this program upgrades frontend design only; the test suite protects existing behaviour, it does not re-specify it",
+    "Upstream depository systems (NSDL/CDSL) — mocked/contract-validated, never hit for real in tests",
+    "Google Drive account internals — only the app-data folder flow is tested"
+   ],
+   "objectives": [
+    "Prove every approved feature works as written (requirement -> test -> result -> defect lineage)",
+    "Keep the existing behaviour green while the frontend is redesigned (regression gate)",
+    "Make gaps visible: a feature with no test evidence is a red RTM row and cannot ship",
+    "Verify the redesign itself: overflow, touch targets, contrast, navigation and theme consistency on both web and Android"
+   ]
+  },
+  "2_test_levels": [
+   {
+    "level": "L1 unit",
+    "what": "Pure logic: validators, TDS/yield math, repository queries, service guards (SEC-16), goal/archive rules",
+    "tool": "pytest (tests/, tests/bond_master/)",
+    "entry": "Code change written; local suite runnable",
+    "exit": "pytest green locally AND CI green; no new skip without a recorded reason",
+    "owner": "W (worker), watched by C"
+   },
+   {
+    "level": "L2 integration",
+    "what": "Endpoint <-> service <-> SQLite flows: add/move/delete positions, ledger rows, alerts generation, backup restore validation, updater checks",
+    "tool": "pytest against a temp database; parameterized queries asserted (SEC.6)",
+    "entry": "L1 green for the touched area",
+    "exit": "Happy path + error path covered for each changed endpoint; DB constraints exercised (CHECK/UNIQUE/archive)",
+    "owner": "W, reviewed by R"
+   },
+   {
+    "level": "L3 UI staging (Android)",
+    "what": "Real device behaviour of the redesigned screens: layout, navigation, tap targets, privacy mode, alerts feed",
+    "tool": "Waydroid HEADED mode (Q10) — window visible so the Developer sees issues directly; install once per delivery, pm clear between runs (Q8)",
+    "entry": "L1+L2 green; build installed once per delivery; app state reset with pm clear (never uninstall/reinstall per Q8)",
+    "exit": "Smoke checklist green on device; screenshots/evidence captured; no blocker-level layout defect",
+    "owner": "tester (W or dedicated); on failure the tester STOPS and never fixes code — finding routes Discussion -> Issue -> sequence (Q10)"
+   },
+   {
+    "level": "L4 UAT / design acceptance",
+    "what": "Feature acceptance against the spec's numbered acceptance criteria and the locked design; both design tracks compared before selection",
+    "tool": "Manual pass ticking the GitHub issue checkboxes; design review against frontend/confirmed/ references",
+    "entry": "L1-L3 green for the feature; all AC written and copied into the issue body",
+    "exit": "Every AC checkbox ticked AND CI green -> RTM row flips to Verified with build/commit (Issues & Gate closing rule; merge != verify)",
+    "owner": "Developer approves; R reviews; A (AGY) audits"
+   }
+  ],
+  "3_test_strategy": {
+   "approach": "Requirements-based testing (ISO 29119-3): every requirement in the global PRD carries at least one test case, bound in docs/requirements/dk_bond_tracker_global_prd_20261130.json (248 bindings, 0 uncovered). Tests are written from the requirement and its acceptance criteria — never from implementation detail.",
+   "regression_gate": "The existing pytest suite (853 passed, 432 skipped — run 2026-12-02) must stay green on every change; it runs in pre-commit and CI. The 432 skips are environment-dependent (device/Waydroid-only paths) and are recorded, not silently dropped.",
+   "risk_based_extras": [
+    "Design-regression class (the reason this program exists): horizontal overflow on every page at 360dp and 1280px, tap targets >= 48px, contrast of Nordic Mist palette on text/status colours, no hover-only affordances, one navigation pattern, no duplicate components",
+    "Data-integrity class: held-bond/goal delete refusal (SEC-16 / Q-DELETE), duplicate ISIN, TDS-on-principal, cascade vs archive behaviour",
+    "Privacy class: hide-amounts masking, FLAG_SECURE snapshots, alert severity ordering"
+   ],
+   "exploratory": "Time-boxed exploratory sessions per page before UAT sign-off; findings become issues via the Documentation — Issues & Gate flow, never silent fixes.",
+   "test_first": "For new frontend code: journey test first (worker-execution TDD rule), then implementation."
+  },
+  "4_entry_and_exit_criteria": {
+   "feature_level": {
+    "entry": "Feature spec approved; AC numbered; FCM row names components/API/DB; at least one TC bound in the global PRD",
+    "exit": "RTM row has test file + GitHub issue + build/commit, Status = Verified, Defect column clean or closed; all issue checkboxes ticked; CI green"
+   },
+   "release_level": {
+    "entry": "All features meant to ship have RTM rows out of Draft; Security Plan APPROVED (readiness gate); open defects triaged",
+    "exit": "Pre-release RTM review (RTM.8) done: no row missing issue/test, no Draft/Implemented row marked to ship, every Verified row names a build; full suite green on the release commit; Developer approval recorded"
+   },
+   "honest_status_rule": "Partial coverage is marked Partial with a note — never left blank, never inflated to Verified (RTM.6). A passing run without a build reference is a note, not evidence (RTM.7)."
+  },
+  "5_environment_and_tooling": {
+   "local": "pytest on the developer machine (venv, requirements.txt); temp SQLite per test run",
+   "ci": "GitHub Actions — pre-commit hook runs the suite; CI green is the merge gate (AGENTS canonical gates line)",
+   "device": "Waydroid HEADED window for staging (Q10); headless only for quick endpoint checks; install once + pm clear between runs (Q8); release signature check via scripts/check-release-signature.sh (SEC-13)",
+   "design_tools": "Stitch CLI is the design source of truth; text-diff gate applies before any design file is accepted (never touch frontend/confirmed/ directly)",
+   "no_new_deps": "No test framework beyond pytest + Flutter's built-in widget tests is introduced without Developer approval"
+  },
+  "6_traceability": {
+   "one_row_per_feature": "docs/planning/traceability-matrix.csv — 226 rows FEAT-001..226, columns Feature ID | Description | GitHub Issue | Test file | Status | Defect | Owner | Build/Commit | Note. This is the evidence index the release review reads.",
+   "requirement_axis": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json — 248 requirement <-> TC-* rows (different axis: requirements, not FEAT pages; both are cited, neither replaces the other)",
+   "test_case_source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json test_cases[] + test_bindings[] — the RTM is computed from these, never hand-edited",
+   "id_stability": "The FEAT ID in the matrix is the same ID in the feature inventory, the FCM, the issue title ([FEAT-012] ...) and the test file name — no aliases (RTM.4)",
+   "no_orphan_test": "Every test file maps to a matrix row or is deleted/reassigned (RTM.5). Current state: 177 legacy test files are candidate suites only — mapped into the Note column, none yet claimed as feature tests."
+  },
+  "7_defect_management": {
+   "flow": "Test failure or staging finding -> STOP (Q10) -> Discussion -> GitHub Issue (Documentation — Issues & Gate) -> fix -> tests -> RTM row updated",
+    "lineage": "Requirement -> test -> result -> defect: the Defect column carries the bug link; on close the row moves Partial -> Verified on a named build (RTM.2)",
+   "severities": "BLOCKER (stops release) / MAJOR (fix before ship) / MINOR (record, may ship) — recorded in the issue, mirrored in the RTM Note when non-closed",
+   "staging_rule": "On a staging failure the tester never fixes code; the finding runs the full Discussion -> Issue -> fix -> re-stage sequence and the Developer approves before anything lands on dev (Q10)."
+  },
+  "8_roles": {
+   "PM": "Owns this plan, dispatches work, presents evidence, waits for Developer approval before merges",
+   "C (captain)": "Watches W workers, sole sender of task prompts, activates the watchdog (Q7)",
+   "W (worker)": "Writes/runs tests, reports DONE with evidence or BLOCKED with blocker — never a timeout",
+   "R (reviewer)": "Independent review at gates; stays alive across gates (Q6)",
+   "A (auditor)": "AGY CLI — read-only audit of this plan and of RTM/issue evidence",
+   "Developer": "Approves merges, releases, status overrides; signs this plan"
+  },
+  "9_records_and_evidence": {
+    "test_record": "pytest/CI output per run (commit hash recorded), device screenshots for L3, issue checkboxes for L4",
+    "retention": "Evidence lives beside the feature (frontend/confirmed/ page folders) and in git; RTM Build/Commit column names the commit",
+    "pre_release_review": "Before each release cycle: scan RTM for rows with no issue, no test file, or Draft/Implemented status on a shipping feature; stale rows updated or flagged (RTM.8)",
+    "review_cadence": "This plan is re-read at every release gate; version bumps re-approve (same rule as Security Plan SEC.13)"
+   },
+  "10_current_baseline": {
+    "as_of": "2026-12-02",
+    "pytest": "853 passed, 432 skipped (environment-dependent skips recorded)",
+    "requirements": "248 requirements / 268 acceptance criteria / 248 test cases / 248 bindings, 0 uncovered (global PRD)",
+    "planning_rtm": "226 FEAT rows, all Status = Draft, 0 Verified — honest gap state: no GitHub FEAT issues and no FEAT-named test files exist yet",
+    "features": "226 in feature-inventory.html, 108 components in component-inventory.html, 226x10 FCM rows",
+    "design": "Both redesign tracks exported (32 screens each, PNG + HTML) and self-reviewed; final selection pending Developer review",
+    "flutter": "frontend/app is a skeleton — L3/L4 UI levels activate once real UI code exists"
+   }
+ },
+ "rules": [
+  {"id": "TP.1", "rule": "One test plan for the whole app — this file. Per-feature test cases live in the global PRD; per-feature evidence lives in one RTM row. No per-feature plan files."},
+  {"id": "TP.2", "rule": "Every feature has at least one bound test case before it can leave Draft. A row with no test file or no issue is a gap — it must not be marked Verified and must not ship."},
+  {"id": "TP.3", "rule": "Tests trace to requirements and acceptance criteria (global PRD bindings), not to implementation detail. A test with no matrix row is untraceable: assign it or delete it."},
+  {"id": "TP.4", "rule": "Every feature passes through the levels it needs: L1 unit -> L2 integration -> L3 UI staging (headed Waydroid) -> L4 UAT. Skipping a level requires a recorded reason in the RTM Note."},
+  {"id": "TP.5", "rule": "Entry and exit criteria are checked at each level. A level without its exit criteria met is not DONE — the feature stays out of Verified."},
+  {"id": "TP.6", "rule": "Status is honest: Verified only with all AC ticked + CI green on a named build; Partial with a note when coverage is incomplete; blank cells are forbidden (RTM.6)."},
+  {"id": "TP.7", "rule": "Every Verified row names the build or commit the test passed on. A result with no build reference is a note, not evidence (RTM.7)."},
+  {"id": "TP.8", "rule": "A failed test that becomes a bug links back through the RTM Defect column; the row moves Partial -> Verified only when the defect closes on a named build (RTM.2)."},
+  {"id": "TP.9", "rule": "The RTM is reviewed before every release — rows with no issue, no test file, or Draft/Implemented status on a shipping feature are fixed or flagged before the release proceeds (RTM.8)."},
+  {"id": "TP.10", "rule": "The redesign itself is under test: overflow at 360dp/1280px, tap targets >= 48px, contrast of the Nordic Mist palette, single navigation pattern, no hover-only controls, no duplicate components — on both web and Android."},
+  {"id": "TP.11", "rule": "Environment rules are fixed: local pytest + CI as merge gate; Android staging runs HEADED Waydroid (Q10) with install-once + pm clear between runs (Q8). Headless is for endpoint checks only."},
+  {"id": "TP.12", "rule": "On a staging failure the tester stops and never fixes code — the finding routes Discussion -> Issue -> fix -> re-stage, and the Developer approves before anything lands on dev (Q10)."},
+  {"id": "TP.13", "rule": "The existing suite is a regression gate: 853 passed must stay green on every change; new skips need a recorded reason, never a silent drop."},
+  {"id": "TP.14", "rule": "This plan has an approval record: approver, approval date and version at the top. Changes bump the version and re-approve. Testing rules are agreed before features are built — not during."}
+ ],
+ "open_items": [
+  {"id": "TP-P1", "item": "Hook 'Test Plan APPROVED' into the Issues & Gate readiness gate (same pattern as Security Plan SEC.9 freeze_before_first_feature)", "severity": "MAJOR", "owner": "PM"},
+  {"id": "TP-P2", "item": "Map the 177 legacy test files to FEAT rows or retire them (RTM.5 no-orphan-test sweep)", "severity": "MAJOR", "owner": "PM + AGY"},
+  {"id": "TP-P3", "item": "Allocate GitHub issues for FEAT rows so Verified can ever be reached (currently 0 FEAT issues)", "severity": "MAJOR", "owner": "Developer + PM"},
+  {"id": "TP-P4", "item": "Design-regression checklist (TP.10) formalized as a per-page smoke sheet once Flutter UI code exists", "severity": "MINOR", "owner": "W"}
+ ],
+ "approval_record": {
+  "standard": "ISO 27001 A.8.26-style document approval (mirrors Security Plan SEC.13)",
+  "approver": "Developer (pending)",
+  "approval_date": "pending",
+  "version_at_approval": "1.0.0",
+  "rule": "Approved before the first feature is implemented — not during development. Any version bump re-approves."
+ },
+ "status_of_enforcement": {
+  "human_loop": "active (RTM rows, issue closing rule, pre-release review)",
+  "ci_enforcement": "partial — pre-commit/CI run the suite; RTM gap-blocking not yet automated",
+  "readiness_gate_hook": "pending (TP-P1)",
+  "first_review": "pending AGY review of this document"
+ }
+}
