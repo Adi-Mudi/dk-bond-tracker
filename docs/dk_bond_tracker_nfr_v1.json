@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-v1",
  "kind": "nfr",
  "title": "DK Bond Tracker — Non-functional Requirements",
- "version": "1.0.3",
+ "version": "1.0.4",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -31,7 +31,7 @@
   },
   "2_method": {
    "sweep_rule": "Work through all nine ISO 25010:2023 characteristics. Each gets exactly one verdict: REQUIREMENT (with NFR-* ID) or NA_DECISION (explicit 'not a concern here, because…'). Nothing is silently skipped.",
-   "record_template": "NFR-ID | category | statement ('shall', one obligation) | metric (SLI) | threshold (number+unit+percentile) | conditions (load/device/state) | verification (test/inspection/analysis/demonstration) | priority | status | coverage (existing doc ref or 'new') | rationale",
+   "record_template": "NFR-ID | category | statement ('shall', one obligation) | metric (SLI) | threshold (number+unit+percentile) | conditions (load/device/state) | verification (test/inspection/analysis/demonstration) | owner (category owner applies) | priority | status | coverage (existing doc ref or 'new') | rationale",
    "writing_rules": [
     "SMART — no adjectives: 'fast'/'secure'/'usable' are not requirements",
     "Performance always states workload or device conditions and a percentile, never an average alone",
@@ -93,7 +93,8 @@
       "rationale": "A feature that cannot be proven works must not ship."
      }
     ],
-    "na": []
+    "na": [],
+    "owner": "PM"
    },
    {
     "iso": "ISO 25010-2 performance efficiency",
@@ -101,10 +102,10 @@
     "requirements": [
      {
       "id": "NFR-PERF-001",
-      "statement": "Primary screens (Dashboard, Watchlist, Portfolio, Goals, Alerts) must open within the threshold on the reference device.",
-      "metric": "screen-open time, p95 of 5 consecutive opens (warm); first cold open recorded separately",
-      "threshold": "<= 2.0 s warm p95; <= 3.5 s cold first open — both DRAFT, Developer signs",
-      "conditions": "local data present, no network needed, app unlocked",
+      "statement": "Primary screens (Dashboard, Watchlist, Portfolio, Goals, Alerts) must open warm within the threshold on the reference device.",
+      "metric": "warm screen-open time, p95 of 5 consecutive opens",
+      "threshold": "<= 2.0 s warm p95 — DRAFT, Developer signs",
+      "conditions": "local data present, no network needed, app unlocked; Waydroid staging, reference device",
       "verification": "manual timed pass on Waydroid staging + later Flutter instrumentation",
       "priority": "Must",
       "status": "draft-threshold-pending",
@@ -134,9 +135,22 @@
       "status": "draft",
       "coverage": "existing — Security Plan SEC-20 (referenced, not duplicated)",
       "rationale": "Unbounded external calls freeze a local-first UI."
+     },
+     {
+      "id": "NFR-PERF-004",
+      "statement": "First cold open after app launch must complete within the threshold on the reference device.",
+      "metric": "cold first-open time, worst case (max) of 3 launches",
+      "threshold": "<= 3.5 s cold max — DRAFT, Developer signs",
+      "conditions": "Waydroid staging, reference device, app not in memory, local data present",
+      "verification": "L3 device timing (3 cold launches, worst case recorded)",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — split from NFR-PERF-001 per NR2.3 (one claim per row)",
+      "rationale": "Warm and cold opens fail independently; separate rows let each pass or fail alone."
      }
     ],
-    "na": []
+    "na": [],
+    "owner": "W"
    },
    {
     "iso": "ISO 25010-3 compatibility",
@@ -147,7 +161,7 @@
       "statement": "The app must run on Android 7.0 (API 24) and newer.",
       "metric": "minSdk",
       "threshold": "24 (legacy android/app/build.gradle baseline; Flutter minSdk = flutter default — CONFIRM at first build, NFR-P2)",
-      "conditions": "supported-device matrix",
+      "conditions": "supported-device matrix = Android 7.0 (API 24)+ images; Waydroid staging image verified first, then physical devices as available",
       "verification": "install + smoke on oldest supported image",
       "priority": "Must",
       "status": "draft-threshold-pending",
@@ -176,7 +190,8 @@
       "id": "NFR-CMP-NA2",
       "decision": "iOS — NOT A CONCERN, because the product ships Android only."
      }
-    ]
+    ],
+    "owner": "W"
    },
    {
     "iso": "ISO 25010-4 interaction capability (usability + accessibility)",
@@ -187,7 +202,7 @@
       "statement": "Every interactive control must be at least 48x48 px.",
       "metric": "controls below 48px on any locked screen",
       "threshold": "0",
-      "conditions": "412dp reference viewport",
+      "conditions": "412dp reference viewport; 48 px interpreted at the 412dp density bucket (matches Test Plan TP.10)",
       "verification": "design review + widget test once code exists (Test Plan TP.10)",
       "priority": "Must",
       "status": "draft",
@@ -272,7 +287,8 @@
       "id": "NFR-UX-NA1",
       "decision": "External first-time-user task-completion panel metric (e.g. 90% of users) — NOT A CONCERN right now, because the project has no usability-panel research programme; usability is covered by design review, TP.10 geometry, and the operator UAT proxy NFR-UX-007. Revisit if user research starts."
      }
-    ]
+    ],
+    "owner": "PM"
    },
    {
     "iso": "ISO 25010-5 reliability",
@@ -316,26 +332,26 @@
      },
      {
       "id": "NFR-REL-004",
-      "statement": "Recovery point: committed local writes are never lost; the last successful Drive backup is the off-device recovery point.",
-      "metric": "committed rows lost after abnormal exit; age of last good backup at restore time",
-      "threshold": "0 committed rows lost (see NFR-REL-001); backup currency is user-controlled and shown in Settings",
+      "statement": "Recovery point for off-device copies: the last successful Drive backup is the restore point, and its currency is visible to the user.",
+      "metric": "age of last successful Drive backup shown in Settings at restore time",
+      "threshold": "backup age displayed always; user controls refresh cadence — zero committed-row loss is governed by NFR-REL-001 (not restated here)",
       "conditions": "kill -9 mid-session; restore from latest backup",
-      "verification": "L2 kill/restore tests (RISK-1/RISK-3)",
+      "verification": "L2 restore tests (RISK-3) + Settings display check",
       "priority": "Must",
       "status": "draft",
-      "coverage": "new — NR1.2 RPO made explicit for local-first (cloud-uptime RPO/RTO NA remains NFR-REL-NA1)",
+      "coverage": "NR1.2 RPO — split from NFR-REL-004 bundle per NR2.3 (write-loss half delegated to NFR-REL-001)",
       "rationale": "Local-first still needs a stated recovery point: zero write loss locally, backup as the off-device copy."
      },
      {
       "id": "NFR-REL-005",
-      "statement": "Recovery time: app usable again within the threshold after abnormal exit; full Drive restore completes within the threshold for a typical dataset.",
-      "metric": "time to usable app after kill; full restore duration",
-      "threshold": "restart usable <= 10 s warm; full restore <= 5 min for <= 10k ledger rows — DRAFT, Developer signs",
-      "conditions": "seeded typical dataset on reference device",
-      "verification": "L3 device timing + L2 restore tests",
+      "statement": "Recovery time (restart): the app must be usable again within the threshold after abnormal exit.",
+      "metric": "restart-to-usable time, worst case (max) of 5 kill-then-relaunch cycles (Waydroid staging)",
+      "threshold": "<= 10 s warm restart max — DRAFT, Developer signs",
+      "conditions": "Waydroid staging, reference device, app killed mid-session",
+      "verification": "L3 device timing (5 cycles, worst case)",
       "priority": "Should",
       "status": "draft-threshold-pending",
-      "coverage": "new — NR1.2 RTO made explicit (local scope)",
+      "coverage": "NR1.2 RTO (restart half) — split per NR2.3",
       "rationale": "RTO without a number is a wish; these bounds are testable on staging."
      },
      {
@@ -353,14 +369,26 @@
      {
       "id": "NFR-OBS-002",
       "statement": "In-app alerts (sync failure, rating change, payout due) must surface within the threshold of the triggering refresh/event.",
-      "metric": "time from event/refresh completion to alert visible in Alerts feed",
+      "metric": "time from event/refresh completion to alert visible, worst case (max) while foregrounded",
       "threshold": "visible on next app open after the triggering refresh; never later than 5 min while app is foregrounded — DRAFT, Developer signs",
-      "conditions": "local-first: alerts are computed locally at refresh time (FEAT-220 class)",
+      "conditions": "local-first: alerts computed locally at refresh time (FEAT-220 class), Waydroid staging foreground",
       "verification": "L3 device pass with seeded events",
       "priority": "Should",
       "status": "draft-threshold-pending",
       "coverage": "new — NR1.9 alert latency (in-app surface, not pager)",
       "rationale": "Without a number, 'alerts appear promptly' is untestable at the UAT gate."
+     },
+     {
+      "id": "NFR-REL-007",
+      "statement": "Recovery time (restore): a full Drive restore must complete within the threshold for a typical dataset.",
+      "metric": "full restore duration, worst case (max) of 3 runs",
+      "threshold": "<= 5 min for <= 10k ledger rows max — DRAFT, Developer signs",
+      "conditions": "seeded typical dataset on reference device, Waydroid staging",
+      "verification": "L2/L3 restore timing (3 runs, worst case)",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — split from NFR-REL-005 per NR2.3 (restart vs restore are different tests)",
+      "rationale": "Restart and restore have different failure modes and different tests; one row cannot carry both."
      }
     ],
     "na": [
@@ -368,7 +396,8 @@
       "id": "NFR-REL-NA1",
       "decision": "Cloud availability / uptime % (99.9-style) — NOT A CONCERN, because there is no server of our own: local-first, upstreams are external with their own SLAs (SEC-20 bounds protect us)."
      }
-    ]
+    ],
+    "owner": "W"
    },
    {
     "iso": "ISO 25010-6 security",
@@ -387,7 +416,8 @@
       "rationale": "One-source rule: duplicating security text here would create drift."
      }
     ],
-    "na": []
+    "na": [],
+    "owner": "Developer"
    },
    {
     "iso": "ISO 25010-7 maintainability",
@@ -431,20 +461,20 @@
      },
      {
       "id": "NFR-OBS-001",
-      "statement": "Local diagnostic logs must be scrubbed of sensitive values and capped by retention/rotation limits.",
-      "metric": "log entries containing amounts/ISINs/tokens; log size on disk",
-      "threshold": "0 sensitive values in logs (SEC-09/SEC-P3 scrubbing); local log retention <= 7 days or <= 5 MB per file — DRAFT, Developer signs",
+      "statement": "Local diagnostic logs must be capped by retention/rotation limits.",
+      "metric": "log file age and size on disk",
+      "threshold": "retention <= 7 days and <= 5 MB per file — DRAFT, Developer signs",
       "conditions": "normal use + error paths on device",
-      "verification": "log inspection in L3 + code inspection (SEC-P3)",
+      "verification": "L3 log inspection",
       "priority": "Should",
       "status": "draft-threshold-pending",
-      "coverage": "new — NR1.9 local log retention (Design->Observability home absent; home is here)",
+      "coverage": "NR1.9 log retention — split per NR2.3 (scrubbing half moved to NFR-OBS-003)",
       "rationale": "No remote observability exists, so local scrubbed logs are the only diagnostic surface — they still need caps."
      },
      {
       "id": "NFR-MNT-004",
       "statement": "The PR CI pipeline must finish within the stated time budget so slow builds never become the merge bottleneck.",
-      "metric": "wall-clock CI duration per PR",
+      "metric": "wall-clock CI duration per PR, max of the last 10 PR runs",
       "threshold": "<= 15 min total (pytest < 5, flutter analyze+test < 5, android debug build < 10; overlap allowed) — DRAFT, Developer signs; workflows currently set no timeout-minutes",
       "conditions": "GitHub Actions standard runners",
       "verification": "CI run history inspection at release review",
@@ -452,6 +482,18 @@
       "status": "draft-threshold-pending",
       "coverage": "new — NR1.7 build-time budget (coverage floor already covered by Test Plan coverage_targets)",
       "rationale": "Test Plan states the fast tier is ~21s locally; CI budget makes the pipeline-side number explicit."
+     },
+     {
+      "id": "NFR-OBS-003",
+      "statement": "Log lines must contain no sensitive values (amounts, ISINs, tokens) — scrubbing is one gate with its own check.",
+      "metric": "log entries containing amounts/ISINs/tokens",
+      "threshold": "0 sensitive values in any log line",
+      "conditions": "normal use + error paths",
+      "verification": "code inspection (SEC-P3) + L3 log inspection",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "new — split from NFR-OBS-001 per NR2.3; scrubbing rules themselves live one-source in Security Plan SEC-09/SEC-P3 (referenced, not restated)",
+      "rationale": "Retention (time/size) and scrubbing (content) fail independently and are verified by different methods."
      }
     ],
     "na": [
@@ -459,7 +501,8 @@
       "id": "NFR-OBS-NA1",
       "decision": "Remote APM / telemetry / pager alerts — NOT A CONCERN, because local-first collects nothing and ships nothing off-device (Security Plan posture; SEC-06). In-app alerts are product features (FEAT alerts), covered by NFR-OBS-002, not observability infrastructure."
      }
-    ]
+    ],
+    "owner": "PM"
    },
    {
     "iso": "ISO 25010-8 flexibility (adaptability/scalability/installability)",
@@ -491,14 +534,14 @@
      },
      {
       "id": "NFR-CAP-001",
-      "statement": "The app must stay responsive at realistic portfolio sizes up to the stated volume bounds.",
-      "metric": "screen-open p95 and list scroll smoothness at max volume",
-      "threshold": "<= 3.0 s p95 screen-open; scroll stays interactive (no ANR/jank freeze > 100 ms frame stalls visible) at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows — DRAFT, Developer signs",
+      "statement": "The app must stay responsive at realistic portfolio sizes up to the stated volume bounds (screen-open).",
+      "metric": "screen-open p95 at max volume",
+      "threshold": "<= 3.0 s p95 screen-open at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows — DRAFT, Developer signs",
       "conditions": "seeded max-volume dataset, 412dp, offline",
       "verification": "L3 seeded-volume pass recorded in Test Summary Report",
       "priority": "Should",
       "status": "draft-threshold-pending",
-      "coverage": "new — NR1.3 data-growth bound (server concurrency NA remains NFR-FLX-NA1)",
+      "coverage": "new (volume bound) — scroll half split to NFR-CAP-003 per NR2.3",
       "rationale": "Without volume bounds 'local data present' in NFR-PERF-001 has no upper limit."
      },
      {
@@ -512,6 +555,18 @@
       "status": "draft",
       "coverage": "new — NR1.3 local concurrency target",
       "rationale": "The only real concurrency in this product is UI vs background sync on one SQLite file."
+     },
+     {
+      "id": "NFR-CAP-003",
+      "statement": "List scrolling must stay smooth at the max volume bounds.",
+      "metric": "frame stalls during list scroll at max volume, p99",
+      "threshold": "p99 frame stall <= 100 ms (no visible jank freeze) at the NFR-CAP-001 volume bounds — DRAFT, Developer signs",
+      "conditions": "seeded max-volume dataset, 412dp, Waydroid staging",
+      "verification": "L3 seeded-volume scroll pass (frame statistics)",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — split from NFR-CAP-001 per NR2.3",
+      "rationale": "Open-time and scroll-smoothness are separate measurements with separate thresholds."
      }
     ],
     "na": [
@@ -523,7 +578,8 @@
       "id": "NFR-FLX-NA2",
       "decision": "Container/cloud deployment targets — NOT A CONCERN, because there is no server component to deploy."
      }
-    ]
+    ],
+    "owner": "W"
    },
    {
     "iso": "ISO 25010-9 safety",
@@ -534,7 +590,8 @@
       "id": "NFR-SAFE-NA1",
       "decision": "Safety (harm prevention) — NOT A CONCERN, because the app performs no physical-world action, no payments, and no automated trading; alerts are advisory copy, not instructions. Revisit if advisory content ever gains action-taking behaviour."
      }
-    ]
+    ],
+    "owner": "PM"
    }
   ],
   "5_verification_matrix": {
@@ -649,6 +706,14 @@
   {
    "id": "NFR.10",
    "rule": "Re-review this document when data sensitivity, platform scope, or the Security Plan baseline changes — quality targets are not write-once."
+  },
+  {
+   "id": "NFR.11",
+   "rule": "Every ISO 25010 category names ONE owner — the person who answers when that category's numbers drift. Unowned targets are wishes (category owner in section 4; open-target sign-offs are separate and temporary)."
+  },
+  {
+   "id": "NFR.12",
+   "rule": "Priority semantics: Must = blocks the release exit gate; Should = tracked and degrades gracefully. Priority is locked with the target at write time — never re-argued during an incident. Every record carries Must or Should."
   }
  ],
  "approval_record": {
@@ -661,6 +726,6 @@
  "status_of_enforcement": {
   "human_loop": "active (nine-category sweep at feature review, pre-release verification matrix)",
   "ci_enforcement": "none yet — NFR checks are review-time inspections, not CI rules",
-  "first_review": "AGY-NFR-AUDIT R2 COVERS; AGY-NR-REGISTRY R3-COVERS; AGY-NR-RECHECK fresh pass COVERS 9/9 at ad316dfd"
+  "first_review": "AGY-NFR-AUDIT R2 COVERS; NR registry R3-COVERS; NR recheck 9/9; AGY-NR2-CHECK R1 GAPS (NR2.3 bundles split, NR2.4 owners, NR2.2 percentiles, NR2.5 rule) fixed in v1.0.4; NR2 R2 pending"
  }
 }
