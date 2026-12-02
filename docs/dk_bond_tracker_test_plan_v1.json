@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-test-plan-v1",
  "kind": "test_plan",
  "title": "DK Bond Tracker — Test Plan",
- "version": "1.0.0",
+ "version": "1.0.1",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -29,20 +29,21 @@
    "out_of_scope": [
     "Functionality changes — this program upgrades frontend design only; the test suite protects existing behaviour, it does not re-specify it",
     "Upstream depository systems (NSDL/CDSL) — mocked/contract-validated, never hit for real in tests",
-    "Google Drive account internals — only the app-data folder flow is tested"
+    "Google Drive account internals — only the app-data folder flow is tested",
+    "Web platform — dropped per AGENTS Platform Scope (developer ruling 2026-11-24/25): no web tests, no desktop breakpoint; MVP is Compact-only at the 412dp reference width (Medium/Expanded deferred)"
    ],
    "objectives": [
     "Prove every approved feature works as written (requirement -> test -> result -> defect lineage)",
     "Keep the existing behaviour green while the frontend is redesigned (regression gate)",
     "Make gaps visible: a feature with no test evidence is a red RTM row and cannot ship",
-    "Verify the redesign itself: overflow, touch targets, contrast, navigation and theme consistency on both web and Android"
+    "Verify the redesign itself: overflow, touch targets, contrast, navigation and theme consistency on Android at the 412dp reference viewport (web platform dropped per AGENTS Platform Scope)"
    ]
   },
   "2_test_levels": [
    {
     "level": "L1 unit",
     "what": "Pure logic: validators, TDS/yield math, repository queries, service guards (SEC-16), goal/archive rules",
-    "tool": "pytest (tests/, tests/bond_master/)",
+    "tool": "pytest (tests/, tests/bond_master/) + flutter analyze and flutter test (frontend/app) once UI code exists — both run in CI (.github/workflows/ci.yml, .github/workflows/flutter.yml)",
     "entry": "Code change written; local suite runnable",
     "exit": "pytest green locally AND CI green; no new skip without a recorded reason",
     "owner": "W (worker), watched by C"
@@ -50,7 +51,7 @@
    {
     "level": "L2 integration",
     "what": "Endpoint <-> service <-> SQLite flows: add/move/delete positions, ledger rows, alerts generation, backup restore validation, updater checks",
-    "tool": "pytest against a temp database; parameterized queries asserted (SEC.6)",
+    "tool": "pytest against a temp database; parameterized queries asserted (SEC.6); Flutter widget/integration tests via flutter test for UI-layer flows once frontend/app has real code",
     "entry": "L1 green for the touched area",
     "exit": "Happy path + error path covered for each changed endpoint; DB constraints exercised (CHECK/UNIQUE/archive)",
     "owner": "W, reviewed by R"
@@ -65,7 +66,7 @@
    },
    {
     "level": "L4 UAT / design acceptance",
-    "what": "Feature acceptance against the spec's numbered acceptance criteria and the locked design; both design tracks compared before selection",
+    "what": "Feature acceptance against the spec's numbered acceptance criteria and the locked design; all 9 page packages are already status=confirmed in frontend/confirmed/INDEX.json with Nordic Mist as the single focused theme (Q12) — UAT compares the implementation against these locked references",
     "tool": "Manual pass ticking the GitHub issue checkboxes; design review against frontend/confirmed/ references",
     "entry": "L1-L3 green for the feature; all AC written and copied into the issue body",
     "exit": "Every AC checkbox ticked AND CI green -> RTM row flips to Verified with build/commit (Issues & Gate closing rule; merge != verify)",
@@ -74,9 +75,9 @@
   ],
   "3_test_strategy": {
    "approach": "Requirements-based testing (ISO 29119-3): every requirement in the global PRD carries at least one test case, bound in docs/requirements/dk_bond_tracker_global_prd_20261130.json (248 bindings, 0 uncovered). Tests are written from the requirement and its acceptance criteria — never from implementation detail.",
-   "regression_gate": "The existing pytest suite (853 passed, 432 skipped — run 2026-12-02) must stay green on every change; it runs in pre-commit and CI. The 432 skips are environment-dependent (device/Waydroid-only paths) and are recorded, not silently dropped.",
+   "regression_gate": "The existing pytest suite (853 passed, 432 skipped — run 2026-12-02) must stay green on every change; it runs in pre-commit and CI. The 432 skips break down as 390 retired per issue #337 (old frontend removal) + 41 collection-skipped + 1 opt-in live smoke (NSDL_LIVE=1) — zero device/Waydroid skips; every skip reason is recorded, never silently dropped.",
    "risk_based_extras": [
-    "Design-regression class (the reason this program exists): horizontal overflow on every page at 360dp and 1280px, tap targets >= 48px, contrast of Nordic Mist palette on text/status colours, no hover-only affordances, one navigation pattern, no duplicate components",
+    "Design-regression class (the reason this program exists): horizontal overflow on every page at the 412dp reference viewport (plus narrow-phone widths), tap targets >= 48px, contrast of Nordic Mist palette on text/status colours, no hover-only affordances, one navigation pattern, no duplicate components",
     "Data-integrity class: held-bond/goal delete refusal (SEC-16 / Q-DELETE), duplicate ISIN, TDS-on-principal, cascade vs archive behaviour",
     "Privacy class: hide-amounts masking, FLAG_SECURE snapshots, alert severity ordering"
    ],
@@ -85,7 +86,7 @@
   },
   "4_entry_and_exit_criteria": {
    "feature_level": {
-    "entry": "Feature spec approved; AC numbered; FCM row names components/API/DB; at least one TC bound in the global PRD",
+    "entry": "Feature spec approved; AC numbered; FCM row names components/API/DB; at least one TC bound in the global PRD; Priority (Must/Should/Could) set per FI.2; Security Plan APPROVED (Issues & Gate feature readiness gate, SEC.9)",
     "exit": "RTM row has test file + GitHub issue + build/commit, Status = Verified, Defect column clean or closed; all issue checkboxes ticked; CI green"
    },
    "release_level": {
@@ -95,18 +96,19 @@
    "honest_status_rule": "Partial coverage is marked Partial with a note — never left blank, never inflated to Verified (RTM.6). A passing run without a build reference is a note, not evidence (RTM.7)."
   },
   "5_environment_and_tooling": {
-   "local": "pytest on the developer machine (venv, requirements.txt); temp SQLite per test run",
-   "ci": "GitHub Actions — pre-commit hook runs the suite; CI green is the merge gate (AGENTS canonical gates line)",
+   "local": "pytest on the developer machine (venv, requirements.txt); temp SQLite per test run; Flutter side: flutter analyze + flutter test in frontend/app, import rules via scripts/check_flutter_imports.sh",
+   "ci": "GitHub Actions — pre-commit hook runs the pytest suite; workflows ci.yml/tests.yml (Python), flutter.yml (flutter analyze/test + import check), android-build.yml/android-release.yml; CI green is the merge gate (AGENTS canonical gates line)",
+   "test_data": "Synthetic non-PII fixtures only: generated portfolios/ledgers in temp SQLite for pytest; seeded app state for device runs, reset between runs with pm clear (Q8) — no real user data ever enters a test run",
    "device": "Waydroid HEADED window for staging (Q10); headless only for quick endpoint checks; install once + pm clear between runs (Q8); release signature check via scripts/check-release-signature.sh (SEC-13)",
    "design_tools": "Stitch CLI is the design source of truth; text-diff gate applies before any design file is accepted (never touch frontend/confirmed/ directly)",
-   "no_new_deps": "No test framework beyond pytest + Flutter's built-in widget tests is introduced without Developer approval"
+   "no_new_deps": "No test framework beyond pytest + Flutter's built-in flutter_test is introduced without Developer approval"
   },
   "6_traceability": {
    "one_row_per_feature": "docs/planning/traceability-matrix.csv — 226 rows FEAT-001..226, columns Feature ID | Description | GitHub Issue | Test file | Status | Defect | Owner | Build/Commit | Note. This is the evidence index the release review reads.",
    "requirement_axis": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json — 248 requirement <-> TC-* rows (different axis: requirements, not FEAT pages; both are cited, neither replaces the other)",
    "test_case_source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json test_cases[] + test_bindings[] — the RTM is computed from these, never hand-edited",
    "id_stability": "The FEAT ID in the matrix is the same ID in the feature inventory, the FCM, the issue title ([FEAT-012] ...) and the test file name — no aliases (RTM.4)",
-   "no_orphan_test": "Every test file maps to a matrix row or is deleted/reassigned (RTM.5). Current state: 177 legacy test files are candidate suites only — mapped into the Note column, none yet claimed as feature tests."
+   "no_orphan_test": "Every test file maps to a matrix row or is deleted/reassigned (RTM.5). Current state: 197 RTM rows cite a legacy filename in the Test file column as a candidate suite while the Note records 'candidate suite only — feature test not written'; the file inventory is 177 files (175 test_*.py + tests/conftest.py fixture config + frontend/app/test/widget_test.dart) — none yet claimed as a feature test."
   },
   "7_defect_management": {
    "flow": "Test failure or staging finding -> STOP (Q10) -> Discussion -> GitHub Issue (Documentation — Issues & Gate) -> fix -> tests -> RTM row updated",
@@ -130,11 +132,11 @@
    },
   "10_current_baseline": {
     "as_of": "2026-12-02",
-    "pytest": "853 passed, 432 skipped (environment-dependent skips recorded)",
+    "pytest": "853 passed, 432 skipped (390 retired per #337 old-frontend removal + 41 collection-skipped + 1 opt-in NSDL_LIVE smoke; 0 device skips)",
     "requirements": "248 requirements / 268 acceptance criteria / 248 test cases / 248 bindings, 0 uncovered (global PRD)",
     "planning_rtm": "226 FEAT rows, all Status = Draft, 0 Verified — honest gap state: no GitHub FEAT issues and no FEAT-named test files exist yet",
     "features": "226 in feature-inventory.html, 108 components in component-inventory.html, 226x10 FCM rows",
-    "design": "Both redesign tracks exported (32 screens each, PNG + HTML) and self-reviewed; final selection pending Developer review",
+    "design": "Design selection COMPLETE: all 9 page packages (dashboard, portfolio, app_frame, watchlist, goals, settings, about, alerts, search) status=confirmed in frontend/confirmed/INDEX.json; Nordic Mist locked as the single focused theme (Q12, docs/design/foundations/themes.md)",
     "flutter": "frontend/app is a skeleton — L3/L4 UI levels activate once real UI code exists"
    }
  },
@@ -148,7 +150,7 @@
   {"id": "TP.7", "rule": "Every Verified row names the build or commit the test passed on. A result with no build reference is a note, not evidence (RTM.7)."},
   {"id": "TP.8", "rule": "A failed test that becomes a bug links back through the RTM Defect column; the row moves Partial -> Verified only when the defect closes on a named build (RTM.2)."},
   {"id": "TP.9", "rule": "The RTM is reviewed before every release — rows with no issue, no test file, or Draft/Implemented status on a shipping feature are fixed or flagged before the release proceeds (RTM.8)."},
-  {"id": "TP.10", "rule": "The redesign itself is under test: overflow at 360dp/1280px, tap targets >= 48px, contrast of the Nordic Mist palette, single navigation pattern, no hover-only controls, no duplicate components — on both web and Android."},
+  {"id": "TP.10", "rule": "The redesign itself is under test: overflow at the 412dp reference viewport, tap targets >= 48px, contrast of the Nordic Mist palette, WCAG text contrast, 200% font-scale readability, Android Semantics/TalkBack labels, single navigation pattern, no hover-only controls, no duplicate components — Android only (web dropped per Platform Scope)."},
   {"id": "TP.11", "rule": "Environment rules are fixed: local pytest + CI as merge gate; Android staging runs HEADED Waydroid (Q10) with install-once + pm clear between runs (Q8). Headless is for endpoint checks only."},
   {"id": "TP.12", "rule": "On a staging failure the tester stops and never fixes code — the finding routes Discussion -> Issue -> fix -> re-stage, and the Developer approves before anything lands on dev (Q10)."},
   {"id": "TP.13", "rule": "The existing suite is a regression gate: 853 passed must stay green on every change; new skips need a recorded reason, never a silent drop."},
@@ -163,14 +165,14 @@
  "approval_record": {
   "standard": "ISO 27001 A.8.26-style document approval (mirrors Security Plan SEC.13)",
   "approver": "Developer (pending)",
-  "approval_date": "pending",
-  "version_at_approval": "1.0.0",
-  "rule": "Approved before the first feature is implemented — not during development. Any version bump re-approves."
+  "approval_date": null,
+  "version_at_approval": null,
+  "rule": "Approved before the first feature is implemented — not during development. approver/approval_date/version_at_approval stay null until signed (same convention as Security Plan); any version bump re-approves."
  },
  "status_of_enforcement": {
   "human_loop": "active (RTM rows, issue closing rule, pre-release review)",
   "ci_enforcement": "partial — pre-commit/CI run the suite; RTM gap-blocking not yet automated",
   "readiness_gate_hook": "pending (TP-P1)",
-  "first_review": "pending AGY review of this document"
+  "first_review": "AGY-TP-AUDIT R1 DISAGREE (F-TP-01..07) fixed in v1.0.1; R2 pending"
  }
 }
