@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-v1",
  "kind": "nfr",
  "title": "DK Bond Tracker — Non-functional Requirements",
- "version": "1.0.2",
+ "version": "1.0.3",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -492,8 +492,8 @@
      {
       "id": "NFR-CAP-001",
       "statement": "The app must stay responsive at realistic portfolio sizes up to the stated volume bounds.",
-      "metric": "screen-open p95 and list scroll at max volume",
-      "threshold": "<= 3.0 s p95 screen-open at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows — DRAFT, Developer signs",
+      "metric": "screen-open p95 and list scroll smoothness at max volume",
+      "threshold": "<= 3.0 s p95 screen-open; scroll stays interactive (no ANR/jank freeze > 100 ms frame stalls visible) at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows — DRAFT, Developer signs",
       "conditions": "seeded max-volume dataset, 412dp, offline",
       "verification": "L3 seeded-volume pass recorded in Test Summary Report",
       "priority": "Should",
@@ -571,6 +571,14 @@
     {
      "nfr_prefix": "NFR-FLX-*",
      "verify_via": "release gate migration + update tests"
+    },
+    {
+     "nfr_prefix": "NFR-CAP-*",
+     "verify_via": "L3 seeded-volume pass + L2 concurrency/soak tests (RISK-1/RISK-3); volume numbers pending NFR-P4"
+    },
+    {
+     "nfr_prefix": "NFR-OBS-*",
+     "verify_via": "L3 log inspection + alert-timing pass; SEC-P3 code inspection for scrubbing; retention numbers pending NFR-P4"
     }
    ]
   },
@@ -624,7 +632,7 @@
   },
   {
    "id": "NFR.6",
-   "rule": "Thresholds are marked draft-threshold-pending until the Developer signs them (open target NFR-P1); a draft number never gates a release silently."
+   "rule": "Thresholds are marked draft-threshold-pending until the Developer signs them (open targets NFR-P1, NFR-P4); a draft number never gates a release silently."
   },
   {
    "id": "NFR.7",
@@ -653,6 +661,6 @@
  "status_of_enforcement": {
   "human_loop": "active (nine-category sweep at feature review, pre-release verification matrix)",
   "ci_enforcement": "none yet — NFR checks are review-time inspections, not CI rules",
-  "first_review": "AGY-NFR-AUDIT R1 COVERS (4 MINOR fixed, R2 COVERS f79e4572); AGY-NR-REGISTRY R1 GAPS (3 SAT/3 PART/3 GAP) closed in v1.0.2; registry R2 pending"
+  "first_review": "AGY-NFR-AUDIT R1 COVERS (R2 COVERS); AGY-NR-REGISTRY R1 GAPS closed (R2: 9/9 rows SATISFIED, F-NR2-01..03 fixed in v1.0.3); registry R3 pending"
  }
 }
