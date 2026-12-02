@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-plan-v1",
  "kind": "security_plan",
  "title": "DK Bond Tracker — Security Plan",
- "version": "1.0.0",
+ "version": "1.0.1",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -21,7 +21,6 @@
   "1_scope_and_context": {
    "in_scope": [
     "Flutter frontend (frontend/app — currently skeleton; all future UI code)",
-    "Python backend services (src/) and on-device SQLite databases (data/bonds.db, store projections)",
     "Depository fetch pipeline (NSDL/CDSL) and cached bond_master facts",
     "Google Drive backup connect/restore flow",
     "Android app package and its update-check flow (App Release)",
@@ -30,10 +29,11 @@
    "out_of_scope": [
     "User's Google Drive account internals (user-owned; app only sees its app-data folder)",
     "Depository upstream systems (external; app consumes cached facts only)",
-    "Export/share surfaces — do not exist (no-export ruling); any future export requires this plan's change control"
+    "Export/share surfaces in the shipped Flutter UI — do not exist (no-export ruling). NOTE: legacy backend modules (src/export_csv.py, src/share.py) and a legacy android ExportProvider still sit on disk pending retirement — not reachable from the new UI; retire tracked as SEC-P8",
+    "developer documentation store (store/ SQLite projection) — planning artefact, never shipped inside the app bundle"
    ],
    "data_classification": {
-    "confidential": "bond holdings, payment amounts, goals, broker names, ISINs held locally — never leaves the device except (a) encrypted backup to the user's own Google Drive, (b) depository fetch requests (ISIN query only)",
+    "confidential": "bond holdings, payment amounts, goals, broker names, ISINs held locally — never leaves the device except (a) backup to the user's own Google Drive (UI copy says 'client-side encrypted' but the encryption spec — cipher + key derivation via Android Keystore — does NOT exist yet: see SEC-P7, must land before backup ships), (b) depository fetch requests (ISIN query only)",
     "internal": "alert messages, preferences, recent searches (local)",
     "public": "bond_master reference facts after fetch (already public market data)",
     "pii": "none collected — no accounts, no email identity required beyond optional Google Sign-In for Drive"
@@ -79,7 +79,8 @@
     "device UI <-> on-device SQLite (repository layer only — UI never touches tables)",
     "app <-> Google Drive API (OAuth, app-data folder only)",
     "app <-> depository fetch (ISIN query out, facts in)",
-    "app <-> update channel (version check in, notes out)"
+    "app <-> update channel (version check in, notes out)",
+    "app <-> OS keystore (tokens, lock secrets — SEC-11; never in SQLite or plain prefs)"
    ],
    "stride_findings_prioritized": [
     {
@@ -110,12 +111,37 @@
     {
      "threat": "T — dependency/supply-chain compromise (SBOM gap)",
      "mitigation": "pin dependencies; add SCA + SBOM to CI (pending)",
-     "status": "pending"
+     "status": "pending — deps currently unpinned (pubspec caret, pip unpinned); pinning+SCA+SBOM = SEC-P1"
     },
     {
      "threat": "D — destructive purge / data loss",
      "mitigation": "ZERO DESTRUCTIVE PURGE ruling; no factory reset; archive-only goals lifecycle; guarded remove for watch candidates",
      "status": "designed (PRD constraints + DM)"
+    },
+    {
+     "threat": "S/T — tokens/secrets in plain storage",
+     "mitigation": "Keystore/EncryptedSharedPreferences for OAuth tokens + lock state (SEC-11)",
+     "status": "pending implementation"
+    },
+    {
+     "threat": "S — app-switcher snapshots leak amounts",
+     "mitigation": "FLAG_SECURE on confidential screens (SEC-12)",
+     "status": "pending implementation"
+    },
+    {
+     "threat": "T — tampered APK / allowBackup restore attack",
+     "mitigation": "allowBackup=false + networkSecurityConfig + release signature check (SEC-13; legacy manifest already had allowBackup=false — must port to frontend/app)",
+     "status": "pending port to Flutter manifest"
+    },
+    {
+     "threat": "T — root/jailbreak device",
+     "mitigation": "EXPLICIT POSTURE: accepted risk for consumer app — no punitive detection; OS lock + app lock (SEC-02) are the controls; revisit if enterprise features arrive",
+     "status": "accepted risk (recorded)"
+    },
+    {
+     "threat": "I — cleartext/TLS-downgrade on fetch or Drive calls",
+     "mitigation": "TLS 1.2+ enforced, OAuth PKCE (SEC-14), networkSecurityConfig",
+     "status": "pending implementation"
     }
    ]
   },
@@ -154,7 +180,7 @@
     },
     {
      "id": "SEC-07",
-     "text": "Dependencies are pinned; CI runs SCA and fails on known-critical CVEs (SBOM generated per release — pending CI).",
+     "text": "Dependencies are NOT yet pinned (pubspec caret ranges; pip unpinned in CI) — pinning plus SCA and SBOM generation in CI is required before the first release (SEC-P1). CI must fail on known-critical CVEs.",
      "maps_to": "NIST SSDF PW.4; ISO A.8.8"
     },
     {
@@ -171,6 +197,26 @@
      "id": "SEC-10",
      "text": "Security-relevant defects found at any gate become Issues & Gate records (REAL severity) and block release until closed.",
      "maps_to": "documentation_issues_and_gate_v1.json"
+    },
+    {
+     "id": "SEC-11",
+     "text": "OAuth/Drive tokens and lock secrets are stored in Android Keystore / EncryptedSharedPreferences (or flutter_secure_storage) — never in plain prefs or the SQLite file.",
+     "maps_to": "ASVS V6.2 credential storage; pending implementation decision"
+    },
+    {
+     "id": "SEC-12",
+     "text": "The app sets FLAG_SECURE (no app-switcher screenshots) on screens showing confidential amounts, or globally once implemented.",
+     "maps_to": "ASVS V13.13; Android hardening"
+    },
+    {
+     "id": "SEC-13",
+     "text": "Flutter AndroidManifest declares android:allowBackup=false and a networkSecurityConfig (as the legacy manifest already did), and in-app update installs verify the APK signature/checksum against scripts/check-release-signature.sh + DKBT_RELEASE_FINGERPRINT before applying.",
+     "maps_to": "Android manifest hardening; src/updater.py; android-release.yml"
+    },
+    {
+     "id": "SEC-14",
+     "text": "All backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
+     "maps_to": "ASVS V9 communication; GDPR security of processing"
     }
    ]
   },
@@ -199,7 +245,7 @@
    "by_sdlc_phase": [
     {
      "phase": "Development",
-     "activity": "unit + journey tests (already: 853 python tests); static analysis (ruff configured)",
+     "activity": "unit + journey tests (existing: 853 python tests); static analysis: ruff runs locally (cache present) but has NO config in pyproject/CI yet — wiring pending (SEC-P7)",
      "frequency": "every commit"
     },
     {
@@ -252,14 +298,14 @@
    "third_party": [
     "Google Drive API (identity + backup) — user-consented OAuth only",
     "Depository APIs (NSDL/CDSL) — ISIN query only",
-    "Flutter/Dart + Python dependency supply chain — pinned, SCA pending"
+    "Flutter/Dart + Python dependency supply chain — NOT yet pinned (pubspec caret ranges, unpinned pip); pinning + SCA + SBOM pending (SEC-P1)"
    ],
    "training": "developer secure-dev baseline before implementation phase (secure coding for Flutter/Dart + Python); competency tracked — pending scheduling"
   },
   "11_document_control": {
    "owner": "PM",
    "version": "1.0.0",
-   "status": "draft — pending developer approval after AGY review",
+   "status": "draft — v1.0.1 fixes AGY round-1 F-01..F-03; pending developer approval after AGY round 2",
    "change_control": "Updated in place; version bump for content changes; changes to scope/out-of-scope or SEC- requirements require developer re-approval",
    "review_cadence": "quarterly + on boundary change"
   }
@@ -300,6 +346,18 @@
    "item": "Formal PRD rows for SEC-01..10 when implementation starts (per Issues & Gate)",
    "owner": "PM",
    "severity": "process"
+  },
+  {
+   "id": "SEC-P7",
+   "item": "Backup encryption spec (cipher + key derivation via Android Keystore) AND ruff/CI static-analysis wiring",
+   "owner": "Developer",
+   "severity": "MAJOR — blocks backup shipping + matches UI 'client-side encrypted' copy"
+  },
+  {
+   "id": "SEC-P8",
+   "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to frontend/app manifest",
+   "owner": "Developer",
+   "severity": "MAJOR — closes F-02/F-03 gaps"
   }
  ],
  "notes": [
