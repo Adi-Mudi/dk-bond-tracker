@@ -1,0 +1,157 @@
+{
+ "id": "documentation-issues-and-gate-v1",
+ "kind": "process_standard",
+ "title": "Documentation — Issues & Gate (one ticket and one gate per feature)",
+ "version": "1.0.0",
+ "status": "draft",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-02",
+ "author": "PM",
+ "reviewer": "AGY CLI (pending first review)",
+ "covers": "All four layers — feature, component, contract, database — one ticket and one gate per feature.",
+ "sections": {
+  "1_github_issue_one_per_feature": {
+   "rule": "Each Approved feature spec becomes exactly ONE GitHub issue. The issue is the work order: it links to the spec, states what done looks like, and tracks progress. One feature, one issue — not one issue per whole page and not one issue per implementation step.",
+   "pre_issue_six_checks": [
+    "Every feature on every page has a stable FEAT-NNN ID.",
+    "Every feature is connected to at least one component.",
+    "Every feature names the contract it calls, or states it uses local state only.",
+    "Every feature names the database table(s) it reads or writes, or states it is read-only.",
+    "No component on any page is listed without at least one feature that uses it (no orphaned components).",
+    "New components are flagged — they need building before the feature can be implemented."
+   ],
+   "pre_issue_check_sources": "IDs+components+contract+DB = feature-component-map.csv row; orphan components = component-inventory.html reverse check; NEW flags = component-inventory.html New or reused column. A failed check blocks issue creation until the map/inventory is corrected.",
+   "title_format": "[FEAT-012] Filter watchlist by status — Feature ID + plain description. The ID makes the issue findable in search, commits and the traceability matrix.",
+   "body_sections": [
+    "User story — one sentence from the spec.",
+    "Acceptance criteria — numbered, copied from the spec; these become GitHub checkboxes the reviewer ticks.",
+    "Links — page spec, contract, architecture reference.",
+    "Implementation notes — optional constraints or starting points; leave blank if none."
+   ],
+   "sub_tasks": "For a large feature, break implementation into checkboxes inside the issue body — NOT separate issues. Create a separate issue only when a step is large enough to review independently or be done by a different person.",
+   "closing_rule": "Close only when EVERY acceptance-criteria checkbox is ticked AND CI tests pass. Closing moves the feature to Verified in the traceability matrix (traceability-matrix.csv Status column). Never close just because code is merged — merge and verify are two separate steps."
+  },
+  "2_documentation_issue": {
+   "definition": "Any gap, defect, contradiction, or staleness found in a project document by any participant (agent or human).",
+   "classes": {
+    "REAL": "Must be fixed before the owning gate can PASS; evidence required (file:line).",
+    "MINOR": "Recorded and accepted as-is; does not block PASS; never silently dropped."
+   },
+   "required_fields": [
+    "id",
+    "severity",
+    "file:line evidence",
+    "description",
+    "verdict (REAL/FALSE/OUT-OF-SCOPE)",
+    "action (FIXED with proof / DISMISSED with reason)"
+   ],
+   "id_convention": "F-<origin>-<nn> (e.g. F-01, F-FS-38, C-01). IDs are stable; a repeat references the existing id."
+  },
+  "3_issue_lifecycle": {
+   "states": [
+    "raised (in audit verdict)",
+    "verified (PM confirms)",
+    "fixed (committed)",
+    "re-verified (auditor PASS)",
+    "closed"
+   ],
+   "flow": [
+    "Auditor runs the gate and returns a VERDICT with numbered findings + evidence.",
+    "PM verifies each finding against the file — never acts on a verdict blindly.",
+    "REAL → fix in the correct channel (see 5_channels); MINOR → recorded.",
+    "Re-dispatch the auditor scoped ONLY to the fixed findings (round N+1).",
+    "AGREE → close and record; new findings → repeat.",
+    "Every round verdict is relayed and kept; nothing deleted."
+   ],
+   "tracker_of_record": "GitHub Issues for anything outliving one audit session (labels: documentation, area, severity); in-session verdicts + commit messages carry short-lived findings."
+  },
+  "4_gates": {
+   "gate_rule": "One gate per feature before it moves forward, plus the document checkpoint gates. Criteria are written BEFORE the review; pass or block only — no partial, no silent pass.",
+   "per_feature_gate": {
+    "name": "Feature readiness gate",
+    "criteria": [
+     "Pre-issue six checks all pass (section 1).",
+     "Spec acceptance criteria are testable Given/When/Then.",
+     "Depends On satisfied or explicitly deferred with owner.",
+     "Priority (Must/Should/Could) set — an unprioritized feature cannot enter build order (FI.2)."
+    ],
+    "exit": "Issue created with 4-section body; traceability row moves Draft → Implemented when work starts."
+   },
+   "document_checkpoint_gates": [
+    {
+     "gate": "FI (Feature Inventory)",
+     "criteria": "FI.1 — one HTML, 7 columns, 226 rows",
+     "auditor": "AGY"
+    },
+    {
+     "gate": "CI (Component Inventory)",
+     "criteria": "CI.1 — one HTML, 6 columns, states on every row",
+     "auditor": "AGY"
+    },
+    {
+     "gate": "FCM (Feature-Component Map)",
+     "criteria": "FCM.1 — CSV, 10 columns, no orphans either direction",
+     "auditor": "AGY"
+    },
+    {
+     "gate": "RTM (Traceability Matrix)",
+     "criteria": "RTM.1/RTM.2 — CSV, 9 columns, honest Draft/gap rows, defect lineage",
+     "auditor": "AGY"
+    },
+    {
+     "gate": "GL (Glossary)",
+     "criteria": "GL.1–GL.10",
+     "auditor": "AGY"
+    },
+    {
+     "gate": "DM (Domain Model)",
+     "criteria": "DM.1–DM.23",
+     "auditor": "AGY"
+    }
+   ],
+   "delivery_gates": [
+    {
+     "gate": "Merge to dev",
+     "criteria": "sequence gate + local tests green + remote CI green + auditor AGREE + developer approval — all five, no exceptions."
+    },
+    {
+     "gate": "Release",
+     "criteria": "RTM pre-release review: no row claims Verified without issue+test+build; Draft/Implemented rows flagged before the release proceeds."
+    },
+    {
+     "gate": "Design change",
+     "criteria": "Q13 — visual changes ONLY via Stitch (chain + text-diff verified); reference material direct edit."
+    }
+   ],
+   "enforcement_pending": [
+    "stale-doc hash lock: approved doc changed without version bump + status reset fails the commit (CI/pre-commit — not yet implemented).",
+    "rename-lockstep CI: term rename in code/specs without glossary.csv update fails review (GL.9 rule recorded, CI pending).",
+    "release-gate query: RTM rows checked automatically in CI before release (pending)."
+   ]
+  },
+  "5_channels": {
+   "design_visual": "Stitch only (Q13) — stitch edit/download + stitch_source chain + text-diff verification (no content loss).",
+   "reference_docs": "Direct file edit (Q13 reference bucket: inventories, specs, maps, notes, this standard).",
+   "code": "Branch → tests → PR → CI → review → developer-approved merge (Q2/Q9).",
+   "database": "Stream/doc edit → store-projector → store-gates; never hand-edit the projection DB."
+  },
+  "6_roles": {
+   "auditor": "AGY CLI — read-only gate execution; verdicts with evidence; never edits files.",
+   "owner": "PM — verifies findings, drives fixes, keeps records, reports every round.",
+   "approver": "Developer — approves merges, releases, overrides, and status flips (approved/locked/Verified)."
+  },
+  "7_records": {
+   "verdicts": "Session relays + commit messages; promoted to GitHub Issues when multi-session.",
+   "issue_links": "GitHub issue number recorded in traceability-matrix.csv 'GitHub Issue' column on creation; 'Status' moves Draft → Implemented → Verified only per section 1 closing_rule.",
+   "commits": "Every fix batch lands in a commit naming the gate + finding ids.",
+   "this_document": "docs/documentation_issues_and_gate_v1.json — updated in place; version bump when the process changes."
+  }
+ },
+ "status_of_enforcement": {
+  "human_loop": "active (FI/CI/FCM/RTM/GL/DM gates, design fixes, issue flow)",
+  "ci_hash_lock": "pending",
+  "ci_rename_lock": "pending",
+  "release_gate_query": "pending",
+  "first_review": "pending AGY review of this document"
+ }
+}
