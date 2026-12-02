@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-plan-v1",
  "kind": "security_plan",
  "title": "DK Bond Tracker — Security Plan",
- "version": "1.0.2",
+ "version": "1.0.3",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -47,7 +47,7 @@
    "fleet": "Per AGENTS Q5/Q7: C captain, W worker, R reviewer, A auditor — ids/models in .fleet/config.json"
   },
   "3_assets_and_threat_model": {
-   "method": "OWASP four questions + STRIDE per element; refreshed whenever a new feature or boundary changes (tied to DM.19 boundary review).",
+   "method": "OWASP four questions + STRIDE per element; refreshed whenever a new feature or boundary changes (tied to DM.19 boundary review). Abuse cases additionally refresh per new feature (SEC.12), not only on boundary change.",
    "assets": [
     {
      "asset": "Local ledger database (bonds, payments, goals)",
@@ -110,8 +110,8 @@
     },
     {
      "threat": "T — dependency/supply-chain compromise (SBOM gap)",
-     "mitigation": "pin dependencies; add SCA + SBOM to CI (pending)",
-     "status": "pending — deps currently unpinned (pubspec caret, pip unpinned); pinning+SCA+SBOM = SEC-P1"
+     "mitigation": "pin dependencies; add SCA + SBOM to CI (pending); committed lock files required",
+     "status": "pending — pubspec.lock exists, Python lockfile + pinning + SCA = SEC-P1; merge-block on HIGH/CRITICAL (SEC.8)"
     },
     {
      "threat": "D — destructive purge / data loss",
@@ -148,29 +148,40 @@
     {
      "abuse": "Depository/rating refresh hammering or scraping via the app",
      "mitigation": "rate limit per operation group + honor 429 + cooldown (SEC-18); fetch is user-triggered only",
-     "status": "designed (cooldown exists); SEC-18 makes it a requirement"
+     "status": "designed (cooldown exists); SEC-18 makes it a requirement",
+     "asset_targeted": "depository availability",
+     "risk_area": "availability"
     },
     {
      "abuse": "UI-bypass hard-delete of held bonds or Goals via direct service/API call, or tampering derived Goal.target_amount / BondMaster",
      "mitigation": "service-layer guards refuse held-bond/goal deletes and reject writes to BondMaster/derived fields (SEC-16); ties Q-DELETE resolution",
-     "status": "pending SEC-16 + Q-DELETE"
+     "status": "pending SEC-16 + Q-DELETE",
+     "asset_targeted": "ledger DB",
+     "risk_area": "data integrity"
     },
     {
      "abuse": "Double-submit / duplicate-ISIN / TDS-applied-to-principal payload abuse",
      "mitigation": "UNIQUE (bond_id, month), ISIN unique+12-char validation, submit-lock, TDS-interest-only invariant enforced in service layer (DM)",
-     "status": "designed (DB constraints + DM)"
+     "status": "designed (DB constraints + DM)",
+     "asset_targeted": "ledger DB",
+     "risk_area": "data integrity"
     },
     {
      "abuse": "Backup-restore of tampered content",
      "mitigation": "schema-validate on restore (SEC-P2); Drive app-data folder + user OAuth only",
-     "status": "pending SEC-P2"
+     "status": "pending SEC-P2",
+     "asset_targeted": "N/A (no target — out of scope)",
+     "risk_area": "data integrity"
     },
     {
      "abuse": "Credential stuffing / refund abuse",
      "mitigation": "N/A — no login form, no payments (see not_applicable_local_first)",
-     "status": "N/A"
+     "status": "N/A",
+     "asset_targeted": "N/A (no target — out of scope)",
+     "risk_area": "N/A"
     }
-   ]
+   ],
+   "abuse_case_rule": "New abuse cases are written and reviewed with EVERY new feature (added to this list at feature-issue time), and with the threat model refresh on boundary change."
   },
   "4_security_requirements": {
    "source": "Derived per data class; mapped to OWASP ASVS 5.0 categories where applicable. Tracked as requirements candidates — formal PRD rows created only when implementation starts (per Issues & Gate).",
@@ -197,7 +208,7 @@
     },
     {
      "id": "SEC-05",
-     "text": "Depository fetch sends only the ISIN query; responses are schema-validated before cache write (reject malformed rows).",
+     "text": "Depository and other external responses are schema-validated before cache/UI use. ALL database queries are parameterized — SQL string interpolation with user input is forbidden. When docs/contracts/ schemas exist, request bodies and user input validate against them before use (ASVS V5).",
      "maps_to": "ASVS V5 input validation; DM BondMaster"
     },
     {
@@ -207,7 +218,7 @@
     },
     {
      "id": "SEC-07",
-     "text": "Dependencies are NOT yet pinned (pubspec caret ranges; pip unpinned in CI) — pinning plus SCA and SBOM generation in CI is required before the first release (SEC-P1). CI must fail on known-critical CVEs.",
+     "text": "Dependencies must be pinned with a committed lock file (pubspec.lock committed; a pinned Python lock/requirements file committed — pending SEC-P1). CI SCA blocks the MERGE on any HIGH or CRITICAL known vulnerability (not only critical); release artifacts carry an SBOM.",
      "maps_to": "NIST SSDF PW.4; ISO A.8.8"
     },
     {
@@ -217,7 +228,7 @@
     },
     {
      "id": "SEC-09",
-     "text": "Error messages and logs never contain stack traces, internal paths, full ISINs, or amounts at user-facing levels.",
+     "text": "Error responses never leak internals: no stack traces, no SQL text, no file paths, no ISINs or amounts in any response body. Diagnostic detail goes to logs only, and logs are scrubbed of secrets and personal amounts (ASVS V7; log-scrub rule pending code review, SEC-P3).",
      "maps_to": "ASVS V7 error handling; earlier audit rule"
     },
     {
@@ -247,7 +258,7 @@
     },
     {
      "id": "SEC-15",
-     "text": "Drive OAuth uses access tokens with short-lived expiry and refresh rotation; tokens stored per SEC-11; on Drive disconnect the refresh token is revoked at Google AND cleared from Keystore (both sides); Flutter passes tokens to the Python backend only over the localhost loopback with a per-run nonce — never over the network, never logged.",
+     "text": "Drive OAuth: access token lifetime <= 60 minutes, refresh token rotating and revocable at Google on disconnect (also cleared from Keystore); localhost bridge nonce is CSPRNG-generated, single-use, per app-run; tokens stored per SEC-11; Flutter passes them to the Python backend only over loopback, never logged.",
      "maps_to": "OAuth token lifecycle; ASVS V6; SEC-11"
     },
     {
@@ -267,7 +278,7 @@
     },
     {
      "id": "SEC-19",
-     "text": "Secrets never live in code or git: local env/.env (gitignored), CI/release secrets in GitHub Actions Secrets only (DKBT_RELEASE_KEYSTORE_BASE64, DKBT_RELEASE_PASSWORD, DKBT_RELEASE_FINGERPRINT); CI runs secret scanning (pending wiring, SEC-P10).",
+     "text": "Secrets never live in code or git: .env.example lists variable NAMES with placeholders only (created at repo root); real values live in the environment — local gitignored .env, CI/release values in GitHub Actions Secrets only (DKBT_RELEASE_KEYSTORE_BASE64, DKBT_RELEASE_PASSWORD, DKBT_RELEASE_FINGERPRINT); CI runs a secrets scan that fails the build on a leaked value (SEC-P10).",
      "maps_to": "NIST SSDF PW.1; GitHub secret scanning"
     },
     {
@@ -280,23 +291,27 @@
     "Server login and password storage: N/A — no accounts, no server-side passwords, no password hashing (state this instead of omitting).",
     "HTTP session cookies (HttpOnly/Secure/SameSite) and server-side logout invalidation: N/A — no server sessions exist; the only login is Google OAuth for Drive.",
     "Multi-user RBAC: N/A — single local owner; roles beyond owner do not exist.",
-    "Credential stuffing and payment/refund abuse: N/A — no login form to stuff, no payments processed."
+    "Credential stuffing and payment/refund abuse: N/A — no login form to stuff, no payments processed.",
+    "Password hashing (bcrypt/argon2): N/A — no user passwords exist; stored-credential hashing rules apply only if accounts are ever introduced (re-approve this plan then)."
    ],
    "operations_matrix": {
     "open (no auth)": [
-     "Read local data while app unlocked (after SEC-02 gate)",
-     "Depository fetch (ISIN query only)",
-     "Update version check"
+     "Read local data while app unlocked (after SEC-02 gate) [role: local owner]",
+     "Depository fetch (ISIN query only) [role: local owner]",
+     "Update version check [role: local owner]"
     ],
     "protected (app-lock gate)": [
-     "Any view of confidential amounts (also see SEC-03 hide-amounts)",
-     "Backup connect/restore, settings changes, Move/Archive/Remove flows, payment edits"
+     "Any view of confidential amounts (also see SEC-03 hide-amounts) [role: local owner]",
+     "Backup connect/restore, settings changes, Move/Archive/Remove flows, payment edits [role: local owner]"
     ],
     "oauth-protected": [
-     "Google Drive backup connect (Drive scope: app-data folder only, minimal scope enforced in SEC-15)"
+     "Google Drive backup connect (Drive scope: app-data folder only, minimal scope enforced in SEC-15) [role: local owner via Google Sign-In]"
     ],
-    "note": "Every future operation must be classified here before its feature issue is created (Issues & Gate pre-issue checks)."
-   }
+    "note": "Every future operation must be classified here before its feature issue is created (Issues & Gate pre-issue checks).",
+    "mark_source": "The open/protected mark comes from the contract (docs/contracts/ L1-L4 when that stage opens; until then THIS matrix is the mark of record). Every protected entry names the allowed role: 'local owner (single user)' — the only role that exists."
+   },
+   "freeze_before_first_feature": "This security plan is part of the build gate: it must be APPROVED (not draft) before the first feature issue is created. The per-feature readiness gate in docs/documentation_issues_and_gate_v1.json requires plan approval; security requirements are approved before development — not during it. New features that change a boundary re-open this plan for review (DM.19 alignment).",
+   "session_policy_once": "ONE session/lock policy every feature follows (SEC.10): identifier strength = CSPRNG, never sequential (loopback nonce); app-lock idle timeout = user-configurable (Immediate/1min/5min/Never per FEAT-158), absolute re-auth timeout = 12h maximum regardless of idle setting; logout invalidation = server-side where a server exists (N/A today — only Drive disconnect revokes, per SEC-15); cookie flags HttpOnly/Secure/SameSite = N/A (Android/Flutter build only, no web build — revisit if a web build appears)."
   },
   "5_secure_sdlc_gates": {
    "framework": "NIST SSDF families mapped onto this project's existing gates",
@@ -382,9 +397,9 @@
   },
   "11_document_control": {
    "owner": "PM",
-   "version": "1.0.2",
-   "status": "draft — v1.0.2 closes the 9-area coverage gaps (AGY-SEC9-COVERAGE); pending developer approval",
-   "change_control": "Updated in place; version bump for content changes; changes to scope/out-of-scope or SEC- requirements require developer re-approval",
+   "version": "1.0.3",
+   "status": "draft — v1.0.3 closes SEC.1-SEC.13 checklist gaps (AGY-SEC13-AUDIT); approval record pending Developer sign-off",
+   "change_control": "Updated in place; ANY content change bumps the version and requires full re-approval by the Developer (ISO 27001 A.8.26 approval record above); scope changes additionally require re-review of out-of-scope items.",
    "review_cadence": "quarterly + on boundary change"
   }
  },
@@ -454,5 +469,13 @@
   "This plan is the security layer of the existing gate system — security findings flow through Documentation-Issues-&-Gate with REAL/MINOR classes.",
   "Constraints already enforced elsewhere and referenced, not duplicated: no-export, zero-destructive-purge, archive-only goals, single theme (Q12), Stitch-only design edits (Q13).",
   "v1.0.0 generated 2026-12-02 from project docs + NIST/ISO/OWASP practice survey."
- ]
+ ],
+ "asvs_baseline": "Baseline = OWASP ASVS 5.0, Level 2 — justified by on-device financial data (holdings, amounts) with no server-side user store; Level reviewed whenever data sensitivity changes.",
+ "approval_record": {
+  "standard": "ISO/IEC 27001:2022 A.8.26 — supplier security policy / documented approval",
+  "approver": "Developer (pending)",
+  "approval_date": null,
+  "version_at_approval": null,
+  "rule": "Security requirements are approved BEFORE development, not during it. Any content change bumps the version and requires re-approval (full re-approval, not only scope/SEC- changes)."
+ }
 }
