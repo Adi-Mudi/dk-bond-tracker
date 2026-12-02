@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-interface-requirements-v1",
  "kind": "interface_requirements",
  "title": "DK Bond Tracker — Interface Requirements",
- "version": "1.0.0",
+ "version": "1.0.1",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -15,7 +15,7 @@
   "ICD practice — full contracts live in a linked home document; this file records the boundary and points (never duplicates)",
   "Project truth direction (user ruling 2026-12-02): new checkpoint docs = PRIMARY; old-code artifacts = LEGACY (reference only)"
  ],
- "covers": "ONE inventory of every interface crossing the app boundary — user, internal software, external software, communications, hardware — each as an IF-* record with the 29148 ten fields, one-source pointers to the owning doc, and honest open items. The DB is empty (27 tables, 0 rows); no data-level interface content exists beyond the schema contract.",
+ "covers": "ONE inventory of every interface crossing the app boundary — user, internal software, external software, communications, hardware — each as an IF-* record with the 29148 ten fields, one-source pointers to the owning doc, and honest open items. Two databases exist and must not be conflated: (a) the SHIPPED app DB = src/db.py / data/bonds.db with 6 tables (bonds, payment_ledger, financial_goals, notifications, alert_prefs, bond_master) — this is the interface in IF-SW-002; (b) the PM documentation store (store/dk-bond-tracker_store.db, 27 tables, 0 rows) is a planning artefact, out of shipped-app scope.",
  "sections": {
   "1_scope": {
    "in_scope": [
@@ -71,7 +71,7 @@
      "status": "PRIMARY"
     },
     {
-     "area": "Route inventory (41 routes, 12 blueprints)",
+     "area": "Route inventory (41 routes, 11 blueprints)",
      "home": "src/views/*.py — LIVE CODE, legacy-origin",
      "status": "CURRENT CODE (legacy origin) — recorded here as fact"
     },
@@ -92,7 +92,7 @@
     "id": "IF-UI-001",
     "name": "App chrome & navigation",
     "kind": "user",
-    "purpose": "One consistent shell: 56px app bar (brand left), sticky section tabs, 5-item bottom nav, 56px FAB — the single navigation pattern for all pages.",
+    "purpose": "One consistent shell: app bar (brand left), sticky section tabs, bottom nav, FAB — exact dimensions per app_frame design (never restated here) — the single navigation pattern for all pages.",
     "source_or_destination": "user -> Flutter UI (all pages)",
     "valid_range_accuracy": "412dp reference viewport; Compact-only MVP (Medium/Expanded deferred)",
     "units": "dp/px per design tokens",
@@ -168,7 +168,7 @@
     "id": "IF-SW-001",
     "name": "Flask view routes (HTTP surface)",
     "kind": "software-internal",
-    "purpose": "The backend HTTP surface the UI (today legacy web / tomorrow Flutter bridge) calls: 41 unique routes across 12 blueprints in src/views/.",
+    "purpose": "The backend HTTP surface the UI (today legacy web / tomorrow Flutter bridge) calls: 41 unique routes across 11 blueprints in src/views/.",
     "source_or_destination": "client -> 127.0.0.1 Flask (loopback-only, SEC-18)",
     "valid_range_accuracy": "per-route methods in code; loopback binding; no public exposure",
     "units": "n/a (HTTP)",
@@ -180,26 +180,26 @@
     "home": "src/views/*.py (LIVE CODE - legacy-origin, current engine) + FCM API column",
     "owner": "W",
     "status": "draft",
-    "verification": "L2 endpoint tests (existing suite) + FCM API-column audit (IF-P3)",
-    "legacy_artifact": "code origin legacy; role CURRENT engine"
+    "verification": "L2 endpoint tests (existing suite) + FCM API-column audit (IF-P3) ; legacy 4-route set flagged for SEC-P8 retirement",
+    "legacy_artifact": "4 of the 41 routes are legacy slated to retire per SEC-P8 (no-export ruling): /export.csv, /share, /share/generate, /print (src/views/exports.py) + src/export_csv.py, share.py, print.py, import_csv.py — still registered in src/app.py:172 until retirement"
    },
    {
     "id": "IF-SW-002",
     "name": "SQLite data interface",
     "kind": "software-internal",
-    "purpose": "Schema contract between app code and the local database: 27 tables, constraints, FKs — the only persistent store.",
-    "source_or_destination": "src/db.py repository layer <-> store (db-store branch schema)",
-    "valid_range_accuracy": "27 tables, 0 rows (empty rebuilt store); CHECK/UNIQUE per db.py",
+    "purpose": "Schema contract between app code and the local application database: 6 tables with constraints/FKs (bonds, payment_ledger, financial_goals, notifications, alert_prefs, bond_master) — the only persistent store the shipped app uses.",
+    "source_or_destination": "src/db.py repository layer <-> data/bonds.db (application SQLite)",
+    "valid_range_accuracy": "6 app tables; CHECK/UNIQUE per src/db.py (credit_day, listing_status, watch_state, isin UNIQUE, (bond_id,month) UNIQUE, key UNIQUE); NOTE: store/dk-bond-tracker_store.db (27 tables, 0 rows) is the PM documentation store — NOT this interface",
     "units": "per-column types (DM type_list)",
     "timing": "synchronous calls; single-writer + WAL (NFR-CAP-002)",
-    "relationships": "DM master ER (dk_bond_tracker_erd_v1.puml) is the picture; FCM DB column maps features -> tables",
+    "relationships": "DM master ER (dk_bond_tracker_erd_v1.puml, all 6 tables) is the picture; FCM DB column maps features -> these 6 tables; NOT the doc-store projection",
     "data_formats": "SQLite3 schema DDL (db-store branch)",
     "command_formats": "parameterized queries only — no SQL string interpolation (SEC.6/SEC-05)",
-    "data_items": "bonds, payment_ledger, financial_goals, notifications, alert_prefs, bond_master, ... (27)",
-    "home": "db-store branch schema + DM ER + src/db.py",
+    "data_items": "bonds, payment_ledger, financial_goals, notifications, alert_prefs, bond_master (6 app tables)",
+    "home": "src/db.py + data/bonds.db + DM ER (dk_bond_tracker_erd_v1.puml)",
     "owner": "PM",
     "status": "draft",
-    "verification": "L2 constraint tests + DM.23 Database Schema Lock gate",
+    "verification": "L2 constraint tests + DM.23 Database Schema Lock gate (6-table ER parity)",
     "legacy_artifact": "no"
    },
    {
@@ -226,13 +226,13 @@
     "name": "Depository & rating-agency fetch",
     "kind": "external-software",
     "purpose": "Outbound fact fetch for bond reference data: NSDL/CDSL search plus rating agencies and exchange bulk feeds, cached into bond_master.",
-    "source_or_destination": "app -> NSDL/CDSL/CARE/CRISIL/ICRA/Acuite/India Ratings/BSE/NSE (verified endpoints in src/bond_master/)",
+    "source_or_destination": "app -> NSDL/CDSL/CARE/CRISIL/ICRA/Acuite/India Ratings/BSE/NSE + RBI/SEBI RSS feeds (verified endpoints in src/bond_master/ incl. rss.py)",
     "valid_range_accuracy": "ISIN-scoped queries; payload bounds + schema validation (SEC-05)",
     "units": "JSON responses normalized to bond_master schema",
     "timing": "explicit timeouts + capped backoff (SEC-20); 429 cooldown (SEC-18 rate groups)",
-    "relationships": "Read-only external (DM BondMaster boundary=external); feeds FCM features citing bond_master",
-    "data_formats": "JSON over HTTPS",
-    "command_formats": "GET per module endpoints (nsdl.py SEARCH_PATH, bse_bulk, nse_wdm REPORTS_API, ...)",
+    "relationships": "Read-only external (DM BondMaster boundary=external); feeds FCM features citing bond_master ; inherits SEC-20 timeout/payload/retry/validation",
+    "data_formats": "mixed: JSON (nsdl, nse_wdm, rating agencies) + XML/HTML (rss.py) + Excel/bz2 (bse_bulk.py) + HTML (cdsl.py) — normalized to bond_master schema",
+    "command_formats": "GET per module endpoints (nsdl.py SEARCH_PATH, bse_bulk, nse_wdm REPORTS_API, rss.py RBI/SEBI feeds, ...)",
     "data_items": "ISIN query params; response: issuer, rating, coupon, maturity, payout facts",
     "home": "src/bond_master/*.py (verified endpoint docs inline) + Security Plan SEC-05/20 + DM BondMaster",
     "owner": "W",
@@ -248,8 +248,8 @@
     "source_or_destination": "app <-> Google Drive (user account, app-data scope only)",
     "valid_range_accuracy": "Drive app-data folder only; restore 100%-or-refuse (NFR-REL-002)",
     "units": "Drive file id (external); backup payload format pending SEC-P7 encryption spec",
-    "timing": "on user action; OAuth access <=60min + rotating refresh (SEC-15)",
-    "relationships": "DM Google Drive Backup entity; Q8/Q10 test rules for device runs",
+    "timing": "on user action; token/session timing per Security Plan SEC-15 session policy (never restated here)",
+    "relationships": "DM Google Drive Backup entity; Q8/Q10 test rules for device runs ; inherits SEC-20 timeout/payload/retry/validation",
     "data_formats": "Drive app-data files; PKCE OAuth flow (src/gmail_oauth.py patterns)",
     "command_formats": "OAuth PKCE + Drive REST (SEC-P7 crypto gate before ship)",
     "data_items": "auth code/verifier, backup blob, restore file id",
@@ -267,8 +267,8 @@
     "source_or_destination": "app -> GitHub releases JSON (updater.py / bond_master.transport.github_release_json)",
     "valid_range_accuracy": "version compare; APK signature verified before apply (SEC-13, scripts/check-release-signature.sh)",
     "units": "semver text; JSON release payload (html_url, browser_download_url)",
-    "timing": "24h update-check cadence (SEC-18 rate group)",
-    "relationships": "DM App Release entity (external); android-release.yml signing chain",
+    "timing": "update-check cadence per Security Plan SEC-18 rate groups (never restated here)",
+    "relationships": "DM App Release entity (external); android-release.yml signing chain ; inherits SEC-20 timeout/payload/retry/validation",
     "data_formats": "GitHub Releases JSON",
     "command_formats": "GET release JSON; APK download via release asset URL",
     "data_items": "tag name, html_url, apk_download_url, assets[]",
@@ -287,9 +287,9 @@
     "valid_range_accuracy": "optional path (feedback route email|github|outbox per views/feedback.py)",
     "units": "OAuth tokens in Keystore (SEC-11); message text",
     "timing": "on user action",
-    "relationships": "Feedback feature rows in FCM; gmail_auth blueprints",
+    "relationships": "Feedback feature rows in FCM; gmail_auth blueprints ; inherits SEC-20 outbound contract",
     "data_formats": "OAuth PKCE (127.0.0.1 callback) + email message",
-    "command_formats": "POST /feedback, /gmail/connect, /auth/google/callback",
+    "command_formats": "GET /gmail/connect, GET /auth/google/callback, POST /gmail/disconnect (gmail_auth.py); POST /feedback, POST /feedback/retry (feedback.py)",
     "data_items": "feedback body, route choice, tokens",
     "home": "src/views/feedback.py + gmail_auth.py + mailer.py + SEC-11/15",
     "owner": "W",
@@ -379,6 +379,12 @@
     "item": "SEC-P7 (Drive backup encryption spec) must close before IF-EXT-002 can move from draft to approved",
     "severity": "MAJOR",
     "owner": "Developer"
+   },
+   {
+    "id": "IF-P5",
+    "item": "Retire legacy export/share/print/import boundary (4 routes + 4 modules) per SEC-P8 no-export ruling — until then they remain live but flagged legacy in IF-SW-001",
+    "severity": "MAJOR",
+    "owner": "Developer + PM"
    }
   ]
  },
@@ -430,6 +436,6 @@
  "status_of_enforcement": {
   "human_loop": "active (IF inventory at feature review; IR.7 change bumps)",
   "ci_enforcement": "none yet — boundary checks are review-time inspections",
-  "first_review": "pending AGY review of this document"
+  "first_review": "AGY-IF-AUDIT R1 DISAGREE (F-IF-01..05) fixed in v1.0.1; R2 pending"
  }
 }
