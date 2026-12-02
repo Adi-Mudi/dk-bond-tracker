@@ -4,7 +4,7 @@ skinparam classAttributeIconSize 0
 skinparam linetype ortho
 
 package "Holdings & Payments context" {
-  class "Bond\n<<aggregate root>>" as Bond {
+  class "Bond\n<<aggregate root>> <<owned>>" as Bond {
     +id : Integer
     +isin : Isin {unique}
     +company : Text
@@ -32,7 +32,7 @@ package "Holdings & Payments context" {
     +promoteToHolding()
   }
 
-  class "PaymentLedgerEntry\n<<entity, child of Bond>>" as PLE {
+  class "PaymentLedgerEntry\n<<entity, child of Bond>> <<owned>>" as PLE {
     +id : Integer
     +month : MonthKey
     +amount : Money
@@ -43,7 +43,7 @@ package "Holdings & Payments context" {
     +applyTds()
   }
 
-  class "BondMaster\n<<reference entity, keyed by Isin>>" as BM {
+  class "BondMaster\n<<reference entity, keyed by Isin>> <<external: NSDL/CDSL>>" as BM {
     +isin : Isin {PK}
     +company : Text
     +coupon : Rate
@@ -61,7 +61,7 @@ package "Holdings & Payments context" {
     +refreshFromDepository()
   }
 
-  Bond "1" *-- "0..*" PLE : contains >
+  Bond "1" *-- "0..*" PLE : contains (cascade on delete; DB: no-action drift Q-DELETE-LEDGER) >
   Bond "0..*" --> "0..1" BM : facts resolved by ISIN >
 }
 
@@ -75,7 +75,7 @@ package "Watchlist context" {
 }
 
 package "Goals context" {
-  class "Goal\n<<aggregate root>>" as Goal {
+  class "Goal\n<<aggregate root>> <<owned>>" as Goal {
     +id : Integer
     +name : Text
     +monthly_amount : Money
@@ -107,12 +107,12 @@ package "Goals context" {
   }
 
   Goal "1" *-- "0..*" GMR : derivation rows >
-  Goal "0..*" --> "0..*" Bond : linked via portfolio data >
+  Bond "0..*" --> "0..1" Goal : goal_id (nullable; restrict) >
   Goal "1" *-- "0..*" LBR : linked bonds >
 }
 
 package "Alerts & Notifications context" {
-  class "Alert\n<<aggregate root>>" as Alert {
+  class "Alert\n<<aggregate root>> <<owned>>" as Alert {
     +id : Integer
     +severity : Severity
     +message : Text
@@ -202,18 +202,21 @@ class MonthKey <<value object>> {
 
 ' ---- domain events ----
 class "Domain events" as DE {
-  BondCreated
-  PaymentRecorded
-  PaymentEdited
-  BondStatusChanged
-  GoalCreated
-  GoalArchived
-  GoalAchieved
-  AlertRaised
-  AlertDismissed
-  DepositoryFetched
-  SyncCompleted
-  BackupConnected
+  BondCreated : trigger=user saves Add Bond | payload=bond_id,isin,watch_state | consumer=UI list, dashboard recount, analytics
+  PaymentRecorded : trigger=saved paid=true | payload=bond_id,month,amount,tds | consumer=ledger, totals, cashflow
+  PaymentEdited : trigger=payment edit save | payload=bond_id,month,fields | consumer=ledger, totals
+  BondStatusChanged : trigger=status engine | payload=bond_id,old,new | consumer=pills, sort, alerts
+  DepositoryFetched : trigger=Refresh Feeds | payload=isin,fetched_at,facts | consumer=BondMaster cache, detail UI, strip clear
+  GoalCreated : trigger=create-goal save | payload=goal_id | consumer=goals list
+  GoalEdited : trigger=edit-goal save | payload=goal_id | consumer=goals list, detail
+  GoalArchived : trigger=overflow Archive | payload=goal_id | consumer=goals list (dimmed last); portfolio untouched
+  GoalAchieved : trigger=saved>=target | payload=goal_id | consumer=goals list, pill
+  AlertRaised : trigger=detection rule | payload=alert_id,severity,message | consumer=badge, feed, banner
+  AlertDismissed : trigger=user Dismiss | payload=alert_id | consumer=feed removal, counts, empty check
+  AlertOpened : trigger=user Open | payload=alert_id | consumer=advisory nav, read flag
+  SyncCompleted : trigger=manual sync end | payload=result,fetched_at | consumer=relative time, strip
+  BackupConnected : trigger=Drive connect | payload=status | consumer=settings row, error clear
+  PrefChanged : trigger=prefs toggle | payload=key,value | consumer=UI re-apply, alert gating
 }
 
 Bond ..> DE : raises >
