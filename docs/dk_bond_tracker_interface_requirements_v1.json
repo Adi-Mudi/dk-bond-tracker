@@ -7,7 +7,7 @@
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
  "author": "PM",
- "reviewer": "AGY CLI (pending first review)",
+ "reviewer": "AGY CLI — IF audit R1 DISAGREE fixed; R2 COVERS (v1.0.1)",
  "approver": "Developer (pending)",
  "standard_basis": [
   "ISO/IEC/IEEE 29148:2018 — §9.6.4 product perspective (interface logical characteristics) + §9.6.11 external interfaces (10 fields per interface)",
@@ -28,9 +28,9 @@
    ],
    "primary_vs_legacy": {
     "primary": [
-     "docs/ checkpoint family (FI/CI/FCM/RTM/GL/DM/Security/TestPlan/NFR/Issues&Gate/this file)",
-     "empty store schema (db-store branch)",
-     "locked designs frontend/confirmed/"
+     "docs/ checkpoint family (FI/CI/FCM/RTM/GL/DM/Security/TestPlan/NFR/Issues&Gate/Interface/this file)",
+     "locked designs frontend/confirmed/",
+     "empty documentation-store schema (db-store branch, 27 tables — PM planning artefact, NOT the app DB)"
     ],
     "legacy": [
      "old flat docs (purged)",
@@ -193,7 +193,7 @@
     "units": "per-column types (DM type_list)",
     "timing": "synchronous calls; single-writer + WAL (NFR-CAP-002)",
     "relationships": "DM master ER (dk_bond_tracker_erd_v1.puml, all 6 tables) is the picture; FCM DB column maps features -> these 6 tables; NOT the doc-store projection",
-    "data_formats": "SQLite3 schema DDL (db-store branch)",
+    "data_formats": "SQLite3 schema DDL (src/db.py — application schema; distinct from the db-store doc-store schema)",
     "command_formats": "parameterized queries only — no SQL string interpolation (SEC.6/SEC-05)",
     "data_items": "bonds, payment_ledger, financial_goals, notifications, alert_prefs, bond_master (6 app tables)",
     "home": "src/db.py + data/bonds.db + DM ER (dk_bond_tracker_erd_v1.puml)",
@@ -436,6 +436,6 @@
  "status_of_enforcement": {
   "human_loop": "active (IF inventory at feature review; IR.7 change bumps)",
   "ci_enforcement": "none yet — boundary checks are review-time inspections",
-  "first_review": "AGY-IF-AUDIT R1 DISAGREE (F-IF-01..05) fixed in v1.0.1; R2 pending"
+  "first_review": "AGY-IF-AUDIT R1 DISAGREE (F-IF-01..05) fixed; R2 COVERS at 9b78bdf1"
  }
 }
