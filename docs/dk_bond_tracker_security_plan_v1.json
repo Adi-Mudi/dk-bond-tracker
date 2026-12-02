@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-plan-v1",
  "kind": "security_plan",
  "title": "DK Bond Tracker — Security Plan",
- "version": "1.0.1",
+ "version": "1.0.2",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -143,6 +143,33 @@
      "mitigation": "TLS 1.2+ enforced, OAuth PKCE (SEC-14), networkSecurityConfig",
      "status": "pending implementation"
     }
+   ],
+   "domain_abuse_cases": [
+    {
+     "abuse": "Depository/rating refresh hammering or scraping via the app",
+     "mitigation": "rate limit per operation group + honor 429 + cooldown (SEC-18); fetch is user-triggered only",
+     "status": "designed (cooldown exists); SEC-18 makes it a requirement"
+    },
+    {
+     "abuse": "UI-bypass hard-delete of held bonds or Goals via direct service/API call, or tampering derived Goal.target_amount / BondMaster",
+     "mitigation": "service-layer guards refuse held-bond/goal deletes and reject writes to BondMaster/derived fields (SEC-16); ties Q-DELETE resolution",
+     "status": "pending SEC-16 + Q-DELETE"
+    },
+    {
+     "abuse": "Double-submit / duplicate-ISIN / TDS-applied-to-principal payload abuse",
+     "mitigation": "UNIQUE (bond_id, month), ISIN unique+12-char validation, submit-lock, TDS-interest-only invariant enforced in service layer (DM)",
+     "status": "designed (DB constraints + DM)"
+    },
+    {
+     "abuse": "Backup-restore of tampered content",
+     "mitigation": "schema-validate on restore (SEC-P2); Drive app-data folder + user OAuth only",
+     "status": "pending SEC-P2"
+    },
+    {
+     "abuse": "Credential stuffing / refund abuse",
+     "mitigation": "N/A — no login form, no payments (see not_applicable_local_first)",
+     "status": "N/A"
+    }
    ]
   },
   "4_security_requirements": {
@@ -217,8 +244,59 @@
      "id": "SEC-14",
      "text": "All backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
      "maps_to": "ASVS V9 communication; GDPR security of processing"
+    },
+    {
+     "id": "SEC-15",
+     "text": "Drive OAuth uses access tokens with short-lived expiry and refresh rotation; tokens stored per SEC-11; on Drive disconnect the refresh token is revoked at Google AND cleared from Keystore (both sides); Flutter passes tokens to the Python backend only over the localhost loopback with a per-run nonce — never over the network, never logged.",
+     "maps_to": "OAuth token lifecycle; ASVS V6; SEC-11"
+    },
+    {
+     "id": "SEC-16",
+     "text": "Action and lifecycle guards live in the src/ service/repository layer (not only UI): held-bond and Goal hard-deletes are refused (ties Q-DELETE), BondMaster and derived Goal.target_amount reject direct writes, and every write goes through the repository transaction path.",
+     "maps_to": "authorization at service layer; DM invariants; ASVS V1"
+    },
+    {
+     "id": "SEC-17",
+     "text": "SQLite at-rest encryption for data/bonds.db is an explicit open DECISION (SQLCipher or OS-level file-based encryption): until decided, the accepted posture is OS device encryption + app lock; decision recorded in SEC-P9 before enterprise exposure.",
+     "maps_to": "ASVS V6.5; data-at-rest"
+    },
+    {
+     "id": "SEC-18",
+     "text": "The Python controller validates all input at the boundary (src/validators.py) before any service call; external calls are rate-limited per operation group (depository: honor 429 + cooldown; update check: max once per 24h; backup: throttle); the local API binds loopback-only (127.0.0.1) with no CORS allow-list needed — if exposed later, a CORS allow-list is mandatory first.",
+     "maps_to": "ASVS V5/V13; controller validation; rate limiting"
+    },
+    {
+     "id": "SEC-19",
+     "text": "Secrets never live in code or git: local env/.env (gitignored), CI/release secrets in GitHub Actions Secrets only (DKBT_RELEASE_KEYSTORE_BASE64, DKBT_RELEASE_PASSWORD, DKBT_RELEASE_FINGERPRINT); CI runs secret scanning (pending wiring, SEC-P10).",
+     "maps_to": "NIST SSDF PW.1; GitHub secret scanning"
+    },
+    {
+     "id": "SEC-20",
+     "text": "Every external call (depository, Drive, update channel) sets explicit timeouts, bounds payload sizes, caps retries with backoff, validates responses before caching, and respects the upstream source terms of use (NSDL/CDSL/rating agencies).",
+     "maps_to": "untrusted-input rule; ASVS V12.8; terms compliance"
     }
-   ]
+   ],
+   "not_applicable_local_first": [
+    "Server login and password storage: N/A — no accounts, no server-side passwords, no password hashing (state this instead of omitting).",
+    "HTTP session cookies (HttpOnly/Secure/SameSite) and server-side logout invalidation: N/A — no server sessions exist; the only login is Google OAuth for Drive.",
+    "Multi-user RBAC: N/A — single local owner; roles beyond owner do not exist.",
+    "Credential stuffing and payment/refund abuse: N/A — no login form to stuff, no payments processed."
+   ],
+   "operations_matrix": {
+    "open (no auth)": [
+     "Read local data while app unlocked (after SEC-02 gate)",
+     "Depository fetch (ISIN query only)",
+     "Update version check"
+    ],
+    "protected (app-lock gate)": [
+     "Any view of confidential amounts (also see SEC-03 hide-amounts)",
+     "Backup connect/restore, settings changes, Move/Archive/Remove flows, payment edits"
+    ],
+    "oauth-protected": [
+     "Google Drive backup connect (Drive scope: app-data folder only, minimal scope enforced in SEC-15)"
+    ],
+    "note": "Every future operation must be classified here before its feature issue is created (Issues & Gate pre-issue checks)."
+   }
   },
   "5_secure_sdlc_gates": {
    "framework": "NIST SSDF families mapped onto this project's existing gates",
@@ -305,7 +383,7 @@
   "11_document_control": {
    "owner": "PM",
    "version": "1.0.1",
-   "status": "draft — v1.0.1 fixes AGY round-1 F-01..F-03; pending developer approval after AGY round 2",
+   "status": "draft — v1.0.2 closes the 9-area coverage gaps (AGY-SEC9-COVERAGE); pending developer approval",
    "change_control": "Updated in place; version bump for content changes; changes to scope/out-of-scope or SEC- requirements require developer re-approval",
    "review_cadence": "quarterly + on boundary change"
   }
@@ -358,6 +436,18 @@
    "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to frontend/app manifest",
    "owner": "Developer",
    "severity": "MAJOR — closes F-02/F-03 gaps"
+  },
+  {
+   "id": "SEC-P9",
+   "item": "SQLite at-rest encryption decision for data/bonds.db (SQLCipher vs OS file encryption)",
+   "owner": "Developer",
+   "severity": "MAJOR — decide before enterprise exposure"
+  },
+  {
+   "id": "SEC-P10",
+   "item": "CI secret scanning wiring (SEC-19)",
+   "owner": "Developer",
+   "severity": "minor"
   }
  ],
  "notes": [
