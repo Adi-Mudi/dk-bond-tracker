@@ -11,7 +11,7 @@ docs/
 │   ├── component-inventory.html           # CI — Level 2 (living HTML per CI.1)
 │   ├── feature-component-map.csv           # FCM — Level 3A (living CSV per FCM.1)
 │   ├── domain_model/                        # Domain model (JSON + class puml + master ER puml)
-│   └── traceability-matrix.md             # RTM — Level 3B
+│   └── traceability-matrix.csv             # RTM — Level 3B (living CSV per RTM.1)
 ├── features/                                  # one spec file per feature   [reserved — spec stage]
 │   └── FEAT-001-[name].md …                  # ID matches Feature Inventory and RTM
 ├── contracts/                                 # four contract levels per feature  [reserved — contract stage]
