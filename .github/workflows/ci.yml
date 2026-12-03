@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt && pip install pytest
       - name: Run unit tests
-        run: python3 -m pytest tests/ -q --ignore=tests/journey --ignore=tests/integration -k 'not test_invariants'
+        run: python3 -m pytest legacy/tests/ -q --ignore=legacy/tests/journey --ignore=legacy/tests/integration -k 'not test_invariants'
 
   invariant-test:
     runs-on: ubuntu-latest
@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt && pip install pytest
       - name: Run invariant tests
-        run: python3 -m pytest tests/ -q -k invariant
+        run: python3 -m pytest legacy/tests/ -q -k invariant
 
   integration-test:
     runs-on: ubuntu-latest
@@ -44,7 +44,7 @@ jobs:
         run: pip install -r requirements.txt && pip install pytest
       - name: Run integration tests
         run: |
-          if [ -d tests/integration ]; then python3 -m pytest tests/integration/ -v; else echo "no tests/integration on this branch — heavy tier covered by remote-tests (D28-D30 split)"; fi
+          if [ -d legacy/tests/integration ]; then python3 -m pytest legacy/tests/integration/ -v; else echo "no tests/integration on this branch — heavy tier covered by remote-tests (D28-D30 split)"; fi
 
   journey-test:
     runs-on: ubuntu-latest
@@ -58,7 +58,7 @@ jobs:
         run: pip install -r requirements.txt && pip install pytest
       - name: Run journey tests
         run: |
-          if [ -d tests/journey ]; then python3 -m pytest tests/journey/ -v; else echo "no tests/journey on this branch — journey tier via remote-tests"; fi
+          if [ -d legacy/tests/journey ]; then python3 -m pytest legacy/tests/journey/ -v; else echo "no tests/journey on this branch — journey tier via remote-tests"; fi
       - name: Run guard smoke tests
         run: |
           for cmd in stage-format-guard sequence-guard skill-gate rules-gate; do

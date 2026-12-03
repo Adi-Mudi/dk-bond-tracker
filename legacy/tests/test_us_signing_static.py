@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 GUARD = ROOT / "scripts" / "check-release-signature.sh"
-BUILD_GRADLE = ROOT / "android" / "app" / "build.gradle"
+BUILD_GRADLE = ROOT / "legacy" / "android" / "app" / "build.gradle"
 WORKFLOW = ROOT / ".github" / "workflows" / "android-release.yml"
 FORBIDDEN_SUFFIXES = (".jks", ".keystore")
 FORBIDDEN_NAMES = ("keystore.properties",)
@@ -51,7 +51,7 @@ def test_tc_us_03_workflow_triggers_only_on_v_tags_and_reads_secrets():
 
 def test_tc_us_03_no_signing_material_tracked_under_android():
     tracked = subprocess.run(
-        ["git", "ls-files", "android"],
+        ["git", "ls-files", "legacy/android"],
         cwd=ROOT,
         capture_output=True,
         text=True,

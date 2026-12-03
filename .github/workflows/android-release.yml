@@ -57,7 +57,7 @@ jobs:
         env:
           DKBT_RELEASE_FINGERPRINT: ${{ secrets.DKBT_RELEASE_FINGERPRINT }}
         run: |
-          APK="$(ls android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk | head -n 1)"
+          APK="$(ls legacy/android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk | head -n 1)"
           echo "signature-checking $APK"
           sh scripts/check-release-signature.sh "$APK"
 
@@ -65,5 +65,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dk-bond-tracker-release-apk
-          path: android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk
+          path: legacy/android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk
           if-no-files-found: error

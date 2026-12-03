@@ -6,9 +6,9 @@ from pathlib import Path
 from src.app import create_app
 from src.db import init_db
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = ROOT / "docs" / "release_note_template.json"
-SIGNING = ROOT / "android" / "SIGNING.md"
+SIGNING = ROOT / "legacy" / "android" / "SIGNING.md"
 LOSS_NORMALISING = re.compile(
     r"(data loss (is|can be|may be) (normal|expected|acceptable|fine|ok)"
     r"|expect (some )?data loss|lose your data is (normal|fine)|normal caveat)",
@@ -29,7 +29,7 @@ def test_tc_doc_01_release_template_parses_and_carries_required_fields():
 
 @pytest.mark.skip(reason="Retired per issue #337: old frontend removal")
 def test_tc_doc_01_no_caveat_wording_across_repo_docs():
-    for path in (TEMPLATE, SIGNING, ROOT / "src" / "templates" / "about.html"):
+    for path in (TEMPLATE, SIGNING, ROOT / "legacy" / "src" / "templates" / "about.html"):
         assert not LOSS_NORMALISING.search(
             path.read_text(encoding="utf-8")
         ), f"caveat wording found in {path}"
