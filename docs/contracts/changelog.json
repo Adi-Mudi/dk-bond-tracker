@@ -51,6 +51,13 @@
    "author": "PM",
    "change": "AGY-INTAPI-CHECK fixes (F-INT-01..08): NEW internal_api_selection.json (Stage-2 Level-1: 1.1 CSR + 5 params + legacy-debt note, 1.2 Flask 3.1.3 cross-ref, 1.3 all-3-layers-no-bypass, 1.4 DTO-at-boundary, 1.5 import-linter guard, 1.6 workers-via-Service, 1.7 3-tier tests, 1.8 output line; D4 intact); Test Plan v1.0.4 3-tier split; .importlinter.ini + ci.yml layer-guard (continue-on-error until INT-P2); F-INT-07 cross-cite; F-INT-09 tools adapted to Python. AGY-INTAPI-VERIFY-R2 COVERS (0 REAL gaps); INDEX sign-status + Test Plan version synced; .importlinter.ini activation notes added.",
    "breaking": false
+  },
+  {
+   "version": "0.2.5",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-L2-LAYER-CHECK fixes (F-L2-01..11): NEW layer_contract.json (Level-2 document from signed Level-1: controller/service/repository rules 1.1-3.7, boundaries 4.1-4.9 incl. DTO inventory + correlationId propagation + guard flip criteria, tests 5.1-5.6 + fixture pattern, exception->ErrorCode map, 6-table migration inventory + PRAGMA user_version policy, 12-service catalog, UoW rule; one-document rule; legacy debt F-L2-12/13 recorded DEFERRED); .importlinter.ini +services-no-http/+db-no-http forbidden contracts; ci.yml --config+PYTHONPATH fix + coverage-report job; requirements-dev +pytest-cov (F-L2-09 tooling; per-method gate activates LC-P1/INT-P2).",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11)."

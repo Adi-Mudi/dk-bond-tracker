@@ -80,4 +80,18 @@ jobs:
       - name: Install import-linter
         run: pip install import-linter
       - name: Layer contract check (views must not import db/sqlite3 directly)
-        run: lint-imports -c .importlinter.ini
+        run: lint-imports --config .importlinter.ini
+        env:
+          PYTHONPATH: .
+
+  coverage-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps + coverage
+        run: pip install -r requirements.txt pytest pytest-cov
+      - name: Coverage report (report-only until INT-P2 per-method gate)
+        run: python3 -m pytest legacy/tests -q -m "not remote" --cov=legacy/src --cov-report=term-missing || true
