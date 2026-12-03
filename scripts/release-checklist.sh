@@ -46,7 +46,7 @@ elif ! grep -q "'v\*'" "$WF" || grep -q "branches:" "$WF"; then
 fi
 
 if grep -qiE "(may|might|could|can) (lose|wipe)|data (may be|will be|is) (lost|wiped)|expect(ed)? (data )?loss|routine data loss|lose your data" "$TPL" legacy/android/SIGNING.md 2>/dev/null; then
-  fail "data-loss wording: $TPL or android/SIGNING.md normalises update data loss"
+  fail "data-loss wording: $TPL or legacy/android/SIGNING.md normalises update data loss"
 fi
 
 if [ "$FAILS" -eq 0 ]; then
