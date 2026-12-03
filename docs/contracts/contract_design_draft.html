@@ -94,7 +94,7 @@
 <div class="wrap">
 
 <header>
-  <div><span class="pill">DRAFT</span><span class="pill">v0.2</span><span class="pill">2026-12-03</span></div>
+  <div><span class="pill">DRAFT</span><span class="pill">v0.3</span><span class="pill">2026-12-03</span></div>
   <h1>Contract Design — How our contracts will work</h1>
   <div class="sub">DK Bond Tracker · built on industrial standards · replaces the custom L1–L4 plan · animated flow · recommendation only · draft for developer review</div>
 </header>
@@ -182,10 +182,52 @@
   </div>
 </section>
 
-
+<section>
+  <h2>4. Layer → contract type (what we use where)</h2>
+  <p>Saved decision record — each boundary gets the contract type that matches what actually crosses it. This is the approved mapping for the contract stage.</p>
+  <table>
+    <tr><th>Layer</th><th>Boundary</th><th>Contract type we use</th><th>Why it fits</th><th>Rejected</th></tr>
+    <tr>
+      <td><b>1</b></td>
+      <td>Flutter UI ↔ Python engine</td>
+      <td><b>OpenAPI 3.1</b><br><code>openapi.yaml</code></td>
+      <td>Plain HTTP request/response over loopback (41 routes, JSON bodies) — exactly what OpenAPI describes. Enables lint (Spectral), mock, client generation, breaking-change diff (oasdiff).</td>
+      <td>GraphQL SDL (not GraphQL) · Protobuf/gRPC (no binary RPC) · AsyncAPI (not a broker)</td>
+    </tr>
+    <tr>
+      <td><b>2</b></td>
+      <td>Shared data types both sides use</td>
+      <td><b>JSON Schema 2020-12</b><br><code>shared-conventions.json</code> + <code>schemas/*.json</code></td>
+      <td>Payloads are JSON — money = integer+currency, IDs, UTC dates, size limits. OpenAPI 3.1 uses this same schema dialect, so one definition serves spec + validation.</td>
+      <td>XSD/XML (no XML) · Protobuf (binary) · prose .md (not machine-checkable)</td>
+    </tr>
+    <tr>
+      <td><b>3</b></td>
+      <td>Engine ↔ database</td>
+      <td><b>Locked SQLite schema + master ER</b> (no API type needed)</td>
+      <td>Single-process app → SQLite via SQL — no wire protocol to contract. The contract IS the 6-table schema (CHECK/UNIQUE/FK) + DM ER, already locked at DM.23.</td>
+      <td>None possible — SQL is the contract for a local database</td>
+    </tr>
+    <tr>
+      <td><b>4</b></td>
+      <td>Engine ↔ outside world (NSDL/CDSL/ratings/Drive/release)</td>
+      <td><b>Response JSON Schemas + saved fixtures</b></td>
+      <td>We are the client — we don't own their APIs, so no OpenAPI from us. Contract = our validated schema of their responses + 28 saved samples for offline tests (rules inherit SEC-20: timeout/bounds/retry/validation).</td>
+      <td>OpenAPI (describes our server, not their) · Pact CDC (deferred — single consumer)</td>
+    </tr>
+    <tr>
+      <td><b>Gate</b></td>
+      <td>(not a layer — proves Layer 1)</td>
+      <td><b>Contract conformance tests</b> (Schemathesis/Dredd style)</td>
+      <td>Prove implementation matches the spec; run in CI; maps to Test Plan TP-P5 / TPL.4.</td>
+      <td>Pact broker (deferred)</td>
+    </tr>
+  </table>
+  <div class="decision"><b>One-line summary:</b> OpenAPI for the wire · JSON Schema for the types · locked SQLite schema for the database · response-schemas + fixtures for the outside world — every choice matches what that boundary actually is (HTTP, JSON, SQL, third-party).</div>
+</section>
 
 <section>
-  <h2>4. File layout for <code>docs/contracts/</code></h2>
+  <h2>5. File layout for <code>docs/contracts/</code></h2>
   <table>
     <tr><th>File</th><th>Standard</th><th>Contents</th></tr>
     <tr><td><code>shared-conventions.json</code></td><td>JSON Schema 2020-12</td><td>Money, IDs (FEAT/IF/NFR…), dates UTC, text limits, enums, error shape</td></tr>
@@ -198,7 +240,7 @@
 </section>
 
 <section>
-  <h2>5. Open decisions for the Developer</h2>
+  <h2>6. Open decisions for the Developer</h2>
   <ul>
     <li><b>D1 — OpenAPI version:</b> start on <b>3.1</b> (recommended: universal tooling) or 3.2.1 (newest; check Spectral/Swagger support first)</li>
     <li><b>D2 — Scope of openapi.yaml:</b> describe the <b>future JSON API</b> (Flutter-facing, recommended) or also document the 41 legacy HTML routes (they are legacy-origin)</li>
@@ -209,7 +251,7 @@
 </section>
 
 <footer>
-  Draft v0.2 for review — not yet AGY-audited · sources: OpenAPI Initiative (oaspec.com), AsyncAPI, Pact docs, ISO/IEC/IEEE 29148:2018, ICD DID DI-CMAN-81248A · next: developer decisions D1–D4 → build contracts → AGY cycle
+  Draft v0.3 for review — not yet AGY-audited · sources: OpenAPI Initiative (oaspec.com), AsyncAPI, Pact docs, ISO/IEC/IEEE 29148:2018, ICD DID DI-CMAN-81248A · next: developer decisions D1–D4 → build contracts → AGY cycle
 </footer>
 
 </div>
