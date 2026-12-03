@@ -1,0 +1,50 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/dashboard-summary.json",
+ "title": "DashboardSummary",
+ "description": "Dashboard payload: counts, alerts badge, top holding header (FEAT-143), recent alerts. Grid windows payload kept open (x-skeleton) until per-page fill finalises stats fields.",
+ "type": "object",
+ "required": [
+  "alertsBadge",
+  "watchCount",
+  "holdingCount"
+ ],
+ "properties": {
+  "alertsBadge": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "watchCount": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "holdingCount": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "topHolding": {
+   "oneOf": [
+    {
+     "$ref": "./bond.json"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Holding header card (name + status pill + ISIN line, FEAT-143)."
+  },
+  "recentAlerts": {
+   "type": "array",
+   "maxItems": 3,
+   "items": {
+    "$ref": "./alert.json"
+   }
+  },
+  "grid": {
+   "type": "object",
+   "additionalProperties": true,
+   "x-skeleton": true,
+   "description": "Dashboard grid windows (legacy /grid) — shape finalised at dashboard per-page fill."
+  }
+ }
+}

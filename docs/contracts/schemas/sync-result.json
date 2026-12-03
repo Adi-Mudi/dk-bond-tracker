@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/sync-result.json",
+ "title": "SyncResult",
+ "description": "Result of any manual sync/refresh (FEAT-047/087/123/219/220). On failure success=false with problem; UI stays red until next success (AF-A5).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "success",
+  "lastFetched"
+ ],
+ "properties": {
+  "success": {
+   "type": "boolean"
+  },
+  "lastFetched": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
+   "description": "Last successful fetch time shown as relative age in the top bar (FEAT-219)."
+  },
+  "stale": {
+   "type": "boolean",
+   "description": "True when serving last-known data after a failed refresh."
+  },
+  "error": {
+   "oneOf": [
+    {
+     "$ref": "./problem.json"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  }
+ }
+}

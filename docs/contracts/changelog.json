@@ -16,6 +16,13 @@
    "author": "PM",
    "change": "AGY-CONTRACT-AUDIT R1 fixes (F-CON-01..07): schema $ref stray-quote/trailing-# bug fixed (25 refs); ListingStatus->listed|unlisted|unknown, WatchState->holding|watching, +BondStatus/PayoutCycle/IssuerType enums, AlertSeverity->DM values, Money minimum 0; bond/payment/goal/alert schemas aligned to DM required attrs (bond name/amount/status/creditDay/listingStatus/createdAt + payoutCycle enum; payment paid/tdsApplied exact DM; goal startDate/endDate/totalMonths required + readOnly derived; alert message Text(300)); openapi: IF-P1 dependency note, createBond agency nullable, createGoal date-derivation body, search 429/502 + x-feature-ids, sync error nullable; INDEX/draft/stage_selection staleness cleaned. F-CON-08 = skeleton-expected, per-page fill next.",
    "breaking": false
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "FULL SURFACE fill (contract final design): openapi.yaml expanded skeleton->43 operations / 37 paths / 11 tags (dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync, oauth, feedback) covering the complete future JSON API; +7 schemas (bond-master, prefs, lookup, sync-result, search-result, dashboard-summary, about) = 12 total; createPayment body aligned to DM PLE (month/amount/paid/tdsApplied — F-CON nit closed); goal hard-delete deferred to Q-DELETE (archive endpoint only, x-open-question); legacy export/share/print/import excluded (SEC-P8); oauth redirect ops nonce-exempt (browser); x-status coming-soon on auto-fetch; all 187 \\$refs resolve, 0 YAML anchors, 43 unique operationIds, 13 JSON Schema docs check_schema PASS.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9)."

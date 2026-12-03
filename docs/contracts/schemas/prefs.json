@@ -1,0 +1,62 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/prefs.json",
+ "title": "Prefs",
+ "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Drive not connected.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "hideAmounts",
+  "biometricLock",
+  "lockTimeout",
+  "alertPayout",
+  "alertRating",
+  "alertSync",
+  "emailAlert",
+  "autoFetch",
+  "autoFetchComingSoon",
+  "driveConnected"
+ ],
+ "properties": {
+  "hideAmounts": {
+   "type": "boolean"
+  },
+  "biometricLock": {
+   "type": "boolean"
+  },
+  "lockTimeout": {
+   "type": "string",
+   "enum": [
+    "immediate",
+    "oneMinute",
+    "fiveMinutes",
+    "never"
+   ],
+   "description": "App-lock idle timeout (SEC-10 session policy — values only, mechanics in Security Plan)."
+  },
+  "alertPayout": {
+   "type": "boolean"
+  },
+  "alertRating": {
+   "type": "boolean"
+  },
+  "alertSync": {
+   "type": "boolean"
+  },
+  "emailAlert": {
+   "type": "boolean"
+  },
+  "autoFetch": {
+   "type": "boolean",
+   "description": "Always false while COMING SOON (ST-D2); controls disabled in UI."
+  },
+  "autoFetchComingSoon": {
+   "type": "boolean",
+   "const": true,
+   "description": "Feature flag: auto-fetch is COMING SOON (ST-D2)."
+  },
+  "driveConnected": {
+   "type": "boolean"
+  }
+ }
+}

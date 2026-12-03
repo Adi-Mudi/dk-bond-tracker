@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/about.json",
+ "title": "About",
+ "description": "About page payload: version + update modal data (FEAT-205/213, updater IF-EXT-003).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "version",
+  "updateAvailable"
+ ],
+ "properties": {
+  "version": {
+   "type": "string",
+   "description": "APP_VERSION — single source legacy/src/version.py (contract mirrors, never invents)."
+  },
+  "updateAvailable": {
+   "type": "boolean"
+  },
+  "latestVersion": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "releaseNotesUrl": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "format": "uri"
+  },
+  "updateDismissed": {
+   "type": "boolean",
+   "description": "Modal dismissal state (POST /about/update/dismiss)."
+  },
+  "storageInfo": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120
+  }
+ }
+}

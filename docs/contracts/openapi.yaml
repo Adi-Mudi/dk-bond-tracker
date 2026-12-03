@@ -1,425 +1,1564 @@
 openapi: 3.1.1
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.1.1
-  description: |
-    Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over
-    loopback HTTP. Contract-first — written before the JSON API wave implements it.
+  version: 0.2.0
+  description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
+    Contract-first — written before the JSON API wave implements it.
+
 
     - Stage-0 frozen 2026-12-03 (stage_selection.json): Stage 1 YES.
-    - D1 = OpenAPI 3.1 · D2 = future JSON API only (legacy HTML routes out of scope).
-    - Skeleton v0.1: representative operations per page; full per-page fill is the
-      next increment (one page at a time, FEAT tags updated as operations land).
+
+    - D1 = OpenAPI 3.1 · D2 = future JSON API only (legacy HTML routes out of scope; export/share/print/import excluded
+    per SEC-P8 no-export ruling).
+
+    - v0.2.0 = FULL SURFACE fill (all operations across 9 pages + oauth + feedback), superseding the v0.1.1 skeleton;
+    x-skeleton remnants: dashboard grid shape, payout schedule items (finalised at implementation with fixture examples).
+
     - Shared types live in shared-conventions.json + schemas/* ($ref, never copied).
+
     - Error shape = shared-conventions Problem (single shape, no internals).
-    - Transport assumption: loopback HTTP (SEC-18). DEPENDENCY: IF-P1 /
-      IF-SW-003 bridge decision (HTTP loopback vs platform-channel) — if a
-      non-HTTP bridge is chosen, Layer 1 transport + security scheme are
-      revisited and this spec's server/security sections re-open (IR.7).
+
+    - Transport assumption: loopback HTTP (SEC-18). DEPENDENCY: IF-P1 / IF-SW-003 bridge decision (HTTP loopback
+    vs platform-channel) — if a non-HTTP bridge is chosen, Layer 1 transport + security scheme are re-opened (IR.7).
+
+    - Q-DELETE: hard-delete goal endpoint deferred; archive endpoint is the safe surface.'
 servers:
-  - url: http://127.0.0.1:5000
-    description: Loopback only (SEC-18 one-source; nonce per SEC-15 session policy)
+- url: http://127.0.0.1:5000
+  description: Loopback only (SEC-18 one-source; nonce per SEC-15 session policy)
 security:
-  - LoopbackNonce: []
+- LoopbackNonce: []
 tags:
-  - name: dashboard
-    description: Dashboard summary (FEAT-120..123 area)
-  - name: watchlist
-    description: Watchlist — ISIN lookup, add/move/dismiss (FEAT-001..047 area)
-  - name: portfolio
-    description: Holdings, detail, depository refresh (FEAT-084..118 area)
-  - name: goals
-    description: Financial goals (FEAT-051..080 area; Q14 hold on migration)
-  - name: alerts
-    description: Alerts feed and advisory actions (FEAT-170..184 area)
-  - name: search
-    description: Multi-entity search + direct fetch (FEAT-186..202 area)
-  - name: settings
-    description: Prefs, privacy, auto-fetch coming-soon (FEAT-151..164 area)
-  - name: about
-    description: About, version, update modal (FEAT-205..213 area)
-  - name: sync
-    description: Manual sync / refresh control (FEAT-047/087/123/218-220)
+- name: dashboard
+  description: Dashboard summary (FEAT-120..143 area)
+- name: watchlist
+  description: Watchlist — ISIN lookup, add/move/delete, refresh (FEAT-001..047 area)
+- name: portfolio
+  description: Holdings, detail, listing status, depository refresh (FEAT-084..118 area)
+- name: goals
+  description: Financial goals — create/edit/checkin/archive (FEAT-051..080; Q14 hold on migration; Q-DELETE on
+    hard-delete)
+- name: alerts
+  description: Alerts feed, advisory detail, dismiss/read/clear (FEAT-170..184 area)
+- name: search
+  description: Multi-entity search + exact-ISIN direct fetch (FEAT-186..202 area)
+- name: settings
+  description: Prefs, privacy, auto-fetch coming-soon, email test (FEAT-151..164 area)
+- name: about
+  description: About, version, update check + modal (FEAT-205..213 area)
+- name: sync
+  description: Manual sync / refresh control (FEAT-047/087/123/218-220)
+- name: oauth
+  description: Google Sign-In / Gmail connect-disconnect (PKCE; SEC-15 one-source)
+- name: feedback
+  description: User feedback with outbox retry (IF-ASYNC-001)
 paths:
   /:
     get:
       operationId: getDashboard
-      summary: Dashboard summary for the home screen
-      tags: [dashboard]
+      summary: 'Dashboard summary: counts, alerts badge, top holding header, recent alerts'
+      tags:
+      - dashboard
       responses:
-        "200":
-          description: Dashboard payload (summary counts, holding header data)
+        '200':
+          description: Dashboard summary
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
-                x-skeleton: true
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "500":
-          $ref: "#/components/responses/InternalProblem"
+                $ref: ./schemas/dashboard-summary.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /bonds:
     get:
       operationId: getBonds
-      summary: List bonds (view=watching|held) with privacy-aware fields
-      tags: [watchlist, portfolio]
+      summary: List bonds filtered by view (watching | holding) with privacy-aware fields
+      tags:
+      - watchlist
+      - portfolio
       parameters:
-        - name: view
-          in: query
-          required: false
-          schema:
-            type: string
-            enum: [watching, held]
+      - name: view
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - watching
+          - holding
       responses:
-        "200":
+        '200':
           description: Bond list
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "./schemas/bond.json"
-        "429":
-          $ref: "#/components/responses/RateLimited"
+                  $ref: ./schemas/bond.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
     post:
       operationId: createBond
-      summary: Add a bond to the watchlist (ISIN + identity fields)
-      tags: [watchlist]
-      x-feature-ids: [FEAT-009, FEAT-011, FEAT-012, FEAT-014]
+      summary: Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN -> 409 FEAT-011)
+      tags:
+      - watchlist
+      x-feature-ids:
+      - FEAT-009
+      - FEAT-011
+      - FEAT-012
+      - FEAT-014
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              additionalProperties: false
-              required: [isin, company]
               properties:
                 isin:
-                  $ref: "./shared-conventions.json#/$defs/Isin"
+                  $ref: ./shared-conventions.json#/$defs/Isin
                 company:
-                  $ref: "./shared-conventions.json#/$defs/TextLimited"
+                  type: string
+                  maxLength: 120
+                name:
+                  type: string
+                  maxLength: 120
+                amount:
+                  $ref: ./shared-conventions.json#/$defs/Money
+                watchState:
+                  $ref: ./shared-conventions.json#/$defs/WatchState
                 rating:
-                  type: ["string", "null"]
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 10
                 agency:
                   oneOf:
-                    - $ref: "./shared-conventions.json#/$defs/RatingAgency"
-                    - type: "null"
+                  - $ref: ./shared-conventions.json#/$defs/RatingAgency
+                  - type: 'null'
+                creditDay:
+                  type: integer
+                  minimum: 1
+                  maximum: 31
                 sourceNote:
-                  type: ["string", "null"]
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 200
+              required:
+              - isin
+              - company
+              - name
+              - amount
+              - watchState
+              - creditDay
       responses:
-        "201":
+        '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: "./schemas/bond.json"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-        "409":
-          description: Duplicate ISIN (FEAT-011) — conflict with existing bond
+                $ref: ./schemas/bond.json
+        '400':
+          description: Validation failed
           content:
             application/json:
               schema:
-                $ref: "./schemas/problem.json"
+                $ref: ./schemas/problem.json
+        '409':
+          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /bonds/{bondId}:
     parameters:
-      - name: bondId
-        in: path
-        required: true
-        schema:
-          type: string
+    - name: bondId
+      in: path
+      required: true
+      schema:
+        type: string
     get:
       operationId: getBond
       summary: Bond detail (facts + audit line)
-      tags: [portfolio]
+      tags:
+      - portfolio
       responses:
-        "200":
-          description: Bond detail
+        '200':
+          description: Bond
           content:
             application/json:
               schema:
-                $ref: "./schemas/bond.json"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                $ref: ./schemas/bond.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+    delete:
+      operationId: deleteWatchBond
+      summary: Remove a WATCHING bond (held bonds refused -> 409; SEC-16/Q-DELETE)
+      tags:
+      - watchlist
+      x-feature-ids:
+      - FEAT-046
+      responses:
+        '204':
+          description: Removed
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '409':
+          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /bonds/{bondId}/detail:
+    parameters:
+    - name: bondId
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getBondDetail
+      summary: 'Holding detail: bond + reference facts + audit line (FEAT-102/103)'
+      tags:
+      - portfolio
+      responses:
+        '200':
+          description: Detail payload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bond:
+                    $ref: ./schemas/bond.json
+                  facts:
+                    oneOf:
+                    - $ref: ./schemas/bond-master.json
+                    - type: 'null'
+                  ratingAudit:
+                    type:
+                    - string
+                    - 'null'
+                    maxLength: 200
+                required:
+                - bond
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /bonds/{bondId}/refresh:
     parameters:
-      - name: bondId
-        in: path
-        required: true
-        schema:
-          type: string
+    - name: bondId
+      in: path
+      required: true
+      schema:
+        type: string
     post:
       operationId: refreshBondFacts
       summary: Depository fetch for one ISIN — keep last-known on failure (FEAT-114 / PF-X1)
-      tags: [portfolio]
-      x-feature-ids: [FEAT-103, FEAT-114]
+      tags:
+      - portfolio
+      x-feature-ids:
+      - FEAT-103
+      - FEAT-114
       responses:
-        "200":
-          description: Refreshed facts (or stale+error state per failure expectation)
+        '200':
+          description: Refresh result (stale+error retained on failure)
           content:
             application/json:
               schema:
-                $ref: "./schemas/bond.json"
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "502":
+                $ref: ./schemas/sync-result.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '502':
           description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
           content:
             application/json:
               schema:
-                $ref: "./schemas/problem.json"
-  /bonds/{bondId}/payments:
+                $ref: ./schemas/problem.json
+  /bonds/{bondId}/listing-status:
     parameters:
-      - name: bondId
-        in: path
+    - name: bondId
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: setListingStatus
+      summary: Update listing status (listed|unlisted|unknown)
+      tags:
+      - portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                listingStatus:
+                  $ref: ./shared-conventions.json#/$defs/ListingStatus
+              required:
+              - listingStatus
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/bond.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /bonds/{bondId}/remove-invalid:
+    parameters:
+    - name: bondId
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: removeInvalidBond
+      summary: Remove an invalid candidate row (portfolio invalid remove)
+      tags:
+      - portfolio
+      responses:
+        '204':
+          description: Removed
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /bonds/{bondId}/move:
+    parameters:
+    - name: bondId
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: moveBond
+      summary: Confirm move of a watch candidate to held (verified against depository sync)
+      tags:
+      - watchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                target:
+                  type: string
+                  const: holding
+              required:
+              - target
+      responses:
+        '200':
+          description: Moved
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/bond.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '409':
+          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '502':
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /facts/{isin}:
+    parameters:
+    - name: isin
+      in: path
+      required: true
+      schema:
+        $ref: ./shared-conventions.json#/$defs/Isin
+    get:
+      operationId: getBondFacts
+      summary: Read-only reference facts for an ISIN (bond_master cache)
+      tags:
+      - watchlist
+      - portfolio
+      responses:
+        '200':
+          description: Reference facts
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/bond-master.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /watch/lookup:
+    get:
+      operationId: lookupIsin
+      summary: 12-digit ISIN lookup + fetch with four states (FEAT-009/010/012, WL-C2/C3)
+      tags:
+      - watchlist
+      x-feature-ids:
+      - FEAT-009
+      - FEAT-010
+      - FEAT-012
+      parameters:
+      - name: isin
+        in: query
         required: true
         schema:
-          type: string
+          $ref: ./shared-conventions.json#/$defs/Isin
+      responses:
+        '200':
+          description: Lookup result (found|checking|offline|notFound)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/lookup.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '502':
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /watch/lookup/applied:
+    post:
+      operationId: applyLookup
+      summary: Apply fetched identity onto the form — ISIN becomes locked chip (FEAT-012)
+      tags:
+      - watchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isin:
+                  $ref: ./shared-conventions.json#/$defs/Isin
+              required:
+              - isin
+      responses:
+        '200':
+          description: Applied lookup
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/lookup.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '502':
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /watch/months:
+    get:
+      operationId: getWatchMonths
+      summary: Payout months calendar strip for the watchlist
+      tags:
+      - watchlist
+      responses:
+        '200':
+          description: Months strip
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  months:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        month:
+                          type: string
+                          pattern: ^[0-9]{4}-[0-9]{2}$
+                        hasPayout:
+                          type: boolean
+                        bondCount:
+                          type: integer
+                          minimum: 0
+                      required:
+                      - month
+                      - hasPayout
+                required:
+                - months
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /watch/refresh:
+    post:
+      operationId: refreshWatchlist
+      summary: Refresh watch candidates against depository (cooldown honoured)
+      tags:
+      - watchlist
+      responses:
+        '200':
+          description: Refresh result
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/sync-result.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '502':
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /bonds/{bondId}/payments:
+    parameters:
+    - name: bondId
+      in: path
+      required: true
+      schema:
+        type: string
     get:
       operationId: getPayments
       summary: Payment ledger rows for a bond
-      tags: [portfolio]
+      tags:
+      - portfolio
       responses:
-        "200":
+        '200':
           description: Payments list
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "./schemas/payment.json"
+                  $ref: ./schemas/payment.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
     post:
       operationId: createPayment
-      summary: Log a payout (double-tap must post exactly one — FEAT-118)
-      tags: [portfolio]
+      summary: Log a payout — one row per (bond, month); double-tap posts exactly one (FEAT-118)
+      tags:
+      - portfolio
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              additionalProperties: false
-              required: [month, amount, paymentType]
               properties:
                 month:
                   type: string
-                  pattern: "^[0-9]{4}-[0-9]{2}$"
+                  pattern: ^[0-9]{4}-[0-9]{2}$
                 amount:
-                  $ref: "./shared-conventions.json#/$defs/Money"
-                paymentType:
-                  $ref: "./shared-conventions.json#/$defs/PayoutType"
-                tdsAmount:
-                  $ref: "./shared-conventions.json#/$defs/Money"
+                  $ref: ./shared-conventions.json#/$defs/Money
+                paid:
+                  type: boolean
+                  description: Default true — a logged payout is received.
+                tdsApplied:
+                  type: boolean
+                  description: Default true (db default); false = gross entry.
+              required:
+              - month
+              - amount
       responses:
-        "201":
+        '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: "./schemas/payment.json"
-        "400":
-          $ref: "#/components/responses/BadRequest"
+                $ref: ./schemas/payment.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '409':
+          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /payments/{paymentId}:
+    parameters:
+    - name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+    patch:
+      operationId: updatePayment
+      summary: Edit a ledger row (month unique per bond)
+      tags:
+      - portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  $ref: ./shared-conventions.json#/$defs/Money
+                paid:
+                  type: boolean
+                tdsApplied:
+                  type: boolean
+              required:
+              - amount
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/payment.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '409':
+          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /goals:
     get:
       operationId: getGoals
       summary: List goals
-      tags: [goals]
+      tags:
+      - goals
       responses:
-        "200":
+        '200':
           description: Goals list
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "./schemas/goal.json"
+                  $ref: ./schemas/goal.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
     post:
       operationId: createGoal
       summary: Create goal — client sends dates; server derives totalMonths (GL-14) and targetAmount (GL-15, read-only)
-      tags: [goals]
+      tags:
+      - goals
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              additionalProperties: false
-              required: [name, monthlyAmount, startDate, endDate]
               properties:
                 name:
-                  $ref: "./shared-conventions.json#/$defs/TextLimited"
+                  type: string
+                  maxLength: 120
                 monthlyAmount:
-                  $ref: "./shared-conventions.json#/$defs/Money"
+                  $ref: ./shared-conventions.json#/$defs/Money
                 startDate:
-                  $ref: "./shared-conventions.json#/$defs/DateUtc"
+                  $ref: ./shared-conventions.json#/$defs/DateUtc
                 endDate:
-                  $ref: "./shared-conventions.json#/$defs/DateUtc"
+                  $ref: ./shared-conventions.json#/$defs/DateUtc
+                note:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 500
+              required:
+              - name
+              - monthlyAmount
+              - startDate
+              - endDate
       responses:
-        "201":
+        '201':
           description: Created
           content:
             application/json:
               schema:
-                $ref: "./schemas/goal.json"
-        "400":
-          $ref: "#/components/responses/BadRequest"
+                $ref: ./schemas/goal.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /goals/{goalId}:
+    parameters:
+    - name: goalId
+      in: path
+      required: true
+      schema:
+        type: string
+    patch:
+      operationId: updateGoal
+      summary: Edit goal fields (derived fields ignored server-side)
+      tags:
+      - goals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 120
+                monthlyAmount:
+                  $ref: ./shared-conventions.json#/$defs/Money
+                startDate:
+                  $ref: ./shared-conventions.json#/$defs/DateUtc
+                endDate:
+                  $ref: ./shared-conventions.json#/$defs/DateUtc
+                note:
+                  type:
+                  - string
+                  - 'null'
+                  maxLength: 500
+              required:
+              - name
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/goal.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /goals/{goalId}/checkin:
+    parameters:
+    - name: goalId
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: checkinGoal
+      summary: Record a check-in amount against the goal
+      tags:
+      - goals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  $ref: ./shared-conventions.json#/$defs/Money
+              required:
+              - amount
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/goal.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /goals/{goalId}/archive:
+    parameters:
+    - name: goalId
+      in: path
+      required: true
+      schema:
+        type: string
+    post:
+      operationId: archiveGoal
+      summary: 'Archive goal (GL-23: portfolio and linked bonds NEVER affected). Hard-delete endpoint DEFERRED pending
+        Q-DELETE decision.'
+      tags:
+      - goals
+      x-open-question: Q-DELETE
+      responses:
+        '200':
+          description: Archived
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/goal.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /alerts:
     get:
       operationId: getAlerts
-      summary: Alerts feed ordered by severity (AL-L2)
-      tags: [alerts]
+      summary: 'Alerts feed ordered by severity: Danger > Mismatch > Reminder (AL-L2)'
+      tags:
+      - alerts
       responses:
-        "200":
+        '200':
           description: Alerts list
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "./schemas/alert.json"
+                  $ref: ./schemas/alert.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /alerts/{alertId}:
+    parameters:
+    - name: alertId
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      operationId: getAlert
+      summary: Advisory detail card (FEAT-181)
+      tags:
+      - alerts
+      responses:
+        '200':
+          description: Alert
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/alert.json
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+    post:
+      operationId: dismissAlert
+      summary: Dismiss this alert card (FEAT-178)
+      tags:
+      - alerts
+      responses:
+        '204':
+          description: Dismissed
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /alerts/read-all:
     post:
       operationId: markAllAlertsRead
-      summary: Mark all alerts read (watermark keeps rows — legacy semantics)
-      tags: [alerts]
+      summary: Mark all alerts read
+      tags:
+      - alerts
       responses:
-        "204":
+        '204':
           description: No content
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /alerts/clear:
+    post:
+      operationId: clearAlerts
+      summary: Clear feed via watermark — rows kept, cleared-through timestamp advances (legacy semantics)
+      tags:
+      - alerts
+      responses:
+        '204':
+          description: Cleared
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /search:
     get:
       operationId: searchEntities
-      summary: Multi-entity search; exact 12-digit ISIN enables direct fetch (SE-N1/N3)
-      tags: [search]
-      x-feature-ids: [FEAT-198, FEAT-200, FEAT-202]
+      summary: Multi-entity local search; exact 12-digit ISIN enables direct fetch (SE-N1/N3)
+      tags:
+      - search
+      x-feature-ids:
+      - FEAT-198
+      - FEAT-200
+      - FEAT-202
       parameters:
-        - name: q
-          in: query
-          required: true
-          schema:
-            type: string
-            maxLength: 200
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 200
       responses:
-        "200":
-          description: Search results (portfolio, watchlist, goals)
+        '200':
+          description: Search results
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
-                x-skeleton: true
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "502":
-          description: Direct-fetch leg failed — results shown without fetched facts, retry available (IF-EXT-001 failure expectation)
+                $ref: ./schemas/search-result.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
             application/json:
               schema:
-                $ref: "./schemas/problem.json"
+                $ref: ./schemas/problem.json
+        '502':
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /prefs:
     get:
       operationId: getPrefs
-      summary: App + alert prefs (hide amounts, lock timeout, toggles)
-      tags: [settings]
+      summary: App + alert prefs snapshot
+      tags:
+      - settings
       responses:
-        "200":
-          description: Prefs snapshot
+        '200':
+          description: Prefs
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
-                x-skeleton: true
+                $ref: ./schemas/prefs.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
     patch:
       operationId: updatePrefs
-      summary: Update prefs (auto-fetch stays COMING SOON/OFF — ST-D2)
-      tags: [settings]
+      summary: Update prefs (auto-fetch fields locked while COMING SOON — ST-D2)
+      tags:
+      - settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/prefs.json
+      responses:
+        '200':
+          description: Updated prefs
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/prefs.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /prefs/auto-fetch/consent:
+    post:
+      operationId: autoFetchConsent
+      summary: Auto-fetch consent — COMING SOON, controls disabled (ST-D2, FEAT-164)
+      tags:
+      - settings
+      x-status: coming-soon
+      x-feature-ids:
+      - FEAT-164
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              additionalProperties: true
-              x-skeleton: true
+              properties:
+                consent:
+                  type: boolean
+              required:
+              - consent
       responses:
-        "200":
-          description: Updated prefs
+        '200':
+          description: Prefs
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/prefs.json
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /prefs/auto-fetch/sync:
+    post:
+      operationId: autoFetchSync
+      summary: Trigger auto-fetch cycle — COMING SOON (ST-D2)
+      tags:
+      - settings
+      x-status: coming-soon
+      responses:
+        '200':
+          description: Sync result
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/sync-result.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '502':
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /prefs/email/test:
+    post:
+      operationId: testEmailAlert
+      summary: Send test alert email (only when emailAlert configured)
+      tags:
+      - settings
+      responses:
+        '200':
+          description: Send result
           content:
             application/json:
               schema:
                 type: object
-                additionalProperties: true
-                x-skeleton: true
+                properties:
+                  sent:
+                    type: boolean
+                  error:
+                    oneOf:
+                    - $ref: ./schemas/problem.json
+                    - type: 'null'
+                required:
+                - sent
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /about:
     get:
       operationId: getAbout
-      summary: About, version, update availability
-      tags: [about]
+      summary: 'About payload: version + update modal data (FEAT-205/213)'
+      tags:
+      - about
       responses:
-        "200":
-          description: About payload
+        '200':
+          description: About
           content:
             application/json:
               schema:
-                type: object
-                additionalProperties: true
-                x-skeleton: true
+                $ref: ./schemas/about.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /about/update/dismiss:
+    post:
+      operationId: dismissUpdate
+      summary: Dismiss update modal (FEAT-213)
+      tags:
+      - about
+      responses:
+        '204':
+          description: Dismissed
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /updates:
+    get:
+      operationId: checkUpdates
+      summary: Check GitHub Releases for a newer version (IF-EXT-003; 24h cadence SEC-18)
+      tags:
+      - about
+      responses:
+        '200':
+          description: Update state
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/about.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '502':
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /sync:
     post:
       operationId: triggerSync
-      summary: Manual sync — spin until done/error; cooldown wait message (FEAT-047/087/123)
-      tags: [sync]
-      x-feature-ids: [FEAT-047, FEAT-087, FEAT-123, FEAT-219, FEAT-220]
+      summary: Manual sync — spin until done/error; cooldown wait message; red until next success (FEAT-047/087/123/219/220)
+      tags:
+      - sync
+      x-feature-ids:
+      - FEAT-047
+      - FEAT-087
+      - FEAT-123
+      - FEAT-219
+      - FEAT-220
       responses:
-        "200":
-          description: Sync result with lastFetched timestamp and success flag
+        '200':
+          description: Sync result
           content:
             application/json:
               schema:
-                type: object
-                required: [success, lastFetched]
-                properties:
-                  success:
-                    type: boolean
-                  lastFetched:
-                    $ref: "./shared-conventions.json#/$defs/DateTimeUtc"
-                  error:
-                    oneOf:
-                      - $ref: "./schemas/problem.json"
-                      - type: "null"
-        "429":
-          $ref: "#/components/responses/RateLimited"
+                $ref: ./schemas/sync-result.json
+        '429':
+          description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /gmail/connect:
+    get:
+      operationId: startGmailConnect
+      summary: Start Google Sign-In / Gmail connect — browser redirect (PKCE, SEC-15)
+      tags:
+      - oauth
+      security: []
+      responses:
+        '302':
+          description: Redirect to Google consent
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /auth/google/callback:
+    get:
+      operationId: oauthCallback
+      summary: OAuth redirect callback — path FIXED (registered redirect URI). Exempt from nonce (browser redirect
+        cannot attach it).
+      tags:
+      - oauth
+      security: []
+      parameters:
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: error
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '302':
+          description: Redirect back into the app
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /gmail/disconnect:
+    post:
+      operationId: disconnectGmail
+      summary: Disconnect Gmail — revokes token at Google AND clears Keystore copy (SEC-15)
+      tags:
+      - oauth
+      responses:
+        '204':
+          description: Disconnected
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /feedback:
+    post:
+      operationId: sendFeedback
+      summary: Send feedback (email or github route; outbox holds on failure)
+      tags:
+      - feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  maxLength: 2000
+                route:
+                  type: string
+                  enum:
+                  - email
+                  - github
+              required:
+              - message
+              - route
+      responses:
+        '202':
+          description: Accepted into outbox/send path
+        '400':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+  /feedback/retry:
+    post:
+      operationId: retryFeedback
+      summary: Retry pending outbox feedback
+      tags:
+      - feedback
+      responses:
+        '204':
+          description: Retried
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
 components:
   securitySchemes:
     LoopbackNonce:
       type: apiKey
       in: header
       name: X-DKBT-Nonce
-      description: Per-run single-use nonce (SEC-15/SEC-18 one-source — mechanics live in the Security Plan, never restated here). Loopback-only transport.
+      description: Per-run single-use nonce (SEC-15/SEC-18 one-source — mechanics live in the Security Plan, never
+        restated here). Loopback-only transport. Exempt on oauth redirect operations (browser cannot attach it).
   responses:
     BadRequest:
       description: Validation failed
       content:
         application/json:
           schema:
-            $ref: "./schemas/problem.json"
+            $ref: ./schemas/problem.json
     NotFound:
       description: Resource not found
       content:
         application/json:
           schema:
-            $ref: "./schemas/problem.json"
-    RateLimited:
-      description: Rate group cooldown active (SEC-18 one-source) — retry after wait
+            $ref: ./schemas/problem.json
+    Conflict:
+      description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
       content:
         application/json:
           schema:
-            $ref: "./schemas/problem.json"
+            $ref: ./schemas/problem.json
+    RateLimited:
+      description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/problem.json
+    UpstreamFailed:
+      description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/problem.json
     InternalProblem:
       description: Unexpected error — safe problem shape only, no internals (SEC-09)
       content:
         application/json:
           schema:
-            $ref: "./schemas/problem.json"
+            $ref: ./schemas/problem.json

@@ -1,0 +1,90 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/bond-master.json",
+ "title": "BondMaster",
+ "description": "Reference facts per ISIN (bond_master table) — read-only cache fed by depository/rating fetches (IF-EXT-001). External-owned facts, never user-edited.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "isin",
+  "fetchedAt"
+ ],
+ "properties": {
+  "isin": {
+   "$ref": "../shared-conventions.json#/$defs/Isin"
+  },
+  "company": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120
+  },
+  "couponPct": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100
+  },
+  "payoutCycle": {
+   "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+  },
+  "faceValue": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "rating": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 10
+  },
+  "ratingAgency": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 20
+  },
+  "issuerType": {
+   "$ref": "../shared-conventions.json#/$defs/IssuerType"
+  },
+  "secured": {
+   "type": [
+    "boolean",
+    "null"
+   ]
+  },
+  "listingStatus": {
+   "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+  },
+  "maturityDate": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Maturity date as stored (date string).",
+   "maxLength": 10
+  },
+  "source": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60,
+   "description": "Which provider supplied the facts (nsdl|bse|crisil|...)."
+  },
+  "fetchedAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+  }
+ }
+}
