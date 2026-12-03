@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.2.0
+  version: 0.2.1
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -40,8 +40,8 @@ tags:
 - name: portfolio
   description: Holdings, detail, listing status, depository refresh (FEAT-084..118 area)
 - name: goals
-  description: Financial goals — create/edit/checkin/archive (FEAT-051..080; Q14 hold on migration; Q-DELETE on
-    hard-delete)
+  description: Financial goals — create/edit/archive (FEAT-051..080; Q14 hold on migration; Q-DELETE on hard-delete;
+    GL-24 auto-track, no manual check-in)
 - name: alerts
   description: Alerts feed, advisory detail, dismiss/read/clear (FEAT-170..184 area)
 - name: search
@@ -248,7 +248,7 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
         '409':
-          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          description: 'Conflict — bond is held: held positions are never deleted (FEAT-037, SEC-16/Q-DELETE)'
           content:
             application/json:
               schema:
@@ -1138,6 +1138,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /prefs:
     get:
       operationId: getPrefs
@@ -1274,6 +1280,12 @@ paths:
                 $ref: ./schemas/problem.json
         '502':
           description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
             application/json:
               schema:
