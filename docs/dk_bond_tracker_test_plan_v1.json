@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-test-plan-v1",
  "kind": "test_plan",
  "title": "DK Bond Tracker — Test Plan",
- "version": "1.0.3",
+ "version": "1.0.4",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -42,7 +42,7 @@
   "2_test_levels": [
    {
     "level": "L1 unit",
-    "what": "Pure logic: validators, TDS/yield math, repository queries, service guards (SEC-16), goal/archive rules",
+    "what": "Pure logic: validators, TDS/yield math, repository queries, service guards (SEC-16), goal/archive rules | Internal 3-tier split (AGY F-INT-06, internal_api_selection 1.7): (a) service unit tests with MOCKED repository, (b) repository integration tests with REAL SQLite, (c) controller tests via Flask test_client — all three REQUIRED for internal code.",
     "tool": "pytest (tests/, tests/bond_master/) + flutter analyze and flutter test (frontend/app) once UI code exists — both run in CI (.github/workflows/ci.yml, .github/workflows/flutter.yml)",
     "entry": "Code change written; local suite runnable",
     "exit": "pytest green locally AND CI green; no new skip without a recorded reason",
@@ -50,7 +50,7 @@
    },
    {
     "level": "L2 integration",
-    "what": "Endpoint <-> service <-> SQLite flows: add/move/delete positions, ledger rows, alerts generation, backup restore validation, updater checks",
+    "what": "Endpoint <-> service <-> SQLite flows: add/move/delete positions, ledger rows, alerts generation, backup restore validation, updater checks | Tier (b) repository integration with real SQLite runs here; tier (a) mocked-repo service units in L1; tier (c) controller tests alongside L2 endpoint tests.",
     "tool": "pytest against a temp database; parameterized queries asserted (SEC.6); Flutter widget/integration tests via flutter test for UI-layer flows once frontend/app has real code",
     "entry": "L1 green for the touched area",
     "exit": "Happy path + error path covered for each changed endpoint; DB constraints exercised (CHECK/UNIQUE/archive)",
@@ -327,6 +327,6 @@
   "human_loop": "active (RTM rows, issue closing rule, pre-release review)",
   "ci_enforcement": "partial — pre-commit/CI run the suite; RTM gap-blocking not yet automated",
   "readiness_gate_hook": "pending (TP-P1)",
-  "first_review": "AGY-TP R2 COVERS; TPL R2 COVERS; NR3 linkage (F-NR3-02/03) verified R2 COVERS at ab4cc345"
+  "first_review": "AGY-TP R2 COVERS; TPL R2 COVERS; NR3 linkage (F-NR3-02/03) verified R2 COVERS at ab4cc345; 3-tier internal split added v1.0.4 (AGY F-INT-06)"
  }
 }
