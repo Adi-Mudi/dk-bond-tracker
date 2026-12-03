@@ -14,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 def releaseSigningAvailable = keystorePropertiesFile.exists() || System.getenv("DKBT_RELEASE_KEYSTORE_FILE") != null
 def releaseRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
 if (releaseRequested && !releaseSigningAvailable) {
-    throw new GradleException("Release signing is not configured: create android/keystore.properties or set the DKBT_RELEASE_* environment variables")
+    throw new GradleException("Release signing is not configured: create legacy/android/keystore.properties or set the DKBT_RELEASE_* environment variables")
 }
 
 android {

@@ -21,7 +21,7 @@
 
 ## Highlights
 
-- **Fully offline.** One SQLite file, `data/bonds.db`. No network calls, no accounts, no analytics.
+- **Fully offline.** One SQLite file, `legacy/data/bonds.db`. No network calls, no accounts, no analytics.
 - **One payment ledger.** Every payment is a row, not a month column — so months are not hardcoded and the history is not capped.
 - **Live dashboard and status.** Status recomputes the moment a payment changes; no open/save step.
 - **Danger means any unpaid past month**, not just the previous one.
@@ -69,7 +69,7 @@ Download `dk-bond-tracker-android-v1.0.12-dev-debug.apk` from the [latest releas
 Needs a JDK, the Android SDK (platform 34, build-tools), and a Python 3.13 for Chaquopy's bytecode step:
 
 ```bash
-cd android
+cd legacy/android
 export JAVA_HOME=/path/to/jdk-21
 export ANDROID_HOME=/path/to/android-sdk
 echo "sdk.dir=$ANDROID_HOME" > local.properties
@@ -84,7 +84,7 @@ The APK lands in `legacy/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Your data and privacy
 
-Everything lives in one file: `data/bonds.db`, next to the app. Delete it and you have a fresh install; copy it and you have a backup.
+Everything lives in one file: `legacy/data/bonds.db`, next to the app. Delete it and you have a fresh install; copy it and you have a backup.
 
 Nothing is sent anywhere. There is no account, no sync, and no usage reporting. The only outbound network traffic the app can make is email, and only if you configure it — see below.
 
@@ -137,7 +137,7 @@ legacy/tests/    pytest suite (110 files)
 scripts/        check-release-signature.sh, check_flutter_imports.sh, issue-create.py, release-checklist.sh
 legacy/scripts/ build_product.sh, test_local.sh, test_remote.sh, smoke_local.py, build_isin_snapshot.py
 docs/           born-JSON requirement streams and the design catalog
-data/           your SQLite database (created on first run)
+legacy/data/    your SQLite database (created on first run)
 ```
 
 `store/` is a symlink to a `db-store` worktree that holds the project's documentation database — the requirement, test and traceability records. It is a generated projection of the JSON streams in `docs/`.

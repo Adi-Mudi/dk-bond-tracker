@@ -117,12 +117,20 @@ if [ "${1:-}" = "--check" ]; then
   else
     report "MISSING tests"
   fi
-  for f in requirements.txt legacy/scripts/test_local.sh legacy/scripts/test_remote.sh; do
+  for f in requirements.txt; do
     dst="${PRODUCT_DIR}/${f}"
     if [ ! -f "${dst}" ]; then
       report "MISSING ${f}"
     elif ! cmp -s "${ROOT}/${f}" "${dst}"; then
       report "DRIFT ${f}"
+    fi
+  done
+  for f in test_local.sh test_remote.sh; do
+    dst="${PRODUCT_DIR}/scripts/${f}"
+    if [ ! -f "${dst}" ]; then
+      report "MISSING scripts/${f}"
+    elif ! cmp -s "${ROOT}/legacy/scripts/${f}" "${dst}"; then
+      report "DRIFT scripts/${f}"
     fi
   done
   tmp="$(mktemp -d)"
