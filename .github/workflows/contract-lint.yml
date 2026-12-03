@@ -1,0 +1,31 @@
+name: contract-lint
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'docs/contracts/**'
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'docs/contracts/**'
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Parse + ref-check openapi.yaml
+        run: |
+          pip install pyyaml jsonschema
+          python3 - <<'PY'
+          import yaml, json, os, sys
+          spec = yaml.safe_load(open('docs/contracts/openapi.yaml'))
+          assert spec.get('openapi','').startswith('3.1'), 'not OAS 3.1'
+          ops=[i[m]['operationId'] for p,i in spec['paths'].items() for m in i if m in ('get','post','put','patch','delete')]
+          assert len(ops)==len(set(ops)), 'duplicate operationIds'
+          print(f'parse OK: {len(spec["paths"])} paths, {len(ops)} ops')
+          PY
+      - name: Spectral lint (OAS ruleset)
+        run: npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas
