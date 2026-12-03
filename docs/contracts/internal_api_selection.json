@@ -1,0 +1,102 @@
+{
+ "id": "dk-bond-tracker-internal-api-selection-v1",
+ "kind": "internal_api_selection",
+ "title": "DK Bond Tracker — Stage 2 Level 1: Internal API Type Selection",
+ "version": "1.0.0",
+ "status": "frozen",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-03",
+ "author": "PM",
+ "reviewer": "AGY CLI — AGY-INTAPI-CHECK R1 GAPS (F-INT-01..08) fixed; freeze signed by Developer 2026-12-03; R2 pending",
+ "approver": "Developer — SIGNED 2026-12-03",
+ "standard_basis": [
+  "Internal API type checklist (developer-provided 2026-12-03): 1.1-1.8 mandatory decisions; default = CSR if no parameter overrides; the internal-layer document/code is written FROM these decisions",
+  "Distinct from D4: D4 retired per-feature Layer-0 contract FILES; this record is the Stage-2 internal-architecture SELECTION only (no per-feature L0 YAML revival)",
+  "Project reality: Flask 3.1.3 (pyproject), legacy views partially bypass layers (recorded debt), JSON API wave enforces these rules for all new code"
+ ],
+ "covers": "Level-1 internal API type decisions (1.1-1.8 + selection parameters) that internal code (controllers/services/repositories/workers) is written from. All 8 answers confirmed and signed by the Developer on 2026-12-03.",
+ "sections": {
+  "1_level_1_decisions": {
+   "1.1_layer_pattern": {
+    "selection": "Controller-Service-Repository (CSR)",
+    "options_considered": [
+     "CSR (selected — default)",
+     "Hexagonal / ports-adapters (rejected — overkill for single-app local-first monolith)",
+     "MVC (rejected — Service layer carries domain logic; MVC views would concentrate it)"
+    ],
+    "parameters": {
+     "framework_default": "Flask request handlers -> natural controller role",
+     "team_familiarity": "Existing codebase is CSR-shaped (views/services/db) — lowest re-learning cost",
+     "testability_need": "HIGH — service unit tests w/ mocked repo + repo integration w/ real SQLite require the seams CSR provides",
+     "existing_codebase_convention": "src/views (controllers), src/* service modules (bond_master.service, goals, ledger), src/db.py + queries (repository)",
+     "domain_complexity": "Medium — ledger/goals/alerts rules live in services; CSR keeps them testable"
+    },
+    "legacy_debt_honest": "legacy/src/views: 11/12 import src.db directly and 7/12 run inline SQL (AGY-INTAPI-CHECK evidence) — EXISTING debt. The JSON API wave must route every new endpoint Controller->Service->Repository; legacy bypasses are tracked as debt, not as the pattern.",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.2_framework": {
+    "selection": "Flask 3.1.3",
+    "source": "pyproject.toml dependencies (flask==3.1.3); api_style_selection.json SP5 (Python+Flutter stack)",
+    "checklist_note": "Checklist examples (FastAPI/Express/Spring) are illustrative — Flask wins by framework-default + existing-codebase parameters (F-INT-09 adaptation).",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.3_layers_in_scope": {
+    "selection": "Controller + Service + Repository ALL ON for every endpoint — no CRUD bypass",
+    "rationale": "Simple-CRUD Service-skip option REJECTED: domain rules (delete refusal SEC-16, GL-15 derivations, ledger uniqueness) must live in Service where unit tests reach them. All three layers mandatory for new JSON API code.",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.4_dto_policy": {
+    "selection": "Separate DTO at the controller boundary (default chosen)",
+    "detail": "Wire DTOs = openapi.yaml + schemas/*.json (already exist). Internal boundary: controller converts request -> typed DTO (dataclass/TypedDict) -> service; service returns DTO -> controller serializes to wire schema. sqlite3.Row and raw domain objects NEVER cross past the Repository.",
+    "rejected": "domain objects passed as-is (rejected — couples controllers to storage shape, blocks independent evolution of wire vs storage)",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.5_boundary_guard": {
+    "selection": "import-linter (grimp) — Python adaptation of the checklist's dependency-cruiser/ESLint/ArchUnit family (F-INT-09)",
+    "rule": "src.views may import services/queries/validators/forms — NOT src.db or sqlite3 directly; src.services may import db/queries; workers follow the same graph.",
+    "ci": "Config: .importlinter.ini at repo root; CI job added in .github/workflows/ci.yml (layer-contract job, continue-on-error until legacy view debt is cleared by the JSON API wave — then flipped to blocking).",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.6_worker_rule": {
+    "selection": "Background workers follow the SAME three layers (default chosen) — no separate path",
+    "detail": "Auto-refresh thread, daily alert sweep, update-check thread, feedback outbox: all work goes through Service functions (refresh_all, daily_sweep, run_update_check, outbox drain); Services own Repository access. Legacy startup paths that open get_conn directly (app.py sweep/prefs) are debt to route through Service in the JSON API wave.",
+    "rejected": "separate worker path (rejected — would create a second, untested layering dialect)",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.7_test_split": {
+    "selection": "Three internal tiers ALL REQUIRED: (a) service unit tests with mocked repository, (b) repository integration tests with real SQLite, (c) controller tests (Flask test_client)",
+    "evidence_base": "legacy/tests has 176 files incl. 101 create_app/test_client controller tests; ci.yml already splits unit/invariant/integration jobs",
+    "amendment": "Test Plan v1.0.4 amends L1/L2 to name these three tiers explicitly (F-INT-06).",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1_8_output_line": "Internal API type: CSR on Flask 3.1.3, DTO at boundary, import-linter guard, workers via Service, 3-tier tests."
+  },
+  "2_open_items": [
+   {
+    "id": "INT-P2",
+    "item": "Flip import-linter CI job to blocking once JSON API wave clears legacy view->db bypasses (11/12 views, 7/12 inline SQL)",
+    "severity": "MAJOR",
+    "owner": "PM + W"
+   },
+   {
+    "id": "INT-P3",
+    "item": "Route legacy startup get_conn paths (sweep/prefs/update-check) through Service in the JSON API wave",
+    "severity": "MINOR",
+    "owner": "W"
+   }
+  ],
+  "3_d4_relationship": "D4 (stage_selection) stays intact: NO per-feature Layer-0 YAML contract files. This record is a single Stage-2 architecture selection; internal boundaries are enforced by import-linter + tests, not by contract documents."
+ },
+ "approval_record": {
+  "standard": "Same convention as stage_selection FZ-3 / api_style_selection",
+  "approver": "Developer",
+  "approval_date": "2026-12-03",
+  "version_at_approval": "1.0.0",
+  "rule": "Signed selection governs internal code shape; changes bump version + re-approve."
+ },
+ "status_of_enforcement": {
+  "human_loop": "active — JSON API wave code reviews check CSR + DTO + worker rules",
+  "ci_enforcement": "import-linter job added (continue-on-error until INT-P2 flips it blocking)",
+  "first_review": "AGY-INTAPI-CHECK R1 GAPS -> record + Test Plan v1.0.4 + import-linter CI -> Developer SIGNED 2026-12-03; R2 dispatching"
+ }
+}
