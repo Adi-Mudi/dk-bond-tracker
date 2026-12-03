@@ -7,7 +7,7 @@
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
  "author": "PM",
- "reviewer": "AGY CLI (pending first review)",
+ "reviewer": "AGY CLI — L2 layer R1 GAPS fixed; R2 COVERS (v1.0.0, LC-P3 sign pending)",
  "approver": "Developer (pending)",
  "standard_basis": [
   "Level-2 document checklist (developer-provided 2026-12-03): written FROM Level-1 internal_api_selection.json (SIGNED 2026-12-03), then every line ticked",
@@ -85,7 +85,7 @@
      "responsibility": "Release check + update state"
     }
    ],
-   "legacy_debt": "F-L2-12: 7/12 legacy service modules contain raw SQL (alerts/goals/ledger/notifications/phase4/prefs/status/bond_master) — ruled OUT for src/ wave; services call repositories only."
+   "legacy_debt": "F-L2-12: 8/12 legacy service modules contain raw SQL (alerts/goals/ledger/notifications/phase4/prefs/status/bond_master) — ruled OUT for src/ wave; services call repositories only."
   },
   "3_repository_rules": {
    "3.1_only_db_path": "Repository is the only module that talks to the database (import-linter layer src.db owns sqlite3).",
@@ -103,7 +103,7 @@
    "4.3_no_upward": "Upper layer never imports lower-layer concrete classes upward (import-linter type=layers forbids it — PASS).",
    "4.4_guard_named": "Boundary guard = import-linter (grimp), config .importlinter.ini, CI job layer-guard (Level-1 1.5).",
    "4.5_guard_blocking": "Guard FAILS the build on any skip-layer violation FROM THE INT-P2 FLIP (when JSON API wave lands root src/ and legacy debt clears). Until then continue-on-error: true — today root src/ does not exist and legacy/src carries known debt; the flip is tracked as INT-P2, not optional.",
-   "4.6_dto_inventory": "Minimal internal DTOs between C<->S<->R (typed dataclasses/TypedDict at controller boundary per Level-1 1.4): BondCreateDTO, BondMoveDTO, ListingStatusDTO, PaymentCreateDTO, PaymentUpdateDTO, GoalCreateDTO, GoalUpdateDTO, GoalCheckinDTO, PrefsPatchDTO, LookupApplyDTO, FeedbackDTO, SyncRequestDTO. Wire shapes remain openapi/schemas (single source); internal DTOs mirror only the fields each boundary needs — nothing more.",
+   "4.6_dto_inventory": "Minimal internal DTOs between C<->S<->R (typed dataclasses/TypedDict at controller boundary per Level-1 1.4): BondCreateDTO, BondMoveDTO, ListingStatusDTO, PaymentCreateDTO, PaymentUpdateDTO, GoalCreateDTO, GoalUpdateDTO, PrefsPatchDTO, LookupApplyDTO, FeedbackDTO, SyncRequestDTO. Wire shapes remain openapi/schemas (single source); internal DTOs mirror only the fields each boundary needs — nothing more.",
    "4.7_workers": "Background workers follow Level-1 1.6: same three layers via Service — never direct get_conn (legacy app.py startup paths = INT-P3 debt).",
    "4.8_correlation": "correlationId (Problem field, shared-conventions) is generated at the controller edge, passed through Service and Repository call signatures (optional context param), and included in every logged error and Problem response — never dropped. Workers create their own correlationId per job run.",
    "4.9_one_document": "THIS file is the one layer-contract document for the whole app; feature/wave detail is appended here just before that feature builds; no new contract file per feature (D4 intact)."
@@ -160,7 +160,7 @@
   "5_table_inventory": [
    {
     "table": "bonds",
-    "migrations": "CREATE + _ensure column adds (listing_status, watch_state, coupon_pct, ...) via _ensure_* at startup"
+    "migrations": "CREATE + _ensure column adds (listing_status, watch_state, coupon_pct, ...) via _ensure_* at startup_migrate_credit_day_bound (credit_day 28->31 table rebuild, db.py:155-186)"
    },
    {
     "table": "payment_ledger",
@@ -215,6 +215,6 @@
  "status_of_enforcement": {
   "human_loop": "active — JSON API wave code reviews check these rules + exception map",
   "ci_enforcement": "import-linter layer-guard (continue-on-error until LC-P1/INT-P2) + pytest-cov coverage-report job (report-only until per-method gate)",
-  "first_review": "pending AGY review (AGY-L2-LAYER-CHECK R1 GAPS -> this doc + CI fixes -> R2)"
+  "first_review": "AGY-L2-LAYER-CHECK R1 GAPS -> layer_contract + CI fixes -> R2 COVERS at 13bb268c (nits fixed)"
  }
 }
