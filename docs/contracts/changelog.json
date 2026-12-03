@@ -23,6 +23,13 @@
    "author": "PM",
    "change": "FULL SURFACE fill (contract final design): openapi.yaml expanded skeleton->43 operations / 37 paths / 11 tags (dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync, oauth, feedback) covering the complete future JSON API; +7 schemas (bond-master, prefs, lookup, sync-result, search-result, dashboard-summary, about) = 12 total; createPayment body aligned to DM PLE (month/amount/paid/tdsApplied — F-CON nit closed); goal hard-delete deferred to Q-DELETE (archive endpoint only, x-open-question); legacy export/share/print/import excluded (SEC-P8); oauth redirect ops nonce-exempt (browser); x-status coming-soon on auto-fetch; all 187 \\$refs resolve, 0 YAML anchors, 43 unique operationIds, 13 JSON Schema docs check_schema PASS.",
    "breaking": false
+  },
+  {
+   "version": "0.2.1",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-CONTRACT-FULL-AUDIT fixes (F-FUL-01..04): removed obsolete POST /goals/{id}/checkin (E7 obsolete on locked Goals; GL-24 savedAmount auto-tracked, never client-entered) -> 42 ops; DELETE /bonds cites FEAT-036/037 (guarded 4-step removal, held never deleted) not FEAT-046; info.description honest (only grid x-skeleton; legacy checkin/payout schedule FEAT-141/Drive SEC-P7 deferred explicitly); nullable enums on bond + bond-master (payoutCycle/issuerType/listingStatus/agency/ratingAgency oneOf null); PATCH /prefs = partial user-settable fields only (server-managed fields excluded); payment 409 descriptions corrected (bond+month unique, not ISIN); +500 InternalProblem on 7 fetch ops. F-FUL-05 remains skeleton-expected (grid shape, feedback 202 body, Drive SEC-P7, payout schedule).",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9)."

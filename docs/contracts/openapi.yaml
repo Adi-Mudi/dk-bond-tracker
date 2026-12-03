@@ -11,8 +11,13 @@ info:
     - D1 = OpenAPI 3.1 · D2 = future JSON API only (legacy HTML routes out of scope; export/share/print/import excluded
     per SEC-P8 no-export ruling).
 
-    - v0.2.0 = FULL SURFACE fill (all operations across 9 pages + oauth + feedback), superseding the v0.1.1 skeleton;
-    x-skeleton remnants: dashboard grid shape, payout schedule items (finalised at implementation with fixture examples).
+    - v0.2.1 full surface: 42 operations across 9 pages + oauth + feedback. x-skeleton remnant: dashboard grid shape
+    only.
+
+    - EXCLUDED / DEFERRED (honest): legacy manual goal check-in excluded (E7 check-in form obsolete on locked Goals;
+    GL-24 savedAmount auto-tracked, never client-entered); payout schedule endpoint deferred to portfolio per-page
+    finalisation (FEAT-141); Google Drive backup/restore deferred behind SEC-P7 encryption-spec hold (FEAT-163/IF-EXT-002);
+    feedback 202 carries no body (outbox semantics live in code).
 
     - Shared types live in shared-conventions.json + schemas/* ($ref, never copied).
 
@@ -226,11 +231,13 @@ paths:
                 $ref: ./schemas/problem.json
     delete:
       operationId: deleteWatchBond
-      summary: Remove a WATCHING bond (held bonds refused -> 409; SEC-16/Q-DELETE)
+      summary: Remove a WATCHING bond via guarded 4-step flow (type-ISIN + hold-2s, FEAT-034..037); held bonds never
+        deleted -> 409 (FEAT-037, SEC-16/Q-DELETE)
       tags:
       - watchlist
       x-feature-ids:
-      - FEAT-046
+      - FEAT-036
+      - FEAT-037
       responses:
         '204':
           description: Removed
@@ -333,6 +340,12 @@ paths:
                 $ref: ./schemas/problem.json
         '502':
           description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
             application/json:
               schema:
@@ -552,6 +565,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
   /watch/lookup/applied:
     post:
       operationId: applyLookup
@@ -596,6 +615,12 @@ paths:
                 $ref: ./schemas/problem.json
         '502':
           description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
             application/json:
               schema:
@@ -659,6 +684,12 @@ paths:
                 $ref: ./schemas/problem.json
         '502':
           description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
             application/json:
               schema:
@@ -736,7 +767,7 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
         '409':
-          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          description: Conflict — a row for this (bond, month) already exists (UNIQUE bond_id+month); or edit conflict
           content:
             application/json:
               schema:
@@ -794,7 +825,7 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
         '409':
-          description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+          description: Conflict — edit conflicts with an existing (bond, month) row or stale state
           content:
             application/json:
               schema:
@@ -911,54 +942,6 @@ paths:
                   maxLength: 500
               required:
               - name
-      responses:
-        '200':
-          description: Updated
-          content:
-            application/json:
-              schema:
-                $ref: ./schemas/goal.json
-        '400':
-          description: Validation failed
-          content:
-            application/json:
-              schema:
-                $ref: ./schemas/problem.json
-        '404':
-          description: Resource not found
-          content:
-            application/json:
-              schema:
-                $ref: ./schemas/problem.json
-        '500':
-          description: Unexpected error — safe problem shape only, no internals (SEC-09)
-          content:
-            application/json:
-              schema:
-                $ref: ./schemas/problem.json
-  /goals/{goalId}/checkin:
-    parameters:
-    - name: goalId
-      in: path
-      required: true
-      schema:
-        type: string
-    post:
-      operationId: checkinGoal
-      summary: Record a check-in amount against the goal
-      tags:
-      - goals
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                amount:
-                  $ref: ./shared-conventions.json#/$defs/Money
-              required:
-              - amount
       responses:
         '200':
           description: Updated
@@ -1184,7 +1167,33 @@ paths:
         content:
           application/json:
             schema:
-              $ref: ./schemas/prefs.json
+              type: object
+              additionalProperties: false
+              description: Partial prefs update — only user-settable fields; driveConnected + autoFetchComingSoon
+                are server-managed and not client-writable.
+              properties:
+                hideAmounts:
+                  type: boolean
+                biometricLock:
+                  type: boolean
+                lockTimeout:
+                  type: string
+                  enum:
+                  - immediate
+                  - oneMinute
+                  - fiveMinutes
+                  - never
+                alertPayout:
+                  type: boolean
+                alertRating:
+                  type: boolean
+                alertSync:
+                  type: boolean
+                emailAlert:
+                  type: boolean
+                autoFetch:
+                  type: boolean
+                  description: Accepted but stays false while COMING SOON (ST-D2).
       responses:
         '200':
           description: Updated prefs
@@ -1358,6 +1367,12 @@ paths:
                 $ref: ./schemas/problem.json
         '502':
           description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/problem.json
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
             application/json:
               schema:

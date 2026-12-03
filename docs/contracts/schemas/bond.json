@@ -118,7 +118,14 @@
    "maxLength": 10
   },
   "agency": {
-   "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "couponPct": {
    "type": [
@@ -138,10 +145,24 @@
    "maximum": 100
   },
   "payoutCycle": {
-   "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "issuerType": {
-   "$ref": "../shared-conventions.json#/$defs/IssuerType"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/IssuerType"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "secured": {
    "type": [

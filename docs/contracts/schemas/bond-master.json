@@ -29,7 +29,14 @@
    "maximum": 100
   },
   "payoutCycle": {
-   "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "faceValue": {
    "oneOf": [
@@ -49,14 +56,24 @@
    "maxLength": 10
   },
   "ratingAgency": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 20
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "issuerType": {
-   "$ref": "../shared-conventions.json#/$defs/IssuerType"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/IssuerType"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "secured": {
    "type": [
@@ -65,7 +82,14 @@
    ]
   },
   "listingStatus": {
-   "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "maturityDate": {
    "type": [
