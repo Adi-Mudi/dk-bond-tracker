@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 10,
-  "requirements": 247,
-  "acceptance_criteria": 265,
-  "test_cases": 247,
-  "bindings": 247,
+  "requirements": 248,
+  "acceptance_criteria": 268,
+  "test_cases": 248,
+  "bindings": 248,
   "prd_items": 18
  },
  "area_index": [
@@ -4004,6 +4004,31 @@
      "then": "palette is Nordic Mist Light (#EFF2F5/#FFFFFF/#CFD7E2/#18212C/#28595B); zero theme picker buttons or appearance options exist"
     }
    ]
+  },
+  {
+   "id": "AF-X1",
+   "text": "All locked design boards and app screens SHALL render primary/accent tokens as Nordic #28595B; non-Nordic primary values (e.g. #0A4244) and dark board-chrome colors (surfaces #16212E / text #E8EEF5 outside phone frames) are prohibited (theme-audit residuals 2026-12-02).",
+   "category": "cross-cutting",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the alerts all-sections board",
+     "when": "its tailwind config and bg-primary elements are inspected",
+     "then": "primary resolves to #28595B and #0A4244 does not appear"
+    },
+    {
+     "given": "the watchlist features board",
+     "when": "its color tokens are inspected",
+     "then": "no token carries #0A4244 (stale accent-dark removed or repointed to #28595B)"
+    },
+    {
+     "given": "the watchlist all-sections board header chrome (title + LOCKED badge area outside phone frames)",
+     "when": "it is rendered",
+     "then": "header uses Nordic surface/text tokens (#EFF2F5/#FFFFFF/#18212C) and does not use #16212E or #E8EEF5"
+    }
+   ]
   }
  ],
  "test_cases": [
@@ -6229,6 +6254,15 @@
    "expected": "zero theme controls; palette tokens are the five Nordic values",
    "level": "LOCAL",
    "status": "planned"
+  },
+  {
+   "id": "TC-AF-X1",
+   "title": "AF-X1 check",
+   "type": "uat",
+   "steps": "1. Inspect alerts_all_sections tailwind primary + bg-primary elements. 2. Inspect watchlist_features_board tokens. 3. Inspect watchlist_all_sections header chrome colors.",
+   "expected": "primary #28595B everywhere; zero #0A4244; header chrome Nordic (no #16212E/#E8EEF5)",
+   "level": "LOCAL",
+   "status": "planned"
   }
  ],
  "test_bindings": [
@@ -7466,6 +7500,11 @@
    "requirement_id": "GL-X7",
    "test_case_id": "TC-GL-X7",
    "covers": "full"
+  },
+  {
+   "requirement_id": "AF-X1",
+   "test_case_id": "TC-AF-X1",
+   "covers": "full"
   }
  ],
  "changelog": [
@@ -7476,6 +7515,10 @@
   {
    "date": "2026-12-01",
    "note": "v1.0 THEME-AUDIT FIXES (minor, per developer): GL-04 corrected — removed theme control from app-bar spec (conflicted with Q12 + FEAT-218 sync-first; root cause of goals theme-picker button); added ST-X2 (settings accent pinned to #28595B, #0A4244 prohibited) and GL-X7 (goals zero theme picker) with TC-ST-X2/TC-GL-X7 + bindings; totals 247 reqs / 265 AC / 247 tests / 247 bindings"
+  },
+  {
+   "date": "2026-12-02",
+   "note": "theme-audit residuals (minor, per developer): added AF-X1 board accent integrity (alerts primary #0a4244, watchlist accent-dark token, watchlist header dark chrome) with TC-AF-X1 + binding; totals 248 reqs / 268 AC / 248 tests / 248 bindings"
   }
  ]
 }

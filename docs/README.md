@@ -5,12 +5,13 @@ Entry point (ADR-003, 2026-11-29). One line per folder — what it contains. The
 ```
 docs/
 ├── README.md                                  # this file — entry point
-├── glossary.md                                # one authoritative definition per term (sourced from the official standard)
+├── planning/glossary.csv                     # Glossary (GL.1-GL.10): one plain meaning per term (aliases, status, owner, sweep)
 ├── planning/                                  # four living docs — whole app, updated in place
-│   ├── feature-inventory.md               # FI — Level 1  (FEAT-NNN allocated here)
-│   ├── component-inventory.md             # CI — Level 2
-│   ├── feature-component-map.md           # FCM — Level 3A
-│   └── traceability-matrix.md             # RTM — Level 3B
+│   ├── feature-inventory.html             # FI — Level 1  (FEAT-NNN allocated here; living HTML per FI.1)
+│   ├── component-inventory.html           # CI — Level 2 (living HTML per CI.1)
+│   ├── feature-component-map.csv           # FCM — Level 3A (living CSV per FCM.1)
+│   ├── domain_model/                        # Domain model (JSON + class puml + master ER puml)
+│   └── traceability-matrix.csv             # RTM — Level 3B (living CSV per RTM.1)
 ├── features/                                  # one spec file per feature   [reserved — spec stage]
 │   └── FEAT-001-[name].md …                  # ID matches Feature Inventory and RTM
 ├── contracts/                                 # four contract levels per feature  [reserved — contract stage]
@@ -38,7 +39,7 @@ docs/
 
 | Folder | What lives there | Status |
 |---|---|---|
-| `glossary.md` | Glossary — alphabetical term definitions with sources | **exists** |
+| `planning/glossary.csv` | Glossary — alphabetical term definitions (meaning, aliases, status, source), GL.1-GL.10 | **exists** |
 | `planning/` | FI · CI · FCM · RTM — the app-wide planning truth (226 features tracked in FI) | **exists** |
 | `features/` | One spec per feature, `FEAT-NNN-[name].md` | reserved (DOC.14) |
 | `contracts/` | `shared-conventions.md` + per-feature L1–L4 yaml | reserved (DOC.14) |
@@ -48,6 +49,6 @@ docs/
 | `requirements/` | PSRS requirement suites (JSON) | exists |
 | `design_audit/` | Audit report HTML | exists |
 
-**ID rule:** `FEAT-NNN` is allocated once in `planning/feature-inventory.md` and referenced identically by the FCM, the RTM, and every `features/FEAT-NNN-*.md` spec. Legacy page ids (watchlist `A1–H7`, goals `G01–G36`) stay as a mapping column until page docs migrate (DOC.15).
+**ID rule:** `FEAT-NNN` is allocated once in `planning/feature-inventory.html` and referenced identically by the FCM, the RTM, and the global PRD/RTM. Legacy page ids (watchlist `A1–H7`, goals `G01–G36`) stay as a mapping column until page docs migrate (DOC.15).
 
 **Other surfaces:** design/lock docs live in `frontend/confirmed/` (see its `INDEX.json`); session plans in `.IDE_Plans/` (gitignored); root `README.md` covers onboarding today.

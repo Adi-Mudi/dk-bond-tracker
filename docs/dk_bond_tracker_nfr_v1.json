@@ -1,0 +1,751 @@
+{
+ "id": "dk-bond-tracker-nfr-v1",
+ "kind": "nfr",
+ "title": "DK Bond Tracker — Non-functional Requirements",
+ "version": "1.0.5",
+ "status": "draft",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-02",
+ "author": "PM",
+ "reviewer": "AGY CLI — five cycles all COVERS: audit R2, registry R3, recheck 9/9, NR2 R2, NR3 R2 (v1.0.5)",
+ "approver": "Developer (pending)",
+ "standard_basis": [
+  "ISO/IEC 25010:2023 — nine product-quality characteristics (the category sweep; 2023 model, not superseded 2011)",
+  "ISO/IEC/IEEE 29148:2018 — how to write a verifiable requirement (replaces IEEE 830)",
+  "FURPS+ — lighter category alias (Usability/Reliability/Performance/Supportability + constraints)",
+  "Bass/Clements/Kazman quality-attribute scenario: source, stimulus, environment, artifact, response, response measure",
+  "SMART writing rule; project standards: Security Plan v1.0.3 (SEC-01..20), Test Plan v1.0.2 (TP.1..16, RISK-1..5), AGENTS Platform Scope (Android-only 412dp), local-first posture"
+ ],
+ "covers": "ONE home for every non-functional requirement of the whole app. Nine ISO 25010 categories are each answered with either a measurable NFR record or an explicit not-a-concern decision. Where an NFR is already governed by an existing checkpoint doc, this record REFERENCES it (one-source rule) instead of duplicating it.",
+ "sections": {
+  "1_scope": {
+   "in_scope": [
+    "All shipped app behaviour: Flutter UI (future code), Python backend (src/), local SQLite, Android package + updates, depository/Drive external calls",
+    "Quality of the planning/test process where it becomes a product quality (test gate, doc gates)"
+   ],
+   "out_of_scope": [
+    "Functional behaviour itself — governed by the 248-requirement global PRD (this doc is the 'how well' half)",
+    "Web platform — dropped per Platform Scope; no web NFRs",
+    "Developer documentation store (store/ projection) — planning artefact, not shipped"
+   ]
+  },
+  "2_method": {
+   "sweep_rule": "Work through all nine ISO 25010:2023 characteristics. Each gets exactly one verdict: REQUIREMENT (with NFR-* ID) or NA_DECISION (explicit 'not a concern here, because…'). Nothing is silently skipped.",
+   "record_template": "NFR-ID | category | statement ('shall', one obligation) | metric (SLI) | threshold (number+unit+percentile) | conditions (load/device/state) | verification (test/inspection/analysis/demonstration) | owner (category owner applies) | priority | status | coverage (existing doc ref or 'new') | rationale",
+   "writing_rules": [
+    "SMART — no adjectives: 'fast'/'secure'/'usable' are not requirements",
+    "Performance always states workload or device conditions and a percentile, never an average alone",
+    "Verification method is written at the same time as the statement (29148: a requirement with no method is not verifiable)",
+    "One obligation per record — split anything with two owners or two tests",
+    "Security/privacy NFRs are never re-worded here — they live in the Security Plan (one source)"
+   ]
+  },
+  "3_existing_coverage": {
+   "note": "Much NFR content already exists. This map is AREA-level (quality area -> home document) and prevents duplication; the full record inventory is section 4 (34 NFR-* + 8 NA_DECISION). The reference doc is the source of truth for that line.",
+   "map": [
+    {
+     "nfr_area": "Security (auth, session, secrets, TLS, Android hardening, abuse cases)",
+     "home": "docs/dk_bond_tracker_security_plan_v1.json — SEC-01..SEC-20, ASVS 5.0 Level 2, session_policy_once, operations matrix",
+     "status": "COVERED (AGY COVERS v1.0.3)"
+    },
+    {
+     "nfr_area": "Accessibility + layout quality (48px targets, WCAG contrast, 200% font, Semantics, 412dp overflow, single nav)",
+     "home": "docs/dk_bond_tracker_test_plan_v1.json TP.10 + design rules in AGENTS.md / frontend/confirmed",
+     "status": "COVERED as TEST rule — numeric thresholds formalized as NFR-UX-* below"
+    },
+    {
+     "nfr_area": "External-call timeouts/payload bounds/retry caps",
+     "home": "Security Plan SEC-20 + Test Plan RISK-3",
+     "status": "COVERED"
+    },
+    {
+     "nfr_area": "Test/reliability of builds (853-suite gate, migration-on-staging, signed exit)",
+     "home": "docs/dk_bond_tracker_test_plan_v1.json (TP.13, TP.16, coverage_targets)",
+     "status": "COVERED"
+    },
+    {
+     "nfr_area": "Local-first privacy (no telemetry, data stays on device, no PII)",
+     "home": "Security Plan section 1 data_classification + regulatory_posture; global PRD",
+     "status": "COVERED"
+    },
+    {
+     "nfr_area": "Performance (screen-open time, scroll smoothness, offline reads)",
+     "home": "NOT centralized — targets drafted as NFR-PERF-* below",
+     "status": "GAP -> filled here (thresholds draft pending Developer)"
+    }
+   ]
+  },
+  "4_categories": [
+   {
+    "iso": "ISO 25010-1 functional suitability",
+    "verdict": "REQUIREMENT",
+    "requirements": [
+     {
+      "id": "NFR-FS-001",
+      "statement": "Every shipped feature must be traceable: its RTM row exists and is Verified with a named build before release.",
+      "metric": "count of shipping rows not Verified",
+      "threshold": "0",
+      "conditions": "pre-release RTM review",
+      "verification": "inspection of docs/planning/traceability-matrix.csv + Test Plan TP.9/TP.16 gate",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — Test Plan TP.9, Issues & Gate closing rule",
+      "rationale": "A feature that cannot be proven works must not ship."
+     }
+    ],
+    "na": [],
+    "owner": "PM"
+   },
+   {
+    "iso": "ISO 25010-2 performance efficiency",
+    "verdict": "REQUIREMENT",
+    "requirements": [
+     {
+      "id": "NFR-PERF-001",
+      "statement": "Primary screens (Dashboard, Watchlist, Portfolio, Goals, Alerts) must open warm within the threshold on the reference device.",
+      "metric": "warm screen-open time, p95 of 5 consecutive opens",
+      "threshold": "<= 2.0 s warm p95 — DRAFT, Developer signs",
+      "conditions": "local data present, no network needed, app unlocked; Waydroid staging, reference device",
+      "verification": "manual timed pass on Waydroid staging + later Flutter instrumentation",
+      "priority": "Must",
+      "status": "draft-threshold-pending",
+      "coverage": "new",
+      "rationale": "Local-first must FEEL instant; this is the headline quality number of the redesign."
+     },
+     {
+      "id": "NFR-PERF-002",
+      "statement": "The app must be fully usable for read/entry flows with no network after first data load.",
+      "metric": "airplane-mode pass rate over the smoke sheet",
+      "threshold": "100%",
+      "conditions": "airplane mode ON, existing local data",
+      "verification": "device smoke run (Test Plan L3)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "new — local-first posture made testable",
+      "rationale": "Local-first is the product promise; offline is the normal state, not an edge case."
+     },
+     {
+      "id": "NFR-PERF-003",
+      "statement": "Every external call site must satisfy the SEC-20 outbound-call contract as one gate (the contract itself defines timeout, payload bound, capped backoff, and response validation).",
+      "metric": "presence of timeout/bound/retry/validation on each call site",
+      "threshold": "100% of call sites",
+      "conditions": "depository fetch, Drive, update check",
+      "verification": "code inspection + tests under Test Plan RISK-3",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — Security Plan SEC-20 (referenced, not duplicated)",
+      "rationale": "Unbounded external calls freeze a local-first UI."
+     },
+     {
+      "id": "NFR-PERF-004",
+      "statement": "First cold open after app launch must complete within the threshold on the reference device.",
+      "metric": "cold first-open time, worst case (max) of 3 launches",
+      "threshold": "<= 3.5 s cold max — DRAFT, Developer signs",
+      "conditions": "Waydroid staging, reference device, app not in memory, local data present",
+      "verification": "L3 device timing (3 cold launches, worst case recorded)",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — split from NFR-PERF-001 per NR2.3 (one claim per row)",
+      "rationale": "Warm and cold opens fail independently; separate rows let each pass or fail alone."
+     }
+    ],
+    "na": [],
+    "owner": "W"
+   },
+   {
+    "iso": "ISO 25010-3 compatibility",
+    "verdict": "REQUIREMENT",
+    "requirements": [
+     {
+      "id": "NFR-CMP-001",
+      "statement": "The app must run on Android 7.0 (API 24) and newer.",
+      "metric": "minSdk",
+      "threshold": "24 (legacy android/app/build.gradle baseline; Flutter minSdk = flutter default — CONFIRM at first build, NFR-P2)",
+      "conditions": "supported-device matrix = Android 7.0 (API 24)+ images; Waydroid staging image verified first, then physical devices as available",
+      "verification": "install + smoke on oldest supported image",
+      "priority": "Must",
+      "status": "draft-threshold-pending",
+      "coverage": "partly existing (legacy minSdk 24)",
+      "rationale": "States the support floor so QA and users share one expectation."
+     },
+     {
+      "id": "NFR-CMP-002",
+      "statement": "The app must coexist with the legacy package only as an in-place update that preserves user data.",
+      "metric": "data rows preserved across update",
+      "threshold": "100% rows preserved",
+      "conditions": "adb install -r style update; pm clear only between TEST runs (Q8), never for delivery",
+      "verification": "update-path test + signature check (SEC-13, scripts/check-release-signature.sh)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — Q8 + SEC-13 (referenced)",
+      "rationale": "In-place update without data loss is a hard user promise."
+     }
+    ],
+    "na": [
+     {
+      "id": "NFR-CMP-NA1",
+      "decision": "Web browsers / desktop breakpoints — NOT A CONCERN, because Platform Scope (developer 2026-11-24/25) drops the web application entirely."
+     },
+     {
+      "id": "NFR-CMP-NA2",
+      "decision": "iOS — NOT A CONCERN, because the product ships Android only."
+     }
+    ],
+    "owner": "W"
+   },
+   {
+    "iso": "ISO 25010-4 interaction capability (usability + accessibility)",
+    "verdict": "REQUIREMENT",
+    "requirements": [
+     {
+      "id": "NFR-UX-001",
+      "statement": "Every interactive control must be at least 48x48 px.",
+      "metric": "controls below 48px on any locked screen",
+      "threshold": "0",
+      "conditions": "412dp reference viewport; 48 px interpreted at the 412dp density bucket (matches Test Plan TP.10)",
+      "verification": "design review + widget test once code exists (Test Plan TP.10)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing rule (TP.10) — number formalized here",
+      "rationale": "Touch-first interface: undersized targets are the top usability defect class in the redesign brief."
+     },
+     {
+      "id": "NFR-UX-002",
+      "statement": "Text on the Nordic Mist palette must meet WCAG 2.2 Level AA contrast in all states (normal/hint/error/disabled).",
+      "metric": "contrast ratio of every text/background pair",
+      "threshold": ">= 4.5:1 normal text, >= 3:1 large text (AA) — level DRAFT, Developer confirms AA vs AAA",
+      "conditions": "light theme (single focused theme, Q12)",
+      "verification": "contrast audit of locked designs + per-screen check in release review",
+      "priority": "Must",
+      "status": "draft-threshold-pending",
+      "coverage": "existing test rule (TP.10 cites WCAG) — level made numeric here",
+      "rationale": "Nordic Mist palette must stay readable in every state; WCAG AA is the industry floor."
+     },
+     {
+      "id": "NFR-UX-003",
+      "statement": "The UI must remain readable and non-overlapping at 200% font scale.",
+      "metric": "screens with clipped/overlapping text at 200%",
+      "threshold": "0",
+      "conditions": "Android font-size setting at 200%",
+      "verification": "device pass (Test Plan L3)",
+      "priority": "Should",
+      "status": "draft",
+      "coverage": "existing test rule (TP.10)",
+      "rationale": "Large-font users are a real Android population; clipped text is a hard accessibility failure."
+     },
+     {
+      "id": "NFR-UX-004",
+      "statement": "No screen may show horizontal overflow at the 412dp reference width.",
+      "metric": "overflow indicators per screen",
+      "threshold": "0 across all locked screens",
+      "conditions": "412dp, empty-state and populated states",
+      "verification": "design review + widget tests",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing (design program + TP.10)",
+      "rationale": "Horizontal overflow was one of the original defects that triggered this redesign program."
+     },
+     {
+      "id": "NFR-UX-005",
+      "statement": "All pages must share ONE navigation pattern (5-item bottom nav + app-bar chrome per app_frame).",
+      "metric": "pages deviating from app_frame chrome",
+      "threshold": "0",
+      "conditions": "all 9 pages",
+      "verification": "design review against frontend/confirmed/app_frame/",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing (AGENTS app_frame acceptance bar)",
+      "rationale": "Mixed navigation patterns were a named design inconsistency; app_frame is the single chrome."
+     },
+     {
+      "id": "NFR-UX-006",
+      "statement": "Interactive elements must expose Android Semantics/TalkBack labels.",
+      "metric": "unlabelled interactive elements",
+      "threshold": "0",
+      "conditions": "TalkBack ON",
+      "verification": "screen-reader pass on device (activates with real Flutter code)",
+      "priority": "Should",
+      "status": "draft-activates-with-code",
+      "coverage": "existing test rule (TP.10) ; per-feature accessibility ACs attach at GitHub-issue stage per Issues & Gate (docs/features/ reserved)",
+      "rationale": "TalkBack is the Android screen reader; unlabelled controls are invisible to it."
+     },
+     {
+      "id": "NFR-UX-007",
+      "statement": "In L4 UAT the operator must complete the five core journeys unaided on first pass: add position, ISIN lookup, set alert, log payout, read dashboard.",
+      "metric": "core journeys completed unaided / 5",
+      "threshold": "5/5 on first pass, no assistance",
+      "conditions": "staging build, seeded data, operator = Developer or PM (no external user panels exist in this project)",
+      "verification": "L4 UAT pass recorded in Test Summary Report",
+      "priority": "Should",
+      "status": "draft",
+      "coverage": "new — NR1.6 'decide once' usability proxy (operator-based; external 90%-first-time-user panel metric is NA, see usability NA)",
+      "rationale": "Adjectives are not requirements; an unaided core-journey pass is the measurable usability proxy available without user panels."
+     }
+    ],
+    "na": [
+     {
+      "id": "NFR-UX-NA1",
+      "decision": "External first-time-user task-completion panel metric (e.g. 90% of users) — NOT A CONCERN right now, because the project has no usability-panel research programme; usability is covered by design review, TP.10 geometry, and the operator UAT proxy NFR-UX-007. Revisit if user research starts."
+     }
+    ],
+    "owner": "PM"
+   },
+   {
+    "iso": "ISO 25010-5 reliability",
+    "verdict": "REQUIREMENT",
+    "requirements": [
+     {
+      "id": "NFR-REL-001",
+      "statement": "A crash or force-stop mid-write must not corrupt or lose committed financial data.",
+      "metric": "rows lost in kill-during-write test",
+      "threshold": "0",
+      "conditions": "SQLite transactional writes; kill -9 during save",
+      "verification": "integration test (Test Plan L2, RISK-1)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "new — made testable",
+      "rationale": "Financial rows are the asset; a crash must never eat them."
+     },
+     {
+      "id": "NFR-REL-002",
+      "statement": "A Drive backup restore must recover the full dataset or fail with a clear message and no partial overwrite.",
+      "metric": "restore outcomes",
+      "threshold": "100% full-restore OR clean refusal — never partial",
+      "conditions": "valid, tampered, and truncated backup files",
+      "verification": "restore validation tests (Security Plan SEC-P2, Test Plan RISK-3)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — SEC-P2 (referenced)",
+      "rationale": "Backup is the only off-device copy; partial restore would silently corrupt the ledger."
+     },
+     {
+      "id": "NFR-REL-003",
+      "statement": "A normal-use staging soak must complete with zero crashes.",
+      "metric": "crashes in 30-min headed-Waydroid soak across main flows",
+      "threshold": "0",
+      "conditions": "staging build, seeded data",
+      "verification": "L3 staging run recorded in Test Summary Report",
+      "priority": "Must",
+      "status": "draft-threshold-pending",
+      "coverage": "new — fleet telemetry is N/A (no analytics by local-first posture), so soak is the reliability measure",
+      "rationale": "No telemetry by design, so a recorded soak is the measurable reliability proxy."
+     },
+     {
+      "id": "NFR-REL-004",
+      "statement": "Recovery point for off-device copies: the last successful Drive backup is the restore point, and its currency is visible to the user.",
+      "metric": "age of last successful Drive backup shown in Settings at restore time",
+      "threshold": "backup age displayed always; user controls refresh cadence — zero committed-row loss is governed by NFR-REL-001 (not restated here)",
+      "conditions": "kill -9 mid-session; restore from latest backup",
+      "verification": "L2 restore tests (RISK-3) + Settings display check",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "NR1.2 RPO — split from NFR-REL-004 bundle per NR2.3 (write-loss half delegated to NFR-REL-001)",
+      "rationale": "Local-first still needs a stated recovery point: zero write loss locally, backup as the off-device copy."
+     },
+     {
+      "id": "NFR-REL-005",
+      "statement": "Recovery time (restart): the app must be usable again within the threshold after abnormal exit.",
+      "metric": "restart-to-usable time, worst case (max) of 5 kill-then-relaunch cycles (Waydroid staging)",
+      "threshold": "<= 10 s warm restart max — DRAFT, Developer signs",
+      "conditions": "Waydroid staging, reference device, app killed mid-session",
+      "verification": "L3 device timing (5 cycles, worst case)",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "NR1.2 RTO (restart half) — split per NR2.3",
+      "rationale": "RTO without a number is a wish; these bounds are testable on staging."
+     },
+     {
+      "id": "NFR-REL-006",
+      "statement": "Local database must start cleanly after abnormal exit (WAL recovery, no corruption prompt).",
+      "metric": "successful startups after kill-during-write",
+      "threshold": "100%",
+      "conditions": "repeated kill -9 during writes, then relaunch",
+      "verification": "L2 test (extends NFR-REL-001)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "new — NR1.2 local DB availability framing",
+      "rationale": "Availability for a local-first app is startup/recovery reliability, not cloud uptime."
+     },
+     {
+      "id": "NFR-OBS-002",
+      "statement": "In-app alerts (sync failure, rating change, payout due) must surface within the threshold of the triggering refresh/event.",
+      "metric": "time from event/refresh completion to alert visible, worst case (max) while foregrounded",
+      "threshold": "visible on next app open after the triggering refresh; never later than 5 min while app is foregrounded — DRAFT, Developer signs",
+      "conditions": "local-first: alerts computed locally at refresh time (FEAT-220 class), Waydroid staging foreground",
+      "verification": "L3 device pass with seeded events",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — NR1.9 alert latency (in-app surface, not pager)",
+      "rationale": "Without a number, 'alerts appear promptly' is untestable at the UAT gate."
+     },
+     {
+      "id": "NFR-REL-007",
+      "statement": "Recovery time (restore): a full Drive restore must complete within the threshold for a typical dataset.",
+      "metric": "full restore duration, worst case (max) of 3 runs",
+      "threshold": "<= 5 min for <= 10k ledger rows max — DRAFT, Developer signs",
+      "conditions": "seeded typical dataset on reference device, Waydroid staging",
+      "verification": "L2/L3 restore timing (3 runs, worst case)",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — split from NFR-REL-005 per NR2.3 (restart vs restore are different tests)",
+      "rationale": "Restart and restore have different failure modes and different tests; one row cannot carry both."
+     }
+    ],
+    "na": [
+     {
+      "id": "NFR-REL-NA1",
+      "decision": "Cloud availability / uptime % (99.9-style) — NOT A CONCERN, because there is no server of our own: local-first, upstreams are external with their own SLAs (SEC-20 bounds protect us)."
+     }
+    ],
+    "owner": "W"
+   },
+   {
+    "iso": "ISO 25010-6 security",
+    "verdict": "REQUIREMENT (by reference — one source)",
+    "requirements": [
+     {
+      "id": "NFR-SEC-001",
+      "statement": "All security quality requirements are governed by the Security Plan; this document does not restate them.",
+      "metric": "Security Plan status",
+      "threshold": "Security Plan APPROVED with SEC-01..20 active (ASVS 5.0 Level 2)",
+      "conditions": "before first feature (readiness gate)",
+      "verification": "inspection of docs/dk_bond_tracker_security_plan_v1.json approval_record",
+      "priority": "Must",
+      "status": "draft-pending-approval",
+      "coverage": "existing — Security Plan v1.0.3 (THE source)",
+      "rationale": "One-source rule: duplicating security text here would create drift."
+     }
+    ],
+    "na": [],
+    "owner": "Developer"
+   },
+   {
+    "iso": "ISO 25010-7 maintainability",
+    "verdict": "REQUIREMENT",
+    "requirements": [
+     {
+      "id": "NFR-MNT-001",
+      "statement": "The regression suite must stay green on every change.",
+      "metric": "failed tests on commit",
+      "threshold": "0 (baseline: 853 passed / 432 recorded skips)",
+      "conditions": "pre-commit + CI",
+      "verification": "pytest run recorded per commit",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — Test Plan TP.13",
+      "rationale": "A green suite is the merge gate that keeps quality from eroding change by change."
+     },
+     {
+      "id": "NFR-MNT-002",
+      "statement": "Shipped code carries zero comments (project rule); explanations live in plan documents.",
+      "metric": "comments in delivered source",
+      "threshold": "0",
+      "conditions": "review of any PR",
+      "verification": "reviewer inspection (R) at merge gate",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — AGENTS Rule 8",
+      "rationale": "Comment-free shipping rule: explanation lives in plan docs, not in code (AGENTS Rule 8)."
+     },
+     {
+      "id": "NFR-MNT-003",
+      "statement": "Every planning artefact keeps ONE living home and passes its AGY checkpoint gate before use.",
+      "metric": "checkpoint docs without AGY verdict",
+      "threshold": "0",
+      "conditions": "FI/CI/FCM/RTM/GL/DM/Security/TestPlan/NFR family",
+      "verification": "INDEX.json entries + recorded verdicts",
+      "priority": "Should",
+      "status": "draft",
+      "coverage": "existing — checkpoint process",
+      "rationale": "Checkpoint family is only trustworthy if every doc carries a recorded AGY verdict."
+     },
+     {
+      "id": "NFR-OBS-001",
+      "statement": "Local diagnostic logs must be capped by retention/rotation limits.",
+      "metric": "log file age and size on disk",
+      "threshold": "retention <= 7 days and <= 5 MB per file — DRAFT, Developer signs",
+      "conditions": "normal use + error paths on device",
+      "verification": "L3 log inspection",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "NR1.9 log retention — split per NR2.3 (scrubbing half moved to NFR-OBS-003)",
+      "rationale": "No remote observability exists, so local scrubbed logs are the only diagnostic surface — they still need caps."
+     },
+     {
+      "id": "NFR-MNT-004",
+      "statement": "The PR CI pipeline must finish within the stated time budget so slow builds never become the merge bottleneck.",
+      "metric": "wall-clock CI duration per PR, max of the last 10 PR runs",
+      "threshold": "<= 15 min total (pytest < 5, flutter analyze+test < 5, android debug build < 10; overlap allowed) — DRAFT, Developer signs; workflows currently set no timeout-minutes",
+      "conditions": "GitHub Actions standard runners",
+      "verification": "CI run history inspection at release review",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — NR1.7 build-time budget (coverage floor already covered by Test Plan coverage_targets)",
+      "rationale": "Test Plan states the fast tier is ~21s locally; CI budget makes the pipeline-side number explicit."
+     },
+     {
+      "id": "NFR-OBS-003",
+      "statement": "Log lines must contain no sensitive values (amounts, ISINs, tokens) — scrubbing is one gate with its own check.",
+      "metric": "log entries containing amounts/ISINs/tokens",
+      "threshold": "0 sensitive values in any log line",
+      "conditions": "normal use + error paths",
+      "verification": "code inspection (SEC-P3) + L3 log inspection",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "new — split from NFR-OBS-001 per NR2.3; scrubbing rules themselves live one-source in Security Plan SEC-09/SEC-P3 (referenced, not restated)",
+      "rationale": "Retention (time/size) and scrubbing (content) fail independently and are verified by different methods."
+     }
+    ],
+    "na": [
+     {
+      "id": "NFR-OBS-NA1",
+      "decision": "Remote APM / telemetry / pager alerts — NOT A CONCERN, because local-first collects nothing and ships nothing off-device (Security Plan posture; SEC-06). In-app alerts are product features (FEAT alerts), covered by NFR-OBS-002, not observability infrastructure."
+     }
+    ],
+    "owner": "PM"
+   },
+   {
+    "iso": "ISO 25010-8 flexibility (adaptability/scalability/installability)",
+    "verdict": "REQUIREMENT",
+    "requirements": [
+     {
+      "id": "NFR-FLX-001",
+      "statement": "Schema changes must ship as tested in-place migrations that preserve data.",
+      "metric": "migration paths tested on staging",
+      "threshold": "100% before release",
+      "conditions": "any data/bonds.db schema change",
+      "verification": "release gate (Test Plan TP.16, TPL.7)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — Test Plan release exit",
+      "rationale": "Schema drift without tested migrations is how local data gets lost on update."
+     },
+     {
+      "id": "NFR-FLX-002",
+      "statement": "APK updates must be signature-checked and applied in place without data loss.",
+      "metric": "updates applied / rejected correctly",
+      "threshold": "100% (valid sig applies, invalid refused)",
+      "conditions": "in-app update flow + android-release.yml",
+      "verification": "scripts/check-release-signature.sh + updater tests (SEC-13)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "existing — SEC-13 (referenced)",
+      "rationale": "In-place APK update is the delivery model; a bad signature must never apply."
+     },
+     {
+      "id": "NFR-CAP-001",
+      "statement": "The app must stay responsive at realistic portfolio sizes up to the stated volume bounds (screen-open).",
+      "metric": "screen-open p95 at max volume",
+      "threshold": "<= 3.0 s p95 screen-open at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows — DRAFT, Developer signs",
+      "conditions": "seeded max-volume dataset, 412dp, offline",
+      "verification": "L3 seeded-volume pass recorded in Test Summary Report",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new (volume bound) — scroll half split to NFR-CAP-003 per NR2.3",
+      "rationale": "Without volume bounds 'local data present' in NFR-PERF-001 has no upper limit."
+     },
+     {
+      "id": "NFR-CAP-002",
+      "statement": "Simultaneous UI reads and background depository/Drive sync must not corrupt data or deadlock: SQLite access is serialized (single-writer) with WAL for readers.",
+      "metric": "corruption/deadlock incidents during concurrent sync + UI use",
+      "threshold": "0 in a scripted sync-while-scrolling soak",
+      "conditions": "background sync running while user navigates/edits",
+      "verification": "L2 concurrency test + L3 soak (RISK-1/RISK-3)",
+      "priority": "Must",
+      "status": "draft",
+      "coverage": "new — NR1.3 local concurrency target",
+      "rationale": "The only real concurrency in this product is UI vs background sync on one SQLite file."
+     },
+     {
+      "id": "NFR-CAP-003",
+      "statement": "List scrolling must stay smooth at the max volume bounds.",
+      "metric": "frame stalls during list scroll at max volume, p99",
+      "threshold": "p99 frame stall <= 100 ms (no visible jank freeze) at the NFR-CAP-001 volume bounds — DRAFT, Developer signs",
+      "conditions": "seeded max-volume dataset, 412dp, Waydroid staging",
+      "verification": "L3 seeded-volume scroll pass (frame statistics)",
+      "priority": "Should",
+      "status": "draft-threshold-pending",
+      "coverage": "new — split from NFR-CAP-001 per NR2.3",
+      "rationale": "Open-time and scroll-smoothness are separate measurements with separate thresholds."
+     }
+    ],
+    "na": [
+     {
+      "id": "NFR-FLX-NA1",
+      "decision": "Multi-user / cloud horizontal scaling — NOT A CONCERN, because the product is single-user, single-device, local-first (no accounts beyond optional Drive sign-in)."
+     },
+     {
+      "id": "NFR-FLX-NA2",
+      "decision": "Container/cloud deployment targets — NOT A CONCERN, because there is no server component to deploy."
+     }
+    ],
+    "owner": "W"
+   },
+   {
+    "iso": "ISO 25010-9 safety",
+    "verdict": "NA_DECISION",
+    "requirements": [],
+    "na": [
+     {
+      "id": "NFR-SAFE-NA1",
+      "decision": "Safety (harm prevention) — NOT A CONCERN, because the app performs no physical-world action, no payments, and no automated trading; alerts are advisory copy, not instructions. Revisit if advisory content ever gains action-taking behaviour."
+     }
+    ],
+    "owner": "PM"
+   }
+  ],
+  "5_verification_matrix": {
+   "rule": "Every NFR-* ID maps to a verification already named in its record and, where applicable, to a Test Plan level (L1-L4) or a checkpoint-doc inspection. An NFR with no reachable verification is rewritten before approval (29148 verifiable).",
+   "routing": [
+    {
+     "nfr_prefix": "NFR-FS-*",
+     "verify_via": "inspection — traceability-matrix.csv pre-release review (TP.9)"
+    },
+    {
+     "nfr_prefix": "NFR-PERF-*",
+     "verify_via": "L3 device timing/smoke + L2 offline integration; NFR-PERF-003 additionally via RISK-3 code inspection"
+    },
+    {
+     "nfr_prefix": "NFR-CMP-*",
+     "verify_via": "L3 install/update smoke + signature check"
+    },
+    {
+     "nfr_prefix": "NFR-UX-*",
+     "verify_via": "design review + L3 device pass + widget tests (with code)"
+    },
+    {
+     "nfr_prefix": "NFR-REL-*",
+     "verify_via": "L2 kill/restore tests + L3 soak"
+    },
+    {
+     "nfr_prefix": "NFR-SEC-*",
+     "verify_via": "Security Plan verification plan (its own gates)"
+    },
+    {
+     "nfr_prefix": "NFR-MNT-*",
+     "verify_via": "L1 suite on every commit + merge-gate review; NFR-MNT-003 additionally via INDEX.json checkpoint inspection"
+    },
+    {
+     "nfr_prefix": "NFR-FLX-*",
+     "verify_via": "release gate migration + update tests"
+    },
+    {
+     "nfr_prefix": "NFR-CAP-*",
+     "verify_via": "L3 seeded-volume pass + L2 concurrency/soak tests (RISK-1/RISK-3); volume numbers pending NFR-P4"
+    },
+    {
+     "nfr_prefix": "NFR-OBS-*",
+     "verify_via": "L3 log inspection + alert-timing pass; SEC-P3 code inspection for scrubbing; retention numbers pending NFR-P4"
+    }
+   ]
+  },
+  "6_open_targets": [
+   {
+    "id": "NFR-P1",
+    "item": "Developer signs the DRAFT numeric thresholds: screen-open <= 2.0 s, WCAG level AA, soak 30 min / 0 crashes, minSdk 24 confirmation",
+    "severity": "MAJOR",
+    "owner": "Developer"
+   },
+   {
+    "id": "NFR-P2",
+    "item": "Confirm Flutter minSdk (frontend/app uses flutter.minSdkVersion default) vs legacy minSdk 24 at first build",
+    "severity": "MAJOR",
+    "owner": "W + Developer"
+   },
+   {
+    "id": "NFR-P3",
+    "item": "Pick the screen-open measurement tool for L3 (manual stopwatch vs Flutter timeline) and record it in the Test Plan",
+    "severity": "MINOR",
+    "owner": "PM + W"
+   },
+   {
+    "id": "NFR-P4",
+    "item": "Developer signs draft thresholds: restart RTO <=10s / restore RTO <=5min, capacity bounds (500 bonds/10k ledger/1k alerts/5k cache + scroll p99 <=100ms), log retention 7d/5MB, alert latency next-open/5min, CI budget <=15min, cold first-open <=3.5s (NFR-PERF-004), WCAG AA level, soak 30min/0 crashes — includes all items added through v1.0.5",
+    "severity": "MAJOR",
+    "owner": "Developer"
+   }
+  ],
+  "7_quarterly_review": {
+   "rule": "One review, one record (NR3.4 / NFR.10). Owner: PM; approver: Developer.",
+   "last_review": "2026-12-02 (baseline established with v1.0.5)",
+   "next_due": "2027-02-28",
+   "checklist": [
+    "still ambitious? (target not quietly weakened)",
+    "still achievable? (target not impossibly hard)",
+    "reality check vs current device/build numbers",
+    "changes -> version bump + re-run proving tests (NFR.9) + Developer re-approve"
+   ],
+   "record_home": "append a dated entry here; supersede old numbers explicitly, never overwrite silently"
+  }
+ },
+ "rules": [
+  {
+   "id": "NFR.1",
+   "rule": "Nine-category sweep: every ISO 25010:2023 characteristic gets a REQUIREMENT or an explicit NA_DECISION with a reason — never a silent skip."
+  },
+  {
+   "id": "NFR.2",
+   "rule": "Every NFR is measurable: ID, metric, numeric threshold with unit/percentile, conditions. Adjectives without numbers are rewritten before approval."
+  },
+  {
+   "id": "NFR.3",
+   "rule": "Performance and reliability statements always name the device/load/state the number holds under."
+  },
+  {
+   "id": "NFR.4",
+   "rule": "Each record carries its verification method written at the same time as the statement; no verification, no approval."
+  },
+  {
+   "id": "NFR.5",
+   "rule": "One-source rule: security NFRs live ONLY in the Security Plan; this doc references. Test gates live ONLY in the Test Plan; this doc references."
+  },
+  {
+   "id": "NFR.6",
+   "rule": "Thresholds are marked draft-threshold-pending until the Developer signs them (open targets NFR-P1, NFR-P4); a draft number never gates a release silently."
+  },
+  {
+   "id": "NFR.7",
+   "rule": "Every NFR traces to a checkable verification (Test Plan level or checkpoint inspection) — recorded in section 5."
+  },
+  {
+   "id": "NFR.8",
+   "rule": "A new feature or platform change re-runs the nine-category sweep first: does it touch an NA_DECISION or need a new NFR? (same pattern as DM.19 boundary review)."
+  },
+  {
+   "id": "NFR.9",
+   "rule": "This document has an approval record: approver, approval date, version-at-approval (null until signed). Changes bump the version and re-approve. Changing any numeric target additionally RE-OPENS its proving test: re-run the test, record the new baseline against the build, then approve — silent target edits are drift."
+  },
+  {
+   "id": "NFR.10",
+   "rule": "Quarterly target review (cadence aligned with Glossary GL.10): every number re-checked — still ambitious? still achievable? — with ONE recorded review entry per quarter (last 2026-12-02, next due 2027-02-28). Also re-review immediately when data sensitivity, platform scope, or the Security Plan baseline changes."
+  },
+  {
+   "id": "NFR.11",
+   "rule": "Every ISO 25010 category names ONE owner — the person who answers when that category's numbers drift. Unowned targets are wishes (category owner in section 4; open-target sign-offs are separate and temporary)."
+  },
+  {
+   "id": "NFR.12",
+   "rule": "Priority semantics: Must = blocks the release exit gate; Should = tracked and degrades gracefully. Priority is locked with the target at write time — never re-argued during an incident. Every record carries Must or Should."
+  },
+  {
+   "id": "NFR.13",
+   "rule": "Feature specs (GitHub issue bodies per Issues & Gate) record which NFR categories/NFR-* IDs apply to the feature plus any special per-feature target — they NEVER restate the base numbers. One home for every number: this document."
+  },
+  {
+   "id": "NFR.14",
+   "rule": "Every NFR measurement result carries the build/commit it was measured on — a passing number with no build reference is a note, not evidence (extends Test Plan TP.7 / RTM.7 to NFR results). The release Test Summary Report includes NFR baselines with build tags."
+  }
+ ],
+ "approval_record": {
+  "standard": "ISO 27001 A.8.26-style document approval (same convention as Security Plan SEC.13 / Test Plan TP.14)",
+  "approver": "Developer (pending)",
+  "approval_date": null,
+  "version_at_approval": null,
+  "rule": "Approved before the first feature is implemented — not during development. Fields stay null until signed; any version bump re-approves."
+ },
+ "status_of_enforcement": {
+  "human_loop": "active (nine-category sweep at feature review, pre-release verification matrix)",
+  "ci_enforcement": "none yet — NFR checks are review-time inspections, not CI rules",
+  "first_review": "AGY: NFR audit R2 COVERS; NR registry R3-COVERS; recheck 9/9; NR2 R2 COVERS; NR3 R2 COVERS at ab4cc345 (NR3.1-3.5 all PASS)"
+ }
+}
