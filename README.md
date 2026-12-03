@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/static/img/logo/logo-512.png" alt="DK Bond Tracker" width="140">
+  <img src="legacy/src/static/img/logo/logo-512.png" alt="DK Bond Tracker" width="140">
 </p>
 
 <h1 align="center">DK Bond Tracker</h1>
@@ -21,7 +21,7 @@
 
 ## Highlights
 
-- **Fully offline.** One SQLite file, `data/bonds.db`. No network calls, no accounts, no analytics.
+- **Fully offline.** One SQLite file, `legacy/data/bonds.db`. No network calls, no accounts, no analytics.
 - **One payment ledger.** Every payment is a row, not a month column — so months are not hardcoded and the history is not capped.
 - **Live dashboard and status.** Status recomputes the moment a payment changes; no open/save step.
 - **Danger means any unpaid past month**, not just the previous one.
@@ -62,14 +62,14 @@ To stop the app, press `Ctrl+C` in the terminal.
 
 Download `dk-bond-tracker-android-v1.0.12-dev-debug.apk` from the [latest release](https://github.com/Adi-Mudi/dk-bond-tracker/releases), then install it. The app runs the same Flask core on-device and shows it in a WebView.
 
-> **This APK is a debug build.** It carries an ephemeral signature, so it cannot upgrade an existing install in place — Android rejects it with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Uninstall any previous copy first. Producing a release-signed APK needs the project keystore, which is deliberately not in the repository; see [`android/SIGNING.md`](android/SIGNING.md).
+> **This APK is a debug build.** It carries an ephemeral signature, so it cannot upgrade an existing install in place — Android rejects it with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Uninstall any previous copy first. Producing a release-signed APK needs the project keystore, which is deliberately not in the repository; see [`legacy/android/SIGNING.md`](legacy/android/SIGNING.md).
 
 ### Building the APK from source
 
 Needs a JDK, the Android SDK (platform 34, build-tools), and a Python 3.13 for Chaquopy's bytecode step:
 
 ```bash
-cd android
+cd legacy/android
 export JAVA_HOME=/path/to/jdk-21
 export ANDROID_HOME=/path/to/android-sdk
 echo "sdk.dir=$ANDROID_HOME" > local.properties
@@ -78,13 +78,13 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
   :app:assembleDebug
 ```
 
-The APK lands in `android/app/build/outputs/apk/debug/app-debug.apk`.
+The APK lands in `legacy/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-> `android/build_debug.sh` and `android/build_release.sh` exist, but they hardcode toolchain paths under `android/spike/tools/`, which is gitignored and not present in a fresh clone. Use the explicit command above, or restore that directory layout yourself.
+> `legacy/android/build_debug.sh` and `legacy/android/build_release.sh` exist, but they hardcode toolchain paths under `legacy/android/spike/tools/`, which is gitignored and not present in a fresh clone. Use the explicit command above, or restore that directory layout yourself.
 
 ## Your data and privacy
 
-Everything lives in one file: `data/bonds.db`, next to the app. Delete it and you have a fresh install; copy it and you have a backup.
+Everything lives in one file: `legacy/data/bonds.db`, next to the app. Delete it and you have a fresh install; copy it and you have a backup.
 
 Nothing is sent anywhere. There is no account, no sync, and no usage reporting. The only outbound network traffic the app can make is email, and only if you configure it — see below.
 
@@ -121,7 +121,7 @@ If SMTP is unconfigured the app says so on the settings page rather than failing
 ## Project structure
 
 ```
-src/            the Flask application
+legacy/src/      the Flask application (legacy engine, moved 2026-12-03)
   app.py          application factory and the --db entry point
   views/          one module per page (dashboard, portfolio, watch, goals, ...)
   queries/        detail, grid, history, summary query builders
@@ -132,11 +132,12 @@ src/            the Flask application
   mailer.py       SMTP
   gmail_oauth.py  Gmail OAuth 2.0 (stdlib only)
   ledger.py       payment ledger
-android/        Gradle + Chaquopy wrapper that packages src/ into an APK
-tests/          pytest suite (110 files)
-scripts/        build_product.sh, test_local.sh, test_remote.sh, smoke_local.py
+legacy/android/  Gradle + Chaquopy wrapper that packages legacy/src/ into an APK
+legacy/tests/    pytest suite (110 files)
+scripts/        check-release-signature.sh, check_flutter_imports.sh, issue-create.py, release-checklist.sh
+legacy/scripts/ build_product.sh, test_local.sh, test_remote.sh, smoke_local.py, build_isin_snapshot.py
 docs/           born-JSON requirement streams and the design catalog
-data/           your SQLite database (created on first run)
+legacy/data/    your SQLite database (created on first run)
 ```
 
 `store/` is a symlink to a `db-store` worktree that holds the project's documentation database — the requirement, test and traceability records. It is a generated projection of the JSON streams in `docs/`.
@@ -144,8 +145,8 @@ data/           your SQLite database (created on first run)
 ## Testing
 
 ```bash
-./scripts/test_local.sh     # fast tier — 789 tests, about 25 seconds
-./scripts/test_remote.sh    # full tier — 846 tests
+./legacy/scripts/test_local.sh     # fast tier — 789 tests, about 25 seconds
+./legacy/scripts/test_remote.sh    # full tier — 846 tests
 ```
 
 The suite is organised around the acceptance criteria in the requirement stream, so test names trace back to individual requirements. Continuous integration runs the full tier on every push and pull request, and separately builds the Android debug APK.
@@ -199,7 +200,7 @@ Only then does the next track begins. "Done" means the audit says PASS — not "
 Issues and pull requests are welcome. Before opening a pull request:
 
 ```bash
-./scripts/test_local.sh     # must stay green
+./legacy/scripts/test_local.sh     # must stay green
 ```
 
 Please keep changes scoped to a single issue, and note which files you touched. The project tracks work as issues with a documented plan per change, so opening an issue before a non-trivial pull request saves everyone time.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && python3 -c "import sys; sys.path.insert(0, '.'); from src.version import APP_VERSION; print(APP_VERSION)")"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+VERSION="$(python3 -c "import sys; sys.path.insert(0, '${ROOT}/legacy'); from src.version import APP_VERSION; print(APP_VERSION)")"
 NAME="dk_bond_tracker_v${VERSION}"
 PRODUCT_DIR="${ROOT}/product/${NAME}"
 ZIP_PATH="${ROOT}/product/${NAME}.zip"
@@ -111,18 +111,26 @@ if [ "${1:-}" = "--check" ]; then
     printf 'MISSING %s/src\n' "${NAME}"
     exit 1
   fi
-  diff_tree "${ROOT}/src" "${PRODUCT_DIR}/src" src
+  diff_tree "${ROOT}/legacy/src" "${PRODUCT_DIR}/src" src
   if [ -d "${PRODUCT_DIR}/tests" ]; then
-    diff_tree "${ROOT}/tests" "${PRODUCT_DIR}/tests" tests
+    diff_tree "${ROOT}/legacy/tests" "${PRODUCT_DIR}/tests" tests
   else
     report "MISSING tests"
   fi
-  for f in requirements.txt scripts/test_local.sh scripts/test_remote.sh; do
+  for f in requirements.txt; do
     dst="${PRODUCT_DIR}/${f}"
     if [ ! -f "${dst}" ]; then
       report "MISSING ${f}"
     elif ! cmp -s "${ROOT}/${f}" "${dst}"; then
       report "DRIFT ${f}"
+    fi
+  done
+  for f in test_local.sh test_remote.sh; do
+    dst="${PRODUCT_DIR}/scripts/${f}"
+    if [ ! -f "${dst}" ]; then
+      report "MISSING scripts/${f}"
+    elif ! cmp -s "${ROOT}/legacy/scripts/${f}" "${dst}"; then
+      report "DRIFT scripts/${f}"
     fi
   done
   tmp="$(mktemp -d)"
@@ -159,11 +167,11 @@ fi
 rm -rf "${PRODUCT_DIR}"
 mkdir -p "${PRODUCT_DIR}/scripts"
 
-cp -R "${ROOT}/src" "${PRODUCT_DIR}/src"
-cp -R "${ROOT}/tests" "${PRODUCT_DIR}/tests"
+cp -R "${ROOT}/legacy/src" "${PRODUCT_DIR}/src"
+cp -R "${ROOT}/legacy/tests" "${PRODUCT_DIR}/tests"
 cp "${ROOT}/requirements.txt" "${PRODUCT_DIR}/requirements.txt"
-cp "${ROOT}/scripts/test_local.sh" "${PRODUCT_DIR}/scripts/test_local.sh"
-cp "${ROOT}/scripts/test_remote.sh" "${PRODUCT_DIR}/scripts/test_remote.sh"
+cp "${ROOT}/legacy/scripts/test_local.sh" "${PRODUCT_DIR}/scripts/test_local.sh"
+cp "${ROOT}/legacy/scripts/test_remote.sh" "${PRODUCT_DIR}/scripts/test_remote.sh"
 
 find "${PRODUCT_DIR}" -type d -name '__pycache__' -prune -exec rm -rf {} +
 find "${PRODUCT_DIR}" -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete

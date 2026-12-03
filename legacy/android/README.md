@@ -2,10 +2,10 @@
 
 > **STATUS (2026-11-28): legacy Stage-2 host** — this tree is the Chaquopy/WebView wrapper only. The future Flutter app lives at **`frontend/app/`** per the target-structure contract (`frontend/confirmed/essentials/app_structure.html`). Do **not** add Flutter `features/` modules here; carry-over items (applicationId, release.jks, ExportProvider, versionCode ≥12) are listed in that contract §3.
 
-Gradle + Chaquopy project that packages the REAL desktop core (`src/`) as an
+Gradle + Chaquopy project that packages the REAL desktop core (`legacy/src/`) as an
 Android debug APK. The desktop Flask app runs on-device through Chaquopy
 (embedded CPython) and is rendered in a WebView, so there is exactly one copy of
-the product logic: the repository's `src/`.
+the product logic: the repository's `legacy/src/`.
 
 ## Contents
 
@@ -26,14 +26,14 @@ the product logic: the repository's `src/`.
 ## Real core, no copies (D2)
 
 `app/src/main/python/` holds ONLY the thin launcher `main.py` plus the symlink
-`src -> ../../../../../src`, which points at the repository's `src/` package.
+`src -> ../../../../../src`, which points at the repository's `legacy/src/` package.
 Chaquopy follows the symlink when it collects the python source set, so the APK
 carries the repo core unchanged (compiled `.pyc` plus templates and static
-assets) and nothing is duplicated or committed under `android/`.
+assets) and nothing is duplicated or committed under `legacy/android/`.
 
 Verification on the built debug APK:
 
-- `git diff dev -- src/` -> EMPTY.
+- `git diff dev -- legacy/src/` -> EMPTY.
 - `assets/chaquopy/app.imy` contains `src/*.pyc` (32), `src/views/*.pyc`,
   `src/queries/*.pyc`, `main.pyc`, `src/templates/*.html` (15) and
   `src/static/*` (`app.js`, `theme.css`, `theme.js`).
@@ -86,31 +86,31 @@ share sheet through `ExportProvider`; on the web the same link simply downloads 
 
 ## Build
 
-Local tools live under `android/spike/` (gitignored): JDK 17, Gradle 8.9,
+Local tools live under `legacy/android/spike/` (gitignored): JDK 17, Gradle 8.9,
 Android SDK and a shared Gradle home.
 
-    DKBT_BUILD_PYTHON=/path/to/python3.13 bash android/build_debug.sh
+    DKBT_BUILD_PYTHON=/path/to/python3.13 bash legacy/android/build_debug.sh
 
 or manually:
 
-    export JAVA_HOME=.../android/spike/tools/jdk17
-    export ANDROID_HOME=.../android/spike/android-sdk
-    export GRADLE_USER_HOME=.../android/spike/.gradle-home
-    echo "sdk.dir=$ANDROID_HOME" > android/local.properties
-    .../android/spike/tools/gradle-8.9/bin/gradle \
+    export JAVA_HOME=.../legacy/android/spike/tools/jdk17
+    export ANDROID_HOME=.../legacy/android/spike/android-sdk
+    export GRADLE_USER_HOME=.../legacy/android/spike/.gradle-home
+    echo "sdk.dir=$ANDROID_HOME" > legacy/android/local.properties
+    .../legacy/android/spike/tools/gradle-8.9/bin/gradle \
         -Pdkbt.buildPython=$DKBT_BUILD_PYTHON :app:assembleDebug
 
-APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
+APK: `legacy/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Release build (signed)
 
 The release APK is signed with a **local** keystore that is never committed
 (`*.jks`, `*.keystore` and `keystore.properties` are gitignored in
-`android/.gitignore`).
+`legacy/android/.gitignore`).
 
 One-time keystore + local properties (create once, keep out of git):
 
-    cd android
+    cd legacy/android
     spike/tools/jdk17/bin/keytool -genkeypair \
       -keystore spike/dkbt-release.jks -alias dkbt \
       -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12 \
@@ -125,11 +125,11 @@ One-time keystore + local properties (create once, keep out of git):
 
 Build the signed release APK (one command):
 
-    bash android/build_release.sh
+    bash legacy/android/build_release.sh
     # override the build python if needed:
-    DKBT_BUILD_PYTHON=/path/to/python3.13 bash android/build_release.sh
+    DKBT_BUILD_PYTHON=/path/to/python3.13 bash legacy/android/build_release.sh
 
-Output: `android/app/build/outputs/apk/release/app-release.apk`, signed with the
+Output: `legacy/android/app/build/outputs/apk/release/app-release.apk`, signed with the
 keystore above.
 
 Rebuilds are NOT sha256-identical (zip metadata differs per build); to verify a
@@ -146,12 +146,12 @@ variables, so no secret is ever written into the tracked tree:
 
 Verify the signer and run the on-device smoke pass:
 
-    android/spike/tools/jdk17/bin/java -jar \
-      android/spike/android-sdk/build-tools/34.0.0/lib/apksigner.jar \
-      verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+    legacy/android/spike/tools/jdk17/bin/java -jar \
+      legacy/android/spike/android-sdk/build-tools/34.0.0/lib/apksigner.jar \
+      verify --print-certs legacy/android/app/build/outputs/apk/release/app-release.apk
 
-    DKBT_APK=android/app/build/outputs/apk/release/app-release.apk \
-      DKBT_CLEAN=1 bash android/device_smoke.sh
+    DKBT_APK=legacy/android/app/build/outputs/apk/release/app-release.apk \
+      DKBT_CLEAN=1 bash legacy/android/device_smoke.sh
 
 (`DKBT_CLEAN=1` removes an existing install first, so the pass starts from a
 fresh app.)

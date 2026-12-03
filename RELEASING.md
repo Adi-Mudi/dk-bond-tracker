@@ -18,7 +18,7 @@ build or sign a release APK by hand.
    the store and the key.
 
 2. Back the keystore up offline (second secure place). Losing the key is as
-   fatal as leaking it — see `android/SIGNING.md` for the leak response.
+   fatal as leaking it — see `legacy/android/SIGNING.md` for the leak response.
 
 3. Set the GitHub secrets (Settings → Secrets and variables → Actions):
 
@@ -40,10 +40,10 @@ no tracked signing material, the workflow trigger, and caveat wording).
 
 1. Bump the version in all four places:
 
-   - `android/app/build.gradle` — `versionCode` (increment) + `versionName`
+   - `legacy/android/app/build.gradle` — `versionCode` (increment) + `versionName`
    - `pyproject.toml` — `version`
-   - `src/version.py` — `APP_VERSION`
-   - `android/README.md`
+   - `legacy/src/version.py` — `APP_VERSION`
+   - `legacy/android/README.md`
 
 2. Update the release note (sections: signing model, migration flow when it
    applies to this release's users, New / Changed with issue links, Full
@@ -81,7 +81,7 @@ no tracked signing material, the workflow trigger, and caveat wording).
 
 ## Renaming rule
 
-The APK filename is set in `android/app/build.gradle`
+The APK filename is set in `legacy/android/app/build.gradle`
 (`outputFileName = "DK-Bond-Tracker-${variant.versionName}.apk"`) — it follows
 the version automatically. The release title is always
 `DK Bond Tracker vX.Y.Z`; the tag is always `vX.Y.Z-release`.
@@ -90,4 +90,4 @@ the version automatically. The release title is always
 
 Users cannot update in place — they must uninstall (losing local data unless
 they exported a backup) and install fresh. Treat both as permanent; see
-`android/SIGNING.md` for the full key-leak response.
+`legacy/android/SIGNING.md` for the full key-leak response.

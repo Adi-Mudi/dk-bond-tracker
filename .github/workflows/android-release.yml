@@ -37,7 +37,7 @@ jobs:
           echo "DKBT_RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/dkbt-release.jks" >> "$GITHUB_ENV"
 
       - name: Build release APK
-        working-directory: android
+        working-directory: legacy/android
         env:
           DKBT_RELEASE_STORE_PASSWORD: ${{ secrets.DKBT_RELEASE_PASSWORD }}
           DKBT_RELEASE_KEY_PASSWORD: ${{ secrets.DKBT_RELEASE_PASSWORD }}
@@ -57,7 +57,7 @@ jobs:
         env:
           DKBT_RELEASE_FINGERPRINT: ${{ secrets.DKBT_RELEASE_FINGERPRINT }}
         run: |
-          APK="$(ls android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk | head -n 1)"
+          APK="$(ls legacy/android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk | head -n 1)"
           echo "signature-checking $APK"
           sh scripts/check-release-signature.sh "$APK"
 
@@ -65,5 +65,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dk-bond-tracker-release-apk
-          path: android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk
+          path: legacy/android/app/build/outputs/apk/release/DK-Bond-Tracker-*.apk
           if-no-files-found: error
