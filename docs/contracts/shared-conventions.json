@@ -23,7 +23,8 @@
    "properties": {
     "amountMinor": {
      "type": "integer",
-     "description": "Whole number — amount in minor units (paise for INR). Never a float."
+     "description": "Whole number — amount in minor units (paise for INR). Never a float.",
+     "minimum": 0
     },
     "currency": {
      "type": "string",
@@ -90,18 +91,19 @@
   "ListingStatus": {
    "type": "string",
    "enum": [
-    "ongoing",
-    "maturing",
-    "matured",
-    "invalid"
-   ]
+    "listed",
+    "unlisted",
+    "unknown"
+   ],
+   "description": "DM/ER listing_status (db CHECK)."
   },
   "WatchState": {
    "type": "string",
    "enum": [
-    "watching",
-    "held"
-   ]
+    "holding",
+    "watching"
+   ],
+   "description": "DM watch_state (db CHECK): holding = held position, watching = watchlist."
   },
   "GoalStatus": {
    "type": "string",
@@ -114,11 +116,11 @@
   "AlertSeverity": {
    "type": "string",
    "enum": [
-    "danger",
-    "ratingMismatch",
-    "reminder"
+    "Danger",
+    "Mismatch",
+    "Reminder"
    ],
-   "description": "Display order: danger > ratingMismatch > reminder (AL-L2)."
+   "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2)."
   },
   "RatingAgency": {
    "type": "string",
@@ -189,6 +191,38 @@
      "description": "Field-level validation errors when applicable."
     }
    }
+  },
+  "BondStatus": {
+   "type": "string",
+   "enum": [
+    "Danger",
+    "Maturing",
+    "On-going",
+    "Matured",
+    "Delayed",
+    "Settled"
+   ],
+   "description": "DM Bond.status (status engine output; exact DM strings)."
+  },
+  "PayoutCycle": {
+   "type": "string",
+   "enum": [
+    "monthly",
+    "quarterly",
+    "annual"
+   ],
+   "description": "DM payout_cycle (db CHECK)."
+  },
+  "IssuerType": {
+   "type": "string",
+   "enum": [
+    "corporate_bond",
+    "ncd",
+    "sdi",
+    "government",
+    "fd"
+   ],
+   "description": "DM issuer_type (db CHECK)."
   }
  }
 }

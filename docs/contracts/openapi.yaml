@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.1.0
+  version: 0.1.1
   description: |
     Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over
     loopback HTTP. Contract-first — written before the JSON API wave implements it.
@@ -12,6 +12,10 @@ info:
       next increment (one page at a time, FEAT tags updated as operations land).
     - Shared types live in shared-conventions.json + schemas/* ($ref, never copied).
     - Error shape = shared-conventions Problem (single shape, no internals).
+    - Transport assumption: loopback HTTP (SEC-18). DEPENDENCY: IF-P1 /
+      IF-SW-003 bridge decision (HTTP loopback vs platform-channel) — if a
+      non-HTTP bridge is chosen, Layer 1 transport + security scheme are
+      revisited and this spec's server/security sections re-open (IR.7).
 servers:
   - url: http://127.0.0.1:5000
     description: Loopback only (SEC-18 one-source; nonce per SEC-15 session policy)
@@ -82,6 +86,7 @@ paths:
       operationId: createBond
       summary: Add a bond to the watchlist (ISIN + identity fields)
       tags: [watchlist]
+      x-feature-ids: [FEAT-009, FEAT-011, FEAT-012, FEAT-014]
       requestBody:
         required: true
         content:
@@ -98,7 +103,9 @@ paths:
                 rating:
                   type: ["string", "null"]
                 agency:
-                  $ref: "./shared-conventions.json#/$defs/RatingAgency"
+                  oneOf:
+                    - $ref: "./shared-conventions.json#/$defs/RatingAgency"
+                    - type: "null"
                 sourceNote:
                   type: ["string", "null"]
       responses:
@@ -230,7 +237,7 @@ paths:
                   $ref: "./schemas/goal.json"
     post:
       operationId: createGoal
-      summary: Create goal (target derives from monthly x months — GL-15)
+      summary: Create goal — client sends dates; server derives totalMonths (GL-14) and targetAmount (GL-15, read-only)
       tags: [goals]
       requestBody:
         required: true
@@ -239,13 +246,15 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [name, monthlyAmount, targetEndDate]
+              required: [name, monthlyAmount, startDate, endDate]
               properties:
                 name:
                   $ref: "./shared-conventions.json#/$defs/TextLimited"
                 monthlyAmount:
                   $ref: "./shared-conventions.json#/$defs/Money"
-                targetEndDate:
+                startDate:
+                  $ref: "./shared-conventions.json#/$defs/DateUtc"
+                endDate:
                   $ref: "./shared-conventions.json#/$defs/DateUtc"
       responses:
         "201":
@@ -283,6 +292,7 @@ paths:
       operationId: searchEntities
       summary: Multi-entity search; exact 12-digit ISIN enables direct fetch (SE-N1/N3)
       tags: [search]
+      x-feature-ids: [FEAT-198, FEAT-200, FEAT-202]
       parameters:
         - name: q
           in: query
@@ -299,6 +309,14 @@ paths:
                 type: object
                 additionalProperties: true
                 x-skeleton: true
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "502":
+          description: Direct-fetch leg failed — results shown without fetched facts, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/problem.json"
   /prefs:
     get:
       operationId: getPrefs
@@ -368,7 +386,9 @@ paths:
                   lastFetched:
                     $ref: "./shared-conventions.json#/$defs/DateTimeUtc"
                   error:
-                    $ref: "./schemas/problem.json"
+                    oneOf:
+                      - $ref: "./schemas/problem.json"
+                      - type: "null"
         "429":
           $ref: "#/components/responses/RateLimited"
 components:

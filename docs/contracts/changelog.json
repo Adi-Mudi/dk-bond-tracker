@@ -9,6 +9,13 @@
    "author": "PM",
    "change": "Contract foundation opened after Stage-0 freeze (stage_selection.json FZ-3 signed by Developer 2026-12-03): shared-conventions.json (JSON Schema 2020-12), schemas/{bond,payment,goal,alert,problem}.json, openapi.yaml skeleton v0.1 (OAS 3.1, future JSON API per D2, FEAT-tagged representative operations).",
    "breaking": false
+  },
+  {
+   "version": "0.1.1",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-CONTRACT-AUDIT R1 fixes (F-CON-01..07): schema $ref stray-quote/trailing-# bug fixed (25 refs); ListingStatus->listed|unlisted|unknown, WatchState->holding|watching, +BondStatus/PayoutCycle/IssuerType enums, AlertSeverity->DM values, Money minimum 0; bond/payment/goal/alert schemas aligned to DM required attrs (bond name/amount/status/creditDay/listingStatus/createdAt + payoutCycle enum; payment paid/tdsApplied exact DM; goal startDate/endDate/totalMonths required + readOnly derived; alert message Text(300)); openapi: IF-P1 dependency note, createBond agency nullable, createGoal date-derivation body, search 429/502 + x-feature-ids, sync error nullable; INDEX/draft/stage_selection staleness cleaned. F-CON-08 = skeleton-expected, per-page fill next.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9)."

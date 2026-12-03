@@ -94,7 +94,7 @@
 <div class="wrap">
 
 <header>
-  <div><span class="pill">DRAFT</span><span class="pill">v0.4</span><span class="pill">2026-12-03</span></div>
+  <div><span class="pill">DRAFT</span><span class="pill">v0.5</span><span class="pill">2026-12-03</span></div>
   <h1>Contract Design — How our contracts will work</h1>
   <div class="sub">DK Bond Tracker · built on industrial standards · replaces the custom L1–L4 plan · animated flow · recommendation only · draft for developer review</div>
 </header>
@@ -184,7 +184,7 @@
 
 <section>
   <h2>4. Layer → contract type (what we use where)</h2>
-  <p>Proposed mapping — each boundary gets the contract type that matches what actually crosses it. <b>Pending Stage-0 freeze</b> (see <code>stage_selection.json</code>) and Developer sign-off before it becomes the approved mapping. This page is the visual explainer; the decision record lives in <code>stage_selection.json</code>.</p>
+  <p>Approved mapping — each boundary gets the contract type that matches what actually crosses it. <b>Stage-0 is frozen</b> (signed by Developer 2026-12-03, see <code>stage_selection.json</code>); this page is the visual explainer; the decision record lives in <code>stage_selection.json</code>.</p>
   <table>
     <tr><th>Layer</th><th>Boundary</th><th>Contract type we use</th><th>Why it fits</th><th>Rejected</th></tr>
     <tr>
@@ -234,7 +234,7 @@
     <tr><td><code>openapi.yaml</code></td><td>OpenAPI 3.1</td><td>All HTTP operations (41 routes → future JSON API), tagged per feature, error model, security (loopback nonce)</td></tr>
     <tr><td><code>schemas/*.json</code></td><td>JSON Schema 2020-12</td><td>One file per domain type (Bond, Payment, Goal, Alert, Prefs…) — $ref'd, never copied</td></tr>
     <tr><td><code>fixtures/</code></td><td>saved samples</td><td>External provider payloads for offline contract tests (links to legacy/tests/bond_master/fixtures)</td></tr>
-    <tr><td><code>CHANGELOG.md</code></td><td>change control</td><td>Contract version history — breaking change = version bump + re-open tests (NFR.9 / IR.7 pattern)</td></tr>
+    <tr><td><code>changelog.json</code></td><td>change control</td><td>Contract version history — breaking change = version bump + re-open tests (NFR.9 / IR.7 pattern)</td></tr>
   </table>
   <p style="font-size:13px;color:var(--muted)">Feature-level folders are replaced by OpenAPI <code>tags: [FEAT-012]</code> + the FCM API column — same traceability, one file, standard tooling.</p>
 </section>

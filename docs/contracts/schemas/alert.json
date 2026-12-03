@@ -2,41 +2,29 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/alert.json",
  "title": "Alert",
- "description": "An in-app alert / notification (notifications table). Source of truth: Domain Model Alert + ER.",
+ "description": "An in-app alert / notification (notifications table). Aligned to DM Alert: single message Text(300), severity enum exact DM values.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "id",
+  "createdAt",
   "severity",
-  "title",
-  "timestamp",
+  "message",
   "read"
  ],
  "properties": {
   "id": {
    "type": "string"
   },
+  "createdAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+  },
   "severity": {
-   "$ref": "'../shared-conventions.json#/$defs/AlertSeverity#"
+   "$ref": "../shared-conventions.json#/$defs/AlertSeverity"
   },
-  "title": {
-   "$ref": "'../shared-conventions.json#/$defs/TextLimited#"
-  },
-  "body": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 1000
-  },
-  "bondId": {
-   "type": [
-    "string",
-    "null"
-   ]
-  },
-  "timestamp": {
-   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
+  "message": {
+   "type": "string",
+   "maxLength": 300
   },
   "read": {
    "type": "boolean"

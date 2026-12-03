@@ -2,14 +2,20 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/bond.json",
  "title": "Bond",
- "description": "A watchlist or held bond position (bonds table). Source of truth: Domain Model entity Bond + ER.",
+ "description": "A watchlist or held bond position (bonds table). Aligned to Domain Model entity Bond attributes (required per DM).",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "id",
   "isin",
   "company",
-  "watchState"
+  "name",
+  "amount",
+  "watchState",
+  "status",
+  "creditDay",
+  "listingStatus",
+  "createdAt"
  ],
  "properties": {
   "id": {
@@ -17,74 +23,155 @@
    "description": "Opaque bond id (never a raw DB rowid)."
   },
   "isin": {
-   "$ref": "'../shared-conventions.json#/$defs/Isin#"
+   "$ref": "../shared-conventions.json#/$defs/Isin"
   },
   "company": {
-   "$ref": "'../shared-conventions.json#/$defs/TextLimited#"
+   "type": "string",
+   "maxLength": 120
   },
-  "rating": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 20
+  "name": {
+   "type": "string",
+   "maxLength": 120
   },
-  "agency": {
-   "$ref": "'../shared-conventions.json#/$defs/RatingAgency#"
+  "amount": {
+   "$ref": "../shared-conventions.json#/$defs/Money"
   },
-  "issuerType": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 100
+  "watchState": {
+   "$ref": "../shared-conventions.json#/$defs/WatchState"
   },
-  "couponRatePercent": {
-   "type": [
-    "number",
-    "null"
-   ],
-   "minimum": 0,
-   "maximum": 100,
-   "description": "Annual coupon in percent — a rate, not Money."
+  "status": {
+   "$ref": "../shared-conventions.json#/$defs/BondStatus"
   },
-  "maturityDate": {
+  "creditDay": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 31
+  },
+  "listingStatus": {
+   "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+  },
+  "createdAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+  },
+  "startDate": {
    "oneOf": [
     {
-     "$ref": "'../shared-conventions.json#/$defs/DateUtc#"
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
     },
     {
      "type": "null"
     }
    ]
   },
-  "creditDay": {
+  "endDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "tenureMonths": {
    "type": [
     "integer",
     "null"
    ],
-   "minimum": 1,
-   "maximum": 31
+   "minimum": 1
   },
-  "payoutFrequency": {
+  "maturity": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "maturityDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "faceValue": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "rating": {
    "type": [
     "string",
     "null"
    ],
-   "maxLength": 40
+   "maxLength": 10
   },
-  "listingStatus": {
-   "$ref": "'../shared-conventions.json#/$defs/ListingStatus#"
+  "agency": {
+   "$ref": "../shared-conventions.json#/$defs/RatingAgency"
   },
-  "watchState": {
-   "$ref": "'../shared-conventions.json#/$defs/WatchState#"
+  "couponPct": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100,
+   "description": "Annual coupon percent — a rate, not Money."
+  },
+  "expectedYieldPct": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100
+  },
+  "payoutCycle": {
+   "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+  },
+  "issuerType": {
+   "$ref": "../shared-conventions.json#/$defs/IssuerType"
+  },
+  "secured": {
+   "type": [
+    "boolean",
+    "null"
+   ]
+  },
+  "broker": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60
+  },
+  "purchaseDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "goalId": {
    "type": [
     "string",
     "null"
    ],
-   "description": "Optional goal link (bonds.goal_id)."
+   "description": "Nullable FK -> Goal (bonds.goal_id)."
   },
   "sourceNote": {
    "type": [
@@ -92,12 +179,6 @@
     "null"
    ],
    "maxLength": 200
-  },
-  "createdAt": {
-   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
-  },
-  "updatedAt": {
-   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
   }
  }
 }
