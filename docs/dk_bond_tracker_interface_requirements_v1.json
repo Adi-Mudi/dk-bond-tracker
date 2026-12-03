@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-interface-requirements-v1",
  "kind": "interface_requirements",
  "title": "DK Bond Tracker — Interface Requirements",
- "version": "1.0.1",
+ "version": "1.0.2",
  "status": "draft",
  "project": "DK Bond Tracker",
  "date": "2026-12-02",
@@ -43,9 +43,11 @@
    }
   },
   "2_method": {
-   "record_fields_29148": "name | purpose | source/destination | valid range/accuracy | units | timing | relationships | data formats | command formats | data items — plus project fields: home (owning doc), owner, status, verification, legacy_artifact flag",
+   "record_fields_29148": "name | purpose | source/destination | valid range/accuracy | units | timing | relationships | data formats | command formats | data items — plus project fields: home (owning doc), owner, status, verification, legacy_artifact flag | PLUS project fields added per IR-check: statement (IR2.1 one-sentence protocol+data+direction), criticality (IR1.6: must-work | nice-to-have — drives retry/alert depth), boundary (IR2.5: internal | external), data_classification (IR2.3: per Security Plan section 1 — confidential/internal/public), failure_expectation (IR2.2: what holds when the peer is down — NO mechanics, those stay in design/code)",
    "one_source_rule": "Numbers live in the NFR doc; security controls in the Security Plan; designs in frontend/confirmed/; entity semantics in the Domain Model. IF records point — they never restate (same discipline as NFR.5).",
-   "ids": "IF-<class>-NNN — UI (user), SW (internal software), EXT (external software), COMM (communications), HW (hardware)."
+   "ids": "IF-<class>-NNN — UI (user), SW (internal software), EXT (external software), COMM (communications), HW (hardware).",
+   "criticality_rule": "criticality = must-work (feature blocked if boundary down) or nice-to-have (degrades gracefully). must-work gets deepest retry/alert attention; nice-to-have fails soft with a user-visible degraded message.",
+   "failure_rule": "failure_expectation states the guarantee only (no data loss / no duplicate / degraded message). Timeout, retry, cooldown MECHANICS live in code + Security Plan SEC-20 — never here (IR1.7)."
   },
   "3_existing_coverage": {
    "note": "Interface content already existed in pieces; this file is the boundary inventory that binds them (area-level pointers, not copies).",
@@ -105,7 +107,12 @@
     "owner": "W",
     "status": "draft",
     "verification": "design review vs app_frame + widget tests (blocked pending Flutter code)",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "Local render of app chrome+nav to the user; no network; direction app->user.",
+    "criticality": "must-work",
+    "boundary": "internal",
+    "data_classification": "none (layout only)",
+    "failure_expectation": "content area renders empty-state; shell never crashes"
    },
    {
     "id": "IF-UI-002",
@@ -124,7 +131,12 @@
     "owner": "W",
     "status": "draft",
     "verification": "L2 validation tests + L3 device pass",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "Form fields -> view route POST -> validators; direction user->app; payload = typed field values.",
+    "criticality": "must-work",
+    "boundary": "internal",
+    "data_classification": "confidential (amounts, ISINs entered)",
+    "failure_expectation": "validation error shown; no partial write committed"
    },
    {
     "id": "IF-UI-003",
@@ -143,7 +155,12 @@
     "owner": "W",
     "status": "draft",
     "verification": "L3 device pass with seeded events",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "Local alert rows -> Alerts page/header bell GET; direction app->user; payload = severity+message+timestamp.",
+    "criticality": "nice-to-have",
+    "boundary": "internal",
+    "data_classification": "internal (alert text)",
+    "failure_expectation": "missed cycle appears at next refresh from local table; no alert loss"
    },
    {
     "id": "IF-UI-004",
@@ -162,7 +179,12 @@
     "owner": "Developer",
     "status": "draft",
     "verification": "L3 device pass + Security Plan verification",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "User credential/biometric -> OS gate -> app entry; direction user<->app; payload = auth result + prefs.",
+    "criticality": "must-work",
+    "boundary": "internal",
+    "data_classification": "confidential (lock/mask state)",
+    "failure_expectation": "auth failure shows fallback message, never a silent bypass (SEC-02)"
    },
    {
     "id": "IF-SW-001",
@@ -180,8 +202,13 @@
     "home": "src/views/*.py (LIVE CODE - legacy-origin, current engine) + FCM API column",
     "owner": "W",
     "status": "draft",
-    "verification": "L2 endpoint tests (existing suite) + FCM API-column audit (IF-P3) ; legacy 4-route set flagged for SEC-P8 retirement",
-    "legacy_artifact": "4 of the 41 routes are legacy slated to retire per SEC-P8 (no-export ruling): /export.csv, /share, /share/generate, /print (src/views/exports.py) + src/export_csv.py, share.py, print.py, import_csv.py — still registered in src/app.py:172 until retirement"
+    "verification": "L2 endpoint tests (existing suite) + FCM API-column audit (IF-P3); contract tests deferred TP-P5",
+    "legacy_artifact": "4 of the 41 routes are legacy slated to retire per SEC-P8 (no-export ruling): /export.csv, /share, /share/generate, /print (src/views/exports.py) + src/export_csv.py, share.py, print.py, import_csv.py — still registered in src/app.py:172 until retirement",
+    "statement": "Client HTTP request -> 127.0.0.1 Flask route (41 routes/11 bp); direction client->engine; payload = route params + form fields.",
+    "criticality": "must-work",
+    "boundary": "internal",
+    "data_classification": "confidential (session/form data)",
+    "failure_expectation": "handler error -> unexpected-error render (app.py); no half-committed state"
    },
    {
     "id": "IF-SW-002",
@@ -191,7 +218,7 @@
     "source_or_destination": "src/db.py repository layer <-> data/bonds.db (application SQLite)",
     "valid_range_accuracy": "6 app tables; CHECK/UNIQUE per src/db.py (credit_day, listing_status, watch_state, isin UNIQUE, (bond_id,month) UNIQUE, key UNIQUE); NOTE: store/dk-bond-tracker_store.db (27 tables, 0 rows) is the PM documentation store — NOT this interface",
     "units": "per-column types (DM type_list)",
-    "timing": "synchronous calls; single-writer + WAL (NFR-CAP-002)",
+    "timing": "synchronous calls; single-writer model per NFR-CAP-002 (mechanics in code)",
     "relationships": "DM master ER (dk_bond_tracker_erd_v1.puml, all 6 tables) is the picture; FCM DB column maps features -> these 6 tables; NOT the doc-store projection",
     "data_formats": "SQLite3 schema DDL (src/db.py — application schema; distinct from the db-store doc-store schema)",
     "command_formats": "parameterized queries only — no SQL string interpolation (SEC.6/SEC-05)",
@@ -200,7 +227,12 @@
     "owner": "PM",
     "status": "draft",
     "verification": "L2 constraint tests + DM.23 Database Schema Lock gate (6-table ER parity)",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "Repository layer -> SQLite3 (6 tables); direction engine<->disk; payload = parameterized row CRUD.",
+    "criticality": "must-work",
+    "boundary": "internal",
+    "data_classification": "confidential (all financial rows)",
+    "failure_expectation": "failed write rolls back; committed rows never lost (NFR-REL-001)"
    },
    {
     "id": "IF-SW-003",
@@ -219,7 +251,12 @@
     "owner": "Developer",
     "status": "open",
     "verification": "cannot verify until decided",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "Flutter UI -> Python engine transport TBD; direction UI<->engine; payload = TBD (IF-P1).",
+    "criticality": "must-work",
+    "boundary": "internal",
+    "data_classification": "confidential (carries app data)",
+    "failure_expectation": "TBD with mechanism (IF-P1) — must preserve no-data-loss guarantee of IF-SW-002"
    },
    {
     "id": "IF-EXT-001",
@@ -229,7 +266,7 @@
     "source_or_destination": "app -> NSDL/CDSL/CARE/CRISIL/ICRA/Acuite/India Ratings/BSE/NSE + RBI/SEBI RSS feeds (verified endpoints in src/bond_master/ incl. rss.py)",
     "valid_range_accuracy": "ISIN-scoped queries; payload bounds + schema validation (SEC-05)",
     "units": "JSON responses normalized to bond_master schema",
-    "timing": "explicit timeouts + capped backoff (SEC-20); 429 cooldown (SEC-18 rate groups)",
+    "timing": "explicit timeouts + capped backoff (SEC-20); rate groups per SEC-18 (mechanics in code)",
     "relationships": "Read-only external (DM BondMaster boundary=external); feeds FCM features citing bond_master ; inherits SEC-20 timeout/payload/retry/validation",
     "data_formats": "mixed: JSON (nsdl, nse_wdm, rating agencies) + XML/HTML (rss.py) + Excel/bz2 (bse_bulk.py) + HTML (cdsl.py) — normalized to bond_master schema",
     "command_formats": "GET per module endpoints (nsdl.py SEARCH_PATH, bse_bulk, nse_wdm REPORTS_API, rss.py RBI/SEBI feeds, ...)",
@@ -238,7 +275,12 @@
     "owner": "W",
     "status": "draft",
     "verification": "L2 mocked payload tests (saved fixtures, no live site per Test Plan TPL.5) + SEC-05 code inspection",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "ISIN-scoped GET outbound to NSDL/CDSL/agencies/exchanges+RSS; direction app->provider; payload in = JSON/XML/HTML/Excel facts, out = ISIN query.",
+    "criticality": "nice-to-have",
+    "boundary": "external",
+    "data_classification": "confidential query out (held ISINs), public facts in",
+    "failure_expectation": "provider down/429 -> keep cached bond_master, serve stale data, no data loss (SEC-20)"
    },
    {
     "id": "IF-EXT-002",
@@ -256,8 +298,13 @@
     "home": "Security Plan SEC-15/P7 + DM Google Drive Backup + gmail_oauth.py",
     "owner": "Developer",
     "status": "draft",
-    "verification": "SEC-P7 must close before this interface can ship; L2 restore tests",
-    "legacy_artifact": "no"
+    "verification": "SEC-P7 gate + L2 restore tests; fixture tests per TPL.5; contract tests TP-P5",
+    "legacy_artifact": "no",
+    "statement": "PKCE OAuth + Drive app-data PUT/GET; direction app<->Google; payload = backup blob / restore file (crypto per SEC-P7).",
+    "criticality": "nice-to-have",
+    "boundary": "external",
+    "data_classification": "confidential (backup payload)",
+    "failure_expectation": "Drive down -> backup fails with message, local data untouched; restore refuses partial (NFR-REL-002)"
    },
    {
     "id": "IF-EXT-003",
@@ -275,8 +322,13 @@
     "home": "src/updater.py + transport.py + Security Plan SEC-13 + DM App Release",
     "owner": "W",
     "status": "draft",
-    "verification": "L2 updater tests + SEC-13 signature check on release path",
-    "legacy_artifact": "no"
+    "verification": "L2 updater tests + saved release-JSON fixture (TPL.5); contract tests TP-P5",
+    "legacy_artifact": "no",
+    "statement": "GET GitHub Releases JSON outbound; direction app->release channel; payload in = tag+asset URLs, out = version probe.",
+    "criticality": "nice-to-have",
+    "boundary": "external",
+    "data_classification": "public (release metadata)",
+    "failure_expectation": "GitHub unreachable -> skip this cycle, try next cadence window; no crash (SEC-20)"
    },
    {
     "id": "IF-EXT-004",
@@ -294,8 +346,13 @@
     "home": "src/views/feedback.py + gmail_auth.py + mailer.py + SEC-11/15",
     "owner": "W",
     "status": "draft",
-    "verification": "L2 route tests + token-storage inspection (SEC-11)",
-    "legacy_artifact": "no"
+    "verification": "L2 route tests + Keystore inspection (SEC-11); fixture tests TPL.5; contract tests TP-P5",
+    "legacy_artifact": "no",
+    "statement": "POST feedback / GET+POST Gmail OAuth routes; direction app<->Gmail/SMTP; payload = message text + OAuth codes.",
+    "criticality": "nice-to-have",
+    "boundary": "external",
+    "data_classification": "internal feedback text; confidential tokens",
+    "failure_expectation": "mail/OAuth down -> feedback held in outbox with retry path (views/feedback.py); no message loss"
    },
    {
     "id": "IF-COMM-001",
@@ -314,7 +371,12 @@
     "owner": "Developer",
     "status": "draft",
     "verification": "SEC-14 code/config inspection",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "All IF-EXT-* outbound over HTTPS/TLS1.2+; direction app->internet; payload = encrypted HTTP messages.",
+    "criticality": "must-work",
+    "boundary": "external",
+    "data_classification": "transport (carries crossing data)",
+    "failure_expectation": "TLS handshake failure -> call fails closed; never falls back to cleartext"
    },
    {
     "id": "IF-COMM-002",
@@ -333,7 +395,12 @@
     "owner": "W",
     "status": "draft",
     "verification": "SEC-18 code inspection + L2 binding test",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "Local client -> 127.0.0.1 bind with per-run nonce; direction loopback only; payload = local HTTP + nonce.",
+    "criticality": "must-work",
+    "boundary": "internal",
+    "data_classification": "internal (session nonce)",
+    "failure_expectation": "nonce mismatch or non-loopback source -> request rejected"
    },
    {
     "id": "IF-HW-001",
@@ -344,7 +411,7 @@
     "valid_range_accuracy": "API 24+ (NFR-CMP-001 DRAFT); Keystore keys non-exportable; FLAG_SECURE on sensitive screens",
     "units": "key material (never exported), biometric result",
     "timing": "at lock/unlock and screen backgrounding",
-    "relationships": "SEC-11 tokens; SEC-12 snapshots; Q8 install/pm-clear lifecycle",
+    "relationships": "SEC-11 tokens; SEC-12 snapshots; app state-reset lifecycle per AGENTS Q8",
     "data_formats": "Android Keystore / EncryptedSharedPreferences APIs",
     "command_formats": "biometric prompt; pm clear (test only); adb install -r (update)",
     "data_items": "lock state, tokens, auth results",
@@ -352,7 +419,60 @@
     "owner": "W",
     "status": "draft",
     "verification": "L3 device pass + SEC-11/12 inspection",
-    "legacy_artifact": "no"
+    "legacy_artifact": "no",
+    "statement": "App <-> Android OS APIs (Keystore, biometric, FLAG_SECURE, package lifecycle); direction app<->OS; payload = key ops + auth results.",
+    "criticality": "must-work",
+    "boundary": "external",
+    "data_classification": "confidential (keys, tokens, lock state)",
+    "failure_expectation": "Keystore/biometric unavailable -> device-credential fallback, never silent unlock"
+   },
+   {
+    "id": "IF-ASYNC-001",
+    "name": "Local async jobs & inbound OAuth callback",
+    "kind": "software-internal",
+    "purpose": "Background/deferred work inside the app: feedback outbox retry queue, daily alert sweep -> notifications, auto-refresh worker, and the inbound Google OAuth callback. External webhooks/queues are NOT USED (local-first).",
+    "source_or_destination": "internal jobs + one inbound callback from Google (/auth/google/callback)",
+    "valid_range_accuracy": "outbox retry until sent; sweep daily; callback single-use state",
+    "units": "events/messages, timestamps",
+    "timing": "sweep on schedule; outbox on failure; callback on redirect",
+    "relationships": "Feeds IF-UI-003 (notifications) and IF-EXT-004 (feedback delivery); no cross-service queues (ADR-003 is Service-Repo, not async infra)",
+    "data_formats": "local queue tables/flags + HTTP302 callback",
+    "command_formats": "scheduled sweep (app.py), outbox retry (feedback.py), GET callback",
+    "data_items": "sweep date, alert rows, outbox message state, OAuth state/verifier",
+    "home": "src/app.py:124-150 sweep, src/views/feedback.py outbox, src/views/gmail_auth.py callback",
+    "owner": "W",
+    "status": "draft",
+    "verification": "L2 sweep/outbox tests + L3 OAuth connect pass",
+    "legacy_artifact": "no",
+    "statement": "Local jobs run in-process; direction internal (+1 inbound Google redirect); payload = alert rows / feedback messages / OAuth code.",
+    "criticality": "nice-to-have",
+    "boundary": "internal (callback leg external)",
+    "data_classification": "internal (feedback) / confidential (OAuth code)",
+    "failure_expectation": "sweep skipped -> runs next cycle, no alert loss (local table); callback invalid -> rejected, no session created"
+   },
+   {
+    "id": "IF-IMP-001",
+    "name": "File & data imports",
+    "kind": "external-software",
+    "purpose": "Data entering the app as files or collection jobs: legacy CSV backup import (5MB), Drive restore payload, and scheduled bond_master collection jobs. No user uploads in the new UI (no-export ruling).",
+    "source_or_destination": "file/collection -> engine -> SQLite",
+    "valid_range_accuracy": "CSV <=5MB legacy cap; Drive payload pending SEC-P7; collection volume bounded by NFR-CAP-001",
+    "units": "bytes/rows",
+    "timing": "on user action (legacy) or scheduled (collection)",
+    "relationships": "import_csv legacy tied to IF-P5/SEC-P8; restore tied to IF-EXT-002; collection feeds IF-EXT-001",
+    "data_formats": "CSV text; Drive file bytes; provider payloads",
+    "command_formats": "import route (legacy /settings/import); restore flow; collection worker",
+    "data_items": "backup rows; bond_master fact rows",
+    "home": "src/import_csv.py (legacy IF-P5) + SEC-P7 + NFR-CAP-001 + src/bond_master/",
+    "owner": "W",
+    "status": "draft",
+    "verification": "L2 import/restore tests with saved fixtures (TPL.5); volume pass at NFR-CAP-001 bounds",
+    "legacy_artifact": "import_csv leg legacy pending SEC-P8/IF-P5",
+    "statement": "Bytes/rows in -> validated parse -> SQLite; direction inbound; payload = CSV/backup/provider facts.",
+    "criticality": "nice-to-have",
+    "boundary": "external (source) -> internal (store)",
+    "data_classification": "confidential (backup rows) / public (provider facts)",
+    "failure_expectation": "parse failure -> reject whole file with message, no partial import; collection failure -> keep existing cache (IF-EXT-001 failure rule)"
    }
   ],
   "5_open_items": [
@@ -415,15 +535,19 @@
   },
   {
    "id": "IR.7",
-   "rule": "Changing an interface (route added/changed, endpoint retired, bridge decided) bumps this document's version, re-opens downstream checks (FCM row, NFR proving test, Test Plan entry), and re-approves — silent interface edits are drift."
+   "rule": "Changing an interface (route added/changed, endpoint retired, bridge decided) bumps this document's version, re-opens downstream checks (FCM row, NFR proving test, Test Plan entry), and re-approves. UPSTREAM triggers count too: a provider deprecation or breaking API change re-opens the requirement, its fixtures, and its tests. Removal of a boundary requires an explicit deprecation window recorded here — never a silent removal. Silent interface edits are drift."
   },
   {
    "id": "IR.8",
-   "rule": "Feature specs (GitHub issues) may cite IF-* IDs the same way they cite NFR-* IDs (NFR.13 pattern) — without restating the interface contract."
+   "rule": "Feature specs (GitHub issue bodies) MUST cite the applicable IF-* IDs — internal endpoint lines (FCM API column) AND external systems the feature touches — per Issues & Gate body Links + readiness gate. Citing never restates the interface contract (NFR.13 pattern)."
   },
   {
    "id": "IR.9",
    "rule": "This document has an approval record: approver, approval date, version-at-approval (null until signed). Any version bump re-approves."
+  },
+  {
+   "id": "IR.10",
+   "rule": "New interface = registry row FIRST, then contract/design, then code — no silent integrations. An external call that exists in code without an IF-* row is a defect (IR1.6/IR3.4). Criticality is recorded with the row at creation, not later."
   }
  ],
  "approval_record": {
@@ -436,6 +560,6 @@
  "status_of_enforcement": {
   "human_loop": "active (IF inventory at feature review; IR.7 change bumps)",
   "ci_enforcement": "none yet — boundary checks are review-time inspections",
-  "first_review": "AGY-IF-AUDIT R1 DISAGREE (F-IF-01..05) fixed; R2 COVERS at 9b78bdf1"
+  "first_review": "AGY-IF-AUDIT R1 fixed (R2 COVERS b05a65f3); AGY-IR-CHECK R1 GAPS (F-IRC-01..06) fixed in v1.0.2, F-IRC-07 deferred to IF-P1/P2/TP-P5; IR R2 pending"
  }
 }
