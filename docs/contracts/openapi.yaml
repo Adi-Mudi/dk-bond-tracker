@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.2.1
+  version: 0.2.2
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -18,6 +18,9 @@ info:
     GL-24 savedAmount auto-tracked, never client-entered); payout schedule endpoint deferred to portfolio per-page
     finalisation (FEAT-141); Google Drive backup/restore deferred behind SEC-P7 encryption-spec hold (FEAT-163/IF-EXT-002);
     feedback 202 carries no body (outbox semantics live in code).
+
+    - API style decisions (REST, cursor pagination, LoopbackNonce auth, no-store GETs, SLA) live in api_style_selection.json
+    (1.11 output line) — this document is written FROM those decisions.
 
     - Shared types live in shared-conventions.json + schemas/* ($ref, never copied).
 
@@ -98,15 +101,39 @@ paths:
           enum:
           - watching
           - holding
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ./shared-conventions.json#/$defs/Cursor
+        description: Opaque cursor from previous page nextCursor (1.5).
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+        description: Page size (default 100).
       responses:
         '200':
-          description: Bond list
+          description: Page of bonds
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: ./schemas/bond.json
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ./schemas/bond.json
+                  nextCursor:
+                    $ref: ./shared-conventions.json#/$defs/Cursor
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -708,13 +735,22 @@ paths:
       - portfolio
       responses:
         '200':
-          description: Payments list
+          description: Page of payments
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: ./schemas/payment.json
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ./schemas/payment.json
+                  nextCursor:
+                    $ref: ./shared-conventions.json#/$defs/Cursor
         '404':
           description: Resource not found
           content:
@@ -727,6 +763,22 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ./shared-conventions.json#/$defs/Cursor
+        description: Opaque cursor from previous page nextCursor (1.5).
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+        description: Page size (default 100).
     post:
       operationId: createPayment
       summary: Log a payout — one row per (bond, month); double-tap posts exactly one (FEAT-118)
@@ -844,19 +896,44 @@ paths:
       - goals
       responses:
         '200':
-          description: Goals list
+          description: Page of goals
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: ./schemas/goal.json
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ./schemas/goal.json
+                  nextCursor:
+                    $ref: ./shared-conventions.json#/$defs/Cursor
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ./shared-conventions.json#/$defs/Cursor
+        description: Opaque cursor from previous page nextCursor (1.5).
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+        description: Page size (default 100).
     post:
       operationId: createGoal
       summary: Create goal — client sends dates; server derives totalMonths (GL-14) and targetAmount (GL-15, read-only)
@@ -1008,19 +1085,44 @@ paths:
       - alerts
       responses:
         '200':
-          description: Alerts list
+          description: Page of alerts
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: ./schemas/alert.json
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ./schemas/alert.json
+                  nextCursor:
+                    $ref: ./shared-conventions.json#/$defs/Cursor
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ./shared-conventions.json#/$defs/Cursor
+        description: Opaque cursor from previous page nextCursor (1.5).
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
+        description: Page size (default 100; alert feed MAX 200 per DM:31).
   /alerts/{alertId}:
     parameters:
     - name: alertId
@@ -1119,13 +1221,39 @@ paths:
         schema:
           type: string
           maxLength: 200
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ./shared-conventions.json#/$defs/Cursor
+        description: Opaque cursor from previous page nextCursor (1.5).
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        description: Result page size (default 50; max 100).
       responses:
         '200':
-          description: Search results
+          description: Page of search results (shape per search-result.json items)
           content:
             application/json:
               schema:
-                $ref: ./schemas/search-result.json
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: object
+                    additionalProperties: true
+                    x-skeleton: true
+                  nextCursor:
+                    $ref: ./shared-conventions.json#/$defs/Cursor
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:

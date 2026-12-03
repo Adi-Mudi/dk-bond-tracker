@@ -30,6 +30,13 @@
    "author": "PM",
    "change": "AGY-CONTRACT-FULL-AUDIT fixes (F-FUL-01..04): removed obsolete POST /goals/{id}/checkin (E7 obsolete on locked Goals; GL-24 savedAmount auto-tracked, never client-entered) -> 42 ops; DELETE /bonds cites FEAT-036/037 (guarded 4-step removal, held never deleted) not FEAT-046; info.description honest (only grid x-skeleton; legacy checkin/payout schedule FEAT-141/Drive SEC-P7 deferred explicitly); nullable enums on bond + bond-master (payoutCycle/issuerType/listingStatus/agency/ratingAgency oneOf null); PATCH /prefs = partial user-settable fields only (server-managed fields excluded); payment 409 descriptions corrected (bond+month unique, not ISIN); +500 InternalProblem on 7 fetch ops. F-FUL-05 remains skeleton-expected (grid shape, feedback 202 body, Drive SEC-P7, payout schedule). AGY-CONTRACT-FULL-VERIFY-R2 COVERS; metadata nits fixed same day (info.version 0.2.1, INDEX 42/36, goals tag, delete 409 wording, +500 on search/sync). AGY-CONTRACT-FINAL-AUDIT COVERS (all 7 checks, 0 REAL gaps); F-FIN-02 nit fixed (createBond 409 = duplicate ISIN only).",
    "breaking": false
+  },
+  {
+   "version": "0.2.2",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-L1-STYLE-CHECK fixes (F-L1S-01..05): NEW api_style_selection.json (Level-1 record: 1.1 REST + SP1-SP7, 1.2 openapi.yaml, 1.3 loopback base + info.version (no /v1/ justified), 1.4 LoopbackNonce + scopes N/A, 1.5 cursor pagination, 1.6 Problem+correlationId, 1.7 single tier, 1.8 CORS none/loopback, 1.9 no-store GETs, 1.10 SLA line, 1.11 output line — provisional pending Developer sign); openapi.yaml conforms: cursor+limit params + {items,nextCursor} envelopes on 5 list ops (default 100, alerts max 200, DM:31/FEAT-044), Problem optional correlationId (SEC-09), info.version 0.2.2 + style-record pointer. 198/198 refs, 0 anchors, 42 ops, 13 schema docs PASS.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9)."

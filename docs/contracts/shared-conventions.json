@@ -10,7 +10,8 @@
   "money": "integer minor units + ISO 4217 currency — never floating point",
   "ids": "opaque prefixed strings; never database row internals",
   "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9)",
-  "error_shape": "one problem shape for the whole API (RFC 9457 style) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source)"
+  "error_shape": "one problem shape for the whole API (RFC 9457 style) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source)",
+  "pagination": "cursor + limit query params on list endpoints; default limit 100; alert feed max 200; response envelope {items, nextCursor}; cursor null = end"
  },
  "$defs": {
   "Money": {
@@ -189,6 +190,11 @@
       }
      },
      "description": "Field-level validation errors when applicable."
+    },
+    "correlationId": {
+     "type": "string",
+     "maxLength": 64,
+     "description": "Optional safe correlation id for support tracing (SEC-09: never internals, paths, SQL, ISINs or amounts)."
     }
    }
   },
@@ -223,6 +229,13 @@
     "fd"
    ],
    "description": "DM issuer_type (db CHECK)."
+  },
+  "Cursor": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Opaque pagination cursor (1.5). null = end of list. Default limit 100 rows (DM:31 Load More); alert feed max 200."
   }
  }
 }
