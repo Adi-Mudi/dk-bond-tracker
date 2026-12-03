@@ -1,0 +1,103 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/bond.json",
+ "title": "Bond",
+ "description": "A watchlist or held bond position (bonds table). Source of truth: Domain Model entity Bond + ER.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "isin",
+  "company",
+  "watchState"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "description": "Opaque bond id (never a raw DB rowid)."
+  },
+  "isin": {
+   "$ref": "'../shared-conventions.json#/$defs/Isin#"
+  },
+  "company": {
+   "$ref": "'../shared-conventions.json#/$defs/TextLimited#"
+  },
+  "rating": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 20
+  },
+  "agency": {
+   "$ref": "'../shared-conventions.json#/$defs/RatingAgency#"
+  },
+  "issuerType": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 100
+  },
+  "couponRatePercent": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100,
+   "description": "Annual coupon in percent — a rate, not Money."
+  },
+  "maturityDate": {
+   "oneOf": [
+    {
+     "$ref": "'../shared-conventions.json#/$defs/DateUtc#"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "creditDay": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 1,
+   "maximum": 31
+  },
+  "payoutFrequency": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 40
+  },
+  "listingStatus": {
+   "$ref": "'../shared-conventions.json#/$defs/ListingStatus#"
+  },
+  "watchState": {
+   "$ref": "'../shared-conventions.json#/$defs/WatchState#"
+  },
+  "goalId": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Optional goal link (bonds.goal_id)."
+  },
+  "sourceNote": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 200
+  },
+  "createdAt": {
+   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
+  },
+  "updatedAt": {
+   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
+  }
+ }
+}

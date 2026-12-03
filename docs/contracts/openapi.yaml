@@ -1,0 +1,405 @@
+openapi: 3.1.1
+info:
+  title: DK Bond Tracker — JSON API
+  version: 0.1.0
+  description: |
+    Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over
+    loopback HTTP. Contract-first — written before the JSON API wave implements it.
+
+    - Stage-0 frozen 2026-12-03 (stage_selection.json): Stage 1 YES.
+    - D1 = OpenAPI 3.1 · D2 = future JSON API only (legacy HTML routes out of scope).
+    - Skeleton v0.1: representative operations per page; full per-page fill is the
+      next increment (one page at a time, FEAT tags updated as operations land).
+    - Shared types live in shared-conventions.json + schemas/* ($ref, never copied).
+    - Error shape = shared-conventions Problem (single shape, no internals).
+servers:
+  - url: http://127.0.0.1:5000
+    description: Loopback only (SEC-18 one-source; nonce per SEC-15 session policy)
+security:
+  - LoopbackNonce: []
+tags:
+  - name: dashboard
+    description: Dashboard summary (FEAT-120..123 area)
+  - name: watchlist
+    description: Watchlist — ISIN lookup, add/move/dismiss (FEAT-001..047 area)
+  - name: portfolio
+    description: Holdings, detail, depository refresh (FEAT-084..118 area)
+  - name: goals
+    description: Financial goals (FEAT-051..080 area; Q14 hold on migration)
+  - name: alerts
+    description: Alerts feed and advisory actions (FEAT-170..184 area)
+  - name: search
+    description: Multi-entity search + direct fetch (FEAT-186..202 area)
+  - name: settings
+    description: Prefs, privacy, auto-fetch coming-soon (FEAT-151..164 area)
+  - name: about
+    description: About, version, update modal (FEAT-205..213 area)
+  - name: sync
+    description: Manual sync / refresh control (FEAT-047/087/123/218-220)
+paths:
+  /:
+    get:
+      operationId: getDashboard
+      summary: Dashboard summary for the home screen
+      tags: [dashboard]
+      responses:
+        "200":
+          description: Dashboard payload (summary counts, holding header data)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                x-skeleton: true
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "500":
+          $ref: "#/components/responses/InternalProblem"
+  /bonds:
+    get:
+      operationId: getBonds
+      summary: List bonds (view=watching|held) with privacy-aware fields
+      tags: [watchlist, portfolio]
+      parameters:
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [watching, held]
+      responses:
+        "200":
+          description: Bond list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "./schemas/bond.json"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    post:
+      operationId: createBond
+      summary: Add a bond to the watchlist (ISIN + identity fields)
+      tags: [watchlist]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [isin, company]
+              properties:
+                isin:
+                  $ref: "./shared-conventions.json#/$defs/Isin"
+                company:
+                  $ref: "./shared-conventions.json#/$defs/TextLimited"
+                rating:
+                  type: ["string", "null"]
+                agency:
+                  $ref: "./shared-conventions.json#/$defs/RatingAgency"
+                sourceNote:
+                  type: ["string", "null"]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/bond.json"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: Duplicate ISIN (FEAT-011) — conflict with existing bond
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/problem.json"
+  /bonds/{bondId}:
+    parameters:
+      - name: bondId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getBond
+      summary: Bond detail (facts + audit line)
+      tags: [portfolio]
+      responses:
+        "200":
+          description: Bond detail
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/bond.json"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /bonds/{bondId}/refresh:
+    parameters:
+      - name: bondId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: refreshBondFacts
+      summary: Depository fetch for one ISIN — keep last-known on failure (FEAT-114 / PF-X1)
+      tags: [portfolio]
+      x-feature-ids: [FEAT-103, FEAT-114]
+      responses:
+        "200":
+          description: Refreshed facts (or stale+error state per failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/bond.json"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "502":
+          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/problem.json"
+  /bonds/{bondId}/payments:
+    parameters:
+      - name: bondId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPayments
+      summary: Payment ledger rows for a bond
+      tags: [portfolio]
+      responses:
+        "200":
+          description: Payments list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "./schemas/payment.json"
+    post:
+      operationId: createPayment
+      summary: Log a payout (double-tap must post exactly one — FEAT-118)
+      tags: [portfolio]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [month, amount, paymentType]
+              properties:
+                month:
+                  type: string
+                  pattern: "^[0-9]{4}-[0-9]{2}$"
+                amount:
+                  $ref: "./shared-conventions.json#/$defs/Money"
+                paymentType:
+                  $ref: "./shared-conventions.json#/$defs/PayoutType"
+                tdsAmount:
+                  $ref: "./shared-conventions.json#/$defs/Money"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/payment.json"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /goals:
+    get:
+      operationId: getGoals
+      summary: List goals
+      tags: [goals]
+      responses:
+        "200":
+          description: Goals list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "./schemas/goal.json"
+    post:
+      operationId: createGoal
+      summary: Create goal (target derives from monthly x months — GL-15)
+      tags: [goals]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, monthlyAmount, targetEndDate]
+              properties:
+                name:
+                  $ref: "./shared-conventions.json#/$defs/TextLimited"
+                monthlyAmount:
+                  $ref: "./shared-conventions.json#/$defs/Money"
+                targetEndDate:
+                  $ref: "./shared-conventions.json#/$defs/DateUtc"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/goal.json"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /alerts:
+    get:
+      operationId: getAlerts
+      summary: Alerts feed ordered by severity (AL-L2)
+      tags: [alerts]
+      responses:
+        "200":
+          description: Alerts list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "./schemas/alert.json"
+  /alerts/read-all:
+    post:
+      operationId: markAllAlertsRead
+      summary: Mark all alerts read (watermark keeps rows — legacy semantics)
+      tags: [alerts]
+      responses:
+        "204":
+          description: No content
+  /search:
+    get:
+      operationId: searchEntities
+      summary: Multi-entity search; exact 12-digit ISIN enables direct fetch (SE-N1/N3)
+      tags: [search]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        "200":
+          description: Search results (portfolio, watchlist, goals)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                x-skeleton: true
+  /prefs:
+    get:
+      operationId: getPrefs
+      summary: App + alert prefs (hide amounts, lock timeout, toggles)
+      tags: [settings]
+      responses:
+        "200":
+          description: Prefs snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                x-skeleton: true
+    patch:
+      operationId: updatePrefs
+      summary: Update prefs (auto-fetch stays COMING SOON/OFF — ST-D2)
+      tags: [settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              x-skeleton: true
+      responses:
+        "200":
+          description: Updated prefs
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                x-skeleton: true
+  /about:
+    get:
+      operationId: getAbout
+      summary: About, version, update availability
+      tags: [about]
+      responses:
+        "200":
+          description: About payload
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                x-skeleton: true
+  /sync:
+    post:
+      operationId: triggerSync
+      summary: Manual sync — spin until done/error; cooldown wait message (FEAT-047/087/123)
+      tags: [sync]
+      x-feature-ids: [FEAT-047, FEAT-087, FEAT-123, FEAT-219, FEAT-220]
+      responses:
+        "200":
+          description: Sync result with lastFetched timestamp and success flag
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, lastFetched]
+                properties:
+                  success:
+                    type: boolean
+                  lastFetched:
+                    $ref: "./shared-conventions.json#/$defs/DateTimeUtc"
+                  error:
+                    $ref: "./schemas/problem.json"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+components:
+  securitySchemes:
+    LoopbackNonce:
+      type: apiKey
+      in: header
+      name: X-DKBT-Nonce
+      description: Per-run single-use nonce (SEC-15/SEC-18 one-source — mechanics live in the Security Plan, never restated here). Loopback-only transport.
+  responses:
+    BadRequest:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "./schemas/problem.json"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "./schemas/problem.json"
+    RateLimited:
+      description: Rate group cooldown active (SEC-18 one-source) — retry after wait
+      content:
+        application/json:
+          schema:
+            $ref: "./schemas/problem.json"
+    InternalProblem:
+      description: Unexpected error — safe problem shape only, no internals (SEC-09)
+      content:
+        application/json:
+          schema:
+            $ref: "./schemas/problem.json"

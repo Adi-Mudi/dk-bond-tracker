@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/alert.json",
+ "title": "Alert",
+ "description": "An in-app alert / notification (notifications table). Source of truth: Domain Model Alert + ER.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "severity",
+  "title",
+  "timestamp",
+  "read"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "severity": {
+   "$ref": "'../shared-conventions.json#/$defs/AlertSeverity#"
+  },
+  "title": {
+   "$ref": "'../shared-conventions.json#/$defs/TextLimited#"
+  },
+  "body": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 1000
+  },
+  "bondId": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "timestamp": {
+   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
+  },
+  "read": {
+   "type": "boolean"
+  }
+ }
+}

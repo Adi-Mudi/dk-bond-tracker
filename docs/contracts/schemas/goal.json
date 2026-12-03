@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/goal.json",
+ "title": "Goal",
+ "description": "A financial goal (financial_goals table). Source of truth: Domain Model Goal + ER. targetAmount derives from monthly x months (GL-15).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "name",
+  "monthlyAmount",
+  "status"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "name": {
+   "$ref": "'../shared-conventions.json#/$defs/TextLimited#"
+  },
+  "monthlyAmount": {
+   "$ref": "'../shared-conventions.json#/$defs/Money#"
+  },
+  "targetAmount": {
+   "oneOf": [
+    {
+     "$ref": "'../shared-conventions.json#/$defs/Money#"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Derived = monthlyAmount x total months; read-only to clients."
+  },
+  "targetEndDate": {
+   "oneOf": [
+    {
+     "$ref": "'../shared-conventions.json#/$defs/DateUtc#"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "savedAmount": {
+   "oneOf": [
+    {
+     "$ref": "'../shared-conventions.json#/$defs/Money#"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Auto-tracked from portfolio (GL-24); never client-entered."
+  },
+  "status": {
+   "$ref": "'../shared-conventions.json#/$defs/GoalStatus#"
+  },
+  "createdAt": {
+   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
+  },
+  "updatedAt": {
+   "$ref": "'../shared-conventions.json#/$defs/DateTimeUtc#"
+  }
+ }
+}
