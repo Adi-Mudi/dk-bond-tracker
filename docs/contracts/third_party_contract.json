@@ -1,0 +1,268 @@
+{
+ "id": "dk-bond-tracker-third-party-contract-v1",
+ "kind": "third_party_contract",
+ "title": "DK Bond Tracker — Third-Party Contract (Stage 5)",
+ "version": "1.0.0",
+ "status": "draft",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-03",
+ "author": "PM",
+ "reviewer": "AGY CLI (pending first review)",
+ "approver": "Developer (pending)",
+ "standard_basis": [
+  "Third-party checklist (developer-provided 2026-12-03): Level 1 (1.1-1.11) + Level 2 (1.1-4.5); Stage 5 = YES in signed Stage-0 so both levels bind",
+  "One-source rule (IR.2): POINTERS only to Security Plan SEC-03/05/11/13/14/15/18/19/20, IF-EXT-001..004 failure expectations, legacy/tests/bond_master/fixtures (28 samples) — never restate those controls here",
+  "This document OWNS only Stage-5 vendor tables that exist nowhere else (F-TP3-01..12)"
+ ],
+ "covers": "Single third-party contract document for all 14 vendors: rows (capability/owner/wrapper), per-vendor buy-vs-build, auth, version pins, data-sent field lists, sandbox policy, failure/monitor pointers, exit plans, wrapper-isolation rule, Level-1 output line. Provider-response JSON Schemas live in schemas/provider/ (F-TP3-11).",
+ "sections": {
+  "1_level_1": {
+   "1_1_gate": "Stage 5 = YES (stage_selection.json stage_5_third_party, signed 2026-12-03; output line includes 'Stage 5 (Third-party)').",
+   "1_2_vendor_table": [
+    {
+     "vendor": "NSDL",
+     "domain": "nsdl.com",
+     "capability": "ISIN participant/bond-master search (12-digit lookup)",
+     "wrapper": "legacy/src/bond_master/nsdl.py",
+     "buy_vs_build": "Capability not a differentiator (public reference data) -> consume; our wrapper+normalize+cache is the build.",
+     "auth": "None — public GET + browser User-Agent (SEC-05/transport)",
+     "version_pin": "Unversioned HTML/JSON API -> fixture-pinned (nsdl_*.json); upgrade owner PM; re-verify on parse failure",
+     "data_sent": "ISIN query parameter + standard User-Agent. Nothing else leaves the system (SEC-05: ISIN query only).",
+     "exit_plan": "Local CC0 snapshot seed (india_isin-data 46,715 rows) + last-known bond_master cache; swap to alternate ISIN dataset if endpoint dies.",
+     "docs_access": "live-verified 2026-11-25/26 (agy probes)",
+     "owner": "PM"
+    },
+    {
+     "vendor": "CDSL",
+     "domain": "www.cdslindia.com",
+     "capability": "Corporate bond database / popup ISIN lookup",
+     "wrapper": "legacy/src/bond_master/cdsl.py",
+     "buy_vs_build": "Public reference data -> consume; wrapper+normalize+cache is the build.",
+     "auth": "None — public GET + User-Agent",
+     "version_pin": "Unversioned (robots.txt Allow, Cloudflare) -> fixture-pinned (cdsl_*.html); owner PM",
+     "data_sent": "ISIN/lookup params + User-Agent only.",
+     "exit_plan": "NSDL-primary + snapshot seed remains; CDSL channel can be disabled without data loss.",
+     "docs_access": "live-verified 2026-11-26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "BSE",
+     "domain": "api.bseindia.com / www.bseindia.com",
+     "capability": "Debt bulk catalog (ListofScripData) + notices RSS",
+     "wrapper": "legacy/src/bond_master/bse_bulk.py + rss.py",
+     "buy_vs_build": "Public exchange data -> consume; download+normalize is the build.",
+     "auth": "None — public GET + User-Agent",
+     "version_pin": "Unversioned JSON/CSV/XLSX -> fixture-pinned; owner PM",
+     "data_sent": "None (bulk catalog GET) or notice list GET; User-Agent only.",
+     "exit_plan": "Snapshot seed covers ISIN facts; BSE notices feed optional-drop.",
+     "docs_access": "live-verified 2026-11-25/26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "NSE",
+     "domain": "nsearchives.nseindia.in / www.nseindia.com",
+     "capability": "WDM securities master (daily report CSV)",
+     "wrapper": "legacy/src/bond_master/nse_wdm.py",
+     "buy_vs_build": "Public exchange data -> consume; CSV parse+normalize is the build.",
+     "auth": "None — public GET + User-Agent",
+     "version_pin": "Unversioned daily CSV -> fixture-pinned (nse_wdm_*.csv); owner PM",
+     "data_sent": "None (report listing + CSV GET); User-Agent only.",
+     "exit_plan": "Optional feed — drop without loss; snapshot + NSDL/BSE remain.",
+     "docs_access": "verified live (endpoint no Akamai wall) 2026-11-25/26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "CRISIL",
+     "domain": "www.crisilratings.com",
+     "capability": "Rating rationales + DR lists",
+     "wrapper": "legacy/src/bond_master/crisil.py",
+     "buy_vs_build": "Public rating data -> consume; parse+normalize is the build.",
+     "auth": "None — public GET + User-Agent",
+     "version_pin": "Unversioned HTML/JSON -> fixture-pinned (crisil_*.json); owner PM",
+     "data_sent": "ISIN/issuer query params + User-Agent only.",
+     "exit_plan": "Cross-agency fallback (ICRA/CARE/Acuite/India Ratings) + last-known cache; advisory downgrades still fire from cache.",
+     "docs_access": "verified live 2026-11-26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "ICRA",
+     "domain": "www.icra.in",
+     "capability": "Rating rationales (AllRatingRationales p1 + details)",
+     "wrapper": "legacy/src/bond_master/icra.py",
+     "buy_vs_build": "Public rating data -> consume; parse+normalize is the build.",
+     "auth": "None — public GET + User-Agent",
+     "version_pin": "Unversioned HTML-only (no PDF) -> fixture-pinned (icra_*.html); owner PM",
+     "data_sent": "Company/ISIN query + User-Agent; PDF iframe never fetched.",
+     "exit_plan": "Cross-agency fallback + last-known cache.",
+     "docs_access": "live-verified 2026-11-26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "CARE",
+     "domain": "www.careratings.com",
+     "capability": "Rating search + PR print data",
+     "wrapper": "legacy/src/bond_master/care.py",
+     "buy_vs_build": "Public rating data -> consume; parse+normalize is the build.",
+     "auth": "None — public GET + User-Agent (live-verified CARE form params)",
+     "version_pin": "Unversioned HTML/JSON -> fixture-pinned (care_*.json); owner PM",
+     "data_sent": "ISIN/company query form params + User-Agent.",
+     "exit_plan": "Cross-agency fallback + last-known cache.",
+     "docs_access": "verified endpoints + live probes 2026-11-25/26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "Acuite",
+     "domain": "connect.acuite.in",
+     "capability": "Liveratings table + company details",
+     "wrapper": "legacy/src/bond_master/acuite.py",
+     "buy_vs_build": "Public rating data -> consume; parse+normalize is the build.",
+     "auth": "None — public GET + User-Agent",
+     "version_pin": "Unversioned HTML/XML -> fixture-pinned (acuite_*); owner PM (sitemap poll dropped — stale)",
+     "data_sent": "Company page GET + User-Agent only.",
+     "exit_plan": "Cross-agency fallback + last-known cache.",
+     "docs_access": "live-verified 2026-11-26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "India Ratings",
+     "domain": "www.indiaratings.co.in",
+     "capability": "Issuer PR / rating search",
+     "wrapper": "legacy/src/bond_master/india_ratings.py",
+     "buy_vs_build": "Public rating data -> consume; parse+normalize is the build.",
+     "auth": "None — public GET + User-Agent",
+     "version_pin": "Unversioned HTML/JSON -> fixture-pinned (indiaratings_*.json); owner PM",
+     "data_sent": "Search/issuer query + User-Agent only.",
+     "exit_plan": "Cross-agency fallback + last-known cache.",
+     "docs_access": "live probe 2026-11-26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "RBI",
+     "domain": "rbi.org.in",
+     "capability": "Press-release + notifications RSS (macro/debt)",
+     "wrapper": "legacy/src/bond_master/rss.py",
+     "buy_vs_build": "Public regulatory feed -> consume; feed adapter is the build.",
+     "auth": "None — public RSS GET + User-Agent",
+     "version_pin": "RSS XML unversioned -> fixture-pinned (bse_notices.xml class); owner PM",
+     "data_sent": "None (GET feed); User-Agent only. Informational — no user data.",
+     "exit_plan": "Drop-able without product loss (advisory context only).",
+     "docs_access": "live-verified 2026-11-26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "SEBI",
+     "domain": "www.sebi.gov.in",
+     "capability": "Regulatory updates RSS",
+     "wrapper": "legacy/src/bond_master/rss.py (shared adapter)",
+     "buy_vs_build": "Public regulatory feed -> consume; shared RSS adapter is the build.",
+     "auth": "None — public RSS GET + User-Agent",
+     "version_pin": "RSS XML unversioned -> fixture-pinned; owner PM",
+     "data_sent": "None (GET feed); User-Agent only.",
+     "exit_plan": "Drop-able without product loss.",
+     "docs_access": "live-verified 2026-11-26",
+     "owner": "PM"
+    },
+    {
+     "vendor": "Google Drive (appDataFolder)",
+     "domain": "googleapis (OAuth)",
+     "capability": "Backup/restore of app data to user's own Drive (IF-EXT-002, behind SEC-P7)",
+     "wrapper": "[wrapper pending — SEC-P7 hold; gmail_oauth.py PKCE shared]",
+     "buy_vs_build": "Platform capability, not a differentiator -> buy (user-owned Google account); backup crypto spec = SEC-P7 gate.",
+     "auth": "OAuth2 + PKCE + rotating refresh; scopes = app-data only (SEC-15)",
+     "version_pin": "Drive REST (versioned by Google; pinned at wrapper build time) — owner Developer",
+     "data_sent": "Backup blob (encrypted per SEC-P7 pending) + app-data folder ops; OAuth code/state on redirect only.",
+     "exit_plan": "Disable backup feature; local-first app fully functional without it (no-export ruling).",
+     "docs_access": "n/a — wrapper pending SEC-P7",
+     "owner": "PM"
+    },
+    {
+     "vendor": "GitHub Releases",
+     "domain": "api.github.com",
+     "capability": "Update-check JSON + APK asset URLs (IF-EXT-003)",
+     "wrapper": "legacy/src/updater.py + bond_master.transport.github_release_json",
+     "buy_vs_build": "Platform capability -> buy (public API); our build = version compare + update state.",
+     "auth": "None (public GET) — optional token later",
+     "version_pin": "Pin X-GitHub-Api-Version: 2022-11-28 on every call; upgrade owner PM (F-TP3-05)",
+     "data_sent": "None (GET releases); Accept header only.",
+     "exit_plan": "Point About page to manual download URL; update-check feature off.",
+     "docs_access": "code path verified 2026-11 (updater tests)",
+     "owner": "PM"
+    },
+    {
+     "vendor": "Google Sign-In / Gmail + SMTP",
+     "domain": "oauth2.googleapis.com / SMTP",
+     "capability": "OAuth connect for Drive/mail + alert/feedback email (IF-EXT-004)",
+     "wrapper": "legacy/src/gmail_oauth.py + mailer.py",
+     "buy_vs_build": "Platform capability -> buy (identity + mail transport); our build = PKCE flow + outbox.",
+     "auth": "OAuth2 PKCE (access <=60min, rotating refresh, Keystore — SEC-15); SMTP auth via env secrets (SEC-19)",
+     "version_pin": "OAuth2 standard (no API version); SMTP = vendor docs; owner Developer",
+     "data_sent": "OAuth code/state/PKCE verifier; email subject/body to SMTP (feedback/alert text); user email address.",
+     "exit_plan": "Disconnect flow (revoke + Keystore wipe, SEC-15); product works fully with email OFF (default).",
+     "docs_access": "code path verified (gmail_oauth/mailer tests)",
+     "owner": "PM"
+    }
+   ],
+   "1_4_wrapper_rule": "ONE wrapper module per vendor; vendor models/types never leak past the wrapper (boundary = module + normalize to canonical D8 records only). RECORDED EXCEPTION: shared RSS adapter (rss.py) serves RBI + SEBI + BSE notices — same protocol/format family; deviation from strict one-module-per-vendor, accepted. Drive wrapper pending SEC-P7.",
+   "1_7_sandbox_policy": "OAuth/SMTP vendors: sandbox/test credentials BEFORE production (Yes default) — Gmail/SMTP via test mailbox, Drive via test account, recorded test date before GA. Public feeds: offline fixtures (28) serve as the sandbox (no live calls in unit/CI — Test Plan TPL.5); GitHub public API is its own sandbox.",
+   "1_9_webhooks": "N/A — zero vendor webhooks received (OAuth redirect is a user PKCE callback, not a vendor webhook).",
+   "1_11_output_line": "Vendors: 14 (11 market-data/regulatory feeds + Google Drive + GitHub Releases + Gmail/SMTP), auth: none(public GET/UA) + OAuth2 PKCE(Google) + SMTP env, wrapper: one module per vendor (bond_master/*, updater, gmail_oauth, mailer; RSS shared exception), exit: per-vendor fallback notes + local snapshot seed."
+  },
+  "2_level_2": {
+   "1_4_doc_urls": "Vendor docs/access dates: see vendor rows docs_access (live-verified 2026-11-25/26 for all 11 feeds — extracted from legacy wrapper docstrings; Google/GitHub = code-path verified). These dates ARE the contract-source access record (F-TP3-09).",
+   "2_3_version_policy": "GitHub: X-GitHub-Api-Version: 2022-11-28 pinned. Google OAuth: standard (no vendor version). HTML/RSS/CSV/XLSX feeds: UNVERSIONED -> fixture-pinned policy (saved sample = pinned contract; parse failure triggers re-verify + owner PM upgrade note). Upgrade owner: PM for feeds, Developer for Google/GitHub (F-TP3-05).",
+   "3_1_3_6_failure": "Timeouts/backoff/Retry-After-429/idempotency mechanics: ONE-SOURCE Security Plan SEC-20 + SEC-18 (L1S-P3 numeric values pending). Per-vendor outbound idempotency: GETs naturally idempotent; Gmail send = outbox single-send + message-id dedupe; Drive backup PUT = overwrite-by-filename (idempotent by design) (F-TP3-12). Upstream Retry-After: parse when present on 429 else capped backoff (SEC-20) (F-TP3-13). Monitor: local alert feed (notifications) = vendor-outage target; thresholds = sustained fetchFailed rate (F-TP3-13).",
+   "3_6_wrapper_tests": "Unit: 24 bond_master test files + gmail/updater tests, all mocked/fixtures (PASS today). Live: manual NSDL_LIVE=1 opt-in (excluded from gate per TPL.5). POLICY (F-TP3-14): scheduled weekly sandbox smoke (one feed, flag-gated) proposed for CI schedule — activated with TP-P5 conformance wiring; no silent live calls.",
+   "4_4_exit": "Exit plans per vendor: see vendor rows (1.2). Aggregate: local CC0 snapshot seed (46,715 ISINs) + bond_master last-known cache means feed loss degrades freshness, never data (F-TP3-07).",
+   "4_5_drive_deferred": "Drive wrapper/fixtures/tests deferred behind SEC-P7 (F-TP3-15); numeric timeouts under L1S-P3; provider-schema conformance tests under TP-P5."
+  },
+  "3_provider_response_schemas": {
+   "location": "docs/contracts/schemas/provider/*.json (12 JSON fixtures type-inferred, additionalProperties:true)",
+   "fixture_pinned": "8 html + 4 xml + 2 xlsx + 2 bz2 fixtures have no JSON Schema — the saved file is the pinned contract sample (unversioned-scrape policy).",
+   "pointer": "Samples: legacy/tests/bond_master/fixtures/ (28) — one-source, never copied (IR.2)."
+  },
+  "4_open_items": [
+   {
+    "id": "TP3-P1",
+    "item": "Drive wrapper + fixtures + tests behind SEC-P7 (F-TP3-15)",
+    "severity": "MAJOR",
+    "owner": "Developer"
+   },
+   {
+    "id": "TP3-P2",
+    "item": "Numeric timeout values in SEC-18/20 (L1S-P3)",
+    "severity": "MINOR",
+    "owner": "Developer"
+   },
+   {
+    "id": "TP3-P3",
+    "item": "Provider-schema conformance tests wired to CI (TP-P5)",
+    "severity": "MAJOR",
+    "owner": "PM + W"
+   },
+   {
+    "id": "TP3-P4",
+    "item": "Weekly scheduled sandbox smoke (flag-gated) once TP-P3 lands (F-TP3-14)",
+    "severity": "MINOR",
+    "owner": "W"
+   },
+   {
+    "id": "TP3-P5",
+    "item": "Developer approval of this contract (approval_record)",
+    "severity": "MAJOR",
+    "owner": "Developer"
+   }
+  ]
+ },
+ "approval_record": {
+  "standard": "Same as other contract records",
+  "approver": "Developer (pending)",
+  "approval_date": null,
+  "version_at_approval": null,
+  "rule": "Signed third-party contract binds vendor integrations; changes bump version + re-approve."
+ },
+ "status_of_enforcement": {
+  "human_loop": "active — new vendor = new row + wrapper before code (registry-first, IR.10 pattern)",
+  "ci_enforcement": "fixtures/mock tests gate unit tier; scheduled smoke + schema conformance deferred TP-P5/TP3-P4",
+  "first_review": "pending AGY review (AGY-3RDPARTY-CHECK R1 GAPS -> this doc + provider schemas -> R2)"
+ }
+}
