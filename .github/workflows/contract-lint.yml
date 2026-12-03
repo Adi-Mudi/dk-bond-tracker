@@ -26,6 +26,24 @@ jobs:
           ops=[i[m]['operationId'] for p,i in spec['paths'].items() for m in i if m in ('get','post','put','patch','delete')]
           assert len(ops)==len(set(ops)), 'duplicate operationIds'
           print(f'parse OK: {len(spec["paths"])} paths, {len(ops)} ops')
+          # ref check: every $ref target file exists
+          import os
+          refs=[]
+          def walk(o):
+              if isinstance(o,dict):
+                  for k,v in o.items():
+                      if k=='$ref' and isinstance(v,str): refs.append(v)
+                      walk(v)
+              elif isinstance(o,list):
+                  for x in o: walk(x)
+          walk(spec)
+          base='docs/contracts'
+          for r in refs:
+              if r.startswith('#'): continue
+              path=r.split('#')[0]
+              full=os.path.normpath(os.path.join(base,path))
+              assert os.path.exists(full), f'missing ref target: {r}'
+          print(f'ref check OK: {len(refs)} refs')
           PY
       - name: Spectral lint (OAS ruleset)
         run: npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas

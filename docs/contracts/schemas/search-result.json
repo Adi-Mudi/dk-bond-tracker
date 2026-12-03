@@ -13,10 +13,12 @@
  "properties": {
   "query": {
    "type": "string",
-   "maxLength": 200
+   "maxLength": 200,
+   "description": "Search string (max 200 chars)."
   },
   "exactIsinDetected": {
-   "type": "boolean"
+   "type": "boolean",
+   "description": "True when query is an exact 12-digit ISIN."
   },
   "directFetchReady": {
    "type": "boolean",
@@ -39,31 +41,37 @@
        "bond",
        "goal",
        "bondMaster"
-      ]
+      ],
+      "description": "Which entity matched: bond | goal | bondMaster."
      },
      "id": {
-      "type": "string"
+      "type": "string",
+      "description": "Stable opaque identifier (never a raw database rowid)."
      },
      "title": {
       "type": "string",
-      "maxLength": 120
+      "maxLength": 120,
+      "description": "Title value for this operation (constraints in shared-conventions / Domain Model)."
      },
      "subtitle": {
       "type": [
        "string",
        "null"
       ],
-      "maxLength": 200
+      "maxLength": 200,
+      "description": "Secondary line for the result row."
      },
      "ratingChip": {
       "type": [
        "string",
        "null"
       ],
-      "maxLength": 20
+      "maxLength": 20,
+      "description": "Rating chip text (e.g. 'AAA CRISIL')."
      }
     }
-   }
+   },
+   "description": "Matched entities page items."
   }
  }
 }

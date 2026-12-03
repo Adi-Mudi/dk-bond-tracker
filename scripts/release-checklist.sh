@@ -56,7 +56,13 @@ if [ -f docs/contracts/openapi.yaml ]; then
     npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas >/dev/null 2>&1 || fail "contract: spectral lint failed on docs/contracts/openapi.yaml"
   fi
   if command -v oasdiff >/dev/null 2>&1; then
-    oasdiff breaking docs/contracts/openapi.yaml docs/contracts/openapi.yaml >/dev/null 2>&1 || true
+    PREV_SPEC="$(mktemp)"
+    if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):docs/contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
+      oasdiff breaking "$PREV_SPEC" docs/contracts/openapi.yaml >/dev/null 2>&1 || fail "contract: oasdiff reports breaking changes vs last release (MAJOR bump + 12-month deprecation window required)"
+    else
+      echo "release-checklist: no previous release spec found — first-release baseline (oasdiff diff skipped)"
+    fi
+    rm -f "$PREV_SPEC"
   fi
   python3 -c "import yaml,sys; yaml.safe_load(open('docs/contracts/openapi.yaml'))" || fail "contract: openapi.yaml does not parse"
 else

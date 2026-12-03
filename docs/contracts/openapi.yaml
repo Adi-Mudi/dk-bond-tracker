@@ -11,8 +11,8 @@ info:
     - D1 = OpenAPI 3.1 · D2 = future JSON API only (legacy HTML routes out of scope; export/share/print/import excluded
     per SEC-P8 no-export ruling).
 
-    - v0.2.1 full surface: 42 operations across 9 pages + oauth + feedback. x-skeleton remnant: dashboard grid shape
-    only.
+    - v0.2.3 full surface: 43 operations across 9 pages + oauth + feedback + system (/health). x-skeleton remnant:
+    dashboard grid shape only.
 
     - EXCLUDED / DEFERRED (honest): legacy manual goal check-in excluded (E7 check-in form obsolete on locked Goals;
     GL-24 savedAmount auto-tracked, never client-entered); payout schedule endpoint deferred to portfolio per-page
@@ -99,6 +99,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -139,10 +142,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-120
@@ -164,6 +167,7 @@ paths:
           - watching
           - holding
         example: watching
+        description: 'List filter: watching | holding.'
       - name: cursor
         in: query
         required: false
@@ -197,6 +201,7 @@ paths:
                     type: array
                     items:
                       $ref: ./schemas/bond.json
+                    description: Items value for this operation (constraints in shared-conventions / Domain Model).
                   nextCursor:
                     $ref: ./shared-conventions.json#/$defs/Cursor
               example:
@@ -220,6 +225,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -260,10 +268,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-044
@@ -290,9 +298,11 @@ paths:
                 company:
                   type: string
                   maxLength: 120
+                  description: Issuing company display name.
                 name:
                   type: string
                   maxLength: 120
+                  description: Human-readable bond/goal name.
                 amount:
                   $ref: ./shared-conventions.json#/$defs/Money
                 watchState:
@@ -302,19 +312,23 @@ paths:
                   - string
                   - 'null'
                   maxLength: 10
+                  description: Credit rating text (e.g. AAA).
                 agency:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/RatingAgency
                   - type: 'null'
+                  description: Rating agency enum (crisil|icra|care|acuite|indiaRatings|other).
                 creditDay:
                   type: integer
                   minimum: 1
                   maximum: 31
+                  description: Interest credit day of month (1..31).
                 sourceNote:
                   type:
                   - string
                   - 'null'
                   maxLength: 200
+                  description: Optional free-text source note (max 200).
               required:
               - isin
               - company
@@ -382,6 +396,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       parameters:
       - name: Idempotency-Key
         in: header
@@ -389,7 +409,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /bonds/{bondId}:
     parameters:
     - name: bondId
@@ -398,6 +418,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Bond identifier (opaque id).
     get:
       operationId: getBond
       summary: Bond detail (facts + audit line)
@@ -429,6 +450,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '404':
           description: No bond exists with this bondId
           content:
@@ -448,10 +472,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-093
@@ -494,10 +518,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
   /bonds/{bondId}/detail:
     parameters:
@@ -507,6 +531,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Bond identifier (opaque id).
     get:
       operationId: getBondDetail
       summary: 'Holding detail: bond + reference facts + audit line (FEAT-102/103)'
@@ -526,11 +551,14 @@ paths:
                     oneOf:
                     - $ref: ./schemas/bond-master.json
                     - type: 'null'
+                    description: Facts value for this operation (constraints in shared-conventions / Domain Model).
                   ratingAudit:
                     type:
                     - string
                     - 'null'
                     maxLength: 200
+                    description: Rating audit value for this operation (constraints in shared-conventions / Domain
+                      Model).
                 required:
                 - bond
               example:
@@ -553,6 +581,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '404':
           description: No bond exists with this bondId
           content:
@@ -572,10 +603,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-093
@@ -589,6 +620,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Bond identifier (opaque id).
     post:
       operationId: refreshBondFacts
       summary: Depository fetch for one ISIN — keep last-known on failure (FEAT-114 / PF-X1)
@@ -659,10 +691,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       parameters:
       - name: Idempotency-Key
@@ -671,7 +703,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /bonds/{bondId}/listing-status:
     parameters:
     - name: bondId
@@ -680,6 +712,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Bond identifier (opaque id).
     post:
       operationId: setListingStatus
       summary: Update listing status (listed|unlisted|unknown)
@@ -748,6 +781,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-103
       parameters:
@@ -757,7 +796,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /bonds/{bondId}/remove-invalid:
     parameters:
     - name: bondId
@@ -766,6 +805,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Bond identifier (opaque id).
     post:
       operationId: removeInvalidBond
       summary: Remove an invalid candidate row (portfolio invalid remove)
@@ -793,10 +833,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-042
@@ -807,7 +847,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /bonds/{bondId}/move:
     parameters:
     - name: bondId
@@ -816,6 +856,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Bond identifier (opaque id).
     post:
       operationId: moveBond
       summary: Confirm move of a watch candidate to held (verified against depository sync)
@@ -831,6 +872,7 @@ paths:
                 target:
                   type: string
                   const: holding
+                  description: Move target state (const 'holding').
               required:
               - target
             example:
@@ -918,6 +960,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -934,7 +982,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /facts/{isin}:
     parameters:
     - name: isin
@@ -943,6 +991,7 @@ paths:
       schema:
         $ref: ./shared-conventions.json#/$defs/Isin
       example: INE000A00001
+      description: 12-character uppercase ISIN (business key; regex-enforced).
     get:
       operationId: getBondFacts
       summary: Read-only reference facts for an ISIN (bond_master cache)
@@ -965,8 +1014,11 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '404':
-          description: Resource not found
+          description: No bond_master facts cached for this ISIN
           content:
             application/json:
               schema:
@@ -1011,10 +1063,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-103
@@ -1035,6 +1087,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/Isin
         example: INE000A00001
+        description: 12-character uppercase ISIN (business key; regex-enforced).
       responses:
         '200':
           description: Lookup result (found|checking|offline|notFound)
@@ -1051,6 +1104,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '400':
           description: isin missing or not a valid 12-character uppercase ISIN
           content:
@@ -1108,6 +1164,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
   /watch/lookup/applied:
     post:
       operationId: applyLookup
@@ -1200,6 +1262,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-012
       - FEAT-014
@@ -1210,7 +1278,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /watch/months:
     get:
       operationId: getWatchMonths
@@ -1233,11 +1301,14 @@ paths:
                         month:
                           type: string
                           pattern: ^[0-9]{4}-[0-9]{2}$
+                          description: Payout month key YYYY-MM (unique per bond).
                         hasPayout:
                           type: boolean
+                          description: Whether a payout falls in this month.
                         bondCount:
                           type: integer
                           minimum: 0
+                          description: Bonds with a payout in this month.
                       required:
                       - month
                       - hasPayout
@@ -1255,6 +1326,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -1268,10 +1342,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-044
@@ -1337,10 +1411,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-047
@@ -1351,7 +1425,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /bonds/{bondId}/payments:
     parameters:
     - name: bondId
@@ -1360,6 +1434,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Bond identifier (opaque id).
     get:
       operationId: getPayments
       summary: Payment ledger rows for a bond
@@ -1381,6 +1456,7 @@ paths:
                     type: array
                     items:
                       $ref: ./schemas/payment.json
+                    description: Items value for this operation (constraints in shared-conventions / Domain Model).
                   nextCursor:
                     $ref: ./shared-conventions.json#/$defs/Cursor
               example:
@@ -1400,6 +1476,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '404':
           description: No bond exists with this bondId
           content:
@@ -1419,10 +1498,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       parameters:
       - name: cursor
@@ -1459,6 +1538,7 @@ paths:
                 month:
                   type: string
                   pattern: ^[0-9]{4}-[0-9]{2}$
+                  description: Payout month key YYYY-MM (unique per bond).
                 amount:
                   $ref: ./shared-conventions.json#/$defs/Money
                 paid:
@@ -1521,6 +1601,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-098
       - FEAT-108
@@ -1532,7 +1618,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /payments/{paymentId}:
     parameters:
     - name: paymentId
@@ -1541,6 +1627,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Payment ledger row identifier.
     patch:
       operationId: updatePayment
       summary: Edit a ledger row (month unique per bond)
@@ -1557,8 +1644,10 @@ paths:
                   $ref: ./shared-conventions.json#/$defs/Money
                 paid:
                   type: boolean
+                  description: Whether the payout was received.
                 tdsApplied:
                   type: boolean
+                  description: Whether TDS was deducted on this entry.
               required:
               - amount
             example:
@@ -1617,6 +1706,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-098
       parameters:
@@ -1626,7 +1721,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /goals:
     get:
       operationId: getGoals
@@ -1649,6 +1744,7 @@ paths:
                     type: array
                     items:
                       $ref: ./schemas/goal.json
+                    description: Items value for this operation (constraints in shared-conventions / Domain Model).
                   nextCursor:
                     $ref: ./shared-conventions.json#/$defs/Cursor
               example:
@@ -1671,6 +1767,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -1684,10 +1783,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       parameters:
       - name: cursor
@@ -1725,6 +1824,7 @@ paths:
                 name:
                   type: string
                   maxLength: 120
+                  description: Human-readable bond/goal name.
                 monthlyAmount:
                   $ref: ./shared-conventions.json#/$defs/Money
                 startDate:
@@ -1736,6 +1836,7 @@ paths:
                   - string
                   - 'null'
                   maxLength: 500
+                  description: Optional free-text note (max 500).
               required:
               - name
               - monthlyAmount
@@ -1791,6 +1892,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-050
       - FEAT-061
@@ -1801,7 +1908,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /goals/{goalId}:
     parameters:
     - name: goalId
@@ -1810,6 +1917,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Goal identifier.
     patch:
       operationId: updateGoal
       summary: Edit goal fields (derived fields ignored server-side)
@@ -1825,6 +1933,7 @@ paths:
                 name:
                   type: string
                   maxLength: 120
+                  description: Human-readable bond/goal name.
                 monthlyAmount:
                   $ref: ./shared-conventions.json#/$defs/Money
                 startDate:
@@ -1836,6 +1945,7 @@ paths:
                   - string
                   - 'null'
                   maxLength: 500
+                  description: Optional free-text note (max 500).
               required:
               - name
             example:
@@ -1889,6 +1999,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-074
       parameters:
@@ -1898,7 +2014,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /goals/{goalId}/archive:
     parameters:
     - name: goalId
@@ -1907,6 +2023,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Goal identifier.
     post:
       operationId: archiveGoal
       summary: 'Archive goal (GL-23: portfolio and linked bonds NEVER affected). Hard-delete endpoint DEFERRED pending
@@ -1952,10 +2069,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-070
@@ -1966,7 +2083,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /alerts:
     get:
       operationId: getAlerts
@@ -1989,6 +2106,7 @@ paths:
                     type: array
                     items:
                       $ref: ./schemas/alert.json
+                    description: Items value for this operation (constraints in shared-conventions / Domain Model).
                   nextCursor:
                     $ref: ./shared-conventions.json#/$defs/Cursor
               example:
@@ -2005,6 +2123,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -2018,10 +2139,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       parameters:
       - name: cursor
@@ -2052,6 +2173,7 @@ paths:
       schema:
         type: string
       example: sample
+      description: Alert identifier.
     get:
       operationId: getAlert
       summary: Advisory detail card (FEAT-181)
@@ -2076,6 +2198,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '404':
           description: No alert exists with this alertId
           content:
@@ -2095,10 +2220,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-181
@@ -2130,10 +2255,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-007
@@ -2145,7 +2270,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /alerts/read-all:
     post:
       operationId: markAllAlertsRead
@@ -2168,10 +2293,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-007
@@ -2182,7 +2307,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /alerts/clear:
     post:
       operationId: clearAlerts
@@ -2205,10 +2330,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-007
@@ -2219,7 +2344,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /search:
     get:
       operationId: searchEntities
@@ -2289,6 +2414,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -2335,10 +2463,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
   /prefs:
     get:
@@ -2370,6 +2498,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -2383,10 +2514,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-153
@@ -2407,8 +2538,10 @@ paths:
               properties:
                 hideAmounts:
                   type: boolean
+                  description: Mask money amounts on screen (privacy toggle).
                 biometricLock:
                   type: boolean
+                  description: Require biometric/device credential to open the app.
                 lockTimeout:
                   type: string
                   enum:
@@ -2416,14 +2549,19 @@ paths:
                   - oneMinute
                   - fiveMinutes
                   - never
+                  description: 'App-lock idle timeout: immediate | oneMinute | fiveMinutes | never.'
                 alertPayout:
                   type: boolean
+                  description: Payout-reminder alert toggle (default ON).
                 alertRating:
                   type: boolean
+                  description: Rating-change alert toggle (default ON).
                 alertSync:
                   type: boolean
+                  description: Sync-failure alert toggle (default ON).
                 emailAlert:
                   type: boolean
+                  description: Email delivery of alerts (default OFF).
                 autoFetch:
                   type: boolean
                   description: Accepted but stays false while COMING SOON (ST-D2).
@@ -2478,6 +2616,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-160
       - FEAT-161
@@ -2488,7 +2632,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /prefs/auto-fetch/consent:
     post:
       operationId: autoFetchConsent
@@ -2507,6 +2651,7 @@ paths:
               properties:
                 consent:
                   type: boolean
+                  description: User consent flag for auto-fetch.
               required:
               - consent
             example:
@@ -2553,6 +2698,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       parameters:
       - name: Idempotency-Key
         in: header
@@ -2560,7 +2711,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /prefs/auto-fetch/sync:
     post:
       operationId: autoFetchSync
@@ -2624,10 +2775,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-164
@@ -2638,7 +2789,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /prefs/email/test:
     post:
       operationId: testEmailAlert
@@ -2655,16 +2806,18 @@ paths:
                 properties:
                   sent:
                     type: boolean
+                    description: Whether the test email was accepted for sending.
                   error:
                     oneOf:
                     - $ref: ./schemas/problem.json
                     - type: 'null'
+                    description: OAuth error code returned by the provider.
                 required:
                 - sent
               example:
                 sent: true
         '400':
-          description: Validation failed
+          description: emailAlert disabled, SMTP not configured, or message/route invalid
           content:
             application/json:
               schema:
@@ -2687,6 +2840,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-160
       parameters:
@@ -2696,7 +2855,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /about:
     get:
       operationId: getAbout
@@ -2719,6 +2878,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -2732,10 +2894,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-205
@@ -2762,10 +2924,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-213
@@ -2777,7 +2939,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /updates:
     get:
       operationId: checkUpdates
@@ -2800,6 +2962,9 @@ paths:
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '429':
           description: Rate-group cooldown active (SEC-18 one-source) — retry after wait
           content:
@@ -2846,10 +3011,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-208
@@ -2916,10 +3081,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       parameters:
       - name: Idempotency-Key
@@ -2928,7 +3093,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /gmail/connect:
     get:
       operationId: startGmailConnect
@@ -2969,23 +3134,26 @@ paths:
         schema:
           type: string
         example: sample
+        description: OAuth authorization code (PKCE).
       - name: state
         in: query
         required: false
         schema:
           type: string
         example: sample
+        description: OAuth state parameter (CSRF/PKCE).
       - name: error
         in: query
         required: false
         schema:
           type: string
         example: sample
+        description: OAuth error code returned by the provider.
       responses:
         '302':
           description: Redirect back into the app
         '400':
-          description: Validation failed
+          description: Missing/invalid OAuth state or provider returned error (PKCE verification failed)
           content:
             application/json:
               schema:
@@ -3027,10 +3195,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-163
@@ -3041,7 +3209,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /feedback:
     post:
       operationId: sendFeedback
@@ -3058,11 +3226,13 @@ paths:
                 message:
                   type: string
                   maxLength: 2000
+                  description: Feedback message text (max 2000).
                 route:
                   type: string
                   enum:
                   - email
                   - github
+                  description: 'Feedback delivery route: email | github.'
               required:
               - message
               - route
@@ -3096,6 +3266,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-210
       parameters:
@@ -3105,7 +3281,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /feedback/retry:
     post:
       operationId: retryFeedback
@@ -3128,10 +3304,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-210
@@ -3142,7 +3318,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/IdempotencyKey
         description: UUID v4 — required on every write; repeat with same body = idempotent replay (FEAT-118).
-        example: 01J8XK9Q2M0000000000000000
+        example: f47ac10b-58cc-4372-a567-0e02b2c3d479
   /health:
     get:
       operationId: getHealth
@@ -3172,13 +3348,16 @@ paths:
                     description: Contract/server version (info.version mirror).
               example:
                 status: ok
-                version: Contract/server vers
+                version: 0.2.3
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
                 1.9
               schema:
                 type: string
+                enum:
+                - no-store
+              example: no-store
         '401':
           description: Missing or invalid X-DKBT-Nonce
           content:
@@ -3186,10 +3365,10 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
               example:
-                code: internalError
-                title: Error example
+                code: authRequired
+                title: Authentication required
                 status: 401
-                detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
         '500':
           description: Unexpected error — safe problem shape only (SEC-09)
@@ -3242,3 +3421,15 @@ components:
         application/json:
           schema:
             $ref: ./schemas/problem.json
+    MethodNotAllowed:
+      description: Unsupported HTTP method on a valid path — Problem shape with code=validationError
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/problem.json
+          example:
+            code: validationError
+            title: Method not allowed
+            status: 405
+            detail: This path does not accept the requested HTTP method.
+            correlationId: 01J8XK9Q2M

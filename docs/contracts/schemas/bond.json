@@ -27,11 +27,13 @@
   },
   "company": {
    "type": "string",
-   "maxLength": 120
+   "maxLength": 120,
+   "description": "Issuing company display name."
   },
   "name": {
    "type": "string",
-   "maxLength": 120
+   "maxLength": 120,
+   "description": "Human-readable bond/goal name."
   },
   "amount": {
    "$ref": "../shared-conventions.json#/$defs/Money"
@@ -45,7 +47,8 @@
   "creditDay": {
    "type": "integer",
    "minimum": 1,
-   "maximum": 31
+   "maximum": 31,
+   "description": "Interest credit day of month (1..31)."
   },
   "listingStatus": {
    "$ref": "../shared-conventions.json#/$defs/ListingStatus"
@@ -61,7 +64,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Start date (YYYY-MM-DD UTC)."
   },
   "endDate": {
    "oneOf": [
@@ -71,14 +75,16 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "End/maturity-planning date (YYYY-MM-DD UTC)."
   },
   "tenureMonths": {
    "type": [
     "integer",
     "null"
    ],
-   "minimum": 1
+   "minimum": 1,
+   "description": "Tenure in months (derived where applicable)."
   },
   "maturity": {
    "oneOf": [
@@ -88,7 +94,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Maturity amount as Money."
   },
   "maturityDate": {
    "oneOf": [
@@ -98,7 +105,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Maturity date (YYYY-MM-DD UTC)."
   },
   "faceValue": {
    "oneOf": [
@@ -108,14 +116,16 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Face/par value as Money."
   },
   "rating": {
    "type": [
     "string",
     "null"
    ],
-   "maxLength": 10
+   "maxLength": 10,
+   "description": "Credit rating text (e.g. AAA)."
   },
   "agency": {
    "oneOf": [
@@ -125,7 +135,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Rating agency enum (crisil|icra|care|acuite|indiaRatings|other)."
   },
   "couponPercent": {
    "type": [
@@ -142,7 +153,8 @@
     "null"
    ],
    "minimum": 0,
-   "maximum": 100
+   "maximum": 100,
+   "description": "Expected yield in percent (a rate, not Money)."
   },
   "payoutCycle": {
    "oneOf": [
@@ -152,7 +164,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Payout frequency: monthly | quarterly | annual."
   },
   "issuerType": {
    "oneOf": [
@@ -162,20 +175,23 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Instrument type: corporate_bond | ncd | sdi | government | fd."
   },
   "secured": {
    "type": [
     "boolean",
     "null"
-   ]
+   ],
+   "description": "Whether the instrument is secured."
   },
   "broker": {
    "type": [
     "string",
     "null"
    ],
-   "maxLength": 60
+   "maxLength": 60,
+   "description": "Broker/lead source note (max 60 chars)."
   },
   "purchaseDate": {
    "oneOf": [
@@ -185,7 +201,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Purchase date (YYYY-MM-DD UTC)."
   },
   "goalId": {
    "type": [
@@ -199,7 +216,8 @@
     "string",
     "null"
    ],
-   "maxLength": 200
+   "maxLength": 200,
+   "description": "Optional free-text source note (max 200)."
   }
  }
 }
