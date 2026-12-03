@@ -1238,7 +1238,7 @@ paths:
         description: Result page size (default 50; max 100).
       responses:
         '200':
-          description: Page of search results (shape per search-result.json items)
+          description: Page of search results
           content:
             application/json:
               schema:
@@ -1249,9 +1249,7 @@ paths:
                 - nextCursor
                 properties:
                   items:
-                    type: object
-                    additionalProperties: true
-                    x-skeleton: true
+                    $ref: ./schemas/search-result.json
                   nextCursor:
                     $ref: ./shared-conventions.json#/$defs/Cursor
         '429':
