@@ -68,3 +68,16 @@ jobs:
               echo "SKIP $cmd (not on PATH)"
             fi
           done
+
+  layer-guard:
+    runs-on: ubuntu-latest
+    continue-on-error: true  # non-blocking until INT-P2 (legacy view->db debt cleared by JSON API wave)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install import-linter
+        run: pip install import-linter
+      - name: Layer contract check (views must not import db/sqlite3 directly)
+        run: lint-imports -c .importlinter.ini
