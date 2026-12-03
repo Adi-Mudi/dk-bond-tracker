@@ -3,11 +3,11 @@
  "kind": "stage_selection",
  "title": "DK Bond Tracker — Stage 0: Contract Stage Selection",
  "version": "1.0.0",
- "status": "draft",
+ "status": "frozen",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
  "author": "PM",
- "reviewer": "AGY CLI — Stage-0 audit R1 GAPS fixed; R2 COVERS (v1.0.0)",
+ "reviewer": "AGY CLI — Stage-0 audit R1 GAPS fixed; R2 COVERS (v1.0.0); freeze signed by Developer 2026-12-03",
  "approver": "Developer / tech lead (pending — sign-off required before any contract artifact opens)",
  "standard_basis": [
   "Stage-0 two-level checklist (developer-provided 2026-12-03): Level 1 = 11 parameters, Level 2 = per-stage rules + output record + freeze gate",
@@ -25,21 +25,21 @@
    "1.1_team_size": {
     "answer": "1 developer + AI agent fleet (PM/C/W/R/A). No 8-10+ dev conflict, no 15-20+ total.",
     "split_pressure": "No",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.2_domain_clarity": {
     "answer": "Yes — boundaries stable and understood: 6-table domain locked (DM.23 ER), 226 FEAT features, 9 pages confirmed.",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.3_who_calls_you": {
     "answer": "Callers: (a) Flutter UI over loopback HTTP (127.0.0.1, bridge mechanism open as IF-P1/IF-SW-003); (b) direct device user; (c) 1 OAuth redirect inbound (/auth/google/callback, IF-ASYNC-001). Browser: None. Public API: None. Vendor callbacks: None.",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.4_sync_or_async": {
     "answer": "No external message broker, queue, or webhooks. In-process async YES with examples: daily alert sweep, feedback outbox retry, scheduled collection jobs (IF-ASYNC-001); plus 1 OAuth redirect callback. AsyncAPI therefore skipped (no broker to contract).",
     "broker": "No",
     "in_process_async": "Yes",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.5_buy_or_build": {
     "answer": "Build: core ledger, engine, goals, SQLite (differentiates us). Buy/consume vendor APIs: NSDL/CDSL/rating agencies/exchanges/RSS feeds, Google Drive, GitHub Releases, Gmail/SMTP, Android OS Keystore (IF-EXT-001..004, IF-HW-001).",
@@ -51,17 +51,17 @@
      "buy: Gmail/SMTP feedback+alert mail",
      "buy: OS Keystore/biometric"
     ],
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.6_operational_maturity": {
     "answer": "CI/CD: Yes — 5 GitHub workflows + pre-commit local sanity + headed Waydroid staging (Q10). Monitoring/on-call: No — offline single-device app, no server fleet, no on-call rotation.",
     "ci_cd": "Yes",
     "monitoring_on_call": "No",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.7_latency_scale": {
     "answer": "No high-volume internal calls; single-user personal scale (NFR-CAP-001 bounds: <=500 bonds / 10k ledger rows / 1k alerts / 5k cache). No per-part differential scaling need.",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.8_ui_reuse": {
     "answer": "1 app, 9 pages, 226 features, 108 shared components (component-inventory.html); widget reuse governed by frontend/confirmed/ + FCM.",
@@ -69,20 +69,20 @@
     "pages": 9,
     "features": 226,
     "components": 108,
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.9_compliance_legal_isolation": {
     "answer": "No regulation or data-residency rule forces a service split. Local-first keeps all data on device (GDPR Art.25 posture, Security Plan section 1). Revisit if cloud features are added.",
     "forces_split": "No",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.10_existing_vs_new": {
     "answer": "Brownfield: legacy Python engine (legacy/src, 41 routes, current engine per Platform Scope) with in-place upgrade constraint (Q8) and legacy retirement track (SEC-P8). Greenfield: frontend/app Flutter from locked designs.",
-    "status": "provisional"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.11_budget_ceiling": {
-    "answer": "Unspecified — Developer to confirm. Target posture: ~$0 recurring server infrastructure (local-first; vendor APIs used on free/limited tiers). A stage split that busts the ceiling is rejected.",
-    "status": "pending-developer"
+    "answer": "Confirmed by Developer 2026-12-03. Target posture: ~$0 recurring server infrastructure (local-first; vendor APIs used on free/limited tiers). A stage split that busts the ceiling is rejected.",
+    "status": "confirmed-by-developer-2026-12-03"
    }
   },
   "2_level_2_stage_rules": {
@@ -125,9 +125,9 @@
    "2.3_output_line": "Contract stages for this project: Stage 1 (External API), Stage 2 (Internal Layers — data/DB schemas), Stage 5 (Third-party), Stage 6 (Component — existing design/CI home); Skipped: Stage 3 (Inter-service), Stage 4 (Async).",
    "2.4_only_yes_opened": "Only Yes stages will be opened: openapi.yaml, shared-conventions.json, schemas/*, response schemas+fixtures. No stages (3, 4) will not be designed.",
    "2.5_signature": {
-    "signed_by": null,
-    "date": null,
-    "note": "tech lead / project owner signature required before freeze"
+    "signed_by": "Developer",
+    "date": "2026-12-03",
+    "note": "Stage list signed; freeze FZ-3 green — contract artifacts may open."
    }
   },
   "4_freeze_gate": {
@@ -135,34 +135,22 @@
     {
      "id": "FZ-1",
      "check": "Level 1 decisions recorded (1.1-1.11, every line answered)",
-     "status": "provisional-complete-pending-developer-confirm"
+     "status": "green-signed-2026-12-03"
     },
     {
      "id": "FZ-2",
      "check": "Level 2 document ticks (Stages 1-6 Yes/No + skip reasons + output line 2.3)",
-     "status": "complete-in-this-draft"
+     "status": "green-signed-2026-12-03"
     },
     {
      "id": "FZ-3",
      "check": "Freeze: Developer signs section 3 (2.5) + approval_record; only then may contract artifacts open",
-     "status": "pending-signature"
+     "status": "green-signed-2026-12-03"
     }
    ],
    "read_order": "L1 decisions -> L2 ticks -> freeze gate"
   },
   "5_open_items": [
-   {
-    "id": "S0-P1",
-    "item": "Developer confirms all provisional Level 1 answers (esp. 1.11 budget ceiling)",
-    "severity": "MAJOR",
-    "owner": "Developer"
-   },
-   {
-    "id": "S0-P2",
-    "item": "Developer signs output record 2.5 + approval_record (freeze FZ-3)",
-    "severity": "MAJOR",
-    "owner": "Developer"
-   },
    {
     "id": "S0-P3",
     "item": "IF-P1 bridge decision (HTTP loopback vs platform-channel) may adjust Stage 1 OpenAPI transport assumption",
@@ -173,14 +161,14 @@
  },
  "approval_record": {
   "standard": "Same convention as Security Plan SEC.13 / Test Plan TP.14 / NFR.9 / Interface IR.9",
-  "approver": "Developer / tech lead (pending)",
-  "approval_date": null,
-  "version_at_approval": null,
+  "approver": "Developer",
+  "approval_date": "2026-12-03",
+  "version_at_approval": "1.0.0",
   "rule": "Signed selection freezes the stage list. Any later change to stage Yes/No re-opens this record, bumps version, and re-approves before contract work continues."
  },
  "status_of_enforcement": {
   "human_loop": "active — freeze gate blocks contract artifact creation until signed",
   "ci_enforcement": "none yet — freeze is a review-time gate hooked into Issues & Gate readiness",
-  "first_review": "AGY-STAGE0-AUDIT R1 GAPS (F-S0-01..06) fixed; AGY-STAGE0-VERIFY-R2 COVERS at f55e8d23"
+  "first_review": "AGY-STAGE0 R2 COVERS; freeze FZ-3 SIGNED by Developer 2026-12-03 (D1-D4 = PM recommendations)"
  }
 }
