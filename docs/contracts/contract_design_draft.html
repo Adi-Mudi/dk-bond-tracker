@@ -114,7 +114,7 @@
     <tr><td><b>ISO/IEC/IEEE 29148</b></td><td>Interface <i>requirements</i> structure (10 fields per interface)</td><td>2018 (3rd ed. draft)</td><td><span class="tag t-req">REQUIRED</span> already followed by Interface Requirements doc</td></tr>
     <tr><td><b>Contract tests</b> (provider-owned conformance)</td><td>Prove implementation matches the spec (Schemathesis/Dredd style)</td><td>practice standard</td><td><span class="tag t-req">REQUIRED</span> wired into Test Plan TP-P5</td></tr>
     <tr><td><b>Pact / CDC</b></td><td>Consumer-driven contracts — consumer expectations replayed on provider</td><td>active practice</td><td><span class="tag t-opt">OPTIONAL</span> pays off with multiple consumers; we have one (Flutter) → defer</td></tr>
-    <tr><td><b>AsyncAPI</b></td><td>Events / message brokers (Kafka, AMQP…)</td><td>3.0</td><td><span class="tag t-na">N/A</span> no message broker; async is in-process (outbox, sweep)</td></tr>
+    <tr><td><b>AsyncAPI</b></td><td>Events / message brokers (Kafka, AMQP…)</td><td>3.0</td><td><span class="tag t-na">N/A</span> no message broker — in-process async (outbox, sweep, collection = IF-ASYNC-001) + 1 OAuth redirect are covered by SQLite state + IF-EXT-004, not an event contract</td></tr>
     <tr><td><b>Protobuf / GraphQL SDL / WSDL</b></td><td>gRPC / GraphQL / legacy SOAP</td><td>—</td><td><span class="tag t-na">N/A</span> not used in this app</td></tr>
     <tr><td><b>ICD</b> (aerospace/defense pattern)</td><td>Formal Interface Control Document discipline</td><td>DI-CMAN-81248A</td><td><span class="tag t-opt">PATTERN</span> we borrow the discipline (one home, change control), not the format</td></tr>
     <tr><td><b>Design by Contract</b> (Meyer)</td><td>Pre/postconditions on functions</td><td>classic practice</td><td><span class="tag t-na">N/A as doc</span> internal code layering is not a wire contract (see layer 0)</td></tr>
@@ -163,7 +163,7 @@
       <div class="arrow" style="transform:rotate(90deg);margin:8px 0"></div>
       <div class="side-box">
         <div class="name">LAYER 4 · External boundary</div>
-        Provider response JSON Schemas + saved fixtures (NSDL/CDSL/ratings/Drive/release)<br>
+        Provider response JSON Schemas + saved fixtures (NSDL/CDSL/ratings/Drive/release/Gmail-SMTP (IF-EXT-004))<br>
         timeouts/bounds/retry inherit SEC-20 · contract tests run offline on fixtures (Test Plan TPL.5)
       </div>
     </div>
@@ -184,14 +184,14 @@
 
 <section>
   <h2>4. Layer → contract type (what we use where)</h2>
-  <p>Saved decision record — each boundary gets the contract type that matches what actually crosses it. This is the approved mapping for the contract stage.</p>
+  <p>Proposed mapping — each boundary gets the contract type that matches what actually crosses it. <b>Pending Stage-0 freeze</b> (see <code>stage_selection.json</code>) and Developer sign-off before it becomes the approved mapping. This page is the visual explainer; the decision record lives in <code>stage_selection.json</code>.</p>
   <table>
     <tr><th>Layer</th><th>Boundary</th><th>Contract type we use</th><th>Why it fits</th><th>Rejected</th></tr>
     <tr>
       <td><b>1</b></td>
       <td>Flutter UI ↔ Python engine</td>
       <td><b>OpenAPI 3.1</b><br><code>openapi.yaml</code></td>
-      <td>Plain HTTP request/response over loopback (41 routes, JSON bodies) — exactly what OpenAPI describes. Enables lint (Spectral), mock, client generation, breaking-change diff (oasdiff).</td>
+      <td>Plain HTTP request/response over loopback (41 routes, JSON bodies) — exactly what OpenAPI describes. Enables lint (Spectral), mock, client generation, breaking-change diff (oasdiff). Assumes loopback HTTP (SEC-18); revisit if IF-P1 bridge decision chooses platform-channel.</td>
       <td>GraphQL SDL (not GraphQL) · Protobuf/gRPC (no binary RPC) · AsyncAPI (not a broker)</td>
     </tr>
     <tr>
@@ -210,9 +210,9 @@
     </tr>
     <tr>
       <td><b>4</b></td>
-      <td>Engine ↔ outside world (NSDL/CDSL/ratings/Drive/release)</td>
+      <td>Engine ↔ outside world (NSDL/CDSL/ratings/Drive/release/Gmail-SMTP (IF-EXT-004))</td>
       <td><b>Response JSON Schemas + saved fixtures</b></td>
-      <td>We are the client — we don't own their APIs, so no OpenAPI from us. Contract = our validated schema of their responses + 28 saved samples for offline tests (rules inherit SEC-20: timeout/bounds/retry/validation).</td>
+      <td>We are the client — we don't own their APIs, so no OpenAPI from us. Contract = our validated schema of their responses + 28 saved samples for offline tests (rules inherit SEC-20: timeout/bounds/retry/validation); covers IF-EXT-001..004 incl. Gmail/SMTP feedback+alert mail.</td>
       <td>OpenAPI (describes our server, not their) · Pact CDC (deferred — single consumer)</td>
     </tr>
     <tr>
@@ -251,7 +251,7 @@
 </section>
 
 <footer>
-  Draft v0.3 for review — not yet AGY-audited · sources: OpenAPI Initiative (oaspec.com), AsyncAPI, Pact docs, ISO/IEC/IEEE 29148:2018, ICD DID DI-CMAN-81248A · next: developer decisions D1–D4 → build contracts → AGY cycle
+  Draft v0.3 for review — not yet AGY-audited · sources: OpenAPI Initiative (oaspec.com), AsyncAPI, Pact docs, ISO/IEC/IEEE 29148:2018, ICD DID DI-CMAN-81248A · Stage-0 gate first: docs/contracts/stage_selection.json (provisional answers pending Developer confirm + sign-off) → then D1–D4 → build contracts → AGY cycle
 </footer>
 
 </div>
