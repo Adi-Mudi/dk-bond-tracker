@@ -3,18 +3,18 @@
  "kind": "api_style_selection",
  "title": "DK Bond Tracker — Stage 1 Level 1: API Style Selection",
  "version": "1.0.0",
- "status": "draft",
+ "status": "frozen",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
  "author": "PM",
- "reviewer": "AGY CLI (pending first review)",
- "approver": "Developer (pending — sign-off required)",
+ "reviewer": "AGY CLI — AGY-L1-STYLE-CHECK R1 GAPS (F-L1S-01..05) fixed; freeze signed by Developer 2026-12-03; R2 pending",
+ "approver": "Developer — SIGNED 2026-12-03",
  "standard_basis": [
   "Level-1 API-style checklist (developer-provided 2026-12-03): 1.1-1.11 mandatory decisions recorded BEFORE/AFTER the API document — document is written FROM these decisions",
   "Sequencing honesty: Stage-0 froze stage selection + D1-D4; this 11-item style gate was identified by AGY-L1-STYLE-CHECK AFTER openapi.yaml v0.2.1 existed. This record now captures the decisions; openapi.yaml is updated (pagination, correlationId) to conform.",
   "Project truth: Stage-0 stage_selection.json (frozen), Security Plan SEC-15/18, NFR-PERF-001/REL-NA1/006, DM:31 pagination rule, FEAT-044"
  ],
- "covers": "Level-1 API style decisions (1.1-1.11 + SP1-SP7) that openapi.yaml is written from. Answers below are PROVISIONAL pending Developer confirmation + signature.",
+ "covers": "Level-1 API style decisions (1.1-1.11 + SP1-SP7) that openapi.yaml is written from. All 11 answers confirmed and signed by the Developer on 2026-12-03.",
  "sections": {
   "1_level_1_decisions": {
    "1.1_api_style": {
@@ -31,25 +31,25 @@
     "SP5_team_skill": "Python (Flask) + Flutter — REST/OpenAPI is the shared skill floor",
     "SP6_tooling_appetite": "OpenAPI 3.1 + Spectral + Schemathesis appetite already recorded (D1/D3)",
     "SP7_realtime_streams": "None — no push streams; sync is user-triggered (FEAT-219/220)",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.2_spec_format": {
     "decision": "openapi.yaml (follows REST per 1.1)",
     "path": "docs/contracts/openapi.yaml",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.3_base_url_version": {
     "base_url": "http://127.0.0.1:5000",
     "version_position": "info.version (semver contract version) — NOT path /v1/",
     "deviation_from_default": "path /v1/ default skipped — JUSTIFIED: single APK bundles UI + server atomically; client and server ship together, no independent consumer needs a URL-versioned path. IR.7 change control governs breaking changes instead.",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.4_auth_scheme": {
     "selection": "API key (custom loopback nonce) — LoopbackNonce via X-DKBT-Nonce header (SEC-15/SEC-18 one-source)",
     "scopes": "N/A — single local owner; no scope model. External Google OAuth scopes live in the Gmail/Drive IF-EXT code (gmail_oauth.py), not in this API's auth scheme.",
     "oauth_redirect_ops": "GET /gmail/connect and GET /auth/google/callback are security:[] (browser redirect cannot attach nonce)",
     "deviation_from_default": "OAuth2/session-cookie defaults skipped — JUSTIFIED: no accounts, no server session; local-first single user.",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.5_pagination": {
     "selection": "cursor (default for large/live data)",
@@ -61,44 +61,38 @@
      "GET /search"
     ],
     "rule": "cursor + limit query params; default limit 100 rows (DM:31 Load More, FEAT-044); alert feed max 200; response envelope {items, nextCursor}.",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.6_error_shape": {
     "selection": "shared Problem shape: code + title + status + detail + errors[] + OPTIONAL correlationId (safe, SEC-09 — never internals)",
     "applies": "every error response in openapi.yaml",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.7_rate_limit_tiers": {
     "selection": "single global tier (one owner; no free/paid split)",
     "mechanics": "SEC-18 per-operation-group cooldowns surfaced as 429 RateLimited — mechanics live in Security Plan, not restated here (IR.4).",
     "deviation_note": "per-tier option skipped — JUSTIFIED: no multi-tenant pricing.",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.8_cors_policy": {
     "selection": "no CORS / origins limited to loopback 127.0.0.1; OPTIONS preflight N/A",
     "rationale": "SEC-18 loopback-only binding; mandatory CORS allow-list only if the API is ever exposed beyond loopback (re-open on exposure).",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.9_cache_policy_get": {
     "selection": "disabled — Cache-Control: no-store, ETag N/A on loopback GETs",
     "rationale": "JUSTIFIED DEVIATION from default-enabled: local loopback reads hit SQLite synchronously (fresh-by-construction); external feed caching lives in bond_master (IF-EXT-001), not HTTP cache semantics.",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1.10_sla_target": {
     "api_latency": "local API read p95 <= 200 ms (loopback, seeded dataset up to NFR-CAP-001 bounds) — proposed; UI-level p95 <= 2.0 s warm screen-open per NFR-PERF-001",
     "availability": "no server uptime % — local-first (NFR-REL-NA1); availability = 100% clean local DB startup (NFR-REL-006)",
-    "status": "provisional-pending-developer"
+    "status": "confirmed-by-developer-2026-12-03"
    },
    "1_11_output_line": "Stage 1 API style: REST (spec: docs/contracts/openapi.yaml), auth: LoopbackNonce apiKey (X-DKBT-Nonce, no scopes), pagination: cursor."
   },
   "2_sequencing_note": "Honest record: openapi.yaml v0.2.1 existed before this gate was identified (AGY-L1-STYLE-CHECK). Decisions are recorded here now; openapi.yaml updated in the same pass (cursor pagination on 5 list ops + optional correlationId on Problem). Future spec changes follow these decisions (document written FROM this record).",
   "3_open_items": [
-   {
-    "id": "L1S-P1",
-    "item": "Developer confirms all 11 answers + signs (approval_record)",
-    "severity": "MAJOR",
-    "owner": "Developer"
-   },
    {
     "id": "L1S-P2",
     "item": "AGY re-verify after sign-off + openapi conformity fixes",
@@ -109,13 +103,13 @@
  },
  "approval_record": {
   "standard": "Same convention as stage_selection FZ-3 / Security SEC.13",
-  "approver": "Developer (pending)",
-  "approval_date": null,
-  "version_at_approval": null,
+  "approver": "Developer",
+  "approval_date": "2026-12-03",
+  "version_at_approval": "1.0.0",
   "rule": "Signed style record freezes the API style decisions; openapi.yaml must conform. Changes bump version + re-approve."
  },
  "status_of_enforcement": {
   "human_loop": "active — style decisions govern every openapi edit",
-  "first_review": "pending AGY review (AGY-L1-STYLE-CHECK R1 GAPS -> this record + conformity fixes -> R2)"
+  "first_review": "AGY-L1-STYLE-CHECK R1 GAPS -> record + openapi v0.2.2 conformity -> Developer SIGNED 2026-12-03; R2 dispatching"
  }
 }
