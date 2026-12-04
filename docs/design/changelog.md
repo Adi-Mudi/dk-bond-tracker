@@ -4,7 +4,7 @@ Append-only · newest last.
 
 | Date | Change | Record |
 |---|---|---|
-| 2026-12-04 | a3256665 | + components_contract.json (Stage-6 component contract v1.0.0: L1 Flutter props selection, cap 8, golden/a11y/theming rules, output line; AGY-COMPONENT-CHECK R1 GAPS closed, R2 COVERS) |
+| 2026-12-04 | + components_contract.json (Stage-6 component contract v1.0.0: L1 Flutter props selection, cap 8, golden/a11y/theming rules, output line; AGY-COMPONENT-CHECK R1 GAPS closed, R2 COVERS) | AGY-COMPONENT-VERIFY-R2 · `a3256665` |
 | 2026-11-27 | 4 theme boards locked (Nordic/Harbor/Warm/Fjord × 5-frame flows) | registry · `e43c87ca` |
 | 2026-11-29 | Q12 named base: Nordic Mist = single focused theme (Harbor/Warm/Fjord parked) | AGENTS.md Q12 · `caca9a61` |
 | 2026-11-29 | Watchlist all-sections re-themed + LOCKED to Nordic Mist PRIMARY via Stitch (screen `91967b25…`, md5 `936ba16a…`, content parity 381/381) | STITCH_LOCK_REGISTRY · INDEX changelog · `fe4d77c8` |
