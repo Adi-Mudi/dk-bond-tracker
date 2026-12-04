@@ -1,0 +1,555 @@
+{
+  "id": "DBD-CONCEPTUAL-ERD",
+  "kind": "database_design",
+  "title": "Database Design — Step 2 Conceptual ERD",
+  "version": "1.0.0",
+  "status": "draft",
+  "date": "2026-12-04",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "DBLC Step 2 conceptual design: entities, relationships, cardinality, no tech",
+    "New Orleans phase 2: conceptual model independent of DBMS",
+    "AWS: entities from requirements before keys/indexes"
+  ],
+  "scope_decision": "8 stored entities (not 9 DM entities): Google Drive Backup + App Release are external integrations (no table); RecentSearch deferred. Rebuilds from scratch for JSON API + Flutter; legacy 6-table shape is baseline only.",
+  "entities": [
+    {
+      "id": "E-BOND",
+      "name": "Bond",
+      "kind": "aggregate-root",
+      "description": "User bond position or watch candidate",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "identifier",
+          "pk": true
+        },
+        {
+          "name": "isin",
+          "type": "ISIN(12)",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "company",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "watch_state",
+          "type": "enum(holding|watching)",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": true
+        },
+        {
+          "name": "credit_day",
+          "type": "int(1..31)",
+          "required": true
+        },
+        {
+          "name": "listing_status",
+          "type": "enum(listed|unlisted|unknown)",
+          "required": true
+        },
+        {
+          "name": "amount_minor",
+          "type": "money-minor",
+          "required": true
+        },
+        {
+          "name": "goal_id",
+          "type": "ref->Goal",
+          "optional": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime-utc",
+          "required": true
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "optional": true
+        },
+        {
+          "name": "end_date",
+          "type": "date",
+          "optional": true
+        },
+        {
+          "name": "tenure_months",
+          "type": "int",
+          "optional": true
+        },
+        {
+          "name": "maturity_minor",
+          "type": "money-minor",
+          "optional": true
+        },
+        {
+          "name": "maturity_date",
+          "type": "date",
+          "optional": true
+        },
+        {
+          "name": "face_value_minor",
+          "type": "money-minor",
+          "optional": true
+        },
+        {
+          "name": "rating",
+          "type": "text",
+          "optional": true
+        },
+        {
+          "name": "agency",
+          "type": "text",
+          "optional": true
+        },
+        {
+          "name": "coupon_percent",
+          "type": "number",
+          "optional": true
+        },
+        {
+          "name": "expected_yield_percent",
+          "type": "number",
+          "optional": true
+        },
+        {
+          "name": "payout_cycle",
+          "type": "enum(monthly|quarterly|annual)",
+          "optional": true
+        },
+        {
+          "name": "issuer_type",
+          "type": "enum",
+          "optional": true
+        },
+        {
+          "name": "secured",
+          "type": "boolean",
+          "optional": true
+        },
+        {
+          "name": "broker",
+          "type": "text",
+          "optional": true
+        },
+        {
+          "name": "purchase_date",
+          "type": "date",
+          "optional": true
+        },
+        {
+          "name": "source_note",
+          "type": "text",
+          "optional": true
+        }
+      ],
+      "invariants": [
+        "ISIN unique",
+        "credit_day 1..31",
+        "watch_state enum",
+        "money as minor units",
+        "position fields live on Bond (not only BondMaster) per bond.json"
+      ]
+    },
+    {
+      "id": "E-PAYMENT",
+      "name": "PaymentLedgerEntry",
+      "kind": "child-of-Bond",
+      "description": "One payout row per bond per month",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "identifier",
+          "pk": true
+        },
+        {
+          "name": "bond_id",
+          "type": "ref->Bond",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "YYYY-MM",
+          "required": true
+        },
+        {
+          "name": "amount_minor",
+          "type": "money-minor",
+          "required": true
+        },
+        {
+          "name": "paid",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "tds_applied",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "invariants": [
+        "UNIQUE(bond_id, month)",
+        "double-tap posts exactly one"
+      ]
+    },
+    {
+      "id": "E-MASTER",
+      "name": "BondMaster",
+      "kind": "reference-cache",
+      "description": "External depository facts cached by ISIN",
+      "attributes": [
+        {
+          "name": "isin",
+          "type": "ISIN(12)",
+          "pk": true
+        },
+        {
+          "name": "company",
+          "type": "text"
+        },
+        {
+          "name": "coupon_percent",
+          "type": "number"
+        },
+        {
+          "name": "payout_cycle",
+          "type": "enum(monthly|quarterly|annual)"
+        },
+        {
+          "name": "face_value_minor",
+          "type": "money-minor"
+        },
+        {
+          "name": "rating",
+          "type": "text"
+        },
+        {
+          "name": "rating_agency",
+          "type": "text"
+        },
+        {
+          "name": "issuer_type",
+          "type": "enum"
+        },
+        {
+          "name": "secured",
+          "type": "boolean"
+        },
+        {
+          "name": "listing_status",
+          "type": "enum"
+        },
+        {
+          "name": "maturity_date",
+          "type": "date"
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "fetched_at",
+          "type": "datetime-utc",
+          "required": true
+        }
+      ],
+      "invariants": [
+        "survives Bond delete",
+        "provenance source+fetched_at always present"
+      ]
+    },
+    {
+      "id": "E-GOAL",
+      "name": "Goal",
+      "kind": "aggregate-root",
+      "description": "Financial goal; archive-only lifecycle",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "identifier",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "monthly_amount_minor",
+          "type": "money-minor",
+          "required": true
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "end_date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "total_months",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "target_amount_minor",
+          "type": "money-minor",
+          "required": true
+        },
+        {
+          "name": "saved_amount_minor",
+          "type": "money-minor"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "enum(active|achieved|archived)",
+          "required": true
+        }
+      ],
+      "invariants": [
+        "archive-only (GL-23)",
+        "portfolio never affected by archive",
+        "server derives totalMonths"
+      ]
+    },
+    {
+      "id": "E-ALERT",
+      "name": "Alert",
+      "kind": "aggregate-root",
+      "description": "Advisory notification card",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "identifier",
+          "pk": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime-utc",
+          "required": true
+        },
+        {
+          "name": "severity",
+          "type": "enum(Danger|Mismatch|Reminder)",
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "read",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "invariants": [
+        "clear = watermark advance, rows kept",
+        "severity order Danger>Mismatch>Reminder"
+      ]
+    },
+    {
+      "id": "E-PREFS",
+      "name": "AppPrefs",
+      "kind": "key-value",
+      "description": "App + alert preferences",
+      "attributes": [
+        {
+          "name": "key",
+          "type": "text",
+          "pk": true
+        },
+        {
+          "name": "value",
+          "type": "json-text",
+          "required": true
+        }
+      ],
+      "invariants": [
+        "single kv table prefix-namespaced",
+        "auto-fetch locked while COMING SOON"
+      ]
+    },
+    {
+      "id": "E-OUTBOX",
+      "name": "FeedbackOutbox",
+      "kind": "queue",
+      "description": "Pending feedback until delivered",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "identifier",
+          "pk": true
+        },
+        {
+          "name": "payload",
+          "type": "json-text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "enum(pending|sent|failed)",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime-utc",
+          "required": true
+        },
+        {
+          "name": "attempts",
+          "type": "int",
+          "required": true
+        }
+      ],
+      "invariants": [
+        "no silent drop",
+        "retry until sent or user abandons"
+      ]
+    },
+    {
+      "id": "E-META",
+      "name": "AppMeta",
+      "kind": "key-value",
+      "description": "Runtime stamps: clear watermark, update dismiss, last sync",
+      "attributes": [
+        {
+          "name": "key",
+          "type": "text",
+          "pk": true
+        },
+        {
+          "name": "value",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime-utc",
+          "required": true
+        }
+      ],
+      "invariants": [
+        "clear_alerts_watermark only advances",
+        "no destructive purge"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "R-01",
+      "from": "Bond",
+      "to": "PaymentLedgerEntry",
+      "cardinality": "1 to 0..* (new bond may have 0 payments)",
+      "delete": "CASCADE (provisional BR-P01)",
+      "kind": "composition",
+      "note": "DM composition; provisional until Q-DELETE-LEDGER"
+    },
+    {
+      "id": "R-02",
+      "from": "Bond",
+      "to": "BondMaster",
+      "cardinality": "0..* to 0..1 via isin",
+      "delete": "RESTRICT (master survives)",
+      "kind": "reference",
+      "note": "lookup by ISIN, not FK cascade"
+    },
+    {
+      "id": "R-03",
+      "from": "Bond",
+      "to": "Goal",
+      "cardinality": "0..* to 0..1",
+      "delete": "RESTRICT",
+      "kind": "association",
+      "note": "goal archive does not clear positions"
+    },
+    {
+      "id": "R-04",
+      "from": "Alert",
+      "to": "AppPrefs",
+      "cardinality": "read-only gate",
+      "delete": "n/a",
+      "kind": "cross-context",
+      "note": "alerts respect prefs; prefs outlive alerts"
+    }
+  ],
+  "externals_not_stored": [
+    {
+      "id": "X-DRIVE",
+      "name": "Google Drive Backup",
+      "relation": "snapshot covers Bond/Goal/Alert",
+      "stored": "no — external API"
+    },
+    {
+      "id": "X-RELEASE",
+      "name": "App Release",
+      "relation": "version check",
+      "stored": "no — external API"
+    },
+    {
+      "id": "X-SEARCH",
+      "name": "RecentSearch",
+      "relation": "soft M:N via query text",
+      "stored": "optional future; not in v1 schema"
+    }
+  ],
+  "counts": {
+    "entities": 8,
+    "relationships": 4,
+    "externals": 3,
+    "attributes_total": 71
+  },
+  "not_in_model": [
+    "Google Drive Backup (external — IF-EXT-002)",
+    "App Release (external — IF-EXT-003)",
+    "RecentSearch (soft; optional later)",
+    "OAuth tokens (Keystore, never SQLite — SEC-15)",
+    "User accounts (local-first single user)"
+  ],
+  "open_questions_inherited": [
+    "Q-DELETE",
+    "Q-DELETE-LEDGER",
+    "Q-MONEY"
+  ],
+  "next": "docs/database_design/conceptual_erd.puml",
+  "fix_log": [
+    {
+      "batch": 2,
+      "finding": "F-B2-01",
+      "action": "Bond.name required; +16 position attributes from bond.json"
+    },
+    {
+      "batch": 2,
+      "finding": "F-B2-02",
+      "action": "Goal.status enum includes achieved"
+    },
+    {
+      "batch": 2,
+      "finding": "F-B2-03",
+      "action": "R-01 cardinality 1 to 0..*; puml labels fixed"
+    }
+  ]
+}

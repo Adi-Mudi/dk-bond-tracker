@@ -1,0 +1,1269 @@
+{
+  "id": "DBD-ACCESS-PATTERNS",
+  "kind": "database_design",
+  "title": "Database Design — Step 1 Access-Pattern Matrix",
+  "version": "1.0.0",
+  "status": "draft",
+  "date": "2026-12-04",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "AWS Prescriptive Guidance Step 3: identify data access patterns before schema",
+    "AWS Well-Architected PERF04-BP04: choose storage based on access patterns",
+    "Exasol requirements analysis includes workload + access patterns",
+    "PracHub: write critical access patterns before physical schema"
+  ],
+  "columns": [
+    "id",
+    "name",
+    "priority",
+    "rw",
+    "description",
+    "result_shape",
+    "keys_filters",
+    "sort",
+    "frequency",
+    "source"
+  ],
+  "counts": {
+    "from_openapi": 43,
+    "from_legacy_queries": 10,
+    "from_nfr": 4,
+    "total": 57,
+    "reads": 31,
+    "writes": 26,
+    "high_priority": 30
+  },
+  "workload_profile": {
+    "read_write_ratio": "read-heavy (~18 GET ops + 10 query hot paths vs 25 write ops)",
+    "volume_bounds": "500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master rows (NFR-CAP-001 DRAFT)",
+    "concurrency": "single-writer SQLite + WAL readers (NFR-CAP-002)",
+    "offline": "normal state — all local reads must work offline (NFR-PERF-002)",
+    "latency_targets": "warm screen p95 <=2.0s; cold first open <=3.5s; max-volume screen p95 <=3.0s; scroll p99 stall <=100ms"
+  },
+  "patterns": [
+    {
+      "id": "AP-01",
+      "name": "GET /",
+      "operation_id": "getDashboard",
+      "tag": "dashboard",
+      "priority": "high",
+      "rw": "read",
+      "description": "Dashboard summary: counts, alerts badge, top holding header, recent alerts",
+      "result_shape": "list-or-aggregate",
+      "keys_filters": [
+        "aggregates over bonds + payment_ledger + alerts"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-02",
+      "name": "GET /bonds",
+      "operation_id": "getBonds",
+      "tag": "watchlist",
+      "priority": "high",
+      "rw": "read",
+      "description": "List bonds filtered by view (watching | holding) with privacy-aware fields",
+      "result_shape": "list-or-aggregate",
+      "keys_filters": [
+        "watch_state (watching|holding)"
+      ],
+      "query_params": [
+        "view",
+        "cursor",
+        "limit"
+      ],
+      "body_fields": [],
+      "sort": "user view order / created_at",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-03",
+      "name": "POST /bonds",
+      "operation_id": "createBond",
+      "tag": "watchlist",
+      "priority": "high",
+      "rw": "write",
+      "description": "Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN -> 409 FEAT-011)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "watch_state (watching|holding)"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "isin",
+        "company",
+        "name",
+        "amount",
+        "watchState",
+        "rating",
+        "agency",
+        "creditDay",
+        "sourceNote"
+      ],
+      "sort": "user view order / created_at",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-04",
+      "name": "GET /bonds/{bondId}",
+      "operation_id": "getBond",
+      "tag": "portfolio",
+      "priority": "high",
+      "rw": "read",
+      "description": "Bond detail (facts + audit line)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-05",
+      "name": "DELETE /bonds/{bondId}",
+      "operation_id": "deleteWatchBond",
+      "tag": "watchlist",
+      "priority": "high",
+      "rw": "write",
+      "description": "Remove a WATCHING bond via guarded 4-step flow (type-ISIN + hold-2s, FEAT-034..037); held ",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-06",
+      "name": "GET /bonds/{bondId}/detail",
+      "operation_id": "getBondDetail",
+      "tag": "portfolio",
+      "priority": "medium",
+      "rw": "read",
+      "description": "Holding detail: bond + reference facts + audit line (FEAT-102/103)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "on demand",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-07",
+      "name": "POST /bonds/{bondId}/refresh",
+      "operation_id": "refreshBondFacts",
+      "tag": "portfolio",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Depository fetch for one ISIN — keep last-known on failure (FEAT-114 / PF-X1)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action / cooldown",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-08",
+      "name": "POST /bonds/{bondId}/listing-status",
+      "operation_id": "setListingStatus",
+      "tag": "portfolio",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Update listing status (listed|unlisted|unknown)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "listingStatus"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-09",
+      "name": "POST /bonds/{bondId}/remove-invalid",
+      "operation_id": "removeInvalidBond",
+      "tag": "portfolio",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Remove an invalid candidate row (portfolio invalid remove)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-10",
+      "name": "POST /bonds/{bondId}/move",
+      "operation_id": "moveBond",
+      "tag": "watchlist",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Confirm move of a watch candidate to held (verified against depository sync)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "target"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-11",
+      "name": "GET /facts/{isin}",
+      "operation_id": "getBondFacts",
+      "tag": "watchlist",
+      "priority": "high",
+      "rw": "read",
+      "description": "Read-only reference facts for an ISIN (bond_master cache)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "bond_master.isin"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-12",
+      "name": "GET /watch/lookup",
+      "operation_id": "lookupIsin",
+      "tag": "watchlist",
+      "priority": "high",
+      "rw": "read",
+      "description": "12-digit ISIN lookup + fetch with four states (FEAT-009/010/012, WL-C2/C3)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [
+        "isin"
+      ],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-13",
+      "name": "POST /watch/lookup/applied",
+      "operation_id": "applyLookup",
+      "tag": "watchlist",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Apply fetched identity onto the form — ISIN becomes locked chip (FEAT-012)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "isin"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action / cooldown",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-14",
+      "name": "GET /watch/months",
+      "operation_id": "getWatchMonths",
+      "tag": "watchlist",
+      "priority": "high",
+      "rw": "read",
+      "description": "Payout months calendar strip for the watchlist",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-15",
+      "name": "POST /watch/refresh",
+      "operation_id": "refreshWatchlist",
+      "tag": "watchlist",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Refresh watch candidates against depository (cooldown honoured)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action / cooldown",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-16",
+      "name": "GET /bonds/{bondId}/payments",
+      "operation_id": "getPayments",
+      "tag": "portfolio",
+      "priority": "medium",
+      "rw": "read",
+      "description": "Payment ledger rows for a bond",
+      "result_shape": "list-or-aggregate",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [
+        "cursor",
+        "limit"
+      ],
+      "body_fields": [],
+      "sort": "month ASC",
+      "frequency": "on demand",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-17",
+      "name": "POST /bonds/{bondId}/payments",
+      "operation_id": "createPayment",
+      "tag": "portfolio",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Log a payout — one row per (bond, month); double-tap posts exactly one (FEAT-118)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "bond.id"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "month",
+        "amount",
+        "paid",
+        "tdsApplied"
+      ],
+      "sort": "month ASC",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-18",
+      "name": "PATCH /payments/{paymentId}",
+      "operation_id": "updatePayment",
+      "tag": "portfolio",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Edit a ledger row (month unique per bond)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "payment.id"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "amount",
+        "paid",
+        "tdsApplied"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-19",
+      "name": "GET /goals",
+      "operation_id": "getGoals",
+      "tag": "goals",
+      "priority": "high",
+      "rw": "read",
+      "description": "List goals",
+      "result_shape": "list-or-aggregate",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [
+        "cursor",
+        "limit"
+      ],
+      "body_fields": [],
+      "sort": "created/id",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-20",
+      "name": "POST /goals",
+      "operation_id": "createGoal",
+      "tag": "goals",
+      "priority": "high",
+      "rw": "write",
+      "description": "Create goal — client sends dates; server derives totalMonths (GL-14) and targetAmount (GL-",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "name",
+        "monthlyAmount",
+        "startDate",
+        "endDate",
+        "note"
+      ],
+      "sort": "created/id",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-21",
+      "name": "PATCH /goals/{goalId}",
+      "operation_id": "updateGoal",
+      "tag": "goals",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Edit goal fields (derived fields ignored server-side)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "goal.id"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "name",
+        "monthlyAmount",
+        "startDate",
+        "endDate",
+        "note"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-22",
+      "name": "POST /goals/{goalId}/archive",
+      "operation_id": "archiveGoal",
+      "tag": "goals",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Archive goal (GL-23: portfolio and linked bonds NEVER affected). Hard-delete endpoint DEFE",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "goal.id"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-23",
+      "name": "GET /alerts",
+      "operation_id": "getAlerts",
+      "tag": "alerts",
+      "priority": "high",
+      "rw": "read",
+      "description": "Alerts feed ordered by severity: Danger > Mismatch > Reminder (AL-L2)",
+      "result_shape": "list-or-aggregate",
+      "keys_filters": [
+        "severity order, read flag, clear watermark"
+      ],
+      "query_params": [
+        "cursor",
+        "limit"
+      ],
+      "body_fields": [],
+      "sort": "severity Danger>Mismatch>Reminder, created_at",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-24",
+      "name": "GET /alerts/{alertId}",
+      "operation_id": "getAlert",
+      "tag": "alerts",
+      "priority": "high",
+      "rw": "read",
+      "description": "Advisory detail card (FEAT-181)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "alert.id",
+        "severity order, read flag, clear watermark"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-25",
+      "name": "POST /alerts/{alertId}",
+      "operation_id": "dismissAlert",
+      "tag": "alerts",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Dismiss this alert card (FEAT-178)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "alert.id",
+        "severity order, read flag, clear watermark"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-26",
+      "name": "POST /alerts/read-all",
+      "operation_id": "markAllAlertsRead",
+      "tag": "alerts",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Mark all alerts read",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "severity order, read flag, clear watermark"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-27",
+      "name": "POST /alerts/clear",
+      "operation_id": "clearAlerts",
+      "tag": "alerts",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Clear feed via watermark — rows kept, cleared-through timestamp advances (legacy semantics",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "severity order, read flag, clear watermark"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-28",
+      "name": "GET /search",
+      "operation_id": "searchEntities",
+      "tag": "search",
+      "priority": "high",
+      "rw": "read",
+      "description": "Multi-entity local search; exact 12-digit ISIN enables direct fetch (SE-N1/N3)",
+      "result_shape": "list-or-aggregate",
+      "keys_filters": [
+        "query text across bonds/goals/alerts"
+      ],
+      "query_params": [
+        "query",
+        "cursor",
+        "limit"
+      ],
+      "body_fields": [],
+      "sort": "relevance / entity kind",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-29",
+      "name": "GET /prefs",
+      "operation_id": "getPrefs",
+      "tag": "settings",
+      "priority": "high",
+      "rw": "read",
+      "description": "App + alert prefs snapshot",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-30",
+      "name": "PATCH /prefs",
+      "operation_id": "updatePrefs",
+      "tag": "settings",
+      "priority": "high",
+      "rw": "write",
+      "description": "Update prefs (auto-fetch fields locked while COMING SOON — ST-D2)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "hideAmounts",
+        "biometricLock",
+        "lockTimeout",
+        "alertPayout",
+        "alertRating",
+        "alertSync",
+        "emailAlert",
+        "autoFetch"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-31",
+      "name": "POST /prefs/auto-fetch/consent",
+      "operation_id": "autoFetchConsent",
+      "tag": "settings",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Auto-fetch consent — COMING SOON, controls disabled (ST-D2, FEAT-164)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "consent"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-32",
+      "name": "POST /prefs/auto-fetch/sync",
+      "operation_id": "autoFetchSync",
+      "tag": "settings",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Trigger auto-fetch cycle — COMING SOON (ST-D2)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action / cooldown",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-33",
+      "name": "POST /prefs/email/test",
+      "operation_id": "testEmailAlert",
+      "tag": "settings",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Send test alert email (only when emailAlert configured)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-34",
+      "name": "GET /about",
+      "operation_id": "getAbout",
+      "tag": "about",
+      "priority": "high",
+      "rw": "read",
+      "description": "About payload: version + update modal data (FEAT-205/213)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-35",
+      "name": "POST /about/update/dismiss",
+      "operation_id": "dismissUpdate",
+      "tag": "about",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Dismiss update modal (FEAT-213)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-36",
+      "name": "GET /updates",
+      "operation_id": "checkUpdates",
+      "tag": "about",
+      "priority": "high",
+      "rw": "read",
+      "description": "Check GitHub Releases for a newer version (IF-EXT-003; 24h cadence SEC-18)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-37",
+      "name": "POST /sync",
+      "operation_id": "triggerSync",
+      "tag": "sync",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Manual sync — spin until done/error; cooldown wait message; red until next success (FEAT-0",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action / cooldown",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-38",
+      "name": "GET /gmail/connect",
+      "operation_id": "startGmailConnect",
+      "tag": "oauth",
+      "priority": "high",
+      "rw": "read",
+      "description": "Start Google Sign-In / Gmail connect — browser redirect (PKCE, SEC-15) (OAuth access token",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-39",
+      "name": "GET /auth/google/callback",
+      "operation_id": "oauthCallback",
+      "tag": "oauth",
+      "priority": "low",
+      "rw": "read",
+      "description": "OAuth redirect callback — path FIXED (registered redirect URI). Exempt from nonce (browser",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [
+        "code",
+        "state",
+        "error"
+      ],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "on demand",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-40",
+      "name": "POST /gmail/disconnect",
+      "operation_id": "disconnectGmail",
+      "tag": "oauth",
+      "priority": "low",
+      "rw": "write",
+      "description": "Disconnect Gmail — revokes token at Google AND clears Keystore copy (SEC-15) (OAuth access",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-41",
+      "name": "POST /feedback",
+      "operation_id": "sendFeedback",
+      "tag": "feedback",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Send feedback (email or github route; outbox holds on failure)",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [
+        "message",
+        "route"
+      ],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-42",
+      "name": "POST /feedback/retry",
+      "operation_id": "retryFeedback",
+      "tag": "feedback",
+      "priority": "medium",
+      "rw": "write",
+      "description": "Retry pending outbox feedback",
+      "result_shape": "write-confirm",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "user action",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-43",
+      "name": "GET /health",
+      "operation_id": "getHealth",
+      "tag": "system",
+      "priority": "high",
+      "rw": "read",
+      "description": "Liveness probe — process up and serving (infrastructure; no FI feature)",
+      "result_shape": "single-row-or-object",
+      "keys_filters": [
+        "full scan / small table"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none (PK order)",
+      "frequency": "every screen open",
+      "source": "openapi"
+    },
+    {
+      "id": "AP-Q01",
+      "name": "portfolio_totals",
+      "operation_id": "queries.portfolio_totals",
+      "tag": "dashboard",
+      "priority": "high",
+      "rw": "read",
+      "description": "SUM bonds + SUM payment_ledger for portfolio header",
+      "result_shape": "aggregate",
+      "keys_filters": [
+        "bonds all rows",
+        "payment_ledger paid rows"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none",
+      "frequency": "every dashboard open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q02",
+      "name": "summary_counts",
+      "operation_id": "queries.summary_counts",
+      "tag": "dashboard",
+      "priority": "high",
+      "rw": "read",
+      "description": "watching/holding counts + status buckets",
+      "result_shape": "aggregate",
+      "keys_filters": [
+        "bonds.watch_state",
+        "bonds.status"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "none",
+      "frequency": "every dashboard open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q03",
+      "name": "grid_model",
+      "operation_id": "queries.grid_model",
+      "tag": "dashboard",
+      "priority": "high",
+      "rw": "read",
+      "description": "month grid: per-month received across bonds",
+      "result_shape": "matrix",
+      "keys_filters": [
+        "payment_ledger.month",
+        "payment_ledger.bond_id",
+        "bonds.credit_day"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "month ASC",
+      "frequency": "every dashboard open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q04",
+      "name": "monthly_history / chart_data",
+      "operation_id": "queries.monthly_history",
+      "tag": "dashboard",
+      "priority": "high",
+      "rw": "read",
+      "description": "returns history chart by month",
+      "result_shape": "series",
+      "keys_filters": [
+        "payment_ledger.month range",
+        "paid=1"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "month ASC",
+      "frequency": "every dashboard/history open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q05",
+      "name": "position_detail",
+      "operation_id": "queries.position_detail",
+      "tag": "portfolio",
+      "priority": "high",
+      "rw": "read",
+      "description": "single bond + payments + master facts + month states",
+      "result_shape": "joined-object",
+      "keys_filters": [
+        "bonds.id",
+        "payment_ledger.bond_id",
+        "bond_master.isin"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "month ASC",
+      "frequency": "every bond detail open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q06",
+      "name": "received_by_bond",
+      "operation_id": "queries.received_by_bond",
+      "tag": "portfolio",
+      "priority": "high",
+      "rw": "read",
+      "description": "per-bond received totals for list rows",
+      "result_shape": "map",
+      "keys_filters": [
+        "payment_ledger.group by bond_id"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "bond_id",
+      "frequency": "every portfolio/watchlist open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q07",
+      "name": "goal_derived",
+      "operation_id": "queries.goal_derived",
+      "tag": "goals",
+      "priority": "medium",
+      "rw": "read",
+      "description": "goal saved totals derived from bonds+ledger",
+      "result_shape": "map",
+      "keys_filters": [
+        "financial_goals.id",
+        "bonds.goal_id",
+        "payment_ledger"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "goal id",
+      "frequency": "every goals open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q08",
+      "name": "bond_master_provenance_map",
+      "operation_id": "queries.bond_master_provenance_map",
+      "tag": "watchlist",
+      "priority": "medium",
+      "rw": "read",
+      "description": "fetch source+fetched_at for many ISINs",
+      "result_shape": "map",
+      "keys_filters": [
+        "bond_master.isin IN (...)"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "isin",
+      "frequency": "watchlist open / refresh",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q09",
+      "name": "status_overview",
+      "operation_id": "queries.status_overview",
+      "tag": "portfolio",
+      "priority": "high",
+      "rw": "read",
+      "description": "holding rows by status for portfolio sections",
+      "result_shape": "list",
+      "keys_filters": [
+        "bonds.watch_state=holding",
+        "bonds.status"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "status, company",
+      "frequency": "portfolio open",
+      "source": "legacy-queries"
+    },
+    {
+      "id": "AP-Q10",
+      "name": "alerts feed ordered",
+      "operation_id": "GET /alerts",
+      "tag": "alerts",
+      "priority": "high",
+      "rw": "read",
+      "description": "severity-ordered feed with read flag + clear watermark",
+      "result_shape": "list",
+      "keys_filters": [
+        "notifications.severity",
+        "notifications.read",
+        "clear_watermark"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "Danger>Mismatch>Reminder, created_at DESC",
+      "frequency": "alerts open + badge on dashboard",
+      "source": "openapi+queries"
+    },
+    {
+      "id": "AP-N01",
+      "name": "max-volume screen open",
+      "operation_id": "NFR-CAP-001",
+      "tag": "perf",
+      "priority": "high",
+      "rw": "read",
+      "description": "All high-pri reads at 500 bonds / 10k ledger / 1k alerts / 5k master within 3.0s p95",
+      "result_shape": "mixed",
+      "keys_filters": [
+        "all hot tables"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "n/a",
+      "frequency": "staging volume test",
+      "source": "nfr"
+    },
+    {
+      "id": "AP-N02",
+      "name": "WAL concurrent read + single writer",
+      "operation_id": "NFR-CAP-002",
+      "tag": "perf",
+      "priority": "high",
+      "rw": "read+write",
+      "description": "UI reads during background sync; serialized writer, WAL readers; 0 corruption",
+      "result_shape": "n/a",
+      "keys_filters": [
+        "whole DB"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "n/a",
+      "frequency": "always under sync",
+      "source": "nfr"
+    },
+    {
+      "id": "AP-N03",
+      "name": "offline read path",
+      "operation_id": "NFR-PERF-002",
+      "tag": "perf",
+      "priority": "high",
+      "rw": "read",
+      "description": "100% read/entry flows work with no network after first load",
+      "result_shape": "mixed",
+      "keys_filters": [
+        "local tables only"
+      ],
+      "query_params": [],
+      "body_fields": [],
+      "sort": "n/a",
+      "frequency": "airplane mode",
+      "source": "nfr"
+    },
+    {
+      "id": "AP-N04",
+      "name": "list scroll smoothness",
+      "operation_id": "NFR-CAP-003",
+      "tag": "perf",
+      "priority": "medium",
+      "rw": "read",
+      "description": "p99 frame stall <=100ms while scrolling lists at max volume",
+      "result_shape": "paged-list",
+      "keys_filters": [
+        "bonds list",
+        "payments list"
+      ],
+      "query_params": [
+        "limit",
+        "cursor or offset"
+      ],
+      "body_fields": [],
+      "sort": "view order",
+      "frequency": "scroll",
+      "source": "nfr"
+    }
+  ],
+  "index_hints": [
+    {
+      "table": "bonds",
+      "indexes": [
+        "PRIMARY KEY id",
+        "UNIQUE isin",
+        "INDEX (watch_state, status)",
+        "INDEX goal_id",
+        "INDEX created_at"
+      ],
+      "drives": [
+        "AP list bonds",
+        "AP-Q02 counts",
+        "AP-Q09 status",
+        "AP by id"
+      ]
+    },
+    {
+      "table": "payment_ledger",
+      "indexes": [
+        "PRIMARY KEY id",
+        "UNIQUE(bond_id, month)",
+        "INDEX bond_id",
+        "INDEX month",
+        "INDEX (paid, month)"
+      ],
+      "drives": [
+        "AP-Q01 totals",
+        "AP-Q03 grid",
+        "AP-Q04 history",
+        "AP-Q06 per-bond",
+        "payments list"
+      ]
+    },
+    {
+      "table": "bond_master",
+      "indexes": [
+        "PRIMARY KEY isin"
+      ],
+      "drives": [
+        "facts by ISIN",
+        "AP-Q08 provenance",
+        "AP-Q05 detail join"
+      ]
+    },
+    {
+      "table": "financial_goals",
+      "indexes": [
+        "PRIMARY KEY id"
+      ],
+      "drives": [
+        "goals CRUD",
+        "AP-Q07 derived"
+      ]
+    },
+    {
+      "table": "notifications",
+      "indexes": [
+        "PRIMARY KEY id",
+        "INDEX (severity, created_at)",
+        "INDEX (read, created_at)"
+      ],
+      "drives": [
+        "alerts feed",
+        "dashboard badge"
+      ]
+    },
+    {
+      "table": "alert_prefs",
+      "indexes": [
+        "PRIMARY KEY id",
+        "UNIQUE key"
+      ],
+      "drives": [
+        "prefs kv"
+      ]
+    },
+    {
+      "table": "feedback_outbox",
+      "indexes": [
+        "PRIMARY KEY id",
+        "INDEX (status, created_at)"
+      ],
+      "drives": [
+        "feedback retry"
+      ]
+    },
+    {
+      "table": "app_meta",
+      "indexes": [
+        "PRIMARY KEY key"
+      ],
+      "drives": [
+        "clear watermark",
+        "update dismiss",
+        "last sync stamp"
+      ]
+    }
+  ],
+  "notes": [
+    "Patterns AP-01..43 map 1:1 to OpenAPI operations.",
+    "Patterns AP-Q01..Q10 are empirical SQL demand from legacy/src/queries.",
+    "Patterns AP-N01..N04 are NFR load/latency envelopes for physical design.",
+    "Index hints drive Step 4 physical design; do not index blindly."
+  ],
+  "next": "docs/database_design/business_rules.json"
+}

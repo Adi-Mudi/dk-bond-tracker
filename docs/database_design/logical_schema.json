@@ -1,0 +1,1665 @@
+{
+  "id": "DBD-LOGICAL-SCHEMA",
+  "kind": "database_design",
+  "title": "Database Design — Step 3 Logical Schema + Data Dictionary",
+  "version": "1.0.0",
+  "status": "draft",
+  "date": "2026-12-04",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "DBLC Step 3 logical design: tables, columns, keys, 3NF",
+    "Exasol logical schema + normalization stages",
+    "shared-conventions Money/Date/ErrorCode",
+    "business_rules.json structural rules BR-S01..S20"
+  ],
+  "entity_table_map": [
+    {
+      "entity": "Bond",
+      "table": "bonds"
+    },
+    {
+      "entity": "PaymentLedgerEntry",
+      "table": "payment_ledger"
+    },
+    {
+      "entity": "BondMaster",
+      "table": "bond_master"
+    },
+    {
+      "entity": "Goal",
+      "table": "financial_goals"
+    },
+    {
+      "entity": "Alert",
+      "table": "notifications"
+    },
+    {
+      "entity": "AppPrefs",
+      "table": "alert_prefs"
+    },
+    {
+      "entity": "FeedbackOutbox",
+      "table": "feedback_outbox"
+    },
+    {
+      "entity": "AppMeta",
+      "table": "app_meta"
+    }
+  ],
+  "tables": [
+    {
+      "name": "bonds",
+      "entity": "Bond",
+      "purpose": "User bond positions and watch candidates",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "isin",
+          "type": "TEXT",
+          "not_null": true,
+          "unique": true,
+          "check": "length(isin)=12",
+          "note": "12-char ISIN UNIQUE natural key"
+        },
+        {
+          "name": "company",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "not_null": true,
+          "note": "bond.json required"
+        },
+        {
+          "name": "watch_state",
+          "type": "TEXT",
+          "not_null": true,
+          "check": "watch_state IN ('holding','watching')",
+          "default": "'holding'"
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "not_null": true,
+          "default": "'On-going'",
+          "note": "BondStatus shared-conventions (F-B4-01)",
+          "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')"
+        },
+        {
+          "name": "credit_day",
+          "type": "INTEGER",
+          "not_null": true,
+          "check": "credit_day BETWEEN 1 AND 31"
+        },
+        {
+          "name": "listing_status",
+          "type": "TEXT",
+          "not_null": true,
+          "check": "listing_status IN ('listed','unlisted','unknown')",
+          "default": "'unknown'"
+        },
+        {
+          "name": "amount_minor",
+          "type": "INTEGER",
+          "not_null": true,
+          "note": "Money amountMinor — integer paise (BR-S01)"
+        },
+        {
+          "name": "goal_id",
+          "type": "INTEGER",
+          "fk": "financial_goals(id)",
+          "note": "ON DELETE RESTRICT (R-03)"
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "not_null": true,
+          "note": "DateTimeUtc ISO-8601"
+        },
+        {
+          "name": "start_date",
+          "type": "TEXT",
+          "note": "DateUtc"
+        },
+        {
+          "name": "end_date",
+          "type": "TEXT",
+          "note": "DateUtc"
+        },
+        {
+          "name": "tenure_months",
+          "type": "INTEGER"
+        },
+        {
+          "name": "maturity_minor",
+          "type": "INTEGER",
+          "note": "money"
+        },
+        {
+          "name": "maturity_date",
+          "type": "TEXT"
+        },
+        {
+          "name": "face_value_minor",
+          "type": "INTEGER",
+          "note": "money"
+        },
+        {
+          "name": "rating",
+          "type": "TEXT"
+        },
+        {
+          "name": "agency",
+          "type": "TEXT"
+        },
+        {
+          "name": "coupon_percent",
+          "type": "REAL"
+        },
+        {
+          "name": "expected_yield_percent",
+          "type": "REAL"
+        },
+        {
+          "name": "payout_cycle",
+          "type": "TEXT",
+          "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')"
+        },
+        {
+          "name": "issuer_type",
+          "type": "TEXT",
+          "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
+          "note": "IssuerType (F-B4-01)"
+        },
+        {
+          "name": "secured",
+          "type": "INTEGER",
+          "check": "secured IS NULL OR secured IN (0,1)"
+        },
+        {
+          "name": "broker",
+          "type": "TEXT"
+        },
+        {
+          "name": "purchase_date",
+          "type": "TEXT"
+        },
+        {
+          "name": "source_note",
+          "type": "TEXT"
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "id"
+          ]
+        },
+        {
+          "type": "UNIQUE",
+          "cols": [
+            "isin"
+          ]
+        }
+      ],
+      "fk": [
+        {
+          "cols": [
+            "goal_id"
+          ],
+          "ref": "financial_goals(id)",
+          "on_delete": "RESTRICT",
+          "on_update": "NO ACTION"
+        }
+      ],
+      "indexes_planned": [
+        {
+          "name": "idx_bonds_watch_status",
+          "cols": [
+            "watch_state",
+            "status"
+          ],
+          "drives": "AP list bonds, AP-Q02, AP-Q09"
+        },
+        {
+          "name": "idx_bonds_goal",
+          "cols": [
+            "goal_id"
+          ],
+          "drives": "goal grouping"
+        },
+        {
+          "name": "idx_bonds_created",
+          "cols": [
+            "created_at"
+          ],
+          "drives": "list sort"
+        }
+      ]
+    },
+    {
+      "name": "payment_ledger",
+      "entity": "PaymentLedgerEntry",
+      "purpose": "One payout row per bond per month",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "bond_id",
+          "type": "INTEGER",
+          "not_null": true,
+          "fk": "bonds(id)"
+        },
+        {
+          "name": "month",
+          "type": "TEXT",
+          "not_null": true,
+          "check": "month LIKE '____-__'",
+          "note": "YYYY-MM"
+        },
+        {
+          "name": "amount_minor",
+          "type": "INTEGER",
+          "not_null": true,
+          "note": "money"
+        },
+        {
+          "name": "paid",
+          "type": "INTEGER",
+          "not_null": true,
+          "check": "paid IN (0,1)",
+          "default": "0"
+        },
+        {
+          "name": "tds_applied",
+          "type": "INTEGER",
+          "not_null": true,
+          "check": "tds_applied IN (0,1)",
+          "default": "1"
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "id"
+          ]
+        },
+        {
+          "type": "UNIQUE",
+          "cols": [
+            "bond_id",
+            "month"
+          ],
+          "rule": "BR-S03 double-tap single post"
+        }
+      ],
+      "fk": [
+        {
+          "cols": [
+            "bond_id"
+          ],
+          "ref": "bonds(id)",
+          "on_delete": "CASCADE",
+          "on_update": "NO ACTION",
+          "note": "provisional BR-P01 / Q-DELETE-LEDGER"
+        }
+      ],
+      "indexes_planned": [
+        {
+          "name": "idx_ledger_bond",
+          "cols": [
+            "bond_id"
+          ],
+          "drives": "AP-Q05/Q06 payments by bond"
+        },
+        {
+          "name": "idx_ledger_month",
+          "cols": [
+            "month"
+          ],
+          "drives": "AP-Q03 grid, AP-Q04 history"
+        },
+        {
+          "name": "idx_ledger_paid_month",
+          "cols": [
+            "paid",
+            "month"
+          ],
+          "drives": "AP-Q01 totals"
+        }
+      ]
+    },
+    {
+      "name": "bond_master",
+      "entity": "BondMaster",
+      "purpose": "External depository facts cache keyed by ISIN",
+      "columns": [
+        {
+          "name": "isin",
+          "type": "TEXT",
+          "pk": true,
+          "not_null": true
+        },
+        {
+          "name": "company",
+          "type": "TEXT"
+        },
+        {
+          "name": "coupon_percent",
+          "type": "REAL"
+        },
+        {
+          "name": "payout_cycle",
+          "type": "TEXT",
+          "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')"
+        },
+        {
+          "name": "face_value_minor",
+          "type": "INTEGER",
+          "note": "money"
+        },
+        {
+          "name": "rating",
+          "type": "TEXT"
+        },
+        {
+          "name": "rating_agency",
+          "type": "TEXT"
+        },
+        {
+          "name": "issuer_type",
+          "type": "TEXT",
+          "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
+          "note": "IssuerType (F-B4-01)"
+        },
+        {
+          "name": "secured",
+          "type": "INTEGER",
+          "check": "secured IS NULL OR secured IN (0,1)"
+        },
+        {
+          "name": "listing_status",
+          "type": "TEXT",
+          "check": "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')"
+        },
+        {
+          "name": "maturity_date",
+          "type": "TEXT"
+        },
+        {
+          "name": "source",
+          "type": "TEXT",
+          "not_null": true,
+          "note": "BR-S18 provenance"
+        },
+        {
+          "name": "fetched_at",
+          "type": "TEXT",
+          "not_null": true,
+          "note": "BR-S18 provenance"
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "isin"
+          ]
+        }
+      ],
+      "fk": [],
+      "indexes_planned": []
+    },
+    {
+      "name": "financial_goals",
+      "entity": "Goal",
+      "purpose": "Financial goals; archive-only lifecycle",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "monthly_amount_minor",
+          "type": "INTEGER",
+          "not_null": true,
+          "note": "money"
+        },
+        {
+          "name": "start_date",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "end_date",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "total_months",
+          "type": "INTEGER",
+          "not_null": true,
+          "check": "total_months > 0"
+        },
+        {
+          "name": "target_amount_minor",
+          "type": "INTEGER",
+          "not_null": true,
+          "note": "money"
+        },
+        {
+          "name": "saved_amount_minor",
+          "type": "INTEGER",
+          "default": "0",
+          "note": "money"
+        },
+        {
+          "name": "note",
+          "type": "TEXT"
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "not_null": true,
+          "check": "status IN ('active','achieved','archived')",
+          "default": "'active'",
+          "note": "GL-23 archive; F-B2-02"
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "id"
+          ]
+        }
+      ],
+      "fk": [],
+      "indexes_planned": [
+        {
+          "name": "idx_goals_status",
+          "cols": [
+            "status"
+          ],
+          "drives": "goals list status filter (archive view); soft beyond AP — F-B3-02 accepted"
+        }
+      ]
+    },
+    {
+      "name": "notifications",
+      "entity": "Alert",
+      "purpose": "Alert feed cards; clear uses watermark not delete",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "severity",
+          "type": "TEXT",
+          "not_null": true,
+          "check": "severity IN ('Danger','Mismatch','Reminder')"
+        },
+        {
+          "name": "message",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "read",
+          "type": "INTEGER",
+          "not_null": true,
+          "check": "read IN (0,1)",
+          "default": "0"
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "id"
+          ]
+        }
+      ],
+      "fk": [],
+      "indexes_planned": [
+        {
+          "name": "idx_alerts_sev_created",
+          "cols": [
+            "severity",
+            "created_at"
+          ],
+          "drives": "AP-Q10 / AP-22 feed order"
+        },
+        {
+          "name": "idx_alerts_read_created",
+          "cols": [
+            "read",
+            "created_at"
+          ],
+          "drives": "badge + unread"
+        }
+      ]
+    },
+    {
+      "name": "alert_prefs",
+      "entity": "AppPrefs",
+      "purpose": "App + alert preference key-value store",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "key",
+          "type": "TEXT",
+          "not_null": true,
+          "unique": true
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "not_null": true,
+          "note": "JSON-encoded value"
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "id"
+          ]
+        },
+        {
+          "type": "UNIQUE",
+          "cols": [
+            "key"
+          ]
+        }
+      ],
+      "fk": [],
+      "indexes_planned": []
+    },
+    {
+      "name": "feedback_outbox",
+      "entity": "FeedbackOutbox",
+      "purpose": "Pending feedback until delivered (no silent drop)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "not_null": true,
+          "note": "JSON body"
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "not_null": true,
+          "check": "status IN ('pending','sent','failed')",
+          "default": "'pending'"
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "not_null": true,
+          "default": "0"
+        },
+        {
+          "name": "last_error",
+          "type": "TEXT"
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "id"
+          ]
+        }
+      ],
+      "fk": [],
+      "indexes_planned": [
+        {
+          "name": "idx_outbox_status_created",
+          "cols": [
+            "status",
+            "created_at"
+          ],
+          "drives": "AP-42 retry scan"
+        }
+      ]
+    },
+    {
+      "name": "app_meta",
+      "entity": "AppMeta",
+      "purpose": "Runtime stamps: clear watermark, update dismissed, last sync",
+      "columns": [
+        {
+          "name": "key",
+          "type": "TEXT",
+          "pk": true,
+          "not_null": true
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "not_null": true
+        }
+      ],
+      "keys": [
+        {
+          "type": "PK",
+          "cols": [
+            "key"
+          ]
+        }
+      ],
+      "fk": [],
+      "indexes_planned": []
+    }
+  ],
+  "normalization": {
+    "target": "3NF",
+    "1nf": "All columns atomic; no arrays/repeating groups (kv values are opaque JSON strings by design — documented exception for prefs/meta).",
+    "2nf": "No composite PKs except UNIQUE(bond_id, month) which is a natural key on a child table; all non-key attrs depend on the full key.",
+    "3nf": "No transitive dependencies: bond reference snapshot fields live on bonds (not derived from master at read time for position truth); master holds external facts only.",
+    "denormalizations": [
+      {
+        "what": "bond position snapshot fields (rating, coupon, face_value...)",
+        "why": "position truth must survive master refresh/delete; bond.json requires them on Bond",
+        "accepted": true
+      },
+      {
+        "what": "alert_prefs/app_meta as kv",
+        "why": "small volatile prefs; avoids schema churn",
+        "accepted": true,
+        "note": "1NF exception documented"
+      }
+    ]
+  },
+  "data_dictionary": [
+    {
+      "table": "bonds",
+      "column": "id",
+      "type": "INTEGER",
+      "pk": true,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "isin",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": true,
+      "fk": null,
+      "check": "length(isin)=12",
+      "default": null,
+      "note": "12-char ISIN; wire format uppercase"
+    },
+    {
+      "table": "bonds",
+      "column": "company",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "name",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "bond.json required"
+    },
+    {
+      "table": "bonds",
+      "column": "watch_state",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "watch_state IN ('holding','watching')",
+      "default": "'holding'",
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "status",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
+      "default": "'On-going'",
+      "note": "wire status enum — CHECK added in physical from bond.json"
+    },
+    {
+      "table": "bonds",
+      "column": "credit_day",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "credit_day BETWEEN 1 AND 31",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "listing_status",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "listing_status IN ('listed','unlisted','unknown')",
+      "default": "'unknown'",
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "amount_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "Money amountMinor — integer paise (BR-S01)"
+    },
+    {
+      "table": "bonds",
+      "column": "goal_id",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": "financial_goals(id)",
+      "check": null,
+      "default": null,
+      "note": "ON DELETE RESTRICT (R-03)"
+    },
+    {
+      "table": "bonds",
+      "column": "created_at",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "DateTimeUtc ISO-8601"
+    },
+    {
+      "table": "bonds",
+      "column": "start_date",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "DateUtc"
+    },
+    {
+      "table": "bonds",
+      "column": "end_date",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "DateUtc"
+    },
+    {
+      "table": "bonds",
+      "column": "tenure_months",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "maturity_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "money"
+    },
+    {
+      "table": "bonds",
+      "column": "maturity_date",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "face_value_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "money"
+    },
+    {
+      "table": "bonds",
+      "column": "rating",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "agency",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "coupon_percent",
+      "type": "REAL",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "expected_yield_percent",
+      "type": "REAL",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "payout_cycle",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "issuer_type",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "secured",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": "secured IS NULL OR secured IN (0,1)",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "broker",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "purchase_date",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bonds",
+      "column": "source_note",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "payment_ledger",
+      "column": "id",
+      "type": "INTEGER",
+      "pk": true,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "payment_ledger",
+      "column": "bond_id",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": "bonds(id)",
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "payment_ledger",
+      "column": "month",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "month LIKE '____-__'",
+      "default": null,
+      "note": "YYYY-MM"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "amount_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "money"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "paid",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "paid IN (0,1)",
+      "default": "0",
+      "note": ""
+    },
+    {
+      "table": "payment_ledger",
+      "column": "tds_applied",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "tds_applied IN (0,1)",
+      "default": "1",
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "isin",
+      "type": "TEXT",
+      "pk": true,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "company",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "coupon_percent",
+      "type": "REAL",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "payout_cycle",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "face_value_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "money"
+    },
+    {
+      "table": "bond_master",
+      "column": "rating",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "rating_agency",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "issuer_type",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "secured",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": "secured IS NULL OR secured IN (0,1)",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "listing_status",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "maturity_date",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "bond_master",
+      "column": "source",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "BR-S18 provenance"
+    },
+    {
+      "table": "bond_master",
+      "column": "fetched_at",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "BR-S18 provenance"
+    },
+    {
+      "table": "financial_goals",
+      "column": "id",
+      "type": "INTEGER",
+      "pk": true,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "financial_goals",
+      "column": "name",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "financial_goals",
+      "column": "monthly_amount_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "money"
+    },
+    {
+      "table": "financial_goals",
+      "column": "start_date",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "financial_goals",
+      "column": "end_date",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "financial_goals",
+      "column": "total_months",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "total_months > 0",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "financial_goals",
+      "column": "target_amount_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "money"
+    },
+    {
+      "table": "financial_goals",
+      "column": "saved_amount_minor",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": "0",
+      "note": "money"
+    },
+    {
+      "table": "financial_goals",
+      "column": "note",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "financial_goals",
+      "column": "status",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "status IN ('active','achieved','archived')",
+      "default": "'active'",
+      "note": "GL-23 archive; F-B2-02"
+    },
+    {
+      "table": "notifications",
+      "column": "id",
+      "type": "INTEGER",
+      "pk": true,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "notifications",
+      "column": "created_at",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "notifications",
+      "column": "severity",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "severity IN ('Danger','Mismatch','Reminder')",
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "notifications",
+      "column": "message",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "notifications",
+      "column": "read",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "read IN (0,1)",
+      "default": "0",
+      "note": ""
+    },
+    {
+      "table": "alert_prefs",
+      "column": "id",
+      "type": "INTEGER",
+      "pk": true,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "alert_prefs",
+      "column": "key",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": true,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "alert_prefs",
+      "column": "value",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "JSON-encoded value"
+    },
+    {
+      "table": "feedback_outbox",
+      "column": "id",
+      "type": "INTEGER",
+      "pk": true,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "feedback_outbox",
+      "column": "payload",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": "JSON body"
+    },
+    {
+      "table": "feedback_outbox",
+      "column": "status",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": "status IN ('pending','sent','failed')",
+      "default": "'pending'",
+      "note": ""
+    },
+    {
+      "table": "feedback_outbox",
+      "column": "created_at",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "feedback_outbox",
+      "column": "attempts",
+      "type": "INTEGER",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": "0",
+      "note": ""
+    },
+    {
+      "table": "feedback_outbox",
+      "column": "last_error",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": false,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "app_meta",
+      "column": "key",
+      "type": "TEXT",
+      "pk": true,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "app_meta",
+      "column": "value",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    },
+    {
+      "table": "app_meta",
+      "column": "updated_at",
+      "type": "TEXT",
+      "pk": false,
+      "not_null": true,
+      "unique": false,
+      "fk": null,
+      "check": null,
+      "default": null,
+      "note": ""
+    }
+  ],
+  "dictionary_counts": {
+    "tables": 8,
+    "columns": 73,
+    "pk_columns": 8,
+    "fk_columns": 2,
+    "unique_columns": 2,
+    "check_constraints": 20
+  },
+  "legacy_delta": {
+    "renames": [
+      "amount REAL -> amount_minor INTEGER (Q-MONEY provisional)",
+      "financial_goals.target_amount REAL -> target_amount_minor INTEGER",
+      "financial_goals.monthly_amount REAL -> monthly_amount_minor INTEGER",
+      "financial_goals.saved_amount REAL -> saved_amount_minor INTEGER",
+      "payment_ledger.amount REAL -> amount_minor INTEGER",
+      "bond_master.face_value REAL -> face_value_minor INTEGER",
+      "bonds.maturity REAL -> maturity_minor INTEGER",
+      "bonds.tlp_amount / watch_investment folded into amount_minor or dropped (wire has single amount)",
+      "financial_goals.target_end_date -> end_date",
+      "bond_master.coupon / bonds.coupon_pct -> coupon_percent",
+      "expected_yield_pct -> expected_yield_percent",
+      "bonds.rating_agency -> agency (wire field name)"
+    ],
+    "adds": [
+      "bonds: name required, status, watch_state, goal_id, source_note, expected_yield_percent, purchase_date, broker (already in legacy via _ensure — now first-class)",
+      "notifications: no change to shape; clear watermark moves to app_meta",
+      "feedback_outbox: NEW (legacy used ad-hoc outbox in feedback view)",
+      "app_meta: NEW (clear watermark, update dismissed, last sync stamp)",
+      "bonds.goal_id FK RESTRICT explicit",
+      "payment_ledger FK ON DELETE CASCADE explicit (provisional)",
+      "financial_goals.total_months, status (active|achieved|archived)"
+    ],
+    "drops": [
+      "bonds.tlp_amount, bonds.watch_investment, bonds.payment_type, bonds.qty — not in bond.json wire (verify before physical drop)",
+      "legacy _ensure_* ad-hoc ALTERs replaced by versioned migrations",
+      "bonds.interest_payout REAL (legacy db.py) — not in bond.json",
+      "financial_goals.checkins TEXT (legacy) — not in goal.json"
+    ],
+    "not_inherited": [
+      "views writing SQL directly (INT-P2)",
+      "startup get_conn paths (INT-P3)"
+    ]
+  },
+  "open_questions_inherited": [
+    "Q-DELETE",
+    "Q-DELETE-LEDGER",
+    "Q-MONEY"
+  ],
+  "notes": [
+    "Money columns INTEGER amountMinor throughout (BR-S01; provisional BR-P03 / Q-MONEY).",
+    "payment_ledger ON DELETE CASCADE is provisional (BR-P01 / Q-DELETE-LEDGER).",
+    "No hard-delete path designed for financial_goals (BR-P02 / Q-DELETE).",
+    "wire status enum CHECK for bonds.status expanded from bond.json in physical step if needed.",
+    "Legacy bonds.payment_type/qty/tlp_amount/watch_investment dropped pending physical confirm vs bond.json."
+  ],
+  "next": "docs/database_design/physical_design.json + schema.sql + migrations/",
+  "fix_log": [
+    {
+      "batch": 3,
+      "finding": "F-B3-01/02/03",
+      "action": "CHECKs + index note + legacy_delta expanded"
+    },
+    {
+      "batch": 4,
+      "finding": "F-B4-01",
+      "action": "bonds.status BondStatus + issuer_type IssuerType CHECKs in logical+schema"
+    }
+  ]
+}

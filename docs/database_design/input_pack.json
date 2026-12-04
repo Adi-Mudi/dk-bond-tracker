@@ -1,0 +1,190 @@
+{
+  "id": "DBD-INPUT-PACK",
+  "kind": "database_design",
+  "title": "Database Design — Step 1 Input Pack",
+  "version": "1.0.0",
+  "status": "draft",
+  "date": "2026-12-04",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "ISO/IEC/IEEE 29148 requirements baseline before design",
+    "DBLC Step 1 Requirements analysis (DesignGurus / IRS / New Orleans)",
+    "Exasol step 1: scope, workload, access patterns, constraints"
+  ],
+  "inputs": [
+    {
+      "id": "IN-01",
+      "path": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
+      "role": "SRS — 248 requirements + 248 AC + 248 test bindings",
+      "status": "present"
+    },
+    {
+      "id": "IN-02",
+      "path": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+      "role": "RTM — 248 rows traceability",
+      "status": "present"
+    },
+    {
+      "id": "IN-03",
+      "path": "docs/contracts/openapi.yaml",
+      "role": "API contract — 37 paths / 43 ops (source of access patterns)",
+      "status": "present"
+    },
+    {
+      "id": "IN-04",
+      "path": "docs/contracts/schemas/*.json",
+      "role": "12 wire schemas (bond, payment, goal, alert, prefs, dashboard-summary, ...)",
+      "status": "present"
+    },
+    {
+      "id": "IN-05",
+      "path": "docs/contracts/shared-conventions.json",
+      "role": "Money (amountMinor integer), DateUtc, Problem ErrorCodes, correlationId",
+      "status": "present"
+    },
+    {
+      "id": "IN-06",
+      "path": "docs/contracts/layer_contract.json",
+      "role": "CSR layers, 6-table inventory, PRAGMA user_version policy, UoW",
+      "status": "present"
+    },
+    {
+      "id": "IN-07",
+      "path": "docs/domain_model/dk_bond_tracker_domain_model_v1.json",
+      "role": "Domain model — 9 entities, 7 relationships, invariants, open questions Q-*",
+      "status": "present"
+    },
+    {
+      "id": "IN-08",
+      "path": "docs/domain_model/dk_bond_tracker_erd_v1.puml",
+      "role": "Legacy master ER (baseline only — rebuilt in conceptual step)",
+      "status": "present-baseline"
+    },
+    {
+      "id": "IN-09",
+      "path": "docs/dk_bond_tracker_nfr_v1.json",
+      "role": "NFR — volumes 500 bonds / 10k ledger / 1k alerts / 5k cache; perf + WAL single-writer",
+      "status": "present"
+    },
+    {
+      "id": "IN-10",
+      "path": "docs/dk_bond_tracker_security_plan_v1.json",
+      "role": "SEC-01..20 — secrets, scrubbing, timeouts, rate limits",
+      "status": "present"
+    },
+    {
+      "id": "IN-11",
+      "path": "docs/dk_bond_tracker_interface_requirements_v1.json",
+      "role": "IF-* boundary inventory (local SQLite IF-SW-002)",
+      "status": "present"
+    },
+    {
+      "id": "IN-12",
+      "path": "docs/planning/glossary.csv",
+      "role": "Term glossary for naming",
+      "status": "present"
+    },
+    {
+      "id": "IN-13",
+      "path": "legacy/src/db.py",
+      "role": "Legacy 6-table baseline schema (to be replaced, not inherited blindly)",
+      "status": "present-baseline"
+    },
+    {
+      "id": "IN-14",
+      "path": "legacy/src/queries/*.py",
+      "role": "29 real query functions — empirical access evidence",
+      "status": "present"
+    },
+    {
+      "id": "IN-15",
+      "path": "frontend/confirmed/",
+      "role": "Locked page designs: dashboard, watchlist, portfolio, goals, alerts, search, settings, about",
+      "status": "present"
+    },
+    {
+      "id": "IN-16",
+      "path": "docs/contracts/third_party_contract.json",
+      "role": "14 vendors — external data landing in bond_master / cache",
+      "status": "present"
+    }
+  ],
+  "counts": {
+    "requirements": 248,
+    "rtm_rows": 248,
+    "openapi_paths": 37,
+    "openapi_ops": 43,
+    "openapi_methods": {
+      "GET": 18,
+      "POST": 21,
+      "DELETE": 1,
+      "PATCH": 3
+    },
+    "openapi_tags": {
+      "dashboard": 1,
+      "watchlist": 9,
+      "portfolio": 8,
+      "goals": 4,
+      "alerts": 5,
+      "search": 1,
+      "settings": 5,
+      "about": 3,
+      "sync": 1,
+      "oauth": 3,
+      "feedback": 2,
+      "system": 1
+    },
+    "wire_schemas": 12,
+    "dm_entities": 9,
+    "dm_relationships": 7,
+    "legacy_tables": 6,
+    "legacy_query_functions": 29,
+    "frontend_pages": 8,
+    "nfr_records": 34,
+    "sec_controls": 20,
+    "if_records": 16,
+    "third_party_vendors": 14
+  },
+  "legacy_baseline_tables": [
+    "bonds",
+    "payment_ledger",
+    "financial_goals",
+    "notifications",
+    "alert_prefs",
+    "bond_master"
+  ],
+  "open_gaps": [
+    {
+      "id": "G-DB-01",
+      "item": "Q-DELETE (MAJOR): goals archive-only vs hard-delete code path",
+      "impact": "financial_goals delete policy in logical schema",
+      "owner": "developer"
+    },
+    {
+      "id": "G-DB-02",
+      "item": "Q-DELETE-LEDGER: Bond→Ledger cascade vs no-action FK",
+      "impact": "ON DELETE CASCADE decision on payment_ledger",
+      "owner": "developer"
+    },
+    {
+      "id": "G-DB-03",
+      "item": "Q-MONEY: legacy REAL money vs contract Money amountMinor INTEGER",
+      "impact": "column type in logical/physical schema",
+      "owner": "developer"
+    },
+    {
+      "id": "G-DB-04",
+      "item": "NFR-P4 unsigned volume thresholds (500/10k/1k/5k are DRAFT)",
+      "impact": "index sizing + validation seed data",
+      "owner": "developer"
+    },
+    {
+      "id": "G-DB-05",
+      "item": "IF-P1 serving mode (loopback HTTP recommended) not yet decided",
+      "impact": "does not change schema shape; affects transport only",
+      "owner": "developer"
+    }
+  ],
+  "decision": "Design proceeds from these inputs only. Legacy schema is baseline evidence, not the target. Target schema serves OpenAPI 43 ops + Flutter UI + DM invariants.",
+  "next": "docs/database_design/access_patterns.json"
+}

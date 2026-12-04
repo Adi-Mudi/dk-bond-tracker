@@ -1,0 +1,145 @@
+@startuml dk_bond_tracker_conceptual_erd
+title DK Bond Tracker — Conceptual ERD v1 (Database Design Step 2)
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+' Tech-agnostic conceptual model. No indexes/types beyond domain meaning.
+
+entity "Bond" as E_BOND {
+  id : identifier PK
+  isin : ISIN(12)
+  company : text
+  name : text
+  watch_state : enum(holding|watching)
+  status : enum
+  credit_day : int(1..31)
+  listing_status : enum(listed|unlisted|unknown)
+  amount_minor : money-minor
+  goal_id : ref->Goal (opt)
+  created_at : datetime-utc
+  start_date : date (opt)
+  end_date : date (opt)
+  tenure_months : int (opt)
+  maturity_minor : money-minor (opt)
+  maturity_date : date (opt)
+  face_value_minor : money-minor (opt)
+  rating : text (opt)
+  agency : text (opt)
+  coupon_percent : number (opt)
+  expected_yield_percent : number (opt)
+  payout_cycle : enum(monthly|quarterly|annual) (opt)
+  issuer_type : enum (opt)
+  secured : boolean (opt)
+  broker : text (opt)
+  purchase_date : date (opt)
+  source_note : text (opt)
+  --
+  <<inv>> ISIN unique
+  <<inv>> credit_day 1..31
+  <<inv>> watch_state enum
+  <<inv>> money as minor units
+  <<inv>> position fields live on Bond (not only BondMaster) per bond.json
+}
+
+entity "PaymentLedgerEntry" as E_PAYMENT {
+  id : identifier PK
+  bond_id : ref->Bond
+  month : YYYY-MM
+  amount_minor : money-minor
+  paid : boolean
+  tds_applied : boolean
+  --
+  <<inv>> UNIQUE(bond_id, month)
+  <<inv>> double-tap posts exactly one
+}
+
+entity "BondMaster" as E_MASTER {
+  isin : ISIN(12) PK
+  company : text (opt)
+  coupon_percent : number (opt)
+  payout_cycle : enum(monthly|quarterly|annual) (opt)
+  face_value_minor : money-minor (opt)
+  rating : text (opt)
+  rating_agency : text (opt)
+  issuer_type : enum (opt)
+  secured : boolean (opt)
+  listing_status : enum (opt)
+  maturity_date : date (opt)
+  source : text
+  fetched_at : datetime-utc
+  --
+  <<inv>> survives Bond delete
+  <<inv>> provenance source+fetched_at always present
+}
+
+entity "Goal" as E_GOAL {
+  id : identifier PK
+  name : text
+  monthly_amount_minor : money-minor
+  start_date : date
+  end_date : date
+  total_months : int
+  target_amount_minor : money-minor
+  saved_amount_minor : money-minor (opt)
+  note : text (opt)
+  status : enum(active|achieved|archived)
+  --
+  <<inv>> archive-only (GL-23)
+  <<inv>> portfolio never affected by archive
+  <<inv>> server derives totalMonths
+}
+
+entity "Alert" as E_ALERT {
+  id : identifier PK
+  created_at : datetime-utc
+  severity : enum(Danger|Mismatch|Reminder)
+  message : text
+  read : boolean
+  --
+  <<inv>> clear = watermark advance, rows kept
+  <<inv>> severity order Danger>Mismatch>Reminder
+}
+
+entity "AppPrefs" as E_PREFS {
+  key : text PK
+  value : json-text
+  --
+  <<inv>> single kv table prefix-namespaced
+  <<inv>> auto-fetch locked while COMING SOON
+}
+
+entity "FeedbackOutbox" as E_OUTBOX {
+  id : identifier PK
+  payload : json-text
+  status : enum(pending|sent|failed)
+  created_at : datetime-utc
+  attempts : int
+  --
+  <<inv>> no silent drop
+  <<inv>> retry until sent or user abandons
+}
+
+entity "AppMeta" as E_META {
+  key : text PK
+  value : text
+  updated_at : datetime-utc
+  --
+  <<inv>> clear_alerts_watermark only advances
+  <<inv>> no destructive purge
+}
+
+' Relationships
+E_BOND ||--o{ E_PAYMENT : "R-01 1 to 0..* CASCADE (provisional BR-P01)"
+E_MASTER |o--o{ E_BOND : "R-02 0..* bonds : 0..1 master via isin RESTRICT"
+E_GOAL |o--o{ E_BOND : "R-03 0..* bonds : 0..1 goal via goal_id RESTRICT"
+E_ALERT ..> E_PREFS : "R-04 cross-context read-only"
+
+note bottom
+  Externals not stored: Google Drive Backup, App Release.
+  RecentSearch deferred. OAuth tokens live in Keystore only.
+  Provisional: Bond->Payment CASCADE pending Q-DELETE-LEDGER.
+  Money = integer minor units (pending Q-MONEY).
+  Goal.status = active | achieved | archived (shared-conventions).
+end note
+
+@enduml

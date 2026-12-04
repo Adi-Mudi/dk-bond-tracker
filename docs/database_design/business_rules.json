@@ -1,0 +1,249 @@
+{
+  "id": "DBD-BUSINESS-RULES",
+  "kind": "database_design",
+  "title": "Database Design — Step 1 Business-Rules Catalog",
+  "version": "1.0.0",
+  "status": "draft",
+  "date": "2026-12-04",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "Relational DB design: business rules catalog feeds CHECK/FK/uniqueness",
+    "ISO 29148: constraints captured before conceptual/logical design",
+    "layer_contract 6_exception_map + 2.7 UoW"
+  ],
+  "counts": {
+    "domain_rules": 5,
+    "structural_rules": 20,
+    "provisional_policies": 3,
+    "open_questions": 5,
+    "total_active": 25
+  },
+  "domain_rules": [
+    {
+      "id": "BR-DM-01",
+      "source": "domain_model.domain_constraints",
+      "owner": "app-wide (all owned entities)",
+      "rule": "Local-first: all writes go to on-device SQLite through the repository layer; UI never touches tables directly.",
+      "sql_mapping": "enforced in Service + CHECK/UNIQUE/FK where structural"
+    },
+    {
+      "id": "BR-DM-02",
+      "source": "domain_model.domain_constraints",
+      "owner": "app-wide (all owned entities)",
+      "rule": "No export, CSV, or share surfaces anywhere in the domain.",
+      "sql_mapping": "enforced in Service + CHECK/UNIQUE/FK where structural"
+    },
+    {
+      "id": "BR-DM-03",
+      "source": "domain_model.domain_constraints",
+      "owner": "app-wide (all owned entities)",
+      "rule": "No factory reset or destructive purge (ZERO DESTRUCTIVE PURGE).",
+      "sql_mapping": "enforced in Service + CHECK/UNIQUE/FK where structural"
+    },
+    {
+      "id": "BR-DM-04",
+      "source": "domain_model.domain_constraints",
+      "owner": "app-wide (all owned entities)",
+      "rule": "Single theme Nordic Mist Light; no theme variants in any rendering path.",
+      "sql_mapping": "enforced in Service + CHECK/UNIQUE/FK where structural"
+    },
+    {
+      "id": "BR-DM-05",
+      "source": "domain_model.domain_constraints",
+      "owner": "app-wide (all owned entities)",
+      "rule": "Repository writes are single transactions with rollback on failure; submit-lock prevents double post.",
+      "sql_mapping": "enforced in Service + CHECK/UNIQUE/FK where structural"
+    }
+  ],
+  "structural_rules": [
+    {
+      "id": "BR-S01",
+      "source": "shared-conventions Money",
+      "rule": "Money stored as INTEGER amountMinor (paise), never REAL/float. Wire field amountMinor + currency=INR.",
+      "sql_mapping": "INTEGER columns for all money; CHECK currency implied single-currency"
+    },
+    {
+      "id": "BR-S02",
+      "source": "openapi bond.isin",
+      "rule": "ISIN is 12-char uppercase, UNIQUE across bonds; natural key candidate",
+      "sql_mapping": "UNIQUE(isin) on bonds; PK or UNIQUE on bond_master.isin"
+    },
+    {
+      "id": "BR-S03",
+      "source": "openapi payment",
+      "rule": "One payment row per (bond_id, month); double-tap must not double-post",
+      "sql_mapping": "UNIQUE(bond_id, month) on payment_ledger"
+    },
+    {
+      "id": "BR-S04",
+      "source": "openapi bond.creditDay",
+      "rule": "credit_day integer 1..31",
+      "sql_mapping": "CHECK(credit_day BETWEEN 1 AND 31)"
+    },
+    {
+      "id": "BR-S05",
+      "source": "openapi enums",
+      "rule": "watch_state IN (holding, watching); listing_status IN (listed, unlisted, unknown); payout_cycle IN (monthly, quarterly, annual)",
+      "sql_mapping": "CHECK constraints on each column"
+    },
+    {
+      "id": "BR-S06",
+      "source": "openapi goal archive",
+      "rule": "Goals archive-only (GL-23): archive sets status; portfolio and linked bonds NEVER affected; hard-delete forbidden by default",
+      "sql_mapping": "status column; no DELETE path in repository until Q-DELETE decided"
+    },
+    {
+      "id": "BR-S07",
+      "source": "openapi alert clear",
+      "rule": "Alert clear advances a watermark timestamp; rows kept (not deleted)",
+      "sql_mapping": "app_meta.clear_alerts_watermark; no DELETE on notifications for clear"
+    },
+    {
+      "id": "BR-S08",
+      "source": "openapi delete watch bond",
+      "rule": "DELETE /bonds/{bondId} only for watch_state=watching with guarded 4-step confirm; holding bonds use remove-invalid/move flows",
+      "sql_mapping": "Service gate + FK; repository enforces state precondition"
+    },
+    {
+      "id": "BR-S09",
+      "source": "layer_contract UoW",
+      "rule": "Multi-repository writes coordinated in Service as one transaction; rollback on failure; submit-lock prevents double post",
+      "sql_mapping": "BEGIN/COMMIT in repository unit-of-work helper"
+    },
+    {
+      "id": "BR-S10",
+      "source": "layer_contract single data path",
+      "rule": "Only src.db repository layer opens SQLite; no second path (workers included)",
+      "sql_mapping": "import-linter layers contract"
+    },
+    {
+      "id": "BR-S11",
+      "source": "layer_contract versioning",
+      "rule": "Schema version via PRAGMA user_version; every migration bumps it; mismatch fails loud",
+      "sql_mapping": "PRAGMA user_version checked at startup"
+    },
+    {
+      "id": "BR-S12",
+      "source": "DM ZERO DESTRUCTIVE PURGE",
+      "rule": "No factory reset, no bulk destructive purge in product paths",
+      "sql_mapping": "no DELETE FROM without WHERE in product migrations; soft state only"
+    },
+    {
+      "id": "BR-S13",
+      "source": "DM local-first",
+      "rule": "All writes go through repository to on-device SQLite; UI never touches tables",
+      "sql_mapping": "architecture only"
+    },
+    {
+      "id": "BR-S14",
+      "source": "NFR-CAP-002",
+      "rule": "Single-writer serialized access with WAL readers; concurrent sync+UI must not corrupt or deadlock",
+      "sql_mapping": "PRAGMA journal_mode=WAL; busy_timeout; one writer connection discipline"
+    },
+    {
+      "id": "BR-S15",
+      "source": "SEC / privacy",
+      "rule": "hideAmounts preference masks money in UI only — storage still holds truth; no secrets in DB (Keystore holds tokens)",
+      "sql_mapping": "no token columns in SQLite"
+    },
+    {
+      "id": "BR-S16",
+      "source": "openapi prefs",
+      "rule": "auto-fetch fields locked while COMING SOON; consent recorded before sync enable",
+      "sql_mapping": "alert_prefs/app_meta keys with value JSON"
+    },
+    {
+      "id": "BR-S17",
+      "source": "openapi feedback",
+      "rule": "Feedback outbox holds rows on failure; retry posts until success; no silent drop",
+      "sql_mapping": "feedback_outbox table status pending|sent|failed"
+    },
+    {
+      "id": "BR-S18",
+      "source": "bond_master provenance",
+      "rule": "Every master row carries source + fetched_at; stale detection compares fetched_at",
+      "sql_mapping": "NOT NULL source, fetched_at on bond_master"
+    },
+    {
+      "id": "BR-S19",
+      "source": "DM relationships",
+      "rule": "Bond.goal_id -> Goal (restrict): archiving goal does not clear positions; dangling-free FK",
+      "sql_mapping": "FOREIGN KEY goal_id REFERENCES financial_goals(id) ON DELETE RESTRICT"
+    },
+    {
+      "id": "BR-S20",
+      "source": "DM Bond-Master",
+      "rule": "Bond -> BondMaster by ISIN (restrict): master row survives bond delete",
+      "sql_mapping": "no FK cascade to bond_master; lookup by isin only"
+    }
+  ],
+  "provisional_policies": [
+    {
+      "id": "BR-P01",
+      "policy": "payment_ledger ON DELETE CASCADE from bonds (matches DM composition; Q-DELETE-LEDGER)",
+      "status": "provisional-pending-developer"
+    },
+    {
+      "id": "BR-P02",
+      "policy": "financial_goals: archive only, repository has no hard-delete until Q-DELETE resolved",
+      "status": "provisional-pending-developer"
+    },
+    {
+      "id": "BR-P03",
+      "policy": "money columns INTEGER amountMinor (aligns contract Money; Q-MONEY)",
+      "status": "provisional-pending-developer"
+    }
+  ],
+  "open_questions_blocking_final_policy": [
+    {
+      "id": "Q-DELETE",
+      "severity": "MAJOR — code vs model conflict",
+      "question": "src/goals.py delete_goal() hard-deletes financial_goals rows, contradicting the archive-only invariant. Remove the code path, or weaken the invariant?",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides"
+    },
+    {
+      "id": "Q-DELETE-LEDGER",
+      "severity": "minor",
+      "question": "Bond->Ledger delete is spec-cascade but SQLite FK is no-action; align DB via ON DELETE CASCADE migration or document restrict as the rule?",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides"
+    },
+    {
+      "id": "Q-MONEY",
+      "severity": "minor",
+      "question": "Money columns are REAL; type_list targets whole units. Migrate to integer before contract stage?",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides"
+    },
+    {
+      "id": "Q-SHARED-CONVENTIONS",
+      "severity": "process",
+      "question": "docs/contracts/shared-conventions.md reserved (contract stage). Move type_list there when contracts open.",
+      "owner": "PM",
+      "blocks": "final physical delete/money policy until developer decides"
+    },
+    {
+      "id": "Q-ER",
+      "severity": "process",
+      "question": "ER diagram v1 created at docs/domain_model/dk_bond_tracker_erd_v1.puml — needs lock as master ER per Database Schema Lock.",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides"
+    }
+  ],
+  "error_codes_available": [
+    "validationError",
+    "notFound",
+    "conflict",
+    "rateLimited",
+    "fetchFailed",
+    "authRequired",
+    "internalError"
+  ],
+  "notes": [
+    "Structural rules map 1:1 to SQL constraints in logical/physical steps.",
+    "Provisional policies are design defaults; developer decisions on Q-DELETE / Q-DELETE-LEDGER / Q-MONEY supersede them.",
+    "No rule invents a new business behavior — all cite existing DM/OpenAPI/NFR/SEC sources."
+  ],
+  "next": "docs/database_design/conceptual_erd.json + conceptual_erd.puml"
+}

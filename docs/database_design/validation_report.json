@@ -1,0 +1,239 @@
+{
+  "id": "DBD-VALIDATION-REPORT",
+  "kind": "database_design",
+  "title": "Database Design — Step 6 Validation Report",
+  "version": "1.0.0",
+  "status": "ready-for-developer-review",
+  "date": "2026-12-04",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "DBLC Step 6 testing/validation",
+    "SQLite executable proof on schema.sql + migrations",
+    "Q11 single-track: work -> AGY -> fix REAL -> re-audit -> PASS"
+  ],
+  "sqlite_checks": [
+    {
+      "id": "integrity",
+      "result": "PASS",
+      "detail": "ok"
+    },
+    {
+      "id": "tables_8",
+      "result": "PASS",
+      "detail": "8"
+    },
+    {
+      "id": "indexes_10",
+      "result": "PASS",
+      "detail": "10"
+    },
+    {
+      "id": "unique_isin",
+      "result": "PASS",
+      "detail": "rejected"
+    },
+    {
+      "id": "check_status",
+      "result": "PASS",
+      "detail": "rejected Bogus"
+    },
+    {
+      "id": "check_issuer",
+      "result": "PASS",
+      "detail": "rejected"
+    },
+    {
+      "id": "check_credit_day",
+      "result": "PASS",
+      "detail": "rejected 32"
+    },
+    {
+      "id": "unique_bond_month",
+      "result": "PASS",
+      "detail": "rejected"
+    },
+    {
+      "id": "restrict_goal",
+      "result": "PASS",
+      "detail": "blocked"
+    },
+    {
+      "id": "cascade_payment",
+      "result": "PASS",
+      "detail": "left 0"
+    },
+    {
+      "id": "goal_delete_unreferenced",
+      "result": "PASS",
+      "detail": "allowed"
+    },
+    {
+      "id": "migration_v",
+      "result": "PASS",
+      "detail": "1"
+    },
+    {
+      "id": "migration_integrity",
+      "result": "PASS",
+      "detail": "ok"
+    },
+    {
+      "id": "migration_idempotent",
+      "result": "PASS",
+      "detail": "re-run ok"
+    }
+  ],
+  "sqlite_summary": {
+    "total": 14,
+    "pass": 14,
+    "fail": 0
+  },
+  "artifact_coverage": [
+    {
+      "file": "input_pack.json",
+      "exists": true,
+      "bytes": 5741,
+      "sha256_16": "5f9441a4dc11cb40"
+    },
+    {
+      "file": "access_patterns.json",
+      "exists": true,
+      "bytes": 34974,
+      "sha256_16": "363cacd460113e29"
+    },
+    {
+      "file": "business_rules.json",
+      "exists": true,
+      "bytes": 10018,
+      "sha256_16": "b4b4d573970b436a"
+    },
+    {
+      "file": "conceptual_erd.json",
+      "exists": true,
+      "bytes": 13096,
+      "sha256_16": "4d39c9d7b205fdc9"
+    },
+    {
+      "file": "conceptual_erd.puml",
+      "exists": true,
+      "bytes": 3863,
+      "sha256_16": "999ee5fadbdde98a"
+    },
+    {
+      "file": "logical_schema.json",
+      "exists": true,
+      "bytes": 38576,
+      "sha256_16": "181947c49f4a9662"
+    },
+    {
+      "file": "physical_design.json",
+      "exists": true,
+      "bytes": 6899,
+      "sha256_16": "a73f428f4515eda3"
+    },
+    {
+      "file": "schema.sql",
+      "exists": true,
+      "bytes": 4579,
+      "sha256_16": "42c91a3241d15db9"
+    },
+    {
+      "file": "migrations/0001_init.sql",
+      "exists": true,
+      "bytes": 4741,
+      "sha256_16": "2c92458d1459434d"
+    },
+    {
+      "file": "validation_report.json",
+      "exists": true,
+      "bytes": 4780,
+      "sha256_16": "self (not stable)"
+    },
+    {
+      "file": "sign_off.json",
+      "exists": true,
+      "bytes": 1149,
+      "sha256_16": "fc9e198bb582d87d"
+    }
+  ],
+  "agy_batches": [
+    {
+      "batch": 1,
+      "tag": "DBD-B1",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 4
+    },
+    {
+      "batch": 2,
+      "tag": "DBD-B2",
+      "verdict": "GAPS",
+      "real": 1,
+      "minor": 2,
+      "fixed": [
+        "F-B2-01",
+        "F-B2-02",
+        "F-B2-03"
+      ]
+    },
+    {
+      "batch": 2,
+      "tag": "DBD-B2V",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 0
+    },
+    {
+      "batch": 3,
+      "tag": "DBD-B3",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 3
+    },
+    {
+      "batch": 4,
+      "tag": "DBD-B4",
+      "verdict": "GAPS",
+      "real": 1,
+      "minor": 2,
+      "fixed": [
+        "F-B4-01",
+        "F-B4-02",
+        "F-B4-03"
+      ]
+    },
+    {
+      "batch": 4,
+      "tag": "DBD-B4V",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 0
+    },
+    {
+      "batch": 5,
+      "tag": "DBD-B5",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 2,
+      "note": "F-B5-01 self-hash expected; F-B5-02 INDEX text updated"
+    }
+  ],
+  "deferred": [
+    {
+      "item": "0002_legacy_upgrade for existing data/bonds.db",
+      "reason": "written at implementation; not silent rewrite"
+    },
+    {
+      "item": "seeded volume test 500/10k/1k/5k",
+      "reason": "NFR-P4 unsigned; Test Plan L3 when code lands"
+    },
+    {
+      "item": "Q-DELETE / Q-DELETE-LEDGER / Q-MONEY final policies",
+      "reason": "developer decisions; provisional recorded"
+    }
+  ],
+  "notes": [
+    "Design docs only — no product code changed."
+  ],
+  "next": "developer final design review"
+}
