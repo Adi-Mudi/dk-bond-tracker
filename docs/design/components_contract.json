@@ -1,0 +1,128 @@
+{
+ "id": "dk-bond-tracker-components-contract-v1",
+ "kind": "components_contract",
+ "title": "DK Bond Tracker — Component Contract (Stage 6)",
+ "version": "1.0.0",
+ "status": "draft",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-04",
+ "author": "PM",
+ "reviewer": "AGY CLI (pending first review)",
+ "approver": "Developer (pending)",
+ "standard_basis": [
+  "Component checklist (developer-provided): Level 1 (1.1-1.10) + Level 2 (1.1-4.5); Stage 6 = YES in signed Stage-0 so both levels bind",
+  "Stage-6 home ruling: governed by existing design/CI homes (frontend/confirmed, component-inventory, FCM, check_flutter_imports) — this file is the ONE props-contract document (one-document rule), NOT a copy of the inventory boards (D4 pattern)",
+  "Born-JSON (Rule 17); Flutter skeleton reality: execution items deferred until widget code (recorded, not blank)"
+ ],
+ "covers": "Stage-6 component contract: Level-1 selection (framework, state rule, props cap, docs home, required-prop, golden, a11y, theming, output line) + Level-2 rules (props tables format, naming, callbacks, breaking-change, deprecation, test rules) written from the signed Stage-0. Props tables append per-component at build time (L2 1.6); until then rows are explicitly status=pending-build — never blank.",
+ "sections": {
+  "1_level_1": {
+   "1_1_gate": "Stage 6 = YES (stage_selection.json stage_6_component, signed 2026-12-03; output line includes 'Stage 6 (Component — existing design/CI home)').",
+   "1_2_framework": "Flutter — props contract follows Flutter/Dart: named parameters, camelCase props, compile-time required (pubspec + app_structure.html).",
+   "1_3_state_rule": "Page owns state; component renders exactly what props say (Yes default). REJECTED: hidden global state inside shared components — shared widgets MUST NOT read Riverpod/providers/store directly; all data arrives via props/callbacks from the page (explicit ban, closes AGY PARTIAL).",
+   "1_4_props_api_limit": "Small composable props only. MAX PROPS PER SHARED COMPONENT = 8 (single-digit cap). Giant components rejected — split into composition (include-exclude test per app-essential-elements).",
+   "1_5_docs_home": "THIS FILE (docs/design/components_contract.json) is the one props-contract home for the whole app. component-inventory.html stays the anatomy/states/page-usage inventory (not props). No Storybook; no second home.",
+   "1_6_required_prop_enforcement": "Compile-time required markers: Dart `required` named parameters on mandatory props — missing prop fails `flutter analyze`/build, never runtime. Rule NOW; enforcement activates with widget code (frontend/app skeleton today).",
+   "1_7_visual_test": "Golden/snapshot test per shared component in ONE fixed state (the locked board state); reference images committed under frontend/app/test/goldens/ when code lands. Policy NOW; images deferred with widget code.",
+   "1_8_a11y": "Keyboard navigation + Semantics label required on every interactive component — pointers: app_essentials M5/M6/E8/E9/E15-18 + Test Plan TP.10 (one-source, not restated).",
+   "1_9_theming": "Design tokens only for color/spacing/typography; hard-coded values inside components rejected — pointers: docs/design/foundations/themes.md + app_essentials M9 (Nordic Mist).",
+   "1_10_output_line": "Components: Flutter, state rule: page-owns-state + component-renders-props (no hidden globals), docs: docs/design/components_contract.json"
+  },
+  "2_level_2": {
+   "1_1_header": "This document header carries Stage-0 output + framework (Flutter) — satisfies L2 1.1/1.3.",
+   "1_2_registry": "Shared-component registry authority = docs/planning/component-inventory.html (108 rows; 25 marked shared). COUNT RECONCILIATION OPEN (AGY): component-inventory 25 shared vs app_components.html 40 kit types vs 18 shared in E1-E22 — open item CMP-P1 unifies counts before Flutter build; until then inventory.html is the registry of record.",
+   "1_4_row_links": "Every shared-component row in the registry above (see 3_props_tables) points to its props table in THIS file (or status=pending-build).",
+   "1_5_page_local": "Components used on a single page are marked page-local in component-inventory.html (83 rows) — NOT shared contracts, no props table here.",
+   "1_6_one_document": "THIS file is the one props document for the whole app; a new shared component APPENDS its props table here just before its Flutter code builds; no new contract file per feature.",
+   "2_1_props_table_format": "Each props table row: name | type | default | required|optional | description — NO blank cells. Pending components carry status=pending-build in every cell (explicit, never blank).",
+   "2_2_prop_cap": "Every props table ≤ 8 props (L1 1.4). Over-cap = split component before merge.",
+   "2_3_compile_required": "Dart `required` on mandatory props (L1 1.6) — flutter analyze fails build on missing arg.",
+   "2_4_state_source": "Per component: state source = parent page (props in, events out). No provider/store reads inside shared widgets (L1 1.3).",
+   "2_5_callbacks": "Callbacks/events listed per table row group: name | payload shape (Dart function signature).",
+   "2_6_naming": "Dart defaults: camelCase props, PascalCase types, snake_case files (file rule already enforced by app_structure/analysis_options). One style across all components."
+  },
+  "3_props_tables": {
+   "rule": "Registry of shared components — each row: component | owning pages | props table status. Tables fill at build time per 1_6 (Flutter skeleton today). Exemplar table format shown after registry.",
+   "registry": [
+    {
+     "component": "(25 shared rows live in component-inventory.html — authority)",
+     "owning_pages": "per inventory",
+     "props_table": "pending-build (append when Flutter code lands)",
+     "note": "CMP-P1: reconcile 25/40/18 count divergence before build"
+    }
+   ],
+   "exemplar_format": {
+    "DKButton": [
+     {
+      "name": "label",
+      "type": "String",
+      "default": "—",
+      "required": "required",
+      "description": "Button text"
+     },
+     {
+      "name": "onPressed",
+      "type": "VoidCallback",
+      "default": "—",
+      "required": "required",
+      "description": "Tap handler (page owns action)"
+     }
+    ],
+    "status_note": "Exemplar shows FORMAT only — real tables appended per component at build time (never blank cells; pending-build rows explicit)."
+   }
+  },
+  "4_behavior_quality": {
+   "3_1_a11y": "Keyboard path + semantics label per interactive component — global rules in app_essentials (one-source); per-component rows fill with each props table.",
+   "3_2_tokens": "Tokens only — no hard-coded color/spacing/font (L1 9; themes.md).",
+   "3_3_states": "Empty/loading/error states per component that needs them — authority: component-inventory.html States column (108 rows) + app_essentials state rules.",
+   "3_4_no_fetch": "Component does not fetch data — data source is the page (app_components.html:59 + check_flutter_imports.sh).",
+   "3_5_breaking": "Renaming/removing a prop = contract change = version bump of this document + changelog entry (mirrors IR.7/changelog semver).",
+   "3_6_deprecation": "Retired prop: old name kept ONE release with @Deprecated warning + migration note, then removed on next MAJOR (governance.md migration period + AGY 1-release rule)."
+  },
+  "5_tests_docs": {
+   "4_1_widget_rule": "Widget test per shared component renders from EXPLICIT props only — no app globals, no network (rule NOW; tests activate with widget code).",
+   "4_2_golden_rule": "Golden/snapshot per shared component, one fixed state, reference image committed (L1 1.7; images deferred with widget code).",
+   "4_3_tables": "Props table in THIS file for every shared component — filled at build time per 1_6 (pending-build rows explicit until then).",
+   "4_4_examples": "Copy-paste usage example appended with each props table at build time (exemplar format in 3_props_tables).",
+   "4_5_ci": "Component suite green in CI: flutter.yml already runs analyze + check_flutter_imports + flutter test (skeleton 1-test today; grows with widgets)."
+  },
+  "6_open_items": [
+   {
+    "id": "CMP-P1",
+    "item": "Reconcile shared-component counts (inventory 25 vs app_components 40 vs E1-E22 18) before Flutter build",
+    "severity": "MAJOR",
+    "owner": "PM + W"
+   },
+   {
+    "id": "CMP-P2",
+    "item": "Fill props tables per shared component at build time (2_1/4_3) — pending-build rows today",
+    "severity": "MAJOR",
+    "owner": "W"
+   },
+   {
+    "id": "CMP-P3",
+    "item": "Developer approval of this component contract (approval_record)",
+    "severity": "MAJOR",
+    "owner": "Developer"
+   },
+   {
+    "id": "CMP-P4",
+    "item": "Golden images + Dart required-prop enforcement activate with widget code (L1 1.6/1.7 deferred execution)",
+    "severity": "MINOR",
+    "owner": "W"
+   }
+  ]
+ },
+ "approval_record": {
+  "standard": "Same as other contract records",
+  "approver": "Developer (pending)",
+  "approval_date": null,
+  "version_at_approval": null,
+  "rule": "Signed component contract binds shared-component work; changes bump version + re-approve."
+ },
+ "status_of_enforcement": {
+  "human_loop": "active — new shared component: registry row + props table here BEFORE widget code (registry-first)",
+  "ci_enforcement": "flutter.yml analyze+imports+test (grows with widgets); golden/required-prop enforcement activates CMP-P4",
+  "first_review": "pending AGY review (AGY-COMPONENT-CHECK R1 GAPS -> this doc -> R2)"
+ }
+}
