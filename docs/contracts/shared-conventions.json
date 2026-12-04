@@ -1,278 +1,278 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://dk-bond-tracker.local/contracts/shared-conventions.json",
- "title": "DK Bond Tracker — Shared Conventions",
- "description": "Layer-2 data contract: the one definition of money, IDs, dates, limits, enums and error shape used by every OpenAPI operation and every schema file. Written once; referenced via $ref — never copied (IR.2 / one-source).",
- "x-conventions": {
-  "jsonProperties": "camelCase",
-  "paths": "lowercase plural nouns (bonds, goals, alerts, prefs)",
-  "timestamps": "RFC 3339 UTC (date-time); dates as YYYY-MM-DD",
-  "money": "integer minor units + ISO 4217 currency — never floating point",
-  "ids": "opaque prefixed strings; never database row internals",
-  "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9)",
-  "error_shape": "one problem shape for the whole API (RFC 9457 style) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source)",
-  "pagination": "cursor + limit query params on list endpoints; default limit 100; alert feed max 200; response envelope {items, nextCursor}; cursor null = end",
-  "idempotency_key": "Idempotency-Key header (UUID v4) REQUIRED on every POST/PATCH write — prevents duplicate submits (FEAT-118 class); same key + same body = idempotent replay."
- },
- "$defs": {
-  "Money": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "amountMinor",
-    "currency"
-   ],
-   "properties": {
-    "amountMinor": {
-     "type": "integer",
-     "description": "Whole number — amount in minor units (paise for INR). Never a float.",
-     "minimum": 0
-    },
-    "currency": {
-     "type": "string",
-     "const": "INR",
-     "description": "ISO 4217 currency code. Single-currency app today."
-    }
-   },
-   "examples": [
-    {
-     "amountMinor": 10000000,
-     "currency": "INR"
-    }
-   ]
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dk-bond-tracker.local/contracts/shared-conventions.json",
+  "title": "DK Bond Tracker — Shared Conventions",
+  "description": "Layer-2 data contract: the one definition of money, IDs, dates, limits, enums and error shape used by every OpenAPI operation and every schema file. Written once; referenced via $ref — never copied (IR.2 / one-source).",
+  "x-conventions": {
+    "jsonProperties": "camelCase",
+    "paths": "lowercase plural nouns (bonds, goals, alerts, prefs)",
+    "timestamps": "RFC 3339 UTC (date-time); dates as YYYY-MM-DD",
+    "money": "integer minor units + ISO 4217 currency — never floating point",
+    "ids": "opaque prefixed strings; never database row internals",
+    "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9)",
+    "error_shape": "one problem shape for the whole API (RFC 9457 style) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source)",
+    "pagination": "cursor + limit query params on list endpoints; default limit 100; alert feed max 200; response envelope {items, nextCursor}; cursor null = end",
+    "idempotency_key": "Idempotency-Key header (UUID v4) REQUIRED on every POST/PATCH write — prevents duplicate submits (FEAT-118 class); same key + same body = idempotent replay."
   },
-  "DateUtc": {
-   "type": "string",
-   "format": "date",
-   "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-   "description": "Calendar date UTC (YYYY-MM-DD)."
-  },
-  "DateTimeUtc": {
-   "type": "string",
-   "format": "date-time",
-   "description": "RFC 3339 timestamp in UTC (e.g. 2026-12-03T10:00:00Z)."
-  },
-  "Isin": {
-   "type": "string",
-   "pattern": "^[A-Z]{2}[A-Z0-9]{9}\\d$",
-   "minLength": 12,
-   "maxLength": 12,
-   "description": "12-character ISIN, uppercase."
-  },
-  "FeatId": {
-   "type": "string",
-   "pattern": "^FEAT-\\d{3}$",
-   "description": "Feature Inventory identifier."
-  },
-  "IfId": {
-   "type": "string",
-   "pattern": "^IF-(UI|SW|EXT|COMM|HW|ASYNC|IMP)-\\d{3}$",
-   "description": "Interface Requirements identifier."
-  },
-  "NfrId": {
-   "type": "string",
-   "pattern": "^NFR-[A-Z]+-\\d{3}$",
-   "description": "Non-functional Requirements identifier."
-  },
-  "TextLimited": {
-   "type": "string",
-   "maxLength": 500,
-   "description": "Default text field limit (500 chars) unless a field states a tighter bound — size limits are explicit, never 'unlimited' (DM.8)."
-  },
-  "PayoutType": {
-   "type": "string",
-   "enum": [
-    "interestAfterTds",
-    "grossInterest",
-    "interestPlusPrincipal",
-    "principalOnly",
-    "maturityRedemption",
-    "earlyExit"
-   ]
-  },
-  "ListingStatus": {
-   "type": "string",
-   "enum": [
-    "listed",
-    "unlisted",
-    "unknown"
-   ],
-   "description": "DM/ER listing_status (db CHECK)."
-  },
-  "WatchState": {
-   "type": "string",
-   "enum": [
-    "holding",
-    "watching"
-   ],
-   "description": "DM watch_state (db CHECK): holding = held position, watching = watchlist."
-  },
-  "GoalStatus": {
-   "type": "string",
-   "enum": [
-    "active",
-    "achieved",
-    "archived"
-   ]
-  },
-  "AlertSeverity": {
-   "type": "string",
-   "enum": [
-    "Danger",
-    "Mismatch",
-    "Reminder"
-   ],
-   "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2)."
-  },
-  "RatingAgency": {
-   "type": "string",
-   "enum": [
-    "crisil",
-    "icra",
-    "care",
-    "acuite",
-    "indiaRatings",
-    "other"
-   ]
-  },
-  "ErrorCode": {
-   "type": "string",
-   "enum": [
-    "validationError",
-    "notFound",
-    "conflict",
-    "rateLimited",
-    "fetchFailed",
-    "authRequired",
-    "internalError"
-   ]
-  },
-  "Problem": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "code",
-    "title",
-    "status"
-   ],
-   "properties": {
-    "code": {
-     "$ref": "#/$defs/ErrorCode"
-    },
-    "title": {
-     "type": "string",
-     "description": "Human-readable summary — no internals (SEC-09)."
-    },
-    "status": {
-     "type": "integer",
-     "minimum": 400,
-     "maximum": 599,
-     "description": "HTTP-equivalent status code for the problem."
-    },
-    "detail": {
-     "type": "string",
-     "maxLength": 500,
-     "description": "Optional safe detail; never stack traces, SQL, file paths, ISINs or amounts."
-    },
-    "errors": {
-     "type": "array",
-     "items": {
+  "$defs": {
+    "Money": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
-       "field",
-       "message"
+        "amountMinor",
+        "currency"
       ],
       "properties": {
-       "field": {
-        "type": "string",
-        "description": "Offending field name for a validation error."
-       },
-       "message": {
-        "type": "string",
-        "description": "Feedback message text (max 2000)."
-       }
-      }
-     },
-     "description": "Field-level validation errors when applicable."
+        "amountMinor": {
+          "type": "integer",
+          "description": "Whole number — amount in minor units (paise for INR). Never a float.",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "const": "INR",
+          "description": "ISO 4217 currency code. Single-currency app today."
+        }
+      },
+      "examples": [
+        {
+          "amountMinor": 10000000,
+          "currency": "INR"
+        }
+      ]
     },
-    "correlationId": {
-     "type": "string",
-     "maxLength": 64,
-     "description": "Optional safe correlation id for support tracing (SEC-09: never internals, paths, SQL, ISINs or amounts)."
+    "DateUtc": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Calendar date UTC (YYYY-MM-DD)."
+    },
+    "DateTimeUtc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp in UTC (e.g. 2026-12-03T10:00:00Z)."
+    },
+    "Isin": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}[A-Z0-9]{9}\\d$",
+      "minLength": 12,
+      "maxLength": 12,
+      "description": "12-character ISIN, uppercase (ISO 6166). Clients MUST normalize input to uppercase (trim, strip spaces, upper) on blur/submit before validate; never require Caps Lock. Server MUST also uppercase before check. Pattern applies to stored/wire value."
+    },
+    "FeatId": {
+      "type": "string",
+      "pattern": "^FEAT-\\d{3}$",
+      "description": "Feature Inventory identifier."
+    },
+    "IfId": {
+      "type": "string",
+      "pattern": "^IF-(UI|SW|EXT|COMM|HW|ASYNC|IMP)-\\d{3}$",
+      "description": "Interface Requirements identifier."
+    },
+    "NfrId": {
+      "type": "string",
+      "pattern": "^NFR-[A-Z]+-\\d{3}$",
+      "description": "Non-functional Requirements identifier."
+    },
+    "TextLimited": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Default text field limit (500 chars) unless a field states a tighter bound — size limits are explicit, never 'unlimited' (DM.8)."
+    },
+    "PayoutType": {
+      "type": "string",
+      "enum": [
+        "interestAfterTds",
+        "grossInterest",
+        "interestPlusPrincipal",
+        "principalOnly",
+        "maturityRedemption",
+        "earlyExit"
+      ]
+    },
+    "ListingStatus": {
+      "type": "string",
+      "enum": [
+        "listed",
+        "unlisted",
+        "unknown"
+      ],
+      "description": "DM/ER listing_status (db CHECK)."
+    },
+    "WatchState": {
+      "type": "string",
+      "enum": [
+        "holding",
+        "watching"
+      ],
+      "description": "DM watch_state (db CHECK): holding = held position, watching = watchlist."
+    },
+    "GoalStatus": {
+      "type": "string",
+      "enum": [
+        "active",
+        "achieved",
+        "archived"
+      ]
+    },
+    "AlertSeverity": {
+      "type": "string",
+      "enum": [
+        "Danger",
+        "Mismatch",
+        "Reminder"
+      ],
+      "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2)."
+    },
+    "RatingAgency": {
+      "type": "string",
+      "enum": [
+        "crisil",
+        "icra",
+        "care",
+        "acuite",
+        "indiaRatings",
+        "other"
+      ]
+    },
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "validationError",
+        "notFound",
+        "conflict",
+        "rateLimited",
+        "fetchFailed",
+        "authRequired",
+        "internalError"
+      ]
+    },
+    "Problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "title",
+        "status"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable summary — no internals (SEC-09)."
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599,
+          "description": "HTTP-equivalent status code for the problem."
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional safe detail; never stack traces, SQL, file paths, ISINs or amounts."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "message"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "Offending field name for a validation error."
+              },
+              "message": {
+                "type": "string",
+                "description": "Feedback message text (max 2000)."
+              }
+            }
+          },
+          "description": "Field-level validation errors when applicable."
+        },
+        "correlationId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional safe correlation id for support tracing (SEC-09: never internals, paths, SQL, ISINs or amounts)."
+        }
+      },
+      "example": {
+        "code": "validationError",
+        "title": "Validation failed",
+        "status": 400,
+        "detail": "month must match YYYY-MM.",
+        "errors": [
+          {
+            "field": "month",
+            "message": "must match YYYY-MM"
+          }
+        ],
+        "correlationId": "01J8XK9Q2M"
+      },
+      "examples": [
+        {
+          "code": "validationError",
+          "title": "Validation failed",
+          "status": 400,
+          "detail": "month must match YYYY-MM.",
+          "errors": [
+            {
+              "field": "month",
+              "message": "must match YYYY-MM"
+            }
+          ],
+          "correlationId": "01J8XK9Q2M"
+        }
+      ]
+    },
+    "BondStatus": {
+      "type": "string",
+      "enum": [
+        "Danger",
+        "Maturing",
+        "On-going",
+        "Matured",
+        "Delayed",
+        "Settled"
+      ],
+      "description": "DM Bond.status (status engine output; exact DM strings)."
+    },
+    "PayoutCycle": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "quarterly",
+        "annual"
+      ],
+      "description": "DM payout_cycle (db CHECK)."
+    },
+    "IssuerType": {
+      "type": "string",
+      "enum": [
+        "corporate_bond",
+        "ncd",
+        "sdi",
+        "government",
+        "fd"
+      ],
+      "description": "DM issuer_type (db CHECK)."
+    },
+    "Cursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Opaque pagination cursor (1.5). null = end of list. Default limit 100 rows (DM:31 Load More); alert feed max 200."
+    },
+    "IdempotencyKey": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 idempotency key sent as Idempotency-Key header on every write (POST/PATCH)."
     }
-   },
-   "example": {
-    "code": "validationError",
-    "title": "Validation failed",
-    "status": 400,
-    "detail": "month must match YYYY-MM.",
-    "errors": [
-     {
-      "field": "month",
-      "message": "must match YYYY-MM"
-     }
-    ],
-    "correlationId": "01J8XK9Q2M"
-   },
-   "examples": [
-    {
-     "code": "validationError",
-     "title": "Validation failed",
-     "status": 400,
-     "detail": "month must match YYYY-MM.",
-     "errors": [
-      {
-       "field": "month",
-       "message": "must match YYYY-MM"
-      }
-     ],
-     "correlationId": "01J8XK9Q2M"
-    }
-   ]
-  },
-  "BondStatus": {
-   "type": "string",
-   "enum": [
-    "Danger",
-    "Maturing",
-    "On-going",
-    "Matured",
-    "Delayed",
-    "Settled"
-   ],
-   "description": "DM Bond.status (status engine output; exact DM strings)."
-  },
-  "PayoutCycle": {
-   "type": "string",
-   "enum": [
-    "monthly",
-    "quarterly",
-    "annual"
-   ],
-   "description": "DM payout_cycle (db CHECK)."
-  },
-  "IssuerType": {
-   "type": "string",
-   "enum": [
-    "corporate_bond",
-    "ncd",
-    "sdi",
-    "government",
-    "fd"
-   ],
-   "description": "DM issuer_type (db CHECK)."
-  },
-  "Cursor": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "description": "Opaque pagination cursor (1.5). null = end of list. Default limit 100 rows (DM:31 Load More); alert feed max 200."
-  },
-  "IdempotencyKey": {
-   "type": "string",
-   "format": "uuid",
-   "description": "UUID v4 idempotency key sent as Idempotency-Key header on every write (POST/PATCH)."
   }
- }
 }

@@ -62,8 +62,8 @@
           "type": "TEXT",
           "not_null": true,
           "unique": true,
-          "check": "length(isin)=12",
-          "note": "12-char ISIN UNIQUE natural key"
+          "check": "length(isin)=12 AND isin = upper(isin)",
+          "note": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
         },
         {
           "name": "company",
@@ -108,7 +108,8 @@
           "name": "amount_minor",
           "type": "INTEGER",
           "not_null": true,
-          "note": "Money amountMinor — integer paise (BR-S01)"
+          "note": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)",
+          "check": "amount_minor >= 0"
         },
         {
           "name": "goal_id",
@@ -134,12 +135,14 @@
         },
         {
           "name": "tenure_months",
-          "type": "INTEGER"
+          "type": "INTEGER",
+          "check": "tenure_months IS NULL OR tenure_months > 0"
         },
         {
           "name": "maturity_minor",
           "type": "INTEGER",
-          "note": "money"
+          "note": "money | Q1: non-negative (developer 2026-12-04)",
+          "check": "maturity_minor >= 0"
         },
         {
           "name": "maturity_date",
@@ -148,7 +151,8 @@
         {
           "name": "face_value_minor",
           "type": "INTEGER",
-          "note": "money"
+          "note": "money | Q1: non-negative (developer 2026-12-04)",
+          "check": "face_value_minor >= 0"
         },
         {
           "name": "rating",
@@ -160,11 +164,13 @@
         },
         {
           "name": "coupon_percent",
-          "type": "REAL"
+          "type": "REAL",
+          "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)"
         },
         {
           "name": "expected_yield_percent",
-          "type": "REAL"
+          "type": "REAL",
+          "check": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)"
         },
         {
           "name": "payout_cycle",
@@ -264,14 +270,15 @@
           "name": "month",
           "type": "TEXT",
           "not_null": true,
-          "check": "month LIKE '____-__'",
-          "note": "YYYY-MM"
+          "check": "month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2100",
+          "note": "YYYY-MM | F-STD-02: real calendar month bounds"
         },
         {
           "name": "amount_minor",
           "type": "INTEGER",
           "not_null": true,
-          "note": "money"
+          "note": "money | Q1: non-negative (developer 2026-12-04)",
+          "check": "amount_minor >= 0"
         },
         {
           "name": "paid",
@@ -349,7 +356,9 @@
           "name": "isin",
           "type": "TEXT",
           "pk": true,
-          "not_null": true
+          "not_null": true,
+          "check": "length(isin)=12 AND isin = upper(isin)",
+          "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
         },
         {
           "name": "company",
@@ -357,7 +366,8 @@
         },
         {
           "name": "coupon_percent",
-          "type": "REAL"
+          "type": "REAL",
+          "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)"
         },
         {
           "name": "payout_cycle",
@@ -367,7 +377,8 @@
         {
           "name": "face_value_minor",
           "type": "INTEGER",
-          "note": "money"
+          "note": "money | Q1: non-negative (developer 2026-12-04)",
+          "check": "face_value_minor >= 0"
         },
         {
           "name": "rating",
@@ -440,7 +451,8 @@
           "name": "monthly_amount_minor",
           "type": "INTEGER",
           "not_null": true,
-          "note": "money"
+          "note": "money | Q1: non-negative (developer 2026-12-04)",
+          "check": "monthly_amount_minor >= 0"
         },
         {
           "name": "start_date",
@@ -462,13 +474,15 @@
           "name": "target_amount_minor",
           "type": "INTEGER",
           "not_null": true,
-          "note": "money"
+          "note": "money | Q1: non-negative (developer 2026-12-04)",
+          "check": "target_amount_minor >= 0"
         },
         {
           "name": "saved_amount_minor",
           "type": "INTEGER",
           "default": "0",
-          "note": "money"
+          "note": "money | Q1: non-negative (developer 2026-12-04)",
+          "check": "saved_amount_minor >= 0"
         },
         {
           "name": "note",
@@ -636,7 +650,8 @@
           "name": "attempts",
           "type": "INTEGER",
           "not_null": true,
-          "default": "0"
+          "default": "0",
+          "check": "attempts >= 0"
         },
         {
           "name": "last_error",
@@ -737,9 +752,9 @@
       "not_null": true,
       "unique": true,
       "fk": null,
-      "check": "length(isin)=12",
+      "check": "length(isin)=12 AND isin = upper(isin)",
       "default": null,
-      "note": "12-char ISIN; wire format uppercase"
+      "note": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
     },
     {
       "table": "bonds",
@@ -787,7 +802,7 @@
       "fk": null,
       "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
       "default": "'On-going'",
-      "note": "wire status enum — CHECK added in physical from bond.json"
+      "note": "BondStatus shared-conventions (F-B4-01)"
     },
     {
       "table": "bonds",
@@ -821,9 +836,9 @@
       "not_null": true,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "amount_minor >= 0",
       "default": null,
-      "note": "Money amountMinor — integer paise (BR-S01)"
+      "note": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "bonds",
@@ -881,7 +896,7 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "tenure_months IS NULL OR tenure_months > 0",
       "default": null,
       "note": ""
     },
@@ -893,9 +908,9 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "maturity_minor >= 0",
       "default": null,
-      "note": "money"
+      "note": "money | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "bonds",
@@ -917,9 +932,9 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "face_value_minor >= 0",
       "default": null,
-      "note": "money"
+      "note": "money | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "bonds",
@@ -953,7 +968,7 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
       "default": null,
       "note": ""
     },
@@ -965,7 +980,7 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)",
       "default": null,
       "note": ""
     },
@@ -991,7 +1006,7 @@
       "fk": null,
       "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
       "default": null,
-      "note": ""
+      "note": "IssuerType (F-B4-01)"
     },
     {
       "table": "bonds",
@@ -1073,9 +1088,9 @@
       "not_null": true,
       "unique": false,
       "fk": null,
-      "check": "month LIKE '____-__'",
+      "check": "month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2100",
       "default": null,
-      "note": "YYYY-MM"
+      "note": "YYYY-MM | F-STD-02: real calendar month bounds"
     },
     {
       "table": "payment_ledger",
@@ -1085,9 +1100,9 @@
       "not_null": true,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "amount_minor >= 0",
       "default": null,
-      "note": "money"
+      "note": "money | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "payment_ledger",
@@ -1121,9 +1136,9 @@
       "not_null": true,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "length(isin)=12 AND isin = upper(isin)",
       "default": null,
-      "note": ""
+      "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
     },
     {
       "table": "bond_master",
@@ -1145,7 +1160,7 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
       "default": null,
       "note": ""
     },
@@ -1169,9 +1184,9 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "face_value_minor >= 0",
       "default": null,
-      "note": "money"
+      "note": "money | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "bond_master",
@@ -1207,7 +1222,7 @@
       "fk": null,
       "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
       "default": null,
-      "note": ""
+      "note": "IssuerType (F-B4-01)"
     },
     {
       "table": "bond_master",
@@ -1301,9 +1316,9 @@
       "not_null": true,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "monthly_amount_minor >= 0",
       "default": null,
-      "note": "money"
+      "note": "money | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "financial_goals",
@@ -1349,9 +1364,9 @@
       "not_null": true,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "target_amount_minor >= 0",
       "default": null,
-      "note": "money"
+      "note": "money | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "financial_goals",
@@ -1361,9 +1376,9 @@
       "not_null": false,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "saved_amount_minor >= 0",
       "default": "0",
-      "note": "money"
+      "note": "money | Q1: non-negative (developer 2026-12-04)"
     },
     {
       "table": "financial_goals",
@@ -1541,7 +1556,7 @@
       "not_null": true,
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "attempts >= 0",
       "default": "0",
       "note": ""
     },
@@ -1600,7 +1615,7 @@
     "pk_columns": 8,
     "fk_columns": 2,
     "unique_columns": 2,
-    "check_constraints": 20
+    "check_constraints": 34
   },
   "legacy_delta": {
     "renames": [
@@ -1660,6 +1675,170 @@
       "batch": 4,
       "finding": "F-B4-01",
       "action": "bonds.status BondStatus + issuer_type IssuerType CHECKs in logical+schema"
+    },
+    {
+      "batch": "std",
+      "finding": "F-STD-01",
+      "action": "money CHECK >=0 on all 8 columns + tenure/attempts/percent bounds (Q1 confirmed)"
+    },
+    {
+      "batch": "std",
+      "finding": "F-STD-02",
+      "action": "isin upper+length; month calendar bounds (partial; full ISO dates optional later)"
+    },
+    {
+      "batch": "std",
+      "finding": "F-STD-03",
+      "action": "design_traceability table_map + volume_benchmark documentation"
+    },
+    {
+      "batch": "std",
+      "finding": "Q2",
+      "action": "ISIN stored uppercase; normalize on blur/submit before validate"
     }
-  ]
+  ],
+  "design_traceability": {
+    "purpose": "F-STD-03: bidirectional map design tables/columns -> features/requirements/tests (ISO 29148).",
+    "sources": [
+      "docs/planning/feature-inventory.html (FEAT-*)",
+      "docs/contracts/openapi.yaml x-feature-ids",
+      "docs/requirements/dk_bond_tracker_global_rtm_20261130.json (REQ/TC)",
+      "docs/requirements/dk_bond_tracker_global_prd_20261130.json"
+    ],
+    "table_map": [
+      {
+        "table": "bonds",
+        "openapi_tags": [
+          "watchlist",
+          "portfolio"
+        ],
+        "feat_examples": [
+          "FEAT-009",
+          "FEAT-034",
+          "FEAT-093",
+          "FEAT-102",
+          "FEAT-114",
+          "FEAT-118"
+        ],
+        "rtm_areas": [
+          "Watchlist",
+          "Portfolio"
+        ],
+        "tests": "TC via RTM portfolio/watchlist rows + validation_report sqlite checks"
+      },
+      {
+        "table": "payment_ledger",
+        "openapi_tags": [
+          "portfolio"
+        ],
+        "feat_examples": [
+          "FEAT-098",
+          "FEAT-104",
+          "FEAT-108",
+          "FEAT-118",
+          "FEAT-131",
+          "FEAT-134"
+        ],
+        "rtm_areas": [
+          "Portfolio"
+        ],
+        "tests": "TC-PF-P4 payment edit; UNIQUE(bond_id,month) sqlite check"
+      },
+      {
+        "table": "bond_master",
+        "openapi_tags": [
+          "watchlist"
+        ],
+        "feat_examples": [
+          "FEAT-009",
+          "FEAT-010",
+          "FEAT-012"
+        ],
+        "rtm_areas": [
+          "Watchlist"
+        ],
+        "tests": "lookup/facts fixtures"
+      },
+      {
+        "table": "financial_goals",
+        "openapi_tags": [
+          "goals"
+        ],
+        "feat_examples": [
+          "FEAT-063",
+          "FEAT-070",
+          "FEAT-074"
+        ],
+        "rtm_areas": [
+          "Goals"
+        ],
+        "tests": "archive-only + status enum sqlite check"
+      },
+      {
+        "table": "notifications",
+        "openapi_tags": [
+          "alerts",
+          "dashboard"
+        ],
+        "feat_examples": [
+          "FEAT-178",
+          "FEAT-181"
+        ],
+        "rtm_areas": [
+          "Alerts"
+        ],
+        "tests": "severity order + clear watermark"
+      },
+      {
+        "table": "alert_prefs",
+        "openapi_tags": [
+          "settings"
+        ],
+        "feat_examples": [
+          "FEAT-164"
+        ],
+        "rtm_areas": [
+          "Settings"
+        ],
+        "tests": "kv unique key"
+      },
+      {
+        "table": "feedback_outbox",
+        "openapi_tags": [
+          "feedback"
+        ],
+        "feat_examples": [
+          "FEAT-* feedback ops"
+        ],
+        "rtm_areas": [
+          "Feedback"
+        ],
+        "tests": "no silent drop (outbox retry)"
+      },
+      {
+        "table": "app_meta",
+        "openapi_tags": [
+          "alerts",
+          "about",
+          "sync"
+        ],
+        "feat_examples": [
+          "FEAT-213",
+          "clear watermark"
+        ],
+        "rtm_areas": [
+          "Alerts",
+          "About"
+        ],
+        "tests": "watermark only advances"
+      }
+    ],
+    "column_notes": "Money columns wire to shared-conventions Money.minimum=0; isin wire to Isin uppercase pattern; status to BondStatus; goal status to GoalStatus.",
+    "volume_benchmark": {
+      "what": "Seed 500 bonds / 10,000 ledger / 1,000 alerts / 5,000 bond_master; measure screen-open p95 + scroll (NFR-CAP-001/003).",
+      "why": "Proves indexes/schema hold at max volume — test evidence, not schema shape.",
+      "when": "JSON API wave + Flutter build (Test Plan L3). Cannot run today: no app code yet.",
+      "status": "deferred-with-criteria (already in Test Plan NFR-CAP-001..003)"
+    }
+  }
 }

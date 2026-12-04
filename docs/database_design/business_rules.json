@@ -175,6 +175,18 @@
       "source": "DM Bond-Master",
       "rule": "Bond -> BondMaster by ISIN (restrict): master row survives bond delete",
       "sql_mapping": "no FK cascade to bond_master; lookup by isin only"
+    },
+    {
+      "id": "BR-S21",
+      "source": "DEC-Q1 / shared-conventions Money.minimum",
+      "rule": "All money columns are INTEGER >= 0. Negative amounts rejected at DB and wire.",
+      "sql_mapping": "CHECK (col >= 0) on 8 money columns"
+    },
+    {
+      "id": "BR-S22",
+      "source": "DEC-Q2 / ISO 6166 Isin",
+      "rule": "ISIN normalized to uppercase before validate/store; free typing allowed; DB enforces isin = upper(isin) AND length=12.",
+      "sql_mapping": "CHECK on bonds.isin and bond_master.isin; Service .upper() on blur/submit path"
     }
   ],
   "provisional_policies": [
@@ -243,7 +255,25 @@
   "notes": [
     "Structural rules map 1:1 to SQL constraints in logical/physical steps.",
     "Provisional policies are design defaults; developer decisions on Q-DELETE / Q-DELETE-LEDGER / Q-MONEY supersede them.",
-    "No rule invents a new business behavior — all cite existing DM/OpenAPI/NFR/SEC sources."
+    "No rule invents a new business behavior — all cite existing DM/OpenAPI/NFR/SEC sources.",
+    "DEC-Q1 and DEC-Q2 confirmed by developer 2026-12-04 and applied to logical/physical schema.",
+    "DEC-Q1/DEC-Q2 confirmed by developer 2026-12-04 and applied to schema + contract Isin note."
   ],
-  "next": "docs/database_design/conceptual_erd.json + conceptual_erd.puml"
+  "next": "docs/database_design/conceptual_erd.json + conceptual_erd.puml",
+  "confirmed_decisions": [
+    {
+      "id": "DEC-Q1",
+      "date": "2026-12-04",
+      "decision": "Money non-negative only (start at zero). No negative amounts in product.",
+      "source": "developer Q1",
+      "applies": "all *_minor INTEGER columns CHECK >= 0"
+    },
+    {
+      "id": "DEC-Q2",
+      "date": "2026-12-04",
+      "decision": "ISIN: user types freely; system normalizes to UPPERCASE on blur/submit then validates; store uppercase only; never force Caps Lock keyboard; backend also upper().",
+      "source": "developer Q2 + ISO 6166 + form UX research",
+      "applies": "bonds.isin, bond_master.isin, API boundary"
+    }
+  ]
 }
