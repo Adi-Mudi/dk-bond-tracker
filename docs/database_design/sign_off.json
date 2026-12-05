@@ -2,8 +2,8 @@
   "id": "DBD-SIGN-OFF",
   "kind": "database_design",
   "title": "Database Design — Sign-off Record",
-  "version": "1.1.0",
-  "status": "ready-for-developer-verify-official-sequence-1-7",
+  "version": "1.2.0",
+  "status": "SIGNED-database-design-baseline",
   "date": "2026-12-04",
   "project": "dk-bond-tracker",
   "prepared_by": "PM (kimi-code) batch-by-batch with AGY audits",
@@ -15,19 +15,21 @@
     "DBD-B5 COVERS (0 REAL, 2 MINOR accepted) — final",
     "DBD-012 COVERS (0 REAL, 3 MINOR fixed) — design steps 0-2 pack"
   ],
-  "provisional_pending_developer": [
-    "Q-DELETE — goals archive vs hard-delete",
-    "Q-DELETE-LEDGER — payment CASCADE provisional",
-    "Q-MONEY — INTEGER minor provisional",
-    "NFR-P4 — volume thresholds unsigned",
-    "IF-P1 — serving mode (does not change schema)"
-  ],
+  "provisional_pending_developer": [],
   "approval_record": {
-    "developer": null,
-    "signed_at": null,
-    "statement": "Approve docs/database_design as the database design baseline for the JSON API implementation wave."
+    "developer": "Developer (user rulings 2026-12-05)",
+    "signed_at": "2026-12-05T14:24:34Z",
+    "statement": "Approve docs/database_design as the database design baseline for the JSON API implementation wave.",
+    "decisions_recorded": {
+      "Q-DELETE": "archive only goals; delete only watchlist watching",
+      "Q-DELETE-LEDGER": "cascade with bond",
+      "Q-MONEY": "INTEGER minor units, UI 00.00",
+      "NFR-P4": "SIGNED as drafted 2026-12-05",
+      "IF-P1": "HTTP loopback (AGENTS.md + signed api_style_selection)",
+      "stage": "database design focus"
+    }
   },
-  "next_gate": "developer verifies official sequence steps 1-7",
+  "next_gate": "backend/API design next; step 8 liquibase on design-check already tested; prod apply after backend wave as scheduled",
   "official_sequence": "overview → inputs → select → conceptual (DrawDB) → logical → physical → Liquibase scripts → apply → verify",
   "design_steps_1_7": "COMPLETE",
   "step_8_apply": "NOT_STARTED",
@@ -44,17 +46,12 @@
       "F-05 path/naming mapping in docs/database_design/README.md",
       "F-06 remains DEVELOPER sign_off + Q-* open"
     ],
-    "pending_developer": [
-      "approval_record.developer",
-      "Q-DELETE",
-      "Q-DELETE-LEDGER",
-      "Q-MONEY",
-      "NFR-P4",
-      "IF-P1"
-    ],
+    "pending_developer": [],
     "browse_tool": "DBeaver",
     "migration_tool": "Liquibase",
-    "diagram_tool": "DrawDB MCP"
+    "diagram_tool": "DrawDB MCP",
+    "developer_signed": true,
+    "signed_at": "2026-12-05T14:24:34Z"
   },
   "presel_std": {
     "date": "2026-12-05",
@@ -67,14 +64,16 @@
       "F-06 security_posture PII/UTC echoed in input_pack",
       "F-01 dual_path_gate recorded NOT_GREEN_PENDING_DEVELOPER — developer sign still required"
     ],
-    "pending_developer": [
-      "approval_record.developer",
-      "Q-DELETE",
-      "Q-DELETE-LEDGER",
-      "Q-MONEY",
-      "NFR-P4",
-      "IF-P1",
-      "G-DB-01..05"
-    ]
-  }
+    "pending_developer": [],
+    "developer_signed": true,
+    "signed_at": "2026-12-05T14:24:34Z"
+  },
+  "signed_open_items_20261205": [
+    "Q-DELETE closed",
+    "Q-DELETE-LEDGER closed",
+    "Q-MONEY closed",
+    "NFR-P4 signed",
+    "IF-P1=loopback recorded in AGENTS.md",
+    "DB design baseline sign-off YES"
+  ]
 }

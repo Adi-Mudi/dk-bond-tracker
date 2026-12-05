@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v1.5",
+  "version": "v1.6",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -129,8 +129,8 @@
     {
       "file": "input_pack.json",
       "exists": true,
-      "bytes": 9896,
-      "sha256_16": "ac8f7cf1abbcc585"
+      "bytes": 10555,
+      "sha256_16": "ec7c5e8a9904c047"
     },
     {
       "file": "access_patterns.json",
@@ -141,8 +141,8 @@
     {
       "file": "business_rules.json",
       "exists": true,
-      "bytes": 14567,
-      "sha256_16": "850aec9aa657d9ff"
+      "bytes": 15945,
+      "sha256_16": "d7c890fff8b11d2f"
     },
     {
       "file": "conceptual_erd.json",
@@ -181,16 +181,10 @@
       "sha256_16": "e69f21fb9ea2a597"
     },
     {
-      "file": "validation_report.json",
-      "exists": true,
-      "bytes": null,
-      "sha256_16": "self (not stable)"
-    },
-    {
       "file": "sign_off.json",
       "exists": true,
-      "bytes": 3008,
-      "sha256_16": "aa8990e8dac017bf"
+      "bytes": 3302,
+      "sha256_16": "8c056415a27d93fd"
     },
     {
       "file": "design_overview.json",
@@ -219,8 +213,8 @@
     {
       "file": "select.json",
       "exists": true,
-      "bytes": 3253,
-      "sha256_16": "d23d9ed9f3e28d6a"
+      "bytes": 3265,
+      "sha256_16": "b6eda870a843a760"
     },
     {
       "file": "drawdb/schema_drawdb_import.sql",
@@ -287,6 +281,24 @@
       "exists": true,
       "bytes": 1304,
       "sha256_16": "a980849f7823297b"
+    },
+    {
+      "file": "../dk_bond_tracker_nfr_v1.json",
+      "exists": true,
+      "bytes": 43386,
+      "sha256_16": "864a9467ca8310fb"
+    },
+    {
+      "file": "../dk_bond_tracker_interface_requirements_v1.json",
+      "exists": true,
+      "bytes": 37049,
+      "sha256_16": "576bad1285050d5e"
+    },
+    {
+      "file": "nfr_p4_industry_standards.json",
+      "exists": true,
+      "bytes": 5669,
+      "sha256_16": "e3d60b059941e1f9"
     }
   ],
   "agy_batches": [
@@ -537,6 +549,23 @@
       "pending_developer": [
         "F-PRESEL-01 dual-path GREEN + sign_off + Q-*"
       ]
+    },
+    {
+      "batch": "dev-sign",
+      "tag": "DEV-SIGN-20261205",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 0,
+      "fixed": [
+        "Q-DELETE closed watchlist-only",
+        "Q-DELETE-LEDGER cascade",
+        "Q-MONEY integer minor",
+        "NFR-P4 signed",
+        "IF-P1 loopback AGENTS.md",
+        "DB design sign-off YES",
+        "dual-path GREEN",
+        "select preselect GREEN"
+      ]
     }
   ],
   "deferred": [
@@ -557,9 +586,10 @@
     "Design docs only — no product code changed.",
     "ERD8 fix round 2026-12-05: hashes refreshed, sqlite_checks cover F-01/F-02 constraints, backup_restore_test PASS, loop documented.",
     "SCHLOCK fix round 2026-12-05: browse tool, GROWTH-001, puml retired, Liquibase empty-DB PASS, path mapping.",
-    "PRESEL fix round 2026-12-05: owners, versions, volume projection, OLTP, dual-path gate documented."
+    "PRESEL fix round 2026-12-05: owners, versions, volume projection, OLTP, dual-path gate documented.",
+    "Developer decisions 2026-12-05 recorded; DB design baseline SIGNED; pre-Select GREEN."
   ],
-  "next": "developer sign_off + step 8 liquibase update (after GO)",
+  "next": "backend/API design next; step 8 prod liquibase after scheduled gate",
   "confirmed_decisions": [
     {
       "id": "DEC-Q1",

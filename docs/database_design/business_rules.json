@@ -2,7 +2,7 @@
   "id": "DBD-BUSINESS-RULES",
   "kind": "database_design",
   "title": "Database Design — Step 1 Business-Rules Catalog",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -15,7 +15,7 @@
     "domain_rules": 5,
     "structural_rules": 27,
     "provisional_policies": 3,
-    "open_questions": 5,
+    "open_questions": 0,
     "total_active": 35
   },
   "domain_rules": [
@@ -266,43 +266,7 @@
       "owner": "developer"
     }
   ],
-  "open_questions_blocking_final_policy": [
-    {
-      "id": "Q-DELETE",
-      "severity": "MAJOR — code vs model conflict",
-      "question": "src/goals.py delete_goal() hard-deletes financial_goals rows, contradicting the archive-only invariant. Remove the code path, or weaken the invariant?",
-      "owner": "developer",
-      "blocks": "final physical delete/money policy until developer decides"
-    },
-    {
-      "id": "Q-DELETE-LEDGER",
-      "severity": "minor",
-      "question": "Bond->Ledger delete is spec-cascade but SQLite FK is no-action; align DB via ON DELETE CASCADE migration or document restrict as the rule?",
-      "owner": "developer",
-      "blocks": "final physical delete/money policy until developer decides"
-    },
-    {
-      "id": "Q-MONEY",
-      "severity": "minor",
-      "question": "Money columns are REAL; type_list targets whole units. Migrate to integer before contract stage?",
-      "owner": "developer",
-      "blocks": "final physical delete/money policy until developer decides"
-    },
-    {
-      "id": "Q-SHARED-CONVENTIONS",
-      "severity": "process",
-      "question": "docs/contracts/shared-conventions.md reserved (contract stage). Move type_list there when contracts open.",
-      "owner": "PM",
-      "blocks": "final physical delete/money policy until developer decides"
-    },
-    {
-      "id": "Q-ER",
-      "severity": "process",
-      "question": "ER diagram v1 created at docs/domain_model/dk_bond_tracker_erd_v1.puml — needs lock as master ER per Database Schema Lock.",
-      "owner": "developer",
-      "blocks": "final physical delete/money policy until developer decides"
-    }
-  ],
+  "open_questions_blocking_final_policy": [],
   "error_codes_available": [
     "validationError",
     "notFound",
@@ -343,6 +307,66 @@
       "date": "2026-12-05",
       "version": "1.1.0",
       "note": "PRESEL: owner on 30 rules/policies (F-PRESEL-04/05)"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "1.2.0",
+      "note": "Developer closed Q-DELETE (watchlist-only delete), Q-DELETE-LEDGER (cascade), Q-MONEY (integer minor), Q-ER, Q-SHARED-CONVENTIONS"
+    }
+  ],
+  "closed_questions": [
+    {
+      "id": "Q-DELETE",
+      "severity": "MAJOR — code vs model conflict",
+      "question": "src/goals.py delete_goal() hard-deletes financial_goals rows, contradicting the archive-only invariant. Remove the code path, or weaken the invariant?",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides",
+      "status": "CLOSED",
+      "answer": "CLOSED 2026-12-05: no hard delete of goals; archive only. Delete allowed only on watchlist watching rows (developer Q1).",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    },
+    {
+      "id": "Q-DELETE-LEDGER",
+      "severity": "minor",
+      "question": "Bond->Ledger delete is spec-cascade but SQLite FK is no-action; align DB via ON DELETE CASCADE migration or document restrict as the rule?",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides",
+      "status": "CLOSED",
+      "answer": "CLOSED 2026-12-05: payment_ledger ON DELETE CASCADE with bond (matches schema; developer confirmed cascade with bond delete path only for watching removals; holdings never deleted).",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    },
+    {
+      "id": "Q-MONEY",
+      "severity": "minor",
+      "question": "Money columns are REAL; type_list targets whole units. Migrate to integer before contract stage?",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides",
+      "status": "CLOSED",
+      "answer": "CLOSED 2026-12-05: money stays INTEGER minor units (amount_minor); UI displays 00.00 format (developer Q2).",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    },
+    {
+      "id": "Q-SHARED-CONVENTIONS",
+      "severity": "process",
+      "question": "docs/contracts/shared-conventions.md reserved (contract stage). Move type_list there when contracts open.",
+      "owner": "PM",
+      "blocks": "final physical delete/money policy until developer decides",
+      "status": "CLOSED",
+      "answer": "CLOSED: contracts/shared-conventions.json exists and is frozen with API style.",
+      "closed_at": "2026-12-05"
+    },
+    {
+      "id": "Q-ER",
+      "severity": "process",
+      "question": "ER diagram v1 created at docs/domain_model/dk_bond_tracker_erd_v1.puml — needs lock as master ER per Database Schema Lock.",
+      "owner": "developer",
+      "blocks": "final physical delete/money policy until developer decides",
+      "status": "CLOSED",
+      "answer": "CLOSED 2026-12-05: master ER = DrawDB MCP only; legacy .puml retired (SCHLOCK F-03).",
+      "closed_at": "2026-12-05"
     }
   ]
 }

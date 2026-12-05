@@ -2,8 +2,8 @@
   "id": "DBD-SELECT",
   "kind": "database_design",
   "title": "Database Design — Step 3 Select (DBMS + design/migration tools)",
-  "version": "1.2.0",
-  "status": "confirmed-tool-choice-preselect-pending-developer",
+  "version": "1.3.0",
+  "status": "confirmed-preselect-green",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
   "sequence_position": 3,
@@ -70,26 +70,25 @@
       "1.3_queries_access": "PASS",
       "1.4_workload_cardinality_keys_pii": "FIXED workload=OLTP tag (F-PRESEL-03); cardinality/keys/PII already covered",
       "1.5_security_roles_audit_utc": "PASS minor: no row-level DB mutation audit (accepted)",
-      "1.6_source_owner_dual_path": "PARTIAL — owners stamped; dual-path GREEN awaits developer sign-off (F-PRESEL-01)"
+      "1.6_source_owner_dual_path": "GREEN — owners stamped; dual-path signed 2026-12-05"
     },
-    "green": false,
-    "green_blockers": [
-      "developer sign_off",
-      "Q-DELETE",
-      "Q-DELETE-LEDGER",
-      "Q-MONEY",
-      "NFR-P4/CAP-001",
-      "IF-P1",
-      "G-DB-01..05 close or defer"
-    ],
+    "green": true,
+    "green_blockers": [],
     "owner": "PM",
-    "date": "2026-12-05"
+    "date": "2026-12-05",
+    "signed_by": "Developer (user rulings 2026-12-05)",
+    "signed_at": "2026-12-05T14:24:34Z"
   },
   "changelog": [
     {
       "date": "2026-12-05",
       "version": "1.2.0",
       "note": "PRESEL gate block added; status clarifies tool-choice confirmed vs pre-Select GREEN pending developer (F-PRESEL-01)"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "1.3.0",
+      "note": "Pre-Select GREEN after developer NFR-P4 + DB sign-off"
     }
   ]
 }
