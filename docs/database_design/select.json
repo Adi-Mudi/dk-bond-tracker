@@ -2,8 +2,8 @@
   "id": "DBD-SELECT",
   "kind": "database_design",
   "title": "Database Design — Step 3 Select (DBMS + design/migration tools)",
-  "version": "1.1.0",
-  "status": "confirmed",
+  "version": "1.2.0",
+  "status": "confirmed-tool-choice-preselect-pending-developer",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
   "sequence_position": 3,
@@ -60,5 +60,36 @@
       "why": "schema.sql + logical_schema remain SSOT; DrawDB is visual layer"
     }
   ],
-  "next": "docs/database_design/conceptual_erd.json + drawdb/"
+  "next": "docs/database_design/conceptual_erd.json + drawdb/",
+  "preselect_gate": {
+    "standard": "PRESEL-STD 1.1-1.6",
+    "audit": "AGY PRESEL-STD GAPS -> fix round 2026-12-05",
+    "items": {
+      "1.1_scope_entities_rules": "PASS",
+      "1.2_volume_growth_retention": "FIXED rows_now/1yr + legal_minimums=none (F-PRESEL-02)",
+      "1.3_queries_access": "PASS",
+      "1.4_workload_cardinality_keys_pii": "FIXED workload=OLTP tag (F-PRESEL-03); cardinality/keys/PII already covered",
+      "1.5_security_roles_audit_utc": "PASS minor: no row-level DB mutation audit (accepted)",
+      "1.6_source_owner_dual_path": "PARTIAL — owners stamped; dual-path GREEN awaits developer sign-off (F-PRESEL-01)"
+    },
+    "green": false,
+    "green_blockers": [
+      "developer sign_off",
+      "Q-DELETE",
+      "Q-DELETE-LEDGER",
+      "Q-MONEY",
+      "NFR-P4/CAP-001",
+      "IF-P1",
+      "G-DB-01..05 close or defer"
+    ],
+    "owner": "PM",
+    "date": "2026-12-05"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-05",
+      "version": "1.2.0",
+      "note": "PRESEL gate block added; status clarifies tool-choice confirmed vs pre-Select GREEN pending developer (F-PRESEL-01)"
+    }
+  ]
 }

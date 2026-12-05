@@ -2,7 +2,7 @@
   "id": "DBD-SIGN-OFF",
   "kind": "database_design",
   "title": "Database Design — Sign-off Record",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "ready-for-developer-verify-official-sequence-1-7",
   "date": "2026-12-04",
   "project": "dk-bond-tracker",
@@ -55,5 +55,26 @@
     "browse_tool": "DBeaver",
     "migration_tool": "Liquibase",
     "diagram_tool": "DrawDB MCP"
+  },
+  "presel_std": {
+    "date": "2026-12-05",
+    "verdict_before_fix": "GAPS (F-PRESEL-01..06)",
+    "fixes": [
+      "F-02 volume_projection rows_now + rows_in_1_year + legal_minimums=none",
+      "F-03 workload.type=OLTP documented",
+      "F-04 owner on inputs/patterns/rules",
+      "F-05 version bumps 1.1.0/1.2.0 + changelogs",
+      "F-06 security_posture PII/UTC echoed in input_pack",
+      "F-01 dual_path_gate recorded NOT_GREEN_PENDING_DEVELOPER — developer sign still required"
+    ],
+    "pending_developer": [
+      "approval_record.developer",
+      "Q-DELETE",
+      "Q-DELETE-LEDGER",
+      "Q-MONEY",
+      "NFR-P4",
+      "IF-P1",
+      "G-DB-01..05"
+    ]
   }
 }

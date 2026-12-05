@@ -2,9 +2,9 @@
   "id": "DBD-INPUT-PACK",
   "kind": "database_design",
   "title": "Database Design — Step 1 Input Pack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "ready-for-developer-review",
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "project": "dk-bond-tracker",
   "standard_basis": [
     "ISO/IEC/IEEE 29148 requirements baseline before design",
@@ -16,97 +16,113 @@
       "id": "IN-01",
       "path": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
       "role": "SRS — 248 requirements + 248 AC + 248 test bindings",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-02",
       "path": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
       "role": "RTM — 248 rows traceability",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-03",
       "path": "docs/contracts/openapi.yaml",
       "role": "API contract — 37 paths / 43 ops (source of access patterns)",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-04",
       "path": "docs/contracts/schemas/*.json",
       "role": "12 wire schemas (bond, payment, goal, alert, prefs, dashboard-summary, ...)",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-05",
       "path": "docs/contracts/shared-conventions.json",
       "role": "Money (amountMinor integer), DateUtc, Problem ErrorCodes, correlationId",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-06",
       "path": "docs/contracts/layer_contract.json",
       "role": "CSR layers, 6-table inventory, PRAGMA user_version policy, UoW",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-07",
       "path": "docs/domain_model/dk_bond_tracker_domain_model_v1.json",
       "role": "Domain model — 9 entities, 7 relationships, invariants, open questions Q-*",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-08",
       "path": "docs/domain_model/dk_bond_tracker_erd_v1.puml",
       "role": "Legacy master ER (baseline only — rebuilt in conceptual step)",
-      "status": "present-baseline"
+      "status": "present-baseline",
+      "owner": "PM"
     },
     {
       "id": "IN-09",
       "path": "docs/dk_bond_tracker_nfr_v1.json",
       "role": "NFR — volumes 500 bonds / 10k ledger / 1k alerts / 5k cache; perf + WAL single-writer",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-10",
       "path": "docs/dk_bond_tracker_security_plan_v1.json",
       "role": "SEC-01..20 — secrets, scrubbing, timeouts, rate limits",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-11",
       "path": "docs/dk_bond_tracker_interface_requirements_v1.json",
       "role": "IF-* boundary inventory (local SQLite IF-SW-002)",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-12",
       "path": "docs/planning/glossary.csv",
       "role": "Term glossary for naming",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-13",
       "path": "legacy/src/db.py",
       "role": "Legacy 6-table baseline schema (to be replaced, not inherited blindly)",
-      "status": "present-baseline"
+      "status": "present-baseline",
+      "owner": "PM"
     },
     {
       "id": "IN-14",
       "path": "legacy/src/queries/*.py",
       "role": "29 real query functions — empirical access evidence",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-15",
       "path": "frontend/confirmed/",
       "role": "Locked page designs: dashboard, watchlist, portfolio, goals, alerts, search, settings, about",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     },
     {
       "id": "IN-16",
       "path": "docs/contracts/third_party_contract.json",
       "role": "14 vendors — external data landing in bond_master / cache",
-      "status": "present"
+      "status": "present",
+      "owner": "PM"
     }
   ],
   "counts": {
@@ -186,5 +202,113 @@
     }
   ],
   "decision": "Design proceeds from these inputs only. Legacy schema is baseline evidence, not the target. Target schema serves OpenAPI 43 ops + Flutter UI + DM invariants.",
-  "next": "docs/database_design/access_patterns.json"
+  "next": "docs/database_design/access_patterns.json",
+  "workload": {
+    "type": "OLTP",
+    "subtype": "local-first single-user mobile OLTP with read-heavy UI aggregations (not OLAP, not streaming)",
+    "rationale": "SQLite single-writer WAL; NFR-CAP; UI reads dominate (31 read patterns vs 26 write)",
+    "source": "PRESEL-STD 1.4 F-PRESEL-03; access_patterns read/write counts",
+    "owner": "PM",
+    "date": "2026-12-05"
+  },
+  "volume_projection": {
+    "basis": "NFR-CAP-001 steady-state ceiling (DRAFT) + GROWTH-001 retention",
+    "rows_now": {
+      "note": "factory empty / developer seed; design-check empty",
+      "bonds": 0,
+      "payment_ledger": 0,
+      "notifications": 0,
+      "bond_master": 0,
+      "financial_goals": 0,
+      "alert_prefs": 0,
+      "feedback_outbox": 0,
+      "app_meta": 0
+    },
+    "rows_in_1_year": {
+      "formula": "bonds<=500; ledger<= bonds * tenure_months capped 10000; alerts<=1000; master<=5000; goals<=200",
+      "bonds_max": 500,
+      "payment_ledger_max": 10000,
+      "notifications_max": 1000,
+      "bond_master_max": 5000,
+      "financial_goals_max": 200,
+      "source": "NFR-CAP-001 DRAFT (G-DB-04) — developer thresholds still open as NFR-P4"
+    },
+    "retention": "GROWTH-001: ledger 84 months / 50k rows; notifications 90d; outbox sent 30d; master orphan 180d; file>64MB pre-archive review",
+    "legal_minimums": "NONE — local consumer personal-finance tracker; no tax-record statutory retention asserted; user may purge via app rules (Q-DELETE open for goals)",
+    "owner": "PM",
+    "date": "2026-12-05",
+    "source": "PRESEL-STD 1.2 F-PRESEL-02"
+  },
+  "security_posture": {
+    "pii": "none collected (no names/emails/SSN in DB; company names are instrument issuers not user PII)",
+    "phi": "none",
+    "pci": "none",
+    "gdpr": "Art. 25 data-minimisation via local-first storage; no cloud processor for ledger rows",
+    "roles": "single local user; UI -> Service -> repository only; Android Keystore for tokens",
+    "audit_log": "git + contracts changelog; DB row-level mutation audit table NOT implemented (accepted gap F-PRESEL-06)",
+    "timestamps": "UTC via DateTimeUtc/DateUtc contracts; SQLite CURRENT_TIMESTAMP UTC",
+    "owner": "PM",
+    "date": "2026-12-05",
+    "source": "security_plan_v1 + PRESEL 1.5/1.6"
+  },
+  "dual_path_gate": {
+    "status": "NOT_GREEN_PENDING_DEVELOPER",
+    "paths": [
+      {
+        "path": "greenfield_target",
+        "refs": [
+          "IN-01",
+          "IN-02",
+          "IN-03",
+          "IN-04",
+          "IN-05",
+          "IN-06",
+          "IN-07",
+          "IN-09",
+          "IN-10",
+          "IN-11",
+          "IN-12",
+          "IN-15",
+          "IN-16"
+        ],
+        "owner": "PM (prepared)",
+        "signed_by": null,
+        "signed_at": null,
+        "green": false,
+        "blockers": [
+          "G-DB-01",
+          "G-DB-02",
+          "G-DB-03",
+          "G-DB-04",
+          "G-DB-05"
+        ]
+      },
+      {
+        "path": "legacy_baseline",
+        "refs": [
+          "IN-08",
+          "IN-13",
+          "IN-14"
+        ],
+        "owner": "PM (prepared)",
+        "signed_by": null,
+        "signed_at": null,
+        "green": false,
+        "blockers": [
+          "Q-DELETE",
+          "Q-DELETE-LEDGER",
+          "Q-MONEY"
+        ]
+      }
+    ],
+    "note": "PRESEL 1.6 dual-path GREEN required before Select confirmed. select.json remains design-confirmed for tool choice only; pre-Select inputs await developer sign-off.",
+    "date": "2026-12-05"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-05",
+      "version": "1.1.0",
+      "note": "PRESEL fix: volume_projection rows_now/1yr + legal_minimums none; workload OLTP; security_posture PII/UTC; dual_path_gate NOT_GREEN_PENDING_DEVELOPER; owners stamped on new blocks (F-PRESEL-01..03,05,06)"
+    }
+  ]
 }

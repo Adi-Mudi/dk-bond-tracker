@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v1.4",
+  "version": "v1.5",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -129,20 +129,20 @@
     {
       "file": "input_pack.json",
       "exists": true,
-      "bytes": 5762,
-      "sha256_16": "4b9e6b86ff98b269"
+      "bytes": 9896,
+      "sha256_16": "ac8f7cf1abbcc585"
     },
     {
       "file": "access_patterns.json",
       "exists": true,
-      "bytes": 35478,
-      "sha256_16": "6182b32f097a8fb4"
+      "bytes": 37031,
+      "sha256_16": "d92ad83ccf1cba08"
     },
     {
       "file": "business_rules.json",
       "exists": true,
-      "bytes": 13760,
-      "sha256_16": "f706a4f4aa1e787d"
+      "bytes": 14567,
+      "sha256_16": "850aec9aa657d9ff"
     },
     {
       "file": "conceptual_erd.json",
@@ -189,8 +189,8 @@
     {
       "file": "sign_off.json",
       "exists": true,
-      "bytes": 2325,
-      "sha256_16": "f26d80408f0c81eb"
+      "bytes": 3008,
+      "sha256_16": "aa8990e8dac017bf"
     },
     {
       "file": "design_overview.json",
@@ -219,8 +219,8 @@
     {
       "file": "select.json",
       "exists": true,
-      "bytes": 2077,
-      "sha256_16": "ffce90caa28001e6"
+      "bytes": 3253,
+      "sha256_16": "d23d9ed9f3e28d6a"
     },
     {
       "file": "drawdb/schema_drawdb_import.sql",
@@ -520,6 +520,23 @@
       "pending_developer": [
         "F-SCHLOCK-06 sign_off.developer + Q-*"
       ]
+    },
+    {
+      "batch": "presel",
+      "tag": "PRESEL-STD",
+      "verdict": "GAPS",
+      "real": 3,
+      "minor": 3,
+      "fixed": [
+        "F-PRESEL-02 volume projection + legal none",
+        "F-PRESEL-03 OLTP tag",
+        "F-PRESEL-04 owners",
+        "F-PRESEL-05 version bumps",
+        "F-PRESEL-06 security posture echo"
+      ],
+      "pending_developer": [
+        "F-PRESEL-01 dual-path GREEN + sign_off + Q-*"
+      ]
     }
   ],
   "deferred": [
@@ -539,7 +556,8 @@
   "notes": [
     "Design docs only — no product code changed.",
     "ERD8 fix round 2026-12-05: hashes refreshed, sqlite_checks cover F-01/F-02 constraints, backup_restore_test PASS, loop documented.",
-    "SCHLOCK fix round 2026-12-05: browse tool, GROWTH-001, puml retired, Liquibase empty-DB PASS, path mapping."
+    "SCHLOCK fix round 2026-12-05: browse tool, GROWTH-001, puml retired, Liquibase empty-DB PASS, path mapping.",
+    "PRESEL fix round 2026-12-05: owners, versions, volume projection, OLTP, dual-path gate documented."
   ],
   "next": "developer sign_off + step 8 liquibase update (after GO)",
   "confirmed_decisions": [

@@ -2,9 +2,9 @@
   "id": "DBD-BUSINESS-RULES",
   "kind": "database_design",
   "title": "Database Design — Step 1 Business-Rules Catalog",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "ready-for-developer-review",
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "project": "dk-bond-tracker",
   "standard_basis": [
     "Relational DB design: business rules catalog feeds CHECK/FK/uniqueness",
@@ -60,180 +60,210 @@
       "id": "BR-S01",
       "source": "shared-conventions Money",
       "rule": "Money stored as INTEGER amountMinor (paise), never REAL/float. Wire field amountMinor + currency=INR.",
-      "sql_mapping": "INTEGER columns for all money; CHECK currency implied single-currency"
+      "sql_mapping": "INTEGER columns for all money; CHECK currency implied single-currency",
+      "owner": "PM"
     },
     {
       "id": "BR-S02",
       "source": "openapi bond.isin",
       "rule": "ISIN unique per holding; watching allows same ISIN once per broker (WL-D6) via partial UNIQUE indexes",
-      "sql_mapping": "CHECK upper+12 on bonds.isin; idx_bonds_isin_holding (holding); idx_bonds_isin_broker_watch (isin, COALESCE(broker,''))"
+      "sql_mapping": "CHECK upper+12 on bonds.isin; idx_bonds_isin_holding (holding); idx_bonds_isin_broker_watch (isin, COALESCE(broker,''))",
+      "owner": "PM"
     },
     {
       "id": "BR-S03",
       "source": "openapi payment",
       "rule": "One payment row per (bond_id, month); double-tap must not double-post",
-      "sql_mapping": "UNIQUE(bond_id, month) on payment_ledger"
+      "sql_mapping": "UNIQUE(bond_id, month) on payment_ledger",
+      "owner": "PM"
     },
     {
       "id": "BR-S04",
       "source": "openapi bond.creditDay",
       "rule": "credit_day integer 1..31",
-      "sql_mapping": "CHECK(credit_day BETWEEN 1 AND 31)"
+      "sql_mapping": "CHECK(credit_day BETWEEN 1 AND 31)",
+      "owner": "PM"
     },
     {
       "id": "BR-S05",
       "source": "openapi enums",
       "rule": "watch_state IN (holding, watching); listing_status IN (listed, unlisted, unknown); payout_cycle IN (monthly, quarterly, annual)",
-      "sql_mapping": "CHECK constraints on each column"
+      "sql_mapping": "CHECK constraints on each column",
+      "owner": "PM"
     },
     {
       "id": "BR-S06",
       "source": "openapi goal archive",
       "rule": "Goals archive-only (GL-23): archive sets status; portfolio and linked bonds NEVER affected; hard-delete forbidden by default",
-      "sql_mapping": "status column; no DELETE path in repository until Q-DELETE decided"
+      "sql_mapping": "status column; no DELETE path in repository until Q-DELETE decided",
+      "owner": "PM"
     },
     {
       "id": "BR-S07",
       "source": "openapi alert clear",
       "rule": "Alert clear advances a watermark timestamp; rows kept (not deleted)",
-      "sql_mapping": "app_meta.clear_alerts_watermark; no DELETE on notifications for clear"
+      "sql_mapping": "app_meta.clear_alerts_watermark; no DELETE on notifications for clear",
+      "owner": "PM"
     },
     {
       "id": "BR-S08",
       "source": "openapi delete watch bond",
       "rule": "DELETE /bonds/{bondId} only for watch_state=watching with guarded 4-step confirm; holding bonds use remove-invalid/move flows",
-      "sql_mapping": "Service gate + FK; repository enforces state precondition"
+      "sql_mapping": "Service gate + FK; repository enforces state precondition",
+      "owner": "PM"
     },
     {
       "id": "BR-S09",
       "source": "layer_contract UoW",
       "rule": "Multi-repository writes coordinated in Service as one transaction; rollback on failure; submit-lock prevents double post",
-      "sql_mapping": "BEGIN/COMMIT in repository unit-of-work helper"
+      "sql_mapping": "BEGIN/COMMIT in repository unit-of-work helper",
+      "owner": "PM"
     },
     {
       "id": "BR-S10",
       "source": "layer_contract single data path",
       "rule": "Only src.db repository layer opens SQLite; no second path (workers included)",
-      "sql_mapping": "import-linter layers contract"
+      "sql_mapping": "import-linter layers contract",
+      "owner": "PM"
     },
     {
       "id": "BR-S11",
       "source": "layer_contract versioning",
       "rule": "Schema version via PRAGMA user_version; every migration bumps it; mismatch fails loud",
-      "sql_mapping": "PRAGMA user_version checked at startup"
+      "sql_mapping": "PRAGMA user_version checked at startup",
+      "owner": "PM"
     },
     {
       "id": "BR-S12",
       "source": "DM ZERO DESTRUCTIVE PURGE",
       "rule": "No factory reset, no bulk destructive purge in product paths",
-      "sql_mapping": "no DELETE FROM without WHERE in product migrations; soft state only"
+      "sql_mapping": "no DELETE FROM without WHERE in product migrations; soft state only",
+      "owner": "PM"
     },
     {
       "id": "BR-S13",
       "source": "DM local-first",
       "rule": "All writes go through repository to on-device SQLite; UI never touches tables",
-      "sql_mapping": "architecture only"
+      "sql_mapping": "architecture only",
+      "owner": "PM"
     },
     {
       "id": "BR-S14",
       "source": "NFR-CAP-002",
       "rule": "Single-writer serialized access with WAL readers; concurrent sync+UI must not corrupt or deadlock",
-      "sql_mapping": "PRAGMA journal_mode=WAL; busy_timeout; one writer connection discipline"
+      "sql_mapping": "PRAGMA journal_mode=WAL; busy_timeout; one writer connection discipline",
+      "owner": "PM"
     },
     {
       "id": "BR-S15",
       "source": "SEC / privacy",
       "rule": "hideAmounts preference masks money in UI only — storage still holds truth; no secrets in DB (Keystore holds tokens)",
-      "sql_mapping": "no token columns in SQLite"
+      "sql_mapping": "no token columns in SQLite",
+      "owner": "PM"
     },
     {
       "id": "BR-S16",
       "source": "openapi prefs",
       "rule": "auto-fetch fields locked while COMING SOON; consent recorded before sync enable",
-      "sql_mapping": "alert_prefs/app_meta keys with value JSON"
+      "sql_mapping": "alert_prefs/app_meta keys with value JSON",
+      "owner": "PM"
     },
     {
       "id": "BR-S17",
       "source": "openapi feedback",
       "rule": "Feedback outbox holds rows on failure; retry posts until success; no silent drop",
-      "sql_mapping": "feedback_outbox table status pending|sent|failed"
+      "sql_mapping": "feedback_outbox table status pending|sent|failed",
+      "owner": "PM"
     },
     {
       "id": "BR-S18",
       "source": "bond_master provenance",
       "rule": "Every master row carries source + fetched_at; stale detection compares fetched_at",
-      "sql_mapping": "NOT NULL source, fetched_at on bond_master"
+      "sql_mapping": "NOT NULL source, fetched_at on bond_master",
+      "owner": "PM"
     },
     {
       "id": "BR-S19",
       "source": "DM relationships",
       "rule": "Bond.goal_id -> Goal (restrict): archiving goal does not clear positions; dangling-free FK",
-      "sql_mapping": "FOREIGN KEY goal_id REFERENCES financial_goals(id) ON DELETE RESTRICT"
+      "sql_mapping": "FOREIGN KEY goal_id REFERENCES financial_goals(id) ON DELETE RESTRICT",
+      "owner": "PM"
     },
     {
       "id": "BR-S20",
       "source": "DM Bond-Master",
       "rule": "Bond -> BondMaster by ISIN (restrict): master row survives bond delete",
-      "sql_mapping": "no FK cascade to bond_master; lookup by isin only"
+      "sql_mapping": "no FK cascade to bond_master; lookup by isin only",
+      "owner": "PM"
     },
     {
       "id": "BR-S21",
       "source": "DEC-Q1 / shared-conventions Money.minimum",
       "rule": "All money columns are INTEGER >= 0. Negative amounts rejected at DB and wire.",
-      "sql_mapping": "CHECK (col >= 0) on 8 money columns"
+      "sql_mapping": "CHECK (col >= 0) on 8 money columns",
+      "owner": "PM"
     },
     {
       "id": "BR-S22",
       "source": "DEC-Q2 / ISO 6166 Isin",
       "rule": "ISIN normalized to uppercase before validate/store; free typing allowed; DB enforces isin = upper(isin) AND length=12.",
-      "sql_mapping": "CHECK on bonds.isin and bond_master.isin; Service .upper() on blur/submit path"
+      "sql_mapping": "CHECK on bonds.isin and bond_master.isin; Service .upper() on blur/submit path",
+      "owner": "PM"
     },
     {
       "id": "BR-S23",
       "source": "developer ruling 2026-12-05 watchlist auto-delete",
       "rule": "Watchlist auto-delete: bonds with watch_state='watching' older than watchlistAutoDeleteDays (default 3) from created_at are deleted by background sweep; holding bonds never auto-deleted; payment_ledger rows cascade; pref stored as alert_prefs key/value (no new table).",
-      "sql_mapping": "no new table; alert_prefs key app_watchlist_auto_delete_days (JSON int, default 3); DELETE bonds WHERE watch_state='watching' AND created_at < datetime('now','-N days'); ledger ON DELETE CASCADE via existing fk_ledger_bond"
+      "sql_mapping": "no new table; alert_prefs key app_watchlist_auto_delete_days (JSON int, default 3); DELETE bonds WHERE watch_state='watching' AND created_at < datetime('now','-N days'); ledger ON DELETE CASCADE via existing fk_ledger_bond",
+      "owner": "PM"
     },
     {
       "id": "BR-S24",
       "source": "PF-E1..E9 audit F-01",
       "rule": "payment_ledger carries payment_type (6 options), interest/principal/tds minor split, credit_date, remarks_chip, note, exit_remark; early_exit requires exit_remark",
-      "sql_mapping": "columns + CHECK on payment_ledger; payment.json / openapi createPayment+updatePayment"
+      "sql_mapping": "columns + CHECK on payment_ledger; payment.json / openapi createPayment+updatePayment",
+      "owner": "PM"
     },
     {
       "id": "BR-S25",
       "source": "audit F-04 / domain 0..*",
       "rule": "Move to Portfolio does NOT seed payment_ledger rows; rows are created only on Payment Edit / createPayment",
-      "sql_mapping": "no insert on move path; UNIQUE(bond_id,month) on user save"
+      "sql_mapping": "no insert on move path; UNIQUE(bond_id,month) on user save",
+      "owner": "PM"
     },
     {
       "id": "BR-S26",
       "source": "audit F-03",
       "rule": "Payout schedule steps by payout_cycle (monthly=1, quarterly=3, annual=12); engine health uses due-cycle months only; enum uses annual (yearly accepted as alias in code)",
-      "sql_mapping": "bonds.payout_cycle CHECK; engine.payout_due_months; phase4.CYCLE_STEPS"
+      "sql_mapping": "bonds.payout_cycle CHECK; engine.payout_due_months; phase4.CYCLE_STEPS",
+      "owner": "PM"
     },
     {
       "id": "BR-S27",
       "source": "audit F-05 / GL-17 GL-23",
       "rule": "Goals delete path archives only (status=archived); hard DELETE forbidden",
-      "sql_mapping": "goals.delete_goal UPDATE status='archived'; financial_goals.status CHECK"
+      "sql_mapping": "goals.delete_goal UPDATE status='archived'; financial_goals.status CHECK",
+      "owner": "PM"
     }
   ],
   "provisional_policies": [
     {
       "id": "BR-P01",
       "policy": "payment_ledger ON DELETE CASCADE from bonds (matches DM composition; Q-DELETE-LEDGER)",
-      "status": "provisional-pending-developer"
+      "status": "provisional-pending-developer",
+      "owner": "developer"
     },
     {
       "id": "BR-P02",
       "policy": "financial_goals: archive only, repository has no hard-delete until Q-DELETE resolved",
-      "status": "provisional-pending-developer"
+      "status": "provisional-pending-developer",
+      "owner": "developer"
     },
     {
       "id": "BR-P03",
       "policy": "money columns INTEGER amountMinor (aligns contract Money; Q-MONEY)",
-      "status": "provisional-pending-developer"
+      "status": "provisional-pending-developer",
+      "owner": "developer"
     }
   ],
   "open_questions_blocking_final_policy": [
@@ -306,6 +336,13 @@
       "decision": "ISIN: user types freely; system normalizes to UPPERCASE on blur/submit then validates; store uppercase only; never force Caps Lock keyboard; backend also upper().",
       "source": "developer Q2 + ISO 6166 + form UX research",
       "applies": "bonds.isin, bond_master.isin, API boundary"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-05",
+      "version": "1.1.0",
+      "note": "PRESEL: owner on 30 rules/policies (F-PRESEL-04/05)"
     }
   ]
 }
