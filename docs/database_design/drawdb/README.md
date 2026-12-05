@@ -30,7 +30,11 @@ If file manager shows empty: refresh (F5). Do not open drawdb.app project folder
 
 ### Steps (JSON — preferred)
 1. Import diagram → `dk_bond_tracker_drawdb.json`
-2. 8 tables + 2 relationships
+2. 8 tables + 3 relationships
+   - fk_bonds_goal: bonds.goal_id -> financial_goals.id
+   - fk_ledger_bond: payment_ledger.bond_id -> bonds.id
+   - rel_bonds_master_isin: bonds.isin -> bond_master.isin (LOGICAL join R-02/BR-S20 — not a SQL FK; master survives delete)
+   - SQL import (`schema_drawdb_import.sql`) still shows only the 2 physical FKs — DrawDB canvas edge for BondMaster comes from the JSON files.
 
 ## Notes
 - JSON preferred for fidelity.

@@ -13,10 +13,10 @@
   ],
   "counts": {
     "domain_rules": 5,
-    "structural_rules": 20,
+    "structural_rules": 23,
     "provisional_policies": 3,
     "open_questions": 5,
-    "total_active": 25
+    "total_active": 31
   },
   "domain_rules": [
     {
@@ -187,6 +187,12 @@
       "source": "DEC-Q2 / ISO 6166 Isin",
       "rule": "ISIN normalized to uppercase before validate/store; free typing allowed; DB enforces isin = upper(isin) AND length=12.",
       "sql_mapping": "CHECK on bonds.isin and bond_master.isin; Service .upper() on blur/submit path"
+    },
+    {
+      "id": "BR-S23",
+      "source": "developer ruling 2026-12-05 watchlist auto-delete",
+      "rule": "Watchlist auto-delete: bonds with watch_state='watching' older than watchlistAutoDeleteDays (default 3) from created_at are deleted by background sweep; holding bonds never auto-deleted; payment_ledger rows cascade; pref stored as alert_prefs key/value (no new table).",
+      "sql_mapping": "no new table; alert_prefs key app_watchlist_auto_delete_days (JSON int, default 3); DELETE bonds WHERE watch_state='watching' AND created_at < datetime('now','-N days'); ledger ON DELETE CASCADE via existing fk_ledger_bond"
     }
   ],
   "provisional_policies": [
@@ -257,7 +263,8 @@
     "Provisional policies are design defaults; developer decisions on Q-DELETE / Q-DELETE-LEDGER / Q-MONEY supersede them.",
     "No rule invents a new business behavior — all cite existing DM/OpenAPI/NFR/SEC sources.",
     "DEC-Q1 and DEC-Q2 confirmed by developer 2026-12-04 and applied to logical/physical schema.",
-    "DEC-Q1/DEC-Q2 confirmed by developer 2026-12-04 and applied to schema + contract Isin note."
+    "DEC-Q1/DEC-Q2 confirmed by developer 2026-12-04 and applied to schema + contract Isin note.",
+    "BR-S23 watchlist auto-delete (developer 2026-12-05): watching-only, default 3 days, kv pref app_watchlist_auto_delete_days — no separate table."
   ],
   "next": "docs/database_design/conceptual_erd.json + conceptual_erd.puml",
   "confirmed_decisions": [

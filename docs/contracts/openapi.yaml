@@ -2491,6 +2491,7 @@ paths:
                 emailAlert: true
                 autoFetch: true
                 autoFetchComingSoon: true
+                watchlistAutoDeleteDays: 3
                 driveConnected: true
           headers:
             Cache-Control:
@@ -2562,6 +2563,13 @@ paths:
                 emailAlert:
                   type: boolean
                   description: Email delivery of alerts (default OFF).
+                watchlistAutoDeleteDays:
+                  type: integer
+                  minimum: 0
+                  maximum: 90
+                  default: 3
+                  description: Auto-delete watching-only watchlist bonds after N days from created_at
+                    (default 3; 0 disables; holdings never auto-deleted — BR-S23).
                 autoFetch:
                   type: boolean
                   description: Accepted but stays false while COMING SOON (ST-D2).
@@ -2574,6 +2582,7 @@ paths:
               alertSync: true
               emailAlert: true
               autoFetch: true
+              watchlistAutoDeleteDays: 3
       responses:
         '200':
           description: Updated prefs
@@ -2591,6 +2600,7 @@ paths:
                 emailAlert: true
                 autoFetch: true
                 autoFetchComingSoon: true
+                watchlistAutoDeleteDays: 3
                 driveConnected: true
         '400':
           description: Body contains unknown fields, wrong types, or attempts to set server-managed fields (driveConnected/autoFetchComingSoon)
@@ -2673,6 +2683,7 @@ paths:
                 emailAlert: true
                 autoFetch: true
                 autoFetchComingSoon: true
+                watchlistAutoDeleteDays: 3
                 driveConnected: true
         '400':
           description: consent missing or not boolean

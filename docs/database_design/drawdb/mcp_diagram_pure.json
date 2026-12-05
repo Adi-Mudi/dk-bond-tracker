@@ -113,7 +113,7 @@
           "increment": false,
           "default": "",
           "check": "amount_minor >= 0",
-          "comment": "Money amountMinor \u2014 integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)",
+          "comment": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)",
           "id": "L9VUY9dsGsYNrxoRXtNOP"
         },
         {
@@ -357,7 +357,7 @@
           "unique": false
         }
       ],
-      "comment": ""
+      "comment": "Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK)."
     },
     {
       "id": "payment_ledger",
@@ -630,7 +630,7 @@
         }
       ],
       "indices": [],
-      "comment": ""
+      "comment": "Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK)."
     },
     {
       "id": "financial_goals",
@@ -1046,7 +1046,19 @@
       "comment": ""
     }
   ],
-  "relationships": [],
+  "relationships": [
+    {
+      "id": "MstrIsIn0Bond2Master",
+      "name": "rel_bonds_master_isin",
+      "startTableId": "bonds",
+      "startFieldId": "bpMxGs7Mx7IfA7HgJxf0X",
+      "endTableId": "bond_master",
+      "endFieldId": "ZW7vl1_uRHrMSTlvoCE3e",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    }
+  ],
   "areas": [],
   "notes": [
     {
@@ -1058,6 +1070,9 @@
       "width": 520,
       "height": 60,
       "title": "note"
+    },
+    {
+      "text": "rel_bonds_master_isin: bonds.isin -> bond_master.isin logical join (R-02, BR-S20); master survives delete; not a physical FK."
     }
   ],
   "enums": [],

@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/prefs.json",
  "title": "Prefs",
- "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Drive not connected.",
+ "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Drive not connected, watchlist auto-delete 3 days (watching only).",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -64,6 +64,13 @@
   "driveConnected": {
    "type": "boolean",
    "description": "Whether Google Drive backup is connected."
+  },
+  "watchlistAutoDeleteDays": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 90,
+   "default": 3,
+   "description": "Auto-delete watching-only watchlist bonds after N days from created_at (default 3). 0 disables. Holdings never auto-deleted. Stored as alert_prefs key app_watchlist_auto_delete_days."
   }
  }
 }

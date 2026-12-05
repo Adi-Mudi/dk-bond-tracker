@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "title": "DK Bond Tracker \u2014 Conceptual/Logical ERD (MCP import)",
+  "title": "DK Bond Tracker — Conceptual/Logical ERD (MCP import)",
   "notes": [
     {
       "id": 1,
@@ -12,6 +12,9 @@
       "y": 760,
       "width": 560,
       "height": 100
+    },
+    {
+      "text": "rel_bonds_master_isin: bonds.isin -> bond_master.isin logical join (R-02, BR-S20); master survives delete; not a physical FK."
     }
   ],
   "tables": [
@@ -119,7 +122,7 @@
           "increment": false,
           "default": "",
           "check": "amount_minor >= 0",
-          "comment": "Money amountMinor \u2014 integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)"
+          "comment": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "goal_id",
@@ -344,7 +347,7 @@
           "unique": false
         }
       ],
-      "comment": ""
+      "comment": "Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK)."
     },
     {
       "id": "payment_ledger",
@@ -598,7 +601,7 @@
         }
       ],
       "indices": [],
-      "comment": ""
+      "comment": "Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK)."
     },
     {
       "id": "financial_goals",
@@ -1009,6 +1012,17 @@
       "join": "FOREIGN KEY ON DELETE CASCADE",
       "onUpdate": "No action",
       "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "rel-3",
+      "startTable": "bonds",
+      "startField": "isin",
+      "endTable": "bond_master",
+      "endField": "isin",
+      "cardinality": "many-to-one",
+      "join": "LOGICAL isin join (no SQL FK) ON DELETE RESTRICT",
+      "onUpdate": "No action",
+      "deleteConstraint": "Restrict"
     }
   ],
   "database": "sqlite",
