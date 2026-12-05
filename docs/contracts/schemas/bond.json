@@ -145,7 +145,7 @@
    ],
    "minimum": 0,
    "maximum": 100,
-   "description": "Annual coupon percent — a rate, not Money."
+   "description": "Annual coupon percent \u2014 a rate, not Money."
   },
   "expectedYieldPercent": {
    "type": [
@@ -218,6 +218,33 @@
    ],
    "maxLength": 200,
    "description": "Optional free-text source note (max 200)."
+  },
+  "qty": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "exclusiveMinimum": 0,
+   "description": "Purchased quantity (WL-D4/WL-E1) \u2014 F-02."
+  },
+  "brokerRef": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60,
+   "description": "Broker reference from Move form (WL-E1/E4) \u2014 F-02."
+  },
+  "interestPayout": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Total interest payout basis for schedule (F-03) \u2014 integer minor units."
   }
  }
 }

@@ -13,10 +13,10 @@
   ],
   "counts": {
     "domain_rules": 5,
-    "structural_rules": 23,
+    "structural_rules": 27,
     "provisional_policies": 3,
     "open_questions": 5,
-    "total_active": 31
+    "total_active": 35
   },
   "domain_rules": [
     {
@@ -65,8 +65,8 @@
     {
       "id": "BR-S02",
       "source": "openapi bond.isin",
-      "rule": "ISIN is 12-char uppercase, UNIQUE across bonds; natural key candidate",
-      "sql_mapping": "UNIQUE(isin) on bonds; PK or UNIQUE on bond_master.isin"
+      "rule": "ISIN unique per holding; watching allows same ISIN once per broker (WL-D6) via partial UNIQUE indexes",
+      "sql_mapping": "CHECK upper+12 on bonds.isin; idx_bonds_isin_holding (holding); idx_bonds_isin_broker_watch (isin, COALESCE(broker,''))"
     },
     {
       "id": "BR-S03",
@@ -193,6 +193,30 @@
       "source": "developer ruling 2026-12-05 watchlist auto-delete",
       "rule": "Watchlist auto-delete: bonds with watch_state='watching' older than watchlistAutoDeleteDays (default 3) from created_at are deleted by background sweep; holding bonds never auto-deleted; payment_ledger rows cascade; pref stored as alert_prefs key/value (no new table).",
       "sql_mapping": "no new table; alert_prefs key app_watchlist_auto_delete_days (JSON int, default 3); DELETE bonds WHERE watch_state='watching' AND created_at < datetime('now','-N days'); ledger ON DELETE CASCADE via existing fk_ledger_bond"
+    },
+    {
+      "id": "BR-S24",
+      "source": "PF-E1..E9 audit F-01",
+      "rule": "payment_ledger carries payment_type (6 options), interest/principal/tds minor split, credit_date, remarks_chip, note, exit_remark; early_exit requires exit_remark",
+      "sql_mapping": "columns + CHECK on payment_ledger; payment.json / openapi createPayment+updatePayment"
+    },
+    {
+      "id": "BR-S25",
+      "source": "audit F-04 / domain 0..*",
+      "rule": "Move to Portfolio does NOT seed payment_ledger rows; rows are created only on Payment Edit / createPayment",
+      "sql_mapping": "no insert on move path; UNIQUE(bond_id,month) on user save"
+    },
+    {
+      "id": "BR-S26",
+      "source": "audit F-03",
+      "rule": "Payout schedule steps by payout_cycle (monthly=1, quarterly=3, annual=12); engine health uses due-cycle months only; enum uses annual (yearly accepted as alias in code)",
+      "sql_mapping": "bonds.payout_cycle CHECK; engine.payout_due_months; phase4.CYCLE_STEPS"
+    },
+    {
+      "id": "BR-S27",
+      "source": "audit F-05 / GL-17 GL-23",
+      "rule": "Goals delete path archives only (status=archived); hard DELETE forbidden",
+      "sql_mapping": "goals.delete_goal UPDATE status='archived'; financial_goals.status CHECK"
     }
   ],
   "provisional_policies": [
@@ -264,7 +288,8 @@
     "No rule invents a new business behavior — all cite existing DM/OpenAPI/NFR/SEC sources.",
     "DEC-Q1 and DEC-Q2 confirmed by developer 2026-12-04 and applied to logical/physical schema.",
     "DEC-Q1/DEC-Q2 confirmed by developer 2026-12-04 and applied to schema + contract Isin note.",
-    "BR-S23 watchlist auto-delete (developer 2026-12-05): watching-only, default 3 days, kv pref app_watchlist_auto_delete_days — no separate table."
+    "BR-S23 watchlist auto-delete (developer 2026-12-05): watching-only, default 3 days, kv pref app_watchlist_auto_delete_days — no separate table.",
+    "Audit fix batch 2026-12-05 (F-AGY-01..05 / PM): payment_ledger PF-E* columns; partial isin uniqueness; no move-seed; cycle-aware engine; goals archive-only."
   ],
   "next": "docs/database_design/conceptual_erd.json + conceptual_erd.puml",
   "confirmed_decisions": [

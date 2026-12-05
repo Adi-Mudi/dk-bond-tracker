@@ -230,12 +230,26 @@ def set_checkin(conn, goal_id, month, invested):
 
 def delete_goal(conn, goal_id):
     _require_goal(conn, goal_id, "delete")
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(financial_goals)")}
+    if "status" not in cols:
+        conn.execute("ALTER TABLE financial_goals ADD COLUMN status TEXT DEFAULT 'active'")
+    row = conn.execute(
+        "SELECT status FROM financial_goals WHERE id = ?", (goal_id,)
+    ).fetchone()
+    if row is None:
+        raise AppError("ERR-goals-op", f"delete: goal {goal_id} not found")
+    current = row["status"] or "active"
+    if current == "archived":
+        return goal_id
     try:
-        cursor = conn.execute("DELETE FROM financial_goals WHERE id = ?", (goal_id,))
+        cursor = conn.execute(
+            "UPDATE financial_goals SET status = 'archived' WHERE id = ?",
+            (goal_id,),
+        )
     except sqlite3.Error as exc:
-        raise AppError("ERR-goals-op", f"delete: goal write failed: {exc}") from exc
+        raise AppError("ERR-goals-op", f"archive: goal write failed: {exc}") from exc
     if cursor.rowcount != 1:
         raise AppError(
-            "ERR-goals-op", f"delete: goal {goal_id} write affected {cursor.rowcount} rows"
+            "ERR-goals-op", f"archive: goal {goal_id} write affected {cursor.rowcount} rows"
         )
     return goal_id

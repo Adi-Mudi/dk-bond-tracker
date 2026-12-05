@@ -1,10 +1,13 @@
 -- 0001_init: create full v1 schema
 -- Idempotent CREATE IF NOT EXISTS. DEC-Q1/DEC-Q2 CHECKs included. Bump user_version after success.
+-- F-01/F-02/F-03 audit fix 2026-12-05: payment_ledger PF-E* cols; bonds qty/broker_ref/interest_payout_minor; partial UNIQUE isin.
 PRAGMA foreign_keys = ON;
 BEGIN;
 -- DK Bond Tracker physical schema v1 (DBD-PHYSICAL-DESIGN)
 -- DEC-Q1 money INTEGER >= 0 · DEC-Q2 ISIN stored uppercase · user_version migrations
 -- Provisional: payment_ledger ON DELETE CASCADE (Q-DELETE-LEDGER)
+-- F-01/F-02 audit fix 2026-12-05: payment_ledger PF-E* columns; bonds qty/broker_ref/interest_payout_minor; partial UNIQUE isin (holding global, watching per broker)
+PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS financial_goals (
   id INTEGER PRIMARY KEY,
@@ -23,7 +26,7 @@ CREATE INDEX IF NOT EXISTS idx_goals_status ON financial_goals (status);
 
 CREATE TABLE IF NOT EXISTS bonds (
   id INTEGER PRIMARY KEY,
-  isin TEXT NOT NULL UNIQUE CHECK (length(isin)=12 AND isin = upper(isin)),
+  isin TEXT NOT NULL CHECK (length(isin)=12 AND isin = upper(isin)),
   company TEXT NOT NULL,
   name TEXT NOT NULL,
   watch_state TEXT NOT NULL DEFAULT 'holding' CHECK (watch_state IN ('holding','watching')),
@@ -47,11 +50,16 @@ CREATE TABLE IF NOT EXISTS bonds (
   issuer_type TEXT CHECK (issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')),
   secured INTEGER CHECK (secured IS NULL OR secured IN (0,1)),
   broker TEXT,
+  broker_ref TEXT,
+  qty REAL CHECK (qty IS NULL OR qty > 0),
+  interest_payout_minor INTEGER CHECK (interest_payout_minor IS NULL OR interest_payout_minor >= 0),
   purchase_date TEXT,
   source_note TEXT,
   FOREIGN KEY (goal_id) REFERENCES financial_goals(id) ON DELETE RESTRICT
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_broker_watch ON bonds (isin, COALESCE(broker, '')) WHERE watch_state = 'watching';
 CREATE INDEX IF NOT EXISTS idx_bonds_watch_status ON bonds (watch_state, status);
 CREATE INDEX IF NOT EXISTS idx_bonds_goal ON bonds (goal_id);
 CREATE INDEX IF NOT EXISTS idx_bonds_created ON bonds (created_at);
@@ -63,8 +71,18 @@ CREATE TABLE IF NOT EXISTS payment_ledger (
   amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
   paid INTEGER NOT NULL DEFAULT 0 CHECK (paid IN (0,1)),
   tds_applied INTEGER NOT NULL DEFAULT 1 CHECK (tds_applied IN (0,1)),
+  payment_type TEXT CHECK (payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')),
+  interest_minor INTEGER CHECK (interest_minor IS NULL OR interest_minor >= 0),
+  principal_minor INTEGER CHECK (principal_minor IS NULL OR principal_minor >= 0),
+  tds_minor INTEGER CHECK (tds_minor IS NULL OR tds_minor >= 0),
+  credit_date TEXT CHECK (credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-')),
+  remarks_chip TEXT CHECK (remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')),
+  note TEXT,
+  exit_remark TEXT,
   FOREIGN KEY (bond_id) REFERENCES bonds(id) ON DELETE CASCADE,
-  UNIQUE (bond_id, month)
+  UNIQUE (bond_id, month),
+  CHECK (interest_minor IS NULL OR principal_minor IS NULL OR (interest_minor + principal_minor) <= amount_minor),
+  CHECK (payment_type IS NOT 'early_exit' OR exit_remark IS NOT NULL)
 );
 
 CREATE INDEX IF NOT EXISTS idx_ledger_bond ON payment_ledger (bond_id);

@@ -3,7 +3,7 @@ from .status import month_key
 from .validators import AppError, add_months, parse_date_value
 
 TDS_RATE = 0.10
-CYCLE_STEPS = {"monthly": 1, "quarterly": 3, "yearly": 12}
+CYCLE_STEPS = {"monthly": 1, "quarterly": 3, "annual": 12, "yearly": 12}
 PNL_L2_STATUS = "PENDING_CONFIRMATION"
 PNL_L2_NOTE = (
     "P&L formula is PROPOSED (L2, owner confirmation required): shown as "
@@ -28,7 +28,7 @@ def payment_cycle_of(payment_type):
     if "quart" in text:
         return "quarterly"
     if "year" in text or "annual" in text:
-        return "yearly"
+        return "annual"
     if "month" in text:
         return "monthly"
     return None
@@ -53,12 +53,11 @@ def payout_schedule(conn, bond_id, cycle):
     if cycle_key not in CYCLE_STEPS:
         raise AppError(
             "ERR-due-dates",
-            f"unknown payment cycle: {cycle!r} (expected monthly, quarterly or yearly)",
+            f"unknown payment cycle: {cycle!r} (expected monthly, quarterly or annual)",
         )
     try:
         row = conn.execute(
-            "SELECT id, company, isin, start_date, tenure_months, interest_payout, payment_type "
-            "FROM bonds WHERE id = ?",
+            "SELECT * FROM bonds WHERE id = ?",
             (bond_id,),
         ).fetchone()
     except Exception as exc:
@@ -80,9 +79,20 @@ def payout_schedule(conn, bond_id, cycle):
     if tenure < 1:
         raise AppError("ERR-due-dates", f"bond {bond_id}: tenure must be positive: {row['tenure_months']!r}")
     step = CYCLE_STEPS[cycle_key]
-    interest = row["interest_payout"]
+    keys = row.keys() if hasattr(row, "keys") else {}
+    interest = row["interest_payout"] if "interest_payout" in keys else None
+    if interest is None and "interest_payout_minor" in keys and row["interest_payout_minor"] is not None:
+        interest = float(row["interest_payout_minor"]) / 100.0
+    if (
+        interest is None
+        and "face_value_minor" in keys
+        and row["face_value_minor"] is not None
+        and "coupon_percent" in keys
+        and row["coupon_percent"] is not None
+    ):
+        interest = (float(row["face_value_minor"]) / 100.0) * (float(row["coupon_percent"]) / 100.0)
     monthly_amount = None
-    if interest is not None:
+    if interest is not None and tenure:
         monthly_amount = float(interest) / tenure
     instances = []
     offset = 0
@@ -118,7 +128,7 @@ def payout_schedule(conn, bond_id, cycle):
         "start_month": f"{start.year:04d}-{start.month:02d}",
         "tenure_months": tenure,
         "monthly_amount": monthly_amount,
-        "stored_payment_type": row["payment_type"],
+        "stored_payment_type": (row["payment_type"] if "payment_type" in keys else None),
         "instances": instances,
         "instance_count": len(instances),
         "total_amount": total_amount,

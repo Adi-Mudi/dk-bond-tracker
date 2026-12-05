@@ -331,6 +331,42 @@
           "check": "",
           "comment": "",
           "id": "2EFBQqHw0zJS4mD8z-QPX"
+        },
+        {
+          "name": "broker_ref",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "WL-E1 F-02",
+          "id": "tmxzcSkyenmTNSAOlgcLC"
+        },
+        {
+          "name": "qty",
+          "type": "REAL",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "qty IS NULL OR qty > 0",
+          "comment": "WL-D4/E1 F-02",
+          "id": "I8HGfgLJE8Awy19rzQRHp"
+        },
+        {
+          "name": "interest_payout_minor",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "interest_payout_minor IS NULL OR interest_payout_minor >= 0",
+          "comment": "F-03 schedule basis",
+          "id": "7Xo_gZtkbmO6ROZZRbSNE"
         }
       ],
       "indices": [
@@ -437,6 +473,102 @@
           "check": "tds_applied IN (0,1)",
           "comment": "",
           "id": "fSeS24Bkuxh4VsNLsAkRw"
+        },
+        {
+          "name": "payment_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')",
+          "comment": "PF-E4 F-01",
+          "id": "1yrzqF9HripRo-X8Kkf8g"
+        },
+        {
+          "name": "interest_minor",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "interest_minor IS NULL OR interest_minor >= 0",
+          "comment": "F-01",
+          "id": "ploJ4Qg69a5DHgfCPdtHw"
+        },
+        {
+          "name": "principal_minor",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "principal_minor IS NULL OR principal_minor >= 0",
+          "comment": "F-01",
+          "id": "wRpQW6pgB5ITpDjG9pjyc"
+        },
+        {
+          "name": "tds_minor",
+          "type": "INTEGER",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "tds_minor IS NULL OR tds_minor >= 0",
+          "comment": "F-01",
+          "id": "_slbiILCFktaRk5mGV4Xz"
+        },
+        {
+          "name": "credit_date",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "credit_date IS NULL OR length(credit_date)=10",
+          "comment": "PF-E6 F-01",
+          "id": "u4lJZ7sYDIIzBFvf-Bcgh"
+        },
+        {
+          "name": "remarks_chip",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')",
+          "comment": "PF-E7 F-01",
+          "id": "KjRpEgVY5C0f-e_v2t-9L"
+        },
+        {
+          "name": "note",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "PF-E7 F-01",
+          "id": "n3xkyx0MTPiYQtzWYRR3G"
+        },
+        {
+          "name": "exit_remark",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "PF-E9 F-01",
+          "id": "pZZXwCF5S_0ZcFFU1GuRA"
         }
       ],
       "indices": [

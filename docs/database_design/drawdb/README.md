@@ -28,13 +28,16 @@ If file manager shows empty: refresh (F5). Do not open drawdb.app project folder
 3. Dialect: **SQLite**
 4. Overwrite optional → Import
 
-### Steps (JSON — preferred)
-1. Import diagram → `dk_bond_tracker_drawdb.json`
-2. 8 tables + 3 relationships
+### Steps (MCP-ONLY — developer rule 2026-12-05)
+1. Design changes ONLY in DrawDB MCP (`:3000` / canvas `:5173`) — never hand-edit these JSON files.
+2. Verify with `get_diagram` / `export_diagram`.
+3. REMOVE old local JSON snapshots in this folder, then REPLACE with a fresh pure `export_diagram` payload.
+4. 8 tables + 3 relationships expected:
    - fk_bonds_goal: bonds.goal_id -> financial_goals.id
    - fk_ledger_bond: payment_ledger.bond_id -> bonds.id
-   - rel_bonds_master_isin: bonds.isin -> bond_master.isin (LOGICAL join R-02/BR-S20 — not a SQL FK; master survives delete)
-   - SQL import (`schema_drawdb_import.sql`) still shows only the 2 physical FKs — DrawDB canvas edge for BondMaster comes from the JSON files.
+   - rel_bonds_master_isin: bonds.isin -> bond_master.isin (LOGICAL join R-02/BR-S20 — not a SQL FK)
+5. Local `*.json` here are replace-only snapshots of MCP — not an authoring surface.
+6. SQL import (`schema_drawdb_import.sql`) still shows only physical FKs — BondMaster edge comes from MCP/JSON.
 
 ## Notes
 - JSON preferred for fidelity.

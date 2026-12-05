@@ -36,13 +36,11 @@ from src.bond_master.normalize import is_investment_grade
 from src.bond_master.snapshot import SNAPSHOT_SOURCE
 from src.bond_master.service import build_default_service, primary_source, unmark_isin_deleted
 from src.db import get_conn
-from src.engine import tenure_window
 from src.forms import FACT_BY_FIELD, fetched_form_values
 from src.lock import check_add_allowed
 from src.maturity import months_remaining
 from src.prefs import get_pref, set_pref
 from src.queries import delete_candidate, portfolio_snapshot
-from src.status import month_key
 from src.validators import (
     AppError,
     date_range_tenure,
@@ -1038,15 +1036,6 @@ def watch_move(candidate_id):
                 raise AppError(
                     "ERR-move-watching",
                     f"move affected {cursor.rowcount} rows for candidate {candidate_id}",
-                )
-            current_key = month_key(date.today())
-            for key in tenure_window(start_date, tenure_months):
-                if key > current_key:
-                    break
-                conn.execute(
-                    "INSERT OR IGNORE INTO payment_ledger (bond_id, month, amount, paid) "
-                    "VALUES (?, ?, 0, 0)",
-                    (candidate_id, key),
                 )
             moved_company = row["company"]
     except AppError as exc:

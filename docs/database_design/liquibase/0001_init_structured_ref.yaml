@@ -25,7 +25,7 @@ databaseChangeLog:
             tableName: bonds
             columns:
             - column: { name: id, type: INTEGER, constraints: { primaryKey: true, nullable: false }, autoIncrement: true }
-            - column: { name: isin, type: TEXT, constraints: { nullable: false }, constraints: { unique: true }, comments: length(isin)=12 AND isin = upper(isin) }
+            - column: { name: isin, type: TEXT, constraints: { nullable: false }, comments: "length(isin)=12 AND isin = upper(isin); partial UNIQUE via idx_bonds_isin_holding / idx_bonds_isin_broker_watch (F-02)" }
             - column: { name: company, type: TEXT, constraints: { nullable: false } }
             - column: { name: name, type: TEXT, constraints: { nullable: false } }
             - column: { name: watch_state, type: TEXT, constraints: { nullable: false }, defaultValue: holding, comments: "watch_state IN ('holding','watching')" }
@@ -49,6 +49,9 @@ databaseChangeLog:
             - column: { name: issuer_type, type: TEXT, comments: "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')" }
             - column: { name: secured, type: INTEGER, comments: "secured IS NULL OR secured IN (0,1)" }
             - column: { name: broker, type: TEXT }
+            - column: { name: broker_ref, type: TEXT }
+            - column: { name: qty, type: REAL, comments: "qty IS NULL OR qty > 0" }
+            - column: { name: interest_payout_minor, type: INTEGER, comments: "interest_payout_minor IS NULL OR interest_payout_minor >= 0" }
             - column: { name: purchase_date, type: TEXT }
             - column: { name: source_note, type: TEXT }
         - addForeignKeyConstraint:
@@ -71,6 +74,14 @@ databaseChangeLog:
             - column: { name: amount_minor, type: INTEGER, constraints: { nullable: false }, comments: "amount_minor >= 0" }
             - column: { name: paid, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 0, comments: "paid IN (0,1)" }
             - column: { name: tds_applied, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 1, comments: "tds_applied IN (0,1)" }
+            - column: { name: payment_type, type: TEXT, comments: "PF-E4 six options enum" }
+            - column: { name: interest_minor, type: INTEGER }
+            - column: { name: principal_minor, type: INTEGER }
+            - column: { name: tds_minor, type: INTEGER }
+            - column: { name: credit_date, type: TEXT, comments: "PF-E6 YYYY-MM-DD" }
+            - column: { name: remarks_chip, type: TEXT, comments: "PF-E7 chip enum" }
+            - column: { name: note, type: TEXT }
+            - column: { name: exit_remark, type: TEXT, comments: "PF-E9 required when early_exit" }
         - addUniqueConstraint:
             tableName: payment_ledger
             columnNames: "bond_id, month"
