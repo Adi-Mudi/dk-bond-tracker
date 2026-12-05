@@ -126,20 +126,20 @@
     {
       "file": "validation_report.json",
       "exists": true,
-      "bytes": 6340,
+      "bytes": null,
       "sha256_16": "self (not stable)"
     },
     {
       "file": "sign_off.json",
       "exists": true,
-      "bytes": 1716,
-      "sha256_16": "54fb63fadb6a771e"
+      "bytes": 1545,
+      "sha256_16": "8ebec921e7783c3f"
     },
     {
       "file": "design_overview.json",
       "exists": true,
-      "bytes": 4545,
-      "sha256_16": "3a1b78604b77351b"
+      "bytes": 4540,
+      "sha256_16": "9e4041d4c6f2adff"
     },
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
@@ -246,6 +246,18 @@
         "F-012-02",
         "F-012-03"
       ]
+    },
+    {
+      "batch": "seq",
+      "tag": "DBD-SEQ",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 3,
+      "fixed": [
+        "F-SEQ-01",
+        "F-SEQ-02",
+        "F-SEQ-03"
+      ]
     }
   ],
   "deferred": [
@@ -276,32 +288,6 @@
       "text": "ISIN free typing -> normalize uppercase on blur/submit -> validate -> store upper."
     }
   ],
-  "design_pack": {
-    "overview": "docs/database_design/design_overview.json",
-    "step0": [
-      "input_pack.json",
-      "access_patterns.json",
-      "business_rules.json",
-      "conceptual_erd.json",
-      "conceptual_erd.puml",
-      "logical_schema.json",
-      "physical_design.json",
-      "schema.sql",
-      "validation_report.json",
-      "sign_off.json"
-    ],
-    "step1": [
-      "drawdb/dk_bond_tracker_drawdb.json",
-      "drawdb/README.md"
-    ],
-    "step2": [
-      "liquibase/db.changelog-master.yaml",
-      "liquibase/0001_init.yaml",
-      "liquibase/0001_init_structured_ref.yaml",
-      "liquibase/README.md"
-    ],
-    "step3_4_status": "NOT_STARTED — implementation after developer verify"
-  },
   "official_sequence": "overview → inputs → select → conceptual (DrawDB) → logical → physical → Liquibase scripts → apply → verify",
   "step_map": {
     "overview": "DONE",
