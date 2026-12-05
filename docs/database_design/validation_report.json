@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v1.3",
+  "version": "v1.4",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -153,8 +153,8 @@
     {
       "file": "conceptual_erd.puml",
       "exists": true,
-      "bytes": 3863,
-      "sha256_16": "999ee5fadbdde98a"
+      "bytes": 120,
+      "sha256_16": "99c5770cefce38ff"
     },
     {
       "file": "logical_schema.json",
@@ -165,8 +165,8 @@
     {
       "file": "physical_design.json",
       "exists": true,
-      "bytes": 9042,
-      "sha256_16": "bdb1bfb5be30bac6"
+      "bytes": 10914,
+      "sha256_16": "ca046c7d70d7d037"
     },
     {
       "file": "schema.sql",
@@ -189,14 +189,14 @@
     {
       "file": "sign_off.json",
       "exists": true,
-      "bytes": 1545,
-      "sha256_16": "8ebec921e7783c3f"
+      "bytes": 2325,
+      "sha256_16": "f26d80408f0c81eb"
     },
     {
       "file": "design_overview.json",
       "exists": true,
-      "bytes": 5641,
-      "sha256_16": "e50d654bc8e206c9"
+      "bytes": 5783,
+      "sha256_16": "e50b7a6a6678e248"
     },
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
@@ -219,8 +219,8 @@
     {
       "file": "select.json",
       "exists": true,
-      "bytes": 1852,
-      "sha256_16": "c1180530418f49f6"
+      "bytes": 2077,
+      "sha256_16": "ffce90caa28001e6"
     },
     {
       "file": "drawdb/schema_drawdb_import.sql",
@@ -281,6 +281,12 @@
       "exists": true,
       "bytes": 11713,
       "sha256_16": "222532c2316431d1"
+    },
+    {
+      "file": "liquibase/empty_db_apply_test.json",
+      "exists": true,
+      "bytes": 1304,
+      "sha256_16": "a980849f7823297b"
     }
   ],
   "agy_batches": [
@@ -497,6 +503,23 @@
       "fixed": [
         "prior STD2V2 hash/batch refresh verified"
       ]
+    },
+    {
+      "batch": "schlock",
+      "tag": "SCHLOCK-STD",
+      "verdict": "GAPS",
+      "real": 4,
+      "minor": 2,
+      "fixed": [
+        "F-SCHLOCK-01 DBeaver named (select.json + README)",
+        "F-SCHLOCK-02 GROWTH-001 triggers (physical_design)",
+        "F-SCHLOCK-03 stale puml ERDs retired to DrawDB-only stubs",
+        "F-SCHLOCK-04 Liquibase empty-DB apply PASS",
+        "F-SCHLOCK-05 path/naming mapping documented"
+      ],
+      "pending_developer": [
+        "F-SCHLOCK-06 sign_off.developer + Q-*"
+      ]
     }
   ],
   "deferred": [
@@ -515,7 +538,8 @@
   ],
   "notes": [
     "Design docs only — no product code changed.",
-    "ERD8 fix round 2026-12-05: hashes refreshed, sqlite_checks cover F-01/F-02 constraints, backup_restore_test PASS, loop documented."
+    "ERD8 fix round 2026-12-05: hashes refreshed, sqlite_checks cover F-01/F-02 constraints, backup_restore_test PASS, loop documented.",
+    "SCHLOCK fix round 2026-12-05: browse tool, GROWTH-001, puml retired, Liquibase empty-DB PASS, path mapping."
   ],
   "next": "developer sign_off + step 8 liquibase update (after GO)",
   "confirmed_decisions": [

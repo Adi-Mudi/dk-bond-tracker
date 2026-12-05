@@ -1,0 +1,55 @@
+{
+  "test": "liquibase_update_empty_db",
+  "date": "2026-12-05",
+  "command": "liquibase --url=jdbc:sqlite:<empty> --changeLogFile=db.changelog-master.yaml --classpath=sqlite-jdbc.jar update",
+  "liquibase_version": "5.0.4",
+  "db": "/tmp/bonds_schlock_empty.db",
+  "app_tables": [
+    "alert_prefs",
+    "app_meta",
+    "bond_master",
+    "bonds",
+    "feedback_outbox",
+    "financial_goals",
+    "notifications",
+    "payment_ledger"
+  ],
+  "app_table_count": 8,
+  "liquibase_meta_tables": [
+    "DATABASECHANGELOG",
+    "DATABASECHANGELOGLOCK"
+  ],
+  "index_count": 12,
+  "indexes": [
+    "idx_alerts_read_created",
+    "idx_alerts_sev_created",
+    "idx_bonds_created",
+    "idx_bonds_goal",
+    "idx_bonds_isin_broker_watch",
+    "idx_bonds_isin_holding",
+    "idx_bonds_watch_status",
+    "idx_goals_status",
+    "idx_ledger_bond",
+    "idx_ledger_month",
+    "idx_ledger_paid_month",
+    "idx_outbox_status_created"
+  ],
+  "integrity_check": "ok",
+  "user_version": 1,
+  "bad_data_rejected": true,
+  "changesets_applied": [
+    {
+      "id": "0001_init_sqlfile",
+      "author": "pm",
+      "filename": "0001_init.yaml",
+      "order": 1
+    },
+    {
+      "id": "0001_set_user_version",
+      "author": "pm",
+      "filename": "0001_init.yaml",
+      "order": 2
+    }
+  ],
+  "verdict": "PASS"
+}

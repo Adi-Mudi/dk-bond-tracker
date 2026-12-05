@@ -19,3 +19,13 @@ overview → inputs → select → conceptual (DrawDB) → logical → physical 
 SSOT: `schema.sql` (structure). DrawDB = visual. Liquibase = migration vehicle for step 8.
 
 DEC-Q1 money ≥ 0 · DEC-Q2 ISIN uppercase.
+
+## Path & naming mapping (SCHLOCK-STD 2026-12-05)
+| Standard literal | This project | Why |
+|---|---|---|
+| `docs/db/er.mmd` | `conceptual_erd.json` + `drawdb/*.json` (DrawDB MCP) | DrawDB-only rule; mermaid not used |
+| `docs/db/dictionary.md` | `logical_schema.json` → `data_dictionary` (84 rows) | born-JSON SSOT (Rule 17) |
+| `db/migrate/V001__description.sql` | `migrations/0001_init.sql` + `liquibase/0001_init.yaml` | Flyway rejected; Liquibase chosen (`select.json`) |
+| one DrawDB JSON | 5 identical snapshots in `drawdb/` | MCP-only replace-only copies (same canonical hash) |
+
+Browse tool: **DBeaver** (live inspect). Migration tool: **Liquibase** only. Diagram tool: **DrawDB** only.
