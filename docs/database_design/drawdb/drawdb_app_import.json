@@ -1,5 +1,19 @@
 {
-  "database": "sqlite",
+  "version": "1.0.0",
+  "title": "DK Bond Tracker \u2014 Conceptual/Logical ERD (MCP import)",
+  "notes": [
+    {
+      "id": 1,
+      "title": "Design notes",
+      "content": "DEC-Q1 money INTEGER >= 0. DEC-Q2 ISIN uppercase. CHECK details live in schema.sql SSOT.",
+      "text": "DEC-Q1 money INTEGER >= 0. DEC-Q2 ISIN uppercase. CHECK details live in schema.sql SSOT.",
+      "color": "#fcf7ac",
+      "x": 40,
+      "y": 760,
+      "width": 560,
+      "height": 100
+    }
+  ],
   "tables": [
     {
       "id": "bonds",
@@ -17,8 +31,7 @@
           "increment": true,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "oyGQGVarSi0GsuMsf3LY3"
+          "comment": ""
         },
         {
           "name": "isin",
@@ -29,8 +42,7 @@
           "increment": false,
           "default": "",
           "check": "length(isin)=12 AND isin = upper(isin)",
-          "comment": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)",
-          "id": "bpMxGs7Mx7IfA7HgJxf0X"
+          "comment": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
         },
         {
           "name": "company",
@@ -41,8 +53,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "V0GR1JxIDi4-4rUHR4cRt"
+          "comment": ""
         },
         {
           "name": "name",
@@ -53,8 +64,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "bond.json required",
-          "id": "9DbUmfpITn0uIqJ_tXYAO"
+          "comment": "bond.json required"
         },
         {
           "name": "watch_state",
@@ -65,8 +75,7 @@
           "increment": false,
           "default": "holding",
           "check": "watch_state IN ('holding','watching')",
-          "comment": "",
-          "id": "5XMAYjtmReRX0Boedhe5q"
+          "comment": ""
         },
         {
           "name": "status",
@@ -77,8 +86,7 @@
           "increment": false,
           "default": "On-going",
           "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
-          "comment": "BondStatus shared-conventions (F-B4-01)",
-          "id": "d-WIjfklyj8g0y_QLzB2U"
+          "comment": "BondStatus shared-conventions (F-B4-01)"
         },
         {
           "name": "credit_day",
@@ -89,8 +97,7 @@
           "increment": false,
           "default": "",
           "check": "credit_day BETWEEN 1 AND 31",
-          "comment": "",
-          "id": "AQoeN80sqlEUFo2LRH8ug"
+          "comment": ""
         },
         {
           "name": "listing_status",
@@ -101,8 +108,7 @@
           "increment": false,
           "default": "unknown",
           "check": "listing_status IN ('listed','unlisted','unknown')",
-          "comment": "",
-          "id": "-QI6uu7wxlbUQckSUj9TO"
+          "comment": ""
         },
         {
           "name": "amount_minor",
@@ -113,8 +119,7 @@
           "increment": false,
           "default": "",
           "check": "amount_minor >= 0",
-          "comment": "Money amountMinor \u2014 integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)",
-          "id": "L9VUY9dsGsYNrxoRXtNOP"
+          "comment": "Money amountMinor \u2014 integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "goal_id",
@@ -125,8 +130,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "ON DELETE RESTRICT (R-03)",
-          "id": "1igqTOhDKw77PGjppuDEw"
+          "comment": "ON DELETE RESTRICT (R-03)"
         },
         {
           "name": "created_at",
@@ -137,8 +141,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "DateTimeUtc ISO-8601",
-          "id": "3Q9_q58EWuCtuwUBg7mG2"
+          "comment": "DateTimeUtc ISO-8601"
         },
         {
           "name": "start_date",
@@ -149,8 +152,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "DateUtc",
-          "id": "xSUhRm74w5GgJlsJeDCAx"
+          "comment": "DateUtc"
         },
         {
           "name": "end_date",
@@ -161,8 +163,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "DateUtc",
-          "id": "kbEekcjvRevD3NYLdH5cQ"
+          "comment": "DateUtc"
         },
         {
           "name": "tenure_months",
@@ -173,8 +174,7 @@
           "increment": false,
           "default": "",
           "check": "tenure_months IS NULL OR tenure_months > 0",
-          "comment": "",
-          "id": "Sc2btzTFXdI6jyLyFMD-V"
+          "comment": ""
         },
         {
           "name": "maturity_minor",
@@ -185,8 +185,7 @@
           "increment": false,
           "default": "",
           "check": "maturity_minor >= 0",
-          "comment": "money | Q1: non-negative (developer 2026-12-04)",
-          "id": "j-jtXG57X4LxeAYWVPG30"
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "maturity_date",
@@ -197,8 +196,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "RfzWd5li9PlJ83_QUydFV"
+          "comment": ""
         },
         {
           "name": "face_value_minor",
@@ -209,8 +207,7 @@
           "increment": false,
           "default": "",
           "check": "face_value_minor >= 0",
-          "comment": "money | Q1: non-negative (developer 2026-12-04)",
-          "id": "NRTBDqROAwfdNmIjzUah_"
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "rating",
@@ -221,8 +218,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "bpI17pp3hSpiUsQPaZfvd"
+          "comment": ""
         },
         {
           "name": "agency",
@@ -233,8 +229,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "2lsom4XbIfeDkAEVXF4Ia"
+          "comment": ""
         },
         {
           "name": "coupon_percent",
@@ -245,8 +240,7 @@
           "increment": false,
           "default": "",
           "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
-          "comment": "",
-          "id": "TM0ldu4YoKV8wWzkPHux4"
+          "comment": ""
         },
         {
           "name": "expected_yield_percent",
@@ -257,8 +251,7 @@
           "increment": false,
           "default": "",
           "check": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)",
-          "comment": "",
-          "id": "FFJDc0FO-la8oFd4al-Dv"
+          "comment": ""
         },
         {
           "name": "payout_cycle",
@@ -269,8 +262,7 @@
           "increment": false,
           "default": "",
           "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
-          "comment": "",
-          "id": "Im7kJa34mSNS8BaIuyDE7"
+          "comment": ""
         },
         {
           "name": "issuer_type",
@@ -281,8 +273,7 @@
           "increment": false,
           "default": "",
           "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
-          "comment": "IssuerType (F-B4-01)",
-          "id": "xlPTVLEYUBQLcsa441-4F"
+          "comment": "IssuerType (F-B4-01)"
         },
         {
           "name": "secured",
@@ -293,8 +284,7 @@
           "increment": false,
           "default": "",
           "check": "secured IS NULL OR secured IN (0,1)",
-          "comment": "",
-          "id": "0FK57tcmwTLAedTe22--n"
+          "comment": ""
         },
         {
           "name": "broker",
@@ -305,8 +295,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "J-nh8cmXenrx_4gNOwQyP"
+          "comment": ""
         },
         {
           "name": "purchase_date",
@@ -317,8 +306,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "E76hc20GiUQT5KQYktdut"
+          "comment": ""
         },
         {
           "name": "source_note",
@@ -329,8 +317,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "2EFBQqHw0zJS4mD8z-QPX"
+          "comment": ""
         }
       ],
       "indices": [
@@ -375,8 +362,7 @@
           "increment": true,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "lSEEPm9gTNylGYldz4bV_"
+          "comment": ""
         },
         {
           "name": "bond_id",
@@ -387,8 +373,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "c9l4OTxlTw1mu20LFP4l0"
+          "comment": ""
         },
         {
           "name": "month",
@@ -399,8 +384,7 @@
           "increment": false,
           "default": "",
           "check": "month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2100",
-          "comment": "YYYY-MM | F-STD-02: real calendar month bounds",
-          "id": "uAsMzPqutESqKHHbYGOXp"
+          "comment": "YYYY-MM | F-STD-02: real calendar month bounds"
         },
         {
           "name": "amount_minor",
@@ -411,8 +395,7 @@
           "increment": false,
           "default": "",
           "check": "amount_minor >= 0",
-          "comment": "money | Q1: non-negative (developer 2026-12-04)",
-          "id": "L_D254ZYYob-MgCWu2D-A"
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "paid",
@@ -423,8 +406,7 @@
           "increment": false,
           "default": "0",
           "check": "paid IN (0,1)",
-          "comment": "",
-          "id": "WaPwvfyEulo_WxMuqUIsN"
+          "comment": ""
         },
         {
           "name": "tds_applied",
@@ -435,8 +417,7 @@
           "increment": false,
           "default": "1",
           "check": "tds_applied IN (0,1)",
-          "comment": "",
-          "id": "fSeS24Bkuxh4VsNLsAkRw"
+          "comment": ""
         }
       ],
       "indices": [
@@ -481,8 +462,7 @@
           "increment": false,
           "default": "",
           "check": "length(isin)=12 AND isin = upper(isin)",
-          "comment": "Q2: stored uppercase; normalize before insert (developer 2026-12-04)",
-          "id": "ZW7vl1_uRHrMSTlvoCE3e"
+          "comment": "Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
         },
         {
           "name": "company",
@@ -493,8 +473,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "Sc1Qp_6BwKkpCyyJDRapp"
+          "comment": ""
         },
         {
           "name": "coupon_percent",
@@ -505,8 +484,7 @@
           "increment": false,
           "default": "",
           "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
-          "comment": "",
-          "id": "GC9UJrOdKms253loYDebu"
+          "comment": ""
         },
         {
           "name": "payout_cycle",
@@ -517,8 +495,7 @@
           "increment": false,
           "default": "",
           "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
-          "comment": "",
-          "id": "s0oTqbqT_EnbTt5545Zq8"
+          "comment": ""
         },
         {
           "name": "face_value_minor",
@@ -529,8 +506,7 @@
           "increment": false,
           "default": "",
           "check": "face_value_minor >= 0",
-          "comment": "money | Q1: non-negative (developer 2026-12-04)",
-          "id": "lwt4yMbCU-azD8AJmriy1"
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "rating",
@@ -541,8 +517,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "7H-Pe7QEFKCADWjoLobHz"
+          "comment": ""
         },
         {
           "name": "rating_agency",
@@ -553,8 +528,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "2Ta10BJZ8PtAhSzcm7wA-"
+          "comment": ""
         },
         {
           "name": "issuer_type",
@@ -565,8 +539,7 @@
           "increment": false,
           "default": "",
           "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
-          "comment": "IssuerType (F-B4-01)",
-          "id": "iGc3fbZWirYcoIbAfrR2k"
+          "comment": "IssuerType (F-B4-01)"
         },
         {
           "name": "secured",
@@ -577,8 +550,7 @@
           "increment": false,
           "default": "",
           "check": "secured IS NULL OR secured IN (0,1)",
-          "comment": "",
-          "id": "OerjljatgDT2_nade6H0K"
+          "comment": ""
         },
         {
           "name": "listing_status",
@@ -589,8 +561,7 @@
           "increment": false,
           "default": "",
           "check": "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')",
-          "comment": "",
-          "id": "SOSbm9PQd3xxUR_fN8U_P"
+          "comment": ""
         },
         {
           "name": "maturity_date",
@@ -601,8 +572,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "SlB9TtiuA8ACY1qFPtuDT"
+          "comment": ""
         },
         {
           "name": "source",
@@ -613,8 +583,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "BR-S18 provenance",
-          "id": "lkODCAnTq6o793ekq4GHc"
+          "comment": "BR-S18 provenance"
         },
         {
           "name": "fetched_at",
@@ -625,8 +594,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "BR-S18 provenance",
-          "id": "sHZD9t0D7xkAHC7XS0erk"
+          "comment": "BR-S18 provenance"
         }
       ],
       "indices": [],
@@ -648,8 +616,7 @@
           "increment": true,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "jUlw2HImy8TKJACrIhCgS"
+          "comment": ""
         },
         {
           "name": "name",
@@ -660,8 +627,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "y4BruqIWPo2qyVibBgafF"
+          "comment": ""
         },
         {
           "name": "monthly_amount_minor",
@@ -672,8 +638,7 @@
           "increment": false,
           "default": "",
           "check": "monthly_amount_minor >= 0",
-          "comment": "money | Q1: non-negative (developer 2026-12-04)",
-          "id": "SctslQS_cJtph8YkYvCML"
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "start_date",
@@ -684,8 +649,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "XZUSMleY9VWGll2kNeZku"
+          "comment": ""
         },
         {
           "name": "end_date",
@@ -696,8 +660,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "9b-3FN8j1FD0FNkiaPdDt"
+          "comment": ""
         },
         {
           "name": "total_months",
@@ -708,8 +671,7 @@
           "increment": false,
           "default": "",
           "check": "total_months > 0",
-          "comment": "",
-          "id": "ocqtIGlnt6VxC9iVTdJik"
+          "comment": ""
         },
         {
           "name": "target_amount_minor",
@@ -720,8 +682,7 @@
           "increment": false,
           "default": "",
           "check": "target_amount_minor >= 0",
-          "comment": "money | Q1: non-negative (developer 2026-12-04)",
-          "id": "S4yemdLClCd9OvQHgbEbo"
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "saved_amount_minor",
@@ -732,8 +693,7 @@
           "increment": false,
           "default": "0",
           "check": "saved_amount_minor >= 0",
-          "comment": "money | Q1: non-negative (developer 2026-12-04)",
-          "id": "CqMSD3y8GQf7DmfAFGhH1"
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "note",
@@ -744,8 +704,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "UA48MY6h9PoT5JXWfcS2V"
+          "comment": ""
         },
         {
           "name": "status",
@@ -756,8 +715,7 @@
           "increment": false,
           "default": "active",
           "check": "status IN ('active','achieved','archived')",
-          "comment": "GL-23 archive; F-B2-02",
-          "id": "v_u2UYLcGhrk3sB6-PwEW"
+          "comment": "GL-23 archive; F-B2-02"
         }
       ],
       "indices": [
@@ -787,8 +745,7 @@
           "increment": true,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "lYsEzFlje7Ajfh61PWRPY"
+          "comment": ""
         },
         {
           "name": "created_at",
@@ -799,8 +756,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "vhu7qNJgBtwQZmM6WU6Nr"
+          "comment": ""
         },
         {
           "name": "severity",
@@ -811,8 +767,7 @@
           "increment": false,
           "default": "",
           "check": "severity IN ('Danger','Mismatch','Reminder')",
-          "comment": "",
-          "id": "_H1xD7oPp9FZFo-50Spex"
+          "comment": ""
         },
         {
           "name": "message",
@@ -823,8 +778,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "ZbFy0NurVnXwRhQL9oDW6"
+          "comment": ""
         },
         {
           "name": "read",
@@ -835,8 +789,7 @@
           "increment": false,
           "default": "0",
           "check": "read IN (0,1)",
-          "comment": "",
-          "id": "-Mrz9kvd3ygXa1tMSus2B"
+          "comment": ""
         }
       ],
       "indices": [
@@ -875,8 +828,7 @@
           "increment": true,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "8xDANOa533ifdiLo6xGub"
+          "comment": ""
         },
         {
           "name": "key",
@@ -887,8 +839,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "jAagr6evajacGP_6TIIq5"
+          "comment": ""
         },
         {
           "name": "value",
@@ -899,8 +850,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "JSON-encoded value",
-          "id": "F8en-NfBIsJQNHTG7_wC5"
+          "comment": "JSON-encoded value"
         }
       ],
       "indices": [],
@@ -922,8 +872,7 @@
           "increment": true,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "LL6pzdhJH9XGZUFFCilRB"
+          "comment": ""
         },
         {
           "name": "payload",
@@ -934,8 +883,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "JSON body",
-          "id": "f_JDd8VRHC8ubrD4UZr40"
+          "comment": "JSON body"
         },
         {
           "name": "status",
@@ -946,8 +894,7 @@
           "increment": false,
           "default": "pending",
           "check": "status IN ('pending','sent','failed')",
-          "comment": "",
-          "id": "GLTUodrAaUSLeRSaj4Z9k"
+          "comment": ""
         },
         {
           "name": "created_at",
@@ -958,8 +905,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "FiVoQPnblfd5J0MnRbMBl"
+          "comment": ""
         },
         {
           "name": "attempts",
@@ -970,8 +916,7 @@
           "increment": false,
           "default": "0",
           "check": "attempts >= 0",
-          "comment": "",
-          "id": "zMrrajh66cnldWVGq8WJG"
+          "comment": ""
         },
         {
           "name": "last_error",
@@ -982,8 +927,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "t1_BSe117cobbMtze23RD"
+          "comment": ""
         }
       ],
       "indices": [
@@ -1014,8 +958,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "V-dMPux_uasuqwX3lCrJc"
+          "comment": ""
         },
         {
           "name": "value",
@@ -1026,8 +969,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "HfJCKjYeGT7i1cH3Go422"
+          "comment": ""
         },
         {
           "name": "updated_at",
@@ -1038,28 +980,33 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "",
-          "id": "4O9wsrUK8SyLLH0-wolFT"
+          "comment": ""
         }
       ],
       "indices": [],
       "comment": ""
     }
   ],
-  "relationships": [],
-  "areas": [],
-  "notes": [
+  "relationships": [
     {
-      "id": 1,
-      "content": "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase. CHECK details in schema.sql SSOT.",
-      "text": "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase. CHECK details in schema.sql SSOT.",
-      "x": 40,
-      "y": 720,
-      "width": 520,
-      "height": 60,
-      "title": "note"
+      "startTable": "bonds",
+      "startField": "goal_id",
+      "endTable": "financial_goals",
+      "endField": "id",
+      "cardinality": "many-to-one",
+      "join": "FOREIGN KEY ON DELETE RESTRICT"
+    },
+    {
+      "startTable": "payment_ledger",
+      "startField": "bond_id",
+      "endTable": "bonds",
+      "endField": "id",
+      "cardinality": "many-to-one",
+      "join": "FOREIGN KEY ON DELETE CASCADE"
     }
   ],
+  "database": "sqlite",
+  "areas": [],
   "enums": [],
   "types": []
 }

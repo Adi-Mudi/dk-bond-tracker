@@ -4,8 +4,8 @@
     {
       "id": "bonds",
       "name": "bonds",
-      "x": 40,
-      "y": 320,
+      "x": 112.05078125,
+      "y": 264.8359375,
       "color": "#2980b9",
       "fields": [
         {
@@ -362,8 +362,8 @@
     {
       "id": "payment_ledger",
       "name": "payment_ledger",
-      "x": 420,
-      "y": 320,
+      "x": 1102.47265625,
+      "y": 109.96875,
       "color": "#27ae60",
       "fields": [
         {
@@ -635,8 +635,8 @@
     {
       "id": "financial_goals",
       "name": "financial_goals",
-      "x": 40,
-      "y": 40,
+      "x": -185.34765625,
+      "y": 32.05078125,
       "color": "#8e44ad",
       "fields": [
         {
@@ -862,8 +862,8 @@
     {
       "id": "alert_prefs",
       "name": "alert_prefs",
-      "x": 800,
-      "y": 280,
+      "x": 698.5078124999999,
+      "y": 296.1015625,
       "color": "#d35400",
       "fields": [
         {
@@ -1001,8 +1001,8 @@
     {
       "id": "app_meta",
       "name": "app_meta",
-      "x": 420,
-      "y": 560,
+      "x": 420.9765625,
+      "y": 632.62890625,
       "color": "#2c3e50",
       "fields": [
         {
@@ -1046,18 +1046,42 @@
       "comment": ""
     }
   ],
-  "relationships": [],
+  "relationships": [
+    {
+      "id": "Cfgv6uKrn7drD9gfHgOSc",
+      "name": "fk_bonds_goal",
+      "startTableId": "bonds",
+      "startFieldId": "1igqTOhDKw77PGjppuDEw",
+      "endTableId": "financial_goals",
+      "endFieldId": "jUlw2HImy8TKJACrIhCgS",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "KtruNMc-9oxbM61wYA8bn",
+      "name": "fk_ledger_bond",
+      "startTableId": "payment_ledger",
+      "startFieldId": "c9l4OTxlTw1mu20LFP4l0",
+      "endTableId": "bonds",
+      "endFieldId": "oyGQGVarSi0GsuMsf3LY3",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    }
+  ],
   "areas": [],
   "notes": [
     {
       "id": 1,
-      "content": "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase. CHECK details in schema.sql SSOT.",
+      "content": "DEC-Q1 money INTEGER >= 0. DEC-Q2 ISIN uppercase. CHECK details live in schema.sql SSOT.",
       "text": "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase. CHECK details in schema.sql SSOT.",
       "x": 40,
-      "y": 720,
-      "width": 520,
-      "height": 60,
-      "title": "note"
+      "y": 760,
+      "width": 560,
+      "height": 100,
+      "title": "Design notes",
+      "color": "#fcf7ac"
     }
   ],
   "enums": [],
