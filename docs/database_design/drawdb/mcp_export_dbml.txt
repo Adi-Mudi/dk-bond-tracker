@@ -1,0 +1,122 @@
+Table bonds [headercolor: #2980b9] {
+	id integer [ pk, increment, not null ]
+	isin text [ not null, unique, check: `length(isin)=12 AND isin = upper(isin)`, note: '12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)' ]
+	company text [ not null ]
+	name text [ not null, note: 'bond.json required' ]
+	watch_state text [ not null, default: 'holding', check: `watch_state IN ('holding','watching')` ]
+	status text [ not null, default: 'On-going', check: `status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')`, note: 'BondStatus shared-conventions (F-B4-01)' ]
+	credit_day integer [ not null, check: `credit_day BETWEEN 1 AND 31` ]
+	listing_status text [ not null, default: 'unknown', check: `listing_status IN ('listed','unlisted','unknown')` ]
+	amount_minor integer [ not null, check: `amount_minor >= 0`, note: 'Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)' ]
+	goal_id integer [ note: 'ON DELETE RESTRICT (R-03)' ]
+	created_at text [ not null, note: 'DateTimeUtc ISO-8601' ]
+	start_date text [ note: 'DateUtc' ]
+	end_date text [ note: 'DateUtc' ]
+	tenure_months integer [ check: `tenure_months IS NULL OR tenure_months > 0` ]
+	maturity_minor integer [ check: `maturity_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
+	maturity_date text
+	face_value_minor integer [ check: `face_value_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
+	rating text
+	agency text
+	coupon_percent real [ check: `coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)` ]
+	expected_yield_percent real [ check: `expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)` ]
+	payout_cycle text [ check: `payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')` ]
+	issuer_type text [ check: `issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')`, note: 'IssuerType (F-B4-01)' ]
+	secured integer [ check: `secured IS NULL OR secured IN (0,1)` ]
+	broker text
+	purchase_date text
+	source_note text
+
+	indexes {
+		(watch_state, status) [ name: 'idx_bonds_watch_status' ]
+		(goal_id) [ name: 'idx_bonds_goal' ]
+		(created_at) [ name: 'idx_bonds_created' ]
+	}
+}
+
+Table payment_ledger [headercolor: #27ae60] {
+	id integer [ pk, increment, not null ]
+	bond_id integer [ not null ]
+	month text [ not null, check: `month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2100`, note: 'YYYY-MM | F-STD-02: real calendar month bounds' ]
+	amount_minor integer [ not null, check: `amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
+	paid integer [ not null, default: 0, check: `paid IN (0,1)` ]
+	tds_applied integer [ not null, default: 1, check: `tds_applied IN (0,1)` ]
+
+	indexes {
+		(bond_id) [ name: 'idx_ledger_bond' ]
+		(month) [ name: 'idx_ledger_month' ]
+		(paid, month) [ name: 'idx_ledger_paid_month' ]
+	}
+}
+
+Table bond_master [headercolor: #16a085] {
+	isin text [ pk, not null, check: `length(isin)=12 AND isin = upper(isin)`, note: 'Q2: stored uppercase; normalize before insert (developer 2026-12-04)' ]
+	company text
+	coupon_percent real [ check: `coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)` ]
+	payout_cycle text [ check: `payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')` ]
+	face_value_minor integer [ check: `face_value_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
+	rating text
+	rating_agency text
+	issuer_type text [ check: `issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')`, note: 'IssuerType (F-B4-01)' ]
+	secured integer [ check: `secured IS NULL OR secured IN (0,1)` ]
+	listing_status text [ check: `listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')` ]
+	maturity_date text
+	source text [ not null, note: 'BR-S18 provenance' ]
+	fetched_at text [ not null, note: 'BR-S18 provenance' ]
+}
+
+Table financial_goals [headercolor: #8e44ad] {
+	id integer [ pk, increment, not null ]
+	name text [ not null ]
+	monthly_amount_minor integer [ not null, check: `monthly_amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
+	start_date text [ not null ]
+	end_date text [ not null ]
+	total_months integer [ not null, check: `total_months > 0` ]
+	target_amount_minor integer [ not null, check: `target_amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
+	saved_amount_minor integer [ default: 0, check: `saved_amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
+	note text
+	status text [ not null, default: 'active', check: `status IN ('active','achieved','archived')`, note: 'GL-23 archive; F-B2-02' ]
+
+	indexes {
+		(status) [ name: 'idx_goals_status' ]
+	}
+}
+
+Table notifications [headercolor: #c0392b] {
+	id integer [ pk, increment, not null ]
+	created_at text [ not null ]
+	severity text [ not null, check: `severity IN ('Danger','Mismatch','Reminder')` ]
+	message text [ not null ]
+	read integer [ not null, default: 0, check: `read IN (0,1)` ]
+
+	indexes {
+		(severity, created_at) [ name: 'idx_alerts_sev_created' ]
+		(read, created_at) [ name: 'idx_alerts_read_created' ]
+	}
+}
+
+Table alert_prefs [headercolor: #d35400] {
+	id integer [ pk, increment, not null ]
+	key text [ not null, unique ]
+	value text [ not null, note: 'JSON-encoded value' ]
+}
+
+Table feedback_outbox [headercolor: #7f8c8d] {
+	id integer [ pk, increment, not null ]
+	payload text [ not null, note: 'JSON body' ]
+	status text [ not null, default: 'pending', check: `status IN ('pending','sent','failed')` ]
+	created_at text [ not null ]
+	attempts integer [ not null, default: 0, check: `attempts >= 0` ]
+	last_error text
+
+	indexes {
+		(status, created_at) [ name: 'idx_outbox_status_created' ]
+	}
+}
+
+Table app_meta [headercolor: #2c3e50] {
+	key text [ pk, not null ]
+	value text [ not null ]
+	updated_at text [ not null ]
+}
+
