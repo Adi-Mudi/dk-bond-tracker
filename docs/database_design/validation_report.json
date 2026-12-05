@@ -3,7 +3,7 @@
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
   "version": "1.0.0",
-  "status": "official-sequence-1-7-complete-pending-developer-verify",
+  "status": "ready-for-developer-review",
   "date": "2026-12-04",
   "project": "dk-bond-tracker",
   "standard_basis": [
@@ -72,26 +72,26 @@
     {
       "file": "input_pack.json",
       "exists": true,
-      "bytes": 5741,
-      "sha256_16": "5f9441a4dc11cb40"
+      "bytes": 5762,
+      "sha256_16": "4b9e6b86ff98b269"
     },
     {
       "file": "access_patterns.json",
       "exists": true,
-      "bytes": 34974,
-      "sha256_16": "363cacd460113e29"
+      "bytes": 34995,
+      "sha256_16": "c394f8b62e3f7890"
     },
     {
       "file": "business_rules.json",
       "exists": true,
-      "bytes": 11430,
-      "sha256_16": "684647a43fe4e28a"
+      "bytes": 11451,
+      "sha256_16": "0fdfa1628dbb6957"
     },
     {
       "file": "conceptual_erd.json",
       "exists": true,
-      "bytes": 13096,
-      "sha256_16": "4d39c9d7b205fdc9"
+      "bytes": 13117,
+      "sha256_16": "180093085ec6ad40"
     },
     {
       "file": "conceptual_erd.puml",
@@ -102,26 +102,26 @@
     {
       "file": "logical_schema.json",
       "exists": true,
-      "bytes": 45679,
-      "sha256_16": "14c8775dd7ca2d26"
+      "bytes": 48737,
+      "sha256_16": "9ff0e1155d826459"
     },
     {
       "file": "physical_design.json",
       "exists": true,
-      "bytes": 6899,
-      "sha256_16": "a73f428f4515eda3"
+      "bytes": 7082,
+      "sha256_16": "56a3be1c4d24ca77"
     },
     {
       "file": "schema.sql",
       "exists": true,
-      "bytes": 5331,
-      "sha256_16": "9b4919f791b00c46"
+      "bytes": 5378,
+      "sha256_16": "2fb07851f5075af5"
     },
     {
       "file": "migrations/0001_init.sql",
       "exists": true,
-      "bytes": 5507,
-      "sha256_16": "6ae4b97a38302672"
+      "bytes": 5554,
+      "sha256_16": "546f2c5b3b56fe6e"
     },
     {
       "file": "validation_report.json",
@@ -138,14 +138,14 @@
     {
       "file": "design_overview.json",
       "exists": true,
-      "bytes": 4540,
-      "sha256_16": "9e4041d4c6f2adff"
+      "bytes": 4899,
+      "sha256_16": "87659d55f8068890"
     },
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
       "exists": true,
-      "bytes": 25735,
-      "sha256_16": "8237d66ac895e74a"
+      "bytes": 26055,
+      "sha256_16": "cd763c4eabf5902a"
     },
     {
       "file": "liquibase/db.changelog-master.yaml",
@@ -168,20 +168,50 @@
     {
       "file": "drawdb/schema_drawdb_import.sql",
       "exists": true,
-      "bytes": 5352,
-      "sha256_16": "651b0777b81faf26"
+      "bytes": 5410,
+      "sha256_16": "afcdd397ff951f02"
     },
     {
       "file": "drawdb/mcp_export_backup.json",
       "exists": true,
-      "bytes": 406,
-      "sha256_16": "a1cade596e71df3c"
+      "bytes": 29161,
+      "sha256_16": "87784c8ee1b92b73"
     },
     {
       "file": "drawdb/mcp_export_sql.txt",
       "exists": true,
-      "bytes": 96,
-      "sha256_16": "86aca194c62968a8"
+      "bytes": 6221,
+      "sha256_16": "fd26c1b72d11af56"
+    },
+    {
+      "file": "drawdb/mcp_export_live.json",
+      "exists": true,
+      "bytes": 29161,
+      "sha256_16": "87784c8ee1b92b73"
+    },
+    {
+      "file": "drawdb/mcp_export_dbml.txt",
+      "exists": true,
+      "bytes": 6115,
+      "sha256_16": "529e9fa775129e39"
+    },
+    {
+      "file": "drawdb/gui_screenshot.png",
+      "exists": true,
+      "bytes": 121731,
+      "sha256_16": "0d2758959ab411ae"
+    },
+    {
+      "file": "drawdb/mcp_diagram_pure.json",
+      "exists": true,
+      "bytes": 28295,
+      "sha256_16": "ee63060202180f53"
+    },
+    {
+      "file": "drawdb/drawdb_app_import.json",
+      "exists": true,
+      "bytes": 25876,
+      "sha256_16": "4218264c27b37346"
     }
   ],
   "agy_batches": [
@@ -313,6 +343,36 @@
       "note": "AGY terminal idle/not accepting sends; local sqlite+MCP import path verified",
       "real": 0,
       "minor": 0
+    },
+    {
+      "batch": "012v",
+      "tag": "DBD-012V",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 0
+    },
+    {
+      "batch": "seqv",
+      "tag": "DBD-SEQV",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 0
+    },
+    {
+      "batch": "dfixv",
+      "tag": "DBD-DFIXV",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 0,
+      "note": "1 residual hash nit accepted"
+    },
+    {
+      "batch": "std2",
+      "tag": "DBD-STD2",
+      "verdict": "GAPS",
+      "real": 2,
+      "minor": 4,
+      "note": "F-STD2-01..06 being fixed this pass"
     }
   ],
   "deferred": [
@@ -354,5 +414,13 @@
     "liquibase_scripts": "DONE",
     "apply": "NOT_STARTED",
     "verify": "PARTIAL_DESIGN_ONLY"
-  }
+  },
+  "fix_log_std2": [
+    "F-STD2-01 bond_master.isin CHECK upper+length",
+    "F-STD2-02 hashes refreshed + agy_batches closed",
+    "F-STD2-03 drawdb intermediates registered",
+    "F-STD2-04 dictionary notes filled",
+    "F-STD2-05 date ISO notes added",
+    "F-STD2-06 status draft -> ready-for-developer-review"
+  ]
 }

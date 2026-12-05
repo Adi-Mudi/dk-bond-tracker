@@ -3,7 +3,7 @@
   "kind": "database_design",
   "title": "Database Design — Step 3 Logical Schema + Data Dictionary",
   "version": "1.0.0",
-  "status": "draft",
+  "status": "ready-for-developer-review",
   "date": "2026-12-04",
   "project": "dk-bond-tracker",
   "standard_basis": [
@@ -121,17 +121,18 @@
           "name": "created_at",
           "type": "TEXT",
           "not_null": true,
-          "note": "DateTimeUtc ISO-8601"
+          "note": "DateTimeUtc ISO-8601 | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
+          "check": null
         },
         {
           "name": "start_date",
           "type": "TEXT",
-          "note": "DateUtc"
+          "note": "DateUtc | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "end_date",
           "type": "TEXT",
-          "note": "DateUtc"
+          "note": "DateUtc | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "tenure_months",
@@ -146,7 +147,8 @@
         },
         {
           "name": "maturity_date",
-          "type": "TEXT"
+          "type": "TEXT",
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "face_value_minor",
@@ -194,7 +196,8 @@
         },
         {
           "name": "purchase_date",
-          "type": "TEXT"
+          "type": "TEXT",
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "source_note",
@@ -358,7 +361,7 @@
           "pk": true,
           "not_null": true,
           "check": "length(isin)=12 AND isin = upper(isin)",
-          "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
+          "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04) | F-STD2-01: enforce upper+length like bonds"
         },
         {
           "name": "company",
@@ -406,7 +409,8 @@
         },
         {
           "name": "maturity_date",
-          "type": "TEXT"
+          "type": "TEXT",
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "source",
@@ -418,7 +422,8 @@
           "name": "fetched_at",
           "type": "TEXT",
           "not_null": true,
-          "note": "BR-S18 provenance"
+          "note": "BR-S18 provenance | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
+          "check": null
         }
       ],
       "keys": [
@@ -457,12 +462,14 @@
         {
           "name": "start_date",
           "type": "TEXT",
-          "not_null": true
+          "not_null": true,
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "end_date",
           "type": "TEXT",
-          "not_null": true
+          "not_null": true,
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "total_months",
@@ -529,7 +536,9 @@
         {
           "name": "created_at",
           "type": "TEXT",
-          "not_null": true
+          "not_null": true,
+          "check": null,
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "severity",
@@ -644,7 +653,9 @@
         {
           "name": "created_at",
           "type": "TEXT",
-          "not_null": true
+          "not_null": true,
+          "check": null,
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         },
         {
           "name": "attempts",
@@ -697,7 +708,9 @@
         {
           "name": "updated_at",
           "type": "TEXT",
-          "not_null": true
+          "not_null": true,
+          "check": null,
+          "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)"
         }
       ],
       "keys": [
@@ -742,7 +755,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Opaque bond id (never raw rowid on wire)"
     },
     {
       "table": "bonds",
@@ -766,7 +779,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Issuer/company display name"
     },
     {
       "table": "bonds",
@@ -790,7 +803,7 @@
       "fk": null,
       "check": "watch_state IN ('holding','watching')",
       "default": "'holding'",
-      "note": ""
+      "note": "holding vs watching bucket"
     },
     {
       "table": "bonds",
@@ -814,7 +827,7 @@
       "fk": null,
       "check": "credit_day BETWEEN 1 AND 31",
       "default": null,
-      "note": ""
+      "note": "Payout credit day 1..31"
     },
     {
       "table": "bonds",
@@ -826,7 +839,7 @@
       "fk": null,
       "check": "listing_status IN ('listed','unlisted','unknown')",
       "default": "'unknown'",
-      "note": ""
+      "note": "listed|unlisted|unknown"
     },
     {
       "table": "bonds",
@@ -862,7 +875,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": "DateTimeUtc ISO-8601"
+      "note": "DateTimeUtc ISO-8601 | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "bonds",
@@ -874,7 +887,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": "DateUtc"
+      "note": "DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "bonds",
@@ -886,7 +899,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": "DateUtc"
+      "note": "DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "bonds",
@@ -898,7 +911,7 @@
       "fk": null,
       "check": "tenure_months IS NULL OR tenure_months > 0",
       "default": null,
-      "note": ""
+      "note": "Tenure in months"
     },
     {
       "table": "bonds",
@@ -922,7 +935,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Maturity DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "bonds",
@@ -946,7 +959,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "External rating text"
     },
     {
       "table": "bonds",
@@ -958,7 +971,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Rating agency short code"
     },
     {
       "table": "bonds",
@@ -970,7 +983,7 @@
       "fk": null,
       "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
       "default": null,
-      "note": ""
+      "note": "Coupon percent (rate, not money)"
     },
     {
       "table": "bonds",
@@ -982,7 +995,7 @@
       "fk": null,
       "check": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)",
       "default": null,
-      "note": ""
+      "note": "Expected yield percent"
     },
     {
       "table": "bonds",
@@ -994,7 +1007,7 @@
       "fk": null,
       "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
       "default": null,
-      "note": ""
+      "note": "monthly|quarterly|annual"
     },
     {
       "table": "bonds",
@@ -1018,7 +1031,7 @@
       "fk": null,
       "check": "secured IS NULL OR secured IN (0,1)",
       "default": null,
-      "note": ""
+      "note": "Secured flag 0/1"
     },
     {
       "table": "bonds",
@@ -1030,7 +1043,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Broker label optional"
     },
     {
       "table": "bonds",
@@ -1042,7 +1055,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Purchase DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "bonds",
@@ -1054,7 +1067,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "User source note max 200"
     },
     {
       "table": "payment_ledger",
@@ -1066,7 +1079,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Ledger row id"
     },
     {
       "table": "payment_ledger",
@@ -1078,7 +1091,7 @@
       "fk": "bonds(id)",
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Parent bond FK CASCADE provisional"
     },
     {
       "table": "payment_ledger",
@@ -1114,7 +1127,7 @@
       "fk": null,
       "check": "paid IN (0,1)",
       "default": "0",
-      "note": ""
+      "note": "0 unpaid / 1 paid"
     },
     {
       "table": "payment_ledger",
@@ -1126,7 +1139,7 @@
       "fk": null,
       "check": "tds_applied IN (0,1)",
       "default": "1",
-      "note": ""
+      "note": "TDS applied flag 0/1"
     },
     {
       "table": "bond_master",
@@ -1138,7 +1151,7 @@
       "fk": null,
       "check": "length(isin)=12 AND isin = upper(isin)",
       "default": null,
-      "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
+      "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04) | F-STD2-01"
     },
     {
       "table": "bond_master",
@@ -1258,7 +1271,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "bond_master",
@@ -1282,7 +1295,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": "BR-S18 provenance"
+      "note": "BR-S18 provenance | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "financial_goals",
@@ -1294,7 +1307,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Goal id"
     },
     {
       "table": "financial_goals",
@@ -1306,7 +1319,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Goal display name"
     },
     {
       "table": "financial_goals",
@@ -1330,7 +1343,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Goal start DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "financial_goals",
@@ -1342,7 +1355,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Goal end DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "financial_goals",
@@ -1354,7 +1367,7 @@
       "fk": null,
       "check": "total_months > 0",
       "default": null,
-      "note": ""
+      "note": "Server-derived month count >0"
     },
     {
       "table": "financial_goals",
@@ -1390,7 +1403,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Optional note"
     },
     {
       "table": "financial_goals",
@@ -1414,7 +1427,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Alert id"
     },
     {
       "table": "notifications",
@@ -1426,7 +1439,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Alert DateTimeUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "notifications",
@@ -1438,7 +1451,7 @@
       "fk": null,
       "check": "severity IN ('Danger','Mismatch','Reminder')",
       "default": null,
-      "note": ""
+      "note": "Danger|Mismatch|Reminder order"
     },
     {
       "table": "notifications",
@@ -1450,7 +1463,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Alert body text"
     },
     {
       "table": "notifications",
@@ -1462,7 +1475,7 @@
       "fk": null,
       "check": "read IN (0,1)",
       "default": "0",
-      "note": ""
+      "note": "0 unread / 1 read"
     },
     {
       "table": "alert_prefs",
@@ -1474,7 +1487,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "kv row id"
     },
     {
       "table": "alert_prefs",
@@ -1486,7 +1499,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Unique preference key"
     },
     {
       "table": "alert_prefs",
@@ -1510,7 +1523,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Outbox row id"
     },
     {
       "table": "feedback_outbox",
@@ -1534,7 +1547,7 @@
       "fk": null,
       "check": "status IN ('pending','sent','failed')",
       "default": "'pending'",
-      "note": ""
+      "note": "pending|sent|failed no silent drop"
     },
     {
       "table": "feedback_outbox",
@@ -1546,7 +1559,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Queue DateTimeUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     },
     {
       "table": "feedback_outbox",
@@ -1558,7 +1571,7 @@
       "fk": null,
       "check": "attempts >= 0",
       "default": "0",
-      "note": ""
+      "note": "Retry count >=0"
     },
     {
       "table": "feedback_outbox",
@@ -1570,7 +1583,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Last failure text (scrubbed SEC-09)"
     },
     {
       "table": "app_meta",
@@ -1582,7 +1595,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Meta key (watermark, update dismiss, last sync)"
     },
     {
       "table": "app_meta",
@@ -1594,7 +1607,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Meta value text"
     },
     {
       "table": "app_meta",
@@ -1606,7 +1619,7 @@
       "fk": null,
       "check": null,
       "default": null,
-      "note": ""
+      "note": "Meta update DateTimeUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
     }
   ],
   "dictionary_counts": {

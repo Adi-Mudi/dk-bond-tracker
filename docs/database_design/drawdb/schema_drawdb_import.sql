@@ -68,7 +68,7 @@ CREATE INDEX idx_ledger_month ON payment_ledger ("month");
 CREATE INDEX idx_ledger_paid_month ON payment_ledger (paid, "month");
 
 CREATE TABLE IF NOT EXISTS bond_master (
-  isin TEXT PRIMARY KEY,
+  isin TEXT PRIMARY KEY  -- CHECK: CHECK (length(isin)=12 AND isin = upper(isin)),
   company TEXT,
   coupon_percent REAL,  -- CHECK (coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100))
   payout_cycle TEXT,  -- CHECK (payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual'))
