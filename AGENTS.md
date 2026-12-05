@@ -41,6 +41,10 @@ ANDROID / MOBILE ONLY. The web application is dropped — no web designs, no web
 
 Design changes happen ONLY via `stitch edit screen` on the SAME screen chain — the exported HTML file is never hand-edited (post-download duplication check catches Stitch multi-run corruption; recovery per the backend-design skill). New features are designed as NEW pages; existing-feature rework happens on the SAME design page — duplicate designs for rework are forbidden. Design-ready cycle: once a Stitch design is ready, remove the local design file, then import fresh from Stitch (same-filename rule). The local export only ever exists as a fresh Stitch download.
 
+## DrawDB MCP-First Rule (developer ruling 2026-12-05 — STRICT)
+
+DrawDB diagram changes happen ONLY in the live DrawDB MCP first (`http://127.0.0.1:3000`, canvas at `http://127.0.0.1:5173`). Order is fixed: (1) apply the change via MCP (`import_diagram` / `add_relationship` / `update_*` / `delete_*`), (2) verify with `get_diagram` (relationshipCount / tableCount / notes), (3) ONLY THEN export (`export_diagram` / `export_sql` / `export_dbml`) into `docs/database_design/drawdb/`. Never edit the export JSON first and assume the canvas will pick it up — the live MCP is the source for the GUI; local files are snapshots after export. After any MCP write, re-export and commit the refreshed files. Schema SSOT remains `docs/database_design/schema.sql` (no SQL FK for BondMaster — logical isin join only).
+
 ## Stitch Design Cycle (developer ruling 2026-11-25 — STRICT, backend boards included)
 
 Design changes happen ONLY via `stitch edit screen` on the SAME screen chain — the exported HTML file is never hand-edited (post-download duplication check catches Stitch multi-run corruption; recovery per the backend-design skill). New features are designed as NEW pages; existing-feature rework happens on the SAME design page — duplicate designs for rework are forbidden. Design-ready cycle: once a Stitch design is ready, remove the local design file, then import fresh from Stitch (same-filename rule). The local export only ever exists as a fresh Stitch download.
