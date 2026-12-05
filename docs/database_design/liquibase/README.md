@@ -1,4 +1,4 @@
-# Liquibase changelog (Step 2 — DESIGN)
+# Liquibase changelog (official sequence step 7 — DESIGN)
 
 ## Files
 | File | Role |
@@ -11,12 +11,12 @@
 `schema.sql` holds all CHECKs (DEC-Q1 money≥0, DEC-Q2 ISIN upper, enums).
 Liquibase structured types alone would drop SQLite CHECK clauses.
 
-## Step 3 (IMPLEMENTATION — not run yet)
+## Step 8 apply (IMPLEMENTATION — not run yet)
 ```bash
 cd docs/database_design/liquibase
 liquibase --url=jdbc:sqlite:../../../data/bonds_design_check.db update   --changeLogFile=db.changelog-master.yaml
 ```
-Run only after developer verifies steps 0-2.
+Run only after developer verifies official sequence steps 1-7.
 
-## Step 4 (IMPLEMENTATION)
+## Step 9 verify (IMPLEMENTATION — after step 8)
 `liquibase status` + sqlite `integrity_check` + AGY.

@@ -1,91 +1,140 @@
 {
   "id": "DBD-DESIGN-OVERVIEW",
   "kind": "database_design",
-  "title": "Database Design — Final Design Pack (Steps 0-2)",
-  "version": "1.0.0",
-  "status": "ready-for-developer-verify",
+  "title": "Database Design — Official Sequence Map",
+  "version": "2.0.0",
+  "status": "design-steps-1-7-complete-pending-developer-verify",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
-  "scope_boundary": {
+  "official_sequence": "overview → inputs → select → conceptual (DrawDB) → logical → physical → Liquibase scripts → apply → verify",
+  "boundary": {
     "DESIGN": [
-      "0_overview",
-      "1_drawdb",
-      "2_liquibase_changelog"
+      "overview",
+      "inputs",
+      "select",
+      "conceptual",
+      "logical",
+      "physical",
+      "liquibase_scripts"
     ],
-    "IMPLEMENTATION_NOT_IN_THIS_PACK": [
-      "3_liquibase_update_to_real_db",
-      "4_validate_live_db"
-    ],
-    "rule": "Design = describe schema + change files. Implementation = run them on a real DB."
+    "IMPLEMENTATION": [
+      "apply",
+      "verify_live"
+    ]
   },
   "steps": [
     {
-      "step": 0,
-      "name": "Overview",
+      "n": 1,
+      "key": "overview",
       "category": "DESIGN",
       "status": "DONE",
       "artifacts": [
-        "docs/database_design/input_pack.json",
-        "docs/database_design/access_patterns.json",
-        "docs/database_design/business_rules.json",
-        "docs/database_design/conceptual_erd.json",
-        "docs/database_design/conceptual_erd.puml",
-        "docs/database_design/logical_schema.json",
-        "docs/database_design/physical_design.json",
-        "docs/database_design/schema.sql",
-        "docs/database_design/validation_report.json",
-        "docs/database_design/sign_off.json"
+        "design_overview.json"
       ],
+      "what": "This map: official sequence, design vs implementation boundary, status board."
+    },
+    {
+      "n": 2,
+      "key": "inputs",
+      "category": "DESIGN",
+      "status": "DONE",
+      "artifacts": [
+        "input_pack.json",
+        "access_patterns.json",
+        "business_rules.json"
+      ],
+      "what": "Source inventory (PRD/OpenAPI/NFR/DM/legacy), 57 access patterns, 25+ business rules + DEC-Q1/Q2."
+    },
+    {
+      "n": 3,
+      "key": "select",
+      "category": "DESIGN",
+      "status": "DONE",
+      "artifacts": [
+        "select.json"
+      ],
+      "what": "SQLite + DrawDB + schema.sql SSOT + Liquibase CLI selection with rejected options."
+    },
+    {
+      "n": 4,
+      "key": "conceptual",
+      "category": "DESIGN",
+      "status": "DONE",
+      "artifacts": [
+        "conceptual_erd.json",
+        "conceptual_erd.puml",
+        "drawdb/dk_bond_tracker_drawdb.json",
+        "drawdb/README.md"
+      ],
+      "what": "Conceptual ERD (8 entities) + DrawDB import canvas (visual layer).",
+      "tool": "DrawDB (drawdb.app import)"
+    },
+    {
+      "n": 5,
+      "key": "logical",
+      "category": "DESIGN",
+      "status": "DONE",
+      "artifacts": [
+        "logical_schema.json"
+      ],
+      "what": "8 tables / 73 columns, 3NF, keys/FKs/checks, data dictionary, design_traceability."
+    },
+    {
+      "n": 6,
+      "key": "physical",
+      "category": "DESIGN",
+      "status": "DONE",
+      "artifacts": [
+        "physical_design.json",
+        "schema.sql",
+        "migrations/0001_init.sql"
+      ],
+      "what": "SQLite types, 10 indexes, pragmas, DEC-Q1/Q2 CHECKs, raw SQL DDL (structure SSOT).",
       "counts": {
-        "access_patterns": 57,
-        "business_rules_active": 25,
         "tables": 8,
         "columns": 73,
         "indexes": 10
       }
     },
     {
-      "step": 1,
-      "name": "DrawDB visual design",
+      "n": 7,
+      "key": "liquibase_scripts",
       "category": "DESIGN",
       "status": "DONE",
-      "tool": "DrawDB (drawdb.app — browser; import JSON or SQL)",
       "artifacts": [
-        "docs/database_design/drawdb/dk_bond_tracker_drawdb.json",
-        "docs/database_design/drawdb/README.md"
+        "liquibase/db.changelog-master.yaml",
+        "liquibase/0001_init.yaml",
+        "liquibase/0001_init_structured_ref.yaml",
+        "liquibase/README.md"
       ],
-      "import_hint": "Open drawdb.app → Import diagram → select dk_bond_tracker_drawdb.json (or paste schema.sql via Import SQL)."
+      "what": "Liquibase master + 0001_init (sqlFile→schema.sql + user_version=1) + structured review aid. Scripts written; NOT applied.",
+      "tool": "Liquibase 5.0.4 (/usr/bin/liquibase)"
     },
     {
-      "step": 2,
-      "name": "Liquibase changelog",
-      "category": "DESIGN",
-      "status": "DONE",
-      "tool": "Liquibase CLI (installed /usr/bin/liquibase)",
-      "artifacts": [
-        "docs/database_design/liquibase/db.changelog-master.yaml",
-        "docs/database_design/liquibase/0001_init.yaml",
-        "docs/database_design/liquibase/README.md"
-      ],
-      "ssot_note": "schema.sql remains structural SSOT; Liquibase YAML is the migration vehicle for step 3."
-    },
-    {
-      "step": 3,
-      "name": "Apply changelog to database",
+      "n": 8,
+      "key": "apply",
       "category": "IMPLEMENTATION",
       "status": "NOT_STARTED",
-      "command": "liquibase update (after this pack is verified)",
-      "blocked_until": "developer verifies steps 0-2"
+      "artifacts": [],
+      "what": "Run liquibase update against a real SQLite file (design-check DB, then app DB).",
+      "blocked_until": "developer verifies steps 1-7",
+      "command_hint": "liquibase --changeLogFile=liquibase/db.changelog-master.yaml update (see liquibase/README.md)"
     },
     {
-      "step": 4,
-      "name": "Validate live database",
+      "n": 9,
+      "key": "verify",
       "category": "IMPLEMENTATION",
-      "status": "NOT_STARTED",
-      "command": "liquibase status + sqlite integrity + AGY"
+      "status": "PARTIAL_DESIGN_ONLY",
+      "artifacts": [
+        "validation_report.json",
+        "sign_off.json"
+      ],
+      "what": "Design-time checks (sqlite on schema.sql, AGY) DONE. Live verify after apply: liquibase status + integrity + AGY.",
+      "design_checks": "validation_report.json (sqlite proofs) + AGY B1-B5/DBD-012/012V COVERS",
+      "live_checks": "NOT_STARTED — after step 8"
     }
   ],
-  "decisions_applied": [
+  "decisions": [
     "DEC-Q1 money >= 0",
     "DEC-Q2 ISIN uppercase normalize"
   ],
@@ -96,5 +145,15 @@
     "NFR-P4",
     "IF-P1"
   ],
-  "next": "developer verify steps 0-2 -> then step 3 liquibase update"
+  "agy": [
+    "DBD-B1..B5 COVERS (batch audits)",
+    "DBD-STD industrial GAPS -> F-STD-01/02/03 addressed",
+    "DBD-012 COVERS + DBD-012V COVERS (steps pack)"
+  ],
+  "counts": {
+    "design_steps_done": 7,
+    "implementation_steps_not_started": 1,
+    "verify_partial": 1
+  },
+  "next": "developer verify steps 1-7 -> step 8 apply -> step 9 live verify"
 }

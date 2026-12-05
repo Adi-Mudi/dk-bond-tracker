@@ -1,0 +1,58 @@
+{
+  "id": "DBD-SELECT",
+  "kind": "database_design",
+  "title": "Database Design — Step 3 Select (DBMS + design/migration tools)",
+  "version": "1.0.0",
+  "status": "confirmed",
+  "date": "2026-12-05",
+  "project": "dk-bond-tracker",
+  "sequence_position": 3,
+  "sequence": "overview -> inputs -> select -> conceptual (DrawDB) -> logical -> physical -> Liquibase scripts -> apply -> verify",
+  "decisions": [
+    {
+      "item": "DBMS",
+      "choice": "SQLite",
+      "why": "local-first single-file mobile app; NFR-CAP-002 single-writer+WAL; existing data/bonds.db",
+      "source": "contracts + NFR + legacy"
+    },
+    {
+      "item": "Conceptual tool",
+      "choice": "DrawDB",
+      "why": "visual ER import/export; free; matches developer sequence",
+      "source": "developer sequence"
+    },
+    {
+      "item": "Logical/physical authoring",
+      "choice": "Born-JSON + schema.sql (text SSOT)",
+      "why": "Rule 17 born-JSON; AGY-auditable; DrawDB imports from schema.sql",
+      "source": "project rules"
+    },
+    {
+      "item": "Migration tool",
+      "choice": "Liquibase CLI 5.0.4",
+      "why": "installed at /usr/bin/liquibase; versioned changesets; rollback blocks",
+      "source": "developer sequence + machine"
+    },
+    {
+      "item": "Apply target",
+      "choice": "jdbc:sqlite (design check DB first, then app DB)",
+      "why": "step 8 apply is implementation — after step 7 scripts verified",
+      "source": "sequence"
+    }
+  ],
+  "rejected": [
+    {
+      "item": "PostgreSQL/MySQL",
+      "why": "not local-first mobile"
+    },
+    {
+      "item": "Flyway",
+      "why": "developer chose Liquibase"
+    },
+    {
+      "item": "Hand-edited DrawDB as SSOT",
+      "why": "schema.sql + logical_schema remain SSOT; DrawDB is visual layer"
+    }
+  ],
+  "next": "docs/database_design/conceptual_erd.json + drawdb/"
+}

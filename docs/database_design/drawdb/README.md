@@ -1,4 +1,4 @@
-# DrawDB design (Step 1 — DESIGN)
+# DrawDB design (official sequence step 4 conceptual — DESIGN)
 
 ## Open
 1. Go to https://drawdb.app
