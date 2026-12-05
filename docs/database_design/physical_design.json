@@ -256,7 +256,22 @@
     "initial_version": 1,
     "files": [
       "0001_init.sql"
-    ]
+    ],
+    "existing_install_data_safety": {
+      "rule": "Upgrade MUST preserve rows for already-installed users. New structure is additive (expand-contract). Never DROP user tables/data on upgrade.",
+      "order": [
+        "1. Backup existing bonds.db before any breaking change",
+        "2. Expand: ADD columns/indexes via versioned migration (IF NOT EXISTS / ALTER ADD)",
+        "3. Backfill defaults for new columns",
+        "4. Contract only after dual-read safe and developer-approved — never in same step as expand",
+        "5. Bump PRAGMA user_version only after success",
+        "6. Fail loud on unknown user_version (no silent drift)"
+      ],
+      "old_code": "legacy/src is reference only for data paths; target structure = new schema + versioned migrations, not a rewrite that wipes DB",
+      "current_state": "0001_init = fresh empty DB; runtime db.py _ensure ALTER ADD for existing installs; Liquibase empty-DB test PASS; production upgrade wave after backend design",
+      "owner": "Developer decision 2026-12-05",
+      "date": "2026-12-05"
+    }
   },
   "volume_design": {
     "bounds": "500 bonds / 10k ledger / 1k alerts / 5k master (NFR-CAP-001 DRAFT)",
@@ -362,6 +377,11 @@
       "id": "F-SCHLOCK-02",
       "date": "2026-12-05",
       "action": "Recorded GROWTH-001 partition/archive triggers (size or age) for append tables"
+    },
+    {
+      "id": "Q1-DATA-SAFE-MIGRATE",
+      "date": "2026-12-05",
+      "action": "Recorded existing-install data-safety migration rule (no wipe; expand-contract; backup first)"
     }
   ]
 }
