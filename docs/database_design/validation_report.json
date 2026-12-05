@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v1.8",
+  "version": "v1.9",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -159,26 +159,26 @@
     {
       "file": "logical_schema.json",
       "exists": true,
-      "bytes": 76818,
-      "sha256_16": "bf7e8ffbca3d1e1c"
+      "bytes": 77179,
+      "sha256_16": "71c340b043dd13bd"
     },
     {
       "file": "physical_design.json",
       "exists": true,
-      "bytes": 12175,
-      "sha256_16": "bc7621f64c9ab4fa"
+      "bytes": 16531,
+      "sha256_16": "cd1829867d8ccc36"
     },
     {
       "file": "schema.sql",
       "exists": true,
-      "bytes": 7378,
-      "sha256_16": "7fe11d21662c8484"
+      "bytes": 7562,
+      "sha256_16": "2dea29850e472e92"
     },
     {
       "file": "migrations/0001_init.sql",
       "exists": true,
-      "bytes": 7659,
-      "sha256_16": "18d594f178140de4"
+      "bytes": 7731,
+      "sha256_16": "2931bde90ac8d428"
     },
     {
       "file": "sign_off.json",
@@ -195,8 +195,8 @@
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
       "exists": true,
-      "bytes": 33757,
-      "sha256_16": "3f778efa4f1aaef4"
+      "bytes": 36666,
+      "sha256_16": "48b2bbb7c7b974f2"
     },
     {
       "file": "liquibase/db.changelog-master.yaml",
@@ -225,8 +225,8 @@
     {
       "file": "drawdb/mcp_export_backup.json",
       "exists": true,
-      "bytes": 33757,
-      "sha256_16": "3f778efa4f1aaef4"
+      "bytes": 36666,
+      "sha256_16": "48b2bbb7c7b974f2"
     },
     {
       "file": "drawdb/mcp_export_sql.txt",
@@ -237,8 +237,8 @@
     {
       "file": "drawdb/mcp_export_live.json",
       "exists": true,
-      "bytes": 33757,
-      "sha256_16": "3f778efa4f1aaef4"
+      "bytes": 36666,
+      "sha256_16": "48b2bbb7c7b974f2"
     },
     {
       "file": "drawdb/mcp_export_dbml.txt",
@@ -255,14 +255,14 @@
     {
       "file": "drawdb/mcp_diagram_pure.json",
       "exists": true,
-      "bytes": 33757,
-      "sha256_16": "3f778efa4f1aaef4"
+      "bytes": 36666,
+      "sha256_16": "48b2bbb7c7b974f2"
     },
     {
       "file": "drawdb/drawdb_app_import.json",
       "exists": true,
-      "bytes": 33757,
-      "sha256_16": "3f778efa4f1aaef4"
+      "bytes": 36666,
+      "sha256_16": "48b2bbb7c7b974f2"
     },
     {
       "file": "backup_restore_test.json",
@@ -305,6 +305,12 @@
       "exists": true,
       "bytes": 7280,
       "sha256_16": "30c07f654527e7b8"
+    },
+    {
+      "file": "migrations/README.md",
+      "exists": true,
+      "bytes": 2318,
+      "sha256_16": "e05035d2ef8db4f4"
     }
   ],
   "agy_batches": [
@@ -612,6 +618,26 @@
         "F-LDM-11"
       ],
       "note": "logical_schema v2.0.0; indexes out of Logical; abstract types; owners; R-01..R-04; timestamps expand; select 5.2-5.4"
+    },
+    {
+      "batch": "pdm",
+      "tag": "PDM-INDEX-STD",
+      "verdict": "GAPS",
+      "real": 3,
+      "minor": 7,
+      "fixed": [
+        "F-PDM-01",
+        "F-PDM-02",
+        "F-PDM-03",
+        "F-PDM-04",
+        "F-PDM-05",
+        "F-PDM-06",
+        "F-PDM-07",
+        "F-PDM-08",
+        "F-PDM-09",
+        "F-PDM-10"
+      ],
+      "note": "NOT NULL PKs; 93-col sync MCP+physical+logical; migration_policy moved; EXPLAIN+drop idx_ledger_bond; concurrency CAS; stamps"
     }
   ],
   "deferred": [
@@ -635,7 +661,8 @@
     "PRESEL fix round 2026-12-05: owners, versions, volume projection, OLTP, dual-path gate documented.",
     "Developer decisions 2026-12-05 recorded; DB design baseline SIGNED; pre-Select GREEN.",
     "CDM-ERD-STD fix 2026-12-05: conceptual_erd v2.0.0 pure CDM; conceptual_drawdb_export.json; physical MCP restored.",
-    "LDM-KEYS-STD fix 2026-12-05: logical cleaned of engine index/types-as-SSOT; timestamps added to schema+migration; R-04 documented."
+    "LDM-KEYS-STD fix 2026-12-05: logical cleaned of engine index/types-as-SSOT; timestamps added to schema+migration; R-04 documented.",
+    "PDM-INDEX-STD fix 2026-12-05: physical v2.0.0; DrawDB 93 fields MCP-synced; migrations README holds process+EXPLAIN."
   ],
   "next": "backend/API design next; step 8 prod liquibase after scheduled gate",
   "confirmed_decisions": [

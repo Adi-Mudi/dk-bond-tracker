@@ -2,15 +2,17 @@
   "id": "DBD-PHYSICAL-DESIGN",
   "kind": "database_design",
   "title": "Database Design — Step 4 Physical Design (SQLite)",
-  "version": "1.0.0",
-  "status": "ready-for-developer-review",
-  "date": "2026-12-04",
+  "version": "2.0.0",
+  "status": "ready-for-migrations-gate",
+  "date": "2026-12-05",
   "project": "dk-bond-tracker",
   "standard_basis": [
     "DBLC Step 4 physical design: indexes, constraints, storage for SQLite",
     "SQLite PRAGMAs: foreign_keys, WAL, busy_timeout, user_version",
     "NFR-CAP-001/002/003 volume + WAL + scroll",
-    "layer_contract schema_version_policy"
+    "layer_contract schema_version_policy",
+    "PDM-INDEX-STD checklist (developer 2026-12-05) groups 1-5",
+    "Logical v2.0.0 abstract types → SQLite concrete types"
   ],
   "engine": {
     "dbms": "SQLite",
@@ -36,7 +38,9 @@
       "columns": [
         "status"
       ],
-      "drives": "goals list status filter (archive view); soft beyond AP — F-B3-02 accepted"
+      "drives": "goals list status filter (archive view); soft beyond AP — F-B3-02 accepted",
+      "query_evidence": "GL-36 archive view filter status; small table (<200 rows) — soft beyond AP accepted F-B3-02",
+      "serves": "goals list status filter (archive view); soft beyond AP — F-B3-02 accepted"
     },
     {
       "table": "bonds",
@@ -45,7 +49,9 @@
         "watch_state",
         "status"
       ],
-      "drives": "AP list bonds, AP-Q02, AP-Q09"
+      "drives": "AP list bonds, AP-Q02, AP-Q09",
+      "query_evidence": "AP list bonds / AP-Q02 / AP-Q09",
+      "serves": "AP list bonds, AP-Q02, AP-Q09"
     },
     {
       "table": "bonds",
@@ -53,7 +59,9 @@
       "columns": [
         "goal_id"
       ],
-      "drives": "goal grouping"
+      "drives": "goal grouping",
+      "query_evidence": "R-03 Goal funds Bond grouping (join path)",
+      "serves": "goal grouping"
     },
     {
       "table": "bonds",
@@ -61,15 +69,9 @@
       "columns": [
         "created_at"
       ],
-      "drives": "list sort"
-    },
-    {
-      "table": "payment_ledger",
-      "name": "idx_ledger_bond",
-      "columns": [
-        "bond_id"
-      ],
-      "drives": "AP-Q05/Q06 payments by bond"
+      "drives": "list sort",
+      "query_evidence": "list sort created_at",
+      "serves": "list sort"
     },
     {
       "table": "payment_ledger",
@@ -77,7 +79,9 @@
       "columns": [
         "month"
       ],
-      "drives": "AP-Q03 grid, AP-Q04 history"
+      "drives": "AP-Q03 grid, AP-Q04 history",
+      "query_evidence": "EXPLAIN: SEARCH payment_ledger USING INDEX idx_ledger_month (month>? AND month<?)",
+      "serves": "AP-Q03 grid, AP-Q04 history"
     },
     {
       "table": "payment_ledger",
@@ -86,7 +90,9 @@
         "paid",
         "month"
       ],
-      "drives": "AP-Q01 totals"
+      "drives": "AP-Q01 totals",
+      "query_evidence": "EXPLAIN: SEARCH payment_ledger USING COVERING INDEX idx_ledger_paid_month (paid=? AND month>? AND month<?)",
+      "serves": "AP-Q01 totals"
     },
     {
       "table": "notifications",
@@ -95,7 +101,9 @@
         "severity",
         "created_at"
       ],
-      "drives": "AP-Q10 / AP-23 feed order"
+      "drives": "AP-Q10 / AP-23 feed order",
+      "query_evidence": "AP-Q10 severity feed; EXPLAIN shows TEMP B-TREE for custom severity order — accepted (severity sort is app-defined, not pure created_at)",
+      "serves": "AP-Q10 / AP-23 feed order"
     },
     {
       "table": "notifications",
@@ -104,7 +112,9 @@
         "read",
         "created_at"
       ],
-      "drives": "badge + unread"
+      "drives": "badge + unread",
+      "query_evidence": "AP-23 unread badge",
+      "serves": "badge + unread"
     },
     {
       "table": "feedback_outbox",
@@ -113,7 +123,9 @@
         "status",
         "created_at"
       ],
-      "drives": "AP-42 retry scan"
+      "drives": "AP-42 retry scan",
+      "query_evidence": "AP-42 retry pending scan by status+created_at",
+      "serves": "AP-42 retry scan"
     },
     {
       "table": "bonds",
@@ -124,7 +136,9 @@
       "unique": true,
       "partial": true,
       "where": "watch_state = 'holding'",
-      "drives": "holding ISIN uniqueness F-02"
+      "drives": "holding ISIN uniqueness F-02",
+      "query_evidence": "partial unique holding ISIN FR-01",
+      "serves": "holding ISIN uniqueness F-02"
     },
     {
       "table": "bonds",
@@ -136,10 +150,12 @@
       "unique": true,
       "partial": true,
       "where": "watch_state = 'watching'",
-      "drives": "watch multi-broker uniqueness WL-D6 F-02"
+      "drives": "watch multi-broker uniqueness WL-D6 F-02",
+      "query_evidence": "partial unique watching per broker WL-D6 FR-01",
+      "serves": "watch multi-broker uniqueness WL-D6 F-02"
     }
   ],
-  "index_count": 12,
+  "index_count": 11,
   "constraint_summary": {
     "pk_tables": 8,
     "unique_natural": {
@@ -154,7 +170,7 @@
         "from": "payment_ledger.bond_id",
         "to": "bonds.id",
         "on_delete": "CASCADE",
-        "status": "provisional BR-P01"
+        "status": "CONFIRMED 2026-12-05 BR-P01"
       },
       {
         "from": "bonds.goal_id",
@@ -243,36 +259,6 @@
     },
     "check_columns_note": "isin enforced on both bonds and bond_master (F-STD2-01)"
   },
-  "migration_policy": {
-    "home": "docs/database_design/migrations/",
-    "naming": "NNNN_name.sql sequential",
-    "rules": [
-      "ordered",
-      "idempotent (IF NOT EXISTS)",
-      "one transaction per file",
-      "bump user_version only after success",
-      "backup before destructive; expand-contract for breaking"
-    ],
-    "initial_version": 1,
-    "files": [
-      "0001_init.sql"
-    ],
-    "existing_install_data_safety": {
-      "rule": "Upgrade MUST preserve rows for already-installed users. New structure is additive (expand-contract). Never DROP user tables/data on upgrade.",
-      "order": [
-        "1. Backup existing bonds.db before any breaking change",
-        "2. Expand: ADD columns/indexes via versioned migration (IF NOT EXISTS / ALTER ADD)",
-        "3. Backfill defaults for new columns",
-        "4. Contract only after dual-read safe and developer-approved — never in same step as expand",
-        "5. Bump PRAGMA user_version only after success",
-        "6. Fail loud on unknown user_version (no silent drift)"
-      ],
-      "old_code": "legacy/src is reference only for data paths; target structure = new schema + versioned migrations, not a rewrite that wipes DB",
-      "current_state": "0001_init = fresh empty DB; runtime db.py _ensure ALTER ADD for existing installs; Liquibase empty-DB test PASS; production upgrade wave after backend design",
-      "owner": "Developer decision 2026-12-05",
-      "date": "2026-12-05"
-    }
-  },
   "volume_design": {
     "bounds": "500 bonds / 10k ledger / 1k alerts / 5k master (NFR-CAP-001 DRAFT)",
     "latency": "warm p95<=2.0s; max-volume p95<=3.0s; scroll p99 stall<=100ms",
@@ -313,6 +299,54 @@
       ],
       "size_trigger_default": "file_size_mb > 64 for data/bonds.db triggers pre-archive review before further bulk import",
       "source": "SCHLOCK-STD LOCK.4 + NFR-CAP-001 bounds; WL-X7 watchlist 3-day purge is app-level not DB partition"
+    },
+    "size_classes": {
+      "financial_goals": {
+        "class": "small",
+        "est_rows": "<=200",
+        "est_mb": "<0.5"
+      },
+      "bonds": {
+        "class": "small",
+        "est_rows": "<=500",
+        "est_mb": "<2"
+      },
+      "payment_ledger": {
+        "class": "large",
+        "est_rows": "<=10000",
+        "est_mb": "<8",
+        "index_overhead": "~20% rows"
+      },
+      "bond_master": {
+        "class": "medium",
+        "est_rows": "<=5000",
+        "est_mb": "<4"
+      },
+      "notifications": {
+        "class": "medium",
+        "est_rows": "<=1000",
+        "est_mb": "<1"
+      },
+      "alert_prefs": {
+        "class": "small",
+        "est_rows": "<=50",
+        "est_mb": "<0.1"
+      },
+      "feedback_outbox": {
+        "class": "small",
+        "est_rows": "<=1000",
+        "est_mb": "<1"
+      },
+      "app_meta": {
+        "class": "small",
+        "est_rows": "<=20",
+        "est_mb": "<0.1"
+      },
+      "total_db_max_volume": {
+        "est_mb": "~16-20 at NFR-CAP-001 ceilings",
+        "file_guard": "file_size_mb > 64 pre-archive review (GROWTH-001)"
+      },
+      "write_amplification": "bonds 5 explicit indexes; payment_ledger UNIQUE+2 month indexes — acceptable at 26-write OLTP load; watchlist auto-delete and ledger edits are the hot write paths"
     }
   },
   "legacy_delta": {
@@ -332,7 +366,7 @@
       "feedback_outbox: NEW (legacy used ad-hoc outbox in feedback view)",
       "app_meta: NEW (clear watermark, update dismissed, last sync stamp)",
       "bonds.goal_id FK RESTRICT explicit",
-      "payment_ledger FK ON DELETE CASCADE explicit (provisional)"
+      "payment_ledger FK ON DELETE CASCADE explicit (CONFIRMED 2026-12-05)"
     ],
     "drops": [
       "bonds.tlp_amount, bonds.watch_investment, bonds.payment_type, bonds.qty — not in bond.json wire (verify before physical drop)",
@@ -341,7 +375,11 @@
     "not_inherited": [
       "views writing SQL directly (INT-P2)",
       "startup get_conn paths (INT-P3)"
-    ]
+    ],
+    "qty_status": "PRESENT in schema.sql (qty REAL) — F-02 restored; not dropped",
+    "qty": "PRESENT (qty REAL) — not dropped",
+    "timestamp_columns": "created_at/updated_at added on mutable tables (F-LDM/PDM 2026-12-05)",
+    "broker_ref_interest_payout_minor": "PRESENT on bonds"
   },
   "open_questions_inherited": [
     "Q-DELETE",
@@ -382,6 +420,70 @@
       "id": "Q1-DATA-SAFE-MIGRATE",
       "date": "2026-12-05",
       "action": "Recorded existing-install data-safety migration rule (no wipe; expand-contract; backup first)"
+    },
+    {
+      "id": "PDM-INDEX-STD",
+      "date": "2026-12-05",
+      "action": "F-PDM-01..10: NOT NULL PKs; sync 93-col; stamps; confirmed cascade; migration_policy extracted; EXPLAIN + drop idx_ledger_bond; concurrency CAS; size classes; precision notes"
     }
-  ]
+  ],
+  "owner": "PM",
+  "reviewer": "AGY PDM-INDEX-STD 2026-12-05",
+  "approver": "Developer (user rulings 2026-12-05)",
+  "approved_at": "2026-12-05",
+  "indexes_removed": [
+    {
+      "name": "idx_ledger_bond",
+      "reason": "Redundant leftmost prefix of UNIQUE(bond_id, month); EXPLAIN uses sqlite_autoindex_payment_ledger_1 [F-PDM-06]",
+      "date": "2026-12-05"
+    }
+  ],
+  "query_plan_evidence": {
+    "date": "2026-12-05",
+    "method": "EXPLAIN QUERY PLAN on schema.sql :memory: after seed",
+    "plans": {
+      "payments_by_bond": [
+        "SEARCH payment_ledger USING INDEX sqlite_autoindex_payment_ledger_1 (bond_id=?)"
+      ],
+      "ledger_paid_month": [
+        "SEARCH payment_ledger USING INDEX idx_ledger_paid_month (paid=? AND month>? AND month<?)"
+      ],
+      "alerts_watermark": [
+        "SCAN notifications",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "alerts_severity": [
+        "SEARCH notifications USING INDEX idx_alerts_sev_created (severity=?)"
+      ],
+      "goals_status": [
+        "SEARCH financial_goals USING INDEX idx_goals_status (status=?)"
+      ],
+      "bonds_watch": [
+        "SEARCH bonds USING INDEX idx_bonds_watch_status (watch_state=?)"
+      ]
+    },
+    "note": "Full narrative in migrations/README.md (F-PDM-05 boundary: process there, evidence referenced here)"
+  },
+  "concurrency_policy": {
+    "engine": "SQLite WAL single-writer (NFR-CAP-002)",
+    "optimistic_lock": {
+      "decision": "Use updated_at CAS on updatable business rows (bonds, financial_goals, payment_ledger) at service layer",
+      "mechanism": "UPDATE ... WHERE id=? AND updated_at=? — reject on 0 rows as stale",
+      "rejected_pessimistic": "SELECT FOR UPDATE not applicable in SQLite; busy_timeout=5000 covers writer contention",
+      "rationale": "WAL avoids file corruption but not lost updates between UI form and background sync"
+    },
+    "pragmas": {
+      "foreign_keys": "ON",
+      "journal_mode": "WAL",
+      "busy_timeout": 5000,
+      "synchronous": "NORMAL"
+    }
+  },
+  "type_precision": {
+    "coupon_percent": "REAL 0..100, 2 decimal places display (rate not money)",
+    "expected_yield_percent": "REAL 0..100, 2 decimal places display",
+    "qty": "REAL > 0, up to 4 decimal places (instrument units)",
+    "money": "INTEGER *_minor paise — never REAL (DEC-Q1)"
+  },
+  "boundary_note": "Migration process (tool, expand-contract, Liquibase) lives in migrations/ + liquibase/ (step 7). This file = types, constraints, indexes, scale only."
 }

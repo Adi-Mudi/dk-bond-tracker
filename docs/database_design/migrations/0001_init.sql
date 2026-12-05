@@ -1,6 +1,5 @@
--- 0001_init: create full v1 schema
--- Idempotent CREATE IF NOT EXISTS. DEC-Q1/DEC-Q2 CHECKs included. Bump user_version after success.
--- LDM fix 2026-12-05: timestamps expand (created_at/updated_at); F-LDM batch.
+-- 0001_init: create full schema (post F-PDM fix)
+-- Idempotent. Bump user_version only after success.
 PRAGMA foreign_keys = ON;
 BEGIN;
 -- DK Bond Tracker physical schema v1 (DBD-PHYSICAL-DESIGN)
@@ -14,7 +13,7 @@ CREATE TABLE IF NOT EXISTS financial_goals (
   name TEXT NOT NULL,
   monthly_amount_minor INTEGER NOT NULL CHECK (monthly_amount_minor >= 0),
   start_date TEXT NOT NULL,
-  end_date TEXT NOT NULL,
+  end_date TEXT NOT NULL CHECK (end_date >= start_date),
   total_months INTEGER NOT NULL CHECK (total_months > 0),
   target_amount_minor INTEGER NOT NULL CHECK (target_amount_minor >= 0),
   saved_amount_minor INTEGER DEFAULT 0 CHECK (saved_amount_minor >= 0),
@@ -32,12 +31,12 @@ CREATE TABLE IF NOT EXISTS bonds (
   company TEXT NOT NULL,
   name TEXT NOT NULL,
   watch_state TEXT NOT NULL DEFAULT 'holding' CHECK (watch_state IN ('holding','watching')),
-  status TEXT NOT NULL DEFAULT 'On-going' CHECK (status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')),
+  status TEXT NOT NULL DEFAULT 'On-going' CHECK (status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')),
   credit_day INTEGER NOT NULL CHECK (credit_day BETWEEN 1 AND 31),
   listing_status TEXT NOT NULL DEFAULT 'unknown' CHECK (listing_status IN ('listed','unlisted','unknown')),
   amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
   goal_id INTEGER,
-  created_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT,
   start_date TEXT,
   end_date TEXT,
@@ -58,7 +57,7 @@ CREATE TABLE IF NOT EXISTS bonds (
   interest_payout_minor INTEGER CHECK (interest_payout_minor IS NULL OR interest_payout_minor >= 0),
   purchase_date TEXT,
   source_note TEXT,
-  FOREIGN KEY (goal_id) REFERENCES financial_goals(id) ON DELETE RESTRICT
+  FOREIGN KEY (goal_id) REFERENCES financial_goals(id) ON DELETE RESTRICT ON UPDATE NO ACTION
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
@@ -84,18 +83,18 @@ CREATE TABLE IF NOT EXISTS payment_ledger (
   remarks_chip TEXT CHECK (remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')),
   note TEXT,
   exit_remark TEXT,
-  FOREIGN KEY (bond_id) REFERENCES bonds(id) ON DELETE CASCADE,
+  FOREIGN KEY (bond_id) REFERENCES bonds(id) ON DELETE CASCADE ON UPDATE NO ACTION,
   UNIQUE (bond_id, month),
   CHECK (interest_minor IS NULL OR principal_minor IS NULL OR (interest_minor + principal_minor) <= amount_minor),
   CHECK (payment_type IS NOT 'early_exit' OR exit_remark IS NOT NULL)
 );
 
-CREATE INDEX IF NOT EXISTS idx_ledger_bond ON payment_ledger (bond_id);
+-- idx_ledger_bond REMOVED: redundant leftmost prefix of UNIQUE(bond_id, month) [F-PDM-06]
 CREATE INDEX IF NOT EXISTS idx_ledger_month ON payment_ledger (month);
 CREATE INDEX IF NOT EXISTS idx_ledger_paid_month ON payment_ledger (paid, month);
 
 CREATE TABLE IF NOT EXISTS bond_master (
-  isin TEXT PRIMARY KEY CHECK (length(isin)=12 AND isin = upper(isin)),
+  isin TEXT NOT NULL PRIMARY KEY CHECK (length(isin)=12 AND isin = upper(isin)),
   company TEXT,
   coupon_percent REAL CHECK (coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)),
   payout_cycle TEXT CHECK (payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')),
@@ -113,7 +112,7 @@ CREATE TABLE IF NOT EXISTS bond_master (
 
 CREATE TABLE IF NOT EXISTS notifications (
   id INTEGER PRIMARY KEY,
-  created_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   severity TEXT NOT NULL CHECK (severity IN ('Danger','Mismatch','Reminder')),
   message TEXT NOT NULL,
   read INTEGER NOT NULL DEFAULT 0 CHECK (read IN (0,1)),
@@ -145,7 +144,7 @@ CREATE TABLE IF NOT EXISTS feedback_outbox (
 CREATE INDEX IF NOT EXISTS idx_outbox_status_created ON feedback_outbox (status, created_at);
 
 CREATE TABLE IF NOT EXISTS app_meta (
-  key TEXT PRIMARY KEY,
+  key TEXT NOT NULL PRIMARY KEY,
   value TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
