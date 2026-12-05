@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v1.9",
+  "version": "v2.0.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -177,20 +177,20 @@
     {
       "file": "migrations/0001_init.sql",
       "exists": true,
-      "bytes": 7731,
-      "sha256_16": "2931bde90ac8d428"
+      "bytes": 7903,
+      "sha256_16": "69ec5e13195aee0b"
     },
     {
       "file": "sign_off.json",
       "exists": true,
-      "bytes": 3302,
-      "sha256_16": "8c056415a27d93fd"
+      "bytes": 3702,
+      "sha256_16": "07f1bff407148e22"
     },
     {
       "file": "design_overview.json",
       "exists": true,
       "bytes": 5783,
-      "sha256_16": "e50b7a6a6678e248"
+      "sha256_16": "c11ecbfa7451a41c"
     },
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
@@ -207,8 +207,8 @@
     {
       "file": "liquibase/0001_init.yaml",
       "exists": true,
-      "bytes": 1255,
-      "sha256_16": "3761a084b271374d"
+      "bytes": 1207,
+      "sha256_16": "77732a926a25f4f0"
     },
     {
       "file": "select.json",
@@ -279,8 +279,8 @@
     {
       "file": "liquibase/empty_db_apply_test.json",
       "exists": true,
-      "bytes": 1304,
-      "sha256_16": "a980849f7823297b"
+      "bytes": 1077,
+      "sha256_16": "ec25ecc6abe8dbc2"
     },
     {
       "file": "../dk_bond_tracker_nfr_v1.json",
@@ -309,8 +309,26 @@
     {
       "file": "migrations/README.md",
       "exists": true,
-      "bytes": 2318,
-      "sha256_16": "e05035d2ef8db4f4"
+      "bytes": 5370,
+      "sha256_16": "33d43503fcb1b993"
+    },
+    {
+      "file": "liquibase/liquibase.properties",
+      "exists": true,
+      "bytes": 397,
+      "sha256_16": "05e533befd21dd77"
+    },
+    {
+      "file": "liquibase/README.md",
+      "exists": true,
+      "bytes": 1701,
+      "sha256_16": "49ab8920ed8a95ec"
+    },
+    {
+      "file": ".github/workflows/db-migrate.yml",
+      "exists": true,
+      "bytes": 2862,
+      "sha256_16": "2479bf6e2c6b77fa"
     }
   ],
   "agy_batches": [
@@ -638,6 +656,24 @@
         "F-PDM-10"
       ],
       "note": "NOT NULL PKs; 93-col sync MCP+physical+logical; migration_policy moved; EXPLAIN+drop idx_ledger_bond; concurrency CAS; stamps"
+    },
+    {
+      "batch": "mig",
+      "tag": "MIG-SOT-STD",
+      "verdict": "GAPS",
+      "real": 5,
+      "minor": 3,
+      "fixed": [
+        "F-MIG-01",
+        "F-MIG-02",
+        "F-MIG-03",
+        "F-MIG-04",
+        "F-MIG-05",
+        "F-MIG-06",
+        "F-MIG-07",
+        "F-MIG-08"
+      ],
+      "note": "Frozen 0001 path; liquibase.properties+jar; baseline bridge doc; CI db-migrate.yml; empty-DB retest 93col/11idx PASS; README boundary+policy 1.1.0"
     }
   ],
   "deferred": [
@@ -662,7 +698,8 @@
     "Developer decisions 2026-12-05 recorded; DB design baseline SIGNED; pre-Select GREEN.",
     "CDM-ERD-STD fix 2026-12-05: conceptual_erd v2.0.0 pure CDM; conceptual_drawdb_export.json; physical MCP restored.",
     "LDM-KEYS-STD fix 2026-12-05: logical cleaned of engine index/types-as-SSOT; timestamps added to schema+migration; R-04 documented.",
-    "PDM-INDEX-STD fix 2026-12-05: physical v2.0.0; DrawDB 93 fields MCP-synced; migrations README holds process+EXPLAIN."
+    "PDM-INDEX-STD fix 2026-12-05: physical v2.0.0; DrawDB 93 fields MCP-synced; migrations README holds process+EXPLAIN.",
+    "MIG-SOT-STD fix 2026-12-05: single Liquibase path to frozen 0001_init.sql; CI; baseline bridge; empty-DB retest PASS."
   ],
   "next": "backend/API design next; step 8 prod liquibase after scheduled gate",
   "confirmed_decisions": [

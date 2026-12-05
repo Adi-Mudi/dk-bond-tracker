@@ -1,14 +1,14 @@
-# 0001_init — full v1 schema (DESIGN artifact for Liquibase step 3)
-# CHECK constraints (DEC-Q1 money>=0, DEC-Q2 isin upper, enums) live in schema.sql —
-# sqlFile preserves them 1:1. Structured createTable alone would drop SQLite CHECKs.
+# 0001_init — IMMUTABLE changeset (F-MIG-02)
+# sqlFile → migrations/0001_init.sql (frozen snapshot). NEVER edit after apply.
+# schema.sql is design SSOT for authoring; copy deltas into 0002_*.sql for new changes.
 databaseChangeLog:
   - changeSet:
       id: "0001_init_sqlfile"
       author: "pm"
-      comment: "Full v1 schema from ../schema.sql (SSOT). Idempotent DDL inside file."
+      comment: "Frozen v1 schema from migrations/0001_init.sql (immutable; F-MIG-01/02)"
       changes:
         - sqlFile:
-            path: ../schema.sql
+            path: ../migrations/0001_init.sql
             relativeToChangelogFile: true
       rollback:
         - sql:
@@ -24,7 +24,7 @@ databaseChangeLog:
   - changeSet:
       id: "0001_set_user_version"
       author: "pm"
-      comment: "PRAGMA user_version = 1 (layer_contract schema_version_policy)"
+      comment: "PRAGMA user_version = 1"
       changes:
         - sql:
             sql: "PRAGMA user_version = 1;"

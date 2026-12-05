@@ -1,0 +1,68 @@
+name: db-migrate
+
+on:
+  push:
+    paths:
+      - 'docs/database_design/migrations/**'
+      - 'docs/database_design/liquibase/**'
+      - 'docs/database_design/schema.sql'
+      - '.github/workflows/db-migrate.yml'
+  pull_request:
+    paths:
+      - 'docs/database_design/migrations/**'
+      - 'docs/database_design/liquibase/**'
+      - 'docs/database_design/schema.sql'
+      - '.github/workflows/db-migrate.yml'
+
+jobs:
+  liquibase-validate-scratch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Liquibase
+        run: |
+          curl -fsSL -o /tmp/liquibase.zip https://github.com/liquibase/liquibase/releases/download/v4.29.2/liquibase-4.29.2.zip
+          unzip -q /tmp/liquibase.zip -d /tmp/liquibase
+          echo /tmp/liquibase/liquibase-4.29.2 >> $GITHUB_PATH
+      - name: Pin sqlite-jdbc
+        run: |
+          mkdir -p docs/database_design/liquibase/lib
+          if [ ! -f docs/database_design/liquibase/lib/sqlite-jdbc-3.47.1.0.jar ]; then
+            curl -fsSL -o docs/database_design/liquibase/lib/sqlite-jdbc-3.47.1.0.jar \
+              https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
+          fi
+      - name: Liquibase validate
+        working-directory: docs/database_design/liquibase
+        run: liquibase --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate
+      - name: Liquibase update on empty scratch DB
+        working-directory: docs/database_design/liquibase
+        run: |
+          rm -f /tmp/ci_bonds.db
+          touch /tmp/ci_bonds.db
+          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+            --changeLogFile=db.changelog-master.yaml \
+            --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
+      - name: Integrity + constraint smoke
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          c = sqlite3.connect('/tmp/ci_bonds.db')
+          assert c.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+          tables = c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
+          assert tables >= 8, tables
+          try:
+              c.execute("INSERT INTO bond_master (isin,company,source,fetched_at) VALUES (NULL,'x','s','t')")
+              raise SystemExit('NULL PK accepted')
+          except sqlite3.IntegrityError:
+              pass
+          try:
+              c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('ine000a00001','A','A','holding',1,1,'2026-01-01')")
+              raise SystemExit('lowercase isin accepted')
+          except sqlite3.IntegrityError:
+              pass
+          print('CI migrate smoke PASS', tables)
+          PY

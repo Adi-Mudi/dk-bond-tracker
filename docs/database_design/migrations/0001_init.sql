@@ -1,12 +1,11 @@
--- 0001_init: create full schema (post F-PDM fix)
--- Idempotent. Bump user_version only after success.
-PRAGMA foreign_keys = ON;
-BEGIN;
+-- 0001_init FROZEN migration (IMMUTABLE once applied — fix = new 0002_*.sql)
+-- DO NOT EDIT after any environment has applied this changeset (Liquibase MD5SUM guard).
+-- Generated as immutable snapshot of schema.sql at 2026-12-05 (F-MIG-01/F-MIG-02).
+-- SSOT for NEW design shape remains ../schema.sql; next schema change = 0002_*.sql + update schema.sql together.
 -- DK Bond Tracker physical schema v1 (DBD-PHYSICAL-DESIGN)
 -- DEC-Q1 money INTEGER >= 0 · DEC-Q2 ISIN stored uppercase · user_version migrations
 -- Provisional: payment_ledger ON DELETE CASCADE (Q-DELETE-LEDGER)
 -- F-01/F-02 audit fix 2026-12-05: payment_ledger PF-E* columns; bonds qty/broker_ref/interest_payout_minor; partial UNIQUE isin (holding global, watching per broker)
-PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS financial_goals (
   id INTEGER PRIMARY KEY,
@@ -148,6 +147,3 @@ CREATE TABLE IF NOT EXISTS app_meta (
   value TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
-
-PRAGMA user_version = 1;
-COMMIT;
