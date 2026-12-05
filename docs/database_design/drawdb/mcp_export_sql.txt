@@ -1,3 +1,4 @@
+/* Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK). */
 CREATE TABLE IF NOT EXISTS "bonds" (
 	"id" INTEGER NOT NULL,
 	-- 12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)
@@ -37,7 +38,17 @@ CREATE TABLE IF NOT EXISTS "bonds" (
 	"broker" TEXT,
 	"purchase_date" TEXT,
 	"source_note" TEXT,
-	PRIMARY KEY("id")
+	-- WL-E1 F-02
+	"broker_ref" TEXT,
+	-- WL-D4/E1 F-02
+	"qty" REAL CHECK(qty IS NULL OR qty > 0),
+	-- F-03 schedule basis
+	"interest_payout_minor" INTEGER CHECK(interest_payout_minor IS NULL OR interest_payout_minor >= 0),
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("goal_id") REFERENCES "financial_goals"("id")
+	ON UPDATE NO ACTION ON DELETE RESTRICT,
+	FOREIGN KEY ("isin") REFERENCES "bond_master"("isin")
+	ON UPDATE NO ACTION ON DELETE RESTRICT
 );
 
 CREATE INDEX IF NOT EXISTS "idx_bonds_watch_status"
@@ -57,7 +68,25 @@ CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	"amount_minor" INTEGER NOT NULL CHECK(amount_minor >= 0),
 	"paid" INTEGER NOT NULL DEFAULT 0 CHECK(paid IN (0,1)),
 	"tds_applied" INTEGER NOT NULL DEFAULT 1 CHECK(tds_applied IN (0,1)),
-	PRIMARY KEY("id")
+	-- PF-E4 F-01
+	"payment_type" TEXT CHECK(payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')),
+	-- F-01
+	"interest_minor" INTEGER CHECK(interest_minor IS NULL OR interest_minor >= 0),
+	-- F-01
+	"principal_minor" INTEGER CHECK(principal_minor IS NULL OR principal_minor >= 0),
+	-- F-01
+	"tds_minor" INTEGER CHECK(tds_minor IS NULL OR tds_minor >= 0),
+	-- PF-E6 F-01
+	"credit_date" TEXT CHECK(credit_date IS NULL OR length(credit_date)=10),
+	-- PF-E7 F-01
+	"remarks_chip" TEXT CHECK(remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')),
+	-- PF-E7 F-01
+	"note" TEXT,
+	-- PF-E9 F-01
+	"exit_remark" TEXT,
+	PRIMARY KEY("id"),
+	FOREIGN KEY ("bond_id") REFERENCES "bonds"("id")
+	ON UPDATE NO ACTION ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS "idx_ledger_bond"
@@ -68,6 +97,7 @@ ON "payment_ledger" ("month");
 
 CREATE INDEX IF NOT EXISTS "idx_ledger_paid_month"
 ON "payment_ledger" ("paid", "month");
+/* Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK). */
 CREATE TABLE IF NOT EXISTS "bond_master" (
 	-- Q2: stored uppercase; normalize before insert (developer 2026-12-04)
 	"isin" TEXT NOT NULL CHECK(length(isin)=12 AND isin = upper(isin)),
@@ -151,3 +181,6 @@ CREATE TABLE IF NOT EXISTS "app_meta" (
 	"updated_at" TEXT NOT NULL,
 	PRIMARY KEY("key")
 );
+
+CREATE UNIQUE INDEX idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
+CREATE UNIQUE INDEX idx_bonds_isin_broker_watch ON bonds (isin, COALESCE(broker, '')) WHERE watch_state = 'watching';

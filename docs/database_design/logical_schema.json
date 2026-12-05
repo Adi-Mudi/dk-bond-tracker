@@ -61,9 +61,9 @@
           "name": "isin",
           "type": "TEXT",
           "not_null": true,
-          "unique": true,
           "check": "length(isin)=12 AND isin = upper(isin)",
-          "note": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
+          "note": "CHECK upper+12; partial UNIQUE via idx_bonds_isin_holding / idx_bonds_isin_broker_watch (F-02/ERD8)",
+          "unique": false
         },
         {
           "name": "company",
@@ -202,6 +202,23 @@
         {
           "name": "source_note",
           "type": "TEXT"
+        },
+        {
+          "name": "broker_ref",
+          "type": "TEXT",
+          "note": "WL-E1 broker reference F-02"
+        },
+        {
+          "name": "qty",
+          "type": "REAL",
+          "check": "qty IS NULL OR qty > 0",
+          "note": "WL-D4/E1 quantity F-02"
+        },
+        {
+          "name": "interest_payout_minor",
+          "type": "INTEGER",
+          "check": "interest_payout_minor IS NULL OR interest_payout_minor >= 0",
+          "note": "money | schedule basis F-03"
         }
       ],
       "keys": [
@@ -212,10 +229,11 @@
           ]
         },
         {
-          "type": "UNIQUE",
+          "type": "INDEX",
           "cols": [
             "isin"
-          ]
+          ],
+          "rule": "partial: holding unique isin; watching unique (isin, broker)"
         }
       ],
       "fk": [
@@ -296,6 +314,52 @@
           "not_null": true,
           "check": "tds_applied IN (0,1)",
           "default": "1"
+        },
+        {
+          "name": "payment_type",
+          "type": "TEXT",
+          "check": "payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')",
+          "note": "PF-E4 six options F-01"
+        },
+        {
+          "name": "interest_minor",
+          "type": "INTEGER",
+          "check": "interest_minor IS NULL OR interest_minor >= 0",
+          "note": "PF-E3/E5 F-01"
+        },
+        {
+          "name": "principal_minor",
+          "type": "INTEGER",
+          "check": "principal_minor IS NULL OR principal_minor >= 0",
+          "note": "PF-E3 F-01"
+        },
+        {
+          "name": "tds_minor",
+          "type": "INTEGER",
+          "check": "tds_minor IS NULL OR tds_minor >= 0",
+          "note": "PF-E5 F-01"
+        },
+        {
+          "name": "credit_date",
+          "type": "TEXT",
+          "check": "credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-')",
+          "note": "PF-E6 F-01"
+        },
+        {
+          "name": "remarks_chip",
+          "type": "TEXT",
+          "check": "remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')",
+          "note": "PF-E7 F-01"
+        },
+        {
+          "name": "note",
+          "type": "TEXT",
+          "note": "PF-E7 free text F-01"
+        },
+        {
+          "name": "exit_remark",
+          "type": "TEXT",
+          "note": "PF-E9 required when early_exit F-01"
         }
       ],
       "keys": [
@@ -1620,14 +1684,146 @@
       "check": null,
       "default": null,
       "note": "Meta update DateTimeUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)"
+    },
+    {
+      "table": "bonds",
+      "column": "broker_ref",
+      "type": "TEXT",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 broker_ref"
+    },
+    {
+      "table": "bonds",
+      "column": "qty",
+      "type": "REAL",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 qty"
+    },
+    {
+      "table": "bonds",
+      "column": "interest_payout_minor",
+      "type": "INTEGER",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 interest_payout_minor"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "payment_type",
+      "type": "TEXT",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 payment_type"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "interest_minor",
+      "type": "INTEGER",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 interest_minor"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "principal_minor",
+      "type": "INTEGER",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 principal_minor"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "tds_minor",
+      "type": "INTEGER",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 tds_minor"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "credit_date",
+      "type": "TEXT",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 credit_date"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "remarks_chip",
+      "type": "TEXT",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 remarks_chip"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "note",
+      "type": "TEXT",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 note"
+    },
+    {
+      "table": "payment_ledger",
+      "column": "exit_remark",
+      "type": "TEXT",
+      "pk": "",
+      "not_null": "",
+      "unique": "",
+      "fk": "",
+      "check": "",
+      "default": "",
+      "note": "audit fix F-01/F-02 exit_remark"
     }
   ],
   "dictionary_counts": {
     "tables": 8,
-    "columns": 73,
+    "columns": 84,
     "pk_columns": 8,
     "fk_columns": 2,
-    "unique_columns": 2,
+    "unique_columns": 3,
     "check_constraints": 34
   },
   "legacy_delta": {
@@ -1676,7 +1872,8 @@
     "No hard-delete path designed for financial_goals (BR-P02 / Q-DELETE).",
     "wire status enum CHECK for bonds.status expanded from bond.json in physical step if needed.",
     "Legacy bonds.payment_type/qty/tlp_amount/watch_investment dropped pending physical confirm vs bond.json.",
-    "Audit fix 2026-12-05: payment_ledger +8 PF-E columns; bonds +qty/broker_ref/interest_payout_minor; partial UNIQUE isin; no move seed; cycle-aware health; goals archive-only."
+    "Audit fix 2026-12-05: payment_ledger +8 PF-E columns; bonds +qty/broker_ref/interest_payout_minor; partial UNIQUE isin; no move seed; cycle-aware health; goals archive-only.",
+    "ERD8 fix 2026-12-05: logical synced to schema.sql 84 cols / 12 indexes; +11 columns; partial isin uniqueness documented."
   ],
   "next": "docs/database_design/physical_design.json + schema.sql + migrations/",
   "fix_log": [

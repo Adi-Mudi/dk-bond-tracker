@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS payment_ledger (
   interest_minor INTEGER CHECK (interest_minor IS NULL OR interest_minor >= 0),
   principal_minor INTEGER CHECK (principal_minor IS NULL OR principal_minor >= 0),
   tds_minor INTEGER CHECK (tds_minor IS NULL OR tds_minor >= 0),
-  credit_date TEXT CHECK (credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-')),
+  credit_date TEXT CHECK (credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-' AND CAST(substr(credit_date,1,4) AS INTEGER) BETWEEN 2000 AND 2100 AND CAST(substr(credit_date,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(credit_date,9,2) AS INTEGER) BETWEEN 1 AND 31)),
   remarks_chip TEXT CHECK (remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')),
   note TEXT,
   exit_remark TEXT,

@@ -7,7 +7,6 @@ BEGIN;
 -- DEC-Q1 money INTEGER >= 0 · DEC-Q2 ISIN stored uppercase · user_version migrations
 -- Provisional: payment_ledger ON DELETE CASCADE (Q-DELETE-LEDGER)
 -- F-01/F-02 audit fix 2026-12-05: payment_ledger PF-E* columns; bonds qty/broker_ref/interest_payout_minor; partial UNIQUE isin (holding global, watching per broker)
-PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS financial_goals (
   id INTEGER PRIMARY KEY,

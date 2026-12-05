@@ -114,18 +114,41 @@
         "created_at"
       ],
       "drives": "AP-42 retry scan"
+    },
+    {
+      "table": "bonds",
+      "name": "idx_bonds_isin_holding",
+      "columns": [
+        "isin"
+      ],
+      "unique": true,
+      "partial": true,
+      "where": "watch_state = 'holding'",
+      "drives": "holding ISIN uniqueness F-02"
+    },
+    {
+      "table": "bonds",
+      "name": "idx_bonds_isin_broker_watch",
+      "columns": [
+        "isin",
+        "COALESCE(broker, '')"
+      ],
+      "unique": true,
+      "partial": true,
+      "where": "watch_state = 'watching'",
+      "drives": "watch multi-broker uniqueness WL-D6 F-02"
     }
   ],
-  "index_count": 10,
+  "index_count": 12,
   "constraint_summary": {
     "pk_tables": 8,
-    "unique_natural": [
-      "bonds.isin",
-      "bond_master.isin",
-      "payment_ledger(bond_id,month)",
-      "alert_prefs.key",
-      "app_meta.key"
-    ],
+    "unique_natural": {
+      "bonds.isin": "partial — holding unique; watching unique (isin, broker) [F-02]",
+      "bond_master.isin": "PK",
+      "payment_ledger.(bond_id,month)": "UNIQUE pair",
+      "alert_prefs.key": "UNIQUE",
+      "app_meta.key": "PK"
+    },
     "fk": [
       {
         "from": "payment_ledger.bond_id",
@@ -177,13 +200,21 @@
         "expected_yield_percent",
         "payout_cycle",
         "issuer_type",
-        "secured"
+        "secured",
+        "qty",
+        "interest_payout_minor"
       ],
       "payment_ledger": [
         "month",
         "amount_minor",
         "paid",
-        "tds_applied"
+        "tds_applied",
+        "payment_type",
+        "interest_minor",
+        "principal_minor",
+        "tds_minor",
+        "credit_date",
+        "remarks_chip"
       ],
       "bond_master": [
         "isin",
@@ -266,7 +297,7 @@
     "Q-MONEY"
   ],
   "validation": {
-    "sqlite3_exec": "PASS — integrity, 8 tables, 10 indexes, unique/check/fk/cascade/restrict, migration v1 idempotent, F-B4-01 status+issuer CHECKs verified"
+    "sqlite3_exec": "PASS — integrity, 8 tables, 12 indexes, unique/check/fk/cascade/restrict, migration v1 idempotent, F-B4-01 status+issuer CHECKs verified"
   },
   "next": "validate schema.sql + migrations/ + validation_report",
   "fix_log": [

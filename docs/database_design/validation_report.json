@@ -2,9 +2,9 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "1.0.0",
+  "version": "v1.3",
   "status": "ready-for-developer-review",
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "project": "dk-bond-tracker",
   "standard_basis": [
     "DBLC Step 6 testing/validation",
@@ -13,60 +13,117 @@
   ],
   "sqlite_checks": [
     {
-      "id": "integrity",
+      "name": "tables_8",
+      "sql": "SELECT count(*) FROM sqlite_master WHERE type='table'",
+      "rows": [
+        [
+          8
+        ]
+      ],
       "result": "PASS",
-      "detail": "ok"
+      "ok": true
     },
     {
-      "id": "money_neg",
+      "name": "indexes_12",
+      "sql": "SELECT count(*) FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'",
+      "rows": [
+        [
+          12
+        ]
+      ],
       "result": "PASS",
-      "detail": "rejected -1"
+      "ok": true
     },
     {
-      "id": "money_zero",
-      "result": "PASS",
-      "detail": "0 accepted"
+      "name": "reject_lowercase_isin",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('ine000a00001','A','A','holding',1,1,'2026-01-01')",
+      "result": "PASS rejected: CHECK constraint failed: length(isin)=12 AND isin = upper(isin)",
+      "ok": true
     },
     {
-      "id": "isin_lower",
-      "result": "PASS",
-      "detail": "rejected lower"
+      "name": "reject_negative_money",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00001','A','A','holding',1,-1,'2026-01-01')",
+      "result": "PASS rejected: CHECK constraint failed: amount_minor >= 0",
+      "ok": true
     },
     {
-      "id": "isin_upper",
+      "name": "seed_ok",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00001','A','A','holding',1,100,'2026-01-01')",
       "result": "PASS",
-      "detail": "accepted upper"
+      "ok": true
     },
     {
-      "id": "month_99",
-      "result": "PASS",
-      "detail": "rejected 2026-99"
+      "name": "reject_dup_holding_isin",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00001','B','B','holding',1,100,'2026-01-01')",
+      "result": "PASS rejected: UNIQUE constraint failed: bonds.isin",
+      "ok": true
     },
     {
-      "id": "month_ok",
+      "name": "allow_watch_multi_broker",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,broker) VALUES ('INE000A00002','W','W','watching',1,100,'2026-01-01','b1')",
       "result": "PASS",
-      "detail": "2026-12 ok"
+      "ok": true
     },
     {
-      "id": "status_bogus",
+      "name": "allow_watch_multi_broker2",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,broker) VALUES ('INE000A00002','W','W','watching',1,100,'2026-01-01','b2')",
       "result": "PASS",
-      "detail": "rejected Bogus"
+      "ok": true
     },
     {
-      "id": "migration_v",
-      "result": "PASS",
-      "detail": "1"
+      "name": "reject_dup_watch_same_broker",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,broker) VALUES ('INE000A00002','W','W','watching',1,100,'2026-01-01','b1')",
+      "result": "PASS rejected: UNIQUE constraint failed: index 'idx_bonds_isin_broker_watch'",
+      "ok": true
     },
     {
-      "id": "migration_integrity",
+      "name": "seed_payment_pf_e",
+      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,payment_type,interest_minor,credit_date,remarks_chip) SELECT id,'2026-01',100,'interest_after_tds',100,'2026-01-05','on_time' FROM bonds WHERE isin='INE000A00001'",
       "result": "PASS",
-      "detail": "ok"
+      "ok": true
+    },
+    {
+      "name": "reject_early_exit_no_remark",
+      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,payment_type) SELECT id,'2026-02',10,'early_exit' FROM bonds WHERE isin='INE000A00001'",
+      "result": "PASS rejected: CHECK constraint failed: payment_type IS NOT 'early_exit' OR exit_remark IS NOT NULL",
+      "ok": true
+    },
+    {
+      "name": "allow_early_exit_with_remark",
+      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,payment_type,exit_remark) SELECT id,'2026-02',10,'early_exit','Issuer Call' FROM bonds WHERE isin='INE000A00001'",
+      "result": "PASS",
+      "ok": true
+    },
+    {
+      "name": "reject_bad_credit_date",
+      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,credit_date) SELECT id,'2026-03',1,'2026-13-40' FROM bonds WHERE isin='INE000A00001'",
+      "result": "PASS rejected: CHECK constraint failed: credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-' AND CAST(substr(credit_date,1,4) AS INTEGER) BETWEEN 2000 AND 2100 AND CAST(substr(credit_date,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(credit_date,9,2) AS INTEGER) BETWEEN 1 AND 31)",
+      "ok": true
+    },
+    {
+      "name": "reject_qty_nonpositive",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,qty) VALUES ('INE000A00003','Q','Q','holding',1,1,'2026-01-01',0)",
+      "result": "PASS rejected: CHECK constraint failed: qty IS NULL OR qty > 0",
+      "ok": true
+    },
+    {
+      "name": "integrity",
+      "sql": "PRAGMA integrity_check",
+      "rows": [
+        [
+          "ok"
+        ]
+      ],
+      "result": "PASS",
+      "ok": true
     }
   ],
   "sqlite_summary": {
-    "total": 10,
-    "pass": 10,
-    "fail": 0
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "date": "2026-12-05",
+    "schema": "schema.sql ERD8 fix batch"
   },
   "artifact_coverage": [
     {
@@ -78,20 +135,20 @@
     {
       "file": "access_patterns.json",
       "exists": true,
-      "bytes": 34995,
-      "sha256_16": "c394f8b62e3f7890"
+      "bytes": 35478,
+      "sha256_16": "6182b32f097a8fb4"
     },
     {
       "file": "business_rules.json",
       "exists": true,
-      "bytes": 11451,
-      "sha256_16": "0fdfa1628dbb6957"
+      "bytes": 13760,
+      "sha256_16": "f706a4f4aa1e787d"
     },
     {
       "file": "conceptual_erd.json",
       "exists": true,
-      "bytes": 13117,
-      "sha256_16": "180093085ec6ad40"
+      "bytes": 13197,
+      "sha256_16": "cd6ffe29c5dd66a4"
     },
     {
       "file": "conceptual_erd.puml",
@@ -102,26 +159,26 @@
     {
       "file": "logical_schema.json",
       "exists": true,
-      "bytes": 48960,
-      "sha256_16": "dc841b6dbc85a773"
+      "bytes": 54304,
+      "sha256_16": "c6a90bb1e41cab70"
     },
     {
       "file": "physical_design.json",
       "exists": true,
-      "bytes": 8183,
-      "sha256_16": "dc9e2b738002eb1b"
+      "bytes": 9042,
+      "sha256_16": "bdb1bfb5be30bac6"
     },
     {
       "file": "schema.sql",
       "exists": true,
-      "bytes": 5378,
-      "sha256_16": "2fb07851f5075af5"
+      "bytes": 7039,
+      "sha256_16": "86904db5e2e846a2"
     },
     {
       "file": "migrations/0001_init.sql",
       "exists": true,
-      "bytes": 5554,
-      "sha256_16": "546f2c5b3b56fe6e"
+      "bytes": 7156,
+      "sha256_16": "e69f21fb9ea2a597"
     },
     {
       "file": "validation_report.json",
@@ -138,14 +195,14 @@
     {
       "file": "design_overview.json",
       "exists": true,
-      "bytes": 4899,
-      "sha256_16": "87659d55f8068890"
+      "bytes": 5641,
+      "sha256_16": "e50d654bc8e206c9"
     },
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
       "exists": true,
-      "bytes": 26055,
-      "sha256_16": "cd763c4eabf5902a"
+      "bytes": 33658,
+      "sha256_16": "0bc219acc66bca62"
     },
     {
       "file": "liquibase/db.changelog-master.yaml",
@@ -168,50 +225,56 @@
     {
       "file": "drawdb/schema_drawdb_import.sql",
       "exists": true,
-      "bytes": 5411,
-      "sha256_16": "4eecdea5c56cd15a"
+      "bytes": 7717,
+      "sha256_16": "71b370ec24bbb935"
     },
     {
       "file": "drawdb/mcp_export_backup.json",
       "exists": true,
-      "bytes": 29161,
-      "sha256_16": "87784c8ee1b92b73"
+      "bytes": 33658,
+      "sha256_16": "0bc219acc66bca62"
     },
     {
       "file": "drawdb/mcp_export_sql.txt",
       "exists": true,
-      "bytes": 6221,
-      "sha256_16": "fd26c1b72d11af56"
+      "bytes": 7857,
+      "sha256_16": "6fba9917d80628be"
     },
     {
       "file": "drawdb/mcp_export_live.json",
       "exists": true,
-      "bytes": 29161,
-      "sha256_16": "87784c8ee1b92b73"
+      "bytes": 33658,
+      "sha256_16": "0bc219acc66bca62"
     },
     {
       "file": "drawdb/mcp_export_dbml.txt",
       "exists": true,
-      "bytes": 6115,
-      "sha256_16": "529e9fa775129e39"
+      "bytes": 7639,
+      "sha256_16": "2a447037f3b31392"
     },
     {
       "file": "drawdb/gui_screenshot.png",
       "exists": true,
-      "bytes": 121731,
-      "sha256_16": "0d2758959ab411ae"
+      "bytes": 127254,
+      "sha256_16": "69be97e4ac8cb229"
     },
     {
       "file": "drawdb/mcp_diagram_pure.json",
       "exists": true,
-      "bytes": 28295,
-      "sha256_16": "ee63060202180f53"
+      "bytes": 33658,
+      "sha256_16": "0bc219acc66bca62"
     },
     {
       "file": "drawdb/drawdb_app_import.json",
       "exists": true,
-      "bytes": 25876,
-      "sha256_16": "4218264c27b37346"
+      "bytes": 33658,
+      "sha256_16": "0bc219acc66bca62"
+    },
+    {
+      "file": "backup_restore_test.json",
+      "exists": true,
+      "bytes": 312,
+      "sha256_16": "56efe87af855b6ba"
     }
   ],
   "agy_batches": [
@@ -397,6 +460,37 @@
         "F-STD2V2-01 hashes + batch log"
       ],
       "note": "items 1-3 PASS per AGY; only hash/batch refresh"
+    },
+    {
+      "batch": "erd8",
+      "tag": "ERD8-STD",
+      "verdict": "GAPS",
+      "real": 5,
+      "minor": 4,
+      "fixed": [
+        "F-ERD8-01 validation_report hashes + sqlite_checks refreshed",
+        "F-ERD8-02 logical/physical/overview synced to 84 cols / 12 indexes",
+        "F-ERD8-03 MCP export_sql/dbml + schema_drawdb_import + screenshot replaced",
+        "F-ERD8-04 backup_restore_test.json PASS evidence",
+        "F-ERD8-05 loop rule in design_overview + drawdb README",
+        "F-ERD8-06 conceptual + domain_model attr sync",
+        "F-ERD8-08 migration PRAGMA dedup + structured_ref polish",
+        "F-ERD8-09 credit_date full date CHECK"
+      ],
+      "pending_developer": [
+        "F-ERD8-07 Q-DELETE/Q-DELETE-LEDGER/Q-MONEY/NFR-P4/IF-P1 + sign_off developer null"
+      ],
+      "note": "Fix round after AGY ERD8-STD GAPS; F-ERD8-07 needs developer decisions only."
+    },
+    {
+      "batch": "std2v3",
+      "tag": "DBD-STD2V3",
+      "verdict": "COVERS",
+      "real": 0,
+      "minor": 0,
+      "fixed": [
+        "prior STD2V2 hash/batch refresh verified"
+      ]
     }
   ],
   "deferred": [
@@ -414,9 +508,10 @@
     }
   ],
   "notes": [
-    "Design docs only — no product code changed."
+    "Design docs only — no product code changed.",
+    "ERD8 fix round 2026-12-05: hashes refreshed, sqlite_checks cover F-01/F-02 constraints, backup_restore_test PASS, loop documented."
   ],
-  "next": "developer verify official sequence steps 1-7 -> step 8 liquibase apply -> step 9 live verify",
+  "next": "developer sign_off + step 8 liquibase update (after GO)",
   "confirmed_decisions": [
     {
       "id": "DEC-Q1",

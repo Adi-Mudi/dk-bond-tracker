@@ -26,12 +26,17 @@ Table bonds [headercolor: #2980b9] {
 	broker text
 	purchase_date text
 	source_note text
+	broker_ref text [ note: 'WL-E1 F-02' ]
+	qty real [ check: `qty IS NULL OR qty > 0`, note: 'WL-D4/E1 F-02' ]
+	interest_payout_minor integer [ check: `interest_payout_minor IS NULL OR interest_payout_minor >= 0`, note: 'F-03 schedule basis' ]
 
 	indexes {
 		(watch_state, status) [ name: 'idx_bonds_watch_status' ]
 		(goal_id) [ name: 'idx_bonds_goal' ]
 		(created_at) [ name: 'idx_bonds_created' ]
 	}
+
+	Note: 'Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK).'
 }
 
 Table payment_ledger [headercolor: #27ae60] {
@@ -41,6 +46,14 @@ Table payment_ledger [headercolor: #27ae60] {
 	amount_minor integer [ not null, check: `amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	paid integer [ not null, default: 0, check: `paid IN (0,1)` ]
 	tds_applied integer [ not null, default: 1, check: `tds_applied IN (0,1)` ]
+	payment_type text [ check: `payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')`, note: 'PF-E4 F-01' ]
+	interest_minor integer [ check: `interest_minor IS NULL OR interest_minor >= 0`, note: 'F-01' ]
+	principal_minor integer [ check: `principal_minor IS NULL OR principal_minor >= 0`, note: 'F-01' ]
+	tds_minor integer [ check: `tds_minor IS NULL OR tds_minor >= 0`, note: 'F-01' ]
+	credit_date text [ check: `credit_date IS NULL OR length(credit_date)=10`, note: 'PF-E6 F-01' ]
+	remarks_chip text [ check: `remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')`, note: 'PF-E7 F-01' ]
+	note text [ note: 'PF-E7 F-01' ]
+	exit_remark text [ note: 'PF-E9 F-01' ]
 
 	indexes {
 		(bond_id) [ name: 'idx_ledger_bond' ]
@@ -63,6 +76,8 @@ Table bond_master [headercolor: #16a085] {
 	maturity_date text
 	source text [ not null, note: 'BR-S18 provenance' ]
 	fetched_at text [ not null, note: 'BR-S18 provenance' ]
+
+	Note: 'Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK).'
 }
 
 Table financial_goals [headercolor: #8e44ad] {
@@ -120,3 +135,14 @@ Table app_meta [headercolor: #2c3e50] {
 	updated_at text [ not null ]
 }
 
+Ref fk_bonds_goal {
+	bonds.goal_id > financial_goals.id [ delete: restrict, update: no action ]
+}
+
+Ref fk_ledger_bond {
+	payment_ledger.bond_id > bonds.id [ delete: cascade, update: no action ]
+}
+
+Ref rel_bonds_master_isin {
+	bonds.isin > bond_master.isin [ delete: restrict, update: no action ]
+}

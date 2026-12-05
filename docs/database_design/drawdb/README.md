@@ -43,3 +43,7 @@ If file manager shows empty: refresh (F5). Do not open drawdb.app project folder
 - JSON preferred for fidelity.
 - SQL file is visual convenience only.
 - SSOT: `../schema.sql`.
+
+## Re-entry loop (ERD8 standard, 2026-12-05)
+- Feature 2 with **same** house rules → back to **Step 3** (Conceptual/DrawDB) only — not Step 2.
+- Rules or scope change → back to **Step 1** (nouns + house rules).
