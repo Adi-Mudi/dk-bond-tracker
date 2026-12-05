@@ -75,9 +75,9 @@ databaseChangeLog:
             - column: { name: paid, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 0, comments: "paid IN (0,1)" }
             - column: { name: tds_applied, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 1, comments: "tds_applied IN (0,1)" }
             - column: { name: payment_type, type: TEXT, comments: "PF-E4 six options enum" }
-            - column: { name: interest_minor, type: INTEGER }
-            - column: { name: principal_minor, type: INTEGER }
-            - column: { name: tds_minor, type: INTEGER }
+            - column: { name: interest_minor, type: INTEGER, comments: "interest_minor IS NULL OR interest_minor >= 0 | PF-E3/E5" }
+            - column: { name: principal_minor, type: INTEGER, comments: "principal_minor IS NULL OR principal_minor >= 0 | PF-E3" }
+            - column: { name: tds_minor, type: INTEGER, comments: "tds_minor IS NULL OR tds_minor >= 0 | PF-E5" }
             - column: { name: credit_date, type: TEXT, comments: "PF-E6 YYYY-MM-DD" }
             - column: { name: remarks_chip, type: TEXT, comments: "PF-E7 chip enum" }
             - column: { name: note, type: TEXT }
@@ -158,3 +158,12 @@ databaseChangeLog:
             - column: { name: key, type: TEXT, constraints: { primaryKey: true, nullable: false } }
             - column: { name: value, type: TEXT, constraints: { nullable: false } }
             - column: { name: updated_at, type: TEXT, constraints: { nullable: false } }
+  - changeSet:
+      id: 0003_partial_unique_isin
+      author: pm
+      comment: "F-02 multi-broker partial unique indexes (ERD8 F-ERD8-08)"
+      changes:
+        - sql:
+            sql: |
+              CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
+              CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_broker_watch ON bonds (isin, COALESCE(broker, '')) WHERE watch_state = 'watching';
