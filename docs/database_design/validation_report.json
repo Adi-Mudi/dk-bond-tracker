@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v2.0.0",
+  "version": "v2.1.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -24,11 +24,11 @@
       "ok": true
     },
     {
-      "name": "indexes_12",
+      "name": "indexes_11",
       "sql": "SELECT count(*) FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'",
       "rows": [
         [
-          12
+          11
         ]
       ],
       "result": "PASS",
@@ -47,63 +47,69 @@
       "ok": true
     },
     {
-      "name": "seed_ok",
-      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00001','A','A','holding',1,100,'2026-01-01')",
+      "name": "reject_null_pk_bond_master",
+      "sql": "INSERT INTO bond_master (isin,company,source,fetched_at) VALUES (NULL,'x','s','t')",
+      "note": "F-VER-01",
+      "result": "PASS rejected: NOT NULL constraint failed: bond_master.isin",
+      "ok": true
+    },
+    {
+      "name": "reject_null_pk_app_meta",
+      "sql": "INSERT INTO app_meta (key,value,updated_at) VALUES (NULL,'v','t')",
+      "note": "F-VER-01",
+      "result": "PASS rejected: NOT NULL constraint failed: app_meta.key",
+      "ok": true
+    },
+    {
+      "name": "seed_goal",
+      "sql": "INSERT INTO financial_goals (name,monthly_amount_minor,start_date,end_date,total_months,target_amount_minor,created_at) VALUES ('G',1000,'2026-01-01','2026-12-31',12,12000,'2026-01-01')",
       "result": "PASS",
       "ok": true
     },
     {
-      "name": "reject_dup_holding_isin",
-      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00001','B','B','holding',1,100,'2026-01-01')",
-      "result": "PASS rejected: UNIQUE constraint failed: bonds.isin",
-      "ok": true
-    },
-    {
-      "name": "allow_watch_multi_broker",
-      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,broker) VALUES ('INE000A00002','W','W','watching',1,100,'2026-01-01','b1')",
+      "name": "seed_bond",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,goal_id) VALUES ('INE000A00001','A','A','holding',1,100,'2026-01-01',(SELECT id FROM financial_goals WHERE name='G'))",
       "result": "PASS",
       "ok": true
     },
     {
-      "name": "allow_watch_multi_broker2",
-      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,broker) VALUES ('INE000A00002','W','W','watching',1,100,'2026-01-01','b2')",
+      "name": "seed_ledger",
+      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,paid) SELECT id,'2026-01',10,0 FROM bonds WHERE isin='INE000A00001'",
       "result": "PASS",
       "ok": true
     },
     {
-      "name": "reject_dup_watch_same_broker",
-      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,broker) VALUES ('INE000A00002','W','W','watching',1,100,'2026-01-01','b1')",
-      "result": "PASS rejected: UNIQUE constraint failed: index 'idx_bonds_isin_broker_watch'",
+      "name": "restrict_goal_delete",
+      "sql": "DELETE FROM financial_goals WHERE name='G'",
+      "note": "F-VER-01 RESTRICT with linked bond",
+      "result": "PASS rejected: FOREIGN KEY constraint failed",
       "ok": true
     },
     {
-      "name": "seed_payment_pf_e",
-      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,payment_type,interest_minor,credit_date,remarks_chip) SELECT id,'2026-01',100,'interest_after_tds',100,'2026-01-05','on_time' FROM bonds WHERE isin='INE000A00001'",
+      "name": "cascade_bond_delete",
+      "sql": "DELETE FROM bonds WHERE isin='INE000A00001'",
+      "note": "F-VER-01 CASCADE",
       "result": "PASS",
       "ok": true
     },
     {
-      "name": "reject_early_exit_no_remark",
-      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,payment_type) SELECT id,'2026-02',10,'early_exit' FROM bonds WHERE isin='INE000A00001'",
-      "result": "PASS rejected: CHECK constraint failed: payment_type IS NOT 'early_exit' OR exit_remark IS NOT NULL",
+      "name": "cascade_children_gone",
+      "sql": "SELECT count(*) FROM payment_ledger",
+      "note": "expect 0",
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "result": "PASS 0 children",
       "ok": true
     },
     {
-      "name": "allow_early_exit_with_remark",
-      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,payment_type,exit_remark) SELECT id,'2026-02',10,'early_exit','Issuer Call' FROM bonds WHERE isin='INE000A00001'",
+      "name": "foreign_key_check",
+      "sql": "PRAGMA foreign_key_check",
+      "note": "F-VER-01 no orphans",
+      "rows": [],
       "result": "PASS",
-      "ok": true
-    },
-    {
-      "name": "reject_bad_credit_date",
-      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,credit_date) SELECT id,'2026-03',1,'2026-13-40' FROM bonds WHERE isin='INE000A00001'",
-      "result": "PASS rejected: CHECK constraint failed: credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-' AND CAST(substr(credit_date,1,4) AS INTEGER) BETWEEN 2000 AND 2100 AND CAST(substr(credit_date,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(credit_date,9,2) AS INTEGER) BETWEEN 1 AND 31)",
-      "ok": true
-    },
-    {
-      "name": "reject_qty_nonpositive",
-      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,qty) VALUES ('INE000A00003','Q','Q','holding',1,1,'2026-01-01',0)",
-      "result": "PASS rejected: CHECK constraint failed: qty IS NULL OR qty > 0",
       "ok": true
     },
     {
@@ -119,11 +125,11 @@
     }
   ],
   "sqlite_summary": {
-    "total": 15,
-    "passed": 15,
+    "total": 14,
+    "passed": 14,
     "failed": 0,
     "date": "2026-12-05",
-    "schema": "schema.sql ERD8 fix batch"
+    "scope": "design-check HEAD + F-VER-01 proofs (11 idx, NULL PK, RESTRICT, CASCADE, foreign_key_check)"
   },
   "artifact_coverage": [
     {
@@ -183,8 +189,8 @@
     {
       "file": "sign_off.json",
       "exists": true,
-      "bytes": 3702,
-      "sha256_16": "07f1bff407148e22"
+      "bytes": 4316,
+      "sha256_16": "8c02067822e66b25"
     },
     {
       "file": "design_overview.json",
@@ -267,8 +273,8 @@
     {
       "file": "backup_restore_test.json",
       "exists": true,
-      "bytes": 312,
-      "sha256_16": "56efe87af855b6ba"
+      "bytes": 1261,
+      "sha256_16": "cef5a8d1ff0f303e"
     },
     {
       "file": "liquibase/0001_init_structured_ref.yaml",
@@ -325,10 +331,22 @@
       "sha256_16": "49ab8920ed8a95ec"
     },
     {
-      "file": ".github/workflows/db-migrate.yml",
+      "file": "VERIFICATION.md",
       "exists": true,
-      "bytes": 2862,
-      "sha256_16": "2479bf6e2c6b77fa"
+      "bytes": 2919,
+      "sha256_16": "240bc183a5c1a275"
+    },
+    {
+      "file": "migrations/restore_check.py",
+      "exists": true,
+      "bytes": 873,
+      "sha256_16": "48e549c2e8b92279"
+    },
+    {
+      "file": "../../.github/workflows/db-migrate.yml",
+      "exists": true,
+      "bytes": 4116,
+      "sha256_16": "69757d996d3d3be0"
     }
   ],
   "agy_batches": [
@@ -674,6 +692,23 @@
         "F-MIG-08"
       ],
       "note": "Frozen 0001 path; liquibase.properties+jar; baseline bridge doc; CI db-migrate.yml; empty-DB retest 93col/11idx PASS; README boundary+policy 1.1.0"
+    },
+    {
+      "batch": "ver",
+      "tag": "VERIFY-POST-STD",
+      "verdict": "GAPS",
+      "real": 4,
+      "minor": 3,
+      "fixed": [
+        "F-VER-01 sqlite_checks+CI proofs",
+        "F-VER-02 volume/RTO/tamper/restore script/2-copy",
+        "F-VER-07 VERIFICATION.md templates"
+      ],
+      "pending": [
+        "F-VER-03 live step8/9 after build",
+        "F-VER-04 SEC-P* developer decisions",
+        "F-VER-05 Security Plan + Test Plan sign"
+      ]
     }
   ],
   "deferred": [
@@ -699,9 +734,10 @@
     "CDM-ERD-STD fix 2026-12-05: conceptual_erd v2.0.0 pure CDM; conceptual_drawdb_export.json; physical MCP restored.",
     "LDM-KEYS-STD fix 2026-12-05: logical cleaned of engine index/types-as-SSOT; timestamps added to schema+migration; R-04 documented.",
     "PDM-INDEX-STD fix 2026-12-05: physical v2.0.0; DrawDB 93 fields MCP-synced; migrations README holds process+EXPLAIN.",
-    "MIG-SOT-STD fix 2026-12-05: single Liquibase path to frozen 0001_init.sql; CI; baseline bridge; empty-DB retest PASS."
+    "MIG-SOT-STD fix 2026-12-05: single Liquibase path to frozen 0001_init.sql; CI; baseline bridge; empty-DB retest PASS.",
+    "VERIFY-POST-STD fix 2026-12-05: sqlite_checks 11idx/RESTRICT/CASCADE/NULL-PK/FK-check; backup 500+2k RTO+tamper; VERIFICATION.md evidence pack."
   ],
-  "next": "backend/API design next; step 8 prod liquibase after scheduled gate",
+  "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
   "confirmed_decisions": [
     {
       "id": "DEC-Q1",

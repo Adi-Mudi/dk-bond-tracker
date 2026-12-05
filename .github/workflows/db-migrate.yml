@@ -64,5 +64,19 @@ jobs:
               raise SystemExit('lowercase isin accepted')
           except sqlite3.IntegrityError:
               pass
-          print('CI migrate smoke PASS', tables)
+          # F-VER-01: delete rules + FK integrity
+          c.execute("INSERT INTO financial_goals (name,monthly_amount_minor,start_date,end_date,total_months,target_amount_minor,created_at) VALUES ('G',1000,'2026-01-01','2026-12-31',12,12000,'2026-01-01')")
+          c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,goal_id) VALUES ('INE000A00001','A','A','holding',1,100,'2026-01-01',(SELECT id FROM financial_goals WHERE name='G'))")
+          c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor) SELECT id,'2026-01',10 FROM bonds WHERE isin='INE000A00001'")
+          try:
+              c.execute("DELETE FROM financial_goals WHERE name='G'")
+              raise SystemExit('RESTRICT failed to block')
+          except sqlite3.IntegrityError:
+              pass
+          c.execute("DELETE FROM bonds WHERE isin='INE000A00001'")
+          assert c.execute('SELECT count(*) FROM payment_ledger').fetchone()[0] == 0, 'CASCADE failed'
+          assert c.execute('PRAGMA foreign_key_check').fetchall() == [], 'FK orphans'
+          idx_n = c.execute("SELECT count(*) FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'").fetchone()[0]
+          assert idx_n == 11, idx_n
+          print('CI migrate smoke PASS', tables, 'idx', idx_n)
           PY

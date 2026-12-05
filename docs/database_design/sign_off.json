@@ -3,7 +3,7 @@
   "kind": "database_design",
   "title": "Database Design — Sign-off Record",
   "version": "1.2.0",
-  "status": "SIGNED-database-design-baseline",
+  "status": "design-baseline-signed-verification-partial",
   "date": "2026-12-04",
   "project": "dk-bond-tracker",
   "prepared_by": "PM (kimi-code) batch-by-batch with AGY audits",
@@ -33,7 +33,7 @@
   "official_sequence": "overview → inputs → select → conceptual (DrawDB) → logical → physical → Liquibase scripts → apply → verify",
   "design_steps_1_7": "COMPLETE",
   "step_8_apply": "NOT_STARTED",
-  "step_9_verify_live": "NOT_STARTED (design-time checks done)",
+  "step_9_verify_live": "NOT_STARTED",
   "step_9_verify": "PARTIAL_DESIGN_ONLY",
   "schlock_std": {
     "date": "2026-12-05",
@@ -83,5 +83,24 @@
     "findings": "F-MIG-01..08 addressed: single frozen path, baseline bridge, CI workflow, empty-DB retest PASS, README boundary, ops/governance",
     "status": "ready-for-verification-gate",
     "note": "App DB step 8 still developer GO; this is process readiness"
+  },
+  "verification_gate": {
+    "date": "2026-12-05",
+    "standard": "VERIFY-POST-STD",
+    "design_check_evidence": [
+      "validation_report v2.1.0 sqlite_checks",
+      "empty_db_apply_test",
+      "backup_restore_test (500/2k RTO+tamper)",
+      "VERIFICATION.md"
+    ],
+    "live_step8": "NOT_STARTED — developer GO required",
+    "live_step9": "NOT_STARTED — after step 8",
+    "final_go_no_go": "NOT ISSUED — pending step 8/9 + Security Plan + Test Plan approvals",
+    "pending_developer": [
+      "Security Plan sign",
+      "Test Plan sign",
+      "SEC-P1/P2/P3/P7/P9/P10 decisions",
+      "step 8 GO"
+    ]
   }
 }

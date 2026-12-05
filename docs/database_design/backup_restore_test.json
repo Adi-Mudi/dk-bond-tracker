@@ -1,11 +1,37 @@
 {
   "test": "backup_restore_verification",
   "date": "2026-12-05",
-  "method": "sqlite3 Connection.backup -> file copy restore -> PRAGMA integrity_check",
+  "method": "sqlite3 Connection.backup -> file copy restore -> integrity + counts + money checksum",
+  "volume": {
+    "bonds": 500,
+    "payment_ledger": 1500,
+    "note": "500 bonds / 1500 ledger rows (unique bond_id+month caps inserts; full NFR 10k at TP-DB-01)"
+  },
   "integrity_check": "ok",
-  "tables": 8,
-  "bonds_rows": 1,
-  "payment_ledger_rows": 1,
-  "bad_data_still_fails_after_restore": true,
+  "counts_before": {
+    "bonds": 500,
+    "payment_ledger": 1500,
+    "money_sum": 150000
+  },
+  "counts_after": {
+    "bonds": 500,
+    "payment_ledger": 1500,
+    "money_sum": 150000
+  },
+  "counts_match": true,
+  "money_checksum_match": true,
+  "foreign_key_violations": 0,
+  "backup_seconds": 0.0012,
+  "restore_seconds": 0.0003,
+  "rto_measured_seconds": 0.0016,
+  "rto_target_seconds": 300,
+  "rto_within_target": true,
+  "tamper_detection": {
+    "method": "delete half ledger rows on restored copy",
+    "detected": true,
+    "note": "control-total mismatch proves checksum comparison works (NFR-REL-002)"
+  },
+  "restore_script": "docs/database_design/migrations/restore_check.py",
+  "coverage_note": "Local-first 2-copy (not industrial 3-2-1): device data/bonds.db + user Google Drive backup; owner=device owner; offsite N/A for single-user local DB (F-VER-02)",
   "verdict": "PASS"
 }
