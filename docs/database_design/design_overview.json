@@ -1,0 +1,100 @@
+{
+  "id": "DBD-DESIGN-OVERVIEW",
+  "kind": "database_design",
+  "title": "Database Design — Final Design Pack (Steps 0-2)",
+  "version": "1.0.0",
+  "status": "ready-for-developer-verify",
+  "date": "2026-12-05",
+  "project": "dk-bond-tracker",
+  "scope_boundary": {
+    "DESIGN": [
+      "0_overview",
+      "1_drawdb",
+      "2_liquibase_changelog"
+    ],
+    "IMPLEMENTATION_NOT_IN_THIS_PACK": [
+      "3_liquibase_update_to_real_db",
+      "4_validate_live_db"
+    ],
+    "rule": "Design = describe schema + change files. Implementation = run them on a real DB."
+  },
+  "steps": [
+    {
+      "step": 0,
+      "name": "Overview",
+      "category": "DESIGN",
+      "status": "DONE",
+      "artifacts": [
+        "docs/database_design/input_pack.json",
+        "docs/database_design/access_patterns.json",
+        "docs/database_design/business_rules.json",
+        "docs/database_design/conceptual_erd.json",
+        "docs/database_design/conceptual_erd.puml",
+        "docs/database_design/logical_schema.json",
+        "docs/database_design/physical_design.json",
+        "docs/database_design/schema.sql",
+        "docs/database_design/validation_report.json",
+        "docs/database_design/sign_off.json"
+      ],
+      "counts": {
+        "access_patterns": 57,
+        "business_rules_active": 25,
+        "tables": 8,
+        "columns": 73,
+        "indexes": 10
+      }
+    },
+    {
+      "step": 1,
+      "name": "DrawDB visual design",
+      "category": "DESIGN",
+      "status": "DONE",
+      "tool": "DrawDB (drawdb.app — browser; import JSON or SQL)",
+      "artifacts": [
+        "docs/database_design/drawdb/dk_bond_tracker_drawdb.json",
+        "docs/database_design/drawdb/README.md"
+      ],
+      "import_hint": "Open drawdb.app → Import diagram → select dk_bond_tracker_drawdb.json (or paste schema.sql via Import SQL)."
+    },
+    {
+      "step": 2,
+      "name": "Liquibase changelog",
+      "category": "DESIGN",
+      "status": "DONE",
+      "tool": "Liquibase CLI (installed /usr/bin/liquibase)",
+      "artifacts": [
+        "docs/database_design/liquibase/db.changelog-master.yaml",
+        "docs/database_design/liquibase/0001_init.yaml",
+        "docs/database_design/liquibase/README.md"
+      ],
+      "ssot_note": "schema.sql remains structural SSOT; Liquibase YAML is the migration vehicle for step 3."
+    },
+    {
+      "step": 3,
+      "name": "Apply changelog to database",
+      "category": "IMPLEMENTATION",
+      "status": "NOT_STARTED",
+      "command": "liquibase update (after this pack is verified)",
+      "blocked_until": "developer verifies steps 0-2"
+    },
+    {
+      "step": 4,
+      "name": "Validate live database",
+      "category": "IMPLEMENTATION",
+      "status": "NOT_STARTED",
+      "command": "liquibase status + sqlite integrity + AGY"
+    }
+  ],
+  "decisions_applied": [
+    "DEC-Q1 money >= 0",
+    "DEC-Q2 ISIN uppercase normalize"
+  ],
+  "provisional_open": [
+    "Q-DELETE",
+    "Q-DELETE-LEDGER",
+    "Q-MONEY",
+    "NFR-P4",
+    "IF-P1"
+  ],
+  "next": "developer verify steps 0-2 -> then step 3 liquibase update"
+}

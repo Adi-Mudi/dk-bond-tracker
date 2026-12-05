@@ -1,0 +1,33 @@
+# 0001_init — full v1 schema (DESIGN artifact for Liquibase step 3)
+# CHECK constraints (DEC-Q1 money>=0, DEC-Q2 isin upper, enums) live in schema.sql —
+# sqlFile preserves them 1:1. Structured createTable alone would drop SQLite CHECKs.
+databaseChangeLog:
+  - changeSet:
+      id: "0001_init_sqlfile"
+      author: "pm"
+      comment: "Full v1 schema from ../schema.sql (SSOT). Idempotent DDL inside file."
+      changes:
+        - sqlFile:
+            path: ../schema.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: |
+              DROP TABLE IF EXISTS financial_goals;
+              DROP TABLE IF EXISTS bonds;
+              DROP TABLE IF EXISTS payment_ledger;
+              DROP TABLE IF EXISTS bond_master;
+              DROP TABLE IF EXISTS notifications;
+              DROP TABLE IF EXISTS alert_prefs;
+              DROP TABLE IF EXISTS feedback_outbox;
+              DROP TABLE IF EXISTS app_meta;
+  - changeSet:
+      id: "0001_set_user_version"
+      author: "pm"
+      comment: "PRAGMA user_version = 1 (layer_contract schema_version_policy)"
+      changes:
+        - sql:
+            sql: "PRAGMA user_version = 1;"
+      rollback:
+        - sql:
+            sql: "PRAGMA user_version = 0;"

@@ -3,7 +3,7 @@
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
   "version": "1.0.0",
-  "status": "ready-for-developer-review",
+  "status": "design-steps-0-2-complete-pending-developer-verify",
   "date": "2026-12-04",
   "project": "dk-bond-tracker",
   "standard_basis": [
@@ -134,6 +134,30 @@
       "exists": true,
       "bytes": 1187,
       "sha256_16": "56e4e72619bae2b6"
+    },
+    {
+      "file": "design_overview.json",
+      "exists": true,
+      "bytes": 3092,
+      "sha256_16": "bd1e83fe8c913a24"
+    },
+    {
+      "file": "drawdb/dk_bond_tracker_drawdb.json",
+      "exists": true,
+      "bytes": 19456,
+      "sha256_16": "04ed7025a1a7903b"
+    },
+    {
+      "file": "liquibase/db.changelog-master.yaml",
+      "exists": true,
+      "bytes": 268,
+      "sha256_16": "9ede786ed8e2c4e0"
+    },
+    {
+      "file": "liquibase/0001_init.yaml",
+      "exists": true,
+      "bytes": 1255,
+      "sha256_16": "9b35f36e8e7ac6df"
     }
   ],
   "agy_batches": [
@@ -223,7 +247,7 @@
   "notes": [
     "Design docs only — no product code changed."
   ],
-  "next": "developer final design review",
+  "next": "developer verify design steps 0-2 -> then step 3 liquibase update",
   "confirmed_decisions": [
     {
       "id": "DEC-Q1",
@@ -233,5 +257,31 @@
       "id": "DEC-Q2",
       "text": "ISIN free typing -> normalize uppercase on blur/submit -> validate -> store upper."
     }
-  ]
+  ],
+  "design_pack": {
+    "overview": "docs/database_design/design_overview.json",
+    "step0": [
+      "input_pack.json",
+      "access_patterns.json",
+      "business_rules.json",
+      "conceptual_erd.json",
+      "conceptual_erd.puml",
+      "logical_schema.json",
+      "physical_design.json",
+      "schema.sql",
+      "validation_report.json",
+      "sign_off.json"
+    ],
+    "step1": [
+      "drawdb/dk_bond_tracker_drawdb.json",
+      "drawdb/README.md"
+    ],
+    "step2": [
+      "liquibase/db.changelog-master.yaml",
+      "liquibase/0001_init.yaml",
+      "liquibase/0001_init_structured_ref.yaml",
+      "liquibase/README.md"
+    ],
+    "step3_4_status": "NOT_STARTED — implementation after developer verify"
+  }
 }
