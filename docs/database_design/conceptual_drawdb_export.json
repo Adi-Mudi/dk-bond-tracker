@@ -1,0 +1,268 @@
+{
+  "database": "generic",
+  "tables": [
+    {
+      "id": "bond",
+      "name": "Bond",
+      "x": 80,
+      "y": 80,
+      "color": "#2980b9",
+      "fields": [
+        {
+          "id": "bond_f0",
+          "name": "instrument",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Business identity: company + ISIN (FR-01)"
+        },
+        {
+          "id": "bond_f1",
+          "name": "role",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "holding or watching (lifecycle, not a type)"
+        }
+      ],
+      "indices": [],
+      "comment": "main | This stores one instrument the user holds or watches | owner: Holdings & Watchlist"
+    },
+    {
+      "id": "payment",
+      "name": "PaymentLedgerEntry",
+      "x": 420,
+      "y": 40,
+      "color": "#27ae60",
+      "fields": [
+        {
+          "id": "payment_f0",
+          "name": "payout_occurrence",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "One due-or-paid payout for a bond in a calendar month"
+        }
+      ],
+      "indices": [],
+      "comment": "main | This stores one scheduled or recorded payout for a bond | owner: Holdings & Payments"
+    },
+    {
+      "id": "master",
+      "name": "BondMaster",
+      "x": 420,
+      "y": 220,
+      "color": "#16a085",
+      "fields": [
+        {
+          "id": "master_f0",
+          "name": "instrument_facts",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Coupon, rating, issuer facts keyed by ISIN"
+        }
+      ],
+      "indices": [],
+      "comment": "lookup | This stores trusted depository facts about an instrument | owner: Holdings & Payments"
+    },
+    {
+      "id": "goal",
+      "name": "Goal",
+      "x": 80,
+      "y": 280,
+      "color": "#8e44ad",
+      "fields": [
+        {
+          "id": "goal_f0",
+          "name": "savings_target",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Monthly target with start/end dates; Achieved or Archived only"
+        }
+      ],
+      "indices": [],
+      "comment": "main | This stores one savings goal the user created | owner: Goals"
+    },
+    {
+      "id": "alert",
+      "name": "Alert",
+      "x": 760,
+      "y": 40,
+      "color": "#c0392b",
+      "fields": [
+        {
+          "id": "alert_f0",
+          "name": "advisory",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Severity-graded notice dismissible or openable"
+        }
+      ],
+      "indices": [],
+      "comment": "main | This stores one advisory notice shown to the user | owner: Alerts & Notifications"
+    },
+    {
+      "id": "prefs",
+      "name": "AppPrefs",
+      "x": 760,
+      "y": 220,
+      "color": "#d35400",
+      "fields": [
+        {
+          "id": "prefs_f0",
+          "name": "preference_choice",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Named choices that gate behaviour"
+        }
+      ],
+      "indices": [],
+      "comment": "lookup | This stores app and alert preference choices | owner: Settings"
+    },
+    {
+      "id": "outbox",
+      "name": "FeedbackOutbox",
+      "x": 80,
+      "y": 460,
+      "color": "#7f8c8d",
+      "fields": [
+        {
+          "id": "outbox_f0",
+          "name": "feedback_item",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Offline feedback until sent; no business link required"
+        }
+      ],
+      "indices": [],
+      "comment": "main | This stores one feedback item waiting to be delivered | owner: Feedback | STANDALONE"
+    },
+    {
+      "id": "meta",
+      "name": "AppMeta",
+      "x": 420,
+      "y": 460,
+      "color": "#2c3e50",
+      "fields": [
+        {
+          "id": "meta_f0",
+          "name": "runtime_stamp",
+          "type": "concept",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Last sync / update dismiss / watermark"
+        }
+      ],
+      "indices": [],
+      "comment": "lookup | This stores one runtime stamp used by the app shell | owner: App shell | STANDALONE"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "R-01",
+      "name": "records",
+      "startTableId": "bond",
+      "startFieldId": "bond_f0",
+      "endTableId": "payment",
+      "endFieldId": "payment_f0",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "comment": "Bond records PaymentLedgerEntry (1 to 0..*; payout optional)"
+    },
+    {
+      "id": "R-02",
+      "name": "is described by",
+      "startTableId": "bond",
+      "startFieldId": "bond_f0",
+      "endTableId": "master",
+      "endFieldId": "master_f0",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "comment": "Bond is described by BondMaster via ISIN (0..* to 0..1)"
+    },
+    {
+      "id": "R-03",
+      "name": "funds",
+      "startTableId": "goal",
+      "startFieldId": "goal_f0",
+      "endTableId": "bond",
+      "endFieldId": "bond_f0",
+      "cardinality": "one_to_many",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "comment": "Goal funds Bond (1 to 0..*; FR-02 holding only)"
+    },
+    {
+      "id": "R-04",
+      "name": "is gated by",
+      "startTableId": "alert",
+      "startFieldId": "alert_f0",
+      "endTableId": "prefs",
+      "endFieldId": "prefs_f0",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "comment": "Alert is gated by AppPrefs (0..* to 0..1)"
+    }
+  ],
+  "areas": [],
+  "notes": [
+    {
+      "id": 1,
+      "title": "CDM only",
+      "content": "Conceptual ERD — no types, keys, SQL (CDM-ERD-STD). Verbs: records / is described by / funds / is gated by. Standalone: FeedbackOutbox, AppMeta.",
+      "text": "Conceptual ERD — no types, keys, SQL (CDM-ERD-STD).",
+      "x": 40,
+      "y": 620,
+      "width": 560,
+      "height": 90,
+      "color": "#fcf7ac"
+    }
+  ],
+  "enums": [],
+  "types": [],
+  "subjectAreas": []
+}

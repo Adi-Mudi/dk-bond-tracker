@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v1.6",
+  "version": "v1.7",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -147,8 +147,8 @@
     {
       "file": "conceptual_erd.json",
       "exists": true,
-      "bytes": 13197,
-      "sha256_16": "cd6ffe29c5dd66a4"
+      "bytes": 11814,
+      "sha256_16": "e95df34ca0c74470"
     },
     {
       "file": "conceptual_erd.puml",
@@ -299,6 +299,12 @@
       "exists": true,
       "bytes": 5669,
       "sha256_16": "e3d60b059941e1f9"
+    },
+    {
+      "file": "conceptual_drawdb_export.json",
+      "exists": true,
+      "bytes": 7280,
+      "sha256_16": "30c07f654527e7b8"
     }
   ],
   "agy_batches": [
@@ -566,6 +572,25 @@
         "dual-path GREEN",
         "select preselect GREEN"
       ]
+    },
+    {
+      "batch": "cdm",
+      "tag": "CDM-ERD-STD",
+      "verdict": "GAPS",
+      "real": 1,
+      "minor": 8,
+      "fixed": [
+        "F-CDM-01",
+        "F-CDM-02",
+        "F-CDM-03",
+        "F-CDM-04",
+        "F-CDM-05",
+        "F-CDM-06",
+        "F-CDM-07",
+        "F-CDM-08",
+        "F-CDM-09"
+      ],
+      "note": "Pure CDM v2.0.0 + conceptual DrawDB export + physical MCP restored"
     }
   ],
   "deferred": [
@@ -587,7 +612,8 @@
     "ERD8 fix round 2026-12-05: hashes refreshed, sqlite_checks cover F-01/F-02 constraints, backup_restore_test PASS, loop documented.",
     "SCHLOCK fix round 2026-12-05: browse tool, GROWTH-001, puml retired, Liquibase empty-DB PASS, path mapping.",
     "PRESEL fix round 2026-12-05: owners, versions, volume projection, OLTP, dual-path gate documented.",
-    "Developer decisions 2026-12-05 recorded; DB design baseline SIGNED; pre-Select GREEN."
+    "Developer decisions 2026-12-05 recorded; DB design baseline SIGNED; pre-Select GREEN.",
+    "CDM-ERD-STD fix 2026-12-05: conceptual_erd v2.0.0 pure CDM; conceptual_drawdb_export.json; physical MCP restored."
   ],
   "next": "backend/API design next; step 8 prod liquibase after scheduled gate",
   "confirmed_decisions": [
