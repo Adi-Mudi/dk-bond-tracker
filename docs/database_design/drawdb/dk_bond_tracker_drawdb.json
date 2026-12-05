@@ -1,13 +1,20 @@
 {
   "version": "1.0.0",
-  "title": "DK Bond Tracker — Conceptual/Logical ERD (DBD Step 1 DrawDB)",
+  "title": "DK Bond Tracker — Conceptual/Logical ERD (MCP import)",
   "notes": [
-    "Generated from logical_schema.json 2026-12-05",
-    "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase",
-    "Import: drawdb.app -> Import diagram"
+    {
+      "id": "note-0",
+      "content": "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase. CHECK details in schema.sql SSOT.",
+      "text": "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase. CHECK details in schema.sql SSOT.",
+      "x": 40,
+      "y": 720,
+      "width": 520,
+      "height": 60
+    }
   ],
   "tables": [
     {
+      "id": "bonds",
       "name": "bonds",
       "x": 40,
       "y": 320,
@@ -16,249 +23,328 @@
         {
           "name": "id",
           "type": "INTEGER",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": true,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "isin",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": true,
+          "notNull": true,
           "increment": false,
-          "comment": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04) | length(isin)=12 AND isin = upper(isin)"
+          "default": "",
+          "check": "length(isin)=12 AND isin = upper(isin)",
+          "comment": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
         },
         {
           "name": "company",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "name",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "bond.json required"
         },
         {
           "name": "watch_state",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "watch_state IN ('holding','watching')"
+          "default": "holding",
+          "check": "watch_state IN ('holding','watching')",
+          "comment": ""
         },
         {
           "name": "status",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "BondStatus shared-conventions (F-B4-01) | status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')"
+          "default": "On-going",
+          "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
+          "comment": "BondStatus shared-conventions (F-B4-01)"
         },
         {
           "name": "credit_day",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "credit_day BETWEEN 1 AND 31"
+          "default": "",
+          "check": "credit_day BETWEEN 1 AND 31",
+          "comment": ""
         },
         {
           "name": "listing_status",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "listing_status IN ('listed','unlisted','unknown')"
+          "default": "unknown",
+          "check": "listing_status IN ('listed','unlisted','unknown')",
+          "comment": ""
         },
         {
           "name": "amount_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04) | amount_minor >= 0"
+          "default": "",
+          "check": "amount_minor >= 0",
+          "comment": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "goal_id",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "ON DELETE RESTRICT (R-03)"
         },
         {
           "name": "created_at",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "DateTimeUtc ISO-8601"
         },
         {
           "name": "start_date",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "DateUtc"
         },
         {
           "name": "end_date",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "DateUtc"
         },
         {
           "name": "tenure_months",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "tenure_months IS NULL OR tenure_months > 0"
+          "default": "",
+          "check": "tenure_months IS NULL OR tenure_months > 0",
+          "comment": ""
         },
         {
           "name": "maturity_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "money | Q1: non-negative (developer 2026-12-04) | maturity_minor >= 0"
+          "default": "",
+          "check": "maturity_minor >= 0",
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "maturity_date",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "face_value_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "money | Q1: non-negative (developer 2026-12-04) | face_value_minor >= 0"
+          "default": "",
+          "check": "face_value_minor >= 0",
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "rating",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "agency",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "coupon_percent",
           "type": "REAL",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)"
+          "default": "",
+          "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
+          "comment": ""
         },
         {
           "name": "expected_yield_percent",
           "type": "REAL",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)"
+          "default": "",
+          "check": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)",
+          "comment": ""
         },
         {
           "name": "payout_cycle",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')"
+          "default": "",
+          "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
+          "comment": ""
         },
         {
           "name": "issuer_type",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "IssuerType (F-B4-01) | issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')"
+          "default": "",
+          "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
+          "comment": "IssuerType (F-B4-01)"
         },
         {
           "name": "secured",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "secured IS NULL OR secured IN (0,1)"
+          "default": "",
+          "check": "secured IS NULL OR secured IN (0,1)",
+          "comment": ""
         },
         {
           "name": "broker",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "purchase_date",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "source_note",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_bonds_watch_status",
+          "fields": [
+            "watch_state",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_bonds_goal",
+          "fields": [
+            "goal_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_bonds_created",
+          "fields": [
+            "created_at"
+          ],
+          "unique": false
         }
       ]
     },
     {
+      "id": "payment_ledger",
       "name": "payment_ledger",
       "x": 420,
       "y": 320,
@@ -267,60 +353,97 @@
         {
           "name": "id",
           "type": "INTEGER",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": true,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "bond_id",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "month",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "YYYY-MM | F-STD-02: real calendar month bounds | month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) A"
+          "default": "",
+          "check": "month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2100",
+          "comment": "YYYY-MM | F-STD-02: real calendar month bounds"
         },
         {
           "name": "amount_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "money | Q1: non-negative (developer 2026-12-04) | amount_minor >= 0"
+          "default": "",
+          "check": "amount_minor >= 0",
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "paid",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "paid IN (0,1)"
+          "default": "0",
+          "check": "paid IN (0,1)",
+          "comment": ""
         },
         {
           "name": "tds_applied",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "tds_applied IN (0,1)"
+          "default": "1",
+          "check": "tds_applied IN (0,1)",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_ledger_bond",
+          "fields": [
+            "bond_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_ledger_month",
+          "fields": [
+            "month"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_ledger_paid_month",
+          "fields": [
+            "paid",
+            "month"
+          ],
+          "unique": false
         }
       ]
     },
     {
+      "id": "bond_master",
       "name": "bond_master",
       "x": 420,
       "y": 40,
@@ -329,123 +452,151 @@
         {
           "name": "isin",
           "type": "TEXT",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "Q2: stored uppercase; normalize before insert (developer 2026-12-04) | length(isin)=12 AND isin = upper(isin)"
+          "default": "",
+          "check": "length(isin)=12 AND isin = upper(isin)",
+          "comment": "Q2: stored uppercase; normalize before insert (developer 2026-12-04)"
         },
         {
           "name": "company",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "coupon_percent",
           "type": "REAL",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)"
+          "default": "",
+          "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
+          "comment": ""
         },
         {
           "name": "payout_cycle",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')"
+          "default": "",
+          "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
+          "comment": ""
         },
         {
           "name": "face_value_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "money | Q1: non-negative (developer 2026-12-04) | face_value_minor >= 0"
+          "default": "",
+          "check": "face_value_minor >= 0",
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "rating",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "rating_agency",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "issuer_type",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "IssuerType (F-B4-01) | issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')"
+          "default": "",
+          "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
+          "comment": "IssuerType (F-B4-01)"
         },
         {
           "name": "secured",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "secured IS NULL OR secured IN (0,1)"
+          "default": "",
+          "check": "secured IS NULL OR secured IN (0,1)",
+          "comment": ""
         },
         {
           "name": "listing_status",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')"
+          "default": "",
+          "check": "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')",
+          "comment": ""
         },
         {
           "name": "maturity_date",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "source",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "BR-S18 provenance"
         },
         {
           "name": "fetched_at",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "BR-S18 provenance"
         }
-      ]
+      ],
+      "indices": []
     },
     {
+      "id": "financial_goals",
       "name": "financial_goals",
       "x": 40,
       "y": 40,
@@ -454,96 +605,126 @@
         {
           "name": "id",
           "type": "INTEGER",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": true,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "name",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "monthly_amount_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "money | Q1: non-negative (developer 2026-12-04) | monthly_amount_minor >= 0"
+          "default": "",
+          "check": "monthly_amount_minor >= 0",
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "start_date",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "end_date",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "total_months",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "total_months > 0"
+          "default": "",
+          "check": "total_months > 0",
+          "comment": ""
         },
         {
           "name": "target_amount_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "money | Q1: non-negative (developer 2026-12-04) | target_amount_minor >= 0"
+          "default": "",
+          "check": "target_amount_minor >= 0",
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "saved_amount_minor",
           "type": "INTEGER",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
-          "comment": "money | Q1: non-negative (developer 2026-12-04) | saved_amount_minor >= 0"
+          "default": "0",
+          "check": "saved_amount_minor >= 0",
+          "comment": "money | Q1: non-negative (developer 2026-12-04)"
         },
         {
           "name": "note",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "status",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "GL-23 archive; F-B2-02 | status IN ('active','achieved','archived')"
+          "default": "active",
+          "check": "status IN ('active','achieved','archived')",
+          "comment": "GL-23 archive; F-B2-02"
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_goals_status",
+          "fields": [
+            "status"
+          ],
+          "unique": false
         }
       ]
     },
     {
+      "id": "notifications",
       "name": "notifications",
       "x": 800,
       "y": 40,
@@ -552,51 +733,80 @@
         {
           "name": "id",
           "type": "INTEGER",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": true,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "created_at",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "severity",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "severity IN ('Danger','Mismatch','Reminder')"
+          "default": "",
+          "check": "severity IN ('Danger','Mismatch','Reminder')",
+          "comment": ""
         },
         {
           "name": "message",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "read",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "read IN (0,1)"
+          "default": "0",
+          "check": "read IN (0,1)",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_alerts_sev_created",
+          "fields": [
+            "severity",
+            "created_at"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_alerts_read_created",
+          "fields": [
+            "read",
+            "created_at"
+          ],
+          "unique": false
         }
       ]
     },
     {
+      "id": "alert_prefs",
       "name": "alert_prefs",
       "x": 800,
       "y": 280,
@@ -605,33 +815,41 @@
         {
           "name": "id",
           "type": "INTEGER",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": true,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "key",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": true,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "value",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "JSON-encoded value"
         }
-      ]
+      ],
+      "indices": []
     },
     {
+      "id": "feedback_outbox",
       "name": "feedback_outbox",
       "x": 800,
       "y": 480,
@@ -640,60 +858,83 @@
         {
           "name": "id",
           "type": "INTEGER",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": true,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "payload",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": "JSON body"
         },
         {
           "name": "status",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "status IN ('pending','sent','failed')"
+          "default": "pending",
+          "check": "status IN ('pending','sent','failed')",
+          "comment": ""
         },
         {
           "name": "created_at",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "attempts",
           "type": "INTEGER",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
-          "comment": "attempts >= 0"
+          "default": "0",
+          "check": "attempts >= 0",
+          "comment": ""
         },
         {
           "name": "last_error",
           "type": "TEXT",
-          "key": "",
-          "notNull": false,
+          "primary": false,
           "unique": false,
+          "notNull": false,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_outbox_status_created",
+          "fields": [
+            "status",
+            "created_at"
+          ],
+          "unique": false
         }
       ]
     },
     {
+      "id": "app_meta",
       "name": "app_meta",
       "x": 420,
       "y": 560,
@@ -702,49 +943,62 @@
         {
           "name": "key",
           "type": "TEXT",
-          "key": "PRIMARY",
-          "notNull": true,
+          "primary": true,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "value",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         },
         {
           "name": "updated_at",
           "type": "TEXT",
-          "key": "",
-          "notNull": true,
+          "primary": false,
           "unique": false,
+          "notNull": true,
           "increment": false,
+          "default": "",
+          "check": "",
           "comment": ""
         }
-      ]
+      ],
+      "indices": []
     }
   ],
   "relationships": [
     {
+      "id": "rel-1",
       "startTable": "bonds",
       "startField": "goal_id",
       "endTable": "financial_goals",
       "endField": "id",
       "cardinality": "many-to-one",
-      "join": "FOREIGN KEY ON DELETE RESTRICT"
+      "join": "FOREIGN KEY ON DELETE RESTRICT",
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT"
     },
     {
+      "id": "rel-2",
       "startTable": "payment_ledger",
       "startField": "bond_id",
       "endTable": "bonds",
       "endField": "id",
       "cardinality": "many-to-one",
-      "join": "FOREIGN KEY ON DELETE CASCADE"
+      "join": "FOREIGN KEY ON DELETE CASCADE",
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE"
     }
   ]
 }

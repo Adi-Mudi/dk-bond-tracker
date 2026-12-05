@@ -144,8 +144,8 @@
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
       "exists": true,
-      "bytes": 19456,
-      "sha256_16": "7c96e99d49515ba3"
+      "bytes": 25735,
+      "sha256_16": "8237d66ac895e74a"
     },
     {
       "file": "liquibase/db.changelog-master.yaml",
@@ -168,8 +168,20 @@
     {
       "file": "drawdb/schema_drawdb_import.sql",
       "exists": true,
-      "bytes": 5302,
-      "sha256_16": "81ace663e09cce33"
+      "bytes": 5352,
+      "sha256_16": "651b0777b81faf26"
+    },
+    {
+      "file": "drawdb/mcp_export_backup.json",
+      "exists": true,
+      "bytes": 406,
+      "sha256_16": "a1cade596e71df3c"
+    },
+    {
+      "file": "drawdb/mcp_export_sql.txt",
+      "exists": true,
+      "bytes": 96,
+      "sha256_16": "86aca194c62968a8"
     }
   ],
   "agy_batches": [
@@ -275,6 +287,32 @@
         "F-DFIX-01 git add -f",
         "F-DFIX-02 register schema_drawdb_import.sql"
       ]
+    },
+    {
+      "batch": "sqlerr",
+      "tag": "DBD-SR",
+      "verdict": "COVERS",
+      "note": "research+approved fix: quote reserved, strip CHECK to comments, no PRAGMA",
+      "real": 0,
+      "minor": 0
+    },
+    {
+      "batch": "sv2",
+      "tag": "DBD-SV2",
+      "verdict": "GAPS",
+      "real": 1,
+      "minor": 0,
+      "fixed": [
+        "F-SV2-01 collapse \"\" -> \" in index/unique clauses"
+      ]
+    },
+    {
+      "batch": "mcp",
+      "tag": "DBD-MCP",
+      "verdict": "LOCAL_VERIFIED",
+      "note": "AGY terminal idle/not accepting sends; local sqlite+MCP import path verified",
+      "real": 0,
+      "minor": 0
     }
   ],
   "deferred": [

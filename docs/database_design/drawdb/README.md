@@ -1,37 +1,38 @@
 # DrawDB — how to open
 
-## Q1 — folder looks empty?
-This folder is **not empty** on disk. It contains:
-1. `dk_bond_tracker_drawdb.json` (diagram import)
-2. `schema_drawdb_import.sql` (SQL import, DrawDB-safe)
-3. `README.md` (this file)
+## Q1 — folder empty?
+Path: `docs/database_design/drawdb/`
+Files: `dk_bond_tracker_drawdb.json`, `schema_drawdb_import.sql`, `README.md`.
+If file manager shows empty: refresh (F5). Do not open drawdb.app project folder.
 
-**Exact path:**
-`docs/database_design/drawdb/`
+## Q2 — Import from SQL errors
 
-If the file manager shows empty: press **F5 / refresh**, or reopen the folder.
-Do **not** open drawdb.app's own empty project folder.
+### Why it failed
+1. `schema.sql` line 4 `PRAGMA` — DrawDB parser rejects PRAGMA.
+2. `schema_drawdb_import.sql` line 92 — unquoted keyword `read` in `CHECK (read IN …)` breaks node-sql-parser (AGY DBD-SR).
 
-## Q2 — Import from SQL error (`PRAGMA` at Ln 4)
-`schema.sql` starts with `PRAGMA foreign_keys = ON;` — DrawDB's SQL parser rejects PRAGMA.
+### Fix applied (AGY-approved)
+`schema_drawdb_import.sql` now:
+- No PRAGMA
+- Reserved identifiers double-quoted (`"read"`, `"key"`, `"value"`, …)
+- No executable CHECK — constraints kept as `-- CHECK:` comments (DrawDB does not model CHECK on canvas)
+- PK / NOT NULL / DEFAULT / UNIQUE / FOREIGN KEY kept
+- CREATE INDEX without `IF NOT EXISTS`
+- **Use SQLite dialect** in DrawDB import dialog if asked
 
-**Use this file for SQL import instead:**
-`schema_drawdb_import.sql` (PRAGMA removed, ASCII comments only)
+`schema.sql` remains structural SSOT (full CHECKs for Liquibase/SQLite).
 
-### Steps (SQL import)
-1. Open https://drawdb.app
-2. Menu → **Import from SQL**
-3. Tab **Upload file** → select `schema_drawdb_import.sql`
-4. Optional: check **Overwrite existing diagram**
-5. Click **Import**
+### Steps (SQL)
+1. https://drawdb.app → Import from SQL
+2. Upload **`schema_drawdb_import.sql`** (not schema.sql)
+3. Dialect: **SQLite**
+4. Overwrite optional → Import
 
-### Steps (JSON import — preferred)
-1. Open https://drawdb.app
-2. Menu → **Import diagram**
-3. Select `dk_bond_tracker_drawdb.json`
-4. 8 tables + 2 relationships should appear
+### Steps (JSON — preferred)
+1. Import diagram → `dk_bond_tracker_drawdb.json`
+2. 8 tables + 2 relationships
 
 ## Notes
-- Structure SSOT remains `../schema.sql` (with PRAGMA for real SQLite).
-- `schema_drawdb_import.sql` is only for DrawDB canvas import.
-- Do not re-export DrawDB SQL as a new schema source.
+- JSON preferred for fidelity.
+- SQL file is visual convenience only.
+- SSOT: `../schema.sql`.
