@@ -167,3 +167,7 @@ databaseChangeLog:
             sql: |
               CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
               CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_broker_watch ON bonds (isin, COALESCE(broker, '')) WHERE watch_state = 'watching';
+
+# F-MIG-05 sync note (2026-12-05): apply path is migrations/0001_init.sql (FROZEN), not this review aid.
+# Timestamps (created_at/updated_at) and NOT NULL PKs live in the frozen SQL file; this structured_ref is review-only.
+# Column truth: 0001_init.sql + schema.sql (93 columns / 11 indexes at HEAD).
