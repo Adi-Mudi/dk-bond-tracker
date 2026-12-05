@@ -14,7 +14,9 @@ CREATE TABLE IF NOT EXISTS financial_goals (
   target_amount_minor INTEGER NOT NULL CHECK (target_amount_minor >= 0),
   saved_amount_minor INTEGER DEFAULT 0 CHECK (saved_amount_minor >= 0),
   note TEXT,
-  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','achieved','archived'))
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','achieved','archived')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_goals_status ON financial_goals (status);
@@ -31,6 +33,7 @@ CREATE TABLE IF NOT EXISTS bonds (
   amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
   goal_id INTEGER,
   created_at TEXT NOT NULL,
+  updated_at TEXT,
   start_date TEXT,
   end_date TEXT,
   tenure_months INTEGER CHECK (tenure_months IS NULL OR tenure_months > 0),
@@ -66,6 +69,8 @@ CREATE TABLE IF NOT EXISTS payment_ledger (
   amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
   paid INTEGER NOT NULL DEFAULT 0 CHECK (paid IN (0,1)),
   tds_applied INTEGER NOT NULL DEFAULT 1 CHECK (tds_applied IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT,
   payment_type TEXT CHECK (payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')),
   interest_minor INTEGER CHECK (interest_minor IS NULL OR interest_minor >= 0),
   principal_minor INTEGER CHECK (principal_minor IS NULL OR principal_minor >= 0),
@@ -106,7 +111,8 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TEXT NOT NULL,
   severity TEXT NOT NULL CHECK (severity IN ('Danger','Mismatch','Reminder')),
   message TEXT NOT NULL,
-  read INTEGER NOT NULL DEFAULT 0 CHECK (read IN (0,1))
+  read INTEGER NOT NULL DEFAULT 0 CHECK (read IN (0,1)),
+  updated_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_alerts_sev_created ON notifications (severity, created_at);
@@ -115,7 +121,9 @@ CREATE INDEX IF NOT EXISTS idx_alerts_read_created ON notifications (read, creat
 CREATE TABLE IF NOT EXISTS alert_prefs (
   id INTEGER PRIMARY KEY,
   key TEXT NOT NULL UNIQUE,
-  value TEXT NOT NULL
+  value TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT
 );
 
 
@@ -125,7 +133,8 @@ CREATE TABLE IF NOT EXISTS feedback_outbox (
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','failed')),
   created_at TEXT NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
-  last_error TEXT
+  last_error TEXT,
+  updated_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_outbox_status_created ON feedback_outbox (status, created_at);

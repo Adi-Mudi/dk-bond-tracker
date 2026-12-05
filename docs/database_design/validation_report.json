@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v1.7",
+  "version": "v1.8",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -159,8 +159,8 @@
     {
       "file": "logical_schema.json",
       "exists": true,
-      "bytes": 54304,
-      "sha256_16": "c6a90bb1e41cab70"
+      "bytes": 76818,
+      "sha256_16": "bf7e8ffbca3d1e1c"
     },
     {
       "file": "physical_design.json",
@@ -171,14 +171,14 @@
     {
       "file": "schema.sql",
       "exists": true,
-      "bytes": 7039,
-      "sha256_16": "86904db5e2e846a2"
+      "bytes": 7378,
+      "sha256_16": "7fe11d21662c8484"
     },
     {
       "file": "migrations/0001_init.sql",
       "exists": true,
-      "bytes": 7156,
-      "sha256_16": "e69f21fb9ea2a597"
+      "bytes": 7659,
+      "sha256_16": "18d594f178140de4"
     },
     {
       "file": "sign_off.json",
@@ -213,8 +213,8 @@
     {
       "file": "select.json",
       "exists": true,
-      "bytes": 3265,
-      "sha256_16": "b6eda870a843a760"
+      "bytes": 4623,
+      "sha256_16": "8a0fda0b3ba2fa2b"
     },
     {
       "file": "drawdb/schema_drawdb_import.sql",
@@ -591,6 +591,27 @@
         "F-CDM-09"
       ],
       "note": "Pure CDM v2.0.0 + conceptual DrawDB export + physical MCP restored"
+    },
+    {
+      "batch": "ldm",
+      "tag": "LDM-KEYS-STD",
+      "verdict": "GAPS",
+      "real": 1,
+      "minor": 10,
+      "fixed": [
+        "F-LDM-01",
+        "F-LDM-02",
+        "F-LDM-03",
+        "F-LDM-04",
+        "F-LDM-05",
+        "F-LDM-06",
+        "F-LDM-07",
+        "F-LDM-08",
+        "F-LDM-09",
+        "F-LDM-10",
+        "F-LDM-11"
+      ],
+      "note": "logical_schema v2.0.0; indexes out of Logical; abstract types; owners; R-01..R-04; timestamps expand; select 5.2-5.4"
     }
   ],
   "deferred": [
@@ -613,7 +634,8 @@
     "SCHLOCK fix round 2026-12-05: browse tool, GROWTH-001, puml retired, Liquibase empty-DB PASS, path mapping.",
     "PRESEL fix round 2026-12-05: owners, versions, volume projection, OLTP, dual-path gate documented.",
     "Developer decisions 2026-12-05 recorded; DB design baseline SIGNED; pre-Select GREEN.",
-    "CDM-ERD-STD fix 2026-12-05: conceptual_erd v2.0.0 pure CDM; conceptual_drawdb_export.json; physical MCP restored."
+    "CDM-ERD-STD fix 2026-12-05: conceptual_erd v2.0.0 pure CDM; conceptual_drawdb_export.json; physical MCP restored.",
+    "LDM-KEYS-STD fix 2026-12-05: logical cleaned of engine index/types-as-SSOT; timestamps added to schema+migration; R-04 documented."
   ],
   "next": "backend/API design next; step 8 prod liquibase after scheduled gate",
   "confirmed_decisions": [

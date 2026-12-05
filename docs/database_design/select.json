@@ -2,7 +2,7 @@
   "id": "DBD-SELECT",
   "kind": "database_design",
   "title": "Database Design — Step 3 Select (DBMS + design/migration tools)",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "status": "confirmed-preselect-green",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -44,6 +44,36 @@
       "choice": "DBeaver",
       "why": "named live-DB inspector (SCHLOCK 1.3); SchemaSpy/DbSchema optional only for docs export",
       "source": "developer SCHLOCK-STD 2026-12-05"
+    },
+    {
+      "item": "5.2 Primary key style",
+      "choice": "Surrogate INTEGER id for mutable user facts; natural PK only for true natural keys (bond_master.isin, app_meta.key)",
+      "why": "stable identity; changing business values stay UNIQUE not PK (LDM 3.2-3.3)",
+      "source": "LDM-KEYS-STD F-LDM-08"
+    },
+    {
+      "item": "5.3 Soft delete",
+      "choice": "none (no deleted_at) — goals status=archived; watchlist guarded delete",
+      "why": "matches GL archive-only and WL guarded remove",
+      "source": "Select/LDM 2.8"
+    },
+    {
+      "item": "5.4 Denormalization",
+      "choice": "allowed only with written reason; financial_goals derived totals documented",
+      "why": "list performance GL-25",
+      "source": "LDM 5.5"
+    },
+    {
+      "item": "2 UTC timestamps",
+      "choice": "UTC instants; created_at + updated_at on mutable tables; bond_master uses fetched_at; app_meta.updated_at",
+      "why": "LDM 2.9 / contracts DateTimeUtc",
+      "source": "LDM-KEYS-STD F-LDM-07"
+    },
+    {
+      "item": "Public ID",
+      "choice": "opaque string on wire; never raw SQLite rowid",
+      "why": "API bond.json id",
+      "source": "LDM 3.6"
     }
   ],
   "rejected": [
@@ -89,6 +119,11 @@
       "date": "2026-12-05",
       "version": "1.3.0",
       "note": "Pre-Select GREEN after developer NFR-P4 + DB sign-off"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "1.4.0",
+      "note": "LDM-KEYS-STD: PK style, soft-delete none, denorm policy, UTC timestamps, public opaque id"
     }
   ]
 }
