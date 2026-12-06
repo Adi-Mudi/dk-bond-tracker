@@ -213,7 +213,7 @@
     },
     {
       "id": "R-02",
-      "name": "is described by",
+      "name": "matches",
       "startTableId": "bond",
       "startFieldId": "bond_f0",
       "endTableId": "master",
@@ -221,7 +221,7 @@
       "cardinality": "many_to_one",
       "updateConstraint": "No action",
       "deleteConstraint": "No action",
-      "comment": "Bond is described by BondMaster via ISIN (0..* to 0..1)"
+      "comment": "Bond matches BondMaster via ISIN (0..* to 0..1)"
     },
     {
       "id": "R-03",
@@ -237,7 +237,7 @@
     },
     {
       "id": "R-04",
-      "name": "is gated by",
+      "name": "observes",
       "startTableId": "alert",
       "startFieldId": "alert_f0",
       "endTableId": "prefs",
@@ -245,16 +245,16 @@
       "cardinality": "many_to_one",
       "updateConstraint": "No action",
       "deleteConstraint": "No action",
-      "comment": "Alert is gated by AppPrefs (0..* to 0..1)"
+      "comment": "Alert observes AppPrefs (0..* to 0..1)"
     }
   ],
   "areas": [],
   "notes": [
     {
       "id": 1,
-      "title": "CDM only",
-      "content": "Conceptual ERD — no types, keys, SQL (CDM-ERD-STD). Verbs: records / is described by / funds / is gated by. Standalone: FeedbackOutbox, AppMeta.",
-      "text": "Conceptual ERD — no types, keys, SQL (CDM-ERD-STD).",
+      "title": "CDM title + legend",
+      "content": "CDM LEGEND: verbs = active business actions · n/1 both ends · no types/keys · subject areas Holdings/Goals/Alerts/Platform · v2.1.0",
+      "text": "CDM LEGEND: verbs = active business actions · n/1 both ends · no types/keys · subject areas Holdings/Goals/Alerts/Platform · v2.1.0",
       "x": 40,
       "y": 620,
       "width": 560,
@@ -264,5 +264,6 @@
   ],
   "enums": [],
   "types": [],
-  "subjectAreas": []
+  "subjectAreas": [],
+  "comment_subject_areas": "Subject areas defined in conceptual_erd.json subject_areas[] (SA-HOLDINGS/GOALS/ALERTS/PLATFORM); DrawDB areas optional v1"
 }

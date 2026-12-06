@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v2.5.0",
+  "version": "v2.6.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -153,8 +153,8 @@
     {
       "file": "conceptual_erd.json",
       "exists": true,
-      "bytes": 12097,
-      "sha256_16": "e4f209b25aecb8a6"
+      "bytes": 21945,
+      "sha256_16": "af6d870844eb7a16"
     },
     {
       "file": "conceptual_erd.puml",
@@ -309,8 +309,8 @@
     {
       "file": "conceptual_drawdb_export.json",
       "exists": true,
-      "bytes": 7280,
-      "sha256_16": "30c07f654527e7b8"
+      "bytes": 7492,
+      "sha256_16": "cf6cb6b2c238ae50"
     },
     {
       "file": "migrations/README.md",
@@ -383,6 +383,12 @@
       "exists": true,
       "bytes": 13245,
       "sha256_16": "0a93ecbcae76f775"
+    },
+    {
+      "file": "../planning/glossary.csv",
+      "exists": true,
+      "bytes": 17070,
+      "sha256_16": "6627c4d0a2a1cd96"
     }
   ],
   "agy_batches": [
@@ -807,6 +813,31 @@
         "F-SEL-15"
       ],
       "note": "select_lock v2.0.0; grandfathered DDL; CI lint; DrawDB legend; signoff"
+    },
+    {
+      "batch": "cdm2",
+      "tag": "CDM2-ERD-AGY+OC",
+      "verdict": "GAPS",
+      "real": 5,
+      "minor": 9,
+      "fixed": [
+        "F-CDM2-01",
+        "F-CDM2-02",
+        "F-CDM2-05",
+        "F-CDM2-06",
+        "F-CDM2-07",
+        "F-CDM2-08",
+        "F-CDM2-09",
+        "F-CDM2-10",
+        "F-CDM2-11",
+        "F-CDM2-12",
+        "F-CDM2-13",
+        "F-CDM2-14"
+      ],
+      "pending": [
+        "F-CDM2-03/04 stakeholder recheck deferred Q2"
+      ],
+      "note": "conceptual v2.1.0 subject areas identity lifecycle traps walk CRUD scorecard glossary"
     }
   ],
   "deferred": [
@@ -836,7 +867,8 @@
     "VERIFY-POST-STD fix 2026-12-05: sqlite_checks 11idx/RESTRICT/CASCADE/NULL-PK/FK-check; backup 500+2k RTO+tamper; VERIFICATION.md evidence pack.",
     "2026-12-06 DBDESIGN dual-audit fix: register, schema_lock, CAS, dates, exports, 0002 template, version policy.",
     "2026-12-06 PATHB dual-audit fix: path_b_receipt GREEN; F-PATHB-01..11 closed.",
-    "2026-12-06 SELECT LOCKED via select_lock block; F-SEL-* closed."
+    "2026-12-06 SELECT LOCKED via select_lock block; F-SEL-* closed.",
+    "2026-12-06 CDM2 dual-audit fix: conceptual_erd v2.1.0; stakeholder remains deferred Q2."
   ],
   "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
   "confirmed_decisions": [
