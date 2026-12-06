@@ -24,10 +24,10 @@
       {"given": "templates/theme.css", "when": "inspected", "then": "kpi-row, form grids and detail groups use repeat(auto-fit, minmax(...)) or equivalent grid skeletons"},
       {"given": "theme.css", "when": "scanned", "then": "no rules referencing removed components (move-tabs, legend-zone, disclaimer-footer) remain"}
     ]},
-    {"id": "UI-U5", "text": "After the upgrade, EVERY layout SHALL be verified working across the full width matrix (320-1440) on both surfaces — the permanent fix is proven by the continuous-resizer gate, coverage pin, full suite and Waydroid smoke all green.", "category": "non-functional", "check_method": "integration", "status": "accepted", "acceptance_criteria": [
+    {"id": "UI-U5", "text": "After the upgrade, EVERY layout SHALL be verified working across the full width matrix (320-1440) on both surfaces — the permanent fix is proven by the continuous-resizer gate, coverage pin, full suite and Flutter Android device smoke all green.", "category": "non-functional", "check_method": "integration", "status": "accepted", "acceptance_criteria": [
       {"given": "the upgraded build", "when": "resizer gate runs over all redesigned routes at 8 widths", "then": "zero overflow failures"},
       {"given": "full pytest suite", "when": "run", "then": "all tests pass including new fixed-px and container-query tests"},
-      {"given": "Waydroid smoke on the rebuilt APK", "when": "run", "then": "DEVICE SMOKE: PASS — all screens render on the Android surface"},
+      {"given": "Flutter Android device smoke on the rebuilt APK", "when": "run", "then": "DEVICE SMOKE: PASS — all screens render on the Android surface"},
       {"given": "PM multi-width visual audit (D-03)", "when": "run", "then": "every page inspected at 320/375/768/1440 — no visual defects remain"}
     ]}
   ],
@@ -44,7 +44,7 @@
     {"id": "TC-U3", "title": "Fixed-px structural sweep (UI-U3)", "type": "unit", "steps": "Scan theme.css + template style blocks for width:Npx outside allowlist (border/icon sizes).", "expected": "No structural fixed widths; test fails on regression", "level": "LOCAL", "status": "planned"},
     {"id": "TC-U4", "title": "Grid skeletons + dead CSS gone (UI-U4)", "type": "unit", "steps": "Assert auto-fit/minmax on kpi/form/detail; assert no move-tabs/legend-zone/disclaimer-footer rules remain.", "expected": "Grid skeletons present; dead CSS absent", "level": "LOCAL", "status": "planned"},
     {"id": "TC-U5", "title": "Resizer gate full matrix (UI-U5)", "type": "e2e", "steps": "Run test_resizer_gate over all redesigned routes at 320/360/375/414/480/768/1024/1440.", "expected": "Zero overflow at every width", "level": "REMOTE", "status": "planned"},
-    {"id": "TC-U6", "title": "Full suite + Waydroid smoke (UI-U5)", "type": "e2e", "steps": "pytest full suite; build APK; device_smoke.sh.", "expected": "All tests pass; DEVICE SMOKE: PASS", "level": "REMOTE", "status": "planned"}
+    {"id": "TC-U6", "title": "Full suite + Flutter Android device smoke (UI-U5)", "type": "e2e", "steps": "pytest full suite; build APK; device_smoke.sh.", "expected": "All tests pass; DEVICE SMOKE: PASS", "level": "REMOTE", "status": "planned"}
   ],
   "test_bindings": [
     {"requirement_id": "UI-U1", "test_case_id": "TC-U1", "covers": "full"},

@@ -23,7 +23,7 @@
         "Python backend (src/) — Flask endpoints, validators, repository/service layers, depository fetch pipeline, Drive backup flow, updater",
         "Local SQLite database (data/bonds.db schema behaviour: constraints, uniqueness, cascade/archive rules)",
         "Flutter frontend (frontend/app — currently skeleton; all future UI code) against the locked designs in frontend/confirmed/",
-        "Android build + on-device behaviour (Waydroid staging, headed mode per Q10)",
+        "Android build + on-device behaviour (Flutter Android staging, visible mode per Q10)",
         "Planning-doc consistency gates that tests rely on: FI/CI/FCM/RTM ID stability"
       ],
       "out_of_scope": [
@@ -59,7 +59,7 @@
       {
         "level": "L3 UI staging (Android)",
         "what": "Real device behaviour of the redesigned screens: layout, navigation, tap targets, privacy mode, alerts feed",
-        "tool": "Waydroid HEADED mode (Q10) — window visible so the Developer sees issues directly; install once per delivery, pm clear between runs (Q8)",
+        "tool": "official Flutter Android device/emulator (Q10) — screen visible so the Developer sees issues directly; install once per delivery, pm clear between runs (Q8)",
         "entry": "L1+L2 green; build installed once per delivery; app state reset with pm clear (never uninstall/reinstall per Q8)",
         "exit": "Smoke checklist green on device; screenshots/evidence captured; no blocker-level layout defect",
         "owner": "tester (W or dedicated); on failure the tester STOPS and never fixes code — finding routes Discussion -> Issue -> sequence (Q10)"
@@ -75,7 +75,7 @@
     ],
     "3_test_strategy": {
       "approach": "Requirements-based testing (ISO 29119-3): every requirement in the global PRD carries at least one test case, bound in docs/requirements/dk_bond_tracker_global_prd_20261130.json (248 bindings, 0 uncovered). 268 acceptance criteria roll up into those 248 test cases (multi-AC cases bind 'full'): the AC is what L4 ticks in the issue, the TC-* is the executable record the matrix points to. Tests are written from the requirement and its acceptance criteria — never from implementation detail.",
-      "regression_gate": "The existing pytest suite (853 passed, 432 skipped — run 2026-12-02) must stay green on every change; it runs in pre-commit and CI. The 432 skips break down as 390 retired per issue #337 (old frontend removal) + 41 collection-skipped + 1 opt-in live smoke (NSDL_LIVE=1) — zero device/Waydroid skips; every skip reason is recorded, never silently dropped.",
+      "regression_gate": "The existing pytest suite (853 passed, 432 skipped — run 2026-12-02) must stay green on every change; it runs in pre-commit and CI. The 432 skips break down as 390 retired per issue #337 (old frontend removal) + 41 collection-skipped + 1 opt-in live smoke (NSDL_LIVE=1) — zero device skips; every skip reason is recorded, never silently dropped.",
       "risk_based_extras": [
         "Design-regression class (the reason this program exists): horizontal overflow on every page at the 412dp reference viewport (plus narrow-phone widths), tap targets >= 48px, contrast of Nordic Mist palette on text/status colours, no hover-only affordances, one navigation pattern, no duplicate components",
         "Data-integrity class: held-bond/goal delete refusal (SEC-16 / Q-DELETE), duplicate ISIN, TDS-on-principal, cascade vs archive behaviour",
@@ -134,7 +134,7 @@
             "target": "Every locked screen has >= 1 journey/widget test before its features leave Draft — activates when frontend/app gains real code"
           },
           {
-            "layer": "Waydroid staging (device)",
+            "layer": "Flutter Android staging (device)",
             "target": "100% of the per-page smoke sheet passes on device before release; install-once + pm clear (Q8/Q10)"
           }
         ]
@@ -155,8 +155,8 @@
       "local": "pytest on the developer machine (venv, requirements.txt); temp SQLite per test run; Flutter side: flutter analyze + flutter test in frontend/app, import rules via scripts/check_flutter_imports.sh",
       "ci": "GitHub Actions — pre-commit hook runs the pytest suite; workflows ci.yml/tests.yml (Python), flutter.yml (flutter analyze/test + import check), android-build.yml/android-release.yml; CI green is the merge gate (AGENTS canonical gates line)",
       "test_data": "Synthetic non-PII fixtures only: generated portfolios/ledgers in temp SQLite for pytest; saved sample pages for collection tests under tests/bond_master/fixtures/ — NO test depends on a live website (the single NSDL_LIVE=1 opt-in smoke is explicitly excluded from the gate); seeded app state for device runs, reset between runs with pm clear (Q8) — no real user data ever enters a test run",
-      "cadence": "Fast on every commit, slow on schedule (TPL.6) — FAST tier: pytest unit+integration (~21s today) runs in pre-commit and on every push/PR; it is the only tier that can block a small change. SLOW tier: Waydroid device staging, APK build/install, opt-in NSDL_LIVE smoke — run per delivery / per release, never block a routine commit. The split is this paragraph: slow work is scheduled, not inline.",
-      "device": "Waydroid HEADED window for staging (Q10); headless only for quick endpoint checks; install once + pm clear between runs (Q8); release signature check via scripts/check-release-signature.sh (SEC-13)",
+      "cadence": "Fast on every commit, slow on schedule (TPL.6) — FAST tier: pytest unit+integration (~21s today) runs in pre-commit and on every push/PR; it is the only tier that can block a small change. SLOW tier: Flutter Android device staging, APK build/install, opt-in NSDL_LIVE smoke — run per delivery / per release, never block a routine commit. The split is this paragraph: slow work is scheduled, not inline.",
+      "device": "official Flutter Android device/emulator window for staging (Q10); headless only for quick endpoint checks; install once + pm clear between runs (Q8); release signature check via scripts/check-release-signature.sh (SEC-13)",
       "design_tools": "Stitch CLI is the design source of truth; text-diff gate applies before any design file is accepted (never touch frontend/confirmed/ directly)",
       "no_new_deps": "No test framework beyond pytest + Flutter's built-in flutter_test is introduced without Developer approval",
       "nfr_proving": {
@@ -170,7 +170,7 @@
           "NFR-UX-002/004/005 — static checks against frontend/confirmed/ locked designs"
         ],
         "blocked_pending_flutter_code": [
-          "NFR-PERF-001/002/004 — screen-open timing (needs Flutter UI + L3 Waydroid; tool choice open as NFR-P3)",
+          "NFR-PERF-001/002/004 — screen-open timing (needs Flutter UI + L3 Flutter Android device; tool choice open as NFR-P3)",
           "NFR-CMP-001/002 — device matrix install/update smoke",
           "NFR-UX-001/003/006/007 — tap targets, 200% font, TalkBack, operator UAT journeys",
           "NFR-REL-002..007 — restore UI, soak, restart/restore RTO timings",
@@ -233,7 +233,7 @@
     },
     {
       "id": "TP.4",
-      "rule": "Every feature passes through the levels it needs: L1 unit -> L2 integration -> L3 UI staging (headed Waydroid) -> L4 UAT. Skipping a level requires a recorded reason in the RTM Note."
+      "rule": "Every feature passes through the levels it needs: L1 unit -> L2 integration -> L3 UI staging (Flutter Android device) -> L4 UAT. Skipping a level requires a recorded reason in the RTM Note."
     },
     {
       "id": "TP.5",
@@ -261,7 +261,7 @@
     },
     {
       "id": "TP.11",
-      "rule": "Environment rules are fixed: local pytest + CI as merge gate; Android staging runs HEADED Waydroid (Q10) with install-once + pm clear between runs (Q8). Headless is for endpoint checks only."
+      "rule": "Environment rules are fixed: local pytest + CI as merge gate; Android staging runs on the official Flutter Android device/emulator (Q10) with install-once + pm clear between runs (Q8). Headless is for endpoint checks only."
     },
     {
       "id": "TP.12",
