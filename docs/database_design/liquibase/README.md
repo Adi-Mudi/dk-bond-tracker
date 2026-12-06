@@ -38,3 +38,9 @@ See `../migrations/README.md` § Baseline bridge. Step 8 app-DB apply = develope
 
 ## Step 9 verify (after any apply)
 `liquibase status` + `PRAGMA integrity_check` + row counts + AGY.
+
+## Version policy (F-OCDBD-02, 2026-12-06)
+- Local/design-check: Liquibase CLI **5.0.4** (`/usr/bin/liquibase`)
+- CI `db-migrate.yml`: Liquibase **4.29.2** zip pin (stable release asset)
+- Both apply the same changelog format; **no functional drift** — changelog YAML is version-stable
+- Prefer upgrading CI pin to 5.x when release asset is pinned in workflow; until then this dual pin is **intentional and documented**

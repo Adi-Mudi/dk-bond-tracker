@@ -1,10 +1,9 @@
--- 0001_init FROZEN migration (IMMUTABLE once applied — fix = new 0002_*.sql)
+-- 0001_init FROZEN migration (IMMUTABLE after first apply — fix = new 0002_*.sql)
+-- Pre-first-apply refresh 2026-12-06 to match schema.sql (F-DBD2-01/08 CAS + date CHECKs).
 -- DO NOT EDIT after any environment has applied this changeset (Liquibase MD5SUM guard).
--- Generated as immutable snapshot of schema.sql at 2026-12-05 (F-MIG-01/F-MIG-02).
--- SSOT for NEW design shape remains ../schema.sql; next schema change = 0002_*.sql + update schema.sql together.
 -- DK Bond Tracker physical schema v1 (DBD-PHYSICAL-DESIGN)
 -- DEC-Q1 money INTEGER >= 0 · DEC-Q2 ISIN stored uppercase · user_version migrations
--- Provisional: payment_ledger ON DELETE CASCADE (Q-DELETE-LEDGER)
+-- CONFIRMED 2026-12-05: payment_ledger ON DELETE CASCADE (Q-DELETE-LEDGER closed)
 -- F-01/F-02 audit fix 2026-12-05: payment_ledger PF-E* columns; bonds qty/broker_ref/interest_payout_minor; partial UNIQUE isin (holding global, watching per broker)
 
 CREATE TABLE IF NOT EXISTS financial_goals (
@@ -19,7 +18,7 @@ CREATE TABLE IF NOT EXISTS financial_goals (
   note TEXT,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','achieved','archived')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_goals_status ON financial_goals (status);
@@ -36,12 +35,12 @@ CREATE TABLE IF NOT EXISTS bonds (
   amount_minor INTEGER NOT NULL CHECK (amount_minor >= 0),
   goal_id INTEGER,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT,
-  start_date TEXT,
-  end_date TEXT,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  start_date TEXT CHECK (start_date IS NULL OR (length(start_date)=10 AND substr(start_date,5,1)='-' AND substr(start_date,8,1)='-')),
+  end_date TEXT CHECK (end_date IS NULL OR (length(end_date)=10 AND substr(end_date,5,1)='-' AND substr(end_date,8,1)='-' AND (start_date IS NULL OR end_date >= start_date))),
   tenure_months INTEGER CHECK (tenure_months IS NULL OR tenure_months > 0),
   maturity_minor INTEGER CHECK (maturity_minor >= 0),
-  maturity_date TEXT,
+  maturity_date TEXT CHECK (maturity_date IS NULL OR (length(maturity_date)=10 AND substr(maturity_date,5,1)='-' AND substr(maturity_date,8,1)='-')),
   face_value_minor INTEGER CHECK (face_value_minor >= 0),
   rating TEXT,
   agency TEXT,
@@ -54,7 +53,7 @@ CREATE TABLE IF NOT EXISTS bonds (
   broker_ref TEXT,
   qty REAL CHECK (qty IS NULL OR qty > 0),
   interest_payout_minor INTEGER CHECK (interest_payout_minor IS NULL OR interest_payout_minor >= 0),
-  purchase_date TEXT,
+  purchase_date TEXT CHECK (purchase_date IS NULL OR (length(purchase_date)=10 AND substr(purchase_date,5,1)='-' AND substr(purchase_date,8,1)='-')),
   source_note TEXT,
   FOREIGN KEY (goal_id) REFERENCES financial_goals(id) ON DELETE RESTRICT ON UPDATE NO ACTION
 );
@@ -73,7 +72,7 @@ CREATE TABLE IF NOT EXISTS payment_ledger (
   paid INTEGER NOT NULL DEFAULT 0 CHECK (paid IN (0,1)),
   tds_applied INTEGER NOT NULL DEFAULT 1 CHECK (tds_applied IN (0,1)),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT,
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   payment_type TEXT CHECK (payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')),
   interest_minor INTEGER CHECK (interest_minor IS NULL OR interest_minor >= 0),
   principal_minor INTEGER CHECK (principal_minor IS NULL OR principal_minor >= 0),
@@ -115,7 +114,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   severity TEXT NOT NULL CHECK (severity IN ('Danger','Mismatch','Reminder')),
   message TEXT NOT NULL,
   read INTEGER NOT NULL DEFAULT 0 CHECK (read IN (0,1)),
-  updated_at TEXT
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_alerts_sev_created ON notifications (severity, created_at);
@@ -126,7 +125,7 @@ CREATE TABLE IF NOT EXISTS alert_prefs (
   key TEXT NOT NULL UNIQUE,
   value TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 
@@ -134,10 +133,10 @@ CREATE TABLE IF NOT EXISTS feedback_outbox (
   id INTEGER PRIMARY KEY,
   payload TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sent','failed')),
-  created_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
   last_error TEXT,
-  updated_at TEXT
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_outbox_status_created ON feedback_outbox (status, created_at);

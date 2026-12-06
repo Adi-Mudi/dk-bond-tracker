@@ -1,0 +1,22 @@
+-- 0002_template_legacy_upgrade.sql (TEMPLATE — do not run until step 8 GO)
+-- Phase C: existing bonds.db (user_version=0, legacy REAL money) → v1 INTEGER *_minor
+-- NEVER edit 0001_init.sql. This file is a NEW changeset when implemented.
+--
+-- Rounding policy (F-DBD2-07):
+--   rupees REAL → minor INTEGER: ROUND(value * 100)  (half away from zero)
+--   negative rejected by CHECK after convert
+--   NULL stays NULL
+--
+-- Control totals before/after:
+--   SELECT COUNT(*), SUM(amount) FROM ... → record in apply audit
+--   SELECT COUNT(*), SUM(amount_minor) FROM ... after → must match ROUND(sum*100)
+--
+-- Order:
+--   1. backup bonds.db
+--   2. ALTER/CREATE new columns (expand)
+--   3. UPDATE in batches of 500 rows (resumable WHERE converted IS NULL)
+--   4. verify control totals
+--   5. PRAGMA user_version = 1 (or Liquibase baseline)
+--   6. contract only in a LATER release after dual-read green
+--
+-- Liquibase: add changeset to db.changelog-master.yaml after 0001.

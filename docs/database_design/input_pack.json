@@ -2,7 +2,7 @@
   "id": "DBD-INPUT-PACK",
   "kind": "database_design",
   "title": "Database Design — Step 1 Input Pack",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -264,7 +264,11 @@
     "date": "2026-12-05",
     "green": true,
     "signed_by": "Developer (user rulings 2026-12-05)",
-    "signed_at": "2026-12-05T14:24:34Z"
+    "signed_at": "2026-12-05T14:24:34Z",
+    "primary_path": "legacy_baseline",
+    "primary_path_rationale": "Product evolves existing installs (expand-contract); greenfield empty-DB is the fresh-install sibling of the same schema",
+    "path_a_role": "fresh-install equivalent (same 0001_init)",
+    "path_b_role": "ACTIVE primary — existing data/bonds.db upgrades"
   },
   "changelog": [
     {
@@ -276,6 +280,11 @@
       "date": "2026-12-05",
       "version": "1.2.0",
       "note": "Dual-path GREEN; G-DB-01..05 closed with developer decisions"
+    },
+    {
+      "date": "2026-12-06",
+      "version": "1.3.0",
+      "note": "F-DBD2-03: primary_path=legacy_baseline (Path B); Path A = fresh-install sibling"
     }
   ],
   "closed_gaps": [

@@ -2,7 +2,7 @@
   "id": "DBD-LOGICAL-SCHEMA",
   "kind": "database_design",
   "title": "Database Design — Step 3 Logical Schema + Data Dictionary",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "status": "ready-for-logical-lock",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -1345,7 +1345,7 @@
       "fk": "bonds(id)",
       "check": null,
       "default": null,
-      "note": "Parent bond FK CASCADE provisional",
+      "note": "Parent bond FK CASCADE confirmed",
       "abstract_type": "identifier"
     },
     {
@@ -2230,16 +2230,17 @@
     "Q-MONEY"
   ],
   "notes": [
-    "Money columns INTEGER amountMinor throughout (BR-S01; provisional BR-P03 / Q-MONEY).",
+    "Money columns INTEGER amountMinor throughout (BR-S01; confirmed 2026-12-05 BR-P03 / Q-MONEY).",
     "No hard-delete path designed for financial_goals (BR-P02 / Q-DELETE).",
     "wire status enum CHECK for bonds.status expanded from bond.json in physical step if needed.",
     "Legacy bonds.payment_type/qty/tlp_amount/watch_investment dropped pending physical confirm vs bond.json.",
     "Audit fix 2026-12-05: payment_ledger +8 PF-E columns; bonds +qty/broker_ref/interest_payout_minor; partial UNIQUE isin; no move seed; cycle-aware health; goals archive-only.",
-    "ERD8 fix 2026-12-05: logical synced to schema.sql 84 cols / 12 indexes; +11 columns; partial isin uniqueness documented.",
+    "ERD8 fix 2026-12-05: logical synced to schema.sql 93 cols / 11 indexes; +11 columns; partial isin uniqueness documented.",
     "Q-DELETE-LEDGER CLOSED 2026-12-05: payment_ledger ON DELETE CASCADE confirmed (developer).",
     "Q-DELETE CLOSED 2026-12-05: goals archive-only; delete only watchlist watching.",
     "Q-MONEY CLOSED 2026-12-05: INTEGER amount_minor; UI 00.00 display.",
-    "F-PDM-02 sync 2026-12-05: attempts=integer; created_at NOT NULL defaults aligned; TEXT PKs NOT NULL."
+    "F-PDM-02 sync 2026-12-05: attempts=integer; created_at NOT NULL defaults aligned; TEXT PKs NOT NULL.",
+    "2026-12-06 F-DBD2-05: counts 93/11; Q-MONEY/CASCADE confirmed; feedback_outbox.created_at DEFAULT aligned."
   ],
   "next": "docs/database_design/physical_design.json + schema.sql + migrations/",
   "fix_log": [

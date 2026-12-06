@@ -263,11 +263,6 @@
      "required": false
     },
     {
-     "name": "payment_type",
-     "type": "Text(30)",
-     "required": false
-    },
-    {
      "name": "interest_payout",
      "type": "Money",
      "required": false
@@ -341,6 +336,18 @@
     {
      "name": "interest_payout_minor",
      "note": "F-02/F-03 audit column"
+    },
+    {
+     "name": "updated_at",
+     "type": "Instant",
+     "required": true,
+     "note": "UTC row update; CAS optimistic lock"
+    },
+    {
+     "name": "source_note",
+     "type": "Text(200)",
+     "required": false,
+     "note": "free-text provenance"
     }
    ],
    "lifecycle": {
@@ -517,12 +524,12 @@
     {
      "name": "source",
      "type": "Text(40)",
-     "required": false
+     "required": true
     },
     {
      "name": "fetched_at",
      "type": "Timestamp (UTC)",
-     "required": false
+     "required": true
     }
    ],
    "lifecycle": {

@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS "bonds" (
 	"goal_id" INTEGER,
 	-- DateTimeUtc ISO-8601
 	"created_at" TEXT NOT NULL,
+	-- added F-PDM sync
+	"updated_at" TEXT,
 	-- DateUtc
 	"start_date" TEXT,
 	-- DateUtc
@@ -36,14 +38,14 @@ CREATE TABLE IF NOT EXISTS "bonds" (
 	"issuer_type" TEXT CHECK(issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')),
 	"secured" INTEGER CHECK(secured IS NULL OR secured IN (0,1)),
 	"broker" TEXT,
-	"purchase_date" TEXT,
-	"source_note" TEXT,
 	-- WL-E1 F-02
 	"broker_ref" TEXT,
 	-- WL-D4/E1 F-02
 	"qty" REAL CHECK(qty IS NULL OR qty > 0),
 	-- F-03 schedule basis
 	"interest_payout_minor" INTEGER CHECK(interest_payout_minor IS NULL OR interest_payout_minor >= 0),
+	"purchase_date" TEXT,
+	"source_note" TEXT,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("goal_id") REFERENCES "financial_goals"("id")
 	ON UPDATE NO ACTION ON DELETE RESTRICT,
@@ -68,6 +70,10 @@ CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	"amount_minor" INTEGER NOT NULL CHECK(amount_minor >= 0),
 	"paid" INTEGER NOT NULL DEFAULT 0 CHECK(paid IN (0,1)),
 	"tds_applied" INTEGER NOT NULL DEFAULT 1 CHECK(tds_applied IN (0,1)),
+	-- added F-PDM sync
+	"created_at" TEXT NOT NULL,
+	-- added F-PDM sync
+	"updated_at" TEXT,
 	-- PF-E4 F-01
 	"payment_type" TEXT CHECK(payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')),
 	-- F-01
@@ -88,9 +94,6 @@ CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	FOREIGN KEY ("bond_id") REFERENCES "bonds"("id")
 	ON UPDATE NO ACTION ON DELETE CASCADE
 );
-
-CREATE INDEX "idx_ledger_bond"
-ON "payment_ledger" ("bond_id");
 
 CREATE INDEX "idx_ledger_month"
 ON "payment_ledger" ("month");
@@ -135,6 +138,10 @@ CREATE TABLE IF NOT EXISTS "financial_goals" (
 	"note" TEXT,
 	-- GL-23 archive; F-B2-02
 	"status" TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','achieved','archived')),
+	-- added F-PDM sync
+	"created_at" TEXT NOT NULL,
+	-- added F-PDM sync
+	"updated_at" TEXT,
 	PRIMARY KEY("id")
 );
 
@@ -146,6 +153,8 @@ CREATE TABLE IF NOT EXISTS "notifications" (
 	"severity" TEXT NOT NULL CHECK(severity IN ('Danger','Mismatch','Reminder')),
 	"message" TEXT NOT NULL,
 	"read" INTEGER NOT NULL DEFAULT 0 CHECK(read IN (0,1)),
+	-- added F-PDM sync
+	"updated_at" TEXT,
 	PRIMARY KEY("id")
 );
 
@@ -159,6 +168,10 @@ CREATE TABLE IF NOT EXISTS "alert_prefs" (
 	"key" TEXT NOT NULL UNIQUE,
 	-- JSON-encoded value
 	"value" TEXT NOT NULL,
+	-- added F-PDM sync
+	"created_at" TEXT NOT NULL,
+	-- added F-PDM sync
+	"updated_at" TEXT,
 	PRIMARY KEY("id")
 );
 
@@ -170,6 +183,8 @@ CREATE TABLE IF NOT EXISTS "feedback_outbox" (
 	"created_at" TEXT NOT NULL,
 	"attempts" INTEGER NOT NULL DEFAULT 0 CHECK(attempts >= 0),
 	"last_error" TEXT,
+	-- added F-PDM sync
+	"updated_at" TEXT,
 	PRIMARY KEY("id")
 );
 

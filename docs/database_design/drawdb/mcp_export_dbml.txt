@@ -10,6 +10,7 @@ Table bonds [headercolor: #2980b9] {
 	amount_minor integer [ not null, check: `amount_minor >= 0`, note: 'Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)' ]
 	goal_id integer [ note: 'ON DELETE RESTRICT (R-03)' ]
 	created_at text [ not null, note: 'DateTimeUtc ISO-8601' ]
+	updated_at text [ note: 'added F-PDM sync' ]
 	start_date text [ note: 'DateUtc' ]
 	end_date text [ note: 'DateUtc' ]
 	tenure_months integer [ check: `tenure_months IS NULL OR tenure_months > 0` ]
@@ -24,11 +25,11 @@ Table bonds [headercolor: #2980b9] {
 	issuer_type text [ check: `issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')`, note: 'IssuerType (F-B4-01)' ]
 	secured integer [ check: `secured IS NULL OR secured IN (0,1)` ]
 	broker text
-	purchase_date text
-	source_note text
 	broker_ref text [ note: 'WL-E1 F-02' ]
 	qty real [ check: `qty IS NULL OR qty > 0`, note: 'WL-D4/E1 F-02' ]
 	interest_payout_minor integer [ check: `interest_payout_minor IS NULL OR interest_payout_minor >= 0`, note: 'F-03 schedule basis' ]
+	purchase_date text
+	source_note text
 
 	indexes {
 		(watch_state, status) [ name: 'idx_bonds_watch_status' ]
@@ -46,6 +47,8 @@ Table payment_ledger [headercolor: #27ae60] {
 	amount_minor integer [ not null, check: `amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	paid integer [ not null, default: 0, check: `paid IN (0,1)` ]
 	tds_applied integer [ not null, default: 1, check: `tds_applied IN (0,1)` ]
+	created_at text [ not null, note: 'added F-PDM sync' ]
+	updated_at text [ note: 'added F-PDM sync' ]
 	payment_type text [ check: `payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')`, note: 'PF-E4 F-01' ]
 	interest_minor integer [ check: `interest_minor IS NULL OR interest_minor >= 0`, note: 'F-01' ]
 	principal_minor integer [ check: `principal_minor IS NULL OR principal_minor >= 0`, note: 'F-01' ]
@@ -56,7 +59,6 @@ Table payment_ledger [headercolor: #27ae60] {
 	exit_remark text [ note: 'PF-E9 F-01' ]
 
 	indexes {
-		(bond_id) [ name: 'idx_ledger_bond' ]
 		(month) [ name: 'idx_ledger_month' ]
 		(paid, month) [ name: 'idx_ledger_paid_month' ]
 	}
@@ -91,6 +93,8 @@ Table financial_goals [headercolor: #8e44ad] {
 	saved_amount_minor integer [ default: 0, check: `saved_amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	note text
 	status text [ not null, default: 'active', check: `status IN ('active','achieved','archived')`, note: 'GL-23 archive; F-B2-02' ]
+	created_at text [ not null, note: 'added F-PDM sync' ]
+	updated_at text [ note: 'added F-PDM sync' ]
 
 	indexes {
 		(status) [ name: 'idx_goals_status' ]
@@ -103,6 +107,7 @@ Table notifications [headercolor: #c0392b] {
 	severity text [ not null, check: `severity IN ('Danger','Mismatch','Reminder')` ]
 	message text [ not null ]
 	read integer [ not null, default: 0, check: `read IN (0,1)` ]
+	updated_at text [ note: 'added F-PDM sync' ]
 
 	indexes {
 		(severity, created_at) [ name: 'idx_alerts_sev_created' ]
@@ -114,6 +119,8 @@ Table alert_prefs [headercolor: #d35400] {
 	id integer [ pk, increment, not null ]
 	key text [ not null, unique ]
 	value text [ not null, note: 'JSON-encoded value' ]
+	created_at text [ not null, note: 'added F-PDM sync' ]
+	updated_at text [ note: 'added F-PDM sync' ]
 }
 
 Table feedback_outbox [headercolor: #7f8c8d] {
@@ -123,6 +130,7 @@ Table feedback_outbox [headercolor: #7f8c8d] {
 	created_at text [ not null ]
 	attempts integer [ not null, default: 0, check: `attempts >= 0` ]
 	last_error text
+	updated_at text [ note: 'added F-PDM sync' ]
 
 	indexes {
 		(status, created_at) [ name: 'idx_outbox_status_created' ]

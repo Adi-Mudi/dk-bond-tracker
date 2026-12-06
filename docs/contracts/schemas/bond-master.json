@@ -2,12 +2,13 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/bond-master.json",
  "title": "BondMaster",
- "description": "Reference facts per ISIN (bond_master table) — read-only cache fed by depository/rating fetches (IF-EXT-001). External-owned facts, never user-edited.",
+ "description": "Reference facts per ISIN (bond_master table) \u2014 read-only cache fed by depository/rating fetches (IF-EXT-001). External-owned facts, never user-edited.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "isin",
-  "fetchedAt"
+  "fetchedAt",
+  "source"
  ],
  "properties": {
   "isin": {
@@ -109,12 +110,9 @@
    "maxLength": 10
   },
   "source": {
-   "type": [
-    "string",
-    "null"
-   ],
+   "type": "string",
    "maxLength": 60,
-   "description": "Which provider supplied the facts (nsdl|bse|crisil|...)."
+   "description": "Which provider supplied the facts (nsdl|bse|crisil|...). REQUIRED to match schema.sql NOT NULL."
   },
   "fetchedAt": {
    "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"

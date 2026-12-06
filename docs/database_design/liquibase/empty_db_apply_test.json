@@ -1,8 +1,8 @@
 {
   "test": "liquibase_update_empty_db",
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "command": "liquibase --url=jdbc:sqlite:<empty> --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar update",
-  "liquibase_version": "5.0.4 (local) / CI pins 4.29.2 zip fallback",
+  "liquibase_version": "5.0.4 local; CI pin 4.29.2 intentional (liquibase/README.md version policy)",
   "changeset_path": "../migrations/0001_init.sql (FROZEN)",
   "app_tables": [
     "alert_prefs",
@@ -35,5 +35,6 @@
   "databasechangelog_rows": 2,
   "null_pk_rejected": true,
   "lowercase_isin_rejected": true,
-  "verdict": "PASS"
+  "verdict": "PASS",
+  "note": "post F-DBD2 date CHECKs + CAS updated_at NOT NULL DEFAULT; frozen 0001 refreshed pre-first-apply"
 }

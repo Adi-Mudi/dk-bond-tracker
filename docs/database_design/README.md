@@ -24,7 +24,7 @@ DEC-Q1 money ≥ 0 · DEC-Q2 ISIN uppercase.
 | Standard literal | This project | Why |
 |---|---|---|
 | `docs/db/er.mmd` | `conceptual_erd.json` + `drawdb/*.json` (DrawDB MCP) | DrawDB-only rule; mermaid not used |
-| `docs/db/dictionary.md` | `logical_schema.json` → `data_dictionary` (84 rows) | born-JSON SSOT (Rule 17) |
+| `docs/db/dictionary.md` | `logical_schema.json` → `data_dictionary` (93 rows) | born-JSON SSOT (Rule 17) |
 | `db/migrate/V001__description.sql` | `migrations/0001_init.sql` + `liquibase/0001_init.yaml` | Flyway rejected; Liquibase chosen (`select.json`) |
 | one DrawDB JSON | 5 identical snapshots in `drawdb/` | MCP-only replace-only copies (same canonical hash) |
 

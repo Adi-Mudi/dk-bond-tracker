@@ -2,7 +2,7 @@
   "id": "DBD-BUSINESS-RULES",
   "kind": "database_design",
   "title": "Database Design — Step 1 Business-Rules Catalog",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -250,20 +250,23 @@
     {
       "id": "BR-P01",
       "policy": "payment_ledger ON DELETE CASCADE from bonds (matches DM composition; Q-DELETE-LEDGER)",
-      "status": "provisional-pending-developer",
-      "owner": "developer"
+      "status": "confirmed-2026-12-05",
+      "owner": "developer",
+      "decision": "Developer closed with Q-DELETE / Q-DELETE-LEDGER / Q-MONEY 2026-12-05"
     },
     {
       "id": "BR-P02",
       "policy": "financial_goals: archive only, repository has no hard-delete until Q-DELETE resolved",
-      "status": "provisional-pending-developer",
-      "owner": "developer"
+      "status": "confirmed-2026-12-05",
+      "owner": "developer",
+      "decision": "Developer closed with Q-DELETE / Q-DELETE-LEDGER / Q-MONEY 2026-12-05"
     },
     {
       "id": "BR-P03",
       "policy": "money columns INTEGER amountMinor (aligns contract Money; Q-MONEY)",
-      "status": "provisional-pending-developer",
-      "owner": "developer"
+      "status": "confirmed-2026-12-05",
+      "owner": "developer",
+      "decision": "Developer closed with Q-DELETE / Q-DELETE-LEDGER / Q-MONEY 2026-12-05"
     }
   ],
   "open_questions_blocking_final_policy": [],
@@ -283,7 +286,8 @@
     "DEC-Q1 and DEC-Q2 confirmed by developer 2026-12-04 and applied to logical/physical schema.",
     "DEC-Q1/DEC-Q2 confirmed by developer 2026-12-04 and applied to schema + contract Isin note.",
     "BR-S23 watchlist auto-delete (developer 2026-12-05): watching-only, default 3 days, kv pref app_watchlist_auto_delete_days — no separate table.",
-    "Audit fix batch 2026-12-05 (F-AGY-01..05 / PM): payment_ledger PF-E* columns; partial isin uniqueness; no move-seed; cycle-aware engine; goals archive-only."
+    "Audit fix batch 2026-12-05 (F-AGY-01..05 / PM): payment_ledger PF-E* columns; partial isin uniqueness; no move-seed; cycle-aware engine; goals archive-only.",
+    "2026-12-06 provisional_policies status confirmed (F-DBD2-05)."
   ],
   "next": "docs/database_design/conceptual_erd.json + conceptual_erd.puml",
   "confirmed_decisions": [

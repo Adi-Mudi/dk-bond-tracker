@@ -1,0 +1,43 @@
+{
+  "id": "DB-SCHEMA-LOCK",
+  "kind": "schema_lock",
+  "title": "Database Schema Lock (LOCK.1–LOCK.33 equivalent)",
+  "version": "1.0.0",
+  "date": "2026-12-06",
+  "status": "ready-for-developer-lock",
+  "entry_criteria": [
+    "Design steps 1–7 complete",
+    "Pre-Select GREEN + DB baseline sign-off (2026-12-05)",
+    "Dual-auditor DBDESIGN-STD GAPS remediated this round",
+    "Empty-DB Liquibase PASS + backup_restore PASS + CI db-migrate"
+  ],
+  "schema_baseline": {
+    "tables": 8,
+    "columns": 93,
+    "indexes": 11,
+    "schema_file": "docs/database_design/schema.sql",
+    "frozen_migration": "docs/database_design/migrations/0001_init.sql",
+    "drawdb_canonical_sha_hint": "see drawdb/mcp_export_live.json"
+  },
+  "review": {
+    "auditors": [
+      "AGY DBDESIGN-STD",
+      "OpenCode DBDESIGN-STD-OC"
+    ],
+    "pm": "PM",
+    "date": "2026-12-06",
+    "defects": "F-DBD2-01..08 + F-OCDBD-01..03 addressed or deferred with owner"
+  },
+  "decision": {
+    "lock_state": "READY_FOR_DEVELOPER_LOCK pending developer stamp",
+    "change_control": "Any schema change after lock = new NNNN migration + new lock version; never edit applied files",
+    "loop": "new feature → Conceptual (Select locked); rules/scope → Inputs"
+  },
+  "open_for_developer": [
+    "Stamp lock_state=LOCKED with date",
+    "Security Plan + Test Plan signatures (F-DBD2-06)",
+    "Stakeholder recheck on conceptual_erd (F-OCDBD-03)"
+  ],
+  "owner": "PM",
+  "approver": null
+}

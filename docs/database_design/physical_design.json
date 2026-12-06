@@ -2,7 +2,7 @@
   "id": "DBD-PHYSICAL-DESIGN",
   "kind": "database_design",
   "title": "Database Design — Step 4 Physical Design (SQLite)",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "status": "ready-for-migrations-gate",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -387,7 +387,7 @@
     "Q-MONEY"
   ],
   "validation": {
-    "sqlite3_exec": "PASS — integrity, 8 tables, 12 indexes, unique/check/fk/cascade/restrict, migration v1 idempotent, F-B4-01 status+issuer CHECKs verified"
+    "sqlite3_exec": "PASS — integrity, 8 tables, 11 indexes, unique/check/fk/cascade/restrict, migration v1 idempotent, F-B4-01 status+issuer CHECKs verified"
   },
   "next": "validate schema.sql + migrations/ + validation_report",
   "fix_log": [
@@ -425,6 +425,11 @@
       "id": "PDM-INDEX-STD",
       "date": "2026-12-05",
       "action": "F-PDM-01..10: NOT NULL PKs; sync 93-col; stamps; confirmed cascade; migration_policy extracted; EXPLAIN + drop idx_ledger_bond; concurrency CAS; size classes; precision notes"
+    },
+    {
+      "id": "F-DBD2-05",
+      "date": "2026-12-06",
+      "action": "11 indexes, provisional→confirmed, CAS note, date CHECKs"
     }
   ],
   "owner": "PM",

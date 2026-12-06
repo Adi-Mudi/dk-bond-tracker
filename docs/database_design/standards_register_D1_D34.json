@@ -1,0 +1,225 @@
+{
+  "id": "DB-STANDARDS-REGISTER",
+  "kind": "industrial_standards_register",
+  "title": "Database Design — Industrial Standards Register D1–D34",
+  "version": "1.0.0",
+  "date": "2026-12-06",
+  "project": "dk-bond-tracker",
+  "scope": "SQLite local-first mobile + Python loopback + Flutter Android",
+  "roles": {
+    "data_owner": "Developer",
+    "data_stress": "PM (documentation) — steward equivalent",
+    "data_modeller": "PM with AGY/OpenCode audits",
+    "dba": "N/A — single-user on-device SQLite; app repository owns SQL (solo local-first mapping)",
+    "note": "Formal enterprise DBA/steward N/A documented per solo local-first product"
+  },
+  "items": [
+    {
+      "id": "D1",
+      "standard": "DAMA-DMBOK2",
+      "status": "PARTIAL",
+      "note": "CDM/LDM/PDM present; roles mapped N/A above"
+    },
+    {
+      "id": "D2",
+      "standard": "ISO 27001/27002",
+      "status": "PARTIAL",
+      "note": "security_plan_v1 draft; SEC-P* open"
+    },
+    {
+      "id": "D3",
+      "standard": "GDPR/EDPB",
+      "status": "COVERED",
+      "note": "Art.25 local-first; no analytics"
+    },
+    {
+      "id": "D4",
+      "standard": "ISO 25012/25024",
+      "status": "PARTIAL",
+      "note": "CHECKs = validity; freshness via bond_master.fetched_at"
+    },
+    {
+      "id": "D5",
+      "standard": "ISO 11179",
+      "status": "PARTIAL",
+      "note": "glossary + snake_case; keyword cols documented"
+    },
+    {
+      "id": "D6",
+      "standard": "SQL:2011 temporal",
+      "status": "N/A",
+      "note": "SQLite; UTC timestamps used"
+    },
+    {
+      "id": "D7",
+      "standard": "NIST 800-88",
+      "status": "PARTIAL",
+      "note": "zero purge BR-DM-03; device sanitize mapped to app uninstall/Drive"
+    },
+    {
+      "id": "D8",
+      "standard": "OWASP DB+MASVS",
+      "status": "PARTIAL",
+      "note": "SEC-P7/P9 open"
+    },
+    {
+      "id": "D9",
+      "standard": "CIS PostgreSQL",
+      "status": "N/A",
+      "note": "SQLite only"
+    },
+    {
+      "id": "D10",
+      "standard": "PostgreSQL docs",
+      "status": "N/A",
+      "note": "SQLite only"
+    },
+    {
+      "id": "D11",
+      "standard": "AWS tenancy",
+      "status": "N/A",
+      "note": "single-user local"
+    },
+    {
+      "id": "D12",
+      "standard": "Percona/GitLab/Crunchy",
+      "status": "PARTIAL",
+      "note": "expand-contract + WAL adapted"
+    },
+    {
+      "id": "D13",
+      "standard": "Android Room / SQLite mobile",
+      "status": "PARTIAL",
+      "note": "WAL/FK/user_version; legacy _ensure sunset planned"
+    },
+    {
+      "id": "D14",
+      "standard": "Fowler expand-contract",
+      "status": "COVERED",
+      "note": "migrations/README"
+    },
+    {
+      "id": "D15",
+      "standard": "Squawk",
+      "status": "N/A",
+      "note": "Postgres linter"
+    },
+    {
+      "id": "D16",
+      "standard": "ISO 22301 / NIST 800-34",
+      "status": "PARTIAL",
+      "note": "RPO/RTO NFR + measured restore; 10k TP-DB-01 pending"
+    },
+    {
+      "id": "D17",
+      "standard": "IEEE 828/1028/20246",
+      "status": "PARTIAL",
+      "note": "git + validation hashes + AGY reviews"
+    },
+    {
+      "id": "D18",
+      "standard": "ISO 3166/4217/639/8601",
+      "status": "PARTIAL",
+      "note": "8601 UTC, INR minor, ISIN 6166"
+    },
+    {
+      "id": "D19",
+      "standard": "Google SRE",
+      "status": "COVERED",
+      "note": "NFR-P4 signed"
+    },
+    {
+      "id": "D20",
+      "standard": "ISO 42010/12207/31000",
+      "status": "PARTIAL",
+      "note": "stage-gate lifecycle; Schema Lock doc = this pack"
+    },
+    {
+      "id": "D21",
+      "standard": "Liquibase",
+      "status": "COVERED",
+      "note": "sole tool + CI"
+    },
+    {
+      "id": "D22",
+      "standard": "GitLab migration style",
+      "status": "PARTIAL",
+      "note": "single-concern files + CI smoke"
+    },
+    {
+      "id": "D23",
+      "standard": "Index/type wiki",
+      "status": "COVERED",
+      "note": "EXPLAIN + no float money"
+    },
+    {
+      "id": "D24",
+      "standard": "Hoberman/Karwin",
+      "status": "PARTIAL",
+      "note": "no EAV/God table; date CHECKs added"
+    },
+    {
+      "id": "D25",
+      "standard": "Codd/Fagin 3NF",
+      "status": "COVERED",
+      "note": "logical_schema 3NF"
+    },
+    {
+      "id": "D26",
+      "standard": "ISO 29148/29119/IEEE 1012",
+      "status": "PARTIAL",
+      "note": "RTM 250; Test Plan unsigned"
+    },
+    {
+      "id": "D27",
+      "standard": "EIA-649/SemVer",
+      "status": "PARTIAL",
+      "note": "user_version + doc versions"
+    },
+    {
+      "id": "D28",
+      "standard": "ISO 20889/A.5.x",
+      "status": "N/A",
+      "note": "single-owner local DB"
+    },
+    {
+      "id": "D29",
+      "standard": "OWASP cheat sheets",
+      "status": "PARTIAL",
+      "note": "param SQL + Keystore; SEC-P3/P10 open"
+    },
+    {
+      "id": "D30",
+      "standard": "RFC 9562/UAX15/tz/RFC3339/WCAG",
+      "status": "PARTIAL",
+      "note": "RFC3339 UTC + WCAG AA; UUIDv7 N/A"
+    },
+    {
+      "id": "D31",
+      "standard": "drawDB docs",
+      "status": "PARTIAL",
+      "note": "MCP JSON current; secondary exports refreshed this round"
+    },
+    {
+      "id": "D32",
+      "standard": "pgTAP/pgaudit/Squawk/SQLFluff",
+      "status": "N/A",
+      "note": "sqlite validation_report substitute"
+    },
+    {
+      "id": "D33",
+      "standard": "Ambler/DA/DDD",
+      "status": "PARTIAL",
+      "note": "bounded contexts + expand-contract"
+    },
+    {
+      "id": "D34",
+      "standard": "ITIL4/DORA/FinOps/NIST",
+      "status": "PARTIAL",
+      "note": "change gates present; FinOps N/A"
+    }
+  ],
+  "owner": "PM",
+  "approver": "Developer (user rulings 2026-12-05)",
+  "approved_at": "2026-12-06"
+}
