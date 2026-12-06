@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v2.8.0",
+  "version": "v2.9.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -135,8 +135,8 @@
     {
       "file": "input_pack.json",
       "exists": true,
-      "bytes": 13532,
-      "sha256_16": "b0cfdeb03b4b616b"
+      "bytes": 14350,
+      "sha256_16": "f47c6066eb14bf39"
     },
     {
       "file": "access_patterns.json",
@@ -165,8 +165,8 @@
     {
       "file": "logical_schema.json",
       "exists": true,
-      "bytes": 110691,
-      "sha256_16": "259c518ca7dae37c"
+      "bytes": 121783,
+      "sha256_16": "33e9aef8e4350fb1"
     },
     {
       "file": "physical_design.json",
@@ -363,14 +363,14 @@
     {
       "file": "migrations/0002_template_legacy_upgrade.sql",
       "exists": true,
-      "bytes": 985,
-      "sha256_16": "a2895688d53351aa"
+      "bytes": 1552,
+      "sha256_16": "790fe9179dcb9c79"
     },
     {
       "file": "../dk_bond_tracker_security_plan_v1.json",
       "exists": true,
-      "bytes": 31147,
-      "sha256_16": "e802080b914bdb60"
+      "bytes": 39137,
+      "sha256_16": "eecf5e9d1872ea98"
     },
     {
       "file": "../dk_bond_tracker_test_plan_v1.json",
@@ -381,8 +381,8 @@
     {
       "file": "path_b_receipt.json",
       "exists": true,
-      "bytes": 13245,
-      "sha256_16": "0a93ecbcae76f775"
+      "bytes": 13487,
+      "sha256_16": "f0cf0538bba9e761"
     },
     {
       "file": "../planning/glossary.csv",
@@ -748,9 +748,9 @@
       ],
       "pending": [
         "F-VER-03 live step8/9 after build",
-        "F-VER-04 SEC-P* developer decisions",
         "F-VER-05 Security Plan + Test Plan sign"
-      ]
+      ],
+      "note": " | F-VER-04 CLOSED 2026-12-06 SEC-P decisions"
     },
     {
       "batch": "dbdesign",
@@ -875,6 +875,24 @@
         "F-PDM2-07"
       ],
       "note": "strftime defaults fixed; DrawDB MCP resync 11idx+composite+date checks; physical sqlite_na+scorecard; schema comments"
+    },
+    {
+      "batch": "govsec",
+      "tag": "GOVSEC-AGY+OC",
+      "verdict": "GAPS",
+      "real": 3,
+      "minor": 7,
+      "fixed": [
+        "F-GOV-01 classification+approval",
+        "F-GOV-02 ROPA+breach",
+        "F-GOV-03 survivorship N/A single ISIN",
+        "F-GOV-04 erasure map",
+        "F-GOV-05 local logs/NTP",
+        "F-GOV-06/08 quality quarantine",
+        "F-GOV-07 Art.28+inner sync",
+        "F-GOV-09 stale pointer"
+      ],
+      "note": "security_plan v1.1.0 canonical classification; GOVSEC gate design-check green pending ops impl of SEC-P phases"
     }
   ],
   "deferred": [
@@ -907,7 +925,8 @@
     "2026-12-06 SELECT LOCKED via select_lock block; F-SEL-* closed.",
     "2026-12-06 CDM2 dual-audit fix: conceptual_erd v2.1.0; stakeholder remains deferred Q2.",
     "2026-12-06 LDM2 dual-audit fix: logical_schema v2.2.0.",
-    "2026-12-06 PDM2 dual-audit fix: defaults, DrawDB resync, physical notes, schema comments."
+    "2026-12-06 PDM2 dual-audit fix: defaults, DrawDB resync, physical notes, schema comments.",
+    "2026-12-06 GOVSEC dual-audit fix: classification, approval, ROPA, breach, quality, erasure, logs."
   ],
   "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
   "confirmed_decisions": [

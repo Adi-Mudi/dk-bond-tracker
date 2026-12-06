@@ -2,7 +2,7 @@
   "id": "PATH-B-RECEIPT",
   "kind": "path_b_inputs_receipt",
   "title": "Path B — With requirements: complete inputs checklist (one page)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "date": "2026-12-06",
   "project": "dk-bond-tracker",
   "path": "B",
@@ -246,10 +246,12 @@
     "10_privacy": {
       "10.1": "PASS — purpose: personal finance tracking; lawful basis: legitimate interest / contractual for local-first user-owned data; no third-party processing",
       "10.2": "PASS — residency on device + optional user Drive; no app-server cross-border transfer",
-      "10.3": "PASS — classification: internal (bonds/goals/ledger); public none; restricted none; confidential = OAuth tokens (Keystore not DB)",
+      "10.3": "PASS — classification per security_plan.data_classification (canonical 2026-12-06)",
       "10.4": "PASS — DPIA: NOT REQUIRED (no special-category data, no systematic monitoring/profiling at scale; single-user local). Decider: Developer",
       "10.5": "PASS — rights: access/export via app export disabled (SEC-P8); erasure = uninstall/wipe local DB + Drive file delete by user; portability limited by no-export ruling",
-      "10.6": "PASS — disposal: delete DB file / app uninstall; GROWTH-001 purge for aged rows; cryptographic erase N/A (OS FBE keys destroyed on wipe)"
+      "10.6": "PASS — disposal: delete DB file / app uninstall; GROWTH-001 purge for aged rows; cryptographic erase N/A (OS FBE keys destroyed on wipe)",
+      "breach": "PASS — security_plan.breach_response (72h N/A local-first documented)",
+      "ropa": "PASS — security_plan.ropa"
     },
     "11_quality_metadata_risk": {
       "11.1": "PASS access_patterns matrix",
@@ -352,5 +354,12 @@
     "schema LOCKED (Q3)",
     "step8 GO"
   ],
-  "owner": "PM"
+  "owner": "PM",
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "version": "1.1.0",
+      "note": "GOVSEC: privacy section aligned to security_plan"
+    }
+  ]
 }

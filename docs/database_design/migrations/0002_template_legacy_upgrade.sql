@@ -20,3 +20,11 @@
 --   6. contract only in a LATER release after dual-read green
 --
 -- Liquibase: add changeset to db.changelog-master.yaml after 0001.
+
+-- QUARANTINE (GOVSEC F-GOV-06 / quality 7.3):
+-- Rows failing CHECK after REAL->minor convert:
+--   INSERT INTO quarantine_legacy (table_name, row_id, reason, raw_json, quarantined_at)
+--   SELECT 'bonds', id, 'negative_or_bad_money', json_object(...), strftime(...) FROM bonds WHERE ...;
+-- NEVER silently DROP. Owner=Developer; resolve before contract step.
+-- Baseline profile (7.4): before Phase C, record COUNT/SUM/null-rate per table into apply audit.
+-- Scorecard (7.5): after load + quarterly — null rate, orphan ledger, ISIN format fail, money checksum.

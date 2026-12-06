@@ -2,12 +2,12 @@
   "id": "dk-bond-tracker-security-plan-v1",
   "kind": "security_plan",
   "title": "DK Bond Tracker — Security Plan",
-  "version": "1.0.3",
+  "version": "v1.1.0",
   "status": "approved",
   "project": "DK Bond Tracker",
   "date": "2026-12-02",
   "author": "PM",
-  "reviewer": "AGY CLI (pending first review)",
+  "reviewer": "AGY CLI + OpenCode (GOVSEC dual audit 2026-12-06)",
   "approver": "Developer (user rulings 2026-12-06)",
   "standard_basis": [
     "NIST SP 800-218 SSDF (Prepare/Protect/Produce/Respond)",
@@ -398,9 +398,11 @@
     "11_document_control": {
       "owner": "PM",
       "version": "1.0.3",
-      "status": "draft — v1.0.3 closes SEC.1-SEC.13 checklist gaps (AGY-SEC13-AUDIT); approval record pending Developer sign-off",
+      "status": "approved",
       "change_control": "Updated in place; ANY content change bumps the version and requires full re-approval by the Developer (ISO 27001 A.8.26 approval record above); scope changes additionally require re-review of out-of-scope items.",
-      "review_cadence": "quarterly + on boundary change"
+      "review_cadence": "quarterly + on boundary change",
+      "approved_at": "2026-12-06",
+      "approver": "Developer (user rulings 2026-12-06)"
     }
   },
   "open_items": [
@@ -498,15 +500,17 @@
   "notes": [
     "This plan is the security layer of the existing gate system — security findings flow through Documentation-Issues-&-Gate with REAL/MINOR classes.",
     "Constraints already enforced elsewhere and referenced, not duplicated: no-export, zero-destructive-purge, archive-only goals, single theme (Q12), Stitch-only design edits (Q13).",
-    "v1.0.0 generated 2026-12-02 from project docs + NIST/ISO/OWASP practice survey."
+    "v1.0.0 generated 2026-12-02 from project docs + NIST/ISO/OWASP practice survey.",
+    "2026-12-06 GOVSEC fix batch"
   ],
   "asvs_baseline": "Baseline = OWASP ASVS 5.0, Level 2 — justified by on-device financial data (holdings, amounts) with no server-side user store; Level reviewed whenever data sensitivity changes.",
   "approval_record": {
     "standard": "ISO/IEC 27001:2022 A.8.26 — supplier security policy / documented approval",
-    "approver": "Developer (pending)",
+    "approver": "Developer (user rulings 2026-12-06)",
     "approval_date": "2026-12-06",
-    "version_at_approval": null,
-    "rule": "Security requirements are approved BEFORE development, not during it. Any content change bumps the version and requires re-approval (full re-approval, not only scope/SEC- changes)."
+    "version_at_approval": "1.0.3",
+    "rule": "Security requirements are approved BEFORE development, not during it. Any content change bumps the version and requires re-approval (full re-approval, not only scope/SEC- changes).",
+    "status": "approved"
   },
   "approval_date": "2026-12-06",
   "approval_note": "Q1 RECOMMEND ACCEPT 2026-12-06: SEC-P decisions recorded below; remaining SEC-P items are implementation/release tasks, not design blockers.",
@@ -551,5 +555,218 @@
       "decision": "Enable GitHub secret scanning",
       "phase": "implementation"
     }
+  },
+  "data_classification": {
+    "taxonomy": [
+      "public",
+      "internal",
+      "confidential",
+      "restricted"
+    ],
+    "pi_phi_pci": {
+      "bonds": "internal",
+      "payment_ledger": "internal",
+      "financial_goals": "internal",
+      "notifications": "internal",
+      "alert_prefs": "internal",
+      "feedback_outbox": "confidential",
+      "bond_master": "public",
+      "app_meta": "internal",
+      "oauth_tokens_and_lock_secrets": "restricted",
+      "phi": "none",
+      "pci": "none",
+      "pii": "none collected"
+    },
+    "per_table": {
+      "bonds": "internal",
+      "payment_ledger": "internal",
+      "financial_goals": "internal",
+      "notifications": "internal",
+      "alert_prefs": "internal",
+      "feedback_outbox": "confidential",
+      "bond_master": "public",
+      "app_meta": "internal",
+      "oauth_tokens_and_lock_secrets": "restricted",
+      "phi": "none",
+      "pci": "none",
+      "pii": "none collected"
+    },
+    "source_of_truth": "this block — input_pack 10.3 and logical_schema personal_data must match",
+    "reconciled": "2026-12-06",
+    "note": "Prior conflict: security_plan said bonds=confidential; input_pack said internal. Canonical = internal (user financial facts, local-only, no PII identifiers). Restricted = OAuth/lock secrets in Keystore only."
+  },
+  "ropa": {
+    "controller": "single local user (device owner)",
+    "personal_data": "none collected (instrument data is not user PII)",
+    "purposes": [
+      "personal finance tracking",
+      "optional user-initiated Drive backup",
+      "optional user-submitted feedback"
+    ],
+    "legal_basis": "legitimate interest / contractual for local-first user-owned data; consent for Drive OAuth and feedback submit",
+    "categories": [
+      "bonds/positions (internal)",
+      "market reference (public)",
+      "optional feedback comment (confidential)"
+    ],
+    "recipients": [
+      "none as processor; user Google Drive (user-owned); public market feeds (read-only)"
+    ],
+    "retention": "GROWTH-001 operational; legal_minimums=NONE",
+    "transfers": "none cross-border by app; optional user Drive subject to Google terms",
+    "date": "2026-12-06"
+  },
+  "data_lineage": {
+    "critical_fields": [
+      {
+        "field": "bonds.amount_minor",
+        "path": "user entry / Move form → bonds → portfolio totals UI"
+      },
+      {
+        "field": "payment_ledger.amount_minor",
+        "path": "Payment Edit → payment_ledger → cashflow matrix / dashboard totals"
+      },
+      {
+        "field": "bonds.coupon_percent / expected_yield_percent",
+        "path": "bond_master fetch → bonds snapshot → watch/portfolio cards"
+      },
+      {
+        "field": "financial_goals.monthly_amount_minor",
+        "path": "goal form → financial_goals → goals list Saved ₹"
+      }
+    ],
+    "date": "2026-12-06"
+  },
+  "breach_response": {
+    "scope_tables": [
+      "bonds",
+      "payment_ledger",
+      "financial_goals",
+      "alert_prefs",
+      "feedback_outbox"
+    ],
+    "decider": "Developer (device owner)",
+    "authority_notice_72h": "N/A for pure local-first with no server-side personal data — documented exemption; if Drive backup compromised, user notified immediately and Drive file deleted; GDPR Art.33/34 reviewed at implementation if any processing role changes",
+    "person_notice": "n/a — no third-party data subjects; single user is the controller",
+    "trigger": "lost/stolen device with unencrypted DB (mitigated OS FBE), Drive account compromise, APK sideload malware",
+    "steps": [
+      "assess scope",
+      "rotate Drive OAuth if needed",
+      "advise user wipe/restore",
+      "log incident"
+    ],
+    "date": "2026-12-06"
+  },
+  "processors_art28": {
+    "google_drive": "user-consented OAuth; user-owned storage — not app processor for ledger data; no Art.28 DPA required (documented)",
+    "nsdl_cdsl_feeds": "public market data read-only; no personal data; not Art.28 processor",
+    "github_actions": "CI only for code; no production personal data (none collected)",
+    "classification_note": "no cloud processor handles personal data (PII none)",
+    "date": "2026-12-06"
+  },
+  "data_quality_ops": {
+    "characteristics": [
+      "accuracy",
+      "completeness",
+      "consistency",
+      "currentness"
+    ],
+    "rules": [
+      {
+        "rule": "ISIN length=12 uppercase",
+        "threshold": "100%",
+        "check": "schema CHECK + form validation"
+      },
+      {
+        "rule": "money >= 0 integer minor",
+        "threshold": "100%",
+        "check": "schema CHECK"
+      },
+      {
+        "rule": "one payout per bond-month",
+        "threshold": "100%",
+        "check": "UNIQUE(bond_id,month)"
+      },
+      {
+        "rule": "legacy REAL→minor non-negative",
+        "threshold": "100% after convert",
+        "check": "0002 expand + control totals"
+      }
+    ],
+    "quarantine": {
+      "rule": "rows failing CHECK on upgrade are quarantined into quarantine table or export file, never silently dropped",
+      "owner": "Developer",
+      "fix_by": "before contract step of expand-contract",
+      "path": "0002_template_legacy_upgrade.sql § quarantine"
+    },
+    "baseline_profile": {
+      "rule": "before Phase C upgrade, profile null rates, money ranges, ISIN format on existing bonds.db",
+      "owner": "PM+Developer",
+      "when": "step 8 pre-apply",
+      "stored": "apply audit record"
+    },
+    "scorecard": {
+      "schedule": "after first real upgrade load + quarterly if app continues",
+      "owner": "Developer",
+      "metrics": [
+        "null rate",
+        "orphan ledger",
+        "ISIN format fail",
+        "money checksum"
+      ]
+    },
+    "date": "2026-12-06"
+  },
+  "erasure_map": {
+    "artifacts": [
+      {
+        "store": "data/bonds.db",
+        "action": "delete file / pm clear",
+        "note": "primary ledger"
+      },
+      {
+        "store": "bonds.db-wal / -shm",
+        "action": "deleted with main file"
+      },
+      {
+        "store": "app logs ≤7d",
+        "action": "rotated out; SEC-P3 scrub amounts/ISINs"
+      },
+      {
+        "store": "Android Keystore tokens",
+        "action": "cleared on uninstall / app revoke"
+      },
+      {
+        "store": "bond_master cache",
+        "action": "in DB file — deleted with DB"
+      },
+      {
+        "store": "feedback_outbox",
+        "action": "in DB; user comment deleted with DB"
+      },
+      {
+        "store": "Google Drive backup",
+        "action": "USER deletes Drive file; see restore guard"
+      }
+    ],
+    "restore_guard": "After local erasure, do NOT auto-restore older Drive backup; user must consciously re-download; SEC-P2 validates restore only when user initiates",
+    "vacuum_after_purge": "After GROWTH-001 bulk DELETE, optional VACUUM when file >64MB to reclaim free pages (disposal hygiene)",
+    "legal_hold": "N/A — single-owner local app; no third-party legal hold process (documented)",
+    "restriction_flag": "N/A — single owner; no multi-tenant processing restriction (documented)",
+    "anonymisation": "N/A — no analytics copies; feedback redaction before send at implementation (SEC-P3)",
+    "consent_records": "Drive OAuth + auto-fetch toggles stored in alert_prefs/app; not a multi-user consent register (single user)",
+    "date": "2026-12-06"
+  },
+  "local_security_logging": {
+    "events": [
+      "failed app unlock",
+      "backup restore attempt",
+      "migration/apply failure",
+      "OAuth token refresh fail"
+    ],
+    "storage": "local log ≤7d / ≤5MB; scrub amounts/ISINs (SEC-P3)",
+    "tamper": "logs not hash-chained (single-user); DATABASECHANGELOG MD5SUM covers migrations; backup_restore_test covers file tamper",
+    "clock": "device UTC clock; no multi-node NTP cluster — OS time source; note: WL-X7 age uses same clock (acceptable single device)",
+    "date": "2026-12-06"
   }
 }

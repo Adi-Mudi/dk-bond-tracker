@@ -2,7 +2,7 @@
   "id": "DBD-INPUT-PACK",
   "kind": "database_design",
   "title": "Database Design — Step 1 Input Pack",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -294,6 +294,11 @@
       "date": "2026-12-06",
       "version": "1.4.0",
       "note": "F-PATHB: path_b_receipt.json GREEN; counts 250; Path B naming; privacy/MoSCoW/out-of-scope/stakeholder/assumptions added; coverage tracker"
+    },
+    {
+      "date": "2026-12-06",
+      "version": "1.5.0",
+      "note": "GOVSEC: classification aligned to security_plan canonical; ROPA/breach pointers"
     }
   ],
   "closed_gaps": [
@@ -382,6 +387,23 @@
     "10.3": "PASS — classification: internal (bonds/goals/ledger); public none; restricted none; confidential = OAuth tokens (Keystore not DB)",
     "10.4": "PASS — DPIA: NOT REQUIRED (no special-category data, no systematic monitoring/profiling at scale; single-user local). Decider: Developer",
     "10.5": "PASS — rights: access/export via app export disabled (SEC-P8); erasure = uninstall/wipe local DB + Drive file delete by user; portability limited by no-export ruling",
-    "10.6": "PASS — disposal: delete DB file / app uninstall; GROWTH-001 purge for aged rows; cryptographic erase N/A (OS FBE keys destroyed on wipe)"
+    "10.6": "PASS — disposal: delete DB file / app uninstall; GROWTH-001 purge for aged rows; cryptographic erase N/A (OS FBE keys destroyed on wipe)",
+    "10.3_classification": {
+      "bonds": "internal",
+      "payment_ledger": "internal",
+      "financial_goals": "internal",
+      "notifications": "internal",
+      "alert_prefs": "internal",
+      "feedback_outbox": "confidential",
+      "bond_master": "public",
+      "app_meta": "internal",
+      "restricted": "OAuth/lock secrets in Android Keystore only (not DB)",
+      "phi": "none",
+      "pci": "none",
+      "pii": "none collected",
+      "canonical_source": "security_plan.data_classification 2026-12-06"
+    },
+    "breach_72h": "N/A local-first no server PII — see security_plan.breach_response",
+    "ropa": "see security_plan.ropa"
   }
 }

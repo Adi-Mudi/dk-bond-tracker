@@ -2,7 +2,7 @@
   "id": "DBD-LOGICAL-SCHEMA",
   "kind": "database_design",
   "title": "Database Design — Step 3 Logical Schema + Data Dictionary",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "status": "ready-for-logical-lock",
   "date": "2026-12-06",
   "project": "dk-bond-tracker",
@@ -65,7 +65,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "isin",
@@ -77,7 +79,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "company",
@@ -86,7 +90,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "name",
@@ -96,7 +102,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "watch_state",
@@ -107,7 +115,9 @@
           "abstract_type": "code",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "status",
@@ -119,7 +129,9 @@
           "abstract_type": "code",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "credit_day",
@@ -129,7 +141,9 @@
           "abstract_type": "integer",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "listing_status",
@@ -140,7 +154,9 @@
           "abstract_type": "code",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "amount_minor",
@@ -151,7 +167,9 @@
           "abstract_type": "amount",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "goal_id",
@@ -162,7 +180,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "created_at",
@@ -174,7 +194,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "start_date",
@@ -185,7 +207,9 @@
           "notNull": false,
           "check": "start_date IS NULL OR (length(start_date)=10 AND substr(start_date,5,1)='-' AND substr(start_date,8,1)='-')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "end_date",
@@ -196,7 +220,9 @@
           "notNull": false,
           "check": "end_date IS NULL OR (length(end_date)=10 AND substr(end_date,5,1)='-' AND substr(end_date,8,1)='-' AND (start_date IS NULL OR end_date >= start_date))",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "tenure_months",
@@ -206,7 +232,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "maturity_minor",
@@ -217,7 +245,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "maturity_date",
@@ -228,7 +258,9 @@
           "notNull": false,
           "check": "maturity_date IS NULL OR (length(maturity_date)=10 AND substr(maturity_date,5,1)='-' AND substr(maturity_date,8,1)='-')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "face_value_minor",
@@ -239,7 +271,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "rating",
@@ -248,7 +282,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "agency",
@@ -257,7 +293,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "coupon_percent",
@@ -267,7 +305,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "expected_yield_percent",
@@ -277,7 +317,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "payout_cycle",
@@ -287,7 +329,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "issuer_type",
@@ -298,7 +342,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "secured",
@@ -308,7 +354,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "broker",
@@ -317,7 +365,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "purchase_date",
@@ -328,7 +378,9 @@
           "notNull": false,
           "check": "purchase_date IS NULL OR (length(purchase_date)=10 AND substr(purchase_date,5,1)='-' AND substr(purchase_date,8,1)='-')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "source_note",
@@ -337,7 +389,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "broker_ref",
@@ -347,7 +401,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "qty",
@@ -358,7 +414,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "interest_payout_minor",
@@ -369,7 +427,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "updated_at",
@@ -380,7 +440,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         }
       ],
       "keys": [
@@ -408,7 +470,8 @@
           "on_update": "NO ACTION"
         }
       ],
-      "owner": "Holdings & Watchlist"
+      "owner": "Holdings & Watchlist",
+      "classification": "internal"
     },
     {
       "name": "payment_ledger",
@@ -423,7 +486,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "bond_id",
@@ -433,7 +498,9 @@
           "abstract_type": "identifier",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "month",
@@ -444,7 +511,9 @@
           "abstract_type": "code",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "amount_minor",
@@ -455,7 +524,9 @@
           "abstract_type": "amount",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "paid",
@@ -466,7 +537,9 @@
           "abstract_type": "boolean",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "tds_applied",
@@ -477,7 +550,9 @@
           "abstract_type": "boolean",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "payment_type",
@@ -488,7 +563,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "interest_minor",
@@ -499,7 +576,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "principal_minor",
@@ -510,7 +589,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "tds_minor",
@@ -521,7 +602,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "credit_date",
@@ -532,7 +615,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "remarks_chip",
@@ -543,7 +628,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "note",
@@ -553,7 +640,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "exit_remark",
@@ -563,7 +652,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "created_at",
@@ -574,7 +665,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "updated_at",
@@ -585,7 +678,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         }
       ],
       "keys": [
@@ -615,7 +710,8 @@
           "note": "CASCADE confirmed developer 2026-12-05 (Q-DELETE-LEDGER closed)"
         }
       ],
-      "owner": "Holdings & Payments"
+      "owner": "Holdings & Payments",
+      "classification": "internal"
     },
     {
       "name": "bond_master",
@@ -632,7 +728,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "company",
@@ -641,7 +739,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "coupon_percent",
@@ -651,7 +751,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "payout_cycle",
@@ -661,7 +763,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "face_value_minor",
@@ -672,7 +776,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "rating",
@@ -681,7 +787,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "rating_agency",
@@ -690,7 +798,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "issuer_type",
@@ -701,7 +811,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "secured",
@@ -711,7 +823,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "listing_status",
@@ -721,7 +835,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "maturity_date",
@@ -731,7 +847,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "source",
@@ -741,7 +859,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "public",
+          "personal_data": "none — market reference"
         },
         {
           "name": "fetched_at",
@@ -752,7 +872,9 @@
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "public",
+          "personal_data": "none — market reference"
         }
       ],
       "keys": [
@@ -764,7 +886,8 @@
         }
       ],
       "fk": [],
-      "owner": "Holdings & Payments"
+      "owner": "Holdings & Payments",
+      "classification": "public"
     },
     {
       "name": "financial_goals",
@@ -779,7 +902,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "name",
@@ -788,7 +913,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "monthly_amount_minor",
@@ -799,7 +926,9 @@
           "abstract_type": "amount",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "start_date",
@@ -809,7 +938,9 @@
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "end_date",
@@ -820,7 +951,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "check": "end_date >= start_date",
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "total_months",
@@ -830,7 +963,9 @@
           "abstract_type": "integer",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "target_amount_minor",
@@ -841,7 +976,9 @@
           "abstract_type": "amount",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "saved_amount_minor",
@@ -853,7 +990,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "note",
@@ -862,7 +1001,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "status",
@@ -874,7 +1015,9 @@
           "abstract_type": "code",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "created_at",
@@ -885,7 +1028,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "updated_at",
@@ -896,7 +1041,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         }
       ],
       "keys": [
@@ -908,7 +1055,8 @@
         }
       ],
       "fk": [],
-      "owner": "Goals"
+      "owner": "Goals",
+      "classification": "internal"
     },
     {
       "name": "notifications",
@@ -923,7 +1071,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "created_at",
@@ -935,7 +1085,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "severity",
@@ -945,7 +1097,9 @@
           "abstract_type": "code",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "message",
@@ -954,7 +1108,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "read",
@@ -965,7 +1121,9 @@
           "abstract_type": "boolean",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "updated_at",
@@ -976,7 +1134,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         }
       ],
       "keys": [
@@ -988,7 +1148,8 @@
         }
       ],
       "fk": [],
-      "owner": "Alerts & Notifications"
+      "owner": "Alerts & Notifications",
+      "classification": "internal"
     },
     {
       "name": "alert_prefs",
@@ -1003,7 +1164,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "key",
@@ -1013,7 +1176,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "value",
@@ -1023,7 +1188,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "created_at",
@@ -1034,7 +1201,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "updated_at",
@@ -1045,7 +1214,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "internal",
+          "personal_data": "none"
         }
       ],
       "keys": [
@@ -1063,7 +1234,8 @@
         }
       ],
       "fk": [],
-      "owner": "Settings"
+      "owner": "Settings",
+      "classification": "internal"
     },
     {
       "name": "feedback_outbox",
@@ -1078,7 +1250,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "confidential",
+          "personal_data": "none"
         },
         {
           "name": "payload",
@@ -1088,7 +1262,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "confidential",
+          "personal_data": "optional comment confidential"
         },
         {
           "name": "status",
@@ -1099,7 +1275,9 @@
           "abstract_type": "code",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "confidential",
+          "personal_data": "none"
         },
         {
           "name": "created_at",
@@ -1111,7 +1289,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "confidential",
+          "personal_data": "none"
         },
         {
           "name": "attempts",
@@ -1122,7 +1302,9 @@
           "abstract_type": "integer",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "confidential",
+          "personal_data": "none"
         },
         {
           "name": "last_error",
@@ -1131,7 +1313,9 @@
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": false,
           "type_role": "engine_mirror_reference_only",
-          "not_null": "false"
+          "not_null": "false",
+          "classification": "confidential",
+          "personal_data": "none"
         },
         {
           "name": "updated_at",
@@ -1142,7 +1326,9 @@
           "notNull": true,
           "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "type_role": "engine_mirror_reference_only",
-          "not_null": "true"
+          "not_null": "true",
+          "classification": "confidential",
+          "personal_data": "none"
         }
       ],
       "keys": [
@@ -1154,7 +1340,8 @@
         }
       ],
       "fk": [],
-      "owner": "Feedback"
+      "owner": "Feedback",
+      "classification": "confidential"
     },
     {
       "name": "app_meta",
@@ -1169,7 +1356,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "value",
@@ -1178,7 +1367,9 @@
           "abstract_type": "text",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         },
         {
           "name": "updated_at",
@@ -1189,7 +1380,9 @@
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
           "notNull": true,
-          "type_role": "engine_mirror_reference_only"
+          "type_role": "engine_mirror_reference_only",
+          "classification": "internal",
+          "personal_data": "none"
         }
       ],
       "keys": [
@@ -1201,7 +1394,8 @@
         }
       ],
       "fk": [],
-      "owner": "App shell"
+      "owner": "App shell",
+      "classification": "internal"
     }
   ],
   "normalization": {
@@ -1246,7 +1440,8 @@
       "note": "Opaque bond id (never raw rowid on wire)",
       "abstract_type": "identifier",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1261,7 +1456,8 @@
       "note": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1276,7 +1472,8 @@
       "note": "Issuer/company display name",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1291,7 +1488,8 @@
       "note": "bond.json required",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1306,7 +1504,8 @@
       "note": "holding vs watching bucket",
       "abstract_type": "code",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1321,7 +1520,8 @@
       "note": "BondStatus shared-conventions (F-B4-01)",
       "abstract_type": "code",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1336,7 +1536,8 @@
       "note": "Payout credit day 1..31",
       "abstract_type": "integer",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1351,7 +1552,8 @@
       "note": "listed|unlisted|unknown",
       "abstract_type": "code",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1366,7 +1568,8 @@
       "note": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)",
       "abstract_type": "amount",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1382,7 +1585,8 @@
       "abstract_type": "identifier",
       "null_meaning": "not linked to a goal (optional association)",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1397,7 +1601,8 @@
       "note": "DateTimeUtc ISO-8601 | ISO-8601 text; full DB CHECK enforced in DDL (F-DBD2-08)",
       "abstract_type": "instant",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1413,7 +1618,8 @@
       "abstract_type": "instant",
       "null_meaning": "unknown or not applicable date",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1429,7 +1635,8 @@
       "abstract_type": "instant",
       "null_meaning": "unknown or not applicable date",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1445,7 +1652,8 @@
       "abstract_type": "integer",
       "null_meaning": "optional — see column note",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1461,7 +1669,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1477,7 +1686,8 @@
       "abstract_type": "instant",
       "null_meaning": "unknown or not applicable date",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1493,7 +1703,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1509,7 +1720,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1525,7 +1737,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1541,7 +1754,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1557,7 +1771,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1573,7 +1788,8 @@
       "abstract_type": "code",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1589,7 +1805,8 @@
       "abstract_type": "code",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1605,7 +1822,8 @@
       "abstract_type": "boolean",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1621,7 +1839,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1637,7 +1856,8 @@
       "abstract_type": "instant",
       "null_meaning": "unknown or not applicable date",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -1653,7 +1873,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -1668,7 +1889,8 @@
       "note": "Ledger row id",
       "abstract_type": "identifier",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -1683,7 +1905,8 @@
       "note": "Parent bond FK CASCADE confirmed",
       "abstract_type": "identifier",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -1698,7 +1921,8 @@
       "note": "YYYY-MM | F-STD-02: real calendar month bounds",
       "abstract_type": "code",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -1713,7 +1937,8 @@
       "note": "money | Q1: non-negative (developer 2026-12-04)",
       "abstract_type": "amount",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -1728,7 +1953,8 @@
       "note": "0 unpaid / 1 paid",
       "abstract_type": "boolean",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -1743,7 +1969,8 @@
       "note": "TDS applied flag 0/1",
       "abstract_type": "boolean",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bond_master",
@@ -1758,7 +1985,8 @@
       "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04) | F-STD2-01",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1774,7 +2002,8 @@
       "abstract_type": "text",
       "null_meaning": "optional — see column note",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1790,7 +2019,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1806,7 +2036,8 @@
       "abstract_type": "code",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1822,7 +2053,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1838,7 +2070,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1854,7 +2087,8 @@
       "abstract_type": "text",
       "null_meaning": "optional — see column note",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1870,7 +2104,8 @@
       "abstract_type": "code",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1886,7 +2121,8 @@
       "abstract_type": "boolean",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1902,7 +2138,8 @@
       "abstract_type": "code",
       "null_meaning": "optional — see column note",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1918,7 +2155,8 @@
       "abstract_type": "instant",
       "null_meaning": "unknown or not applicable date",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1933,7 +2171,8 @@
       "note": "BR-S18 provenance",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "bond_master",
@@ -1948,7 +2187,8 @@
       "note": "BR-S18 provenance | ISO-8601 text; full DB CHECK enforced in DDL (F-DBD2-08)",
       "abstract_type": "instant",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "public"
     },
     {
       "table": "financial_goals",
@@ -1963,7 +2203,8 @@
       "note": "Goal id",
       "abstract_type": "identifier",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -1978,7 +2219,8 @@
       "note": "Goal display name",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -1993,7 +2235,8 @@
       "note": "money | Q1: non-negative (developer 2026-12-04)",
       "abstract_type": "amount",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2008,7 +2251,8 @@
       "note": "Goal start DateUtc | ISO-8601 text; full DB CHECK enforced in DDL (F-DBD2-08)",
       "abstract_type": "instant",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2023,7 +2267,8 @@
       "note": "Goal end DateUtc | ISO-8601 text; full DB CHECK enforced in DDL (F-DBD2-08)",
       "abstract_type": "instant",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2038,7 +2283,8 @@
       "note": "Server-derived month count >0",
       "abstract_type": "integer",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2053,7 +2299,8 @@
       "note": "money | Q1: non-negative (developer 2026-12-04)",
       "abstract_type": "amount",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2069,7 +2316,8 @@
       "abstract_type": "amount",
       "null_meaning": "optional — see column note",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2085,7 +2333,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2100,7 +2349,8 @@
       "note": "GL-23 archive; F-B2-02",
       "abstract_type": "code",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "notifications",
@@ -2115,7 +2365,8 @@
       "note": "Alert id",
       "abstract_type": "identifier",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "notifications",
@@ -2130,7 +2381,8 @@
       "note": "Alert DateTimeUtc | ISO-8601 text; full DB CHECK enforced in DDL (F-DBD2-08)",
       "abstract_type": "instant",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "notifications",
@@ -2145,7 +2397,8 @@
       "note": "Danger|Mismatch|Reminder order",
       "abstract_type": "code",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "notifications",
@@ -2160,7 +2413,8 @@
       "note": "Alert body text",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "notifications",
@@ -2175,7 +2429,8 @@
       "note": "0 unread / 1 read",
       "abstract_type": "boolean",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "alert_prefs",
@@ -2190,7 +2445,8 @@
       "note": "kv row id",
       "abstract_type": "identifier",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "alert_prefs",
@@ -2205,7 +2461,8 @@
       "note": "Unique preference key",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "alert_prefs",
@@ -2220,7 +2477,8 @@
       "note": "JSON-encoded value",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "feedback_outbox",
@@ -2235,7 +2493,8 @@
       "note": "Outbox row id",
       "abstract_type": "identifier",
       "personal_data": "optional comment text confidential",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "confidential"
     },
     {
       "table": "feedback_outbox",
@@ -2250,7 +2509,8 @@
       "note": "JSON body",
       "abstract_type": "text",
       "personal_data": "optional comment text confidential",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "confidential"
     },
     {
       "table": "feedback_outbox",
@@ -2265,7 +2525,8 @@
       "note": "pending|sent|failed no silent drop",
       "abstract_type": "code",
       "personal_data": "optional comment text confidential",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "confidential"
     },
     {
       "table": "feedback_outbox",
@@ -2280,7 +2541,8 @@
       "note": "Queue DateTimeUtc | ISO-8601 text; full DB CHECK enforced in DDL (F-DBD2-08)",
       "abstract_type": "instant",
       "personal_data": "optional comment text confidential",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "confidential"
     },
     {
       "table": "feedback_outbox",
@@ -2295,7 +2557,8 @@
       "note": "Retry count >=0 | F-PDM-02: counter not boolean",
       "abstract_type": "integer",
       "personal_data": "optional comment text confidential",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "confidential"
     },
     {
       "table": "feedback_outbox",
@@ -2311,7 +2574,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "optional comment text confidential",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "confidential"
     },
     {
       "table": "app_meta",
@@ -2326,7 +2590,8 @@
       "note": "Meta key (watermark, update dismiss, last sync)",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "app_meta",
@@ -2341,7 +2606,8 @@
       "note": "Meta value text",
       "abstract_type": "text",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "app_meta",
@@ -2356,7 +2622,8 @@
       "note": "Meta update DateTimeUtc | ISO-8601 text; full DB CHECK enforced in DDL (F-DBD2-08)",
       "abstract_type": "instant",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -2372,7 +2639,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -2388,7 +2656,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -2404,7 +2673,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2420,7 +2690,8 @@
       "abstract_type": "code",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2436,7 +2707,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2452,7 +2724,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2468,7 +2741,8 @@
       "abstract_type": "amount",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2484,7 +2758,8 @@
       "abstract_type": "instant",
       "null_meaning": "unknown or not applicable date",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2500,7 +2775,8 @@
       "abstract_type": "code",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2516,7 +2792,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2532,7 +2809,8 @@
       "abstract_type": "text",
       "null_meaning": "not provided / not applicable",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "bonds",
@@ -2547,7 +2825,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2562,7 +2841,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "payment_ledger",
@@ -2577,7 +2857,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2592,7 +2873,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "financial_goals",
@@ -2607,7 +2889,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "notifications",
@@ -2622,7 +2905,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "alert_prefs",
@@ -2637,7 +2921,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "alert_prefs",
@@ -2652,7 +2937,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "none",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "internal"
     },
     {
       "table": "feedback_outbox",
@@ -2667,7 +2953,8 @@
       "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
       "note": "UTC created_at/updated_at per LDM 2.9",
       "personal_data": "optional comment text confidential",
-      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)",
+      "classification": "confidential"
     }
   ],
   "dictionary_counts": {
@@ -2728,7 +3015,8 @@
     "F-PDM-02 sync 2026-12-05: attempts=integer; created_at NOT NULL defaults aligned; TEXT PKs NOT NULL.",
     "2026-12-06 F-DBD2-05: counts 93/11; Q-MONEY/CASCADE confirmed; feedback_outbox.created_at DEFAULT aligned.",
     "2026-12-06 LDM2 fix: dictionary not_null/defaults/checks synced; verbs matches/observes; metadata blocks; scorecard.",
-    "2026-12-06 F-PDM2: fixed truncated strftime defaults; date CHECKs in dictionary; not_null normalized."
+    "2026-12-06 F-PDM2: fixed truncated strftime defaults; date CHECKs in dictionary; not_null normalized.",
+    "2026-12-06 GOVSEC: per-table/column classification tags aligned to security_plan canonical."
   ],
   "next": "docs/database_design/physical_design.json + schema.sql + migrations/",
   "fix_log": [
@@ -3195,5 +3483,6 @@
     "level": "table_map 8/8 complete + key columns carry rule refs in notes; remaining columns map via dictionary note to domain/feature",
     "status": "sufficient-for-LDM-lock",
     "date": "2026-12-06"
-  }
+  },
+  "classification_canonical": "security_plan.data_classification 2026-12-06"
 }
