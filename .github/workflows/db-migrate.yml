@@ -42,22 +42,17 @@ jobs:
             curl -fsSL -o lib/sqlite-jdbc-3.47.1.0.jar \
               https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
           fi
-          "$LB" --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate
           rm -f /tmp/ci_bonds.db
           touch /tmp/ci_bonds.db
-          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
-            --changeLogFile=db.changelog-master.yaml \
-            --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
-          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
-            --changeLogFile=db.changelog-master.yaml \
-            --classpath=lib/sqlite-jdbc-3.47.1.0.jar update-sql | tee /tmp/update-sql.out
+          DB_URL="jdbc:sqlite:/tmp/ci_bonds.db"
+          CLS="lib/sqlite-jdbc-3.47.1.0.jar"
+          CHG="db.changelog-master.yaml"
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" validate
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update-sql | tee /tmp/update-sql.out
           test -s /tmp/update-sql.out
-          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
-            --changeLogFile=db.changelog-master.yaml \
-            --classpath=lib/sqlite-jdbc-3.47.1.0.jar rollbackCount 1
-          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
-            --changeLogFile=db.changelog-master.yaml \
-            --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" rollbackCount 1
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update
           echo "LIQUIBASE_OK"
 
       - name: Naming lint snake_case
