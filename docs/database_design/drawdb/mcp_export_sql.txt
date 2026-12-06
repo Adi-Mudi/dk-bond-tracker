@@ -1,32 +1,32 @@
 /* Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK). */
 CREATE TABLE IF NOT EXISTS "bonds" (
 	"id" INTEGER NOT NULL,
-	-- 12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)
-	"isin" TEXT NOT NULL UNIQUE CHECK(length(isin)=12 AND isin = upper(isin)),
+	-- partial unique: holding global; watching per (isin,broker) — idx_bonds_isin_*
+	"isin" TEXT NOT NULL CHECK(length(isin)=12 AND isin = upper(isin)),
 	"company" TEXT NOT NULL,
 	-- bond.json required
 	"name" TEXT NOT NULL,
-	"watch_state" TEXT NOT NULL DEFAULT 'holding' CHECK(watch_state IN ('holding','watching')),
+	"watch_state" TEXT NOT NULL DEFAULT '''holding''' CHECK(watch_state IN ('holding','watching')),
 	-- BondStatus shared-conventions (F-B4-01)
-	"status" TEXT NOT NULL DEFAULT 'On-going' CHECK(status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')),
+	"status" TEXT NOT NULL DEFAULT '''On-going''' CHECK(status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')),
 	"credit_day" INTEGER NOT NULL CHECK(credit_day BETWEEN 1 AND 31),
-	"listing_status" TEXT NOT NULL DEFAULT 'unknown' CHECK(listing_status IN ('listed','unlisted','unknown')),
+	"listing_status" TEXT NOT NULL DEFAULT '''unknown''' CHECK(listing_status IN ('listed','unlisted','unknown')),
 	-- Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)
 	"amount_minor" INTEGER NOT NULL CHECK(amount_minor >= 0),
 	-- ON DELETE RESTRICT (R-03)
 	"goal_id" INTEGER,
 	-- DateTimeUtc ISO-8601
-	"created_at" TEXT NOT NULL,
+	"created_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	-- added F-PDM sync
-	"updated_at" TEXT,
+	"updated_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	-- DateUtc
-	"start_date" TEXT,
+	"start_date" TEXT CHECK(start_date IS NULL OR (length(start_date)=10 AND substr(start_date,5,1)='-' AND substr(start_date,8,1)='-')),
 	-- DateUtc
-	"end_date" TEXT,
+	"end_date" TEXT CHECK(end_date IS NULL OR (length(end_date)=10 AND substr(end_date,5,1)='-' AND substr(end_date,8,1)='-' AND (start_date IS NULL OR end_date >= start_date))),
 	"tenure_months" INTEGER CHECK(tenure_months IS NULL OR tenure_months > 0),
 	-- money | Q1: non-negative (developer 2026-12-04)
 	"maturity_minor" INTEGER CHECK(maturity_minor >= 0),
-	"maturity_date" TEXT,
+	"maturity_date" TEXT CHECK(maturity_date IS NULL OR (length(maturity_date)=10 AND substr(maturity_date,5,1)='-' AND substr(maturity_date,8,1)='-')),
 	-- money | Q1: non-negative (developer 2026-12-04)
 	"face_value_minor" INTEGER CHECK(face_value_minor >= 0),
 	"rating" TEXT,
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS "bonds" (
 	"qty" REAL CHECK(qty IS NULL OR qty > 0),
 	-- F-03 schedule basis
 	"interest_payout_minor" INTEGER CHECK(interest_payout_minor IS NULL OR interest_payout_minor >= 0),
-	"purchase_date" TEXT,
+	"purchase_date" TEXT CHECK(purchase_date IS NULL OR (length(purchase_date)=10 AND substr(purchase_date,5,1)='-' AND substr(purchase_date,8,1)='-')),
 	"source_note" TEXT,
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("goal_id") REFERENCES "financial_goals"("id")
@@ -61,6 +61,12 @@ ON "bonds" ("goal_id");
 
 CREATE INDEX IF NOT EXISTS "idx_bonds_created"
 ON "bonds" ("created_at");
+
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_bonds_isin_holding"
+ON "bonds" ("isin");
+
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_bonds_isin_broker_watch"
+ON "bonds" ("isin", "COALESCE(broker, '')");
 CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	"id" INTEGER NOT NULL,
 	"bond_id" INTEGER NOT NULL,
@@ -71,9 +77,9 @@ CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	"paid" INTEGER NOT NULL DEFAULT 0 CHECK(paid IN (0,1)),
 	"tds_applied" INTEGER NOT NULL DEFAULT 1 CHECK(tds_applied IN (0,1)),
 	-- added F-PDM sync
-	"created_at" TEXT NOT NULL,
+	"created_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	-- added F-PDM sync
-	"updated_at" TEXT,
+	"updated_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	-- PF-E4 F-01
 	"payment_type" TEXT CHECK(payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')),
 	-- F-01
@@ -83,7 +89,7 @@ CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	-- F-01
 	"tds_minor" INTEGER CHECK(tds_minor IS NULL OR tds_minor >= 0),
 	-- PF-E6 F-01
-	"credit_date" TEXT CHECK(credit_date IS NULL OR length(credit_date)=10),
+	"credit_date" TEXT CHECK(credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-' AND CAST(substr(credit_date,1,4) AS INTEGER) BETWEEN 2000 AND 2100 AND CAST(substr(credit_date,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(credit_date,9,2) AS INTEGER) BETWEEN 1 AND 31)),
 	-- PF-E7 F-01
 	"remarks_chip" TEXT CHECK(remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')),
 	-- PF-E7 F-01
@@ -100,6 +106,9 @@ ON "payment_ledger" ("month");
 
 CREATE INDEX IF NOT EXISTS "idx_ledger_paid_month"
 ON "payment_ledger" ("paid", "month");
+
+CREATE UNIQUE INDEX IF NOT EXISTS "uq_payment_ledger_bond_month"
+ON "payment_ledger" ("bond_id", "month");
 /* Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK). */
 CREATE TABLE IF NOT EXISTS "bond_master" (
 	-- Q2: stored uppercase; normalize before insert (developer 2026-12-04)
@@ -129,7 +138,7 @@ CREATE TABLE IF NOT EXISTS "financial_goals" (
 	-- money | Q1: non-negative (developer 2026-12-04)
 	"monthly_amount_minor" INTEGER NOT NULL CHECK(monthly_amount_minor >= 0),
 	"start_date" TEXT NOT NULL,
-	"end_date" TEXT NOT NULL,
+	"end_date" TEXT NOT NULL CHECK(end_date >= start_date),
 	"total_months" INTEGER NOT NULL CHECK(total_months > 0),
 	-- money | Q1: non-negative (developer 2026-12-04)
 	"target_amount_minor" INTEGER NOT NULL CHECK(target_amount_minor >= 0),
@@ -137,11 +146,11 @@ CREATE TABLE IF NOT EXISTS "financial_goals" (
 	"saved_amount_minor" INTEGER DEFAULT 0 CHECK(saved_amount_minor >= 0),
 	"note" TEXT,
 	-- GL-23 archive; F-B2-02
-	"status" TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','achieved','archived')),
+	"status" TEXT NOT NULL DEFAULT '''active''' CHECK(status IN ('active','achieved','archived')),
 	-- added F-PDM sync
-	"created_at" TEXT NOT NULL,
+	"created_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	-- added F-PDM sync
-	"updated_at" TEXT,
+	"updated_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	PRIMARY KEY("id")
 );
 
@@ -149,12 +158,12 @@ CREATE INDEX IF NOT EXISTS "idx_goals_status"
 ON "financial_goals" ("status");
 CREATE TABLE IF NOT EXISTS "notifications" (
 	"id" INTEGER NOT NULL,
-	"created_at" TEXT NOT NULL,
+	"created_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	"severity" TEXT NOT NULL CHECK(severity IN ('Danger','Mismatch','Reminder')),
 	"message" TEXT NOT NULL,
 	"read" INTEGER NOT NULL DEFAULT 0 CHECK(read IN (0,1)),
 	-- added F-PDM sync
-	"updated_at" TEXT,
+	"updated_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	PRIMARY KEY("id")
 );
 
@@ -169,9 +178,9 @@ CREATE TABLE IF NOT EXISTS "alert_prefs" (
 	-- JSON-encoded value
 	"value" TEXT NOT NULL,
 	-- added F-PDM sync
-	"created_at" TEXT NOT NULL,
+	"created_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	-- added F-PDM sync
-	"updated_at" TEXT,
+	"updated_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	PRIMARY KEY("id")
 );
 
@@ -179,12 +188,12 @@ CREATE TABLE IF NOT EXISTS "feedback_outbox" (
 	"id" INTEGER NOT NULL,
 	-- JSON body
 	"payload" TEXT NOT NULL,
-	"status" TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent','failed')),
-	"created_at" TEXT NOT NULL,
+	"status" TEXT NOT NULL DEFAULT '''pending''' CHECK(status IN ('pending','sent','failed')),
+	"created_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	"attempts" INTEGER NOT NULL DEFAULT 0 CHECK(attempts >= 0),
 	"last_error" TEXT,
 	-- added F-PDM sync
-	"updated_at" TEXT,
+	"updated_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
 	PRIMARY KEY("id")
 );
 
@@ -196,6 +205,5 @@ CREATE TABLE IF NOT EXISTS "app_meta" (
 	"updated_at" TEXT NOT NULL,
 	PRIMARY KEY("key")
 );
-
-CREATE UNIQUE INDEX idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
-CREATE UNIQUE INDEX idx_bonds_isin_broker_watch ON bonds (isin, COALESCE(broker, '')) WHERE watch_state = 'watching';
+-- composite unique (BR-S03)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_ledger_bond_month ON payment_ledger (bond_id, month);

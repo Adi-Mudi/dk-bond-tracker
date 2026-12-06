@@ -24,12 +24,12 @@
           "name": "isin",
           "type": "TEXT",
           "primary": false,
-          "unique": true,
+          "unique": false,
           "notNull": true,
           "increment": false,
           "default": "",
           "check": "length(isin)=12 AND isin = upper(isin)",
-          "comment": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)",
+          "comment": "partial unique: holding global; watching per (isin,broker) — idx_bonds_isin_*",
           "id": "bpMxGs7Mx7IfA7HgJxf0X"
         },
         {
@@ -63,7 +63,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "holding",
+          "default": "'holding'",
           "check": "watch_state IN ('holding','watching')",
           "comment": "",
           "id": "5XMAYjtmReRX0Boedhe5q"
@@ -75,8 +75,8 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "On-going",
-          "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
+          "default": "'On-going'",
+          "check": "status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
           "comment": "BondStatus shared-conventions (F-B4-01)",
           "id": "d-WIjfklyj8g0y_QLzB2U"
         },
@@ -99,7 +99,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "unknown",
+          "default": "'unknown'",
           "check": "listing_status IN ('listed','unlisted','unknown')",
           "comment": "",
           "id": "-QI6uu7wxlbUQckSUj9TO"
@@ -135,7 +135,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "DateTimeUtc ISO-8601",
           "id": "3Q9_q58EWuCtuwUBg7mG2"
@@ -146,9 +146,9 @@
           "type": "TEXT",
           "primary": false,
           "unique": false,
-          "notNull": false,
+          "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         },
@@ -160,7 +160,7 @@
           "notNull": false,
           "increment": false,
           "default": "",
-          "check": "",
+          "check": "start_date IS NULL OR (length(start_date)=10 AND substr(start_date,5,1)='-' AND substr(start_date,8,1)='-')",
           "comment": "DateUtc",
           "id": "xSUhRm74w5GgJlsJeDCAx"
         },
@@ -172,7 +172,7 @@
           "notNull": false,
           "increment": false,
           "default": "",
-          "check": "",
+          "check": "end_date IS NULL OR (length(end_date)=10 AND substr(end_date,5,1)='-' AND substr(end_date,8,1)='-' AND (start_date IS NULL OR end_date >= start_date))",
           "comment": "DateUtc",
           "id": "kbEekcjvRevD3NYLdH5cQ"
         },
@@ -208,7 +208,7 @@
           "notNull": false,
           "increment": false,
           "default": "",
-          "check": "",
+          "check": "maturity_date IS NULL OR (length(maturity_date)=10 AND substr(maturity_date,5,1)='-' AND substr(maturity_date,8,1)='-')",
           "comment": "",
           "id": "RfzWd5li9PlJ83_QUydFV"
         },
@@ -364,7 +364,7 @@
           "notNull": false,
           "increment": false,
           "default": "",
-          "check": "",
+          "check": "purchase_date IS NULL OR (length(purchase_date)=10 AND substr(purchase_date,5,1)='-' AND substr(purchase_date,8,1)='-')",
           "comment": "",
           "id": "E76hc20GiUQT5KQYktdut"
         },
@@ -403,6 +403,21 @@
             "created_at"
           ],
           "unique": false
+        },
+        {
+          "name": "idx_bonds_isin_holding",
+          "fields": [
+            "isin"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_bonds_isin_broker_watch",
+          "fields": [
+            "isin",
+            "COALESCE(broker, '')"
+          ],
+          "unique": true
         }
       ],
       "comment": "Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK)."
@@ -494,7 +509,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         },
@@ -504,9 +519,9 @@
           "type": "TEXT",
           "primary": false,
           "unique": false,
-          "notNull": false,
+          "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         },
@@ -566,7 +581,7 @@
           "notNull": false,
           "increment": false,
           "default": "",
-          "check": "credit_date IS NULL OR length(credit_date)=10",
+          "check": "credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-' AND CAST(substr(credit_date,1,4) AS INTEGER) BETWEEN 2000 AND 2100 AND CAST(substr(credit_date,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(credit_date,9,2) AS INTEGER) BETWEEN 1 AND 31)",
           "comment": "PF-E6 F-01",
           "id": "u4lJZ7sYDIIzBFvf-Bcgh"
         },
@@ -622,6 +637,14 @@
             "month"
           ],
           "unique": false
+        },
+        {
+          "name": "uq_payment_ledger_bond_month",
+          "fields": [
+            "bond_id",
+            "month"
+          ],
+          "unique": true
         }
       ],
       "comment": ""
@@ -856,7 +879,7 @@
           "notNull": true,
           "increment": false,
           "default": "",
-          "check": "",
+          "check": "end_date >= start_date",
           "comment": "",
           "id": "9b-3FN8j1FD0FNkiaPdDt"
         },
@@ -915,7 +938,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "active",
+          "default": "'active'",
           "check": "status IN ('active','achieved','archived')",
           "comment": "GL-23 archive; F-B2-02",
           "id": "v_u2UYLcGhrk3sB6-PwEW"
@@ -928,7 +951,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         },
@@ -938,9 +961,9 @@
           "type": "TEXT",
           "primary": false,
           "unique": false,
-          "notNull": false,
+          "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         }
@@ -982,7 +1005,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "",
           "id": "vhu7qNJgBtwQZmM6WU6Nr"
@@ -1029,9 +1052,9 @@
           "type": "TEXT",
           "primary": false,
           "unique": false,
-          "notNull": false,
+          "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         }
@@ -1107,7 +1130,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         },
@@ -1117,9 +1140,9 @@
           "type": "TEXT",
           "primary": false,
           "unique": false,
-          "notNull": false,
+          "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         }
@@ -1130,8 +1153,8 @@
     {
       "id": "feedback_outbox",
       "name": "feedback_outbox",
-      "x": 1339.203125,
-      "y": 276.17578125,
+      "x": 1052.58984375,
+      "y": 152.52734375,
       "color": "#7f8c8d",
       "fields": [
         {
@@ -1165,7 +1188,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "pending",
+          "default": "'pending'",
           "check": "status IN ('pending','sent','failed')",
           "comment": "",
           "id": "GLTUodrAaUSLeRSaj4Z9k"
@@ -1177,7 +1200,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "",
           "id": "FiVoQPnblfd5J0MnRbMBl"
@@ -1212,9 +1235,9 @@
           "type": "TEXT",
           "primary": false,
           "unique": false,
-          "notNull": false,
+          "notNull": true,
           "increment": false,
-          "default": "",
+          "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
           "check": "",
           "comment": "added F-PDM sync"
         }
@@ -1332,10 +1355,10 @@
       "title": "Legend + version",
       "content": "LEGEND: cardinality n/1 both ends · table colours = groups · BondMaster edge = logical join · schema 93 cols / 11 idx · DEC-Q1 money INTEGER · DEC-Q2 ISIN upper · version physical 93c11i",
       "text": "LEGEND: cardinality n/1 both ends · table colours = groups · BondMaster edge = logical join · schema 93 cols / 11 idx · DEC-Q1 money INTEGER · DEC-Q2 ISIN upper · version physical 93c11i",
-      "x": 40,
-      "y": 760,
+      "x": -601.5078125,
+      "y": 738.72265625,
       "width": 640,
-      "height": 100,
+      "height": 114,
       "color": "#e8f4fd"
     }
   ],

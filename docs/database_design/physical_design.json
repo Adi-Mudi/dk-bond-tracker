@@ -2,9 +2,9 @@
   "id": "DBD-PHYSICAL-DESIGN",
   "kind": "database_design",
   "title": "Database Design — Step 4 Physical Design (SQLite)",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "status": "ready-for-migrations-gate",
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "project": "dk-bond-tracker",
   "standard_basis": [
     "DBLC Step 4 physical design: indexes, constraints, storage for SQLite",
@@ -12,7 +12,7 @@
     "NFR-CAP-001/002/003 volume + WAL + scroll",
     "layer_contract schema_version_policy",
     "PDM-INDEX-STD checklist (developer 2026-12-05) groups 1-5",
-    "Logical v2.0.0 abstract types → SQLite concrete types"
+    "Logical v2.2.1 abstract types → SQLite concrete types"
   ],
   "engine": {
     "dbms": "SQLite",
@@ -218,7 +218,11 @@
         "issuer_type",
         "secured",
         "qty",
-        "interest_payout_minor"
+        "interest_payout_minor",
+        "start_date",
+        "end_date",
+        "maturity_date",
+        "purchase_date"
       ],
       "payment_ledger": [
         "month",
@@ -246,7 +250,8 @@
         "total_months",
         "target_amount_minor",
         "saved_amount_minor",
-        "status"
+        "status",
+        "end_date"
       ],
       "notifications": [
         "severity",
@@ -255,6 +260,11 @@
       "feedback_outbox": [
         "status",
         "attempts"
+      ],
+      "table_level": [
+        "payment_ledger: (interest_minor + principal_minor) <= amount_minor",
+        "payment_ledger: early_exit requires exit_remark",
+        "bonds: end_date >= start_date when both present (column-level)"
       ]
     },
     "check_columns_note": "isin enforced on both bonds and bond_master (F-STD2-01)"
@@ -381,11 +391,7 @@
     "timestamp_columns": "created_at/updated_at added on mutable tables (F-LDM/PDM 2026-12-05)",
     "broker_ref_interest_payout_minor": "PRESENT on bonds"
   },
-  "open_questions_inherited": [
-    "Q-DELETE",
-    "Q-DELETE-LEDGER",
-    "Q-MONEY"
-  ],
+  "open_questions_inherited": [],
   "validation": {
     "sqlite3_exec": "PASS — integrity, 8 tables, 11 indexes, unique/check/fk/cascade/restrict, migration v1 idempotent, F-B4-01 status+issuer CHECKs verified"
   },
@@ -430,6 +436,11 @@
       "id": "F-DBD2-05",
       "date": "2026-12-06",
       "action": "11 indexes, provisional→confirmed, CAS note, date CHECKs"
+    },
+    {
+      "id": "PDM2-INDEX-AGY+OC",
+      "date": "2026-12-06",
+      "action": "DrawDB resync, sqlite N/A notes, scorecard, check_columns date cols, standard_basis LDM 2.2.1"
     }
   ],
   "owner": "PM",
@@ -490,5 +501,44 @@
     "qty": "REAL > 0, up to 4 decimal places (instrument units)",
     "money": "INTEGER *_minor paise — never REAL (DEC-Q1)"
   },
-  "boundary_note": "Migration process (tool, expand-contract, Liquibase) lives in migrations/ + liquibase/ (step 7). This file = types, constraints, indexes, scale only."
+  "boundary_note": "Migration process (tool, expand-contract, Liquibase) lives in migrations/ + liquibase/ (step 7). This file = types, constraints, indexes, scale only.",
+  "sqlite_na_notes": {
+    "column_order_alignment": "N/A — SQLite has no width-based padding order; ALTER ADD appends",
+    "key_int4_headroom": "N/A — INTEGER PRIMARY KEY is 64-bit rowid",
+    "exclusion_constraints": "N/A — replaced by partial UNIQUE indexes + app multi-row rules",
+    "deferrable_constraints": "N/A — SQLite FKs immediate; graph acyclic",
+    "rls": "N/A — single-user local-first, no tenant_id",
+    "fillfactor": "N/A — SQLite btree; VACUUM reclaims pages",
+    "autovacuum": "SQLite: no per-table autovacuum; policy = optional VACUUM when file > 64MB after GROWTH-001 archive DELETEs (manual/maintenance)",
+    "grants_ownership": "N/A — single local file owned by app sandbox; no SQL roles/PUBLIC grants",
+    "date": "2026-12-06"
+  },
+  "index_usage_monitor": {
+    "plan": "Post-go-live: DBeaver + PRAGMA index_info / EXPLAIN on top queries quarterly; unused index → drop in next migration",
+    "owner": "Developer",
+    "date": "2026-12-06"
+  },
+  "write_cost_budget": {
+    "cap": "bonds ≤5 indexes; payment_ledger ≤4 (UNIQUE+2 month indexes); alerts ≤2 — already documented write_amplification",
+    "status": "within budget for 26-write OLTP load",
+    "date": "2026-12-06"
+  },
+  "pdm_scorecard": {
+    "completeness": "Pass — 8 tables / 93 cols / 11 indexes documented",
+    "structure": "Pass — types, FKs, CHECKs, partial uniques",
+    "consistency_with_ldm": "Pass after F-PDM2 — identity 93 cols equal; date CHECKs in dictionary",
+    "overall": "PASS for gate pending Design Governance",
+    "graded_by": "PM + AGY/OpenCode PDM2 dual audit",
+    "date": "2026-12-06"
+  },
+  "traceability_block": {
+    "level": "table/column identity: schema.sql == logical_schema 93 cols names/types/defaults; DrawDB JSON synced F-PDM2",
+    "source": "logical_schema v2.2.1 ← conceptual_erd v2.1.0 ← path_b_receipt",
+    "date": "2026-12-06"
+  },
+  "closed_open_questions": [
+    "Q-DELETE",
+    "Q-DELETE-LEDGER",
+    "Q-MONEY closed 2026-12-05"
+  ]
 }

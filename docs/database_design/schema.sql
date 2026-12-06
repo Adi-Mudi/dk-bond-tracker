@@ -1,3 +1,4 @@
+-- F-PDM2-05: inline comments on non-obvious constraints
 -- DK Bond Tracker physical schema v1 (DBD-PHYSICAL-DESIGN)
 -- DEC-Q1 money INTEGER >= 0 · DEC-Q2 ISIN stored uppercase · user_version migrations
 -- CONFIRMED 2026-12-05: payment_ledger ON DELETE CASCADE (Q-DELETE-LEDGER closed)
@@ -53,10 +54,12 @@ CREATE TABLE IF NOT EXISTS bonds (
   interest_payout_minor INTEGER CHECK (interest_payout_minor IS NULL OR interest_payout_minor >= 0),
   purchase_date TEXT CHECK (purchase_date IS NULL OR (length(purchase_date)=10 AND substr(purchase_date,5,1)='-' AND substr(purchase_date,8,1)='-')),
   source_note TEXT,
+  -- RESTRICT: goal archive never deletes bonds (GL-23)
   FOREIGN KEY (goal_id) REFERENCES financial_goals(id) ON DELETE RESTRICT ON UPDATE NO ACTION
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
+-- WL-D6: watching unique per (isin, broker); COALESCE treats NULL broker as ''
 CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_broker_watch ON bonds (isin, COALESCE(broker, '')) WHERE watch_state = 'watching';
 CREATE INDEX IF NOT EXISTS idx_bonds_watch_status ON bonds (watch_state, status);
 CREATE INDEX IF NOT EXISTS idx_bonds_goal ON bonds (goal_id);
@@ -81,6 +84,7 @@ CREATE TABLE IF NOT EXISTS payment_ledger (
   exit_remark TEXT,
   FOREIGN KEY (bond_id) REFERENCES bonds(id) ON DELETE CASCADE ON UPDATE NO ACTION,
   UNIQUE (bond_id, month),
+  -- interest+principal must not exceed total payout
   CHECK (interest_minor IS NULL OR principal_minor IS NULL OR (interest_minor + principal_minor) <= amount_minor),
   CHECK (payment_type IS NOT 'early_exit' OR exit_remark IS NOT NULL)
 );

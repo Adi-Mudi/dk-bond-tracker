@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v2.7.0",
+  "version": "v2.8.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -165,20 +165,20 @@
     {
       "file": "logical_schema.json",
       "exists": true,
-      "bytes": 107964,
-      "sha256_16": "6281f32aa76a5323"
+      "bytes": 110691,
+      "sha256_16": "259c518ca7dae37c"
     },
     {
       "file": "physical_design.json",
       "exists": true,
-      "bytes": 16674,
-      "sha256_16": "af97b94152ab86d5"
+      "bytes": 19169,
+      "sha256_16": "e222cdd980e3089d"
     },
     {
       "file": "schema.sql",
       "exists": true,
-      "bytes": 8492,
-      "sha256_16": "e237906ad4e7b6fd"
+      "bytes": 8738,
+      "sha256_16": "2d18190097adaf7e"
     },
     {
       "file": "migrations/0001_init.sql",
@@ -201,8 +201,8 @@
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
       "exists": true,
-      "bytes": 37108,
-      "sha256_16": "f317b5c882d03989"
+      "bytes": 38802,
+      "sha256_16": "cf902f61d18de7f8"
     },
     {
       "file": "liquibase/db.changelog-master.yaml",
@@ -225,32 +225,32 @@
     {
       "file": "drawdb/schema_drawdb_import.sql",
       "exists": true,
-      "bytes": 8048,
-      "sha256_16": "78093f3cf0f5d724"
+      "bytes": 8322,
+      "sha256_16": "d2277ac8615acb2e"
     },
     {
       "file": "drawdb/mcp_export_backup.json",
       "exists": true,
-      "bytes": 37108,
-      "sha256_16": "f317b5c882d03989"
+      "bytes": 38802,
+      "sha256_16": "cf902f61d18de7f8"
     },
     {
       "file": "drawdb/mcp_export_sql.txt",
       "exists": true,
-      "bytes": 8174,
-      "sha256_16": "891f2494500d81fa"
+      "bytes": 9772,
+      "sha256_16": "decde6dfaf01f663"
     },
     {
       "file": "drawdb/mcp_export_live.json",
       "exists": true,
-      "bytes": 37108,
-      "sha256_16": "f317b5c882d03989"
+      "bytes": 38802,
+      "sha256_16": "cf902f61d18de7f8"
     },
     {
       "file": "drawdb/mcp_export_dbml.txt",
       "exists": true,
-      "bytes": 8043,
-      "sha256_16": "17a4235f9d338869"
+      "bytes": 9698,
+      "sha256_16": "0154ade49e2013bd"
     },
     {
       "file": "drawdb/gui_screenshot.png",
@@ -261,14 +261,14 @@
     {
       "file": "drawdb/mcp_diagram_pure.json",
       "exists": true,
-      "bytes": 37108,
-      "sha256_16": "f317b5c882d03989"
+      "bytes": 38802,
+      "sha256_16": "cf902f61d18de7f8"
     },
     {
       "file": "drawdb/drawdb_app_import.json",
       "exists": true,
-      "bytes": 37108,
-      "sha256_16": "f317b5c882d03989"
+      "bytes": 38802,
+      "sha256_16": "cf902f61d18de7f8"
     },
     {
       "file": "backup_restore_test.json",
@@ -858,6 +858,23 @@
         "LDM stakeholder/design-complete stamp if required"
       ],
       "note": "logical v2.2.0 dictionary parity, CDM verb sync, scorecard, metadata blocks"
+    },
+    {
+      "batch": "pdm2",
+      "tag": "PDM2-INDEX-AGY+OC",
+      "verdict": "GAPS",
+      "real": 3,
+      "minor": 7,
+      "fixed": [
+        "F-PDM2-01",
+        "F-PDM2-02",
+        "F-PDM2-03",
+        "F-PDM2-04",
+        "F-PDM2-05",
+        "F-PDM2-06",
+        "F-PDM2-07"
+      ],
+      "note": "strftime defaults fixed; DrawDB MCP resync 11idx+composite+date checks; physical sqlite_na+scorecard; schema comments"
     }
   ],
   "deferred": [
@@ -889,7 +906,8 @@
     "2026-12-06 PATHB dual-audit fix: path_b_receipt GREEN; F-PATHB-01..11 closed.",
     "2026-12-06 SELECT LOCKED via select_lock block; F-SEL-* closed.",
     "2026-12-06 CDM2 dual-audit fix: conceptual_erd v2.1.0; stakeholder remains deferred Q2.",
-    "2026-12-06 LDM2 dual-audit fix: logical_schema v2.2.0."
+    "2026-12-06 LDM2 dual-audit fix: logical_schema v2.2.0.",
+    "2026-12-06 PDM2 dual-audit fix: defaults, DrawDB resync, physical notes, schema comments."
   ],
   "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
   "confirmed_decisions": [

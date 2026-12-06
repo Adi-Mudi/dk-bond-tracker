@@ -1,21 +1,21 @@
 Table bonds [headercolor: #2980b9] {
 	id integer [ pk, increment, not null ]
-	isin text [ not null, unique, check: `length(isin)=12 AND isin = upper(isin)`, note: '12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)' ]
+	isin text [ not null, check: `length(isin)=12 AND isin = upper(isin)`, note: 'partial unique: holding global; watching per (isin,broker) — idx_bonds_isin_*' ]
 	company text [ not null ]
 	name text [ not null, note: 'bond.json required' ]
-	watch_state text [ not null, default: 'holding', check: `watch_state IN ('holding','watching')` ]
-	status text [ not null, default: 'On-going', check: `status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')`, note: 'BondStatus shared-conventions (F-B4-01)' ]
+	watch_state text [ not null, default: '''holding''', check: `watch_state IN ('holding','watching')` ]
+	status text [ not null, default: '''On-going''', check: `status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')`, note: 'BondStatus shared-conventions (F-B4-01)' ]
 	credit_day integer [ not null, check: `credit_day BETWEEN 1 AND 31` ]
-	listing_status text [ not null, default: 'unknown', check: `listing_status IN ('listed','unlisted','unknown')` ]
+	listing_status text [ not null, default: '''unknown''', check: `listing_status IN ('listed','unlisted','unknown')` ]
 	amount_minor integer [ not null, check: `amount_minor >= 0`, note: 'Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)' ]
 	goal_id integer [ note: 'ON DELETE RESTRICT (R-03)' ]
-	created_at text [ not null, note: 'DateTimeUtc ISO-8601' ]
-	updated_at text [ note: 'added F-PDM sync' ]
-	start_date text [ note: 'DateUtc' ]
-	end_date text [ note: 'DateUtc' ]
+	created_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'DateTimeUtc ISO-8601' ]
+	updated_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
+	start_date text [ check: `start_date IS NULL OR (length(start_date)=10 AND substr(start_date,5,1)='-' AND substr(start_date,8,1)='-')`, note: 'DateUtc' ]
+	end_date text [ check: `end_date IS NULL OR (length(end_date)=10 AND substr(end_date,5,1)='-' AND substr(end_date,8,1)='-' AND (start_date IS NULL OR end_date >= start_date))`, note: 'DateUtc' ]
 	tenure_months integer [ check: `tenure_months IS NULL OR tenure_months > 0` ]
 	maturity_minor integer [ check: `maturity_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
-	maturity_date text
+	maturity_date text [ check: `maturity_date IS NULL OR (length(maturity_date)=10 AND substr(maturity_date,5,1)='-' AND substr(maturity_date,8,1)='-')` ]
 	face_value_minor integer [ check: `face_value_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	rating text
 	agency text
@@ -28,13 +28,15 @@ Table bonds [headercolor: #2980b9] {
 	broker_ref text [ note: 'WL-E1 F-02' ]
 	qty real [ check: `qty IS NULL OR qty > 0`, note: 'WL-D4/E1 F-02' ]
 	interest_payout_minor integer [ check: `interest_payout_minor IS NULL OR interest_payout_minor >= 0`, note: 'F-03 schedule basis' ]
-	purchase_date text
+	purchase_date text [ check: `purchase_date IS NULL OR (length(purchase_date)=10 AND substr(purchase_date,5,1)='-' AND substr(purchase_date,8,1)='-')` ]
 	source_note text
 
 	indexes {
 		(watch_state, status) [ name: 'idx_bonds_watch_status' ]
 		(goal_id) [ name: 'idx_bonds_goal' ]
 		(created_at) [ name: 'idx_bonds_created' ]
+		(isin) [ name: 'idx_bonds_isin_holding', unique ]
+		(isin, "COALESCE(broker, '')") [ name: 'idx_bonds_isin_broker_watch', unique ]
 	}
 
 	Note: 'Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK).'
@@ -47,13 +49,13 @@ Table payment_ledger [headercolor: #27ae60] {
 	amount_minor integer [ not null, check: `amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	paid integer [ not null, default: 0, check: `paid IN (0,1)` ]
 	tds_applied integer [ not null, default: 1, check: `tds_applied IN (0,1)` ]
-	created_at text [ not null, note: 'added F-PDM sync' ]
-	updated_at text [ note: 'added F-PDM sync' ]
+	created_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
+	updated_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
 	payment_type text [ check: `payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')`, note: 'PF-E4 F-01' ]
 	interest_minor integer [ check: `interest_minor IS NULL OR interest_minor >= 0`, note: 'F-01' ]
 	principal_minor integer [ check: `principal_minor IS NULL OR principal_minor >= 0`, note: 'F-01' ]
 	tds_minor integer [ check: `tds_minor IS NULL OR tds_minor >= 0`, note: 'F-01' ]
-	credit_date text [ check: `credit_date IS NULL OR length(credit_date)=10`, note: 'PF-E6 F-01' ]
+	credit_date text [ check: `credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-' AND CAST(substr(credit_date,1,4) AS INTEGER) BETWEEN 2000 AND 2100 AND CAST(substr(credit_date,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(credit_date,9,2) AS INTEGER) BETWEEN 1 AND 31)`, note: 'PF-E6 F-01' ]
 	remarks_chip text [ check: `remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')`, note: 'PF-E7 F-01' ]
 	note text [ note: 'PF-E7 F-01' ]
 	exit_remark text [ note: 'PF-E9 F-01' ]
@@ -61,6 +63,7 @@ Table payment_ledger [headercolor: #27ae60] {
 	indexes {
 		(month) [ name: 'idx_ledger_month' ]
 		(paid, month) [ name: 'idx_ledger_paid_month' ]
+		(bond_id, month) [ name: 'uq_payment_ledger_bond_month', unique ]
 	}
 }
 
@@ -87,14 +90,14 @@ Table financial_goals [headercolor: #8e44ad] {
 	name text [ not null ]
 	monthly_amount_minor integer [ not null, check: `monthly_amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	start_date text [ not null ]
-	end_date text [ not null ]
+	end_date text [ not null, check: `end_date >= start_date` ]
 	total_months integer [ not null, check: `total_months > 0` ]
 	target_amount_minor integer [ not null, check: `target_amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	saved_amount_minor integer [ default: 0, check: `saved_amount_minor >= 0`, note: 'money | Q1: non-negative (developer 2026-12-04)' ]
 	note text
-	status text [ not null, default: 'active', check: `status IN ('active','achieved','archived')`, note: 'GL-23 archive; F-B2-02' ]
-	created_at text [ not null, note: 'added F-PDM sync' ]
-	updated_at text [ note: 'added F-PDM sync' ]
+	status text [ not null, default: '''active''', check: `status IN ('active','achieved','archived')`, note: 'GL-23 archive; F-B2-02' ]
+	created_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
+	updated_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
 
 	indexes {
 		(status) [ name: 'idx_goals_status' ]
@@ -103,11 +106,11 @@ Table financial_goals [headercolor: #8e44ad] {
 
 Table notifications [headercolor: #c0392b] {
 	id integer [ pk, increment, not null ]
-	created_at text [ not null ]
+	created_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')` ]
 	severity text [ not null, check: `severity IN ('Danger','Mismatch','Reminder')` ]
 	message text [ not null ]
 	read integer [ not null, default: 0, check: `read IN (0,1)` ]
-	updated_at text [ note: 'added F-PDM sync' ]
+	updated_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
 
 	indexes {
 		(severity, created_at) [ name: 'idx_alerts_sev_created' ]
@@ -119,18 +122,18 @@ Table alert_prefs [headercolor: #d35400] {
 	id integer [ pk, increment, not null ]
 	key text [ not null, unique ]
 	value text [ not null, note: 'JSON-encoded value' ]
-	created_at text [ not null, note: 'added F-PDM sync' ]
-	updated_at text [ note: 'added F-PDM sync' ]
+	created_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
+	updated_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
 }
 
 Table feedback_outbox [headercolor: #7f8c8d] {
 	id integer [ pk, increment, not null ]
 	payload text [ not null, note: 'JSON body' ]
-	status text [ not null, default: 'pending', check: `status IN ('pending','sent','failed')` ]
-	created_at text [ not null ]
+	status text [ not null, default: '''pending''', check: `status IN ('pending','sent','failed')` ]
+	created_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')` ]
 	attempts integer [ not null, default: 0, check: `attempts >= 0` ]
 	last_error text
-	updated_at text [ note: 'added F-PDM sync' ]
+	updated_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
 
 	indexes {
 		(status, created_at) [ name: 'idx_outbox_status_created' ]
