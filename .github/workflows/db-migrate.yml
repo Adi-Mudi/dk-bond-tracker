@@ -43,7 +43,7 @@ jobs:
           fi
       - name: Liquibase validate
         working-directory: docs/database_design/liquibase
-        run: "${LIQUIBASE_BIN}" --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate
+        run: '\"${LIQUIBASE_BIN}\" --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate'
       - name: Liquibase update on empty scratch DB
         working-directory: docs/database_design/liquibase
         run: |
