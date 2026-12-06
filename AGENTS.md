@@ -45,6 +45,14 @@ Flutter ↔ Python engine bridge = **HTTP loopback** (`http://127.0.0.1:5000` + 
 
 Design changes happen ONLY via `stitch edit screen` on the SAME screen chain — the exported HTML file is never hand-edited (post-download duplication check catches Stitch multi-run corruption; recovery per the backend-design skill). New features are designed as NEW pages; existing-feature rework happens on the SAME design page — duplicate designs for rework are forbidden. Design-ready cycle: once a Stitch design is ready, remove the local design file, then import fresh from Stitch (same-filename rule). The local export only ever exists as a fresh Stitch download.
 
+## Dual-Auditor Dispatch Rule (developer ruling 2026-12-06 — STRICT)
+
+EVERY audit checkpoint / brief the developer gives the PM MUST be sent to BOTH auditors, independently, with the SAME brief text:
+1. **AGY** — terminal `t21x` (`agy-setrev`)
+2. **OpenCode** — terminal `t22p`
+
+Rules: identical brief; READ-ONLY; separate verdict tags (e.g. `TAG: …` vs `TAG: …-OC`); harvest both reports; combine findings for the developer. Do not run one auditor only. New checkpoints and re-audits after fixes follow the same dual-dispatch rule.
+
 ## DrawDB MCP-Only Rule (developer ruling 2026-12-05 — STRICT, reaffirmed 2026-12-05)
 
 DrawDB design lives ONLY in the live DrawDB MCP (`http://127.0.0.1:3000`, canvas `http://127.0.0.1:5173`). Never hand-edit local DrawDB JSON in the repo as a design change. Fixed order: (1) apply the change in MCP (`import_diagram` / `add_*` / `update_*` / `delete_*`), (2) verify with `get_diagram` / `export_diagram`, (3) REMOVE the old local JSON snapshots under `docs/database_design/drawdb/`, (4) REPLACE them with a fresh pure `export_diagram` payload (same content for live/backup/app-import/pure filenames), (5) commit the replaced files. Local files are replace-only snapshots of MCP — not an authoring surface. Schema SSOT remains `docs/database_design/schema.sql` (no SQL FK for BondMaster — logical isin join only); Liquibase applies schema at step 8 only.
