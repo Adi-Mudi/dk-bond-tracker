@@ -77,6 +77,8 @@ jobs:
           python3 - <<'PY'
           import sqlite3
           c = sqlite3.connect('/tmp/ci_bonds.db')
+          c.execute('PRAGMA foreign_keys=ON')
+          assert c.execute('PRAGMA foreign_keys').fetchone()[0] == 1
           assert c.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
           tables = c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
           assert tables >= 8, tables
