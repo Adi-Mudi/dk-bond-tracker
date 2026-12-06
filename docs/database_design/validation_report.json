@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v2.3.0",
+  "version": "v2.4.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -135,8 +135,8 @@
     {
       "file": "input_pack.json",
       "exists": true,
-      "bytes": 11049,
-      "sha256_16": "8fe2ec23ca493909"
+      "bytes": 13532,
+      "sha256_16": "b0cfdeb03b4b616b"
     },
     {
       "file": "access_patterns.json",
@@ -219,8 +219,8 @@
     {
       "file": "select.json",
       "exists": true,
-      "bytes": 4623,
-      "sha256_16": "8a0fda0b3ba2fa2b"
+      "bytes": 4963,
+      "sha256_16": "80fc0ec61cbd9a97"
     },
     {
       "file": "drawdb/schema_drawdb_import.sql",
@@ -369,14 +369,20 @@
     {
       "file": "../dk_bond_tracker_security_plan_v1.json",
       "exists": true,
-      "bytes": 31139,
-      "sha256_16": "b3c480846964b7fc"
+      "bytes": 31147,
+      "sha256_16": "e802080b914bdb60"
     },
     {
       "file": "../dk_bond_tracker_test_plan_v1.json",
       "exists": true,
       "bytes": 27834,
       "sha256_16": "6bf97a230c4fd8f4"
+    },
+    {
+      "file": "path_b_receipt.json",
+      "exists": true,
+      "bytes": 13245,
+      "sha256_16": "0a93ecbcae76f775"
     }
   ],
   "agy_batches": [
@@ -755,6 +761,27 @@
         "F-OCDBD-03 stakeholder recheck",
         "schema_lock LOCKED stamp"
       ]
+    },
+    {
+      "batch": "pathb",
+      "tag": "PATHB-INPUTS-AGY+OC",
+      "verdict": "GAPS",
+      "real": 7,
+      "minor": 4,
+      "fixed": [
+        "F-PATHB-01",
+        "F-PATHB-02",
+        "F-PATHB-03",
+        "F-PATHB-04",
+        "F-PATHB-05",
+        "F-PATHB-06",
+        "F-PATHB-07",
+        "F-PATHB-08",
+        "F-PATHB-09",
+        "F-PATHB-010",
+        "F-PATHB-011"
+      ],
+      "note": "path_b_receipt.json v1.0.0 GREEN; input_pack 1.4.0; select path_b_gate; counts 250; privacy/MoSCoW/stakeholder"
     }
   ],
   "deferred": [
@@ -782,7 +809,8 @@
     "PDM-INDEX-STD fix 2026-12-05: physical v2.0.0; DrawDB 93 fields MCP-synced; migrations README holds process+EXPLAIN.",
     "MIG-SOT-STD fix 2026-12-05: single Liquibase path to frozen 0001_init.sql; CI; baseline bridge; empty-DB retest PASS.",
     "VERIFY-POST-STD fix 2026-12-05: sqlite_checks 11idx/RESTRICT/CASCADE/NULL-PK/FK-check; backup 500+2k RTO+tamper; VERIFICATION.md evidence pack.",
-    "2026-12-06 DBDESIGN dual-audit fix: register, schema_lock, CAS, dates, exports, 0002 template, version policy."
+    "2026-12-06 DBDESIGN dual-audit fix: register, schema_lock, CAS, dates, exports, 0002 template, version policy.",
+    "2026-12-06 PATHB dual-audit fix: path_b_receipt GREEN; F-PATHB-01..11 closed."
   ],
   "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
   "confirmed_decisions": [

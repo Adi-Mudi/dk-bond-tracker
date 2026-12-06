@@ -2,7 +2,7 @@
   "id": "DBD-INPUT-PACK",
   "kind": "database_design",
   "title": "Database Design — Step 1 Input Pack",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -15,7 +15,7 @@
     {
       "id": "IN-01",
       "path": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
-      "role": "SRS — 248 requirements + 248 AC + 248 test bindings",
+      "role": "SRS — 250 requirements + 248 AC + 248 test bindings",
       "status": "present",
       "owner": "PM"
     },
@@ -126,8 +126,8 @@
     }
   ],
   "counts": {
-    "requirements": 248,
-    "rtm_rows": 248,
+    "requirements": 250,
+    "rtm_rows": 250,
     "openapi_paths": 37,
     "openapi_ops": 43,
     "openapi_methods": {
@@ -268,7 +268,11 @@
     "primary_path": "legacy_baseline",
     "primary_path_rationale": "Product evolves existing installs (expand-contract); greenfield empty-DB is the fresh-install sibling of the same schema",
     "path_a_role": "fresh-install equivalent (same 0001_init)",
-    "path_b_role": "ACTIVE primary — existing data/bonds.db upgrades"
+    "path_b_role": "ACTIVE primary — existing data/bonds.db upgrades",
+    "path_b_definition": "Path B = With requirements (this receipt docs/database_design/path_b_receipt.json)",
+    "legacy_baseline_role": "DB upgrade track executed UNDER Path B (requirements already approved) — not a third path",
+    "path_b_receipt": "docs/database_design/path_b_receipt.json",
+    "path_b_status": "GREEN 2026-12-06"
   },
   "changelog": [
     {
@@ -285,6 +289,11 @@
       "date": "2026-12-06",
       "version": "1.3.0",
       "note": "F-DBD2-03: primary_path=legacy_baseline (Path B); Path A = fresh-install sibling"
+    },
+    {
+      "date": "2026-12-06",
+      "version": "1.4.0",
+      "note": "F-PATHB: path_b_receipt.json GREEN; counts 250; Path B naming; privacy/MoSCoW/out-of-scope/stakeholder/assumptions added; coverage tracker"
     }
   ],
   "closed_gaps": [
@@ -333,5 +342,46 @@
       "closed_at": "2026-12-05",
       "closed_by": "Developer (user rulings 2026-12-05)"
     }
-  ]
+  ],
+  "out_of_scope": [
+    "Web app (Android only)",
+    "CSV export/share/print (SEC-P8)",
+    "Factory reset",
+    "Multi-user cloud tenancy",
+    "SQLCipher v1 (OS FBE chosen)",
+    "OLAP/streaming"
+  ],
+  "priority_order": {
+    "status": "PASS",
+    "order": "MoSCoW mapped: Must=MVP RTM rows; Should=v1.1; Could/Won't=dropped/split in PRD phase_legend",
+    "note": "PRD uses MVP/v1.1/split as MoSCoW equivalent for this product"
+  },
+  "stakeholder_map": {
+    "business": "Developer",
+    "engineering": "PM + AGY/OpenCode auditors",
+    "analytics": "N/A — personal app no analytics team",
+    "compliance": "Developer (GDPR local-first, no PHI/PCI)"
+  },
+  "assumptions_dependencies": {
+    "status": "PASS",
+    "assumptions": [
+      "Single local user",
+      "SQLite file DB",
+      "Loopback HTTP API",
+      "Google Drive optional backup"
+    ],
+    "dependencies": [
+      "NSDL/CDSL feeds (bond_master)",
+      "Google Drive OAuth",
+      "Android Keystore"
+    ]
+  },
+  "privacy_inputs": {
+    "10.1": "PASS — purpose: personal finance tracking; lawful basis: legitimate interest / contractual for local-first user-owned data; no third-party processing",
+    "10.2": "PASS — residency on device + optional user Drive; no app-server cross-border transfer",
+    "10.3": "PASS — classification: internal (bonds/goals/ledger); public none; restricted none; confidential = OAuth tokens (Keystore not DB)",
+    "10.4": "PASS — DPIA: NOT REQUIRED (no special-category data, no systematic monitoring/profiling at scale; single-user local). Decider: Developer",
+    "10.5": "PASS — rights: access/export via app export disabled (SEC-P8); erasure = uninstall/wipe local DB + Drive file delete by user; portability limited by no-export ruling",
+    "10.6": "PASS — disposal: delete DB file / app uninstall; GROWTH-001 purge for aged rows; cryptographic erase N/A (OS FBE keys destroyed on wipe)"
+  }
 }
