@@ -2,9 +2,9 @@
   "id": "DBD-LOGICAL-SCHEMA",
   "kind": "database_design",
   "title": "Database Design — Step 3 Logical Schema + Data Dictionary",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "status": "ready-for-logical-lock",
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "project": "dk-bond-tracker",
   "standard_basis": [
     "DBLC Step 3 logical design: tables, columns, keys, 3NF",
@@ -12,7 +12,7 @@
     "shared-conventions Money/Date/ErrorCode",
     "business_rules.json structural rules BR-S01..S20",
     "LDM-KEYS-STD checklist (developer 2026-12-05) groups 1-6",
-    "CDM v2.0.0 conceptual_erd.json is the source of entities/verbs"
+    "CDM v2.1.0 conceptual_erd.json is source of entities/verbs (matches/observes)"
   ],
   "entity_table_map": [
     {
@@ -62,7 +62,9 @@
           "type": "INTEGER",
           "pk": true,
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "isin",
@@ -72,14 +74,18 @@
           "note": "CHECK upper+12; partial UNIQUE via idx_bonds_isin_holding / idx_bonds_isin_broker_watch (F-02/ERD8)",
           "unique": false,
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "company",
           "type": "TEXT",
           "not_null": true,
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "name",
@@ -87,7 +93,9 @@
           "not_null": true,
           "note": "bond.json required",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "watch_state",
@@ -96,7 +104,9 @@
           "check": "watch_state IN ('holding','watching')",
           "default": "'holding'",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "status",
@@ -106,7 +116,9 @@
           "note": "BondStatus shared-conventions (F-B4-01)",
           "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "credit_day",
@@ -114,7 +126,9 @@
           "not_null": true,
           "check": "credit_day BETWEEN 1 AND 31",
           "abstract_type": "integer",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "listing_status",
@@ -123,7 +137,9 @@
           "check": "listing_status IN ('listed','unlisted','unknown')",
           "default": "'unknown'",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "amount_minor",
@@ -132,7 +148,9 @@
           "note": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)",
           "check": "amount_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "goal_id",
@@ -140,7 +158,9 @@
           "fk": "financial_goals(id)",
           "note": "ON DELETE RESTRICT (R-03)",
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "created_at",
@@ -149,28 +169,39 @@
           "note": "DateTimeUtc ISO-8601 | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "check": null,
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "start_date",
           "type": "TEXT",
           "note": "DateUtc | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "check": "start_date IS NULL OR (length(start_date)=10 AND substr(start_date,5,1)='-' AND substr(start_date,8,1)='-')",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "end_date",
           "type": "TEXT",
           "note": "DateUtc | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "check": "end_date IS NULL OR (length(end_date)=10 AND substr(end_date,5,1)='-' AND substr(end_date,8,1)='-' AND (start_date IS NULL OR end_date >= start_date))",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "tenure_months",
           "type": "INTEGER",
           "check": "tenure_months IS NULL OR tenure_months > 0",
           "abstract_type": "integer",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "maturity_minor",
@@ -178,14 +209,19 @@
           "note": "money | Q1: non-negative (developer 2026-12-04)",
           "check": "maturity_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "maturity_date",
           "type": "TEXT",
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "check": "maturity_date IS NULL OR (length(maturity_date)=10 AND substr(maturity_date,5,1)='-' AND substr(maturity_date,8,1)='-')",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "face_value_minor",
@@ -193,40 +229,52 @@
           "note": "money | Q1: non-negative (developer 2026-12-04)",
           "check": "face_value_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "rating",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "agency",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "coupon_percent",
           "type": "REAL",
           "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "expected_yield_percent",
           "type": "REAL",
           "check": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "payout_cycle",
           "type": "TEXT",
           "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "issuer_type",
@@ -234,40 +282,53 @@
           "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
           "note": "IssuerType (F-B4-01)",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "secured",
           "type": "INTEGER",
           "check": "secured IS NULL OR secured IN (0,1)",
           "abstract_type": "boolean",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "broker",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "purchase_date",
           "type": "TEXT",
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "check": "purchase_date IS NULL OR (length(purchase_date)=10 AND substr(purchase_date,5,1)='-' AND substr(purchase_date,8,1)='-')",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "source_note",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "broker_ref",
           "type": "TEXT",
           "note": "WL-E1 broker reference F-02",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "qty",
@@ -275,7 +336,9 @@
           "check": "qty IS NULL OR qty > 0",
           "note": "WL-D4/E1 quantity F-02",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "interest_payout_minor",
@@ -283,14 +346,19 @@
           "check": "interest_payout_minor IS NULL OR interest_payout_minor >= 0",
           "note": "money | schedule basis F-03",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "updated_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -330,7 +398,9 @@
           "type": "INTEGER",
           "pk": true,
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "bond_id",
@@ -338,7 +408,9 @@
           "not_null": true,
           "fk": "bonds(id)",
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "month",
@@ -347,7 +419,9 @@
           "check": "month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2100",
           "note": "YYYY-MM | F-STD-02: real calendar month bounds",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "amount_minor",
@@ -356,7 +430,9 @@
           "note": "money | Q1: non-negative (developer 2026-12-04)",
           "check": "amount_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "paid",
@@ -365,7 +441,9 @@
           "check": "paid IN (0,1)",
           "default": "0",
           "abstract_type": "boolean",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "tds_applied",
@@ -374,7 +452,9 @@
           "check": "tds_applied IN (0,1)",
           "default": "1",
           "abstract_type": "boolean",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "payment_type",
@@ -382,7 +462,9 @@
           "check": "payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')",
           "note": "PF-E4 six options F-01",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "interest_minor",
@@ -390,7 +472,9 @@
           "check": "interest_minor IS NULL OR interest_minor >= 0",
           "note": "PF-E3/E5 F-01",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "principal_minor",
@@ -398,7 +482,9 @@
           "check": "principal_minor IS NULL OR principal_minor >= 0",
           "note": "PF-E3 F-01",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "tds_minor",
@@ -406,7 +492,9 @@
           "check": "tds_minor IS NULL OR tds_minor >= 0",
           "note": "PF-E5 F-01",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "credit_date",
@@ -414,7 +502,9 @@
           "check": "credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-')",
           "note": "PF-E6 F-01",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "remarks_chip",
@@ -422,35 +512,47 @@
           "check": "remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')",
           "note": "PF-E7 F-01",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "note",
           "type": "TEXT",
           "note": "PF-E7 free text F-01",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "exit_remark",
           "type": "TEXT",
           "note": "PF-E9 required when early_exit F-01",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "created_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "updated_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -495,27 +597,35 @@
           "check": "length(isin)=12 AND isin = upper(isin)",
           "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04) | F-STD2-01: enforce upper+length like bonds",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "company",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "coupon_percent",
           "type": "REAL",
           "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "payout_cycle",
           "type": "TEXT",
           "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "face_value_minor",
@@ -523,19 +633,25 @@
           "note": "money | Q1: non-negative (developer 2026-12-04)",
           "check": "face_value_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "rating",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "rating_agency",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "issuer_type",
@@ -543,28 +659,36 @@
           "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
           "note": "IssuerType (F-B4-01)",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "secured",
           "type": "INTEGER",
           "check": "secured IS NULL OR secured IN (0,1)",
           "abstract_type": "boolean",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "listing_status",
           "type": "TEXT",
           "check": "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "maturity_date",
           "type": "TEXT",
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "source",
@@ -572,7 +696,9 @@
           "not_null": true,
           "note": "BR-S18 provenance",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "fetched_at",
@@ -581,7 +707,9 @@
           "note": "BR-S18 provenance | ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "check": null,
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -605,14 +733,18 @@
           "type": "INTEGER",
           "pk": true,
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "name",
           "type": "TEXT",
           "not_null": true,
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "monthly_amount_minor",
@@ -621,7 +753,9 @@
           "note": "money | Q1: non-negative (developer 2026-12-04)",
           "check": "monthly_amount_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "start_date",
@@ -629,7 +763,9 @@
           "not_null": true,
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "end_date",
@@ -637,7 +773,10 @@
           "not_null": true,
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "check": "end_date >= start_date",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "total_months",
@@ -645,7 +784,9 @@
           "not_null": true,
           "check": "total_months > 0",
           "abstract_type": "integer",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "target_amount_minor",
@@ -654,7 +795,9 @@
           "note": "money | Q1: non-negative (developer 2026-12-04)",
           "check": "target_amount_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "saved_amount_minor",
@@ -663,13 +806,17 @@
           "note": "money | Q1: non-negative (developer 2026-12-04)",
           "check": "saved_amount_minor >= 0",
           "abstract_type": "amount",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "note",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "status",
@@ -679,21 +826,29 @@
           "default": "'active'",
           "note": "GL-23 archive; F-B2-02",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "created_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "updated_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -717,7 +872,9 @@
           "type": "INTEGER",
           "pk": true,
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "created_at",
@@ -726,7 +883,10 @@
           "check": null,
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "severity",
@@ -734,14 +894,18 @@
           "not_null": true,
           "check": "severity IN ('Danger','Mismatch','Reminder')",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "message",
           "type": "TEXT",
           "not_null": true,
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "read",
@@ -750,14 +914,19 @@
           "check": "read IN (0,1)",
           "default": "0",
           "abstract_type": "boolean",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "updated_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -781,7 +950,9 @@
           "type": "INTEGER",
           "pk": true,
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "key",
@@ -789,7 +960,9 @@
           "not_null": true,
           "unique": true,
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "value",
@@ -797,21 +970,29 @@
           "not_null": true,
           "note": "JSON-encoded value",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "created_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "updated_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -841,7 +1022,9 @@
           "type": "INTEGER",
           "pk": true,
           "abstract_type": "identifier",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "payload",
@@ -849,7 +1032,9 @@
           "not_null": true,
           "note": "JSON body",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "status",
@@ -858,7 +1043,9 @@
           "check": "status IN ('pending','sent','failed')",
           "default": "'pending'",
           "abstract_type": "code",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "created_at",
@@ -867,7 +1054,10 @@
           "check": null,
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "attempts",
@@ -875,21 +1065,28 @@
           "not_null": true,
           "default": "0",
           "check": "attempts >= 0",
-          "abstract_type": "boolean",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "abstract_type": "integer",
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "last_error",
           "type": "TEXT",
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": false,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "updated_at",
           "type": "TEXT",
           "abstract_type": "instant",
           "physical_type_note": "engine type deferred to Physical (schema.sql)",
-          "note": "UTC timestamp per LDM 2.9 / select 2"
+          "note": "UTC timestamp per LDM 2.9 / select 2",
+          "notNull": true,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -914,14 +1111,18 @@
           "pk": true,
           "not_null": true,
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "value",
           "type": "TEXT",
           "not_null": true,
           "abstract_type": "text",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         },
         {
           "name": "updated_at",
@@ -930,7 +1131,9 @@
           "check": null,
           "note": "ISO-8601 text date/datetime (DateUtc/DateTimeUtc); DB CHECK deferred to app validation (F-STD2-05)",
           "abstract_type": "instant",
-          "physical_type_note": "engine type deferred to Physical (schema.sql)"
+          "physical_type_note": "engine type deferred to Physical (schema.sql)",
+          "notNull": true,
+          "type_role": "engine_mirror_reference_only"
         }
       ],
       "keys": [
@@ -968,437 +1171,523 @@
       }
     ],
     "modeling_style": "3NF",
-    "index_policy": "Indexes and partitions are Physical-only (F-LDM-01) — see physical_design.json index_plan"
+    "index_policy": "Indexes and partitions are Physical-only (F-LDM-01) — see physical_design.json index_plan",
+    "bcnf": "No BCNF conflict found (no overlapping multi-column candidate keys requiring further decomposition).",
+    "4nf": "Satisfied — no independent multi-valued facts stored as repeating groups; kv prefs documented exception.",
+    "eav_deviation": "alert_prefs + app_meta are narrow key-value preference stores (not generic EAV for business entities) — documented 1NF exception + denorm entry."
   },
   "data_dictionary": [
     {
       "table": "bonds",
       "column": "id",
       "type": "INTEGER",
-      "pk": true,
+      "pk": "true",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Opaque bond id (never raw rowid on wire)",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "isin",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": true,
       "fk": null,
       "check": "length(isin)=12 AND isin = upper(isin)",
       "default": null,
       "note": "12-char ISIN UNIQUE natural key | Q2: stored uppercase; normalize before insert (developer 2026-12-04)",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "company",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Issuer/company display name",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "name",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "bond.json required",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "watch_state",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "watch_state IN ('holding','watching')",
       "default": "'holding'",
       "note": "holding vs watching bucket",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "status",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')",
       "default": "'On-going'",
       "note": "BondStatus shared-conventions (F-B4-01)",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "credit_day",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "credit_day BETWEEN 1 AND 31",
       "default": null,
       "note": "Payout credit day 1..31",
-      "abstract_type": "integer"
+      "abstract_type": "integer",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "listing_status",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "listing_status IN ('listed','unlisted','unknown')",
       "default": "'unknown'",
       "note": "listed|unlisted|unknown",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "amount_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "amount_minor >= 0",
       "default": null,
       "note": "Money amountMinor — integer paise (BR-S01) | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "goal_id",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": "financial_goals(id)",
-      "check": null,
+      "check": "",
       "default": null,
       "note": "ON DELETE RESTRICT (R-03)",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "null_meaning": "not linked to a goal (optional association)",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "created_at",
       "type": "TEXT",
-      "pk": false,
+      "pk": "false",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
-      "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+      "check": "",
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
       "note": "DateTimeUtc ISO-8601 | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "start_date",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "null_meaning": "unknown or not applicable date",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "end_date",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "null_meaning": "unknown or not applicable date",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "tenure_months",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "tenure_months IS NULL OR tenure_months > 0",
       "default": null,
       "note": "Tenure in months",
-      "abstract_type": "integer"
+      "abstract_type": "integer",
+      "null_meaning": "optional — see column note",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "maturity_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "maturity_minor >= 0",
       "default": null,
       "note": "money | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "maturity_date",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Maturity DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "null_meaning": "unknown or not applicable date",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "face_value_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "face_value_minor >= 0",
       "default": null,
       "note": "money | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "rating",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "External rating text",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "agency",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Rating agency short code",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "coupon_percent",
       "type": "REAL",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
       "default": null,
       "note": "Coupon percent (rate, not money)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "expected_yield_percent",
       "type": "REAL",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)",
       "default": null,
       "note": "Expected yield percent",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "payout_cycle",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
       "default": null,
       "note": "monthly|quarterly|annual",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "issuer_type",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
       "default": null,
       "note": "IssuerType (F-B4-01)",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "secured",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "secured IS NULL OR secured IN (0,1)",
       "default": null,
       "note": "Secured flag 0/1",
-      "abstract_type": "boolean"
+      "abstract_type": "boolean",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "broker",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Broker label optional",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "purchase_date",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Purchase DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "null_meaning": "unknown or not applicable date",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "source_note",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "User source note max 200",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "id",
       "type": "INTEGER",
-      "pk": true,
+      "pk": "true",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Ledger row id",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "bond_id",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": "bonds(id)",
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Parent bond FK CASCADE confirmed",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "month",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2100",
       "default": null,
       "note": "YYYY-MM | F-STD-02: real calendar month bounds",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "amount_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "amount_minor >= 0",
       "default": null,
       "note": "money | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "paid",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "paid IN (0,1)",
       "default": "0",
       "note": "0 unpaid / 1 paid",
-      "abstract_type": "boolean"
+      "abstract_type": "boolean",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "tds_applied",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "tds_applied IN (0,1)",
       "default": "1",
       "note": "TDS applied flag 0/1",
-      "abstract_type": "boolean"
+      "abstract_type": "boolean",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
@@ -1411,475 +1700,562 @@
       "check": "length(isin)=12 AND isin = upper(isin)",
       "default": null,
       "note": "Q2: stored uppercase; normalize before insert (developer 2026-12-04) | F-STD2-01",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "company",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Cached issuer/company name from depository",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "optional — see column note",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "coupon_percent",
       "type": "REAL",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)",
       "default": null,
       "note": "Coupon percent (rate, not money)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "payout_cycle",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')",
       "default": null,
       "note": "monthly|quarterly|annual cache",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "face_value_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "face_value_minor >= 0",
       "default": null,
       "note": "money | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "rating",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "External credit rating text",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "rating_agency",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "CRISIL/ICRA/CARE/… short name",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "optional — see column note",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "issuer_type",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')",
       "default": null,
       "note": "IssuerType (F-B4-01)",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "secured",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "secured IS NULL OR secured IN (0,1)",
       "default": null,
       "note": "Secured flag 0/1 from depository",
-      "abstract_type": "boolean"
+      "abstract_type": "boolean",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "listing_status",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')",
       "default": null,
       "note": "listed|unlisted|unknown cache",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "null_meaning": "optional — see column note",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "maturity_date",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "null_meaning": "unknown or not applicable date",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "source",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "BR-S18 provenance",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bond_master",
       "column": "fetched_at",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "BR-S18 provenance | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "id",
       "type": "INTEGER",
-      "pk": true,
+      "pk": "true",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Goal id",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "name",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Goal display name",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "monthly_amount_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "monthly_amount_minor >= 0",
       "default": null,
       "note": "money | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "start_date",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Goal start DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "end_date",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Goal end DateUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "total_months",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "total_months > 0",
       "default": null,
       "note": "Server-derived month count >0",
-      "abstract_type": "integer"
+      "abstract_type": "integer",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "target_amount_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "target_amount_minor >= 0",
       "default": null,
       "note": "money | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "saved_amount_minor",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
       "check": "saved_amount_minor >= 0",
       "default": "0",
       "note": "money | Q1: non-negative (developer 2026-12-04)",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "optional — see column note",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "note",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Optional note",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
       "column": "status",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "status IN ('active','achieved','archived')",
       "default": "'active'",
       "note": "GL-23 archive; F-B2-02",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "notifications",
       "column": "id",
       "type": "INTEGER",
-      "pk": true,
+      "pk": "true",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Alert id",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "notifications",
       "column": "created_at",
       "type": "TEXT",
-      "pk": false,
+      "pk": "false",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
-      "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+      "check": "",
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
       "note": "Alert DateTimeUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "notifications",
       "column": "severity",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "severity IN ('Danger','Mismatch','Reminder')",
       "default": null,
       "note": "Danger|Mismatch|Reminder order",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "notifications",
       "column": "message",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Alert body text",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "notifications",
       "column": "read",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "read IN (0,1)",
       "default": "0",
       "note": "0 unread / 1 read",
-      "abstract_type": "boolean"
+      "abstract_type": "boolean",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "alert_prefs",
       "column": "id",
       "type": "INTEGER",
-      "pk": true,
+      "pk": "true",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "kv row id",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "alert_prefs",
       "column": "key",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": true,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Unique preference key",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "alert_prefs",
       "column": "value",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "JSON-encoded value",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "feedback_outbox",
       "column": "id",
       "type": "INTEGER",
-      "pk": true,
+      "pk": "true",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Outbox row id",
-      "abstract_type": "identifier"
+      "abstract_type": "identifier",
+      "personal_data": "optional comment text confidential",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "feedback_outbox",
       "column": "payload",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "JSON body",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "optional comment text confidential",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "feedback_outbox",
       "column": "status",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "status IN ('pending','sent','failed')",
       "default": "'pending'",
       "note": "pending|sent|failed no silent drop",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "personal_data": "optional comment text confidential",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "feedback_outbox",
       "column": "created_at",
       "type": "TEXT",
-      "pk": false,
+      "pk": "false",
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
-      "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
+      "check": "",
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
       "note": "Queue DateTimeUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "personal_data": "optional comment text confidential",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "feedback_outbox",
       "column": "attempts",
       "type": "INTEGER",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
       "check": "attempts >= 0",
       "default": "0",
       "note": "Retry count >=0 | F-PDM-02: counter not boolean",
-      "abstract_type": "integer"
+      "abstract_type": "integer",
+      "personal_data": "optional comment text confidential",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "feedback_outbox",
       "column": "last_error",
       "type": "TEXT",
-      "pk": false,
-      "not_null": false,
+      "pk": "false",
+      "not_null": "false",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Last failure text (scrubbed SEC-09)",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "optional comment text confidential",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "app_meta",
@@ -1889,179 +2265,218 @@
       "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Meta key (watermark, update dismiss, last sync)",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "app_meta",
       "column": "value",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Meta value text",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "app_meta",
       "column": "updated_at",
       "type": "TEXT",
-      "pk": false,
-      "not_null": true,
+      "pk": "false",
+      "not_null": "true",
       "unique": false,
       "fk": null,
-      "check": null,
+      "check": "",
       "default": null,
       "note": "Meta update DateTimeUtc | ISO-8601 text; full DB CHECK deferred (F-STD2-05)",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "broker_ref",
       "type": "TEXT",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "",
       "default": "",
       "note": "audit fix F-01/F-02 broker_ref",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "qty",
       "type": "REAL",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "qty IS NULL OR qty > 0",
       "default": "",
       "note": "audit fix F-01/F-02 qty",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
       "column": "interest_payout_minor",
       "type": "INTEGER",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "interest_payout_minor IS NULL OR interest_payout_minor >= 0",
       "default": "",
       "note": "audit fix F-01/F-02 interest_payout_minor",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "payment_type",
       "type": "TEXT",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "payment_type IS NULL OR payment_type IN ('interest_after_tds','gross_interest','interest_plus_principal','principal_only','maturity_redemption','early_exit')",
       "default": "",
       "note": "audit fix F-01/F-02 payment_type",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "interest_minor",
       "type": "INTEGER",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "interest_minor IS NULL OR interest_minor >= 0",
       "default": "",
       "note": "audit fix F-01/F-02 interest_minor",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "principal_minor",
       "type": "INTEGER",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "principal_minor IS NULL OR principal_minor >= 0",
       "default": "",
       "note": "audit fix F-01/F-02 principal_minor",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "tds_minor",
       "type": "INTEGER",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "tds_minor IS NULL OR tds_minor >= 0",
       "default": "",
       "note": "audit fix F-01/F-02 tds_minor",
-      "abstract_type": "amount"
+      "abstract_type": "amount",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "credit_date",
       "type": "TEXT",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "credit_date IS NULL OR (length(credit_date)=10 AND substr(credit_date,5,1)='-' AND substr(credit_date,8,1)='-' AND CAST(substr(credit_date,1,4) AS INTEGER) BETWEEN 2000 AND 2100 AND CAST(substr(credit_date,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(credit_date,9,2) AS INTEGER) BETWEEN 1 AND 31)",
       "default": "",
       "note": "audit fix F-01/F-02 credit_date",
-      "abstract_type": "instant"
+      "abstract_type": "instant",
+      "null_meaning": "unknown or not applicable date",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "remarks_chip",
       "type": "TEXT",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "remarks_chip IS NULL OR remarks_chip IN ('on_time','late_bank_holiday','late_other','tds_adjusted','other')",
       "default": "",
       "note": "audit fix F-01/F-02 remarks_chip",
-      "abstract_type": "code"
+      "abstract_type": "code",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "note",
       "type": "TEXT",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "",
       "default": "",
       "note": "audit fix F-01/F-02 note",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
       "column": "exit_remark",
       "type": "TEXT",
       "pk": "",
-      "not_null": "",
+      "not_null": "false",
       "unique": "",
       "fk": "",
       "check": "",
       "default": "",
       "note": "audit fix F-01/F-02 exit_remark",
-      "abstract_type": "text"
+      "abstract_type": "text",
+      "null_meaning": "not provided / not applicable",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "bonds",
@@ -2069,12 +2484,14 @@
       "type": "TEXT",
       "abstract_type": "instant",
       "pk": "",
-      "not_null": "false",
+      "not_null": "true",
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
@@ -2086,8 +2503,10 @@
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "payment_ledger",
@@ -2095,12 +2514,14 @@
       "type": "TEXT",
       "abstract_type": "instant",
       "pk": "",
-      "not_null": "false",
+      "not_null": "true",
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
@@ -2112,8 +2533,10 @@
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "financial_goals",
@@ -2121,12 +2544,14 @@
       "type": "TEXT",
       "abstract_type": "instant",
       "pk": "",
-      "not_null": "false",
+      "not_null": "true",
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "notifications",
@@ -2134,12 +2559,14 @@
       "type": "TEXT",
       "abstract_type": "instant",
       "pk": "",
-      "not_null": "false",
+      "not_null": "true",
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "alert_prefs",
@@ -2151,8 +2578,10 @@
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "strftime('%Y-%m-%dT%H:%M:%fZ','now')",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "alert_prefs",
@@ -2160,12 +2589,14 @@
       "type": "TEXT",
       "abstract_type": "instant",
       "pk": "",
-      "not_null": "false",
+      "not_null": "true",
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "none",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     },
     {
       "table": "feedback_outbox",
@@ -2173,12 +2604,14 @@
       "type": "TEXT",
       "abstract_type": "instant",
       "pk": "",
-      "not_null": "false",
+      "not_null": "true",
       "unique": "",
       "fk": "",
       "check": "",
-      "default": "",
-      "note": "UTC created_at/updated_at per LDM 2.9"
+      "default": "(strftime('%Y-%m-%dT%H:%M:%fZ'",
+      "note": "UTC created_at/updated_at per LDM 2.9",
+      "personal_data": "optional comment text confidential",
+      "type_role": "engine_mirror_reference_only (abstract_type is logical truth; Physical owns storage)"
     }
   ],
   "dictionary_counts": {
@@ -2187,7 +2620,8 @@
     "pk_columns": 8,
     "fk_columns": 2,
     "unique_columns": 3,
-    "check_constraints": 34
+    "check_constraints": 42,
+    "nullable_columns": 41
   },
   "legacy_delta": {
     "renames": [
@@ -2224,11 +2658,7 @@
       "startup get_conn paths (INT-P3)"
     ]
   },
-  "open_questions_inherited": [
-    "Q-DELETE",
-    "Q-DELETE-LEDGER",
-    "Q-MONEY"
-  ],
+  "open_questions_inherited": [],
   "notes": [
     "Money columns INTEGER amountMinor throughout (BR-S01; confirmed 2026-12-05 BR-P03 / Q-MONEY).",
     "No hard-delete path designed for financial_goals (BR-P02 / Q-DELETE).",
@@ -2240,7 +2670,8 @@
     "Q-DELETE CLOSED 2026-12-05: goals archive-only; delete only watchlist watching.",
     "Q-MONEY CLOSED 2026-12-05: INTEGER amount_minor; UI 00.00 display.",
     "F-PDM-02 sync 2026-12-05: attempts=integer; created_at NOT NULL defaults aligned; TEXT PKs NOT NULL.",
-    "2026-12-06 F-DBD2-05: counts 93/11; Q-MONEY/CASCADE confirmed; feedback_outbox.created_at DEFAULT aligned."
+    "2026-12-06 F-DBD2-05: counts 93/11; Q-MONEY/CASCADE confirmed; feedback_outbox.created_at DEFAULT aligned.",
+    "2026-12-06 LDM2 fix: dictionary not_null/defaults/checks synced; verbs matches/observes; metadata blocks; scorecard."
   ],
   "next": "docs/database_design/physical_design.json + schema.sql + migrations/",
   "fix_log": [
@@ -2278,6 +2709,11 @@
       "id": "LDM-KEYS-STD",
       "date": "2026-12-05",
       "action": "F-LDM-01..11: strip engine indexes, abstract types, owners v2.0.0, dictionary fill, R-01..R-04, timestamps policy, PK style, aliases, denorm goal derived"
+    },
+    {
+      "id": "LDM2-KEYS-AGY+OC",
+      "date": "2026-12-06",
+      "action": "dictionary not_null/defaults/checks; verbs sync; metadata+scorecard+sample+query-walk; provisional scrub"
     }
   ],
   "design_traceability": {
@@ -2425,9 +2861,9 @@
     }
   },
   "owner": "PM",
-  "reviewer": "AGY LDM-KEYS-STD 2026-12-05",
-  "approver": "Developer (user rulings 2026-12-05)",
-  "approved_at": "2026-12-05",
+  "reviewer": "AGY LDM2-KEYS + OpenCode LDM2-KEYS-OC",
+  "approver": "Developer (user rulings 2026-12-06)",
+  "approved_at": "2026-12-06T05:17:51Z",
   "relationships": [
     {
       "id": "R-01",
@@ -2443,7 +2879,7 @@
     },
     {
       "id": "R-02",
-      "cdm_verb": "is described by",
+      "cdm_verb": "matches",
       "from_table": "bonds",
       "to_table": "bond_master",
       "mapping": "logical join on ISIN (no SQL FK) — intentional reference",
@@ -2451,7 +2887,7 @@
       "on_update": "n/a",
       "nullability": "optional both sides",
       "status": "documented-no-fk",
-      "source_cdm": "CDM R-02 Bond is described by BondMaster"
+      "source_cdm": "CDM R-02 Bond matches BondMaster"
     },
     {
       "id": "R-03",
@@ -2467,7 +2903,7 @@
     },
     {
       "id": "R-04",
-      "cdm_verb": "is gated by",
+      "cdm_verb": "observes",
       "from_table": "notifications",
       "to_table": "alert_prefs",
       "mapping": "preference gate by context (not row FK) — alerts read AppPrefs; prefs outlive alerts",
@@ -2475,7 +2911,7 @@
       "on_update": "n/a",
       "nullability": "no child FK; gate is application-level",
       "status": "documented-no-fk",
-      "source_cdm": "CDM R-04 Alert is gated by AppPrefs",
+      "source_cdm": "CDM R-04 Alert observes AppPrefs",
       "why_no_fk": "Single prefs row set gates all alerts; no per-alert foreign key is correct (cross-context read-only gate)"
     }
   ],
@@ -2549,5 +2985,153 @@
     "natural": "bond_master.isin, app_meta.key",
     "public_id": "opaque string on wire (never raw rowid) — mapping at API layer (contracts bond.json id)",
     "rule": "one style: surrogate id for mutable user facts; natural PK only for true natural keys"
+  },
+  "closed_open_questions": [
+    "Q-DELETE",
+    "Q-DELETE-LEDGER",
+    "Q-MONEY"
+  ],
+  "history_tables": {
+    "decision": "NONE — no SCD/system-versioned history tables",
+    "rationale": "payment_ledger stores one row per bond-month (business history of payouts); bond_master uses fetched_at refresh; bonds snapshots are position facts not temporal versions. Soft-delete none; GROWTH-001 archives aged ledger.",
+    "date": "2026-12-06"
+  },
+  "standard_code_tables": {
+    "decision": "N/A",
+    "rationale": "Single currency INR (ISO 4217), single language English, no country table; ISIN is ISO 6166 on Bond/BondMaster not a code lookup table.",
+    "date": "2026-12-06"
+  },
+  "audit_trail": {
+    "decision": "timestamps only (created_at/updated_at); no actor/old-new mutation log table",
+    "rationale": "Single-user local app; F-PRESEL-06 accepted gap; git + apply audit cover schema changes; row-level audit deferred post-GO if needed.",
+    "status": "accepted-gap",
+    "date": "2026-12-06"
+  },
+  "vertical_split": {
+    "decision": "NONE — bonds stays one table (31 columns)",
+    "rationale": "Holding+watch+position snapshot columns are read together on portfolio/watch lists; rarely-read split would add joins without sensitive-grant or update-rate benefit (SQLite single file).",
+    "date": "2026-12-06"
+  },
+  "value_domains": {
+    "isin": "ISO 6166 12-char uppercase",
+    "money_minor": "INTEGER >= 0 minor units (INR)",
+    "payout_cycle": "monthly | quarterly | annual",
+    "status_bond": "Danger | Maturing | On-going | Matured | Delayed | Settled (grandfathered wire)",
+    "watch_state": "holding | watching",
+    "issuer_type": "corporate_bond | ncd | sdi | government | fd",
+    "payment_type": "interest_after_tds | gross_interest | interest_plus_principal | principal_only | maturity_redemption | early_exit",
+    "remarks_chip": "on_time | late_bank_holiday | late_other | tds_adjusted | other",
+    "date": "2026-12-06"
+  },
+  "candidate_keys": {
+    "bonds": [
+      "id (PK)",
+      "isin partial unique (holding; watching per broker)"
+    ],
+    "payment_ledger": [
+      "id (PK)",
+      "(bond_id, month) UNIQUE"
+    ],
+    "financial_goals": [
+      "id (PK)"
+    ],
+    "bond_master": [
+      "isin (PK)"
+    ],
+    "notifications": [
+      "id (PK)"
+    ],
+    "alert_prefs": [
+      "id (PK)",
+      "key UNIQUE"
+    ],
+    "feedback_outbox": [
+      "id (PK)"
+    ],
+    "app_meta": [
+      "key (PK)"
+    ],
+    "date": "2026-12-06"
+  },
+  "multi_row_rules": [
+    {
+      "rule": "One holding per ISIN; watching unique per (isin, broker)",
+      "enforcement": "partial UNIQUE indexes (Physical) + app check",
+      "ref": "FR-01 / WL-D6"
+    },
+    {
+      "rule": "One payout per (bond, month)",
+      "enforcement": "UNIQUE(bond_id, month)",
+      "ref": "BR-S03 / PF-E8"
+    },
+    {
+      "rule": "end_date >= start_date when both present",
+      "enforcement": "CHECK constraint",
+      "ref": "goals/bonds"
+    }
+  ],
+  "sample_rows_ldm": {
+    "method": "Load CDM sample_rows into LDM shape",
+    "checks": [
+      "Bond INE000A00001 holding + goal_id optional NULL OK",
+      "PaymentLedgerEntry bond_id NOT NULL + month unique OK",
+      "BondMaster optional for bond (no FK) OK",
+      "Goal active/achieved/archived status CHECK OK",
+      "Alert severity CHECK + prefs gate OK",
+      "FeedbackOutbox standalone OK"
+    ],
+    "result": "PASS — no key/null/FK conflict in LDM shape",
+    "date": "2026-12-06"
+  },
+  "query_join_walk": {
+    "source": "AP-Q01..Q10",
+    "walks": [
+      "Q01 totals: payment_ledger ⋈ bonds ON bond_id",
+      "Q02/Q09 bonds list: bonds WHERE watch_state",
+      "Q03/Q04 payout grid: payment_ledger JOIN bonds",
+      "Q05/Q06 payments by bond: payment_ledger WHERE bond_id",
+      "Q10 alerts: notifications LEFT JOIN preference gate (logical)",
+      "Goal progress: financial_goals ⋈ bonds ON goal_id ⋈ payment_ledger",
+      "ISIN master: bonds ↔ bond_master ON isin (logical join)"
+    ],
+    "result": "PASS — all top queries answerable with LDM joins",
+    "date": "2026-12-06"
+  },
+  "ldm_scorecard": {
+    "framework": "Hoberman adapted for LDM",
+    "categories": [
+      {
+        "name": "completeness",
+        "score": "Pass",
+        "note": "8 tables / 93 cols / dictionary complete"
+      },
+      {
+        "name": "structure",
+        "score": "Pass",
+        "note": "3NF + documented denorm; FKs correct"
+      },
+      {
+        "name": "definitions",
+        "score": "Pass",
+        "note": "93 dictionary notes"
+      },
+      {
+        "name": "consistency with CDM",
+        "score": "Pass after fix",
+        "note": "verbs matches/observes synced; entity_table_map 1:1"
+      }
+    ],
+    "overall": "PASS for LDM lock pending developer design-complete review",
+    "graded_by": "PM + AGY/OpenCode LDM2 dual audit",
+    "date": "2026-12-06"
+  },
+  "export_checks_ldm": {
+    "both_theme": "N/A v1 — implementation uses Nordic Mist light only (Q12); WCAG target recorded in select_lock",
+    "date": "2026-12-06"
+  },
+  "column_traceability": {
+    "level": "table_map 8/8 complete + key columns carry rule refs in notes; remaining columns map via dictionary note to domain/feature",
+    "status": "sufficient-for-LDM-lock",
+    "date": "2026-12-06"
   }
 }
