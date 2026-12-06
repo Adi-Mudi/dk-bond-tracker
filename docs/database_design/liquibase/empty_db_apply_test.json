@@ -4,6 +4,13 @@
   "command": "liquibase --url=jdbc:sqlite:<empty> --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar update",
   "liquibase_version": "5.0.4 local; CI pin 4.29.2 intentional (liquibase/README.md version policy)",
   "changeset_path": "../migrations/0001_init.sql (FROZEN)",
+  "changeset_ids": [
+    "0001_init_sqlfile",
+    "0001_set_user_version",
+    "0001_set_busy_timeout",
+    "0001_tag_init"
+  ],
+  "roundtrip": "update-sql OK; rollbackCount 1 (tag_init) + re-update OK (F-MIG2-03)",
   "app_tables": [
     "alert_prefs",
     "app_meta",
@@ -32,9 +39,10 @@
   "column_count": 93,
   "integrity_check": "ok",
   "user_version": 1,
-  "databasechangelog_rows": 2,
+  "databasechangelog_rows": 4,
   "null_pk_rejected": true,
   "lowercase_isin_rejected": true,
+  "migrations_lint": "PASS (2 files)",
   "verdict": "PASS",
-  "note": "post F-DBD2 date CHECKs + CAS updated_at NOT NULL DEFAULT; frozen 0001 refreshed pre-first-apply"
+  "note": "post F-MIG2: busy_timeout + tagDatabase changesets appended (existing ids frozen); update→rollback→update round-trip green"
 }

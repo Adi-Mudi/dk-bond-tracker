@@ -1,6 +1,7 @@
 # 0001_init — IMMUTABLE changeset (F-MIG-02)
 # sqlFile → migrations/0001_init.sql (frozen snapshot). NEVER edit after apply.
 # schema.sql is design SSOT for authoring; copy deltas into 0002_*.sql for new changes.
+# F-MIG2-02: busy_timeout + release tag are NEW changeset ids (existing checksums untouched).
 databaseChangeLog:
   - changeSet:
       id: "0001_init_sqlfile"
@@ -31,3 +32,27 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: "PRAGMA user_version = 0;"
+  - changeSet:
+      id: "0001_set_busy_timeout"
+      author: "pm"
+      comment: "F-MIG2-02: PRAGMA busy_timeout = 5000 for migration runtime"
+      context: "design-check,app-db"
+      label: "v1"
+      changes:
+        - sql:
+            sql: "PRAGMA busy_timeout = 5000;"
+      rollback:
+        - sql:
+            sql: "PRAGMA busy_timeout = 0;"
+  - changeSet:
+      id: "0001_tag_init"
+      author: "pm"
+      comment: "F-MIG2-02: release tag after successful init apply"
+      context: "design-check,app-db"
+      label: "v1"
+      changes:
+        - tagDatabase:
+            tag: "v1-init"
+      rollback:
+        - sql:
+            sql: "SELECT 1;"

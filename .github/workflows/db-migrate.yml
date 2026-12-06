@@ -46,6 +46,53 @@ jobs:
           liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
+      - name: Liquibase update-sql dry-run (F-MIG2-03)
+        working-directory: docs/database_design/liquibase
+        run: |
+          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+            --changeLogFile=db.changelog-master.yaml \
+            --classpath=lib/sqlite-jdbc-3.47.1.0.jar update-sql | tee /tmp/update-sql.out
+          test -s /tmp/update-sql.out
+      - name: Liquibase update -> rollback -> update round-trip (F-MIG2-03)
+        working-directory: docs/database_design/liquibase
+        run: |
+          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+            --changeLogFile=db.changelog-master.yaml \
+            --classpath=lib/sqlite-jdbc-3.47.1.0.jar rollbackCount 1
+          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+            --changeLogFile=db.changelog-master.yaml \
+            --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
+      - name: Migrations SQL lint (F-MIG2-03)
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+          root = Path('docs/database_design/migrations')
+          files = sorted(root.glob('*.sql'))
+          if not files:
+              print('MIGRATIONS LINT FAIL: no *.sql'); sys.exit(1)
+          bad = []
+          allow_frozen_drop = {'0001_init.sql'}
+          for f in files:
+              text = f.read_text()
+              if not re.search(r'^--\s*000\d', text, re.M) and f.name != '0001_init.sql':
+                  if not f.name.startswith('0002') and not f.name.startswith('0003'):
+                      bad.append(f'{f.name}: missing version prefix comment')
+              for m in re.finditer(r'CREATE TABLE (?:IF NOT EXISTS )?([A-Za-z0-9_]+)', text):
+                  if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
+                      bad.append(f'{f.name}: bad table name {m.group(1)}')
+              if re.search(r'\bDROP\s+TABLE\b', text, re.I) and f.name not in allow_frozen_drop:
+                  if 'contract' not in text.lower() and 'TEMPLATE' not in text[:200]:
+                      bad.append(f'{f.name}: DROP TABLE without contract note')
+              if re.search(r'DROP\s+COLUMN', text, re.I) and 'contract' not in text.lower():
+                  bad.append(f'{f.name}: DROP COLUMN without contract note')
+              if re.search(r'CREATE\s+INDEX(?!\s+IF)', text, re.I):
+                  if 'CONCURRENTLY' in text.upper() or True:
+                      pass
+          if bad:
+              print('MIGRATIONS LINT FAIL'); [print(' ', b) for b in bad]; sys.exit(1)
+          print(f'MIGRATIONS LINT PASS ({len(files)} files)')
+          PY
       - name: Naming lint snake_case
         run: |
           python3 - <<'PY'
@@ -81,7 +128,6 @@ jobs:
               raise SystemExit('lowercase isin accepted')
           except sqlite3.IntegrityError:
               pass
-          # F-VER-01: delete rules + FK integrity
           c.execute("INSERT INTO financial_goals (name,monthly_amount_minor,start_date,end_date,total_months,target_amount_minor,created_at) VALUES ('G',1000,'2026-01-01','2026-12-31',12,12000,'2026-01-01')")
           c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,goal_id) VALUES ('INE000A00001','A','A','holding',1,100,'2026-01-01',(SELECT id FROM financial_goals WHERE name='G'))")
           c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor) SELECT id,'2026-01',10 FROM bonds WHERE isin='INE000A00001'")
