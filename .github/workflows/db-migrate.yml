@@ -27,7 +27,13 @@ jobs:
         run: |
           curl -fsSL -o /tmp/liquibase.zip https://github.com/liquibase/liquibase/releases/download/v4.29.2/liquibase-4.29.2.zip
           unzip -q /tmp/liquibase.zip -d /tmp/liquibase
-          echo /tmp/liquibase/liquibase-4.29.2 >> $GITHUB_PATH
+          # find the extracted bin dir (zip layout can be liquibase-4.29.2/ or liquibase/)
+          LB_BIN=$(find /tmp/liquibase -type f -name liquibase | head -n1)
+          test -n "$LB_BIN"
+          chmod +x "$LB_BIN"
+          echo "$(dirname "$LB_BIN")" >> "$GITHUB_PATH"
+          echo "LIQUIBASE_BIN=$LB_BIN" >> "$GITHUB_ENV"
+          "$LB_BIN" --version
       - name: Pin sqlite-jdbc
         run: |
           mkdir -p docs/database_design/liquibase/lib
@@ -37,29 +43,29 @@ jobs:
           fi
       - name: Liquibase validate
         working-directory: docs/database_design/liquibase
-        run: liquibase --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate
+        run: "${LIQUIBASE_BIN}" --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate
       - name: Liquibase update on empty scratch DB
         working-directory: docs/database_design/liquibase
         run: |
           rm -f /tmp/ci_bonds.db
           touch /tmp/ci_bonds.db
-          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
       - name: Liquibase update-sql dry-run (F-MIG2-03)
         working-directory: docs/database_design/liquibase
         run: |
-          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update-sql | tee /tmp/update-sql.out
           test -s /tmp/update-sql.out
       - name: Liquibase update -> rollback -> update round-trip (F-MIG2-03)
         working-directory: docs/database_design/liquibase
         run: |
-          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar rollbackCount 1
-          liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
       - name: Migrations SQL lint (F-MIG2-03)

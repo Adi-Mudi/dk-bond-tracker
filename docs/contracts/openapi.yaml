@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.2.3
+  version: 0.2.6
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -95,8 +95,7 @@ paths:
                 holdingCount: 0
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -174,7 +173,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/Cursor
         description: Opaque cursor from previous page nextCursor (1.5).
-        example: Opaque pagination cu
+        example: Opaque pagination cursor
       - name: limit
         in: query
         required: false
@@ -206,7 +205,7 @@ paths:
                     $ref: ./shared-conventions.json#/$defs/Cursor
               example:
                 items:
-                - id: Opaque bond id (neve
+                - id: Opaque bond id (never a raw DB rowid).
                   isin: INE000A00001
                   company: sample
                   name: sample
@@ -217,17 +216,11 @@ paths:
                   status: Danger
                   creditDay: 1
                   listingStatus: listed
-                  updatedAt:
-          type:
-            - string
-            - "null"
-          description: Row last-update instant (UTC) — CAS optimistic lock.
-        createdAt: '2026-12-03T10:00:00Z'
-                nextCursor: Opaque pagination cu
+                  updatedAt: '2026-12-03T10:00:00Z'
+                nextCursor: Opaque pagination cursor
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -358,7 +351,7 @@ paths:
               schema:
                 $ref: ./schemas/bond.json
               example:
-                id: Opaque bond id (neve
+                id: Opaque bond id (never a raw DB rowid).
                 isin: INE000A00001
                 company: sample
                 name: sample
@@ -437,7 +430,7 @@ paths:
               schema:
                 $ref: ./schemas/bond.json
               example:
-                id: Opaque bond id (neve
+                id: Opaque bond id (never a raw DB rowid).
                 isin: INE000A00001
                 company: sample
                 name: sample
@@ -451,8 +444,7 @@ paths:
                 createdAt: '2026-12-03T10:00:00Z'
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -568,7 +560,7 @@ paths:
                 - bond
               example:
                 bond:
-                  id: Opaque bond id (neve
+                  id: Opaque bond id (never a raw DB rowid).
                   isin: INE000A00001
                   company: sample
                   name: sample
@@ -582,8 +574,7 @@ paths:
                   createdAt: '2026-12-03T10:00:00Z'
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -744,7 +735,7 @@ paths:
               schema:
                 $ref: ./schemas/bond.json
               example:
-                id: Opaque bond id (neve
+                id: Opaque bond id (never a raw DB rowid).
                 isin: INE000A00001
                 company: sample
                 name: sample
@@ -925,7 +916,7 @@ paths:
               schema:
                 $ref: ./schemas/bond.json
               example:
-                id: Opaque bond id (neve
+                id: Opaque bond id (never a raw DB rowid).
                 isin: INE000A00001
                 company: sample
                 name: sample
@@ -1050,8 +1041,7 @@ paths:
                 fetchedAt: '2026-12-03T10:00:00Z'
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -1140,8 +1130,7 @@ paths:
                 state: found
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -1362,8 +1351,7 @@ paths:
                   hasPayout: true
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -1509,11 +1497,10 @@ paths:
                     currency: INR
                   paid: true
                   tdsApplied: true
-                nextCursor: Opaque pagination cu
+                nextCursor: Opaque pagination cursor
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -1550,7 +1537,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/Cursor
         description: Opaque cursor from previous page nextCursor (1.5).
-        example: Opaque pagination cu
+        example: Opaque pagination cursor
       - name: limit
         in: query
         required: false
@@ -1856,11 +1843,10 @@ paths:
                     amountMinor: 0
                     currency: INR
                   totalMonths: 1
-                nextCursor: Opaque pagination cu
+                nextCursor: Opaque pagination cursor
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -1891,7 +1877,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/Cursor
         description: Opaque cursor from previous page nextCursor (1.5).
-        example: Opaque pagination cu
+        example: Opaque pagination cursor
       - name: limit
         in: query
         required: false
@@ -2212,11 +2198,10 @@ paths:
                   severity: Danger
                   message: sample
                   read: true
-                nextCursor: Opaque pagination cu
+                nextCursor: Opaque pagination cursor
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -2247,7 +2232,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/Cursor
         description: Opaque cursor from previous page nextCursor (1.5).
-        example: Opaque pagination cu
+        example: Opaque pagination cursor
       - name: limit
         in: query
         required: false
@@ -2290,8 +2275,7 @@ paths:
                 read: true
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -2468,7 +2452,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/Cursor
         description: Opaque cursor from previous page nextCursor (1.5).
-        example: Opaque pagination cu
+        example: Opaque pagination cursor
       - name: limit
         in: query
         required: false
@@ -2503,11 +2487,10 @@ paths:
                   - entityType: bond
                     id: sample
                     title: sample
-                nextCursor: Opaque pagination cu
+                nextCursor: Opaque pagination cursor
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -2591,8 +2574,7 @@ paths:
                 driveConnected: true
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -2981,8 +2963,7 @@ paths:
                 updateAvailable: true
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -3065,8 +3046,7 @@ paths:
                 updateAvailable: true
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
@@ -3458,8 +3438,7 @@ paths:
                 version: 0.2.3
           headers:
             Cache-Control:
-              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection
-                1.9
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
               schema:
                 type: string
                 enum:
