@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v2.4.0",
+  "version": "v2.5.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -201,8 +201,8 @@
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
       "exists": true,
-      "bytes": 36525,
-      "sha256_16": "671d7858be4a612f"
+      "bytes": 37108,
+      "sha256_16": "f317b5c882d03989"
     },
     {
       "file": "liquibase/db.changelog-master.yaml",
@@ -219,8 +219,8 @@
     {
       "file": "select.json",
       "exists": true,
-      "bytes": 4963,
-      "sha256_16": "80fc0ec61cbd9a97"
+      "bytes": 12739,
+      "sha256_16": "12d2440e811847e3"
     },
     {
       "file": "drawdb/schema_drawdb_import.sql",
@@ -231,8 +231,8 @@
     {
       "file": "drawdb/mcp_export_backup.json",
       "exists": true,
-      "bytes": 36525,
-      "sha256_16": "671d7858be4a612f"
+      "bytes": 37108,
+      "sha256_16": "f317b5c882d03989"
     },
     {
       "file": "drawdb/mcp_export_sql.txt",
@@ -243,8 +243,8 @@
     {
       "file": "drawdb/mcp_export_live.json",
       "exists": true,
-      "bytes": 36525,
-      "sha256_16": "671d7858be4a612f"
+      "bytes": 37108,
+      "sha256_16": "f317b5c882d03989"
     },
     {
       "file": "drawdb/mcp_export_dbml.txt",
@@ -261,14 +261,14 @@
     {
       "file": "drawdb/mcp_diagram_pure.json",
       "exists": true,
-      "bytes": 36525,
-      "sha256_16": "671d7858be4a612f"
+      "bytes": 37108,
+      "sha256_16": "f317b5c882d03989"
     },
     {
       "file": "drawdb/drawdb_app_import.json",
       "exists": true,
-      "bytes": 36525,
-      "sha256_16": "671d7858be4a612f"
+      "bytes": 37108,
+      "sha256_16": "f317b5c882d03989"
     },
     {
       "file": "backup_restore_test.json",
@@ -345,8 +345,8 @@
     {
       "file": "../../.github/workflows/db-migrate.yml",
       "exists": true,
-      "bytes": 4116,
-      "sha256_16": "69757d996d3d3be0"
+      "bytes": 4851,
+      "sha256_16": "ef0534468b66e954"
     },
     {
       "file": "standards_register_D1_D34.json",
@@ -782,6 +782,31 @@
         "F-PATHB-011"
       ],
       "note": "path_b_receipt.json v1.0.0 GREEN; input_pack 1.4.0; select path_b_gate; counts 250; privacy/MoSCoW/stakeholder"
+    },
+    {
+      "batch": "select",
+      "tag": "SELECT-LOCKS-AGY+OC",
+      "verdict": "GAPS",
+      "real": 8,
+      "minor": 7,
+      "fixed": [
+        "F-SEL-01",
+        "F-SEL-02",
+        "F-SEL-03",
+        "F-SEL-04",
+        "F-SEL-05",
+        "F-SEL-06",
+        "F-SEL-07",
+        "F-SEL-08",
+        "F-SEL-09",
+        "F-SEL-10",
+        "F-SEL-11",
+        "F-SEL-12",
+        "F-SEL-13",
+        "F-SEL-14",
+        "F-SEL-15"
+      ],
+      "note": "select_lock v2.0.0; grandfathered DDL; CI lint; DrawDB legend; signoff"
     }
   ],
   "deferred": [
@@ -810,7 +835,8 @@
     "MIG-SOT-STD fix 2026-12-05: single Liquibase path to frozen 0001_init.sql; CI; baseline bridge; empty-DB retest PASS.",
     "VERIFY-POST-STD fix 2026-12-05: sqlite_checks 11idx/RESTRICT/CASCADE/NULL-PK/FK-check; backup 500+2k RTO+tamper; VERIFICATION.md evidence pack.",
     "2026-12-06 DBDESIGN dual-audit fix: register, schema_lock, CAS, dates, exports, 0002 template, version policy.",
-    "2026-12-06 PATHB dual-audit fix: path_b_receipt GREEN; F-PATHB-01..11 closed."
+    "2026-12-06 PATHB dual-audit fix: path_b_receipt GREEN; F-PATHB-01..11 closed.",
+    "2026-12-06 SELECT LOCKED via select_lock block; F-SEL-* closed."
   ],
   "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
   "confirmed_decisions": [

@@ -46,6 +46,23 @@ jobs:
           liquibase --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
+      - name: Naming lint snake_case
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+          sql = Path('docs/database_design/schema.sql').read_text()
+          bad = []
+          for m in re.finditer(r'CREATE TABLE IF NOT EXISTS (\w+)', sql):
+              if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
+                  bad.append(m.group(1))
+          for m in re.finditer(r'^\s+([a-z_][a-z0-9_]*)\s+(TEXT|INTEGER|REAL)\b', sql, re.M):
+              if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
+                  bad.append(m.group(1))
+          if bad:
+              print('NAMING LINT FAIL', bad); sys.exit(1)
+          print('NAMING LINT PASS')
+          PY
       - name: Integrity + constraint smoke
         run: |
           python3 - <<'PY'

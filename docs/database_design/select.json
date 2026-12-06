@@ -2,8 +2,8 @@
   "id": "DBD-SELECT",
   "kind": "database_design",
   "title": "Database Design — Step 3 Select (DBMS + design/migration tools)",
-  "version": "1.5.0",
-  "status": "confirmed-preselect-green",
+  "version": "2.0.0",
+  "status": "select-locked",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
   "sequence_position": 3,
@@ -128,6 +128,11 @@
     {
       "date": "2026-12-06",
       "note": "path_b_gate GREEN via path_b_receipt.json (F-PATHB-06/07)"
+    },
+    {
+      "date": "2026-12-06",
+      "version": "2.0.0",
+      "note": "SELECT LOCKED: house rules 1.1-7.6; grandfathered DDL; dual-auditor F-SEL closed; CI lint"
     }
   ],
   "path_b_gate": {
@@ -135,5 +140,176 @@
     "date": "2026-12-06",
     "receipt": "docs/database_design/path_b_receipt.json",
     "note": "Full Path B 1.1–12.10 recorded GREEN; complements preselect_gate (4.1–4.6)"
+  },
+  "select_lock": {
+    "version": "2.0.0",
+    "date": "2026-12-06",
+    "status": "LOCKED",
+    "owner": "PM",
+    "signed_by": "Developer (user rulings 2026-12-06)",
+    "signed_at": "2026-12-06T04:28:23Z",
+    "signoff_scope": "Select rules 1.1–7.6 house conventions (naming, time, encoding, types, global locks, DrawDB, gate)",
+    "source_standards": [
+      "ISO/IEC 11179-5",
+      "sqlstyle.guide",
+      "ISO 8601",
+      "RFC 3339",
+      "ISO 4217",
+      "RFC 9562",
+      "Fowler & Sadalage",
+      "DrawDB docs",
+      "WCAG 2.2"
+    ],
+    "naming": {
+      "case": "lowercase snake_case for tables, columns, indexes (1.1)",
+      "full_words": "prefer full words; approved abbreviations only (1.2/1.16)",
+      "approved_abbreviations": [
+        "id",
+        "url",
+        "ip",
+        "utc",
+        "isin",
+        "tds",
+        "qty",
+        "sev",
+        "meta",
+        "ref",
+        "minor"
+      ],
+      "table_plurality": "MIXED-GRANDFATHERED: plural for user-fact tables (bonds, notifications, financial_goals, alert_prefs); collective/singular for domain aggregates (bond_master, payment_ledger, feedback_outbox, app_meta) — locked as-is (1.3)",
+      "pk_name": "id on surrogate tables; natural PK only bond_master.isin, app_meta.key (1.4)",
+      "fk_name": "{referenced}_id (goal_id, bond_id) (1.5)",
+      "role_prefixed_fk": "N/A today — no two FKs to same table (1.6)",
+      "timestamps": "created_at, updated_at; bond_master.fetched_at = cache stamp exception; no deleted_at (soft-delete none) (1.7)",
+      "booleans": "NEW columns use is_/has_; EXISTING GRANDFATHERED: paid, tds_applied, secured, read (1.8)",
+      "reserved_words": "NEW columns avoid reserved words; EXISTING GRANDFATHERED with quotes at DrawDB import: name, note, status, month, source, read, key, value (1.9)",
+      "money": "INTEGER *_minor + single-currency INR (no currency_code column); REAL only for rates/qty (1.10/4.2)",
+      "no_type_in_names": true,
+      "index_fk_constraint_names": "idx_{table}_{cols}; uq_/chk_/pk_ N/A on SQLite (unnamed CHECKs/UNIQUE) — documented exception (1.12)",
+      "same_concept_same_name": "status, created_at, amount_minor consistent; column_aliases agency↔rating_agency (1.13)",
+      "identifier_length": "SQLite limit 128; longest idx 27 chars (1.14)",
+      "rule_source": "ISO/IEC 11179-5 + sqlstyle.guide (1.15)",
+      "schema_namespace": "N/A single-file SQLite main schema (1.17)",
+      "code_value_style": "GRANDFATHERED: bonds.status + notifications.severity = signed display-case wire enums; NEW enums lower_snake (1.18)"
+    },
+    "time": {
+      "utc_lock": "All instants UTC (2.1)",
+      "storage_type": "TEXT ISO-8601 with Z — SQLite UTC-aware equivalent (2.2)",
+      "local_display_only": "UI converts UTC to local; DB never stores local wall time (2.3)",
+      "no_dst_in_db": true,
+      "date_only": "TEXT YYYY-MM-DD with length CHECK (2.6)",
+      "future_local_events": "N/A — no local-time appointments (2.7)",
+      "precision": "Instants milliseconds (%f); dates day; months YYYY-MM (2.8)",
+      "boundaries": "RFC 3339 / ISO 8601 on API and logs (2.9)"
+    },
+    "encoding": {
+      "utf8": "UTF-8 (SQLite TEXT) (3.1)",
+      "collation": "BINARY default; case-sensitive; ISIN upper() at write (3.2)",
+      "connection": "UTF-8 inherent SQLite (3.3)",
+      "written_in_plan": "physical_design.engine.encoding (3.4)",
+      "collation_provider": "N/A SQLite builtin BINARY (3.5)",
+      "case_insensitive": "Single method: ISIN = upper(isin) DEC-Q2; no NOCASE indexes (3.6)",
+      "unicode_nfc": "NFC at app boundary before store/compare (3.7)"
+    },
+    "types": {
+      "text": "TEXT + domain CHECKs; no CHAR(n) (4.1)",
+      "money": "INTEGER minor units; single currency INR; no float money (4.2)",
+      "identity": "INTEGER PRIMARY KEY (SQLite) — not serial/UUID (4.3/4.4/5.2)",
+      "uuid": "N/A (4.4)",
+      "not_null_default": "NOT NULL for required facts; nullable optional; booleans NOT NULL with default where used (4.5)",
+      "enum_strategy": "CHECK constraints only (4.6)",
+      "json": "No JSON columns; kv opaque TEXT JSON (exception) (4.7)",
+      "float": "REAL only coupon_percent, expected_yield_percent, qty (4.8)",
+      "qty_precision": "REAL qty > 0, 4 decimal display"
+    },
+    "global_locks": {
+      "engine": "SQLite (5.1)",
+      "pk_type": "surrogate INTEGER id; natural PK only isin/key (5.2)",
+      "soft_delete": "none (5.3)",
+      "denorm": "3NF default; denorm only with written reason (5.4)",
+      "migrations_only": "Liquibase + numbered files; no hand DDL in shared/prod (5.5)",
+      "engine_version": "Android system SQLite API 24+; JDBC 3.47.1.0 CI/design-check only (5.6)",
+      "tenancy": "single-user local-first on-device (5.7)",
+      "decision_record": "select.json + DEC-Q1/Q2 + standards_register (5.8)",
+      "on_device_store": "Plain SQLite via repository; same naming + UTC (5.9)"
+    },
+    "drawdb_conventions": {
+      "only_tool": "DrawDB MCP only (6.1)",
+      "database_type": "sqlite on physical; conceptual may be generic (6.2)",
+      "notation": "cardinality both ends; DrawDB uses n/1 badges (crow foot semantics) (6.3)",
+      "subject_areas": "N/A v1; table header colours as group map (6.4)",
+      "legend": "DrawDB notes Legend + version (6.5)",
+      "contrast": "WCAG 3:1 lines / 4.5:1 text; Nordic Mist primary (6.6)",
+      "title_version": "dk_bond_tracker · physical · 93c11i · date (6.7)",
+      "layout": "grid no overlap (6.8)",
+      "export_set": "JSON + PNG + SQL + DBML under drawdb/ (6.9)",
+      "json_every_session": "MCP first then replace local JSON (6.10)",
+      "sql_never_migration": "SQL export review only; Liquibase sole migrator (6.11)",
+      "import_gaps_checked": "PRAGMA strip, reserved quotes, CHECK comments (6.12)",
+      "sync_rule": "MCP → verify → replace → commit (AGENTS.md) (6.13)"
+    },
+    "gate": {
+      "items_ticked": [
+        "1.1-1.18",
+        "2.1-2.9",
+        "3.1-3.7",
+        "4.1-4.8",
+        "5.1-5.9",
+        "6.1-6.13",
+        "7.1-7.5"
+      ],
+      "7.1_no_blank": "all lines have value or N-A/grandfather",
+      "7.2_one_place": "this select_lock block is consolidated SSOT",
+      "7.3_owner_signoff": "Developer (user rulings 2026-12-06) 2026-12-06",
+      "7.4_ci_lint": "db-migrate.yml snake_case lint",
+      "7.5_review": "AGY + OpenCode SELECT-LOCKS dual audit 2026-12-06",
+      "7.6_gate": "LOCKED → Conceptual open"
+    },
+    "grandfathered_ddl_exceptions": [
+      {
+        "item": "booleans without is_/has_",
+        "columns": [
+          "paid",
+          "tds_applied",
+          "secured",
+          "read"
+        ],
+        "reason": "wire/legacy; rename = breaking migration"
+      },
+      {
+        "item": "reserved words as columns",
+        "columns": [
+          "name",
+          "note",
+          "status",
+          "month",
+          "source",
+          "read",
+          "key",
+          "value"
+        ],
+        "reason": "quoted at DrawDB import; grandfather"
+      },
+      {
+        "item": "display-case enums",
+        "columns": [
+          "bonds.status",
+          "notifications.severity"
+        ],
+        "reason": "signed wire enums; change = contract bump"
+      },
+      {
+        "item": "mixed table plurality",
+        "reason": "domain naming locked as-is"
+      },
+      {
+        "item": "bonds.agency vs bond_master.rating_agency",
+        "reason": "column_aliases documented"
+      }
+    ],
+    "findings_addressed": [
+      "F-SEL-01..05 AGY",
+      "F-SEL-01..15 OpenCode"
+    ]
   }
 }

@@ -47,3 +47,6 @@ If file manager shows empty: refresh (F5). Do not open drawdb.app project folder
 ## Re-entry loop (ERD8 standard, 2026-12-05)
 - Feature 2 with **same** house rules → back to **Step 3** (Conceptual/DrawDB) only — not Step 2.
 - Rules or scope change → back to **Step 1** (nouns + house rules).
+
+## Diagram title + version + legend (Select 6.7, 2026-12-06)
+Title: `dk_bond_tracker · physical · 93c11i · 2026-12-06`. Legend note in DrawDB notes. Contrast target WCAG 3:1/4.5:1 Nordic Mist.
