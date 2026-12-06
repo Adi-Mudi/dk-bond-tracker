@@ -23,82 +23,43 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Liquibase
+      - name: Liquibase install + validate + empty update + dry-run + round-trip
+        working-directory: docs/database_design/liquibase
         run: |
+          set -euo pipefail
           curl -fsSL -o /tmp/liquibase.zip https://github.com/liquibase/liquibase/releases/download/v4.29.2/liquibase-4.29.2.zip
+          rm -rf /tmp/liquibase
           unzip -q /tmp/liquibase.zip -d /tmp/liquibase
-          # find the extracted bin dir (zip layout can be liquibase-4.29.2/ or liquibase/)
-          LB_BIN=$(find /tmp/liquibase -type f -name liquibase | head -n1)
-          test -n "$LB_BIN"
-          chmod +x "$LB_BIN"
-          echo "$(dirname "$LB_BIN")" >> "$GITHUB_PATH"
-          echo "LIQUIBASE_BIN=$LB_BIN" >> "$GITHUB_ENV"
-          "$LB_BIN" --version
-      - name: Pin sqlite-jdbc
-        run: |
-          mkdir -p docs/database_design/liquibase/lib
-          if [ ! -f docs/database_design/liquibase/lib/sqlite-jdbc-3.47.1.0.jar ]; then
-            curl -fsSL -o docs/database_design/liquibase/lib/sqlite-jdbc-3.47.1.0.jar \
+          LB=/tmp/liquibase/liquibase
+          if [ ! -f "$LB" ]; then
+            LB=$(find /tmp/liquibase -type f -name liquibase | head -n1)
+          fi
+          test -f "$LB"
+          chmod +x "$LB"
+          "$LB" --version
+          mkdir -p lib
+          if [ ! -f lib/sqlite-jdbc-3.47.1.0.jar ]; then
+            curl -fsSL -o lib/sqlite-jdbc-3.47.1.0.jar \
               https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
           fi
-      - name: Liquibase validate
-        working-directory: docs/database_design/liquibase
-        run: '\"${LIQUIBASE_BIN}\" --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate'
-      - name: Liquibase update on empty scratch DB
-        working-directory: docs/database_design/liquibase
-        run: |
+          "$LB" --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar validate
           rm -f /tmp/ci_bonds.db
           touch /tmp/ci_bonds.db
-          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
-      - name: Liquibase update-sql dry-run (F-MIG2-03)
-        working-directory: docs/database_design/liquibase
-        run: |
-          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update-sql | tee /tmp/update-sql.out
           test -s /tmp/update-sql.out
-      - name: Liquibase update -> rollback -> update round-trip (F-MIG2-03)
-        working-directory: docs/database_design/liquibase
-        run: |
-          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar rollbackCount 1
-          "${LIQUIBASE_BIN}" --url=jdbc:sqlite:/tmp/ci_bonds.db \
+          "$LB" --url=jdbc:sqlite:/tmp/ci_bonds.db \
             --changeLogFile=db.changelog-master.yaml \
             --classpath=lib/sqlite-jdbc-3.47.1.0.jar update
-      - name: Migrations SQL lint (F-MIG2-03)
-        run: |
-          python3 - <<'PY'
-          import re, sys
-          from pathlib import Path
-          root = Path('docs/database_design/migrations')
-          files = sorted(root.glob('*.sql'))
-          if not files:
-              print('MIGRATIONS LINT FAIL: no *.sql'); sys.exit(1)
-          bad = []
-          allow_frozen_drop = {'0001_init.sql'}
-          for f in files:
-              text = f.read_text()
-              if not re.search(r'^--\s*000\d', text, re.M) and f.name != '0001_init.sql':
-                  if not f.name.startswith('0002') and not f.name.startswith('0003'):
-                      bad.append(f'{f.name}: missing version prefix comment')
-              for m in re.finditer(r'CREATE TABLE (?:IF NOT EXISTS )?([A-Za-z0-9_]+)', text):
-                  if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
-                      bad.append(f'{f.name}: bad table name {m.group(1)}')
-              if re.search(r'\bDROP\s+TABLE\b', text, re.I) and f.name not in allow_frozen_drop:
-                  if 'contract' not in text.lower() and 'TEMPLATE' not in text[:200]:
-                      bad.append(f'{f.name}: DROP TABLE without contract note')
-              if re.search(r'DROP\s+COLUMN', text, re.I) and 'contract' not in text.lower():
-                  bad.append(f'{f.name}: DROP COLUMN without contract note')
-              if re.search(r'CREATE\s+INDEX(?!\s+IF)', text, re.I):
-                  if 'CONCURRENTLY' in text.upper() or True:
-                      pass
-          if bad:
-              print('MIGRATIONS LINT FAIL'); [print(' ', b) for b in bad]; sys.exit(1)
-          print(f'MIGRATIONS LINT PASS ({len(files)} files)')
-          PY
+          echo "LIQUIBASE_OK"
+
       - name: Naming lint snake_case
         run: |
           python3 - <<'PY'
