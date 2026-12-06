@@ -1,1215 +1,1263 @@
 {
- "id": "dk-bond-tracker-domain-model-v1",
- "kind": "domain_model",
- "title": "DK Bond Tracker — Domain Model (UML + DDD, checkpoint-complete)",
- "version": "1.1.0",
- "status": "draft",
- "project": "DK Bond Tracker",
- "date": "2026-12-02",
- "author": "PM (derived from src/db.py schema+validators, global PRD, feature inventory; upgraded per DM.1-DM.23 checkpoint)",
- "standard": {
-  "checkpoint": "DM.1-DM.23 (entities, attributes, relationships, invariants, boundaries, events)",
-  "notation": "UML class diagram (OMG UML 2.5) + DDD tactical tags",
-  "diagram_as_code": "PlantUML",
-  "diagram_file": "docs/domain_model/dk_bond_tracker_domain_model_v1.puml",
-  "erd_file": "docs/domain_model/dk_bond_tracker_erd_v1.puml",
-  "scope": "whole app domain",
-  "sources": [
-   "src/db.py (SQLite schema + _ensure_columns migrations + validators)",
-   "src/goals.py (goal lifecycle operations)",
-   "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
-   "docs/planning/feature-inventory.html",
-   "frontend/confirmed/ (locked designs)"
-  ]
- },
- "type_list": {
-  "_note": "Shared Conventions type list (DM.7). docs/contracts/shared-conventions.md is reserved until contract stage — this section is the interim authority and moves there verbatim.",
-  "date": "Date = UTC calendar date, ISO-8601 text (YYYY-MM-DD). Timestamp = UTC instant, ISO-8601 text (YYYY-MM-DDTHH:MM:SS).",
-  "money": "Money = whole INR units (no paise in UI) with implied currency INR; domain rule: never float display. Drift: DB columns are REAL today — target integer minor units before contract stage (open question Q-MONEY).",
-  "id": "Id = integer surrogate primary key, auto-generated per table. Natural keys: ISIN = exactly 12 chars, uppercase A-Z0-9, unique. Prefs key = lowercase snake token, unique per table.",
-  "text": "Text = UTF-8 with explicit max length. Defaults: name <= 120, company <= 120, note <= 500, message <= 300, broker <= 60, ISIN = 12 exactly. 'unlimited' is never used.",
-  "list": "List = bounded collection; UI lists paginate at 100 rows (Load More). Alert feed displays max 200 rows (hard cap).",
-  "enum": "Enums use the CHECK-constrained value sets listed per entity below."
- },
- "ubiquitous_language": [
-  {
-   "term": "Bond",
-   "definition": "A fixed-income instrument the user holds (watch_state=holding) or watches (watch_state=watching); one row in bonds; identity = id, business key = ISIN."
-  },
-  {
-   "term": "ISIN",
-   "definition": "12-character uppercase alphanumeric instrument code; unique per bond; normalized to uppercase before validation."
-  },
-  {
-   "term": "Watchlist",
-   "definition": "Not a separate entity — the set of Bonds with watch_state='watching'; never auto-promoted to holding."
-  },
-  {
-   "term": "Holding",
-   "definition": "A Bond with watch_state='holding'; appears in portfolio with invested/returns derivations."
-  },
-  {
-   "term": "PaymentLedgerEntry",
-   "definition": "One monthly payout record for a Bond (month, amount, paid flag, TDS flag); unique per (bond, month)."
-  },
-  {
-   "term": "TDS",
-   "definition": "Tax deducted at source applied to interest only — never to principal; boolean per ledger entry."
-  },
-  {
-   "term": "BondMaster",
-   "definition": "Depository reference facts for an ISIN (coupon, rating, issuer type, payout cycle); fetched from NSDL/CDSL, never user-entered."
-  },
-  {
-   "term": "Goal",
-   "definition": "A savings target with monthly amount and date range; target and months are derived read-only; invested/returns derive from portfolio."
-  },
-  {
-   "term": "Target amount",
-   "definition": "monthly_amount x total_months — computed, never typed."
-  },
-  {
-   "term": "Goal lifecycle",
-   "definition": "Active → Achieved (automatic at target) or Archived (user); no delete path in the domain; portfolio and linked bonds never affected."
-  },
-  {
-   "term": "Months signal",
-   "definition": "Exactly one per goal card: green X/Y on-track or red N months missed; negative wins until resolved."
-  },
-  {
-   "term": "Alert",
-   "definition": "A notification row with severity Danger | Mismatch | Reminder; dismissed or opened from the alerts feed; 90-day local retention."
-  },
-  {
-   "term": "Severity order",
-   "definition": "Danger > Rating Mismatch > payout reminders; ties newest-first."
-  },
-  {
-   "term": "Credit day",
-   "definition": "Interest credit day of month, integer 1..31."
-  },
-  {
-   "term": "Hide amounts",
-   "definition": "Privacy toggle masking all Money values (masked display only); does not change stored values."
-  },
-  {
-   "term": "Local-first",
-   "definition": "All domain data lives in on-device SQLite; no export/CSV surfaces; no factory reset; backup via Google Drive only."
-  },
-  {
-   "term": "AppPrefs",
-   "definition": "User-chosen application settings stored as key-value pairs (hide amounts, biometric, lock timeout)."
-  },
-  {
-   "term": "AlertPrefs",
-   "definition": "User-chosen notification switches stored as key-value pairs; gates which alerts are raised."
-  },
-  {
-   "term": "RecentSearch",
-   "definition": "A query the user previously ran, shown in search history; clearable by the user."
-  },
-  {
-   "term": "Google Drive Backup",
-   "definition": "An encrypted snapshot of the ledger pushed to the user's Google Drive; owned by Google Drive, never stored locally as a file surface."
-  },
-  {
-   "term": "App Release",
-   "definition": "A published version of the application distributed through the release channel; the app checks it for updates."
-  },
-  {
-   "term": "Broker",
-   "definition": "The platform name attached to a bond position (e.g. Grip, Zerodha); a value on Bond, not an entity of its own."
-  }
- ],
- "bounded_contexts": [
-  {
-   "name": "Holdings & Payments",
-   "entities": [
-    "Bond",
-    "PaymentLedgerEntry",
-    "BondMaster"
-   ],
-   "responsibility": "Instrument lifecycle, payment ledger, status derivation, depository facts."
-  },
-  {
-   "name": "Watchlist",
-   "entities": [
-    "Bond (watch_state=watching)"
-   ],
-   "responsibility": "Candidate tracking, compare, promote/demote — state on Bond, not a separate store."
-  },
-  {
-   "name": "Goals",
-   "entities": [
-    "Goal"
-   ],
-   "responsibility": "Savings targets, derived month rows, archive-only lifecycle."
-  },
-  {
-   "name": "Alerts & Notifications",
-   "entities": [
-    "Alert"
-   ],
-   "responsibility": "Severity-graded feed, dismiss/open actions, preference gating, 90-day retention."
-  },
-  {
-   "name": "Settings & Backup",
-   "entities": [
-    "AppPrefs",
-    "AlertPrefs",
-    "Google Drive Backup"
-   ],
-   "responsibility": "Preferences, Drive backup connection, local-first constraints."
-  },
-  {
-   "name": "Search (supporting)",
-   "entities": [
-    "RecentSearch",
-    "read-only index over Bond/Goal/BondMaster"
-   ],
-   "responsibility": "Query across local data + depository + goals; owns RecentSearch history only; no writes to other contexts."
-  },
-  {
-   "name": "Updates (supporting)",
-   "entities": [
-    "App Release"
-   ],
-   "responsibility": "Version check and update prompt; app never owns releases."
-  }
- ],
- "entities": {
-  "Bond": {
-   "boundary": "owned",
-   "identifier": "Id = integer surrogate PK, auto-generated (bonds.id). Business key = ISIN (natural, immutable once saved).",
-   "real_world": "One bond instrument in the user's ledger or watchlist.",
-   "attributes": [
-    {
-     "name": "id",
-     "type": "Id",
-     "required": true
-    },
-    {
-     "name": "isin",
-     "type": "Isin (12 uppercase)",
-     "required": true,
-     "unique": true
-    },
-    {
-     "name": "company",
-     "type": "Text(120)",
-     "required": true
-    },
-    {
-     "name": "name",
-     "type": "Text(120)",
-     "required": true
-    },
-    {
-     "name": "amount",
-     "type": "Money",
-     "required": true
-    },
-    {
-     "name": "watch_state",
-     "type": "enum(holding|watching)",
-     "required": true,
-     "default": "holding"
-    },
-    {
-     "name": "status",
-     "type": "enum(Danger|Maturing|On-going|Matured|Delayed|Settled)",
-     "required": true,
-     "default": "On-going"
-    },
-    {
-     "name": "credit_day",
-     "type": "int 1..31",
-     "required": true
-    },
-    {
-     "name": "start_date",
-     "type": "Date",
-     "required": false
-    },
-    {
-     "name": "end_date",
-     "type": "Date",
-     "required": false
-    },
-    {
-     "name": "tenure_months",
-     "type": "int",
-     "required": false
-    },
-    {
-     "name": "maturity",
-     "type": "Money",
-     "required": false
-    },
-    {
-     "name": "maturity_date",
-     "type": "Date",
-     "required": false
-    },
-    {
-     "name": "listing_status",
-     "type": "enum(listed|unlisted|unknown)",
-     "required": true,
-     "default": "unknown"
-    },
-    {
-     "name": "face_value",
-     "type": "Money",
-     "required": false
-    },
-    {
-     "name": "tlp_amount",
-     "type": "Money",
-     "required": false
-    },
-    {
-     "name": "payment_type",
-     "type": "Text(30)",
-     "required": false
-    },
-    {
-     "name": "interest_payout",
-     "type": "Money",
-     "required": false
-    },
-    {
-     "name": "qty",
-     "type": "number",
-     "required": false
-    },
-    {
-     "name": "watch_investment",
-     "type": "Money",
-     "required": false
-    },
-    {
-     "name": "rating",
-     "type": "Text(10)",
-     "required": false
-    },
-    {
-     "name": "rating_agency",
-     "type": "Text(20)",
-     "required": false
-    },
-    {
-     "name": "coupon_pct",
-     "type": "percent",
-     "required": false
-    },
-    {
-     "name": "expected_yield_pct",
-     "type": "percent",
-     "required": false
-    },
-    {
-     "name": "payout_cycle",
-     "type": "enum(monthly|quarterly|annual)",
-     "required": false
-    },
-    {
-     "name": "issuer_type",
-     "type": "enum(corporate_bond|ncd|sdi|government|fd)",
-     "required": false
-    },
-    {
-     "name": "secured",
-     "type": "bool",
-     "required": false,
-     "default": true
-    },
-    {
-     "name": "broker",
-     "type": "Text(60)",
-     "required": false
-    },
-    {
-     "name": "purchase_date",
-     "type": "Date",
-     "required": false
-    },
-    {
-     "name": "goal_id",
-     "type": "Id (nullable FK -> Goal)",
-     "required": false
-    },
-    {
-     "name": "created_at",
-     "type": "Timestamp (UTC)",
-     "required": true,
-     "default": "now"
-    }
-   ],
-   "lifecycle": {
-    "states": [
-     "watching (candidate)",
-     "holding (position)",
-     "archived-via-goal-link only",
-     "settled/matured terminal by status"
-    ],
-    "transitions": [
-     "watching -> holding : user action Move to Portfolio (explicit; never automatic)",
-     "holding -> watching : user action (demote; never deletes ledger)",
-     "status field: Danger <-> Maturing <-> On-going <-> Matured <-> Delayed <-> Settled : computed by status engine from dates/payments; re-evaluated on fetch and payment edits"
+  "id": "dk-bond-tracker-domain-model-v1",
+  "kind": "domain_model",
+  "title": "DK Bond Tracker — Domain Model (UML + DDD, checkpoint-complete)",
+  "version": "1.1.0",
+  "status": "draft",
+  "project": "DK Bond Tracker",
+  "date": "2026-12-02",
+  "author": "PM (derived from src/db.py schema+validators, global PRD, feature inventory; upgraded per DM.1-DM.23 checkpoint)",
+  "standard": {
+    "checkpoint": "DM.1-DM.23 (entities, attributes, relationships, invariants, boundaries, events)",
+    "notation": "UML class diagram (OMG UML 2.5) + DDD tactical tags",
+    "diagram_as_code": "PlantUML",
+    "diagram_file": "docs/domain_model/dk_bond_tracker_domain_model_v1.puml",
+    "erd_file": "docs/domain_model/dk_bond_tracker_erd_v1.puml",
+    "scope": "whole app domain",
+    "sources": [
+      "src/db.py (SQLite schema + _ensure_columns migrations + validators)",
+      "src/goals.py (goal lifecycle operations)",
+      "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
+      "docs/planning/feature-inventory.html",
+      "frontend/confirmed/ (locked designs)"
     ]
-   },
-   "invariants": [
-    "Bond.isin is unique across all bonds and exactly 12 uppercase characters after normalization.",
-    "Bond.credit_day is an integer between 1 and 31 inclusive.",
-    "Bond.watch_state is exactly holding or watching; no code path changes it without a user action.",
-    "Bond.status is one of Danger, Maturing, On-going, Matured, Delayed, Settled.",
-    "Bond.goal_id references an existing Goal or is null.",
-    "Bond rows are never hard-deleted by the UI; removal flows act on watch candidates only and go through the guarded remove path."
-   ]
   },
-  "PaymentLedgerEntry": {
-   "boundary": "owned",
-   "identifier": "Id = integer surrogate PK (payment_ledger.id). Natural key = (bond_id, month), unique.",
-   "real_world": "One scheduled or recorded monthly payout line for a bond.",
-   "attributes": [
+  "type_list": {
+    "_note": "Shared Conventions type list (DM.7). docs/contracts/shared-conventions.md is reserved until contract stage — this section is the interim authority and moves there verbatim.",
+    "date": "Date = UTC calendar date, ISO-8601 text (YYYY-MM-DD). Timestamp = UTC instant, ISO-8601 text (YYYY-MM-DDTHH:MM:SS).",
+    "money": "Money = whole INR units (no paise in UI) with implied currency INR; domain rule: never float display. Drift: DB columns are REAL today — target integer minor units before contract stage (open question Q-MONEY).",
+    "id": "Id = integer surrogate primary key, auto-generated per table. Natural keys: ISIN = exactly 12 chars, uppercase A-Z0-9, unique. Prefs key = lowercase snake token, unique per table.",
+    "text": "Text = UTF-8 with explicit max length. Defaults: name <= 120, company <= 120, note <= 500, message <= 300, broker <= 60, ISIN = 12 exactly. 'unlimited' is never used.",
+    "list": "List = bounded collection; UI lists paginate at 100 rows (Load More). Alert feed displays max 200 rows (hard cap).",
+    "enum": "Enums use the CHECK-constrained value sets listed per entity below."
+  },
+  "ubiquitous_language": [
     {
-     "name": "id",
-     "type": "Id",
-     "required": true
+      "term": "Bond",
+      "definition": "A fixed-income instrument the user holds (watch_state=holding) or watches (watch_state=watching); one row in bonds; identity = id, business key = ISIN."
     },
     {
-     "name": "bond_id",
-     "type": "Id (FK -> Bond)",
-     "required": true
+      "term": "ISIN",
+      "definition": "12-character uppercase alphanumeric instrument code; unique per bond; normalized to uppercase before validation."
     },
     {
-     "name": "month",
-     "type": "MonthKey (YYYY-MM)",
-     "required": true
+      "term": "Watchlist",
+      "definition": "Not a separate entity — the set of Bonds with watch_state='watching'; never auto-promoted to holding."
     },
     {
-     "name": "amount",
-     "type": "Money",
-     "required": true
+      "term": "Holding",
+      "definition": "A Bond with watch_state='holding'; appears in portfolio with invested/returns derivations."
     },
     {
-     "name": "paid",
-     "type": "bool",
-     "required": true,
-     "default": false
+      "term": "PaymentLedgerEntry",
+      "definition": "One monthly payout record for a Bond (month, amount, paid flag, TDS flag); unique per (bond, month)."
     },
     {
-     "name": "tds_applied",
-     "type": "bool",
-     "required": true,
-     "default": true
+      "term": "TDS",
+      "definition": "Tax deducted at source applied to interest only — never to principal; boolean per ledger entry."
+    },
+    {
+      "term": "BondMaster",
+      "definition": "Depository reference facts for an ISIN (coupon, rating, issuer type, payout cycle); fetched from NSDL/CDSL, never user-entered."
+    },
+    {
+      "term": "Goal",
+      "definition": "A savings target with monthly amount and date range; target and months are derived read-only; invested/returns derive from portfolio."
+    },
+    {
+      "term": "Target amount",
+      "definition": "monthly_amount x total_months — computed, never typed."
+    },
+    {
+      "term": "Goal lifecycle",
+      "definition": "Active → Achieved (automatic at target) or Archived (user); no delete path in the domain; portfolio and linked bonds never affected."
+    },
+    {
+      "term": "Months signal",
+      "definition": "Exactly one per goal card: green X/Y on-track or red N months missed; negative wins until resolved."
+    },
+    {
+      "term": "Alert",
+      "definition": "A notification row with severity Danger | Mismatch | Reminder; dismissed or opened from the alerts feed; 90-day local retention."
+    },
+    {
+      "term": "Severity order",
+      "definition": "Danger > Rating Mismatch > payout reminders; ties newest-first."
+    },
+    {
+      "term": "Credit day",
+      "definition": "Interest credit day of month, integer 1..31."
+    },
+    {
+      "term": "Hide amounts",
+      "definition": "Privacy toggle masking all Money values (masked display only); does not change stored values."
+    },
+    {
+      "term": "Local-first",
+      "definition": "All domain data lives in on-device SQLite; no export/CSV surfaces; no factory reset; backup via Google Drive only."
+    },
+    {
+      "term": "AppPrefs",
+      "definition": "User-chosen application settings stored as key-value pairs (hide amounts, biometric, lock timeout)."
+    },
+    {
+      "term": "AlertPrefs",
+      "definition": "User-chosen notification switches stored as key-value pairs; gates which alerts are raised."
+    },
+    {
+      "term": "RecentSearch",
+      "definition": "A query the user previously ran, shown in search history; clearable by the user."
+    },
+    {
+      "term": "Google Drive Backup",
+      "definition": "An encrypted snapshot of the ledger pushed to the user's Google Drive; owned by Google Drive, never stored locally as a file surface."
+    },
+    {
+      "term": "App Release",
+      "definition": "A published version of the application distributed through the release channel; the app checks it for updates."
+    },
+    {
+      "term": "Broker",
+      "definition": "The platform name attached to a bond position (e.g. Grip, Zerodha); a value on Bond, not an entity of its own."
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "due (paid=0)",
-     "paid (paid=1)"
-    ],
-    "transitions": [
-     "due -> paid : payment confirmed (edit)",
-     "paid -> due : payment edit reverts"
-    ]
-   },
-   "invariants": [
-    "The pair (bond_id, month) is unique per PaymentLedgerEntry.",
-    "PaymentLedgerEntry.tds_applied applies to interest only and never changes the principal amount.",
-    "PaymentLedgerEntry.amount is never negative."
-   ]
-  },
-  "BondMaster": {
-   "boundary": "external",
-   "external_owner": "NSDL / CDSL depository services (fetched via the app's depository fetch pipeline)",
-   "acquisition": "API call (on-demand fetch by ISIN + manual refresh); cached locally in bond_master",
-   "identifier": "Natural key = ISIN (primary key of bond_master).",
-   "real_world": "The depository's reference record for an instrument.",
-   "attributes": [
+  ],
+  "bounded_contexts": [
     {
-     "name": "isin",
-     "type": "Isin",
-     "required": true,
-     "unique": true
+      "name": "Holdings & Payments",
+      "entities": [
+        "Bond",
+        "PaymentLedgerEntry",
+        "BondMaster"
+      ],
+      "responsibility": "Instrument lifecycle, payment ledger, status derivation, depository facts."
     },
     {
-     "name": "company",
-     "type": "Text(120)",
-     "required": true
+      "name": "Watchlist",
+      "entities": [
+        "Bond (watch_state=watching)"
+      ],
+      "responsibility": "Candidate tracking, compare, promote/demote — state on Bond, not a separate store."
     },
     {
-     "name": "coupon",
-     "type": "percent",
-     "required": false
+      "name": "Goals",
+      "entities": [
+        "Goal"
+      ],
+      "responsibility": "Savings targets, derived month rows, archive-only lifecycle."
     },
     {
-     "name": "payout_cycle",
-     "type": "enum(monthly|quarterly|annual)",
-     "required": false
+      "name": "Alerts & Notifications",
+      "entities": [
+        "Alert"
+      ],
+      "responsibility": "Severity-graded feed, dismiss/open actions, preference gating, 90-day retention."
     },
     {
-     "name": "face_value",
-     "type": "Money",
-     "required": false
+      "name": "Settings & Backup",
+      "entities": [
+        "AppPrefs",
+        "AlertPrefs",
+        "Google Drive Backup"
+      ],
+      "responsibility": "Preferences, Drive backup connection, local-first constraints."
     },
     {
-     "name": "rating",
-     "type": "Text(10)",
-     "required": false
+      "name": "Search (supporting)",
+      "entities": [
+        "RecentSearch",
+        "read-only index over Bond/Goal/BondMaster"
+      ],
+      "responsibility": "Query across local data + depository + goals; owns RecentSearch history only; no writes to other contexts."
     },
     {
-     "name": "rating_agency",
-     "type": "Text(20)",
-     "required": false
-    },
-    {
-     "name": "issuer_type",
-     "type": "enum(corporate_bond|ncd|sdi|government|fd)",
-     "required": false
-    },
-    {
-     "name": "secured",
-     "type": "bool",
-     "required": false
-    },
-    {
-     "name": "listing_status",
-     "type": "enum(listed|unlisted|unknown)",
-     "required": false
-    },
-    {
-     "name": "maturity",
-     "type": "Date",
-     "required": false
-    },
-    {
-     "name": "source",
-     "type": "Text(40)",
-     "required": false
-    },
-    {
-     "name": "fetched_at",
-     "type": "Timestamp (UTC)",
-     "required": false
+      "name": "Updates (supporting)",
+      "entities": [
+        "App Release"
+      ],
+      "responsibility": "Version check and update prompt; app never owns releases."
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "absent",
-     "fetched",
-     "stale (older than refresh window)"
-    ],
-    "transitions": [
-     "absent -> fetched : depository fetch",
-     "fetched -> fetched : refresh overwrites",
-     "fetched -> stale : time passes without fetch"
-    ]
-   },
-   "invariants": [
-    "BondMaster rows are written only by the fetch pipeline, never by user input.",
-    "BondMaster.payout_cycle is one of monthly, quarterly, annual when present."
-   ]
-  },
-  "Goal": {
-   "boundary": "owned",
-   "identifier": "Id = integer surrogate PK (financial_goals.id).",
-   "real_world": "A savings target the user wants to reach by a date.",
-   "attributes": [
-    {
-     "name": "id",
-     "type": "Id",
-     "required": true
+  ],
+  "entities": {
+    "Bond": {
+      "boundary": "owned",
+      "identifier": "Id = integer surrogate PK, auto-generated (bonds.id). Business key = ISIN (natural, immutable once saved).",
+      "real_world": "One bond instrument in the user's ledger or watchlist.",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "Id",
+          "required": true
+        },
+        {
+          "name": "isin",
+          "type": "Isin (12 uppercase)",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "company",
+          "type": "Text(120)",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "Text(120)",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "Money",
+          "required": true
+        },
+        {
+          "name": "watch_state",
+          "type": "enum(holding|watching)",
+          "required": true,
+          "default": "holding"
+        },
+        {
+          "name": "status",
+          "type": "enum(Danger|Maturing|On-going|Matured|Delayed|Settled)",
+          "required": true,
+          "default": "On-going"
+        },
+        {
+          "name": "credit_day",
+          "type": "int 1..31",
+          "required": true
+        },
+        {
+          "name": "start_date",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "end_date",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "tenure_months",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "maturity",
+          "type": "Money",
+          "required": false
+        },
+        {
+          "name": "maturity_date",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "listing_status",
+          "type": "enum(listed|unlisted|unknown)",
+          "required": true,
+          "default": "unknown"
+        },
+        {
+          "name": "face_value",
+          "type": "Money",
+          "required": false
+        },
+        {
+          "name": "interest_payout",
+          "type": "Money",
+          "required": false
+        },
+        {
+          "name": "qty",
+          "type": "number",
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "Text(10)",
+          "required": false
+        },
+        {
+          "name": "rating_agency",
+          "type": "Text(20)",
+          "required": false
+        },
+        {
+          "name": "coupon_pct",
+          "type": "percent",
+          "required": false
+        },
+        {
+          "name": "expected_yield_pct",
+          "type": "percent",
+          "required": false
+        },
+        {
+          "name": "payout_cycle",
+          "type": "enum(monthly|quarterly|annual)",
+          "required": false
+        },
+        {
+          "name": "issuer_type",
+          "type": "enum(corporate_bond|ncd|sdi|government|fd)",
+          "required": false
+        },
+        {
+          "name": "secured",
+          "type": "bool",
+          "required": false,
+          "default": true
+        },
+        {
+          "name": "broker",
+          "type": "Text(60)",
+          "required": false
+        },
+        {
+          "name": "purchase_date",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "goal_id",
+          "type": "Id (nullable FK -> Goal)",
+          "required": false
+        },
+        {
+          "name": "created_at",
+          "type": "Timestamp (UTC)",
+          "required": true,
+          "default": "now"
+        },
+        {
+          "name": "broker_ref",
+          "note": "F-02/F-03 audit column"
+        },
+        {
+          "name": "interest_payout_minor",
+          "note": "F-02/F-03 audit column"
+        },
+        {
+          "name": "updated_at",
+          "type": "Instant",
+          "required": true,
+          "note": "UTC row update; CAS optimistic lock"
+        },
+        {
+          "name": "source_note",
+          "type": "Text(200)",
+          "required": false,
+          "note": "free-text provenance"
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "watching (candidate)",
+          "holding (position)",
+          "archived-via-goal-link only",
+          "settled/matured terminal by status"
+        ],
+        "transitions": [
+          "watching -> holding : user action Move to Portfolio (explicit; never automatic)",
+          "holding -> watching : user action (demote; never deletes ledger)",
+          "status field: Danger <-> Maturing <-> On-going <-> Matured <-> Delayed <-> Settled : computed by status engine from dates/payments; re-evaluated on fetch and payment edits"
+        ]
+      },
+      "invariants": [
+        "Bond.isin is unique across all bonds and exactly 12 uppercase characters after normalization.",
+        "Bond.credit_day is an integer between 1 and 31 inclusive.",
+        "Bond.watch_state is exactly holding or watching; no code path changes it without a user action.",
+        "Bond.status is one of Danger, Maturing, On-going, Matured, Delayed, Settled.",
+        "Bond.goal_id references an existing Goal or is null.",
+        "Bond rows are never hard-deleted by the UI; removal flows act on watch candidates only and go through the guarded remove path."
+      ]
     },
-    {
-     "name": "name",
-     "type": "Text(120)",
-     "required": true
+    "PaymentLedgerEntry": {
+      "boundary": "owned",
+      "identifier": "Id = integer surrogate PK (payment_ledger.id). Natural key = (bond_id, month), unique.",
+      "real_world": "One scheduled or recorded monthly payout line for a bond.",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "Id",
+          "required": true
+        },
+        {
+          "name": "bond_id",
+          "type": "Id (FK -> Bond)",
+          "required": true
+        },
+        {
+          "name": "month",
+          "type": "MonthKey (YYYY-MM)",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "Money",
+          "required": true
+        },
+        {
+          "name": "paid",
+          "type": "bool",
+          "required": true,
+          "default": false
+        },
+        {
+          "name": "tds_applied",
+          "type": "bool",
+          "required": true,
+          "default": true
+        },
+        {
+          "name": "payment_type",
+          "note": "F-01 PF-E* audit column"
+        },
+        {
+          "name": "interest_minor",
+          "note": "F-01 PF-E* audit column"
+        },
+        {
+          "name": "principal_minor",
+          "note": "F-01 PF-E* audit column"
+        },
+        {
+          "name": "tds_minor",
+          "note": "F-01 PF-E* audit column"
+        },
+        {
+          "name": "credit_date",
+          "note": "F-01 PF-E* audit column"
+        },
+        {
+          "name": "remarks_chip",
+          "note": "F-01 PF-E* audit column"
+        },
+        {
+          "name": "note",
+          "note": "F-01 PF-E* audit column"
+        },
+        {
+          "name": "exit_remark",
+          "note": "F-01 PF-E* audit column"
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "due (paid=0)",
+          "paid (paid=1)"
+        ],
+        "transitions": [
+          "due -> paid : payment confirmed (edit)",
+          "paid -> due : payment edit reverts"
+        ]
+      },
+      "invariants": [
+        "The pair (bond_id, month) is unique per PaymentLedgerEntry.",
+        "PaymentLedgerEntry.tds_applied applies to interest only and never changes the principal amount.",
+        "PaymentLedgerEntry.amount is never negative."
+      ]
     },
-    {
-     "name": "monthly_amount",
-     "type": "Money",
-     "required": true
+    "BondMaster": {
+      "boundary": "external",
+      "external_owner": "NSDL / CDSL depository services (fetched via the app's depository fetch pipeline)",
+      "acquisition": "API call (on-demand fetch by ISIN + manual refresh); cached locally in bond_master",
+      "identifier": "Natural key = ISIN (primary key of bond_master).",
+      "real_world": "The depository's reference record for an instrument.",
+      "attributes": [
+        {
+          "name": "isin",
+          "type": "Isin",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "company",
+          "type": "Text(120)",
+          "required": true
+        },
+        {
+          "name": "coupon",
+          "type": "percent",
+          "required": false
+        },
+        {
+          "name": "payout_cycle",
+          "type": "enum(monthly|quarterly|annual)",
+          "required": false
+        },
+        {
+          "name": "face_value",
+          "type": "Money",
+          "required": false
+        },
+        {
+          "name": "rating",
+          "type": "Text(10)",
+          "required": false
+        },
+        {
+          "name": "rating_agency",
+          "type": "Text(20)",
+          "required": false
+        },
+        {
+          "name": "issuer_type",
+          "type": "enum(corporate_bond|ncd|sdi|government|fd)",
+          "required": false
+        },
+        {
+          "name": "secured",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "listing_status",
+          "type": "enum(listed|unlisted|unknown)",
+          "required": false
+        },
+        {
+          "name": "maturity",
+          "type": "Date",
+          "required": false
+        },
+        {
+          "name": "source",
+          "type": "Text(40)",
+          "required": true
+        },
+        {
+          "name": "fetched_at",
+          "type": "Timestamp (UTC)",
+          "required": true
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "absent",
+          "fetched",
+          "stale (older than refresh window)"
+        ],
+        "transitions": [
+          "absent -> fetched : depository fetch",
+          "fetched -> fetched : refresh overwrites",
+          "fetched -> stale : time passes without fetch"
+        ]
+      },
+      "invariants": [
+        "BondMaster rows are written only by the fetch pipeline, never by user input.",
+        "BondMaster.payout_cycle is one of monthly, quarterly, annual when present."
+      ]
     },
-    {
-     "name": "start_date",
-     "type": "Date",
-     "required": true
+    "Goal": {
+      "boundary": "owned",
+      "identifier": "Id = integer surrogate PK (financial_goals.id).",
+      "real_world": "A savings target the user wants to reach by a date.",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "Id",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "Text(120)",
+          "required": true
+        },
+        {
+          "name": "monthly_amount",
+          "type": "Money",
+          "required": true
+        },
+        {
+          "name": "start_date",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "end_date",
+          "type": "Date",
+          "required": true
+        },
+        {
+          "name": "target_amount",
+          "type": "Money",
+          "required": true,
+          "derived": "monthly_amount x total_months, read-only"
+        },
+        {
+          "name": "total_months",
+          "type": "int",
+          "required": true,
+          "derived": "from start_date/end_date, read-only"
+        },
+        {
+          "name": "note",
+          "type": "Text(500)",
+          "required": false
+        },
+        {
+          "name": "saved_amount",
+          "type": "Money",
+          "required": false,
+          "default": 0
+        },
+        {
+          "name": "checkins",
+          "type": "Text (JSON array, legacy)",
+          "required": false
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "Active",
+          "Achieved (automatic)",
+          "Archived (user)"
+        ],
+        "transitions": [
+          "Active -> Achieved : saved_amount >= target_amount (automatic check)",
+          "Active -> Archived : user overflow Archive",
+          "Achieved/Archived are terminal; no delete transition in the domain"
+        ]
+      },
+      "invariants": [
+        "Goal.target_amount equals Goal.monthly_amount multiplied by Goal.total_months at all times.",
+        "Goal has exactly four user-entered fields: name, start_date, end_date, monthly_amount.",
+        "Goal is never hard-deleted by domain operations; only Active to Archived or Achieved transitions occur.",
+        "Achieving or archiving a Goal never modifies Bond or PaymentLedgerEntry rows.",
+        "Derived invested and returns values come from portfolio data only and are never user-typed."
+      ],
+      "open_conflict": "src/goals.py:231 delete_goal() executes DELETE FROM financial_goals — contradicts the no-delete invariant. Domain model forbids it; code decision pending (open question Q-DELETE)."
     },
-    {
-     "name": "end_date",
-     "type": "Date",
-     "required": true
+    "Alert": {
+      "boundary": "owned",
+      "identifier": "Id = integer surrogate PK (notifications.id).",
+      "real_world": "One notification the app raised about the user's bonds or ratings.",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "Id",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "Timestamp (UTC)",
+          "required": true,
+          "default": "now"
+        },
+        {
+          "name": "severity",
+          "type": "enum(Danger|Mismatch|Reminder)",
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": "Text(300)",
+          "required": true
+        },
+        {
+          "name": "read",
+          "type": "bool",
+          "required": true,
+          "default": false
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "raised (unread)",
+          "read",
+          "dismissed (removed from feed)"
+        ],
+        "transitions": [
+          "raised -> read : user opens advisory",
+          "raised -> read : user opens detail",
+          "raised -> dismissed : user Dismiss (row removed)",
+          "read -> dismissed : user Dismiss",
+          "retention: rows older than 90 days purged automatically"
+        ]
+      },
+      "invariants": [
+        "Alert.severity is exactly Danger, Mismatch, or Reminder.",
+        "Alert rows older than 90 days are not shown and are purged on maintenance pass.",
+        "Dismissing an Alert removes exactly one row and updates feed counts atomically."
+      ]
     },
-    {
-     "name": "target_amount",
-     "type": "Money",
-     "required": true,
-     "derived": "monthly_amount x total_months, read-only"
+    "AppPrefs / AlertPrefs": {
+      "boundary": "owned",
+      "identifier": "Natural key = key (lowercase snake token), unique per table. NOTE: both entities share the single alert_prefs table — key namespace rule: app settings keys are app_* / hide_* / biometric_* / lock_* (BR-S23 adds app_watchlist_auto_delete_days under app_*); alert switches are alert_* / email_*; collision is impossible by prefix.",
+      "real_world": "The user's saved choices for how the app behaves and what it notifies about.",
+      "attributes": [
+        {
+          "name": "key",
+          "type": "Text(40) (snake token)",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "value",
+          "type": "Text(80)",
+          "required": true
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "absent (default applies)",
+          "set (user value stored)"
+        ],
+        "transitions": [
+          "absent -> set : user changes setting",
+          "set -> set : user changes again",
+          "set -> absent : reset to default (rare; explicit)"
+        ]
+      },
+      "invariants": [
+        "Every key is unique within its table.",
+        "Alert switch keys gate Alert raising: a disabled category never creates an Alert row."
+      ]
     },
-    {
-     "name": "total_months",
-     "type": "int",
-     "required": true,
-     "derived": "from start_date/end_date, read-only"
+    "RecentSearch": {
+      "boundary": "owned",
+      "identifier": "Generated: hash of normalized query text (planned; not yet persisted in SQLite — local search history storage TBD at implementation).",
+      "real_world": "A query the user ran before, offered again when search opens.",
+      "attributes": [
+        {
+          "name": "query",
+          "type": "Text(120)",
+          "required": true
+        },
+        {
+          "name": "searched_at",
+          "type": "Timestamp (UTC)",
+          "required": true
+        },
+        {
+          "name": "scope",
+          "type": "enum(all|portfolio|watchlist|goals)",
+          "required": false,
+          "default": "all"
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "active",
+          "cleared"
+        ],
+        "transitions": [
+          "active -> cleared : user clears history",
+          "new row per distinct query; cap last 20"
+        ]
+      },
+      "invariants": [
+        "RecentSearch history holds at most 20 entries, newest first.",
+        "Clearing history removes all entries in one operation."
+      ]
     },
-    {
-     "name": "note",
-     "type": "Text(500)",
-     "required": false
+    "Google Drive Backup": {
+      "boundary": "external",
+      "external_owner": "Google Drive (user account), via Google Sign-In + Drive app data folder",
+      "acquisition": "API call (upload on demand / restore on demand); no local export surface",
+      "identifier": "Drive file id (external); local mirror not stored",
+      "real_world": "An encrypted ledger snapshot kept in the user's own Drive.",
+      "attributes": [
+        {
+          "name": "drive_file_id",
+          "type": "Text(120) (external)",
+          "required": false
+        },
+        {
+          "name": "uploaded_at",
+          "type": "Timestamp (UTC)",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "enum(not_connected|connected|backing_up|backup_error)",
+          "required": true,
+          "default": "not_connected"
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "not_connected",
+          "connected",
+          "backing_up",
+          "backup_error"
+        ],
+        "transitions": [
+          "not_connected -> connected : user connects Drive",
+          "connected -> backing_up : upload starts",
+          "backing_up -> connected : upload succeeds",
+          "backing_up -> backup_error : upload fails (retry)"
+        ]
+      },
+      "invariants": [
+        "Backup content never surfaces as a local file the user can export.",
+        "backup_error state persists until an explicit retry succeeds."
+      ]
     },
-    {
-     "name": "saved_amount",
-     "type": "Money",
-     "required": false,
-     "default": 0
-    },
-    {
-     "name": "checkins",
-     "type": "Text (JSON array, legacy)",
-     "required": false
+    "App Release": {
+      "boundary": "external",
+      "external_owner": "Release channel (project repository releases)",
+      "acquisition": "API call (version check on demand); update modal only when a newer version exists",
+      "identifier": "Semantic version string (e.g. 1.0.14)",
+      "real_world": "A published build of the app the user can install.",
+      "attributes": [
+        {
+          "name": "version",
+          "type": "semver text",
+          "required": true
+        },
+        {
+          "name": "released_at",
+          "type": "Timestamp (UTC)",
+          "required": false
+        },
+        {
+          "name": "notes",
+          "type": "Text(2000)",
+          "required": false
+        }
+      ],
+      "lifecycle": {
+        "states": [
+          "current",
+          "update_available"
+        ],
+        "transitions": [
+          "current -> update_available : check finds higher version",
+          "update_available -> current : user updates"
+        ]
+      },
+      "invariants": [
+        "No update modal appears when the installed version equals the available version.",
+        "Update flow never exposes filesystem or export controls."
+      ]
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "Active",
-     "Achieved (automatic)",
-     "Archived (user)"
-    ],
-    "transitions": [
-     "Active -> Achieved : saved_amount >= target_amount (automatic check)",
-     "Active -> Archived : user overflow Archive",
-     "Achieved/Archived are terminal; no delete transition in the domain"
-    ]
-   },
-   "invariants": [
-    "Goal.target_amount equals Goal.monthly_amount multiplied by Goal.total_months at all times.",
-    "Goal has exactly four user-entered fields: name, start_date, end_date, monthly_amount.",
-    "Goal is never hard-deleted by domain operations; only Active to Archived or Achieved transitions occur.",
-    "Achieving or archiving a Goal never modifies Bond or PaymentLedgerEntry rows.",
-    "Derived invested and returns values come from portfolio data only and are never user-typed."
-   ],
-   "open_conflict": "src/goals.py:231 delete_goal() executes DELETE FROM financial_goals — contradicts the no-delete invariant. Domain model forbids it; code decision pending (open question Q-DELETE)."
   },
-  "Alert": {
-   "boundary": "owned",
-   "identifier": "Id = integer surrogate PK (notifications.id).",
-   "real_world": "One notification the app raised about the user's bonds or ratings.",
-   "attributes": [
+  "relationships": [
     {
-     "name": "id",
-     "type": "Id",
-     "required": true
+      "from": "Bond",
+      "to": "PaymentLedgerEntry",
+      "owner": "Bond",
+      "cardinality": "one-to-many (1..0..*; a new bond may have no rows yet)",
+      "delete": "cascade (target) — spec: deleting a bond would cascade its ledger rows; CURRENT DB: FK without ON DELETE = no-action (drift, open question Q-DELETE-LEDGER)",
+      "kind": "composition"
     },
     {
-     "name": "created_at",
-     "type": "Timestamp (UTC)",
-     "required": true,
-     "default": "now"
+      "from": "Bond",
+      "to": "BondMaster",
+      "owner": "BondMaster (reference data survives bond changes)",
+      "cardinality": "many-to-one (0..* bonds : 0..1 master per ISIN)",
+      "delete": "restrict — master row is never deleted when a bond is removed",
+      "kind": "reference"
     },
     {
-     "name": "severity",
-     "type": "enum(Danger|Mismatch|Reminder)",
-     "required": true
+      "from": "Bond",
+      "to": "Goal",
+      "owner": "Goal",
+      "cardinality": "many-to-one (0..* bonds may carry goal_id -> 0..1 Goal) — matches src/db.py bonds.goal_id; supersedes the earlier M:N sketch",
+      "delete": "restrict — bond rows keep a dangling-free goal_id; archiving the Goal does not clear positions",
+      "kind": "association"
     },
     {
-     "name": "message",
-     "type": "Text(300)",
-     "required": true
+      "from": "Alert",
+      "to": "AlertPrefs",
+      "owner": "AlertPrefs",
+      "cardinality": "many-to-one (0..* alerts gated by 0..1 pref set)",
+      "delete": "n/a — prefs outlive alerts",
+      "kind": "cross-context (read-only within app; Alerts reads Settings store)"
     },
     {
-     "name": "read",
-     "type": "bool",
-     "required": true,
-     "default": false
+      "from": "RecentSearch",
+      "to": "Goal/Bond (query targets)",
+      "owner": "RecentSearch",
+      "cardinality": "many-to-many via query text (no FK)",
+      "delete": "cascade with history clear",
+      "kind": "soft"
+    },
+    {
+      "from": "Google Drive Backup",
+      "to": "Bond/Goal/Alert (snapshot contents)",
+      "owner": "external Google Drive",
+      "cardinality": "one snapshot covers whole ledger (aggregated)",
+      "delete": "external — deletion happens in Drive, app never deletes remote data without user action",
+      "kind": "integration (API)"
+    },
+    {
+      "from": "App Release",
+      "to": "App (installed)",
+      "owner": "external release channel",
+      "cardinality": "one-to-many (one release -> many installs)",
+      "delete": "n/a",
+      "kind": "integration (version check API)"
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "raised (unread)",
-     "read",
-     "dismissed (removed from feed)"
-    ],
-    "transitions": [
-     "raised -> read : user opens advisory",
-     "raised -> read : user opens detail",
-     "raised -> dismissed : user Dismiss (row removed)",
-     "read -> dismissed : user Dismiss",
-     "retention: rows older than 90 days purged automatically"
-    ]
-   },
-   "invariants": [
-    "Alert.severity is exactly Danger, Mismatch, or Reminder.",
-    "Alert rows older than 90 days are not shown and are purged on maintenance pass.",
-    "Dismissing an Alert removes exactly one row and updates feed counts atomically."
-   ]
-  },
-  "AppPrefs / AlertPrefs": {
-   "boundary": "owned",
-   "identifier": "Natural key = key (lowercase snake token), unique per table. NOTE: both entities share the single alert_prefs table — key namespace rule: app settings keys are app_* / hide_* / biometric_* / lock_*; alert switches are alert_* / email_*; collision is impossible by prefix.",
-   "real_world": "The user's saved choices for how the app behaves and what it notifies about.",
-   "attributes": [
+  ],
+  "domain_events": [
     {
-     "name": "key",
-     "type": "Text(40) (snake token)",
-     "required": true,
-     "unique": true
+      "name": "BondCreated",
+      "trigger": "user saves Add Bond form",
+      "payload": [
+        "bond_id",
+        "isin",
+        "watch_state"
+      ],
+      "consumer": [
+        "UI list refresh",
+        "dashboard recount",
+        "analytics"
+      ]
     },
     {
-     "name": "value",
-     "type": "Text(80)",
-     "required": true
+      "name": "PaymentRecorded",
+      "trigger": "user saves Payment Edit with paid=true",
+      "payload": [
+        "bond_id",
+        "month",
+        "amount",
+        "tds"
+      ],
+      "consumer": [
+        "ledger refresh",
+        "totals recompute",
+        "cashflow recompute"
+      ]
+    },
+    {
+      "name": "PaymentEdited",
+      "trigger": "user saves any Payment Edit change",
+      "payload": [
+        "bond_id",
+        "month",
+        "fields changed"
+      ],
+      "consumer": [
+        "ledger refresh",
+        "totals recompute"
+      ]
+    },
+    {
+      "name": "BondStatusChanged",
+      "trigger": "status engine re-evaluation",
+      "payload": [
+        "bond_id",
+        "old_status",
+        "new_status"
+      ],
+      "consumer": [
+        "dashboard status pills",
+        "sort order refresh",
+        "alerts (downgrade)"
+      ]
+    },
+    {
+      "name": "DepositoryFetched",
+      "trigger": "user taps Refresh Depository Feeds",
+      "payload": [
+        "isin",
+        "fetched_at",
+        "facts"
+      ],
+      "consumer": [
+        "BondMaster cache update",
+        "detail UI refresh",
+        "failure strip clear"
+      ]
+    },
+    {
+      "name": "GoalCreated",
+      "trigger": "user saves create-goal form",
+      "payload": [
+        "goal_id",
+        "monthly_amount",
+        "end_date"
+      ],
+      "consumer": [
+        "goals list refresh"
+      ]
+    },
+    {
+      "name": "GoalEdited",
+      "trigger": "user saves edit-goal form",
+      "payload": [
+        "goal_id",
+        "changed fields"
+      ],
+      "consumer": [
+        "goals list refresh",
+        "detail refresh"
+      ]
+    },
+    {
+      "name": "GoalArchived",
+      "trigger": "user picks Archive in overflow",
+      "payload": [
+        "goal_id"
+      ],
+      "consumer": [
+        "goals list refresh (dimmed/ordered last)",
+        "portfolio untouched"
+      ]
+    },
+    {
+      "name": "GoalAchieved",
+      "trigger": "derived check saved_amount >= target",
+      "payload": [
+        "goal_id"
+      ],
+      "consumer": [
+        "goals list refresh",
+        "status pill update"
+      ]
+    },
+    {
+      "name": "AlertRaised",
+      "trigger": "detection rule fires (mismatch, missed payment, reminder)",
+      "payload": [
+        "alert_id",
+        "severity",
+        "message"
+      ],
+      "consumer": [
+        "bell badge count",
+        "alerts feed insert",
+        "banner display"
+      ]
+    },
+    {
+      "name": "AlertDismissed",
+      "trigger": "user taps Dismiss on a card",
+      "payload": [
+        "alert_id",
+        "severity"
+      ],
+      "consumer": [
+        "feed removal",
+        "filter counts update",
+        "empty-state check"
+      ]
+    },
+    {
+      "name": "AlertOpened",
+      "trigger": "user taps Open on a card",
+      "payload": [
+        "alert_id"
+      ],
+      "consumer": [
+        "advisory detail navigation",
+        "read flag set"
+      ]
+    },
+    {
+      "name": "SyncCompleted",
+      "trigger": "manual sync finishes (success or failure)",
+      "payload": [
+        "result",
+        "fetched_at"
+      ],
+      "consumer": [
+        "relative-time label update",
+        "failure strip show/clear"
+      ]
+    },
+    {
+      "name": "BackupConnected",
+      "trigger": "user completes Google Drive connect",
+      "payload": [
+        "status"
+      ],
+      "consumer": [
+        "settings status row",
+        "error state clear"
+      ]
+    },
+    {
+      "name": "PrefChanged",
+      "trigger": "user toggles any AppPrefs/AlertPrefs key",
+      "payload": [
+        "key",
+        "value"
+      ],
+      "consumer": [
+        "UI re-apply (hide amounts etc.)",
+        "alert gating on next raise"
+      ]
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "absent (default applies)",
-     "set (user value stored)"
-    ],
-    "transitions": [
-     "absent -> set : user changes setting",
-     "set -> set : user changes again",
-     "set -> absent : reset to default (rare; explicit)"
-    ]
-   },
-   "invariants": [
-    "Every key is unique within its table.",
-    "Alert switch keys gate Alert raising: a disabled category never creates an Alert row."
-   ]
-  },
-  "RecentSearch": {
-   "boundary": "owned",
-   "identifier": "Generated: hash of normalized query text (planned; not yet persisted in SQLite — local search history storage TBD at implementation).",
-   "real_world": "A query the user ran before, offered again when search opens.",
-   "attributes": [
+  ],
+  "domain_constraints": [
     {
-     "name": "query",
-     "type": "Text(120)",
-     "required": true
+      "owner": "app-wide (all owned entities)",
+      "rule": "Local-first: all writes go to on-device SQLite through the repository layer; UI never touches tables directly."
     },
     {
-     "name": "searched_at",
-     "type": "Timestamp (UTC)",
-     "required": true
+      "owner": "app-wide (all owned entities)",
+      "rule": "No export, CSV, or share surfaces anywhere in the domain."
     },
     {
-     "name": "scope",
-     "type": "enum(all|portfolio|watchlist|goals)",
-     "required": false,
-     "default": "all"
+      "owner": "app-wide (all owned entities)",
+      "rule": "No factory reset or destructive purge (ZERO DESTRUCTIVE PURGE)."
+    },
+    {
+      "owner": "app-wide (all owned entities)",
+      "rule": "Single theme Nordic Mist Light; no theme variants in any rendering path."
+    },
+    {
+      "owner": "app-wide (all owned entities)",
+      "rule": "Repository writes are single transactions with rollback on failure; submit-lock prevents double post."
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "active",
-     "cleared"
-    ],
-    "transitions": [
-     "active -> cleared : user clears history",
-     "new row per distinct query; cap last 20"
-    ]
-   },
-   "invariants": [
-    "RecentSearch history holds at most 20 entries, newest first.",
-    "Clearing history removes all entries in one operation."
-   ]
-  },
-  "Google Drive Backup": {
-   "boundary": "external",
-   "external_owner": "Google Drive (user account), via Google Sign-In + Drive app data folder",
-   "acquisition": "API call (upload on demand / restore on demand); no local export surface",
-   "identifier": "Drive file id (external); local mirror not stored",
-   "real_world": "An encrypted ledger snapshot kept in the user's own Drive.",
-   "attributes": [
+  ],
+  "naming_resolution": [
     {
-     "name": "drive_file_id",
-     "type": "Text(120) (external)",
-     "required": false
+      "domain": "Bond",
+      "db": "bonds",
+      "ui": [
+        "Bond",
+        "Holding (status=holding)"
+      ],
+      "note": "single entity; UI label varies by watch_state, never a second entity"
     },
     {
-     "name": "uploaded_at",
-     "type": "Timestamp (UTC)",
-     "required": false
+      "domain": "PaymentLedgerEntry",
+      "db": "payment_ledger",
+      "ui": [
+        "payment row",
+        "ledger line"
+      ]
     },
     {
-     "name": "status",
-     "type": "enum(not_connected|connected|backing_up|backup_error)",
-     "required": true,
-     "default": "not_connected"
+      "domain": "BondMaster",
+      "db": "bond_master",
+      "ui": [
+        "instrument facts"
+      ]
+    },
+    {
+      "domain": "Goal",
+      "db": "financial_goals",
+      "ui": [
+        "Goal"
+      ]
+    },
+    {
+      "domain": "Alert",
+      "db": "notifications",
+      "ui": [
+        "Alert",
+        "advisory (detail view)"
+      ],
+      "note": "UI word advisory = Alert detail; one entity"
+    },
+    {
+      "domain": "AppPrefs / AlertPrefs",
+      "db": "alert_prefs",
+      "ui": [
+        "Settings values"
+      ]
+    },
+    {
+      "domain": "RecentSearch",
+      "db": "(planned local search history)",
+      "ui": [
+        "recent search"
+      ]
+    },
+    {
+      "domain": "Google Drive Backup",
+      "db": "(external)",
+      "ui": [
+        "backup"
+      ]
+    },
+    {
+      "domain": "App Release",
+      "db": "(external)",
+      "ui": [
+        "update"
+      ]
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "not_connected",
-     "connected",
-     "backing_up",
-     "backup_error"
-    ],
-    "transitions": [
-     "not_connected -> connected : user connects Drive",
-     "connected -> backing_up : upload starts",
-     "backing_up -> connected : upload succeeds",
-     "backing_up -> backup_error : upload fails (retry)"
-    ]
-   },
-   "invariants": [
-    "Backup content never surfaces as a local file the user can export.",
-    "backup_error state persists until an explicit retry succeeds."
-   ]
-  },
-  "App Release": {
-   "boundary": "external",
-   "external_owner": "Release channel (project repository releases)",
-   "acquisition": "API call (version check on demand); update modal only when a newer version exists",
-   "identifier": "Semantic version string (e.g. 1.0.14)",
-   "real_world": "A published build of the app the user can install.",
-   "attributes": [
+  ],
+  "persistence_map": [
     {
-     "name": "version",
-     "type": "semver text",
-     "required": true
+      "table": "bonds",
+      "aggregate": "Bond",
+      "role": "aggregate root"
     },
     {
-     "name": "released_at",
-     "type": "Timestamp (UTC)",
-     "required": false
+      "table": "payment_ledger",
+      "aggregate": "Bond",
+      "role": "child entity (FK bond_id, UNIQUE bond_id+month)"
     },
     {
-     "name": "notes",
-     "type": "Text(2000)",
-     "required": false
+      "table": "bond_master",
+      "aggregate": "Bond",
+      "role": "external reference cached by ISIN"
+    },
+    {
+      "table": "financial_goals",
+      "aggregate": "Goal",
+      "role": "aggregate root"
+    },
+    {
+      "table": "notifications",
+      "aggregate": "Alert",
+      "role": "aggregate root"
+    },
+    {
+      "table": "alert_prefs",
+      "aggregate": "AppPrefs/AlertPrefs",
+      "role": "key-value preferences (shared table, prefix-namespaced)"
     }
-   ],
-   "lifecycle": {
-    "states": [
-     "current",
-     "update_available"
-    ],
-    "transitions": [
-     "current -> update_available : check finds higher version",
-     "update_available -> current : user updates"
-    ]
-   },
-   "invariants": [
-    "No update modal appears when the installed version equals the available version.",
-    "Update flow never exposes filesystem or export controls."
-   ]
-  }
- },
- "relationships": [
-  {
-   "from": "Bond",
-   "to": "PaymentLedgerEntry",
-   "owner": "Bond",
-   "cardinality": "one-to-many (1..0..*; a new bond may have no rows yet)",
-   "delete": "cascade (target) — spec: deleting a bond would cascade its ledger rows; CURRENT DB: FK without ON DELETE = no-action (drift, open question Q-DELETE-LEDGER)",
-   "kind": "composition"
+  ],
+  "checkpoints_coverage": {
+    "DM.1-DM.23": "covered in entities/relationships/invariants/boundaries/domain_events sections; DM.7 interim type_list here until contracts/shared-conventions.md exists; DM.23 via erd_file + puml; DM.19/DM.20 process = new feature specs must cite entities from this document (enforced by checkpoint audits)."
   },
-  {
-   "from": "Bond",
-   "to": "BondMaster",
-   "owner": "BondMaster (reference data survives bond changes)",
-   "cardinality": "many-to-one (0..* bonds : 0..1 master per ISIN)",
-   "delete": "restrict — master row is never deleted when a bond is removed",
-   "kind": "reference"
-  },
-  {
-   "from": "Bond",
-   "to": "Goal",
-   "owner": "Goal",
-   "cardinality": "many-to-one (0..* bonds may carry goal_id -> 0..1 Goal) — matches src/db.py bonds.goal_id; supersedes the earlier M:N sketch",
-   "delete": "restrict — bond rows keep a dangling-free goal_id; archiving the Goal does not clear positions",
-   "kind": "association"
-  },
-  {
-   "from": "Alert",
-   "to": "AlertPrefs",
-   "owner": "AlertPrefs",
-   "cardinality": "many-to-one (0..* alerts gated by 0..1 pref set)",
-   "delete": "n/a — prefs outlive alerts",
-   "kind": "cross-context (read-only within app; Alerts reads Settings store)"
-  },
-  {
-   "from": "RecentSearch",
-   "to": "Goal/Bond (query targets)",
-   "owner": "RecentSearch",
-   "cardinality": "many-to-many via query text (no FK)",
-   "delete": "cascade with history clear",
-   "kind": "soft"
-  },
-  {
-   "from": "Google Drive Backup",
-   "to": "Bond/Goal/Alert (snapshot contents)",
-   "owner": "external Google Drive",
-   "cardinality": "one snapshot covers whole ledger (aggregated)",
-   "delete": "external — deletion happens in Drive, app never deletes remote data without user action",
-   "kind": "integration (API)"
-  },
-  {
-   "from": "App Release",
-   "to": "App (installed)",
-   "owner": "external release channel",
-   "cardinality": "one-to-many (one release -> many installs)",
-   "delete": "n/a",
-   "kind": "integration (version check API)"
-  }
- ],
- "domain_events": [
-  {
-   "name": "BondCreated",
-   "trigger": "user saves Add Bond form",
-   "payload": [
-    "bond_id",
-    "isin",
-    "watch_state"
-   ],
-   "consumer": [
-    "UI list refresh",
-    "dashboard recount",
-    "analytics"
-   ]
-  },
-  {
-   "name": "PaymentRecorded",
-   "trigger": "user saves Payment Edit with paid=true",
-   "payload": [
-    "bond_id",
-    "month",
-    "amount",
-    "tds"
-   ],
-   "consumer": [
-    "ledger refresh",
-    "totals recompute",
-    "cashflow recompute"
-   ]
-  },
-  {
-   "name": "PaymentEdited",
-   "trigger": "user saves any Payment Edit change",
-   "payload": [
-    "bond_id",
-    "month",
-    "fields changed"
-   ],
-   "consumer": [
-    "ledger refresh",
-    "totals recompute"
-   ]
-  },
-  {
-   "name": "BondStatusChanged",
-   "trigger": "status engine re-evaluation",
-   "payload": [
-    "bond_id",
-    "old_status",
-    "new_status"
-   ],
-   "consumer": [
-    "dashboard status pills",
-    "sort order refresh",
-    "alerts (downgrade)"
-   ]
-  },
-  {
-   "name": "DepositoryFetched",
-   "trigger": "user taps Refresh Depository Feeds",
-   "payload": [
-    "isin",
-    "fetched_at",
-    "facts"
-   ],
-   "consumer": [
-    "BondMaster cache update",
-    "detail UI refresh",
-    "failure strip clear"
-   ]
-  },
-  {
-   "name": "GoalCreated",
-   "trigger": "user saves create-goal form",
-   "payload": [
-    "goal_id",
-    "monthly_amount",
-    "end_date"
-   ],
-   "consumer": [
-    "goals list refresh"
-   ]
-  },
-  {
-   "name": "GoalEdited",
-   "trigger": "user saves edit-goal form",
-   "payload": [
-    "goal_id",
-    "changed fields"
-   ],
-   "consumer": [
-    "goals list refresh",
-    "detail refresh"
-   ]
-  },
-  {
-   "name": "GoalArchived",
-   "trigger": "user picks Archive in overflow",
-   "payload": [
-    "goal_id"
-   ],
-   "consumer": [
-    "goals list refresh (dimmed/ordered last)",
-    "portfolio untouched"
-   ]
-  },
-  {
-   "name": "GoalAchieved",
-   "trigger": "derived check saved_amount >= target",
-   "payload": [
-    "goal_id"
-   ],
-   "consumer": [
-    "goals list refresh",
-    "status pill update"
-   ]
-  },
-  {
-   "name": "AlertRaised",
-   "trigger": "detection rule fires (mismatch, missed payment, reminder)",
-   "payload": [
-    "alert_id",
-    "severity",
-    "message"
-   ],
-   "consumer": [
-    "bell badge count",
-    "alerts feed insert",
-    "banner display"
-   ]
-  },
-  {
-   "name": "AlertDismissed",
-   "trigger": "user taps Dismiss on a card",
-   "payload": [
-    "alert_id",
-    "severity"
-   ],
-   "consumer": [
-    "feed removal",
-    "filter counts update",
-    "empty-state check"
-   ]
-  },
-  {
-   "name": "AlertOpened",
-   "trigger": "user taps Open on a card",
-   "payload": [
-    "alert_id"
-   ],
-   "consumer": [
-    "advisory detail navigation",
-    "read flag set"
-   ]
-  },
-  {
-   "name": "SyncCompleted",
-   "trigger": "manual sync finishes (success or failure)",
-   "payload": [
-    "result",
-    "fetched_at"
-   ],
-   "consumer": [
-    "relative-time label update",
-    "failure strip show/clear"
-   ]
-  },
-  {
-   "name": "BackupConnected",
-   "trigger": "user completes Google Drive connect",
-   "payload": [
-    "status"
-   ],
-   "consumer": [
-    "settings status row",
-    "error state clear"
-   ]
-  },
-  {
-   "name": "PrefChanged",
-   "trigger": "user toggles any AppPrefs/AlertPrefs key",
-   "payload": [
-    "key",
-    "value"
-   ],
-   "consumer": [
-    "UI re-apply (hide amounts etc.)",
-    "alert gating on next raise"
-   ]
-  }
- ],
- "domain_constraints": [
-  {
-   "owner": "app-wide (all owned entities)",
-   "rule": "Local-first: all writes go to on-device SQLite through the repository layer; UI never touches tables directly."
-  },
-  {
-   "owner": "app-wide (all owned entities)",
-   "rule": "No export, CSV, or share surfaces anywhere in the domain."
-  },
-  {
-   "owner": "app-wide (all owned entities)",
-   "rule": "No factory reset or destructive purge (ZERO DESTRUCTIVE PURGE)."
-  },
-  {
-   "owner": "app-wide (all owned entities)",
-   "rule": "Single theme Nordic Mist Light; no theme variants in any rendering path."
-  },
-  {
-   "owner": "app-wide (all owned entities)",
-   "rule": "Repository writes are single transactions with rollback on failure; submit-lock prevents double post."
-  }
- ],
- "naming_resolution": [
-  {
-   "domain": "Bond",
-   "db": "bonds",
-   "ui": [
-    "Bond",
-    "Holding (status=holding)"
-   ],
-   "note": "single entity; UI label varies by watch_state, never a second entity"
-  },
-  {
-   "domain": "PaymentLedgerEntry",
-   "db": "payment_ledger",
-   "ui": [
-    "payment row",
-    "ledger line"
-   ]
-  },
-  {
-   "domain": "BondMaster",
-   "db": "bond_master",
-   "ui": [
-    "instrument facts"
-   ]
-  },
-  {
-   "domain": "Goal",
-   "db": "financial_goals",
-   "ui": [
-    "Goal"
-   ]
-  },
-  {
-   "domain": "Alert",
-   "db": "notifications",
-   "ui": [
-    "Alert",
-    "advisory (detail view)"
-   ],
-   "note": "UI word advisory = Alert detail; one entity"
-  },
-  {
-   "domain": "AppPrefs / AlertPrefs",
-   "db": "alert_prefs",
-   "ui": [
-    "Settings values"
-   ]
-  },
-  {
-   "domain": "RecentSearch",
-   "db": "(planned local search history)",
-   "ui": [
-    "recent search"
-   ]
-  },
-  {
-   "domain": "Google Drive Backup",
-   "db": "(external)",
-   "ui": [
-    "backup"
-   ]
-  },
-  {
-   "domain": "App Release",
-   "db": "(external)",
-   "ui": [
-    "update"
-   ]
-  }
- ],
- "persistence_map": [
-  {
-   "table": "bonds",
-   "aggregate": "Bond",
-   "role": "aggregate root"
-  },
-  {
-   "table": "payment_ledger",
-   "aggregate": "Bond",
-   "role": "child entity (FK bond_id, UNIQUE bond_id+month)"
-  },
-  {
-   "table": "bond_master",
-   "aggregate": "Bond",
-   "role": "external reference cached by ISIN"
-  },
-  {
-   "table": "financial_goals",
-   "aggregate": "Goal",
-   "role": "aggregate root"
-  },
-  {
-   "table": "notifications",
-   "aggregate": "Alert",
-   "role": "aggregate root"
-  },
-  {
-   "table": "alert_prefs",
-   "aggregate": "AppPrefs/AlertPrefs",
-   "role": "key-value preferences (shared table, prefix-namespaced)"
-  }
- ],
- "checkpoints_coverage": {
-  "DM.1-DM.23": "covered in entities/relationships/invariants/boundaries/domain_events sections; DM.7 interim type_list here until contracts/shared-conventions.md exists; DM.23 via erd_file + puml; DM.19/DM.20 process = new feature specs must cite entities from this document (enforced by checkpoint audits)."
- },
- "open_questions": [
-  {
-   "id": "Q-DELETE",
-   "question": "src/goals.py delete_goal() hard-deletes financial_goals rows, contradicting the archive-only invariant. Remove the code path, or weaken the invariant?",
-   "owner": "developer",
-   "severity": "MAJOR — code vs model conflict"
-  },
-  {
-   "id": "Q-DELETE-LEDGER",
-   "question": "Bond->Ledger delete is spec-cascade but SQLite FK is no-action; align DB via ON DELETE CASCADE migration or document restrict as the rule?",
-   "owner": "developer",
-   "severity": "minor"
-  },
-  {
-   "id": "Q-MONEY",
-   "question": "Money columns are REAL; type_list targets whole units. Migrate to integer before contract stage?",
-   "owner": "developer",
-   "severity": "minor"
-  },
-  {
-   "id": "Q-SHARED-CONVENTIONS",
-   "question": "docs/contracts/shared-conventions.md reserved (contract stage). Move type_list there when contracts open.",
-   "owner": "PM",
-   "severity": "process"
-  },
-  {
-   "id": "Q-ER",
-   "question": "ER diagram v1 created at docs/domain_model/dk_bond_tracker_erd_v1.puml — needs lock as master ER per Database Schema Lock.",
-   "owner": "developer",
-   "severity": "process"
-  }
- ],
- "notes": [
-  "Requirements-level domain model — concepts and rules only, no software design classes (Larman: domain model and design model stay separate).",
-  "Watchlist has no table by design; Bond.watch_state carries it.",
-  "Goal month rows and target/months are derived at read time — not persisted.",
-  "Search is a read-only context except RecentSearch history.",
-  "v1.1.0 upgrade 2026-12-02: full DM.1-DM.23 checkpoint pass — attributes with types/required/sizes, identifier strategies, lifecycle+transitions, ownership+cardinality+delete, boundary labels, event trigger/payload/consumer, naming_resolution, type_list, open questions."
- ]
+  "open_questions": [
+    {
+      "id": "Q-DELETE",
+      "question": "src/goals.py delete_goal() hard-deletes financial_goals rows, contradicting the archive-only invariant. Remove the code path, or weaken the invariant?",
+      "owner": "developer",
+      "severity": "MAJOR — code vs model conflict",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "answer": "Closed in sign_off/developer decisions 2026-12-05"
+    },
+    {
+      "id": "Q-DELETE-LEDGER",
+      "question": "Bond->Ledger delete is spec-cascade but SQLite FK is no-action; align DB via ON DELETE CASCADE migration or document restrict as the rule?",
+      "owner": "developer",
+      "severity": "minor",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "answer": "Closed in sign_off/developer decisions 2026-12-05"
+    },
+    {
+      "id": "Q-MONEY",
+      "question": "Money columns are REAL; type_list targets whole units. Migrate to integer before contract stage?",
+      "owner": "developer",
+      "severity": "minor",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "answer": "Closed in sign_off/developer decisions 2026-12-05"
+    },
+    {
+      "id": "Q-SHARED-CONVENTIONS",
+      "question": "docs/contracts/shared-conventions.md reserved (contract stage). Move type_list there when contracts open.",
+      "owner": "PM",
+      "severity": "process"
+    },
+    {
+      "id": "Q-ER",
+      "question": "ER diagram v1 created at docs/domain_model/dk_bond_tracker_erd_v1.puml — needs lock as master ER per Database Schema Lock.",
+      "owner": "developer",
+      "severity": "process"
+    }
+  ],
+  "notes": [
+    "Requirements-level domain model — concepts and rules only, no software design classes (Larman: domain model and design model stay separate).",
+    "Watchlist has no table by design; Bond.watch_state carries it.",
+    "Goal month rows and target/months are derived at read time — not persisted.",
+    "Search is a read-only context except RecentSearch history.",
+    "v1.1.0 upgrade 2026-12-02: full DM.1-DM.23 checkpoint pass — attributes with types/required/sizes, identifier strategies, lifecycle+transitions, ownership+cardinality+delete, boundary labels, event trigger/payload/consumer, naming_resolution, type_list, open questions."
+  ],
+  "design_input_status": "APPROVED-FOR-DATABASE-DESIGN-INPUT 2026-12-06",
+  "design_input_note": "Used as Path B Domain Model receipt (2.1). Full stakeholder recheck deferred until design complete (Q2)."
 }

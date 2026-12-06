@@ -98,7 +98,12 @@ def _ensure_columns(conn):
     goal_columns = {row[1] for row in conn.execute("PRAGMA table_info(financial_goals)")}
     if "saved_amount" not in goal_columns:
         conn.execute("ALTER TABLE financial_goals ADD COLUMN saved_amount REAL DEFAULT 0")
-    for column in ("monthly_amount REAL", "start_date TEXT", "checkins TEXT"):
+    for column in (
+        "monthly_amount REAL",
+        "start_date TEXT",
+        "checkins TEXT",
+        "status TEXT DEFAULT 'active'",
+    ):
         name = column.split()[0]
         if name not in goal_columns:
             conn.execute(f"ALTER TABLE financial_goals ADD COLUMN {column}")
@@ -107,6 +112,19 @@ def _ensure_columns(conn):
         conn.execute(
             "ALTER TABLE payment_ledger ADD COLUMN tds_applied INTEGER NOT NULL DEFAULT 1"
         )
+    for column in (
+        "payment_type TEXT",
+        "interest_minor INTEGER",
+        "principal_minor INTEGER",
+        "tds_minor INTEGER",
+        "credit_date TEXT",
+        "remarks_chip TEXT",
+        "note TEXT",
+        "exit_remark TEXT",
+    ):
+        name = column.split()[0]
+        if name not in ledger_columns:
+            conn.execute(f"ALTER TABLE payment_ledger ADD COLUMN {column}")
     for column in (
         "rating TEXT",
         "rating_agency TEXT",
@@ -119,6 +137,9 @@ def _ensure_columns(conn):
         "broker TEXT",
         "purchase_date TEXT",
         "goal_id INTEGER",
+        "broker_ref TEXT",
+        "interest_payout_minor INTEGER",
+        "source_note TEXT",
     ):
         name = column.split()[0]
         if name not in bond_columns:

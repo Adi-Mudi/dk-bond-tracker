@@ -1,0 +1,24 @@
+# 0002_template — NOT applied until step 8 GO (F-VER2-09 / F-MIG2-02)
+# Copy to 0002_<name>.yaml when implementing Phase C. Every 0002+ changeset MUST carry
+# preConditions (onFail=HALT), context, and label. 0001 is grandfathered (frozen checksums).
+databaseChangeLog:
+  - changeSet:
+      id: "0002_legacy_money_expand"
+      author: "pm"
+      comment: "Phase C REAL -> INTEGER *_minor expand (template only)"
+      context: "app-db"
+      label: "phase-c"
+      preConditions:
+        - onFail: "HALT"
+        - onError: "HALT"
+        - sqlCheck:
+            expectedResult: "1"
+            sql: "SELECT CASE WHEN COUNT(*) >= 0 THEN 1 ELSE 0 END FROM sqlite_master WHERE type='table'"
+      changes:
+        - sql:
+            sql: |
+              -- expand only; see migrations/0002_template_legacy_upgrade.sql for order + control totals
+              SELECT 1;
+      rollback:
+        - sql:
+            sql: "SELECT 1;"

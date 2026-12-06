@@ -1,0 +1,220 @@
+{
+ "id": "dk-bond-tracker-layer-contract-v1",
+ "kind": "layer_contract",
+ "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
+ "version": "1.0.0",
+ "status": "draft",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-03",
+ "author": "PM",
+ "reviewer": "AGY CLI — L2 layer R1 GAPS fixed; R2 COVERS (v1.0.0, LC-P3 sign pending)",
+ "approver": "Developer (pending)",
+ "standard_basis": [
+  "Level-2 document checklist (developer-provided 2026-12-03): written FROM Level-1 internal_api_selection.json (SIGNED 2026-12-03), then every line ticked",
+  "One-document rule (4.9): THIS file is the single layer-contract document for the whole app; feature/wave detail is appended here — never a new contract file per feature (D4 intact: zero per-feature L0 YAML)",
+  "Sibling pattern: Stage-1 api_style_selection.json -> openapi.yaml; Stage-2 internal_api_selection.json -> layer_contract.json"
+ ],
+ "covers": "Level-2 internal layer contract: rules for Controller/Service/Repository, boundaries (dependency direction, DTOs, correlationId, guard), tests, exception->error mapping, service catalog, table/migration inventory. Written from the signed Level-1 selection. Code-state verdicts distinguish NEW JSON API wave (rules bind now) from legacy/src debt (INT-P2/INT-P3, F-L2-12 deferred).",
+ "sections": {
+  "1_controller_rules": {
+   "1.1_thin": "Controller ONLY: extract request -> validate input -> delegate to ONE service call -> build response.",
+   "1.2_no_business_rules": "No business rules (if-conditions on domain state) inside any controller — domain decisions live in Service.",
+   "1.3_no_sql": "No SQL, ORM query or database call inside any controller (enforced by import-linter: src.views -x-> src.db).",
+   "1.4_no_side_effects": "No email, SMS, push or file-write side effects inside any controller — controllers delegate; services/workers act.",
+   "1.5_validation_boundary": "Input validation happens at the controller boundary (schema/shape per openapi) BEFORE the service runs; service re-checks domain invariants.",
+   "1.6_no_http_leak": "No HTTP-specific objects (request/response/flask types) leak into the service layer (enforced: services -x-> flask).",
+   "1.7_one_to_one": "Every controller method maps to EXACTLY ONE service call.",
+   "1.8_error_mapping": "Exception -> stable error-code mapping (see 6_exception_map).",
+   "legacy_debt": "F-L2-12 DEFERRED: legacy/src/views carry domain logic/DB/side effects (11/12 import src.db, 7/12 inline SQL, feedback/settings side effects) — INT-P2/INT-P3; rules bind the JSON API wave src/."
+  },
+  "2_service_rules": {
+   "2.1_business_rules": "Service holds the business rules — they live nowhere else (controllers, repos, workers all call services for domain decisions).",
+   "2.2_no_http": "No HTTP import or request/response type inside any service module (import-linter: services -x-> flask).",
+   "2.3_no_sql": "No SQL string or query builder call inside any service module — services call repositories only.",
+   "2.4_unit_testable": "Service is unit-testable with the repository mocked — no server, no database (Test Plan tier (a)).",
+   "2.5_single_responsibility": "Each service has one clear responsibility — see 2_catalog.",
+   "2.6_no_formatting": "Service does not format HTTP status codes or API response envelopes — controllers serialize.",
+   "2.7_transactions": "Transactions spanning multiple repository calls are coordinated IN THE SERVICE (unit-of-work): one commit boundary per use-case; repositories never commit independently on behalf of a use-case.",
+   "2_catalog": [
+    {
+     "service": "bond_master.service",
+     "responsibility": "Depository/rating fetch, cache merge, auto-refresh policy (IF-EXT-001)"
+    },
+    {
+     "service": "ledger",
+     "responsibility": "Payment ledger rules — month uniqueness, TDS/payout math"
+    },
+    {
+     "service": "goals",
+     "responsibility": "Goal lifecycle, GL-14/15 derivations, archive rules"
+    },
+    {
+     "service": "alerts",
+     "responsibility": "Alert generation and severity ordering"
+    },
+    {
+     "service": "notifications",
+     "responsibility": "Notification feed persistence/read watermarks"
+    },
+    {
+     "service": "status",
+     "responsibility": "Bond status engine (Danger/On-going/...)"
+    },
+    {
+     "service": "maturity",
+     "responsibility": "Maturity calculations"
+    },
+    {
+     "service": "engine",
+     "responsibility": "Dashboard/grid recompute orchestration"
+    },
+    {
+     "service": "prefs",
+     "responsibility": "Preference read/write rules"
+    },
+    {
+     "service": "lock",
+     "responsibility": "App-lock policy"
+    },
+    {
+     "service": "mailer",
+     "responsibility": "Email dispatch (called by workers/services, never controllers directly)"
+    },
+    {
+     "service": "updater",
+     "responsibility": "Release check + update state"
+    }
+   ],
+   "legacy_debt": "F-L2-12: 8/12 legacy service modules contain raw SQL (alerts/goals/ledger/notifications/phase4/prefs/status/bond_master) — ruled OUT for src/ wave; services call repositories only."
+  },
+  "3_repository_rules": {
+   "3.1_only_db_path": "Repository is the only module that talks to the database (import-linter layer src.db owns sqlite3).",
+   "3.2_no_http": "No HTTP knowledge inside any repository (import-linter: db -x-> flask).",
+   "3.3_domain_returns": "Repository returns domain objects/typed DTOs — never raw sqlite3.Row or transport dumps past its boundary.",
+   "3.4_no_business_rules": "No business rules inside repository methods — data access only; domain logic lives in Service.",
+   "3.5_tables_inventory": "Tables + migrations (see 5_table_inventory); schema versioning via PRAGMA user_version — every migration bumps it, checked at startup.",
+   "3.6_query_naming": "Query methods named by WHAT they fetch (findBondById, listPaymentsForBond) — never by SQL verbs (selectX, executeUpdate).",
+   "3.7_single_data_path": "No second data path to the database outside repositories — workers included (worker rule Level-1 1.6: workers -> Service -> Repository).",
+   "legacy_debt": "F-L2-12: 31 legacy modules touch sqlite3/get_conn directly — INT-P2 debt for the JSON wave to close."
+  },
+  "4_boundaries": {
+   "4.1_direction": "Dependency direction is down only: Controller -> Service -> Repository -> DB (.importlinter.ini layers).",
+   "4.2_no_skip": "No skip-layer call: Controller never calls Repository directly (enforced by layers contract; legacy violations = INT-P2).",
+   "4.3_no_upward": "Upper layer never imports lower-layer concrete classes upward (import-linter type=layers forbids it — PASS).",
+   "4.4_guard_named": "Boundary guard = import-linter (grimp), config .importlinter.ini, CI job layer-guard (Level-1 1.5).",
+   "4.5_guard_blocking": "Guard FAILS the build on any skip-layer violation FROM THE INT-P2 FLIP (when JSON API wave lands root src/ and legacy debt clears). Until then continue-on-error: true — today root src/ does not exist and legacy/src carries known debt; the flip is tracked as INT-P2, not optional.",
+   "4.6_dto_inventory": "Minimal internal DTOs between C<->S<->R (typed dataclasses/TypedDict at controller boundary per Level-1 1.4): BondCreateDTO, BondMoveDTO, ListingStatusDTO, PaymentCreateDTO, PaymentUpdateDTO, GoalCreateDTO, GoalUpdateDTO, PrefsPatchDTO, LookupApplyDTO, FeedbackDTO, SyncRequestDTO. Wire shapes remain openapi/schemas (single source); internal DTOs mirror only the fields each boundary needs — nothing more.",
+   "4.7_workers": "Background workers follow Level-1 1.6: same three layers via Service — never direct get_conn (legacy app.py startup paths = INT-P3 debt).",
+   "4.8_correlation": "correlationId (Problem field, shared-conventions) is generated at the controller edge, passed through Service and Repository call signatures (optional context param), and included in every logged error and Problem response — never dropped. Workers create their own correlationId per job run.",
+   "4.9_one_document": "THIS file is the one layer-contract document for the whole app; feature/wave detail is appended here just before that feature builds; no new contract file per feature (D4 intact)."
+  },
+  "5_tests_rules": {
+   "5.1_service_units": "Service unit tests exist and pass with HTTP AND database both mocked (Test Plan tier (a); repo mocked).",
+   "5.2_controller_tests": "Controller tests cover valid input, invalid input and error mapping (tier (c), Flask test_client).",
+   "5.3_repository_tests": "Repository tests run against a real or in-memory SQLite database, isolated per run (tier (b); tmp_path pattern — Test Plan).",
+   "5.4_guard_green": "layer-guard job green for the current branch — activates fully at INT-P2 flip (continue-on-error today; see 4.5).",
+   "5.5_no_cross_layer_tests": "No test reaches across layers to fake a shortcut: controller tests may seed via repository helpers, but assertions never open raw DB connections inside controller tests. Fixture pattern: test factories/repository setup helpers own seeding; direct SQL only inside repository-tier tests.",
+   "5.6_coverage": "Coverage tooling: pytest-cov added (requirements-dev + CI coverage-report job). Gate: every service method has >=1 test — per-method coverage gate activates with the JSON API wave (F-L2-13/INT-P2); report is visible in CI from today.",
+   "legacy_debt": "F-L2-13 DEFERRED runtime: full mocked-repo suite, JSON controller suite, blocking guard, live method-coverage gate await src/ implementation. F-L2-12: 17 legacy tests mix controller+direct DB — pattern banned for new tests (5.5)."
+  },
+  "6_exception_map": {
+   "rule": "Domain/AppError exceptions map to stable HTTP status + ErrorCode (Problem.code) — documented once here (F-L2-02); controllers translate, services raise.",
+   "map": [
+    {
+     "exception": "validation/AppError (validators, bad input)",
+     "status": 400,
+     "code": "validationError"
+    },
+    {
+     "exception": "not-found (missing bond/goal/alert/payment)",
+     "status": 404,
+     "code": "notFound"
+    },
+    {
+     "exception": "conflict (duplicate ISIN, UNIQUE bond+month, invalid transition)",
+     "status": 409,
+     "code": "conflict"
+    },
+    {
+     "exception": "rate-limit cooldown active",
+     "status": 429,
+     "code": "rateLimited"
+    },
+    {
+     "exception": "upstream fetch failure (depository/Drive/release)",
+     "status": 502,
+     "code": "fetchFailed"
+    },
+    {
+     "exception": "missing/invalid X-DKBT-Nonce",
+     "status": 401,
+     "code": "authRequired"
+    },
+    {
+     "exception": "unhandled/unknown",
+     "status": 500,
+     "code": "internalError"
+    }
+   ]
+  },
+  "5_table_inventory": [
+   {
+    "table": "bonds",
+    "migrations": "CREATE + _ensure column adds (listing_status, watch_state, coupon_pct, ...) via _ensure_* at startup_migrate_credit_day_bound (credit_day 28->31 table rebuild, db.py:155-186)"
+   },
+   {
+    "table": "payment_ledger",
+    "migrations": "CREATE + tds_applied ALTER (db.py:105-109); UNIQUE(bond_id, month)"
+   },
+   {
+    "table": "financial_goals",
+    "migrations": "CREATE + later column adds (monthly_amount, start_date, total_months, saved_amount)"
+   },
+   {
+    "table": "notifications",
+    "migrations": "CREATE (id, created_at, severity, message, read)"
+   },
+   {
+    "table": "alert_prefs",
+    "migrations": "CREATE (key UNIQUE, value)"
+   },
+   {
+    "table": "bond_master",
+    "migrations": "CREATE + _ensure_bond_master_columns (company, coupon, payout_cycle, ...)"
+   }
+  ],
+  "schema_version_policy": "PRAGMA user_version at startup: every migration batch increments it; mismatch beyond known versions fails loud (no silent drift). Formal inventory lives here (3.5).",
+  "open_items": [
+   {
+    "id": "LC-P1",
+    "item": "INT-P2 flip: layer-guard blocking + per-method coverage gate + root src/ activation (import-linter --config/PYTHONPATH verified at flip)",
+    "severity": "MAJOR",
+    "owner": "PM + W"
+   },
+   {
+    "id": "LC-P2",
+    "item": "INT-P3: route legacy startup get_conn paths through Service (JSON wave)",
+    "severity": "MINOR",
+    "owner": "W"
+   },
+   {
+    "id": "LC-P3",
+    "item": "Developer approval of this Level-2 contract (approval_record)",
+    "severity": "MAJOR",
+    "owner": "Developer"
+   }
+  ]
+ },
+ "approval_record": {
+  "standard": "Same convention as Level-1 records",
+  "approver": "Developer (pending)",
+  "approval_date": null,
+  "version_at_approval": null,
+  "rule": "Signed Level-2 contract binds all new internal code; changes bump version + re-approve."
+ },
+ "status_of_enforcement": {
+  "human_loop": "active — JSON API wave code reviews check these rules + exception map",
+  "ci_enforcement": "import-linter layer-guard (continue-on-error until LC-P1/INT-P2) + pytest-cov coverage-report job (report-only until per-method gate)",
+  "first_review": "AGY-L2-LAYER-CHECK R1 GAPS -> layer_contract + CI fixes -> R2 COVERS at 13bb268c (nits fixed)"
+ }
+}

@@ -1,0 +1,365 @@
+{
+  "id": "PATH-B-RECEIPT",
+  "kind": "path_b_inputs_receipt",
+  "title": "Path B — With requirements: complete inputs checklist (one page)",
+  "version": "1.1.0",
+  "date": "2026-12-06",
+  "project": "dk-bond-tracker",
+  "path": "B",
+  "path_name": "Path B — With requirements (staged / requirements-first)",
+  "path_a_fallback_rule": {
+    "trigger": "If approved requirements baseline is withdrawn or proves too thin",
+    "action": "Record fallback to Path A with reason+date; complete Path A Input Gate before design continues",
+    "status": "NOT-TRIGGERED",
+    "source": "IEEE 828 change control · Disciplined Agile"
+  },
+  "level1_path_entry": {
+    "1.1_one_path_chosen": {
+      "status": "PASS",
+      "choice": "Path B",
+      "reason": "Requirements phase approved (global PRD + RTM + Domain Model + NFR); canonical sequence; primary_path=legacy_baseline is the DB upgrade track under Path B",
+      "evidence": "input_pack.json dual_path_gate; select.json preselect"
+    },
+    "1.2_path_b_trigger": {
+      "status": "PASS",
+      "triggers": [
+        "Requirements phase already ran (global PRD 250 reqs)",
+        "Canonical sequence wants full Domain Model before tables"
+      ]
+    },
+    "1.3_path_b_content_known": {
+      "status": "PASS",
+      "note": "This document holds receipt 2.1–2.24 + quality 3.1–3.5 + shared 4–11 + gate 12"
+    },
+    "1.4_path_switch_rule": {
+      "status": "PASS",
+      "see": "path_a_fallback_rule above"
+    }
+  },
+  "level2_requirements_receipt": {
+    "2.1_domain_model_approved": {
+      "status": "PASS-CONDITIONAL",
+      "evidence": "docs/domain_model/dk_bond_tracker_domain_model_v1.json",
+      "condition": "design complete stakeholder recheck pending (Q2); content used as approved-for-design-input since 2026-11"
+    },
+    "2.2_feature_data_needs": {
+      "status": "PASS",
+      "evidence": "global_prd prd_items + feature inventory + input_pack IN-01"
+    },
+    "2.3_nfr_targets": {
+      "status": "PASS",
+      "evidence": "nfr_v1 approved-NFR-P4 2026-12-05"
+    },
+    "2.4_security_flags": {
+      "status": "PASS",
+      "evidence": "input_pack security_posture: PII none, GDPR Art.25; security_plan approved 2026-12-06"
+    },
+    "2.5_traceability_baseline": {
+      "status": "PASS",
+      "evidence": "global_rtm 250 rows covered 0 uncovered"
+    },
+    "2.6_parallel_rule": {
+      "status": "PASS",
+      "rule": "Next increment requirements prepared while current design proceeds; hand-off at stage gates (Q11 single-track + design stages)"
+    },
+    "2.7_glossary": {
+      "status": "PASS",
+      "evidence": "docs/planning/glossary.csv + domain ubiquitous_language",
+      "note": "glossary rows status=draft — content accepted as design input; formal baseline pin at design complete"
+    },
+    "2.8_user_roles": {
+      "status": "PASS",
+      "evidence": "single local user; security_plan roles; Domain Model"
+    },
+    "2.9_stakeholder_conflicts": {
+      "status": "PASS",
+      "evidence": "Q-DELETE/Q-MONEY/IF-P1/NFR-P4 closed 2026-12-05; ERD stakeholder recheck deferred Q2"
+    },
+    "2.10_requirements_baseline_pinned": {
+      "status": "PASS",
+      "baseline": {
+        "prd": "global_prd vv1.1 250 reqs",
+        "rtm": "global_rtm 250 rows",
+        "date": "2026-12-06"
+      },
+      "note": "PRD/RTM status draft in file — pinned here as design-input baseline for Path B receipt; formal status bump at design complete"
+    },
+    "2.11_pending_backlog": {
+      "status": "PASS",
+      "evidence": "sign_off pending_developer (step8, LOCK, stakeholder); phase_legend MVP/v1.1/split"
+    },
+    "2.12_quality_screen": {
+      "status": "PASS",
+      "screen": "ISO 29148: unambiguous/singular/feasible/verifiable/AC present — RTM 250/250 AC bound; failures were returned via audit fix rounds not absorbed"
+    },
+    "2.13_change_control": {
+      "status": "PASS",
+      "evidence": "PRD changelog; IEEE 828; migrations expand-contract"
+    },
+    "2.14_approval_evidence": {
+      "status": "PASS",
+      "evidence": "sign_off.developer 2026-12-05; security/test 2026-12-06"
+    },
+    "2.15_input_artifact_register": {
+      "status": "PASS",
+      "register": "input_pack.inputs IN-01..IN-16"
+    },
+    "2.16_priority_order": {
+      "status": "PASS",
+      "order": "MoSCoW mapped: Must=MVP RTM rows; Should=v1.1; Could/Won't=dropped/split in PRD phase_legend",
+      "note": "PRD uses MVP/v1.1/split as MoSCoW equivalent for this product"
+    },
+    "2.17_out_of_scope": {
+      "status": "PASS",
+      "out_of_scope": [
+        "Web app (Android only)",
+        "CSV export/share/print (SEC-P8)",
+        "Factory reset",
+        "Multi-user cloud tenancy",
+        "SQLCipher v1 (OS FBE chosen)",
+        "OLAP/streaming"
+      ]
+    },
+    "2.18_assumptions_dependencies": {
+      "status": "PASS",
+      "assumptions": [
+        "Single local user",
+        "SQLite file DB",
+        "Loopback HTTP API",
+        "Google Drive optional backup"
+      ],
+      "dependencies": [
+        "NSDL/CDSL feeds (bond_master)",
+        "Google Drive OAuth",
+        "Android Keystore"
+      ]
+    },
+    "2.19_workload_class": {
+      "status": "PASS",
+      "class": "OLTP",
+      "source": "input_pack.workload"
+    },
+    "2.20_attribute_domains": {
+      "status": "PASS",
+      "evidence": "logical_schema 93 cols abstract+physical types"
+    },
+    "2.21_cardinality": {
+      "status": "PASS",
+      "evidence": "conceptual_erd R-01..R-04 both-end cardinality"
+    },
+    "2.22_stakeholder_map": {
+      "status": "PASS",
+      "map": {
+        "business": "Developer",
+        "engineering": "PM + AGY/OpenCode auditors",
+        "analytics": "N/A — personal app no analytics team",
+        "compliance": "Developer (GDPR local-first, no PHI/PCI)"
+      }
+    },
+    "2.23_output_risk_accepted": {
+      "status": "PASS",
+      "output": "Full ERD + migrations + traceability",
+      "risk": "Up-front detail churn — accepted; detail at current increment only",
+      "accepted_by": "Developer (user rulings 2026-12-06)",
+      "accepted_at": "2026-12-06"
+    },
+    "2.24_path_fit": {
+      "status": "PASS",
+      "fit": "Requirements approved + canonical sequence (Path B column of comparison table)"
+    }
+  },
+  "level2b_receipt_quality": {
+    "3.1_set_characteristics": {
+      "status": "PASS",
+      "note": "Complete/consistent/feasible/comprehensible/validatable — audits found defects and returned them (not absorbed)"
+    },
+    "3.2_crud_matrix": {
+      "status": "PASS",
+      "matrix": "access_patterns 57 ops (read/write) + domain_events PaymentRecorded/Edited + Goal lifecycle = CRUD coverage by AP"
+    },
+    "3.3_interface_data": {
+      "status": "PASS",
+      "evidence": "openapi 43 ops; IF-EXT feeds fields in domain_model BondMaster"
+    },
+    "3.4_legal_retention": {
+      "status": "PASS",
+      "retention": "legal_minimums=NONE (input_pack); GROWTH-001 operational retention; GDPR Art.5(1)(e) posture local-first"
+    },
+    "3.5_open_questions_log": {
+      "status": "PASS",
+      "open": [
+        "step8 GO",
+        "schema LOCKED",
+        "stakeholder ERD recheck"
+      ],
+      "closed": [
+        "Q-DELETE",
+        "Q-DELETE-LEDGER",
+        "Q-MONEY",
+        "NFR-P4",
+        "IF-P1",
+        "SEC-P* decisions"
+      ]
+    }
+  },
+  "shared_inputs_4_11": {
+    "4_mandatory_minimum": {
+      "4.1": "PASS",
+      "4.2": "PASS",
+      "4.3": "PASS",
+      "4.4": "PASS",
+      "4.5": "PASS",
+      "4.6": "PASS — owners on all lines (PRESEL fix)"
+    },
+    "5_data_content": {
+      "5.1": "PASS",
+      "5.2": "PASS",
+      "5.3": "PASS",
+      "5.4": "PASS-PROVENANCE",
+      "5.5": "PASS — archive/watchlist delete closed"
+    },
+    "6_workload": {
+      "6.1": "PASS AP-Q01..Q10",
+      "6.2": "PASS",
+      "6.3": "PASS",
+      "6.4": "PASS WAL",
+      "6.5": "PASS Idempotency-Key",
+      "6.6": "PASS source+fetched_at"
+    },
+    "7_volume": {
+      "7.1": "PASS",
+      "7.2": "PASS GROWTH-001",
+      "7.3": "PASS SQLite no-partition note",
+      "7.4": "PASS NFR-REL + measured RTO"
+    },
+    "8_governance": {
+      "8.1": "PASS none PHI/PCI GDPR Art25",
+      "8.2": "PASS no tenant PII none",
+      "8.3": "PASS accepted gap row-level audit",
+      "8.4": "PASS UTC"
+    },
+    "9_technical": {
+      "9.1": "PASS SQLite",
+      "9.2": "PASS 14 vendors + legacy",
+      "9.3": "PASS latency+freshness; cost N/A local app (FinOps N/A)"
+    },
+    "10_privacy": {
+      "10.1": "PASS — purpose: personal finance tracking; lawful basis: legitimate interest / contractual for local-first user-owned data; no third-party processing",
+      "10.2": "PASS — residency on device + optional user Drive; no app-server cross-border transfer",
+      "10.3": "PASS — classification per security_plan.data_classification (canonical 2026-12-06)",
+      "10.4": "PASS — DPIA: NOT REQUIRED (no special-category data, no systematic monitoring/profiling at scale; single-user local). Decider: Developer",
+      "10.5": "PASS — rights: access/export via app export disabled (SEC-P8); erasure = uninstall/wipe local DB + Drive file delete by user; portability limited by no-export ruling",
+      "10.6": "PASS — disposal: delete DB file / app uninstall; GROWTH-001 purge for aged rows; cryptographic erase N/A (OS FBE keys destroyed on wipe)",
+      "breach": "PASS — security_plan.breach_response (72h N/A local-first documented)",
+      "ropa": "PASS — security_plan.ropa"
+    },
+    "11_quality_metadata_risk": {
+      "11.1": "PASS access_patterns matrix",
+      "11.2": "PASS — accuracy: ISIN checksum 12 upper; money integer; completeness: NOT NULL core fields; consistency: CHECKs; currentness: bond_master.fetched_at",
+      "11.3": "PASS — system of record: app DB is SoR for user positions; bond_master = reference cache; codes ISO 6166/4217/8601",
+      "11.4": "PASS logical_schema data_dictionary 93 rows",
+      "11.5": "PASS UTF-8/Unicode + UTC",
+      "11.6": "PASS offline-first Android",
+      "11.7": "PASS local app SLO = NFR screen-open + 0-crash soak (not 99.9% server)",
+      "11.8": "PASS risks: data loss (backup), leak (local+Keystore), wrong data (CHECKs), growth (GROWTH-001)",
+      "11.9": "PASS IN-01..IN-16",
+      "11.10": "PASS — coverage tracker below",
+      "11.11": "PASS pending list visible",
+      "11.12": "PASS inputs merged into one pack (16 artifacts)",
+      "11.13": "PASS coverage % below",
+      "11.14": "PASS field register = logical dictionary + design_traceability",
+      "11.15": "PASS every field has home or derived note"
+    }
+  },
+  "coverage_tracker": {
+    "date": "2026-12-06",
+    "items": [
+      {
+        "input": "IN-01..16 PRD/RTM/DM/NFR/Security",
+        "entity": "all",
+        "diagram": "CDM+LDM+PDM",
+        "status": "done",
+        "owner": "PM",
+        "date": "2026-12-06"
+      },
+      {
+        "input": "access_patterns 57",
+        "entity": "queries",
+        "diagram": "PDM indexes",
+        "status": "done",
+        "owner": "PM",
+        "date": "2026-12-06"
+      },
+      {
+        "input": "Path B receipt this doc",
+        "entity": "inputs",
+        "diagram": "n/a",
+        "status": "done",
+        "owner": "PM",
+        "date": "2026-12-06"
+      },
+      {
+        "input": "stakeholder ERD recheck",
+        "entity": "CDM",
+        "diagram": "CDM",
+        "status": "pending",
+        "owner": "Developer",
+        "date": "when design complete"
+      },
+      {
+        "input": "schema LOCKED",
+        "entity": "PDM",
+        "diagram": "PDM",
+        "status": "pending",
+        "owner": "Developer",
+        "date": "when design complete"
+      },
+      {
+        "input": "step8 apply",
+        "entity": "all",
+        "diagram": "n/a",
+        "status": "pending",
+        "owner": "Developer",
+        "date": "after GO"
+      }
+    ],
+    "coverage_percent_excluding_pending_owner": "100% of design-stage inputs",
+    "n_a": [
+      "Postgres/CIS/AWS tenancy tools",
+      "DPIA",
+      "OLAP"
+    ]
+  },
+  "level4_gate": {
+    "12.1_output_line": "Database inputs — path: B, entities: 8, top queries: 10, scale: 500/10k/1k/5k, compliance: none PHI/PCI, GDPR local-first — recorded and sourced.",
+    "12.2_path_b_groups_ticked": "YES — this document 1.1–12.10",
+    "12.3_every_line_sourced": "YES",
+    "12.4_owner_signoff": {
+      "signed_by": "Developer (user rulings 2026-12-06)",
+      "signed_at": "2026-12-06T04:00:42Z",
+      "via": "Q1/Q2/Q3 decisions + dual-auditor Path B fix"
+    },
+    "12.5_model_file_location": "docs/database_design/conceptual_drawdb_export.json + drawdb/mcp_export_live.json + logical_schema.json",
+    "12.6_shared_inputs_completed": "YES groups 4–11",
+    "12.7_input_review": "held via AGY PATHB-INPUTS + OpenCode PATHB-INPUTS-OC dual audit 2026-12-06; findings fixed in this receipt",
+    "12.8_inputs_baselined": "version 1.0.0 this file; later changes = new version",
+    "12.9_groups_1_11_ticked": "YES",
+    "12.10_gate": "GREEN — Path B inputs complete → Select/Conceptual consume; design loop continues; schema remains UNLOCKED per Q3"
+  },
+  "findings_closed": [
+    "F-PATHB-01..11 from dual audit 2026-12-06"
+  ],
+  "still_open": [
+    "stakeholder ERD recheck (Q2 defer)",
+    "schema LOCKED (Q3)",
+    "step8 GO"
+  ],
+  "owner": "PM",
+  "changelog": [
+    {
+      "date": "2026-12-06",
+      "version": "1.1.0",
+      "note": "GOVSEC: privacy section aligned to security_plan"
+    }
+  ]
+}

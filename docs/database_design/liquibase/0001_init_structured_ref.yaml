@@ -1,0 +1,173 @@
+# Structured createTable reference (review aid). Primary apply path = 0001_init.yaml sqlFile.
+databaseChangeLog:
+  - changeSet:
+      id: 0001_table_financial_goals
+      author: pm
+      changes:
+        - createTable:
+            tableName: financial_goals
+            columns:
+            - column: { name: id, type: INTEGER, constraints: { primaryKey: true, nullable: false }, autoIncrement: true }
+            - column: { name: name, type: TEXT, constraints: { nullable: false } }
+            - column: { name: monthly_amount_minor, type: INTEGER, constraints: { nullable: false }, comments: "monthly_amount_minor >= 0" }
+            - column: { name: start_date, type: TEXT, constraints: { nullable: false } }
+            - column: { name: end_date, type: TEXT, constraints: { nullable: false } }
+            - column: { name: total_months, type: INTEGER, constraints: { nullable: false }, comments: "total_months > 0" }
+            - column: { name: target_amount_minor, type: INTEGER, constraints: { nullable: false }, comments: "target_amount_minor >= 0" }
+            - column: { name: saved_amount_minor, type: INTEGER, defaultValueNumeric: 0, comments: "saved_amount_minor >= 0" }
+            - column: { name: note, type: TEXT }
+            - column: { name: status, type: TEXT, constraints: { nullable: false }, defaultValue: active, comments: "status IN ('active','achieved','archived')" }
+  - changeSet:
+      id: 0002_table_bonds
+      author: pm
+      changes:
+        - createTable:
+            tableName: bonds
+            columns:
+            - column: { name: id, type: INTEGER, constraints: { primaryKey: true, nullable: false }, autoIncrement: true }
+            - column: { name: isin, type: TEXT, constraints: { nullable: false }, comments: "length(isin)=12 AND isin = upper(isin); partial UNIQUE via idx_bonds_isin_holding / idx_bonds_isin_broker_watch (F-02)" }
+            - column: { name: company, type: TEXT, constraints: { nullable: false } }
+            - column: { name: name, type: TEXT, constraints: { nullable: false } }
+            - column: { name: watch_state, type: TEXT, constraints: { nullable: false }, defaultValue: holding, comments: "watch_state IN ('holding','watching')" }
+            - column: { name: status, type: TEXT, constraints: { nullable: false }, defaultValue: On-going, comments: "status IS NULL OR status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')" }
+            - column: { name: credit_day, type: INTEGER, constraints: { nullable: false }, comments: credit_day BETWEEN 1 AND 31 }
+            - column: { name: listing_status, type: TEXT, constraints: { nullable: false }, defaultValue: unknown, comments: "listing_status IN ('listed','unlisted','unknown')" }
+            - column: { name: amount_minor, type: INTEGER, constraints: { nullable: false }, comments: "amount_minor >= 0" }
+            - column: { name: goal_id, type: INTEGER }
+            - column: { name: created_at, type: TEXT, constraints: { nullable: false } }
+            - column: { name: start_date, type: TEXT }
+            - column: { name: end_date, type: TEXT }
+            - column: { name: tenure_months, type: INTEGER, comments: "tenure_months IS NULL OR tenure_months > 0" }
+            - column: { name: maturity_minor, type: INTEGER, comments: "maturity_minor >= 0" }
+            - column: { name: maturity_date, type: TEXT }
+            - column: { name: face_value_minor, type: INTEGER, comments: "face_value_minor >= 0" }
+            - column: { name: rating, type: TEXT }
+            - column: { name: agency, type: TEXT }
+            - column: { name: coupon_percent, type: REAL, comments: "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)" }
+            - column: { name: expected_yield_percent, type: REAL, comments: "expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)" }
+            - column: { name: payout_cycle, type: TEXT, comments: "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')" }
+            - column: { name: issuer_type, type: TEXT, comments: "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')" }
+            - column: { name: secured, type: INTEGER, comments: "secured IS NULL OR secured IN (0,1)" }
+            - column: { name: broker, type: TEXT }
+            - column: { name: broker_ref, type: TEXT }
+            - column: { name: qty, type: REAL, comments: "qty IS NULL OR qty > 0" }
+            - column: { name: interest_payout_minor, type: INTEGER, comments: "interest_payout_minor IS NULL OR interest_payout_minor >= 0" }
+            - column: { name: purchase_date, type: TEXT }
+            - column: { name: source_note, type: TEXT }
+        - addForeignKeyConstraint:
+            baseTableName: bonds
+            baseColumnNames: goal_id
+            referencedTableName: financial_goals
+            referencedColumnNames: id
+            constraintName: fk_bonds_goal_id
+            onDelete: RESTRICT
+  - changeSet:
+      id: 0003_table_payment_ledger
+      author: pm
+      changes:
+        - createTable:
+            tableName: payment_ledger
+            columns:
+            - column: { name: id, type: INTEGER, constraints: { primaryKey: true, nullable: false }, autoIncrement: true }
+            - column: { name: bond_id, type: INTEGER, constraints: { nullable: false } }
+            - column: { name: month, type: TEXT, constraints: { nullable: false }, comments: "month LIKE '____-__' AND substr(month,5,1)='-' AND length(month)=7 AND CAST(substr(month,6,2) AS INTEGER) BETWEEN 1 AND 12 AND CAST(substr(month,1,4) AS INTEGER) BETWEEN 2000 AND 2" }
+            - column: { name: amount_minor, type: INTEGER, constraints: { nullable: false }, comments: "amount_minor >= 0" }
+            - column: { name: paid, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 0, comments: "paid IN (0,1)" }
+            - column: { name: tds_applied, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 1, comments: "tds_applied IN (0,1)" }
+            - column: { name: payment_type, type: TEXT, comments: "PF-E4 six options enum" }
+            - column: { name: interest_minor, type: INTEGER, comments: "interest_minor IS NULL OR interest_minor >= 0 | PF-E3/E5" }
+            - column: { name: principal_minor, type: INTEGER, comments: "principal_minor IS NULL OR principal_minor >= 0 | PF-E3" }
+            - column: { name: tds_minor, type: INTEGER, comments: "tds_minor IS NULL OR tds_minor >= 0 | PF-E5" }
+            - column: { name: credit_date, type: TEXT, comments: "PF-E6 YYYY-MM-DD" }
+            - column: { name: remarks_chip, type: TEXT, comments: "PF-E7 chip enum" }
+            - column: { name: note, type: TEXT }
+            - column: { name: exit_remark, type: TEXT, comments: "PF-E9 required when early_exit" }
+        - addUniqueConstraint:
+            tableName: payment_ledger
+            columnNames: "bond_id, month"
+            constraintName: uq_payment_ledger_bond_id_month
+        - addForeignKeyConstraint:
+            baseTableName: payment_ledger
+            baseColumnNames: bond_id
+            referencedTableName: bonds
+            referencedColumnNames: id
+            constraintName: fk_payment_ledger_bond_id
+            onDelete: CASCADE
+  - changeSet:
+      id: 0004_table_bond_master
+      author: pm
+      changes:
+        - createTable:
+            tableName: bond_master
+            columns:
+            - column: { name: isin, type: TEXT, constraints: { primaryKey: true, nullable: false } }
+            - column: { name: company, type: TEXT }
+            - column: { name: coupon_percent, type: REAL, comments: "coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)" }
+            - column: { name: payout_cycle, type: TEXT, comments: "payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')" }
+            - column: { name: face_value_minor, type: INTEGER, comments: "face_value_minor >= 0" }
+            - column: { name: rating, type: TEXT }
+            - column: { name: rating_agency, type: TEXT }
+            - column: { name: issuer_type, type: TEXT, comments: "issuer_type IS NULL OR issuer_type IN ('corporate_bond','ncd','sdi','government','fd')" }
+            - column: { name: secured, type: INTEGER, comments: "secured IS NULL OR secured IN (0,1)" }
+            - column: { name: listing_status, type: TEXT, comments: "listing_status IS NULL OR listing_status IN ('listed','unlisted','unknown')" }
+            - column: { name: maturity_date, type: TEXT }
+            - column: { name: source, type: TEXT, constraints: { nullable: false } }
+            - column: { name: fetched_at, type: TEXT, constraints: { nullable: false } }
+  - changeSet:
+      id: 0005_table_notifications
+      author: pm
+      changes:
+        - createTable:
+            tableName: notifications
+            columns:
+            - column: { name: id, type: INTEGER, constraints: { primaryKey: true, nullable: false }, autoIncrement: true }
+            - column: { name: created_at, type: TEXT, constraints: { nullable: false } }
+            - column: { name: severity, type: TEXT, constraints: { nullable: false }, comments: "severity IN ('Danger','Mismatch','Reminder')" }
+            - column: { name: message, type: TEXT, constraints: { nullable: false } }
+            - column: { name: read, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 0, comments: "read IN (0,1)" }
+  - changeSet:
+      id: 0006_table_alert_prefs
+      author: pm
+      changes:
+        - createTable:
+            tableName: alert_prefs
+            columns:
+            - column: { name: id, type: INTEGER, constraints: { primaryKey: true, nullable: false }, autoIncrement: true }
+            - column: { name: key, type: TEXT, constraints: { nullable: false }, constraints: { unique: true } }
+            - column: { name: value, type: TEXT, constraints: { nullable: false } }
+  - changeSet:
+      id: 0007_table_feedback_outbox
+      author: pm
+      changes:
+        - createTable:
+            tableName: feedback_outbox
+            columns:
+            - column: { name: id, type: INTEGER, constraints: { primaryKey: true, nullable: false }, autoIncrement: true }
+            - column: { name: payload, type: TEXT, constraints: { nullable: false } }
+            - column: { name: status, type: TEXT, constraints: { nullable: false }, defaultValue: pending, comments: "status IN ('pending','sent','failed')" }
+            - column: { name: created_at, type: TEXT, constraints: { nullable: false } }
+            - column: { name: attempts, type: INTEGER, constraints: { nullable: false }, defaultValueNumeric: 0, comments: "attempts >= 0" }
+            - column: { name: last_error, type: TEXT }
+  - changeSet:
+      id: 0008_table_app_meta
+      author: pm
+      changes:
+        - createTable:
+            tableName: app_meta
+            columns:
+            - column: { name: key, type: TEXT, constraints: { primaryKey: true, nullable: false } }
+            - column: { name: value, type: TEXT, constraints: { nullable: false } }
+            - column: { name: updated_at, type: TEXT, constraints: { nullable: false } }
+  - changeSet:
+      id: 0003_partial_unique_isin
+      author: pm
+      comment: "F-02 multi-broker partial unique indexes (ERD8 F-ERD8-08)"
+      changes:
+        - sql:
+            sql: |
+              CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_holding ON bonds (isin) WHERE watch_state = 'holding';
+              CREATE UNIQUE INDEX IF NOT EXISTS idx_bonds_isin_broker_watch ON bonds (isin, COALESCE(broker, '')) WHERE watch_state = 'watching';
+
+# F-MIG-05 sync note (2026-12-05): apply path is migrations/0001_init.sql (FROZEN), not this review aid.
+# Timestamps (created_at/updated_at) and NOT NULL PKs live in the frozen SQL file; this structured_ref is review-only.
+# Column truth: 0001_init.sql + schema.sql (93 columns / 11 indexes at HEAD).

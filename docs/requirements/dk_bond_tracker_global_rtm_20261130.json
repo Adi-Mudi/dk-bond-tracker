@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "v1.0",
+ "version": "v1.1",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 248,
+  "rows": 250,
   "areas": 10,
-  "requirements": 248,
-  "test_cases": 248,
-  "bindings": 248,
-  "covered_requirements": 248,
+  "requirements": 250,
+  "test_cases": 250,
+  "bindings": 250,
+  "covered_requirements": 250,
   "uncovered_requirements": 0,
-  "covered": 248,
+  "covered": 250,
   "uncovered": 0
  },
  "rows": [
@@ -2498,6 +2498,26 @@
    "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted"
+  },
+  {
+   "requirement_id": "WL-X7",
+   "area": "Watchlist",
+   "requirement_text": "Watchlist auto-delete SHALL remove only bonds with watch_state='watching' whose created_at is older than watchlistAutoDeleteDays (default 3) days; holding bonds are never auto-deleted; matching payment_ledger rows are deleted with the bond; the age basis is created_at (not last_seen).",
+   "test_case_id": "TC-WL-X7",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "ST-X5",
+   "area": "Settings",
+   "requirement_text": "Settings SHALL expose a Watchlist auto-delete row (default 3 days) writing prefs.watchlistAutoDeleteDays (0–90 integer; 0 disables); the row SHALL state that only watching-only entries are removed and holdings are never touched.",
+   "test_case_id": "TC-ST-X5",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
   }
  ],
  "changelog": [
@@ -2512,6 +2532,10 @@
   {
    "date": "2026-12-02",
    "note": "AF-X1 board accent integrity traced to TC-AF-X1; 248 rows, 0 uncovered"
+  },
+  {
+   "date": "2026-12-05",
+   "note": "Added WL-X7, ST-X5 (watchlist auto-delete BR-S23) traced to TC-WL-X7 / TC-ST-X5; rows 250, 0 uncovered"
   }
  ]
 }

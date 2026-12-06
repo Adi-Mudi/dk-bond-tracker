@@ -122,14 +122,22 @@ def test_delete_removes_single_goal(client):
     response = http.post("/goals/1/delete")
     assert response.status_code == 302
     with get_conn(db_path) as conn:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(financial_goals)")}
+        assert "status" in cols
         count = conn.execute("SELECT COUNT(*) AS n FROM financial_goals").fetchone()["n"]
-        remaining = {
+        archived = conn.execute(
+            "SELECT COUNT(*) AS n FROM financial_goals WHERE status = 'archived'"
+        ).fetchone()["n"]
+        active = {
             row["target_amount"]
-            for row in conn.execute("SELECT target_amount FROM financial_goals").fetchall()
+            for row in conn.execute(
+                "SELECT target_amount FROM financial_goals WHERE status IS NOT 'archived'"
+            ).fetchall()
         }
-    assert count == 2
-    assert 39588.0 not in remaining
-    assert 10063.0 in remaining and 0.0 in remaining
+    assert count == 3
+    assert archived == 1
+    assert 39588.0 not in active
+    assert 10063.0 in active and 0.0 in active
 
 
 def test_edit_missing_goal_raises_in_layer(db_path=None):

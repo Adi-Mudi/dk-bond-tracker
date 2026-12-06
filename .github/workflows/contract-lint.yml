@@ -1,0 +1,124 @@
+name: contract-lint
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'docs/contracts/**'
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'docs/contracts/**'
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history for oasdiff vs release tags (AGY CV R2)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Parse + ref-check openapi.yaml
+        run: |
+          pip install pyyaml jsonschema
+          python3 - <<'PY'
+          import yaml, json, os, sys
+          spec = yaml.safe_load(open('docs/contracts/openapi.yaml'))
+          assert spec.get('openapi','').startswith('3.1'), 'not OAS 3.1'
+          ops=[i[m]['operationId'] for p,i in spec['paths'].items() for m in i if m in ('get','post','put','patch','delete')]
+          assert len(ops)==len(set(ops)), 'duplicate operationIds'
+          print(f'parse OK: {len(spec["paths"])} paths, {len(ops)} ops')
+          # ref check: every $ref target file exists
+          import os
+          refs=[]
+          def walk(o):
+              if isinstance(o,dict):
+                  for k,v in o.items():
+                      if k=='$ref' and isinstance(v,str): refs.append(v)
+                      walk(v)
+              elif isinstance(o,list):
+                  for x in o: walk(x)
+          walk(spec)
+          base='docs/contracts'
+          for r in refs:
+              if r.startswith('#'): continue
+              path=r.split('#')[0]
+              full=os.path.normpath(os.path.join(base,path))
+              assert os.path.exists(full), f'missing ref target: {r}'
+          print(f'ref check OK: {len(refs)} refs')
+          PY
+      - name: Spectral lint (OAS ruleset)
+        run: npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset docs/contracts/.spectral.yaml
+
+      - name: Validate examples against schemas (CV.4 / F-CV-01)
+        run: |
+          python3 - <<'PY'
+          import yaml, json, os, copy
+          from jsonschema import Draft202012Validator
+          spec = yaml.safe_load(open('docs/contracts/openapi.yaml'))
+          CONTRACTS = os.path.abspath('docs/contracts')
+          cache = {}
+          def load(full):
+              if full not in cache: cache[full] = json.load(open(full))
+              return cache[full]
+          def resolve(ref, cur, root):
+              path, _, frag = ref.partition('#')
+              full = root if path == '' else os.path.normpath(os.path.join(cur, path))
+              node = load(full)
+              if frag:
+                  for pt in frag.strip('/').split('/'):
+                      pt = pt.replace('~1', '/').replace('~0', '~')
+                      node = node[pt]
+              return node, full
+          def inline(schema, cur, root, depth=0, seen=frozenset()):
+              if depth > 14 or not isinstance(schema, dict): return schema
+              if '$ref' in schema:
+                  ref = schema['$ref']
+                  if ref in seen: return {'type': 'object'}
+                  try:
+                      tgt, nr = resolve(ref, cur, root)
+                      return inline(copy.deepcopy(tgt), os.path.dirname(nr), nr, depth+1, seen | {ref})
+                  except Exception:
+                      return schema
+              out = {}
+              for k, v in schema.items():
+                  if k == 'properties':
+                      out[k] = {pk: inline(pv, cur, root, depth+1, seen) for pk, pv in v.items()}
+                  elif k in ('items', 'oneOf', 'anyOf', 'not'):
+                      out[k] = inline(v, cur, root, depth+1, seen) if isinstance(v, dict) else ([inline(x, cur, root, depth+1, seen) for x in v] if isinstance(v, list) else v)
+                  else:
+                      out[k] = v
+              return out
+          ok = fail = 0
+          root_file = os.path.join(CONTRACTS, 'openapi.yaml')
+          for pt, item in spec['paths'].items():
+              for m in ('get', 'post', 'put', 'patch', 'delete'):
+                  if m not in item: continue
+                  op = item[m]
+                  mts = list((op.get('requestBody') or {}).get('content', {}).values())
+                  for r in op['responses'].values(): mts += list(r.get('content', {}).values())
+                  for mt in mts:
+                      if isinstance(mt, dict) and 'example' in mt and isinstance(mt.get('schema'), dict):
+                          try:
+                              Draft202012Validator(inline(mt['schema'], CONTRACTS, root_file)).validate(mt['example']); ok += 1
+                          except Exception as e:
+                              fail += 1; print(f'FAIL {pt} {m}: {e}')
+          print(f'examples: {ok} ok, {fail} failed')
+          assert fail == 0, 'stale/invalid examples'
+          PY
+
+      - name: Breaking-change diff vs last release (CV.5 / F-CV-02)
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+      - name: Run oasdiff (first-release baseline skips cleanly)
+        run: |
+          go install github.com/oasdiff/oasdiff@latest
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          PREV_SPEC="$(mktemp)"
+          if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):docs/contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
+            oasdiff breaking "$PREV_SPEC" docs/contracts/openapi.yaml && echo "no breaking changes" || { echo "BREAKING CHANGE vs last release — MAJOR bump + 12-month deprecation window required"; exit 1; }
+          else
+            echo "first-release baseline — oasdiff diff skipped"
+          fi
+          rm -f "$PREV_SPEC"

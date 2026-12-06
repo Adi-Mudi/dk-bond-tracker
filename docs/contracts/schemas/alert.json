@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/alert.json",
+ "title": "Alert",
+ "description": "An in-app alert / notification (notifications table). Aligned to DM Alert: single message Text(300), severity enum exact DM values.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "createdAt",
+  "severity",
+  "message",
+  "read"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "description": "Stable opaque identifier (never a raw database rowid)."
+  },
+  "createdAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+  },
+  "severity": {
+   "$ref": "../shared-conventions.json#/$defs/AlertSeverity"
+  },
+  "message": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "Feedback message text (max 2000)."
+  },
+  "read": {
+   "type": "boolean",
+   "description": "Whether the alert has been read."
+  }
+ }
+}

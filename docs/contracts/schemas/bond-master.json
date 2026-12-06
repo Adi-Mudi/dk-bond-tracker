@@ -1,0 +1,121 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/bond-master.json",
+ "title": "BondMaster",
+ "description": "Reference facts per ISIN (bond_master table) \u2014 read-only cache fed by depository/rating fetches (IF-EXT-001). External-owned facts, never user-edited.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "isin",
+  "fetchedAt",
+  "source"
+ ],
+ "properties": {
+  "isin": {
+   "$ref": "../shared-conventions.json#/$defs/Isin"
+  },
+  "company": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "Issuing company display name."
+  },
+  "couponPercent": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100,
+   "description": "Annual coupon rate in percent (a rate, not Money)."
+  },
+  "payoutCycle": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Payout frequency: monthly | quarterly | annual."
+  },
+  "faceValue": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Face/par value as Money."
+  },
+  "rating": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 10,
+   "description": "Credit rating text (e.g. AAA)."
+  },
+  "ratingAgency": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Rating agency for cached facts (RatingAgency enum, nullable)."
+  },
+  "issuerType": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/IssuerType"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Instrument type: corporate_bond | ncd | sdi | government | fd."
+  },
+  "secured": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "Whether the instrument is secured."
+  },
+  "listingStatus": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Exchange listing state: listed | unlisted | unknown."
+  },
+  "maturityDate": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Maturity date as stored (date string).",
+   "maxLength": 10
+  },
+  "source": {
+   "type": "string",
+   "maxLength": 60,
+   "description": "Which provider supplied the facts (nsdl|bse|crisil|...). REQUIRED to match schema.sql NOT NULL."
+  },
+  "fetchedAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+  }
+ }
+}

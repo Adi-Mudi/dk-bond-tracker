@@ -1,0 +1,114 @@
+{
+  "id": "DBD-SIGN-OFF",
+  "kind": "database_design",
+  "title": "Database Design — Sign-off Record",
+  "version": "1.2.0",
+  "status": "design-baseline-signed-verification-partial",
+  "date": "2026-12-04",
+  "project": "dk-bond-tracker",
+  "prepared_by": "PM (kimi-code) batch-by-batch with AGY audits",
+  "agy_verdicts": [
+    "DBD-B1 COVERS (0 REAL, 4 MINOR accepted)",
+    "DBD-B2 GAPS (F-B2-01) -> fixed -> DBD-B2V COVERS",
+    "DBD-B3 COVERS (0 REAL, 3 MINOR accepted)",
+    "DBD-B4 GAPS (F-B4-01) -> fixed -> DBD-B4V COVERS",
+    "DBD-B5 COVERS (0 REAL, 2 MINOR accepted) — final",
+    "DBD-012 COVERS (0 REAL, 3 MINOR fixed) — design steps 0-2 pack"
+  ],
+  "provisional_pending_developer": [],
+  "approval_record": {
+    "developer": "Developer (user rulings 2026-12-05)",
+    "signed_at": "2026-12-05T14:24:34Z",
+    "statement": "Approve docs/database_design as the database design baseline for the JSON API implementation wave.",
+    "decisions_recorded": {
+      "Q-DELETE": "archive only goals; delete only watchlist watching",
+      "Q-DELETE-LEDGER": "cascade with bond",
+      "Q-MONEY": "INTEGER minor units, UI 00.00",
+      "NFR-P4": "SIGNED as drafted 2026-12-05",
+      "IF-P1": "HTTP loopback (AGENTS.md + signed api_style_selection)",
+      "stage": "database design focus"
+    },
+    "security_plan_approved": "2026-12-06",
+    "test_plan_approved": "2026-12-06"
+  },
+  "next_gate": "backend/API design next; step 8 liquibase on design-check already tested; prod apply after backend wave as scheduled",
+  "official_sequence": "overview → inputs → select → conceptual (DrawDB) → logical → physical → Liquibase scripts → apply → verify",
+  "design_steps_1_7": "COMPLETE",
+  "step_8_apply": "NOT_STARTED",
+  "step_9_verify_live": "NOT_STARTED",
+  "step_9_verify": "PARTIAL_DESIGN_ONLY",
+  "schlock_std": {
+    "date": "2026-12-05",
+    "verdict_before_fix": "GAPS (F-SCHLOCK-01..06)",
+    "fixes": [
+      "F-01 DBeaver named in select.json + README",
+      "F-02 GROWTH-001 archive triggers in physical_design",
+      "F-03 conceptual_erd.puml + domain erd_v1.puml retired to DrawDB-only stubs",
+      "F-04 Liquibase empty-DB apply PASS (liquibase/empty_db_apply_test.json)",
+      "F-05 path/naming mapping in docs/database_design/README.md",
+      "F-06 remains DEVELOPER sign_off + Q-* open"
+    ],
+    "pending_developer": [],
+    "browse_tool": "DBeaver",
+    "migration_tool": "Liquibase",
+    "diagram_tool": "DrawDB MCP",
+    "developer_signed": true,
+    "signed_at": "2026-12-05T14:24:34Z"
+  },
+  "presel_std": {
+    "date": "2026-12-05",
+    "verdict_before_fix": "GAPS (F-PRESEL-01..06)",
+    "fixes": [
+      "F-02 volume_projection rows_now + rows_in_1_year + legal_minimums=none",
+      "F-03 workload.type=OLTP documented",
+      "F-04 owner on inputs/patterns/rules",
+      "F-05 version bumps 1.1.0/1.2.0 + changelogs",
+      "F-06 security_posture PII/UTC echoed in input_pack",
+      "F-01 dual_path_gate recorded NOT_GREEN_PENDING_DEVELOPER — developer sign still required"
+    ],
+    "pending_developer": [],
+    "developer_signed": true,
+    "signed_at": "2026-12-05T14:24:34Z"
+  },
+  "signed_open_items_20261205": [
+    "Q-DELETE closed",
+    "Q-DELETE-LEDGER closed",
+    "Q-MONEY closed",
+    "NFR-P4 signed",
+    "IF-P1=loopback recorded in AGENTS.md",
+    "DB design baseline sign-off YES"
+  ],
+  "migrations_gate": {
+    "date": "2026-12-05",
+    "policy": "migrations/README.md v1.1.0",
+    "reviewer": "AGY MIG-SOT-STD",
+    "findings": "F-MIG-01..08 addressed: single frozen path, baseline bridge, CI workflow, empty-DB retest PASS, README boundary, ops/governance",
+    "status": "ready-for-verification-gate",
+    "note": "App DB step 8 still developer GO; this is process readiness"
+  },
+  "verification_gate": {
+    "date": "2026-12-05",
+    "standard": "VERIFY-POST-STD",
+    "design_check_evidence": [
+      "validation_report v2.1.0 sqlite_checks",
+      "empty_db_apply_test",
+      "backup_restore_test (500/2k RTO+tamper)",
+      "VERIFICATION.md"
+    ],
+    "live_step8": "NOT_STARTED — developer GO required",
+    "live_step9": "NOT_STARTED — after step 8",
+    "final_go_no_go": "NOT ISSUED — pending step 8/9 + Security Plan + Test Plan approvals",
+    "pending_developer": [
+      "stakeholder recheck when design complete (Q2)",
+      "schema LOCKED when design complete (Q3)",
+      "step 8 GO when ready"
+    ],
+    "security_plan": "APPROVED 2026-12-06",
+    "test_plan": "APPROVED 2026-12-06"
+  },
+  "developer_decisions_20261206": {
+    "Q1_security_test_sign": "ACCEPTED — Security Plan + Test Plan approved with SEC-P phase plan",
+    "Q2_stakeholder_recheck": "DEFERRED until design complete",
+    "Q3_schema_lock": "UNLOCKED — design still in progress"
+  }
+}

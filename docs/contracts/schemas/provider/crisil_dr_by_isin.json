@@ -1,0 +1,94 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/provider/crisil_dr_by_isin.json",
+ "title": "Crisil Dr By Isin",
+ "description": "Provider response shape inferred from saved fixture crisil_dr_by_isin.json (legacy/tests/bond_master/fixtures) — Layer-4 third-party contract. additionalProperties:true because providers drift; fixture is the pinned sample (IF-EXT-001).",
+ "type": "object",
+ "additionalProperties": true,
+ "properties": {
+  "responseHeader": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "status": {
+     "type": "integer"
+    },
+    "QTime": {
+     "type": "integer"
+    },
+    "params": {
+     "type": "object",
+     "additionalProperties": true,
+     "properties": {
+      "q": {
+       "type": "string"
+      },
+      "start": {
+       "type": "string"
+      },
+      "sort": {
+       "type": "string"
+      },
+      "rows": {
+       "type": "string"
+      },
+      "wt": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "response": {
+   "type": "object",
+   "additionalProperties": true,
+   "properties": {
+    "numFound": {
+     "type": "integer"
+    },
+    "start": {
+     "type": "integer"
+    },
+    "numFoundExact": {
+     "type": "boolean"
+    },
+    "docs": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+       "companyCode": {
+        "type": "string"
+       },
+       "companyName": {
+        "type": "string"
+       },
+       "instrument": {
+        "type": "string"
+       },
+       "isinNumber": {
+        "type": "string"
+       },
+       "dueDate": {
+        "type": "string"
+       },
+       "rrDate": {
+        "type": "string"
+       },
+       "rating": {
+        "type": "string"
+       },
+       "id": {
+        "type": "string"
+       },
+       "_version_": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

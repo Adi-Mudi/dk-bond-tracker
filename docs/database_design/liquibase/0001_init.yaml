@@ -1,0 +1,58 @@
+# 0001_init — IMMUTABLE changeset (F-MIG-02)
+# sqlFile → migrations/0001_init.sql (frozen snapshot). NEVER edit after apply.
+# schema.sql is design SSOT for authoring; copy deltas into 0002_*.sql for new changes.
+# F-MIG2-02: busy_timeout + release tag are NEW changeset ids (existing checksums untouched).
+databaseChangeLog:
+  - changeSet:
+      id: "0001_init_sqlfile"
+      author: "pm"
+      comment: "Frozen v1 schema from migrations/0001_init.sql (immutable; F-MIG-01/02)"
+      changes:
+        - sqlFile:
+            path: ../migrations/0001_init.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: |
+              DROP TABLE IF EXISTS payment_ledger;
+              DROP TABLE IF EXISTS bonds;
+              DROP TABLE IF EXISTS financial_goals;
+              DROP TABLE IF EXISTS bond_master;
+              DROP TABLE IF EXISTS notifications;
+              DROP TABLE IF EXISTS alert_prefs;
+              DROP TABLE IF EXISTS feedback_outbox;
+              DROP TABLE IF EXISTS app_meta;
+  - changeSet:
+      id: "0001_set_user_version"
+      author: "pm"
+      comment: "PRAGMA user_version = 1"
+      changes:
+        - sql:
+            sql: "PRAGMA user_version = 1;"
+      rollback:
+        - sql:
+            sql: "PRAGMA user_version = 0;"
+  - changeSet:
+      id: "0001_set_busy_timeout"
+      author: "pm"
+      comment: "F-MIG2-02: PRAGMA busy_timeout = 5000 for migration runtime"
+      context: "design-check,app-db"
+      label: "v1"
+      changes:
+        - sql:
+            sql: "PRAGMA busy_timeout = 5000;"
+      rollback:
+        - sql:
+            sql: "PRAGMA busy_timeout = 0;"
+  - changeSet:
+      id: "0001_tag_init"
+      author: "pm"
+      comment: "F-MIG2-02: release tag after successful init apply"
+      context: "design-check,app-db"
+      label: "v1"
+      changes:
+        - tagDatabase:
+            tag: "v1-init"
+      rollback:
+        - sql:
+            sql: "SELECT 1;"

@@ -1,0 +1,166 @@
+name: db-migrate
+
+on:
+  push:
+    paths:
+      - 'docs/database_design/migrations/**'
+      - 'docs/database_design/liquibase/**'
+      - 'docs/database_design/schema.sql'
+      - '.github/workflows/db-migrate.yml'
+  pull_request:
+    paths:
+      - 'docs/database_design/migrations/**'
+      - 'docs/database_design/liquibase/**'
+      - 'docs/database_design/schema.sql'
+      - '.github/workflows/db-migrate.yml'
+
+jobs:
+  liquibase-validate-scratch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Liquibase install + validate + empty update + dry-run + round-trip
+        working-directory: docs/database_design/liquibase
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/liquibase.zip https://github.com/liquibase/liquibase/releases/download/v4.29.2/liquibase-4.29.2.zip
+          rm -rf /tmp/liquibase
+          unzip -q /tmp/liquibase.zip -d /tmp/liquibase
+          LB=/tmp/liquibase/liquibase
+          if [ ! -f "$LB" ]; then
+            LB=$(find /tmp/liquibase -type f -name liquibase | head -n1)
+          fi
+          test -f "$LB"
+          chmod +x "$LB"
+          "$LB" --version
+          mkdir -p lib
+          if [ ! -f lib/sqlite-jdbc-3.47.1.0.jar ]; then
+            curl -fsSL -o lib/sqlite-jdbc-3.47.1.0.jar \
+              https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
+          fi
+          rm -f /tmp/ci_bonds.db
+          touch /tmp/ci_bonds.db
+          DB_URL="jdbc:sqlite:/tmp/ci_bonds.db"
+          CLS="lib/sqlite-jdbc-3.47.1.0.jar"
+          CHG="db.changelog-master.yaml"
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" validate
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update-sql | tee /tmp/update-sql.out
+          test -s /tmp/update-sql.out
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" rollbackCount 1
+          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update
+          echo "LIQUIBASE_OK"
+
+      - name: Naming lint snake_case
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+          sql = Path('docs/database_design/schema.sql').read_text()
+          bad = []
+          for m in re.finditer(r'CREATE TABLE IF NOT EXISTS (\w+)', sql):
+              if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
+                  bad.append(m.group(1))
+          for m in re.finditer(r'^\s+([a-z_][a-z0-9_]*)\s+(TEXT|INTEGER|REAL)\b', sql, re.M):
+              if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
+                  bad.append(m.group(1))
+          if bad:
+              print('NAMING LINT FAIL', bad); sys.exit(1)
+          print('NAMING LINT PASS')
+          PY
+      - name: Integrity + constraint smoke
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          c = sqlite3.connect('/tmp/ci_bonds.db')
+          c.execute('PRAGMA foreign_keys=ON')
+          assert c.execute('PRAGMA foreign_keys').fetchone()[0] == 1
+          assert c.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+          tables = c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
+          assert tables >= 8, tables
+          try:
+              c.execute("INSERT INTO bond_master (isin,company,source,fetched_at) VALUES (NULL,'x','s','t')")
+              raise SystemExit('NULL PK accepted')
+          except sqlite3.IntegrityError:
+              pass
+          try:
+              c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('ine000a00001','A','A','holding',1,1,'2026-01-01')")
+              raise SystemExit('lowercase isin accepted')
+          except sqlite3.IntegrityError:
+              pass
+          c.execute("INSERT INTO financial_goals (name,monthly_amount_minor,start_date,end_date,total_months,target_amount_minor,created_at) VALUES ('G',1000,'2026-01-01','2026-12-31',12,12000,'2026-01-01')")
+          c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,goal_id) VALUES ('INE000A00001','A','A','holding',1,100,'2026-01-01',(SELECT id FROM financial_goals WHERE name='G'))")
+          c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor) SELECT id,'2026-01',10 FROM bonds WHERE isin='INE000A00001'")
+          try:
+              c.execute("DELETE FROM financial_goals WHERE name='G'")
+              raise SystemExit('RESTRICT failed to block')
+          except sqlite3.IntegrityError:
+              pass
+          c.execute("DELETE FROM bonds WHERE isin='INE000A00001'")
+          assert c.execute('SELECT count(*) FROM payment_ledger').fetchone()[0] == 0, 'CASCADE failed'
+          assert c.execute('PRAGMA foreign_key_check').fetchall() == [], 'FK orphans'
+          idx_n = c.execute("SELECT count(*) FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'").fetchone()[0]
+          assert idx_n == 11, idx_n
+          # F-VER2-03: duplicate UNIQUE rejects
+          c.execute("INSERT INTO financial_goals (name,monthly_amount_minor,start_date,end_date,total_months,target_amount_minor,created_at) VALUES ('U',1000,'2026-01-01','2026-12-31',12,12000,'2026-01-01')")
+          c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,goal_id) VALUES ('INE000A00002','A','A','holding',1,100,'2026-01-01',(SELECT id FROM financial_goals WHERE name='U'))")
+          c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor,paid) SELECT id,'2026-01',10,0 FROM bonds WHERE isin='INE000A00002'")
+          try:
+              c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor,paid) SELECT id,'2026-01',20,0 FROM bonds WHERE isin='INE000A00002'")
+              raise SystemExit('duplicate ledger UNIQUE accepted')
+          except sqlite3.IntegrityError:
+              pass
+          try:
+              c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00002','B','B','holding',1,1,'2026-01-01')")
+              raise SystemExit('duplicate holding isin UNIQUE accepted')
+          except sqlite3.IntegrityError:
+              pass
+          print('CI migrate smoke PASS', tables, 'idx', idx_n, 'unique_rejects OK')
+          PY
+      - name: Secret scan (F-VER2-08 partial)
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+          patterns = [
+              (re.compile(r'AKIA[0-9A-Z]{16}'), 'AWS key'),
+              (re.compile(r'ghp_[A-Za-z0-9]{36}'), 'GitHub PAT'),
+              (re.compile(r'-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'), 'private key'),
+              (re.compile(r'(?i)(password|secret|api[_-]?key)\s*[=:]\s*[\'\"][^\'\"]{8,}[\'\"]'), 'hardcoded secret'),
+          ]
+          roots = [Path('docs/database_design'), Path('.github/workflows'), Path('src')]
+          bad = []
+          for root in roots:
+              if not root.exists():
+                  continue
+              for p in root.rglob('*'):
+                  if not p.is_file() or p.suffix not in {'.py', '.yml', '.yaml', '.json', '.md', '.sql', '.properties', '.env.example'}:
+                      continue
+                  if 'lib/' in str(p) or p.name.endswith('.jar'):
+                      continue
+                  try:
+                      text = p.read_text(errors='ignore')
+                  except Exception:
+                      continue
+                  for rx, label in patterns:
+                      for m in rx.finditer(text):
+                          # allow .env.example placeholders and docs examples
+                          if 'example' in p.name.lower() or 'placeholder' in text[max(0,m.start()-40):m.end()+40].lower():
+                              continue
+                          bad.append(f'{p}:{label}:{m.group(0)[:24]}')
+          if bad:
+              print('SECRET SCAN FAIL')
+              [print(' ', b) for b in bad]
+              sys.exit(1)
+          print('SECRET SCAN PASS')
+          PY
+      - name: Injection + purge + WAL + volume drills (F-VER2)
+        run: |
+          python3 docs/database_design/migrations/injection_tests.py
+          python3 docs/database_design/migrations/growth_001_purge.py
+          python3 docs/database_design/migrations/wal_kill9_drill.py
+          python3 docs/database_design/migrations/tp_db_01_volume_bench.py

@@ -1,0 +1,409 @@
+{
+  "id": "DBD-INPUT-PACK",
+  "kind": "database_design",
+  "title": "Database Design — Step 1 Input Pack",
+  "version": "1.5.0",
+  "status": "ready-for-developer-review",
+  "date": "2026-12-05",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "ISO/IEC/IEEE 29148 requirements baseline before design",
+    "DBLC Step 1 Requirements analysis (DesignGurus / IRS / New Orleans)",
+    "Exasol step 1: scope, workload, access patterns, constraints"
+  ],
+  "inputs": [
+    {
+      "id": "IN-01",
+      "path": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
+      "role": "SRS — 250 requirements + 248 AC + 248 test bindings",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-02",
+      "path": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+      "role": "RTM — 248 rows traceability",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-03",
+      "path": "docs/contracts/openapi.yaml",
+      "role": "API contract — 37 paths / 43 ops (source of access patterns)",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-04",
+      "path": "docs/contracts/schemas/*.json",
+      "role": "12 wire schemas (bond, payment, goal, alert, prefs, dashboard-summary, ...)",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-05",
+      "path": "docs/contracts/shared-conventions.json",
+      "role": "Money (amountMinor integer), DateUtc, Problem ErrorCodes, correlationId",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-06",
+      "path": "docs/contracts/layer_contract.json",
+      "role": "CSR layers, 6-table inventory, PRAGMA user_version policy, UoW",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-07",
+      "path": "docs/domain_model/dk_bond_tracker_domain_model_v1.json",
+      "role": "Domain model — 9 entities, 7 relationships, invariants, open questions Q-*",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-08",
+      "path": "docs/domain_model/dk_bond_tracker_erd_v1.puml",
+      "role": "Legacy master ER (baseline only — rebuilt in conceptual step)",
+      "status": "present-baseline",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-09",
+      "path": "docs/dk_bond_tracker_nfr_v1.json",
+      "role": "NFR — volumes 500 bonds / 10k ledger / 1k alerts / 5k cache; perf + WAL single-writer",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-10",
+      "path": "docs/dk_bond_tracker_security_plan_v1.json",
+      "role": "SEC-01..20 — secrets, scrubbing, timeouts, rate limits",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-11",
+      "path": "docs/dk_bond_tracker_interface_requirements_v1.json",
+      "role": "IF-* boundary inventory (local SQLite IF-SW-002)",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-12",
+      "path": "docs/planning/glossary.csv",
+      "role": "Term glossary for naming",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-13",
+      "path": "legacy/src/db.py",
+      "role": "Legacy 6-table baseline schema (to be replaced, not inherited blindly)",
+      "status": "present-baseline",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-14",
+      "path": "legacy/src/queries/*.py",
+      "role": "29 real query functions — empirical access evidence",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-15",
+      "path": "frontend/confirmed/",
+      "role": "Locked page designs: dashboard, watchlist, portfolio, goals, alerts, search, settings, about",
+      "status": "present",
+      "owner": "PM"
+    },
+    {
+      "id": "IN-16",
+      "path": "docs/contracts/third_party_contract.json",
+      "role": "14 vendors — external data landing in bond_master / cache",
+      "status": "present",
+      "owner": "PM"
+    }
+  ],
+  "counts": {
+    "requirements": 250,
+    "rtm_rows": 250,
+    "openapi_paths": 37,
+    "openapi_ops": 43,
+    "openapi_methods": {
+      "GET": 18,
+      "POST": 21,
+      "DELETE": 1,
+      "PATCH": 3
+    },
+    "openapi_tags": {
+      "dashboard": 1,
+      "watchlist": 9,
+      "portfolio": 8,
+      "goals": 4,
+      "alerts": 5,
+      "search": 1,
+      "settings": 5,
+      "about": 3,
+      "sync": 1,
+      "oauth": 3,
+      "feedback": 2,
+      "system": 1
+    },
+    "wire_schemas": 12,
+    "dm_entities": 9,
+    "dm_relationships": 7,
+    "legacy_tables": 6,
+    "legacy_query_functions": 29,
+    "frontend_pages": 8,
+    "nfr_records": 34,
+    "sec_controls": 20,
+    "if_records": 16,
+    "third_party_vendors": 14
+  },
+  "legacy_baseline_tables": [
+    "bonds",
+    "payment_ledger",
+    "financial_goals",
+    "notifications",
+    "alert_prefs",
+    "bond_master"
+  ],
+  "open_gaps": [],
+  "decision": "Design proceeds from these inputs only. Legacy schema is baseline evidence, not the target. Target schema serves OpenAPI 43 ops + Flutter UI + DM invariants.",
+  "next": "docs/database_design/access_patterns.json",
+  "workload": {
+    "type": "OLTP",
+    "subtype": "local-first single-user mobile OLTP with read-heavy UI aggregations (not OLAP, not streaming)",
+    "rationale": "SQLite single-writer WAL; NFR-CAP; UI reads dominate (31 read patterns vs 26 write)",
+    "source": "PRESEL-STD 1.4 F-PRESEL-03; access_patterns read/write counts",
+    "owner": "PM",
+    "date": "2026-12-05"
+  },
+  "volume_projection": {
+    "basis": "NFR-CAP-001 steady-state ceiling (DRAFT) + GROWTH-001 retention",
+    "rows_now": {
+      "note": "factory empty / developer seed; design-check empty",
+      "bonds": 0,
+      "payment_ledger": 0,
+      "notifications": 0,
+      "bond_master": 0,
+      "financial_goals": 0,
+      "alert_prefs": 0,
+      "feedback_outbox": 0,
+      "app_meta": 0
+    },
+    "rows_in_1_year": {
+      "formula": "bonds<=500; ledger<= bonds * tenure_months capped 10000; alerts<=1000; master<=5000; goals<=200",
+      "bonds_max": 500,
+      "payment_ledger_max": 10000,
+      "notifications_max": 1000,
+      "bond_master_max": 5000,
+      "financial_goals_max": 200,
+      "source": "NFR-CAP-001 DRAFT (G-DB-04) — NFR-P4 signed 2026-12-05"
+    },
+    "retention": "GROWTH-001: ledger 84 months / 50k rows; notifications 90d; outbox sent 30d; master orphan 180d; file>64MB pre-archive review",
+    "legal_minimums": "NONE — local consumer personal-finance tracker; no tax-record statutory retention asserted; user may purge via app rules (Q-DELETE open for goals)",
+    "owner": "PM",
+    "date": "2026-12-05",
+    "source": "PRESEL-STD 1.2 F-PRESEL-02"
+  },
+  "security_posture": {
+    "pii": "none collected (no names/emails/SSN in DB; company names are instrument issuers not user PII)",
+    "phi": "none",
+    "pci": "none",
+    "gdpr": "Art. 25 data-minimisation via local-first storage; no cloud processor for ledger rows",
+    "roles": "single local user; UI -> Service -> repository only; Android Keystore for tokens",
+    "audit_log": "git + contracts changelog; DB row-level mutation audit table NOT implemented (accepted gap F-PRESEL-06)",
+    "timestamps": "UTC via DateTimeUtc/DateUtc contracts; SQLite CURRENT_TIMESTAMP UTC",
+    "owner": "PM",
+    "date": "2026-12-05",
+    "source": "security_plan_v1 + PRESEL 1.5/1.6"
+  },
+  "dual_path_gate": {
+    "status": "GREEN",
+    "paths": [
+      {
+        "path": "greenfield_target",
+        "refs": [
+          "IN-01",
+          "IN-02",
+          "IN-03",
+          "IN-04",
+          "IN-05",
+          "IN-06",
+          "IN-07",
+          "IN-09",
+          "IN-10",
+          "IN-11",
+          "IN-12",
+          "IN-15",
+          "IN-16"
+        ],
+        "owner": "PM (prepared)",
+        "signed_by": "Developer (user rulings 2026-12-05)",
+        "signed_at": "2026-12-05T14:24:34Z",
+        "green": true,
+        "blockers": []
+      },
+      {
+        "path": "legacy_baseline",
+        "refs": [
+          "IN-08",
+          "IN-13",
+          "IN-14"
+        ],
+        "owner": "PM (prepared)",
+        "signed_by": "Developer (user rulings 2026-12-05)",
+        "signed_at": "2026-12-05T14:24:34Z",
+        "green": true,
+        "blockers": []
+      }
+    ],
+    "note": "Developer signed 2026-12-05 after Q-DELETE/Q-MONEY/NFR-P4/IF-P1 closed.",
+    "date": "2026-12-05",
+    "green": true,
+    "signed_by": "Developer (user rulings 2026-12-05)",
+    "signed_at": "2026-12-05T14:24:34Z",
+    "primary_path": "legacy_baseline",
+    "primary_path_rationale": "Product evolves existing installs (expand-contract); greenfield empty-DB is the fresh-install sibling of the same schema",
+    "path_a_role": "fresh-install equivalent (same 0001_init)",
+    "path_b_role": "ACTIVE primary — existing data/bonds.db upgrades",
+    "path_b_definition": "Path B = With requirements (this receipt docs/database_design/path_b_receipt.json)",
+    "legacy_baseline_role": "DB upgrade track executed UNDER Path B (requirements already approved) — not a third path",
+    "path_b_receipt": "docs/database_design/path_b_receipt.json",
+    "path_b_status": "GREEN 2026-12-06"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-05",
+      "version": "1.1.0",
+      "note": "PRESEL fix: volume_projection rows_now/1yr + legal_minimums none; workload OLTP; security_posture PII/UTC; dual_path_gate NOT_GREEN_PENDING_DEVELOPER; owners stamped on new blocks (F-PRESEL-01..03,05,06)"
+    },
+    {
+      "date": "2026-12-05",
+      "version": "1.2.0",
+      "note": "Dual-path GREEN; G-DB-01..05 closed with developer decisions"
+    },
+    {
+      "date": "2026-12-06",
+      "version": "1.3.0",
+      "note": "F-DBD2-03: primary_path=legacy_baseline (Path B); Path A = fresh-install sibling"
+    },
+    {
+      "date": "2026-12-06",
+      "version": "1.4.0",
+      "note": "F-PATHB: path_b_receipt.json GREEN; counts 250; Path B naming; privacy/MoSCoW/out-of-scope/stakeholder/assumptions added; coverage tracker"
+    },
+    {
+      "date": "2026-12-06",
+      "version": "1.5.0",
+      "note": "GOVSEC: classification aligned to security_plan canonical; ROPA/breach pointers"
+    }
+  ],
+  "closed_gaps": [
+    {
+      "id": "G-DB-01",
+      "item": "Q-DELETE (MAJOR): goals archive-only vs hard-delete code path",
+      "impact": "financial_goals delete policy in logical schema",
+      "owner": "developer",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    },
+    {
+      "id": "G-DB-02",
+      "item": "Q-DELETE-LEDGER: Bond→Ledger cascade vs no-action FK",
+      "impact": "ON DELETE CASCADE decision on payment_ledger",
+      "owner": "developer",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    },
+    {
+      "id": "G-DB-03",
+      "item": "Q-MONEY: legacy REAL money vs contract Money amountMinor INTEGER",
+      "impact": "column type in logical/physical schema",
+      "owner": "developer",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    },
+    {
+      "id": "G-DB-04",
+      "item": "NFR-P4 unsigned volume thresholds (500/10k/1k/5k are DRAFT)",
+      "impact": "index sizing + validation seed data",
+      "owner": "developer",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    },
+    {
+      "id": "G-DB-05",
+      "item": "IF-P1 serving mode (loopback HTTP recommended) not yet decided",
+      "impact": "does not change schema shape; affects transport only",
+      "owner": "developer",
+      "status": "CLOSED",
+      "closed_at": "2026-12-05",
+      "closed_by": "Developer (user rulings 2026-12-05)"
+    }
+  ],
+  "out_of_scope": [
+    "Web app (Android only)",
+    "CSV export/share/print (SEC-P8)",
+    "Factory reset",
+    "Multi-user cloud tenancy",
+    "SQLCipher v1 (OS FBE chosen)",
+    "OLAP/streaming"
+  ],
+  "priority_order": {
+    "status": "PASS",
+    "order": "MoSCoW mapped: Must=MVP RTM rows; Should=v1.1; Could/Won't=dropped/split in PRD phase_legend",
+    "note": "PRD uses MVP/v1.1/split as MoSCoW equivalent for this product"
+  },
+  "stakeholder_map": {
+    "business": "Developer",
+    "engineering": "PM + AGY/OpenCode auditors",
+    "analytics": "N/A — personal app no analytics team",
+    "compliance": "Developer (GDPR local-first, no PHI/PCI)"
+  },
+  "assumptions_dependencies": {
+    "status": "PASS",
+    "assumptions": [
+      "Single local user",
+      "SQLite file DB",
+      "Loopback HTTP API",
+      "Google Drive optional backup"
+    ],
+    "dependencies": [
+      "NSDL/CDSL feeds (bond_master)",
+      "Google Drive OAuth",
+      "Android Keystore"
+    ]
+  },
+  "privacy_inputs": {
+    "10.1": "PASS — purpose: personal finance tracking; lawful basis: legitimate interest / contractual for local-first user-owned data; no third-party processing",
+    "10.2": "PASS — residency on device + optional user Drive; no app-server cross-border transfer",
+    "10.3": "PASS — classification: internal (bonds/goals/ledger); public none; restricted none; confidential = OAuth tokens (Keystore not DB)",
+    "10.4": "PASS — DPIA: NOT REQUIRED (no special-category data, no systematic monitoring/profiling at scale; single-user local). Decider: Developer",
+    "10.5": "PASS — rights: access/export via app export disabled (SEC-P8); erasure = uninstall/wipe local DB + Drive file delete by user; portability limited by no-export ruling",
+    "10.6": "PASS — disposal: delete DB file / app uninstall; GROWTH-001 purge for aged rows; cryptographic erase N/A (OS FBE keys destroyed on wipe)",
+    "10.3_classification": {
+      "bonds": "internal",
+      "payment_ledger": "internal",
+      "financial_goals": "internal",
+      "notifications": "internal",
+      "alert_prefs": "internal",
+      "feedback_outbox": "confidential",
+      "bond_master": "public",
+      "app_meta": "internal",
+      "restricted": "OAuth/lock secrets in Android Keystore only (not DB)",
+      "phi": "none",
+      "pci": "none",
+      "pii": "none collected",
+      "canonical_source": "security_plan.data_classification 2026-12-06"
+    },
+    "breach_72h": "N/A local-first no server PII — see security_plan.breach_response",
+    "ropa": "see security_plan.ropa"
+  }
+}

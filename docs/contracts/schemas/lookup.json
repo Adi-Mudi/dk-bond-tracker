@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/lookup.json",
+ "title": "IsinLookup",
+ "description": "ISIN lookup + fetch result for the watchlist form (FEAT-009..014): four states, auto-filled identity fields, locked ISIN chip.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "isin",
+  "state"
+ ],
+ "properties": {
+  "isin": {
+   "$ref": "../shared-conventions.json#/$defs/Isin"
+  },
+  "state": {
+   "type": "string",
+   "enum": [
+    "found",
+    "checking",
+    "offline",
+    "notFound"
+   ],
+   "description": "Fetch states x4 (FEAT-010 / WL-C3)."
+  },
+  "company": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 120,
+   "description": "Issuing company display name."
+  },
+  "rating": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 10,
+   "description": "Credit rating text (e.g. AAA)."
+  },
+  "agency": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Rating agency enum (crisil|icra|care|acuite|indiaRatings|other)."
+  },
+  "issuerType": {
+   "$ref": "../shared-conventions.json#/$defs/IssuerType"
+  },
+  "couponPercent": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100,
+   "description": "Annual coupon rate in percent (a rate, not Money)."
+  },
+  "maturityDate": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 10,
+   "description": "Maturity date (YYYY-MM-DD UTC)."
+  },
+  "creditDay": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 1,
+   "maximum": 31,
+   "description": "Interest credit day of month (1..31)."
+  },
+  "listingStatus": {
+   "$ref": "../shared-conventions.json#/$defs/ListingStatus"
+  },
+  "isinLocked": {
+   "type": "boolean",
+   "description": "True once applied — ISIN becomes an immutable chip (FEAT-012)."
+  },
+  "identitySource": {
+   "type": "string",
+   "enum": [
+    "fetch",
+    "user"
+   ],
+   "description": "Auto vs user-entered provenance chips (FEAT-013/014, WL-C6)."
+  },
+  "staleData": {
+   "type": "boolean",
+   "description": "True when offline with last-known facts retained (failure expectation)."
+  }
+ }
+}

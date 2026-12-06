@@ -187,5 +187,5 @@ def goals_delete(goal_id):
             delete_goal(conn, goal_id)
     except AppError as exc:
         return goals_error_page(db_file, exc, request.form, date.today())
-    flash(f"Goal deleted: {goal_id}", "success")
+    flash(f"Goal archived: {goal_id}", "success")
     return redirect(url_for("goals.goals_page"))

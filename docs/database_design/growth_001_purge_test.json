@@ -1,0 +1,38 @@
+{
+  "id": "GROWTH-001-PURGE",
+  "kind": "retention_test",
+  "title": "GROWTH-001 alert purge (>90d) \u2014 zero destructive purge",
+  "version": "1.0.0",
+  "date": "2026-12-06",
+  "retention_days": 90,
+  "before": {
+    "notifications": 15,
+    "bonds": 1,
+    "ledger": 1
+  },
+  "after": {
+    "notifications": 5,
+    "bonds": 1,
+    "ledger": 1
+  },
+  "deleted_rows": 10,
+  "checks": {
+    "deleted_10_old": true,
+    "fresh_kept_5": true,
+    "old_gone": true,
+    "bonds_untouched": true,
+    "ledger_untouched": true,
+    "notifications_after_5": true
+  },
+  "protected_tables": [
+    "bonds",
+    "payment_ledger",
+    "financial_goals",
+    "bond_master",
+    "app_meta",
+    "alert_prefs",
+    "feedback_outbox"
+  ],
+  "verdict": "PASS",
+  "note": "Maintenance pass only; product paths remain ZERO DESTRUCTIVE PURGE (no factory reset / bond deletes)"
+}

@@ -1,0 +1,174 @@
+{
+ "id": "dk-bond-tracker-stage-selection-v1",
+ "kind": "stage_selection",
+ "title": "DK Bond Tracker — Stage 0: Contract Stage Selection",
+ "version": "1.0.0",
+ "status": "frozen",
+ "project": "DK Bond Tracker",
+ "date": "2026-12-03",
+ "author": "PM",
+ "reviewer": "AGY CLI — Stage-0 audit R1 GAPS fixed; R2 COVERS (v1.0.0); freeze signed by Developer 2026-12-03",
+ "approver": "Developer / tech lead — SIGNED 2026-12-03 (freeze FZ-3 green)",
+ "standard_basis": [
+  "Stage-0 two-level checklist (developer-provided 2026-12-03): Level 1 = 11 parameters, Level 2 = per-stage rules + output record + freeze gate",
+  "Sequencing rule: NO contract document (openapi.yaml, schemas/, shared-conventions) exists before Stage 0 is answered, ticked, and frozen",
+  "Project family: born-JSON (Rule 17), approval_record null-until-signed, AGY audit cycle, one-source pointers"
+ ],
+ "covers": "Decide WHICH contract stages this project needs (Stage 1-6) before any contract is written. Level 1 answers 11 parameters; Level 2 applies stage rules and records Yes/No per stage with reasons; output record + freeze gate close the selection. All answers confirmed and the stage list signed by the Developer on 2026-12-03 (freeze FZ-3 green).",
+ "sections": {
+  "0_sequencing": {
+   "rule": "Read order: Level 1 decisions -> Level 2 document ticks -> freeze gate. contract_design_draft.html is the visual explainer; this file is the Stage-0 record (FROZEN 2026-12-03). Only stages marked Yes are opened and designed; No stages are not designed.",
+   "freeze_statement": "No openapi.yaml / shared-conventions.json / schemas/* may be created until freeze_gate.checks are all green AND approval_record is signed."
+  },
+  "1_level_1_parameters": {
+   "note": "Every line must have a recorded answer. Default if small: single-team monolith (no service split). Status: all 11 answers confirmed-by-developer-2026-12-03.",
+   "1.1_team_size": {
+    "answer": "1 developer + AI agent fleet (PM/C/W/R/A). No 8-10+ dev conflict, no 15-20+ total.",
+    "split_pressure": "No",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.2_domain_clarity": {
+    "answer": "Yes — boundaries stable and understood: 6-table domain locked (DM.23 ER), 226 FEAT features, 9 pages confirmed.",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.3_who_calls_you": {
+    "answer": "Callers: (a) Flutter UI over loopback HTTP (127.0.0.1, bridge mechanism open as IF-P1/IF-SW-003); (b) direct device user; (c) 1 OAuth redirect inbound (/auth/google/callback, IF-ASYNC-001). Browser: None. Public API: None. Vendor callbacks: None.",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.4_sync_or_async": {
+    "answer": "No external message broker, queue, or webhooks. In-process async YES with examples: daily alert sweep, feedback outbox retry, scheduled collection jobs (IF-ASYNC-001); plus 1 OAuth redirect callback. AsyncAPI therefore skipped (no broker to contract).",
+    "broker": "No",
+    "in_process_async": "Yes",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.5_buy_or_build": {
+    "answer": "Build: core ledger, engine, goals, SQLite (differentiates us). Buy/consume vendor APIs: NSDL/CDSL/rating agencies/exchanges/RSS feeds, Google Drive, GitHub Releases, Gmail/SMTP, Android OS Keystore (IF-EXT-001..004, IF-HW-001).",
+    "decisions": [
+     "build: ledger+engine+goals+SQLite",
+     "buy: depository/rating/exchange feeds",
+     "buy: Google Drive backup",
+     "buy: GitHub Releases update channel",
+     "buy: Gmail/SMTP feedback+alert mail",
+     "buy: OS Keystore/biometric"
+    ],
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.6_operational_maturity": {
+    "answer": "CI/CD: Yes — 5 GitHub workflows + pre-commit local sanity + Flutter Android device staging (Q10). Monitoring/on-call: No — offline single-device app, no server fleet, no on-call rotation.",
+    "ci_cd": "Yes",
+    "monitoring_on_call": "No",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.7_latency_scale": {
+    "answer": "No high-volume internal calls; single-user personal scale (NFR-CAP-001 bounds: <=500 bonds / 10k ledger rows / 1k alerts / 5k cache). No per-part differential scaling need.",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.8_ui_reuse": {
+    "answer": "1 app, 9 pages, 226 features, 108 shared components (component-inventory.html); widget reuse governed by frontend/confirmed/ + FCM.",
+    "apps": 1,
+    "pages": 9,
+    "features": 226,
+    "components": 108,
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.9_compliance_legal_isolation": {
+    "answer": "No regulation or data-residency rule forces a service split. Local-first keeps all data on device (GDPR Art.25 posture, Security Plan section 1). Revisit if cloud features are added.",
+    "forces_split": "No",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.10_existing_vs_new": {
+    "answer": "Brownfield: legacy Python engine (legacy/src, 41 routes, current engine per Platform Scope) with in-place upgrade constraint (Q8) and legacy retirement track (SEC-P8). Greenfield: frontend/app Flutter from locked designs.",
+    "status": "confirmed-by-developer-2026-12-03"
+   },
+   "1.11_budget_ceiling": {
+    "answer": "Confirmed by Developer 2026-12-03. Target posture: ~$0 recurring server infrastructure (local-first; vendor APIs used on free/limited tiers). A stage split that busts the ceiling is rejected.",
+    "status": "confirmed-by-developer-2026-12-03"
+   }
+  },
+  "2_level_2_stage_rules": {
+   "note": "Each stage gets a final Yes/No with reason referencing Level 1 answers. Skipped stages carry an explicit skip reason — none blank.",
+   "stage_1_external_api": {
+    "decision": "Yes",
+    "reason": "1.3 records a caller over HTTP (Flutter UI, loopback). Governed by Layer 1 OpenAPI 3.1. Dependency: IF-P1 bridge decision (HTTP loopback assumed per SEC-18; revisit if platform-channel chosen).",
+    "opens": "openapi.yaml"
+   },
+   "stage_2_internal_layers": {
+    "decision": "Yes",
+    "reason": "Layered backend exists (default Yes). Governed by Layer 2 JSON Schema (shared types) + Layer 3 SQLite schema/DM ER. Custom per-feature Layer-0 YAML explicitly out of scope (D4) — internal code boundaries are not wire contracts.",
+    "opens": "shared-conventions.json + schemas/*.json",
+    "conflict_resolution": "Reconciles draft Layer-0 note (not a contract layer) with Stage 2 default-Yes: Stage 2 YES is satisfied by data/DB schemas, not by per-feature layer YAML."
+   },
+   "stage_3_inter_service": {
+    "decision": "No",
+    "reason": "Skip — all four gates fail: 1.1 team pressure No (1 dev), 1.6 ops No (no on-call/monitoring), 1.7 scale No (personal scale), 1.9 compliance No (no split-forcing rule). Single-process local-first monolith.",
+    "skip_reason_recorded": true
+   },
+   "stage_4_async": {
+    "decision": "No",
+    "reason": "Skip separate AsyncAPI — 1.4 records NO external broker/queue/webhooks. In-process async (sweep/outbox/collection, IF-ASYNC-001) and the 1 OAuth redirect are covered by SQLite state + IF-EXT-004, not by an event contract.",
+    "skip_reason_recorded": true
+   },
+   "stage_5_third_party": {
+    "decision": "Yes",
+    "reason": "1.5 lists every buy decision. Governed by Layer 4: response JSON schemas + saved fixtures for IF-EXT-001..004 (depository/ratings/exchanges, Drive, GitHub Releases, Gmail/SMTP) with SEC-20 rules.",
+    "opens": "response schemas + fixtures (links to legacy/tests/bond_master/fixtures)"
+   },
+   "stage_6_component": {
+    "decision": "Yes",
+    "reason": "1.8 count >= 1 real front end (1 app / 9 pages / 108 components). Governed by existing homes: frontend/confirmed/ (locked designs), component-inventory.html, FCM, scripts/check_flutter_imports.sh — NOT duplicated under docs/contracts/.",
+    "opens": "nothing new — existing design/CI homes remain authority"
+   }
+  },
+  "3_output_record": {
+   "2.1_each_stage_yes_no": "Complete — Stages 1-6 all carry Yes/No with reasons referencing Level 1 answers (section 2).",
+   "2.2_skip_reasons": "Complete — Stage 3 and Stage 4 skip reasons recorded explicitly; no blanks.",
+   "2.3_output_line": "Contract stages for this project: Stage 1 (External API), Stage 2 (Internal Layers — data/DB schemas), Stage 5 (Third-party), Stage 6 (Component — existing design/CI home); Skipped: Stage 3 (Inter-service), Stage 4 (Async).",
+   "2.4_only_yes_opened": "Only Yes stages will be opened: openapi.yaml, shared-conventions.json, schemas/*, response schemas+fixtures. No stages (3, 4) will not be designed.",
+   "2.5_signature": {
+    "signed_by": "Developer",
+    "date": "2026-12-03",
+    "note": "Stage list signed; freeze FZ-3 green — contract artifacts may open."
+   }
+  },
+  "4_freeze_gate": {
+   "checks": [
+    {
+     "id": "FZ-1",
+     "check": "Level 1 decisions recorded (1.1-1.11, every line answered)",
+     "status": "green-signed-2026-12-03"
+    },
+    {
+     "id": "FZ-2",
+     "check": "Level 2 document ticks (Stages 1-6 Yes/No + skip reasons + output line 2.3)",
+     "status": "green-signed-2026-12-03"
+    },
+    {
+     "id": "FZ-3",
+     "check": "Freeze: Developer signs section 3 (2.5) + approval_record; only then may contract artifacts open",
+     "status": "green-signed-2026-12-03"
+    }
+   ],
+   "read_order": "L1 decisions -> L2 ticks -> freeze gate"
+  },
+  "5_open_items": [
+   {
+    "id": "S0-P3",
+    "item": "IF-P1 bridge decision (HTTP loopback vs platform-channel) may adjust Stage 1 OpenAPI transport assumption",
+    "severity": "MINOR",
+    "owner": "Developer"
+   }
+  ]
+ },
+ "approval_record": {
+  "standard": "Same convention as Security Plan SEC.13 / Test Plan TP.14 / NFR.9 / Interface IR.9",
+  "approver": "Developer",
+  "approval_date": "2026-12-03",
+  "version_at_approval": "1.0.0",
+  "rule": "Signed selection freezes the stage list. Any later change to stage Yes/No re-opens this record, bumps version, and re-approves before contract work continues."
+ },
+ "status_of_enforcement": {
+  "human_loop": "active — freeze gate blocks contract artifact creation until signed",
+  "ci_enforcement": "none yet — freeze is a review-time gate hooked into Issues & Gate readiness",
+  "first_review": "AGY-STAGE0 R2 COVERS + freeze SIGNED; contract foundation R2 COVERS at cf353e83; AGY-INTER-SVC-CHECK COVERS (Stage-3 gate honored, tab N/A); AGY-INTER-SVC-DOC-CHECK COVERS (Stage-3 doc N/A-by-gate); AGY-ASYNC-CHECK COVERS (Stage-4 gate, 1.2-1.10 N/A, zero leakage, no cron daemons); AGY-ASYNC-DOC-CHECK COVERS (N/A-by-precondition)"
+ }
+}

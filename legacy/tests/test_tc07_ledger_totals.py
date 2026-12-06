@@ -102,7 +102,10 @@ def test_tc07_totals_are_query_derived_not_stored(db_path):
         ledger_columns = [
             row[1] for row in conn.execute("PRAGMA table_info(payment_ledger)").fetchall()
         ]
-        assert ledger_columns == ["id", "bond_id", "month", "amount", "paid", "tds_applied"]
+        assert ledger_columns[:6] == ["id", "bond_id", "month", "amount", "paid", "tds_applied"]
+        assert "payment_type" in ledger_columns
+        assert "exit_remark" in ledger_columns
+        assert not any("till" in column or "balance" in column for column in ledger_columns)
         bond_columns = [
             row[1].lower()
             for row in conn.execute("PRAGMA table_info(bonds)").fetchall()

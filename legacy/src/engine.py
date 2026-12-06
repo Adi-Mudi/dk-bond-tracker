@@ -132,16 +132,32 @@ def tenure_window(start_value, tenure_value):
     return [month_key(add_months(start, offset)) for offset in range(tenure)]
 
 
+_CYCLE_STEP = {"monthly": 1, "quarterly": 3, "annual": 12, "yearly": 12}
+
+
+def payout_due_months(start_value, tenure_value, payout_cycle=None):
+    start = parse_date_value(start_value, "start_date")
+    tenure = _require_tenure(tenure_value)
+    step = _CYCLE_STEP.get(str(payout_cycle or "monthly").lower(), 1)
+    keys = []
+    offset = 0
+    while offset < tenure:
+        keys.append(month_key(add_months(start, offset)))
+        offset += step
+    return keys
+
+
 def derive_health(position, ledger_entries, today):
     today = _require_date(today, "today")
     start = parse_date_value(_position_value(position, "start_date"), "start_date")
     end = parse_date_value(_position_value(position, "end_date"), "end_date")
     tenure = _require_tenure(_position_value(position, "tenure_months"))
     credit_day = _require_credit_day(_position_value(position, "credit_day"))
-    window = tenure_window(start, tenure)
+    cycle = _row_value(position, "payout_cycle")
+    window = payout_due_months(start, tenure, cycle)
     paid = _paid_map(ledger_entries)
     paid_count = sum(1 for key in window if paid.get(key, False))
-    if end <= today or paid_count >= tenure:
+    if end <= today or paid_count >= len(window):
         return "Matured"
     for key in window:
         if not paid.get(key, False) and month_due_passed(key, credit_day, today):
@@ -160,7 +176,8 @@ def row_health_state(row, entries, today, missing_next_payout):
         health = display_label(derive_health(row, entries, today))
         next_payout = missing_next_payout
         if health != "Matured":
-            for key in tenure_window(row["start_date"], row["tenure_months"]):
+            cycle = row["payout_cycle"] if "payout_cycle" in row.keys() else None
+            for key in payout_due_months(row["start_date"], row["tenure_months"], cycle):
                 if not entry_paid(entries.get(key)):
                     next_payout = payout_date_label(key, row["credit_day"])
                     break

@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/prefs.json",
+ "title": "Prefs",
+ "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Drive not connected, watchlist auto-delete 3 days (watching only).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "hideAmounts",
+  "biometricLock",
+  "lockTimeout",
+  "alertPayout",
+  "alertRating",
+  "alertSync",
+  "emailAlert",
+  "autoFetch",
+  "autoFetchComingSoon",
+  "driveConnected"
+ ],
+ "properties": {
+  "hideAmounts": {
+   "type": "boolean",
+   "description": "Mask money amounts on screen (privacy toggle)."
+  },
+  "biometricLock": {
+   "type": "boolean",
+   "description": "Require biometric/device credential to open the app."
+  },
+  "lockTimeout": {
+   "type": "string",
+   "enum": [
+    "immediate",
+    "oneMinute",
+    "fiveMinutes",
+    "never"
+   ],
+   "description": "App-lock idle timeout (SEC-10 session policy — values only, mechanics in Security Plan)."
+  },
+  "alertPayout": {
+   "type": "boolean",
+   "description": "Payout-reminder alert toggle (default ON)."
+  },
+  "alertRating": {
+   "type": "boolean",
+   "description": "Rating-change alert toggle (default ON)."
+  },
+  "alertSync": {
+   "type": "boolean",
+   "description": "Sync-failure alert toggle (default ON)."
+  },
+  "emailAlert": {
+   "type": "boolean",
+   "description": "Email delivery of alerts (default OFF)."
+  },
+  "autoFetch": {
+   "type": "boolean",
+   "description": "Always false while COMING SOON (ST-D2); controls disabled in UI."
+  },
+  "autoFetchComingSoon": {
+   "type": "boolean",
+   "const": true,
+   "description": "Feature flag: auto-fetch is COMING SOON (ST-D2)."
+  },
+  "driveConnected": {
+   "type": "boolean",
+   "description": "Whether Google Drive backup is connected."
+  },
+  "watchlistAutoDeleteDays": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 90,
+   "default": 3,
+   "description": "Auto-delete watching-only watchlist bonds after N days from created_at (default 3). 0 disables. Holdings never auto-deleted. Stored as alert_prefs key app_watchlist_auto_delete_days."
+  }
+ }
+}

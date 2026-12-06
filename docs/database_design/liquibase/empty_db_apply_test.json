@@ -1,0 +1,48 @@
+{
+  "test": "liquibase_update_empty_db",
+  "date": "2026-12-06",
+  "command": "liquibase --url=jdbc:sqlite:<empty> --changeLogFile=db.changelog-master.yaml --classpath=lib/sqlite-jdbc-3.47.1.0.jar update",
+  "liquibase_version": "5.0.4 local; CI pin 4.29.2 intentional (liquibase/README.md version policy)",
+  "changeset_path": "../migrations/0001_init.sql (FROZEN)",
+  "changeset_ids": [
+    "0001_init_sqlfile",
+    "0001_set_user_version",
+    "0001_set_busy_timeout",
+    "0001_tag_init"
+  ],
+  "roundtrip": "update-sql OK; rollbackCount 1 (tag_init) + re-update OK (F-MIG2-03)",
+  "app_tables": [
+    "alert_prefs",
+    "app_meta",
+    "bond_master",
+    "bonds",
+    "feedback_outbox",
+    "financial_goals",
+    "notifications",
+    "payment_ledger"
+  ],
+  "app_table_count": 8,
+  "index_count": 11,
+  "indexes": [
+    "idx_alerts_read_created",
+    "idx_alerts_sev_created",
+    "idx_bonds_created",
+    "idx_bonds_goal",
+    "idx_bonds_isin_broker_watch",
+    "idx_bonds_isin_holding",
+    "idx_bonds_watch_status",
+    "idx_goals_status",
+    "idx_ledger_month",
+    "idx_ledger_paid_month",
+    "idx_outbox_status_created"
+  ],
+  "column_count": 93,
+  "integrity_check": "ok",
+  "user_version": 1,
+  "databasechangelog_rows": 4,
+  "null_pk_rejected": true,
+  "lowercase_isin_rejected": true,
+  "migrations_lint": "PASS (2 files)",
+  "verdict": "PASS",
+  "note": "post F-MIG2: busy_timeout + tagDatabase changesets appended (existing ids frozen); update→rollback→update round-trip green"
+}

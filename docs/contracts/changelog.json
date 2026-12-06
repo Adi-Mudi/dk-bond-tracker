@@ -1,0 +1,71 @@
+{
+ "id": "dk-bond-tracker-contract-changelog",
+ "kind": "changelog",
+ "title": "DK Bond Tracker — Contract changelog",
+ "entries": [
+  {
+   "version": "0.1.0",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "Contract foundation opened after Stage-0 freeze (stage_selection.json FZ-3 signed by Developer 2026-12-03): shared-conventions.json (JSON Schema 2020-12), schemas/{bond,payment,goal,alert,problem}.json, openapi.yaml skeleton v0.1 (OAS 3.1, future JSON API per D2, FEAT-tagged representative operations).",
+   "breaking": false
+  },
+  {
+   "version": "0.1.1",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-CONTRACT-AUDIT R1 fixes (F-CON-01..07): schema $ref stray-quote/trailing-# bug fixed (25 refs); ListingStatus->listed|unlisted|unknown, WatchState->holding|watching, +BondStatus/PayoutCycle/IssuerType enums, AlertSeverity->DM values, Money minimum 0; bond/payment/goal/alert schemas aligned to DM required attrs (bond name/amount/status/creditDay/listingStatus/createdAt + payoutCycle enum; payment paid/tdsApplied exact DM; goal startDate/endDate/totalMonths required + readOnly derived; alert message Text(300)); openapi: IF-P1 dependency note, createBond agency nullable, createGoal date-derivation body, search 429/502 + x-feature-ids, sync error nullable; INDEX/draft/stage_selection staleness cleaned. F-CON-08 = skeleton-expected, per-page fill next.",
+   "breaking": false
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "FULL SURFACE fill (contract final design): openapi.yaml expanded skeleton->43 operations / 37 paths / 11 tags (dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync, oauth, feedback) covering the complete future JSON API; +7 schemas (bond-master, prefs, lookup, sync-result, search-result, dashboard-summary, about) = 12 total; createPayment body aligned to DM PLE (month/amount/paid/tdsApplied — F-CON nit closed); goal hard-delete deferred to Q-DELETE (archive endpoint only, x-open-question); legacy export/share/print/import excluded (SEC-P8); oauth redirect ops nonce-exempt (browser); x-status coming-soon on auto-fetch; all 187 \\$refs resolve, 0 YAML anchors, 43 unique operationIds, 13 JSON Schema docs check_schema PASS.",
+   "breaking": false
+  },
+  {
+   "version": "0.2.1",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-CONTRACT-FULL-AUDIT fixes (F-FUL-01..04): removed obsolete POST /goals/{id}/checkin (E7 obsolete on locked Goals; GL-24 savedAmount auto-tracked, never client-entered) -> 42 ops; DELETE /bonds cites FEAT-036/037 (guarded 4-step removal, held never deleted) not FEAT-046; info.description honest (only grid x-skeleton; legacy checkin/payout schedule FEAT-141/Drive SEC-P7 deferred explicitly); nullable enums on bond + bond-master (payoutCycle/issuerType/listingStatus/agency/ratingAgency oneOf null); PATCH /prefs = partial user-settable fields only (server-managed fields excluded); payment 409 descriptions corrected (bond+month unique, not ISIN); +500 InternalProblem on 7 fetch ops. F-FUL-05 remains skeleton-expected (grid shape, feedback 202 body, Drive SEC-P7, payout schedule). AGY-CONTRACT-FULL-VERIFY-R2 COVERS; metadata nits fixed same day (info.version 0.2.1, INDEX 42/36, goals tag, delete 409 wording, +500 on search/sync). AGY-CONTRACT-FINAL-AUDIT COVERS (all 7 checks, 0 REAL gaps); F-FIN-02 nit fixed (createBond 409 = duplicate ISIN only).",
+   "breaking": false
+  },
+  {
+   "version": "0.2.2",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-L1-STYLE-CHECK fixes (F-L1S-01..05): NEW api_style_selection.json (Level-1 record: 1.1 REST + SP1-SP7, 1.2 openapi.yaml, 1.3 loopback base + info.version (no /v1/ justified), 1.4 LoopbackNonce + scopes N/A, 1.5 cursor pagination, 1.6 Problem+correlationId, 1.7 single tier, 1.8 CORS none/loopback, 1.9 no-store GETs, 1.10 SLA line, 1.11 output line — provisional pending Developer sign); openapi.yaml conforms: cursor+limit params + {items,nextCursor} envelopes on 5 list ops (default 100, alerts max 200, DM:31/FEAT-044), Problem optional correlationId (SEC-09), info.version 0.2.2 + style-record pointer. 198/198 refs, 0 anchors, 42 ops, 13 schema docs PASS. AGY-L1-STYLE-VERIFY-R2 COVERS; nits fixed (INDEX signed wording, search envelope $ref search-result.json).",
+   "breaking": false
+  },
+  {
+   "version": "0.2.3",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-CHK7-CHECK fixes (F-CHK-01..12, part 1): +GET /health (system tag, x-infra); 401 authRequired on 41 nonce-protected ops; Idempotency-Key required header on all 24 POST/PATCH (shared-conventions frozen name); Cache-Control: no-store headers on GET 2xx; Retry-After + X-RateLimit-* headers on all 12 429s; x-feature-ids on 42/43 ops (health=x-infra); per-op 400/404 conditions; move 409 text + 500; gmail SEC-15 lifetime notes; q->query, couponPercent/expectedYieldPercent/storageInformation renames; months maxItems 24; info.contact owner; description gains check-order pipeline + 405 policy + Swagger UI naming; Problem error example (shared-conventions); 43 request/response examples generated and 43/43 schema-validated; deprecation window >=12 months recorded. AGY-CHK7-VERIFY-R3 COVERS — 0 REAL gaps; 69-point checklist closed (F-CHK-23/25 + L1S-P3/P4 remain tracked deferrals/open decisions).",
+   "breaking": false
+  },
+  {
+   "version": "0.2.4",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-INTAPI-CHECK fixes (F-INT-01..08): NEW internal_api_selection.json (Stage-2 Level-1: 1.1 CSR + 5 params + legacy-debt note, 1.2 Flask 3.1.3 cross-ref, 1.3 all-3-layers-no-bypass, 1.4 DTO-at-boundary, 1.5 import-linter guard, 1.6 workers-via-Service, 1.7 3-tier tests, 1.8 output line; D4 intact); Test Plan v1.0.4 3-tier split; .importlinter.ini + ci.yml layer-guard (continue-on-error until INT-P2); F-INT-07 cross-cite; F-INT-09 tools adapted to Python. AGY-INTAPI-VERIFY-R2 COVERS (0 REAL gaps); INDEX sign-status + Test Plan version synced; .importlinter.ini activation notes added.",
+   "breaking": false
+  },
+  {
+   "version": "0.2.5",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-L2-LAYER-CHECK fixes (F-L2-01..11): NEW layer_contract.json (Level-2 document from signed Level-1: controller/service/repository rules 1.1-3.7, boundaries 4.1-4.9 incl. DTO inventory + correlationId propagation + guard flip criteria, tests 5.1-5.6 + fixture pattern, exception->ErrorCode map, 6-table migration inventory + PRAGMA user_version policy, 12-service catalog, UoW rule; one-document rule; legacy debt F-L2-12/13 recorded DEFERRED); .importlinter.ini +services-no-http/+db-no-http forbidden contracts; ci.yml --config+PYTHONPATH fix + coverage-report job; requirements-dev +pytest-cov (F-L2-09 tooling; per-method gate activates LC-P1/INT-P2). AGY-L2-LAYER-VERIFY-R2 COVERS (0 REAL gaps); nits fixed (GoalCheckinDTO dropped, credit_day migration added, service debt 8/12). AGY-INTER-SVC-CHECK COVERS: Stage-3 STOP-gate honored (signed Stage-0 skip verified); items 1.2-1.10 all N/A-by-gate; zero inter-service artifacts leaked (no gRPC/Pact/mTLS/queue designs). AGY-INTER-SVC-DOC-CHECK COVERS: full Stage-3 document checklist (1.1-5.5) N/A-by-gate; zero link-doc/saga/token/cross-read leakage; IF-ASYNC-001 + NFR-CAP-002 confirmed not inter-service. AGY-ASYNC-CHECK COVERS: Stage-4 STOP-gate honored; 1.2-1.10 N/A-by-gate; zero Avro/DLQ/eventId/registry leakage; code-verified no cron daemons (in-process sweeps only); 1.4 wording clarified. AGY-ASYNC-DOC-CHECK COVERS: Level-2 async document (1.1-4.5) fully N/A-by-precondition (L1 1.1=No); zero channel/envelope/DLQ/idempotency-test artifacts; cleaner precondition than Stage-3 L2 checklist.",
+   "breaking": false
+  },
+  {
+   "version": "0.2.6",
+   "date": "2026-12-03",
+   "author": "PM",
+   "change": "AGY-3RDPARTY-CHECK fixes (F-TP3-01..14): NEW third_party_contract.json (Stage-5 Level-1+Level-2: 14-vendor rows w/ capability/owner/wrapper/auth/version/data-sent/exit/docs-access, per-vendor buy-vs-build, wrapper-isolation rule + RSS exception, sandbox policy, per-vendor exit plans, 1.11 output line, failure/monitor pointers one-source to SEC-20/18, wrapper-tests policy w/ weekly-smoke proposal); NEW schemas/provider/ (12 JSON-fixture-inferred response schemas, additionalProperties:true; markup/binary = fixture-pinned); fixtures README documents provider-schema home. F-TP3-15 stays deferred (Drive/SEC-P7, L1S-P3 numbers, TP-P5 tests). AGY-3RDPARTY-VERIFY-R2: 14/15 COVERS; F-TP3-11 REAL fixed (indiaratings root-array schemas unwrapped, 12/12 fixtures validate) + nits (GitHub owner Developer, F-TP3-01..14 range). AGY-3RDPARTY-VERIFY-R3 COVERS (12/12 fixtures validate); final version_pin owner nit fixed. AGY-3RDPARTY-FINAL-RETICK COVERS: fresh post-fix re-tick of all 33 checklist lines (L1+L2) + 12/12 schemas + one-source + D4. AGY-3RDPARTY-RAW-CHECK R1 GAPS (literal raw tick): fixed L2 2.5 token-refresh failure UX+retry, L1 1.8/L2 3.2 exponential+jitter+max3+transient-only policy, L2 1.4 full URLs+dates, L2 3.4 upstream rate-header parse, L2 3.6 per-class monitor breakdown; L2 2.2 sandbox date = TP3-P6 pending, 3.1 numerics = TP3-P2, 4.5 CI schedule = TP3-P4 (honest PARTIALs). AGY-3RDPARTY-RAW-VERIFY-R2 COVERS: 0 GAPs (L1 10 PASS+1 N/A; L2 16 PASS + 3 honest PARTIAL=TP3-P2/P4/P6 + 3 N/A). AGY-CV-CHECK (post-build conformance) COVERS: CV.1/2/3/6/7/8 DEFERRED (0/43 JSON ops implemented — honest, D3/TP-P5); CV.4 PARTIAL (99/99 examples validate, CI step added F-CV-01); CV.5 PARTIAL (oasdiff wired release-checklist, PR step added F-CV-02); F-CV-03 TP-P5 wording refreshed (Test Plan v1.0.5). AGY-CV-VERIFY-R2 COVERS: F-CV-01..03 fixed (CI example validation runs 99/99, oasdiff PR step, TP-P5 v1.0.5); CV.1/2/3/6/7/8 honest DEFERRED (0/43 ops); fetch-depth 0 added for future tag diffs.",
+   "breaking": false
+  }
+ ],
+ "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11)."
+}

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contract Design Draft — DK Bond Tracker</title>
+<style>
+  :root{
+    --brand:#28595B; --ink:#1a2b2c; --muted:#5c7071; --line:#d8e3e3;
+    --bg:#f7f9f9; --card:#ffffff; --accent-soft:#e8f1f1; --warn:#9C3B44;
+    --ok:#2e7d5b; --amber:#b07d2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:32px 16px 64px}
+  .wrap{max-width:980px;margin:0 auto}
+  header{border-left:4px solid var(--brand);padding:8px 0 8px 16px;margin-bottom:28px}
+  h1{font-size:26px;color:var(--brand);font-weight:700}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--brand);border-radius:999px;padding:2px 12px;font-size:12px;font-weight:600;margin-right:6px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:22px}
+  h2{font-size:18px;color:var(--brand);margin-bottom:12px}
+  h3{font-size:15px;margin:14px 0 8px;color:var(--ink)}
+  p{margin-bottom:10px;font-size:14.5px}
+  ul{margin:6px 0 12px 20px;font-size:14.5px}
+  li{margin-bottom:5px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+  th{background:var(--accent-soft);color:var(--brand);text-align:left;padding:8px 10px;border:1px solid var(--line)}
+  td{padding:8px 10px;border:1px solid var(--line);vertical-align:top}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:4px;margin-right:4px}
+  .t-req{background:#e3f2e9;color:var(--ok)} .t-na{background:#f1f1f1;color:#777}
+  .t-opt{background:#fbf1de;color:var(--amber)} .t-drop{background:#fdecec;color:var(--warn)}
+  /* flowchart */
+  .flow{display:flex;flex-direction:column;align-items:center;gap:0;margin:18px 0 8px}
+  .fbox{width:100%;max-width:640px;border:2px solid var(--brand);border-radius:10px;background:#fff;padding:12px 16px;text-align:center}
+  .fbox .lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+  .fbox .name{font-size:15.5px;font-weight:700;color:var(--brand);margin:2px 0}
+  .fbox .desc{font-size:12.5px;color:var(--muted)}
+  .fbox.ext{border-color:var(--amber);background:#fffdf7}
+  .fbox.ext .name{color:var(--amber)}
+  .fbox.gate{border-style:dashed;border-color:var(--ok);background:#f6fbf8}
+  .fbox.gate .name{color:var(--ok)}
+  .fbox.internal{border-color:#9aa;font-style:italic;background:#fafafa}
+  .fbox.internal .name{color:#667}
+  .arrow{width:2px;height:26px;background:var(--brand);position:relative}
+  .arrow::after{content:"";position:absolute;bottom:-1px;left:-4px;border:5px solid transparent;border-top-color:var(--brand)}
+  .arrow.side{position:absolute}
+  .row{display:flex;gap:14px;width:100%;max-width:760px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;align-items:center;flex:1;min-width:240px}
+  .side-box{border:2px dashed var(--amber);border-radius:10px;background:#fffdf7;padding:10px 12px;text-align:center;font-size:12.5px;width:100%}
+  .side-box .name{font-weight:700;color:var(--amber);font-size:13.5px}
+  .flow-label{font-size:12px;color:var(--muted);margin:2px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .decision{background:var(--accent-soft);border-radius:10px;padding:14px 16px;font-size:14px;margin-top:8px}
+  .decision b{color:var(--brand)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px}
+  code{background:var(--accent-soft);padding:1px 6px;border-radius:4px;font-size:12.5px}
+
+  /* ---- animated flow ---- */
+  @keyframes flowIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes packet{0%{top:-6px;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+  @keyframes gatePulse{0%,100%{box-shadow:0 0 0 0 rgba(46,125,91,.35)}50%{box-shadow:0 0 0 8px rgba(46,125,91,0)}}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes glowLine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+  .flow .fbox, .flow .side-box, .row .side-box{opacity:0;animation:flowIn .55s ease forwards}
+  .flow .fbox:nth-of-type(1){animation-delay:.1s}
+  .flow .fbox:nth-of-type(2){animation-delay:.45s}
+  .flow .fbox:nth-of-type(3){animation-delay:.75s}
+  .flow .fbox:nth-of-type(4){animation-delay:1.05s}
+  .flow .fbox:nth-of-type(5){animation-delay:1.35s}
+  .row .side-box{animation-delay:1.65s}
+  .arrow{position:relative;overflow:visible}
+  .arrow::before{content:"";position:absolute;left:-3.5px;width:9px;height:9px;border-radius:50%;
+    background:var(--brand);box-shadow:0 0 6px rgba(40,89,91,.7);
+    animation:packet 1.6s linear infinite}
+  .arrow.d2::before{animation-delay:.45s}
+  .arrow.d3::before{animation-delay:.9s}
+  .arrow.d4::before{animation-delay:1.35s}
+  .arrow.d5::before{animation-delay:1.8s}
+  .flow-label{background:linear-gradient(90deg,var(--brand),#5f9a9b,var(--brand));
+    background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:glowLine 2.4s linear infinite;font-weight:600}
+  .fbox.gate{animation:gatePulse 2.2s ease-in-out infinite}
+  .side-box{animation:flowIn .55s ease forwards, floatY 3.2s ease-in-out 2.2s infinite}
+  .fbox:hover{transform:translateY(-3px);transition:transform .18s ease;box-shadow:0 6px 18px rgba(40,89,91,.12)}
+  @media(prefers-reduced-motion:reduce){
+    .flow .fbox,.row .side-box,.side-box{opacity:1;animation:none}
+    .arrow::before,.flow-label,.fbox.gate{animation:none}
+    .flow-label{color:var(--muted);-webkit-text-fill-color:var(--muted)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div><span class="pill">DRAFT</span><span class="pill">v0.6</span><span class="pill">2026-12-03</span></div>
+  <h1>Contract Design — How our contracts will work</h1>
+  <div class="sub">DK Bond Tracker · built on industrial standards · replaces the custom L1–L4 plan · animated flow · recommendation only · draft for developer review</div>
+</header>
+
+<section>
+  <h2>1. What is a contract?</h2>
+  <p>A <b>contract</b> is a machine-readable agreement between two sides: which operations exist, what data crosses, what errors look like, and how versions change. Both sides build and test against it. <b>Contract-first</b> = write the contract before the code.</p>
+  <p>Why it matters here: the Flutter UI (consumer) and the Python engine (provider) must agree <i>before</i> UI code is written — otherwise every screen invents its own payload and integration breaks late.</p>
+</section>
+
+<section>
+  <h2>2. Industrial standards we adopt (researched 2026-12)</h2>
+  <table>
+    <tr><th>Standard</th><th>What it contracts</th><th>Version</th><th>Our use</th></tr>
+    <tr><td><b>OpenAPI (OAS)</b></td><td>HTTP/REST API surface — the de facto industry standard</td><td>3.2.1 (Sep 2026); <b>3.1 = safe default</b> (broad tooling)</td><td><span class="tag t-req">REQUIRED</span> Flutter ↔ engine wire (the 41 routes / future JSON API)</td></tr>
+    <tr><td><b>JSON Schema</b></td><td>Data shapes: types, required fields, limits, enums</td><td>Draft <b>2020-12</b> (OAS 3.1 aligned)</td><td><span class="tag t-req">REQUIRED</span> shared-conventions (money, IDs, dates, sizes)</td></tr>
+    <tr><td><b>ISO/IEC/IEEE 29148</b></td><td>Interface <i>requirements</i> structure (10 fields per interface)</td><td>2018 (3rd ed. draft)</td><td><span class="tag t-req">REQUIRED</span> already followed by Interface Requirements doc</td></tr>
+    <tr><td><b>Contract tests</b> (provider-owned conformance)</td><td>Prove implementation matches the spec (Schemathesis/Dredd style)</td><td>practice standard</td><td><span class="tag t-req">REQUIRED</span> wired into Test Plan TP-P5</td></tr>
+    <tr><td><b>Pact / CDC</b></td><td>Consumer-driven contracts — consumer expectations replayed on provider</td><td>active practice</td><td><span class="tag t-opt">OPTIONAL</span> pays off with multiple consumers; we have one (Flutter) → defer</td></tr>
+    <tr><td><b>AsyncAPI</b></td><td>Events / message brokers (Kafka, AMQP…)</td><td>3.0</td><td><span class="tag t-na">N/A</span> no message broker — in-process async (outbox, sweep, collection = IF-ASYNC-001) + 1 OAuth redirect are covered by SQLite state + IF-EXT-004, not an event contract</td></tr>
+    <tr><td><b>Protobuf / GraphQL SDL / WSDL</b></td><td>gRPC / GraphQL / legacy SOAP</td><td>—</td><td><span class="tag t-na">N/A</span> not used in this app</td></tr>
+    <tr><td><b>ICD</b> (aerospace/defense pattern)</td><td>Formal Interface Control Document discipline</td><td>DI-CMAN-81248A</td><td><span class="tag t-opt">PATTERN</span> we borrow the discipline (one home, change control), not the format</td></tr>
+    <tr><td><b>Design by Contract</b> (Meyer)</td><td>Pre/postconditions on functions</td><td>classic practice</td><td><span class="tag t-na">N/A as doc</span> internal code layering is not a wire contract (see layer 0)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. Flowchart — the 4 contract layers</h2>
+  <p>Answer to <b>"how many layers?"</b>: <b>4 contract layers</b> (each one crosses a real boundary between two sides) + 1 internal code layer that is <i>not</i> a contract + 1 test gate. Watch the packets flow — each dot that travels down an arrow is data crossing that boundary, guarded by the layer below it.</p>
+
+  <div class="flow">
+    <div class="fbox">
+      <div class="lbl">Consumer</div>
+      <div class="name">Flutter UI (future app)</div>
+      <div class="desc">9 locked page packages · 226 features · the only consumer</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="flow-label">↕ wire — loopback HTTP (127.0.0.1, TLS/nonce per SEC-15/18)</div>
+    <div class="fbox" style="border-width:3px">
+      <div class="lbl">LAYER 1 · API contract</div>
+      <div class="name">OpenAPI 3.1 — openapi.yaml</div>
+      <div class="desc">43 operations · request/response schemas · errors · auth · tagged per FEAT-NNN<br>provider-owned · linted (Spectral) · diffed (oasdiff) in CI</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="fbox internal">
+      <div class="lbl">Layer 0 — internal code (NOT a contract layer)</div>
+      <div class="name">Controller → Service → Repository</div>
+      <div class="desc">in-process Python code — kept in code/DM, never as contract files</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="fbox" style="border-width:3px">
+      <div class="lbl">LAYER 2 · Data contract</div>
+      <div class="name">JSON Schema 2020-12 — shared-conventions.json</div>
+      <div class="desc">money = integer + currency · IDs · dates UTC · text size limits · enums<br>one definition, $ref'd by OpenAPI and by DB rules</div>
+    </div>
+    <div class="arrow"></div>
+    <div class="fbox" style="border-width:3px">
+      <div class="lbl">LAYER 3 · Persistence contract</div>
+      <div class="name">SQLite schema + master ER (6 tables)</div>
+      <div class="desc">bonds · payment_ledger · financial_goals · notifications · alert_prefs · bond_master<br>CHECK/UNIQUE/FK rules · already locked (DM.23 / ER diagram)</div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:6px">
+    <div class="col">
+      <div class="arrow" style="transform:rotate(90deg);margin:8px 0"></div>
+      <div class="side-box">
+        <div class="name">LAYER 4 · External boundary</div>
+        Provider response JSON Schemas + saved fixtures (NSDL/CDSL/ratings/Drive/release/Gmail-SMTP (IF-EXT-004))<br>
+        timeouts/bounds/retry inherit SEC-20 · contract tests run offline on fixtures (Test Plan TPL.5)
+      </div>
+    </div>
+    <div class="col">
+      <div class="arrow" style="transform:rotate(90deg);margin:8px 0"></div>
+      <div class="side-box" style="border-color:var(--ok);background:#f6fbf8">
+        <div class="name" style="color:var(--ok)">GATE · Contract tests</div>
+        Spec → implementation conformance (provider-owned) + fixture replay<br>
+        runs in CI · blocking · maps to Test Plan TP-P5 / TPL.4
+      </div>
+    </div>
+  </div>
+
+  <div class="decision">
+    <b>Flow in one line:</b> Flutter speaks <b>OpenAPI</b> (L1) over loopback → controller validates against <b>JSON Schema</b> (L2) → service writes through repository to <b>SQLite schema</b> (L3) → external calls follow <b>provider schemas + fixtures</b> (L4) → every layer proven by <b>contract tests</b> in CI.
+  </div>
+</section>
+
+<section>
+  <h2>4. Layer → contract type (what we use where)</h2>
+  <p>Approved mapping — each boundary gets the contract type that matches what actually crosses it. <b>Stage-0 is frozen</b> (signed by Developer 2026-12-03, see <code>stage_selection.json</code>); this page is the visual explainer; the decision record lives in <code>stage_selection.json</code>.</p>
+  <table>
+    <tr><th>Layer</th><th>Boundary</th><th>Contract type we use</th><th>Why it fits</th><th>Rejected</th></tr>
+    <tr>
+      <td><b>1</b></td>
+      <td>Flutter UI ↔ Python engine</td>
+      <td><b>OpenAPI 3.1</b><br><code>openapi.yaml</code></td>
+      <td>Plain HTTP request/response over loopback (41 routes, JSON bodies) — exactly what OpenAPI describes. Enables lint (Spectral), mock, client generation, breaking-change diff (oasdiff). Assumes loopback HTTP (SEC-18); revisit if IF-P1 bridge decision chooses platform-channel.</td>
+      <td>GraphQL SDL (not GraphQL) · Protobuf/gRPC (no binary RPC) · AsyncAPI (not a broker)</td>
+    </tr>
+    <tr>
+      <td><b>2</b></td>
+      <td>Shared data types both sides use</td>
+      <td><b>JSON Schema 2020-12</b><br><code>shared-conventions.json</code> + <code>schemas/*.json</code></td>
+      <td>Payloads are JSON — money = integer+currency, IDs, UTC dates, size limits. OpenAPI 3.1 uses this same schema dialect, so one definition serves spec + validation.</td>
+      <td>XSD/XML (no XML) · Protobuf (binary) · prose .md (not machine-checkable)</td>
+    </tr>
+    <tr>
+      <td><b>3</b></td>
+      <td>Engine ↔ database</td>
+      <td><b>Locked SQLite schema + master ER</b> (no API type needed)</td>
+      <td>Single-process app → SQLite via SQL — no wire protocol to contract. The contract IS the 6-table schema (CHECK/UNIQUE/FK) + DM ER, already locked at DM.23.</td>
+      <td>None possible — SQL is the contract for a local database</td>
+    </tr>
+    <tr>
+      <td><b>4</b></td>
+      <td>Engine ↔ outside world (NSDL/CDSL/ratings/Drive/release/Gmail-SMTP (IF-EXT-004))</td>
+      <td><b>Response JSON Schemas + saved fixtures</b></td>
+      <td>We are the client — we don't own their APIs, so no OpenAPI from us. Contract = our validated schema of their responses + 28 saved samples for offline tests (rules inherit SEC-20: timeout/bounds/retry/validation); covers IF-EXT-001..004 incl. Gmail/SMTP feedback+alert mail.</td>
+      <td>OpenAPI (describes our server, not their) · Pact CDC (deferred — single consumer)</td>
+    </tr>
+    <tr>
+      <td><b>Gate</b></td>
+      <td>(not a layer — proves Layer 1)</td>
+      <td><b>Contract conformance tests</b> (Schemathesis/Dredd style)</td>
+      <td>Prove implementation matches the spec; run in CI; maps to Test Plan TP-P5 / TPL.4.</td>
+      <td>Pact broker (deferred)</td>
+    </tr>
+  </table>
+  <div class="decision"><b>One-line summary:</b> OpenAPI for the wire · JSON Schema for the types · locked SQLite schema for the database · response-schemas + fixtures for the outside world — every choice matches what that boundary actually is (HTTP, JSON, SQL, third-party).</div>
+</section>
+
+<section>
+  <h2>5. File layout for <code>docs/contracts/</code></h2>
+  <table>
+    <tr><th>File</th><th>Standard</th><th>Contents</th></tr>
+    <tr><td><code>shared-conventions.json</code></td><td>JSON Schema 2020-12</td><td>Money, IDs (FEAT/IF/NFR…), dates UTC, text limits, enums, error shape</td></tr>
+    <tr><td><code>openapi.yaml</code></td><td>OpenAPI 3.1</td><td>All HTTP operations (41 routes → future JSON API), tagged per feature, error model, security (loopback nonce)</td></tr>
+    <tr><td><code>schemas/*.json</code></td><td>JSON Schema 2020-12</td><td>One file per domain type (Bond, Payment, Goal, Alert, Prefs…) — $ref'd, never copied</td></tr>
+    <tr><td><code>fixtures/</code></td><td>saved samples</td><td>External provider payloads for offline contract tests (links to legacy/tests/bond_master/fixtures)</td></tr>
+    <tr><td><code>changelog.json</code></td><td>change control</td><td>Contract version history — breaking change = version bump + re-open tests (NFR.9 / IR.7 pattern)</td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--muted)">Feature-level folders are replaced by OpenAPI <code>tags: [FEAT-012]</code> + the FCM API column — same traceability, one file, standard tooling.</p>
+</section>
+
+<section>
+  <h2>6. Decisions D1–D4 — DECIDED (Developer, 2026-12-03)</h2>
+  <ul>
+    <li><b>D1 — OpenAPI version: 3.1</b> (recommended — universal tooling; 3.2 features not needed yet)</li>
+    <li><b>D2 — Spec scope: future JSON API</b> (Flutter-facing; legacy HTML routes stay out of the spec)</li>
+    <li><b>D3 — Contract tests: Schemathesis-style conformance</b> in pytest (spec → implementation checks; Pact deferred)</li>
+    <li><b>D4 — Layer-0 note: dropped</b> (code + Domain Model cover internal layering; no contract file)</li>
+  </ul>
+  <div class="decision"><b>Stage-0 is frozen</b> — <code>stage_selection.json</code> signed by Developer 2026-12-03 (FZ-3 green). Contract artifacts may now open.</div>
+</section>
+
+<footer>
+  Draft v0.6 — Stage-0 frozen (signed 2026-12-03), D1-D4 decided, foundation v0.1.1 AGY-COVERS — not yet AGY-audited · sources: OpenAPI Initiative (oaspec.com), AsyncAPI, Pact docs, ISO/IEC/IEEE 29148:2018, ICD DID DI-CMAN-81248A · Stage-0 gate first: docs/contracts/stage_selection.json (foundation AGY-COVERS) → then D1–D4 → build contracts → AGY cycle
+</footer>
+
+</div>
+</body>
+</html>

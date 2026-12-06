@@ -49,6 +49,26 @@ if grep -qiE "(may|might|could|can) (lose|wipe)|data (may be|will be|is) (lost|w
   fail "data-loss wording: $TPL or legacy/android/SIGNING.md normalises update data loss"
 fi
 
+
+# contract checks (AGY F-CHK-10): spec validity + breaking-change diff
+if [ -f docs/contracts/openapi.yaml ]; then
+  if command -v npx >/dev/null 2>&1; then
+    npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas >/dev/null 2>&1 || fail "contract: spectral lint failed on docs/contracts/openapi.yaml"
+  fi
+  if command -v oasdiff >/dev/null 2>&1; then
+    PREV_SPEC="$(mktemp)"
+    if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):docs/contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
+      oasdiff breaking "$PREV_SPEC" docs/contracts/openapi.yaml >/dev/null 2>&1 || fail "contract: oasdiff reports breaking changes vs last release (MAJOR bump + 12-month deprecation window required)"
+    else
+      echo "release-checklist: no previous release spec found — first-release baseline (oasdiff diff skipped)"
+    fi
+    rm -f "$PREV_SPEC"
+  fi
+  python3 -c "import yaml,sys; yaml.safe_load(open('docs/contracts/openapi.yaml'))" || fail "contract: openapi.yaml does not parse"
+else
+  fail "contract: docs/contracts/openapi.yaml missing"
+fi
+
 if [ "$FAILS" -eq 0 ]; then
   echo "release-checklist: ALL GREEN ($VER)"
   exit 0

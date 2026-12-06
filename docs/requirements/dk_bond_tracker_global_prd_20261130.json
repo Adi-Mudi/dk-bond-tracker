@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "v1.0",
+ "version": "v1.1",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 10,
-  "requirements": 248,
-  "acceptance_criteria": 268,
-  "test_cases": 248,
-  "bindings": 248,
+  "requirements": 250,
+  "acceptance_criteria": 271,
+  "test_cases": 250,
+  "bindings": 250,
   "prd_items": 18
  },
  "area_index": [
@@ -58,7 +58,7 @@
    "source_file": "docs/requirements/watchlist_psrs_20261126.json",
    "source_id": "watchlist_psrs_20261126",
    "requirements": "11..63",
-   "count": 53
+   "count": 54
   },
   {
    "area": "Portfolio",
@@ -79,7 +79,7 @@
    "source_file": "docs/requirements/settings_psrs_20261130.json",
    "source_id": "settings_psrs_20261130",
    "requirements": "131..149",
-   "count": 19
+   "count": 20
   },
   {
    "area": "Alerts",
@@ -4029,6 +4029,41 @@
      "then": "header uses Nordic surface/text tokens (#EFF2F5/#FFFFFF/#18212C) and does not use #16212E or #E8EEF5"
     }
    ]
+  },
+  {
+   "id": "WL-X7",
+   "text": "Watchlist auto-delete SHALL remove only bonds with watch_state='watching' whose created_at is older than watchlistAutoDeleteDays (default 3) days; holding bonds are never auto-deleted; matching payment_ledger rows are deleted with the bond; the age basis is created_at (not last_seen).",
+   "category": "data",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "a watching bond created 4 days ago and a holding bond created 4 days ago, with watchlistAutoDeleteDays=3",
+     "when": "the auto-delete sweep runs",
+     "then": "the watching bond and its payment_ledger rows are deleted; the holding bond remains; a watching bond created 2 days ago remains"
+    },
+    {
+     "given": "watchlistAutoDeleteDays=0",
+     "when": "the auto-delete sweep runs",
+     "then": "no watchlist rows are deleted (feature disabled)"
+    }
+   ]
+  },
+  {
+   "id": "ST-X5",
+   "text": "Settings SHALL expose a Watchlist auto-delete row (default 3 days) writing prefs.watchlistAutoDeleteDays (0–90 integer; 0 disables); the row SHALL state that only watching-only entries are removed and holdings are never touched.",
+   "category": "settings",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the Settings root overview",
+     "when": "it is rendered",
+     "then": "a Watchlist auto-delete row shows the current day value (factory default 3) and opens the editor; saving PATCHes /prefs with watchlistAutoDeleteDays and the value survives restart"
+    }
+   ]
   }
  ],
  "test_cases": [
@@ -6263,6 +6298,24 @@
    "expected": "primary #28595B everywhere; zero #0A4244; header chrome Nordic (no #16212E/#E8EEF5)",
    "level": "LOCAL",
    "status": "planned"
+  },
+  {
+   "id": "TC-WL-X7",
+   "title": "WL-X7 check",
+   "type": "uat",
+   "steps": "1. Seed watching bond created_at=now-4d, holding bond created_at=now-4d, watching bond created_at=now-2d. 2. Set app_watchlist_auto_delete_days=3. 3. Run sweep. 4. Assert rows. 5. Set pref=0 and re-run.",
+   "expected": "Only the 4-day watching bond and its ledger rows are gone; holdings and 2-day watching remain; pref=0 deletes nothing",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-X5",
+   "title": "ST-X5 check",
+   "type": "uat",
+   "steps": "1. Open Settings root. 2. Locate Watchlist auto-delete row. 3. Confirm default shows 3 days and holdings disclaimer. 4. Change value and reload app.",
+   "expected": "Row present with default 3; copy states watching-only / holdings never; value persists across restart via /prefs",
+   "level": "LOCAL",
+   "status": "planned"
   }
  ],
  "test_bindings": [
@@ -7505,6 +7558,16 @@
    "requirement_id": "AF-X1",
    "test_case_id": "TC-AF-X1",
    "covers": "full"
+  },
+  {
+   "requirement_id": "WL-X7",
+   "test_case_id": "TC-WL-X7",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-X5",
+   "test_case_id": "TC-ST-X5",
+   "covers": "full"
   }
  ],
  "changelog": [
@@ -7519,6 +7582,10 @@
   {
    "date": "2026-12-02",
    "note": "theme-audit residuals (minor, per developer): added AF-X1 board accent integrity (alerts primary #0a4244, watchlist accent-dark token, watchlist header dark chrome) with TC-AF-X1 + binding; totals 248 reqs / 268 AC / 248 tests / 248 bindings"
+  },
+  {
+   "date": "2026-12-05",
+   "note": "Developer ruling: watchlist auto-delete after 3 days (watching only, created_at basis). Added WL-X7 + ST-X5 with TC-WL-X7/TC-ST-X5 + bindings; prefs.watchlistAutoDeleteDays (0–90, default 3) in openapi/prefs schema; BR-S23 + AP-30 body field; storage = alert_prefs key app_watchlist_auto_delete_days (no new table)."
   }
  ]
 }

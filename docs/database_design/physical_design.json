@@ -1,0 +1,544 @@
+{
+  "id": "DBD-PHYSICAL-DESIGN",
+  "kind": "database_design",
+  "title": "Database Design — Step 4 Physical Design (SQLite)",
+  "version": "2.2.0",
+  "status": "ready-for-migrations-gate",
+  "date": "2026-12-06",
+  "project": "dk-bond-tracker",
+  "standard_basis": [
+    "DBLC Step 4 physical design: indexes, constraints, storage for SQLite",
+    "SQLite PRAGMAs: foreign_keys, WAL, busy_timeout, user_version",
+    "NFR-CAP-001/002/003 volume + WAL + scroll",
+    "layer_contract schema_version_policy",
+    "PDM-INDEX-STD checklist (developer 2026-12-05) groups 1-5",
+    "Logical v2.2.1 abstract types → SQLite concrete types"
+  ],
+  "engine": {
+    "dbms": "SQLite",
+    "file": "data/bonds.db (legacy path; JSON wave keeps same filename)",
+    "pragmas": {
+      "foreign_keys": "ON every connection",
+      "journal_mode": "WAL (NFR-CAP-002)",
+      "busy_timeout": "5000",
+      "synchronous": "NORMAL under WAL",
+      "user_version": "schema version integer; startup checks; unknown -> fail loud"
+    },
+    "encoding": "UTF-8"
+  },
+  "artifacts": {
+    "schema_sql": "docs/database_design/schema.sql",
+    "migration_0001": "docs/database_design/migrations/0001_init.sql",
+    "migrations_dir": "docs/database_design/migrations/"
+  },
+  "index_plan": [
+    {
+      "table": "financial_goals",
+      "name": "idx_goals_status",
+      "columns": [
+        "status"
+      ],
+      "drives": "goals list status filter (archive view); soft beyond AP — F-B3-02 accepted",
+      "query_evidence": "GL-36 archive view filter status; small table (<200 rows) — soft beyond AP accepted F-B3-02",
+      "serves": "goals list status filter (archive view); soft beyond AP — F-B3-02 accepted"
+    },
+    {
+      "table": "bonds",
+      "name": "idx_bonds_watch_status",
+      "columns": [
+        "watch_state",
+        "status"
+      ],
+      "drives": "AP list bonds, AP-Q02, AP-Q09",
+      "query_evidence": "AP list bonds / AP-Q02 / AP-Q09",
+      "serves": "AP list bonds, AP-Q02, AP-Q09"
+    },
+    {
+      "table": "bonds",
+      "name": "idx_bonds_goal",
+      "columns": [
+        "goal_id"
+      ],
+      "drives": "goal grouping",
+      "query_evidence": "R-03 Goal funds Bond grouping (join path)",
+      "serves": "goal grouping"
+    },
+    {
+      "table": "bonds",
+      "name": "idx_bonds_created",
+      "columns": [
+        "created_at"
+      ],
+      "drives": "list sort",
+      "query_evidence": "list sort created_at",
+      "serves": "list sort"
+    },
+    {
+      "table": "payment_ledger",
+      "name": "idx_ledger_month",
+      "columns": [
+        "month"
+      ],
+      "drives": "AP-Q03 grid, AP-Q04 history",
+      "query_evidence": "EXPLAIN: SEARCH payment_ledger USING INDEX idx_ledger_month (month>? AND month<?)",
+      "serves": "AP-Q03 grid, AP-Q04 history"
+    },
+    {
+      "table": "payment_ledger",
+      "name": "idx_ledger_paid_month",
+      "columns": [
+        "paid",
+        "month"
+      ],
+      "drives": "AP-Q01 totals",
+      "query_evidence": "EXPLAIN: SEARCH payment_ledger USING COVERING INDEX idx_ledger_paid_month (paid=? AND month>? AND month<?)",
+      "serves": "AP-Q01 totals"
+    },
+    {
+      "table": "notifications",
+      "name": "idx_alerts_sev_created",
+      "columns": [
+        "severity",
+        "created_at"
+      ],
+      "drives": "AP-Q10 / AP-23 feed order",
+      "query_evidence": "AP-Q10 severity feed; EXPLAIN shows TEMP B-TREE for custom severity order — accepted (severity sort is app-defined, not pure created_at)",
+      "serves": "AP-Q10 / AP-23 feed order"
+    },
+    {
+      "table": "notifications",
+      "name": "idx_alerts_read_created",
+      "columns": [
+        "read",
+        "created_at"
+      ],
+      "drives": "badge + unread",
+      "query_evidence": "AP-23 unread badge",
+      "serves": "badge + unread"
+    },
+    {
+      "table": "feedback_outbox",
+      "name": "idx_outbox_status_created",
+      "columns": [
+        "status",
+        "created_at"
+      ],
+      "drives": "AP-42 retry scan",
+      "query_evidence": "AP-42 retry pending scan by status+created_at",
+      "serves": "AP-42 retry scan"
+    },
+    {
+      "table": "bonds",
+      "name": "idx_bonds_isin_holding",
+      "columns": [
+        "isin"
+      ],
+      "unique": true,
+      "partial": true,
+      "where": "watch_state = 'holding'",
+      "drives": "holding ISIN uniqueness F-02",
+      "query_evidence": "partial unique holding ISIN FR-01",
+      "serves": "holding ISIN uniqueness F-02"
+    },
+    {
+      "table": "bonds",
+      "name": "idx_bonds_isin_broker_watch",
+      "columns": [
+        "isin",
+        "COALESCE(broker, '')"
+      ],
+      "unique": true,
+      "partial": true,
+      "where": "watch_state = 'watching'",
+      "drives": "watch multi-broker uniqueness WL-D6 F-02",
+      "query_evidence": "partial unique watching per broker WL-D6 FR-01",
+      "serves": "watch multi-broker uniqueness WL-D6 F-02"
+    }
+  ],
+  "index_count": 11,
+  "constraint_summary": {
+    "pk_tables": 8,
+    "unique_natural": {
+      "bonds.isin": "partial — holding unique; watching unique (isin, broker) [F-02]",
+      "bond_master.isin": "PK",
+      "payment_ledger.(bond_id,month)": "UNIQUE pair",
+      "alert_prefs.key": "UNIQUE",
+      "app_meta.key": "PK"
+    },
+    "fk": [
+      {
+        "from": "payment_ledger.bond_id",
+        "to": "bonds.id",
+        "on_delete": "CASCADE",
+        "status": "CONFIRMED 2026-12-05 BR-P01"
+      },
+      {
+        "from": "bonds.goal_id",
+        "to": "financial_goals.id",
+        "on_delete": "RESTRICT",
+        "status": "final"
+      }
+    ],
+    "check_columns": [
+      "isin",
+      "watch_state",
+      "status",
+      "credit_day",
+      "listing_status",
+      "payout_cycle",
+      "issuer_type",
+      "secured",
+      "month",
+      "paid",
+      "tds_applied",
+      "payout_cycle",
+      "issuer_type",
+      "secured",
+      "listing_status",
+      "total_months",
+      "status",
+      "severity",
+      "read",
+      "status"
+    ],
+    "check_columns_by_table": {
+      "bonds": [
+        "isin",
+        "watch_state",
+        "status",
+        "credit_day",
+        "listing_status",
+        "amount_minor",
+        "tenure_months",
+        "maturity_minor",
+        "face_value_minor",
+        "coupon_percent",
+        "expected_yield_percent",
+        "payout_cycle",
+        "issuer_type",
+        "secured",
+        "qty",
+        "interest_payout_minor",
+        "start_date",
+        "end_date",
+        "maturity_date",
+        "purchase_date"
+      ],
+      "payment_ledger": [
+        "month",
+        "amount_minor",
+        "paid",
+        "tds_applied",
+        "payment_type",
+        "interest_minor",
+        "principal_minor",
+        "tds_minor",
+        "credit_date",
+        "remarks_chip"
+      ],
+      "bond_master": [
+        "isin",
+        "coupon_percent",
+        "payout_cycle",
+        "face_value_minor",
+        "issuer_type",
+        "secured",
+        "listing_status"
+      ],
+      "financial_goals": [
+        "monthly_amount_minor",
+        "total_months",
+        "target_amount_minor",
+        "saved_amount_minor",
+        "status",
+        "end_date"
+      ],
+      "notifications": [
+        "severity",
+        "read"
+      ],
+      "feedback_outbox": [
+        "status",
+        "attempts"
+      ],
+      "table_level": [
+        "payment_ledger: (interest_minor + principal_minor) <= amount_minor",
+        "payment_ledger: early_exit requires exit_remark",
+        "bonds: end_date >= start_date when both present (column-level)"
+      ]
+    },
+    "check_columns_note": "isin enforced on both bonds and bond_master (F-STD2-01)"
+  },
+  "volume_design": {
+    "bounds": "500 bonds / 10k ledger / 1k alerts / 5k master (NFR-CAP-001 DRAFT)",
+    "latency": "warm p95<=2.0s; max-volume p95<=3.0s; scroll p99 stall<=100ms",
+    "strategy": "indexes only from AP high-pri paths; no SELECT * in repositories; single-writer WAL; seeded volume tests",
+    "growth_policy": {
+      "id": "GROWTH-001",
+      "date": "2026-12-05",
+      "status": "RECORDED",
+      "tables": [
+        {
+          "table": "payment_ledger",
+          "kind": "append",
+          "archive_trigger": "age > 84 months (7 years) OR row_count > 50000",
+          "action": "export FY slice to backup JSON/CSV, then DELETE archived months in one transaction; keep current + prior FY always",
+          "partition_note": "SQLite: no native partitioning — archive-by-delete + optional monthly file split at trigger"
+        },
+        {
+          "table": "notifications",
+          "kind": "append/cache",
+          "archive_trigger": "age > 90 days OR row_count > 5000",
+          "action": "DELETE older than watermark; no long-term archive (read UI only shows recent)",
+          "partition_note": "n/a"
+        },
+        {
+          "table": "feedback_outbox",
+          "kind": "queue",
+          "archive_trigger": "status IN ('sent') AND age > 30 days OR row_count > 1000",
+          "action": "DELETE successfully sent rows older than 30 days; failed rows kept until resolved",
+          "partition_note": "n/a"
+        },
+        {
+          "table": "bond_master",
+          "kind": "cache",
+          "archive_trigger": "fetched_at age > 180 days AND isin not referenced by bonds",
+          "action": "DELETE orphaned master rows only; never delete referenced ISINs",
+          "partition_note": "n/a"
+        }
+      ],
+      "size_trigger_default": "file_size_mb > 64 for data/bonds.db triggers pre-archive review before further bulk import",
+      "source": "SCHLOCK-STD LOCK.4 + NFR-CAP-001 bounds; WL-X7 watchlist 3-day purge is app-level not DB partition"
+    },
+    "size_classes": {
+      "financial_goals": {
+        "class": "small",
+        "est_rows": "<=200",
+        "est_mb": "<0.5"
+      },
+      "bonds": {
+        "class": "small",
+        "est_rows": "<=500",
+        "est_mb": "<2"
+      },
+      "payment_ledger": {
+        "class": "large",
+        "est_rows": "<=10000",
+        "est_mb": "<8",
+        "index_overhead": "~20% rows"
+      },
+      "bond_master": {
+        "class": "medium",
+        "est_rows": "<=5000",
+        "est_mb": "<4"
+      },
+      "notifications": {
+        "class": "medium",
+        "est_rows": "<=1000",
+        "est_mb": "<1"
+      },
+      "alert_prefs": {
+        "class": "small",
+        "est_rows": "<=50",
+        "est_mb": "<0.1"
+      },
+      "feedback_outbox": {
+        "class": "small",
+        "est_rows": "<=1000",
+        "est_mb": "<1"
+      },
+      "app_meta": {
+        "class": "small",
+        "est_rows": "<=20",
+        "est_mb": "<0.1"
+      },
+      "total_db_max_volume": {
+        "est_mb": "~16-20 at NFR-CAP-001 ceilings",
+        "file_guard": "file_size_mb > 64 pre-archive review (GROWTH-001)"
+      },
+      "write_amplification": "bonds 5 explicit indexes; payment_ledger UNIQUE+2 month indexes — acceptable at 26-write OLTP load; watchlist auto-delete and ledger edits are the hot write paths"
+    }
+  },
+  "legacy_delta": {
+    "renames": [
+      "amount REAL -> amount_minor INTEGER (Q-MONEY provisional)",
+      "financial_goals.target_amount REAL -> target_amount_minor INTEGER",
+      "financial_goals.monthly_amount REAL -> monthly_amount_minor INTEGER",
+      "financial_goals.saved_amount REAL -> saved_amount_minor INTEGER",
+      "payment_ledger.amount REAL -> amount_minor INTEGER",
+      "bond_master.face_value REAL -> face_value_minor INTEGER",
+      "bonds.maturity REAL -> maturity_minor INTEGER",
+      "bonds.tlp_amount / watch_investment folded into amount_minor or dropped (wire has single amount)"
+    ],
+    "adds": [
+      "bonds: name required, status, watch_state, goal_id, source_note, expected_yield_percent, purchase_date, broker (already in legacy via _ensure — now first-class)",
+      "notifications: no change to shape; clear watermark moves to app_meta",
+      "feedback_outbox: NEW (legacy used ad-hoc outbox in feedback view)",
+      "app_meta: NEW (clear watermark, update dismissed, last sync stamp)",
+      "bonds.goal_id FK RESTRICT explicit",
+      "payment_ledger FK ON DELETE CASCADE explicit (CONFIRMED 2026-12-05)"
+    ],
+    "drops": [
+      "bonds.tlp_amount, bonds.watch_investment, bonds.payment_type, bonds.qty — not in bond.json wire (verify before physical drop)",
+      "legacy _ensure_* ad-hoc ALTERs replaced by versioned migrations"
+    ],
+    "not_inherited": [
+      "views writing SQL directly (INT-P2)",
+      "startup get_conn paths (INT-P3)"
+    ],
+    "qty_status": "PRESENT in schema.sql (qty REAL) — F-02 restored; not dropped",
+    "qty": "PRESENT (qty REAL) — not dropped",
+    "timestamp_columns": "created_at/updated_at added on mutable tables (F-LDM/PDM 2026-12-05)",
+    "broker_ref_interest_payout_minor": "PRESENT on bonds"
+  },
+  "open_questions_inherited": [],
+  "validation": {
+    "sqlite3_exec": "PASS — integrity, 8 tables, 11 indexes, unique/check/fk/cascade/restrict, migration v1 idempotent, F-B4-01 status+issuer CHECKs verified"
+  },
+  "next": "validate schema.sql + migrations/ + validation_report",
+  "fix_log": [
+    {
+      "batch": 4,
+      "finding": "F-B4-02",
+      "action": "AP-22 citation -> AP-23 getAlerts; idx_goals_status drives noted"
+    },
+    {
+      "batch": 4,
+      "finding": "F-B4-01",
+      "action": "bonds.status + issuer_type CHECKs added to schema.sql + 0001_init.sql"
+    },
+    {
+      "batch": 4,
+      "finding": "F-B4-03",
+      "action": "financial_goals before bonds; PRAGMA foreign_keys at migration top"
+    },
+    {
+      "batch": "std2",
+      "finding": "F-STD2-01",
+      "action": "bond_master.isin CHECK upper+length in schema.sql + 0001 + logical + physical"
+    },
+    {
+      "id": "F-SCHLOCK-02",
+      "date": "2026-12-05",
+      "action": "Recorded GROWTH-001 partition/archive triggers (size or age) for append tables"
+    },
+    {
+      "id": "Q1-DATA-SAFE-MIGRATE",
+      "date": "2026-12-05",
+      "action": "Recorded existing-install data-safety migration rule (no wipe; expand-contract; backup first)"
+    },
+    {
+      "id": "PDM-INDEX-STD",
+      "date": "2026-12-05",
+      "action": "F-PDM-01..10: NOT NULL PKs; sync 93-col; stamps; confirmed cascade; migration_policy extracted; EXPLAIN + drop idx_ledger_bond; concurrency CAS; size classes; precision notes"
+    },
+    {
+      "id": "F-DBD2-05",
+      "date": "2026-12-06",
+      "action": "11 indexes, provisional→confirmed, CAS note, date CHECKs"
+    },
+    {
+      "id": "PDM2-INDEX-AGY+OC",
+      "date": "2026-12-06",
+      "action": "DrawDB resync, sqlite N/A notes, scorecard, check_columns date cols, standard_basis LDM 2.2.1"
+    }
+  ],
+  "owner": "PM",
+  "reviewer": "AGY PDM-INDEX-STD 2026-12-05",
+  "approver": "Developer (user rulings 2026-12-05)",
+  "approved_at": "2026-12-05",
+  "indexes_removed": [
+    {
+      "name": "idx_ledger_bond",
+      "reason": "Redundant leftmost prefix of UNIQUE(bond_id, month); EXPLAIN uses sqlite_autoindex_payment_ledger_1 [F-PDM-06]",
+      "date": "2026-12-05"
+    }
+  ],
+  "query_plan_evidence": {
+    "date": "2026-12-05",
+    "method": "EXPLAIN QUERY PLAN on schema.sql :memory: after seed",
+    "plans": {
+      "payments_by_bond": [
+        "SEARCH payment_ledger USING INDEX sqlite_autoindex_payment_ledger_1 (bond_id=?)"
+      ],
+      "ledger_paid_month": [
+        "SEARCH payment_ledger USING INDEX idx_ledger_paid_month (paid=? AND month>? AND month<?)"
+      ],
+      "alerts_watermark": [
+        "SCAN notifications",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "alerts_severity": [
+        "SEARCH notifications USING INDEX idx_alerts_sev_created (severity=?)"
+      ],
+      "goals_status": [
+        "SEARCH financial_goals USING INDEX idx_goals_status (status=?)"
+      ],
+      "bonds_watch": [
+        "SEARCH bonds USING INDEX idx_bonds_watch_status (watch_state=?)"
+      ]
+    },
+    "note": "Full narrative in migrations/README.md (F-PDM-05 boundary: process there, evidence referenced here)"
+  },
+  "concurrency_policy": {
+    "engine": "SQLite WAL single-writer (NFR-CAP-002)",
+    "optimistic_lock": {
+      "decision": "Use updated_at CAS on updatable business rows (bonds, financial_goals, payment_ledger) at service layer",
+      "mechanism": "UPDATE ... WHERE id=? AND updated_at=? — reject on 0 rows as stale",
+      "rejected_pessimistic": "SELECT FOR UPDATE not applicable in SQLite; busy_timeout=5000 covers writer contention",
+      "rationale": "WAL avoids file corruption but not lost updates between UI form and background sync"
+    },
+    "pragmas": {
+      "foreign_keys": "ON",
+      "journal_mode": "WAL",
+      "busy_timeout": 5000,
+      "synchronous": "NORMAL"
+    }
+  },
+  "type_precision": {
+    "coupon_percent": "REAL 0..100, 2 decimal places display (rate not money)",
+    "expected_yield_percent": "REAL 0..100, 2 decimal places display",
+    "qty": "REAL > 0, up to 4 decimal places (instrument units)",
+    "money": "INTEGER *_minor paise — never REAL (DEC-Q1)"
+  },
+  "boundary_note": "Migration process (tool, expand-contract, Liquibase) lives in migrations/ + liquibase/ (step 7). This file = types, constraints, indexes, scale only.",
+  "sqlite_na_notes": {
+    "column_order_alignment": "N/A — SQLite has no width-based padding order; ALTER ADD appends",
+    "key_int4_headroom": "N/A — INTEGER PRIMARY KEY is 64-bit rowid",
+    "exclusion_constraints": "N/A — replaced by partial UNIQUE indexes + app multi-row rules",
+    "deferrable_constraints": "N/A — SQLite FKs immediate; graph acyclic",
+    "rls": "N/A — single-user local-first, no tenant_id",
+    "fillfactor": "N/A — SQLite btree; VACUUM reclaims pages",
+    "autovacuum": "SQLite: no per-table autovacuum; policy = optional VACUUM when file > 64MB after GROWTH-001 archive DELETEs (manual/maintenance)",
+    "grants_ownership": "N/A — single local file owned by app sandbox; no SQL roles/PUBLIC grants",
+    "date": "2026-12-06"
+  },
+  "index_usage_monitor": {
+    "plan": "Post-go-live: DBeaver + PRAGMA index_info / EXPLAIN on top queries quarterly; unused index → drop in next migration",
+    "owner": "Developer",
+    "date": "2026-12-06"
+  },
+  "write_cost_budget": {
+    "cap": "bonds ≤5 indexes; payment_ledger ≤4 (UNIQUE+2 month indexes); alerts ≤2 — already documented write_amplification",
+    "status": "within budget for 26-write OLTP load",
+    "date": "2026-12-06"
+  },
+  "pdm_scorecard": {
+    "completeness": "Pass — 8 tables / 93 cols / 11 indexes documented",
+    "structure": "Pass — types, FKs, CHECKs, partial uniques",
+    "consistency_with_ldm": "Pass after F-PDM2 — identity 93 cols equal; date CHECKs in dictionary",
+    "overall": "PASS for gate pending Design Governance",
+    "graded_by": "PM + AGY/OpenCode PDM2 dual audit",
+    "date": "2026-12-06"
+  },
+  "traceability_block": {
+    "level": "table/column identity: schema.sql == logical_schema 93 cols names/types/defaults; DrawDB JSON synced F-PDM2",
+    "source": "logical_schema v2.2.1 ← conceptual_erd v2.1.0 ← path_b_receipt",
+    "date": "2026-12-06"
+  },
+  "closed_open_questions": [
+    "Q-DELETE",
+    "Q-DELETE-LEDGER",
+    "Q-MONEY closed 2026-12-05"
+  ]
+}

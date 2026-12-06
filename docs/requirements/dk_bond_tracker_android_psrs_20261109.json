@@ -1,0 +1,367 @@
+{
+  "id": "dk_bond_tracker_android_psrs_20261109",
+  "kind": "psrs",
+  "title": "DK Bond Tracker Android — V-model spec suite (prd_items + requirements + test_cases + test_bindings)",
+  "version": "v1.0",
+  "status": "draft",
+  "project": "01_excel_dashboard",
+  "source_discussion": "https://github.com/Adi-Mudi/dk-bond-tracker/discussions/106",
+  "derived_from": "Locked Discussion #106 (D1-D5, M1-M10, AND-01..08, foundation research) — documentation only, zero new decisions (Stage 2 rule)",
+  "requirements": [
+    {
+      "id": "AND-01",
+      "text": "The system SHALL ship as an installable Android APK produced from the existing Python/Flask/SQLite core via the wrapper selected in the design spike (OP1), reusing src/ unmodified.",
+      "category": "functional",
+      "check_method": "integration",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "a built APK from android/ (PATH-A or PATH-B per spike)",
+          "when": "the APK is installed on an Android 13+ device or Flutter Android device and launched",
+          "then": "the app opens to the dashboard with no crash and the version/report identifies the v1.0.1-equivalent core"
+        },
+        {
+          "given": "the APK build",
+          "when": "its contents are inspected",
+          "then": "the Python core (src/), templates and static assets are bundled and src/ was not forked or modified for the port"
+        }
+      ]
+    },
+    {
+      "id": "AND-02",
+      "text": "The system SHALL store its single SQLite database in app-private Android storage (scoped-storage safe, no broad permissions), preserving the one-file data contract.",
+      "category": "functional",
+      "check_method": "integration",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "a fresh install",
+          "when": "the app runs its first migration/init",
+          "then": "the database file exists under the app-private files/databases directory and nowhere in shared storage"
+        },
+        {
+          "given": "existing data in the private database",
+          "when": "the app is killed and relaunched",
+          "then": "the same bonds/ledger rows are present (file is the persistence unit, web contract preserved)"
+        }
+      ]
+    },
+    {
+      "id": "AND-03",
+      "text": "The system SHALL render the existing HTML/Jinja UI through an on-device WebView served by the local Flask instance on 127.0.0.1, with cleartext-localhost configured per M1 and the INTERNET permission per M2.",
+      "category": "functional",
+      "check_method": "integration",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "the installed app on Android 9+",
+          "when": "it launches and loads http://127.0.0.1:<port>/",
+          "then": "the dashboard renders fully (no cleartext-permission error, no ERR_CLEARTEXT_NOT_PERMITTED)"
+        },
+        {
+          "given": "the manifest",
+          "when": "audited",
+          "then": "INTERNET permission present; network-security-config (or usesCleartextTraffic) permits local hosts only"
+        }
+      ]
+    },
+    {
+      "id": "AND-04",
+      "text": "The system SHALL export/share the database file and CSV files through the Android share sheet (Storage Access Framework / ACTION_SEND), replacing manual file copy, without storage permissions (M3/M4).",
+      "category": "functional",
+      "check_method": "integration",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "a populated database and the share/export action",
+          "when": "the user triggers export",
+          "then": "the Android share sheet opens with the .db or .csv file attached and no storage permission is declared"
+        },
+        {
+          "given": "the shared file",
+          "when": "opened on a second device or with the web tool",
+          "then": "it is a valid single-file SQLite/CSV matching the source"
+        }
+      ]
+    },
+    {
+      "id": "AND-05",
+      "text": "The system SHALL surface in-app alerts and due reminders with web-parity behavior; Android system notifications are optional (OP6) and no SMS/web-push is permitted (D24 stands).",
+      "category": "functional",
+      "check_method": "integration",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "a bond whose credit-day passes unpaid",
+          "when": "the app is opened",
+          "then": "the in-app alert/notification appears exactly as on the web (same message, severity, history)"
+        },
+        {
+          "given": "the built APK",
+          "when": "the manifest and code are audited",
+          "then": "no SMS, WhatsApp, or web-push channels exist (D24)"
+        }
+      ]
+    },
+    {
+      "id": "AND-06",
+      "text": "The system SHALL preserve all data across process kill and relaunch (offline-first durability): no corruption, no loss, counts identical after reopen.",
+      "category": "functional",
+      "check_method": "integration",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "an app with recorded payments",
+          "when": "the process is force-killed and relaunched",
+          "then": "row counts and computed dashboard totals are identical to before the kill"
+        },
+        {
+          "given": "concurrent write during kill (worst case)",
+          "when": "the app reopens",
+          "then": "WAL/consistency checks pass — no partial ledger rows (web parity with SQLite semantics)"
+        }
+      ]
+    },
+    {
+      "id": "AND-07",
+      "text": "The system SHALL request no Android permissions beyond INTERNET (and none for storage per M3/M4); the manifest SHALL be auditable against this list.",
+      "category": "non-functional",
+      "check_method": "inspection",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "the built APK manifest",
+          "when": "audited (aapt dump / androguard / MobSF)",
+          "then": "declared permissions = {INTERNET} only; no READ/WRITE_EXTERNAL_STORAGE, no SMS, no contacts"
+        }
+      ]
+    },
+    {
+      "id": "AND-08",
+      "text": "The system SHALL keep the host regression suite (499 tests) green before every shared-logic change and before any Android port step (D4 web-as-oracle).",
+      "category": "non-functional",
+      "check_method": "test",
+      "status": "implemented",
+      "acceptance_criteria": [
+        {
+          "given": "any shared-logic change",
+          "when": "CI/pre-commit runs",
+          "then": "the full host suite (499) passes before merge"
+        },
+        {
+          "given": "an Android port step",
+          "when": "the step is proposed",
+          "then": "the host suite is green on the same commit first (D4 ordering)"
+        }
+      ]
+    }
+  ],
+  "prd_items": [
+    {
+      "id": "AND-01",
+      "area": "packaging",
+      "statement": "The system SHALL ship as an installable Android APK produced from the existing Python/Flask/SQLite core via the wrapper selected in the design spike (OP1), reusing src/ unmodified.",
+      "priority": "must",
+      "status": "implemented",
+      "decision_id": "D1"
+    },
+    {
+      "id": "AND-02",
+      "area": "storage",
+      "statement": "The system SHALL store its single SQLite database in app-private Android storage (scoped-storage safe, no broad permissions), preserving the one-file data contract.",
+      "priority": "must",
+      "status": "implemented",
+      "decision_id": "D2"
+    },
+    {
+      "id": "AND-03",
+      "area": "ui host",
+      "statement": "The system SHALL render the existing HTML/Jinja UI through an on-device WebView served by the local Flask instance on 127.0.0.1, with cleartext-localhost configured per M1 and the INTERNET permission per M2.",
+      "priority": "must",
+      "status": "implemented",
+      "decision_id": "D1"
+    },
+    {
+      "id": "AND-04",
+      "area": "export",
+      "statement": "The system SHALL export/share the database file and CSV files through the Android share sheet (Storage Access Framework / ACTION_SEND), replacing manual file copy, without storage permissions (M3/M4).",
+      "priority": "must",
+      "status": "planned",
+      "decision_id": "D2"
+    },
+    {
+      "id": "AND-05",
+      "area": "alerts",
+      "statement": "The system SHALL surface in-app alerts and due reminders with web-parity behavior; Android system notifications are optional (OP6) and no SMS/web-push is permitted (D24 stands).",
+      "priority": "should",
+      "status": "implemented",
+      "decision_id": "D2"
+    },
+    {
+      "id": "AND-06",
+      "area": "lifecycle",
+      "statement": "The system SHALL preserve all data across process kill and relaunch (offline-first durability): no corruption, no loss, counts identical after reopen.",
+      "priority": "must",
+      "status": "implemented",
+      "decision_id": "D2"
+    },
+    {
+      "id": "AND-07",
+      "area": "permissions",
+      "statement": "The system SHALL request no Android permissions beyond INTERNET (and none for storage per M3/M4); the manifest SHALL be auditable against this list.",
+      "priority": "must",
+      "status": "implemented",
+      "decision_id": "D3"
+    },
+    {
+      "id": "AND-08",
+      "area": "quality gate",
+      "statement": "The system SHALL keep the host regression suite (499 tests) green before every shared-logic change and before any Android port step (D4 web-as-oracle).",
+      "priority": "must",
+      "status": "implemented",
+      "decision_id": "D4"
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-AND-01",
+      "title": "APK installs and launches to dashboard (AND-01)",
+      "type": "e2e",
+      "steps": "1. Build APK from android/. 2. adb install -r. 3. adb shell am start launcher activity. 4. Observe dashboard render.",
+      "expected": "App opens to dashboard, no crash, core version matches v1.0.1 baseline",
+      "level": "REMOTE",
+      "status": "passed"
+    },
+    {
+      "id": "TC-AND-02",
+      "title": "APK bundles unmodified core (AND-01)",
+      "type": "gate",
+      "steps": "1. Unpack APK. 2. Diff bundled src/ against repo src/ at the same commit.",
+      "expected": "Bundled core byte-identical to repo; no forked copies",
+      "level": "REMOTE",
+      "status": "passed"
+    },
+    {
+      "id": "TC-AND-03",
+      "title": "Database lives in app-private storage (AND-02)",
+      "type": "integration",
+      "steps": "1. Fresh install. 2. Locate db file path via run-as or backup API. 3. Assert path under /data/data/<pkg>/files or databases.",
+      "expected": "Single SQLite file in app-private dir; absent from shared storage",
+      "level": "REMOTE",
+      "status": "passed",
+      "note": "passed-with-note: device sub-assertion env-BLOCKED (no run-as); host contract covers"
+    },
+    {
+      "id": "TC-AND-04",
+      "title": "WebView loads localhost without cleartext error (AND-03)",
+      "type": "e2e",
+      "steps": "1. Launch app on Android 13. 2. Capture logcat for ERR_CLEARTEXT. 3. Assert dashboard HTML loaded.",
+      "expected": "No cleartext errors; dashboard renders; INTERNET + local-cleartext config present",
+      "level": "REMOTE",
+      "status": "passed"
+    },
+    {
+      "id": "TC-AND-05",
+      "title": "Share sheet exports db/csv with zero storage permissions (AND-04)",
+      "type": "e2e",
+      "steps": "1. Trigger export. 2. Assert share sheet appears. 3. Save file, open on second surface. 4. Audit manifest permissions.",
+      "expected": "File exported via SAF/share; valid file; manifest has no storage permission",
+      "level": "REMOTE",
+      "status": "passed"
+    },
+    {
+      "id": "TC-AND-06",
+      "title": "In-app alerts parity, no push channels (AND-05)",
+      "type": "integration",
+      "steps": "1. Seed unpaid credit-day. 2. Open app, assert alert text/severity/history matches web. 3. Grep manifest+code for SMS/WhatsApp/push.",
+      "expected": "Alert identical to web; zero forbidden channels",
+      "level": "REMOTE",
+      "status": "passed"
+    },
+    {
+      "id": "TC-AND-07",
+      "title": "Force-kill durability: counts identical after relaunch (AND-06)",
+      "type": "e2e",
+      "steps": "1. Record payments, capture dashboard totals. 2. adb shell am force-stop. 3. Relaunch. 4. Compare counts and totals.",
+      "expected": "Identical row counts and totals; no partial rows",
+      "level": "REMOTE",
+      "status": "passed"
+    },
+    {
+      "id": "TC-AND-08",
+      "title": "Manifest permission audit = {INTERNET} only (AND-07)",
+      "type": "gate",
+      "steps": "1. aapt dump permissions APK. 2. Diff against allow-list.",
+      "expected": "Exactly INTERNET declared; nothing else",
+      "level": "REMOTE",
+      "status": "passed"
+    },
+    {
+      "id": "TC-AND-09",
+      "title": "Host suite green before port steps (AND-08)",
+      "type": "gate",
+      "steps": "1. At each port-step commit, run full host suite. 2. Record result in PR.",
+      "expected": "499 passed on the same commit before the port step merges",
+      "level": "LOCAL",
+      "status": "passed"
+    }
+  ],
+  "test_bindings": [
+    {
+      "requirement_id": "AND-01",
+      "test_case_id": "TC-AND-01",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-01",
+      "test_case_id": "TC-AND-02",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-02",
+      "test_case_id": "TC-AND-03",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-03",
+      "test_case_id": "TC-AND-04",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-04",
+      "test_case_id": "TC-AND-05",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-05",
+      "test_case_id": "TC-AND-06",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-06",
+      "test_case_id": "TC-AND-07",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-07",
+      "test_case_id": "TC-AND-08",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "AND-08",
+      "test_case_id": "TC-AND-09",
+      "covers": "full"
+    }
+  ],
+  "carry_over": "All 100 existing web requirements (82 FR + 13 NFR + 5 DATA) carry over unchanged via D1 (same core) — they remain in the store from the web suite; this psrs adds only Android-specific requirements so the two sets are not duplicated.",
+  "changelog": [
+    {
+      "date": "2026-11-09",
+      "note": "Status flips: AND-04 implemented + TC-AND-05 passed after issue #113 merge (PR #119/994a9dd); verified by R1 round1 + device evidence. Remaining AND statuses flip at Stage 5 acceptance walk."
+    },
+    {
+      "date": "2026-11-09",
+      "note": "Final flips after Stage 5 merge (PR #120/2a4b46c): AND-01..03,05..08 -> implemented; TC-AND-01..09 -> passed (03/04 passed-with-note per env limits). All 8 requirements implemented; all 9 tests passed. AND-04/TC-AND-05 flipped at #113 close."
+    }
+  ]
+}

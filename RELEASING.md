@@ -91,3 +91,9 @@ the version automatically. The release title is always
 Users cannot update in place — they must uninstall (losing local data unless
 they exported a backup) and install fresh. Treat both as permanent; see
 `legacy/android/SIGNING.md` for the full key-leak response.
+
+## Contract checks (AGY F-CHK-10)
+
+Before release: `npx @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset oas` must pass,
+and `oasdiff breaking <last-release-spec> docs/contracts/openapi.yaml` must report no breaking changes
+(or the MAJOR bump + 12-month deprecation window per docs/contracts/changelog.json is recorded).
