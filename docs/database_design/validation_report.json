@@ -2,7 +2,7 @@
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
   "title": "Database Design — Step 6 Validation Report",
-  "version": "v2.9.0",
+  "version": "v3.0.0",
   "status": "ready-for-developer-review",
   "date": "2026-12-05",
   "project": "dk-bond-tracker",
@@ -135,8 +135,8 @@
     {
       "file": "input_pack.json",
       "exists": true,
-      "bytes": 14350,
-      "sha256_16": "f47c6066eb14bf39"
+      "bytes": 14333,
+      "sha256_16": "920ec422da44a943"
     },
     {
       "file": "access_patterns.json",
@@ -291,8 +291,8 @@
     {
       "file": "../dk_bond_tracker_nfr_v1.json",
       "exists": true,
-      "bytes": 43386,
-      "sha256_16": "864a9467ca8310fb"
+      "bytes": 43900,
+      "sha256_16": "be258664499af6ac"
     },
     {
       "file": "../dk_bond_tracker_interface_requirements_v1.json",
@@ -389,6 +389,12 @@
       "exists": true,
       "bytes": 17070,
       "sha256_16": "6627c4d0a2a1cd96"
+    },
+    {
+      "file": "operations_resilience.json",
+      "exists": true,
+      "bytes": 11462,
+      "sha256_16": "c27c59fe4b042da1"
     }
   ],
   "agy_batches": [
@@ -893,6 +899,21 @@
         "F-GOV-09 stale pointer"
       ],
       "note": "security_plan v1.1.0 canonical classification; GOVSEC gate design-check green pending ops impl of SEC-P phases"
+    },
+    {
+      "batch": "opsres",
+      "tag": "OPSRES-AGY+OC",
+      "verdict": "GAPS-then-fixed",
+      "real": 5,
+      "minor": 0,
+      "fixed": [
+        "F-OPS-01",
+        "F-OPS-02",
+        "F-OPS-03",
+        "F-OPS-04",
+        "F-OPS-05"
+      ],
+      "note": "operations_resilience.json v1.0.0; gate OPEN for Migrations design-stage; step8 still developer GO"
     }
   ],
   "deferred": [
@@ -926,7 +947,8 @@
     "2026-12-06 CDM2 dual-audit fix: conceptual_erd v2.1.0; stakeholder remains deferred Q2.",
     "2026-12-06 LDM2 dual-audit fix: logical_schema v2.2.0.",
     "2026-12-06 PDM2 dual-audit fix: defaults, DrawDB resync, physical notes, schema comments.",
-    "2026-12-06 GOVSEC dual-audit fix: classification, approval, ROPA, breach, quality, erasure, logs."
+    "2026-12-06 GOVSEC dual-audit fix: classification, approval, ROPA, breach, quality, erasure, logs.",
+    "2026-12-06 OPSRES dual-audit fix: operations_resilience.json created; F-OPS-01..05 design content closed."
   ],
   "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
   "confirmed_decisions": [

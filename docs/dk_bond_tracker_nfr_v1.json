@@ -104,13 +104,14 @@
             "id": "NFR-PERF-001",
             "statement": "Primary screens (Dashboard, Watchlist, Portfolio, Goals, Alerts) must open warm within the threshold on the reference device.",
             "metric": "warm screen-open time, p95 of 5 consecutive opens",
-            "threshold": "<= 2.0 s warm p95 — DRAFT, Developer signs",
+            "threshold": "<= 2.0 s warm p95",
             "conditions": "local data present, no network needed, app unlocked; Waydroid staging, reference device",
             "verification": "manual timed pass on Waydroid staging + later Flutter instrumentation",
             "priority": "Must",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new",
-            "rationale": "Local-first must FEEL instant; this is the headline quality number of the redesign."
+            "rationale": "Local-first must FEEL instant; this is the headline quality number of the redesign.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-PERF-002",
@@ -140,13 +141,14 @@
             "id": "NFR-PERF-004",
             "statement": "First cold open after app launch must complete within the threshold on the reference device.",
             "metric": "cold first-open time, worst case (max) of 3 launches",
-            "threshold": "<= 3.5 s cold max — DRAFT, Developer signs",
+            "threshold": "<= 3.5 s cold max",
             "conditions": "Waydroid staging, reference device, app not in memory, local data present",
             "verification": "L3 device timing (3 cold launches, worst case recorded)",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new — split from NFR-PERF-001 per NR2.3 (one claim per row)",
-            "rationale": "Warm and cold opens fail independently; separate rows let each pass or fail alone."
+            "rationale": "Warm and cold opens fail independently; separate rows let each pass or fail alone.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           }
         ],
         "na": [],
@@ -164,9 +166,10 @@
             "conditions": "supported-device matrix = Android 7.0 (API 24)+ images; Waydroid staging image verified first, then physical devices as available",
             "verification": "install + smoke on oldest supported image",
             "priority": "Must",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "partly existing (legacy minSdk 24)",
-            "rationale": "States the support floor so QA and users share one expectation."
+            "rationale": "States the support floor so QA and users share one expectation.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-CMP-002",
@@ -213,13 +216,14 @@
             "id": "NFR-UX-002",
             "statement": "Text on the Nordic Mist palette must meet WCAG 2.2 Level AA contrast in all states (normal/hint/error/disabled).",
             "metric": "contrast ratio of every text/background pair",
-            "threshold": ">= 4.5:1 normal text, >= 3:1 large text (AA) — level DRAFT, Developer confirms AA vs AAA",
+            "threshold": ">= 4.5:1 normal text, >= 3:1 large text (AA) — level SIGNED, Developer confirms AA vs AAA",
             "conditions": "light theme (single focused theme, Q12)",
             "verification": "contrast audit of locked designs + per-screen check in release review",
             "priority": "Must",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "existing test rule (TP.10 cites WCAG) — level made numeric here",
-            "rationale": "Nordic Mist palette must stay readable in every state; WCAG AA is the industry floor."
+            "rationale": "Nordic Mist palette must stay readable in every state; WCAG AA is the industry floor.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-UX-003",
@@ -326,9 +330,10 @@
             "conditions": "staging build, seeded data",
             "verification": "L3 staging run recorded in Test Summary Report",
             "priority": "Must",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new — fleet telemetry is N/A (no analytics by local-first posture), so soak is the reliability measure",
-            "rationale": "No telemetry by design, so a recorded soak is the measurable reliability proxy."
+            "rationale": "No telemetry by design, so a recorded soak is the measurable reliability proxy.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-REL-004",
@@ -346,13 +351,14 @@
             "id": "NFR-REL-005",
             "statement": "Recovery time (restart): the app must be usable again within the threshold after abnormal exit.",
             "metric": "restart-to-usable time, worst case (max) of 5 kill-then-relaunch cycles (Waydroid staging)",
-            "threshold": "<= 10 s warm restart max — DRAFT, Developer signs",
+            "threshold": "<= 10 s warm restart max",
             "conditions": "Waydroid staging, reference device, app killed mid-session",
             "verification": "L3 device timing (5 cycles, worst case)",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "NR1.2 RTO (restart half) — split per NR2.3",
-            "rationale": "RTO without a number is a wish; these bounds are testable on staging."
+            "rationale": "RTO without a number is a wish; these bounds are testable on staging.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-REL-006",
@@ -370,25 +376,27 @@
             "id": "NFR-OBS-002",
             "statement": "In-app alerts (sync failure, rating change, payout due) must surface within the threshold of the triggering refresh/event.",
             "metric": "time from event/refresh completion to alert visible, worst case (max) while foregrounded",
-            "threshold": "visible on next app open after the triggering refresh; never later than 5 min while app is foregrounded — DRAFT, Developer signs",
+            "threshold": "visible on next app open after the triggering refresh; never later than 5 min while app is foregrounded",
             "conditions": "local-first: alerts computed locally at refresh time (FEAT-220 class), Waydroid staging foreground",
             "verification": "L3 device pass with seeded events",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new — NR1.9 alert latency (in-app surface, not pager)",
-            "rationale": "Without a number, 'alerts appear promptly' is untestable at the UAT gate."
+            "rationale": "Without a number, 'alerts appear promptly' is untestable at the UAT gate.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-REL-007",
             "statement": "Recovery time (restore): a full Drive restore must complete within the threshold for a typical dataset.",
             "metric": "full restore duration, worst case (max) of 3 runs",
-            "threshold": "<= 5 min for <= 10k ledger rows max — DRAFT, Developer signs",
+            "threshold": "<= 5 min for <= 10k ledger rows max",
             "conditions": "seeded typical dataset on reference device, Waydroid staging",
             "verification": "L2/L3 restore timing (3 runs, worst case)",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new — split from NFR-REL-005 per NR2.3 (restart vs restore are different tests)",
-            "rationale": "Restart and restore have different failure modes and different tests; one row cannot carry both."
+            "rationale": "Restart and restore have different failure modes and different tests; one row cannot carry both.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           }
         ],
         "na": [
@@ -463,25 +471,27 @@
             "id": "NFR-OBS-001",
             "statement": "Local diagnostic logs must be capped by retention/rotation limits.",
             "metric": "log file age and size on disk",
-            "threshold": "retention <= 7 days and <= 5 MB per file — DRAFT, Developer signs",
+            "threshold": "retention <= 7 days and <= 5 MB per file",
             "conditions": "normal use + error paths on device",
             "verification": "L3 log inspection",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "NR1.9 log retention — split per NR2.3 (scrubbing half moved to NFR-OBS-003)",
-            "rationale": "No remote observability exists, so local scrubbed logs are the only diagnostic surface — they still need caps."
+            "rationale": "No remote observability exists, so local scrubbed logs are the only diagnostic surface — they still need caps.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-MNT-004",
             "statement": "The PR CI pipeline must finish within the stated time budget so slow builds never become the merge bottleneck.",
             "metric": "wall-clock CI duration per PR, max of the last 10 PR runs",
-            "threshold": "<= 15 min total (pytest < 5, flutter analyze+test < 5, android debug build < 10; overlap allowed) — DRAFT, Developer signs; workflows currently set no timeout-minutes",
+            "threshold": "<= 15 min total (pytest < 5, flutter analyze+test < 5, android debug build < 10; overlap allowed); workflows currently set no timeout-minutes",
             "conditions": "GitHub Actions standard runners",
             "verification": "CI run history inspection at release review",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new — NR1.7 build-time budget (coverage floor already covered by Test Plan coverage_targets)",
-            "rationale": "Test Plan states the fast tier is ~21s locally; CI budget makes the pipeline-side number explicit."
+            "rationale": "Test Plan states the fast tier is ~21s locally; CI budget makes the pipeline-side number explicit.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-OBS-003",
@@ -536,13 +546,14 @@
             "id": "NFR-CAP-001",
             "statement": "The app must stay responsive at realistic portfolio sizes up to the stated volume bounds (screen-open).",
             "metric": "screen-open p95 at max volume",
-            "threshold": "<= 3.0 s p95 screen-open at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows — DRAFT, Developer signs",
+            "threshold": "<= 3.0 s p95 screen-open at 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 bond_master cache rows",
             "conditions": "seeded max-volume dataset, 412dp, offline",
             "verification": "L3 seeded-volume pass recorded in Test Summary Report",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new (volume bound) — scroll half split to NFR-CAP-003 per NR2.3",
-            "rationale": "Without volume bounds 'local data present' in NFR-PERF-001 has no upper limit."
+            "rationale": "Without volume bounds 'local data present' in NFR-PERF-001 has no upper limit.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           },
           {
             "id": "NFR-CAP-002",
@@ -560,13 +571,14 @@
             "id": "NFR-CAP-003",
             "statement": "List scrolling must stay smooth at the max volume bounds.",
             "metric": "frame stalls during list scroll at max volume, p99",
-            "threshold": "p99 frame stall <= 100 ms (no visible jank freeze) at the NFR-CAP-001 volume bounds — DRAFT, Developer signs",
+            "threshold": "p99 frame stall <= 100 ms (no visible jank freeze) at the NFR-CAP-001 volume bounds",
             "conditions": "seeded max-volume dataset, 412dp, Waydroid staging",
             "verification": "L3 seeded-volume scroll pass (frame statistics)",
             "priority": "Should",
-            "status": "draft-threshold-pending",
+            "status": "signed-via-NFR-P4-pack",
             "coverage": "new — split from NFR-CAP-001 per NR2.3",
-            "rationale": "Open-time and scroll-smoothness are separate measurements with separate thresholds."
+            "rationale": "Open-time and scroll-smoothness are separate measurements with separate thresholds.",
+            "note": "Covered by NFR-P4 signed pack 2026-12-05"
           }
         ],
         "na": [
