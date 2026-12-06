@@ -194,3 +194,9 @@ jobs:
               sys.exit(1)
           print('SECRET SCAN PASS')
           PY
+      - name: Injection + purge + WAL + volume drills (F-VER2)
+        run: |
+          python3 docs/database_design/migrations/injection_tests.py
+          python3 docs/database_design/migrations/growth_001_purge.py
+          python3 docs/database_design/migrations/wal_kill9_drill.py
+          python3 docs/database_design/migrations/tp_db_01_volume_bench.py

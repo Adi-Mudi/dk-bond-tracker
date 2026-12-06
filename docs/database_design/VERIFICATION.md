@@ -21,8 +21,10 @@ Policy/standard: VERIFY-POST-STD · Date: 2026-12-06 · Status: design-check pro
 | Schema catalog diff | DONE (empty DB) | PENDING after apply |
 | Constraints / RESTRICT / CASCADE | DONE (sqlite_checks) | re-run on upgraded DB |
 | Backup/restore | DONE (500 bonds / 2k ledger) | re-run pre-upgrade + post |
+| kill -9 WAL RPO | DONE (`wal_kill9_drill.json` 18 rows recovered, integrity ok) | re-run on device |
+| Injection tests | DONE design (`injection_tests.json` 17/17) | app API suite with SEC-P7 |
 | App smoke / UAT | PENDING (Flutter build) | TP-P5 / L4 |
-| Volume benchmark | PENDING | TP-DB-01 (NFR-P4 bounds) |
+| Volume benchmark | DONE-DESIGN (500/10k/1k/5k seed, p95 <0.25ms) `tp_db_01_volume_bench.json` | full screen p95 PENDING app wave |
 | Final Go/No-Go | NOT YET | after step 8+9 |
 
 ## 3-2-1 alternative (F-VER-02)
@@ -52,9 +54,9 @@ evidence_refs: validation_report, empty_db_apply_test, backup_restore_test, smok
 ## Post-GO open issues (5.7)
 | id | issue | owner | status |
 |----|-------|-------|--------|
-| TP-DB-01 | seeded volume benchmark | PM+W | pending build |
+| TP-DB-01 | seeded volume benchmark | PM+W | DESIGN PASS; screen p95 pending app wave |
 | SEC-P* | see security plan open list | Developer | pending decision |
-| GROWTH-001 purge | archive job verify | PM | pending implementation |
+| GROWTH-001 purge | alert >90d maintenance purge | PM | DESIGN PASS (`growth_001_purge_test.json`); app wiring pending |
 
 ## Rollback criteria (5.2) — written before deploy
 - integrity_check != ok after apply → restore from pre-apply backup
