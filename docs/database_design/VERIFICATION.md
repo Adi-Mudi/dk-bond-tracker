@@ -1,6 +1,6 @@
 # Database Verification — after build (step 8/9)
 
-Policy/standard: VERIFY-POST-STD · Date: 2026-12-05 · Status: design-check proofs recorded; live app-DB apply = step 8 (developer GO)
+Policy/standard: VERIFY-POST-STD · Date: 2026-12-06 · Status: design-check proofs recorded; live app-DB apply = step 8 (developer GO)
 
 ## Evidence pack (F-VER-06 / 5.6)
 | Proof | File |
@@ -11,6 +11,9 @@ Policy/standard: VERIFY-POST-STD · Date: 2026-12-05 · Status: design-check pro
 | Restore script (versioned) | `migrations/restore_check.py` |
 | Query plans | `physical_design.json` → `query_plan_evidence` |
 | CI migrate smoke | `.github/workflows/db-migrate.yml` |
+| Duplicate UNIQUE rejects | `validation_report.json` → `sqlite_checks` (F-VER2-03) |
+| Secret scan (CI) | `.github/workflows/db-migrate.yml` → Secret scan step (F-VER2-08 partial) |
+| DrawDB light+dark exports | `drawdb/` SVG + PNG pair (F-VER2-05) |
 
 ## Design-check vs live
 | Item | Design-check | Live app DB (step 8/9) |
@@ -57,6 +60,14 @@ evidence_refs: validation_report, empty_db_apply_test, backup_restore_test, smok
 - integrity_check != ok after apply → restore from pre-apply backup
 - row/money checksum mismatch vs baseline → restore + open reconciliation exception
 - constraint mass-failures on normal writes → restore + NO-GO
+
+
+## Post-cutover audit (5.15 / F-VER2-11)
+- When: **+14 days** after any step-8 app-DB migration GO (calendar owner: Developer)
+- Scope: reconciliation exceptions closed · reports/integrations under real load · index usage · backup drill · open SEC-P*/F-OPS-* owners
+- Owner: PM prepares pack · Developer reviews
+- Evidence: appended to this file + `sign_off.json` post_cutover field
+- Nearest prior cadence: 48h hypercare (5.12) then this 14-day audit · quarterly security review 2027-02-28
 
 ## Performance baseline (5.1)
 - NFR-P4 signed bounds; design-check EXPLAIN recorded

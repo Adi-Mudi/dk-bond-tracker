@@ -1,10 +1,10 @@
 {
   "id": "DBD-VALIDATION-REPORT",
   "kind": "database_design",
-  "title": "Database Design — Step 6 Validation Report",
+  "title": "Database Design \u2014 Step 6 Validation Report",
   "version": "v3.0.0",
   "status": "ready-for-developer-review",
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "project": "dk-bond-tracker",
   "standard_basis": [
     "DBLC Step 6 testing/validation",
@@ -122,14 +122,28 @@
       ],
       "result": "PASS",
       "ok": true
+    },
+    {
+      "name": "reject_dup_ledger_bond_month",
+      "sql": "INSERT INTO payment_ledger (bond_id,month,amount_minor,paid) SELECT id,'2026-01',10,0 FROM bonds WHERE isin='INE000A00001'",
+      "note": "F-VER2-03 duplicate UNIQUE",
+      "result": "PASS rejected: UNIQUE constraint failed: payment_ledger.bond_id, payment_ledger.month",
+      "ok": true
+    },
+    {
+      "name": "reject_dup_isin_holding",
+      "sql": "INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00001','B','B','holding',1,1,'2026-01-01')",
+      "note": "F-VER2-03 duplicate UNIQUE",
+      "result": "PASS rejected: UNIQUE constraint failed: bonds.isin",
+      "ok": true
     }
   ],
   "sqlite_summary": {
-    "total": 14,
-    "passed": 14,
+    "total": 16,
+    "passed": 16,
     "failed": 0,
-    "date": "2026-12-05",
-    "scope": "design-check HEAD + F-VER-01 proofs (11 idx, NULL PK, RESTRICT, CASCADE, foreign_key_check)"
+    "date": "2026-12-06",
+    "scope": "design-check HEAD + F-VER-01 proofs + F-VER2-03 duplicate UNIQUE (11 idx, NULL PK, RESTRICT, CASCADE, foreign_key_check, UNIQUE rejects)"
   },
   "artifact_coverage": [
     {
@@ -201,8 +215,8 @@
     {
       "file": "drawdb/dk_bond_tracker_drawdb.json",
       "exists": true,
-      "bytes": 38802,
-      "sha256_16": "cf902f61d18de7f8"
+      "bytes": 38914,
+      "sha256_16": "937f69c1314490b1"
     },
     {
       "file": "liquibase/db.changelog-master.yaml",
@@ -213,8 +227,8 @@
     {
       "file": "liquibase/0001_init.yaml",
       "exists": true,
-      "bytes": 1207,
-      "sha256_16": "77732a926a25f4f0"
+      "bytes": 1961,
+      "sha256_16": "774729cd1fb76763"
     },
     {
       "file": "select.json",
@@ -231,26 +245,26 @@
     {
       "file": "drawdb/mcp_export_backup.json",
       "exists": true,
-      "bytes": 38802,
-      "sha256_16": "cf902f61d18de7f8"
+      "bytes": 38914,
+      "sha256_16": "937f69c1314490b1"
     },
     {
       "file": "drawdb/mcp_export_sql.txt",
       "exists": true,
-      "bytes": 9772,
-      "sha256_16": "decde6dfaf01f663"
+      "bytes": 9644,
+      "sha256_16": "3ee9a2573e2d32ea"
     },
     {
       "file": "drawdb/mcp_export_live.json",
       "exists": true,
-      "bytes": 38802,
-      "sha256_16": "cf902f61d18de7f8"
+      "bytes": 38914,
+      "sha256_16": "937f69c1314490b1"
     },
     {
       "file": "drawdb/mcp_export_dbml.txt",
       "exists": true,
-      "bytes": 9698,
-      "sha256_16": "0154ade49e2013bd"
+      "bytes": 9699,
+      "sha256_16": "a73f6928db2ced0a"
     },
     {
       "file": "drawdb/gui_screenshot.png",
@@ -261,14 +275,14 @@
     {
       "file": "drawdb/mcp_diagram_pure.json",
       "exists": true,
-      "bytes": 38802,
-      "sha256_16": "cf902f61d18de7f8"
+      "bytes": 38914,
+      "sha256_16": "937f69c1314490b1"
     },
     {
       "file": "drawdb/drawdb_app_import.json",
       "exists": true,
-      "bytes": 38802,
-      "sha256_16": "cf902f61d18de7f8"
+      "bytes": 38914,
+      "sha256_16": "937f69c1314490b1"
     },
     {
       "file": "backup_restore_test.json",
@@ -285,8 +299,8 @@
     {
       "file": "liquibase/empty_db_apply_test.json",
       "exists": true,
-      "bytes": 1219,
-      "sha256_16": "ea755bd734a229e8"
+      "bytes": 1504,
+      "sha256_16": "b65b363804d89406"
     },
     {
       "file": "../dk_bond_tracker_nfr_v1.json",
@@ -315,8 +329,8 @@
     {
       "file": "migrations/README.md",
       "exists": true,
-      "bytes": 5370,
-      "sha256_16": "33d43503fcb1b993"
+      "bytes": 10359,
+      "sha256_16": "717ac9797f4035d5"
     },
     {
       "file": "liquibase/liquibase.properties",
@@ -327,14 +341,14 @@
     {
       "file": "liquibase/README.md",
       "exists": true,
-      "bytes": 2124,
-      "sha256_16": "632e45cdcf3671f6"
+      "bytes": 3226,
+      "sha256_16": "627632603b15faa8"
     },
     {
       "file": "VERIFICATION.md",
       "exists": true,
-      "bytes": 2919,
-      "sha256_16": "240bc183a5c1a275"
+      "bytes": 3674,
+      "sha256_16": "c6fcf083009fe8f3"
     },
     {
       "file": "migrations/restore_check.py",
@@ -345,8 +359,8 @@
     {
       "file": "../../.github/workflows/db-migrate.yml",
       "exists": true,
-      "bytes": 4851,
-      "sha256_16": "ef0534468b66e954"
+      "bytes": 10421,
+      "sha256_16": "f3f042c352b84ce5"
     },
     {
       "file": "standards_register_D1_D34.json",
@@ -395,6 +409,30 @@
       "exists": true,
       "bytes": 11462,
       "sha256_16": "c27c59fe4b042da1"
+    },
+    {
+      "file": "drawdb/diagram_physical_light.svg",
+      "exists": true,
+      "bytes": 23705,
+      "sha256_16": "5075b9d689b1a3c4"
+    },
+    {
+      "file": "drawdb/diagram_physical_dark.svg",
+      "exists": true,
+      "bytes": 23704,
+      "sha256_16": "1d3b6d806bbe62f5"
+    },
+    {
+      "file": "drawdb/diagram_physical_light.png",
+      "exists": true,
+      "bytes": 1030516,
+      "sha256_16": "e419b12a400c8571"
+    },
+    {
+      "file": "drawdb/diagram_physical_dark.png",
+      "exists": true,
+      "bytes": 1024830,
+      "sha256_16": "ed913f86b6f598d1"
     }
   ],
   "agy_batches": [
@@ -923,7 +961,7 @@
     },
     {
       "item": "seeded volume test 500/10k/1k/5k",
-      "reason": "NOT a schema bug — speed evidence after app code exists (Test Plan L3 / TP-DB-01)"
+      "reason": "NOT a schema bug \u2014 speed evidence after app code exists (Test Plan L3 / TP-DB-01)"
     },
     {
       "item": "Q-DELETE / Q-DELETE-LEDGER / Q-MONEY final",
@@ -931,7 +969,7 @@
     }
   ],
   "notes": [
-    "Design docs only — no product code changed.",
+    "Design docs only \u2014 no product code changed.",
     "ERD8 fix round 2026-12-05: hashes refreshed, sqlite_checks cover F-01/F-02 constraints, backup_restore_test PASS, loop documented.",
     "SCHLOCK fix round 2026-12-05: browse tool, GROWTH-001, puml retired, Liquibase empty-DB PASS, path mapping.",
     "PRESEL fix round 2026-12-05: owners, versions, volume projection, OLTP, dual-path gate documented.",
@@ -950,18 +988,18 @@
     "2026-12-06 GOVSEC dual-audit fix: classification, approval, ROPA, breach, quality, erasure, logs.",
     "2026-12-06 OPSRES dual-audit fix: operations_resilience.json created; F-OPS-01..05 design content closed."
   ],
-  "next": "step 8 app-DB apply (developer GO) → step 9 live verify → multi-role Go/No-Go",
+  "next": "step 8 app-DB apply (developer GO) \u2192 step 9 live verify \u2192 multi-role Go/No-Go",
   "confirmed_decisions": [
     {
       "id": "DEC-Q1",
-      "text": "Money starts at zero only — no negatives. CHECK >=0 applied."
+      "text": "Money starts at zero only \u2014 no negatives. CHECK >=0 applied."
     },
     {
       "id": "DEC-Q2",
       "text": "ISIN free typing -> normalize uppercase on blur/submit -> validate -> store upper."
     }
   ],
-  "official_sequence": "overview → inputs → select → conceptual (DrawDB) → logical → physical → Liquibase scripts → apply → verify",
+  "official_sequence": "overview \u2192 inputs \u2192 select \u2192 conceptual (DrawDB) \u2192 logical \u2192 physical \u2192 Liquibase scripts \u2192 apply \u2192 verify",
   "step_map": {
     "overview": "DONE",
     "inputs": "DONE",
@@ -983,5 +1021,18 @@
   ],
   "fix_log_std2v2": [
     "F-STD2V2-01 hashes refreshed for logical_schema/physical_design/drawdb import SQL; STD2V+STD2V2 batch entries added"
+  ],
+  "fix_log_ver2": [
+    {
+      "date": "2026-12-06",
+      "items": [
+        "F-VER2-01 artifact hashes refreshed",
+        "F-VER2-03 duplicate UNIQUE sqlite_checks + CI",
+        "F-VER2-05 DrawDB title/legend + light/dark SVG+PNG",
+        "F-VER2-08 partial secret scan CI",
+        "F-VER2-11 post-cutover audit schedule in VERIFICATION.md"
+      ],
+      "note": "VER-SOT dual-audit design-hygiene fixes"
+    }
   ]
 }

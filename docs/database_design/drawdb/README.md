@@ -39,6 +39,16 @@ If file manager shows empty: refresh (F5). Do not open drawdb.app project folder
 5. Local `*.json` here are replace-only snapshots of MCP — not an authoring surface.
 6. SQL import (`schema_drawdb_import.sql`) still shows only physical FKs — BondMaster edge comes from MCP/JSON.
 
+## Exports (F-VER2-05 / 1.12 / 5.18)
+| File | Theme |
+|------|-------|
+| `diagram_physical_light.svg` / `.png` | light |
+| `diagram_physical_dark.svg` / `.png` | dark |
+| `mcp_export_live.json` (+ backup/pure/app-import copies) | pure MCP export |
+| `mcp_export_sql.txt` / `mcp_export_dbml.txt` | SQL / DBML |
+
+Title + legend live in DrawDB note **Legend + version**: `dk_bond_tracker · physical · 93c11i · 2026-12-06`. Pair viewed for WCAG 1.4.11 line/label visibility.
+
 ## Notes
 - JSON preferred for fidelity.
 - SQL file is visual convenience only.
