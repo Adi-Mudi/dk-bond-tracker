@@ -2,14 +2,15 @@
   "id": "DB-SCHEMA-LOCK",
   "kind": "schema_lock",
   "title": "Database Schema Lock (LOCK.1–LOCK.33 equivalent)",
-  "version": "1.0.0",
-  "date": "2026-12-06",
-  "status": "UNLOCKED-design-in-progress",
+  "version": "1.1.0",
+  "date": "2026-12-07",
+  "status": "LOCKED",
   "entry_criteria": [
     "Design steps 1–7 complete",
     "Pre-Select GREEN + DB baseline sign-off (2026-12-05)",
     "Dual-auditor DBDESIGN-STD GAPS remediated this round",
-    "Empty-DB Liquibase PASS + backup_restore PASS + CI db-migrate"
+    "Empty-DB Liquibase PASS + backup_restore PASS + CI db-migrate",
+    "LOCK-SOT dual audit remediated + developer fix-all 2026-12-07"
   ],
   "schema_baseline": {
     "tables": 8,
@@ -25,22 +26,178 @@
       "OpenCode DBDESIGN-STD-OC"
     ],
     "pm": "PM",
-    "date": "2026-12-06",
-    "defects": "F-DBD2-01..08 + F-OCDBD-01..03 addressed or deferred with owner"
+    "date": "2026-12-07",
+    "defects": "LOCK-SOT F-LOCK / U-01..08 remediated 2026-12-07; dual audit AGY+OC GAPS closed for pre-build lock"
   },
   "decision": {
-    "lock_state": "READY_FOR_DEVELOPER_LOCK pending developer stamp",
+    "lock_state": "LOCKED",
     "change_control": "Any schema change after lock = new NNNN migration + new lock version; never edit applied files",
-    "loop": "new feature → Conceptual (Select locked); rules/scope → Inputs"
+    "loop": "new feature → Conceptual (Select locked); rules/scope → Inputs",
+    "locked_at": "2026-12-07",
+    "decider": "Developer"
   },
-  "open_for_developer": [
-    "Stamp lock_state=LOCKED with date",
-    "Security Plan + Test Plan signatures (F-DBD2-06)",
-    "Stakeholder recheck on conceptual_erd (F-OCDBD-03)",
-    "schema LOCKED stamp deferred until design complete (Q3 2026-12-06)"
-  ],
+  "open_for_developer": [],
   "owner": "PM",
-  "approver": null,
-  "lock_state": "UNLOCKED",
-  "developer_ruling_20261206": "Design still upgrading — do NOT stamp LOCKED (user Q3=yes keep unlocked). Revisit when design wave complete."
+  "approver": "Developer",
+  "lock_state": "LOCKED",
+  "developer_ruling_20261206": "SUPERSEDED 2026-12-07 — developer ordered fix-all then lock then backend",
+  "locked_at": "2026-12-07",
+  "lock_decision": {
+    "decision": "LOCKED",
+    "deciders": [
+      "Developer"
+    ],
+    "date": "2026-12-07",
+    "basis": "LOCK-SOT dual audit (AGY GAPS + OC GAPS) remediated; developer ERD visual PASS; developer instruction fix-all then backend 2026-12-07"
+  },
+  "developer_ruling_20261207": "LOCKED — fix all LOCK-SOT findings, stamp schema lock, proceed to backend design",
+  "stakeholder_erd_recheck": {
+    "status": "PASS",
+    "decided_by": "Developer",
+    "decided_at": "2026-12-07",
+    "method": "visual review of DrawDB physical ERD (screenshot)",
+    "statement": "ERD design good — approved for schema lock"
+  },
+  "pre_build_waivers": [
+    {
+      "id": "WB-LOCK-01",
+      "item": "LOCK.9 live leg + LOCK.20 live device re-audit + Verification GO (step 8/9 on data/bonds.db)",
+      "decision": "WAIVED UNTIL AFTER BACKEND WAVE",
+      "reason": "Design-check empty-DB + restore + WAL + volume proofs green; live apply scheduled after backend per sign_off next_gate",
+      "owner": "Developer",
+      "expiry": "Before production release / step 8 GO — not later than backend-delivery + 14 days",
+      "decided_at": "2026-12-07"
+    },
+    {
+      "id": "WB-LOCK-02",
+      "item": "LOCK.21 PARTIAL standards D-items not fully COVERED",
+      "decision": "DEFERRED TO IMPLEMENTATION QUEUE with expiry",
+      "reason": "Implementation-phase items (SEC-P*, TP-DB-01 device, etc.) cannot close pre-build",
+      "owner": "PM + Developer",
+      "expiry": "At backend delivery gate (B5) or 2026-12-21 whichever first",
+      "decided_at": "2026-12-07"
+    },
+    {
+      "id": "WB-LOCK-03",
+      "item": "PRD/IF formal approve (still draft)",
+      "decision": "PINNED DRAFT for lock scope",
+      "reason": "Content used as design input; formal approve before UAT (sign_off.upstream_pin_for_lock)",
+      "owner": "Developer",
+      "expiry": "Before formal UAT / step 9 Go-No-Go",
+      "decided_at": "2026-12-07"
+    }
+  ],
+  "re_lock_triggers": [
+    "New entity class not in locked 8-table set",
+    "New personal-data class (PII/PHI/PCI change)",
+    "Tenancy model change (single ↔ pooled)",
+    "Database engine change (SQLite ↔ other)",
+    "Breaking column drop/rename/type change (Schema SemVer major)"
+  ],
+  "schema_semver_rule": {
+    "major": "Breaking for Contract or Back End (drop/rename/type-incompatible)",
+    "minor": "Additive (new table/column/index, nullable add)",
+    "patch": "No shape change (comment, doc, constraint text non-breaking)",
+    "pairs_with": "PRAGMA user_version integer; git tag db-schema-vX.Y.Z"
+  },
+  "consumers_register": [
+    {
+      "consumer": "JSON API backend (src/ — future)",
+      "owner": "PM + W",
+      "access": "repository layer"
+    },
+    {
+      "consumer": "Flutter Android app",
+      "owner": "Developer",
+      "access": "HTTP loopback API only"
+    },
+    {
+      "consumer": "Liquibase migrations",
+      "owner": "PM",
+      "access": "schema apply"
+    },
+    {
+      "consumer": "DrawDB MCP / diagrams",
+      "owner": "PM",
+      "access": "visual export"
+    },
+    {
+      "consumer": "DBeaver inspect",
+      "owner": "Developer",
+      "access": "read-only browse"
+    },
+    {
+      "consumer": "GROWTH-001 archive export",
+      "owner": "PM",
+      "access": "aged-row purge/export"
+    },
+    {
+      "consumer": "Google Drive backup (SEC-P7 future)",
+      "owner": "Developer",
+      "access": "file copy of bonds.db"
+    },
+    {
+      "consumer": "CI db-migrate drills",
+      "owner": "PM",
+      "access": "scratch empty-DB"
+    }
+  ],
+  "lessons_learned": [
+    "DrawDB MCP-only rule prevented hand-edit drift; always re-export after canvas change",
+    "Dual-auditor (AGY+OC) caught stale artifact hashes after every batch — refresh hashes in same commit as design edits",
+    "Empty-DB Liquibase + foreign_keys=ON smoke is the minimum pre-lock proof for SQLite",
+    "Waivers need expiry dates or they become permanent silent debt (LOCK.14)",
+    "flash-surfax tag lagged final DrawDB export — baseline tag must be cut on freeze commit, not earlier merge"
+  ],
+  "residual_risk_register": [
+    {
+      "id": "R-LOCK-01",
+      "risk": "Live app-DB apply not yet run (step 8)",
+      "treatment": "Pre-build waiver WB-LOCK-01; backup-first Phase C",
+      "owner": "Developer",
+      "review_date": "backend+14d"
+    },
+    {
+      "id": "R-LOCK-02",
+      "risk": "Drive backup encryption unimplemented (SEC-P7)",
+      "treatment": "Deferred SEC-P7; device FBE + kill-9 drill done",
+      "owner": "Developer",
+      "review_date": "2026-12-21"
+    },
+    {
+      "id": "R-LOCK-03",
+      "risk": "Legacy view→db debt until JSON API wave",
+      "treatment": "INT-P2 flip layer-guard after src/ lands",
+      "owner": "PM + W",
+      "review_date": "backend B3"
+    },
+    {
+      "id": "R-LOCK-04",
+      "risk": "No central prod drift agent (local-first)",
+      "treatment": "N-A LOCK.26; on-device liquibase status at step 9",
+      "owner": "PM",
+      "review_date": "step 9"
+    }
+  ],
+  "baseline_tag_plan": {
+    "tag": "db-schema-v1.0.0",
+    "on": "freeze commit after this remediation",
+    "contains": [
+      "schema.sql",
+      "migrations/0001_init.sql",
+      "drawdb exports",
+      "schema_lock.json LOCKED"
+    ]
+  },
+  "communication": {
+    "status": "ISSUED",
+    "date": "2026-12-07",
+    "to": [
+      "backend (next phase)",
+      "contract",
+      "testing",
+      "operations"
+    ],
+    "message": "Schema baseline LOCKED v1.0.0 design (8 tables / 93 cols / 11 idx) — 2026-12-07. Any schema change = new NNNN migration + new lock version. Step 8 live apply waived until after backend (WB-LOCK-01)."
+  }
 }

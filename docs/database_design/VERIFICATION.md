@@ -58,6 +58,12 @@ evidence_refs: validation_report, empty_db_apply_test, backup_restore_test, smok
 | SEC-P* | see security plan open list | Developer | pending decision |
 | GROWTH-001 purge | alert >90d maintenance purge | PM | DESIGN PASS (`growth_001_purge_test.json`); app wiring pending |
 
+## Schema Lock pre-build waivers (2026-12-07)
+- **WB-LOCK-01**: live step 8/9 + Verification GO waived until after backend wave (design-check proofs green).
+- **WB-LOCK-02**: PARTIAL standards deferred to implementation queue, expiry 2026-12-21 / B5.
+- **WB-LOCK-03**: PRD/IF pinned as draft for lock; approve before UAT.
+- Schema lock stamped **LOCKED** 2026-12-07; baseline tag `db-schema-v1.0.0`.
+
 ## Rollback criteria (5.2) — written before deploy
 - integrity_check != ok after apply → restore from pre-apply backup
 - row/money checksum mismatch vs baseline → restore + open reconciliation exception
