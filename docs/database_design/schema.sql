@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS bonds (
   maturity_date TEXT CHECK (maturity_date IS NULL OR (length(maturity_date)=10 AND substr(maturity_date,5,1)='-' AND substr(maturity_date,8,1)='-')),
   face_value_minor INTEGER CHECK (face_value_minor >= 0),
   rating TEXT,
-  agency TEXT,
+  rating_agency TEXT, -- was agency; canonical name matches bond_master (F-FEATDB-05)
   coupon_percent REAL CHECK (coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)),
   expected_yield_percent REAL CHECK (expected_yield_percent IS NULL OR (expected_yield_percent >= 0 AND expected_yield_percent <= 100)),
   payout_cycle TEXT CHECK (payout_cycle IS NULL OR payout_cycle IN ('monthly','quarterly','annual')),

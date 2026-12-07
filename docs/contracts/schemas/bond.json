@@ -1,257 +1,257 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://dk-bond-tracker.local/contracts/schemas/bond.json",
- "title": "Bond",
- "description": "A watchlist or held bond position (bonds table). Aligned to Domain Model entity Bond attributes (required per DM).",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "id",
-  "isin",
-  "company",
-  "name",
-  "amount",
-  "watchState",
-  "status",
-  "creditDay",
-  "listingStatus",
-  "createdAt"
- ],
- "properties": {
-  "id": {
-   "type": "string",
-   "description": "Opaque bond id (never a raw DB rowid)."
-  },
-  "isin": {
-   "$ref": "../shared-conventions.json#/$defs/Isin"
-  },
-  "company": {
-   "type": "string",
-   "maxLength": 120,
-   "description": "Issuing company display name."
-  },
-  "name": {
-   "type": "string",
-   "maxLength": 120,
-   "description": "Human-readable bond/goal name."
-  },
-  "amount": {
-   "$ref": "../shared-conventions.json#/$defs/Money"
-  },
-  "watchState": {
-   "$ref": "../shared-conventions.json#/$defs/WatchState"
-  },
-  "status": {
-   "$ref": "../shared-conventions.json#/$defs/BondStatus"
-  },
-  "creditDay": {
-   "type": "integer",
-   "minimum": 1,
-   "maximum": 31,
-   "description": "Interest credit day of month (1..31)."
-  },
-  "listingStatus": {
-   "$ref": "../shared-conventions.json#/$defs/ListingStatus"
-  },
-  "createdAt": {
-   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
-  },
-  "startDate": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dk-bond-tracker.local/contracts/schemas/bond.json",
+  "title": "Bond",
+  "description": "A watchlist or held bond position (bonds table). Aligned to Domain Model entity Bond attributes (required per DM).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "isin",
+    "company",
+    "name",
+    "amount",
+    "watchState",
+    "status",
+    "creditDay",
+    "listingStatus",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Opaque bond id (never a raw DB rowid)."
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Start date (YYYY-MM-DD UTC)."
-  },
-  "endDate": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    "isin": {
+      "$ref": "../shared-conventions.json#/$defs/Isin"
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "End/maturity-planning date (YYYY-MM-DD UTC)."
-  },
-  "tenureMonths": {
-   "type": [
-    "integer",
-    "null"
-   ],
-   "minimum": 1,
-   "description": "Tenure in months (derived where applicable)."
-  },
-  "maturity": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/Money"
+    "company": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Issuing company display name."
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Maturity amount as Money."
-  },
-  "maturityDate": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    "name": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Human-readable bond/goal name."
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Maturity date (YYYY-MM-DD UTC)."
-  },
-  "faceValue": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/Money"
+    "amount": {
+      "$ref": "../shared-conventions.json#/$defs/Money"
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Face/par value as Money."
-  },
-  "rating": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 10,
-   "description": "Credit rating text (e.g. AAA)."
-  },
-  "agency": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+    "watchState": {
+      "$ref": "../shared-conventions.json#/$defs/WatchState"
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Rating agency enum (crisil|icra|care|acuite|indiaRatings|other)."
-  },
-  "couponPercent": {
-   "type": [
-    "number",
-    "null"
-   ],
-   "minimum": 0,
-   "maximum": 100,
-   "description": "Annual coupon percent \u2014 a rate, not Money."
-  },
-  "expectedYieldPercent": {
-   "type": [
-    "number",
-    "null"
-   ],
-   "minimum": 0,
-   "maximum": 100,
-   "description": "Expected yield in percent (a rate, not Money)."
-  },
-  "payoutCycle": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+    "status": {
+      "$ref": "../shared-conventions.json#/$defs/BondStatus"
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Payout frequency: monthly | quarterly | annual."
-  },
-  "issuerType": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/IssuerType"
+    "creditDay": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 31,
+      "description": "Interest credit day of month (1..31)."
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Instrument type: corporate_bond | ncd | sdi | government | fd."
-  },
-  "secured": {
-   "type": [
-    "boolean",
-    "null"
-   ],
-   "description": "Whether the instrument is secured."
-  },
-  "broker": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 60,
-   "description": "Broker/lead source note (max 60 chars)."
-  },
-  "purchaseDate": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    "listingStatus": {
+      "$ref": "../shared-conventions.json#/$defs/ListingStatus"
     },
-    {
-     "type": "null"
-    }
-   ],
-   "description": "Purchase date (YYYY-MM-DD UTC)."
-  },
-  "goalId": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "description": "Nullable FK -> Goal (bonds.goal_id)."
-  },
-  "sourceNote": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 200,
-   "description": "Optional free-text source note (max 200)."
-  },
-  "qty": {
-   "type": [
-    "number",
-    "null"
-   ],
-   "exclusiveMinimum": 0,
-   "description": "Purchased quantity (WL-D4/WL-E1) \u2014 F-02."
-  },
-  "brokerRef": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "maxLength": 60,
-   "description": "Broker reference from Move form (WL-E1/E4) \u2014 F-02."
-  },
-  "interestPayout": {
-   "oneOf": [
-    {
-     "$ref": "../shared-conventions.json#/$defs/Money"
+    "createdAt": {
+      "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
     },
-    {
-     "type": "null"
+    "startDate": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Start date (YYYY-MM-DD UTC)."
+    },
+    "endDate": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "End/maturity-planning date (YYYY-MM-DD UTC)."
+    },
+    "tenureMonths": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "Tenure in months (derived where applicable)."
+    },
+    "maturity": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/Money"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Maturity amount as Money."
+    },
+    "maturityDate": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Maturity date (YYYY-MM-DD UTC)."
+    },
+    "faceValue": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/Money"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Face/par value as Money."
+    },
+    "rating": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 10,
+      "description": "Credit rating text (e.g. AAA)."
+    },
+    "couponPercent": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Annual coupon percent — a rate, not Money."
+    },
+    "expectedYieldPercent": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Expected yield in percent (a rate, not Money)."
+    },
+    "payoutCycle": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Payout frequency: monthly | quarterly | annual."
+    },
+    "issuerType": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/IssuerType"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Instrument type: corporate_bond | ncd | sdi | government | fd."
+    },
+    "secured": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the instrument is secured."
+    },
+    "broker": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60,
+      "description": "Broker/lead source note (max 60 chars)."
+    },
+    "purchaseDate": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Purchase date (YYYY-MM-DD UTC)."
+    },
+    "goalId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Nullable FK -> Goal (bonds.goal_id)."
+    },
+    "sourceNote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200,
+      "description": "Optional free-text source note (max 200)."
+    },
+    "qty": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0,
+      "description": "Purchased quantity (WL-D4/WL-E1) — F-02."
+    },
+    "brokerRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60,
+      "description": "Broker reference from Move form (WL-E1/E4) — F-02."
+    },
+    "interestPayout": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/Money"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Total interest payout basis for schedule (F-03) — integer minor units."
+    },
+    "updatedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Row last-update instant (UTC) — optimistic lock CAS with service layer. Matches DB updated_at NOT NULL DEFAULT now."
+    },
+    "rating_agency": {
+      "oneOf": [
+        {
+          "$ref": "../shared-conventions.json#/$defs/RatingAgency"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Rating agency enum (crisil|icra|care|acuite|indiaRatings|other)."
     }
-   ],
-   "description": "Total interest payout basis for schedule (F-03) \u2014 integer minor units."
-  },
-  "updatedAt": {
-   "type": [
-    "string",
-    "null"
-   ],
-   "description": "Row last-update instant (UTC) \u2014 optimistic lock CAS with service layer. Matches DB updated_at NOT NULL DEFAULT now."
   }
- }
 }

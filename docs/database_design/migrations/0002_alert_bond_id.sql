@@ -5,3 +5,7 @@
 ALTER TABLE notifications ADD COLUMN bond_id INTEGER REFERENCES bonds(id) ON DELETE SET NULL;
 
 CREATE INDEX IF NOT EXISTS idx_notifications_bond ON notifications(bond_id) WHERE bond_id IS NOT NULL;
+
+-- F-FEATDB-05: align bonds.agency -> rating_agency (canonical with bond_master)
+-- SQLite 3.25+ supports RENAME COLUMN; if older, recreate table in expand-contract.
+ALTER TABLE bonds RENAME COLUMN agency TO rating_agency;
