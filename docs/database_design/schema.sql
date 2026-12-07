@@ -116,7 +116,9 @@ CREATE TABLE IF NOT EXISTS notifications (
   severity TEXT NOT NULL CHECK (severity IN ('Danger','Mismatch','Reminder')),
   message TEXT NOT NULL,
   read INTEGER NOT NULL DEFAULT 0 CHECK (read IN (0,1)),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  -- F-FEATDB-01 / AL-D3: optional bond target for Advisory Detail "Open bond" (0002+)
+  bond_id INTEGER REFERENCES bonds(id) ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_alerts_sev_created ON notifications (severity, created_at);

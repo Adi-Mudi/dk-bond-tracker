@@ -1,0 +1,102 @@
+{
+  "id": "watchlist_retention_standards",
+  "kind": "industrial_standards_research",
+  "title": "Watchlist retention + midnight purge + portfolio promote — industrial standards",
+  "version": "1.0.0",
+  "status": "applied-to-design",
+  "date": "2026-12-07",
+  "project": "dk-bond-tracker",
+  "question": "How should we design watchlist N-day retention, midnight 02:00-03:00 reset, and move-to-portfolio?",
+  "standards": [
+    {
+      "id": "IS-01",
+      "name": "Single-entity state machine",
+      "source": "DDD / CRM lifecycle patterns",
+      "practice": "One table + status (watching|holding|removed); transitions update state — never duplicate across two list tables.",
+      "applies_to": "bonds.watch_state already"
+    },
+    {
+      "id": "IS-02",
+      "name": "Promote / graduate (not copy)",
+      "source": "E-commerce cart→order; lead→customer",
+      "practice": "Temporary list item becomes permanent record by state change; history preserved; no dual-write.",
+      "applies_to": "watch → portfolio = same row watch_state holding"
+    },
+    {
+      "id": "IS-03",
+      "name": "Ephemeral TTL + scheduled purge",
+      "source": "ETL batch windows; session stores; CDN TTL",
+      "practice": "Soft records have age limit; purge runs in fixed night window (02:00–03:00 classic), not on user tap.",
+      "applies_to": "watchlist reset job at 02:00–03:00"
+    },
+    {
+      "id": "IS-04",
+      "name": "User-configurable retention",
+      "source": "SaaS settings; retention center patterns",
+      "practice": "Default N days + Settings override; always document; purge uses configured N.",
+      "applies_to": "Settings: keep watchlist N days (default 3)"
+    },
+    {
+      "id": "IS-05",
+      "name": "GDPR storage limitation",
+      "source": "GDPR Art.5(1)(e) · Art.25",
+      "practice": "Keep personal data only as long as needed; short-lived lists vs long-lived holdings.",
+      "applies_to": "watchlist short TTL; portfolio while user owns bond"
+    },
+    {
+      "id": "IS-06",
+      "name": "Partial index on active state",
+      "source": "PostgreSQL/SQLite partial index practice",
+      "practice": "Index only rows in active state to keep watchlist queries fast and purge scans small.",
+      "applies_to": "idx_bonds_isin_broker_watch WHERE watching already"
+    },
+    {
+      "id": "IS-07",
+      "name": "Never purge financial history",
+      "source": "Finance app / audit practice",
+      "practice": "Auto-delete applies only to ephemeral list rows; holdings + payments immutable to retention job.",
+      "applies_to": "purge only watch_state=watching; never holding or payment_ledger"
+    },
+    {
+      "id": "IS-08",
+      "name": "Key-value settings store",
+      "source": "12-factor config; app prefs tables",
+      "practice": "Feature flags and numeric prefs in settings table (key/value) with defaults in code.",
+      "applies_to": "alert_prefs (or app_meta) key watchlist_retention_days default 3"
+    },
+    {
+      "id": "IS-09",
+      "name": "Age watermark vs created_at",
+      "source": "Batch purge jobs",
+      "practice": "Purge WHERE created_at < now() - N days AND state=temp; log count purged.",
+      "applies_to": "midnight job: watching AND age>=N days"
+    },
+    {
+      "id": "IS-10",
+      "name": "No on-tap bulk delete of others' data",
+      "source": "Android Play policy; product safety",
+      "practice": "Reset is automatic/limited to own ephemeral rows; portfolio untouched.",
+      "applies_to": "settings reset only affects watching rows"
+    }
+  ],
+  "design_decision_recommended": {
+    "table_shape": "NO new table — bonds + alert_prefs key-value already sufficient",
+    "settings_key": "watchlist_retention_days (default 3, min 1, max 90)",
+    "purge_job": "daily 02:00-03:00 local: DELETE FROM bonds WHERE watch_state='watching' AND created_at < datetime('now', '-' || N || ' days')",
+    "note": "Use updated_at or created_at per WL-X7 product rule — confirm against watchlist PSRS when implementing",
+    "portfolio_guard": "purge MUST NOT touch watch_state='holding' or payment_ledger",
+    "move_rule": "watch→hold is UPDATE watch_state only; row leaves watchlist queries immediately"
+  },
+  "conflicts_with_current": [
+    "WL-X7 hardcodes 3 days; Settings N-days not in settings PSRS yet",
+    "No alert_prefs key documented for retention_days",
+    "Midnight job designed in ops docs but not in a formal DB settings row"
+  ],
+  "next": "Apply design upgrade (requirements + prefs key + GROWTH note) after FEATDB reviewer report fixed",
+  "applied": {
+    "settings_psrs": "ST-W1..W3 added",
+    "physical_design": "GROWTH-001 watchlist_retention",
+    "prefs_key": "alert_prefs.watchlist_retention_days default 3",
+    "schema_notifications_bond_id": "0002_alert_bond_id"
+  }
+}

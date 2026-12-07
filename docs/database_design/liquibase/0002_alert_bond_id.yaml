@@ -1,0 +1,21 @@
+# 0002_alert_bond_id — NOT applied until step 8 GO (F-FEATDB-01)
+databaseChangeLog:
+  - changeSet:
+      id: "0002_alert_bond_id"
+      author: "pm"
+      comment: "AL-D3 Open bond: notifications.bond_id nullable FK (F-FEATDB-01)"
+      context: "app-db"
+      label: "alerts-open-bond"
+      preConditions:
+        - onFail: "HALT"
+        - onError: "HALT"
+        - sqlCheck:
+            expectedResult: "1"
+            sql: "SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM sqlite_master WHERE type='table' AND name='notifications'"
+      changes:
+        - sqlFile:
+            path: ../migrations/0002_alert_bond_id.sql
+            relativeToChangelogFile: true
+      rollback:
+        - sql:
+            sql: "SELECT 1; -- SQLite cannot DROP COLUMN easily; restore from backup"

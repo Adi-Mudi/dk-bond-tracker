@@ -305,10 +305,24 @@
           "archive_trigger": "fetched_at age > 180 days AND isin not referenced by bonds",
           "action": "DELETE orphaned master rows only; never delete referenced ISINs",
           "partition_note": "n/a"
+        },
+        {
+          "table": "bonds",
+          "kind": "list-state",
+          "archive_trigger": "watch_state='watching' AND created_at age >= watchlist_retention_days (alert_prefs, default 3) during 02:00-03:00",
+          "action": "DELETE watching-only rows; NEVER delete holding or payment_ledger; move-to-portfolio rows exempt",
+          "partition_note": "midnight batch job; industrial TTL+promote pattern (watchlist_retention_standards.json IS-03/04/07)"
         }
       ],
       "size_trigger_default": "file_size_mb > 64 for data/bonds.db triggers pre-archive review before further bulk import",
-      "source": "SCHLOCK-STD LOCK.4 + NFR-CAP-001 bounds; WL-X7 watchlist 3-day purge is app-level not DB partition"
+      "source": "SCHLOCK-STD LOCK.4 + NFR-CAP-001 bounds; WL-X7 watchlist 3-day purge is app-level not DB partition",
+      "watchlist_retention": {
+        "key": "alert_prefs.watchlist_retention_days",
+        "default_days": 3,
+        "range": "1-90",
+        "window": "02:00-03:00 local daily",
+        "standards": "docs/backend/design/watchlist_retention_standards.json"
+      }
     },
     "size_classes": {
       "financial_goals": {

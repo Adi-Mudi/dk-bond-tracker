@@ -1,11 +1,12 @@
-/* TITLE (frontend): Watchlist & Portfolio — YOUR list. watch_state='watching' = Watchlist; 'holding' = Portfolio (amount + payments). Physical table name stays 'bonds' (schema.sql SSOT). */
-CREATE TABLE IF NOT EXISTS "bonds" (
+/* Watchlist (watching) + Portfolio (holding) — YOUR list. SQL physical name remains bonds until approved migration. */
+CREATE TABLE IF NOT EXISTS "watchlist_portfolio" (
 	"id" INTEGER NOT NULL,
 	-- partial unique: holding global; watching per (isin,broker) — idx_bonds_isin_*
 	"isin" TEXT NOT NULL CHECK(length(isin)=12 AND isin = upper(isin)),
 	"company" TEXT NOT NULL,
 	-- bond.json required
 	"name" TEXT NOT NULL,
+	-- watching = Watchlist · holding = Portfolio
 	"watch_state" TEXT NOT NULL DEFAULT '''holding''' CHECK(watch_state IN ('holding','watching')),
 	-- BondStatus shared-conventions (F-B4-01)
 	"status" TEXT NOT NULL DEFAULT '''On-going''' CHECK(status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')),
@@ -49,25 +50,25 @@ CREATE TABLE IF NOT EXISTS "bonds" (
 	PRIMARY KEY("id"),
 	FOREIGN KEY ("goal_id") REFERENCES "financial_goals"("id")
 	ON UPDATE NO ACTION ON DELETE RESTRICT,
-	FOREIGN KEY ("isin") REFERENCES "bond_master"("isin")
+	FOREIGN KEY ("isin") REFERENCES "web_scraping_cache"("isin")
 	ON UPDATE NO ACTION ON DELETE RESTRICT
 );
 
 CREATE INDEX IF NOT EXISTS "idx_bonds_watch_status"
-ON "bonds" ("watch_state", "status");
+ON "watchlist_portfolio" ("watch_state", "status");
 
 CREATE INDEX IF NOT EXISTS "idx_bonds_goal"
-ON "bonds" ("goal_id");
+ON "watchlist_portfolio" ("goal_id");
 
 CREATE INDEX IF NOT EXISTS "idx_bonds_created"
-ON "bonds" ("created_at");
+ON "watchlist_portfolio" ("created_at");
 
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_bonds_isin_holding"
-ON "bonds" ("isin");
+ON "watchlist_portfolio" ("isin");
 
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_bonds_isin_broker_watch"
-ON "bonds" ("isin", "COALESCE(broker, '')");
-/* TITLE (frontend): Portfolio Payments — monthly payout rows for holdings only. */
+ON "watchlist_portfolio" ("isin", "COALESCE(broker, '')");
+/* PORTFOLIO payments — monthly rows only for bonds in holding. */
 CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	"id" INTEGER NOT NULL,
 	"bond_id" INTEGER NOT NULL,
@@ -98,7 +99,7 @@ CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	-- PF-E9 F-01
 	"exit_remark" TEXT,
 	PRIMARY KEY("id"),
-	FOREIGN KEY ("bond_id") REFERENCES "bonds"("id")
+	FOREIGN KEY ("bond_id") REFERENCES "watchlist_portfolio"("id")
 	ON UPDATE NO ACTION ON DELETE CASCADE
 );
 
@@ -110,8 +111,8 @@ ON "payment_ledger" ("paid", "month");
 
 CREATE UNIQUE INDEX IF NOT EXISTS "uq_payment_ledger_bond_month"
 ON "payment_ledger" ("bond_id", "month");
-/* TITLE (frontend): Bond Reference Facts (external/scraped cache). One row per ISIN: company, rating, coupon, maturity from NSDL/CDSL/rating sites. NOT your holdings — facts only. Physical name stays 'bond_master'. */
-CREATE TABLE IF NOT EXISTS "bond_master" (
+/* WEB SCRAPING facts cache per ISIN (11 sites). SQL physical name remains bond_master until approved migration. */
+CREATE TABLE IF NOT EXISTS "web_scraping_cache" (
 	-- Q2: stored uppercase; normalize before insert (developer 2026-12-04)
 	"isin" TEXT NOT NULL CHECK(length(isin)=12 AND isin = upper(isin)),
 	"company" TEXT,
@@ -133,7 +134,7 @@ CREATE TABLE IF NOT EXISTS "bond_master" (
 	PRIMARY KEY("isin")
 );
 
-/* TITLE (frontend): Financial Goals — targets; bonds.goal_id links a holding to a goal. */
+/* GOALS — savings targets; a holding can link via bonds.goal_id. */
 CREATE TABLE IF NOT EXISTS "financial_goals" (
 	"id" INTEGER NOT NULL,
 	"name" TEXT NOT NULL,
@@ -158,6 +159,7 @@ CREATE TABLE IF NOT EXISTS "financial_goals" (
 
 CREATE INDEX IF NOT EXISTS "idx_goals_status"
 ON "financial_goals" ("status");
+/* ALERTS feed — severity + message; 90-day retention (GROWTH-001). */
 CREATE TABLE IF NOT EXISTS "notifications" (
 	"id" INTEGER NOT NULL,
 	"created_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
@@ -166,6 +168,8 @@ CREATE TABLE IF NOT EXISTS "notifications" (
 	"read" INTEGER NOT NULL DEFAULT 0 CHECK(read IN (0,1)),
 	-- added F-PDM sync
 	"updated_at" TEXT NOT NULL DEFAULT strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+	-- AL-D3 Open bond target — nullable (F-FEATDB-01); 0002 migration
+	"bond_id" INTEGER,
 	PRIMARY KEY("id")
 );
 

@@ -199,5 +199,14 @@
       "operations"
     ],
     "message": "Schema baseline LOCKED v1.0.0 design (8 tables / 93 cols / 11 idx) — 2026-12-07. Any schema change = new NNNN migration + new lock version. Step 8 live apply waived until after backend (WB-LOCK-01)."
-  }
+  },
+  "post_lock_changes": [
+    {
+      "date": "2026-12-07",
+      "id": "CHG-0002-ALERT-BOND",
+      "change": "notifications.bond_id nullable FK (F-FEATDB-01/AL-D3) — design SSOT + 0002 migration prepared; apply at step 8+",
+      "impact": "additive nullable column; no drop/rename; schema SemVer minor",
+      "approver": "Developer fix-all 2026-12-07"
+    }
+  ]
 }

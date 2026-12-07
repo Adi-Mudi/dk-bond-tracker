@@ -54,6 +54,16 @@ Prior: 1.1.0 (2026-12-05) — F-MIG2-01..06 folded (MIG2 dual-audit)
 4. Never release a lock while another apply is active (double-apply risk).
 5. Record the incident in the apply audit line.
 
+## User field overrides (F-FEATDB-03 / WL-C6 / AF-05)
+No dedicated column in v1. **Service rule:** after fetch UPSERT, re-apply user-edited fields from bonds row (diff vs auto values) — never overwrite user edits. Future: `user_overrides_json` in 0002+ if diff tracking proves insufficient.
+
+## Field mapping (F-FEATDB-05)
+`bonds.agency` ↔ `bond_master.rating_agency` — same domain (rating agency). Repository DTO maps both to one field name `ratingAgency`. WL-C9 Default History: no column until COMING SOON lifts (SC-G08).
+
+## Payment guard (F-FEATDB-04)
+SQLite FK `payment_ledger.bond_id → bonds(id)` cannot require `watch_state='holding'`.
+**Rule:** every payment_ledger INSERT/UPDATE MUST be rejected in Service/Repository unless the parent bond is `holding`. Unit-test this rejection.
+
 ## Baseline bridge — existing phones (F-MIG-03)
 Existing `data/bonds.db` may be **user_version=0** with legacy shape (REAL money, 6 tables, no DATABASECHANGELOG).
 

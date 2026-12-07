@@ -1,9 +1,9 @@
-Table bonds [headercolor: #2980b9] {
+Table watchlist_portfolio [headercolor: #2980b9] {
 	id integer [ pk, increment, not null ]
 	isin text [ not null, check: `length(isin)=12 AND isin = upper(isin)`, note: 'partial unique: holding global; watching per (isin,broker) — idx_bonds_isin_*' ]
 	company text [ not null ]
 	name text [ not null, note: 'bond.json required' ]
-	watch_state text [ not null, default: '''holding''', check: `watch_state IN ('holding','watching')` ]
+	watch_state text [ not null, default: '''holding''', check: `watch_state IN ('holding','watching')`, note: 'watching = Watchlist · holding = Portfolio' ]
 	status text [ not null, default: '''On-going''', check: `status IN ('Danger','Maturing','On-going','Matured','Delayed','Settled')`, note: 'BondStatus shared-conventions (F-B4-01)' ]
 	credit_day integer [ not null, check: `credit_day BETWEEN 1 AND 31` ]
 	listing_status text [ not null, default: '''unknown''', check: `listing_status IN ('listed','unlisted','unknown')` ]
@@ -39,7 +39,7 @@ Table bonds [headercolor: #2980b9] {
 		(isin, "COALESCE(broker, '')") [ name: 'idx_bonds_isin_broker_watch', unique ]
 	}
 
-	Note: 'TITLE (frontend): Watchlist & Portfolio — YOUR list. watch_state=''watching'' = Watchlist; ''holding'' = Portfolio (amount + payments). Physical table name stays ''bonds'' (schema.sql SSOT).'
+	Note: 'Watchlist (watching) + Portfolio (holding) — YOUR list. SQL physical name remains bonds until approved migration.'
 }
 
 Table payment_ledger [headercolor: #27ae60] {
@@ -66,10 +66,10 @@ Table payment_ledger [headercolor: #27ae60] {
 		(bond_id, month) [ name: 'uq_payment_ledger_bond_month', unique ]
 	}
 
-	Note: 'TITLE (frontend): Portfolio Payments — monthly payout rows for holdings only.'
+	Note: 'PORTFOLIO payments — monthly rows only for bonds in holding.'
 }
 
-Table bond_master [headercolor: #16a085] {
+Table web_scraping_cache [headercolor: #16a085] {
 	isin text [ pk, not null, check: `length(isin)=12 AND isin = upper(isin)`, note: 'Q2: stored uppercase; normalize before insert (developer 2026-12-04)' ]
 	company text
 	coupon_percent real [ check: `coupon_percent IS NULL OR (coupon_percent >= 0 AND coupon_percent <= 100)` ]
@@ -84,7 +84,7 @@ Table bond_master [headercolor: #16a085] {
 	source text [ not null, note: 'BR-S18 provenance' ]
 	fetched_at text [ not null, note: 'BR-S18 provenance' ]
 
-	Note: 'TITLE (frontend): Bond Reference Facts (external/scraped cache). One row per ISIN: company, rating, coupon, maturity from NSDL/CDSL/rating sites. NOT your holdings — facts only. Physical name stays ''bond_master''.'
+	Note: 'WEB SCRAPING facts cache per ISIN (11 sites). SQL physical name remains bond_master until approved migration.'
 }
 
 Table financial_goals [headercolor: #8e44ad] {
@@ -105,7 +105,7 @@ Table financial_goals [headercolor: #8e44ad] {
 		(status) [ name: 'idx_goals_status' ]
 	}
 
-	Note: 'TITLE (frontend): Financial Goals — targets; bonds.goal_id links a holding to a goal.'
+	Note: 'GOALS — savings targets; a holding can link via bonds.goal_id.'
 }
 
 Table notifications [headercolor: #c0392b] {
@@ -115,11 +115,14 @@ Table notifications [headercolor: #c0392b] {
 	message text [ not null ]
 	read integer [ not null, default: 0, check: `read IN (0,1)` ]
 	updated_at text [ not null, default: `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, note: 'added F-PDM sync' ]
+	bond_id integer [ note: 'AL-D3 Open bond target — nullable (F-FEATDB-01); 0002 migration' ]
 
 	indexes {
 		(severity, created_at) [ name: 'idx_alerts_sev_created' ]
 		(read, created_at) [ name: 'idx_alerts_read_created' ]
 	}
+
+	Note: 'ALERTS feed — severity + message; 90-day retention (GROWTH-001).'
 }
 
 Table alert_prefs [headercolor: #d35400] {
@@ -151,13 +154,13 @@ Table app_meta [headercolor: #2c3e50] {
 }
 
 Ref fk_bonds_goal {
-	bonds.goal_id > financial_goals.id [ delete: restrict, update: no action ]
+	watchlist_portfolio.goal_id > financial_goals.id [ delete: restrict, update: no action ]
 }
 
 Ref fk_ledger_bond {
-	payment_ledger.bond_id > bonds.id [ delete: cascade, update: no action ]
+	payment_ledger.bond_id > watchlist_portfolio.id [ delete: cascade, update: no action ]
 }
 
 Ref rel_bonds_master_isin {
-	bonds.isin > bond_master.isin [ delete: restrict, update: no action ]
+	watchlist_portfolio.isin > web_scraping_cache.isin [ delete: restrict, update: no action ]
 }
