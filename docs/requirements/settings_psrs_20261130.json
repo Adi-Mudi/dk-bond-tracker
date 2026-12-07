@@ -342,7 +342,7 @@
     },
     {
       "id": "ST-W1",
-      "text": "Settings SHALL include a Watchlist retention section: keep watchlist items for N days (default 3, range 1–90). Value stored as alert_prefs key watchlist_retention_days.",
+      "text": "Settings SHALL include a Watchlist retention section: keep watchlist items for N days (default 3, range 0–90; 0 disables). API field watchlistAutoDeleteDays; stored as alert_prefs key app_watchlist_auto_delete_days.",
       "category": "settings",
       "check_method": "ui_review",
       "status": "accepted",
@@ -351,12 +351,12 @@
         {
           "given": "Settings open",
           "when": "Watchlist retention row rendered",
-          "then": "shows N days with default 3; edit 1–90"
+          "then": "shows N days default 3; 0=never auto-delete"
         },
         {
           "given": "user saves N",
           "when": "persisted",
-          "then": "alert_prefs watchlist_retention_days = N"
+          "then": "alert_prefs app_watchlist_auto_delete_days = N; prefs watchlistAutoDeleteDays mirrors it"
         }
       ]
     },
@@ -703,6 +703,10 @@
     {
       "date": "2026-12-07",
       "change": "ST-W1..W3 watchlist retention N days + midnight 02:00-03:00 purge + move-to-portfolio leaves watchlist (FEATDB/IS-01..10)"
+    },
+    {
+      "date": "2026-12-07",
+      "change": "ST-W1/W2 key aligned to prefs.json: app_watchlist_auto_delete_days / watchlistAutoDeleteDays (0=off, 1-90)"
     }
   ],
   "superseded_by": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",

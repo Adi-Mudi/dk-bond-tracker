@@ -62,7 +62,7 @@
       "name": "Key-value settings store",
       "source": "12-factor config; app prefs tables",
       "practice": "Feature flags and numeric prefs in settings table (key/value) with defaults in code.",
-      "applies_to": "alert_prefs (or app_meta) key watchlist_retention_days default 3"
+      "applies_to": "alert_prefs (or app_meta) key app_watchlist_auto_delete_days default 3"
     },
     {
       "id": "IS-09",
@@ -81,7 +81,7 @@
   ],
   "design_decision_recommended": {
     "table_shape": "NO new table — bonds + alert_prefs key-value already sufficient",
-    "settings_key": "watchlist_retention_days (default 3, min 1, max 90)",
+    "settings_key": "app_watchlist_auto_delete_days (API: watchlistAutoDeleteDays, default 3, 0 disables)",
     "purge_job": "daily 02:00-03:00 local: DELETE FROM bonds WHERE watch_state='watching' AND created_at < datetime('now', '-' || N || ' days')",
     "note": "Use updated_at or created_at per WL-X7 product rule — confirm against watchlist PSRS when implementing",
     "portfolio_guard": "purge MUST NOT touch watch_state='holding' or payment_ledger",
@@ -96,7 +96,7 @@
   "applied": {
     "settings_psrs": "ST-W1..W3 added",
     "physical_design": "GROWTH-001 watchlist_retention",
-    "prefs_key": "alert_prefs.watchlist_retention_days default 3",
+    "prefs_key": "alert_prefs.app_watchlist_auto_delete_days default 3",
     "schema_notifications_bond_id": "0002_alert_bond_id"
   }
 }
