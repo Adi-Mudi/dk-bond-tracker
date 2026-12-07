@@ -1,1108 +1,1147 @@
 {
- "id": "portfolio_psrs_20261129",
- "kind": "srs_rtm",
- "title": "Portfolio page — requirements & RTM (from relocked all-sections, ISO/IEC/IEEE 29148)",
- "version": "1.0",
- "status": "superseded",
- "project": "dk-bond-tracker",
- "source_design": "frontend/confirmed/portfolio/portfolio_all_sections.html (RELOCKED 2026-11-29, md5 3383dd3ce8bea6958cef5636db238a3e, stitch a320be3818aa46d0bbad374c0d5d78b7)",
- "source_view": "frontend/confirmed/portfolio/ holdings+payout mobiles (locked), design_notes rows 1-16",
- "derived_from": "Developer order 2026-11-29 (requirements stage after FCM); ISO/IEC/IEEE 29148:2018 SRS content model; includes interfaces, performance, data, attributes, assumptions per the standard",
- "phase_legend": {
-  "MVP": "in first build",
-  "v1.1": "later",
-  "split": "part MVP part later"
- },
- "totals": {
-  "features": 36,
-  "MVP": 36,
-  "v1.1": 0,
-  "split_rows_counted_in_MVP": 0,
-  "dropped": 0
- },
- "requirements": [
-  {
-   "id": "PF-A1",
-   "text": "The app shell SHALL show brand, sync, notifications with badge, and avatar on every portfolio screen.",
-   "category": "shell",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "any portfolio screen",
-     "when": "it is opened",
-     "then": "top bar shows brand, sync, bell with badge, avatar"
-    }
-   ]
+  "id": "portfolio_psrs_20261129",
+  "kind": "srs_rtm",
+  "title": "Portfolio page — requirements & RTM (from relocked all-sections, ISO/IEC/IEEE 29148)",
+  "version": "1.0",
+  "status": "superseded",
+  "project": "dk-bond-tracker",
+  "source_design": "frontend/confirmed/portfolio/portfolio_all_sections.html (RELOCKED 2026-11-29, md5 3383dd3ce8bea6958cef5636db238a3e, stitch a320be3818aa46d0bbad374c0d5d78b7)",
+  "source_view": "frontend/confirmed/portfolio/ holdings+payout mobiles (locked), design_notes rows 1-16",
+  "derived_from": "Developer order 2026-11-29 (requirements stage after FCM); ISO/IEC/IEEE 29148:2018 SRS content model; includes interfaces, performance, data, attributes, assumptions per the standard",
+  "phase_legend": {
+    "MVP": "in first build",
+    "v1.1": "later",
+    "split": "part MVP part later"
   },
-  {
-   "id": "PF-A2",
-   "text": "The HOLDINGS | PAYOUT DETAILS segmented control SHALL switch panes and show live counts (Holdings 14).",
-   "category": "shell",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "portfolio list screen",
-     "when": "a tab is tapped",
-     "then": "the pane switches and the count badge matches the data"
-    }
-   ]
+  "totals": {
+    "features": 36,
+    "MVP": 36,
+    "v1.1": 0,
+    "split_rows_counted_in_MVP": 0,
+    "dropped": 0,
+    "requirements": 37,
+    "test_cases": 37,
+    "test_bindings": 37
   },
-  {
-   "id": "PF-A3",
-   "text": "The shell SHALL provide bottom navigation (Portfolio active), the FAB, and TOP/BOTTOM board scroll buttons.",
-   "category": "shell",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+  "requirements": [
     {
-     "given": "portfolio board",
-     "when": "scrolled",
-     "then": "bottom nav shows Portfolio active; TOP/BOTTOM appear per scroll rules"
-    }
-   ]
-  },
-  {
-   "id": "PF-A4",
-   "text": "Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown.",
-   "category": "shell",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "any portfolio screen",
-     "when": "sync is tapped",
-     "then": "icon spins until done or error; within cooldown a wait message shows, no hammering"
-    }
-   ]
-  },
-  {
-   "id": "PF-H1",
-   "text": "The Holdings pane SHALL show filter chips (All Holdings 14 · Active Accruing 12 · Maturing / Redeemed) and a Showing X of 14 caption that reflects the active filter.",
-   "category": "holdings",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "holdings pane with 14 holdings",
-     "when": "a filter chip is tapped",
-     "then": "the card list and the Showing X of 14 caption update to the filtered set"
-    }
-   ]
-  },
-  {
-   "id": "PF-H2",
-   "text": "Each holding card SHALL show name, rating pill, ISIN • series, INVESTED amount, and a payout block (label + status pill + date).",
-   "category": "holdings",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "holdings pane",
-     "when": "cards render",
-     "then": "every card has all six elements in the locked order"
-    }
-   ]
-  },
-  {
-   "id": "PF-H3",
-   "text": "The payout-block label SHALL be derived from status: NEXT PAYOUT for On-going/Maturing, MISSED PAYOUT for Delayed, LAST PAYOUT for Settled.",
-   "category": "logic",
-   "check_method": "logic_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "a holding card with status Delayed",
-     "when": "the card renders",
-     "then": "the label reads MISSED PAYOUT (red) with the missed date; On-going/Maturing show NEXT PAYOUT; Settled shows LAST PAYOUT"
-    }
-   ]
-  },
-  {
-   "id": "PF-H4",
-   "text": "Status pills SHALL use four states with colour+text: Delayed (red), Maturing (amber), On-going (green), Settled (grey).",
-   "category": "holdings",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "holdings of each status",
-     "when": "rendered",
-     "then": "each pill shows colour AND text; colour never alone"
-    }
-   ]
-  },
-  {
-   "id": "PF-H5",
-   "text": "Card rows SHALL place the status pill before the date; dates SHALL render as DD Mon YYYY.",
-   "category": "logic",
-   "check_method": "logic_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "any holding card",
-     "when": "read left-to-right on the payout line",
-     "then": "status pill appears before the date; date format is 15 Nov 2024 style"
-    }
-   ]
-  },
-  {
-   "id": "PF-H6",
-   "text": "Tapping a holding row SHALL open Bond Detail; back SHALL return to the portfolio list with position intact.",
-   "category": "holdings",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "holdings pane",
-     "when": "a row is tapped",
-     "then": "Bond Detail opens; back returns to the same scrolled list"
-    }
-   ]
-  },
-  {
-   "id": "PF-H7",
-   "text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹4,00,000, SBI ₹3,00,000, Shree ₹2,00,000).",
-   "category": "data",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "holdings pane",
-     "when": "viewed",
-     "then": "the 8 cards, ISINs and amounts match the locked design exactly"
-    }
-   ]
-  },
-  {
-   "id": "PF-P1",
-   "text": "The Cashflow Matrix SHALL render issuer/ISIN rows against month columns with a CY year selector (CY 2026).",
-   "category": "payout",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "payout pane",
-     "when": "opened",
-     "then": "matrix shows Issuer/ISIN header, month columns, and the CY selector"
-    }
-   ]
-  },
-  {
-   "id": "PF-P2",
-   "text": "Each matrix cell SHALL show one of: Due (red pill), Sched (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
-   "category": "payout",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "payout matrix incl. matured rows",
-     "when": "cells render",
-     "then": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount"
-    }
-   ]
-  },
-  {
-   "id": "PF-P3",
-   "text": "The TOTAL INFLOW row SHALL equal the column sum of Paid/Sched amounts for each month.",
-   "category": "logic",
-   "check_method": "logic_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "matrix with known cell values",
-     "when": "the month column is summed",
-     "then": "TOTAL INFLOW equals the arithmetic sum of that column"
-    }
-   ]
-  },
-  {
-   "id": "PF-P4",
-   "text": "Tapping a cell SHALL open the Payment Edit sheet with the cell context (Cell selected: issuer · month).",
-   "category": "payout",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "payout matrix",
-     "when": "a cell is tapped",
-     "then": "Payment Edit opens and its banner names the selected issuer and month"
-    }
-   ]
-  },
-  {
-   "id": "PF-P5",
-   "text": "Month columns SHALL be ordered current-month-first with the current month highlighted.",
-   "category": "payout",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "payout matrix",
-     "when": "viewed",
-     "then": "current month column is first and highlighted"
-    }
-   ]
-  },
-  {
-   "id": "PF-D1",
-   "text": "Bond Detail SHALL be pushed from a holdings row; back SHALL return to portfolio.",
-   "category": "detail",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "holdings row tapped",
-     "when": "detail opens",
-     "then": "header shows company + status; back returns to holdings"
-    }
-   ]
-  },
-  {
-   "id": "PF-D2",
-   "text": "Returns overview SHALL show Invested, Received, percent returned, Remaining ₹, and the XIRR badge.",
-   "category": "detail",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "bond detail opened",
-     "when": "viewed",
-     "then": "all five values present; Remaining = Invested − Received"
-    }
-   ]
-  },
-  {
-   "id": "PF-D3",
-   "text": "Rating audit SHALL show mismatch state (e.g. Rating Mismatch: None · Audit Pass) with the agency-match note.",
-   "category": "detail",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "bond detail for a matched rating",
-     "when": "viewed",
-     "then": "audit state chip and CRISIL/agency note render"
-    }
-   ]
-  },
-  {
-   "id": "PF-D4",
-   "text": "Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Refresh Depository Feeds action.",
-   "category": "detail",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "bond detail",
-     "when": "viewed",
-     "then": "all four facts visible; refresh button present and tappable"
-    }
-   ]
-  },
-  {
-   "id": "PF-D5",
-   "text": "The payments mini-ledger SHALL order rows scheduled-first, current, old-last (caption on the card); the first two rows carry chips Scheduled and Current, older rows show the Paid amount without a chip.",
-   "category": "detail",
-   "check_method": "logic_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "detail with mixed payment states",
-     "when": "viewed",
-     "then": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only"
-    }
-   ]
-  },
-  {
-   "id": "PF-E1",
-   "text": "The Payment Edit sheet SHALL open from a matrix cell showing cycle context: Cycle #N · Scheduled Gross (Expected Net).",
-   "category": "payment",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "matrix cell tapped",
-     "when": "sheet opens",
-     "then": "header shows cycle number, scheduled gross and expected net"
-    }
-   ]
-  },
-  {
-   "id": "PF-E2",
-   "text": "Amount input SHALL capture the bank amount with an auto-matching hint.",
-   "category": "payment",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "payment sheet open",
-     "when": "amount typed",
-     "then": "field accepts ₹ values; auto-match hint visible"
-    }
-   ]
-  },
-  {
-   "id": "PF-E3",
-   "text": "TDS SHALL toggle 10%/0% and apply to interest ONLY — never on principal.",
-   "category": "logic",
-   "check_method": "logic_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "payment sheet with TDS enabled on an interest payment",
-     "when": "TDS is calculated",
-     "then": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)"
-    }
-   ]
-  },
-  {
-   "id": "PF-E4",
-   "text": "Payment type SHALL offer six options — Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit — auto-matched from amount and user-changeable.",
-   "category": "payment",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "payment sheet with type dropdown opened",
-     "when": "the list renders",
-     "then": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it"
-    }
-   ]
-  },
-  {
-   "id": "PF-E5",
-   "text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
-   "category": "logic",
-   "check_method": "logic_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
-    {
-     "given": "interest payment of ₹41,175 with TDS on",
-     "when": "the equation renders",
-     "then": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled"
+      "id": "PF-A1",
+      "text": "The app shell SHALL show brand, sync, notifications with badge, and avatar on every portfolio screen.",
+      "category": "shell",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "any portfolio screen",
+          "when": "it is opened",
+          "then": "top bar shows brand, sync, bell with badge, avatar"
+        }
+      ]
     },
     {
-     "given": "Gross interest type selected",
-     "when": "the equation renders",
-     "then": "INTEREST 45,750 + TDS 0 = TOTAL 45,750"
-    }
-   ]
-  },
-  {
-   "id": "PF-E6",
-   "text": "Credit date SHALL be settable with a status chip (Scheduled).",
-   "category": "payment",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-A2",
+      "text": "The HOLDINGS | PAYOUT DETAILS segmented control SHALL switch panes and show live counts (Holdings 14).",
+      "category": "shell",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "portfolio list screen",
+          "when": "a tab is tapped",
+          "then": "the pane switches and the count badge matches the data"
+        }
+      ]
+    },
     {
-     "given": "payment sheet",
-     "when": "date changed",
-     "then": "chip shows Scheduled; date accepted in DD Mon YYYY"
-    }
-   ]
-  },
-  {
-   "id": "PF-E7",
-   "text": "Remarks SHALL be required chips (On time · Late — bank holiday · Late — other · TDS adjusted · Other) plus an optional note.",
-   "category": "payment",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-A3",
+      "text": "The shell SHALL provide bottom navigation (Portfolio active), the FAB, and TOP/BOTTOM board scroll buttons.",
+      "category": "shell",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "portfolio board",
+          "when": "scrolled",
+          "then": "bottom nav shows Portfolio active; TOP/BOTTOM appear per scroll rules"
+        }
+      ]
+    },
     {
-     "given": "payment sheet",
-     "when": "confirm attempted without a chip",
-     "then": "validation demands a chip; optional note stays optional"
-    }
-   ]
-  },
-  {
-   "id": "PF-E8",
-   "text": "Confirm & Save SHALL persist the payment once (submit lock) and close the sheet; Cancel SHALL close without writing.",
-   "category": "payment",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-A4",
+      "text": "Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown.",
+      "category": "shell",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "any portfolio screen",
+          "when": "sync is tapped",
+          "then": "icon spins until done or error; within cooldown a wait message shows, no hammering"
+        }
+      ]
+    },
     {
-     "given": "valid payment sheet",
-     "when": "Confirm tapped",
-     "then": "button locks, payment saved once, sheet closes, matrix cell updates; Cancel writes nothing"
-    }
-   ]
-  },
-  {
-   "id": "PF-E9",
-   "text": "Exit handling SHALL require Exit Remarks (e.g. Issuer Call Option) and be mutually exclusive with a regular payment save.",
-   "category": "logic",
-   "check_method": "logic_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-H1",
+      "text": "The Holdings pane SHALL show filter chips (All Holdings 14 · Active Accruing 12 · Maturing / Redeemed) and a Showing X of 14 caption that reflects the active filter.",
+      "category": "holdings",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holdings pane with 14 holdings",
+          "when": "a filter chip is tapped",
+          "then": "the card list and the Showing X of 14 caption update to the filtered set"
+        }
+      ]
+    },
     {
-     "given": "payment sheet in exit mode",
-     "when": "user fills exit remarks",
-     "then": "exit save requires the remark; a regular payment cannot save while exit mode is active"
-    }
-   ]
-  },
-  {
-   "id": "PF-X1",
-   "text": "Depository refresh SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with an error state.",
-   "category": "interface",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-H2",
+      "text": "Each holding card SHALL show name, rating pill, ISIN • series, INVESTED amount, and a payout block (label + status pill + date).",
+      "category": "holdings",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holdings pane",
+          "when": "cards render",
+          "then": "every card has all six elements in the locked order"
+        }
+      ]
+    },
     {
-     "given": "bond detail",
-     "when": "Refresh Depository Feeds tapped and the fetch fails",
-     "then": "facts stay on screen, an error state shows, retry available"
-    }
-   ]
-  },
-  {
-   "id": "PF-X2",
-   "text": "Payments SHALL persist through the local repository (bonds.db) — UI never writes storage directly.",
-   "category": "interface",
-   "check_method": "code_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-H3",
+      "text": "The payout-block label SHALL be derived from status: NEXT PAYOUT for On-going/Maturing, MISSED PAYOUT for Delayed, LAST PAYOUT for Settled.",
+      "category": "logic",
+      "check_method": "logic_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "a holding card with status Delayed",
+          "when": "the card renders",
+          "then": "the label reads MISSED PAYOUT (red) with the missed date; On-going/Maturing show NEXT PAYOUT; Settled shows LAST PAYOUT"
+        }
+      ]
+    },
     {
-     "given": "Confirm & Save",
-     "when": "the write path is traced",
-     "then": "all writes go through the repository layer; no direct storage calls in UI code"
-    }
-   ]
-  },
-  {
-   "id": "PF-X3",
-   "text": "The payment sheet SHALL open within 1 second and Confirm SHALL complete within 1 second under normal load.",
-   "category": "performance",
-   "check_method": "test",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-H4",
+      "text": "Status pills SHALL use four states with colour+text: Delayed (red), Maturing (amber), On-going (green), Settled (grey).",
+      "category": "holdings",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holdings of each status",
+          "when": "rendered",
+          "then": "each pill shows colour AND text; colour never alone"
+        }
+      ]
+    },
     {
-     "given": "payment cell tapped",
-     "when": "timed",
-     "then": "sheet visible ≤1s; confirm round-trip ≤1s"
-    }
-   ]
-  },
-  {
-   "id": "PF-X4",
-   "text": "Amounts SHALL use ₹ with Indian digit grouping; dates SHALL use DD Mon YYYY.",
-   "category": "data",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-H5",
+      "text": "Card rows SHALL place the status pill before the date; dates SHALL render as DD Mon YYYY.",
+      "category": "logic",
+      "check_method": "logic_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "any holding card",
+          "when": "read left-to-right on the payout line",
+          "then": "status pill appears before the date; date format is 15 Nov 2024 style"
+        }
+      ]
+    },
     {
-     "given": "any amount/date rendered",
-     "when": "inspected",
-     "then": "₹1,00,000 grouping and 15 Nov 2024 format throughout"
-    }
-   ]
-  },
-  {
-   "id": "PF-X5",
-   "text": "The page SHALL be local-first: all features except depository refresh work offline; Confirm SHALL never double-post.",
-   "category": "attribute",
-   "check_method": "test",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-H6",
+      "text": "Tapping a holding row SHALL open Bond Detail; back SHALL return to the portfolio list with position intact.",
+      "category": "holdings",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holdings pane",
+          "when": "a row is tapped",
+          "then": "Bond Detail opens; back returns to the same scrolled list"
+        }
+      ]
+    },
     {
-     "given": "airplane mode",
-     "when": "holdings, detail and payment edit used",
-     "then": "all work; only refresh fails; double-tap on Confirm posts one payment only"
-    }
-   ]
-  },
-  {
-   "id": "PF-X6",
-   "text": "Assumption: single-user local MVP; cross-page portfolio aggregation, CSV export and missed-payout alerts are out of scope for this document.",
-   "category": "assumption",
-   "check_method": "ui_review",
-   "status": "accepted",
-   "phase": "MVP",
-   "acceptance_criteria": [
+      "id": "PF-H7",
+      "text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹4,00,000, SBI ₹3,00,000, Shree ₹2,00,000).",
+      "category": "data",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holdings pane",
+          "when": "viewed",
+          "then": "the 8 cards, ISINs and amounts match the locked design exactly"
+        }
+      ]
+    },
     {
-     "given": "scope review",
-     "when": "read",
-     "then": "out-of-scope items are listed and not implied by any requirement"
+      "id": "PF-P1",
+      "text": "The Cashflow Matrix SHALL render issuer/ISIN rows against month columns with a CY year selector (CY 2026).",
+      "category": "payout",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payout pane",
+          "when": "opened",
+          "then": "matrix shows Issuer/ISIN header, month columns, and the CY selector"
+        }
+      ]
+    },
+    {
+      "id": "PF-P2",
+      "text": "Each matrix cell SHALL show one of: Due (red pill), Sched (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
+      "category": "payout",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payout matrix incl. matured rows",
+          "when": "cells render",
+          "then": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount"
+        }
+      ]
+    },
+    {
+      "id": "PF-P3",
+      "text": "The TOTAL INFLOW row SHALL equal the column sum of Paid/Sched amounts for each month.",
+      "category": "logic",
+      "check_method": "logic_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "matrix with known cell values",
+          "when": "the month column is summed",
+          "then": "TOTAL INFLOW equals the arithmetic sum of that column"
+        }
+      ]
+    },
+    {
+      "id": "PF-P4",
+      "text": "Tapping a cell SHALL open the Payment Edit sheet with the cell context (Cell selected: issuer · month).",
+      "category": "payout",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payout matrix",
+          "when": "a cell is tapped",
+          "then": "Payment Edit opens and its banner names the selected issuer and month"
+        }
+      ]
+    },
+    {
+      "id": "PF-P5",
+      "text": "Month columns SHALL be ordered current-month-first with the current month highlighted.",
+      "category": "payout",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payout matrix",
+          "when": "viewed",
+          "then": "current month column is first and highlighted"
+        }
+      ]
+    },
+    {
+      "id": "PF-D1",
+      "text": "Bond Detail SHALL be pushed from a holdings row; back SHALL return to portfolio.",
+      "category": "detail",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holdings row tapped",
+          "when": "detail opens",
+          "then": "header shows company + status; back returns to holdings"
+        }
+      ]
+    },
+    {
+      "id": "PF-D2",
+      "text": "Returns overview SHALL show Invested, Received, percent returned, Remaining ₹, and the XIRR badge.",
+      "category": "detail",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "bond detail opened",
+          "when": "viewed",
+          "then": "all five values present; Remaining = Invested − Received"
+        }
+      ]
+    },
+    {
+      "id": "PF-D3",
+      "text": "Rating audit SHALL show mismatch state (e.g. Rating Mismatch: None · Audit Pass) with the agency-match note.",
+      "category": "detail",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "bond detail for a matched rating",
+          "when": "viewed",
+          "then": "audit state chip and CRISIL/agency note render"
+        }
+      ]
+    },
+    {
+      "id": "PF-D4",
+      "text": "Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Refresh Depository Feeds action.",
+      "category": "detail",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "bond detail",
+          "when": "viewed",
+          "then": "all four facts visible; refresh button present and tappable"
+        }
+      ]
+    },
+    {
+      "id": "PF-D5",
+      "text": "The payments mini-ledger SHALL order rows scheduled-first, current, old-last (caption on the card); the first two rows carry chips Scheduled and Current, older rows show the Paid amount without a chip.",
+      "category": "detail",
+      "check_method": "logic_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "detail with mixed payment states",
+          "when": "viewed",
+          "then": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only"
+        }
+      ]
+    },
+    {
+      "id": "PF-E1",
+      "text": "The Payment Edit sheet SHALL open from a matrix cell showing cycle context: Cycle #N · Scheduled Gross (Expected Net).",
+      "category": "payment",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "matrix cell tapped",
+          "when": "sheet opens",
+          "then": "header shows cycle number, scheduled gross and expected net"
+        }
+      ]
+    },
+    {
+      "id": "PF-E2",
+      "text": "Amount input SHALL capture the bank amount with an auto-matching hint.",
+      "category": "payment",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payment sheet open",
+          "when": "amount typed",
+          "then": "field accepts ₹ values; auto-match hint visible"
+        }
+      ]
+    },
+    {
+      "id": "PF-E3",
+      "text": "TDS SHALL toggle 10%/0% and apply to interest ONLY — never on principal.",
+      "category": "logic",
+      "check_method": "logic_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payment sheet with TDS enabled on an interest payment",
+          "when": "TDS is calculated",
+          "then": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)"
+        }
+      ]
+    },
+    {
+      "id": "PF-E4",
+      "text": "Payment type SHALL offer six options — Interest after TDS, Gross interest, Interest + Principal, Principal only, Maturity redemption, Early exit — auto-matched from amount and user-changeable.",
+      "category": "payment",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payment sheet with type dropdown opened",
+          "when": "the list renders",
+          "then": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it"
+        }
+      ]
+    },
+    {
+      "id": "PF-E5",
+      "text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
+      "category": "logic",
+      "check_method": "logic_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "interest payment of ₹41,175 with TDS on",
+          "when": "the equation renders",
+          "then": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled"
+        },
+        {
+          "given": "Gross interest type selected",
+          "when": "the equation renders",
+          "then": "INTEREST 45,750 + TDS 0 = TOTAL 45,750"
+        }
+      ]
+    },
+    {
+      "id": "PF-E6",
+      "text": "Credit date SHALL be settable with a status chip (Scheduled).",
+      "category": "payment",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payment sheet",
+          "when": "date changed",
+          "then": "chip shows Scheduled; date accepted in DD Mon YYYY"
+        }
+      ]
+    },
+    {
+      "id": "PF-E7",
+      "text": "Remarks SHALL be required chips (On time · Late — bank holiday · Late — other · TDS adjusted · Other) plus an optional note.",
+      "category": "payment",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payment sheet",
+          "when": "confirm attempted without a chip",
+          "then": "validation demands a chip; optional note stays optional"
+        }
+      ]
+    },
+    {
+      "id": "PF-E8",
+      "text": "Confirm & Save SHALL persist the payment once (submit lock) and close the sheet; Cancel SHALL close without writing.",
+      "category": "payment",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "valid payment sheet",
+          "when": "Confirm tapped",
+          "then": "button locks, payment saved once, sheet closes, matrix cell updates; Cancel writes nothing"
+        }
+      ]
+    },
+    {
+      "id": "PF-E9",
+      "text": "Exit handling SHALL require Exit Remarks (e.g. Issuer Call Option) and be mutually exclusive with a regular payment save.",
+      "category": "logic",
+      "check_method": "logic_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payment sheet in exit mode",
+          "when": "user fills exit remarks",
+          "then": "exit save requires the remark; a regular payment cannot save while exit mode is active"
+        }
+      ]
+    },
+    {
+      "id": "PF-X1",
+      "text": "Depository refresh SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with an error state.",
+      "category": "interface",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "bond detail",
+          "when": "Refresh Depository Feeds tapped and the fetch fails",
+          "then": "facts stay on screen, an error state shows, retry available"
+        }
+      ]
+    },
+    {
+      "id": "PF-X2",
+      "text": "Payments SHALL persist through the local repository (bonds.db) — UI never writes storage directly.",
+      "category": "interface",
+      "check_method": "code_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "Confirm & Save",
+          "when": "the write path is traced",
+          "then": "all writes go through the repository layer; no direct storage calls in UI code"
+        }
+      ]
+    },
+    {
+      "id": "PF-X3",
+      "text": "The payment sheet SHALL open within 1 second and Confirm SHALL complete within 1 second under normal load.",
+      "category": "performance",
+      "check_method": "test",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "payment cell tapped",
+          "when": "timed",
+          "then": "sheet visible ≤1s; confirm round-trip ≤1s"
+        }
+      ]
+    },
+    {
+      "id": "PF-X4",
+      "text": "Amounts SHALL use ₹ with Indian digit grouping; dates SHALL use DD Mon YYYY.",
+      "category": "data",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "any amount/date rendered",
+          "when": "inspected",
+          "then": "₹1,00,000 grouping and 15 Nov 2024 format throughout"
+        }
+      ]
+    },
+    {
+      "id": "PF-X5",
+      "text": "The page SHALL be local-first: all features except depository refresh work offline; Confirm SHALL never double-post.",
+      "category": "attribute",
+      "check_method": "test",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "airplane mode",
+          "when": "holdings, detail and payment edit used",
+          "then": "all work; only refresh fails; double-tap on Confirm posts one payment only"
+        }
+      ]
+    },
+    {
+      "id": "PF-X6",
+      "text": "Assumption: single-user local MVP; cross-page portfolio aggregation, CSV export and missed-payout alerts are out of scope for this document.",
+      "category": "assumption",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "scope review",
+          "when": "read",
+          "then": "out-of-scope items are listed and not implied by any requirement"
+        }
+      ]
+    },
+    {
+      "id": "PF-X9",
+      "text": "Portfolio holdings are PERMANENT: bonds with watch_state='holding' and all payment_ledger rows SHALL NOT be auto-deleted by watchlist retention, midnight purge, or any N-day job. Only explicit user actions (guarded remove) or documented archive rules may remove portfolio data.",
+      "category": "lifecycle",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holding older than any retention N",
+          "when": "midnight purge runs",
+          "then": "holding and its payments remain"
+        },
+        {
+          "given": "user has portfolio payments",
+          "when": "watchlist reset runs",
+          "then": "portfolio untouched"
+        }
+      ]
     }
-   ]
-  }
- ],
- "prd_items": [
-  {
-   "id": "PRD-PF-1",
-   "text": "Core MVP: see holdings with correct payout labels, read the payout matrix, inspect bond detail, record or exit a payment with correct TDS math."
-  },
-  {
-   "id": "PRD-PF-2",
-   "text": "Post-MVP: cross-page portfolio aggregation, CSV export hooks, missed-payout alerts, multi-currency."
-  }
- ],
- "test_cases": [
-  {
-   "id": "TC-PF-A1",
-   "title": "shell check (PF-A1)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "top bar shows brand, sync, bell with badge, avatar",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-A2",
-   "title": "shell check (PF-A2)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the pane switches and the count badge matches the data",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-A3",
-   "title": "shell check (PF-A3)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-A3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "bottom nav shows Portfolio active; TOP/BOTTOM appear per scroll rules",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-A4",
-   "title": "shell check (PF-A4)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-A4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "icon spins until done or error; within cooldown a wait message shows, no hammering",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-H1",
-   "title": "holdings check (PF-H1)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-H1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the card list and the Showing X of 14 caption update to the filtered set",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-H2",
-   "title": "holdings check (PF-H2)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-H2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "every card has all six elements in the locked order",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-H3",
-   "title": "logic check (PF-H3)",
-   "type": "logic",
-   "steps": "1. Prepare the state described by PF-H3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the label reads MISSED PAYOUT (red) with the missed date; On-going/Maturing show NEXT PAYOUT; Settled shows LAST PAYOUT",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-H4",
-   "title": "holdings check (PF-H4)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-H4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "each pill shows colour AND text; colour never alone",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-H5",
-   "title": "logic check (PF-H5)",
-   "type": "logic",
-   "steps": "1. Prepare the state described by PF-H5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "status pill appears before the date; date format is 15 Nov 2024 style",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-H6",
-   "title": "holdings check (PF-H6)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-H6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Bond Detail opens; back returns to the same scrolled list",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-H7",
-   "title": "data check (PF-H7)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-H7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "the 8 cards, ISINs and amounts match the locked design exactly",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-P1",
-   "title": "payout check (PF-P1)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-P1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "matrix shows Issuer/ISIN header, month columns, and the CY selector",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-P2",
-   "title": "payout check (PF-P2)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-P3",
-   "title": "logic check (PF-P3)",
-   "type": "logic",
-   "steps": "1. Prepare the state described by PF-P3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "TOTAL INFLOW equals the arithmetic sum of that column",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-P4",
-   "title": "payout check (PF-P4)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-P4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Payment Edit opens and its banner names the selected issuer and month",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-P5",
-   "title": "payout check (PF-P5)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-P5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "current month column is first and highlighted",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-D1",
-   "title": "detail check (PF-D1)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "header shows company + status; back returns to holdings",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-D2",
-   "title": "detail check (PF-D2)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-D2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all five values present; Remaining = Invested − Received",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-D3",
-   "title": "detail check (PF-D3)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "audit state chip and CRISIL/agency note render",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-D4",
-   "title": "detail check (PF-D4)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-D4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all four facts visible; refresh button present and tappable",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-D5",
-   "title": "detail check (PF-D5)",
-   "type": "logic",
-   "steps": "1. Prepare the state described by PF-D5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E1",
-   "title": "payment check (PF-E1)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "header shows cycle number, scheduled gross and expected net",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E2",
-   "title": "payment check (PF-E2)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-E2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "field accepts ₹ values; auto-match hint visible",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E3",
-   "title": "logic check (PF-E3)",
-   "type": "logic",
-   "steps": "1. Prepare the state described by PF-E3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E4",
-   "title": "payment check (PF-E4)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-E4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E5",
-   "title": "logic check (PF-E5)",
-   "type": "logic",
-   "steps": "1. Prepare the state described by PF-E5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E6",
-   "title": "payment check (PF-E6)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-E6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "chip shows Scheduled; date accepted in DD Mon YYYY",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E7",
-   "title": "payment check (PF-E7)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-E7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "validation demands a chip; optional note stays optional",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E8",
-   "title": "payment check (PF-E8)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-E8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "button locks, payment saved once, sheet closes, matrix cell updates; Cancel writes nothing",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-E9",
-   "title": "logic check (PF-E9)",
-   "type": "logic",
-   "steps": "1. Prepare the state described by PF-E9. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "exit save requires the remark; a regular payment cannot save while exit mode is active",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-X1",
-   "title": "interface check (PF-X1)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "facts stay on screen, an error state shows, retry available",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-X2",
-   "title": "interface check (PF-X2)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all writes go through the repository layer; no direct storage calls in UI code",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-X3",
-   "title": "performance check (PF-X3)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "sheet visible ≤1s; confirm round-trip ≤1s",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-X4",
-   "title": "data check (PF-X4)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "₹1,00,000 grouping and 15 Nov 2024 format throughout",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-X5",
-   "title": "attribute check (PF-X5)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-X5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all work; only refresh fails; double-tap on Confirm posts one payment only",
-   "level": "LOCAL",
-   "status": "planned"
-  },
-  {
-   "id": "TC-PF-X6",
-   "title": "assumption check (PF-X6)",
-   "type": "ui",
-   "steps": "1. Prepare the state described by PF-X6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "out-of-scope items are listed and not implied by any requirement",
-   "level": "LOCAL",
-   "status": "planned"
-  }
- ],
- "test_bindings": [
-  {
-   "requirement_id": "PF-A1",
-   "test_case_id": "TC-PF-A1",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-A2",
-   "test_case_id": "TC-PF-A2",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-A3",
-   "test_case_id": "TC-PF-A3",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-A4",
-   "test_case_id": "TC-PF-A4",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-H1",
-   "test_case_id": "TC-PF-H1",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-H2",
-   "test_case_id": "TC-PF-H2",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-H3",
-   "test_case_id": "TC-PF-H3",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-H4",
-   "test_case_id": "TC-PF-H4",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-H5",
-   "test_case_id": "TC-PF-H5",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-H6",
-   "test_case_id": "TC-PF-H6",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-H7",
-   "test_case_id": "TC-PF-H7",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-P1",
-   "test_case_id": "TC-PF-P1",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-P2",
-   "test_case_id": "TC-PF-P2",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-P3",
-   "test_case_id": "TC-PF-P3",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-P4",
-   "test_case_id": "TC-PF-P4",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-P5",
-   "test_case_id": "TC-PF-P5",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-D1",
-   "test_case_id": "TC-PF-D1",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-D2",
-   "test_case_id": "TC-PF-D2",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-D3",
-   "test_case_id": "TC-PF-D3",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-D4",
-   "test_case_id": "TC-PF-D4",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-D5",
-   "test_case_id": "TC-PF-D5",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E1",
-   "test_case_id": "TC-PF-E1",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E2",
-   "test_case_id": "TC-PF-E2",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E3",
-   "test_case_id": "TC-PF-E3",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E4",
-   "test_case_id": "TC-PF-E4",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E5",
-   "test_case_id": "TC-PF-E5",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E6",
-   "test_case_id": "TC-PF-E6",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E7",
-   "test_case_id": "TC-PF-E7",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E8",
-   "test_case_id": "TC-PF-E8",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-E9",
-   "test_case_id": "TC-PF-E9",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-X1",
-   "test_case_id": "TC-PF-X1",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-X2",
-   "test_case_id": "TC-PF-X2",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-X3",
-   "test_case_id": "TC-PF-X3",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-X4",
-   "test_case_id": "TC-PF-X4",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-X5",
-   "test_case_id": "TC-PF-X5",
-   "covers": "full"
-  },
-  {
-   "requirement_id": "PF-X6",
-   "test_case_id": "TC-PF-X6",
-   "covers": "full"
-  }
- ],
- "carry_over": [],
- "changelog": [
-  {
-   "date": "2026-11-29",
-   "note": "v1.0 created from relocked design; 36 requirements; includes MISSED/LAST PAYOUT logic (approved 2026-11-29) and ISO29148 interface/performance/data/attribute/assumption rows"
-  },
-  {
-   "date": "2026-11-29",
-   "note": "R1 fixes: PF-E4 six payment types incl. Gross interest + Early exit; PF-E5 dual equations; PF-D5 chip wording (Scheduled/Current, older rows chipless Paid); PF-P2 Settled cell state; spacing fixes"
-  },
-  {
-   "date": "2026-11-29",
-   "note": "R2 fixes: TC expected fields synced for PF-P2/PF-D5/PF-E4/PF-E5; rows 1-2 spacing"
-  },
-  {
-   "date": "2026-11-30",
-   "note": "SUPERSEDED by global PRD consolidation (developer Q3/Q4); content preserved verbatim in global doc; this file kept for git history only"
-  }
- ],
- "superseded_by": "docs/requirements/dk_bond_tracker_global_prd_20261130.json"
+  ],
+  "prd_items": [
+    {
+      "id": "PRD-PF-1",
+      "text": "Core MVP: see holdings with correct payout labels, read the payout matrix, inspect bond detail, record or exit a payment with correct TDS math."
+    },
+    {
+      "id": "PRD-PF-2",
+      "text": "Post-MVP: cross-page portfolio aggregation, CSV export hooks, missed-payout alerts, multi-currency."
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-PF-A1",
+      "title": "shell check (PF-A1)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "top bar shows brand, sync, bell with badge, avatar",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-A2",
+      "title": "shell check (PF-A2)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "the pane switches and the count badge matches the data",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-A3",
+      "title": "shell check (PF-A3)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-A3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "bottom nav shows Portfolio active; TOP/BOTTOM appear per scroll rules",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-A4",
+      "title": "shell check (PF-A4)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-A4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "icon spins until done or error; within cooldown a wait message shows, no hammering",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-H1",
+      "title": "holdings check (PF-H1)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-H1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "the card list and the Showing X of 14 caption update to the filtered set",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-H2",
+      "title": "holdings check (PF-H2)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-H2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "every card has all six elements in the locked order",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-H3",
+      "title": "logic check (PF-H3)",
+      "type": "logic",
+      "steps": "1. Prepare the state described by PF-H3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "the label reads MISSED PAYOUT (red) with the missed date; On-going/Maturing show NEXT PAYOUT; Settled shows LAST PAYOUT",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-H4",
+      "title": "holdings check (PF-H4)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-H4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "each pill shows colour AND text; colour never alone",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-H5",
+      "title": "logic check (PF-H5)",
+      "type": "logic",
+      "steps": "1. Prepare the state described by PF-H5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "status pill appears before the date; date format is 15 Nov 2024 style",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-H6",
+      "title": "holdings check (PF-H6)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-H6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "Bond Detail opens; back returns to the same scrolled list",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-H7",
+      "title": "data check (PF-H7)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-H7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "the 8 cards, ISINs and amounts match the locked design exactly",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-P1",
+      "title": "payout check (PF-P1)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-P1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "matrix shows Issuer/ISIN header, month columns, and the CY selector",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-P2",
+      "title": "payout check (PF-P2)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-P3",
+      "title": "logic check (PF-P3)",
+      "type": "logic",
+      "steps": "1. Prepare the state described by PF-P3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "TOTAL INFLOW equals the arithmetic sum of that column",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-P4",
+      "title": "payout check (PF-P4)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-P4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "Payment Edit opens and its banner names the selected issuer and month",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-P5",
+      "title": "payout check (PF-P5)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-P5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "current month column is first and highlighted",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-D1",
+      "title": "detail check (PF-D1)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-D1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "header shows company + status; back returns to holdings",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-D2",
+      "title": "detail check (PF-D2)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-D2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "all five values present; Remaining = Invested − Received",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-D3",
+      "title": "detail check (PF-D3)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "audit state chip and CRISIL/agency note render",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-D4",
+      "title": "detail check (PF-D4)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-D4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "all four facts visible; refresh button present and tappable",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-D5",
+      "title": "detail check (PF-D5)",
+      "type": "logic",
+      "steps": "1. Prepare the state described by PF-D5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "rows appear scheduled → current → old; rows 1-2 show Scheduled/Current chips, older rows show Paid amount only",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E1",
+      "title": "payment check (PF-E1)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "header shows cycle number, scheduled gross and expected net",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E2",
+      "title": "payment check (PF-E2)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-E2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "field accepts ₹ values; auto-match hint visible",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E3",
+      "title": "logic check (PF-E3)",
+      "type": "logic",
+      "steps": "1. Prepare the state described by PF-E3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "TDS = 10% of interest; principal is never reduced by TDS (rule line visible)",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E4",
+      "title": "payment check (PF-E4)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-E4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "six options are listed (incl. Gross interest and Early exit); auto-match preselects one and the user can change it",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E5",
+      "title": "logic check (PF-E5)",
+      "type": "logic",
+      "steps": "1. Prepare the state described by PF-E5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E6",
+      "title": "payment check (PF-E6)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-E6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "chip shows Scheduled; date accepted in DD Mon YYYY",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E7",
+      "title": "payment check (PF-E7)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-E7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "validation demands a chip; optional note stays optional",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E8",
+      "title": "payment check (PF-E8)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-E8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "button locks, payment saved once, sheet closes, matrix cell updates; Cancel writes nothing",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-E9",
+      "title": "logic check (PF-E9)",
+      "type": "logic",
+      "steps": "1. Prepare the state described by PF-E9. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "exit save requires the remark; a regular payment cannot save while exit mode is active",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-X1",
+      "title": "interface check (PF-X1)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-X1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "facts stay on screen, an error state shows, retry available",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-X2",
+      "title": "interface check (PF-X2)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-X2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "all writes go through the repository layer; no direct storage calls in UI code",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-X3",
+      "title": "performance check (PF-X3)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "sheet visible ≤1s; confirm round-trip ≤1s",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-X4",
+      "title": "data check (PF-X4)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "₹1,00,000 grouping and 15 Nov 2024 format throughout",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-X5",
+      "title": "attribute check (PF-X5)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-X5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "all work; only refresh fails; double-tap on Confirm posts one payment only",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-X6",
+      "title": "assumption check (PF-X6)",
+      "type": "ui",
+      "steps": "1. Prepare the state described by PF-X6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+      "expected": "out-of-scope items are listed and not implied by any requirement",
+      "level": "LOCAL",
+      "status": "planned"
+    },
+    {
+      "id": "TC-PF-X9",
+      "text": "Retention job never deletes holding or payment_ledger rows",
+      "binds": [
+        "PF-X9"
+      ]
+    }
+  ],
+  "test_bindings": [
+    {
+      "requirement_id": "PF-A1",
+      "test_case_id": "TC-PF-A1",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-A2",
+      "test_case_id": "TC-PF-A2",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-A3",
+      "test_case_id": "TC-PF-A3",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-A4",
+      "test_case_id": "TC-PF-A4",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-H1",
+      "test_case_id": "TC-PF-H1",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-H2",
+      "test_case_id": "TC-PF-H2",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-H3",
+      "test_case_id": "TC-PF-H3",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-H4",
+      "test_case_id": "TC-PF-H4",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-H5",
+      "test_case_id": "TC-PF-H5",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-H6",
+      "test_case_id": "TC-PF-H6",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-H7",
+      "test_case_id": "TC-PF-H7",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-P1",
+      "test_case_id": "TC-PF-P1",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-P2",
+      "test_case_id": "TC-PF-P2",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-P3",
+      "test_case_id": "TC-PF-P3",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-P4",
+      "test_case_id": "TC-PF-P4",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-P5",
+      "test_case_id": "TC-PF-P5",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-D1",
+      "test_case_id": "TC-PF-D1",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-D2",
+      "test_case_id": "TC-PF-D2",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-D3",
+      "test_case_id": "TC-PF-D3",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-D4",
+      "test_case_id": "TC-PF-D4",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-D5",
+      "test_case_id": "TC-PF-D5",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E1",
+      "test_case_id": "TC-PF-E1",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E2",
+      "test_case_id": "TC-PF-E2",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E3",
+      "test_case_id": "TC-PF-E3",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E4",
+      "test_case_id": "TC-PF-E4",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E5",
+      "test_case_id": "TC-PF-E5",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E6",
+      "test_case_id": "TC-PF-E6",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E7",
+      "test_case_id": "TC-PF-E7",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E8",
+      "test_case_id": "TC-PF-E8",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-E9",
+      "test_case_id": "TC-PF-E9",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-X1",
+      "test_case_id": "TC-PF-X1",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-X2",
+      "test_case_id": "TC-PF-X2",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-X3",
+      "test_case_id": "TC-PF-X3",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-X4",
+      "test_case_id": "TC-PF-X4",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-X5",
+      "test_case_id": "TC-PF-X5",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-X6",
+      "test_case_id": "TC-PF-X6",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "PF-X9",
+      "test_case_id": "TC-PF-X9"
+    }
+  ],
+  "carry_over": [],
+  "changelog": [
+    {
+      "date": "2026-11-29",
+      "note": "v1.0 created from relocked design; 36 requirements; includes MISSED/LAST PAYOUT logic (approved 2026-11-29) and ISO29148 interface/performance/data/attribute/assumption rows"
+    },
+    {
+      "date": "2026-11-29",
+      "note": "R1 fixes: PF-E4 six payment types incl. Gross interest + Early exit; PF-E5 dual equations; PF-D5 chip wording (Scheduled/Current, older rows chipless Paid); PF-P2 Settled cell state; spacing fixes"
+    },
+    {
+      "date": "2026-11-29",
+      "note": "R2 fixes: TC expected fields synced for PF-P2/PF-D5/PF-E4/PF-E5; rows 1-2 spacing"
+    },
+    {
+      "date": "2026-11-30",
+      "note": "SUPERSEDED by global PRD consolidation (developer Q3/Q4); content preserved verbatim in global doc; this file kept for git history only"
+    },
+    {
+      "date": "2026-12-07",
+      "change": "G3: PF-X9 portfolio never auto-deleted (WATCH dual-audit final)"
+    }
+  ],
+  "superseded_by": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
+  "date": "2026-12-07"
 }

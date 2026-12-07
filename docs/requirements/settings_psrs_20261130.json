@@ -2,8 +2,8 @@
   "id": "settings_psrs_20261130",
   "kind": "psrs",
   "title": "Settings page — requirements & RTM (feature inventory v1, from locked 4-frame redesign)",
-  "version": "v1.1.0",
-  "status": "superseded",
+  "version": "v1.2.0",
+  "status": "accepted",
   "project": "dk-bond-tracker",
   "source_design": "frontend/confirmed/settings/settings_all_sections.html (RELOCKED 2026-11-30 v5, md5 643a8a9262f6b080bc72101e7e782669, stitch a0fdb756aab542e6854bf48cb1923d68)",
   "source_view": "4 frames: 01 Settings Overview · 02 Privacy & General · 03 Notifications (Email alert) · 04 Data & Backup",
@@ -20,9 +20,10 @@
     "split_rows_counted_in_MVP": 0,
     "dropped": 0,
     "acceptance_criteria": 25,
-    "test_cases": 19,
+    "test_cases": 22,
     "bindings": 19,
-    "requirements": 22
+    "requirements": 22,
+    "test_bindings": 22
   },
   "requirements": [
     {
@@ -583,6 +584,27 @@
       "expected": "defaults match: alerts 3 active, Hide amounts Off, Biometric On, Email alert Not configured, Auto-fetch Never synced, Backup Not connected",
       "level": "LOCAL",
       "status": "planned"
+    },
+    {
+      "id": "TC-ST-W1",
+      "text": "Settings shows Watchlist retention N days (default 3, 0 disables); save persists app_watchlist_auto_delete_days",
+      "binds": [
+        "ST-W1"
+      ]
+    },
+    {
+      "id": "TC-ST-W2",
+      "text": "Midnight job 02:00-03:00 deletes only watching rows with created_at age >= N; holding and payment_ledger untouched",
+      "binds": [
+        "ST-W2"
+      ]
+    },
+    {
+      "id": "TC-ST-W3",
+      "text": "After move to portfolio, ISIN absent from watchlist and never purged by retention job",
+      "binds": [
+        "ST-W3"
+      ]
     }
   ],
   "test_bindings": [
@@ -680,6 +702,18 @@
       "requirement_id": "ST-X4",
       "test_case_id": "TC-ST-X4",
       "covers": "full"
+    },
+    {
+      "requirement_id": "ST-W1",
+      "test_case_id": "TC-ST-W1"
+    },
+    {
+      "requirement_id": "ST-W2",
+      "test_case_id": "TC-ST-W2"
+    },
+    {
+      "requirement_id": "ST-W3",
+      "test_case_id": "TC-ST-W3"
     }
   ],
   "carry_over": [],
@@ -707,6 +741,10 @@
     {
       "date": "2026-12-07",
       "change": "ST-W1/W2 key aligned to prefs.json: app_watchlist_auto_delete_days / watchlistAutoDeleteDays (0=off, 1-90)"
+    },
+    {
+      "date": "2026-12-07",
+      "change": "G1/F-WATCH-02: added TC-ST-W1..W3 + rebuilt test_bindings; status accepted"
     }
   ],
   "superseded_by": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
