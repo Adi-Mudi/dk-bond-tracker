@@ -10,8 +10,12 @@ docs/
 │   ├── feature-inventory.html             # FI — Level 1  (FEAT-NNN allocated here; living HTML per FI.1)
 │   ├── component-inventory.html           # CI — Level 2 (living HTML per CI.1)
 │   ├── feature-component-map.csv           # FCM — Level 3A (living CSV per FCM.1)
-│   ├── domain_model/                        # Domain model (JSON + class puml + master ER puml)
-│   └── traceability-matrix.csv             # RTM — Level 3B (living CSV per RTM.1)
+│   ├── traceability-matrix.csv             # RTM — Level 3B (living CSV per RTM.1)
+│   ├── requirements-plan.md · problem.md · stakeholders.md …  # planning roles (2026-12-07)
+│   └── requirements-baseline.md            # versions + SHA-256 + signers
+├── domain_model/                            # Domain model (top level — NOT under planning/)
+│   ├── dk_bond_tracker_domain_model_v1.json
+│   └── *.puml
 ├── features/                                  # one spec file per feature   [reserved — spec stage]
 │   └── FEAT-001-[name].md …                  # ID matches Feature Inventory and RTM
 ├── contracts/                                 # four contract levels per feature  [reserved — contract stage]
@@ -32,6 +36,9 @@ docs/
 │       └── 004-design-docs-folder.json        # design docs folder (current)
 ├── onboarding/
 │   └── setup.md                           # how to run the project locally  [reserved — root README covers today]
+├── features/                                  # one spec per feature FEAT-NNN-*.md (was checklist specs/)
+├── user/                                       # Diátaxis skeleton (tutorials/how-to/reference/explanation)
+├── archive/2026/                               # retired docs
 ├── requirements/                              # PSRS suites (born-JSON, per initiative)
 ├── design_audit/                              # design-audit HTML artifacts
 └── [root JSON docs]                          # architecture/RTM add-position, brainstorm, INDEX, misc (see INDEX.json)
@@ -52,3 +59,12 @@ docs/
 **ID rule:** `FEAT-NNN` is allocated once in `planning/feature-inventory.html` and referenced identically by the FCM, the RTM, and the global PRD/RTM. Legacy page ids (watchlist `A1–H7`, goals `G01–G36`) stay as a mapping column until page docs migrate (DOC.15).
 
 **Other surfaces:** design/lock docs live in `frontend/confirmed/` (see its `INDEX.json`); session plans in `.IDE_Plans/` (gitignored); root `README.md` covers onboarding today.
+
+## Folder migration 2026-12-07
+
+Aligned to requirements-folder checklist:
+- Added `planning/` role docs + `requirements-baseline.md` (SHA-256)
+- `domain_model/` is **top-level** (not under planning/)
+- `features/` = checklist `specs/` (ADR-003)
+- Added `user/` skeleton, `onboarding/setup.md`, `archive/2026/`
+- Foundations remain root JSON (Rule 17) — loaders in `planning/*.md`
