@@ -65,7 +65,7 @@
           "increment": false,
           "default": "'holding'",
           "check": "watch_state IN ('holding','watching')",
-          "comment": "",
+          "comment": "watching = Watchlist · holding = Portfolio",
           "id": "5XMAYjtmReRX0Boedhe5q"
         },
         {
@@ -420,7 +420,7 @@
           "unique": true
         }
       ],
-      "comment": "TITLE (frontend): Watchlist & Portfolio — YOUR list. watch_state='watching' = Watchlist; 'holding' = Portfolio (amount + payments). Physical table name stays 'bonds' (schema.sql SSOT)."
+      "comment": "YOUR LIST — Watchlist (watch_state=watching) + Portfolio (holding). User adds here; scraping never creates portfolio money rows by itself."
     },
     {
       "id": "payment_ledger",
@@ -647,7 +647,7 @@
           "unique": true
         }
       ],
-      "comment": "TITLE (frontend): Portfolio Payments — monthly payout rows for holdings only."
+      "comment": "PORTFOLIO payments — monthly rows only for bonds in holding."
     },
     {
       "id": "bond_master",
@@ -814,7 +814,7 @@
         }
       ],
       "indices": [],
-      "comment": "TITLE (frontend): Bond Reference Facts (external/scraped cache). One row per ISIN: company, rating, coupon, maturity from NSDL/CDSL/rating sites. NOT your holdings — facts only. Physical name stays 'bond_master'."
+      "comment": "WEB SCRAPING cache — reference facts per ISIN (rating/coupon/company from 11 sites). NOT your holdings. UPSERT on fetch; orphan purge >180d if not in bonds."
     },
     {
       "id": "financial_goals",
@@ -977,7 +977,7 @@
           "unique": false
         }
       ],
-      "comment": "TITLE (frontend): Financial Goals — targets; bonds.goal_id links a holding to a goal."
+      "comment": "GOALS — savings targets; a holding can link via bonds.goal_id."
     },
     {
       "id": "notifications",
@@ -1077,7 +1077,7 @@
           "unique": false
         }
       ],
-      "comment": ""
+      "comment": "ALERTS feed — severity + message; 90-day retention (GROWTH-001)."
     },
     {
       "id": "alert_prefs",
@@ -1388,7 +1388,7 @@
       "x": -700,
       "y": 780,
       "title": "Naming guide (frontend)",
-      "content": "bonds = YOUR list (Watchlist + Portfolio) — not 'external bonds'\nbond_master = scraped REFERENCE facts per ISIN (not your money)\npayment_ledger = payments on holdings\nfinancial_goals = savings goals\nPhysical SQL names unchanged (schema.sql); this note = UI language",
+      "content": "NAMING (frontend terms)\nbonds = YOUR list → watch_state watching | holding\n  watching = Watchlist · holding = Portfolio\nbond_master = WEB SCRAPING facts cache (11 sites) — not your money\npayment_ledger = portfolio payments\nSQL table names unchanged (schema.sql)",
       "locked": false,
       "color": "#e8f4fd",
       "height": 130,
