@@ -21,6 +21,34 @@ Android is the ONLY deliverable (web dropped 2026-11-24). The old WebView wrappe
 ## Design Pipeline (Stitch era — learned 2026-11-24/25; lock-package items 8-10 sourced from community handoff research 2026-11-25: storyflow.so, desisle.com, eleken.co, gfx-art.org, idealogic 7-point DoR)
 1. **app_frame first** (`frontend/confirmed/app_frame/`) — chrome contract (56px bar: brand left, sync/bell/avatar right, no titles/search in bar; sticky section tabs; 5-nav; FAB 56 right:16/bottom:104; 412dp, one column). Pages inherit it unchanged; page designs fill only the dynamic zone.
 2. **Stitch MCP only** — `stitch generate/edit` → `download --format html` by screen id → same-filename overwrite (remove old first) → md5-identical import to `frontend/confirmed/<page>/`.
+
+## CLEAN-THEN-IMPORT checklist (MANDATORY — all design surfaces)
+
+**Same rule for Stitch frontend AND DrawDB backend diagrams:** reclean existing files first, then import/write the new one only. Never leave duplicates or legacy copies.
+
+### Universal steps (every design update)
+1. **Inventory** the target folder (e.g. `frontend/confirmed/<page>/` or `docs/database_design/drawdb/`).
+2. **Remove old first** — delete superseded/legacy files before writing the new export (same-filename overwrite for Stitch; single `mcp_export_live.json` for DrawDB).
+3. **Import/write once** — one canonical file path; no v2/v3/parallel clones; no backup screenshots in the design folder.
+4. **Verify** — only the kept set remains; md5/feature-check as applicable; no file still listed in README/INDEX that was deleted.
+5. **Update indexes** — validation_report hashes, INDEX, README in the same commit.
+6. **Commit** deletions + replacement together.
+
+### Surface-specific
+| Surface | Remove first | Then import |
+|---------|--------------|-------------|
+| **Stitch (frontend)** | Old HTML at same path (already rule 2 / Design Pipeline #2) | `download --format html` → same filename → md5-identical |
+| **DrawDB (backend/DB)** | Duplicate JSON clones + legacy screenshots | Fresh `export_diagram` → **only** `mcp_export_live.json` |
+
+### Forbidden
+- Keeping “backup” copies of the same diagram next to the live file
+- Adding `*_v2`, `*_old`, `*_backup` design JSON/HTML in the design folder
+- Hand-editing DrawDB JSON instead of MCP export
+- New Stitch filename for a redesign (update SAME file)
+
+### STOP if
+Folder has >1 identical-content design file → STOP, dedupe (clean-then-import) before any new write.
+
 3. **Lock-import checklist (12 items, never miss any)** — community-researched handoff completeness: section HTMLs; all-sections review board; manifest CSV; navigation_flow; design_notes (incl. rejected directions); research_references; Stitch source JSONs per screen; INDEX entry + R5 PASS; commit on `front-design-upgrade`; **states coverage** (empty/loading/error/long-content documented per section — engineers must never invent them); **accessibility notes** (focus order, accessible names, contrast ≥4.5:1, touch ≥48px in the manifest); **non-negotiables vs preferences** (the WHY layer: locked chrome/ordering/tokens vs adjustable, so undrawn cases become decisions).
 4. **One-page-many-sections boards** — review board = one row of phone frames (48px gaps) showing every section of the page in a single HTML.
 5. **Backend mirroring** — only show data the engine computes (amounts exist ONLY on paid months per `queries/grid.py`; never invent due amounts).
