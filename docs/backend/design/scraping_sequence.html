@@ -186,7 +186,7 @@
 </main>
 
 <footer>
-  Triggers (6): search lookup · add to watchlist · manual refresh · auto-fetch consent/sync · bulk catalog nightly (optional) · portfolio move re-fact.<br/>
+  Active triggers (4): search lookup · add to watchlist · manual refresh · portfolio refresh. DISABLED (COMING SOON): auto-fetch sync · nightly bulk. Also: About GET /updates (GitHub, not bond scrape) · Browse NSDL (WL-D8) · Default History disabled (WL-C9).<br/>
   Permanent write only for ISINs on your list or just searched. Bulk site rows are discarded after match. Temp lane wiped 02:00–03:00.
 </footer>
 
@@ -209,9 +209,9 @@ const STEPS = [
       <p><strong>A.</strong> Search ISIN → <code>GET /watch/lookup</code></p>
       <p><strong>B.</strong> Add to watchlist → register + optional fetch</p>
       <p><strong>C.</strong> Manual refresh → <code>POST /watch/refresh</code> or <code>POST /bonds/{id}/refresh</code></p>
-      <p><strong>D.</strong> Auto-fetch sync → <code>POST /prefs/auto-fetch/sync</code></p>
+      <p><strong>D.</strong> Auto-fetch sync → <em>DISABLED COMING SOON</em> (SC-G06 / ST-D2) — no network in MVP</p>
       <p><strong>E.</strong> Portfolio move → re-read facts for holding ISIN</p>
-      <p><strong>F.</strong> Optional nightly bulk (BSE/NSE catalog) — still only matches your ISINs</p>`,
+      <p><strong>F.</strong> Nightly bulk — <em>DISABLED / not in MVP</em> (SC-G06 parity)</p>`,
     log: ["trigger: user requested fetch for ISIN …"],
   },
   {
@@ -338,7 +338,9 @@ function renderCards() {
   cardsHost.innerHTML = `
     <div class="card" id="card-triggers">
       <h3><span class="tag trigger">A–F</span> Scrape trigger points (6)</h3>
-      <p><strong>A</strong> Search lookup · <strong>B</strong> Add watchlist · <strong>C</strong> Manual refresh · <strong>D</strong> Auto-fetch sync · <strong>E</strong> Move to portfolio · <strong>F</strong> Optional nightly bulk</p>
+      <p><strong>A</strong> Search lookup · <strong>B</strong> Add watchlist · <strong>C</strong> Manual refresh · <strong>E</strong> Move to portfolio = ACTIVE<br/>
+    <strong>D</strong> Auto-fetch sync · <strong>F</strong> Nightly bulk = <strong>DISABLED (COMING SOON)</strong><br/>
+    Also: About <code>GET /updates</code> (GitHub) · Browse NSDL (WL-D8) · Default History disabled (WL-C9)</p>
       <p class="muted">Each trigger → same pipeline below.</p>
     </div>
     <div class="card" id="card-pipeline">

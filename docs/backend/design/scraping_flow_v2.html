@@ -164,7 +164,7 @@
       <ul>
         <li><strong>UI:</strong> Add Bond “Fetch” · Search exact-ISIN “Fetch &amp; Add to Watchlist”</li>
         <li><strong>User intent:</strong> type a <em>new</em> ISIN → facts → watchlist</li>
-        <li><strong>Search dual:</strong> old ISIN → show stored details · new → scrape → watchlist</li>
+        <li><strong>Search dual:</strong> old ISIN (TEMP/master/CC0) → show details · new → scrape → watchlist</li>
         <li><strong>Side effect:</strong> UPSERT <code>bond_master</code> + user save → <code>bonds</code> watching</li>
         <li><strong>API:</strong> <code>GET /watch/lookup</code> · <code>POST /watch/lookup/applied</code> · search path</li>
       </ul>
@@ -184,7 +184,7 @@
     <div class="row"><div class="arrow">▼</div></div>
     <div class="split">
       <div class="box ma">Mode A — Batch refresh<small>list of known ISINs · throttle · no new bonds rows</small></div>
-      <div class="box mb">Mode B — Single lookup<small>1 ISIN · local-first · may add watching</small></div>
+      <div class="box mb">Mode B — Single lookup<small>1 ISIN · local-first 3 tiers (TEMP → bond_master → CC0 snapshot) · may add watching</small></div>
     </div>
     <div class="row"><div class="arrow">▼ both modes</div></div>
     <div class="box sh">SHARED PIPELINE (one implementation)<small>adapters (11 sites) → HTTP + backoff/jitter ×3 → TEMP parse → validate → normalize</small></div>
@@ -231,7 +231,7 @@
   <ol style="font-size:14px">
     <li><strong>One pipeline, two entry commands:</strong> <code>refreshExisting</code> (A) and <code>lookupIsin</code> (B).</li>
     <li><strong>G1 never writes <code>bonds</code></strong> — only updates facts for ISINs you already track.</li>
-    <li><strong>G2 local-first:</strong> hit → show stored details (no scrape); miss → Mode B scrape.</li>
+    <li><strong>G2 local-first (3 tiers):</strong> TEMP → bond_master → bundled CC0 india_isin-data snapshot → only then Mode B scrape (AF-11/16).</li>
     <li><strong>Search:</strong> old → details from SQLite; new → scrape → watchlist only (not portfolio).</li>
     <li><strong>Portfolio Refresh</strong> = Mode A with ISIN = that one holding.</li>
     <li><strong>Temp:</strong> memory only; drop after request; full wipe <strong>02:00–03:00</strong>; never raw archive.</li>

@@ -2,7 +2,7 @@
   "id": "isin_autofetch_psrs_20261112",
   "kind": "psrs",
   "title": "ISIN autofetch, payout cycle, TDS, liquidity and payment verification - V-model spec suite",
-  "version": "v1.2",
+  "version": "v1.2.1",
   "status": "draft",
   "project": "dk-bond-tracker",
   "source_discussion": "https://github.com/Adi-Mudi/dk-bond-tracker/discussions/194",
@@ -695,10 +695,10 @@
     },
     {
       "id": "AF-10",
-      "text": "One background bond-master refresh SHALL run on every app start, a manual refresh icon SHALL always be available, and a 60-second cooldown SHALL block any refresh - automatic or manual - until the interval passes; offline, cached values are shown with their as-of date.",
+      "text": "One background bond-master refresh SHALL run on every app start, a manual refresh icon SHALL always be available, and a 60-second cooldown SHALL block any refresh - automatic or manual - until the interval passes; offline, cached values are shown with their as-of date. [SUPERSEDED for MVP by scraping SC-G06 + frontend ST-D2: no app-start background refresh until auto-fetch ships; manual Sync remains.]",
       "category": "functional",
       "check_method": "integration",
-      "status": "accepted",
+      "status": "superseded-mvp",
       "acceptance_criteria": [
         {
           "given": "the app starts",
@@ -1758,6 +1758,10 @@
       "version": "v1.2",
       "date": "2026-11-13",
       "note": "Industrial-hardening amendment from the discussion #234 owner decisions (option-2 hybrid + 7 UI rules + O9): AF-13 ISIN-keyed form reset (stale-carry bug fix from the device smoke), AF-14 fetch-details popup, AF-15 60s countdown timer in the ISIN field, AF-16 cooldown gates network only so bundled-snapshot/session answers stay instant inside the window (AF-11 held true), AF-17 portfolio-first refresh ordering. AF-01..AF-12 and PC/TDS/LIQ/PV text untouched."
+    },
+    {
+      "date": "2026-12-07",
+      "change": "AF-10 marked superseded-mvp by SC-G06/ST-D2 (F-SCRAP-01)"
     }
   ]
 }
