@@ -208,5 +208,13 @@
       "impact": "additive nullable column; no drop/rename; schema SemVer minor",
       "approver": "Developer fix-all 2026-12-07"
     }
-  ]
+  ],
+  "final_design_decision": {
+    "date": "2026-12-07",
+    "decision": "SINGLE table bonds + watch_state (watching|holding) + separate payment_ledger — industrial state-machine + child-ledger pattern",
+    "watchlist": "temporary — purge watching only, N days, 02:00-03:00, default 3, 0 disables",
+    "portfolio": "permanent — never auto-deleted; full tracking via bonds + payment_ledger",
+    "not_split": "Do NOT split bonds into watchlist/portfolio tables (AGY + OpenCode WATCH dual-audit)",
+    "scrape_facts": "bond_master / bond_reference_data — separate; not list storage"
+  }
 }

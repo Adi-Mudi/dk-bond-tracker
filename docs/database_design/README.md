@@ -16,6 +16,8 @@ overview → inputs → select → conceptual (DrawDB) → logical → physical 
 | 8 | apply | IMPLEMENTATION | NOT STARTED | see `liquibase/README.md` |
 | 9 | verify | IMPLEMENTATION | design checks only | `validation_report.json` · `sign_off.json` |
 
+**STATUS: DESIGN COMPLETE 2026-12-07** — single `bonds` + `watch_state` + `payment_ledger` (WATCH dual-audit). Next: backend/API.
+
 SSOT: `schema.sql` (structure). DrawDB = visual. Liquibase = migration vehicle for step 8.
 
 DEC-Q1 money ≥ 0 · DEC-Q2 ISIN uppercase.
