@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Web Scraping Sequence — DK Bond Tracker</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111111;
+    --muted: #444444;
+    --line: #000000;
+    --client: #e8f0fe;
+    --client-h: #1a3a5c;
+    --transport: #fef7e0;
+    --transport-h: #5c4b00;
+    --mw: #fce8e6;
+    --mw-h: #8c1d18;
+    --code: #e6f4ea;
+    --code-h: #0d5c2e;
+    --data: #f3e8fd;
+    --data-h: #5b2c8a;
+    --temp: #fff3cd;
+    --temp-h: #8a6d00;
+    --perm: #e6f4ea;
+    --perm-h: #0d5c2e;
+    --step-bg: #f5f5f5;
+    --active: #1a73e8;
+    --done: #0d5c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+  }
+  header {
+    padding: 20px 28px 8px; border-bottom: 2px solid var(--line);
+    background: var(--bg);
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 14px 28px; background: #f0f4f8; border-bottom: 2px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+  }
+  button {
+    font-size: 14px; font-weight: 600; padding: 8px 16px;
+    border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+    cursor: pointer; border-radius: 4px;
+  }
+  button:hover { background: var(--client); }
+  button.primary { background: var(--client-h); color: #fff; border-color: var(--client-h); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  #stepLabel { font-weight: 600; font-size: 14px; min-width: 220px; }
+  #progress { font-size: 13px; color: var(--muted); }
+  main { display: grid; grid-template-columns: 1fr 340px; gap: 0; min-height: 70vh; }
+  #stage {
+    padding: 24px 28px; border-right: 2px solid var(--line);
+    position: relative; overflow: auto;
+  }
+  #sidebar {
+    padding: 20px; background: var(--step-bg); font-size: 13px;
+    overflow: auto; max-height: calc(100vh - 120px);
+  }
+  #sidebar h2 { margin: 0 0 10px; font-size: 15px; }
+  .card {
+    border: 2px solid var(--line); border-radius: 6px;
+    padding: 12px 14px; margin-bottom: 12px; background: var(--bg);
+    opacity: 0.35; transform: translateY(4px);
+    transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card.active {
+    opacity: 1; transform: translateY(0);
+    box-shadow: 4px 4px 0 var(--active);
+    border-color: var(--active);
+  }
+  .card.done { opacity: 1; transform: translateY(0); border-color: var(--done); }
+  .card h3 { margin: 0 0 6px; font-size: 14px; }
+  .card p { margin: 4px 0; font-size: 13px; color: var(--ink); }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 999px;
+    margin-right: 6px; background: #fff;
+  }
+  .tag.temp { background: var(--temp); border-color: var(--temp-h); color: var(--temp-h); }
+  .tag.perm { background: var(--perm); border-color: var(--perm-h); color: var(--perm-h); }
+  .tag.trigger { background: var(--client); border-color: var(--client-h); color: var(--client-h); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lane {
+    border: 2px dashed var(--line); border-radius: 8px; padding: 12px;
+    min-height: 160px; background: #fafafa;
+  }
+  .lane h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .chip {
+    display: block; border: 2px solid var(--line); background: #fff;
+    padding: 8px 10px; margin-bottom: 8px; border-radius: 4px; font-size: 13px;
+    opacity: 0.3; transition: all 0.3s ease;
+  }
+  .chip.lit { opacity: 1; background: var(--temp); border-color: var(--temp-h); }
+  .chip.lit.perm { background: var(--perm); border-color: var(--perm-h); }
+  .arrow-flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 14px 0; font-size: 13px; font-weight: 600;
+  }
+  .arrow-flow .box {
+    border: 2px solid var(--line); padding: 6px 10px; background: #fff;
+    border-radius: 4px; opacity: 0.35; transition: all 0.3s;
+  }
+  .arrow-flow .box.lit { opacity: 1; background: var(--client); }
+  .arrow-flow .box.lit.temp { background: var(--temp); }
+  .arrow-flow .box.lit.perm { background: var(--perm); }
+  .arrow-flow .arr { color: var(--muted); font-weight: 700; }
+  #log {
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+    background: #111; color: #e8e8e8; padding: 12px; border-radius: 6px;
+    min-height: 140px; max-height: 220px; overflow: auto; white-space: pre-wrap;
+  }
+  #log .t { color: #7dcea0; }
+  #log .warn { color: #f5b041; }
+  #log .perm { color: #85c1e9; }
+  footer {
+    padding: 14px 28px; font-size: 12px; color: var(--muted);
+    border-top: 2px solid var(--line);
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    #stage { border-right: none; border-bottom: 2px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Web Scraping Sequence — temporary vs permanent</h1>
+  <p>Animated flow · 12 sites (11 data + GitHub) · temp reset 02:00–03:00 · permanent = bond_master + your bonds list · Design only</p>
+</header>
+
+<div class="controls">
+  <button class="primary" id="btnPlay">▶ Play</button>
+  <button id="btnStep">⏭ Next step</button>
+  <button id="btnReset">↺ Reset</button>
+  <span id="stepLabel">Step 0 / 12 — idle</span>
+  <span id="progress"></span>
+</div>
+
+<main>
+  <section id="stage">
+    <div class="arrow-flow" id="flow">
+      <span class="box" data-k="trig">Trigger</span><span class="arr">→</span>
+      <span class="box" data-k="http">HTTP GET site</span><span class="arr">→</span>
+      <span class="box temp" data-k="parse">Parse (temp)</span><span class="arr">→</span>
+      <span class="box temp" data-k="validate">Validate / normalize</span><span class="arr">→</span>
+      <span class="box perm" data-k="upsert">UPSERT bond_master</span><span class="arr">→</span>
+      <span class="box perm" data-k="list">bonds list (watch/hold)</span><span class="arr">→</span>
+      <span class="box" data-k="drop">Drop temp</span>
+    </div>
+
+    <div class="grid2">
+      <div class="lane" id="laneTemp">
+        <h4>Temporary (reset daily 02:00–03:00)</h4>
+        <div class="chip" data-k="raw">Raw HTML / CSV / RSS in memory</div>
+        <div class="chip" data-k="session">Session cache (60s cooldown)</div>
+        <div class="chip" data-k="match">ISIN match vs your list</div>
+        <div class="chip" data-k="wipe">Midnight wipe — clear all temp</div>
+      </div>
+      <div class="lane" id="lanePerm">
+        <h4>Permanent (your database)</h4>
+        <div class="chip perm" data-k="bm">bond_master — facts per ISIN</div>
+        <div class="chip perm" data-k="bonds">bonds — watching / holding</div>
+        <div class="chip perm" data-k="ledger">payment_ledger — portfolio only</div>
+        <div class="chip perm" data-k="keep">Keep until you remove ISIN</div>
+      </div>
+    </div>
+
+    <div id="cards"></div>
+  </section>
+
+  <aside id="sidebar">
+    <h2>Step detail</h2>
+    <div id="detail">
+      <p>Press <strong>Play</strong> or <strong>Next step</strong> to walk the full scrape sequence.</p>
+    </div>
+    <h2 style="margin-top:16px">Event log</h2>
+    <div id="log"></div>
+  </aside>
+</main>
+
+<footer>
+  Triggers (6): search lookup · add to watchlist · manual refresh · auto-fetch consent/sync · bulk catalog nightly (optional) · portfolio move re-fact.<br/>
+  Permanent write only for ISINs on your list or just searched. Bulk site rows are discarded after match. Temp lane wiped 02:00–03:00.
+</footer>
+
+<script>
+const STEPS = [
+  {
+    id: 0,
+    label: "Idle — waiting for user",
+    lit: [],
+    detail: `<p><span class="tag trigger">TRIGGER</span> No scrape yet.</p>
+      <p>Scraper only runs when the user (or scheduled job) asks — never continuous hammering (SEC-18/20).</p>
+      <p><strong>Sites:</strong> 11 data + GitHub updates = 12.</p>`,
+    log: ["system: idle — temp lane empty"],
+  },
+  {
+    id: 1,
+    label: "1/12 Trigger — user action",
+    lit: ["trig"],
+    detail: `<p><span class="tag trigger">TRIGGER POINTS</span></p>
+      <p><strong>A.</strong> Search ISIN → <code>GET /watch/lookup</code></p>
+      <p><strong>B.</strong> Add to watchlist → register + optional fetch</p>
+      <p><strong>C.</strong> Manual refresh → <code>POST /watch/refresh</code> or <code>POST /bonds/{id}/refresh</code></p>
+      <p><strong>D.</strong> Auto-fetch sync → <code>POST /prefs/auto-fetch/sync</code></p>
+      <p><strong>E.</strong> Portfolio move → re-read facts for holding ISIN</p>
+      <p><strong>F.</strong> Optional nightly bulk (BSE/NSE catalog) — still only matches your ISINs</p>`,
+    log: ["trigger: user requested fetch for ISIN …"],
+  },
+  {
+    id: 2,
+    label: "2/12 HTTP GET — 12 sites (adapter pick)",
+    lit: ["trig", "http"],
+    detail: `<p><span class="tag">HTTP</span> Adapter chooses site(s) for the job:</p>
+      <p>NSDL · CDSL · BSE · NSE · CRISIL · ICRA · CARE · Acuite · India Ratings · RBI RSS · SEBI RSS · GitHub (updates only)</p>
+      <p>Rules: timeout · 429 cooldown · max 3 retries on transient errors · User-Agent only outbound.</p>`,
+    log: ["http: GET nsdl.com search?isin=…", "http: rate-limit ok, 1s throttle"],
+  },
+  {
+    id: 3,
+    label: "3/12 Parse — TEMP storage",
+    lit: ["trig", "http", "parse", "raw"],
+    detail: `<p><span class="tag temp">TEMP</span> Response → HTML/CSV/RSS parsed in <strong>memory</strong>.</p>
+      <p>No permanent row for the raw page. Not written to SQLite bulk tables.</p>
+      <p>Session cache entry created (60s cooldown per source).</p>`,
+    log: ["temp: parsed 1 page → in-memory record"],
+  },
+  {
+    id: 4,
+    label: "4/12 Validate + normalize",
+    lit: ["trig", "http", "parse", "validate", "session", "match"],
+    detail: `<p><span class="tag temp">TEMP</span> Map to fields: ISIN (12 upper), company, rating, coupon…</p>
+      <p><strong>Match:</strong> is this ISIN on <code>bonds</code> (watching/holding) or just searched?</p>
+      <p>If <strong>not</strong> on list and not searched → <strong>discard</strong> (thousands of bulk rows dropped here).</p>
+      <p>Schema-validate before any cache/UI use (SEC-05).</p>`,
+    log: ["validate: ISIN matched user list", "discard: 9400 bulk rows not on list"],
+  },
+  {
+    id: 5,
+    label: "5/12 Promote — UPSERT bond_master (PERMANENT)",
+    lit: ["trig", "http", "parse", "validate", "upsert", "bm"],
+    detail: `<p><span class="tag perm">PERMANENT</span> <code>INSERT … ON CONFLICT(isin) DO UPDATE</code></p>
+      <p>Stores: company, coupon, rating, maturity, source, fetched_at.</p>
+      <p>This is <strong>refresh of changing bond facts</strong> — not a 90-day market dump.</p>
+      <p>Size cap class: ≤5k rows / &lt;4MB.</p>`,
+    log: ["perm: UPSERT bond_master isin=INE… source=nsdl"],
+  },
+  {
+    id: 6,
+    label: "6/12 Your list — bonds (watch / hold)",
+    lit: ["trig", "http", "parse", "validate", "upsert", "list", "bonds"],
+    detail: `<p><span class="tag perm">PERMANENT</span> Only if user added/searched:</p>
+      <p><strong>watching</strong> → watchlist (WL-X7 3-day app purge rule)</p>
+      <p><strong>holding</strong> → portfolio (amount + payment_ledger)</p>
+      <p>Scrape never creates portfolio rows by itself — user does.</p>`,
+    log: ["list: bonds row watch_state=watching"],
+  },
+  {
+    id: 7,
+    label: "7/12 Drop TEMP after success",
+    lit: ["trig", "http", "parse", "validate", "upsert", "list", "drop", "raw", "session"],
+    detail: `<p><span class="tag temp">TEMP</span> Raw parse + session scratch cleared for this request.</p>
+      <p>Only normalized facts remain in <code>bond_master</code>.</p>
+      <p>Cooldown 60s prevents immediate re-hit of same source.</p>`,
+    log: ["temp: dropped raw page for this ISIN"],
+  },
+  {
+    id: 8,
+    label: "8/12 Next — UI reads permanent only",
+    lit: ["trig", "http", "parse", "validate", "upsert", "list", "drop", "bm", "bonds"],
+    detail: `<p>Watchlist / portfolio / dashboard read <strong>SQLite</strong>, not the live site.</p>
+      <p>Refresh again only on next trigger (manual / auto-fetch).</p>
+      <p>Bond values change over time → next refresh UPSERTs same ISIN row.</p>`,
+    log: ["ui: rendered from bond_master + bonds"],
+  },
+  {
+    id: 9,
+    label: "9/12 What is NOT stored",
+    lit: ["trig", "http", "parse", "validate", "upsert", "list", "drop"],
+    detail: `<p><strong>Not stored permanently:</strong></p>
+      <p>· Full site HTML/CSV dumps</p>
+      <p>· ISINs you never added/searched</p>
+      <p>· Thousands of bulk catalog rows</p>
+      <p>· Raw RSS bodies (unless later linked as notification text)</p>
+      <p>Temporary only until request ends or daily wipe.</p>`,
+    log: ["policy: no bulk raw archive in schema"],
+  },
+  {
+    id: 10,
+    label: "10/12 Daily reset 02:00–03:00 (TEMP)",
+    lit: ["wipe", "raw", "session", "match"],
+    detail: `<p><span class="tag temp">TEMP RESET</span> Scheduled window <strong>02:00–03:00</strong>:</p>
+      <p>1. Clear RAM scrape sessions / leftover temp</p>
+      <p>2. Do <strong>not</strong> wipe <code>bond_master</code> or <code>bonds</code></p>
+      <p>3. Optional: orphan <code>bond_master</code> sweep (fetched_at &gt;180d AND not in bonds)</p>
+      <p>4. Permanent portfolio data untouched</p>`,
+    log: ["02:00: temp sessions cleared", "02:00: bond_master orphans >180d eligible", "02:00: bonds/ledger untouched"],
+  },
+  {
+    id: 11,
+    label: "11/12 Permanent retention rules",
+    lit: ["bm", "bonds", "ledger", "keep"],
+    detail: `<p><span class="tag perm">PERMANENT</span></p>
+      <p>· <code>bond_master</code> — while ISIN on your list; orphan purge only after 180d</p>
+      <p>· <code>bonds</code> — until you delete / watchlist 3-day rule</p>
+      <p>· <code>payment_ledger</code> — 84 months / 50k archive rule</p>
+      <p>· <code>notifications</code> 90d · outbox sent 30d (not scrape dumps)</p>`,
+    log: ["retention: permanent rules from GROWTH-001"],
+  },
+  {
+    id: 12,
+    label: "12/12 End of cycle — ready for next trigger",
+    lit: ["trig", "http", "parse", "validate", "upsert", "list", "drop", "bm", "bonds", "ledger", "keep"],
+    detail: `<p>Cycle complete. Next scrape starts at step 1 on user action.</p>
+      <p><strong>DB design note (Q2 yes):</strong> optional staging table only if you need DB-backed temp until 03:00; default = RAM temp + midnight wipe (8-table lock stays).</p>`,
+    log: ["cycle complete — waiting for next trigger"],
+  },
+];
+
+const cardsHost = document.getElementById("cards");
+const detail = document.getElementById("detail");
+const logEl = document.getElementById("log");
+const stepLabel = document.getElementById("stepLabel");
+const progress = document.getElementById("progress");
+const btnPlay = document.getElementById("btnPlay");
+const btnStep = document.getElementById("btnStep");
+const btnReset = document.getElementById("btnReset");
+
+// Build step cards (grouped views)
+function renderCards() {
+  cardsHost.innerHTML = `
+    <div class="card" id="card-triggers">
+      <h3><span class="tag trigger">A–F</span> Scrape trigger points (6)</h3>
+      <p><strong>A</strong> Search lookup · <strong>B</strong> Add watchlist · <strong>C</strong> Manual refresh · <strong>D</strong> Auto-fetch sync · <strong>E</strong> Move to portfolio · <strong>F</strong> Optional nightly bulk</p>
+      <p class="muted">Each trigger → same pipeline below.</p>
+    </div>
+    <div class="card" id="card-pipeline">
+      <h3><span class="tag">PIPELINE</span> What happens after each trigger</h3>
+      <p>1 HTTP GET (site adapter) → 2 Parse <em>temp</em> → 3 Validate + match your ISIN list → 4 UPSERT permanent <code>bond_master</code> → 5 Update <code>bonds</code> if user added → 6 Drop temp → 7 UI reads SQLite.</p>
+      <p>If ISIN not on list/searched → step 4–5 skipped; bulk rows discarded at step 3.</p>
+    </div>
+    <div class="card" id="card-next">
+      <h3><span class="tag temp">NEXT</span> After a scrape finishes</h3>
+      <p>• Same ISIN can refresh later (bond facts change) → UPSERT again</p>
+      <p>• Temp wiped now + again at <strong>02:00–03:00</strong></p>
+      <p>• Permanent rows stay until list removal / GROWTH-001</p>
+    </div>`;
+}
+renderCards();
+
+let idx = 0;
+let timer = null;
+
+function clearLits() {
+  document.querySelectorAll(".box, .chip, .card").forEach((el) => {
+    el.classList.remove("lit", "active", "done");
+  });
+}
+
+function applyStep(n) {
+  const s = STEPS[n];
+  clearLits();
+  stepLabel.textContent = `Step ${s.id} / 12 — ${s.label}`;
+  progress.textContent = `${Math.round((s.id / 12) * 100)}%`;
+
+  // flow + chips
+  s.lit.forEach((k) => {
+    document.querySelectorAll(`[data-k="${k}"]`).forEach((el) => {
+      el.classList.add("lit");
+      if (el.classList.contains("box") || el.classList.contains("chip")) {
+        /* already lit */
+      }
+    });
+  });
+  // mark cards
+  const map = { 0: "card-triggers", 1: "card-triggers", 2: "card-pipeline", 3: "card-pipeline",
+    4: "card-pipeline", 5: "card-pipeline", 6: "card-pipeline", 7: "card-next",
+    8: "card-next", 9: "card-next", 10: "card-next", 11: "card-next", 12: "card-next" };
+  const cid = map[n] || "card-triggers";
+  const card = document.getElementById(cid);
+  if (card) {
+    card.classList.add("active");
+    STEPS.slice(0, n + 1).forEach((st) => {
+      const c = document.getElementById(map[st.id]);
+      if (c) c.classList.add("done");
+    });
+  }
+
+  detail.innerHTML = s.detail;
+  s.log.forEach((line) => {
+    const cls = line.includes("temp") || line.includes("02:00") ? "t" : line.includes("perm") ? "perm" : "";
+    logEl.innerHTML += `<div class="${cls}">${line}</div>`;
+  });
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function next() {
+  if (idx >= STEPS.length - 1) {
+    stop();
+    return;
+  }
+  idx += 1;
+  applyStep(idx);
+  if (idx >= STEPS.length - 1) stop();
+}
+
+function play() {
+  stop();
+  if (idx >= STEPS.length - 1) {
+    reset();
+  }
+  btnPlay.textContent = "⏸ Pause";
+  timer = setInterval(next, 2200);
+}
+
+function stop() {
+  if (timer) clearInterval(timer);
+  timer = null;
+  btnPlay.textContent = "▶ Play";
+}
+
+function reset() {
+  stop();
+  idx = 0;
+  logEl.innerHTML = "";
+  applyStep(0);
+}
+
+btnPlay.addEventListener("click", () => {
+  if (timer) stop();
+  else play();
+});
+btnStep.addEventListener("click", () => {
+  stop();
+  next();
+});
+btnReset.addEventListener("click", reset);
+
+applyStep(0);
+</script>
+</body>
+</html>
