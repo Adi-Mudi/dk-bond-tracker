@@ -1,0 +1,45 @@
+{
+  "id": "backend-arch-v1",
+  "kind": "backend_architecture_design",
+  "title": "Backend Architecture Design v1 (draw.io)",
+  "version": "1.0.0",
+  "date": "2026-12-07",
+  "status": "draft-for-developer-review",
+  "tool": "drawio (diagrams.net) via drawio MCP / .drawio XML",
+  "file": "docs/backend/design/backend_arch_v1.drawio",
+  "pages": [
+    {
+      "id": "1",
+      "name": "Architecture",
+      "content": "CSR component map: Flutter \u2192 loopback \u2192 nonce \u2192 Flask \u2192 Controller \u2192 Service \u2192 Repo \u2192 SQLite; OpenAPI/Problem/Security notes"
+    },
+    {
+      "id": "2",
+      "name": "Request Sequence",
+      "content": "GET /dashboard happy path + Problem error path"
+    },
+    {
+      "id": "3",
+      "name": "Service Map",
+      "content": "12 OpenAPI tags \u2192 services \u2192 tables \u2192 slice order S1\u2013S8 + test design"
+    }
+  ],
+  "locked_inputs": [
+    "docs/contracts/openapi.yaml v0.2.6 (43 ops)",
+    "docs/contracts/layer_contract.json (CSR + exception map)",
+    "docs/contracts/internal_api_selection.json",
+    "docs/database_design/schema.sql + db-schema-v1.0.0",
+    "docs/dk_bond_tracker_security_plan_v1.json v1.1.0",
+    "docs/dk_bond_tracker_test_plan_v1.json 1.0.5",
+    "IF-P1 HTTP loopback"
+  ],
+  "non_goals": [
+    "GraphQL",
+    "microservices",
+    "ORM",
+    "cloud deploy",
+    "export API",
+    "Waydroid"
+  ],
+  "next": "Developer reviews drawio file \u2192 approve or request changes \u2192 BD6 design lock"
+}
