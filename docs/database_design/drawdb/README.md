@@ -27,3 +27,22 @@ Edit only in DrawDB MCP/GUI → `export_diagram` → replace **`mcp_export_live.
 
 ## Title + legend
 TITLE: `dk_bond_tracker · physical · 93c11i` · scrape notes: TEMP RAM 02:00 wipe · PERM bond_master+bonds · SC-PSRS.
+
+
+## WHICH IS CORRECT (sync truth)
+
+| Surface | Role | Sync |
+|---------|------|------|
+| **`mcp_export_live.json`** | **CANONICAL** — only source of truth in git | Replace-only after MCP export |
+| **http://localhost:5173** (drawdb-mcp GUI) | Synced **view** of local MCP `:3000` | Live with MCP while both run; hard-refresh if stale |
+| **http://127.0.0.1:3000** MCP API | Authoritative **runtime** store (RAM) | Import/export here |
+| **https://drawdb.app** (official cloud) | **SEPARATE product** — not linked to this repo | **No auto-sync** with local MCP or git |
+
+**Why drawdb.app differs:** different account/canvas; may have been filled via SQL import (physical FKs only — **missing** logical `rel_bonds_master_isin`) or an older paste. Field sets can drift from `schema.sql`.
+
+**Why localhost may show 2 rels instead of 3:** GUI must reconnect after MCP re-import — Ctrl+Shift+R, or canvas empty → Import `mcp_export_live.json`.
+
+**Naming (frontend language):**
+- `bonds` = **your list** (Watchlist + Portfolio) — not “external bonds”
+- `bond_master` = **scraped reference facts** per ISIN — not your holdings
+- Physical SQL names stay as in `schema.sql` (SSOT); comments/notes carry UI titles.

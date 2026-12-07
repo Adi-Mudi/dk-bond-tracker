@@ -1,4 +1,4 @@
-/* Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK). */
+/* TITLE (frontend): Watchlist & Portfolio — YOUR list. watch_state='watching' = Watchlist; 'holding' = Portfolio (amount + payments). Physical table name stays 'bonds' (schema.sql SSOT). */
 CREATE TABLE IF NOT EXISTS "bonds" (
 	"id" INTEGER NOT NULL,
 	-- partial unique: holding global; watching per (isin,broker) — idx_bonds_isin_*
@@ -67,6 +67,7 @@ ON "bonds" ("isin");
 
 CREATE UNIQUE INDEX IF NOT EXISTS "idx_bonds_isin_broker_watch"
 ON "bonds" ("isin", "COALESCE(broker, '')");
+/* TITLE (frontend): Portfolio Payments — monthly payout rows for holdings only. */
 CREATE TABLE IF NOT EXISTS "payment_ledger" (
 	"id" INTEGER NOT NULL,
 	"bond_id" INTEGER NOT NULL,
@@ -109,7 +110,7 @@ ON "payment_ledger" ("paid", "month");
 
 CREATE UNIQUE INDEX IF NOT EXISTS "uq_payment_ledger_bond_month"
 ON "payment_ledger" ("bond_id", "month");
-/* Scrape cache UPSERT by ISIN. Written by Mode A (refresh existing) and Mode B (new lookup). Orphan purge >180d AND not in bonds (GROWTH-001). Size ≤5000 rows. TEMP scrape data never stored here. */
+/* TITLE (frontend): Bond Reference Facts (external/scraped cache). One row per ISIN: company, rating, coupon, maturity from NSDL/CDSL/rating sites. NOT your holdings — facts only. Physical name stays 'bond_master'. */
 CREATE TABLE IF NOT EXISTS "bond_master" (
 	-- Q2: stored uppercase; normalize before insert (developer 2026-12-04)
 	"isin" TEXT NOT NULL CHECK(length(isin)=12 AND isin = upper(isin)),
@@ -132,6 +133,7 @@ CREATE TABLE IF NOT EXISTS "bond_master" (
 	PRIMARY KEY("isin")
 );
 
+/* TITLE (frontend): Financial Goals — targets; bonds.goal_id links a holding to a goal. */
 CREATE TABLE IF NOT EXISTS "financial_goals" (
 	"id" INTEGER NOT NULL,
 	"name" TEXT NOT NULL,

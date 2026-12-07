@@ -420,7 +420,7 @@
           "unique": true
         }
       ],
-      "comment": "Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK)."
+      "comment": "TITLE (frontend): Watchlist & Portfolio — YOUR list. watch_state='watching' = Watchlist; 'holding' = Portfolio (amount + payments). Physical table name stays 'bonds' (schema.sql SSOT)."
     },
     {
       "id": "payment_ledger",
@@ -647,7 +647,7 @@
           "unique": true
         }
       ],
-      "comment": ""
+      "comment": "TITLE (frontend): Portfolio Payments — monthly payout rows for holdings only."
     },
     {
       "id": "bond_master",
@@ -814,7 +814,7 @@
         }
       ],
       "indices": [],
-      "comment": "Scrape cache UPSERT by ISIN. Written by Mode A (refresh existing) and Mode B (new lookup). Orphan purge >180d AND not in bonds (GROWTH-001). Size ≤5000 rows. TEMP scrape data never stored here."
+      "comment": "TITLE (frontend): Bond Reference Facts (external/scraped cache). One row per ISIN: company, rating, coupon, maturity from NSDL/CDSL/rating sites. NOT your holdings — facts only. Physical name stays 'bond_master'."
     },
     {
       "id": "financial_goals",
@@ -977,7 +977,7 @@
           "unique": false
         }
       ],
-      "comment": ""
+      "comment": "TITLE (frontend): Financial Goals — targets; bonds.goal_id links a holding to a goal."
     },
     {
       "id": "notifications",
@@ -1381,6 +1381,17 @@
       "locked": false,
       "color": "#fff2cc",
       "height": 210,
+      "width": 360
+    },
+    {
+      "id": 4,
+      "x": -700,
+      "y": 780,
+      "title": "Naming guide (frontend)",
+      "content": "bonds = YOUR list (Watchlist + Portfolio) — not 'external bonds'\nbond_master = scraped REFERENCE facts per ISIN (not your money)\npayment_ledger = payments on holdings\nfinancial_goals = savings goals\nPhysical SQL names unchanged (schema.sql); this note = UI language",
+      "locked": false,
+      "color": "#e8f4fd",
+      "height": 130,
       "width": 360
     }
   ],

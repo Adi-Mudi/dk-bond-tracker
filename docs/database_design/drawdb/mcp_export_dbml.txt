@@ -39,7 +39,7 @@ Table bonds [headercolor: #2980b9] {
 		(isin, "COALESCE(broker, '')") [ name: 'idx_bonds_isin_broker_watch', unique ]
 	}
 
-	Note: 'Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK).'
+	Note: 'TITLE (frontend): Watchlist & Portfolio — YOUR list. watch_state=''watching'' = Watchlist; ''holding'' = Portfolio (amount + payments). Physical table name stays ''bonds'' (schema.sql SSOT).'
 }
 
 Table payment_ledger [headercolor: #27ae60] {
@@ -65,6 +65,8 @@ Table payment_ledger [headercolor: #27ae60] {
 		(paid, month) [ name: 'idx_ledger_paid_month' ]
 		(bond_id, month) [ name: 'uq_payment_ledger_bond_month', unique ]
 	}
+
+	Note: 'TITLE (frontend): Portfolio Payments — monthly payout rows for holdings only.'
 }
 
 Table bond_master [headercolor: #16a085] {
@@ -82,7 +84,7 @@ Table bond_master [headercolor: #16a085] {
 	source text [ not null, note: 'BR-S18 provenance' ]
 	fetched_at text [ not null, note: 'BR-S18 provenance' ]
 
-	Note: 'Scrape cache UPSERT by ISIN. Written by Mode A (refresh existing) and Mode B (new lookup). Orphan purge >180d AND not in bonds (GROWTH-001). Size ≤5000 rows. TEMP scrape data never stored here.'
+	Note: 'TITLE (frontend): Bond Reference Facts (external/scraped cache). One row per ISIN: company, rating, coupon, maturity from NSDL/CDSL/rating sites. NOT your holdings — facts only. Physical name stays ''bond_master''.'
 }
 
 Table financial_goals [headercolor: #8e44ad] {
@@ -102,6 +104,8 @@ Table financial_goals [headercolor: #8e44ad] {
 	indexes {
 		(status) [ name: 'idx_goals_status' ]
 	}
+
+	Note: 'TITLE (frontend): Financial Goals — targets; bonds.goal_id links a holding to a goal.'
 }
 
 Table notifications [headercolor: #c0392b] {
