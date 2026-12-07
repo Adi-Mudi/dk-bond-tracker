@@ -1,3 +1,10 @@
+-- DK Bond Tracker schema SSOT (locked db-schema-v1.0.0 + CHG-0002 bond_id)
+-- ALIAS (FEATDB-OC-01): DrawDB canvas title "web_scraping_cache" = physical table bond_master.
+-- ALIAS (FEATDB-OC-01): DrawDB canvas title "watchlist_portfolio" = physical table bonds.
+-- PAYMENT GUARD (FEATDB-OC-02 / F-FEATDB-04): payment_ledger rows MUST reference bonds
+--   with watch_state='holding' — enforced in Service/Repository (SQLite FK cannot check state).
+-- GOALS TIERS (FEATDB-OC-03 / GL-09): status column stores active|achieved|archived only;
+--   On-track/Behind display tiers are derived in UI when Goals track resumes (Q14 parked).
 -- F-PDM2-05: inline comments on non-obvious constraints
 -- DK Bond Tracker physical schema v1 (DBD-PHYSICAL-DESIGN)
 -- DEC-Q1 money INTEGER >= 0 · DEC-Q2 ISIN stored uppercase · user_version migrations
