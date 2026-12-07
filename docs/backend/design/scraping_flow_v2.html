@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scraping Flow v2 — Two Groups · Shared Pipeline</title>
+<style>
+  :root {
+    --bg:#fff; --ink:#111; --muted:#444; --line:#000;
+    --g1:#e8f0fe; --g1h:#1a3a5c;
+    --g2:#fef7e0; --g2h:#5c4b00;
+    --modeA:#e6f4ea; --modeAh:#0d5c2e;
+    --modeB:#f3e8fd; --modeBh:#5b2c8a;
+    --temp:#fff3cd; --temph:#8a6d00;
+    --perm:#e6f4ea; --permh:#0d5c2e;
+    --shared:#fce8e6; --sharedh:#8c1d18;
+    --step:#f5f5f5;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; }
+  header { padding:20px 28px 10px; border-bottom:3px solid var(--line); }
+  header h1 { margin:0 0 6px; font-size:20px; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; padding:12px 28px; background:var(--step); border-bottom:2px solid var(--line); position:sticky; top:0; z-index:10; }
+  nav a { font-size:13px; font-weight:600; text-decoration:none; color:var(--ink); border:2px solid var(--line); padding:6px 12px; border-radius:4px; background:#fff; }
+  nav a:hover { background:var(--g1); }
+  main { padding:20px 28px 40px; max-width:1200px; }
+  h2 { font-size:17px; margin:28px 0 12px; border-bottom:2px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:14px; margin:16px 0 8px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:800px){ .grid2{grid-template-columns:1fr;} }
+  .card { border:2px solid var(--line); border-radius:8px; padding:14px 16px; background:#fff; }
+  .card h3 { margin-top:0; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border:1.5px solid var(--line); border-radius:999px; margin-right:6px; }
+  .t1 { background:var(--g1); color:var(--g1h); border-color:var(--g1h); }
+  .t2 { background:var(--g2); color:var(--g2h); border-color:var(--g2h); }
+  .ta { background:var(--modeA); color:var(--modeAh); border-color:var(--modeAh); }
+  .tb { background:var(--modeB); color:var(--modeBh); border-color:var(--modeBh); }
+  .ts { background:var(--shared); color:var(--sharedh); border-color:var(--sharedh); }
+  .tt { background:var(--temp); color:var(--temph); border-color:var(--temph); }
+  .tp { background:var(--perm); color:var(--permh); border-color:var(--permh); }
+  table { border-collapse:collapse; width:100%; font-size:13px; margin:8px 0 16px; }
+  th, td { border:1.5px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--step); font-size:12px; text-transform:uppercase; letter-spacing:0.03em; }
+  .flow { border:3px solid var(--line); border-radius:10px; padding:18px; background:#fafafa; overflow-x:auto; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; justify-content:center; margin:10px 0; }
+  .box { border:2.5px solid var(--line); border-radius:8px; padding:10px 14px; min-width:140px; max-width:220px; font-size:13px; font-weight:600; text-align:center; background:#fff; }
+  .box small { display:block; font-weight:400; font-size:11px; color:var(--muted); margin-top:4px; }
+  .box.g1 { background:var(--g1); border-color:var(--g1h); }
+  .box.g2 { background:var(--g2); border-color:var(--g2h); }
+  .box.ma { background:var(--modeA); border-color:var(--modeAh); }
+  .box.mb { background:var(--modeB); border-color:var(--modeBh); }
+  .box.sh { background:var(--shared); border-color:var(--sharedh); }
+  .box.tp { background:var(--temp); border-color:var(--temph); }
+  .box.prm { background:var(--perm); border-color:var(--permh); }
+  .arrow { align-self:center; font-size:22px; font-weight:800; color:var(--line); }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:800px){ .split{grid-template-columns:1fr;} }
+  .lane { border:2.5px dashed var(--line); border-radius:10px; padding:12px; background:#fff; }
+  .lane h4 { margin:0 0 8px; font-size:13px; text-transform:uppercase; }
+  ul { margin:6px 0; padding-left:18px; font-size:13px; }
+  li { margin:4px 0; }
+  .note { border-left:4px solid var(--line); padding:8px 12px; background:var(--step); font-size:13px; margin:10px 0; }
+  footer { padding:16px 28px; border-top:2px solid var(--line); font-size:12px; color:var(--muted); }
+  code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; background:#eee; padding:1px 4px; border-radius:3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Web Scraping Flow v2 — Two groups · One shared pipeline · Two modes</h1>
+  <p>Industrial patterns + locked project rules (OpenAPI 0.2.6 · SEC-18/20 · GROWTH-001) · Design only · 2026-12-07</p>
+</header>
+
+<nav>
+  <a href="#ind">Industrial recs</a>
+  <a href="#groups">Two groups</a>
+  <a href="#flow">Updated flow</a>
+  <a href="#modes">Modes A/B</a>
+  <a href="#rules">Handle rules</a>
+  <a href="#temp">Temp vs permanent</a>
+</nav>
+
+<main>
+
+<!-- ========== INDUSTRIAL ========== -->
+<section id="ind">
+  <h2>1 · Industrial / community recommendations (collected)</h2>
+  <table>
+    <thead>
+      <tr><th style="width:22%">Pattern</th><th style="width:38%">What industry does</th><th>How we apply it</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Command / CQRS-lite split</strong><br/><span style="font-size:11px;color:#666">API design · Google/Stripe API guides</span></td>
+        <td>Separate <em>read-refresh</em> from <em>create-on-lookup</em> operations — different side effects, same domain services.</td>
+        <td><strong>Mode A</strong> = refresh-only · <strong>Mode B</strong> = lookup + optional watchlist insert. Shared services underneath.</td>
+      </tr>
+      <tr>
+        <td><strong>Cache-aside + UPSERT</strong><br/><span style="font-size:11px;color:#666">Martin Fowler / community caching</span></td>
+        <td>Read cache first; on miss or refresh, fetch source, write master row; never store raw crawl forever.</td>
+        <td>Local-first: session → <code>bond_master</code> → network. Permanent = UPSERT by ISIN only.</td>
+      </tr>
+      <tr>
+        <td><strong>Batch job vs interactive request</strong><br/><span style="font-size:11px;color:#666">ETL / SRE batch windows</span></td>
+        <td>Interactive single-item fetch vs scheduled/batch refresh of known keys; both share connectors; batch uses throttle + window.</td>
+        <td>G1 Sync = batch of <em>existing</em> ISINs · G2 = interactive single ISIN · same adapters · batch throttled (1s + 60s cooldown).</td>
+      </tr>
+      <tr>
+        <td><strong>Staging → curated → master</strong><br/><span style="font-size:11px;color:#666">DW / data quality (DAMA)</span></td>
+        <td>Landing zone short TTL; validated rows promoted to master; raw not kept as business truth.</td>
+        <td><span class="tag tt">TEMP</span> memory parse → validate → <span class="tag tp">PERM</span> <code>bond_master</code> · wipe temp 02:00–03:00.</td>
+      </tr>
+      <tr>
+        <td><strong>Contract-first + rate limits</strong><br/><span style="font-size:11px;color:#666">OpenAPI · OWASP API4 · RFC 6585</span></td>
+        <td>Document operations; 429 + Retry-After; exponential backoff + jitter; never hammer origin.</td>
+        <td>Already locked: SEC-18 cooldowns · third_party retry max 3 transient only · 429 Problem <code>rateLimited</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Idempotent refresh</strong><br/><span style="font-size:11px;color:#666">REST maturity · idempotent GET/POST</span></td>
+        <td>Refresh of same key twice = same master row, no duplicate entities.</td>
+        <td><code>ON CONFLICT(isin) DO UPDATE</code> — Sync twice safe; no double bonds rows.</td>
+      </tr>
+      <tr>
+        <td><strong>Graceful degradation</strong><br/><span style="font-size:11px;color:#666">SRE / 12-factor</span></td>
+        <td>On source failure show last-known + error; never block local CRUD.</td>
+        <td>Locked: offline local-first; fetch fail keeps last-known + retry (watchlist/portfolio PSRS).</td>
+      </tr>
+      <tr>
+        <td><strong>Data minimisation</strong><br/><span style="font-size:11px;color:#666">GDPR Art.5(1)(c) · OWASP</span></td>
+        <td>Store only fields you need, only for entities in scope; no full-site dumps.</td>
+        <td>Keep facts only for ISINs on your list / just searched; bulk rows discarded after match.</td>
+      </tr>
+      <tr>
+        <td><strong>Single writer + WAL</strong><br/><span style="font-size:11px;color:#666">SQLite community · GitLab scale</span></td>
+        <td>Serialized writes; busy_timeout; avoid concurrent write storms from parallel scrapes.</td>
+        <td>Mode A sequential/throttled ISIN loop · Mode A and B not parallel-writer heavy · WAL + busy_timeout=5000.</td>
+      </tr>
+      <tr>
+        <td><strong>Do not scrape what you can API</strong><br/><span style="font-size:11px;color:#666">third_party contract L1</span></td>
+        <td>Prefer published files/APIs; HTML scrape only when needed; document ToS/robots risk.</td>
+        <td>NSE bulk = published files only (PSRS) · adapters wrap normalize+cache · 11 data sites locked.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Industrial bottom line:</strong> one connector layer, two operations (batch-refresh vs single-lookup), staging TTL short, master UPSERT idempotent, rate-limit + backoff, fail → last-known.</div>
+</section>
+
+<!-- ========== TWO GROUPS ========== -->
+<section id="groups">
+  <h2>2 · Two groups (frontend truth)</h2>
+  <div class="split">
+    <div class="lane" style="border-style:solid;border-color:var(--g1h)">
+      <h4><span class="tag t1">G1</span> Top bar + Portfolio — refresh EXISTING</h4>
+      <ul>
+        <li><strong>UI:</strong> Sync (every page) · Portfolio “Refresh Depository Feeds”</li>
+        <li><strong>User intent:</strong> update what is <em>already</em> stored</li>
+        <li><strong>ISIN set:</strong> all <code>bonds</code> (watching+holding), or one holding</li>
+        <li><strong>Side effect:</strong> UPSERT <code>bond_master</code> only — <strong>never</strong> creates watchlist rows</li>
+        <li><strong>API:</strong> <code>POST /sync</code> · <code>POST /watch/refresh</code> · <code>POST /bonds/{id}/refresh</code></li>
+      </ul>
+    </div>
+    <div class="lane" style="border-style:solid;border-color:var(--g2h)">
+      <h4><span class="tag t2">G2</span> Watchlist + Search — new ISIN input</h4>
+      <ul>
+        <li><strong>UI:</strong> Add Bond “Fetch” · Search exact-ISIN “Fetch &amp; Add to Watchlist”</li>
+        <li><strong>User intent:</strong> type a <em>new</em> ISIN → facts → watchlist</li>
+        <li><strong>Search dual:</strong> old ISIN → show stored details · new → scrape → watchlist</li>
+        <li><strong>Side effect:</strong> UPSERT <code>bond_master</code> + user save → <code>bonds</code> watching</li>
+        <li><strong>API:</strong> <code>GET /watch/lookup</code> · <code>POST /watch/lookup/applied</code> · search path</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FLOW ========== -->
+<section id="flow">
+  <h2>3 · Updated flow chart (two split → same pipeline)</h2>
+  <div class="flow">
+    <div class="row">
+      <div class="box g1">G1 · Sync / Portfolio Refresh<small>existing ISINs only</small></div>
+      <div class="arrow">and</div>
+      <div class="box g2">G2 · Fetch / Search new ISIN<small>typed input</small></div>
+    </div>
+    <div class="row"><div class="arrow">▼</div></div>
+    <div class="split">
+      <div class="box ma">Mode A — Batch refresh<small>list of known ISINs · throttle · no new bonds rows</small></div>
+      <div class="box mb">Mode B — Single lookup<small>1 ISIN · local-first · may add watching</small></div>
+    </div>
+    <div class="row"><div class="arrow">▼ both modes</div></div>
+    <div class="box sh">SHARED PIPELINE (one implementation)<small>adapters (11 sites) → HTTP + backoff/jitter ×3 → TEMP parse → validate → normalize</small></div>
+    <div class="row"><div class="arrow">▼</div></div>
+    <div class="split">
+      <div class="box tp">TEMP lane<small>raw HTML/CSV/RSS in memory · session 60s · discarded if ISIN not in scope · wipe 02:00–03:00</small></div>
+    </div>
+    <div class="row"><div class="arrow">▼ match ISIN scope</div></div>
+    <div class="split">
+      <div class="box ma">Mode A write<small>UPSERT bond_master only<br/>for existing list ISINs</small></div>
+      <div class="box mb">Mode B write<small>if local miss: scrape<br/>UPSERT bond_master<br/>user save → bonds watching</small></div>
+    </div>
+    <div class="row"><div class="arrow">▼</div></div>
+    <div class="box prm">PERMANENT SQLite<small>bond_master (facts) · bonds watching/holding · payment_ledger (portfolio only)</small></div>
+    <div class="row"><div class="arrow">▼</div></div>
+    <div class="box">UI reads local only<small>last-known on fetch fail · 429 cooldown · no pull-to-refresh</small></div>
+  </div>
+</section>
+
+<!-- ========== MODES ========== -->
+<section id="modes">
+  <h2>4 · Mode A vs Mode B (same pipeline, different job)</h2>
+  <table>
+    <thead>
+      <tr><th>Aspect</th><th>Mode A — Batch refresh (G1)</th><th>Mode B — Single lookup (G2)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Trigger</td><td>Sync · Portfolio Refresh</td><td>Add-Bond Fetch · Search exact ISIN</td></tr>
+      <tr><td>Input</td><td>All watch+hold ISINs (or 1 holding)</td><td>One typed ISIN</td></tr>
+      <tr><td>Local-first</td><td>Optional short-circuit per ISIN (fresh enough)</td><td><strong>Required:</strong> session → bond_master → else network</td></tr>
+      <tr><td>Creates bonds row?</td><td><strong>No</strong></td><td><strong>Only</strong> if user applies/saves → watching</td></tr>
+      <tr><td>Creates/updates bond_master?</td><td>Yes (UPSERT)</td><td>Yes (UPSERT)</td></tr>
+      <tr><td>Parallelism</td><td>Sequential + 1s throttle + 60s/source cooldown</td><td>One call (or priority NSDL→… failover)</td></tr>
+      <tr><td>Idempotency</td><td>Safe to re-Sync</td><td>Safe to re-Fetch (UPSERT)</td></tr>
+      <tr><td>Failure</td><td>Partial: per-ISIN error strip; keep last-known</td><td>Error state + Retry; never blocks Save if facts optional</td></tr>
+      <tr><td>Shared with other mode</td><td colspan="2">Adapters · HTTP/retry · TEMP · validate · bond_master write · 429 Problem shape</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========== RULES ========== -->
+<section id="rules">
+  <h2>5 · How we handle it (decision rules)</h2>
+  <ol style="font-size:14px">
+    <li><strong>One pipeline, two entry commands:</strong> <code>refreshExisting</code> (A) and <code>lookupIsin</code> (B).</li>
+    <li><strong>G1 never writes <code>bonds</code></strong> — only updates facts for ISINs you already track.</li>
+    <li><strong>G2 local-first:</strong> hit → show stored details (no scrape); miss → Mode B scrape.</li>
+    <li><strong>Search:</strong> old → details from SQLite; new → scrape → watchlist only (not portfolio).</li>
+    <li><strong>Portfolio Refresh</strong> = Mode A with ISIN = that one holding.</li>
+    <li><strong>Temp:</strong> memory only; drop after request; full wipe <strong>02:00–03:00</strong>; never raw archive.</li>
+    <li><strong>Permanent:</strong> <code>bond_master</code> UPSERT + <code>bonds</code> only when user adds/search-adds.</li>
+    <li><strong>Rate:</strong> 429 + backoff+jitter max 3 (transient only) — SEC-20 / third_party contract.</li>
+    <li><strong>Settings Sync now</strong> (auto-fetch) stays disabled until COMING SOON ships.</li>
+  </ol>
+</section>
+
+<!-- ========== TEMP ========== -->
+<section id="temp">
+  <h2>6 · Temporary vs permanent (storage)</h2>
+  <div class="split">
+    <div class="card">
+      <h3><span class="tag tt">TEMP</span> Temporary</h3>
+      <ul>
+        <li>Raw page / bulk catalog rows (memory)</li>
+        <li>Session cache (60s cooldown)</li>
+        <li>Parse + validate scratch</li>
+        <li>Reset daily <strong>02:00–03:00</strong></li>
+        <li>Not in SQLite bulk tables</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tp">PERM</span> Permanent</h3>
+      <ul>
+        <li><code>bond_master</code> — facts per tracked/searched ISIN (≤5k rows)</li>
+        <li><code>bonds</code> — your watching/holding list</li>
+        <li><code>payment_ledger</code> — portfolio money only</li>
+        <li>Orphan master purge: &gt;180d and not in bonds (GROWTH-001)</li>
+        <li>Not 90d/30d — those are notifications/outbox</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note"><strong>DB design (Q2 yes):</strong> default keeps 8-table lock — temp = RAM + midnight wipe. Optional staging table only if you need DB-backed temp until 03:00 (re-open lock).</div>
+</section>
+
+</main>
+<footer>
+  Sources: frontend locked screens (app_frame Sync · watchlist Fetch · search direct · portfolio Refresh) · OpenAPI 0.2.6 ops · api_style rate tiers · third_party retry · GROWTH-001 · industrial: CQRS-lite, cache-aside, staging TTL, 429/backoff, GDPR minimisation, SQLite single-writer.
+</footer>
+</body>
+</html>
