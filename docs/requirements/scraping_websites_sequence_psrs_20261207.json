@@ -1,0 +1,492 @@
+{
+  "id": "scraping_websites_sequence_psrs",
+  "kind": "psrs",
+  "title": "Web Scraping — websites, two-group sequence, temporary vs permanent",
+  "version": "1.0.0",
+  "status": "draft",
+  "date": "2026-12-07",
+  "project": "dk-bond-tracker",
+  "derived_from": [
+    "docs/contracts/third_party_contract.json",
+    "docs/contracts/openapi.yaml v0.2.6",
+    "frontend/confirmed (app_frame, watchlist, search, portfolio, settings)",
+    "docs/requirements/isin_autofetch_psrs_20261112.json",
+    "docs/requirements/watchlist_psrs_20261126.json",
+    "docs/requirements/portfolio_psrs_20261129.json",
+    "docs/requirements/search_psrs_20261130.json",
+    "docs/backend/design/scraping_flow_v2.html"
+  ],
+  "totals": {
+    "requirements": 23,
+    "websites_data": 11,
+    "websites_total_product": 12,
+    "ui_triggers_active": 4,
+    "ui_triggers_disabled": 1
+  },
+  "sequence_overview": {
+    "G1": "Top-bar Sync + Portfolio Refresh → Mode A batch existing ISINs → shared pipeline → UPSERT bond_master only",
+    "G2": "Add-Bond Fetch + Search exact ISIN → Mode B single lookup → local-first → miss scrape → UPSERT + optional bonds watching",
+    "shared": "adapters → HTTP/backoff → TEMP → validate → bond_master UPSERT",
+    "temp_reset": "02:00–03:00 daily wipe; request-end drop",
+    "resync": "old TEMP gone; new TEMP per request; permanent UPSERT in place"
+  },
+  "requirements": [
+    {
+      "id": "SC-W01",
+      "text": "The system SHALL recognize exactly 12 external websites/systems: 11 data/feed sites (NSDL, CDSL, BSE, NSE, CRISIL, ICRA, CARE, Acuite, India Ratings, RBI RSS, SEBI RSS) + GitHub Releases for app updates.",
+      "category": "scraping",
+      "check_method": "document_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "third_party_contract.json",
+          "when": "counted",
+          "then": "11 data sites + GitHub = 12 product GET targets; Drive/Gmail are Google APIs not scrape sites"
+        }
+      ]
+    },
+    {
+      "id": "SC-W02",
+      "text": "The system SHALL treat each data site via a dedicated adapter module under bond_master (nsdl, cdsl, bse_bulk, nse_wdm, crisil, icra, care, acuite, india_ratings, rss) with shared transport (timeouts, backoff, 429).",
+      "category": "scraping",
+      "check_method": "code_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "legacy/src/bond_master/*.py",
+          "when": "listed",
+          "then": "one adapter per data site group; transport.py shared"
+        }
+      ]
+    },
+    {
+      "id": "SC-W03",
+      "text": "NSE SHALL use published download files only — no scraping of the NSE website or API beyond documented bulk reports (existing PSRS rule retained).",
+      "category": "scraping",
+      "check_method": "code_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "nse adapter",
+          "when": "fetching",
+          "then": "archives/published report URLs only"
+        }
+      ]
+    },
+    {
+      "id": "SC-G01",
+      "text": "Scrape activity SHALL be split into two groups: G1 (top-bar Sync + Portfolio Refresh Depository Feeds) refreshes only ISINs already stored in bonds; G2 (Watchlist Add-Bond Fetch + Search exact-ISIN) accepts typed new ISIN input.",
+      "category": "scraping",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "user taps Sync or Portfolio Refresh",
+          "when": "mode A runs",
+          "then": "only existing bonds ISINs are fetched; no new bonds rows created"
+        },
+        {
+          "given": "user types ISIN in Add-Bond or Search",
+          "when": "mode B runs",
+          "then": "single ISIN lookup path used"
+        }
+      ]
+    },
+    {
+      "id": "SC-G02",
+      "text": "Mode A (batch refresh) SHALL UPSERT bond_master only for ISINs already in bonds (watching or holding); it SHALL NOT insert bonds rows.",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "portfolio with N holdings",
+          "when": "Sync completes",
+          "then": "bond_master rows updated for those ISINs; bonds row count unchanged"
+        }
+      ]
+    },
+    {
+      "id": "SC-G03",
+      "text": "Mode B (single lookup) SHALL be local-first: session TEMP hit OR bond_master hit → show stored details without network; miss → scrape → UPSERT bond_master; user save/search-add → insert bonds watch_state=watching only (never holding by scrape alone).",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "ISIN already in bond_master",
+          "when": "Search or Fetch",
+          "then": "no HTTP scrape; details from SQLite"
+        },
+        {
+          "given": "ISIN unknown",
+          "when": "Fetch succeeds and user adds",
+          "then": "bonds row watch_state=watching created"
+        }
+      ]
+    },
+    {
+      "id": "SC-G04",
+      "text": "Search SHALL have dual scrape behavior: existing ISIN → show stored details (no or optional refresh); new ISIN → scrape → convert into watchlist.",
+      "category": "scraping",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "search query matches stored ISIN",
+          "when": "results render",
+          "then": "local details; no required scrape"
+        },
+        {
+          "given": "search exact new ISIN",
+          "when": "user confirms Fetch",
+          "then": "scrape then watchlist add"
+        }
+      ]
+    },
+    {
+      "id": "SC-G05",
+      "text": "Portfolio Refresh Depository Feeds SHALL be Mode A scoped to the single selected holding ISIN.",
+      "category": "scraping",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "holding detail open",
+          "when": "Refresh Depository Feeds tapped",
+          "then": "only that ISIN refetched; UPSERT bond_master"
+        }
+      ]
+    },
+    {
+      "id": "SC-G06",
+      "text": "Settings Auto-fetch Sync now SHALL remain disabled (COMING SOON) in MVP and SHALL NOT trigger scrapes.",
+      "category": "scraping",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "Settings Auto-fetch section",
+          "when": "rendered",
+          "then": "switch OFF disabled; Sync now disabled; no network on tap"
+        }
+      ]
+    },
+    {
+      "id": "SC-P01",
+      "text": "Mode A and Mode B SHALL share one backend pipeline: adapters → HTTP (timeout, exponential backoff + jitter max 3 transient-only) → TEMP parse → validate/normalize → bond_master UPSERT. Entry orchestration differs (batch vs single) only.",
+      "category": "scraping",
+      "check_method": "architecture_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "either mode",
+          "when": "executed",
+          "then": "same adapter/transport/validate/UPSERT code path; two entry commands refreshExisting vs lookupIsin"
+        }
+      ]
+    },
+    {
+      "id": "SC-P02",
+      "text": "Every scrape request SHALL honor SEC-18/SEC-20: per-operation-group cooldown, 429 Problem rateLimited, Retry-After, max 3 retries on timeout/5xx/429 only, never retry 4xx validation.",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "origin returns 429",
+          "when": "client retries",
+          "then": "honors Retry-After; Problem code=rateLimited; no infinite loop"
+        }
+      ]
+    },
+    {
+      "id": "SC-T01",
+      "text": "Temporary scrape data (raw HTML/CSV/RSS, session cache, parse scratch) SHALL live only in process memory for the duration of the request; it SHALL NOT be written to SQLite bulk tables.",
+      "category": "scraping",
+      "check_method": "code_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "any fetch completes",
+          "when": "inspected",
+          "then": "no raw page archive table exists in schema.sql; session entries TTL 60s"
+        }
+      ]
+    },
+    {
+      "id": "SC-T02",
+      "text": "After successful UPSERT to bond_master, the request TEMP data SHALL be discarded immediately.",
+      "category": "scraping",
+      "check_method": "code_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "Mode A or B success",
+          "when": "request ends",
+          "then": "TEMP dropped; only permanent row remains"
+        }
+      ]
+    },
+    {
+      "id": "SC-T03",
+      "text": "A daily maintenance window 02:00–03:00 SHALL wipe any leftover TEMP (sessions/scratch). It SHALL NOT delete bonds, payment_ledger, or referenced bond_master rows.",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "clock 02:00",
+          "when": "job runs",
+          "then": "sessions cleared; permanent tables untouched except optional orphan bond_master sweep"
+        }
+      ]
+    },
+    {
+      "id": "SC-T04",
+      "text": "On re-sync (user Sync/Refresh again), prior request TEMP SHALL already be gone; a new TEMP is created for the new request and dropped on completion. TEMP SHALL NOT accumulate across re-syncs.",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "three consecutive Syncs",
+          "when": "inspected",
+          "then": "zero leftover TEMP; one bond_master row per ISIN with latest fetched_at"
+        }
+      ]
+    },
+    {
+      "id": "SC-T05",
+      "text": "If Search/Fetch hits an ISIN present in TEMP (same session) or bond_master, the system SHALL NOT perform web scraping for that request.",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "ISIN in session TEMP",
+          "when": "lookup",
+          "then": "reuse TEMP; zero HTTP"
+        },
+        {
+          "given": "ISIN in bond_master",
+          "when": "lookup local-first",
+          "then": "show stored; zero HTTP unless user forces refresh"
+        }
+      ]
+    },
+    {
+      "id": "SC-M01",
+      "text": "Permanent scrape output SHALL be stored only in bond_master (facts per ISIN: company, coupon, rating, maturity, source, fetched_at) via UPSERT ON CONFLICT(isin).",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "successful fetch",
+          "when": "queried",
+          "then": "one bond_master row per ISIN; re-fetch updates in place"
+        }
+      ]
+    },
+    {
+      "id": "SC-M02",
+      "text": "Only ISINs on the user list (bonds watching/holding) or just searched/applied SHALL be persisted permanently. Bulk site rows not matching user scope SHALL be discarded after parse.",
+      "category": "scraping",
+      "check_method": "integration",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "bulk BSE/NSE catalog parse",
+          "when": "complete",
+          "then": "no bond_master rows for ISINs never on user list"
+        }
+      ]
+    },
+    {
+      "id": "SC-M03",
+      "text": "bond_master retention SHALL follow GROWTH-001: delete orphan rows only when fetched_at age > 180 days AND isin not referenced by bonds; never delete referenced ISINs. Size class ≤5000 rows / <4MB.",
+      "category": "scraping",
+      "check_method": "document_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "orphan bond_master row older than 180d",
+          "when": "maintenance",
+          "then": "deleted; ISIN in bonds never deleted by this rule"
+        }
+      ]
+    },
+    {
+      "id": "SC-M04",
+      "text": "Notifications 90-day and feedback_outbox 30-day rules SHALL NOT be applied to bond_master scrape retention (those apply to alerts/outbox only).",
+      "category": "scraping",
+      "check_method": "document_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "GROWTH-001",
+          "when": "read",
+          "then": "bond_master uses 180d orphan rule; 90d=notifications; 30d=outbox"
+        }
+      ]
+    },
+    {
+      "id": "SC-S01",
+      "text": "Fetch UX SHALL show the four states (Checking, Found, Offline, Not Found) for Mode B; Sync SHALL spin until complete or error and surface cooldown wait (existing PSRS retained).",
+      "category": "scraping",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "Mode B in progress",
+          "when": "rendered",
+          "then": "Checking state; timeout → Offline path per 5s/15s decision"
+        }
+      ]
+    },
+    {
+      "id": "SC-S02",
+      "text": "Failed fetch SHALL keep last-known permanent facts and show error+retry; it SHALL never block local Save/ledger when facts are optional (existing PSRS retained).",
+      "category": "scraping",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "source down",
+          "when": "user saves bond",
+          "then": "save succeeds; fetch error strip shown"
+        }
+      ]
+    },
+    {
+      "id": "SC-S03",
+      "text": "Pull-to-refresh SHALL NOT be used; Sync button is the only global refresh affordance (locked MVP).",
+      "category": "scraping",
+      "check_method": "ui_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "acceptance_criteria": [
+        {
+          "given": "any screen",
+          "when": "gestures",
+          "then": "no pull-to-refresh; top-bar Sync only"
+        }
+      ]
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-SC-01",
+      "text": "Sync on portfolio with 3 holdings updates bond_master for 3 ISINs; bonds count unchanged",
+      "binds": [
+        "SC-G02",
+        "SC-M01"
+      ]
+    },
+    {
+      "id": "TC-SC-02",
+      "text": "Search stored ISIN performs zero HTTP",
+      "binds": [
+        "SC-T05",
+        "SC-G04"
+      ]
+    },
+    {
+      "id": "TC-SC-03",
+      "text": "Search new ISIN scrapes then adds watch_state=watching",
+      "binds": [
+        "SC-G03",
+        "SC-M02"
+      ]
+    },
+    {
+      "id": "TC-SC-04",
+      "text": "Double Sync leaves one bond_master row and no TEMP residue",
+      "binds": [
+        "SC-T04",
+        "SC-M01"
+      ]
+    },
+    {
+      "id": "TC-SC-05",
+      "text": "Midnight job clears sessions; does not delete bonds or referenced masters",
+      "binds": [
+        "SC-T03",
+        "SC-M03"
+      ]
+    },
+    {
+      "id": "TC-SC-06",
+      "text": "429 produces Problem rateLimited and stops retry storm",
+      "binds": [
+        "SC-P02"
+      ]
+    },
+    {
+      "id": "TC-SC-07",
+      "text": "Settings Sync now disabled — zero network",
+      "binds": [
+        "SC-G06"
+      ]
+    }
+  ],
+  "test_bindings": [
+    {
+      "requirement_id": "SC-G02",
+      "test_case_id": "TC-SC-01"
+    },
+    {
+      "requirement_id": "SC-T05",
+      "test_case_id": "TC-SC-02"
+    },
+    {
+      "requirement_id": "SC-G03",
+      "test_case_id": "TC-SC-03"
+    },
+    {
+      "requirement_id": "SC-T04",
+      "test_case_id": "TC-SC-04"
+    },
+    {
+      "requirement_id": "SC-T03",
+      "test_case_id": "TC-SC-05"
+    },
+    {
+      "requirement_id": "SC-P02",
+      "test_case_id": "TC-SC-06"
+    },
+    {
+      "requirement_id": "SC-G06",
+      "test_case_id": "TC-SC-07"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-07",
+      "change": "v1.0.0 initial: 12 websites, G1/G2 two-group, Mode A/B shared pipeline, TEMP midnight reset, re-sync rules, permanent GROWTH-001"
+    }
+  ]
+}

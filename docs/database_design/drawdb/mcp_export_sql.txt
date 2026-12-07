@@ -109,7 +109,7 @@ ON "payment_ledger" ("paid", "month");
 
 CREATE UNIQUE INDEX IF NOT EXISTS "uq_payment_ledger_bond_month"
 ON "payment_ledger" ("bond_id", "month");
-/* Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK). */
+/* Scrape cache UPSERT by ISIN. Written by Mode A (refresh existing) and Mode B (new lookup). Orphan purge >180d AND not in bonds (GROWTH-001). Size ≤5000 rows. TEMP scrape data never stored here. */
 CREATE TABLE IF NOT EXISTS "bond_master" (
 	-- Q2: stored uppercase; normalize before insert (developer 2026-12-04)
 	"isin" TEXT NOT NULL CHECK(length(isin)=12 AND isin = upper(isin)),

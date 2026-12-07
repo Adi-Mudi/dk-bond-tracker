@@ -814,7 +814,7 @@
         }
       ],
       "indices": [],
-      "comment": "Linked to counterpart via isin (logical join R-02 / BR-S20; no SQL FK)."
+      "comment": "Scrape cache UPSERT by ISIN. Written by Mode A (refresh existing) and Mode B (new lookup). Orphan purge >180d AND not in bonds (GROWTH-001). Size ≤5000 rows. TEMP scrape data never stored here."
     },
     {
       "id": "financial_goals",
@@ -1340,7 +1340,7 @@
   "areas": [],
   "notes": [
     {
-      "id": 1,
+      "id": 0,
       "content": "DEC-Q1 money INTEGER >= 0. DEC-Q2 ISIN uppercase. CHECK details live in schema.sql SSOT.",
       "text": "DEC-Q1 money INTEGER >= 0; DEC-Q2 ISIN uppercase. CHECK details in schema.sql SSOT.",
       "x": -578.8085937500001,
@@ -1351,15 +1351,37 @@
       "color": "#fcf7ac"
     },
     {
+      "id": 1,
+      "x": -700,
+      "y": 330,
+      "title": "TEMP vs PERMANENT",
+      "content": "TEMP (no table): raw HTML/CSV/RSS + session 60s\n  - discarded after UPSERT success\n  - daily wipe 02:00–03:00\n  - search/fetch hit in TEMP or bond_master = NO scrape\nPERMANENT:\n  bond_master: facts, 180d orphan purge (GROWTH-001)\n  bonds: watching/holding user list\n  NOT 90d/30d — those are notifications/outbox",
+      "locked": false,
+      "color": "#e6f4ea",
+      "height": 190,
+      "width": 360
+    },
+    {
       "id": 2,
+      "x": -700,
+      "y": 550,
       "title": "Legend + version",
-      "content": "TITLE: dk_bond_tracker · physical · 93c11i · 2026-12-07 LOCKED | LEGEND: cardinality n/1 both ends · table colours = groups · BondMaster edge = logical join · schema 93 cols / 11 idx · DEC-Q1 money INTEGER · DEC-Q2 ISIN upper · version physical 93c11i · baseline tag db-schema-v1.0.0",
-      "text": "LEGEND: cardinality n/1 both ends · table colours = groups · BondMaster edge = logical join · schema 93 cols / 11 idx · DEC-Q1 money INTEGER · DEC-Q2 ISIN upper · version physical 93c11i",
-      "x": -601.5078125,
-      "y": 738.72265625,
-      "width": 640,
-      "height": 138,
-      "color": "#e8f4fd"
+      "content": "TITLE: dk_bond_tracker · physical · 93c11i · 2026-12-07 LOCKED | LEGEND: cardinality n/1 both ends · table colours = groups · BondMaster edge = logical join · schema 93 cols / 11 idx · Scrape TEMP memory 02:00 wipe · PERM bond_master+bonds · SC-PSRS 2026-12-07",
+      "locked": false,
+      "color": "#e8f4fd",
+      "height": 120,
+      "width": 360
+    },
+    {
+      "id": 3,
+      "x": -700,
+      "y": 100,
+      "title": "Scrape data model",
+      "content": "SCRAPE (SC-PSRS 2026-12-07)\n12 sites: 11 data + GitHub\nG1 Sync/Portfolio = Mode A batch existing\nG2 Fetch/Search = Mode B new → watchlist\nSHARED: adapters→HTTP→TEMP→validate→UPSERT\nTEMP memory; drop after success; wipe 02:00–03:00\nPERM: bond_master UPSERT + bonds user list\nRe-sync: new TEMP; perm updated in place\nHit TEMP or bond_master = NO scrape",
+      "locked": false,
+      "color": "#fff2cc",
+      "height": 210,
+      "width": 360
     }
   ],
   "enums": [],

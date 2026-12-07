@@ -1,15 +1,15 @@
 {
   "id": "backend-arch-v2",
   "kind": "backend_architecture_design",
-  "title": "Backend Architecture Design v2 (draw.io) \u2014 WCAG contrast + BKDES fixes",
-  "version": "2.0.0",
+  "title": "Backend Architecture Design v2 (draw.io) — WCAG contrast + BKDES fixes",
+  "version": "2.1.0",
   "date": "2026-12-07",
   "status": "draft-for-developer-review",
   "supersedes": "backend_arch_v1.drawio",
   "tool": "drawio (diagrams.net) / snap drawio desktop",
   "file": "docs/backend/design/backend_arch_v2.drawio",
   "contrast": {
-    "standard": "WCAG 2.2 AA \u2014 text >=4.5:1, non-text/lines >=3:1",
+    "standard": "WCAG 2.2 AA — text >=4.5:1, non-text/lines >=3:1",
     "method": "Forced white page canvas; light fills + #111111 text; dark headers + #ffffff text; black edges",
     "project_refs": [
       "NFR contrast AA signed",
@@ -60,7 +60,8 @@
     "IF-P1 HTTP loopback"
   ],
   "draft_inputs": [
-    "docs/contracts/layer_contract.json status=draft \u2014 LC-P3 developer sign pending"
+    "docs/contracts/layer_contract.json status=draft — LC-P3 developer sign pending",
+    "docs/requirements/scraping_websites_sequence_psrs_20261207.json (status=draft SC-* requirements)"
   ],
   "non_goals": [
     "GraphQL",
@@ -70,5 +71,13 @@
     "export API",
     "Waydroid"
   ],
-  "next": "Developer reviews v2 drawio \u2192 approve or changes \u2192 BD6 lock"
+  "next": "Developer review of scrape requirements + flow v2 + DrawDB scrape notes → then dual-auditor verify vs frontend/DB/backend",
+  "scrape_design": {
+    "requirements": "docs/requirements/scraping_websites_sequence_psrs_20261207.json",
+    "flow_chart": "docs/backend/design/scraping_flow_v2.html",
+    "sequence_anim": "docs/backend/design/scraping_sequence.html",
+    "db_notes": "drawdb mcp_export_live.json notes SCRAPE + TEMP/PERMANENT + bond_master comment",
+    "model": "G1 Mode A batch refresh existing · G2 Mode B single lookup → watchlist · shared pipeline · TEMP memory wipe 02:00–03:00 · PERM bond_master UPSERT + bonds",
+    "websites": "11 data + GitHub = 12"
+  }
 }
