@@ -2,15 +2,15 @@
   "database": "sqlite",
   "tables": [
     {
-      "id": "bond",
-      "name": "Bond",
+      "id": "bonds",
+      "name": "bonds",
       "x": 80,
       "y": 80,
       "color": "#2980b9",
       "fields": [
         {
-          "id": "bond_f0",
-          "name": "instrument",
+          "id": "bonds_f0",
+          "name": "isin",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -18,11 +18,11 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "Business identity: company + ISIN (FR-01)"
+          "comment": "ISIN identity (12-char uppercase) — business key (FR-01)"
         },
         {
           "id": "bond_f1",
-          "name": "role",
+          "name": "watch_state",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -30,22 +30,22 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "holding or watching (lifecycle, not a type)"
+          "comment": "watching = Watchlist · holding = Portfolio (lifecycle)"
         }
       ],
       "indices": [],
       "comment": "main | This stores one instrument the user holds or watches | owner: Holdings & Watchlist"
     },
     {
-      "id": "payment",
-      "name": "PaymentLedgerEntry",
+      "id": "payment_ledger",
+      "name": "payment_ledger",
       "x": 420,
       "y": 40,
       "color": "#27ae60",
       "fields": [
         {
-          "id": "payment_f0",
-          "name": "payout_occurrence",
+          "id": "payment_ledger_f0",
+          "name": "month",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -53,22 +53,22 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "One due-or-paid payout for a bond in a calendar month"
+          "comment": "Calendar month of payout occurrence (YYYY-MM)"
         }
       ],
       "indices": [],
       "comment": "main | This stores one scheduled or recorded payout for a bond | owner: Holdings & Payments"
     },
     {
-      "id": "master",
-      "name": "BondMaster",
+      "id": "bond_master",
+      "name": "bond_master",
       "x": 420,
       "y": 220,
       "color": "#16a085",
       "fields": [
         {
-          "id": "master_f0",
-          "name": "instrument_facts",
+          "id": "bond_master_f0",
+          "name": "isin",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -76,22 +76,22 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "Coupon, rating, issuer facts keyed by ISIN"
+          "comment": "ISIN key — facts matched to bonds via logical join (no SQL FK)"
         }
       ],
       "indices": [],
       "comment": "lookup | This stores trusted depository facts about an instrument | owner: Holdings & Payments"
     },
     {
-      "id": "goal",
-      "name": "Goal",
+      "id": "financial_goals",
+      "name": "financial_goals",
       "x": 80,
       "y": 280,
       "color": "#8e44ad",
       "fields": [
         {
-          "id": "goal_f0",
-          "name": "savings_target",
+          "id": "financial_goals_f0",
+          "name": "name",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -99,22 +99,22 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "Monthly target with start/end dates; Achieved or Archived only"
+          "comment": "Goal name; status active|achieved|archived"
         }
       ],
       "indices": [],
       "comment": "main | This stores one savings goal the user created | owner: Goals"
     },
     {
-      "id": "alert",
-      "name": "Alert",
+      "id": "notifications",
+      "name": "notifications",
       "x": 760,
       "y": 40,
       "color": "#c0392b",
       "fields": [
         {
-          "id": "alert_f0",
-          "name": "advisory",
+          "id": "notifications_f0",
+          "name": "severity",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -122,22 +122,22 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "Severity-graded notice dismissible or openable"
+          "comment": "Danger | Mismatch | Reminder"
         }
       ],
       "indices": [],
       "comment": "main | This stores one advisory notice shown to the user | owner: Alerts & Notifications"
     },
     {
-      "id": "prefs",
-      "name": "AppPrefs",
+      "id": "alert_prefs",
+      "name": "alert_prefs",
       "x": 760,
       "y": 220,
       "color": "#d35400",
       "fields": [
         {
-          "id": "prefs_f0",
-          "name": "preference_choice",
+          "id": "alert_prefs_f0",
+          "name": "key",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -145,22 +145,22 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "Named choices that gate behaviour"
+          "comment": "Preference key (app_watchlist_auto_delete_days, etc.)"
         }
       ],
       "indices": [],
       "comment": "lookup | This stores app and alert preference choices | owner: Settings"
     },
     {
-      "id": "outbox",
-      "name": "FeedbackOutbox",
+      "id": "feedback_outbox",
+      "name": "feedback_outbox",
       "x": 80,
       "y": 460,
       "color": "#7f8c8d",
       "fields": [
         {
-          "id": "outbox_f0",
-          "name": "feedback_item",
+          "id": "feedback_outbox_f0",
+          "name": "payload",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -168,22 +168,22 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "Offline feedback until sent; no business link required"
+          "comment": "Feedback payload until sent"
         }
       ],
       "indices": [],
       "comment": "main | This stores one feedback item waiting to be delivered | owner: Feedback | STANDALONE"
     },
     {
-      "id": "meta",
-      "name": "AppMeta",
+      "id": "app_meta",
+      "name": "app_meta",
       "x": 420,
       "y": 460,
       "color": "#2c3e50",
       "fields": [
         {
-          "id": "meta_f0",
-          "name": "runtime_stamp",
+          "id": "app_meta_f0",
+          "name": "key",
           "type": "concept",
           "primary": false,
           "unique": false,
@@ -191,7 +191,7 @@
           "increment": false,
           "default": "",
           "check": "",
-          "comment": "Last sync / update dismiss / watermark"
+          "comment": "Runtime watermark key (last_sync, update_dismiss)"
         }
       ],
       "indices": [],
@@ -201,51 +201,51 @@
   "relationships": [
     {
       "id": "R-01",
-      "name": "records",
-      "startTableId": "bond",
-      "startFieldId": "bond_f0",
-      "endTableId": "payment",
-      "endFieldId": "payment_f0",
-      "cardinality": "one_to_many",
+      "name": "fk_ledger_bond",
+      "startTableId": "payment_ledger",
+      "startFieldId": "payment_ledger_f0",
+      "endTableId": "bonds",
+      "endFieldId": "bonds_f0",
+      "cardinality": "many_to_one",
       "updateConstraint": "No action",
       "deleteConstraint": "No action",
-      "comment": "Bond records PaymentLedgerEntry (1 to 0..*; payout optional)"
+      "comment": "payment_ledger → bonds (each payment belongs to one bond) — matches physical FK"
     },
     {
       "id": "R-02",
-      "name": "matches",
-      "startTableId": "bond",
-      "startFieldId": "bond_f0",
-      "endTableId": "master",
-      "endFieldId": "master_f0",
+      "name": "rel_bonds_master_isin",
+      "startTableId": "bonds",
+      "startFieldId": "bonds_f0",
+      "endTableId": "bond_master",
+      "endFieldId": "bond_master_f0",
       "cardinality": "many_to_one",
       "updateConstraint": "No action",
       "deleteConstraint": "No action",
-      "comment": "Bond matches BondMaster via ISIN (0..* to 0..1)"
+      "comment": "bonds → bond_master via ISIN logical join (no SQL FK) — same as physical"
     },
     {
       "id": "R-03",
-      "name": "funds",
-      "startTableId": "goal",
-      "startFieldId": "goal_f0",
-      "endTableId": "bond",
-      "endFieldId": "bond_f0",
-      "cardinality": "one_to_many",
-      "updateConstraint": "No action",
-      "deleteConstraint": "No action",
-      "comment": "Goal funds Bond (1 to 0..*; FR-02 holding only)"
-    },
-    {
-      "id": "R-04",
-      "name": "observes",
-      "startTableId": "alert",
-      "startFieldId": "alert_f0",
-      "endTableId": "prefs",
-      "endFieldId": "prefs_f0",
+      "name": "fk_bonds_goal",
+      "startTableId": "bonds",
+      "startFieldId": "bonds_f0",
+      "endTableId": "financial_goals",
+      "endFieldId": "financial_goals_f0",
       "cardinality": "many_to_one",
       "updateConstraint": "No action",
       "deleteConstraint": "No action",
-      "comment": "Alert observes AppPrefs (0..* to 0..1)"
+      "comment": "bonds.goal_id → financial_goals (many bonds : one goal) — align direction with physical"
+    },
+    {
+      "id": "R-04",
+      "name": "n/a_app_prefs",
+      "startTableId": "notifications",
+      "startFieldId": "notifications_f0",
+      "endTableId": "alert_prefs",
+      "endFieldId": "alert_prefs_f0",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "comment": "Conceptual only: alerts read prefs (key-value) — NO SQL FK in schema (alert_prefs independent)"
     }
   ],
   "areas": [],
@@ -253,8 +253,8 @@
     {
       "id": 1,
       "title": "CDM title + legend",
-      "content": "CDM LEGEND: verbs = active business actions · n/1 both ends · no types/keys · subject areas Holdings/Goals/Alerts/Platform · v2.1.0",
-      "text": "CDM LEGEND: verbs = active business actions · n/1 both ends · no types/keys · subject areas Holdings/Goals/Alerts/Platform · v2.1.0",
+      "content": "CDM LEGEND: entity names = schema.sql table names (bonds, bond_master, …) · relationship names match physical FKs · verbs in comments · n/1 both ends · no SQL types/keys · v2.2.0 names-synced 2026-12-07",
+      "text": "CDM LEGEND: entity names = schema.sql table names (bonds, bond_master, …) · relationship names match physical FKs · verbs in comments · n/1 both ends · no SQL types/keys · v2.2.0 names-synced 2026-12-07",
       "x": 40,
       "y": 620,
       "width": 560,
@@ -268,5 +268,5 @@
   "comment_subject_areas": "Subject areas defined in conceptual_erd.json subject_areas[] (SA-HOLDINGS/GOALS/ALERTS/PLATFORM); DrawDB areas optional v1",
   "views": [],
   "customTypes": [],
-  "title": "dk_bond_tracker · conceptual"
+  "title": "dk_bond_tracker · conceptual · names aligned to schema.sql"
 }

@@ -43,6 +43,9 @@ TITLE: `dk_bond_tracker · physical · 93c11i` · scrape notes: TEMP RAM 02:00 w
 **Why localhost may show 2 rels instead of 3:** GUI must reconnect after MCP re-import — Ctrl+Shift+R, or canvas empty → Import `mcp_export_live.json`.
 
 **Naming (frontend language):**
-- `bonds` = **your list** (Watchlist + Portfolio) — not “external bonds”
-- `bond_master` = **scraped reference facts** per ISIN — not your holdings
+- `bonds` = **your list** (Watchlist `watching` + Portfolio `holding`) — canvas and schema both use `bonds`
+- `bond_master` = **web scraping facts** per ISIN — canvas and schema both use `bond_master`
 - Physical SQL names stay as in `schema.sql` (SSOT); comments/notes carry UI titles.
+
+## Names synchronized (2026-12-07)
+Conceptual + physical canvas + schema.sql all use the same 8 table names: bonds, payment_ledger, bond_master, financial_goals, notifications, alert_prefs, feedback_outbox, app_meta. Frontend meaning lives in table comments (watching/holding, web scraping).
