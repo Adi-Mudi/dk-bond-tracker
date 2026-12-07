@@ -1,45 +1,74 @@
 {
-  "id": "backend-arch-v1",
+  "id": "backend-arch-v2",
   "kind": "backend_architecture_design",
-  "title": "Backend Architecture Design v1 (draw.io)",
-  "version": "1.0.0",
+  "title": "Backend Architecture Design v2 (draw.io) \u2014 WCAG contrast + BKDES fixes",
+  "version": "2.0.0",
   "date": "2026-12-07",
   "status": "draft-for-developer-review",
-  "tool": "drawio (diagrams.net) via drawio MCP / .drawio XML",
-  "file": "docs/backend/design/backend_arch_v1.drawio",
+  "supersedes": "backend_arch_v1.drawio",
+  "tool": "drawio (diagrams.net) / snap drawio desktop",
+  "file": "docs/backend/design/backend_arch_v2.drawio",
+  "contrast": {
+    "standard": "WCAG 2.2 AA \u2014 text >=4.5:1, non-text/lines >=3:1",
+    "method": "Forced white page canvas; light fills + #111111 text; dark headers + #ffffff text; black edges",
+    "project_refs": [
+      "NFR contrast AA signed",
+      "drawdb README 3:1/4.5:1"
+    ]
+  },
   "pages": [
     {
       "id": "1",
       "name": "Architecture",
-      "content": "CSR component map: Flutter \u2192 loopback \u2192 nonce \u2192 Flask \u2192 Controller \u2192 Service \u2192 Repo \u2192 SQLite; OpenAPI/Problem/Security notes"
+      "content": "CSR + workers/outbound + lifecycle notes + security/OpenAPI/Problem notes; white canvas"
     },
     {
       "id": "2",
-      "name": "Request Sequence",
-      "content": "GET /dashboard happy path + Problem error path"
+      "name": "Sequence",
+      "content": "Read GET / (fixed route), write path, error alt; SQLite lifeline connected"
     },
     {
       "id": "3",
       "name": "Service Map",
-      "content": "12 OpenAPI tags \u2192 services \u2192 tables \u2192 slice order S1\u2013S8 + test design"
+      "content": "First-tag exclusive op counts sum to 43; shared ops annotated"
     }
   ],
+  "bkdes_fixes": {
+    "F-BKD-01": "GET / not GET /dashboard (page 2)",
+    "F-BKD-02": "Ops counting rule: exclusive first-tag = 43; shared annotated",
+    "F-BKD-03": "Sequence: SQLite connected + write path + error alt",
+    "F-BKD-04": "Workers + outbound HTTP boxes on architecture page",
+    "F-BKD-05": "layer_contract listed as DRAFT (LC-P3 pending) not locked; services named in map",
+    "F-BKD-06": "Observability/lifecycle note: correlationId, scrubbed logs, /health, WAL",
+    "F-BKD-07": "UoW/WAL/boot note on sequence + architecture",
+    "F-BKD-08..10": "Nonce per app-run, OAuth security[], 405, validators, BD stages below"
+  },
+  "bd_stages": [
+    "BD1 Scope",
+    "BD2 Architecture",
+    "BD3 Sequence",
+    "BD4 Service map",
+    "BD5 Test/error",
+    "BD6 Design lock (Developer)"
+  ],
   "locked_inputs": [
-    "docs/contracts/openapi.yaml v0.2.6 (43 ops)",
-    "docs/contracts/layer_contract.json (CSR + exception map)",
-    "docs/contracts/internal_api_selection.json",
+    "docs/contracts/openapi.yaml v0.2.6",
+    "docs/contracts/internal_api_selection.json (frozen)",
     "docs/database_design/schema.sql + db-schema-v1.0.0",
     "docs/dk_bond_tracker_security_plan_v1.json v1.1.0",
     "docs/dk_bond_tracker_test_plan_v1.json 1.0.5",
     "IF-P1 HTTP loopback"
   ],
+  "draft_inputs": [
+    "docs/contracts/layer_contract.json status=draft \u2014 LC-P3 developer sign pending"
+  ],
   "non_goals": [
     "GraphQL",
     "microservices",
     "ORM",
-    "cloud deploy",
+    "cloud",
     "export API",
     "Waydroid"
   ],
-  "next": "Developer reviews drawio file \u2192 approve or request changes \u2192 BD6 design lock"
+  "next": "Developer reviews v2 drawio \u2192 approve or changes \u2192 BD6 lock"
 }
