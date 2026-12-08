@@ -2,7 +2,7 @@
 # Feature-isolation + layer-direction boundary check (Essential 0.5 / 0.6 / 0.12 / 0.17).
 # Enforced in CI (.github/workflows/flutter.yml). Usage: bash scripts/check_flutter_imports.sh
 set -euo pipefail
-cd "$(dirname "$0")/../frontend/app"
+cd "$(dirname "$0")/../.."
 python3 - << 'PY'
 import re, sys, pathlib
 
