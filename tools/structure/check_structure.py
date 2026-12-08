@@ -153,6 +153,8 @@ class Checker:
             p = e["rpath"].rstrip("/") if e["kind"] == "folder" else e["rpath"]
             if not p.startswith(base + "/") or p == base:
                 continue
+            if child.split("/")[-1] == ".gitkeep":
+                return True
             if e["rx"] is None:
                 if child == p or child.startswith(p + "/"):
                     return True
