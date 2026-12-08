@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+msg_file="$1"
+
+if grep -Eiq 'codebuff|freebuff' "$msg_file"; then
+  echo "commit-msg: BLOCKED - the commit message contains Codebuff/Freebuff text." >&2
+  grep -Ein 'codebuff|freebuff' "$msg_file" >&2
+  echo "Remove those lines (footers, trailers, 'Generated with' lines) and commit again." >&2
+  exit 1
+fi

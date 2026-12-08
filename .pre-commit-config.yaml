@@ -1,0 +1,16 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - trailing-whitespace
+      - end-of-file-fixer
+      - check-yaml
+      - check-json
+      - detect-private-key
+  - repo: local
+    hooks:
+      - id: structure-check
+        name: structure-check
+        entry: python3 tools/structure/check_structure.py --stages overview,requirements
+        language: system
+        pass_filenames: false

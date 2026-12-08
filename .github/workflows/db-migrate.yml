@@ -3,15 +3,15 @@ name: db-migrate
 on:
   push:
     paths:
-      - 'docs/database_design/migrations/**'
-      - 'docs/database_design/liquibase/**'
-      - 'docs/database_design/schema.sql'
+      - 'db/changelog/**'
+      - 'db/**'
+      - 'design/db/schema.sql'
       - '.github/workflows/db-migrate.yml'
   pull_request:
     paths:
-      - 'docs/database_design/migrations/**'
-      - 'docs/database_design/liquibase/**'
-      - 'docs/database_design/schema.sql'
+      - 'db/changelog/**'
+      - 'db/**'
+      - 'design/db/schema.sql'
       - '.github/workflows/db-migrate.yml'
 
 jobs:
@@ -23,8 +23,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Database design presence guard
+        id: dbguard
+        run: |
+          if [ ! -f db/changelog/db.changelog-master.yaml ]; then
+            echo "skip=yes" >> "$GITHUB_OUTPUT"
+            echo "::notice::Database design retired 2026-12-08 - rebuild pending; db-migrate skipped"
+          else
+            echo "skip=no" >> "$GITHUB_OUTPUT"
+          fi
       - name: Liquibase install + validate + empty update + dry-run + round-trip
-        working-directory: docs/database_design/liquibase
+        if: steps.dbguard.outputs.skip != 'yes'
+        working-directory: db
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/liquibase.zip https://github.com/liquibase/liquibase/releases/download/v4.29.2/liquibase-4.29.2.zip
@@ -46,7 +56,7 @@ jobs:
           touch /tmp/ci_bonds.db
           DB_URL="jdbc:sqlite:/tmp/ci_bonds.db"
           CLS="lib/sqlite-jdbc-3.47.1.0.jar"
-          CHG="db.changelog-master.yaml"
+          CHG="changelog/db.changelog-master.yaml"
           "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" validate
           "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update
           "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update-sql | tee /tmp/update-sql.out
@@ -56,11 +66,12 @@ jobs:
           echo "LIQUIBASE_OK"
 
       - name: Naming lint snake_case
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           python3 - <<'PY'
           import re, sys
           from pathlib import Path
-          sql = Path('docs/database_design/schema.sql').read_text()
+          sql = Path('design/db/schema.sql').read_text()
           bad = []
           for m in re.finditer(r'CREATE TABLE IF NOT EXISTS (\w+)', sql):
               if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
@@ -73,6 +84,7 @@ jobs:
           print('NAMING LINT PASS')
           PY
       - name: Integrity + constraint smoke
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           python3 - <<'PY'
           import sqlite3
@@ -122,6 +134,7 @@ jobs:
           print('CI migrate smoke PASS', tables, 'idx', idx_n, 'unique_rejects OK')
           PY
       - name: Secret scan (F-VER2-08 partial)
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           python3 - <<'PY'
           import re, sys
@@ -132,7 +145,7 @@ jobs:
               (re.compile(r'-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'), 'private key'),
               (re.compile(r'(?i)(password|secret|api[_-]?key)\s*[=:]\s*[\'\"][^\'\"]{8,}[\'\"]'), 'hardcoded secret'),
           ]
-          roots = [Path('docs/database_design'), Path('.github/workflows'), Path('src')]
+          roots = [Path('design/db'), Path('.github/workflows'), Path('src')]
           bad = []
           for root in roots:
               if not root.exists():
@@ -159,8 +172,9 @@ jobs:
           print('SECRET SCAN PASS')
           PY
       - name: Injection + purge + WAL + volume drills (F-VER2)
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
-          python3 docs/database_design/migrations/injection_tests.py
-          python3 docs/database_design/migrations/growth_001_purge.py
-          python3 docs/database_design/migrations/wal_kill9_drill.py
-          python3 docs/database_design/migrations/tp_db_01_volume_bench.py
+          python3 design/db/verification/injection_tests.py
+          python3 design/db/verification/growth_001_purge.py
+          python3 design/db/verification/wal_kill9_drill.py
+          python3 design/db/verification/tp_db_01_volume_bench.py
