@@ -25,6 +25,71 @@
   "isin": {
    "$ref": "../shared-conventions.json#/$defs/Isin"
   },
+  "series": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60,
+   "description": "Instrument series line (PF-H2 card: ISIN • series)."
+  },
+  "exchange": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 20,
+   "description": "Listing exchange for instrument facts (e.g. NSE | BSE)."
+  },
+  "payoutBlock": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "date"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "enum": [
+        "next",
+        "missed",
+        "last"
+       ],
+       "description": "Payout-block label derived from status (PF-H3): next = On-going/Maturing, missed = Delayed, last = Settled."
+      },
+      "date": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Payout-block date (PF-H5, DD Mon YYYY)."
+      },
+      "amount": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/Money"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Payout amount where known."
+      }
+     },
+     "description": "Holding-card payout block (PF-H2/H3): label + status pill + date."
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
   "company": {
    "type": "string",
    "maxLength": 120,

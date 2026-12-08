@@ -2,12 +2,19 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/dashboard-summary.json",
  "title": "DashboardSummary",
- "description": "Dashboard payload: counts, alerts badge, top holding header (FEAT-143), recent alerts. Grid windows payload kept open (x-skeleton) until per-page fill finalises stats fields.",
+ "description": "Dashboard root + Returns History + Cashflow payload per the locked 4-window board: KPI pair + status chips + On-going bar + holding cards (DB-O1..O7), monthly Ledger rows WITHOUT company names (DB-R1..R6), Cashflow Rhythm + month summary + per-payout rows where companies ARE shown by design (DB-C1..C5, Q7/Q9 ruling).",
  "type": "object",
+ "additionalProperties": false,
  "required": [
   "alertsBadge",
   "watchCount",
-  "holdingCount"
+  "holdingCount",
+  "kpis",
+  "statusCounts",
+  "ongoingSummary",
+  "holdings",
+  "returnsLedger",
+  "cashflow"
  ],
  "properties": {
   "alertsBadge": {
@@ -24,6 +31,339 @@
    "type": "integer",
    "minimum": 0,
    "description": "Number of held bonds."
+  },
+  "kpis": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "outstanding",
+    "nextPayoutDate",
+    "nextPayoutAmount"
+   ],
+   "properties": {
+    "outstanding": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Outstanding principal across holdings (DB-O1 KPI 1)."
+    },
+    "nextPayoutDate": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/DateUtc"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Next scheduled payout date (DB-O1 KPI 2 date part)."
+    },
+    "nextPayoutAmount": {
+     "oneOf": [
+      {
+       "$ref": "../shared-conventions.json#/$defs/Money"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Next scheduled payout amount (DB-O1 KPI 2 amount part)."
+    }
+   },
+   "description": "Constant KPI pair — Outstanding + Next Payout (DB-O1)."
+  },
+  "statusCounts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "all",
+    "danger",
+    "maturing",
+    "matured"
+   ],
+   "properties": {
+    "all": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "All holdings count (DB-O2 chip)."
+    },
+    "danger": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Danger count (DB-O2 chip)."
+    },
+    "maturing": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Maturing count (DB-O2 chip)."
+    },
+    "matured": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Matured count (DB-O2 chip)."
+    }
+   },
+   "description": "Status filter chips with live counts (DB-O2)."
+  },
+  "ongoingSummary": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "count",
+    "upcoming",
+    "interestReceived"
+   ],
+   "properties": {
+    "count": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "On-going positions count (DB-O3)."
+    },
+    "upcoming": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Upcoming payout amount (DB-O3)."
+    },
+    "interestReceived": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Interest received to date (DB-O3)."
+    }
+   },
+   "description": "On-going summary bar: count + Upcoming amount + Interest received to date (DB-O3)."
+  },
+  "holdings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "bondId",
+     "name",
+     "status",
+     "isin",
+     "invested"
+    ],
+    "properties": {
+     "bondId": {
+      "type": "string",
+      "description": "Bond id for DB-O7 navigation to Holding Detail."
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Holding card name (DB-O4)."
+     },
+     "status": {
+      "$ref": "../shared-conventions.json#/$defs/BondStatus",
+      "description": "4-tier status pill (DB-O5); server orders by priority Danger > Maturing > On-going > Matured (DB-O6)."
+     },
+     "isin": {
+      "$ref": "../shared-conventions.json#/$defs/Isin"
+     },
+     "instrument": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 60,
+      "description": "Instrument line (ISIN • instrument • rating, DB-O4/DB-D2)."
+     },
+     "invested": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Invested amount row part 1 (DB-O4)."
+     },
+     "receivedTotal": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Received amount row part 2 (DB-O4)."
+     },
+     "lastPayoutDate": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/DateUtc"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Date shown beside Received when present (DB-O4)."
+     }
+    }
+   },
+   "description": "Overview holding cards, ordered by status priority (DB-O4..O7)."
+  },
+  "returnsLedger": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kpi",
+    "months"
+   ],
+   "properties": {
+    "kpi": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "totalReceived",
+      "tdsDeducted"
+     ],
+     "properties": {
+      "totalReceived": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "Ledger KPI 1 (DB-R2)."
+      },
+      "tdsDeducted": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "Ledger KPI 2 (DB-R2)."
+      }
+     },
+     "description": "Ledger KPI pair — Total Received + TDS Deducted (DB-R2)."
+    },
+    "months": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "month",
+       "interestReceived",
+       "tds",
+       "chip"
+      ],
+      "properties": {
+       "month": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}$",
+        "description": "Consolidated month key YYYY-MM — NO company names (DB-R4, Q6/Q9)."
+       },
+       "interestReceived": {
+        "$ref": "../shared-conventions.json#/$defs/Money",
+        "description": "Interest received for the month (DB-R4)."
+       },
+       "tds": {
+        "$ref": "../shared-conventions.json#/$defs/Money",
+        "description": "TDS for the month (DB-R4)."
+       },
+       "chip": {
+        "type": "string",
+        "enum": [
+         "due",
+         "paid"
+        ],
+        "description": "Due | Paid status chip (DB-R5)."
+       }
+      }
+     },
+     "description": "Monthly consolidated ledger rows, newest month first (DB-R4/R6)."
+    }
+   },
+   "description": "Returns History Ledger window (windows 02): KPI pair + monthly consolidated rows (DB-R1..R6)."
+  },
+  "cashflow": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rhythm",
+    "months",
+    "payouts"
+   ],
+   "properties": {
+    "rhythm": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "monthlyRunRate",
+      "taxTds"
+     ],
+     "properties": {
+      "monthlyRunRate": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "Cashflow Rhythm metric 1 (DB-C1)."
+      },
+      "taxTds": {
+       "$ref": "../shared-conventions.json#/$defs/Money",
+       "description": "Cashflow Rhythm Tax TDS metric (DB-C1)."
+      }
+     },
+     "description": "Cashflow Rhythm card metrics (DB-C1)."
+    },
+    "months": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+     },
+     "description": "Month chip keys available for selection, current month first (DB-C2)."
+    },
+    "monthSummary": {
+     "oneOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "month",
+        "payoutCount",
+        "inflowTotal",
+        "tdsTotal"
+       ],
+       "properties": {
+        "month": {
+         "type": "string",
+         "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "payoutCount": {
+         "type": "integer",
+         "minimum": 0,
+         "description": "Payout count for the selected month (DB-C3)."
+        },
+        "inflowTotal": {
+         "$ref": "../shared-conventions.json#/$defs/Money",
+         "description": "Inflow total for the selected month (DB-C3)."
+        },
+        "tdsTotal": {
+         "$ref": "../shared-conventions.json#/$defs/Money",
+         "description": "TDS total for the selected month (DB-C3)."
+        }
+       },
+       "description": "Summary row for the selected month (DB-C3)."
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Null when no month selected/has data."
+    },
+    "payouts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "date",
+       "company",
+       "status",
+       "amount"
+      ],
+      "properties": {
+       "date": {
+        "$ref": "../shared-conventions.json#/$defs/DateUtc",
+        "description": "Date chip (DB-C4)."
+       },
+       "company": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "Company name — BY DESIGN in the Cashflow per-payout view (DB-C4, Q7/Q9)."
+       },
+       "status": {
+        "$ref": "../shared-conventions.json#/$defs/BondStatus",
+        "description": "Status of the payout row (DB-C4)."
+       },
+       "amount": {
+        "$ref": "../shared-conventions.json#/$defs/Money",
+        "description": "Payout amount (DB-C4)."
+       }
+      }
+     },
+     "description": "Per-payout rows for the selected month — companies shown by design (DB-C4)."
+    }
+   },
+   "description": "Cashflow window (window 03): rhythm + month chips + summary + per-payout rows (DB-C1..C4). View Complete Schedule (DB-C5) is the documented FEAT-141 deferral."
   },
   "topHolding": {
    "oneOf": [
@@ -43,12 +383,6 @@
     "$ref": "./alert.json"
    },
    "description": "Up to 3 most recent alerts."
-  },
-  "grid": {
-   "type": "object",
-   "additionalProperties": true,
-   "x-skeleton": true,
-   "description": "Dashboard grid windows (legacy /grid) — shape finalised at dashboard per-page fill."
   }
  }
 }

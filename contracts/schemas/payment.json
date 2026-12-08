@@ -39,20 +39,45 @@
    "description": "Whether TDS was deducted on this entry."
   },
   "paymentType": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/PayoutType"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "PF-E4 six options (Interest after TDS | Gross interest | Interest + Principal | Principal only | Maturity redemption | Early exit); null = not yet classified."
+  },
+  "cycleNumber": {
    "type": [
-    "string",
+    "integer",
     "null"
    ],
-   "enum": [
-    "interest_after_tds",
-    "gross_interest",
-    "interest_plus_principal",
-    "principal_only",
-    "maturity_redemption",
-    "early_exit",
-    null
+   "minimum": 1,
+   "description": "Payout cycle number for the Payment Edit sheet context: Cycle #N (PF-E1)."
+  },
+  "scheduledGross": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
    ],
-   "description": "PF-E4 six options; null = not yet classified."
+   "description": "Scheduled gross for the cycle context (PF-E1)."
+  },
+  "expectedNet": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Expected net for the cycle context (PF-E1)."
   },
   "interest": {
    "oneOf": [
@@ -90,29 +115,24 @@
   "creditDate": {
    "oneOf": [
     {
-     "type": "string",
-     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
     },
     {
      "type": "null"
     }
    ],
-   "description": "PF-E6 actual/scheduled credit date."
+   "description": "PF-E6 actual/scheduled credit date with status chip (Scheduled)."
   },
   "remarksChip": {
-   "type": [
-    "string",
-    "null"
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/RemarksChip"
+    },
+    {
+     "type": "null"
+    }
    ],
-   "enum": [
-    "on_time",
-    "late_bank_holiday",
-    "late_other",
-    "tds_adjusted",
-    "other",
-    null
-   ],
-   "description": "PF-E7 remarks chip."
+   "description": "PF-E7 remarks chip — REQUIRED on a saved payment (On time | Late — bank holiday | Late — other | TDS adjusted | Other)."
   },
   "note": {
    "type": [
@@ -122,13 +142,46 @@
    "maxLength": 200,
    "description": "PF-E7 optional free text."
   },
+  "exitDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Early-exit date (PF-E9)."
+  },
+  "liquidationProceeds": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Proceeds received on early exit (PF-E9)."
+  },
+  "exitReasonChip": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/ExitReasonChip"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "PF-E9 exit reason chip (Secondary Market Sale | Issuer Call Option | Put Exercised | Other)."
+  },
   "exitRemark": {
    "type": [
     "string",
     "null"
    ],
    "maxLength": 200,
-   "description": "PF-E9 required when paymentType=early_exit."
+   "description": "PF-E9 free-text exit remarks — required when paymentType=early_exit; mutually exclusive with a regular payment save."
   },
   "updatedAt": {
    "type": [

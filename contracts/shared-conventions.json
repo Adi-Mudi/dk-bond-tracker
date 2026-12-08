@@ -10,8 +10,8 @@
     "money": "integer minor units + ISO 4217 currency — never floating point",
     "ids": "opaque prefixed strings; never database row internals",
     "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9)",
-    "error_shape": "one problem shape for the whole API (RFC 9457 style) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source)",
-    "pagination": "cursor + limit query params on list endpoints; default limit 100; alert feed max 200; response envelope {items, nextCursor}; cursor null = end",
+    "error_shape": "one problem shape for the whole API (RFC 9457 style: type/title/status/detail/instance) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source); problem responses use media type application/problem+json; correlationId is optional on Problem bodies only (style 1.6 — success paths carry no correlation header by decision, accepted audit note)",
+    "pagination": "cursor + limit query params on list endpoints; default limit 100 (search included); alert feed max 200; response envelope {items, nextCursor} with items an ARRAY; cursor null = end",
     "idempotency_key": "Idempotency-Key header (UUID v4) REQUIRED on every POST/PATCH write — prevents duplicate submits (FEAT-118 class); same key + same body = idempotent replay."
   },
   "$defs": {
@@ -122,7 +122,7 @@
         "Mismatch",
         "Reminder"
       ],
-      "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2)."
+      "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2). Filter chip label for Reminder is PAYOUTS (AL-F1); rating DOWNGRADES carry Danger-level severity (AL-L3)."
     },
     "RatingAgency": {
       "type": "string",
@@ -156,6 +156,22 @@
         "status"
       ],
       "properties": {
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120,
+          "description": "RFC 9457 problem type URI for this error class (e.g. https://dk-bond-tracker.local/problems/validation-error)."
+        },
+        "instance": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "RFC 9457 instance pointer for the failing request (safe path only — no internals, SEC-09)."
+        },
         "code": {
           "$ref": "#/$defs/ErrorCode"
         },
@@ -189,7 +205,8 @@
               },
               "message": {
                 "type": "string",
-                "description": "Feedback message text (max 2000)."
+                "maxLength": 2000,
+                "description": "Safe field-level validation message (max 2000 chars, no internals)."
               }
             }
           },
@@ -258,9 +275,51 @@
         "ncd",
         "sdi",
         "government",
-        "fd"
+        "fd",
+        "nbfc"
       ],
-      "description": "DM issuer_type (db CHECK)."
+      "description": "DM issuer_type + nbfc (locked Bond Detail instrument facts show NBFC entries)."
+    },
+    "SyncState": {
+      "type": "string",
+      "enum": [
+        "synced",
+        "syncing",
+        "success",
+        "failure"
+      ],
+      "description": "Locked app-frame sync legend (4 states): Synced (accent + relative time) | Syncing (rotating) | Success (just now) | FAILURE (red, stays red until next successful fetch — AF-A5)."
+    },
+    "GoalHealth": {
+      "type": "string",
+      "enum": [
+        "behind",
+        "onTrack",
+        "safe",
+        "achieved"
+      ],
+      "description": "GL-09 four-tier goal status pill (colour + text): Behind | On track | Safe | Achieved."
+    },
+    "RemarksChip": {
+      "type": "string",
+      "enum": [
+        "onTime",
+        "lateBankHoliday",
+        "lateOther",
+        "tdsAdjusted",
+        "other"
+      ],
+      "description": "PF-E7 required remarks chips: On time | Late — bank holiday | Late — other | TDS adjusted | Other."
+    },
+    "ExitReasonChip": {
+      "type": "string",
+      "enum": [
+        "secondaryMarketSale",
+        "issuerCallOption",
+        "putExercised",
+        "other"
+      ],
+      "description": "PF-E9 early-exit reason chips: Secondary Market Sale | Issuer Call Option | Put Exercised | Other."
     },
     "Cursor": {
       "type": [

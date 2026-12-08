@@ -1,0 +1,129 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/goal-detail.json",
+ "title": "GoalDetail",
+ "description": "Goal detail payload (GL-06, GL-18..GL-22): Saved so far + rail, month-wise derivation rows (Month, Target, Invested, Returns, Running Total — all derived, never typed), ONE static accent totals row, linked-bond interest rows, missed-months signal.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "goal",
+  "months",
+  "totals",
+  "linkedBonds"
+ ],
+ "properties": {
+  "goal": {
+   "$ref": "./goal.json",
+   "description": "Goal base (Saved so far + rail come from savedAmount; no target/% on reading surfaces, GL-18/GL-26)."
+  },
+  "months": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "month",
+     "target",
+     "invested",
+     "returns",
+     "runningTotal"
+    ],
+    "properties": {
+     "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$",
+      "description": "Derivation row month (GL-19)."
+     },
+     "target": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Monthly target = monthlyAmount (GL-19)."
+     },
+     "invested": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Derived from portfolio purchase dates — never typed (GL-20)."
+     },
+     "returns": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Derived from bond interest — never typed; shown even with zero investment (GL-21)."
+     },
+     "runningTotal": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Dim running total (GL-19)."
+     }
+    }
+   },
+   "description": "Month-wise derivation rows (GL-19..GL-21)."
+  },
+  "totals": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "months",
+    "completed",
+    "target",
+    "invested",
+    "returns"
+   ],
+   "properties": {
+    "months": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Totals row months (GL-30)."
+    },
+    "completed": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "Totals row completed (GL-30)."
+    },
+    "target": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Totals row target (GL-30)."
+    },
+    "invested": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Totals row invested (GL-30)."
+    },
+    "returns": {
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "description": "Totals row returns (GL-30)."
+    }
+   },
+   "description": "ONE static accent totals row (GL-30)."
+  },
+  "linkedBonds": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "bondId",
+     "name",
+     "totalInterestReceived"
+    ],
+    "properties": {
+     "bondId": {
+      "type": "string",
+      "description": "Opens the bond detail on tap (GL-22)."
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "totalInterestReceived": {
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "description": "Total interest received, not monthly (GL-22)."
+     }
+    }
+   },
+   "description": "Linked-bond rows with total interest (GL-22); empty array = empty-linked variant (GL-32)."
+  },
+  "missedMonthsCount": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Missed-months signal banner source; null = no banner (GL-28/GL-08)."
+  }
+ }
+}

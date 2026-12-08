@@ -7,6 +7,7 @@
  "additionalProperties": false,
  "required": [
   "hideAmounts",
+  "startupHideAmounts",
   "biometricLock",
   "lockTimeout",
   "alertPayout",
@@ -15,12 +16,103 @@
   "emailAlert",
   "autoFetch",
   "autoFetchComingSoon",
-  "driveConnected"
+  "driveConnected",
+  "watchlistAutoDeleteDays"
  ],
  "properties": {
   "hideAmounts": {
    "type": "boolean",
    "description": "Mask money amounts on screen (privacy toggle)."
+  },
+  "startupHideAmounts": {
+   "type": "boolean",
+   "description": "Hide amounts on app STARTUP — separate from the runtime toggle (ST-P1: 'Hide amounts on startup' switch with helper copy; developer ruling: hide amounts lives in TWO places — top bar AND settings, ST-A1)."
+  },
+  "emailAddress": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 254,
+   "description": "Configured sending/recipient email address shown on the Email alert row; null until configured (ST-N1)."
+  },
+  "autoFetchLastSyncedAt": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Shows 'Never synced' while COMING SOON until a fetch happens (locked Settings Data & Backup row)."
+  },
+  "lastBackupAt": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Last successful Google Drive backup time for the Data & Backup row (ST-D1)."
+  },
+  "snapshotStatus": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "fresh",
+    "stale",
+    "none",
+    null
+   ],
+   "description": "Ledger Snapshot Status row (ST-D3): fresh | stale | none."
+  },
+  "notificationRetentionDays": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 1,
+   "maximum": 365,
+   "description": "Notification History retention window in days (ST-N3)."
+  },
+  "systemInformation": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "appVersion",
+      "platform"
+     ],
+     "properties": {
+      "appVersion": {
+       "type": "string",
+       "maxLength": 40
+      },
+      "platform": {
+       "type": "string",
+       "maxLength": 40,
+       "description": "OS/platform line for the read-only System & Environment rows (ST-P4)."
+      },
+      "locale": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 20
+      }
+     },
+     "description": "Read-only System & Environment spec rows (ST-P4; offline-by-design badge is UI copy)."
+    },
+    {
+     "type": "null"
+    }
+   ]
   },
   "biometricLock": {
    "type": "boolean",

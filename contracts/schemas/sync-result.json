@@ -2,21 +2,33 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/sync-result.json",
  "title": "SyncResult",
- "description": "Result of any manual sync/refresh (FEAT-047/087/123/219/220). On failure success=false with problem; UI stays red until next success (AF-A5).",
+ "description": "Sync/refresh state machine for the top-bar cluster (FEAT-047/087/123/219/220). state covers the locked 4-state legend; on failure state=failure and the UI stays red until the next successful fetch (AF-A5). lastFetched is nullable: null = never successfully fetched (first-ever run / failed first sync).",
  "type": "object",
  "additionalProperties": false,
  "required": [
+  "state",
   "success",
   "lastFetched"
  ],
  "properties": {
+  "state": {
+   "$ref": "../shared-conventions.json#/$defs/SyncState",
+   "description": "Synced | Syncing | Success | Failure — the locked app-frame legend (FEAT-219/220)."
+  },
   "success": {
    "type": "boolean",
    "description": "Whether the sync/refresh succeeded."
   },
   "lastFetched": {
-   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
-   "description": "Last successful fetch time shown as relative age in the top bar (FEAT-219)."
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Last SUCCESSFUL fetch time shown as relative age in the top bar (FEAT-219). null = never fetched successfully."
   },
   "stale": {
    "type": "boolean",
@@ -31,7 +43,7 @@
      "type": "null"
     }
    ],
-   "description": "OAuth error code returned by the provider."
+   "description": "Problem describing the failure when state=failure (e.g. OAuth failure from the provider)."
   }
  }
 }

@@ -1,77 +1,160 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/search-result.json",
- "title": "SearchResult",
- "description": "Multi-entity search over local index (portfolio, watchlist, goals) + exact-ISIN detection for direct fetch (SE-N1/N3, FEAT-198/200/202).",
+ "title": "SearchHit",
+ "description": "One search hit row for the /search page envelope (SE-R2..R5): grouped display fields per entity type. Envelope (query/counts/scope) lives in the openapi operation, not here — one page per response.",
  "type": "object",
  "additionalProperties": false,
  "required": [
-  "query",
-  "exactIsinDetected",
-  "results"
+  "entityType",
+  "id",
+  "title"
  ],
  "properties": {
-  "query": {
+  "entityType": {
    "type": "string",
+   "enum": [
+    "bond",
+    "goal",
+    "bondMaster"
+   ],
+   "description": "Which entity matched: bond (holding or watchlist candidate — split by watchState) | goal | bondMaster."
+  },
+  "id": {
+   "type": "string",
+   "description": "Stable opaque identifier (never a raw database rowid)."
+  },
+  "title": {
+   "type": "string",
+   "maxLength": 120,
+   "description": "Primary display line (SE-R3/R4/R5 card name)."
+  },
+  "subtitle": {
+   "type": [
+    "string",
+    "null"
+   ],
    "maxLength": 200,
-   "description": "Search string (max 200 chars)."
+   "description": "Secondary line for the result row."
   },
-  "exactIsinDetected": {
-   "type": "boolean",
-   "description": "True when query is an exact 12-digit ISIN."
-  },
-  "directFetchReady": {
-   "type": "boolean",
-   "description": "True when query is a valid 12-digit ISIN (SE-N1 badge)."
-  },
-  "results": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "entityType",
-     "id",
-     "title"
-    ],
-    "properties": {
-     "entityType": {
-      "type": "string",
-      "enum": [
-       "bond",
-       "goal",
-       "bondMaster"
-      ],
-      "description": "Which entity matched: bond | goal | bondMaster."
-     },
-     "id": {
-      "type": "string",
-      "description": "Stable opaque identifier (never a raw database rowid)."
-     },
-     "title": {
-      "type": "string",
-      "maxLength": 120,
-      "description": "Title value for this operation (constraints in shared-conventions / Domain Model)."
-     },
-     "subtitle": {
-      "type": [
-       "string",
-       "null"
-      ],
-      "maxLength": 200,
-      "description": "Secondary line for the result row."
-     },
-     "ratingChip": {
-      "type": [
-       "string",
-       "null"
-      ],
-      "maxLength": 20,
-      "description": "Rating chip text (e.g. 'AAA CRISIL')."
-     }
+  "isin": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Isin"
+    },
+    {
+     "type": "null"
     }
-   },
-   "description": "Matched entities page items."
+   ],
+   "description": "Mono ISIN line (SE-R3/R4)."
+  },
+  "ratingChip": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 20,
+   "description": "Rating chip text (e.g. 'AAA CRISIL') — SE-R3."
+  },
+  "status": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/BondStatus"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Status pill for bond hits (SE-R3)."
+  },
+  "watchState": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/WatchState"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "holding = Portfolio Holdings group, watching = Watchlist Candidates group (SE-R2 split)."
+  },
+  "yieldPercent": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100,
+   "description": "Yield chip value for watchlist candidates (SE-R4)."
+  },
+  "broker": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60,
+   "description": "Broker line for watchlist candidates (SE-R4)."
+  },
+  "amount": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Masked amount source (privacy toggle masks display, SE-R6)."
+  },
+  "payoutDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Payout/line detail date (SE-R3)."
+  },
+  "endDate": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DateUtc"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Goal/target end date line (SE-R5)."
+  },
+  "linkedBondCount": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Linked bonds count for goal hits (SE-R5)."
+  },
+  "progressPercent": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 100,
+   "description": "Goal progress percent (SE-R5)."
+  },
+  "mappedYield": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Masked mapped yield for goal cards (SE-R5)."
   }
  }
 }

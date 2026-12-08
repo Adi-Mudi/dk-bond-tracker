@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/alert.json",
  "title": "Alert",
- "description": "An in-app alert / notification (notifications table). Aligned to DM Alert: single message Text(300), severity enum exact DM values.",
+ "description": "An in-app alert (notifications table). Aligned to DM Alert + locked Alerts board: severity enum exact DM values (Reminder renders as the PAYOUTS chip, AL-F1), title + body split for the one-line card and advisory detail (AL-L1/AL-D2), bondId target for the Open bond action (AL-D3), action kind per AL-L5.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -23,10 +23,45 @@
   "severity": {
    "$ref": "../shared-conventions.json#/$defs/AlertSeverity"
   },
+  "title": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 80,
+   "description": "Card title line (AL-L1 one-line card; AL-D2 advisory title)."
+  },
+  "body": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 500,
+   "description": "Advisory detail body text (AL-D2)."
+  },
   "message": {
    "type": "string",
    "maxLength": 300,
-   "description": "Feedback message text (max 2000)."
+   "description": "Single-line summary text (max 300, DM Alert one-source)."
+  },
+  "bondId": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Target bond for the Open bond action; null when the alert has no bond context (AL-D3)."
+  },
+  "action": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "dismiss",
+    "open",
+    null
+   ],
+   "description": "The one direct action the card offers (AL-L5): dismiss for danger items, open for reviewable items."
   },
   "read": {
    "type": "boolean",

@@ -61,11 +61,46 @@
     "null"
    ],
    "maxLength": 500,
-   "description": "Optional free-text note (max 500)."
+   "description": "Optional free-text note (max 500). Legacy storage only — the locked create form (GL-13) takes exactly four inputs and never sets it."
   },
   "status": {
    "$ref": "../shared-conventions.json#/$defs/GoalStatus",
-   "description": "Lifecycle state (DM Goal lifecycle)."
+   "description": "Lifecycle state (DM Goal lifecycle): active | achieved | archived."
+  },
+  "health": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/GoalHealth"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "GL-09 four-tier status pill (Behind | On track | Safe | Achieved); derived server-side, never typed."
+  },
+  "completedMonths": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Green X/Y months signal numerator (GL-08)."
+  },
+  "missedMonthsCount": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "Red 'N months missed' signal — negative wins until resolved (GL-08); banner source (GL-28)."
+  },
+  "paceText": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 60,
+   "description": "GL-11 pace line — inert read-only text owned by the card."
   },
   "updatedAt": {
    "type": [

@@ -35,7 +35,7 @@
    },
    "1.2_spec_format": {
     "decision": "openapi.yaml (follows REST per 1.1)",
-    "path": "docs/contracts/openapi.yaml",
+    "path": "contracts/openapi.yaml",
     "status": "confirmed-by-developer-2026-12-03"
    },
    "1.3_base_url_version": {
@@ -89,7 +89,7 @@
     "availability": "no server uptime % — local-first (NFR-REL-NA1); availability = 100% clean local DB startup (NFR-REL-006)",
     "status": "confirmed-by-developer-2026-12-03"
    },
-   "1_11_output_line": "Stage 1 API style: REST (spec: docs/contracts/openapi.yaml), auth: LoopbackNonce apiKey (X-DKBT-Nonce, no scopes), pagination: cursor.",
+   "1_11_output_line": "Stage 1 API style: REST (spec: contracts/openapi.yaml), auth: LoopbackNonce apiKey (X-DKBT-Nonce, no scopes), pagination: cursor.",
    "1_path_style_note": "Resource paths = plural lowercase nouns (bonds/goals/alerts/prefs). Command endpoints use POST sub-resources with action segments (/refresh, /move, /archive, read-all...) — recorded deviation from strict no-verbs rule (industry-common POST action sub-resources; renaming pre-consumers adds churn without benefit)."
   },
   "2_sequencing_note": "Honest record: openapi.yaml v0.2.1 existed before this gate was identified (AGY-L1-STYLE-CHECK). Decisions are recorded here now; openapi.yaml updated in the same pass (cursor pagination on 5 list ops + optional correlationId on Problem). Future spec changes follow these decisions (document written FROM this record).",
@@ -104,7 +104,8 @@
     "id": "L1S-P4",
     "item": "IF-P1/IF-SW-003 transport bridge (HTTP loopback vs platform-channel) — contract assumes HTTP loopback; revisit transport+security scheme if platform-channel chosen (IR.7)",
     "severity": "MAJOR",
-    "owner": "Developer"
+    "owner": "Developer",
+    "status": "CLOSED 2026-12-05 (developer signed IF-P1 = HTTP loopback http://127.0.0.1:5000 + OpenAPI REST; platform-channel rejected unless IR.7 reopens the signed contract)"
    }
   ],
   "4_tooling": {
