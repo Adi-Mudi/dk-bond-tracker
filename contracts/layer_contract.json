@@ -19,13 +19,13 @@
   "1_controller_rules": {
    "1.1_thin": "Controller ONLY: extract request -> validate input -> delegate to ONE service call -> build response.",
    "1.2_no_business_rules": "No business rules (if-conditions on domain state) inside any controller — domain decisions live in Service.",
-   "1.3_no_sql": "No SQL, ORM query or database call inside any controller (enforced by import-linter: src.views -x-> src.db).",
+   "1.3_no_sql": "No SQL, ORM query or database call inside any controller (enforced by import-linter: legacy/src.views -x-> legacy/src.db (new code: backend/src per checkpoints_20261208)).",
    "1.4_no_side_effects": "No email, SMS, push or file-write side effects inside any controller — controllers delegate; services/workers act.",
    "1.5_validation_boundary": "Input validation happens at the controller boundary (schema/shape per openapi) BEFORE the service runs; service re-checks domain invariants.",
    "1.6_no_http_leak": "No HTTP-specific objects (request/response/flask types) leak into the service layer (enforced: services -x-> flask).",
    "1.7_one_to_one": "Every controller method maps to EXACTLY ONE service call.",
    "1.8_error_mapping": "Exception -> stable error-code mapping (see 6_exception_map).",
-   "legacy_debt": "F-L2-12 DEFERRED: legacy/src/views carry domain logic/DB/side effects (11/12 import src.db, 7/12 inline SQL, feedback/settings side effects) — INT-P2/INT-P3; rules bind the JSON API wave src/."
+   "legacy_debt": "F-L2-12 DEFERRED: legacy/src/views carry domain logic/DB/side effects (11/12 import legacy/src.db, 7/12 inline SQL, feedback/settings side effects) — INT-P2/INT-P3; rules bind the JSON API wave backend/src/."
   },
   "2_service_rules": {
    "2.1_business_rules": "Service holds the business rules — they live nowhere else (controllers, repos, workers all call services for domain decisions).",
@@ -88,7 +88,7 @@
    "legacy_debt": "F-L2-12: 8/12 legacy service modules contain raw SQL (alerts/goals/ledger/notifications/phase4/prefs/status/bond_master) — ruled OUT for src/ wave; services call repositories only."
   },
   "3_repository_rules": {
-   "3.1_only_db_path": "Repository is the only module that talks to the database (import-linter layer src.db owns sqlite3).",
+   "3.1_only_db_path": "Repository is the only module that talks to the database (import-linter layer db access owns sqlite3 (legacy/src.db today; backend/src repository in the JSON API wave)).",
    "3.2_no_http": "No HTTP knowledge inside any repository (import-linter: db -x-> flask).",
    "3.3_domain_returns": "Repository returns domain objects/typed DTOs — never raw sqlite3.Row or transport dumps past its boundary.",
    "3.4_no_business_rules": "No business rules inside repository methods — data access only; domain logic lives in Service.",

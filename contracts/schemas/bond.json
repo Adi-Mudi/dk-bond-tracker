@@ -58,7 +58,7 @@
         "missed",
         "last"
        ],
-       "description": "Payout-block label derived from status (PF-H3): next = On-going/Maturing, missed = Delayed, last = Settled."
+       "description": "Payout-block label derived from status (PF-H3): next = On-going/Maturing, missed = Delayed, last = Settled AND Matured (redeemed)."
       },
       "date": {
        "oneOf": [
@@ -101,7 +101,8 @@
    "description": "Human-readable bond/goal name."
   },
   "amount": {
-   "$ref": "../shared-conventions.json#/$defs/Money"
+   "$ref": "../shared-conventions.json#/$defs/Money",
+   "description": "Invested amount for this position (PF-H2 card INVESTED row) — wire format Money minor units; UI renders ₹ Indian grouping (WL-X4/PF-X4)."
   },
   "watchState": {
    "$ref": "../shared-conventions.json#/$defs/WatchState"
@@ -119,7 +120,8 @@
    "$ref": "../shared-conventions.json#/$defs/ListingStatus"
   },
   "createdAt": {
-   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc"
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
+   "description": "Creation instant (UTC) — also the age basis for the watchlist auto-delete sweep (WL-X7/ST-X5, watching-only entries only)."
   },
   "startDate": {
    "oneOf": [
@@ -210,7 +212,7 @@
    ],
    "minimum": 0,
    "maximum": 100,
-   "description": "Annual coupon percent \u2014 a rate, not Money."
+   "description": "Annual coupon percent — a rate, not Money."
   },
   "expectedYieldPercent": {
    "type": [
@@ -241,7 +243,7 @@
      "type": "null"
     }
    ],
-   "description": "Instrument type: corporate_bond | ncd | sdi | government | fd."
+   "description": "Instrument type: corporate_bond | ncd | sdi | government | fd | nbfc."
   },
   "secured": {
    "type": [
@@ -290,7 +292,7 @@
     "null"
    ],
    "exclusiveMinimum": 0,
-   "description": "Purchased quantity (WL-D4/WL-E1) \u2014 F-02."
+   "description": "Purchased quantity (WL-D4/WL-E1) — F-02."
   },
   "brokerRef": {
    "type": [
@@ -298,7 +300,7 @@
     "null"
    ],
    "maxLength": 60,
-   "description": "Broker reference from Move form (WL-E1/E4) \u2014 F-02."
+   "description": "Broker reference from Move form (WL-E1/E4) — F-02."
   },
   "interestPayout": {
    "oneOf": [
@@ -309,14 +311,104 @@
      "type": "null"
     }
    ],
-   "description": "Total interest payout basis for schedule (F-03) \u2014 integer minor units."
+   "description": "Total interest payout basis for schedule (F-03) — integer minor units."
   },
   "updatedAt": {
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
+   "description": "Row last-update instant (UTC) — optimistic lock CAS with service layer. Matches DB updated_at NOT NULL DEFAULT now."
+  },
+  "fieldSources": {
    "type": [
-    "string",
+    "object",
     "null"
    ],
-   "description": "Row last-update instant (UTC) \u2014 optimistic lock CAS with service layer. Matches DB updated_at NOT NULL DEFAULT now."
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "amount": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user",
+      "default"
+     ],
+     "description": "Provenance of the amount value (WL-C6)."
+    },
+    "couponPercent": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user"
+     ]
+    },
+    "expectedYieldPercent": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user"
+     ]
+    },
+    "faceValue": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user"
+     ]
+    },
+    "payoutCycle": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user"
+     ]
+    },
+    "qty": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user"
+     ]
+    },
+    "creditDay": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user"
+     ]
+    },
+    "rating": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "enum": [
+      "fetch",
+      "user"
+     ]
+    }
+   },
+   "description": "Per-field auto-vs-user provenance chips for economics fields (WL-C6, FEAT-013/014): fetch = depository-fetched (auto), user = typed. Null = no provenance recorded."
   }
  }
 }

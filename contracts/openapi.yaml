@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.2.7
+  version: 0.2.9
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -11,7 +11,7 @@ info:
     - D1 = OpenAPI 3.1 · D2 = future JSON API only (legacy HTML routes out of scope; export/share/print/import excluded
     per SEC-P8 no-export ruling).
 
-    - v0.2.7 full surface: 48 operations across 39 paths — 9 pages + oauth + feedback + system (/health). v0.2.7
+    - v0.2.8 full surface: 50 operations across 41 paths (v0.2.7: 48/39 + GET /facts) — 9 pages + oauth + feedback + system (/health). v0.2.7
     (2026-12-08 re-audit fix round): dashboard payload finalised (x-skeleton removed), GET /portfolio/cashflow matrix,
     GET /goals/{goalId} detail, PATCH /bonds/{bondId} edit, GET /bonds/{bondId}/history, GET /sync state, RFC 9457
     problem+json media type, error-matrix completion, payment cycle/early-exit fields, search envelope fix.
@@ -87,6 +87,23 @@ paths:
       summary: 'Dashboard summary: counts, alerts badge, top holding header, recent alerts'
       tags:
       - dashboard
+      parameters:
+      - name: fy
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+        description: Financial-year filter for the Returns Ledger KPI pair + rows (DB-R2/R3, e.g. 2026-27); default = current FY.
+        example: '2026-27'
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{2}$
+        description: Selected Cashflow month chip (DB-C2/C3); default = current month.
+        example: '2026-12'
       responses:
         '200':
           description: Dashboard summary
@@ -246,7 +263,7 @@ paths:
         schema:
           $ref: ./shared-conventions.json#/$defs/WatchState
         example: watching
-        description: List filter watching|holding (shared WatchState enum, one source).
+        description: List filter watching|holding (shared WatchState enum, one source). Omitted = ALL rows (watchlist + holdings merged view, WL-D1); company grouping and header totals are client-computed from items (WL-D3).
       - name: status
         in: query
         required: false
@@ -254,6 +271,17 @@ paths:
           $ref: ./shared-conventions.json#/$defs/BondStatus
         description: Status filter chip (PF-H1 / DB-O2).
         example: Danger
+      - name: group
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - allHoldings
+          - activeAccruing
+          - maturingRedeemed
+          default: allHoldings
+        description: 'PF-H1 filter chips: All Holdings | Active Accruing | Maturing/Redeemed.'
       - name: sort
         in: query
         required: false
@@ -312,6 +340,8 @@ paths:
                     - all
                     - watching
                     - holding
+                    - activeAccruing
+                    - maturingRedeemed
                     properties:
                       all:
                         type: integer
@@ -325,6 +355,14 @@ paths:
                         type: integer
                         minimum: 0
                         description: Holdings count.
+                      activeAccruing:
+                        type: integer
+                        minimum: 0
+                        description: Active Accruing chip count (PF-H1).
+                      maturingRedeemed:
+                        type: integer
+                        minimum: 0
+                        description: Maturing/Redeemed chip count (PF-H1).
                     description: Chip counts for the active view (PF-H1/DB-O2).
               example:
                 items:
@@ -346,6 +384,8 @@ paths:
                   all: 3
                   watching: 2
                   holding: 1
+                  activeAccruing: 2
+                  maturingRedeemed: 1
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
@@ -404,7 +444,7 @@ paths:
       - FEAT-085
     post:
       operationId: createBond
-      summary: Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN -> 409 FEAT-011)
+      summary: Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN + same broker -> 409 FEAT-011; WL-D6 allows the same ISIN under a different broker)
       tags:
       - watchlist
       x-feature-ids:
@@ -576,11 +616,7 @@ paths:
                 detail: Safe detail only — no stack traces, SQL, paths, ISINs or amounts (SEC-09).
                 correlationId: 01J8XK9Q2M
         '409':
-          description: 'Conflict — duplicate ISIN: a bond with this ISIN already exists (FEAT-011)'
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/Conflict'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -650,17 +686,9 @@ paths:
                 - no-store
               example: no-store
         '404':
-          description: No bond exists with this bondId
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Unexpected error — safe problem shape only, no internals (SEC-09)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/InternalProblem'
         '401':
           description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
           content:
@@ -1044,8 +1072,8 @@ paths:
                 ratingAudit:
                   state: mismatch
                   bondRating: AAA
-                  agencyRating: null
-                  note: 'Rating Mismatch: None · Audit Pass'
+                  agencyRating: AA
+                  note: 'Rating Mismatch: AAA · provider shows AA'
                 recentReceipts:
                 - month: '2026-10'
                   amount:
@@ -1109,7 +1137,21 @@ paths:
       tags:
       - portfolio
       - watchlist
+      parameters:
+      - $ref: '#/components/parameters/CursorParam'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+        description: Page size (default 100).
+        example: 1
       responses:
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '200':
           description: Page of history entries
           content:
@@ -1313,6 +1355,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 listingStatus:
                   $ref: ./shared-conventions.json#/$defs/ListingStatus
@@ -1471,8 +1514,9 @@ paths:
                   $ref: ./shared-conventions.json#/$defs/Money
                   description: Invested amount (WL-E1).
                 executionDate:
-                  type: string
-                  pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/DateUtc
+                  - type: 'null'
                   description: Execution/purchase date YYYY-MM-DD (WL-E1).
                 brokerRef:
                   type: string
@@ -1694,6 +1738,95 @@ paths:
                 correlationId: 01J8XK9Q2M
       x-feature-ids:
       - FEAT-103
+  /facts:
+    get:
+      operationId: browseFacts
+      summary: 'Paginated browse of the local NSDL depository bond-master facts (FEAT-029 Browse NSDL Depository List)'
+      tags:
+      - watchlist
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+        description: Free-text filter over company/ISIN.
+        example: sample
+      - $ref: '#/components/parameters/CursorParam'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+        description: Page size (default 100).
+        example: 1
+      responses:
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '200':
+          description: Page of depository facts
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: ./schemas/bond-master.json
+                    description: Bond-master fact rows (instrument facts only, never position facts).
+                  nextCursor:
+                    $ref: ./shared-conventions.json#/$defs/Cursor
+                  total:
+                    type: integer
+                    minimum: 0
+                    description: Total rows in the local depository index.
+              example:
+                items:
+                - isin: INE000A00001
+                  company: sample
+                  fetchedAt: '2026-12-08T06:00:00Z'
+                  source: nsdl
+                nextCursor: null
+                total: 1
+          headers:
+            Cache-Control:
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
+              schema:
+                type: string
+                enum:
+                - no-store
+              example: no-store
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-029
   /watch/lookup:
     get:
       operationId: lookupIsin
@@ -1805,6 +1938,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 isin:
                   $ref: ./shared-conventions.json#/$defs/Isin
@@ -1909,19 +2043,19 @@ paths:
       tags:
       - watchlist
       responses:
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '200':
           description: Months strip
           content:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 properties:
                   months:
                     type: array
                     items:
                       type: object
+                      additionalProperties: false
                       properties:
                         month:
                           type: string
@@ -2192,21 +2326,25 @@ paths:
                   - type: 'null'
                   description: Sheet cycle context Expected Net (PF-E1).
                 interest:
-                  $ref: ./shared-conventions.json#/$defs/Money
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - type: 'null'
                 principal:
-                  $ref: ./shared-conventions.json#/$defs/Money
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - type: 'null'
                 tds:
-                  $ref: ./shared-conventions.json#/$defs/Money
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - type: 'null'
                 creditDate:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
                   - type: 'null'
                   description: PF-E6 credit date with Scheduled status chip.
                 remarksChip:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/RemarksChip
-                  - type: 'null'
-                  description: PF-E7 REQUIRED remarks chip on a saved payment.
+                  $ref: ./shared-conventions.json#/$defs/RemarksChip
+                  description: PF-E7 REQUIRED remarks chip on a saved payment (never null on create).
                 note:
                   type:
                   - string
@@ -2275,7 +2413,7 @@ paths:
                 paid: true
                 tdsApplied: true
         '400':
-          description: month does not match YYYY-MM, amount missing/not Money, or tdsApplied/paid not boolean
+          description: month does not match YYYY-MM, amount missing/not Money, tdsApplied/paid not boolean, or remarksChip missing
           content:
             application/problem+json:
               schema:
@@ -2371,11 +2509,17 @@ paths:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 interest:
-                  $ref: ./shared-conventions.json#/$defs/Money
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - type: 'null'
                 principal:
-                  $ref: ./shared-conventions.json#/$defs/Money
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - type: 'null'
                 tds:
-                  $ref: ./shared-conventions.json#/$defs/Money
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - type: 'null'
                 creditDate:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
@@ -2509,6 +2653,7 @@ paths:
                 rows:
                 - issuer: sample
                   isin: INE000A00001
+                  bondId: bond-sample-1
                   cells:
                   - month: '2027-01'
                     kind: sched
@@ -2559,17 +2704,148 @@ paths:
       - FEAT-095
       - FEAT-096
       - FEAT-098
-  /goals:
+  /portfolio/schedule:
     get:
-      operationId: getGoals
-      summary: List goals
+      operationId: getPayoutSchedule
+      summary: 'Complete payout schedule for the View Complete Schedule link (DB-C5, FEAT-141): every scheduled/paid
+        row across holdings, chronological'
       tags:
-      - goals
+      - portfolio
+      - dashboard
+      parameters:
+      - name: cy
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^\d{4}$
+        description: Calendar year filter (default = current year).
+        example: '2026'
+      - $ref: '#/components/parameters/CursorParam'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+        description: Page size (default 100).
+        example: 1
       responses:
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '429':
           $ref: '#/components/responses/RateLimited'
         '200':
-          description: Page of goals
+          description: Page of schedule rows
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                - nextCursor
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - bondId
+                      - isin
+                      - company
+                      - month
+                      - kind
+                      properties:
+                        bondId:
+                          type: string
+                        isin:
+                          $ref: ./shared-conventions.json#/$defs/Isin
+                        company:
+                          type: string
+                          maxLength: 120
+                        month:
+                          type: string
+                          pattern: ^[0-9]{4}-[0-9]{2}$
+                        kind:
+                          type: string
+                          enum:
+                          - sched
+                          - paid
+                          - settled
+                        date:
+                          oneOf:
+                          - $ref: ./shared-conventions.json#/$defs/DateUtc
+                          - type: 'null'
+                        amount:
+                          oneOf:
+                          - $ref: ./shared-conventions.json#/$defs/Money
+                          - type: 'null'
+                        paymentId:
+                          type:
+                          - string
+                          - 'null'
+                          description: Ledger row link for already-paid entries (opens Payment Edit, PF-P4).
+                    description: Schedule rows, chronological (DB-C5 complete schedule).
+                  nextCursor:
+                    $ref: ./shared-conventions.json#/$defs/Cursor
+              example:
+                items:
+                - bondId: bond-sample-1
+                  isin: INE000A00001
+                  company: sample
+                  month: '2027-01'
+                  kind: sched
+                  date: '2027-01-05'
+                  amount:
+                    amountMinor: 45750
+                    currency: INR
+                  paymentId: null
+                nextCursor: null
+          headers:
+            Cache-Control:
+              description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
+              schema:
+                type: string
+                enum:
+                - no-store
+              example: no-store
+        '500':
+          description: Unexpected error — safe problem shape only, no internals (SEC-09)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+        '401':
+          description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
+              example:
+                code: authRequired
+                title: Authentication required
+                status: 401
+                detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
+                correlationId: 01J8XK9Q2M
+      x-feature-ids:
+      - FEAT-141
+  /goals:
+    get:
+      operationId: getGoals
+      summary: List goals (status-priority order by default)
+      tags:
+      - goals
+      responses:
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '200':
+          description: Page of goals with live tab counters
           content:
             application/json:
               schema:
@@ -2583,9 +2859,35 @@ paths:
                     type: array
                     items:
                       $ref: ./schemas/goal.json
-                    description: Items value for this operation (constraints in shared-conventions / Domain Model).
+                    description: Goal rows in GL-34 status-priority order (default sort=status) with achieved/archived ordered last (GL-36).
                   nextCursor:
                     $ref: ./shared-conventions.json#/$defs/Cursor
+                  total:
+                    type: integer
+                    minimum: 0
+                    description: Total goals for the GOALS/FORM tab counter (GL-02).
+                  counts:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - all
+                    - active
+                    - achieved
+                    - archived
+                    properties:
+                      all:
+                        type: integer
+                        minimum: 0
+                      active:
+                        type: integer
+                        minimum: 0
+                      achieved:
+                        type: integer
+                        minimum: 0
+                      archived:
+                        type: integer
+                        minimum: 0
+                    description: Lifecycle counts for the segmented-tab live counters (GL-02/GL-36).
               example:
                 items:
                 - id: sample
@@ -2600,6 +2902,12 @@ paths:
                     currency: INR
                   totalMonths: 1
                 nextCursor: Opaque pagination cursor
+                total: 2
+                counts:
+                  all: 2
+                  active: 2
+                  achieved: 0
+                  archived: 0
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
@@ -2627,6 +2935,16 @@ paths:
                 detail: Missing or invalid X-DKBT-Nonce header (SEC-15/18).
                 correlationId: 01J8XK9Q2M
       parameters:
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - status
+          - name
+          default: status
+        description: 'GL-34 status sort: server orders by status priority; achieved/archived ALWAYS last (GL-36), dimming is UI.'
       - $ref: '#/components/parameters/CursorParam'
       - name: limit
         in: query
@@ -3393,6 +3711,46 @@ paths:
                     type: integer
                     minimum: 0
                     description: Total match count for the status line (SE-R1 INDEXED chip row).
+                  exactIsinPreview:
+                    oneOf:
+                    - type: object
+                      additionalProperties: false
+                      required:
+                      - isin
+                      properties:
+                        isin:
+                          $ref: ./shared-conventions.json#/$defs/Isin
+                        company:
+                          type:
+                          - string
+                          - 'null'
+                          maxLength: 120
+                        couponPercent:
+                          type:
+                          - number
+                          - 'null'
+                          minimum: 0
+                          maximum: 100
+                        payoutCycle:
+                          oneOf:
+                          - $ref: ./shared-conventions.json#/$defs/PayoutCycle
+                          - type: 'null'
+                        issuerType:
+                          oneOf:
+                          - $ref: ./shared-conventions.json#/$defs/IssuerType
+                          - type: 'null'
+                        rating:
+                          type:
+                          - string
+                          - 'null'
+                          maxLength: 10
+                        agency:
+                          oneOf:
+                          - $ref: ./shared-conventions.json#/$defs/RatingAgency
+                          - type: 'null'
+                      description: 'ISIN card facts for SE-N2/N3 (company, coupon line, rating pill) when exactIsinDetected — including the 0-local-matches case.'
+                    - type: 'null'
+                    description: Null unless the query is an exact 12-digit ISIN (SE-N1/N2).
                   counts:
                     type: object
                     additionalProperties: false
@@ -3635,15 +3993,8 @@ paths:
                   type: boolean
                   description: Accepted but stays false while COMING SOON (ST-D2).
             example:
-              hideAmounts: true
-              biometricLock: true
-              lockTimeout: immediate
-              alertPayout: true
-              alertRating: true
-              alertSync: true
-              emailAlert: true
-              autoFetch: false
-              watchlistAutoDeleteDays: 3
+              lockTimeout: fiveMinutes
+              emailAddress: alerts@example.com
       responses:
         '200':
           description: Updated prefs
@@ -3729,6 +4080,7 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: false
               properties:
                 consent:
                   type: boolean
@@ -3898,6 +4250,7 @@ paths:
             application/json:
               schema:
                 type: object
+                additionalProperties: false
                 properties:
                   sent:
                     type: boolean
@@ -3920,7 +4273,7 @@ paths:
               schema:
                 $ref: ./schemas/problem.json
         '400':
-          description: emailAlert disabled, SMTP not configured, or message/route invalid
+          description: emailAlert disabled or SMTP not configured (no request body on this op)
           content:
             application/problem+json:
               schema:
@@ -3982,7 +4335,7 @@ paths:
                 checkStatus: updateAvailable
                 lastCheckedAt: '2026-12-08T06:00:00Z'
                 latestVersion: 1.0.13
-                releaseNotesLabel: Release notes (v1.0.4 ›)
+                releaseNotesLabel: Release notes (v1.0.13 ›)
                 releaseNotesUrl: https://github.com/Adi-Mudi/dk-bond-tracker/releases
                 releaseNotesBody: sample
                 sourceUrl: https://github.com/dk-bond-tracker
@@ -4040,6 +4393,8 @@ paths:
               example:
                 mode: remindTomorrow
       responses:
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '204':
           description: Dismissed
         '500':
@@ -4092,7 +4447,7 @@ paths:
                 checkStatus: updateAvailable
                 lastCheckedAt: '2026-12-08T06:00:00Z'
                 latestVersion: 1.0.13
-                releaseNotesLabel: Release notes (v1.0.4 ›)
+                releaseNotesLabel: Release notes (v1.0.13 ›)
                 releaseNotesUrl: https://github.com/Adi-Mudi/dk-bond-tracker/releases
                 releaseNotesBody: sample
                 sourceUrl: https://github.com/dk-bond-tracker
@@ -4471,6 +4826,12 @@ paths:
       responses:
         '204':
           description: Retried
+        '502':
+          description: Upstream delivery failed again — outbox holds the entry for the next retry (IF-ASYNC-001)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/problem.json
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -4528,7 +4889,7 @@ paths:
                     description: Contract/server version (info.version mirror).
               example:
                 status: ok
-                version: 0.2.7
+                version: 0.2.9
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
@@ -4562,8 +4923,8 @@ components:
       in: query
       required: false
       schema:
-        $ref: ./shared-conventions.json#/$defs/Cursor
-      description: Opaque cursor from previous page nextCursor (1.5 — one source for every list op).
+        $ref: ./shared-conventions.json#/$defs/CursorQuery
+      description: Opaque cursor from previous page nextCursor (1.5 — one source for every list op; never null on input).
       example: Opaque pagination cursor
   securitySchemes:
     LoopbackNonce:
@@ -4586,7 +4947,7 @@ components:
           schema:
             $ref: ./schemas/problem.json
     Conflict:
-      description: Conflict (e.g. duplicate ISIN FEAT-011, held-bond delete refused per SEC-16/Q-DELETE)
+      description: Conflict — duplicate entry (same ISIN + same broker, FEAT-011; WL-D6 allows the same ISIN under a different broker) or held-bond delete refused (SEC-16/Q-DELETE)
       content:
         application/problem+json:
           schema:

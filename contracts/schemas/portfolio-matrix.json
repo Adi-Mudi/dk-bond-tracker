@@ -33,6 +33,7 @@
     "required": [
      "issuer",
      "isin",
+     "bondId",
      "cells"
     ],
     "properties": {
@@ -120,10 +121,25 @@
           }
          ],
          "description": "Cell context: Expected Net (PF-E1)."
+        },
+        "paymentId": {
+         "oneOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Existing ledger row id for PATCH /payments/{paymentId} when the cell is already Paid/Settled; null for new entries."
         }
        }
       },
       "description": "One cell per month column (omit none-cells client-side is NOT allowed — always emit all months)."
+     },
+     "bondId": {
+      "type": "string",
+      "description": "Bond id for direct POST /bonds/{bondId}/payments from a cell tap (WL-D6 multi-broker: ISIN alone is ambiguous)."
      }
     }
    },

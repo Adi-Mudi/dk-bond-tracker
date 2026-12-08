@@ -28,10 +28,10 @@
      "framework_default": "Flask request handlers -> natural controller role",
      "team_familiarity": "Existing codebase is CSR-shaped (views/services/db) — lowest re-learning cost",
      "testability_need": "HIGH — service unit tests w/ mocked repo + repo integration w/ real SQLite require the seams CSR provides",
-     "existing_codebase_convention": "src/views (controllers), src/* service modules (bond_master.service, goals, ledger), src/db.py + queries (repository)",
+     "existing_codebase_convention": "legacy/src/views (controllers), legacy/src/* service modules (bond_master.service, goals, ledger), legacy/src/db.py + queries (repository) — JSON API wave lands in backend/src/ per checkpoints_20261208",
      "domain_complexity": "Medium — ledger/goals/alerts rules live in services; CSR keeps them testable"
     },
-    "legacy_debt_honest": "legacy/src/views: 11/12 import src.db directly and 7/12 run inline SQL (AGY-INTAPI-CHECK evidence) — EXISTING debt. The JSON API wave must route every new endpoint Controller->Service->Repository; legacy bypasses are tracked as debt, not as the pattern.",
+    "legacy_debt_honest": "legacy/src/views: 11/12 import legacy/src.db directly and 7/12 run inline SQL (AGY-INTAPI-CHECK evidence) — EXISTING debt. The JSON API wave must route every new endpoint Controller->Service->Repository; legacy bypasses are tracked as debt, not as the pattern.",
     "status": "confirmed-by-developer-2026-12-03"
    },
    "1.2_framework": {
@@ -53,7 +53,7 @@
    },
    "1.5_boundary_guard": {
     "selection": "import-linter (grimp) — Python adaptation of the checklist's dependency-cruiser/ESLint/ArchUnit family (F-INT-09)",
-    "rule": "src.views may import services/queries/validators/forms — NOT src.db or sqlite3 directly; src.services may import db/queries; workers follow the same graph.",
+    "rule": "legacy/src.views may import services/queries/validators/forms — NOT src.db or sqlite3 directly; src.services may import db/queries; workers follow the same graph. NEW JSON API wave code follows the same graph under backend/src/.",
     "ci": "Config: .importlinter.ini at repo root; CI job added in .github/workflows/ci.yml (layer-contract job, continue-on-error until legacy view debt is cleared by the JSON API wave — then flipped to blocking).",
     "status": "confirmed-by-developer-2026-12-03"
    },

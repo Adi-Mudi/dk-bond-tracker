@@ -25,7 +25,7 @@
   "month": {
    "type": "string",
    "pattern": "^[0-9]{4}-[0-9]{2}$",
-   "description": "MonthKey YYYY-MM \u2014 unique per (bond, month)."
+   "description": "MonthKey YYYY-MM — unique per (bond, month)."
   },
   "amount": {
    "$ref": "../shared-conventions.json#/$defs/Money"
@@ -181,13 +181,10 @@
     "null"
    ],
    "maxLength": 200,
-   "description": "PF-E9 free-text exit remarks — required when paymentType=early_exit; mutually exclusive with a regular payment save."
+   "description": "PF-E9 free-text exit remarks — required when paymentType=earlyExit; mutually exclusive with a regular payment save."
   },
   "updatedAt": {
-   "type": [
-    "string",
-    "null"
-   ],
+   "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
    "description": "Row last-update instant (UTC). Matches DB updated_at NOT NULL DEFAULT now."
   }
  }

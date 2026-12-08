@@ -10,4 +10,4 @@ No live-site calls in tests (Test Plan TPL.5). The single NSDL_LIVE=1 opt-in smo
 
 ## Provider-response JSON Schemas (F-TP3-11)
 
-`docs/contracts/schemas/provider/*.json` — one JSON Schema per saved JSON fixture (12), type-inferred with `additionalProperties: true` (providers drift; the fixture is the pinned sample). Markup/binary fixtures (8 html, 4 xml, 2 xlsx, 2 bz2) are **fixture-pinned** — no JSON Schema applies; the saved file IS the contract sample (unversioned-scrape policy in third_party_contract.json).
+`contracts/schemas/provider/*.json` — one JSON Schema per saved JSON fixture (12), type-inferred with `additionalProperties: true` (providers drift; the fixture is the pinned sample). Markup/binary fixtures (8 html, 4 xml, 2 xlsx, 2 bz2) are **fixture-pinned** — no JSON Schema applies; the saved file IS the contract sample (unversioned-scrape policy in third_party_contract.json).

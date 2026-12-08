@@ -135,7 +135,7 @@
     "boolean",
     "null"
    ],
-   "description": "True when the ISIN already exists in the watchlist (WL-D6 duplicate check)."
+   "description": "True when a bond with the SAME ISIN + SAME broker already exists (WL-D6: the same ISIN under a DIFFERENT broker is allowed). A missing/null broker matches only entries whose broker is also null."
   },
   "existingBroker": {
    "type": [
@@ -143,7 +143,7 @@
     "null"
    ],
    "maxLength": 60,
-   "description": "Broker recorded on the existing watchlist entry (WL-D6 multi-broker design)."
+   "description": "Broker recorded on the matching existing entry (same-ISIN duplicate check, WL-D6 multi-broker design)."
   },
   "isinLocked": {
    "type": "boolean",

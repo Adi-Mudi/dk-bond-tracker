@@ -12,7 +12,8 @@
  "properties": {
   "version": {
    "type": "string",
-   "description": "APP_VERSION — single source legacy/src/version.py (contract mirrors, never invents)."
+   "description": "APP_VERSION — single source legacy/src/version.py (contract mirrors, never invents).",
+   "maxLength": 40
   },
   "tagline": {
    "type": [
@@ -63,7 +64,8 @@
     "string",
     "null"
    ],
-   "description": "Newer version string when updateAvailable=true."
+   "description": "Newer version string when updateAvailable=true.",
+   "maxLength": 40
   },
   "releaseNotesLabel": {
    "type": [
@@ -135,6 +137,18 @@
    ],
    "maxLength": 120,
    "description": "Local storage usage summary shown on About."
+  },
+  "downloadUrl": {
+   "oneOf": [
+    {
+     "type": "string",
+     "format": "uri"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Direct download URL for the Update now action (AB-U3, IF-EXT-003)."
   }
  }
 }
