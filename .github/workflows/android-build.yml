@@ -30,14 +30,14 @@ jobs:
           packages: 'platforms;android-34 build-tools;34.0.0'
 
       - name: Pub get
-        run: cd frontend/app && flutter pub get
+        run: cd frontend && flutter pub get
 
       - name: Build debug APK (official Flutter Android)
-        run: cd frontend/app && flutter build apk --debug
+        run: cd frontend && flutter build apk --debug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: frontend/app/build/app/outputs/flutter-apk/*.apk
+          path: frontend/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error

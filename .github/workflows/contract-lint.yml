@@ -3,11 +3,11 @@ on:
   push:
     branches: [dev, main]
     paths:
-      - 'docs/contracts/**'
+      - 'contracts/**'
   pull_request:
     branches: [dev]
     paths:
-      - 'docs/contracts/**'
+      - 'contracts/**'
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -23,7 +23,7 @@ jobs:
           pip install pyyaml jsonschema
           python3 - <<'PY'
           import yaml, json, os, sys
-          spec = yaml.safe_load(open('docs/contracts/openapi.yaml'))
+          spec = yaml.safe_load(open('contracts/openapi.yaml'))
           assert spec.get('openapi','').startswith('3.1'), 'not OAS 3.1'
           ops=[i[m]['operationId'] for p,i in spec['paths'].items() for m in i if m in ('get','post','put','patch','delete')]
           assert len(ops)==len(set(ops)), 'duplicate operationIds'
@@ -39,7 +39,7 @@ jobs:
               elif isinstance(o,list):
                   for x in o: walk(x)
           walk(spec)
-          base='docs/contracts'
+          base='contracts'
           for r in refs:
               if r.startswith('#'): continue
               path=r.split('#')[0]
@@ -48,15 +48,15 @@ jobs:
           print(f'ref check OK: {len(refs)} refs')
           PY
       - name: Spectral lint (OAS ruleset)
-        run: npx --yes @stoplight/spectral-cli lint docs/contracts/openapi.yaml --ruleset docs/contracts/.spectral.yaml
+        run: npx --yes @stoplight/spectral-cli lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
 
       - name: Validate examples against schemas (CV.4 / F-CV-01)
         run: |
           python3 - <<'PY'
           import yaml, json, os, copy
           from jsonschema import Draft202012Validator
-          spec = yaml.safe_load(open('docs/contracts/openapi.yaml'))
-          CONTRACTS = os.path.abspath('docs/contracts')
+          spec = yaml.safe_load(open('contracts/openapi.yaml'))
+          CONTRACTS = os.path.abspath('contracts')
           cache = {}
           def load(full):
               if full not in cache: cache[full] = json.load(open(full))
@@ -116,8 +116,8 @@ jobs:
           go install github.com/oasdiff/oasdiff@latest
           export PATH="$PATH:$(go env GOPATH)/bin"
           PREV_SPEC="$(mktemp)"
-          if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):docs/contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
-            oasdiff breaking "$PREV_SPEC" docs/contracts/openapi.yaml && echo "no breaking changes" || { echo "BREAKING CHANGE vs last release — MAJOR bump + 12-month deprecation window required"; exit 1; }
+          if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
+            oasdiff breaking "$PREV_SPEC" contracts/openapi.yaml && echo "no breaking changes" || { echo "BREAKING CHANGE vs last release — MAJOR bump + 12-month deprecation window required"; exit 1; }
           else
             echo "first-release baseline — oasdiff diff skipped"
           fi

@@ -14,9 +14,15 @@
     "duplicateAllowed": [
       "**/LICENSE",
       "**/.gitkeep",
-      "**/README.md"
+      "**/README.md",
+      "frontend/android/app/src/debug/AndroidManifest.xml",
+      "frontend/android/app/src/profile/AndroidManifest.xml"
     ],
-    "documentsListed": false
+    "documentsListed": false,
+    "caseExceptions": [
+      ".github/ISSUE_TEMPLATE",
+      "frontend/integration_test"
+    ]
   },
   "neverCommitted": [
     "build/",
@@ -1810,6 +1816,62 @@
       "presence": "required",
       "purpose": "Pipeline job: fails on any structure error",
       "pathIsPrefix": true
+    },
+    {
+      "path": "pyproject.toml",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
+      "purpose": "Back-end dependency manifest staged at root until the engine moves to backend/ (conversion phase)"
+    },
+    {
+      "path": "requirements.txt",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
+      "purpose": "Back-end dependency list staged at root until the engine moves to backend/ (conversion phase)"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
+      "purpose": "Back-end dev dependency list staged at root until the engine moves to backend/ (conversion phase)"
+    },
+    {
+      "path": "scripts/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
+      "purpose": "Release-signature scripts pinned here by legacy test suite (legacy/tests/test_us_signing_static.py); rest moved to config/scripts/"
+    },
+    {
+      "path": ".importlinter.ini",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
+      "purpose": "Python layer-contract linter config; shared tooling config lives at root"
+    },
+    {
+      "path": ".foundation_version",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
+      "purpose": "Foundation toolchain version stamp"
+    },
+    {
+      "path": ".email-guard-allow",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "conditional",
+      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
+      "purpose": "Email guard allowlist"
     }
   ],
   "tabs": [

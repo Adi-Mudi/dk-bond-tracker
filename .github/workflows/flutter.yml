@@ -3,12 +3,12 @@ name: flutter
 on:
   push:
     paths:
-      - 'frontend/app/**'
+      - 'frontend/**'
       - 'scripts/check_flutter_imports.sh'
       - '.github/workflows/flutter.yml'
   pull_request:
     paths:
-      - 'frontend/app/**'
+      - 'frontend/**'
       - 'scripts/check_flutter_imports.sh'
       - '.github/workflows/flutter.yml'
 
@@ -23,10 +23,10 @@ jobs:
           channel: stable
           cache: true
       - name: Pub get
-        run: cd frontend/app && flutter pub get
+        run: cd frontend && flutter pub get
       - name: Analyze
-        run: cd frontend/app && flutter analyze
+        run: cd frontend && flutter analyze
       - name: Feature-isolation boundary check (0.6)
         run: bash scripts/check_flutter_imports.sh
       - name: Test
-        run: cd frontend/app && flutter test
+        run: cd frontend && flutter test

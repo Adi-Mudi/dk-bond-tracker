@@ -1,3 +1,0 @@
-# adr
-
-Database decisions

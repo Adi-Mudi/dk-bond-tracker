@@ -29,6 +29,7 @@ def sub_tailoring(path, tailoring):
 
 
 def build_regex(path, variables):
+    path = path.rstrip("/")
     if "{" not in path:
         return None
     out = ""
@@ -191,6 +192,10 @@ class Checker:
             if e["presence"] != "required" or e["stage"] not in self.stages:
                 continue
             p = e["rpath"]
+            if e.get("pathIsPrefix"):
+                if not any(f.startswith(p) for f in self.files):
+                    self.add("missingRequired", p, "no file with the required prefix exists")
+                continue
             if e["rx"] is not None:
                 if self.placeholder_instances(e["rx"]) == 0:
                     self.add("missingRequired", p, "no instance of required placeholder path exists")
@@ -201,9 +206,12 @@ class Checker:
 
     def check_duplicates(self):
         allowed = {"LICENSE", ".gitkeep", "README.md"}
+        patterns = self.rules.get("duplicateAllowed", [])
         groups = {}
         for rel in self.files:
             if rel.split("/")[-1] in allowed:
+                continue
+            if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(rel.split("/")[-1], pat.replace("**/", "")) for pat in patterns):
                 continue
             digest = hashlib.sha256((self.root / rel).read_bytes()).hexdigest()
             groups.setdefault(digest, []).append(rel)
@@ -215,7 +223,10 @@ class Checker:
         style = self.rules.get("folderNameCase", "any")
         if style == "any":
             return
+        exceptions = set(self.rules.get("caseExceptions", []))
         for d in self.dirs:
+            if d in exceptions:
+                continue
             name = d.split("/")[-1]
             if name.startswith("."):
                 continue

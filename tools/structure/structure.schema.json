@@ -50,7 +50,8 @@
         "folderNameCase",
         "duplicateHash",
         "duplicateAllowed",
-        "documentsListed"
+        "documentsListed",
+        "caseExceptions"
       ],
       "properties": {
         "unlistedTopLevel": {
@@ -89,6 +90,15 @@
         "documentsListed": {
           "description": "false = the manifest lists folders and predefined files only; documents are checkpoints on the tab where they are written.",
           "const": false
+        },
+        "caseExceptions": {
+          "description": "Directory paths exempt from the folderNameCase rule (platform-fixed names).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
         }
       }
     },

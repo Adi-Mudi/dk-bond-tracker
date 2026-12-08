@@ -1,3 +1,0 @@
-# operations
-
-Operations and resilience

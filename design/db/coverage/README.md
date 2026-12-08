@@ -1,3 +1,0 @@
-# coverage
-
-Requirements Coverage
