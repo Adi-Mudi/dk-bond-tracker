@@ -1,0 +1,70 @@
+{
+  "doc": "Stage checkpoints — current state after the folder-standard restructure",
+  "date": "2026-12-08",
+  "source": "Developer recheck + ADR-0001/0002 + PR #349 merge (8013b0a2)",
+  "checkpoints": [
+    {
+      "stage": "folder-standard",
+      "state": "ENFORCED",
+      "detail": "tools/structure/structure.json 1.0.0 + checker; CI runs it on every PR; 40 findings = conversion-phase to-do, 2 waived (db rebuild, app_frame lane)"
+    },
+    {
+      "stage": "frontend-design",
+      "state": "LOCKED",
+      "detail": "All 11 boards rechecked by developer (PASS); frontend/confirmed + STITCH_LOCK_REGISTRY carry the lock; lane untouched"
+    },
+    {
+      "stage": "requirements",
+      "state": "ONGOING",
+      "detail": "UNLOCKED per ADR-0002; docs/requirements/ open for revision"
+    },
+    {
+      "stage": "contracts",
+      "state": "ONGOING",
+      "detail": "UNLOCKED per ADR-0002; SIGNED frozen artifacts byte-intact until revised; contract-lint CI active"
+    },
+    {
+      "stage": "backend-design",
+      "state": "OPEN",
+      "detail": "UNLOCKED; design/backend/ holds research only; API design is the next stage"
+    },
+    {
+      "stage": "database-design",
+      "state": "RETIRED -> REBUILD FROM SCRATCH",
+      "detail": "Cleaned 2026-12-08 (developer order); design/db/ + db/ empty; waivered in checker until rebuilt"
+    },
+    {
+      "stage": "implementation",
+      "state": "NOT STARTED",
+      "detail": "Engine converts legacy/src -> backend/src/features one by one; each feature's tests move to backend/tests at conversion"
+    },
+    {
+      "stage": "testing",
+      "state": "HOMES READY",
+      "detail": "tests/ (9 subfolders), backend/tests/, frontend/test/ exist; live suite legacy/tests 838 passed / 395 skipped; CI runs the suite once"
+    },
+    {
+      "stage": "release",
+      "state": "DORMANT",
+      "detail": "android-release.yml v-tag-only; no releases until the app is rebuilt"
+    },
+    {
+      "stage": "maintenance",
+      "state": "NOT STARTED",
+      "detail": "docs/operations/ skeleton ready"
+    }
+  ],
+  "ci_checkpoints": [
+    "test — pytest legacy/tests -m 'not remote' (one run)",
+    "lint — spectral contract lint (contracts/)",
+    "structure-check — folder standard",
+    "liquibase-validate-scratch — skips until db/changelog returns",
+    "android-release-apk — v-tag push only (dormant)"
+  ],
+  "retired_to_legacy2": [
+    "flutter.yml",
+    "android-build.yml",
+    "android-release-era duplicates",
+    "tests.yml (duplicate remote-tests)"
+  ]
+}
