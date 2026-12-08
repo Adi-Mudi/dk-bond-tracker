@@ -39,20 +39,20 @@ The rebuild keeps what worked — a month grid, a dashboard, a status view — a
 
 ## Quick start
 
-Requires **Python 3.10 or newer** and a browser. That is the whole requirement list.
+Requires **Python 3.10 or newer**.
 
 ```bash
 git clone https://github.com/Adi-Mudi/dk-bond-tracker.git
 cd dk-bond-tracker
-./setup.sh          # creates .venv and installs Flask
-./run.sh            # starts the app
+bash config/scripts/setup.sh    # creates .venv and installs Flask
+bash config/scripts/run.sh      # starts the app
 ```
 
 Then open <http://127.0.0.1:5000>.
 
-On Windows use `setup.bat` then `run.bat`.
+On Windows use `config\scripts\setup.bat` then `config\scripts\run.bat`.
 
-If `./setup.sh` is blocked by your shell permissions, run `bash setup.sh`.
+If the setup script is blocked by your shell permissions, run `bash config/scripts/setup.sh`.
 
 **The app starts empty.** There is no sample data and nothing is imported automatically — add your own companies from **Watch List → Add position**.
 
@@ -60,27 +60,9 @@ To stop the app, press `Ctrl+C` in the terminal.
 
 ## Android
 
-Download `dk-bond-tracker-android-v1.0.12-dev-debug.apk` from the [latest release](https://github.com/Adi-Mudi/dk-bond-tracker/releases), then install it. The app runs the same Flask core on-device and shows it in a WebView.
+The Android app is the **official Flutter build** (`frontend/`). From `frontend/`, `flutter pub get` then `flutter build apk --debug` produces the debug APK; the Android project lives in `frontend/android/`. Release signing is configured in `frontend/android/app/build.gradle` — the keystore is deliberately not in the repository.
 
-> **This APK is a debug build.** It carries an ephemeral signature, so it cannot upgrade an existing install in place — Android rejects it with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Uninstall any previous copy first. Producing a release-signed APK needs the project keystore, which is deliberately not in the repository; see [`legacy/android/SIGNING.md`](legacy/android/SIGNING.md).
-
-### Building the APK from source
-
-Needs a JDK, the Android SDK (platform 34, build-tools), and a Python 3.13 for Chaquopy's bytecode step:
-
-```bash
-cd legacy/android
-export JAVA_HOME=/path/to/jdk-21
-export ANDROID_HOME=/path/to/android-sdk
-echo "sdk.dir=$ANDROID_HOME" > local.properties
-./gradlew --no-daemon \
-  -Pdkbt.buildPython=/path/to/python3.13 \
-  :app:assembleDebug
-```
-
-The APK lands in `legacy/android/app/build/outputs/apk/debug/app-debug.apk`.
-
-> `legacy/android/build_debug.sh` and `legacy/android/build_release.sh` exist, but they hardcode toolchain paths under `legacy/android/spike/tools/`, which is gitignored and not present in a fresh clone. Use the explicit command above, or restore that directory layout yourself.
+The retired Chaquopy WebView app (old engine packaged into an APK) lives in `legacy/android/` for reference only — do not build from it; Q8 (2026-12-06) retired that path.
 
 ## Your data and privacy
 
@@ -120,36 +102,32 @@ If SMTP is unconfigured the app says so on the settings page rather than failing
 
 ## Project structure
 
-```
-legacy/src/      the Flask application (legacy engine, moved 2026-12-03)
-  app.py          application factory and the --db entry point
-  views/          one module per page (dashboard, portfolio, watch, goals, ...)
-  queries/        detail, grid, history, summary query builders
-  templates/      Jinja templates (23)
-  static/         CSS, JS, logo assets
-  engine.py       status engine
-  db.py           schema, migrations, init_db
-  mailer.py       SMTP
-  gmail_oauth.py  Gmail OAuth 2.0 (stdlib only)
-  ledger.py       payment ledger
-legacy/android/  Gradle + Chaquopy wrapper that packages legacy/src/ into an APK
-legacy/tests/    pytest suite (110 files)
-scripts/        check-release-signature.sh, check_flutter_imports.sh, issue-create.py, release-checklist.sh
-legacy/scripts/ build_product.sh, test_local.sh, test_remote.sh, smoke_local.py, build_isin_snapshot.py
-docs/           born-JSON requirement streams and the design catalog
-legacy/data/    your SQLite database (created on first run)
-```
+The folder standard lives in [`tools/structure/structure.json`](tools/structure/structure.json) and is enforced by `tools/structure/check_structure.py`; the tailoring record is [`docs/adr/0001-folder-structure.md`](docs/adr/0001-folder-structure.md).
 
-`store/` is a symlink to a `db-store` worktree that holds the project's documentation database — the requirement, test and traceability records. It is a generated projection of the JSON streams in `docs/`.
+```
+frontend/        the Flutter Android app (lib/ features-first: core/ + features/<name>)
+backend/         server code (skeleton; the Python engine converts here step by step)
+contracts/       API and layer contracts — machine-read source of truth (openapi.yaml, layers.md)
+design/          the design baseline: architecture/ frontend/ backend/ security/ nfr/ ... with adr/ folders
+db/              Liquibase changelogs, seeds, schema snapshot (empty — database design rebuilds from scratch)
+tests/           cross-stack tests: integration, e2e, contract, performance, accessibility, security
+docs/            people-read records: requirements, adr, reviews, release, testing, operations, evidence
+observability/   telemetry plan, SLOs, alerts, dashboards, runbooks
+config/          env examples (config/env) and local scripts (config/scripts: setup, run)
+tools/structure/ the folder standard + its checker
+legacy/          frozen reference of the pre-professional app — never modified
+.github/         CI workflows (ci, flutter, android-build, contract-lint, db-migrate, structure-check)
+```
 
 ## Testing
 
 ```bash
-./legacy/scripts/test_local.sh     # fast tier — 789 tests, about 25 seconds
-./legacy/scripts/test_remote.sh    # full tier — 846 tests
+.venv/bin/python -m pytest legacy/tests -q -m 'not remote'   # backend engine suite (838 passed / 395 skipped)
+cd frontend && flutter test                                  # Flutter unit + widget tests
+python3 tools/structure/check_structure.py                   # folder standard check
 ```
 
-The suite is organised around the acceptance criteria in the requirement stream, so test names trace back to individual requirements. Continuous integration runs the full tier on every push and pull request, and separately builds the Android debug APK.
+The pytest suite is organised around the acceptance criteria in the requirement stream, so test names trace back to individual requirements. Continuous integration runs the suite, the Flutter tests, the contract lint, the database migration check and the structure check on every push and pull request.
 
 ## Releases
 
@@ -200,7 +178,7 @@ Only then does the next track begins. "Done" means the audit says PASS — not "
 Issues and pull requests are welcome. Before opening a pull request:
 
 ```bash
-./legacy/scripts/test_local.sh     # must stay green
+.venv/bin/python -m pytest legacy/tests -q -m 'not remote'    # must stay green
 ```
 
 Please keep changes scoped to a single issue, and note which files you touched. The project tracks work as issues with a documented plan per change, so opening an issue before a non-trivial pull request saves everyone time.
