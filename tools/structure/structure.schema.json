@@ -50,9 +50,7 @@
         "folderNameCase",
         "duplicateHash",
         "duplicateAllowed",
-        "documentsListed",
-        "caseExceptions",
-        "waiveredFindings"
+        "documentsListed"
       ],
       "properties": {
         "unlistedTopLevel": {
@@ -91,41 +89,6 @@
         "documentsListed": {
           "description": "false = the manifest lists folders and predefined files only; documents are checkpoints on the tab where they are written.",
           "const": false
-        },
-        "caseExceptions": {
-          "description": "Directory paths exempt from the folderNameCase rule (platform-fixed names).",
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "uniqueItems": true
-        },
-        "waiveredFindings": {
-          "description": "Recorded exceptions: findings matching rule+path are reported as warnings, not errors.",
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "rule",
-              "path",
-              "reason"
-            ],
-            "properties": {
-              "rule": {
-                "type": "string"
-              },
-              "path": {
-                "type": "string"
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          },
-          "uniqueItems": true
         }
       }
     },
@@ -410,7 +373,7 @@
         },
         "page": {
           "type": "string",
-          "pattern": "^Workshop/folders/[0-9]{2}_[a-z-]+/01_[a-z-]+\\.html$"
+          "pattern": "^Workshop/02_folders/[0-9]{2}_[a-z-]+/01_[a-z-]+\\.html$"
         },
         "title": {
           "type": "string",

@@ -2,7 +2,7 @@
   "$schema": "./structure.schema.json",
   "manifestVersion": "1.0.0",
   "title": "Repository folder structure — web + Android full-stack application",
-  "source": "Architecture Flow · Workshop/folders/ (10 tab pages) · built by Workshop/folders/html-to-json-converter/html_to_json.py",
+  "source": "Architecture Flow · Workshop/02_folders/ (11 tab pages) · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py folders",
   "rules": {
     "unlistedTopLevel": "error",
     "unlistedFolderInClosedFolder": "error",
@@ -14,27 +14,9 @@
     "duplicateAllowed": [
       "**/LICENSE",
       "**/.gitkeep",
-      "**/README.md",
-      "frontend/android/app/src/debug/AndroidManifest.xml",
-      "frontend/android/app/src/profile/AndroidManifest.xml"
+      "**/README.md"
     ],
-    "documentsListed": false,
-    "caseExceptions": [
-      ".github/ISSUE_TEMPLATE",
-      "frontend/integration_test"
-    ],
-    "waiveredFindings": [
-      {
-        "rule": "missingRequired",
-        "path": "db/",
-        "reason": "Database design retired 2026-12-08 (ADR-0001); folder returns with the from-scratch rebuild"
-      },
-      {
-        "rule": "folderNameCase",
-        "path": "frontend/confirmed/app_frame",
-        "reason": "frontend-agent lane; rename needs lane coordination (developer ruling 2026-11-25)"
-      }
-    ]
+    "documentsListed": false
   },
   "neverCommitted": [
     "build/",
@@ -51,17 +33,7 @@
     "key.properties",
     "*.jks",
     "*.keystore",
-    "node_modules/",
-    ".venv/",
-    "__pycache__/",
-    ".pytest_cache/",
-    ".IDE_Plans/",
-    ".agents/",
-    ".fleet/",
-    ".freebuff/",
-    ".kimi-code/",
-    ".tavily/",
-    ".idea/"
+    ".IDE_Plans/"
   ],
   "placeholders": {
     "variables": {
@@ -185,63 +157,59 @@
     "tailoring": {
       "platform-folder": {
         "example": ".github",
-        "description": "Source-platform folder",
-        "value": ".github"
+        "description": "Source-platform folder"
       },
       "toolchain-version-file": {
         "example": ".fvmrc",
-        "description": "SDK / runtime version pin file",
-        "value": ".python-version"
+        "description": "SDK / runtime version pin file"
       },
       "hooks-config": {
         "example": ".pre-commit-config.yaml",
-        "description": "Pre-commit hooks file",
-        "value": ".pre-commit-config.yaml"
+        "description": "Pre-commit hooks file"
       },
       "editor-folder": {
         "example": ".vscode",
-        "description": "Editor settings folder",
-        "value": ".vscode"
+        "description": "Editor settings folder"
+      },
+      "agent-tool-folder": {
+        "example": ".claude",
+        "description": "AI agent tool folder (settings, hooks)"
+      },
+      "tool-pointer-file": {
+        "example": "CLAUDE.md",
+        "description": "Tool rule-file pointer to AGENTS.md"
       },
       "dependency-bot-config": {
         "example": ".github/dependabot.yml",
-        "description": "Dependency update bot file",
-        "value": ".github/dependabot.yml"
+        "description": "Dependency update bot file"
       },
       "generated": {
         "example": "generated",
-        "description": "Folder for generated clients and stubs",
-        "value": "generated"
+        "description": "Folder for generated clients and stubs"
       },
       "dependency-file": {
         "example": "package.json",
-        "description": "Back-end dependency manifest",
-        "value": "pyproject.toml"
+        "description": "Back-end dependency manifest"
       },
       "lock-file": {
         "example": "package-lock.json",
-        "description": "Back-end lock file",
-        "value": "requirements.txt"
+        "description": "Back-end lock file"
       },
       "app-entry-point": {
         "example": "main.ts",
-        "description": "Back-end entry point file",
-        "value": "app.py"
+        "description": "Back-end entry point file"
       },
       "container-file": {
         "example": "Containerfile",
-        "description": "Container build file",
-        "value": "Dockerfile"
+        "description": "Container build file"
       },
       "test-config": {
         "example": "playwright.config.ts",
-        "description": "Test runner configuration file",
-        "value": "pytest.ini"
+        "description": "Test runner configuration file"
       },
       "checker": {
         "example": "check_structure.py",
-        "description": "Structure checker script",
-        "value": "check_structure.py"
+        "description": "Structure checker script"
       }
     }
   },
@@ -583,6 +551,69 @@
       "committed": false
     },
     {
+      "path": ".IDE_Plans/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "optional",
+      "purpose": "Temporary plans, drafts, reports and work artifacts; ignored, never committed",
+      "committed": false
+    },
+    {
+      "path": ".agents/",
+      "kind": "folder",
+      "stage": "agents",
+      "presence": "conditional",
+      "condition": "AI coding agents are used",
+      "purpose": "AI agent files, tool-neutral, kept apart from product code and tests/"
+    },
+    {
+      "path": ".agents/guards/",
+      "kind": "folder",
+      "stage": "agents",
+      "presence": "conditional",
+      "condition": "AI coding agents are used",
+      "purpose": "One script per guard plus one runner; git hooks, the pipeline and tool adapters call the runner"
+    },
+    {
+      "path": ".agents/guard-tests/",
+      "kind": "folder",
+      "stage": "agents",
+      "presence": "conditional",
+      "condition": "AI coding agents are used",
+      "purpose": "Per mistake ID one failing and one passing case, pinned by hash"
+    },
+    {
+      "path": ".agents/settings/",
+      "kind": "folder",
+      "stage": "agents",
+      "presence": "conditional",
+      "condition": "AI coding agents are used",
+      "purpose": "Tool-neutral permission source: allow list, deny list, write scope"
+    },
+    {
+      "path": ".agents/skills/",
+      "kind": "folder",
+      "stage": "agents",
+      "presence": "optional",
+      "purpose": "Agent skills, a path read by some agent tools"
+    },
+    {
+      "path": "{agent-tool-folder}/",
+      "kind": "folder",
+      "stage": "agents",
+      "presence": "conditional",
+      "condition": "AI coding agents are used",
+      "purpose": "Adapter hooks and generated settings for one approved tool"
+    },
+    {
+      "path": "{tool-pointer-file}",
+      "kind": "file",
+      "stage": "agents",
+      "presence": "conditional",
+      "condition": "an approved tool does not read AGENTS.md",
+      "purpose": "Pointer file of 5 lines or fewer that loads AGENTS.md"
+    },
+    {
       "path": "docs/README.md",
       "kind": "file",
       "stage": "requirements",
@@ -595,7 +626,7 @@
       "stage": "requirements",
       "presence": "required",
       "purpose": "Living requirement documents, one file each, updated in place",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/specs/",
@@ -603,7 +634,7 @@
       "stage": "requirements",
       "presence": "required",
       "purpose": "Feature specs",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/user/",
@@ -670,7 +701,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "System Architecture",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/architecture/adr/",
@@ -678,7 +709,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Architecture decisions (MADR)",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/frontend/",
@@ -686,7 +717,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Front End design",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/frontend/pages/",
@@ -694,7 +725,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Page specs",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/frontend/stitch/",
@@ -716,7 +747,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Database design",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/db/erd/",
@@ -724,7 +755,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "One DrawDB file per model level, built 1 to 3",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/db/erd/README.md",
@@ -739,7 +770,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Requirements Coverage",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/db/governance/",
@@ -747,7 +778,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Data governance and security",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/db/operations/",
@@ -755,7 +786,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Operations and resilience",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/db/verification/",
@@ -763,7 +794,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Verification evidence",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/db/adr/",
@@ -771,7 +802,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Database decisions",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/backend/",
@@ -779,7 +810,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Back End design",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/security/",
@@ -787,7 +818,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Security design",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/integration/",
@@ -795,7 +826,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Integration design",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/integration/fixtures/{provider}/",
@@ -812,7 +843,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Deployment design",
-      "closed": false
+      "closed": true
     },
     {
       "path": "design/deployment/adr/",
@@ -827,7 +858,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Non-functional design",
-      "closed": false
+      "closed": true
     },
     {
       "path": "contracts/openapi.yaml",
@@ -842,7 +873,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Level 1 fragments",
-      "closed": false
+      "closed": true
     },
     {
       "path": "contracts/asyncapi.yaml",
@@ -872,7 +903,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Contract Build records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "contracts/adr/",
@@ -894,7 +925,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "OpenSLO documents",
-      "closed": false
+      "closed": true
     },
     {
       "path": "observability/alerts/",
@@ -916,7 +947,7 @@
       "stage": "design",
       "presence": "required",
       "purpose": "Runbooks, one home",
-      "closed": false
+      "closed": true
     },
     {
       "path": "observability/collector.yaml",
@@ -1126,48 +1157,43 @@
       "path": "frontend/web/",
       "kind": "folder",
       "stage": "implementation",
-      "presence": "conditional",
-      "purpose": "Web host files",
-      "condition": "the project ships a web build (dropped in this project; see docs/adr/0001-folder-structure.md)"
+      "presence": "required",
+      "purpose": "Web host files"
     },
     {
       "path": "frontend/web/index.html",
       "kind": "file",
       "stage": "implementation",
-      "presence": "conditional",
-      "purpose": "Web entry page",
-      "condition": "the project ships a web build (dropped in this project; see docs/adr/0001-folder-structure.md)"
+      "presence": "required",
+      "purpose": "Web entry page"
     },
     {
       "path": "frontend/web/manifest.json",
       "kind": "file",
       "stage": "implementation",
-      "presence": "conditional",
-      "purpose": "Web app manifest",
-      "condition": "the project ships a web build (dropped in this project; see docs/adr/0001-folder-structure.md)"
+      "presence": "required",
+      "purpose": "Web app manifest"
     },
     {
       "path": "frontend/web/robots.txt",
       "kind": "file",
       "stage": "implementation",
-      "presence": "conditional",
-      "purpose": "Crawler rules",
-      "condition": "the project ships a web build (dropped in this project; see docs/adr/0001-folder-structure.md)"
+      "presence": "required",
+      "purpose": "Crawler rules"
     },
     {
       "path": "frontend/web/sitemap.xml",
       "kind": "file",
       "stage": "implementation",
-      "presence": "conditional",
-      "purpose": "Sitemap",
-      "condition": "the project ships a web build (dropped in this project; see docs/adr/0001-folder-structure.md)"
+      "presence": "required",
+      "purpose": "Sitemap"
     },
     {
       "path": "frontend/web/.well-known/assetlinks.json",
       "kind": "file",
       "stage": "implementation",
       "presence": "conditional",
-      "condition": "the project ships a web build and Android App Links are not served by the web host",
+      "condition": "Android App Links are not served by the web host",
       "purpose": "Android App Links"
     },
     {
@@ -1365,7 +1391,7 @@
       "stage": "implementation",
       "presence": "required",
       "purpose": "Environment examples",
-      "closed": false
+      "closed": true
     },
     {
       "path": "config/scripts/",
@@ -1380,7 +1406,7 @@
       "stage": "implementation",
       "presence": "required",
       "purpose": "Stack records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/ai/",
@@ -1388,7 +1414,7 @@
       "stage": "implementation",
       "presence": "required",
       "purpose": "AI-assisted build records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/build/",
@@ -1403,7 +1429,7 @@
       "stage": "implementation",
       "presence": "required",
       "purpose": "Contract verification records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/evidence/",
@@ -1441,7 +1467,7 @@
       "stage": "implementation",
       "presence": "required",
       "purpose": "Implementation exit",
-      "closed": false
+      "closed": true
     },
     {
       "path": "tests/integration/",
@@ -1521,7 +1547,7 @@
       "stage": "testing",
       "presence": "required",
       "purpose": "Testing records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/testing/plan/",
@@ -1558,7 +1584,7 @@
       "stage": "review",
       "presence": "required",
       "purpose": "Review records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/reviews/README.md",
@@ -1588,7 +1614,7 @@
       "stage": "release",
       "presence": "required",
       "purpose": "Release records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/release/compliance/",
@@ -1596,7 +1622,7 @@
       "stage": "release",
       "presence": "required",
       "purpose": "Published compliance texts",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/release/{version}/",
@@ -1692,7 +1718,7 @@
       "stage": "maintenance",
       "presence": "required",
       "purpose": "Operations records",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/operations/incidents/",
@@ -1759,7 +1785,7 @@
       "presence": "conditional",
       "condition": "an existing repository is restructured",
       "purpose": "Restructure records, one folder per run",
-      "closed": false
+      "closed": true
     },
     {
       "path": "docs/restructure/{date}/",
@@ -1828,76 +1854,13 @@
       "presence": "required",
       "purpose": "Pipeline job: fails on any structure error",
       "pathIsPrefix": true
-    },
-    {
-      "path": "pyproject.toml",
-      "kind": "file",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
-      "purpose": "Back-end dependency manifest staged at root until the engine moves to backend/ (conversion phase)"
-    },
-    {
-      "path": "requirements.txt",
-      "kind": "file",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
-      "purpose": "Back-end dependency list staged at root until the engine moves to backend/ (conversion phase)"
-    },
-    {
-      "path": "requirements-dev.txt",
-      "kind": "file",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
-      "purpose": "Back-end dev dependency list staged at root until the engine moves to backend/ (conversion phase)"
-    },
-    {
-      "path": "scripts/",
-      "kind": "folder",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
-      "purpose": "Release-signature scripts pinned here by legacy test suite (legacy/tests/test_us_signing_static.py); rest moved to config/scripts/"
-    },
-    {
-      "path": ".importlinter.ini",
-      "kind": "file",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
-      "purpose": "Python layer-contract linter config; shared tooling config lives at root"
-    },
-    {
-      "path": ".foundation_version",
-      "kind": "file",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
-      "purpose": "Foundation toolchain version stamp"
-    },
-    {
-      "path": ".email-guard-allow",
-      "kind": "file",
-      "stage": "overview",
-      "presence": "conditional",
-      "condition": "pending relocation or retirement per docs/adr/0001-folder-structure.md",
-      "purpose": "Email guard allowlist"
-    },
-    {
-      "path": ".githooks/",
-      "kind": "folder",
-      "stage": "overview",
-      "presence": "required",
-      "purpose": "In-repository git hooks (commit-msg enforcement)"
     }
   ],
   "tabs": [
     {
       "order": 1,
       "stage": "overview",
-      "page": "Workshop/folders/01_overview/01_overview.html",
+      "page": "Workshop/02_folders/01_overview/01_overview.html",
       "title": "Folders — Overview",
       "lead": "One repository tree serves every stage. This page holds the root: the top-level folders, the files every repository carries, how many repositories exist, and the rules that keep areas separate. Each stage tab then holds its own part of the tree. Rule of homes: people-read records in docs/, the locked design baseline in design/, machine-read sources at the root (contracts/, observability/, db/), code in one folder per deployable part.",
       "syntax": [
@@ -1942,11 +1905,18 @@
         "│   ├── LICENSE",
         "│   └── src/                          # upstream code, unchanged except listed patches",
         "├── legacy/[system]/                  # optional — only while a strangler migration replaces an imported system",
+        "├── .agents/                          # AI agent files, tool-neutral — kept apart from product code and tests/",
+        "│   ├── guards/                       # automated checks that block repeated agent mistakes (hooks + pipeline call them)",
+        "│   ├── guard-tests/                  # 1 case per recorded agent mistake — proves its guard blocks it",
+        "│   ├── settings/                     # permission source: allow list, deny list, write scope",
+        "│   └── skills/                       # optional — agent skills (path read by some agent tools)",
+        "├── [agent-tool-folder]/             # Example: .claude/ (settings.json, hooks/) — hooks call .agents/guards/",
         "├── tools/                            # project dev tools; tools/structure/ = structure standard + checker (Folder Lock)",
-        "└── tmp/                              # optional — local scratch only: ignored, never committed, safe to delete",
+        "├── tmp/                              # optional — local scratch only: ignored, never committed, safe to delete",
+        "└── .IDE_Plans/                       # temporary plans, drafts, reports and work artifacts: ignored, never committed",
         "",
         "NOT in the tree (ignore file):  build/ · .dart_tool/ · coverage/ · caches · *.log · *.bak · *.orig · *.swp",
-        "                                .DS_Store · Thumbs.db · .env · key.properties · *.jks · *.keystore · tmp/"
+        "                                .DS_Store · Thumbs.db · .env · key.properties · *.jks · *.keystore · tmp/ · .IDE_Plans/"
       ],
       "levels": [
         {
@@ -1992,7 +1962,7 @@
                 {
                   "id": "2.1",
                   "title": "DEPLOYABLE PARTS LISTED",
-                  "condition": "The containers in design/architecture/container-edges.md (or the requirements baseline before Design) give the list of deployable parts; each becomes 1 top-level code folder",
+                  "condition": "The containers in design/architecture/container-edges (or the requirements baseline before Design) give the list of deployable parts; each becomes 1 top-level code folder",
                   "citation": "ISO/IEC/IEEE 42010:2022 · C4 model"
                 },
                 {
@@ -2077,7 +2047,7 @@
                 {
                   "id": "4.4",
                   "title": "TAILORING RECORDED",
-                  "condition": "docs/adr/NNNN-folder-structure.md lists every role on the stage tabs as kept, renamed (old → new name) or dropped, with a one-line reason per dropped role",
+                  "condition": "docs/adr/NNNN-folder-structure lists every role on the stage tabs as kept, renamed (old → new name) or dropped, with a one-line reason per dropped role",
                   "citation": "ISO/IEC/IEEE 12207:2026 Annex A · ISO/IEC/IEEE 15289:2019"
                 },
                 {
@@ -2369,7 +2339,7 @@
                 {
                   "id": "9.2",
                   "title": "ONE LOCAL SCRATCH FOLDER",
-                  "condition": "Local scratch work (including AI agent scratch) goes only to tmp/, which is ignored and safe to delete at any time; no other scratch folder exists",
+                  "condition": "Local scratch work (including AI agent scratch) goes only to tmp/, which is ignored and safe to delete at any time; the only other ignored work folder is .IDE_Plans/ for plans, drafts and reports",
                   "citation": "IEEE 828-2012 · OpenSSF AI code assistant guide"
                 },
                 {
@@ -2387,8 +2357,44 @@
                 {
                   "id": "9.5",
                   "title": "NO SENSITIVE DATA LEFT IN TEMP FILES",
-                  "condition": "Temporary files holding personal data or secrets are deleted after use; the deletion rule and its maximum age in hours are written in design/security/security-design.md",
+                  "condition": "Temporary files holding personal data or secrets are deleted after use; the deletion rule and its maximum age in hours are written in design/security/security-design",
                   "citation": "ISO/IEC 27001:2022 A.8.10 · GDPR Art. 5(1)(e)"
+                },
+                {
+                  "id": "9.6",
+                  "title": "PLANS AND WORK ARTIFACTS IN ONE IGNORED FOLDER",
+                  "condition": "Temporary plans, drafts, reports and generated work artifacts are written only to .IDE_Plans/ at the repository root; .IDE_Plans/ is listed in the ignore file and tracked files under it = 0",
+                  "citation": "Git documentation (gitignore) · IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "9.7",
+                  "title": "CHECK AND AUDIT REPORTS NOT COMMITTED",
+                  "condition": "Reports that tools write on every run (checker, audit, lint, coverage, scan) go to .IDE_Plans/ on a workstation and to pipeline artifacts in CI; tracked report files = 0",
+                  "citation": "GitHub Actions workflow artifacts documentation · Git documentation (gitignore)"
+                },
+                {
+                  "id": "9.8",
+                  "title": "PIPELINE REPORTS HAVE A RETENTION PERIOD",
+                  "condition": "Pipeline report artifacts carry a retention period in days set in the pipeline file (Example: 90 days, one CI platform’s default); a report needed as release evidence is attached to the release record",
+                  "citation": "GitHub Actions workflow artifacts documentation · IEEE 828-2012"
+                },
+                {
+                  "id": "9.9",
+                  "title": "NOTHING READS FROM THE WORK-ARTIFACT FOLDER",
+                  "condition": "Build, test, pipeline and project tools read 0 files from .IDE_Plans/; deleting the folder breaks nothing",
+                  "citation": "IEEE 828-2012 configuration identification"
+                },
+                {
+                  "id": "9.10",
+                  "title": "WORK ARTIFACTS CLEARED EVERY 30 DAYS",
+                  "condition": ".IDE_Plans/ files older than 30 days are deleted; a file still needed is moved first to its home folder as a tracked record",
+                  "citation": "IEEE 828-2012 · ISO/IEC 27001:2022 A.8.10"
+                },
+                {
+                  "id": "9.11",
+                  "title": "AUDIT REPORTS NEVER UNDER THE DOCS FOLDER",
+                  "condition": "Audit, checker and review reports written by tools or agents under docs/ = 0; a path guard fails the commit at the git hook and again as a required pipeline check",
+                  "citation": "IEEE 828-2012 · NIST SSDF PO.3"
                 }
               ]
             },
@@ -2710,48 +2716,48 @@
         },
         {
           "source": "docs/planning/feature-inventory.html · component-inventory.html",
-          "whatItDoes": "docs/planning/feature-inventory.csv · component-inventory.csvdocs/features/FEAT-001-[name].md",
-          "point": "docs/specs/FEAT-001.md"
+          "whatItDoes": "docs/planning/feature-inventory.csv · component-inventory.csvdocs/features/FEAT-001-[name]",
+          "point": "docs/specs/FEAT-001"
         },
         {
-          "source": "docs/design/frontend/FEAT-001-[name].screens.md",
-          "whatItDoes": "design/frontend/pages/[page-id].md (header lists its FEAT IDs)docs/design/backend/ api-route-plan.md · service-layer-plan.md · FEAT-001-[name].be-spec.md",
-          "point": "design/backend/ api-route-plan.md · service-layer-plan.md (one section per feature)"
+          "source": "docs/design/frontend/FEAT-001-[name].screens",
+          "whatItDoes": "design/frontend/pages/[page-id] (header lists its FEAT IDs)docs/design/backend/ api-route-plan · service-layer-plan · FEAT-001-[name].be-spec",
+          "point": "design/backend/ api-route-plan · service-layer-plan (one section per feature)"
         },
         {
-          "source": "docs/design/database/ schema-plan.md · migration-plan.md · seed-data-plan.md",
-          "whatItDoes": "design/db/ same file namesdocs/architecture/plan-status.md",
-          "point": "design/design-gate.md (status of all 10 design locks)"
+          "source": "docs/design/database/ schema-plan · migration-plan · seed-data-plan",
+          "whatItDoes": "design/db/ same file namesdocs/architecture/plan-status",
+          "point": "design/design-gate (status of all 10 design locks)"
         },
         {
-          "source": "docs/architecture/frozen-decisions.md",
-          "whatItDoes": "docs/adr/README.md (decision index with status)docs/architecture/decisions/ADR-001-[title].md",
-          "point": "[area]/adr/NNNN-[title].md, indexed in docs/adr/README.md"
+          "source": "docs/architecture/frozen-decisions",
+          "whatItDoes": "docs/adr/README.md (decision index with status)docs/architecture/decisions/ADR-001-[title]",
+          "point": "[area]/adr/NNNN-[title], indexed in docs/adr/README.md"
         },
         {
-          "source": "docs/architecture/security/ security-plan.md · access-matrix.md · data-classification.md",
-          "whatItDoes": "design/security/ security-design.md (incl. classification table) · roles.mddocs/architecture/security/secrets-register.md",
-          "point": "docs/security/secrets.md"
+          "source": "docs/architecture/security/ security-plan · access-matrix · data-classification",
+          "whatItDoes": "design/security/ security-design (incl. classification table) · rolesdocs/architecture/security/secrets-register",
+          "point": "docs/security/secrets"
         },
         {
-          "source": "docs/architecture/environments/environments.md",
-          "whatItDoes": "design/deployment/environments.mddocs/architecture/test-plan/ test-plan.md · test-data-plan.md · release-gate.md",
-          "point": "docs/planning/test-plan.md (incl. exit and release gate) · docs/testing/plan/test-data-plan.md"
+          "source": "docs/architecture/environments/environments",
+          "whatItDoes": "design/deployment/environmentsdocs/architecture/test-plan/ test-plan · test-data-plan · release-gate",
+          "point": "docs/planning/test-plan (incl. exit and release gate) · docs/testing/plan/test-data-plan"
         },
         {
-          "source": "docs/architecture/deployment/ deployment-plan.md · release-checklist.md · rollback-plan.md",
-          "whatItDoes": "design/deployment/ (environments, build-pipeline, rollout, recovery) · docs/release/[version]/ release-checklist.md · rollback-plan.mddocs/architecture/monitoring/ monitoring-plan.md · alert-rules.md · runbooks/",
-          "point": "observability/ telemetry-plan.md · alerts/*.yaml · runbooks/"
+          "source": "docs/architecture/deployment/ deployment-plan · release-checklist · rollback-plan",
+          "whatItDoes": "design/deployment/ (environments, build-pipeline, rollout, recovery) · docs/release/[version]/ release-checklist · rollback-plandocs/architecture/monitoring/ monitoring-plan · alert-rules · runbooks/",
+          "point": "observability/ telemetry-plan · alerts/*.yaml · runbooks/"
         },
         {
-          "source": "docs/architecture/monitoring/backup-and-restore.md",
-          "whatItDoes": "docs/operations/backup-restore.md[contract]/ level-1…4 files · shared/[common-types] · [error-codes] · [shared-conventions] · [changelog]",
-          "point": "contracts/ paths/ fragments + DTO / repository / changeset files (CON.20) · shared/ · errors.md · layers.md + .spectral.yaml · CHANGELOG.md"
+          "source": "docs/architecture/monitoring/backup-and-restore",
+          "whatItDoes": "docs/operations/backup-restore[contract]/ level-1…4 files · shared/[common-types] · [error-codes] · [shared-conventions] · [changelog]",
+          "point": "contracts/ paths/ fragments + DTO / repository / changeset files (CON.20) · shared/ · errors · layers + .spectral.yaml · CHANGELOG.md"
         },
         {
           "source": "[frontend]/ · [backend]/ ([middleware], [utilities], [error-handlers], [server-config])",
           "whatItDoes": "frontend/ · backend/ (src/shared/ middleware · error-handlers · config/)[database]/ migrations/ · seeds/ · schema/ ([current-schema-snapshot], [er-diagram], [data-dictionary], [database-config])",
-          "point": "db/changelog/ · db/seeds/ · db/schema/ · design/db/erd/ · design/db/dictionary.md · db/liquibase.properties"
+          "point": "db/changelog/ · db/seeds/ · db/schema/ · design/db/erd/ · design/db/dictionary · db/liquibase.properties"
         },
         {
           "source": "[tests]/ e2e/ · integration/ · [fixtures]/ · [helpers]/ · [test-config]",
@@ -2808,8 +2814,241 @@
     },
     {
       "order": 2,
+      "stage": "agents",
+      "page": "Workshop/02_folders/02_agents/01_agents.html",
+      "title": "Folders — Agents",
+      "lead": "Where AI agent files live: one tool-neutral folder for guards, guard tests and the permission source, kept apart from product code and product tests; tool folders hold only adapters and generated settings.",
+      "syntax": [
+        "[project-root]/            ",
+        "├── AGENTS.md              # the one rule file every agent reads (≤ 200 lines)",
+        "├── [tool-pointer-file]    # Example: CLAUDE.md — points to AGENTS.md, holds no rules of its own",
+        "├── [hooks-config]         # git hooks: run .agents/guards/ on every commit and push",
+        "├── .agents/               # AI agent files only — tool-neutral, apart from product code",
+        "│   ├── guards/            # 1 script per guard ID + 1 runner; plain exit codes, any CLI",
+        "│   ├── guard-tests/       # per mistake ID: 1 failing case + 1 passing case, pinned",
+        "│   ├── settings/          # permission source: allow list, deny list, write scope",
+        "│   └── skills/            # optional — agent skills (path read by some agent tools)",
+        "├── [agent-tool-folder]/   # Example: .claude/ — adapter hooks + generated settings only",
+        "├── docs/ai/               # people-read: AI use policy, tool register, skills list",
+        "├── tests/                 # PRODUCT tests only — 0 agent guard tests",
+        "└── .IDE_Plans/            # ignored: agent plans, drafts, audit and checker reports"
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "title": "Entry",
+          "confirm": "Each line = confirm with the named record.",
+          "groups": [
+            {
+              "group": 1,
+              "title": "Entry ticks",
+              "checkpoints": [
+                {
+                  "id": "1.1",
+                  "title": "ROOT STRUCTURE RECORDED",
+                  "condition": "The project root tree is recorded in the folder-structure decision record in docs/adr/",
+                  "citation": "IEEE 828-2012"
+                },
+                {
+                  "id": "1.2",
+                  "title": "AI TOOLS IN USE KNOWN",
+                  "condition": "The AI coding tools in use or planned are listed, so pointer files and tool folders are known",
+                  "citation": "ISO/IEC 42001:2023 A.4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "title": "Agent folders",
+          "confirm": "Each line = confirm in the repository.",
+          "groups": [
+            {
+              "group": 2,
+              "title": ".agents/ folder",
+              "checkpoints": [
+                {
+                  "id": "2.1",
+                  "title": "ONE AGENT FOLDER",
+                  "condition": ".agents/ at the root holds every tool-neutral agent file; other agent folders outside tool folders = 0",
+                  "citation": "AGENTS.md open format · IEEE 828-2012"
+                },
+                {
+                  "id": "2.2",
+                  "title": "GUARDS FOLDER",
+                  "condition": ".agents/guards/ holds 1 file per guard and 1 runner",
+                  "citation": "IEEE 828-2012"
+                },
+                {
+                  "id": "2.3",
+                  "title": "GUARD-TESTS FOLDER",
+                  "condition": ".agents/guard-tests/ holds 1 folder per mistake ID plus adapters/",
+                  "citation": "ISO/IEC/IEEE 29119-3:2021"
+                },
+                {
+                  "id": "2.4",
+                  "title": "SETTINGS FOLDER",
+                  "condition": ".agents/settings/ holds the tool-neutral permission source",
+                  "citation": "NIST SSDF PO.5"
+                },
+                {
+                  "id": "2.5",
+                  "title": "MISTAKE REGISTER IN THE AGENT FOLDER",
+                  "condition": ".agents/mistake-register.json and its schema sit in .agents/",
+                  "citation": "ISO/IEC 42001:2023 clause 7.5"
+                },
+                {
+                  "id": "2.6",
+                  "title": "PRODUCT NEVER READS THE AGENT FOLDER",
+                  "condition": "Build, runtime and product test configs reference .agents/ 0 times; only the guard pipeline jobs do",
+                  "citation": "IEEE 828-2012"
+                },
+                {
+                  "id": "2.7",
+                  "title": "NOT IN RELEASE ARTIFACTS",
+                  "condition": "Files from .agents/ in app bundles, images or packages = 0",
+                  "citation": "SLSA v1.2"
+                }
+              ]
+            },
+            {
+              "group": 3,
+              "title": "Tool folders & pointer files",
+              "checkpoints": [
+                {
+                  "id": "3.1",
+                  "title": "TOOL FOLDER PER APPROVED TOOL ONLY",
+                  "condition": "Tool folders exist only for tools in the tool register; others = 0",
+                  "citation": "ISO/IEC 42001:2023 A.4"
+                },
+                {
+                  "id": "3.2",
+                  "title": "ADAPTERS AND GENERATED SETTINGS ONLY",
+                  "condition": "Tool folders hold adapter hooks and generated settings; guard logic in tool folders = 0",
+                  "citation": "AGENTS.md open format"
+                },
+                {
+                  "id": "3.3",
+                  "title": "POINTER FILES ≤ 5 LINES",
+                  "condition": "Each tool pointer file at the root holds ≤ 5 lines and no rules of its own",
+                  "citation": "AGENTS.md open format"
+                },
+                {
+                  "id": "3.4",
+                  "title": "PERSONAL TOOL SETTINGS IGNORED",
+                  "condition": "Personal or local tool settings files are listed in the ignore file",
+                  "citation": "Git documentation (gitignore)"
+                }
+              ]
+            },
+            {
+              "group": 4,
+              "title": "Records & reports",
+              "checkpoints": [
+                {
+                  "id": "4.1",
+                  "title": "POLICY RECORDS IN THE DOCS AI FOLDER",
+                  "condition": "AI use policy, tool register and skills list are in docs/ai/",
+                  "citation": "ISO/IEC 42001:2023 clause 7.5"
+                },
+                {
+                  "id": "4.2",
+                  "title": "AGENT REPORTS ONLY IN THE WORK-ARTIFACT FOLDER",
+                  "condition": "Audit, checker, review and analysis reports from agents or tools are written only to .IDE_Plans/",
+                  "citation": "Git documentation (gitignore)"
+                },
+                {
+                  "id": "4.3",
+                  "title": "REPORTS UNDER THE DOCS FOLDER BLOCKED",
+                  "condition": "A path guard fails any commit adding a report under docs/, at git hook and as a required pipeline check; reports under docs/ = 0",
+                  "citation": "IEEE 828-2012 · NIST SSDF PO.3"
+                },
+                {
+                  "id": "4.4",
+                  "title": "TRANSCRIPTS NOT COMMITTED",
+                  "condition": "Agent session transcripts in the repository = 0",
+                  "citation": "ISO/IEC 27001:2022 A.8.15"
+                }
+              ]
+            },
+            {
+              "group": 5,
+              "title": "Ownership",
+              "checkpoints": [
+                {
+                  "id": "5.1",
+                  "title": "CODEOWNERS COVERS AGENT PATHS",
+                  "condition": "AGENTS.md, pointer files, .agents/ and tool folders are owned by the AI owner in CODEOWNERS",
+                  "citation": "OpenSSF SCM Best Practices Guide"
+                },
+                {
+                  "id": "5.2",
+                  "title": "MANIFEST LISTS AGENT FOLDERS",
+                  "condition": "The structure manifest in tools/structure/ lists the agent folders; the structure checker fails on an unlisted folder",
+                  "citation": "IEEE 828-2012"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "title": "Common errors & exit",
+          "confirm": "Each common-error line = confirm this error is absent.",
+          "groups": [
+            {
+              "group": 6,
+              "title": "Common agent folder errors",
+              "checkpoints": [
+                {
+                  "id": "6.1",
+                  "title": "GUARDS IN THE TOOLS OR TESTS FOLDER",
+                  "condition": "Agent guards or guard tests stored with product tools or product tests",
+                  "citation": "IEEE 828-2012"
+                },
+                {
+                  "id": "6.2",
+                  "title": "REPORTS COMMITTED UNDER THE DOCS FOLDER",
+                  "condition": "Audit or checker reports tracked under docs/",
+                  "citation": "Git documentation (gitignore)"
+                },
+                {
+                  "id": "6.3",
+                  "title": "RULES COPIED INTO EACH TOOL FOLDER",
+                  "condition": "The same rules pasted into several tool folders",
+                  "citation": "AGENTS.md open format"
+                }
+              ]
+            },
+            {
+              "group": 7,
+              "title": "Agents folders exit",
+              "checkpoints": [
+                {
+                  "id": "7.1",
+                  "title": "AGENTS FOLDERS EXIT SIGNED",
+                  "condition": "Every checkpoint on this page is ticked or marked not applicable with a one-line reason; the AI owner and the tech lead sign with date and version",
+                  "citation": "IEEE 1028-2008 · IEEE 828-2012"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "references": [],
+      "standardsBasis": [
+        "AGENTS.md open format",
+        "IEEE 828-2012",
+        "Git documentation (gitignore, githooks)",
+        "ISO/IEC 42001:2023 clause 7.5",
+        "OpenSSF SCM Best Practices Guide"
+      ]
+    },
+    {
+      "order": 3,
       "stage": "requirements",
-      "page": "Workshop/folders/02_requirements/01_requirements.html",
+      "page": "Workshop/02_folders/03_requirements/01_requirements.html",
       "title": "Folders — Requirements",
       "lead": "Where the Requirements phase writes: the docs root and its map, the living planning documents, the foundations (security, test plan, non-functional, interface, constraints) and one Feature Spec per feature. File names match the Requirements tabs.",
       "syntax": [
@@ -2842,7 +3081,7 @@
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -2970,7 +3209,7 @@
                 {
                   "id": "4.2",
                   "title": "THE FOUR LIVING DOCUMENTS ARE CREATED BEFORE ANY FEATURE SPEC IS WRITTEN",
-                  "condition": "Feature Inventory (CSV), Component Inventory (CSV), Feature-Component Map (CSV), and Traceability Matrix (CSV) each exist as one file in docs/planning/ before any FEAT-NNN spec is opened. They are updated in place for the whole app — never created per page or per sprint. The glossary and domain model (both Markdown) sit beside them: the glossary is started right after the inventories, before the specs; the domain model is written after the feature specs are approved",
+                  "condition": "Feature Inventory (CSV), Component Inventory (CSV), Feature-Component Map (CSV), and Traceability Matrix (CSV) each exist as one file in docs/planning/ before any FEAT-NNN spec is opened. They are updated in place for the whole app — never created per page or per sprint. The glossary and domain model  sit beside them: the glossary is started right after the inventories, before the specs; the domain model is written after the feature specs are approved",
                   "citation": "ISO/IEC/IEEE 29148 §6.5"
                 },
                 {
@@ -3101,7 +3340,7 @@
         {
           "source": "Spec-driven development practice",
           "whatItDoes": "one specification file per feature, read by people and by AI agents",
-          "point": "docs/specs/FEAT-NNN.md"
+          "point": "docs/specs/FEAT-NNN"
         }
       ],
       "standardsBasis": [
@@ -3115,13 +3354,14 @@
         "Scrum Guide 2020",
         "MADR 4.0",
         "RFC 4180",
-        "GDPR Art. 5(1)(c) · Art. 25"
+        "GDPR Art. 5",
+        "25"
       ]
     },
     {
-      "order": 3,
+      "order": 4,
       "stage": "design",
-      "page": "Workshop/folders/03_design/01_design.html",
+      "page": "Workshop/02_folders/04_design/01_design.html",
       "title": "Folders — Design",
       "lead": "Where the twelve Design tabs write. The design baseline sits in design/, one folder per design area, read-only after the Design Gate. Contracts and telemetry definitions are machine-read, so they sit at the root in contracts/ and observability/. File names match each Design tab’s Output Files card.",
       "syntax": [
@@ -3182,7 +3422,7 @@
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -3213,13 +3453,13 @@
                 {
                   "id": "2.2",
                   "title": "ARCHITECTURE DECISION RECORDS ARE NUMBERED AND NEVER RENUMBERED",
-                  "condition": "Each ADR file is NNNN-[title].md inside an adr/ folder — docs/adr/ for project-wide decisions, or the adr/ folder of its design area — and is listed in docs/adr/README.md. The number is permanent — a superseded decision keeps its number and is marked Superseded with a pointer to the new ADR. No ADR is deleted; the full decision history is kept. Numbers start at 0001 and increment by one within each folder",
+                  "condition": "Each ADR file is NNNN-[title] inside an adr/ folder — docs/adr/ for project-wide decisions, or the adr/ folder of its design area — and is listed in docs/adr/README.md. The number is permanent — a superseded decision keeps its number and is marked Superseded with a pointer to the new ADR. No ADR is deleted; the full decision history is kept. Numbers start at 0001 and increment by one within each folder",
                   "citation": "MADR 4.0 · IEEE 828-2012"
                 },
                 {
                   "id": "2.3",
                   "title": "ONE DECISION FORMAT",
-                  "condition": "Every decision record in every adr/ folder is named NNNN-[topic].md and uses the MADR sections",
+                  "condition": "Every decision record in every adr/ folder is named NNNN-[topic] and uses the MADR sections",
                   "citation": "MADR 4.0"
                 },
                 {
@@ -3256,7 +3496,7 @@
                 {
                   "id": "4.1",
                   "title": "THE DESIGN/FRONTEND/ FOLDER EXISTS BEFORE ANY FLUTTER WIDGET IS CODED",
-                  "condition": "design/frontend/ holds an approved page spec for every page a feature touches before front end build work for that feature starts. No widget for a feature is written until each pages/<page-id>.md it touches is approved",
+                  "condition": "design/frontend/ holds an approved page spec for every page a feature touches before front end build work for that feature starts. No widget for a feature is written until each pages/<page-id> it touches is approved",
                   "citation": "ISO 9241-210 · Stage-Gate"
                 },
                 {
@@ -3539,7 +3779,7 @@
       "references": [
         {
           "source": "MADR 4.0",
-          "whatItDoes": "decision records in docs/decisions/, files nnnn-title.md; subfolders allowed per area",
+          "whatItDoes": "decision records in docs/decisions/, files nnnn-title; subfolders allowed per area",
           "point": "one decision folder"
         },
         {
@@ -3602,9 +3842,9 @@
       ]
     },
     {
-      "order": 4,
+      "order": 5,
       "stage": "implementation",
-      "page": "Workshop/folders/04_implementation/01_implementation.html",
+      "page": "Workshop/02_folders/05_implementation/01_implementation.html",
       "title": "Folders — Implementation",
       "lead": "Where code is written: the Flutter app, the back end, the Liquibase changelogs, generated code, configuration and pipelines, and the implementation records the Implementation tabs name. Contract Build follows this page for its contract, DTO, repository, changeset and execution files.",
       "syntax": [
@@ -3680,19 +3920,19 @@
                 {
                   "id": "1.1",
                   "title": "DESIGN GATE PASSED",
-                  "condition": "design/design-gate.md records go or conditional go and the design baseline tag exists",
+                  "condition": "design/design-gate records go or conditional go and the design baseline tag exists",
                   "citation": "Stage-Gate · IEEE 828-2012"
                 },
                 {
                   "id": "1.2",
                   "title": "STACK LOCKED",
-                  "condition": "docs/stack/lock-record.md is signed; the framework names used in this tree come from it",
+                  "condition": "docs/stack/lock-record is signed; the framework names used in this tree come from it",
                   "citation": "NIST SSDF PO.3 · IEEE 828-2012"
                 },
                 {
                   "id": "1.3",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 }
               ]
@@ -3717,7 +3957,7 @@
                 {
                   "id": "2.2",
                   "title": "AI RECORDS",
-                  "condition": "docs/ai/ holds ai-use-policy, tool-register, skills and task-template files; the AI tool decision is docs/adr/NNNN-ai-coding-tool.md",
+                  "condition": "docs/ai/ holds ai-use-policy, tool-register, skills and task-template files; the AI tool decision is docs/adr/NNNN-ai-coding-tool",
                   "citation": "OpenSSF AI code assistant guide · ISO/IEC 42001"
                 },
                 {
@@ -4351,9 +4591,9 @@
       ]
     },
     {
-      "order": 5,
+      "order": 6,
       "stage": "testing",
-      "page": "Workshop/folders/05_testing/01_testing.html",
+      "page": "Workshop/02_folders/06_testing/01_testing.html",
       "title": "Folders — Testing",
       "lead": "Where tests and test records live: unit tests beside each code area, integration, end-to-end, contract, performance, accessibility and security tests in the root tests folder, and test documents and evidence in docs.",
       "syntax": [
@@ -4392,13 +4632,13 @@
                 {
                   "id": "1.1",
                   "title": "TEST PLAN APPROVED",
-                  "condition": "docs/planning/test-plan.md is approved and names the test levels and types",
+                  "condition": "docs/planning/test-plan is approved and names the test levels and types",
                   "citation": "ISO/IEC/IEEE 29119-3"
                 },
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -4665,9 +4905,9 @@
       ]
     },
     {
-      "order": 6,
+      "order": 7,
       "stage": "review",
-      "page": "Workshop/folders/06_review/01_review.html",
+      "page": "Workshop/02_folders/07_review/01_review.html",
       "title": "Folders — Review",
       "lead": "Where review outcomes are kept: one record per gate review, configuration audits, open actions, and the code review history held by the source platform.",
       "syntax": [
@@ -4697,7 +4937,7 @@
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -4831,9 +5071,9 @@
       ]
     },
     {
-      "order": 7,
+      "order": 8,
       "stage": "release",
-      "page": "Workshop/folders/07_release/01_release.html",
+      "page": "Workshop/02_folders/08_release/01_release.html",
       "title": "Folders — Release",
       "lead": "Where release material is kept per version: release notes, checklist, go / no-go record, rollback plan, compliance documents, store listing text and deployment manifests.",
       "syntax": [
@@ -4870,13 +5110,13 @@
                 {
                   "id": "1.1",
                   "title": "IMPLEMENTATION EXIT SIGNED",
-                  "condition": "docs/implementation/exit-review.md records go for this release scope",
+                  "condition": "docs/implementation/exit-review records go for this release scope",
                   "citation": "Stage-Gate · IEEE 1028-2008"
                 },
                 {
                   "id": "1.2",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -4949,7 +5189,7 @@
                 {
                   "id": "4.2",
                   "title": "ONE OVERLAY PER ENVIRONMENT",
-                  "condition": "deploy/overlays/ has one folder per environment in design/deployment/environments.md; count matches",
+                  "condition": "deploy/overlays/ has one folder per environment in design/deployment/environments; count matches",
                   "citation": "OpenGitOps v1.0"
                 },
                 {
@@ -5034,9 +5274,9 @@
       ]
     },
     {
-      "order": 8,
+      "order": 9,
       "stage": "maintenance",
-      "page": "Workshop/folders/08_maintenance/01_maintenance.html",
+      "page": "Workshop/02_folders/09_maintenance/01_maintenance.html",
       "title": "Folders — Maintenance",
       "lead": "Where operating records live after go-live: incidents, postmortems, problems, maintenance changes, vulnerability handling, contract monitoring, SLO reports, backup and restore results and the retirement plan. Runbooks stay in observability/runbooks/ (one home).",
       "syntax": [
@@ -5078,7 +5318,7 @@
                 {
                   "id": "1.3",
                   "title": "FOLDER DECISION ACCEPTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted and names the roles this stage keeps",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted and names the roles this stage keeps",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 }
               ]
@@ -5191,9 +5431,9 @@
       ]
     },
     {
-      "order": 9,
+      "order": 10,
       "stage": "restructure",
-      "page": "Workshop/folders/09_restructure/01_restructure.html",
+      "page": "Workshop/02_folders/10_restructure/01_restructure.html",
       "title": "Folders — Restructure",
       "lead": "Moving an existing repository into this folder structure: every file counted, duplicates reduced to one copy, files moved one top-level area per batch with their history kept, every reference fixed and the result verified by the checker before Folder Lock. A new project marks this tab not applicable.",
       "syntax": [
@@ -5237,7 +5477,7 @@
                 {
                   "id": "1.4",
                   "title": "TAILORING RECORD DRAFTED",
-                  "condition": "docs/adr/NNNN-folder-structure.md exists with status proposed and lists the roles kept, renamed and dropped",
+                  "condition": "docs/adr/NNNN-folder-structure exists with status proposed and lists the roles kept, renamed and dropped",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {
@@ -5788,9 +6028,9 @@
       ]
     },
     {
-      "order": 10,
+      "order": 11,
       "stage": "folder-lock",
-      "page": "Workshop/folders/10_folder-lock/01_folder-lock.html",
+      "page": "Workshop/02_folders/11_folder-lock/01_folder-lock.html",
       "title": "Folders — Folder Lock",
       "lead": "The gate that freezes the project's chosen folder structure: every stage tab passed, the tailoring signed, every path the other tabs name covered, owners set, and automated checks against the project copy of structure.json that stop drift.",
       "syntax": [
@@ -5826,7 +6066,7 @@
                 {
                   "id": "1.2",
                   "title": "TAILORING RECORD APPROVED",
-                  "condition": "docs/adr/NNNN-folder-structure.md status is accepted",
+                  "condition": "docs/adr/NNNN-folder-structure status is accepted",
                   "citation": "MADR 4.0 · ISO/IEC/IEEE 12207:2026 Annex A"
                 },
                 {

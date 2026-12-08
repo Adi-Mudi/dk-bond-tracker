@@ -105,6 +105,8 @@ paths:
         description: Selected Cashflow month chip (DB-C2/C3); default = current month.
         example: '2026-12'
       responses:
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '200':
           description: Dashboard summary
           content:
@@ -550,8 +552,8 @@ paths:
                   - 'null'
                   minimum: 1
                   maximum: 31
-                  description: Interest credit day of month (1..31) — AUTO-derived from provider facts (WL-C8);
-                    null until a fetch supplies it.
+                  description: 'Interest credit day of month (1..31) — READ-ONLY AUTO (WL-C8): accepted ONLY from the
+                    lookup fetch (identitySource=fetch); user-supplied values are rejected. Null until a fetch supplies it.'
                 sourceNote:
                   type:
                   - string
@@ -658,6 +660,8 @@ paths:
       tags:
       - portfolio
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '200':
           description: Bond
           content:
@@ -906,11 +910,13 @@ paths:
       description: Bond identifier (opaque id).
     get:
       operationId: getBondDetail
-      summary: 'Holding detail: bond + facts + returns overview + rating audit + payout + receipts + mini-ledger
-        (FEAT-101..105, PF-D2..D5, DB-D2..D4)'
+      summary: 'Position detail for watching AND holding bonds (WL-D5 watch rows + PF-D1..D5 holding detail):
+        bond + facts + returns overview + rating audit + payout + receipts + mini-ledger (FEAT-101..105)'
       tags:
       - portfolio
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '200':
           description: Detail payload
           content:
@@ -1150,6 +1156,8 @@ paths:
         description: Page size (default 100).
         example: 1
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
@@ -1304,11 +1312,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -1617,11 +1621,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '401':
           description: Missing or invalid X-DKBT-Nonce header (SEC-15/18)
           content:
@@ -1903,11 +1903,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -2002,11 +1998,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -2043,6 +2035,8 @@ paths:
       tags:
       - watchlist
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '200':
           description: Months strip
           content:
@@ -2154,11 +2148,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -2202,6 +2192,8 @@ paths:
       tags:
       - portfolio
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
@@ -3072,6 +3064,8 @@ paths:
       tags:
       - goals
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '200':
           description: Goal detail payload
           content:
@@ -3456,6 +3450,8 @@ paths:
       tags:
       - alerts
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '200':
           description: Alert
           content:
@@ -3837,11 +3833,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -4204,11 +4196,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -4489,11 +4477,7 @@ paths:
                 type: integer
                 minimum: 0
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -4523,6 +4507,8 @@ paths:
       tags:
       - sync
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '200':
           description: Current sync state
           content:
@@ -4591,11 +4577,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '502':
-          description: Upstream fetch failed — last-known data retained, retry available (IF-EXT-001 failure expectation)
-          content:
-            application/problem+json:
-              schema:
-                $ref: ./schemas/problem.json
+          $ref: '#/components/responses/UpstreamFailed'
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -4631,6 +4613,8 @@ paths:
       - oauth
       security: []
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '302':
           description: Redirect to Google consent
         '500':
@@ -4678,6 +4662,8 @@ paths:
         example: sample
         description: OAuth error code returned by the provider.
       responses:
+        '429':
+          $ref: '#/components/responses/RateLimited'
         '302':
           description: Redirect back into the app
         '400':

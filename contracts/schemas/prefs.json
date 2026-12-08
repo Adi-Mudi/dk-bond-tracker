@@ -78,7 +78,8 @@
    ],
    "minimum": 1,
    "maximum": 365,
-   "description": "Notification History retention window in days (ST-N3)."
+   "description": "Notification History retention window in days (ST-N3: 1..365). Default 90 (DM v1 alert-retention baseline; oc-d1 OP-OC-A1).",
+   "default": 90
   },
   "systemInformation": {
    "oneOf": [
@@ -164,6 +165,13 @@
    "maximum": 90,
    "default": 3,
    "description": "Auto-delete watching-only watchlist bonds after N days from created_at (default 3; 0 disables; holdings never auto-deleted). Storage is internal to the repository layer (retired DB design rebuilds from scratch — 2026-12-08; the API never exposes storage keys)."
+  },
+  "autoFetchConsent": {
+   "type": [
+    "boolean",
+    "null"
+   ],
+   "description": "User consent flag recorded by POST /prefs/auto-fetch/consent (FEAT-164); null = not asked. Has no effect while auto-fetch is COMING SOON (ST-D2)."
   }
  }
 }
