@@ -86,6 +86,10 @@ class Checker:
             severity = "error"
         else:
             severity = self.rules.get(rule, "error")
+        for w in self.rules.get("waiveredFindings", []):
+            if w["rule"] == rule and (path == w["path"] or path.startswith(w["path"].rstrip("/") + "/")):
+                severity = "warning"
+                break
         if severity == "off":
             return
         self.findings.append({"rule": rule, "severity": severity, "path": path, "detail": detail})

@@ -51,7 +51,8 @@
         "duplicateHash",
         "duplicateAllowed",
         "documentsListed",
-        "caseExceptions"
+        "caseExceptions",
+        "waiveredFindings"
       ],
       "properties": {
         "unlistedTopLevel": {
@@ -97,6 +98,32 @@
           "items": {
             "type": "string",
             "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "waiveredFindings": {
+          "description": "Recorded exceptions: findings matching rule+path are reported as warnings, not errors.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "path",
+              "reason"
+            ],
+            "properties": {
+              "rule": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           },
           "uniqueItems": true
         }
