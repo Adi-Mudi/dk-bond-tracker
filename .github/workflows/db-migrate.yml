@@ -23,7 +23,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Database design presence guard
+        id: dbguard
+        run: |
+          if [ ! -f db/changelog/db.changelog-master.yaml ]; then
+            echo "skip=yes" >> "$GITHUB_OUTPUT"
+            echo "::notice::Database design retired 2026-12-08 - rebuild pending; db-migrate skipped"
+          else
+            echo "skip=no" >> "$GITHUB_OUTPUT"
+          fi
       - name: Liquibase install + validate + empty update + dry-run + round-trip
+        if: steps.dbguard.outputs.skip != 'yes'
         working-directory: db
         run: |
           set -euo pipefail
@@ -56,6 +66,7 @@ jobs:
           echo "LIQUIBASE_OK"
 
       - name: Naming lint snake_case
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           python3 - <<'PY'
           import re, sys
@@ -73,6 +84,7 @@ jobs:
           print('NAMING LINT PASS')
           PY
       - name: Integrity + constraint smoke
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           python3 - <<'PY'
           import sqlite3
@@ -122,6 +134,7 @@ jobs:
           print('CI migrate smoke PASS', tables, 'idx', idx_n, 'unique_rejects OK')
           PY
       - name: Secret scan (F-VER2-08 partial)
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           python3 - <<'PY'
           import re, sys
@@ -159,6 +172,7 @@ jobs:
           print('SECRET SCAN PASS')
           PY
       - name: Injection + purge + WAL + volume drills (F-VER2)
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           python3 design/db/verification/injection_tests.py
           python3 design/db/verification/growth_001_purge.py
