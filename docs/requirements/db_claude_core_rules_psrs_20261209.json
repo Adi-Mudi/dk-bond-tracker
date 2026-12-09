@@ -2,7 +2,7 @@
   "id": "db_claude_core_rules_psrs_20261209",
   "kind": "srs_rtm",
   "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
-  "version": "1.0",
+  "version": "1.1",
   "status": "draft",
   "project": "dk-bond-tracker",
   "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -40,10 +40,10 @@
     "v1.1": "post-MVP"
   },
   "totals": {
-    "requirements": 28,
-    "MVP": 24,
+    "requirements": 37,
+    "MVP": 33,
     "on_hold": 4,
-    "proposed": 1
+    "proposed": 3
   },
   "requirements": [
     {
@@ -288,7 +288,7 @@
     },
     {
       "id": "DBC-16",
-      "text": "Monthly payment rows SHALL be generated at Move with a suggested amount; the user records the actual amount once, either accepting the suggestion or typing the bank-received amount.",
+      "text": "Monthly payment rows SHALL be generated at Move, one per payout cycle (month, cycle number, expected payment type), with no amount stored. When the user records a payment, the sheet shows the calculated suggestion (DBC-27); the user accepts it or types the bank-received amount, once (DBC-25).",
       "category": "payment",
       "check_method": "db_review",
       "status": "accepted",
@@ -427,6 +427,150 @@
           "given": "a holding with no goal",
           "when": "the user assigns a goal",
           "then": "the goal saves, locks, and a Change Log row exists"
+        }
+      ]
+    },
+    {
+      "id": "DBC-25",
+      "text": "A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1..E7): the bank amount received (exact, as typed), the payment type (auto-matched from the amount, user-changeable), the TDS amount (10% of the interest part only, never principal; rounded once to the paisa at confirm) and the principal part. Gross (= received + TDS) and interest (= gross - principal) SHALL be calculated by the backend, never stored.",
+      "category": "payment",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer lock 2026-12-09 (L3 F1); design/db/logical/L3_normalisation.md",
+      "acceptance_criteria": [
+        {
+          "given": "bank credit Rs 41,175.00, type Interest after TDS, TDS 10%",
+          "when": "the user confirms",
+          "then": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00"
+        }
+      ]
+    },
+    {
+      "id": "DBC-26",
+      "text": "The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown ON exactly when the recorded TDS amount is greater than zero.",
+      "category": "payment",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer lock 2026-12-09 (L3 F2); PF-E3",
+      "acceptance_criteria": [
+        {
+          "given": "a payment recorded with TDS Rs 0",
+          "when": "the Payment Edit sheet opens",
+          "then": "the toggle shows 0%"
+        }
+      ]
+    },
+    {
+      "id": "DBC-27",
+      "text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from OFFICIAL scraped facts (face value, coupon rate, interest frequency from NSDL) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
+      "category": "payment",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer lock 2026-12-09 (L3 F3); contract provider schema nsdl_corporate_bond_master (coupon_rate, face_value, interest_frequency, maturity_date)",
+      "acceptance_criteria": [
+        {
+          "given": "face value Rs 1,000, quantity 50, coupon 9.15%, monthly",
+          "when": "the Payment Edit sheet opens",
+          "then": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms"
+        }
+      ]
+    },
+    {
+      "id": "DBC-28",
+      "text": "Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, listing status) SHALL come only from web scraping and SHALL be read-only to the user; the app never invents or estimates them.",
+      "category": "fetch",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer ruling 2026-12-09 (L3 F3); conceptual BR8",
+      "acceptance_criteria": [
+        {
+          "given": "a fetched bond",
+          "when": "the user opens its details",
+          "then": "official facts are shown read-only with their source"
+        }
+      ]
+    },
+    {
+      "id": "DBC-29",
+      "text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
+      "category": "position",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4",
+      "acceptance_criteria": [
+        {
+          "given": "a holding whose last month's payment is not recorded after the credit day",
+          "when": "the portfolio opens",
+          "then": "status shows Delayed without any stored status being updated"
+        }
+      ]
+    },
+    {
+      "id": "DBC-30",
+      "text": "Alert severity SHALL be recorded when the alert is raised and never rewritten later (historical event).",
+      "category": "alerts",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer lock 2026-12-09 (L3 F5 withdrawn); AL-L3, AL-X2",
+      "acceptance_criteria": [
+        {
+          "given": "a rating downgrade alert raised as Danger",
+          "when": "the severity rule changes later",
+          "then": "the old alert still shows Danger"
+        }
+      ]
+    },
+    {
+      "id": "DBC-31",
+      "text": "Calculated values SHALL NOT be stored: goal target amount, total months, saved amount, health, pace text; bond tenure; payment gross and interest; TDS-applied flag; suggested payout; holding status. The backend calculates them; the API still returns them, so the signed contract does not change.",
+      "category": "conventions",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer lock 2026-12-09 (L2 + L3)",
+      "acceptance_criteria": [
+        {
+          "given": "any screen showing these values",
+          "when": "it loads",
+          "then": "values are calculated from stored facts"
+        }
+      ]
+    },
+    {
+      "id": "DBC-32",
+      "text": "OPEN: should a merged bond record be kept for an ISIN that was only looked up and never saved? (Proposed: yes — raw data needs a parent record; the record is permanent.)",
+      "category": "fetch",
+      "check_method": "db_review",
+      "status": "proposed",
+      "phase": "MVP",
+      "source": "Open question from L2, awaiting developer",
+      "acceptance_criteria": [
+        {
+          "given": "ISIN looked up, not saved",
+          "when": "the day ends",
+          "then": "decision pending"
+        }
+      ]
+    },
+    {
+      "id": "DBC-33",
+      "text": "OPEN: is the purchased quantity always a whole number of units? (Proposed: yes; the contract allows decimals.)",
+      "category": "position",
+      "check_method": "db_review",
+      "status": "proposed",
+      "phase": "MVP",
+      "source": "Open question from L2, awaiting developer",
+      "acceptance_criteria": [
+        {
+          "given": "a Move form",
+          "when": "quantity 2.5 is typed",
+          "then": "decision pending"
         }
       ]
     },
@@ -618,7 +762,7 @@
     },
     {
       "id": "TC-DBC-16",
-      "title": "Monthly payment rows SHALL be generated at Move with a suggested amoun",
+      "title": "Monthly payment rows SHALL be generated at Move, one per payout cycle ",
       "type": "db_review",
       "steps": "Given a scheduled row with suggestion Rs 125.42; when the bank shows Rs 125.40.",
       "expected": "the user enters 125.40 and it is stored exactly",
@@ -686,6 +830,78 @@
       "type": "db_review",
       "steps": "Given a holding with no goal; when the user assigns a goal.",
       "expected": "the goal saves, locks, and a Change Log row exists",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-25",
+      "title": "A monthly payment SHALL store only what the user CONFIRMS in the Payme",
+      "type": "db_review",
+      "steps": "Given bank credit Rs 41,175.00, type Interest after TDS, TDS 10%; when the user confirms.",
+      "expected": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-26",
+      "title": "The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown",
+      "type": "db_review",
+      "steps": "Given a payment recorded with TDS Rs 0; when the Payment Edit sheet opens.",
+      "expected": "the toggle shows 0%",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-27",
+      "title": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) S",
+      "type": "db_review",
+      "steps": "Given face value Rs 1,000, quantity 50, coupon 9.15%, monthly; when the Payment Edit sheet opens.",
+      "expected": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-28",
+      "title": "Official bond facts (face value, coupon rate, interest frequency, matu",
+      "type": "db_review",
+      "steps": "Given a fetched bond; when the user opens its details.",
+      "expected": "official facts are shown read-only with their source",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-29",
+      "title": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger)",
+      "type": "db_review",
+      "steps": "Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens.",
+      "expected": "status shows Delayed without any stored status being updated",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-30",
+      "title": "Alert severity SHALL be recorded when the alert is raised and never re",
+      "type": "db_review",
+      "steps": "Given a rating downgrade alert raised as Danger; when the severity rule changes later.",
+      "expected": "the old alert still shows Danger",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-31",
+      "title": "Calculated values SHALL NOT be stored: goal target amount, total month",
+      "type": "db_review",
+      "steps": "Given any screen showing these values; when it loads.",
+      "expected": "values are calculated from stored facts",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-32",
+      "title": "OPEN: should a merged bond record be kept for an ISIN that was only lo",
+      "type": "db_review",
+      "steps": "Given ISIN looked up, not saved; when the day ends.",
+      "expected": "decision pending",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-33",
+      "title": "OPEN: is the purchased quantity always a whole number of units? (Propo",
+      "type": "db_review",
+      "steps": "Given a Move form; when quantity 2.5 is typed.",
+      "expected": "decision pending",
       "status": "planned"
     },
     {
@@ -843,6 +1059,51 @@
       "covers": "full"
     },
     {
+      "requirement_id": "DBC-25",
+      "test_case_id": "TC-DBC-25",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-26",
+      "test_case_id": "TC-DBC-26",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-27",
+      "test_case_id": "TC-DBC-27",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-28",
+      "test_case_id": "TC-DBC-28",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-29",
+      "test_case_id": "TC-DBC-29",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-30",
+      "test_case_id": "TC-DBC-30",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-31",
+      "test_case_id": "TC-DBC-31",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-32",
+      "test_case_id": "TC-DBC-32",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-33",
+      "test_case_id": "TC-DBC-33",
+      "covers": "full"
+    },
+    {
       "requirement_id": "DBC-H1",
       "test_case_id": "TC-DBC-H1",
       "covers": "full"
@@ -864,6 +1125,10 @@
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-09",
+      "note": "v1.1: DBC-25..31 added from logical L2/L3 developer locks (payment storage, TDS flag, suggested payout from official scraped facts, read-only official facts, computed holding status, alert severity snapshot, calculated-values rule); DBC-32/33 open questions."
+    },
     {
       "date": "2026-12-09",
       "note": "v1.0 born from developer rulings in the db-claude session: company rule, company limit, manual fetch, raw data retention with fixed field set, payments, money, conventions, coming-soon register."
