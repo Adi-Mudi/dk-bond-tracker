@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · logical · v0.2.0 · 2026-12-09",
-  "version": "v0.2.0",
+  "title": "DK Bond Tracker · logical · v0.3.0 · 2026-12-09",
+  "version": "v0.3.0",
   "date": "2026-12-09",
   "database": "generic",
   "tables": [
@@ -884,31 +884,6 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — contract creditDay 1-31"
-        },
-        {
-          "id": "F0069ldm",
-          "name": "interest_payout_minor",
-          "type": "BIGINT",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": false,
-          "increment": false,
-          "comment": "domain: amount — paise; contract interestPayout, per cycle"
-        },
-        {
-          "id": "F0070ldm",
-          "name": "holding_status",
-          "type": "VARCHAR",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": true,
-          "increment": false,
-          "comment": "domain: code — contract BondStatus: On-going / Maturing / Matured / Settled / Danger / Delayed",
-          "size": 10
         }
       ],
       "uniqueConstraints": [
@@ -990,44 +965,8 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "comment": "domain: code — contract PayoutType",
+          "comment": "domain: code — contract PayoutType; expected type when the schedule is generated, confirmed type after recording (auto-matched, user-changeable, PF-E4)",
           "size": 25
-        },
-        {
-          "id": "F0077ldm",
-          "name": "scheduled_gross_minor",
-          "type": "BIGINT",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": true,
-          "increment": false,
-          "comment": "domain: amount — paise; suggested gross, rounded once (DBC-16)"
-        },
-        {
-          "id": "F0078ldm",
-          "name": "expected_net_minor",
-          "type": "BIGINT",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": true,
-          "increment": false,
-          "comment": "domain: amount — paise; suggested net after TDS"
-        },
-        {
-          "id": "F0079ldm",
-          "name": "interest_minor",
-          "type": "BIGINT",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": false,
-          "increment": false,
-          "comment": "domain: amount — paise; contract interest"
         },
         {
           "id": "F0080ldm",
@@ -1039,7 +978,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: amount — paise; contract principal"
+          "comment": "domain: amount — paise; principal part of the confirmed payment; empty until recorded. interest = gross - principal (computed)"
         },
         {
           "id": "F0081ldm",
@@ -1051,19 +990,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: amount — paise; contract tds"
-        },
-        {
-          "id": "F0082ldm",
-          "name": "is_tds_applied",
-          "type": "BOOLEAN",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": true,
-          "increment": false,
-          "comment": "domain: boolean — contract tdsApplied"
+          "comment": "domain: amount — paise; TDS deducted, 10% of interest only (PF-E3), rounded once at confirm; empty until recorded. gross = received + tds (computed)"
         },
         {
           "id": "F0083ldm",
@@ -2779,8 +2706,8 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Logical ERD v0.2.0 (L2 attributes)",
-      "content": "L2: full columns. Every column traces to the signed contract (comment names the field) or a DBC requirement. Derived values (goal target, total months, saved amount, health, pace, tenure, totals) are NOT stored — computed at read time. Generic types; every column comment starts with its domain (identifier, code, text, amount, decimal, count, date, instant, boolean). Keys: id = ULID CHAR(26) (contract string ids); business key UNIQUE beside it. Subtypes share the supertype key (bond_position_id). Naming: snake_case, singular tables, <table>_id foreign keys. Source: conceptual v0.2.2 + L0 gate (design/db/logical/L0_entry_gate.md)."
+      "title": "Legend · Logical ERD v0.3.0 (L3 normalised)",
+      "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys."
     },
     {
       "id": 1,
