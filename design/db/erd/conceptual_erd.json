@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · conceptual · v1.0.1 · 2026-12-09",
-  "version": "v1.0.1",
+  "title": "DK Bond Tracker · conceptual · v1.0.3 · 2026-12-09",
+  "version": "v1.0.3",
   "date": "2026-12-09",
   "database": "generic",
   "tables": [
@@ -531,6 +531,18 @@
         {
           "id": "tvi2E3WHNBfGII0wNV8kQ",
           "name": "fetched at",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "LqG9mK2xR7vNp4wZ8tB3c",
+          "name": "liquidity grade",
           "type": "",
           "default": "",
           "check": "",
@@ -1588,19 +1600,114 @@
           "comment": ""
         }
       ]
+    },
+    {
+      "id": "WbSrcCacheT12xYz8MnPq",
+      "name": "WebSourceCache",
+      "x": 1640,
+      "y": 1180,
+      "fields": [
+        {
+          "id": "WsC01SrcName9kLm2PqR1",
+          "name": "source name",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "WsC02WebAddr4tVw8XyZ2",
+          "name": "web address",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "WsC03FetchAt7bCd5EfG3",
+          "name": "fetched at",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "WsC04RefDue1hJk6MnP4",
+          "name": "refresh due",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "WsC05ContFing3qRs9TuV5",
+          "name": "content fingerprint",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "WsC06CashDat8wYz2AbC6",
+          "name": "cached data",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "WsC07ErrDet5dEf0GhI7",
+          "name": "error detail",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "color": "#175e7a"
     }
   ],
   "relationships": [
     {
       "id": "puzELd5MgIZpWs6kzBIS1",
       "name": "generates",
-      "startTableId": "5nZxbOSw1lfAS_jXwt_a6",
-      "startFieldId": "Zyp-UZaH5LavTmpfJVitW",
-      "endTableId": "P_vhHxrRn5rOoq_Pd97ET",
-      "endFieldId": "BjbkUmMjhDwIVYVARIbqu",
-      "cardinality": "many_to_one",
-      "startParticipation": "mandatory",
-      "endParticipation": "optional",
+      "startTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "startFieldId": "BjbkUmMjhDwIVYVARIbqu",
+      "endTableId": "5nZxbOSw1lfAS_jXwt_a6",
+      "endFieldId": "Zyp-UZaH5LavTmpfJVitW",
+      "cardinality": "one_to_many",
+      "startParticipation": "optional",
+      "endParticipation": "mandatory",
       "updateConstraint": "No action",
       "deleteConstraint": "No action"
     },
@@ -1620,11 +1727,11 @@
     {
       "id": "Bi9derb79kAbSsFu4mnh9",
       "name": "raises",
-      "startTableId": "oxFhMsAdFQdGpGr5y8P84",
-      "startFieldId": "XE5w08GS0UC_gkE6EpgxZ",
-      "endTableId": "P_vhHxrRn5rOoq_Pd97ET",
-      "endFieldId": "BjbkUmMjhDwIVYVARIbqu",
-      "cardinality": "many_to_one",
+      "startTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "startFieldId": "BjbkUmMjhDwIVYVARIbqu",
+      "endTableId": "oxFhMsAdFQdGpGr5y8P84",
+      "endFieldId": "XE5w08GS0UC_gkE6EpgxZ",
+      "cardinality": "one_to_many",
       "startParticipation": "optional",
       "endParticipation": "optional",
       "updateConstraint": "No action",
@@ -1633,11 +1740,11 @@
     {
       "id": "w4gE8Uu7flVTY7oi8kwDC",
       "name": "holds",
-      "startTableId": "P_vhHxrRn5rOoq_Pd97ET",
-      "startFieldId": "BjbkUmMjhDwIVYVARIbqu",
-      "endTableId": "vDjqm2a5OHTmMu7PAg1ej",
-      "endFieldId": "X1k-YIf4m5R0z1X2qh7mp",
-      "cardinality": "many_to_one",
+      "startTableId": "vDjqm2a5OHTmMu7PAg1ej",
+      "startFieldId": "X1k-YIf4m5R0z1X2qh7mp",
+      "endTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "endFieldId": "BjbkUmMjhDwIVYVARIbqu",
+      "cardinality": "one_to_many",
       "startParticipation": "optional",
       "endParticipation": "optional",
       "updateConstraint": "No action",
@@ -1646,13 +1753,13 @@
     {
       "id": "MqnaFBfqwvh-uoGVVwH81",
       "name": "describes",
-      "startTableId": "P_vhHxrRn5rOoq_Pd97ET",
-      "startFieldId": "BjbkUmMjhDwIVYVARIbqu",
-      "endTableId": "Dz3woJK5ja6SNsQbqp0cu",
-      "endFieldId": "OW72P4Stxgdrx8jNEOzC1",
-      "cardinality": "many_to_one",
-      "startParticipation": "mandatory",
-      "endParticipation": "optional",
+      "startTableId": "Dz3woJK5ja6SNsQbqp0cu",
+      "startFieldId": "OW72P4Stxgdrx8jNEOzC1",
+      "endTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "endFieldId": "BjbkUmMjhDwIVYVARIbqu",
+      "cardinality": "one_to_many",
+      "startParticipation": "optional",
+      "endParticipation": "mandatory",
       "updateConstraint": "No action",
       "deleteConstraint": "No action"
     }
@@ -1683,11 +1790,20 @@
     {
       "id": 0,
       "x": 20,
-      "y": 1520,
-      "title": "Legend · Conceptual ERD (v1.0.1)",
-      "content": "Conceptual model (DAMA-DMBOK2): business entities and space-separated business attributes only. No data types, PK/FK/UQ/NN flags, audit timestamps (created_at/updated_at), enums, or indexes. Relationships use active verbs, crow's foot cardinality, and mandatory/optional participation. Subject areas: Domain entities | Operational state.",
+      "y": 1600,
+      "title": "Legend · Conceptual ERD (v1.0.3)",
+      "content": "Conceptual model v1.0.3 (DAMA-DMBOK2): 12 business entities and space-separated business attributes only. No data types, PK/FK/UQ/NN flags, audit timestamps (created_at/updated_at), enums, or indexes. Relationships use active verbs, crow's foot cardinality, and mandatory/optional participation. Subject areas: Domain entities | Operational state (incl. WebSourceCache, phase 2 links pending).",
       "color": "#fcf7ac",
-      "height": 110
+      "height": 120
+    },
+    {
+      "id": 1,
+      "x": 460,
+      "y": 1600,
+      "title": "INV-DEL · Removal Asymmetry & Move Rules",
+      "content": "Watching rows are removable via guarded remove (full ISIN + 2s hold, WL-F1..F4) and N-day auto-delete (WL-X7). Holding rows are PERMANENT — no delete path anywhere; exit only via PaymentLedgerEntry earlyExit/maturityRedemption with the Bond row retained. Move watching->holding is one-way (no demote) and MUST append a BondChangeHistory row (changed field=watch state, from=watching, to=holding, change source=user). holding status is valid only while holding.",
+      "color": "#fcf7ac",
+      "height": 150
     }
   ],
   "enums": [],

@@ -1,0 +1,63 @@
+{
+  "doc": "Conceptual ERD Baseline Freeze Record",
+  "version": "v1.0.3",
+  "supersedes": "v1.0.2",
+  "superseded_record": "design/db/conceptual/FREEZE-v1.0.2.json",
+  "date": "2026-12-09",
+  "status": "FROZEN",
+  "standards_basis": [
+    "IEEE 828 (Configuration Management / Baselining)",
+    "DAMA-DMBOK2 Ch. 5 (Conceptual Data Model)",
+    "tools/drawdb/conceptual.schema.json (v1.0.0)"
+  ],
+  "artifact": {
+    "path": "design/db/erd/conceptual_erd.json",
+    "sha256": "6cc04af5442007b34f4a944d18087ae155ae3120dd5147a1eb1e46a48ff3db16",
+    "size_bytes": 46436,
+    "companion_doc": "design/db/conceptual/entities.md",
+    "level_map": "design/db/erd/README.md",
+    "schema_authority": "tools/drawdb/conceptual.schema.json"
+  },
+  "content_summary": {
+    "entities": 12,
+    "attribute_names": 130,
+    "relationships": 5,
+    "notes": 2,
+    "subject_areas": 2,
+    "database": "generic",
+    "schema_validation": "PASS (19/19 rules, 0 errors against tools/drawdb/conceptual.schema.json v1.0.0)",
+    "entity_names": [
+      "Bond",
+      "BondMaster",
+      "PaymentLedgerEntry",
+      "BondChangeHistory",
+      "Goal",
+      "Alert",
+      "AppPrefs",
+      "FeedbackOutboxEntry",
+      "SyncState",
+      "UpdateState",
+      "AlertFeedState",
+      "WebSourceCache"
+    ]
+  },
+  "change_summary": {
+    "version_bump": "Updated title to 'DK Bond Tracker · conceptual · v1.0.3 · 2026-12-09', version to 'v1.0.3', date to '2026-12-09'.",
+    "web_source_cache_table": "Added new isolated entity box WebSourceCache in Operational state subject area with 7 conceptual business attributes (source name, web address, fetched at, refresh due, content fingerprint, cached data, error detail) for daily midnight scrape refresh and 24-hour data recovery SLA; phase 2 relationships to BondMaster deferred.",
+    "legend_update": "Updated Legend note to v1.0.3.",
+    "entities_md_sync": "Added §12 WebSourceCache definition to design/db/conceptual/entities.md."
+  },
+  "change_control_rule": {
+    "rule": "Any change to the frozen Conceptual baseline requires bumping to a new version (v1.0.4+) and issuing a new baseline freeze record; no in-place edits are permitted on design/db/erd/conceptual_erd.json.",
+    "in_place_edits_allowed": false,
+    "next_version_min": "v1.0.4",
+    "marker_policy": "Freeze metadata lives exclusively in this baseline record (design/db/erd/conceptual_erd.json carries only title/version/date envelope metadata).",
+    "logical_seed": ".IDE_Plans/db_stage2_erd/checkpoint_20261209_stage2_erd.json (v1.0.0) remains the separate typed working seed for Stage 3 Logical."
+  },
+  "sign_off": {
+    "role": "Developer",
+    "name": "",
+    "date": "",
+    "signature_line": "Developer: ______________________   Date: ____________"
+  }
+}

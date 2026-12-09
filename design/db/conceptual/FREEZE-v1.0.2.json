@@ -1,0 +1,63 @@
+{
+  "doc": "Conceptual ERD Baseline Freeze Record",
+  "version": "v1.0.2",
+  "supersedes": "v1.0.1",
+  "superseded_record": "design/db/conceptual/FREEZE-v1.0.1.json",
+  "date": "2026-12-09",
+  "status": "FROZEN",
+  "standards_basis": [
+    "IEEE 828 (Configuration Management / Baselining)",
+    "DAMA-DMBOK2 Ch. 5 (Conceptual Data Model)",
+    "tools/drawdb/conceptual.schema.json (v1.0.0)"
+  ],
+  "artifact": {
+    "path": "design/db/erd/conceptual_erd.json",
+    "sha256": "6d66de90e83963da96142b7e1c8bf9410d06915813197bf4b9eb58f1687d085e",
+    "size_bytes": 44050,
+    "companion_doc": "design/db/conceptual/entities.md",
+    "level_map": "design/db/erd/README.md",
+    "schema_authority": "tools/drawdb/conceptual.schema.json"
+  },
+  "content_summary": {
+    "entities": 11,
+    "attribute_names": 123,
+    "relationships": 5,
+    "notes": 2,
+    "subject_areas": 2,
+    "database": "generic",
+    "schema_validation": "PASS (19/19 rules, 0 errors against tools/drawdb/conceptual.schema.json v1.0.0)",
+    "entity_names": [
+      "Bond",
+      "BondMaster",
+      "PaymentLedgerEntry",
+      "BondChangeHistory",
+      "Goal",
+      "Alert",
+      "AppPrefs",
+      "FeedbackOutboxEntry",
+      "SyncState",
+      "UpdateState",
+      "AlertFeedState"
+    ]
+  },
+  "change_summary": {
+    "version_bump": "Updated title to 'DK Bond Tracker · conceptual · v1.0.2 · 2026-12-09', version to 'v1.0.2', date to '2026-12-09'.",
+    "INV_DEL_note": "Added invariant note INV-DEL covering watching-only guarded remove (WL-F1..F4) + N-day auto-delete (WL-X7), permanent non-deletable holding positions (exit only via PaymentLedgerEntry earlyExit/maturityRedemption with row retained), one-way watching->holding Move with mandatory BondChangeHistory audit row, and holding status validity.",
+    "relationship_orientations": "Fixed the 4 reversed relationship verb orientations (generates: Bond -> PaymentLedgerEntry, raises: Bond -> Alert, holds: Goal -> Bond, describes: BondMaster -> Bond as one_to_many; records remains BondChangeHistory -> Bond many_to_one).",
+    "bondmaster_liquidity_grade": "Added 'liquidity grade' business attribute to BondMaster (per isin_autofetch_psrs LIQ-01..LIQ-04).",
+    "entities_md_sync": "Updated design/db/conceptual/entities.md with unified candidate-then-holding Bond purpose, Watchlist+Portfolio ownership, same-id Move identity rule, retired demotion, INV-DEL removal asymmetry, BondMaster liquidity grade note, and Alert Rating Mismatch / no-liquidity-alert mapping."
+  },
+  "change_control_rule": {
+    "rule": "Any change to the frozen Conceptual baseline requires bumping to a new version (v1.0.3+) and issuing a new baseline freeze record; no in-place edits are permitted on design/db/erd/conceptual_erd.json.",
+    "in_place_edits_allowed": false,
+    "next_version_min": "v1.0.3",
+    "marker_policy": "Freeze metadata lives exclusively in this baseline record (design/db/erd/conceptual_erd.json carries only title/version/date envelope metadata).",
+    "logical_seed": ".IDE_Plans/db_stage2_erd/checkpoint_20261209_stage2_erd.json (v1.0.0) remains the separate typed working seed for Stage 3 Logical."
+  },
+  "sign_off": {
+    "role": "Developer",
+    "name": "",
+    "date": "",
+    "signature_line": "Developer: ______________________   Date: ____________"
+  }
+}
