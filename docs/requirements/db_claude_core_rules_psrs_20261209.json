@@ -44,7 +44,7 @@
     "requirements": 37,
     "MVP": 33,
     "on_hold": 4,
-    "proposed": 1
+    "proposed": 0
   },
   "requirements": [
     {
@@ -81,17 +81,17 @@
     },
     {
       "id": "DBC-03",
-      "text": "The issuer company SHALL be identified by the NSDL issuer code (ISIN characters 4-7), not by name matching.",
+      "text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer.",
       "category": "company_rule",
       "check_method": "db_review",
-      "status": "proposed",
+      "status": "accepted",
       "phase": "MVP",
-      "source": "db-claude design recommendation 2026-12-09 (conceptual v0.2.2)",
+      "source": "Developer ruling 2026-12-10 (two mechanisms); AF-04 existing duplicate rule",
       "acceptance_criteria": [
         {
-          "given": "ISINs INE601U07238 and INE601U07246",
-          "when": "the issuer is resolved",
-          "then": "both resolve to issuer code 601U"
+          "given": "company X has active ISIN INE601U07238",
+          "when": "the user enters INE601U07246 (same code) or an ISIN whose fetched name is 'TATA CAPITAL LIMITED' vs stored 'Tata Capital Ltd'",
+          "then": "save is blocked with the existing duplicate-company error"
         }
       ]
     },
@@ -659,10 +659,10 @@
     },
     {
       "id": "TC-DBC-03",
-      "title": "The issuer company SHALL be identified by the NSDL issuer code (ISIN c",
+      "title": "The same company SHALL be detected by TWO mechanisms, and EITHER one b",
       "type": "db_review",
-      "steps": "Given ISINs INE601U07238 and INE601U07246; when the issuer is resolved.",
-      "expected": "both resolve to issuer code 601U",
+      "steps": "Given company X has active ISIN INE601U07238; when the user enters INE601U07246 (same code) or an ISIN whose fetched name is 'TATA CAPITAL LIMITED' vs stored 'Tata Capital Ltd'.",
+      "expected": "save is blocked with the existing duplicate-company error",
       "status": "planned"
     },
     {

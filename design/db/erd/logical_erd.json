@@ -2724,8 +2724,8 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Rules carried to L4 (constraints)",
-      "content": "BR2 one active ISIN per issuer_company (partial unique on active positions — needs issuer on bond_position or a trigger: decided in L4). BR9 company limit: invested <= limit + Rs 5,000 unless an acknowledged per-position override. BR6 fill-once columns. BR7 one payment per holding per payout_month (UNIQUE here). App Settings / Update Check single row. Money *_minor = whole paise; percent columns = exact decimal (4 places), stored x 10,000 in Physical. Audit timestamps created_at / updated_at are technical columns added in Physical."
+      "title": "Integrity rules (L4 — design/db/logical/L4_integrity_rules.md)",
+      "content": "B1 one active ISIN per company (issuer code OR normalised name; existing AF-04 error). B2 company limit at Move: invested <= limit (or acknowledged per-position override) + Rs 5,000. B3 one purchase per position. B4 Move one-way, moved_at write-once. B5 holding never deleted. B6 human-only Remove: change_log -> watchlist_entry -> bond_position, only without a holding. B7 fill-once (goal, holding, recorded payment fields). B8 payment recorded as a set; TDS only on interest. B9 one payment per holding per month. B10 official facts read-only, changes logged. B11 history append-only. B12 raw data one day. B13 override pair. B14 alert targets by type. Domain CHECKs use contract enums. Every rule enforced twice: ENGINE (friendly error) + DB (constraint/trigger in Physical)."
     }
   ],
   "enums": [],
