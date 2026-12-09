@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · conceptual · v0.2.1 · 2026-12-09",
-  "version": "v0.2.1",
+  "title": "DK Bond Tracker · conceptual · v0.2.2 · 2026-12-09",
+  "version": "v0.2.2",
   "date": "2026-12-09",
   "database": "generic",
   "tables": [
@@ -29,16 +29,16 @@
     },
     {
       "id": "T0003cdm2",
-      "name": "Bond Instrument",
+      "name": "Issuer Company",
       "comment": "",
       "color": "#175e7a",
       "indices": [],
       "x": 60,
-      "y": 300,
+      "y": 760,
       "fields": [
         {
           "id": "F0004cdm2",
-          "name": "bond instrument identity — one per ISIN",
+          "name": "issuer company identity — one per NSDL issuer code",
           "type": "",
           "default": "",
           "check": "",
@@ -52,16 +52,16 @@
     },
     {
       "id": "T0005cdm2",
-      "name": "Instrument Change",
+      "name": "Bond Instrument",
       "comment": "",
       "color": "#175e7a",
       "indices": [],
       "x": 60,
-      "y": 520,
+      "y": 300,
       "fields": [
         {
           "id": "F0006cdm2",
-          "name": "instrument change identity — one per changed value",
+          "name": "bond instrument identity — one per ISIN",
           "type": "",
           "default": "",
           "check": "",
@@ -73,6 +73,41 @@
         },
         {
           "id": "F0007cdm2",
+          "name": "issued by issuer company",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "id": "T0008cdm2",
+      "name": "Instrument Change",
+      "comment": "",
+      "color": "#175e7a",
+      "indices": [],
+      "x": 60,
+      "y": 520,
+      "fields": [
+        {
+          "id": "F0009cdm2",
+          "name": "instrument change identity — one per changed value",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "F0010cdm2",
           "name": "changes bond instrument",
           "type": "",
           "default": "",
@@ -84,7 +119,7 @@
           "comment": ""
         },
         {
-          "id": "F0008cdm2",
+          "id": "F0011cdm2",
           "name": "reported by data source",
           "type": "",
           "default": "",
@@ -98,7 +133,7 @@
       ]
     },
     {
-      "id": "T0009cdm2",
+      "id": "T0012cdm2",
       "name": "Goal",
       "comment": "",
       "color": "#2f7d4f",
@@ -107,7 +142,7 @@
       "y": 80,
       "fields": [
         {
-          "id": "F0010cdm2",
+          "id": "F0013cdm2",
           "name": "goal identity — one per name and date window",
           "type": "",
           "default": "",
@@ -121,7 +156,7 @@
       ]
     },
     {
-      "id": "T0011cdm2",
+      "id": "T0014cdm2",
       "name": "Bond Position",
       "comment": "",
       "color": "#2f7d4f",
@@ -130,7 +165,7 @@
       "y": 300,
       "fields": [
         {
-          "id": "F0012cdm2",
+          "id": "F0015cdm2",
           "name": "bond position identity — one per ISIN and broker and save",
           "type": "",
           "default": "",
@@ -142,7 +177,7 @@
           "comment": ""
         },
         {
-          "id": "F0013cdm2",
+          "id": "F0016cdm2",
           "name": "tracks bond instrument",
           "type": "",
           "default": "",
@@ -154,7 +189,7 @@
           "comment": ""
         },
         {
-          "id": "F0014cdm2",
+          "id": "F0017cdm2",
           "name": "assigned to goal",
           "type": "",
           "default": "",
@@ -168,7 +203,7 @@
       ]
     },
     {
-      "id": "T0015cdm2",
+      "id": "T0018cdm2",
       "name": "Watchlist Entry",
       "comment": "",
       "color": "#2f7d4f",
@@ -177,43 +212,8 @@
       "y": 560,
       "fields": [
         {
-          "id": "F0016cdm2",
-          "name": "watchlist entry identity — one per position while considered",
-          "type": "",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": false,
-          "increment": false,
-          "comment": ""
-        },
-        {
-          "id": "F0017cdm2",
-          "name": "is a kind of bond position",
-          "type": "",
-          "default": "",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": false,
-          "increment": false,
-          "comment": ""
-        }
-      ]
-    },
-    {
-      "id": "T0018cdm2",
-      "name": "Holding",
-      "comment": "",
-      "color": "#2f7d4f",
-      "indices": [],
-      "x": 760,
-      "y": 560,
-      "fields": [
-        {
           "id": "F0019cdm2",
-          "name": "holding identity — one per purchase",
+          "name": "watchlist entry identity — one per position while considered",
           "type": "",
           "default": "",
           "check": "",
@@ -239,16 +239,16 @@
     },
     {
       "id": "T0021cdm2",
-      "name": "Monthly Payment",
+      "name": "Holding",
       "comment": "",
       "color": "#2f7d4f",
       "indices": [],
       "x": 760,
-      "y": 800,
+      "y": 560,
       "fields": [
         {
           "id": "F0022cdm2",
-          "name": "monthly payment identity — one per holding and month",
+          "name": "holding identity — one per purchase",
           "type": "",
           "default": "",
           "check": "",
@@ -260,7 +260,7 @@
         },
         {
           "id": "F0023cdm2",
-          "name": "paid on holding",
+          "name": "is a kind of bond position",
           "type": "",
           "default": "",
           "check": "",
@@ -274,16 +274,16 @@
     },
     {
       "id": "T0024cdm2",
-      "name": "Change Log",
+      "name": "Monthly Payment",
       "comment": "",
       "color": "#2f7d4f",
       "indices": [],
-      "x": 440,
+      "x": 760,
       "y": 800,
       "fields": [
         {
           "id": "F0025cdm2",
-          "name": "change log identity — one per user action",
+          "name": "monthly payment identity — one per holding and month",
           "type": "",
           "default": "",
           "check": "",
@@ -295,7 +295,7 @@
         },
         {
           "id": "F0026cdm2",
-          "name": "records change of bond position",
+          "name": "paid on holding",
           "type": "",
           "default": "",
           "check": "",
@@ -309,16 +309,16 @@
     },
     {
       "id": "T0027cdm2",
-      "name": "Alert",
+      "name": "Change Log",
       "comment": "",
-      "color": "#7a5a17",
+      "color": "#2f7d4f",
       "indices": [],
-      "x": 1100,
-      "y": 300,
+      "x": 440,
+      "y": 800,
       "fields": [
         {
           "id": "F0028cdm2",
-          "name": "alert identity — one per raised event",
+          "name": "change log identity — one per user action",
           "type": "",
           "default": "",
           "check": "",
@@ -330,6 +330,41 @@
         },
         {
           "id": "F0029cdm2",
+          "name": "records change of bond position",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        }
+      ]
+    },
+    {
+      "id": "T0030cdm2",
+      "name": "Alert",
+      "comment": "",
+      "color": "#7a5a17",
+      "indices": [],
+      "x": 1100,
+      "y": 300,
+      "fields": [
+        {
+          "id": "F0031cdm2",
+          "name": "alert identity — one per raised event",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": ""
+        },
+        {
+          "id": "F0032cdm2",
           "name": "warns about bond instrument",
           "type": "",
           "default": "",
@@ -341,7 +376,7 @@
           "comment": ""
         },
         {
-          "id": "F0030cdm2",
+          "id": "F0033cdm2",
           "name": "reminds about holding",
           "type": "",
           "default": "",
@@ -357,8 +392,34 @@
   ],
   "relationships": [
     {
-      "id": "R0031cdm2",
+      "id": "R0034cdm2",
       "name": "changes / is changed by",
+      "startTableId": "T0008cdm2",
+      "startFieldId": "F0010cdm2",
+      "endTableId": "T0005cdm2",
+      "endFieldId": "F0006cdm2",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "R0035cdm2",
+      "name": "is reported by / reports",
+      "startTableId": "T0008cdm2",
+      "startFieldId": "F0011cdm2",
+      "endTableId": "T0001cdm2",
+      "endFieldId": "F0002cdm2",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "R0036cdm2",
+      "name": "is issued by / issues",
       "startTableId": "T0005cdm2",
       "startFieldId": "F0007cdm2",
       "endTableId": "T0003cdm2",
@@ -370,77 +431,12 @@
       "deleteConstraint": "No action"
     },
     {
-      "id": "R0032cdm2",
-      "name": "is reported by / reports",
-      "startTableId": "T0005cdm2",
-      "startFieldId": "F0008cdm2",
-      "endTableId": "T0001cdm2",
-      "endFieldId": "F0002cdm2",
-      "cardinality": "many_to_one",
-      "startParticipation": "mandatory",
-      "endParticipation": "optional",
-      "updateConstraint": "No action",
-      "deleteConstraint": "No action"
-    },
-    {
-      "id": "R0033cdm2",
-      "name": "tracks / is tracked as",
-      "startTableId": "T0011cdm2",
-      "startFieldId": "F0013cdm2",
-      "endTableId": "T0003cdm2",
-      "endFieldId": "F0004cdm2",
-      "cardinality": "many_to_one",
-      "startParticipation": "mandatory",
-      "endParticipation": "optional",
-      "updateConstraint": "No action",
-      "deleteConstraint": "No action"
-    },
-    {
-      "id": "R0034cdm2",
-      "name": "is assigned to / groups",
-      "startTableId": "T0011cdm2",
-      "startFieldId": "F0014cdm2",
-      "endTableId": "T0009cdm2",
-      "endFieldId": "F0010cdm2",
-      "cardinality": "many_to_one",
-      "startParticipation": "optional",
-      "endParticipation": "optional",
-      "updateConstraint": "No action",
-      "deleteConstraint": "No action"
-    },
-    {
-      "id": "R0035cdm2",
-      "name": "is a kind of / is specialised as",
-      "startTableId": "T0015cdm2",
-      "startFieldId": "F0017cdm2",
-      "endTableId": "T0011cdm2",
-      "endFieldId": "F0012cdm2",
-      "cardinality": "one_to_one",
-      "startParticipation": "mandatory",
-      "endParticipation": "optional",
-      "updateConstraint": "No action",
-      "deleteConstraint": "No action"
-    },
-    {
-      "id": "R0036cdm2",
-      "name": "is a kind of / is specialised as",
-      "startTableId": "T0018cdm2",
-      "startFieldId": "F0020cdm2",
-      "endTableId": "T0011cdm2",
-      "endFieldId": "F0012cdm2",
-      "cardinality": "one_to_one",
-      "startParticipation": "mandatory",
-      "endParticipation": "optional",
-      "updateConstraint": "No action",
-      "deleteConstraint": "No action"
-    },
-    {
       "id": "R0037cdm2",
-      "name": "is paid on / receives",
-      "startTableId": "T0021cdm2",
-      "startFieldId": "F0023cdm2",
-      "endTableId": "T0018cdm2",
-      "endFieldId": "F0019cdm2",
+      "name": "tracks / is tracked as",
+      "startTableId": "T0014cdm2",
+      "startFieldId": "F0016cdm2",
+      "endTableId": "T0005cdm2",
+      "endFieldId": "F0006cdm2",
       "cardinality": "many_to_one",
       "startParticipation": "mandatory",
       "endParticipation": "optional",
@@ -449,24 +445,11 @@
     },
     {
       "id": "R0038cdm2",
-      "name": "records change of / is recorded by",
-      "startTableId": "T0024cdm2",
-      "startFieldId": "F0026cdm2",
-      "endTableId": "T0011cdm2",
-      "endFieldId": "F0012cdm2",
-      "cardinality": "many_to_one",
-      "startParticipation": "mandatory",
-      "endParticipation": "optional",
-      "updateConstraint": "No action",
-      "deleteConstraint": "No action"
-    },
-    {
-      "id": "R0039cdm2",
-      "name": "warns about / is warned by",
-      "startTableId": "T0027cdm2",
-      "startFieldId": "F0029cdm2",
-      "endTableId": "T0003cdm2",
-      "endFieldId": "F0004cdm2",
+      "name": "is assigned to / groups",
+      "startTableId": "T0014cdm2",
+      "startFieldId": "F0017cdm2",
+      "endTableId": "T0012cdm2",
+      "endFieldId": "F0013cdm2",
       "cardinality": "many_to_one",
       "startParticipation": "optional",
       "endParticipation": "optional",
@@ -474,12 +457,77 @@
       "deleteConstraint": "No action"
     },
     {
+      "id": "R0039cdm2",
+      "name": "is a kind of / is specialised as",
+      "startTableId": "T0018cdm2",
+      "startFieldId": "F0020cdm2",
+      "endTableId": "T0014cdm2",
+      "endFieldId": "F0015cdm2",
+      "cardinality": "one_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
       "id": "R0040cdm2",
-      "name": "reminds about / triggers",
+      "name": "is a kind of / is specialised as",
+      "startTableId": "T0021cdm2",
+      "startFieldId": "F0023cdm2",
+      "endTableId": "T0014cdm2",
+      "endFieldId": "F0015cdm2",
+      "cardinality": "one_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "R0041cdm2",
+      "name": "is paid on / receives",
+      "startTableId": "T0024cdm2",
+      "startFieldId": "F0026cdm2",
+      "endTableId": "T0021cdm2",
+      "endFieldId": "F0022cdm2",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "R0042cdm2",
+      "name": "records change of / is recorded by",
       "startTableId": "T0027cdm2",
-      "startFieldId": "F0030cdm2",
-      "endTableId": "T0018cdm2",
-      "endFieldId": "F0019cdm2",
+      "startFieldId": "F0029cdm2",
+      "endTableId": "T0014cdm2",
+      "endFieldId": "F0015cdm2",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "R0043cdm2",
+      "name": "warns about / is warned by",
+      "startTableId": "T0030cdm2",
+      "startFieldId": "F0032cdm2",
+      "endTableId": "T0005cdm2",
+      "endFieldId": "F0006cdm2",
+      "cardinality": "many_to_one",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action"
+    },
+    {
+      "id": "R0044cdm2",
+      "name": "reminds about / triggers",
+      "startTableId": "T0030cdm2",
+      "startFieldId": "F0033cdm2",
+      "endTableId": "T0021cdm2",
+      "endFieldId": "F0022cdm2",
       "cardinality": "many_to_one",
       "startParticipation": "optional",
       "endParticipation": "optional",
@@ -494,7 +542,7 @@
       "x": 30,
       "y": 20,
       "width": 380,
-      "height": 720,
+      "height": 960,
       "color": "#175e7a",
       "locked": false
     },
@@ -526,7 +574,7 @@
       "x": 30,
       "y": 20,
       "width": 380,
-      "height": 720,
+      "height": 960,
       "color": "#175e7a",
       "locked": false
     },
@@ -558,8 +606,8 @@
       "y": 1060,
       "height": 230,
       "color": "#fcf7ac",
-      "title": "Legend · Conceptual ERD v0.2.1",
-      "content": "Notation: crow's foot (Information Engineering), DAMA-DMBOK2 conceptual level. 10 business entities only. Each box: one identity line (what makes one instance unique) + relationship anchor lines. Anchor lines are NOT keys or attributes — DrawDB needs a field to attach a line to. Verbs read both ways: child 'verb' parent / parent 'verb' child. No data types, keys, constraints or indexes (Logical stage). Definitions: design/db/conceptual/glossary.json. Full attributes, states and rules: design/db/conceptual/conceptual_design.md."
+      "title": "Legend · Conceptual ERD v0.2.2",
+      "content": "Notation: crow's foot (Information Engineering), DAMA-DMBOK2 conceptual level. 11 business entities only. Each box: one identity line (what makes one instance unique) + relationship anchor lines. Anchor lines are NOT keys or attributes — DrawDB needs a field to attach a line to. Verbs read both ways: child 'verb' parent / parent 'verb' child. No data types, keys, constraints or indexes (Logical stage). Definitions: design/db/conceptual/glossary.json. Full content: design/db/conceptual/conceptual_design.md. On hold (coming soon): re-buy same ISIN, expiry reset-or-keep pop-up, automatic fetch, multi-broker compare."
     },
     {
       "id": 1,
@@ -568,7 +616,7 @@
       "height": 230,
       "color": "#d9f2e6",
       "title": "Subtype rule · Bond Position",
-      "content": "Bond Position is the supertype; Watchlist Entry and Holding are its subtypes. Complete: every Bond Position starts as a Watchlist Entry. Sequential (overlapping in time): Move adds the Holding and closes the Watchlist Entry as 'moved' — no path back. A Bond Position that never moves has only a Watchlist Entry (removed or expired). Matches the signed contract: one 'bond' resource with watchState {watching, holding}."
+      "content": "Bond Position is the supertype; Watchlist Entry and Holding are its subtypes. Complete: every Bond Position starts as a Watchlist Entry. Sequential: Move adds the Holding and closes the Watchlist Entry as 'moved' — no path back. A Bond Position that never moves has only a Watchlist Entry, until the human removes it. MVP: one purchase per Bond Position (re-buy on hold). Matches the signed contract: one 'bond' resource with watchState {watching, holding}."
     },
     {
       "id": 2,
@@ -577,25 +625,25 @@
       "height": 230,
       "color": "#fcf7ac",
       "title": "Many-to-many (resolved in Logical)",
-      "content": "Bond Instrument 'is supplied by' Data Source / Data Source 'supplies' Bond Instrument: many-to-many. Kept as this note per conceptual practice; Logical resolves it as Source Snapshot (one per source + ISIN + fetch run). Moved to Logical as system entities: Fetch Run, Job Run, Source Snapshot, Settings, Feedback Outbox, Update Check."
+      "content": "Bond Instrument 'is supplied by' Data Source / Data Source 'supplies' Bond Instrument: many-to-many. Logical resolves it as Source Snapshot (one per source + ISIN + fetch run). System entities designed in Logical: Fetch Run, Job Run, Source Snapshot, App Settings, Feedback Outbox, Update Check."
     },
     {
       "id": 3,
       "x": 30,
       "y": 1320,
-      "height": 260,
+      "height": 300,
       "color": "#fcf7ac",
       "title": "Business rules",
-      "content": "BR1 New ISIN -> fetch from all 11 sources -> merged Bond Instrument -> Save creates Bond Position + Watchlist Entry (goal optional). BR2 One active Bond Position per ISIN + broker. BR3 Watchlist Entry: user may remove (guarded) or it expires at midnight after N days (setting, default 3, fixed at save). BR4 Move is one-way: purchase details create the Holding. BR5 Holding is permanent: never deleted; ends by maturity redemption or early exit. BR6 Fill-once: entered values never change; an empty field (e.g. goal) may be filled once, then locks; every action writes a Change Log. BR7 One Monthly Payment per Holding per month. BR8 Bond Instrument is read-only to the user; each changed value is an Instrument Change; rating changes raise an Alert."
+      "content": "BR1 New ISIN -> manual fetch from all 11 sources -> merged Bond Instrument -> Save creates Bond Position + Watchlist Entry (goal optional). BR2 One active ISIN per Issuer Company: while a company has an active Bond Position, any other ISIN of that company is blocked at Watchlist entry with an error. BR3 Watchlist Entry is deleted ONLY by the human via the guarded Remove (type full ISIN + hold 2 s); no automatic deletion in MVP — automatic expiry needs human approval and is coming soon. BR4 Move is one-way: purchase details create the Holding. BR5 Holding is permanent: never deleted; ends by maturity redemption or early exit. BR6 Fill-once: entered values never change; an empty field (e.g. goal) may be filled once, then locks; every action writes a Change Log. BR7 One Monthly Payment per Holding per payout cycle; schedule generated at Move with a suggested amount; the user records the bank amount once. BR8 Bond Instrument is read-only to the user; each changed value is an Instrument Change; rating changes raise an Alert."
     },
     {
       "id": 4,
       "x": 480,
       "y": 1320,
-      "height": 200,
-      "color": "#fcf7ac",
-      "title": "Midnight (business view)",
-      "content": "1. Watchlist Entries past their expiry date close as 'expired'. 2. Every ISIN still watched or held is re-fetched from all 11 Data Sources; Bond Instrument is updated in place (never cleared); changed values become Instrument Changes; Alerts follow. Raw per-source results are then cleared. 3. A missed night catches up on next app open, once per date."
+      "height": 230,
+      "color": "#d9f2e6",
+      "title": "Company limit (BR9) · money (BR10)",
+      "content": "BR9 Invested amount per Issuer Company <= default limit (App Settings, Rs 1,00,000) + fixed Rs 5,000 buffer for broker charges. Above it, Move is blocked until the user acknowledges an override for THAT company only; the override is kept on its Bond Position, logged, and never carries over. No monthly limit. BR10 Money in whole paise; typed amounts stored exactly; calculated amounts rounded once (half-up, paisa); totals = sum of stored rows; display Rs with 2 decimals."
     },
     {
       "id": 5,
@@ -603,8 +651,8 @@
       "y": 1320,
       "height": 230,
       "color": "#d9f2e6",
-      "title": "Retention · Bond Instrument is permanent",
-      "content": "Bond Instrument is permanent: never deleted, never cleared at midnight — it is the trusted record that every Bond Position, Instrument Change and Alert points to. Midnight refresh UPDATES it in place; each changed value is kept as an Instrument Change. Only the raw scraped data is temporary: per-source fetch results (Source Snapshot, Logical stage) are cleared at midnight once merged. Data Source rows are permanent reference data (a site can be disabled, not deleted)."
+      "title": "Retention · midnight",
+      "content": "Bond Instrument, Issuer Company and Data Source are permanent — never cleared. Midnight: raw scraped per-source data (full field set, one day only) is cleared. Watchlist Entries are never deleted automatically. No automatic re-fetch: fetching is fully MANUAL (ISIN entry or the refresh icon). A missed night catches up on next app open, once per date."
     },
     {
       "id": 6,
@@ -612,8 +660,8 @@
       "y": 1060,
       "height": 230,
       "color": "#fcf7ac",
-      "title": "Broker · attribute, not entity (v0.2.1)",
-      "content": "Broker is a business attribute of Bond Position (part of its identity: ISIN + broker + save). Requirement WL-C13: broker is free text in MVP, so it has no facts of its own. Offered yield/price at that broker also belongs to Bond Position, not Bond Instrument. Promote to a Broker entity when v1.1 suggestion chips or multi-broker compare need a managed broker list."
+      "title": "Broker · attribute, not entity",
+      "content": "Broker is a business attribute of Bond Position (free text, WL-C13); offered yield at that broker also belongs to Bond Position. Promote to a Broker entity when v1.1 suggestion chips or multi-broker compare need a managed broker list."
     }
   ],
   "enums": [],

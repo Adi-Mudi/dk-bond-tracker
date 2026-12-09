@@ -1,4 +1,4 @@
-# DK Bond Tracker — Conceptual Data Model (CDM) v0.2.1
+# DK Bond Tracker — Conceptual Data Model (CDM) v0.2.2
 
 - Date: 2026-12-09 · Status: DRAFT (awaiting developer review, then dual audit AGY + OpenCode, then freeze)
 - Diagram: `design/db/erd/conceptual_erd.json` (live in DrawDB MCP; `check_levels.py conceptual --glossary` = 0 errors)
@@ -19,8 +19,8 @@ conceptual content: business attributes, states, rules and flows. Types, keys, s
 | DR-01 | The user enters an ISIN on the Watchlist. The app fetches the bond's details from the 11 configured websites. |
 | DR-02 | The fetched details are merged into one trusted view of the bond and shown before saving. |
 | DR-03 | Save stores the bond on the Watchlist with its broker. A goal may be attached now or later; it is optional. |
-| DR-04 | A Watchlist entry may be deleted by the user, or closes by itself after N days (Settings; default 3). |
-| DR-05 | Every midnight: (a) expired Watchlist entries close, (b) all tracked bonds are re-fetched from all 11 websites. |
+| DR-04 | A Watchlist entry is deleted only by the human (guarded Remove). Automatic expiry with human approval is coming soon. |
+| DR-05 | Every midnight the raw scraped data (one day, full fixed field set) is cleared. No automatic re-fetch and no automatic watchlist deletion in MVP (fetch is manual; deletion only by the human). |
 | DR-06 | The user enters purchase details (quantity, date, price, broker ref). This moves the bond to the Portfolio. |
 | DR-07 | A Portfolio holding can never be deleted. It ends only by maturity or early exit, and stays on record. |
 | DR-08 | Entered data is never edited. A field left empty may be filled once (e.g. goal), then it locks. |
@@ -52,6 +52,12 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 - Business attributes: source name, website address, priority rank (who wins when sources disagree), fields it supplies, active flag.
 - States: active / disabled.
 
+#### 3.1a Issuer Company — reference
+- Purpose: the company that issued a bond; anchor of the one-active-ISIN rule (BR2) and the company limit (BR9).
+- Identity: one per NSDL issuer code (ISIN characters 4-7, e.g. 601U in INE601U07238).
+- Business attributes: issuer code, company name, issuer type.
+- Retention: permanent.
+
 #### 3.2 Bond Instrument — reference (master data of the instrument)
 - Purpose: the merged, trusted facts for one ISIN, shared by every Watchlist entry and Holding of that ISIN.
 - Identity: one per ISIN.
@@ -81,9 +87,9 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 #### 3.5 Watchlist Entry — subtype of Bond Position
 - Purpose: the considering phase of a Bond Position.
 - Identity: one per position while considered.
-- Business attributes: expires on (saved on + Settings expiry days, fixed at save), closed on, close reason.
-- States: watching → moved | expired | removed (all final).
-- Rules: user may remove (guarded: type full ISIN + hold); midnight expiry closes it; Move closes it as moved.
+- Business attributes: closed on, close reason (moved).
+- States: watching → moved | deleted by the human (final). No automatic expiry in MVP.
+- Rules: only the human removes it (guarded: type full ISIN + hold 2 s, WL-F1..F4); Move closes it as moved.
 
 #### 3.6 Holding — subtype of Bond Position
 - Purpose: a purchased bond in the Portfolio.
@@ -113,7 +119,7 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 #### 3.9 Change Log — history
 - Purpose: audit trail of every user or job action on a Bond Position.
 - Identity: one per user action.
-- Business attributes: action {saved, removed, expired, moved, field filled, payment confirmed},
+- Business attributes: action {saved, removed, moved, field filled, payment confirmed},
   changed field, old value, new value, changed at, by {user, midnight job}.
 - States: none (append-only, never edited or deleted — even when its Watchlist entry is removed it keeps the ISIN).
 
@@ -149,20 +155,23 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 | ID | Rule |
 |---|---|
 | BR1 | New ISIN → fetch across all 11 Data Sources → merged Bond Instrument → shown → Save creates Bond Position + Watchlist Entry. |
-| BR2 | Only one active Bond Position per ISIN + broker (watching or holding). |
-| BR3 | Watchlist Entry may be removed by the user (guarded) or expires at midnight after "expires on"; removed/expired entries keep their Change Log. |
+| BR2 | One active ISIN per Issuer Company: while a company has an active Bond Position (watching or holding), any other ISIN of that company is blocked at Watchlist entry with an error. Re-buy of the same ISIN is on hold (coming soon). |
+| BR3 | Watchlist Entry is deleted ONLY by the human via the guarded Remove (WL-F1..F4). No automatic deletion in MVP; approval-based expiry is coming soon (DBC-H2). |
 | BR4 | Move is one-way: purchase details create a Holding; the Watchlist Entry closes as moved. No path back. |
 | BR5 | Holding is permanent: no delete anywhere. It ends by maturity redemption or early exit payment; the row stays. |
 | BR6 | Fill-once: entered values never change; an empty field may be filled one time, then locks. Each fill writes a Change Log row. |
 | BR7 | One Monthly Payment per holding per month; exit payout replaces that month's regular row. |
 | BR8 | Fetched values are read-only to the user; every change is an Instrument Change; rating changes raise an Alert. |
 | BR9 | Each midnight job runs once per date; missed nights catch up on next app open. |
-| BR10 | Expiry days apply to new saves only; existing entries keep the "expires on" fixed at save. |
+| BR10 | (Coming soon with DBC-H2) expiry days apply to new saves only. |
+| BR9 (company limit) | Invested amount per Issuer Company <= default limit (App Settings, ₹1,00,000) + fixed ₹5,000 buffer. Above it Move is blocked until the user acknowledges an override for that company only; stored on its Bond Position, logged, never carried over. No monthly limit. |
+| BR10 (money) | Whole paise; typed amounts exact; calculated amounts rounded once (half-up, paisa); totals = sum of stored rows; display ₹ with 2 decimals. |
+| BR12 (fetch) | Fetching is fully manual (ISIN entry or refresh icon). Midnight only expires Watchlist entries and clears raw scraped data. Auto-fetch is coming soon. |
 | BR11 | When sources disagree, the higher-priority Data Source wins; the winning source is recorded per field. |
 
 ## 6. Lifecycles
 
-- **Watchlist Entry:** watching → moved (Move) · watching → removed (user) · watching → expired (midnight). All end states are final.
+- **Watchlist Entry:** watching → moved (Move) · watching → deleted (human Remove only). No automatic expiry in MVP.
 - **Holding:** on-going → maturing → matured → settled; side states danger / delayed (from payments or alerts). No delete.
 - **Monthly Payment:** due → scheduled → paid → settled.
 - **Fetch Run (Logical):** running → succeeded | partly succeeded | failed.
@@ -172,10 +181,10 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 
 ## 7. Key flows
 
-1. **Add to Watchlist:** enter ISIN → fetch from 11 Data Sources → Bond Instrument created/updated → user picks broker (+ optional goal) → Save → Bond Position + Watchlist Entry (watching, expires on set) + Change Log (saved).
+1. **Add to Watchlist:** enter ISIN → fetch from 11 Data Sources → Bond Instrument created/updated → user picks broker (+ optional goal) → Save → Bond Position + Watchlist Entry (watching) + Change Log (saved).
 2. **Move to Portfolio:** purchase details → Holding added to the Bond Position → Watchlist Entry = moved → Monthly Payment schedule generated → Change Log (moved).
 3. **Fill an empty field:** allowed only when empty → value saved → locks → Change Log (field filled).
-4. **Midnight:** Job Run(watchlist expiry) closes entries past "expires on" → Job Run(midnight refresh) starts one Fetch Run for every ISIN still on the Watchlist or in the Portfolio → snapshots → merge → Instrument Changes → Alerts.
+4. **Midnight:** Job Run (raw data clear) deletes the day's Fetch Runs and their Source Snapshots. Nothing else changes.
 5. **Monthly payout:** payment due → user confirms credit → paid → settled; delays raise Alerts.
 
 ## 7a. Design decisions (v0.2.1)
@@ -194,7 +203,7 @@ Also deferred: Data types and sizes · primary/foreign keys · unique and check 
 money as integer paise (contract `shared-conventions.json`) · ID style · audit timestamps · derived Goal values as views ·
 storage of snapshot values (structured vs document) · engine (SQLite) specifics.
 
-## 9. Assumptions to confirm
+## 9. Assumptions (all resolved at the L0 gate — see design/db/logical/L0_entry_gate.md)
 
 | ID | Assumption | If wrong |
 |---|---|---|

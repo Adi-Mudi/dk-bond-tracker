@@ -1,0 +1,1208 @@
+{
+  "title": "DK Bond Tracker · logical · v0.1.0 · 2026-12-09",
+  "version": "v0.1.0",
+  "date": "2026-12-09",
+  "database": "generic",
+  "tables": [
+    {
+      "id": "T0001ldm",
+      "name": "issuer_company",
+      "comment": "entity: Issuer Company",
+      "color": "#175e7a",
+      "indices": [],
+      "x": 40,
+      "y": 760,
+      "fields": [
+        {
+          "id": "F0002ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0003ldm",
+          "name": "issuer_code",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — NSDL issuer code = ISIN chars 4-7, business key",
+          "size": 4
+        }
+      ]
+    },
+    {
+      "id": "T0004ldm",
+      "name": "data_source",
+      "comment": "entity: Data Source",
+      "color": "#175e7a",
+      "indices": [],
+      "x": 40,
+      "y": 80,
+      "fields": [
+        {
+          "id": "F0005ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0006ldm",
+          "name": "source_code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — stable code of the website, business key",
+          "size": 40
+        }
+      ]
+    },
+    {
+      "id": "T0007ldm",
+      "name": "bond_instrument",
+      "comment": "entity: Bond Instrument",
+      "color": "#175e7a",
+      "indices": [],
+      "x": 40,
+      "y": 300,
+      "fields": [
+        {
+          "id": "F0008ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0009ldm",
+          "name": "isin",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — ISO 6166, uppercase, business key",
+          "size": 12
+        },
+        {
+          "id": "F0010ldm",
+          "name": "issuer_company_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to issuer_company",
+          "size": 26
+        }
+      ]
+    },
+    {
+      "id": "T0011ldm",
+      "name": "instrument_change",
+      "comment": "history: Instrument Change",
+      "color": "#175e7a",
+      "indices": [],
+      "x": 40,
+      "y": 520,
+      "fields": [
+        {
+          "id": "F0012ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0013ldm",
+          "name": "bond_instrument_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to bond_instrument",
+          "size": 26
+        },
+        {
+          "id": "F0014ldm",
+          "name": "data_source_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to data_source",
+          "size": 26
+        },
+        {
+          "id": "F0015ldm",
+          "name": "changed_field",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — which Bond Instrument value changed",
+          "size": 60
+        },
+        {
+          "id": "F0016ldm",
+          "name": "changed_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — UTC"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_instrument_change_1",
+          "fields": [
+            "bond_instrument_id",
+            "changed_field",
+            "changed_at"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0017ldm",
+      "name": "goal",
+      "comment": "entity: Goal",
+      "color": "#2f7d4f",
+      "indices": [],
+      "x": 760,
+      "y": 80,
+      "fields": [
+        {
+          "id": "F0018ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0019ldm",
+          "name": "goal_name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 60
+        },
+        {
+          "id": "F0020ldm",
+          "name": "start_on",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "F0021ldm",
+          "name": "end_on",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: date"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_goal_1",
+          "fields": [
+            "goal_name",
+            "start_on",
+            "end_on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0022ldm",
+      "name": "bond_position",
+      "comment": "entity: Bond Position",
+      "color": "#2f7d4f",
+      "indices": [],
+      "x": 400,
+      "y": 300,
+      "fields": [
+        {
+          "id": "F0023ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0024ldm",
+          "name": "bond_instrument_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to bond_instrument",
+          "size": 26
+        },
+        {
+          "id": "F0025ldm",
+          "name": "goal_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: identifier — optional, fill-once",
+          "size": 26
+        },
+        {
+          "id": "F0026ldm",
+          "name": "broker_name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text — free text (WL-C13)",
+          "size": 60
+        },
+        {
+          "id": "F0027ldm",
+          "name": "saved_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — UTC"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_bond_position_1",
+          "fields": [
+            "bond_instrument_id",
+            "broker_name",
+            "saved_at"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0028ldm",
+      "name": "watchlist_entry",
+      "comment": "subtype: Watchlist Entry",
+      "color": "#2f7d4f",
+      "indices": [],
+      "x": 400,
+      "y": 560,
+      "fields": [
+        {
+          "id": "F0029ldm",
+          "name": "bond_position_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — PK = supertype key (one-to-one)",
+          "size": 26
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_watchlist_entry_1",
+          "fields": [
+            "bond_position_id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0030ldm",
+      "name": "holding",
+      "comment": "subtype: Holding",
+      "color": "#2f7d4f",
+      "indices": [],
+      "x": 760,
+      "y": 560,
+      "fields": [
+        {
+          "id": "F0031ldm",
+          "name": "bond_position_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — PK = supertype key (one-to-one)",
+          "size": 26
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_holding_1",
+          "fields": [
+            "bond_position_id"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0032ldm",
+      "name": "monthly_payment",
+      "comment": "entity: Monthly Payment",
+      "color": "#2f7d4f",
+      "indices": [],
+      "x": 760,
+      "y": 800,
+      "fields": [
+        {
+          "id": "F0033ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0034ldm",
+          "name": "holding_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to holding.bond_position_id",
+          "size": 26
+        },
+        {
+          "id": "F0035ldm",
+          "name": "payout_month",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — YYYY-MM",
+          "size": 7
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_monthly_payment_1",
+          "fields": [
+            "holding_id",
+            "payout_month"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0036ldm",
+      "name": "change_log",
+      "comment": "history: Change Log",
+      "color": "#2f7d4f",
+      "indices": [],
+      "x": 400,
+      "y": 800,
+      "fields": [
+        {
+          "id": "F0037ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0038ldm",
+          "name": "bond_position_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to bond_position",
+          "size": 26
+        },
+        {
+          "id": "F0039ldm",
+          "name": "action_code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — saved / removed / expired / moved / field filled / limit override / payment recorded",
+          "size": 30
+        },
+        {
+          "id": "F0040ldm",
+          "name": "logged_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — UTC"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_change_log_1",
+          "fields": [
+            "bond_position_id",
+            "action_code",
+            "logged_at"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0041ldm",
+      "name": "alert",
+      "comment": "entity: Alert",
+      "color": "#7a5a17",
+      "indices": [],
+      "x": 1120,
+      "y": 300,
+      "fields": [
+        {
+          "id": "F0042ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0043ldm",
+          "name": "bond_instrument_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: identifier — optional — rating alerts",
+          "size": 26
+        },
+        {
+          "id": "F0044ldm",
+          "name": "holding_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: identifier — optional — payment / maturity reminders; links to holding.bond_position_id",
+          "size": 26
+        },
+        {
+          "id": "F0045ldm",
+          "name": "alert_type",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code",
+          "size": 30
+        },
+        {
+          "id": "F0046ldm",
+          "name": "raised_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — UTC"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_alert_1",
+          "fields": [
+            "alert_type",
+            "bond_instrument_id",
+            "holding_id",
+            "raised_at"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0047ldm",
+      "name": "source_snapshot",
+      "comment": "junction: Bond Instrument is supplied by Data Source",
+      "color": "#5b5b7a",
+      "indices": [],
+      "x": 1120,
+      "y": 560,
+      "fields": [
+        {
+          "id": "F0048ldm",
+          "name": "fetch_run_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to fetch_run",
+          "size": 26
+        },
+        {
+          "id": "F0049ldm",
+          "name": "bond_instrument_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to bond_instrument",
+          "size": 26
+        },
+        {
+          "id": "F0050ldm",
+          "name": "data_source_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — links to data_source",
+          "size": 26
+        }
+      ]
+    },
+    {
+      "id": "T0051ldm",
+      "name": "fetch_run",
+      "comment": "reference: Fetch Run — one manual fetch attempt (system)",
+      "color": "#5b5b7a",
+      "indices": [],
+      "x": 1480,
+      "y": 560,
+      "fields": [
+        {
+          "id": "F0052ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0053ldm",
+          "name": "started_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — UTC, business key"
+        }
+      ]
+    },
+    {
+      "id": "T0054ldm",
+      "name": "job_run",
+      "comment": "reference: Job Run — one midnight job per type per date (system)",
+      "color": "#5b5b7a",
+      "indices": [],
+      "x": 1480,
+      "y": 80,
+      "fields": [
+        {
+          "id": "F0055ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0056ldm",
+          "name": "job_type",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — raw data clear (MVP); watchlist expiry with approval is coming soon",
+          "size": 30
+        },
+        {
+          "id": "F0057ldm",
+          "name": "run_on",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: date"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "uq_job_run_1",
+          "fields": [
+            "job_type",
+            "run_on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T0058ldm",
+      "name": "app_settings",
+      "comment": "reference: App Settings — single row per install (system)",
+      "color": "#5b5b7a",
+      "indices": [],
+      "x": 1480,
+      "y": 300,
+      "fields": [
+        {
+          "id": "F0059ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — fixed single-row key",
+          "size": 26
+        },
+        {
+          "id": "F0060ldm",
+          "name": "install_key",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — one row per app install",
+          "size": 26
+        }
+      ]
+    },
+    {
+      "id": "T0061ldm",
+      "name": "feedback_outbox",
+      "comment": "reference: Feedback Outbox — messages waiting to send (system)",
+      "color": "#5b5b7a",
+      "indices": [],
+      "x": 1480,
+      "y": 800,
+      "fields": [
+        {
+          "id": "F0062ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — ULID, time-sortable, opaque",
+          "size": 26
+        },
+        {
+          "id": "F0063ldm",
+          "name": "idempotency_key",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — contract IdempotencyKey",
+          "size": 26
+        }
+      ]
+    },
+    {
+      "id": "T0064ldm",
+      "name": "update_check",
+      "comment": "reference: Update Check — single row per install (system)",
+      "color": "#5b5b7a",
+      "indices": [],
+      "x": 1120,
+      "y": 800,
+      "fields": [
+        {
+          "id": "F0065ldm",
+          "name": "id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — fixed single-row key",
+          "size": 26
+        },
+        {
+          "id": "F0066ldm",
+          "name": "install_key",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — one row per app install",
+          "size": 26
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "R0067ldm",
+      "name": "is issued by",
+      "startTableId": "T0007ldm",
+      "startFieldId": "F0010ldm",
+      "endTableId": "T0001ldm",
+      "endFieldId": "F0002ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0068ldm",
+      "name": "changes",
+      "startTableId": "T0011ldm",
+      "startFieldId": "F0013ldm",
+      "endTableId": "T0007ldm",
+      "endFieldId": "F0008ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0069ldm",
+      "name": "is reported by",
+      "startTableId": "T0011ldm",
+      "startFieldId": "F0014ldm",
+      "endTableId": "T0004ldm",
+      "endFieldId": "F0005ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0070ldm",
+      "name": "tracks",
+      "startTableId": "T0022ldm",
+      "startFieldId": "F0024ldm",
+      "endTableId": "T0007ldm",
+      "endFieldId": "F0008ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0071ldm",
+      "name": "is assigned to",
+      "startTableId": "T0022ldm",
+      "startFieldId": "F0025ldm",
+      "endTableId": "T0017ldm",
+      "endFieldId": "F0018ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0072ldm",
+      "name": "is a kind of (watchlist)",
+      "startTableId": "T0028ldm",
+      "startFieldId": "F0029ldm",
+      "endTableId": "T0022ldm",
+      "endFieldId": "F0023ldm",
+      "cardinality": "one_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0073ldm",
+      "name": "is a kind of (holding)",
+      "startTableId": "T0030ldm",
+      "startFieldId": "F0031ldm",
+      "endTableId": "T0022ldm",
+      "endFieldId": "F0023ldm",
+      "cardinality": "one_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0074ldm",
+      "name": "is paid on",
+      "startTableId": "T0032ldm",
+      "startFieldId": "F0034ldm",
+      "endTableId": "T0030ldm",
+      "endFieldId": "F0031ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0075ldm",
+      "name": "records change of",
+      "startTableId": "T0036ldm",
+      "startFieldId": "F0038ldm",
+      "endTableId": "T0022ldm",
+      "endFieldId": "F0023ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0076ldm",
+      "name": "warns about",
+      "startTableId": "T0041ldm",
+      "startFieldId": "F0043ldm",
+      "endTableId": "T0007ldm",
+      "endFieldId": "F0008ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0077ldm",
+      "name": "reminds about",
+      "startTableId": "T0041ldm",
+      "startFieldId": "F0044ldm",
+      "endTableId": "T0030ldm",
+      "endFieldId": "F0031ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0078ldm",
+      "name": "comes from",
+      "startTableId": "T0047ldm",
+      "startFieldId": "F0050ldm",
+      "endTableId": "T0004ldm",
+      "endFieldId": "F0005ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0079ldm",
+      "name": "describes",
+      "startTableId": "T0047ldm",
+      "startFieldId": "F0049ldm",
+      "endTableId": "T0007ldm",
+      "endFieldId": "F0008ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "R0080ldm",
+      "name": "is produced by",
+      "startTableId": "T0047ldm",
+      "startFieldId": "F0048ldm",
+      "endTableId": "T0051ldm",
+      "endFieldId": "F0052ldm",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "Restrict",
+      "deleteConstraint": "Cascade"
+    }
+  ],
+  "areas": [
+    {
+      "id": 0,
+      "name": "A · Bond reference",
+      "x": 20,
+      "y": 20,
+      "width": 360,
+      "height": 960,
+      "color": "#175e7a",
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "B · Investor positions",
+      "x": 390,
+      "y": 20,
+      "width": 710,
+      "height": 1000,
+      "color": "#2f7d4f",
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "C · Notifications",
+      "x": 1110,
+      "y": 20,
+      "width": 350,
+      "height": 500,
+      "color": "#7a5a17",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "D · System (app operation)",
+      "x": 1110,
+      "y": 530,
+      "width": 720,
+      "height": 490,
+      "color": "#5b5b7a",
+      "locked": false
+    }
+  ],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "A · Bond reference",
+      "x": 20,
+      "y": 20,
+      "width": 360,
+      "height": 960,
+      "color": "#175e7a",
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "B · Investor positions",
+      "x": 390,
+      "y": 20,
+      "width": 710,
+      "height": 1000,
+      "color": "#2f7d4f",
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "C · Notifications",
+      "x": 1110,
+      "y": 20,
+      "width": 350,
+      "height": 500,
+      "color": "#7a5a17",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "D · System (app operation)",
+      "x": 1110,
+      "y": 530,
+      "width": 720,
+      "height": 490,
+      "color": "#5b5b7a",
+      "locked": false
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "x": 20,
+      "y": 1060,
+      "height": 260,
+      "color": "#fcf7ac",
+      "title": "Legend · Logical ERD v0.1.0 (L1 outline)",
+      "content": "L1 OUTLINE: tables, primary keys, business keys (UNIQUE) and relationships only — full columns come in L2. Generic types; every column comment starts with its domain (identifier, code, text, amount, decimal, count, date, instant, boolean). Keys: id = ULID CHAR(26) (contract string ids); business key UNIQUE beside it. Subtypes share the supertype key (bond_position_id). Naming: snake_case, singular tables, <table>_id foreign keys. Source: conceptual v0.2.2 + L0 gate (design/db/logical/L0_entry_gate.md)."
+    },
+    {
+      "id": 1,
+      "x": 480,
+      "y": 1060,
+      "height": 260,
+      "color": "#d9f2e6",
+      "title": "Delete policy (L1)",
+      "content": "Links are Restrict. Human Remove (guarded, WL-F1..F4) deletes a watching-only bond_position with its watchlist_entry and its own change_log rows in one transaction (order fixed in L4). No automatic deletion in MVP. holding permanent (BR5) — a position with a holding can never be removed. Raw scraped data purge: deleting a fetch_run cascades to its source_snapshot rows (midnight clear, one day kept)."
+    },
+    {
+      "id": 2,
+      "x": 940,
+      "y": 1060,
+      "height": 260,
+      "color": "#fcf7ac",
+      "title": "Rules carried to L4 (constraints)",
+      "content": "BR2 one active ISIN per issuer_company (partial unique on active positions — needs issuer on bond_position or a trigger: decided in L4). BR9 company limit: invested <= limit + Rs 5,000 unless an acknowledged per-position override. BR6 fill-once columns. BR7 one payment per holding per payout_month (UNIQUE here). App Settings / Update Check single row. Money columns *_minor (paise), percentages *_e4 — added in L2."
+    }
+  ],
+  "enums": [],
+  "types": []
+}
