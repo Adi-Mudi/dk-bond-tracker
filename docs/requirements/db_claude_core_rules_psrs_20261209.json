@@ -27,6 +27,7 @@
     }
   ],
   "contract_flags": [
+    "bond.qty is a number in contract v0.2.9 — narrow to integer at the next contract revision (DBC-33).",
     "prefs.watchlistAutoDeleteDays (signed contract v0.2.9) is unused in MVP under DBC-11 — contract owner to mark it coming-soon at the next contract revision (no breaking change)."
   ],
   "front_end_design_needed": [
@@ -43,7 +44,7 @@
     "requirements": 37,
     "MVP": 33,
     "on_hold": 4,
-    "proposed": 3
+    "proposed": 1
   },
   "requirements": [
     {
@@ -544,33 +545,33 @@
     },
     {
       "id": "DBC-32",
-      "text": "OPEN: should a merged bond record be kept for an ISIN that was only looked up and never saved? (Proposed: yes — raw data needs a parent record; the record is permanent.)",
+      "text": "A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has been fetched, even if it was only looked up and never saved — the industry 'security master' pattern: instrument reference data is kept independently of positions. The one-day raw data (DBC-14) still needs this parent record.",
       "category": "fetch",
       "check_method": "db_review",
-      "status": "proposed",
+      "status": "accepted",
       "phase": "MVP",
-      "source": "Open question from L2, awaiting developer",
+      "source": "Developer 2026-12-09: follow the industry standard (security master / reference data management, DAMA-DMBOK2 ch. 10)",
       "acceptance_criteria": [
         {
           "given": "ISIN looked up, not saved",
-          "when": "the day ends",
-          "then": "decision pending"
+          "when": "midnight passes",
+          "then": "raw rows are cleared; the bond record remains and is reused on the next lookup"
         }
       ]
     },
     {
       "id": "DBC-33",
-      "text": "OPEN: is the purchased quantity always a whole number of units? (Proposed: yes; the contract allows decimals.)",
+      "text": "Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs are held and traded in whole units of face value in demat accounts). The contract field qty (number) is flagged for the contract owner to narrow to integer.",
       "category": "position",
       "check_method": "db_review",
-      "status": "proposed",
+      "status": "accepted",
       "phase": "MVP",
-      "source": "Open question from L2, awaiting developer",
+      "source": "Developer 2026-12-09: follow the industry standard (depository holdings are whole units)",
       "acceptance_criteria": [
         {
           "given": "a Move form",
           "when": "quantity 2.5 is typed",
-          "then": "decision pending"
+          "then": "input is rejected: whole units only"
         }
       ]
     },
@@ -890,18 +891,18 @@
     },
     {
       "id": "TC-DBC-32",
-      "title": "OPEN: should a merged bond record be kept for an ISIN that was only lo",
+      "title": "A merged bond record (Bond Instrument) SHALL be kept permanently for e",
       "type": "db_review",
-      "steps": "Given ISIN looked up, not saved; when the day ends.",
-      "expected": "decision pending",
+      "steps": "Given ISIN looked up, not saved; when midnight passes.",
+      "expected": "raw rows are cleared; the bond record remains and is reused on the next lookup",
       "status": "planned"
     },
     {
       "id": "TC-DBC-33",
-      "title": "OPEN: is the purchased quantity always a whole number of units? (Propo",
+      "title": "Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs",
       "type": "db_review",
       "steps": "Given a Move form; when quantity 2.5 is typed.",
-      "expected": "decision pending",
+      "expected": "input is rejected: whole units only",
       "status": "planned"
     },
     {
