@@ -1,0 +1,15 @@
+{
+  "adr": "0001",
+  "title": "SQLite engine",
+  "status": "proposed",
+  "date": "2026-12-09",
+  "context": "The design needs one relational engine for stage-separated data models. The Android app and the Python engine both need a local store. The project already uses SQLite in its document store and the domain model is relational.",
+  "decision": "Use SQLite as the database engine for the design layer.",
+  "alternatives": ["PostgreSQL", "Realm or other embedded object stores"],
+  "consequences": [
+    "Single-file database, easy to inspect with DBeaver or sqlite3.",
+    "No server process to run for the Android app.",
+    "On-device store choice remains OPEN (see conventions.on_device_store)."
+  ],
+  "sources": ["design/db/conventions.json"]
+}

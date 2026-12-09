@@ -6,6 +6,7 @@ Alert,A notification row with severity Danger | Mismatch | Reminder; dismissed o
 AlertPrefs,User-chosen notification switches stored as key-value pairs; gates which alerts are raised.,—,draft,domain-model v1.1.0
 All-sections board,The review deliverable: one row of 412dp phone frames showing a page's full flow side by side (48px gaps).,review board,draft,AGENTS.md design review format (2026-11-25)
 App Release,A published version of the application distributed through the release channel; the app checks it for updates.,—,draft,domain-model v1.1.0
+AppMeta,One runtime stamp used by the app shell,,active,
 AppPrefs,"User-chosen application settings stored as key-value pairs (hide amounts, biometric, lock timeout).",—,draft,domain-model v1.1.0
 Approved (component status),Stable — use this. Component status vocabulary: approved · experimental · deprecated · removed.,—,draft,app_essentials Essential 16/17
 Atom / molecule / organism,Size tiers: smallest unit / small combination / full region — a communication aid for the component inventory.,size class,draft,CI checkpoint (CI-2)
@@ -36,6 +37,7 @@ FEAT-NNN,"The global feature ID (e.g. FEAT-015), allocated only in the feature i
 Feature,A distinct capability a user can exercise that ships independently and delivers value; small and testable; includes hidden states (loading/empty/error).,—,draft,FI checkpoint
 Feature Inventory (FI),Level-1 living document (feature-inventory.html): the ONE place FEAT-NNN IDs are allocated; every other doc references IDs that exist here.,FI,draft,FI.1 checkpoint; ADR-003
 Feature spec,"Per-feature specification artifact; IDs (FEAT-NNN) live in the feature inventory and global PRD (docs/features/ corpus retired 2026-12-02, git history kept).",spec,draft,ADR-003
+FeedbackOutbox,One feedback item waiting to be delivered until sent,,active,
 First-open state,"A page's initial state with zero data: default tab, zeroed stats, empty placeholder, primary form hidden until its trigger.","empty-first, initial state",draft,watchlist/goals locked boards
 Flow,A sequence of screens the user moves through to complete a job.,user journey,draft,app_essentials Essential 17
 Global RTM,The requirements-axis traceability (dk_bond_tracker_global_rtm JSON): requirement to test-case bindings with zero-uncovered coverage.,requirement RTM,draft,global PRD/RTM suite
@@ -90,14 +92,14 @@ Status lifecycle (documents),created → reviewed → approved → locked → ar
 Stitch,"The design tool (project 16804812002355326779): the ONLY channel for design changes (edit screen / design-system / generate), export via stitch download.",design tool,draft,Q13; android-application-design skill
 Superseded,Replaced by a newer record (ADR status or document state); history is never deleted.,"retired, replaced",draft,ADR-001 DOC.3/DOC.7
 Sync,"A manual refresh that fetches latest data; shows Synced/Idle (accent + time), Syncing, or failure-red until the next success.","refresh, manual sync",draft,AF-A1..A4; app_frame contract
+SyncState,"Persisted manual-sync lifecycle state (synced | syncing | success | failure) and last-fetched timestamp; failure stays red across restarts until the next successful fetch.",sync state,draft,AF-A3..A5; shared-conventions.json
 Target amount,"monthly_amount x total_months — computed, never typed.",—,draft,domain-model v1.1.0
 TDS,Tax deducted at source applied to interest only — never to principal; boolean per ledger entry.,—,draft,domain-model v1.1.0
 Template,A page-level arrangement of sections and regions; not a single component.,layout template,draft,app_essentials Essential 17
 Token,"A named visual value (colour, radius, type) used once and referenced everywhere; a token change is a behaviour change (review like code).",design token,draft,app_essentials Essential 16
 Traceability,"The computed feature to requirement to test linkage (RTM/FCM), never hand-waved.",—,draft,Global Rule 17
+UpdateState,"Persisted app-update check and modal snooze state (checkStatus: notChecked | upToDate | updateAvailable | error, lastCheckedAt, updateDismissed, remindTomorrowAt).",update state,draft,AB-F2; AB-U1..U3; about.json
 Variant,A prop of ONE component (e.g. variant=primary) — never a copied component.,prop,draft,CI checkpoint (CI-4)
 Watchlist (holding set),The set of Bonds with watch_state=watching — the domain sense of the word (distinct from the Watchlist page). Candidates are never auto-promoted to holdings.,"Watchlist domain, watch candidates",draft,domain-model v1.1.0
 Watchlist (page),"The watchlist destination screen: candidates, compare, Move flow; its all-sections board is the locked layout truth.",—,draft,planning docs; registry
 Yield,Annualised return percentage on a position or candidate (e.g. 9.60% p.a.).,"return rate, p.a.",draft,watchlist/search boards
-FeedbackOutbox,One feedback item waiting to be delivered until sent,,active,
-AppMeta,One runtime stamp used by the app shell,,active,

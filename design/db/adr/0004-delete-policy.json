@@ -1,0 +1,20 @@
+{
+ "adr": "0004",
+ "title": "Delete policy",
+ "status": "proposed",
+ "date": "2026-12-09",
+ "context": "The domain model delete rules say bond rows are never hard-deleted by the UI. Goal is archive-only (Q-DELETE CLOSED). Bond to ledger cascade is CLOSED (Q-DELETE-LEDGER). The INV-D9 asymmetry is named in the task brief but its source text was not found in the repo.",
+ "decision": "Bonds and goals are archived, not hard-deleted. Ledger rows follow the closed bond to ledger cascade rule.",
+ "consequences": [
+  "Archived rows keep history for reports.",
+  "Hard delete is not offered for bonds or goals in the UI."
+ ],
+ "unconfirmed": [
+  "INV-D9 asymmetry: source text not found in repo. The exact asymmetry must be confirmed by the developer before this record is accepted.",
+  "Service-layer guard reference SEC-16 is named in the security plan but not verified here."
+ ],
+ "sources": [
+  "design/architecture/dk_bond_tracker_domain_model_v1.json",
+  "design/db/conventions.json"
+ ]
+}

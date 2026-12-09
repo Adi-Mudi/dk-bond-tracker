@@ -1,0 +1,772 @@
+{
+  "id": "dk-bond-tracker-security-plan-v1",
+  "kind": "security_plan",
+  "title": "DK Bond Tracker — Security Plan",
+  "version": "v1.1.0",
+  "status": "approved",
+  "project": "DK Bond Tracker",
+  "date": "2026-12-02",
+  "author": "PM",
+  "reviewer": "AGY CLI + OpenCode (GOVSEC dual audit 2026-12-06)",
+  "approver": "Developer (user rulings 2026-12-06)",
+  "standard_basis": [
+    "NIST SP 800-218 SSDF (Prepare/Protect/Produce/Respond)",
+    "NIST RMF system-security-plan idea: requirements + selected controls",
+    "ISO/IEC 27001:2022 Annex A.8.25-A.8.34 secure SDLC; A.8.27 vulnerability disclosure",
+    "OWASP ASVS 5.0 (app verification), OWASP SAMM (program maturity), OWASP Threat Modeling (four questions, STRIDE)",
+    "SOC 2 CC7/CC8; GDPR Art. 25 data protection by design",
+    "Project standards: design/governance/documentation_issues_and_gate_v1.json, DM.1-DM.23 boundaries, global PRD local-first constraints, Q12/Q13, RTM.1"
+  ],
+  "sections": {
+    "1_scope_and_context": {
+      "in_scope": [
+        "Flutter frontend (frontend/app — currently skeleton; all future UI code)",
+        "Depository fetch pipeline (NSDL/CDSL) and cached bond_master facts",
+        "Google Drive backup connect/restore flow",
+        "Android app package and its update-check flow (App Release)",
+        "Locked design assets and planning documents (integrity, not confidentiality)"
+      ],
+      "out_of_scope": [
+        "User's Google Drive account internals (user-owned; app only sees its app-data folder)",
+        "Depository upstream systems (external; app consumes cached facts only)",
+        "Export/share surfaces in the shipped Flutter UI — do not exist (no-export ruling). NOTE: legacy backend modules (src/export_csv.py, src/share.py) and a legacy android ExportProvider still sit on disk pending retirement — not reachable from the new UI; retire tracked as SEC-P8",
+        "developer documentation store (store/ SQLite projection) — planning artefact, never shipped inside the app bundle"
+      ],
+      "data_classification": {
+        "confidential": "bond holdings, payment amounts, goals, broker names, ISINs held locally — never leaves the device except (a) backup to the user's own Google Drive (UI copy says 'client-side encrypted' but the encryption spec — cipher + key derivation via Android Keystore — does NOT exist yet: see SEC-P7, must land before backup ships), (b) depository fetch requests (ISIN query only)",
+        "internal": "alert messages, preferences, recent searches (local)",
+        "public": "bond_master reference facts after fetch (already public market data)",
+        "pii": "none collected — no accounts, no email identity required beyond optional Google Sign-In for Drive"
+      },
+      "regulatory_posture": "Local-first consumer app: GDPR Art. 25 (data protection by design/default — data stays on device); no PCI scope (no payments processed); no telemetry/analytics exfiltration. Revisit if cloud features are added."
+    },
+    "2_roles_and_responsibilities": {
+      "owner": "PM — maintains this plan, drives issues through the Issues & Gate loop",
+      "approver": "Developer — approves releases, overrides, and status flips",
+      "auditor": "AGY CLI — read-only security-relevant gate checks",
+      "fleet": "Per AGENTS Q5/Q7: C captain, W worker, R reviewer, A auditor — ids/models in .fleet/config.json"
+    },
+    "3_assets_and_threat_model": {
+      "method": "OWASP four questions + STRIDE per element; refreshed whenever a new feature or boundary changes (tied to DM.19 boundary review). Abuse cases additionally refresh per new feature (SEC.12), not only on boundary change.",
+      "assets": [
+        {
+          "asset": "Local ledger database (bonds, payments, goals)",
+          "value": "confidential",
+          "owner": "app (owned)"
+        },
+        {
+          "asset": "Alerts + prefs",
+          "value": "internal",
+          "owner": "app (owned)"
+        },
+        {
+          "asset": "Google Drive backup snapshot",
+          "value": "confidential",
+          "owner": "Google Drive (external)"
+        },
+        {
+          "asset": "Depository cache (bond_master)",
+          "value": "public",
+          "owner": "app cache of external data"
+        },
+        {
+          "asset": "App binaries / build pipeline",
+          "value": "internal",
+          "owner": "repo + CI"
+        }
+      ],
+      "trust_boundaries": [
+        "device UI <-> on-device SQLite (repository layer only — UI never touches tables)",
+        "app <-> Google Drive API (OAuth, app-data folder only)",
+        "app <-> depository fetch (ISIN query out, facts in)",
+        "app <-> update channel (version check in, notes out)",
+        "app <-> OS keystore (tokens, lock secrets — SEC-11; never in SQLite or plain prefs)"
+      ],
+      "stride_findings_prioritized": [
+        {
+          "threat": "S/T — lost or stolen device reads the ledger",
+          "mitigation": "OS device lock + app biometric/app-lock timeout (settings); hide-amounts as shoulder-surf control; no app-level export to reduce payoff",
+          "status": "designed (settings board + ST-P* requirements)"
+        },
+        {
+          "threat": "T — tampered backup restored into app",
+          "mitigation": "backup written only via Drive app-data folder with user auth; restore validates schema before import (planned check)",
+          "status": "partial — restore-validation rule recorded here, implementation pending"
+        },
+        {
+          "threat": "I — depository facts spoofed/poisoned in cache",
+          "mitigation": "bond_master written only by fetch pipeline (DM invariant); source+fetch_at stamped for audit",
+          "status": "designed (DM BondMaster invariants)"
+        },
+        {
+          "threat": "S — secrets/credentials in repo or logs",
+          "mitigation": "no app secrets beyond OAuth client config; never commit keys (global rules); logs must not print amounts/ISINs at info level (rule — enforcement pending in code review)",
+          "status": "pending code review"
+        },
+        {
+          "threat": "R — update channel serves malicious build",
+          "mitigation": "update only from project release channel; modal only on newer version (AB-U1); user confirms Update now (no silent install)",
+          "status": "designed (update modal)"
+        },
+        {
+          "threat": "T — dependency/supply-chain compromise (SBOM gap)",
+          "mitigation": "pin dependencies; add SCA + SBOM to CI (pending); committed lock files required",
+          "status": "pending — pubspec.lock exists, Python lockfile + pinning + SCA = SEC-P1; merge-block on HIGH/CRITICAL (SEC.8)"
+        },
+        {
+          "threat": "D — destructive purge / data loss",
+          "mitigation": "ZERO DESTRUCTIVE PURGE ruling; no factory reset; archive-only goals lifecycle; guarded remove for watch candidates",
+          "status": "designed (PRD constraints + DM)"
+        },
+        {
+          "threat": "S/T — tokens/secrets in plain storage",
+          "mitigation": "Keystore/EncryptedSharedPreferences for OAuth tokens + lock state (SEC-11)",
+          "status": "pending implementation"
+        },
+        {
+          "threat": "S — app-switcher snapshots leak amounts",
+          "mitigation": "FLAG_SECURE on confidential screens (SEC-12)",
+          "status": "pending implementation"
+        },
+        {
+          "threat": "T — tampered APK / allowBackup restore attack",
+          "mitigation": "allowBackup=false + networkSecurityConfig + release signature check (SEC-13; legacy manifest already had allowBackup=false — must port to frontend/app)",
+          "status": "pending port to Flutter manifest"
+        },
+        {
+          "threat": "T — root/jailbreak device",
+          "mitigation": "EXPLICIT POSTURE: accepted risk for consumer app — no punitive detection; OS lock + app lock (SEC-02) are the controls; revisit if enterprise features arrive",
+          "status": "accepted risk (recorded)"
+        },
+        {
+          "threat": "I — cleartext/TLS-downgrade on fetch or Drive calls",
+          "mitigation": "TLS 1.2+ enforced, OAuth PKCE (SEC-14), networkSecurityConfig",
+          "status": "pending implementation"
+        }
+      ],
+      "domain_abuse_cases": [
+        {
+          "abuse": "Depository/rating refresh hammering or scraping via the app",
+          "mitigation": "rate limit per operation group + honor 429 + cooldown (SEC-18); fetch is user-triggered only",
+          "status": "designed (cooldown exists); SEC-18 makes it a requirement",
+          "asset_targeted": "depository availability",
+          "risk_area": "availability"
+        },
+        {
+          "abuse": "UI-bypass hard-delete of held bonds or Goals via direct service/API call, or tampering derived Goal.target_amount / BondMaster",
+          "mitigation": "service-layer guards refuse held-bond/goal deletes and reject writes to BondMaster/derived fields (SEC-16); ties Q-DELETE resolution",
+          "status": "pending SEC-16 + Q-DELETE",
+          "asset_targeted": "ledger DB",
+          "risk_area": "data integrity"
+        },
+        {
+          "abuse": "Double-submit / duplicate-ISIN / TDS-applied-to-principal payload abuse",
+          "mitigation": "UNIQUE (bond_id, month), ISIN unique+12-char validation, submit-lock, TDS-interest-only invariant enforced in service layer (DM)",
+          "status": "designed (DB constraints + DM)",
+          "asset_targeted": "ledger DB",
+          "risk_area": "data integrity"
+        },
+        {
+          "abuse": "Backup-restore of tampered content",
+          "mitigation": "schema-validate on restore (SEC-P2); Drive app-data folder + user OAuth only",
+          "status": "pending SEC-P2",
+          "asset_targeted": "N/A (no target — out of scope)",
+          "risk_area": "data integrity"
+        },
+        {
+          "abuse": "Credential stuffing / refund abuse",
+          "mitigation": "N/A — no login form, no payments (see not_applicable_local_first)",
+          "status": "N/A",
+          "asset_targeted": "N/A (no target — out of scope)",
+          "risk_area": "N/A"
+        }
+      ],
+      "abuse_case_rule": "New abuse cases are written and reviewed with EVERY new feature (added to this list at feature-issue time), and with the threat model refresh on boundary change."
+    },
+    "4_security_requirements": {
+      "source": "Derived per data class; mapped to OWASP ASVS 5.0 categories where applicable. Tracked as requirements candidates — formal PRD rows created only when implementation starts (per Issues & Gate).",
+      "requirements": [
+        {
+          "id": "SEC-01",
+          "text": "All confidential data rests on-device; the UI reads/writes only through the repository layer (no direct table access).",
+          "maps_to": "ASVS V1 architecture; DM local-first constraint"
+        },
+        {
+          "id": "SEC-02",
+          "text": "App lock (biometric or device credential) with configurable timeout gates app entry; failed auth shows a fallback message, never a silent bypass.",
+          "maps_to": "ASVS V6 authentication; FEAT-157/158"
+        },
+        {
+          "id": "SEC-03",
+          "text": "Hide-amounts masks all money displays by default; masking is display-only and never alters stored values.",
+          "maps_to": "ASVS V13.4 sensitive-data exposure; FEAT-197"
+        },
+        {
+          "id": "SEC-04",
+          "text": "Backup content is written only to the user's Drive app-data folder via OAuth; the app never exposes backup files as local export surfaces.",
+          "maps_to": "ASVS V6.2; GDPR Art. 25; no-export ruling"
+        },
+        {
+          "id": "SEC-05",
+          "text": "Depository and other external responses are schema-validated before cache/UI use. ALL database queries are parameterized — SQL string interpolation with user input is forbidden. When docs/contracts/ schemas exist, request bodies and user input validate against them before use (ASVS V5).",
+          "maps_to": "ASVS V5 input validation; DM BondMaster"
+        },
+        {
+          "id": "SEC-06",
+          "text": "No telemetry, no analytics exfiltration, no third-party trackers exist in the app.",
+          "maps_to": "GDPR Art. 25; local-first ruling"
+        },
+        {
+          "id": "SEC-07",
+          "text": "Dependencies must be pinned with a committed lock file (pubspec.lock committed; a pinned Python lock/requirements file committed — pending SEC-P1). CI SCA blocks the MERGE on any HIGH or CRITICAL known vulnerability (not only critical); release artifacts carry an SBOM.",
+          "maps_to": "NIST SSDF PW.4; ISO A.8.8"
+        },
+        {
+          "id": "SEC-08",
+          "text": "Build and release artifacts come only from this repository's CI; update checks compare against the project release channel only.",
+          "maps_to": "NIST SSDF PW.3; SLSA-inspired"
+        },
+        {
+          "id": "SEC-09",
+          "text": "Error responses never leak internals: no stack traces, no SQL text, no file paths, no ISINs or amounts in any response body. Diagnostic detail goes to logs only, and logs are scrubbed of secrets and personal amounts (ASVS V7; log-scrub rule pending code review, SEC-P3).",
+          "maps_to": "ASVS V7 error handling; earlier audit rule"
+        },
+        {
+          "id": "SEC-10",
+          "text": "Security-relevant defects found at any gate become Issues & Gate records (REAL severity) and block release until closed.",
+          "maps_to": "documentation_issues_and_gate_v1.json"
+        },
+        {
+          "id": "SEC-11",
+          "text": "OAuth/Drive tokens and lock secrets are stored in Android Keystore / EncryptedSharedPreferences (or flutter_secure_storage) — never in plain prefs or the SQLite file.",
+          "maps_to": "ASVS V6.2 credential storage; pending implementation decision"
+        },
+        {
+          "id": "SEC-12",
+          "text": "The app sets FLAG_SECURE (no app-switcher screenshots) on screens showing confidential amounts, or globally once implemented.",
+          "maps_to": "ASVS V13.13; Android hardening"
+        },
+        {
+          "id": "SEC-13",
+          "text": "Flutter AndroidManifest declares android:allowBackup=false and a networkSecurityConfig (as the legacy manifest already did), and in-app update installs verify the APK signature/checksum against scripts/check-release-signature.sh + DKBT_RELEASE_FINGERPRINT before applying.",
+          "maps_to": "Android manifest hardening; src/updater.py; android-release.yml"
+        },
+        {
+          "id": "SEC-14",
+          "text": "All backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
+          "maps_to": "ASVS V9 communication; GDPR security of processing"
+        },
+        {
+          "id": "SEC-15",
+          "text": "Drive OAuth: access token lifetime <= 60 minutes, refresh token rotating and revocable at Google on disconnect (also cleared from Keystore); localhost bridge nonce is CSPRNG-generated, single-use, per app-run; tokens stored per SEC-11; Flutter passes them to the Python backend only over loopback, never logged.",
+          "maps_to": "OAuth token lifecycle; ASVS V6; SEC-11"
+        },
+        {
+          "id": "SEC-16",
+          "text": "Action and lifecycle guards live in the src/ service/repository layer (not only UI): held-bond and Goal hard-deletes are refused (ties Q-DELETE), BondMaster and derived Goal.target_amount reject direct writes, and every write goes through the repository transaction path.",
+          "maps_to": "authorization at service layer; DM invariants; ASVS V1"
+        },
+        {
+          "id": "SEC-17",
+          "text": "SQLite at-rest encryption for data/bonds.db is an explicit open DECISION (SQLCipher or OS-level file-based encryption): until decided, the accepted posture is OS device encryption + app lock; decision recorded in SEC-P9 before enterprise exposure.",
+          "maps_to": "ASVS V6.5; data-at-rest"
+        },
+        {
+          "id": "SEC-18",
+          "text": "The Python controller validates all input at the boundary (src/validators.py) before any service call; external calls are rate-limited per operation group (depository: honor 429 + cooldown; update check: max once per 24h; backup: throttle); the local API binds loopback-only (127.0.0.1) with no CORS allow-list needed — if exposed later, a CORS allow-list is mandatory first.",
+          "maps_to": "ASVS V5/V13; controller validation; rate limiting"
+        },
+        {
+          "id": "SEC-19",
+          "text": "Secrets never live in code or git: .env.example lists variable NAMES with placeholders only (created at repo root); real values live in the environment — local gitignored .env, CI/release values in GitHub Actions Secrets only (DKBT_RELEASE_KEYSTORE_BASE64, DKBT_RELEASE_PASSWORD, DKBT_RELEASE_FINGERPRINT); CI runs a secrets scan that fails the build on a leaked value (SEC-P10).",
+          "maps_to": "NIST SSDF PW.1; GitHub secret scanning"
+        },
+        {
+          "id": "SEC-20",
+          "text": "Every external call (depository, Drive, update channel) sets explicit timeouts, bounds payload sizes, caps retries with backoff, validates responses before caching, and respects the upstream source terms of use (NSDL/CDSL/rating agencies).",
+          "maps_to": "untrusted-input rule; ASVS V12.8; terms compliance"
+        }
+      ],
+      "not_applicable_local_first": [
+        "Server login and password storage: N/A — no accounts, no server-side passwords, no password hashing (state this instead of omitting).",
+        "HTTP session cookies (HttpOnly/Secure/SameSite) and server-side logout invalidation: N/A — no server sessions exist; the only login is Google OAuth for Drive.",
+        "Multi-user RBAC: N/A — single local owner; roles beyond owner do not exist.",
+        "Credential stuffing and payment/refund abuse: N/A — no login form to stuff, no payments processed.",
+        "Password hashing (bcrypt/argon2): N/A — no user passwords exist; stored-credential hashing rules apply only if accounts are ever introduced (re-approve this plan then)."
+      ],
+      "operations_matrix": {
+        "open (no auth)": [
+          "Read local data while app unlocked (after SEC-02 gate) [role: local owner]",
+          "Depository fetch (ISIN query only) [role: local owner]",
+          "Update version check [role: local owner]"
+        ],
+        "protected (app-lock gate)": [
+          "Any view of confidential amounts (also see SEC-03 hide-amounts) [role: local owner]",
+          "Backup connect/restore, settings changes, Move/Archive/Remove flows, payment edits [role: local owner]"
+        ],
+        "oauth-protected": [
+          "Google Drive backup connect (Drive scope: app-data folder only, minimal scope enforced in SEC-15) [role: local owner via Google Sign-In]"
+        ],
+        "note": "Every future operation must be classified here before its feature issue is created (Issues & Gate pre-issue checks).",
+        "mark_source": "The open/protected mark comes from the contract (docs/contracts/ L1-L4 when that stage opens; until then THIS matrix is the mark of record). Every protected entry names the allowed role: 'local owner (single user)' — the only role that exists."
+      },
+      "freeze_before_first_feature": "This security plan is part of the build gate: it must be APPROVED (not draft) before the first feature issue is created. The per-feature readiness gate in design/governance/documentation_issues_and_gate_v1.json requires plan approval; security requirements are approved before development — not during it. New features that change a boundary re-open this plan for review (DM.19 alignment).",
+      "session_policy_once": "ONE session/lock policy every feature follows (SEC.10): identifier strength = CSPRNG, never sequential (loopback nonce); app-lock idle timeout = user-configurable (Immediate/1min/5min/Never per FEAT-158), absolute re-auth timeout = 12h maximum regardless of idle setting; logout invalidation = server-side where a server exists (N/A today — only Drive disconnect revokes, per SEC-15); cookie flags HttpOnly/Secure/SameSite = N/A (Android/Flutter build only, no web build — revisit if a web build appears)."
+    },
+    "5_secure_sdlc_gates": {
+      "framework": "NIST SSDF families mapped onto this project's existing gates",
+      "gates": [
+        {
+          "ssdf": "Prepare",
+          "project_gate": "This security plan + DM boundaries + threat model refreshed on boundary change (DM.19)"
+        },
+        {
+          "ssdf": "Protect",
+          "project_gate": "Q13 design channel; repository-layer writes; pinned deps (SEC-07 pending CI)"
+        },
+        {
+          "ssdf": "Produce",
+          "project_gate": "PR → CI (853 tests) → auditor verdict → developer-approved merge (Issues & Gate delivery gates)"
+        },
+        {
+          "ssdf": "Respond",
+          "project_gate": "RTM defect lineage (Defect column); vulnerability intake via GitHub Issues; patch with release-gate pass"
+        }
+      ]
+    },
+    "6_verification_and_testing_plan": {
+      "by_sdlc_phase": [
+        {
+          "phase": "Development",
+          "activity": "unit + journey tests (existing: 853 python tests); static analysis: ruff runs locally (cache present) but has NO config in pyproject/CI yet — wiring pending (SEC-P7)",
+          "frequency": "every commit"
+        },
+        {
+          "phase": "CI",
+          "activity": "full test suite + import-boundary checks (check_flutter_imports.sh) + (pending) SCA/CVE gate",
+          "frequency": "every PR"
+        },
+        {
+          "phase": "Staging",
+          "activity": "official Flutter Android device tests (Q10) — behavioural smoke on real device",
+          "frequency": "per release candidate"
+        },
+        {
+          "phase": "Pre-release",
+          "activity": "RTM pre-release review + pen-test/ASVS spot-check on critical flows (auth, backup, fetch) — pending scheduling",
+          "frequency": "per release"
+        }
+      ],
+      "entry_exit": "A phase's exit = its gate passes with evidence (Issues & Gate rule: evidence over claim)."
+    },
+    "7_release_gates": {
+      "required": [
+        "All RTM rows for shipping features: no false Verified (issue+test+build recorded)",
+        "SEC-01..SEC-20: each either implemented+verified or explicitly deferred with owner+date",
+        "Open REAL security issues: zero",
+        "CI green + auditor AGREE + developer approval (existing merge gate)"
+      ],
+      "override": "Developer-only, written reason recorded with the release record (Sonar override discipline)."
+    },
+    "8_post_release": {
+      "vulnerability_intake": "GitHub Issues labeled security → triaged as REAL/MINOR per Issues & Gate; criticals get a patch release through the same gates",
+      "disclosure": "ISO 29147-style: private reporting via repo security contact (to be configured); fix-then-publish notes in release_note_template",
+      "monitoring": "on-device: sync failure strip, backup-error state, update modal — user-visible health signals (no remote telemetry by design)",
+      "review_cadence": "this plan reviewed quarterly with the glossary sweep (next 2027-02-28) and on any boundary change"
+    },
+    "9_evidence_and_compliance": {
+      "evidence_per_release": [
+        "CI run URL + commit sha (RTM Build/Commit column)",
+        "auditor verdict reference",
+        "RTM pre-release review record",
+        "SBOM (pending)"
+      ],
+      "compliance_mapping": {
+        "GDPR": "Art. 25 — local-first, no telemetry, on-device data (SEC-01/06)",
+        "ISO27001": "A.8.25 secure SDLC (this plan + gates), A.8.8 vulnerabilities (SEC-07), A.8.27 disclosure (§8)",
+        "SOC2": "CC7 monitoring via user-visible health signals + issue lineage; CC8.1 change control via merge gates"
+      }
+    },
+    "10_third_party_and_training": {
+      "third_party": [
+        "Google Drive API (identity + backup) — user-consented OAuth only",
+        "Depository APIs (NSDL/CDSL) — ISIN query only",
+        "Flutter/Dart + Python dependency supply chain — NOT yet pinned (pubspec caret ranges, unpinned pip); pinning + SCA + SBOM pending (SEC-P1)"
+      ],
+      "training": "developer secure-dev baseline before implementation phase (secure coding for Flutter/Dart + Python); competency tracked — pending scheduling"
+    },
+    "11_document_control": {
+      "owner": "PM",
+      "version": "1.0.3",
+      "status": "approved",
+      "change_control": "Updated in place; ANY content change bumps the version and requires full re-approval by the Developer (ISO 27001 A.8.26 approval record above); scope changes additionally require re-review of out-of-scope items.",
+      "review_cadence": "quarterly + on boundary change",
+      "approved_at": "2026-12-06",
+      "approver": "Developer (user rulings 2026-12-06)"
+    }
+  },
+  "open_items": [
+    {
+      "id": "SEC-P1",
+      "item": "SCA/CVE gate + SBOM generation in CI (SEC-07)",
+      "owner": "Developer",
+      "severity": "MAJOR — supply chain visibility",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "CVE/SBOM gate in CI at implementation",
+      "phase": "implementation"
+    },
+    {
+      "id": "SEC-P2",
+      "item": "Restore-validation check for Drive backup import",
+      "owner": "Developer",
+      "severity": "MAJOR — tampered-backup path",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Drive restore validation test at implementation",
+      "phase": "implementation"
+    },
+    {
+      "id": "SEC-P3",
+      "item": "Log scrubbing rule (no amounts/ISINs/stack traces) enforced in code review",
+      "owner": "Developer",
+      "severity": "minor",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Log scrubbing required before store release",
+      "phase": "pre-release"
+    },
+    {
+      "id": "SEC-P4",
+      "item": "Pre-release pen-test/ASVS spot-check scheduling",
+      "owner": "Developer",
+      "severity": "minor",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Pen-test/ASVS spot-check before Play submission",
+      "phase": "pre-release"
+    },
+    {
+      "id": "SEC-P5",
+      "item": "Security contact configured for vulnerability disclosure",
+      "owner": "Developer",
+      "severity": "minor",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Security contact email before release",
+      "phase": "pre-release"
+    },
+    {
+      "id": "SEC-P6",
+      "item": "Formal PRD rows for SEC-01..20 when implementation starts (per Issues & Gate)",
+      "owner": "PM",
+      "severity": "process",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Formal SEC-01..20 PRD rows when implementation starts",
+      "phase": "implementation"
+    },
+    {
+      "id": "SEC-P7",
+      "item": "Backup encryption spec (cipher + key derivation via Android Keystore) AND ruff/CI static-analysis wiring",
+      "owner": "Developer",
+      "severity": "MAJOR — blocks backup shipping + matches UI 'client-side encrypted' copy",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Encrypt Drive backups; key in Android Keystore",
+      "phase": "implementation"
+    },
+    {
+      "id": "SEC-P8",
+      "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to frontend/app manifest",
+      "owner": "Developer",
+      "severity": "MAJOR — closes F-02/F-03 gaps",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Retire legacy export/share with new Flutter build",
+      "phase": "implementation"
+    },
+    {
+      "id": "SEC-P9",
+      "item": "SQLite at-rest encryption decision for data/bonds.db (SQLCipher vs OS file encryption)",
+      "owner": "Developer",
+      "severity": "MAJOR — decide before enterprise exposure",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Android OS file encryption (FBE) for v1; SQLCipher deferred unless passphrase requirement appears",
+      "phase": "design"
+    },
+    {
+      "id": "SEC-P10",
+      "item": "CI secret scanning wiring (SEC-19)",
+      "owner": "Developer",
+      "severity": "minor",
+      "status": "DECIDED-deferred-to-phase",
+      "decision": "Enable GitHub secret scanning",
+      "phase": "implementation"
+    }
+  ],
+  "notes": [
+    "This plan is the security layer of the existing gate system — security findings flow through Documentation-Issues-&-Gate with REAL/MINOR classes.",
+    "Constraints already enforced elsewhere and referenced, not duplicated: no-export, zero-destructive-purge, archive-only goals, single theme (Q12), Stitch-only design edits (Q13).",
+    "v1.0.0 generated 2026-12-02 from project docs + NIST/ISO/OWASP practice survey.",
+    "2026-12-06 GOVSEC fix batch"
+  ],
+  "asvs_baseline": "Baseline = OWASP ASVS 5.0, Level 2 — justified by on-device financial data (holdings, amounts) with no server-side user store; Level reviewed whenever data sensitivity changes.",
+  "approval_record": {
+    "standard": "ISO/IEC 27001:2022 A.8.26 — supplier security policy / documented approval",
+    "approver": "Developer (user rulings 2026-12-06)",
+    "approval_date": "2026-12-06",
+    "version_at_approval": "1.0.3",
+    "rule": "Security requirements are approved BEFORE development, not during it. Any content change bumps the version and requires re-approval (full re-approval, not only scope/SEC- changes).",
+    "status": "approved"
+  },
+  "approval_date": "2026-12-06",
+  "approval_note": "Q1 RECOMMEND ACCEPT 2026-12-06: SEC-P decisions recorded below; remaining SEC-P items are implementation/release tasks, not design blockers.",
+  "sec_p_decisions": {
+    "SEC-P9": {
+      "decision": "Android OS file encryption (FBE) for v1; SQLCipher deferred unless passphrase requirement appears",
+      "phase": "design"
+    },
+    "SEC-P7": {
+      "decision": "Encrypt Drive backups; key in Android Keystore",
+      "phase": "implementation"
+    },
+    "SEC-P2": {
+      "decision": "Drive restore validation test at implementation",
+      "phase": "implementation"
+    },
+    "SEC-P1": {
+      "decision": "CVE/SBOM gate in CI at implementation",
+      "phase": "implementation"
+    },
+    "SEC-P3": {
+      "decision": "Log scrubbing required before store release",
+      "phase": "pre-release"
+    },
+    "SEC-P4": {
+      "decision": "Pen-test/ASVS spot-check before Play submission",
+      "phase": "pre-release"
+    },
+    "SEC-P5": {
+      "decision": "Security contact email before release",
+      "phase": "pre-release"
+    },
+    "SEC-P6": {
+      "decision": "Formal SEC-01..20 PRD rows when implementation starts",
+      "phase": "implementation"
+    },
+    "SEC-P8": {
+      "decision": "Retire legacy export/share with new Flutter build",
+      "phase": "implementation"
+    },
+    "SEC-P10": {
+      "decision": "Enable GitHub secret scanning",
+      "phase": "implementation"
+    }
+  },
+  "data_classification": {
+    "taxonomy": [
+      "public",
+      "internal",
+      "confidential",
+      "restricted"
+    ],
+    "pi_phi_pci": {
+      "bonds": "internal",
+      "payment_ledger": "internal",
+      "financial_goals": "internal",
+      "notifications": "internal",
+      "alert_prefs": "internal",
+      "feedback_outbox": "confidential",
+      "bond_master": "public",
+      "app_meta": "internal",
+      "oauth_tokens_and_lock_secrets": "restricted",
+      "phi": "none",
+      "pci": "none",
+      "pii": "none collected"
+    },
+    "per_table": {
+      "bonds": "internal",
+      "payment_ledger": "internal",
+      "financial_goals": "internal",
+      "notifications": "internal",
+      "alert_prefs": "internal",
+      "feedback_outbox": "confidential",
+      "bond_master": "public",
+      "app_meta": "internal",
+      "oauth_tokens_and_lock_secrets": "restricted",
+      "phi": "none",
+      "pci": "none",
+      "pii": "none collected"
+    },
+    "source_of_truth": "this block — input_pack 10.3 and logical_schema personal_data must match",
+    "reconciled": "2026-12-06",
+    "note": "Prior conflict: security_plan said bonds=confidential; input_pack said internal. Canonical = internal (user financial facts, local-only, no PII identifiers). Restricted = OAuth/lock secrets in Keystore only."
+  },
+  "ropa": {
+    "controller": "single local user (device owner)",
+    "personal_data": "none collected (instrument data is not user PII)",
+    "purposes": [
+      "personal finance tracking",
+      "optional user-initiated Drive backup",
+      "optional user-submitted feedback"
+    ],
+    "legal_basis": "legitimate interest / contractual for local-first user-owned data; consent for Drive OAuth and feedback submit",
+    "categories": [
+      "bonds/positions (internal)",
+      "market reference (public)",
+      "optional feedback comment (confidential)"
+    ],
+    "recipients": [
+      "none as processor; user Google Drive (user-owned); public market feeds (read-only)"
+    ],
+    "retention": "GROWTH-001 operational; legal_minimums=NONE",
+    "transfers": "none cross-border by app; optional user Drive subject to Google terms",
+    "date": "2026-12-06"
+  },
+  "data_lineage": {
+    "critical_fields": [
+      {
+        "field": "bonds.amount_minor",
+        "path": "user entry / Move form → bonds → portfolio totals UI"
+      },
+      {
+        "field": "payment_ledger.amount_minor",
+        "path": "Payment Edit → payment_ledger → cashflow matrix / dashboard totals"
+      },
+      {
+        "field": "bonds.coupon_percent / expected_yield_percent",
+        "path": "bond_master fetch → bonds snapshot → watch/portfolio cards"
+      },
+      {
+        "field": "financial_goals.monthly_amount_minor",
+        "path": "goal form → financial_goals → goals list Saved ₹"
+      }
+    ],
+    "date": "2026-12-06"
+  },
+  "breach_response": {
+    "scope_tables": [
+      "bonds",
+      "payment_ledger",
+      "financial_goals",
+      "alert_prefs",
+      "feedback_outbox"
+    ],
+    "decider": "Developer (device owner)",
+    "authority_notice_72h": "N/A for pure local-first with no server-side personal data — documented exemption; if Drive backup compromised, user notified immediately and Drive file deleted; GDPR Art.33/34 reviewed at implementation if any processing role changes",
+    "person_notice": "n/a — no third-party data subjects; single user is the controller",
+    "trigger": "lost/stolen device with unencrypted DB (mitigated OS FBE), Drive account compromise, APK sideload malware",
+    "steps": [
+      "assess scope",
+      "rotate Drive OAuth if needed",
+      "advise user wipe/restore",
+      "log incident"
+    ],
+    "date": "2026-12-06"
+  },
+  "processors_art28": {
+    "google_drive": "user-consented OAuth; user-owned storage — not app processor for ledger data; no Art.28 DPA required (documented)",
+    "nsdl_cdsl_feeds": "public market data read-only; no personal data; not Art.28 processor",
+    "github_actions": "CI only for code; no production personal data (none collected)",
+    "classification_note": "no cloud processor handles personal data (PII none)",
+    "date": "2026-12-06"
+  },
+  "data_quality_ops": {
+    "characteristics": [
+      "accuracy",
+      "completeness",
+      "consistency",
+      "currentness"
+    ],
+    "rules": [
+      {
+        "rule": "ISIN length=12 uppercase",
+        "threshold": "100%",
+        "check": "schema CHECK + form validation"
+      },
+      {
+        "rule": "money >= 0 integer minor",
+        "threshold": "100%",
+        "check": "schema CHECK"
+      },
+      {
+        "rule": "one payout per bond-month",
+        "threshold": "100%",
+        "check": "UNIQUE(bond_id,month)"
+      },
+      {
+        "rule": "legacy REAL→minor non-negative",
+        "threshold": "100% after convert",
+        "check": "0002 expand + control totals"
+      }
+    ],
+    "quarantine": {
+      "rule": "rows failing CHECK on upgrade are quarantined into quarantine table or export file, never silently dropped",
+      "owner": "Developer",
+      "fix_by": "before contract step of expand-contract",
+      "path": "0002_template_legacy_upgrade.sql § quarantine"
+    },
+    "baseline_profile": {
+      "rule": "before Phase C upgrade, profile null rates, money ranges, ISIN format on existing bonds.db",
+      "owner": "PM+Developer",
+      "when": "step 8 pre-apply",
+      "stored": "apply audit record"
+    },
+    "scorecard": {
+      "schedule": "after first real upgrade load + quarterly if app continues",
+      "owner": "Developer",
+      "metrics": [
+        "null rate",
+        "orphan ledger",
+        "ISIN format fail",
+        "money checksum"
+      ]
+    },
+    "date": "2026-12-06"
+  },
+  "erasure_map": {
+    "artifacts": [
+      {
+        "store": "data/bonds.db",
+        "action": "delete file / pm clear",
+        "note": "primary ledger"
+      },
+      {
+        "store": "bonds.db-wal / -shm",
+        "action": "deleted with main file"
+      },
+      {
+        "store": "app logs ≤7d",
+        "action": "rotated out; SEC-P3 scrub amounts/ISINs"
+      },
+      {
+        "store": "Android Keystore tokens",
+        "action": "cleared on uninstall / app revoke"
+      },
+      {
+        "store": "bond_master cache",
+        "action": "in DB file — deleted with DB"
+      },
+      {
+        "store": "feedback_outbox",
+        "action": "in DB; user comment deleted with DB"
+      },
+      {
+        "store": "Google Drive backup",
+        "action": "USER deletes Drive file; see restore guard"
+      }
+    ],
+    "restore_guard": "After local erasure, do NOT auto-restore older Drive backup; user must consciously re-download; SEC-P2 validates restore only when user initiates",
+    "vacuum_after_purge": "After GROWTH-001 bulk DELETE, optional VACUUM when file >64MB to reclaim free pages (disposal hygiene)",
+    "legal_hold": "N/A — single-owner local app; no third-party legal hold process (documented)",
+    "restriction_flag": "N/A — single owner; no multi-tenant processing restriction (documented)",
+    "anonymisation": "N/A — no analytics copies; feedback redaction before send at implementation (SEC-P3)",
+    "consent_records": "Drive OAuth + auto-fetch toggles stored in alert_prefs/app; not a multi-user consent register (single user)",
+    "date": "2026-12-06"
+  },
+  "local_security_logging": {
+    "events": [
+      "failed app unlock",
+      "backup restore attempt",
+      "migration/apply failure",
+      "OAuth token refresh fail"
+    ],
+    "storage": "local log ≤7d / ≤5MB; scrub amounts/ISINs (SEC-P3)",
+    "tamper": "logs not hash-chained (single-user); DATABASECHANGELOG MD5SUM covers migrations; backup_restore_test covers file tamper",
+    "clock": "device UTC clock; no multi-node NTP cluster — OS time source; note: WL-X7 age uses same clock (acceptable single device)",
+    "date": "2026-12-06"
+  }
+}

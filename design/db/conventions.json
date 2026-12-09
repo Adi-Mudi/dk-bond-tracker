@@ -1,0 +1,89 @@
+{
+ "doc": "design/db/conventions",
+ "version": "v1.0",
+ "date": "2026-12-09",
+ "status": "draft",
+ "task": "FIX TASK B2b",
+ "sources": [
+  "design/architecture/dk_bond_tracker_domain_model_v1.json",
+  "contracts/shared-conventions.json",
+  "docs/requirements/watchlist_psrs_20261126.json",
+  "tools/checklists/design/05_database.json"
+ ],
+ "engine": {
+  "name": "SQLite",
+  "decision_ref": "design/db/adr/0001-sqlite-engine.json",
+  "note": "Single-file embedded engine for the Android app store."
+ },
+ "naming": {
+  "style": "snake_case",
+  "scope": "tables, columns, indexes, constraints",
+  "lock": true,
+  "boolean_rules": {
+   "prefix_required": [
+    "is_",
+    "has_"
+   ],
+   "examples": [
+    "is_active",
+    "has_verified_email"
+   ],
+   "rule": "Every boolean column starts with is_ or has_."
+  }
+ },
+ "timestamps": {
+  "format": "RFC 3339 UTC",
+  "example": "2026-12-09T10:15:00Z",
+  "source": "contracts/shared-conventions.json"
+ },
+ "encoding": {
+  "charset": "UTF-8"
+ },
+ "money": {
+  "storage": "integer minor units",
+  "currency": "INR",
+  "example": {
+   "amount_minor": 150000,
+   "currency": "INR"
+  },
+  "conflict": "contracts/shared-conventions.json uses minor units (paise). The domain model type_list says whole INR units and flags the difference as drift from REAL. Developer must confirm."
+ },
+ "ids": {
+  "style": "opaque prefixed string",
+  "decision_ref": "design/db/adr/0002-pk-strategy.json",
+  "conflict": "Domain model uses integer surrogate PKs. Developer must confirm."
+ },
+ "tooling": {
+  "browse_tool": [
+   "DBeaver",
+   "sqlite3"
+  ],
+  "note": "Used to inspect the DB during development. Not shipped with the app."
+ },
+ "on_device_store": {
+  "status": "OPEN",
+  "note": "Choice of on-device store for the Android app is not decided. Engine decision (SQLite) applies to the design layer. Developer must decide before implementation."
+ },
+ "classification": {
+  "levels": [
+   "public",
+   "internal",
+   "pii",
+   "secret"
+  ],
+  "entries": [
+   {
+    "field": "AppPrefs.email_address",
+    "class": "pii",
+    "status": "flagged",
+    "note": "Flagged as PII. The field is not present in design/architecture/dk_bond_tracker_domain_model_v1.json or elsewhere in the repo as of this review. Confirm the field exists before the flag is applied to a schema."
+   }
+  ]
+ },
+ "open_points": [
+  "OP-1: on-device store choice is OPEN.",
+  "OP-2: money unit conflict (minor units vs whole INR).",
+  "OP-3: id style conflict (opaque strings vs integer surrogate PKs).",
+  "OP-4: AppPrefs.email_address existence not confirmed in repo."
+ ]
+}

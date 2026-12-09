@@ -1,0 +1,21 @@
+{
+ "adr": "0002",
+ "title": "Primary key strategy",
+ "status": "proposed",
+ "date": "2026-12-09",
+ "context": "contracts/shared-conventions.json defines ids as opaque prefixed strings. The domain model v1 uses integer surrogate PKs with natural keys (ISIN unique, prefs key unique). The two sources conflict.",
+ "decision": "Use opaque string ids as the default PK for entities. BondMaster uses its natural PK isin (12 chars, uppercase, pattern ^[A-Z]{2}[A-Z0-9]{9}\\d$).",
+ "consequences": [
+  "Ids do not leak row order or counts.",
+  "BondMaster PK is the ISIN, so a bond cannot exist without a valid ISIN.",
+  "Conflict with domain model integer surrogate PKs is unresolved and must be decided by the developer."
+ ],
+ "unconfirmed": [
+  "Opaque string id style vs integer surrogate PK in the domain model (OP-3)."
+ ],
+ "sources": [
+  "contracts/shared-conventions.json",
+  "design/architecture/dk_bond_tracker_domain_model_v1.json",
+  "design/db/conventions.json"
+ ]
+}

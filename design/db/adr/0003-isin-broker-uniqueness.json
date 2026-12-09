@@ -1,0 +1,20 @@
+{
+ "adr": "0003",
+ "title": "ISIN and broker uniqueness among active rows",
+ "status": "proposed",
+ "date": "2026-12-09",
+ "context": "WL-D6 in docs/requirements/watchlist_psrs_20261126.json (accepted) says the same ISIN at multiple brokers SHALL produce a compare card with yields and Best Yield.",
+ "decision": "Enforce uniqueness of (isin, broker) among active rows. Inactive rows are excluded from the constraint.",
+ "consequences": [
+  "The same ISIN can appear once per broker among active rows.",
+  "Multi-broker compare reads the set of active rows per ISIN."
+ ],
+ "unconfirmed": [
+  "WL-D6 text does not state the (isin, broker) uniqueness rule. The uniqueness wording comes from the task brief and must be confirmed by the developer.",
+  "The 'among active' scope is not defined in the source requirement."
+ ],
+ "sources": [
+  "docs/requirements/watchlist_psrs_20261126.json",
+  "design/db/conventions.json"
+ ]
+}
