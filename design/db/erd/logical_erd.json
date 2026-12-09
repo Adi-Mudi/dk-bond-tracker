@@ -1,0 +1,2251 @@
+{
+  "title": "DK Bond Tracker · logical · v1.0.0 · 2026-12-09",
+  "version": "v1.0.0",
+  "date": "2026-12-09",
+  "database": "generic",
+  "tables": [
+    {
+      "id": "P_vhHxrRn5rOoq_Pd97ET",
+      "name": "bond",
+      "x": 60,
+      "y": 60,
+      "fields": [
+        {
+          "id": "8VUN20MciD04qICMiOI-X",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "BjbkUmMjhDwIVYVARIbqu",
+          "name": "isin",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — 12-char uppercase; immutable once saved; WL-C2/C5",
+          "size": 12
+        },
+        {
+          "id": "9oq20Y5rTE9XGq-p3FvLG",
+          "name": "company",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 120
+        },
+        {
+          "id": "E3xGq6Wm_10vcc7OTKGT8",
+          "name": "name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 120
+        },
+        {
+          "id": "-oriIFooaKLIl3Zs6I-pX",
+          "name": "series",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — PF-H2 ISIN series",
+          "size": 60
+        },
+        {
+          "id": "QKM5ywqORVpN-2bYL4dnW",
+          "name": "exchange",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — PF-D4 NSE | BSE",
+          "size": 20
+        },
+        {
+          "id": "hazSBV7aWLmPMx_5TItRH",
+          "name": "amount",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: amount — PF-H2/WL-C11; INR integer minor units (OP-2)"
+        },
+        {
+          "id": "aOMca5gqY-VLvz5df614G",
+          "name": "watch_state",
+          "type": "ENUM",
+          "default": "watching",
+          "check": "watch_state IN ('holding', 'watching')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — WL-D1/WL-E1; enum WATCHSTATE",
+          "values": [
+            "holding",
+            "watching"
+          ]
+        },
+        {
+          "id": "W9sEoxPtpnqbVEht_Dlh3",
+          "name": "status",
+          "type": "ENUM",
+          "default": "On-going",
+          "check": "status IN ('Danger', 'Maturing', 'On-going', 'Matured', 'Delayed', 'Settled')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — WL-D2/PF-H4/DB-O5; enum BONDSTATUS",
+          "values": [
+            "Danger",
+            "Maturing",
+            "On-going",
+            "Matured",
+            "Delayed",
+            "Settled"
+          ]
+        },
+        {
+          "id": "eEjS4Zx1mHDGJKK2I1OxF",
+          "name": "credit_day",
+          "type": "INT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: count — 1..31; nullable on watch candidate until fetch/move; WL-C8"
+        },
+        {
+          "id": "WyTUPdPmJqk3SHVr_xMlk",
+          "name": "listing_status",
+          "type": "ENUM",
+          "default": "unknown",
+          "check": "listing_status IN ('listed', 'unlisted', 'unknown')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — WL-C7; enum LISTINGSTATUS",
+          "values": [
+            "listed",
+            "unlisted",
+            "unknown"
+          ]
+        },
+        {
+          "id": "tD4VfEC2KU8AqbbC8QWTC",
+          "name": "start_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "-okXkuyNL6_RX2k8Yq9Zm",
+          "name": "end_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "P_4wOJKvt42A08p-HCUjz",
+          "name": "tenure_months",
+          "type": "INT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: count"
+        },
+        {
+          "id": "0LCcThJaHczLzSQX8g46v",
+          "name": "maturity",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "xvl-NgzY1JOzQcZUaGKh-",
+          "name": "maturity_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "pggaad9NCm7pSRdxykwE2",
+          "name": "face_value",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "rHsPyGn3x8cYDdCOHNF4g",
+          "name": "rating",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code",
+          "size": 10
+        },
+        {
+          "id": "c9grV85K3GuI4OSuHQxu8",
+          "name": "agency",
+          "type": "ENUM",
+          "default": "",
+          "check": "agency IN ('crisil', 'icra', 'care', 'acuite', 'indiaRatings', 'other')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — enum RATINGAGENCY",
+          "values": [
+            "crisil",
+            "icra",
+            "care",
+            "acuite",
+            "indiaRatings",
+            "other"
+          ]
+        },
+        {
+          "id": "RabkHc1vs0LwdYyk1xtb3",
+          "name": "coupon_percent",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: decimal — 0..100 rate; WL-C4"
+        },
+        {
+          "id": "qElNHr0pJLAOEY5BqOiOh",
+          "name": "expected_yield_percent",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: decimal"
+        },
+        {
+          "id": "YTjz7wdBGMUCB4Fp_rl_S",
+          "name": "payout_cycle",
+          "type": "ENUM",
+          "default": "",
+          "check": "payout_cycle IN ('monthly', 'quarterly', 'annual')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — enum PAYOUTCYCLE",
+          "values": [
+            "monthly",
+            "quarterly",
+            "annual"
+          ]
+        },
+        {
+          "id": "Uc-F7gaPIPb-tXD4xkLII",
+          "name": "issuer_type",
+          "type": "ENUM",
+          "default": "",
+          "check": "issuer_type IN ('corporate_bond', 'ncd', 'sdi', 'government', 'fd', 'nbfc')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — incl. nbfc; enum ISSUERTYPE",
+          "values": [
+            "corporate_bond",
+            "ncd",
+            "sdi",
+            "government",
+            "fd",
+            "nbfc"
+          ]
+        },
+        {
+          "id": "QybpAaMiBS_eo1j0U4Swk",
+          "name": "secured",
+          "type": "BOOLEAN",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: boolean"
+        },
+        {
+          "id": "VuLJdOz93dGNeH58iI2oD",
+          "name": "broker",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — WL-C13/WL-D6 unique together with isin",
+          "size": 60
+        },
+        {
+          "id": "2xRXoXVr0Sth5sqNyQ4Ft",
+          "name": "purchase_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date — Move executionDate; GL-20"
+        },
+        {
+          "id": "_AHeHq0tUuzGbpD3eDuX_",
+          "name": "goal_id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: identifier — nullable FK to Goal; WL-E2/GL-22",
+          "size": 64
+        },
+        {
+          "id": "oF1hXh6YUP2WG7uS3-RB1",
+          "name": "source_note",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 200
+        },
+        {
+          "id": "2Ii2HzqrAbF0X3G9O0r6q",
+          "name": "qty",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: decimal — >0; WL-C11/E1/D4"
+        },
+        {
+          "id": "tG_viE6n7C0WWDcm7mKSp",
+          "name": "broker_ref",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — WL-E1/E4",
+          "size": 60
+        },
+        {
+          "id": "odxBzMF1RPJ71w1UhvZmf",
+          "name": "interest_payout",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "RAlmA_ztq1qkfDx9RdFn4",
+          "name": "field_sources",
+          "type": "JSON",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: document — WL-C6 per-field fetch|user|default map"
+        },
+        {
+          "id": "Gjb6b_vIJo---2WN6gL23",
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — age basis for WL-X7 watching auto-delete"
+        },
+        {
+          "id": "trfoGem4_xlgrj1hJjeBE",
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        }
+      ],
+      "comment": "entity: Bond",
+      "indices": [],
+      "color": "#175e7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_bond_isin_broker",
+          "fields": [
+            "isin",
+            "broker"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Dz3woJK5ja6SNsQbqp0cu",
+      "name": "bond_master",
+      "x": 460,
+      "y": 60,
+      "fields": [
+        {
+          "id": "OW72P4Stxgdrx8jNEOzC1",
+          "name": "isin",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — 12-char uppercase ISIN natural PK (ADR 0002)",
+          "size": 12
+        },
+        {
+          "id": "1n9Mbih9UTLO0rNQ9zxy4",
+          "name": "company",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 120
+        },
+        {
+          "id": "AeF9oD0uUhj6ohjWW3l-W",
+          "name": "coupon_percent",
+          "type": "DECIMAL",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: decimal"
+        },
+        {
+          "id": "ciDucXXc5xXEmm5tG7R5s",
+          "name": "payout_cycle",
+          "type": "ENUM",
+          "default": "",
+          "check": "payout_cycle IN ('monthly', 'quarterly', 'annual')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — enum PAYOUTCYCLE",
+          "values": [
+            "monthly",
+            "quarterly",
+            "annual"
+          ]
+        },
+        {
+          "id": "dTZZQN86hRBICtE5mK8B1",
+          "name": "face_value",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "HC23efzsNcwLO0Ox-8Xue",
+          "name": "rating",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code",
+          "size": 10
+        },
+        {
+          "id": "wSuC9EsKDSzFFYNGy6flf",
+          "name": "rating_agency",
+          "type": "ENUM",
+          "default": "",
+          "check": "rating_agency IN ('crisil', 'icra', 'care', 'acuite', 'indiaRatings', 'other')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — enum RATINGAGENCY",
+          "values": [
+            "crisil",
+            "icra",
+            "care",
+            "acuite",
+            "indiaRatings",
+            "other"
+          ]
+        },
+        {
+          "id": "Pvqsq059qbqvzmEN4hn2L",
+          "name": "issuer_type",
+          "type": "ENUM",
+          "default": "",
+          "check": "issuer_type IN ('corporate_bond', 'ncd', 'sdi', 'government', 'fd', 'nbfc')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — enum ISSUERTYPE",
+          "values": [
+            "corporate_bond",
+            "ncd",
+            "sdi",
+            "government",
+            "fd",
+            "nbfc"
+          ]
+        },
+        {
+          "id": "Unbr3Lbqr2ZlhDEX-Smwn",
+          "name": "secured",
+          "type": "BOOLEAN",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: boolean"
+        },
+        {
+          "id": "Mh9MCD0pxdvMIsaLggcHb",
+          "name": "listing_status",
+          "type": "ENUM",
+          "default": "",
+          "check": "listing_status IN ('listed', 'unlisted', 'unknown')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — enum LISTINGSTATUS",
+          "values": [
+            "listed",
+            "unlisted",
+            "unknown"
+          ]
+        },
+        {
+          "id": "j8iYiF-GdqFJVCin_5RXJ",
+          "name": "maturity_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "sWoVxGSAcfgxaqOESJ9ee",
+          "name": "source",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — nsdl|bse|crisil...",
+          "size": 60
+        },
+        {
+          "id": "tvi2E3WHNBfGII0wNV8kQ",
+          "name": "fetched_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        }
+      ],
+      "comment": "reference: BondMaster",
+      "indices": [],
+      "color": "#175e7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_bond_master_isin",
+          "fields": [
+            "isin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5nZxbOSw1lfAS_jXwt_a6",
+      "name": "payment_ledger_entry",
+      "x": 840,
+      "y": 60,
+      "fields": [
+        {
+          "id": "FHzGIAaNtKbGj7htz3m65",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "BjQWCWBBVHxw70tbfIktL",
+          "name": "bond_id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — foreign key identifier",
+          "size": 64
+        },
+        {
+          "id": "Zyp-UZaH5LavTmpfJVitW",
+          "name": "month",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — YYYY-MM; unique with bond_id",
+          "size": 7
+        },
+        {
+          "id": "qU1UH-pjRlQtx1stbudHJ",
+          "name": "amount",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "MYQt6_w6MftPf8h_IjnE1",
+          "name": "paid",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean"
+        },
+        {
+          "id": "5jCPzmhwWKQVKY-5STnoK",
+          "name": "tds_applied",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — PF-E3 interest only"
+        },
+        {
+          "id": "HLQZadJGmw0384xE0l0mP",
+          "name": "ledger_state",
+          "type": "ENUM",
+          "default": "",
+          "check": "ledger_state IN ('due', 'sched', 'paid', 'settled')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — PF-P2 due|sched|paid|settled; enum MATRIXCELLSTATE",
+          "values": [
+            "due",
+            "sched",
+            "paid",
+            "settled"
+          ]
+        },
+        {
+          "id": "HuOZkq0f7zYtDrIIj_JiN",
+          "name": "payment_type",
+          "type": "ENUM",
+          "default": "",
+          "check": "payment_type IN ('interestAfterTds', 'grossInterest', 'interestPlusPrincipal', 'principalOnly', 'maturityRedemption', 'earlyExit')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — PF-E4 six options; enum PAYOUTTYPE",
+          "values": [
+            "interestAfterTds",
+            "grossInterest",
+            "interestPlusPrincipal",
+            "principalOnly",
+            "maturityRedemption",
+            "earlyExit"
+          ]
+        },
+        {
+          "id": "iIKNanG86eDgKkQGZxPpe",
+          "name": "cycle_number",
+          "type": "INT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: count — PF-E1 >=1"
+        },
+        {
+          "id": "ap29La2JsJ2tmApHFz6xP",
+          "name": "scheduled_gross",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — PF-E1; INR integer minor units (OP-2)"
+        },
+        {
+          "id": "PBr58c8-fcGXq531wqbzP",
+          "name": "expected_net",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — PF-E1; INR integer minor units (OP-2)"
+        },
+        {
+          "id": "GjDmE9Kxs2McsljEjGydO",
+          "name": "interest",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "40iw8siYlLZHoyUL6Kg0F",
+          "name": "principal",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "fLaNNLT7J9rpPjJsi8V94",
+          "name": "tds",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "LzSiacWnIkUcX3gs4VV6l",
+          "name": "credit_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "3j_oGmp2KvT35vyCR68a1",
+          "name": "remarks_chip",
+          "type": "ENUM",
+          "default": "",
+          "check": "remarks_chip IN ('onTime', 'lateBankHoliday', 'lateOther', 'tdsAdjusted', 'other')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — PF-E7 required on saved payment; enum REMARKSCHIP",
+          "values": [
+            "onTime",
+            "lateBankHoliday",
+            "lateOther",
+            "tdsAdjusted",
+            "other"
+          ]
+        },
+        {
+          "id": "G4ArfmWH3O26et6XJLF4-",
+          "name": "note",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 200
+        },
+        {
+          "id": "gmgUCIYma6WOTZsuVPsLB",
+          "name": "exit_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "xboPb3ev_j557-_NzqLPo",
+          "name": "liquidation_proceeds",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: amount — INR integer minor units (OP-2)"
+        },
+        {
+          "id": "Fkjtn6lPWjl-azK3Qwpgg",
+          "name": "exit_reason_chip",
+          "type": "ENUM",
+          "default": "",
+          "check": "exit_reason_chip IN ('secondaryMarketSale', 'issuerCallOption', 'putExercised', 'other')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — enum EXITREASONCHIP",
+          "values": [
+            "secondaryMarketSale",
+            "issuerCallOption",
+            "putExercised",
+            "other"
+          ]
+        },
+        {
+          "id": "2tDj_BSYj4Czg_LcDBJlO",
+          "name": "exit_remark",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — required iff earlyExit",
+          "size": 200
+        },
+        {
+          "id": "bfplRmXfZA6WvC4ulaMGN",
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        }
+      ],
+      "comment": "entity: PaymentLedgerEntry",
+      "indices": [],
+      "color": "#175e7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_payment_ledger_bond_month",
+          "fields": [
+            "bond_id",
+            "month"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rWYMcTH8xtSODd30nlVGC",
+      "name": "bond_change_history",
+      "x": 1220,
+      "y": 60,
+      "fields": [
+        {
+          "id": "UPmutVy8tPknK1VF6-q3W",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "k3fOkGOq6PJ6iN6g1oT_Q",
+          "name": "bond_id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — foreign key identifier",
+          "size": 64
+        },
+        {
+          "id": "Qfx5peXcgQQcRrIC7vL2-",
+          "name": "at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — WL-F2 history trail"
+        },
+        {
+          "id": "pf3WOsgC-1f2xO6Qa0trK",
+          "name": "field",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 40
+        },
+        {
+          "id": "DOCZrgtfvJ1pTtYgMSDZH",
+          "name": "from_value",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 120
+        },
+        {
+          "id": "1JXMVCU7xEKkwlDHSQN85",
+          "name": "to_value",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 120
+        },
+        {
+          "id": "f3cUnPbxfLqYH_T5GkfDQ",
+          "name": "source",
+          "type": "ENUM",
+          "default": "",
+          "check": "source IN ('user', 'fetch')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — user|fetch provenance WL-C6; enum CHANGESOURCE",
+          "values": [
+            "user",
+            "fetch"
+          ]
+        }
+      ],
+      "comment": "history: BondChangeHistory",
+      "indices": [],
+      "color": "#175e7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_bond_history_bond_at_field",
+          "fields": [
+            "bond_id",
+            "at",
+            "field"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vDjqm2a5OHTmMu7PAg1ej",
+      "name": "goal",
+      "x": 60,
+      "y": 900,
+      "fields": [
+        {
+          "id": "ess1uDsMpv-tKIvi_PQhi",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "X1k-YIf4m5R0z1X2qh7mp",
+          "name": "name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text — GL-13 input 1",
+          "size": 120
+        },
+        {
+          "id": "E614nzYDhNJAqNsQBmo0t",
+          "name": "monthly_amount",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: amount — GL-13 input 4; GL-25; INR integer minor units (OP-2)"
+        },
+        {
+          "id": "oZkm9BUsn4641mE4p7kXI",
+          "name": "start_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: date — GL-13 input 2"
+        },
+        {
+          "id": "Gj95eq6Jz_QFiMr12KOi0",
+          "name": "end_date",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: date — GL-13 input 3"
+        },
+        {
+          "id": "8RPH78NZiXFw9Sv8VERMR",
+          "name": "note",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — legacy optional storage only; excluded from GL-13 form (max 500)"
+        },
+        {
+          "id": "SY_8YbpNtAxt3zNmphZwO",
+          "name": "status",
+          "type": "ENUM",
+          "default": "active",
+          "check": "status IN ('active', 'achieved', 'archived')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — GL-23; enum GOALSTATUS",
+          "values": [
+            "active",
+            "achieved",
+            "archived"
+          ]
+        },
+        {
+          "id": "v1tcVbte5pshabK4uEz1J",
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        }
+      ],
+      "comment": "entity: Goal",
+      "indices": [],
+      "color": "#175e7a",
+      "uniqueConstraints": [
+        {
+          "name": "uq_goal_name_dates",
+          "fields": [
+            "name",
+            "start_date",
+            "end_date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oxFhMsAdFQdGpGr5y8P84",
+      "name": "alert",
+      "x": 460,
+      "y": 900,
+      "fields": [
+        {
+          "id": "4LjNiyl036sOr-R1wWo5c",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "H1trWXqOyv0LY4J8FLPzW",
+          "name": "bond_id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: identifier — nullable link for AL-D3 Open bond",
+          "size": 64
+        },
+        {
+          "id": "mHyqZykaVo6Lh--YyFaaz",
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant — AL-L4"
+        },
+        {
+          "id": "TbN0LdPgnWgHDfXwFIej6",
+          "name": "severity",
+          "type": "ENUM",
+          "default": "",
+          "check": "severity IN ('Danger', 'Mismatch', 'Reminder')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — AL-F1/L2; enum ALERTSEVERITY",
+          "values": [
+            "Danger",
+            "Mismatch",
+            "Reminder"
+          ]
+        },
+        {
+          "id": "XE5w08GS0UC_gkE6EpgxZ",
+          "name": "title",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — AL-L1/D2",
+          "size": 80
+        },
+        {
+          "id": "XtRPZYKioGTnBrCv3s3og",
+          "name": "body",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — AL-D2 (max 500)"
+        },
+        {
+          "id": "-rlnHxnyN_09XrZwivomd",
+          "name": "message",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 300
+        },
+        {
+          "id": "EeF5RvtOHW_q8Vs8hJXK_",
+          "name": "action",
+          "type": "ENUM",
+          "default": "",
+          "check": "action IN ('dismiss', 'open')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — AL-L5 dismiss|open; enum ALERTACTION",
+          "values": [
+            "dismiss",
+            "open"
+          ]
+        },
+        {
+          "id": "kcW7ytbHmTDDMEEbIzti_",
+          "name": "direction",
+          "type": "ENUM",
+          "default": "",
+          "check": "direction IN ('upgrade', 'downgrade')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — AL-X2 upgrade|downgrade; enum RATINGDIRECTION",
+          "values": [
+            "upgrade",
+            "downgrade"
+          ]
+        },
+        {
+          "id": "4RwqSG-rSSq0CLJO1Xr-3",
+          "name": "read",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean"
+        },
+        {
+          "id": "2P-pXNF0yDDTXcDwlhoA0",
+          "name": "dismissed_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant"
+        }
+      ],
+      "comment": "entity: Alert",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "zVN3COPanyHzChi_gA1Vj",
+      "name": "app_prefs",
+      "x": 840,
+      "y": 900,
+      "fields": [
+        {
+          "id": "EEtL_mMS6R0rTCHB4mXKR",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "WyZqDYE2moWreV_YAOuJT",
+          "name": "hide_amounts",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-A1"
+        },
+        {
+          "id": "oGj8hY2MU0jMtVCW_UF8_",
+          "name": "startup_hide_amounts",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-P1"
+        },
+        {
+          "id": "ZA4HaEVxgVXA01YvyqYOV",
+          "name": "biometric_lock",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-P2/X4"
+        },
+        {
+          "id": "yE5g7LGNeqkZLgmGw64Yg",
+          "name": "lock_timeout",
+          "type": "ENUM",
+          "default": "immediate",
+          "check": "lock_timeout IN ('immediate', 'oneMinute', 'fiveMinutes', 'never')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — ST-P3/X4; enum LOCKTIMEOUT",
+          "values": [
+            "immediate",
+            "oneMinute",
+            "fiveMinutes",
+            "never"
+          ]
+        },
+        {
+          "id": "ZPAWgaN0ds3FuZSizuhlz",
+          "name": "alert_payout",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-N2/X4"
+        },
+        {
+          "id": "_XWtitzUmp1dcN5pXbYpS",
+          "name": "alert_rating",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-N2/X4"
+        },
+        {
+          "id": "_a7PvF8aLpKi4NkcK-OAa",
+          "name": "alert_sync",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-N2/X4"
+        },
+        {
+          "id": "of3wIxGjzBIWSQgfSju_M",
+          "name": "email_alert",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-N1/X4"
+        },
+        {
+          "id": "Kg6g6CJH15R7vWeC5RUTy",
+          "name": "email_address",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — ST-N1",
+          "size": 254
+        },
+        {
+          "id": "JSpPPkoSAws1VUx5mcm5S",
+          "name": "notification_retention_days",
+          "type": "INT",
+          "default": "90",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: count — 1..365 ST-N3"
+        },
+        {
+          "id": "0vGRMiZhhrSjCLRlnGmA_",
+          "name": "watchlist_auto_delete_days",
+          "type": "INT",
+          "default": "3",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: count — 0..90 ST-X5/WL-X7"
+        },
+        {
+          "id": "qBOLurvPYzr4SggH1xuhq",
+          "name": "auto_fetch",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-D2 fixed false"
+        },
+        {
+          "id": "5iVXsPMXhSLJLqehJ0QfF",
+          "name": "auto_fetch_coming_soon",
+          "type": "BOOLEAN",
+          "default": "true",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-D2"
+        },
+        {
+          "id": "vFy0HQFMwXKdcxM8r4_k5",
+          "name": "auto_fetch_last_synced_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant"
+        },
+        {
+          "id": "o24LYc2GeNWmoFuf5B-XM",
+          "name": "drive_connected",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — ST-D1/X4"
+        },
+        {
+          "id": "j-THHcOQTGsO3D_08I4V2",
+          "name": "last_backup_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant — ST-D1"
+        },
+        {
+          "id": "pzPDcAUFx4RQW52uZqCSR",
+          "name": "snapshot_status",
+          "type": "ENUM",
+          "default": "",
+          "check": "snapshot_status IN ('fresh', 'stale', 'none')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — ST-D3; enum SNAPSHOTSTATUS",
+          "values": [
+            "fresh",
+            "stale",
+            "none"
+          ]
+        },
+        {
+          "id": "640V0HM9BkGZYroYRCFiD",
+          "name": "app_version",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — prefs.systemInformation read-only rows (ST-P4)",
+          "size": 40
+        },
+        {
+          "id": "aT4UbB0A5_nbvlAlsFLq9",
+          "name": "platform",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — ST-P4",
+          "size": 40
+        },
+        {
+          "id": "0X-1__JiJlOEjc1nY7l-D",
+          "name": "locale",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code",
+          "size": 20
+        },
+        {
+          "id": "97yi-ixP03Evm3-TRDwI1",
+          "name": "auto_fetch_consent",
+          "type": "BOOLEAN",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: boolean — oc-d2 OP-1: POST /prefs/auto-fetch/consent writes consent — needs a prefs field (contract gap to fix)"
+        }
+      ],
+      "comment": "entity: AppPrefs",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "IbXwj6tKaH0S2Yd0PQzNT",
+      "name": "feedback_outbox_entry",
+      "x": 1220,
+      "y": 900,
+      "fields": [
+        {
+          "id": "CjKF5e4N8Ri72Z4rFinld",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "MD044ptyM3N1bnwh59hJ1",
+          "name": "message",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: text — (max 2000)"
+        },
+        {
+          "id": "-meDHsVsR-5QxnrEnZJ70",
+          "name": "route",
+          "type": "ENUM",
+          "default": "",
+          "check": "route IN ('email', 'github')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — enum FEEDBACKROUTE",
+          "values": [
+            "email",
+            "github"
+          ]
+        },
+        {
+          "id": "N1A8NyYYLovDgKNm1DRNY",
+          "name": "status",
+          "type": "ENUM",
+          "default": "pending",
+          "check": "status IN ('pending', 'sent', 'failed')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code — enum FEEDBACKSTATUS",
+          "values": [
+            "pending",
+            "sent",
+            "failed"
+          ]
+        },
+        {
+          "id": "-ToGOyhJP3huZJgWmYnV2",
+          "name": "attempts",
+          "type": "INT",
+          "default": "0",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: count"
+        },
+        {
+          "id": "Q7kf4hZhsBM7RlIsLmfFq",
+          "name": "last_error",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — (max 500)"
+        },
+        {
+          "id": "TyLFQvgrgLfDhksBE-5Au",
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        },
+        {
+          "id": "0e9QNRaLkj5RsnPYJUZVd",
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        }
+      ],
+      "comment": "entity: FeedbackOutboxEntry",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "AsU2TKLrA9Yhw1tfldHR0",
+      "name": "sync_state",
+      "x": 1640,
+      "y": 60,
+      "fields": [
+        {
+          "id": "3hQhPTACgciUp02XfNmd0",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "r-PJcDrfoPtjLUjXEIvjO",
+          "name": "last_fetched",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant — AF-A3; null = never fetched successfully"
+        },
+        {
+          "id": "E0m7flq9lMa2ECqEyhOBE",
+          "name": "failed",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — AF-A5 red survives crash until next success"
+        },
+        {
+          "id": "-GNWCfc_J-DL03thmebaX",
+          "name": "stale",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean"
+        },
+        {
+          "id": "2iKkL8FHBQ1c9Xev54ay4",
+          "name": "error_code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code",
+          "size": 40
+        },
+        {
+          "id": "_3LhONMK2tNdEnotNPDXQ",
+          "name": "error_detail",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — (max 500)"
+        },
+        {
+          "id": "qtWHYPu-hPOzyHPJJ3kTG",
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        },
+        {
+          "id": "4RjECJEO54Hzi14R39wOL",
+          "name": "error_title",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — Problem.title persisted on failure (sync-result.error shape)",
+          "size": 120
+        },
+        {
+          "id": "gQ9Uw5uk1OBDa_b-SNr5u",
+          "name": "error_status",
+          "type": "INT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: count — Problem.status persisted on failure (sync-result.error shape)"
+        }
+      ],
+      "comment": "entity: SyncState",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "IjNX_9olQRKL55OvIrn5m",
+      "name": "update_state",
+      "x": 1640,
+      "y": 560,
+      "fields": [
+        {
+          "id": "EW-SFKu_s8HUbh497iu17",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "SThgVcuYcl3pJMINk0bSm",
+          "name": "check_status",
+          "type": "ENUM",
+          "default": "",
+          "check": "check_status IN ('notChecked', 'upToDate', 'updateAvailable', 'error')",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — AB-F2 notChecked default; enum UPDATECHECKSTATUS",
+          "values": [
+            "notChecked",
+            "upToDate",
+            "updateAvailable",
+            "error"
+          ]
+        },
+        {
+          "id": "b2TakQHhkvX5D8LqONOlK",
+          "name": "last_checked_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant"
+        },
+        {
+          "id": "cmT213lTgt33VQQoR0hk8",
+          "name": "latest_version",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 40
+        },
+        {
+          "id": "wkYc9v-ViU5mQR8Z3lisv",
+          "name": "update_dismissed",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean"
+        },
+        {
+          "id": "bxg5qnXupD0KZl2z8y-kR",
+          "name": "remind_tomorrow_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant — AB-U3 snooze"
+        },
+        {
+          "id": "XFmwNCzSC-wVD0ITZ-vu7",
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        },
+        {
+          "id": "NXmQmGzfYEXsG_wwLhawB",
+          "name": "update_available",
+          "type": "BOOLEAN",
+          "default": "false",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: boolean — persisted: modal may re-show after restart without re-check (AB-U1, 24h cadence SEC-18)"
+        },
+        {
+          "id": "bwuzg2RMqqF5RrFYATme-",
+          "name": "release_notes_body",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — persisted for the update modal after restart (AB-U2) (max 2000)"
+        }
+      ],
+      "comment": "entity: UpdateState",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "JnEPWLTPb1b6pUUpN-Rn-",
+      "name": "alert_feed_state",
+      "x": 1640,
+      "y": 1000,
+      "fields": [
+        {
+          "id": "9mWiklJUHae5_qBjkSlgZ",
+          "name": "id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier — opaque prefixed string PK (ADR 0002; OP-3)",
+          "size": 64
+        },
+        {
+          "id": "UY2ugOYywCR6zfb-6I4XV",
+          "name": "feed_cleared_through",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: instant — clear watermark; unread counts exclude rows older than this"
+        },
+        {
+          "id": "wKDnELvgxG1yR6vEyqIZY",
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        }
+      ],
+      "comment": "entity: AlertFeedState",
+      "indices": [],
+      "color": "#175e7a"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "puzELd5MgIZpWs6kzBIS1",
+      "name": "generates",
+      "startTableId": "5nZxbOSw1lfAS_jXwt_a6",
+      "startFieldId": "BjQWCWBBVHxw70tbfIktL",
+      "endTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "endFieldId": "8VUN20MciD04qICMiOI-X",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "-4BCWWl5qKENgaXj6li0b",
+      "name": "records",
+      "startTableId": "rWYMcTH8xtSODd30nlVGC",
+      "startFieldId": "k3fOkGOq6PJ6iN6g1oT_Q",
+      "endTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "endFieldId": "8VUN20MciD04qICMiOI-X",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    },
+    {
+      "id": "Bi9derb79kAbSsFu4mnh9",
+      "name": "raises",
+      "startTableId": "oxFhMsAdFQdGpGr5y8P84",
+      "startFieldId": "H1trWXqOyv0LY4J8FLPzW",
+      "endTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "endFieldId": "8VUN20MciD04qICMiOI-X",
+      "cardinality": "many_to_one",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Set null"
+    },
+    {
+      "id": "w4gE8Uu7flVTY7oi8kwDC",
+      "name": "holds",
+      "startTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "startFieldId": "_AHeHq0tUuzGbpD3eDuX_",
+      "endTableId": "vDjqm2a5OHTmMu7PAg1ej",
+      "endFieldId": "ess1uDsMpv-tKIvi_PQhi",
+      "cardinality": "many_to_one",
+      "startParticipation": "optional",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "MqnaFBfqwvh-uoGVVwH81",
+      "name": "describes",
+      "startTableId": "P_vhHxrRn5rOoq_Pd97ET",
+      "startFieldId": "BjbkUmMjhDwIVYVARIbqu",
+      "endTableId": "Dz3woJK5ja6SNsQbqp0cu",
+      "endFieldId": "OW72P4Stxgdrx8jNEOzC1",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    }
+  ],
+  "areas": [
+    {
+      "id": 0,
+      "name": "Domain entities",
+      "x": 20,
+      "y": 10,
+      "width": 1580,
+      "height": 1480,
+      "color": "#175e7a",
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "Operational state",
+      "x": 1600,
+      "y": 10,
+      "width": 520,
+      "height": 1480,
+      "color": "#175e7a",
+      "locked": false
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "x": 20,
+      "y": 1520,
+      "title": "Legend · Logical ERD (v1.0.0)",
+      "content": "Logical model (DAMA-DMBOK2): snake_case tables/columns, DrawDB Generic types only, opaque string PKs except bond_master.isin (ADR 0002), (isin, broker) active uniqueness (ADR 0003), Cascade on payment_ledger_entry/bond_change_history (WL-X7), Set null on alert.bond_id, Restrict on goal/bond_master (INV-D9/ADR 0004). 8 derived metrics excluded (no ADR). SQLite engine specifics deferred to Stage 4 Physical (ADR 0001).",
+      "color": "#fcf7ac",
+      "height": 130
+    },
+    {
+      "id": 1,
+      "x": 460,
+      "y": 1520,
+      "title": "INV-D4 Denormalization rule",
+      "content": "Bond intentionally denormalizes BondMaster instrument facts (rating, couponPercent, faceValue, payoutCycle, issuerType, secured, listingStatus, maturityDate) + fieldSources provenance. RULE: user edit wins FOREVER (AF-05); refresh never overwrites a user-edited field (AF-12). BondMaster is the fresh-facts cache; Bond is the position's own record.",
+      "color": "#fcf7ac",
+      "height": 130
+    },
+    {
+      "id": 2,
+      "x": 900,
+      "y": 1520,
+      "title": "INV-D9 Deletion asymmetry",
+      "content": "BondMaster: never deleted (restrict, outlives bonds). Bond: deleted ONLY via guarded 4-step remove (WL-F3/F4, held never) or watching auto-delete (WL-X7). PaymentLedgerEntry: cascades with Bond. BondChangeHistory: append-only audit, cascade with Bond. Goal: NO delete path — archive only; archive/achieve never touches bonds (GL-23). Alert: clearable via watermark (/alerts/clear, rows kept); dismiss = per-alert; retention ages rows out (ST-N3). AppPrefs/SyncState/UpdateState/AlertFeedState: singletons, never deleted. No other purge exists (ST-X3/AL-X3/SE-X2/AB-X2).",
+      "color": "#fcf7ac",
+      "height": 130
+    }
+  ],
+  "enums": [],
+  "types": [],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "Domain entities",
+      "x": 20,
+      "y": 10,
+      "width": 1580,
+      "height": 1480,
+      "color": "#175e7a",
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "Operational state",
+      "x": 1600,
+      "y": 10,
+      "width": 520,
+      "height": 1480,
+      "color": "#175e7a",
+      "locked": false
+    }
+  ]
+}

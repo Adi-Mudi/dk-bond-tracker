@@ -1,0 +1,70 @@
+{
+  "doc": "Conceptual ERD Baseline Freeze Record",
+  "version": "v1.0.1",
+  "supersedes": "v1.0.0",
+  "superseded_record": "design/db/conceptual/FREEZE-v1.0.0.json",
+  "date": "2026-12-09",
+  "status": "FROZEN",
+  "standards_basis": [
+    "IEEE 828 (Configuration Management / Baselining)",
+    "DAMA-DMBOK2 Ch. 5 (Conceptual Data Model)",
+    "tools/drawdb/conceptual.schema.json (v1.0.0)"
+  ],
+  "artifact": {
+    "path": "design/db/erd/conceptual_erd.json",
+    "sha256": "4d12cc084235ec73a5753adbf3d53eda3c6f9eff80327a8d2277e6b9966c5203",
+    "size_bytes": 43094,
+    "companion_doc": "design/db/conceptual/entities.md",
+    "level_map": "design/db/erd/README.md",
+    "schema_authority": "tools/drawdb/conceptual.schema.json"
+  },
+  "content_summary": {
+    "entities": 11,
+    "attribute_names": 122,
+    "removed_fields": {
+      "B2_surrogate_and_fk_ids": 14,
+      "B7_audit_timestamps": 10
+    },
+    "relationships": 5,
+    "notes": 1,
+    "subject_areas": 2,
+    "database": "generic",
+    "schema_validation": "PASS (0 errors across all rules in tools/drawdb/conceptual.schema.json v1.0.0)",
+    "entity_names": [
+      "Bond",
+      "BondMaster",
+      "PaymentLedgerEntry",
+      "BondChangeHistory",
+      "Goal",
+      "Alert",
+      "AppPrefs",
+      "FeedbackOutboxEntry",
+      "SyncState",
+      "UpdateState",
+      "AlertFeedState"
+    ]
+  },
+  "corrections_from_v1_0_0": {
+    "FMT_title": "Updated title to 'DK Bond Tracker · conceptual · v1.0.1 · 2026-12-09'.",
+    "B2_surrogate_and_fk_removal": "Removed all 14 id, bond_id, and goal_id fields; re-anchored 4 relationships (generates, records, raises, holds) onto remaining business fields (Bond.isin code, Goal.goal name, PaymentLedgerEntry.payout month, BondChangeHistory.changed at, Alert.alert title).",
+    "B3_business_word_names": "Renamed all 122 remaining attributes to space-separated 2+ word business phrases with zero underscores.",
+    "B7_audit_removal": "Removed all 10 created_at and updated_at audit timestamp fields.",
+    "B9_status_state_choice": "Kept space-separated business terms (watch state, holding status, listing status, ledger state, goal status, snapshot status, delivery status, error status, check status) to satisfy the B9 schema regex while preserving business meaning; enums and custom types remain 0.",
+    "FMT_legend_note": "Added Legend note ('Legend · Conceptual ERD (v1.0.1)') explaining conceptual conventions, relationships, and subject areas.",
+    "FMT_participation": "Verified startParticipation and endParticipation on all 5 relationships.",
+    "version_envelope": "v1.0.1: version field added for self-identification (metadata only, no design change)"
+  },
+  "change_control_rule": {
+    "rule": "Any change to the frozen Conceptual baseline requires bumping to a new version (v1.0.2+) and issuing a new baseline freeze record; no in-place edits are permitted on design/db/erd/conceptual_erd.json.",
+    "in_place_edits_allowed": false,
+    "next_version_min": "v1.0.2",
+    "marker_policy": "Freeze metadata lives exclusively in this baseline record (design/db/erd/conceptual_erd.json is not modified to add a status field).",
+    "logical_seed": ".IDE_Plans/db_stage2_erd/checkpoint_20261209_stage2_erd.json (v1.0.0) remains the separate typed working seed for Stage 3 Logical."
+  },
+  "sign_off": {
+    "role": "Developer",
+    "name": "",
+    "date": "",
+    "signature_line": "Developer: ______________________   Date: ____________"
+  }
+}
