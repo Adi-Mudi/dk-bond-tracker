@@ -104,6 +104,8 @@ Method: for every table the functional dependencies are written from the busines
 | change_log | yes | yes | yes | yes | yes | 4NF |
 | instrument_change | yes | yes | yes | yes | yes | 4NF |
 
+**5NF / join dependency (S7-7.16):** `source_snapshot` is the only table with three links (fetch run, bond, data source). Its facts are one source's answer for one bond in one fetch — a single ternary fact that cannot be rebuilt by joining any two-way projections (the answer depends on all three together), so it has no join dependency beyond its key and is in 5NF. No other table holds a many-to-many-to-many fact.
+
 ## 8. Anomaly check per table (checklist S7-7.15)
 
 Each table was walked for the three anomalies with the edge rows of `design/db/physical/tests/test_p8_examples.py` (≥ 3 per entity, same keys and rules as this model):

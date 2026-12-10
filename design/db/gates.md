@@ -16,6 +16,8 @@ One record of every Database subtab gate: who signed, when, and the evidence. Ga
 | Verification (S12) | checklist batch 10 | — | `verification/` |
 | Schema Lock (S13) | checklist batch 11 | — | — |
 
+**CR-006 (2026-12-11, waiting for the Developer's approval):** post-approval sweep of stale text found by the OpenCode rounds — locks 01, 02, 03, 04, 08, 09 bumped (conceptual §3 derived values marked, inputs IN-10 glossary pin + test count, freeze/§9 lines updated to the signed state, inventory cells explicit). No model change.
+
 Change requests approved by the Developer on 2026-12-10: CR-001 (Logical v0.6.1 System-area tags), CR-002 (governance fixes), CR-003 (operations fixes), CR-004 (migration policy v1.1), CR-005 (Developer rulings: backup stale age and branch protection are outside the database design).
 
 Open items by phase (not gate blockers for the design): on-device GO run and timed restore at build step 8; Liquibase CLI run on the first CI push; backend duties in the hand-over lists (`coverage/handover.md`, `physical/handover.md`, `governance/handover.md`, `operations/handover.md`, `migration-plan.md` M1–M7).

@@ -2,7 +2,7 @@
 
 **Policy version 1.1 · 2026-12-10** (1.0 at P0/P6; 1.1 = checklist batch 9 additions). A change to this policy makes a new version and goes through change control (`design/db/locks/09_migrations_pass1_lock.md`).
 
-**Source model:** `db/changelog/v001/` is built from `design/db/erd/physical_erd.json` **v0.5.1** (tag `v0.5.1-db-claude-physical`; freeze approval by the Developer pending, `physical/P7_review_freeze.md` §4) through `design/db/schema.sql` and `db/tools/build_changelog.py` (`--check` = 0 drift).
+**Source model:** `db/changelog/v001/` is built from `design/db/erd/physical_erd.json` **v0.5.1** (tag `v0.5.1-db-claude-physical`; freeze approved by the Developer 2026-12-10, `design/db/gates.md`) through `design/db/schema.sql` and `db/tools/build_changelog.py` (`--check` = 0 drift).
 
 - **Order:** on-create pragmas → tables + indexes → views → triggers → seed → `user_version` (P6 §2), as changesets in `db/changelog/v001/`.
 - **Phone:** `db/tools/migrate.py` applies each version in one transaction.

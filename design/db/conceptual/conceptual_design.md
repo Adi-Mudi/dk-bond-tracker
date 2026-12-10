@@ -1,4 +1,4 @@
-# DK Bond Tracker — Conceptual Data Model (CDM) v0.2.6
+# DK Bond Tracker — Conceptual Data Model (CDM) v0.2.7
 
 - Date: 2026-12-10 · Status: AUDITED (L6 dual audit with the logical model; v0.2.3 = text clean-up from the audit, no entity or relationship change)
 - Diagram: `design/db/erd/conceptual_erd.json` (live in DrawDB MCP; `check_levels.py conceptual --glossary` = 0 errors)
@@ -95,8 +95,8 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 - Purpose: a purchased bond in the Portfolio.
 - Identity: one per purchase.
 - Business attributes: broker reference, purchase date, quantity, purchase amount (invested), credit day,
-  interest payout mode, moved on, exit date, exit reason (ISIN, broker and goal come from Bond Position).
-- States: holding status {on-going, maturing, matured, settled, danger, delayed}.
+  moved on, exit date, exit reason (ISIN, broker and goal come from Bond Position). *Derived at read time, not stored:* interest payout per cycle (L3 F3, DBC-27).
+- States: holding status {on-going, maturing, matured, settled, danger, delayed} — *derived at read time, not stored* (L3 F4, DBC-29).
 - Rules: created only by Move; never deleted; entered purchase details never edited; empty fields fill once.
 
 #### 3.7 Goal — master
@@ -110,8 +110,8 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 - Purpose: the payout of one holding for one month.
 - Identity: one per holding + month.
 - Business attributes: month, cycle number, payment type {interest after TDS, gross interest, interest + principal, principal only,
-  maturity redemption, early exit}, scheduled gross, expected net, interest part, principal part, TDS, credited amount,
-  credit date, remarks, exit proceeds (early exit only).
+  maturity redemption, early exit}, principal part, TDS, credited amount, credit date, remarks, exit proceeds (early exit only).
+  *Derived at read time, not stored:* scheduled gross, expected net, interest part (L3 F1, DBC-25/27/31).
 - States: due → scheduled → paid → settled.
 - Rules: generated as expected when the holding is created (assumption ⓒ); the user confirms the credit; an exit payout
   replaces the regular row for that month.
@@ -259,6 +259,7 @@ exactly that resource; its two subtypes carry the phase-specific facts. The sign
   - rule sources and owners; privacy tiers; sample rows; query walk-through;
   - layer and feature order; the deferred list tagged by level; the gate record.
   - ERD v0.2.4: the Bond Position identity label now reads "one per save". No entity or relationship changed.
+- v0.2.7 (2026-12-11, CR-006): sweep after the L3 rulings — scheduled gross, expected net, interest part, interest payout and holding status are marked *derived at read time, not stored* in §3 (they were removed as stored columns at L3 F1–F4). No entity, relationship or ERD change.
 
 ## 12. Conceptual completeness (checklist batch 4, S6)
 

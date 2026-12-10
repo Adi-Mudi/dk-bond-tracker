@@ -19,6 +19,7 @@ BondMaster,"Depository reference facts for an ISIN (coupon, rating, issuer type,
 Born-JSON,"New truth documents are authored as JSON at birth; markdown survives only as loader docs (AGENTS.md, SKILL.md) and legacy migration sources.",—,draft,Global Rule 17
 Broker,"The platform name attached to a bond position (e.g. Grip, Zerodha); a value on Bond, not an entity of its own.",—,draft,domain-model v1.1.0
 Change Log,Append-only record of each user or job action on a Bond Position.,—,draft,design/db/conceptual/glossary.json v0.2.6 (database conceptual model)
+changes / is changed by,"Relationship verb pair of the database model: conceptual relationship R1 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
 Checkpoint (CP1–CP4),The four per-page verification gates in fixed order: CP1 Feature Inventory · CP2 Component Inventory · CP3 Page Seven Questions · CP4 Component Designs. Each gate = AGY audit → fix REAL → re-audit → PASS (Q11).,"CP, gate",draft,AGENTS.md Q11
 Component (design system),"A built piece with properties and states; variants are props of ONE component, never copies.",UI component,draft,app_essentials Essential 17
 Component Inventory (CI),"Level-2 living document (component-inventory.html): every component with size tier, shared/page-specific, variants, states, new/reused.",CI,draft,CI checkpoint; ADR-003
@@ -56,6 +57,12 @@ Hide amounts,Privacy toggle masking all Money values (masked display only); does
 Hold,Legacy workflow verb for taking a position — superseded by Move to Portfolio in current flows.,take position,draft,FI history
 Holding,A Bond with watch_state='holding'; appears in portfolio with invested/returns derivations.,—,draft,domain-model v1.1.0
 Instrument Change,"One value of a Bond Instrument that changed at a refresh, with old value, new value and the reporting source.",—,draft,design/db/conceptual/glossary.json v0.2.6 (database conceptual model)
+is a kind of / is specialised as,"Relationship verb pair of the database model: conceptual relationship R5, R6 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
+is assigned to / groups,"Relationship verb pair of the database model: conceptual relationship R4 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
+is issued by / issues,"Relationship verb pair of the database model: conceptual relationship R11 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
+is paid on / receives,"Relationship verb pair of the database model: conceptual relationship R7 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
+is reported by / reports,"Relationship verb pair of the database model: conceptual relationship R2 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
+is supplied by / supplies,"Relationship verb pair of the database model: conceptual relationship M:N (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
 ISIN,12-character uppercase alphanumeric instrument code; unique per bond; normalized to uppercase before validation.,—,draft,domain-model v1.1.0
 Issuer Company,"The company that issued a bond, identified by its NSDL issuer code (ISIN characters 4-7); at most one of its ISINs may be active at a time, and investment in it is capped by the company limit.",—,draft,design/db/conceptual/glossary.json v0.2.6 (database conceptual model)
 Job Run,"One run of a midnight job (raw data clear, alert retention) for one date. App-owned.",—,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
@@ -92,7 +99,9 @@ Rating,"Credit quality grade on a bond (e.g. AAA, AA) with its agency (CRISIL/IC
 REAL,Audit finding severity: must be fixed before the gate can PASS.,finding severity,draft,Q11 addendum
 Recent search,"A query the user previously ran, shown when search opens; clearable; max 20 entries.","search history, RecentSearch",draft,domain-model; FEAT-190
 RecentSearch,"A query the user previously ran, shown in search history; clearable by the user.",recent search,draft,domain-model v1.1.0
+records change of / is recorded by,"Relationship verb pair of the database model: conceptual relationship R8 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
 Reference bucket (Q13),"Non-visual material (feature lists, inventories, maps, specs, audit reports, notes) — direct file edit allowed.",reference material,draft,Q13 edit-channel rule
+reminds about / triggers,"Relationship verb pair of the database model: conceptual relationship R10 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
 RTM (planning),"Level-3B living document (traceability-matrix.csv): one row per feature linking it to its evidence — GitHub issue, test file, status, defect, owner, build and notes.",traceability matrix,draft,RTM.1 checkpoint
 Search,"The destination for querying bonds, ISINs and goals across local data plus the depository cache.",query screen,draft,locked search board
 Settings,"The configuration destination: overview rows plus Privacy, Notifications, Data & Backup subscreens.",config screen,draft,locked settings board
@@ -109,8 +118,10 @@ TDS,Tax deducted at source applied to interest only — never to principal; bool
 Template,A page-level arrangement of sections and regions; not a single component.,layout template,draft,app_essentials Essential 17
 Token,"A named visual value (colour, radius, type) used once and referenced everywhere; a token change is a behaviour change (review like code).",design token,draft,app_essentials Essential 16
 Traceability,"The computed feature to requirement to test linkage (RTM/FCM), never hand-waved.",—,draft,Global Rule 17
+tracks / is tracked as,"Relationship verb pair of the database model: conceptual relationship R3 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
 Update Check,The single row holding the latest app-release check and whether the owner dismissed or postponed it. App-owned.,—,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
 Variant,A prop of ONE component (e.g. variant=primary) — never a copied component.,prop,draft,CI checkpoint (CI-4)
+warns about / is warned by,"Relationship verb pair of the database model: conceptual relationship R9 (conceptual_design.md §4, §12.3).",—,draft,design/db/conceptual/glossary.json v0.2.8 relationship_verbs
 Watchlist (holding set),The set of Bonds with watch_state=watching — the domain sense of the word (distinct from the Watchlist page). Candidates are never auto-promoted to holdings.,"Watchlist domain, watch candidates",draft,domain-model v1.1.0
 Watchlist (page),"The watchlist destination screen: candidates, compare, Move flow; its all-sections board is the locked layout truth.",—,draft,planning docs; registry
 Watchlist Entry,The considering phase of a Bond Position; removed only by the user (guarded Remove). Approval-based expiry is coming soon (DBC-H2).,—,draft,design/db/conceptual/glossary.json v0.2.6 (database conceptual model)

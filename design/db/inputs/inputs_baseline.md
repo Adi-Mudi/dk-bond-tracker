@@ -45,7 +45,7 @@
 | IN-07 | Non-functional requirements (NFR) | v1.0.6 · signed pack NFR-P4 2026-12-05 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json` (reference only) |
 | IN-08 | Security Plan | v1.1.0 · 2026-12-06 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json` (reference only) |
 | IN-09 | Domain Model | v1.1.0 · approved for DB input 2026-12-06 | approved for this use | `design/architecture/dk_bond_tracker_domain_model_v1.json` |
-| IN-10 | Glossary (requirements) / business glossary (DB) | `docs/planning/glossary.csv` @ commit `c7b86e2d` 2026-12-10 · `glossary.json` v0.2.7 2026-12-10 (commit `32deef60`) | DB glossary approved with conceptual freeze `v0.2.3-db-claude-conceptual` | `docs/planning/glossary.csv`, `design/db/conceptual/glossary.json` |
+| IN-10 | Glossary (requirements) / business glossary (DB) | `docs/planning/glossary.csv` and `glossary.json` **v0.2.8** — current versions in git (`git log -1 -- <file>`); v0.2.8 added property terms (checklist batch 5) | DB glossary approved with conceptual freeze `v0.2.3-db-claude-conceptual` | `docs/planning/glossary.csv`, `design/db/conceptual/glossary.json` |
 | IN-11 | Locked front end (18 locked screens, Nordic Mist) | registry as of 2026-12-10 | locked | `frontend/confirmed/`, `frontend/confirmed/STITCH_LOCK_REGISTRY.json` |
 | IN-12 | Developer rulings (session 2026-12-09/10) | recorded in IN-01 and L0 (`L0_entry_gate.md` @ commit `8810845d` 2026-12-10) | approved | `design/db/logical/L0_entry_gate.md`, IN-01 changelog |
 | IN-CON-* | One input per contract schema (14) | as IN-05 | | `design/db/coverage/coverage_tracker.csv` |
@@ -56,7 +56,7 @@ Domain Model (2.1), feature data needs (2.2), NFR (2.3), security flags (2.4), g
 - **Per requirement (ISO/IEC/IEEE 29148):** each of the 48 items in IN-01 was checked.
   - **Singular:** one SHALL per item.
   - **Unambiguous:** ambiguities were settled by developer rulings D1–D5 (L0 §1).
-  - **Feasible:** proven by the physical build; 73 tests pass.
+  - **Feasible:** proven by the physical build; all tests pass (98 on 2026-12-11).
   - **Verifiable:** each item has given/when/then acceptance criteria, a check method and a test case.
   - Result: **48 / 48 pass**. Failures found earlier were returned to requirements and fixed (IN-01 changelog v1.1–v1.5, L5 G1–G4, L6).
 - **Whole set:**

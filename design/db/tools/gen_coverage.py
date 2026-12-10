@@ -264,13 +264,13 @@ def inventory():
             key = (tname, f["name"])
             tech = f["name"] in TECH or key in FKS
             src = " ".join(filter(None, [COL_REQ.get(key, ""), " ".join(contract.get(key, [])[:4]), TABLE_REQ[tname]]))
-            uq = "PK" if f.get("primary") else ("unique" if f.get("unique") else "")
+            uq = "PK" if f.get("primary") else ("unique" if f.get("unique") else "no")
             rows.append({
                 "element_id": f"E-{tname}.{f['name']}", "name": f["name"], "entity": tname, "category": CATEGORY[tname],
                 "source_requirement_ids": src, "technical_tag": ("key" if f["name"] == "id" or key in FKS else "audit") if tech else "",
                 "definition": definition(tname, f["name"]), "type": f["type"],
-                "size_format_unit": re.sub(r"\s+", " ", f.get("check") or "") or plain_format(f), "allowed_values": allowed(f.get("check")),
-                "required": "yes" if f.get("notNull") or f.get("primary") else "no", "default": f.get("default") or "",
+                "size_format_unit": re.sub(r"\s+", " ", f.get("check") or "") or plain_format(f), "allowed_values": allowed(f.get("check")) or "any value of its domain (size_format_unit)",
+                "required": "yes" if f.get("notNull") or f.get("primary") else "no", "default": f.get("default") or "none",
                 "unique": uq, "owner": OWNER, "privacy": CLASS.get(key, CLASS.get((tname, "*"), "internal")),
                 "retention": RETENTION.get(tname, "permanent"), "derived": "no (stored)", "semantics": semantics(f),
                 "example": example(tname, f), "glossary_term": term(tname)})
@@ -279,7 +279,7 @@ def inventory():
             rows.append({"element_id": f"D-{r['contract_field']}", "name": r["contract_field"], "entity": "(computed)", "category": "derived",
                          "source_requirement_ids": f"{r['field_id']} {r['note']}".strip(), "technical_tag": "",
                          "definition": derived_definition(r["contract_field"]), "type": "computed", "size_format_unit": derived_format(r["contract_field"]),
-                         "allowed_values": derived_allowed(r["contract_field"]), "required": "n/a", "default": "", "unique": "", "owner": OWNER,
+                         "allowed_values": derived_allowed(r["contract_field"]) or "any (computed)", "required": "n/a", "default": "n/a (computed)", "unique": "n/a (computed)", "owner": OWNER,
                          "privacy": derived_privacy(r["contract_field"]),
                          "retention": "not stored", "derived": f"computed at read time (DBC-31: never stored): {DEFS.FORMULA[r['contract_field']][0]}",
                          "semantics": derived_semantics(r["contract_field"]), "example": derived_example(r["contract_field"]),

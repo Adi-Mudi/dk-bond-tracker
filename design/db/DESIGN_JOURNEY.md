@@ -14,10 +14,12 @@ This is the full record of every stage completed so far: what each stage is, wha
 
 | Stage | Final version | Freeze tag |
 |---|---|---|
-| Conceptual | v0.2.3 | `v0.2.3-db-claude-conceptual` |
-| Logical | v0.5.0 (17 tables, 177 columns) | `v0.5.0-db-claude-logical` |
-| Requirements | v1.4 (45: DBC-01..41 + H1..H4) | (same commit) |
-| Physical | not started | — |
+| Conceptual | v0.2.5 (frozen baseline v0.2.3) | `v0.2.3-db-claude-conceptual` |
+| Logical | v0.6.1 (17 tables, 205 columns; frozen baseline v0.5.0) | `v0.5.0-db-claude-logical` |
+| Requirements | v1.6 approved (48: DBC-01..44 + H1..H4) | (same commit) |
+| Physical | v0.5.1 — complete, freeze approved 2026-12-10 | `v0.5.1-db-claude-physical` |
+
+(Updated 2026-12-11; the stage history below keeps the versions as they were at each stage.)
 
 ---
 
@@ -207,7 +209,7 @@ Result: v0.4.0, **175 columns**. Requirements v1.3 (DBC-34..38) plus 4 contract 
 | P6 Migrations & tests | `db/` Liquibase changelog v001 generated from the design; phone runner `migrate.py`; 11 data sources seeded | `6b3fec26` · `P6_migrations_tests.md` |
 | P7 Review & audit | dual audit (both FAIL, no blocker); all real findings fixed; physical ERD v0.5.1; 58 triggers; **73 tests pass** | `b6c45dd5`, `6a0cbc20` + fix commit · `P7_review_freeze.md` |
 
-Next: the developer approves the freeze (tag `v0.5.1-db-claude-physical`). Then the whole database design is complete, and the merge into the global PRD and the main line follows, with developer approval.
+The developer approved the freeze on 2026-12-10 (tag `v0.5.1-db-claude-physical`, `design/db/gates.md`). Later checklist work added tests (98 on 2026-12-11).
 
 # PART 4 — Stage reviews and the checklist audit
 
@@ -232,6 +234,6 @@ Every later gate (batches 2–11, Schema Lock) adds a row here.
 - The rule "pass 1 outline → signed lock → pass 2 detail" arrived with the developer's tools update of 2026-12-10. This design was already built and audited by then, so pass 1 and pass 2 share files and commits.
 - Actual order of the records: the P0/P1/P6 stage records (schema, migration and seed plans) came **before** the first migration `db/changelog/v001/010_tables.sql` (`6b3fec26`). The root files `schema-plan.md`, `migration-plan.md` and `seed-data-plan.md` (`9e23dc76`) only gather those earlier records in one place, at checklist batch 1.
 - The inputs baseline v1.0 (`9e23dc76`) was likewise gathered at batch 1 from the L0 entry gate (`d17d469a`) and the developer rulings. The IN-08 correction (GAP-CK1-03: `app_settings.email_address` and `feedback_outbox.message_body` are confidential personal data) was then applied to `governance/classification.csv` and closed in `coverage/gap-log.csv`.
-- The 9 lock records are in `design/db/locks/`, with hashes and a waiver request. They stay **unsigned** until the developer signs them.
+- The 9 lock records are in `design/db/locks/`, with hashes and a waiver request. The developer signed all 9 and approved the waiver on 2026-12-10; later changes went through change requests CR-001…CR-005, all approved (`design/db/gates.md`).
 
 Data roles, the inputs baseline and the sign-off are in `design/db/inputs/inputs_baseline.md`. The coverage % is in `design/db/coverage/README.md`.

@@ -142,7 +142,7 @@ All CHECKs are NULL-safe (`IS`).
 | Data modeller | db-claude lane — signed 2026-12-10 |
 | Hand-over list | §10 (S1–S10) |
 | Findings and dispositions | `design/db/checklist_audit/batch03_dispositions.md` |
-| Product owner / tech lead | Developer — **PENDING** (signs after the batch 3 re-audit) |
+| Product owner / tech lead | Developer — **signed 2026-12-10** (`design/db/gates.md`) |
 
 ## 10. Hand-over list for later subtabs (checklist S5-11.10)
 

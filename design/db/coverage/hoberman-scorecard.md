@@ -4,7 +4,7 @@ Model: physical v0.5.1 · scored 2026-12-10 by the db-claude modeller · confirm
 
 | Category (Hoberman) | Weight | Score | Evidence | Action |
 |---|---|---|---|---|
-| 1. Correctness: the model meets the requirements | 15 | 15 | 298/298 requirements and 324/324 ACs mapped (`coverage-report.md`); 73 tests | — |
+| 1. Correctness: the model meets the requirements | 15 | 15 | 298/298 requirements and 324/324 ACs mapped (`coverage-report.md`); all tests pass (98 on 2026-12-11) | — |
 | 2. Completeness: the model has everything it needs and nothing more | 15 | 14 | 188/188 contract fields have a home; 205/205 columns traced back; no orphan column | GAP-CK2-02 (contract nullability), waived with the contract owner until 2027-01-09 |
 
 **Requirements + completeness: 29 / 30.** The other scorecard categories (structure, abstraction, conventions, readability, definitions, consistency, data) are scored in later batches (Logical, Physical).
@@ -32,7 +32,7 @@ Scored 2026-12-10 by the db-claude modeller after checklist batch 5.
 | Completeness | 10 | 17 tables cover 11 CDM boxes + 1 junction + 5 System-area tables; 205 columns incl. audit columns on every table; every column traced (`backward-trace.csv`) | — |
 | Structure | 10 | every table BCNF + 4NF (L3 §7); keys and composite UNIQUEs declared; 14 links with delete and update rules; cycle-free insert order (L5 §10) | — |
 | Definitions | 10 | every column has a meaning, domain, NULL meaning and source element (`dictionary.md`); glossary v0.2.8 holds every name word (checker B13 = 0) | — |
-| Consistency with the CDM | 9 | every CDM box has a table (checker COVER = 0); subtypes and history follow the CDM | the 5 System-area tables are flagged by the checker rule B15 (not a CDM box) — waiting for the developer's ruling on the checker (Logical 2.16 vs B15) |
+| Consistency with the CDM | 10 | every CDM box has a table (checker COVER = 0); subtypes and history follow the CDM | none: the developer-approved checker fix lets System-area tables carry the `system:` kind (Logical v0.6.1, checker 0 errors) |
 | Rules | 10 | check rules on every code, count, amount and decimal field (70), defaults (23), business rules B1–B16 with error codes (L4 §5a) | — |
 
-**LDM: 49 / 50.**
+**LDM: 50 / 50.**

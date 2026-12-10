@@ -1,6 +1,6 @@
 # P7 — Review, dual audit and freeze (db-claude lane)
 
-- Date: 2026-12-10 · Status: **FIXES APPLIED; waiting for the developer's freeze approval**
+- Date: 2026-12-10 · Status: **FROZEN — freeze approved by the Developer on 2026-12-10** (§4)
 - Method: one dual audit round (AGY Gemini + OpenCode MiMo, the same read-only brief, `P7_audit_brief.md`). Then fix the real findings and accept the minor ones as recorded (AGENTS.md Q11 audit-efficiency rule). Then freeze with a tag. Connolly & Begg Step 8 (monitor and tune) is the engine's work after release.
 - Audited commit: `b6c45dd5`. Reports: `P7_audit/agy_report_20261210.txt`, `P7_audit/opencode_report_20261210.txt`.
 
