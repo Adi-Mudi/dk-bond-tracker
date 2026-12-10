@@ -81,7 +81,7 @@ Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one pa
 
 ## 7. Files
 - `design/db/erd/physical_erd.json`: physical v0.2.0 (column checks, generated column, anchored table rules)
-- `design/db/physical/P2_triggers.sql`: 56 triggers (generated, do not hand-edit)
+- `design/db/physical/P2_triggers.sql`: 58 triggers since P7 (56 at P2; generated, do not hand-edit)
 - `design/db/physical/tools/gen_ddl.py`: diagram → CREATE TABLE / INDEX SQL
 - `design/db/physical/tools/gen_triggers.py`: diagram → trigger SQL
 - `design/db/physical/tests/test_p2_rules.py`: the rule tests

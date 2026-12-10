@@ -24,3 +24,5 @@ Rounds: P7 dual audit (`db/` in scope) · old checklist batch 9 · updated check
 | 30, 31 | S11-8.11, 8.16 | OpenCode report, gate | **waiting** | — |
 
 Locked file changed: `migration-plan.md` → change request CR-004.
+
+**Round 2:** AGY `reports/batch09_v2_r2_agy.txt` (55/12/0/20) and OpenCode `reports/batch09_v2_r2_opencode.txt` (61/12/0/14) — both PASS-WITH-MINORS. Dispositions of the round-2 items: S11-4.2 / 1.1 lock re-approval → **waiting for the developer** (CR-006); S11-4.1 owner walkthrough → **waiting for the developer**; S11-5.18 → **deferred by the developer** to merge time; S11-8.10 → **accepted**: v001 traces through `schema.sql` → `coverage/backward-trace.csv`, and `v002+` changesets name requirement ids (policy); S11-8.2, 8.4 → **open by phase** (first push, first release); S11-5.12 → **closed** at Schema Lock (D15 decided, `schema-lock.md` §5); S11-3.7 → **deferred** to the first v002 (M7). Out-of-scope stale "56 triggers" text in the Physical records → **fixed** where it is a current statement (`physical/P2_constraints_triggers.md`); `P7_audit_brief.md` is a dated historical brief and stays as written.
