@@ -1,6 +1,6 @@
 # L4 — Integrity rules (db-claude lane)
 
-- Date: 2026-12-10 · Input: logical v0.3.0 (L3 locked, commit 56bb1f69) · Status: **DRAFT — awaiting developer review**
+- Date: 2026-12-10 · Input: logical v0.3.0 (L3 locked, commit 56bb1f69) · Status: **LOCKED 2026-12-10** (developer decisions in §7)
 - Method: Connolly & Begg Step 2.4 (integrity constraints: required data, domains, entity, referential, general/business), Elmasri & Navathe ch. 5.
 - Each rule names WHERE it is enforced. Two layers, both always on:
   - **DB** — the database itself refuses bad data (constraint or trigger, written in Physical/SQLite). Protects against any code bug.
@@ -72,7 +72,7 @@ Set column by column in `logical_erd.json` (L2/L3). Rule of thumb used: a value 
 | Fetch merge | insert `fetch_run` + `source_snapshot` rows → upsert `issuer_company`, `bond_instrument` → `instrument_change` rows → alerts |
 | Midnight clear | `job_run` row → delete old `fetch_run` (cascade) → finish `job_run` |
 
-## 7. Decisions for the developer
+## 7. Developer decisions (locked 2026-12-10)
 
-1. **"Active" for B1** — a holding stops being active only when its final exit (maturity redemption or early exit) is recorded. Agree?
-2. **Remove deletes the position's Change Log rows too** (B6), so no history of a removed Watchlist entry remains. Agree, or keep a minimal "removed ISIN X on date" record?
+1. **"Active" for B1 — CONFIRMED.** A holding stays active (company blocked) while it is On-going, Maturing or Delayed. It stops being active only when its final exit is recorded in Payment Edit: payment type **Maturity redemption** (matured) or **Early exit** (withdrawal — with Exit Date, Liquidation Proceeds, Exit Remarks). Checked against the locked front end: PF-E4 (six payment types) and PF-E9 (exit details). A watching-only entry frees its company when the human removes it. → DBC-02.
+2. **Remove leaves no trace — CONFIRMED.** Remove deletes the position's Change Log rows, the Watchlist entry and the Bond Position in one transaction; no "removed" record is kept. → DBC-22.

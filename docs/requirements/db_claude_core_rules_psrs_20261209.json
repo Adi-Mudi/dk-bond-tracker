@@ -2,7 +2,7 @@
   "id": "db_claude_core_rules_psrs_20261209",
   "kind": "srs_rtm",
   "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
-  "version": "1.1",
+  "version": "1.2",
   "status": "draft",
   "project": "dk-bond-tracker",
   "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -65,15 +65,30 @@
     },
     {
       "id": "DBC-02",
-      "text": "When the company's active ISIN is completed (removed, expired, matured or settled), one new ISIN of that company MAY become active.",
+      "text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watching-only entry is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
       "category": "company_rule",
       "check_method": "db_review",
       "status": "accepted",
       "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D1)",
+      "source": "Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details)",
       "acceptance_criteria": [
         {
-          "given": "company X's only ISIN is settled",
+          "given": "company X holds ISIN A with no final exit recorded",
+          "when": "the user enters ISIN B of company X",
+          "then": "save is blocked with the duplicate-company error naming ISIN A"
+        },
+        {
+          "given": "ISIN A of company X has a 'Maturity redemption' payment recorded",
+          "when": "the user enters ISIN B of company X",
+          "then": "save succeeds"
+        },
+        {
+          "given": "ISIN A of company X has an 'Early exit' recorded with exit date, proceeds and remarks",
+          "when": "the user enters ISIN B of company X",
+          "then": "save succeeds"
+        },
+        {
+          "given": "company X's only ISIN A was watching-only and the human removed it",
           "when": "the user enters ISIN B of company X",
           "then": "save succeeds"
         }
@@ -385,17 +400,22 @@
     },
     {
       "id": "DBC-22",
-      "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove really deletes the watching-only entry and its own rows; held positions can never be removed.",
+      "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). Held positions can never be removed.",
       "category": "watchlist",
       "check_method": "db_review",
       "status": "accepted",
       "phase": "MVP",
-      "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4",
+      "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2)",
       "acceptance_criteria": [
         {
-          "given": "a watching entry",
+          "given": "a watching entry with history log rows",
           "when": "the user types the full ISIN and holds confirm 2 s",
-          "then": "the entry and its own rows are deleted; a holding is never affected"
+          "then": "the entry, its position and all its history rows are deleted; nothing about it remains in the database"
+        },
+        {
+          "given": "a holding",
+          "when": "the user looks for Remove",
+          "then": "no remove path exists"
         }
       ]
     },
@@ -1126,6 +1146,10 @@
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-10",
+      "note": "v1.2: DBC-03 two-mechanism company detection (ISIN issuer code + normalised name). L4 decisions locked: DBC-02 — company freed only by human Remove of a watching entry or a recorded final exit (Maturity redemption / Early exit, PF-E4/PF-E9); DBC-22 — Remove deletes everything, no trace kept."
+    },
     {
       "date": "2026-12-09",
       "note": "v1.1: DBC-25..31 added from logical L2/L3 developer locks (payment storage, TDS flag, suggested payout from official scraped facts, read-only official facts, computed holding status, alert severity snapshot, calculated-values rule); DBC-32/33 open questions."
