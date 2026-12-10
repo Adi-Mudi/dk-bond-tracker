@@ -7,11 +7,13 @@ on:
     paths:
       - 'db/**'
       - 'design/db/**'
+      - 'tools/drawdb/**'
       - '.github/workflows/db-migrate.yml'
   pull_request:
     paths:
       - 'db/**'
       - 'design/db/**'
+      - 'tools/drawdb/**'
       - '.github/workflows/db-migrate.yml'
 
 jobs:
@@ -46,16 +48,14 @@ jobs:
           python3 -B design/db/tools/gen_coverage.py --check
           python3 -B design/db/tools/gen_locks.py --check
           python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"
-      - name: ERD level checks (when the DrawDB checker is in the repo)
+      - name: ERD level checks (tools/drawdb/check_levels.py, every change to design/db/erd/ — checklist Logical 6.19)
         if: steps.dbguard.outputs.skip != 'yes'
         run: |
-          if [ -f tools/drawdb/check_levels.py ]; then
-            python3 -B tools/drawdb/check_levels.py conceptual design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json
-            python3 -B tools/drawdb/check_levels.py logical design/db/erd/logical_erd.json --against design/db/erd/conceptual_erd.json
-            python3 -B tools/drawdb/check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at
-          else
-            echo "::notice::tools/drawdb/check_levels.py not in this branch - ERD level checks skipped (run locally, see design/db/verification/evidence-pack.md)"
-          fi
+          set -euo pipefail
+          python3 -m pip install --quiet jsonschema
+          python3 -B tools/drawdb/check_levels.py conceptual design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json
+          python3 -B tools/drawdb/check_levels.py logical design/db/erd/logical_erd.json --against design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json
+          python3 -B tools/drawdb/check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at
       - name: Liquibase validate + update + update-sql, then compare with the phone runner
         if: steps.dbguard.outputs.skip != 'yes'
         run: |
