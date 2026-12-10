@@ -4,21 +4,16 @@
 
 Everything in `design/db/checklist_audit/batch03_brief.md` still applies: the same checkpoints, the same rules, the same reply format. This is the re-audit after the fixes. Audit the HEAD of `db-claude` (report the hash).
 
-## What changed since the first round
-- **First-round reports:** `design/db/checklist_audit/reports/batch03_agy.txt`, `batch03_opencode.txt`.
-- **Fix commit:** the HEAD commit named "checklist batch 3 fixes".
-- **`design/db/conventions.md`** now writes every Select line:
-  - §1 version window and upgrade owner;
-  - §2 style guide, full words + abbreviation list, same concept = same name, no type names, ≤ 63 characters, role prefix, `id` exceptions, contract enum codes verbatim, the `is_` prefix over the `_on` suffix;
-  - §3 NOT NULL and boolean defaults with the named exceptions, INR currency;
-  - §4 NFC, collation, ms ↔ RFC 3339 round trip;
-  - §6 notation, colour map, title format, layout, contrast (measured), the SQL import hand-check;
-  - §9 Select gate record.
-- **Diagrams (DrawDB MCP import → export):** the conceptual title is corrected to v0.2.3; all three legends carry the colour and line key; `design/db/erd/README.md` has the shared baseline and the level map.
-- **SVGs** (`design/db/tools/gen_docs.py`): crow's-foot / bar / circle markers on both ends, and lines anchored on facing box sides and drawn beneath the boxes.
-- **Linter:** `design/db/physical/tests/test_p9_lint.py` (names, lengths, abbreviations, no type names, prefixes, singular tables, STRICT, no REAL, types by suffix, booleans, NULL-safe dates).
-- **Tests:** 89 OK. Review record: `docs/reviews/2026-12-10-db-select-conventions-review.md`.
-- **The gate sign-off by the product owner / tech lead is PENDING** until this re-audit returns. Judge S5-7.3 / S5-7.6 by whether everything else is ready, and say so.
+## What changed since the first round (updated checklist, 1,222 checkpoints)
+- **Round 1 on the updated checklist:** `design/db/checklist_audit/reports/batch03_v2_agy.txt` (FAIL 62/19/1/6). Every finding and its disposition: `design/db/checklist_audit/batch03_dispositions.md`.
+- **Fix commit:** the HEAD you audit (message starts "db-claude: checklist batch 3").
+  - `design/db/conventions.md`: §2 reserved-word ban, §3 JSON-use rule, §6 line routing + diagram sync rule, §9 gate rows, **§10 hand-over list S1–S10**;
+  - `design/db/schema-plan.md`: encoding and collation;
+  - `design/db/tools/gen_docs.py`: lines routed around tables and area names; `erd/*.svg` regenerated;
+  - tests: `design/db/physical/tests/test_p9_lint.py` (`test_no_reserved_words`), new `test_p9_layout.py` (0 overlaps, 0 line crossings on all 3 levels) — 92 tests;
+  - CI: `gen_locks.py --check` added.
+- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `db/tools/build_changelog.py --check`, unittest (92 OK).
+- **Waiting for the developer (do not count as a fix failure, but report the status):** lock signatures and the retrospective waiver (`design/db/locks/README.md`), walkthrough confirmation, Select gate signature (§9). Judge S5-11.11 by whether everything else is ready, and say so.
 
 ## Reply
 Use exactly the format of the batch brief §4, with these TAG lines:

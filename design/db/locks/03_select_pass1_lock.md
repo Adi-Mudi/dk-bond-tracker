@@ -9,7 +9,7 @@
 
 | File | SHA-256 |
 |---|---|
-| `design/db/conventions.md` | `44418194dd7fa0f4ebb83ad92518de895bc6047407d13fd1455225ac56e5eccf` |
+| `design/db/conventions.md` | `3abd7c13999aa4ca4a263d056d7782ce99285996b83d009bc536eaf3a44e50a1` |
 | `design/db/standards_register.md` | `f39db99a9cc5f7d59fef72f2f90e71d568e0d5946478c90e1e9bc024d8e77411` |
 | `design/db/adr/0001-engine-sqlite.md` | `503b2997a66fbae888f3dcdcd80178543fdc80cd307883c62fe2293abc79155c` |
 | `design/db/adr/0002-ulid-keys.md` | `4159833bb4863e265febc510d08b7ca9027b234b776e6d46c27f5335cee9e81c` |

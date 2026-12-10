@@ -10,6 +10,17 @@ from test_p2_rules import build  # noqa: E402
 ABBREV = {"id", "isin", "tds", "url", "app", "ref", "ok", "minor"}
 WORDS_NOT_ALLOWED = {"int", "integer", "text", "str", "string", "flag", "num", "amt", "qty", "dt", "ts", "cnt", "desc", "addr", "msg"}
 SHORT_WORDS = {"on", "at", "is", "has", "to", "by", "day", "end", "job", "key", "new", "old", "run"}   # full English words, not abbreviations
+# SQLite keyword list (sqlite.org/lang_keywords.html) + SQL:2016 reserved words that often clash (conventions §2)
+RESERVED = set("""abort action add after all alter always analyze and as asc attach autoincrement before begin between by cascade case cast
+check collate column commit conflict constraint create cross current current_date current_time current_timestamp database default
+deferrable deferred delete desc detach distinct do drop each else end escape except exclude exclusive exists explain fail filter first
+following for foreign from full generated glob group groups having if ignore immediate in index indexed initially inner insert instead
+intersect into is isnull join key last left like limit match materialized natural no not nothing notnull null nulls of offset on or
+order others outer over partition plan pragma preceding primary query raise range recursive references regexp reindex release rename
+replace restrict returning right rollback row rows savepoint select set table temp temporary then ties to transaction trigger unbounded
+union unique update using vacuum values view virtual when where window with without
+user value type date time timestamp year month day hour minute second name level position role session system size count
+""".split())
 SNAKE = re.compile(r"[a-z][a-z0-9]*(_[a-z0-9]+)*")
 
 class Lint(unittest.TestCase):
@@ -32,6 +43,12 @@ class Lint(unittest.TestCase):
         cks = re.findall(r"CONSTRAINT (\w+)", " ".join(s or "" for *_, s in self.objects))
         for n in cks:
             self.assertTrue(SNAKE.fullmatch(n) and len(n) <= 63, n)
+
+    def test_no_reserved_words(self):
+        """Whole table, column and object names are never SQL keywords (conventions §2, checklist S5-2.9)."""
+        names = [n for _, n, _, _ in self.objects] + [c for _, c, _, _ in self.columns]
+        for n in names:
+            self.assertNotIn(n, RESERVED, n)
 
     def test_full_words_and_no_type_names(self):
         for t, col, _, _ in self.columns:

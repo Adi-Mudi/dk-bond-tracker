@@ -41,6 +41,64 @@ def anchors(a, b):
     x1, x2 = ax + aw / 2, bx + bw / 2
     return ((x1, ay + ah), (x2, by)) if by >= ay + ah else ((x1, ay), (x2, by + bh))
 
+STUB, PAD = 18, 4
+
+def hits(p, q, r, pad=PAD):
+    """True when segment p-q touches box r (x, y, w, h) grown by pad (Liang-Barsky clip)."""
+    x, y, w, h = r; x0, y0, x1, y1 = x - pad, y - pad, x + w + pad, y + h + pad
+    t0, t1 = 0.0, 1.0; dx, dy = q[0] - p[0], q[1] - p[1]
+    for pp, qq in ((-dx, p[0] - x0), (dx, x1 - p[0]), (-dy, p[1] - y0), (dy, y1 - p[1])):
+        if pp == 0:
+            if qq < 0: return False
+        else:
+            t = qq / pp
+            if pp < 0: t0 = max(t0, t)
+            else: t1 = min(t1, t)
+            if t0 > t1: return False
+    return True
+
+def _side(r, s):
+    x, y, w, h = r
+    return {"L": ((x, y + h / 2), (-1, 0)), "R": ((x + w, y + h / 2), (1, 0)),
+            "T": ((x + w / 2, y), (0, -1)), "B": ((x + w / 2, y + h), (0, 1))}[s]
+
+def route(a, b, boxes, labels=()):
+    """Path from box a to box b that crosses no table (checklist S5-3.8 layout rule, conventions §6).
+    Tries the straight facing-sides line first, then orthogonal paths: a short stub out of each side, then an
+    L, a Z, or a detour along a free corridor beside the boxes. Shortest clear path wins (each bend costs 40)."""
+    others = [r for r in boxes if r not in (a, b)] + list(labels)
+    def clear(pts, own_ends=True):
+        for k, (p, q) in enumerate(zip(pts, pts[1:])):
+            near = others if (own_ends and k in (0, len(pts) - 2)) else others + [a, b]
+            if any(hits(p, q, r) for r in near): return False
+        return True
+    straight = list(anchors(a, b))
+    if clear(straight): return straight
+    ys = sorted({v for r in boxes for v in (r[1] - 2 * STUB / 3, r[1] + r[3] + 2 * STUB / 3)})
+    xs = sorted({v for r in boxes for v in (r[0] - 2 * STUB / 3, r[0] + r[2] + 2 * STUB / 3)})
+    best = None
+    for sa in "LRTB":
+        for sb in "LRTB":
+            (pa, na), (pb, nb) = _side(a, sa), _side(b, sb)
+            u = (pa[0] + na[0] * STUB, pa[1] + na[1] * STUB); v = (pb[0] + nb[0] * STUB, pb[1] + nb[1] * STUB)
+            mids = [[(v[0], u[1])], [(u[0], v[1])]] + [[(u[0], c), (v[0], c)] for c in ys] + [[(c, u[1]), (c, v[1])] for c in xs]
+            for m in mids:
+                pts = [pa, u] + m + [v, pb]
+                pts = [pt for k, pt in enumerate(pts) if k == 0 or pt != pts[k - 1]]
+                if not clear(pts): continue
+                cost = sum(abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in zip(pts, pts[1:])) + 40 * (len(pts) - 2)
+                if best is None or cost < best[0]: best = (cost, pts)
+    return best[1] if best else straight
+
+def routes(level):
+    """{relationship id: points} for one level; also used by the layout test."""
+    d = load(f"design/db/erd/{level}_erd.json")
+    tables = {t["id"]: t for t in d["tables"]}
+    box = lambda t: (t["x"], t["y"], W, HEAD + ROW * max(1, len(t["fields"])))
+    boxes = [box(t) for t in d["tables"]]
+    labels = [(ar["x"] + 4, ar["y"] + 4, 8 + 7 * len(ar["name"]), 20) for ar in d.get("areas", [])]   # area names stay readable
+    return {r["id"]: route(box(tables[r["startTableId"]]), box(tables[r["endTableId"]]), boxes, labels) for r in d["relationships"]}, boxes
+
 def svg(level):
     d = load(f"design/db/erd/{level}_erd.json")
     tables = {t["id"]: t for t in d["tables"]}
@@ -53,16 +111,17 @@ def svg(level):
     for a in d.get("areas", []):
         out.append(f'<rect x="{a["x"]}" y="{a["y"]}" width="{a["width"]}" height="{a["height"]}" rx="8" fill="{a.get("color", "#eef2f6")}" fill-opacity="0.12" stroke="#94a3b8"/>'
                    f'<text x="{a["x"] + 10}" y="{a["y"] + 18}" font-weight="600" fill="#334155">{html.escape(a["name"])}</text>')
-    for r in d["relationships"]:   # drawn BEFORE the boxes, so a line never covers table text (layout rule, conventions §6)
-        a, b = tables[r["startTableId"]], tables[r["endTableId"]]
-        (x1, y1), (x2, y2) = anchors(box(a), box(b))
+    paths, _ = routes(level)
+    for r in d["relationships"]:   # drawn BEFORE the boxes and routed around them: no line crosses a table (S5-3.8, conventions §6)
+        pts = paths[r["id"]]
         card = r.get("cardinality", "many_to_one")
         start = ("many" if card in ("many_to_one", "many_to_many") else "one") + ("-opt" if r.get("startParticipation") == "optional" else "")
         end = ("many" if card in ("one_to_many", "many_to_many") else "one") + ("-opt" if r.get("endParticipation") == "optional" else "")
         dash = ' stroke-dasharray="6 4"' if r.get("deleteConstraint") == "Cascade" else ""
-        out.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="#64748b" stroke-width="1.4"{dash} '
+        coords = " ".join(f"{x:.0f},{y:.0f}" for x, y in pts)
+        out.append(f'<polyline points="{coords}" fill="none" stroke="#64748b" stroke-width="1.4"{dash} '
                    f'marker-start="url(#{start})" marker-end="url(#{end})">'
-                   f'<title>{html.escape(r["name"])} · {card} · on delete {r.get("deleteConstraint", "")}</title></line>')
+                   f'<title>{html.escape(r["name"])} · {card} · on delete {r.get("deleteConstraint", "")}</title></polyline>')
     for t in d["tables"]:
         x, y, w, h = box(t)
         out.append(f'<g><title>{html.escape(t.get("comment") or t["name"])}</title>'

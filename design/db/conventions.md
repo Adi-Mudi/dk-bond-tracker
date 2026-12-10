@@ -20,6 +20,7 @@ Engine-independent rules (naming, money, time, keys) were locked at the L0 gate 
 - Lowercase `snake_case`; **singular** table names; `id` primary key; `<table>_id` foreign keys; booleans `is_` / `has_`.
 - Suffixes: money `_minor`, percent `_percent`, date `_on`, instant `_at`.
 - **Prefix wins over suffix:** a name starting with `is_` / `has_` is always a 0/1 boolean, even when it ends in `_on`, which here means "switched on" (`is_biometric_lock_on`, `is_payout_alert_on`, `is_auto_fetch_on`, …). The `_on` date suffix applies only to names without a boolean prefix. The linter enforces this.
+- **SQL reserved words are banned** as whole table, column or object names (SQLite keyword list + common SQL:2016 words such as `name`, `type`, `value`, `date`, `user`, `order`, `group`, `key`, `position`). Use a qualified name instead (`bond_name`, `alert_type`). The linter enforces it (`test_p9_lint.py` `test_no_reserved_words`).
 - Value lists use the contract's camelCase enum values (DBC-20).
 - Constraint names: `pk_<table>`, `uq_<table>_<n>`, `fk_<child>_<parent>`, `ck_<table>_<column/rule>`, `ix_<table>_<columns>`, `tr_<table>_<bi|bu|bd|ai|au>_<rule>`.
 - Every rule object carries its rule id (B1–B16 / DBC-xx), and every RAISE message starts with it.
@@ -66,6 +67,8 @@ Engine-independent rules (naming, money, time, keys) were locked at the L0 gate 
 
 All CHECKs are NULL-safe (`IS`).
 
+**JSON use rule:** a `document` (JSON) column is allowed only for a part whose keys differ from row to row and that is never filtered, joined or constrained field by field. Anything the database filters, joins, sorts or checks gets a real column. The one JSON column is `bond_instrument.field_sources` (which data source supplied each merged field; the keys are the fields present in that fetch). It is read whole by the engine and never queried inside.
+
 - **NOT NULL by default.** A column is nullable only when "not known yet" or "not applicable" is a real state, and every nullable column says why in the dictionary. Examples:
   - official facts are empty until a fetch (DBC-39);
   - payment amounts are empty until recorded;
@@ -105,6 +108,8 @@ All CHECKs are NULL-safe (`IS`).
   - in the generated SVG, lines meet the facing box sides and are drawn **beneath** the boxes, so a line never covers table text.
 - **Contrast:** text ≥ 4.5:1 (body `#0f172a` on white 17.9:1; white header text on the area colours 5.0–7.2:1); lines and markers ≥ 3:1 (`#64748b` 4.8:1, `#334155` 10.4:1 on white). The light area outline `#94a3b8` (2.6:1) is decorative: every area also carries its name. **One light theme only** (Nordic Mist Light, AGENTS.md Q12), so there is no dark variant. **Colour is never the only cue:** every area is named, every key is labelled `PK` / `UQ`, optional columns end in `?`, and cascade lines are dashed *and* named in the legend.
 - **SQL import/export hand-check:** DDL is generated from the JSON by `design/db/physical/tools/gen_ddl.py`, not by DrawDB's SQL export, and DrawDB SQL import is not used. If either is ever used, hand-check the known gaps (enum / CHECK lists, time zones, numeric precision, STRICT, generated columns) against `design/db/schema.sql` before accepting.
+- **Line routing:** in the generated SVG no relationship line crosses a table: `gen_docs.py` draws the straight facing-sides line when it is clear, otherwise an orthogonal path around the boxes (and around the area names). `test_p9_layout.py` proves 0 overlapping tables and 0 line crossings on all three levels.
+- **Diagram sync rule:** a model change is made in the DrawDB MCP **first**, on every level it affects (conceptual → logical → physical), then exported: the JSON snapshot (`export_diagram`), the SVG (`gen_docs.py`), the SQL (`physical/tools/gen_ddl.py` → `schema.sql` → `db/tools/build_changelog.py`). The diagram title version is bumped (semver; legend-only changes do not bump), and all of these are committed together in one commit. `--check` modes fail CI when any export is stale.
 - One diagram per level: conceptual, logical, physical.
 - Snapshots live in `design/db/erd/*.json` and are exported only from DrawDB MCP. SVG pictures are generated (ADR-0006).
 - Subject areas: A bond reference · B investor positions · C notifications · D system.
@@ -126,7 +131,7 @@ All CHECKs are NULL-safe (`IS`).
 - **On-device store (this project):** named by schema version, for example `v002/010_tables.sql`.
 - See ADR-0005.
 
-## 9. Select gate (checklist S5-7.x)
+## 9. Select gate (checklist S5-11.x)
 
 | Item | Status |
 |---|---|
@@ -135,4 +140,24 @@ All CHECKs are NULL-safe (`IS`).
 | Review | conventions walked by the db-claude modeller and audited by AGY + OpenCode (checklist batch 3). Record: `docs/reviews/2026-12-10-db-select-conventions-review.md` |
 | Version | conventions v1.0 (2026-12-10) |
 | Data modeller | db-claude lane — signed 2026-12-10 |
+| Hand-over list | §10 (S1–S10) |
+| Findings and dispositions | `design/db/checklist_audit/batch03_dispositions.md` |
 | Product owner / tech lead | Developer — **PENDING** (signs after the batch 3 re-audit) |
+
+## 10. Hand-over list for later subtabs (checklist S5-11.10)
+
+Decided here in Select; built or proved later. Items dropped without a target: 0.
+
+| # | Item decided in Select | Target subtab / lane | Proof expected | Status |
+|---|---|---|---|---|
+| S1 | Naming, abbreviation and reserved-word rules | Physical + Migrations | `test_p9_lint.py` on every test run; Liquibase changesets generated from the same schema | active |
+| S2 | Diagram layout (0 overlaps, 0 line crossings) | Conceptual / Logical / Physical | `test_p9_layout.py` | active |
+| S3 | Diagram sync rule (MCP first, export JSON/SVG/SQL, bump, one commit) | every model change; CI | `gen_docs.py --check`, `build_changelog.py --check`, `gen_locks.py --check` in `.github/workflows/db-migrate.yml` | active |
+| S4 | Money in paise, instants in epoch ms UTC, dates ISO, NFC text, BINARY collation | Back End (engine writes / reads) | engine tests: round-trip ms ↔ RFC 3339, NFC on write | open — backend lane |
+| S5 | STRICT tables, no REAL, NULL-safe CHECKs | Physical | `test_p9_lint.py` | active |
+| S6 | Change-file naming by schema version (§8, ADR-0005) | Migrations | `build_changelog.py --check`; folder `db/changelog/vNNN/` | active |
+| S7 | Migration linter / Liquibase policy checks (D15 "to check") | Migrations + Schema Lock | Liquibase validate in CI; D15 confirmed | open — before Schema Lock (batch 11) |
+| S8 | JSON use rule (only `field_sources`) | Physical | dictionary + linter domain check `json_valid` | active |
+| S9 | ULID keys generated by the engine (ADR-0002) | Back End | engine test: 26-char ULID, monotonic within a ms | open — backend lane |
+| S10 | On-device GO run and restore test | Verification (build step 8) | inputs §17 O6 | open by phase |
+

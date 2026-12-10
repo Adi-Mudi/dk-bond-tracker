@@ -10,7 +10,7 @@
 | File | SHA-256 |
 |---|---|
 | `design/db/erd/physical_erd.json` | `22fba5d1de06d99e7c946b7e0c8c864d8b5a9a5b817eb8a1e440dec27316822a` |
-| `design/db/erd/physical_erd.svg` | `c082f95ef180ab3c7583e8dc80103f1407970afed711c4633b96b72f9a503ed3` |
+| `design/db/erd/physical_erd.svg` | `c72514690875dc87840c4bceff738eb21247b1ae214e85bf7211ea221fa80d37` |
 
 ## Approver (filled in by the developer only)
 

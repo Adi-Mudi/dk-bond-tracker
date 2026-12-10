@@ -10,7 +10,7 @@
 | File | SHA-256 |
 |---|---|
 | `design/db/erd/logical_erd.json` | `e769445e82da16fde5f0e03108b2809e07600b63acdcbcb643ef2fa93402f5f1` |
-| `design/db/erd/logical_erd.svg` | `4105bd28635ca384c73ad67341f3576dc58971a6070f6975360be208736b6ad5` |
+| `design/db/erd/logical_erd.svg` | `80227b8d76269b6a4d17d47cef292b8c4db2f0d2a8ef2c58c103c10609c1056e` |
 
 ## Approver (filled in by the developer only)
 

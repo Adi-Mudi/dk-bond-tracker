@@ -10,7 +10,7 @@
 | File | SHA-256 |
 |---|---|
 | `design/db/migration-plan.md` | `3f005f20dac71a9cb292b417fdfe16628de393b22fb8e9456049aa574649cc4b` |
-| `design/db/schema-plan.md` | `f92ee337fce2a5596ff0f33ab43dfa283e5ccddfe8f636508e08a6c455386797` |
+| `design/db/schema-plan.md` | `1853eb4aed92b7911e2418d96c20aa7733fded12a8a8a667f7c30e3eedda6115` |
 | `design/db/seed-data-plan.md` | `17a9dc2e28d9a6729c2bee8d88eb48f5827ed426888ba646e6e0b01b83f53d95` |
 | `design/db/adr/0005-changelog-naming-on-device.md` | `355235172254ae987f01455ac00e687bc6f9eee776a6ddbeb506ac5cf650d4c3` |
 
