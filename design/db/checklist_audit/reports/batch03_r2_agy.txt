@@ -1,0 +1,84 @@
+  Audited commit: c7b86e2d181f90ea940a386be5de5ce84e569c75 (includes e50bd5ab, "checklist batch 3 fixes")
+  Read-only checks verified on HEAD:
+  • python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py" -> Ran 89 tests in 1.013s, OK
+  • python3 -B design/db/tools/gen_docs.py --check -> stale: none
+  • python3 -B db/tools/build_changelog.py --check -> drift: none
+  • python3 -B .../check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at ->
+  physical · physical_erd.json · errors 0
+  PASS: S5-1.1, S5-1.2, S5-1.3, S5-1.4, S5-1.5, S5-1.6, S5-1.7, S5-1.8, S5-1.10, S5-1.11, S5-1.12, S5-1.13, S5-1.14, S5-1.15, S5-1.16, S5-1.18, S5-2.1, S5-
+  2.2, S5-2.3, S5-2.4, S5-2.6, S5-2.8, S5-2.9, S5-3.1, S5-3.2, S5-3.3, S5-3.6, S5-3.7, S5-4.1, S5-4.2, S5-4.5, S5-4.6, S5-4.7, S5-4.8, S5-5.1, S5-5.2, S5-5.3,
+  S5-5.4, S5-5.5, S5-5.7, S5-5.9, S5-6.1, S5-6.2, S5-6.3, S5-6.4, S5-6.5, S5-6.6, S5-6.9, S5-6.10, S5-6.11, S5-6.12, S5-6.13, S5-6.14, S5-7.2, S5-7.4, S5-7.5
+  PARTIAL: S5-1.9, S5-3.4, S5-5.6, S5-5.8, S5-6.7, S5-6.8, S5-7.1, S5-7.3, S5-7.6
+  FAIL: (none)
+  N/A: S5-1.17 (SQLite single-file local store has no multi-schema namespaces; single app owner per ADR-0004), S5-2.5 (single-user, single-device app; UTC
+  rule still enforced in conventions.md §4), S5-2.7 (no clock-time cross-timezone appointments; schedules use calendar dates YYYY-MM-DD / YYYY-MM), S5-3.5
+  (SQLite BINARY built-in byte-wise collation has no external OS/ICU locale dependency or collation-version drift), S5-4.3 (ULID TEXT keys chosen via ADR-
+  0002, no auto-increment / IDENTITY / SERIAL keys), S5-4.4 (ADR-0002 selects ULID over UUIDv7 for PKs; feedback_outbox.idempotency_key is a contract UUIDv4
+  token, not a PK)
+   # │ id     │ PARTIAL/FAIL │ what is missing or wrong               │ evidence looked at                      │ suggested fix (which file)
+  ───┼────────┼──────────────┼────────────────────────────────────────┼─────────────────────────────────────────┼─────────────────────────────────────────────
+   1 │ S5-7.3 │ PARTIAL      │ Everything else in conventions v1.0 is │ design/db/conventions.md:129-138,       │ Close S5-1.9 & S5-3.4 minors and record
+     │        │              │ written and linter/review-backed (89   │ docs/reviews/2026-12-10-db-select-conve │ Developer sign-off in
+     │        │              │ tests OK, conventions.md §9 signed by  │ ntions-review.md:1-17                   │ design/db/conventions.md §9
+     │        │              │ db-claude lane on 2026-12-10), but     │                                         │
+     │        │              │ owner sign-off (Developer — PENDING)   │                                         │
+     │        │              │ awaits this re-audit, and minor gaps   │                                         │
+     │        │              │ S5-1.9 / S5-3.4 remain                 │                                         │
+   2 │ S5-7.6 │ PARTIAL      │ Groups 1–6 rules, test_p9_lint.py in   │ design/db/conventions.md:129-138,       │ Address the S5-1.9 and S5-3.4 doc/lint
+     │        │              │ CI (db-migrate.yml line 46), and the   │ .github/workflows/db-migrate.yml:38-46, │ additions and obtain Developer gate
+     │        │              │ conventions review are all in place;   │ design/db/physical/tests/test_p9_lint.p │ signature
+     │        │              │ gate remains open pending Developer    │ y:1-72                                  │
+     │        │              │ sign-off and resolution of the minor   │                                         │
+     │        │              │ findings listed here (S5-1.9, S5-3.4,  │                                         │
+     │        │              │ S5-5.6, S5-5.8, S5-6.7, S5-6.8)        │                                         │
+   3 │ S5-1.9 │ PARTIAL      │ physical_erd.json actually has 0 SQL   │ design/db/conventions.md:19-50,         │ Add the SQL reserved-word ban to
+     │        │              │ reserved-word names (company_name,     │ design/db/erd/physical_erd.json,        │ design/db/conventions.md §2 and a RESERVED
+     │        │              │ action_code, issuer_type, old_value,   │ design/db/physical/tests/test_p9_lint.p │ check to
+     │        │              │ install_key, priority_rank), but the   │ y:10-42                                 │ design/db/physical/tests/test_p9_lint.py
+     │        │              │ reserved-words ban rule is not written │                                         │
+     │        │              │ in conventions.md and not checked in   │                                         │
+     │        │              │ test_p9_lint.py                        │                                         │
+   4 │ S5-7.1 │ PARTIAL      │ Almost every Select item now has an    │ design/db/conventions.md:1-138          │ Add the missing S5-1.9 rule (and S5-1.17
+     │        │              │ explicit value, default, or documented │                                         │ single-schema N/A note) in
+     │        │              │ exception in conventions.md, except    │                                         │ design/db/conventions.md
+     │        │              │ the S5-1.9 reserved-words rule (not    │                                         │
+     │        │              │ stated) and S5-1.17 namespace N/A note │                                         │
+   5 │ S5-3.4 │ PARTIAL      │ conventions.md §4 specifies UTF-8      │ design/db/schema-plan.md:1-25,          │ Add encoding (UTF-8) and collation (BINARY)
+     │        │              │ encoding and BINARY collation, but     │ design/db/conventions.md:81-83          │ explicitly to design/db/schema-plan.md
+     │        │              │ design/db/schema-plan.md does not      │                                         │
+     │        │              │ write down encoding + collation as     │                                         │
+     │        │              │ required                               │                                         │
+   6 │ S5-5.6 │ PARTIAL      │ conventions.md §1 locks SQLite floor   │ design/db/conventions.md:16             │ Record the upstream SQLite 3 support window
+     │        │              │ >= 3.37.0 and names upgrade owner      │                                         │ / target Android Python runtime EOS review
+     │        │              │ backend lane (checked every release),  │                                         │ date in design/db/conventions.md §1
+     │        │              │ but gives no end-of-support date for   │                                         │
+     │        │              │ SQLite 3.x / target Android Python     │                                         │
+     │        │              │ runtime version                        │                                         │
+   7 │ S5-5.8 │ PARTIAL      │ ADR-0001, ADR-0002, and ADR-0004       │ design/db/adr/0001-engine-sqlite.md,    │ Add a short Criteria line (e.g., offline-
+     │        │              │ document options and rationale, but    │ design/db/adr/0002-ulid-keys.md,        │ first, strict typing, sortability) to ADR-
+     │        │              │ explicit evaluation criteria are       │ design/db/adr/0004-no-tenancy.md        │ 0001/0002/0004
+     │        │              │ embedded in prose rather than          │                                         │
+     │        │              │ structured criteria, and the IF-P1 on- │                                         │
+     │        │              │ device store selection sits in         │                                         │
+     │        │              │ AGENTS.md / conventions.md §1 rather   │                                         │
+     │        │              │ than its own ADR                       │                                         │
+   8 │ S5-6.7 │ PARTIAL      │ Conceptual title was corrected from    │ design/db/erd/conceptual_erd.json,      │ Accepted minor if per-level SemVer is
+     │        │              │ v0.2.2 (v0.2.4 · 2026-12-10 in HEAD),  │ design/db/erd/logical_erd.json,         │ intended, or align diagram title tags to
+     │        │              │ and all 3 follow DK Bond Tracker ·     │ design/db/erd/physical_erd.json,        │ one baseline version via DrawDB MCP
+     │        │              │ <level> · v<semver> · <date>, but      │ design/db/erd/README.md:11              │
+     │        │              │ Conceptual (v0.2.4), Logical (v0.5.0), │                                         │
+     │        │              │ and Physical (v0.5.1) carry distinct   │                                         │
+     │        │              │ level versions rather than a single    │                                         │
+     │        │              │ shared baseline version (reconciled in │                                         │
+     │        │              │ erd/README.md)                         │                                         │
+   9 │ S5-6.8 │ PARTIAL      │ 0 overlapping boxes, 0 child-both-     │ design/db/erd/physical_erd.svg:11-45,   │ Route multi-hop vertical lines around
+     │        │              │ above-and-left violations, <= 20       │ design/db/conventions.md:101-105        │ intermediate boxes in
+     │        │              │ tables, and SVG routes lines beneath   │                                         │ design/db/tools/gen_docs.py (optional minor
+     │        │              │ table <g> blocks so text is            │                                         │ polish)
+     │        │              │ unobstructed; however, straight        │                                         │
+     │        │              │ relationship lines geometrically pass  │                                         │
+     │        │              │ behind intermediate boxes (e.g.,       │                                         │
+     │        │              │ instrument_change -> data_source at    │                                         │
+     │        │              │ x=165 crosses behind bond_instrument)  │                                         │
+  Counts: PASS 56 / PARTIAL 9 / FAIL 0 / N/A 6 (total 71)
+  TAG: DB-CHECKLIST-B3-R2 PASS-WITH-MINORS

@@ -2,12 +2,12 @@
 
 **Identical brief for both auditors (AGY and OpenCode). READ-ONLY: do not create, edit, move or delete any file, do not run git write commands, and do not touch the DrawDB MCP canvas. Report in your reply only.**
 
-Worktree (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard-db-claude` · branch `db-claude` · audited commit: the HEAD of `db-claude` when you start (report the hash). Design frozen at tag `v0.5.1-db-claude-physical`; batch 1 (Overview + Inputs) is closed.
+Worktree (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard-db-claude` · branch `db-claude` · audited commit: the HEAD of `db-claude` when you start (report the hash). Design frozen at tag `v0.5.1-db-claude-physical`; the checklist was updated, so every batch is audited again against the new version; earlier fixes stay in place.
 
 ## 1. This batch
-**108 checkpoints: S6 Conceptual (108).** Audit only these; other batches come separately.
+**133 checkpoints: S6 Conceptual (133).** Audit only these; other batches come separately.
 Print them (read-only): `python3 -B design/db/checklist_audit/show_batch.py 4`. Use the printed ids `S<subtab>-<id>` exactly.
-Checklist: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard/tools/checklists/design/05_database.json` (v1.0.0, md5 `4f0782a2b151baa4eca38dfb07e98e70`).
+Checklist: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard/tools/checklists/design/05_database.json` (v1.0.0, UPDATED by the developer 2026-12-10, 1,222 checkpoints, md5 `ed9d563434500b234a6a371fb305190b`).
 
 ## 2. Where the evidence is (paths relative to the worktree)
 - Start here: `design/db/DESIGN_JOURNEY.md` (every stage, gates, reviews) and `design/db/inputs/inputs_baseline.md` (signed inputs: register, roles, workload, volume, compliance, risks, RPO/RTO, open items §17).
@@ -34,5 +34,6 @@ Developer rulings that override checklist wording: on-device changelog files are
 1. **Audited commit:** `<hash>`
 2. **Verdict lines** — every id of this batch exactly once: `PASS: …` · `PARTIAL: …` · `FAIL: …` · `N/A: id (reason), …`
 3. **Findings table** for every PARTIAL and FAIL, most important first: `# | id | PARTIAL/FAIL | what is missing or wrong | evidence looked at | suggested fix (which file)`.
-4. **Counts:** PASS / PARTIAL / FAIL / N/A (total 108).
+4. **Counts:** PASS / PARTIAL / FAIL / N/A (total 133).
 5. **Last line exactly:** `TAG: DB-CHECKLIST-B4 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: DB-CHECKLIST-B4-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
+6. **Delivery:** send the complete reply to my terminal through herdr (`hc send t256 "$(cat <<'REPORT' … REPORT)"`), then stop. Do not wait for me to read your screen.

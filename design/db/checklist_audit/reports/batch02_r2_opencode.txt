@@ -1,0 +1,40 @@
+1. Audited commit
+2. Verdict lines — every id exactly once: PASS: …, PARTIAL: …, FAIL: …, N/A: id (reason), …
+3. Findings table for every PARTIAL and FAIL
+4. Counts
+5. TAG line (DB-CHECKLIST-B2-R2-OC)
+Also should mention read-only checks run (round1 report had that as a line2 intro). I'll include a short checks line after commit hash.
+Let me build the PASS list grouped.
+PASS ids:
+S4-1.1, 1.2, 1.3, 1.4, 1.5
+2.1, 2.2, 2.3, 2.4, 2.5, 2.6
+3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8
+4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.10, 4.11
+5.1–5.7
+6.1–6.6
+7.2–7.7
+8.1–8.5
+9.1, 9.2, 9.3, 9.6
+10.1–10.3
+11.1–11.3
+12.1–12.5
+13.1–13.3
+14.1–14.4
+15.3
+16.1–16.6
+PARTIAL: 4.9, 7.1, 17.1
+FAIL: none
+N/A: 9.4, 9.5, 15.1, 15.2
+Findings table rows (3), most important first:
+1. S4-17.1 — gate sign-off PENDING for product owner + tech lead (data modeller signed 2026-12-10); groups 1–16 "to be confirmed by this re-audit"; owner + due
+   point recorded in gate-signoff.md → sign after this report.
+2. S4-4.9 — 68 of 273 inventory rows (all D-* computed contract fields) have an empty example cell;205/205 stored elements have examples. Evidence: data-
+   requirements-inventory.csv columns example. Fix: gen_coverage.py inventory() D-row builder — add example values.
+3. S4-7.1 — 8 mapping rows carry element ids with no inventory row (D-about.version, D-about.tagline, D-about.sourceUrl, D-about.feedbackDeskSla, D-about.
+   license, D-goal-detail.goal, D-lookup.isinLocked, D-prefs.autoFetchComingSoon); FM-goal-detail-01 has empty table_column with target_entity "(not stored)"
+   while status = stored. Fix: gen_coverage.py inventory()/field_mapping() — add constant/UI-state rows or retag; set target_entity/table_column for the
+   aggregate.
+Counts: PASS 82 · PARTIAL 3 · FAIL 0 · N/A 4 (total 89).
+Checks line: gen_coverage --check stale none, targets met True; gen_docs --check stale none; unittest 83 OK; check_levels errors 0; build_changelog --check drift
+none.
+TAG: DB-CHECKLIST-B2-R2-OC PASS-WITH-MINORS.
