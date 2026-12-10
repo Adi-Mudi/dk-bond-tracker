@@ -4,7 +4,7 @@
 
 | Evidence | Where / command | Result |
 |---|---|---|
-| Level checker, conceptual / logical / physical | `tools/drawdb/check_levels.py` (+ `--self-test`) | conceptual 0, physical 0; logical 3 under the developer's updated checker (rule B16, 2026-12-11: `source_snapshot` must leave the System area, `app_settings` / `update_check` become `system:`) — fix waits for the DrawDB MCP server; self-test 26 runs, 0 failures |
+| Level checker, conceptual / logical / physical | `tools/drawdb/check_levels.py` (+ `--self-test`) | conceptual 0, physical 0; logical 5 under the developer's updated checker (3 × B16 + 2 × B15, 2026-12-11: `source_snapshot` must leave the System area, `app_settings` / `update_check` become `system:`) — fix waits for the DrawDB MCP server; self-test 26 runs, 0 failures |
 | Automated tests (rules, indexes, views, storage, migrations, audit fixes, spec examples, lint, layout, concurrency, restore at volume) | `python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"` | all pass (98 on 2026-12-11) |
 | Restore at volume: rows + money totals | `test_p10_restore_volume.py` | 30,000 payments; every table count and money total equal; quick_check ok; 0 FK errors |
 | Drift: changelog files + migrated schema = design | `python3 -B db/tools/build_changelog.py --check` | drift: none |
