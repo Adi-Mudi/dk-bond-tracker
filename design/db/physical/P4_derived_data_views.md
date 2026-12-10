@@ -67,3 +67,10 @@ No table was merged and no value was copied for speed: every measured query is f
 - **No `now` in any view.**
 
 Next: **P5, security and storage.**
+
+## 7. P7 update (dual audit)
+- `is_active`: a position that is not held is active unless its watchlist row is moved. A position still being saved, with no watchlist row yet, also counts, so B1 cannot be bypassed (AGY#2).
+- Contract mapping for `v_payment` (OC#8):
+  - the view keeps "not known yet" as empty (NULL);
+  - the engine maps it for `payment.json`: unpaid or exit rows give `tdsApplied = false`, and `amount` = received for a paid row or 0 for an unpaid one.
+  - The database never invents a 0.

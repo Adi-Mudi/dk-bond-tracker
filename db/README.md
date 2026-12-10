@@ -8,7 +8,7 @@ This folder **creates the real `bonds.db`**. Everything in `db/changelog/` is **
 | `changelog/v001/000_on_create_notx.sql` | create-time settings: `auto_vacuum`, `application_id` (outside a transaction) |
 | `changelog/v001/010_tables.sql` | 17 STRICT tables + 24 indexes (from `design/db/erd/physical_erd.json`) |
 | `changelog/v001/020_views.sql` | `v_bond_position`, `v_payment` (from `design/db/physical/P4_views.sql`) |
-| `changelog/v001/030_triggers.sql` | 56 rule triggers (from `design/db/physical/tools/gen_triggers.py`) |
+| `changelog/v001/030_triggers.sql` | 58 rule triggers (from `design/db/physical/tools/gen_triggers.py`) |
 | `changelog/v001/040_seed_reference.sql` | the 11 data websites (reference rows) |
 | `changelog/v001/090_version.sql` | `PRAGMA user_version = 1` |
 | `changelog/connection_pragmas.sql` | settings the engine runs on **every** connection (from P5) |
@@ -17,8 +17,10 @@ This folder **creates the real `bonds.db`**. Everything in `db/changelog/` is **
 
 ## How a change is made
 1. Change the design (DrawDB MCP → `design/db/erd/physical_erd.json`, or the P2/P4/P5 sources).
-2. `python3 db/tools/build_changelog.py` (for a schema change after release, add a **new** `vNNN` folder; never edit a released version).
-3. Run the tests: `python3 -m unittest discover -s design/db/physical/tests -p "test_*.py"`.
+2. **Before the first release:** run `python3 db/tools/build_changelog.py`; it regenerates v001.
+   **After the first release:** add a new folder `vNNN/` with hand-written incremental SQL (copy the statements the design generates; see `design/db/schema.sql`). End it with `PRAGMA user_version = NNN;`, then run the tool. v001 and older folders are frozen and never touched again. No `*_notx.sql` after v001.
+3. `python3 db/tools/build_changelog.py --check` must say `drift: none`. It proves that all versions, migrated, equal what the design builds.
+4. Run the tests: `python3 -m unittest discover -s design/db/physical/tests -p "test_*.py"`.
 
 ## Two ways the same SQL is applied
 - **Phone (Android):** `migrate.open_db(path)`. Liquibase is Java and does not run on Android.

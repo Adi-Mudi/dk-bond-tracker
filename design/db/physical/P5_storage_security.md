@@ -101,3 +101,8 @@ Tests prove the snapshot, the hash check (a damaged byte is caught), and the ref
   - the Auto Backup exclusion in the manifest.
 
 Next: **P6, migrations and tests.** The Liquibase changelog creates the real `bonds.db`, seeds the 11 data sources and the settings row, and runs the full test suite.
+
+## 9. P7 update (dual audit)
+- `busy_timeout` is now the **first** every-connection setting, so the WAL switch can wait for a lock. `migrate.py` also sets it before anything else.
+- The midnight job must **read all rows** of `PRAGMA incremental_vacuum` (one row per freed page, e.g. `fetchall()`). Otherwise only one page is freed. This was found by a P7 test.
+- A non-database or damaged file now always gives the clear "restore from the Google Drive backup" message.

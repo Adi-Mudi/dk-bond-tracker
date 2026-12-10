@@ -226,6 +226,15 @@ BEGIN
   SELECT RAISE(ABORT, 'B1: DBC-01 this company already has an active ISIN');
 END;
 
+CREATE TRIGGER tr_issuer_company_au_b1_rename
+AFTER UPDATE OF company_name ON issuer_company FOR EACH ROW WHEN NEW.normalised_name <> ''
+  AND NEW.normalised_name IS NOT OLD.normalised_name
+  AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id = NEW.id)
+  AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id <> NEW.id AND v.normalised_name = NEW.normalised_name)
+BEGIN
+  SELECT RAISE(ABORT, 'B1: DBC-03 this name belongs to another company that already has an active ISIN');
+END;
+
 -- 4. B7 fill-once on bond_position (identity never changes; empty fields may be filled once)
 CREATE TRIGGER tr_bond_position_bu_b7_fill_once
 BEFORE UPDATE ON bond_position FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.bond_instrument_id IS NOT OLD.bond_instrument_id OR NEW.saved_at IS NOT OLD.saved_at OR (OLD.goal_id IS NOT NULL AND NEW.goal_id IS NOT OLD.goal_id) OR (OLD.planned_amount_minor IS NOT NULL AND NEW.planned_amount_minor IS NOT OLD.planned_amount_minor) OR (OLD.planned_quantity IS NOT NULL AND NEW.planned_quantity IS NOT OLD.planned_quantity) OR (OLD.broker_name IS NOT NULL AND NEW.broker_name IS NOT OLD.broker_name) OR (OLD.offered_yield_percent IS NOT NULL AND NEW.offered_yield_percent IS NOT OLD.offered_yield_percent) OR (OLD.source_note IS NOT NULL AND NEW.source_note IS NOT OLD.source_note) OR (OLD.limit_override_minor IS NOT NULL AND NEW.limit_override_minor IS NOT OLD.limit_override_minor) OR (OLD.limit_override_acknowledged_at IS NOT NULL AND NEW.limit_override_acknowledged_at IS NOT OLD.limit_override_acknowledged_at)
@@ -333,6 +342,13 @@ BEFORE DELETE ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NOT NULL
                  AND e.recorded_at IS NOT NULL AND e.payout_month < OLD.payout_month)
 BEGIN
   SELECT RAISE(ABORT, 'B16: DBC-38 only unpaid months after a recorded early exit can be removed');
+END;
+
+-- 11b. DBC-30: alert severity and raised time are a historical event, never rewritten
+CREATE TRIGGER tr_alert_bu_dbc30_history
+BEFORE UPDATE OF severity, raised_at, alert_type ON alert FOR EACH ROW WHEN NEW.severity IS NOT OLD.severity OR NEW.raised_at IS NOT OLD.raised_at OR NEW.alert_type IS NOT OLD.alert_type
+BEGIN
+  SELECT RAISE(ABORT, 'DBC-30: alert type, severity and raised time never change');
 END;
 
 -- 12. Single-row tables

@@ -14,7 +14,7 @@ Tool: `design/db/physical/tools/p3_workload.py`. The heavy-but-realistic volume:
 
 | # | Screen / rule | Query | Contract operation |
 |---|---|---|---|
-| Q1 | B1 trigger (company name match) | company by `normalised_name` | createBond |
+| Q1 | Engine company-name lookup: pre-save duplicate check (friendly AF-04 error) and fetch-merge company match (P7: the B1 trigger itself reads `v_bond_position` since P4) | company by `normalised_name` | createBond, lookupIsin |
 | Q2 | Cashflow matrix | payments of one calendar year | getCashflowMatrix |
 | Q3 | Next payout / full schedule / due & danger | **unpaid** rows from a month, in date order | getDashboard, getPayoutSchedule |
 | Q4 | Returns ledger | received + TDS per month | getDashboard |

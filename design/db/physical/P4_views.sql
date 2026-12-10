@@ -10,7 +10,8 @@
 --   watch_state    : contract WatchState — 'watching' (no holding yet) | 'holding' (moved to Portfolio)
 --   has_final_exit : a RECORDED Maturity redemption or Early exit exists (B15, DBC-37)
 --   is_active      : counts for the one-active-ISIN-per-company rule (B1, DBC-01/02):
---                    an unmoved watchlist entry, or a holding without a recorded final exit
+--                    a position not yet held (unmoved watchlist entry, or one still being saved),
+--                    or a holding without a recorded final exit
 CREATE VIEW v_bond_position AS
 SELECT
   p.id                 AS bond_position_id,
@@ -28,7 +29,7 @@ SELECT
                       AND m.payment_type IN ('maturityRedemption', 'earlyExit')
                       AND m.recorded_at IS NOT NULL)
   END AS has_final_exit,
-  CASE WHEN h.bond_position_id IS NULL THEN (w.bond_position_id IS NOT NULL AND w.moved_at IS NULL)
+  CASE WHEN h.bond_position_id IS NULL THEN (w.moved_at IS NULL)  -- no watchlist row yet (mid-save) also counts as active (P7)
        ELSE NOT EXISTS (SELECT 1 FROM monthly_payment m
                         WHERE m.holding_id = p.id
                           AND m.payment_type IN ('maturityRedemption', 'earlyExit')

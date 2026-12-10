@@ -26,6 +26,11 @@ T("tr_bond_position_bi_b1_one_active","""BEFORE INSERT ON bond_position FOR EACH
     AND v.is_active
     AND (v.issuer_company_id = nc.id OR (v.normalised_name <> '' AND v.normalised_name = nc.normalised_name)))""",
   R("B1","DBC-01 this company already has an active ISIN"))
+T("tr_issuer_company_au_b1_rename","""AFTER UPDATE OF company_name ON issuer_company FOR EACH ROW WHEN NEW.normalised_name <> ''
+  AND NEW.normalised_name IS NOT OLD.normalised_name
+  AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id = NEW.id)
+  AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id <> NEW.id AND v.normalised_name = NEW.normalised_name)""",
+  R("B1","DBC-03 this name belongs to another company that already has an active ISIN"))
 out.append("-- 4. B7 fill-once on bond_position (identity never changes; empty fields may be filled once)")
 fo=["goal_id","planned_amount_minor","planned_quantity","broker_name","offered_yield_percent","source_note","limit_override_minor","limit_override_acknowledged_at"]
 cond=" OR ".join(["NEW.id IS NOT OLD.id","NEW.bond_instrument_id IS NOT OLD.bond_instrument_id","NEW.saved_at IS NOT OLD.saved_at"]+[f"(OLD.{c} IS NOT NULL AND NEW.{c} IS NOT OLD.{c})" for c in fo])
@@ -62,6 +67,8 @@ T("tr_monthly_payment_bd_b16","""BEFORE DELETE ON monthly_payment FOR EACH ROW W
   OR NOT EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = OLD.holding_id AND e.payment_type = 'earlyExit'
                  AND e.recorded_at IS NOT NULL AND e.payout_month < OLD.payout_month)""",
   R("B16","DBC-38 only unpaid months after a recorded early exit can be removed"))
+out.append("-- 11b. DBC-30: alert severity and raised time are a historical event, never rewritten")
+T("tr_alert_bu_dbc30_history","BEFORE UPDATE OF severity, raised_at, alert_type ON alert FOR EACH ROW WHEN NEW.severity IS NOT OLD.severity OR NEW.raised_at IS NOT OLD.raised_at OR NEW.alert_type IS NOT OLD.alert_type",R("DBC-30","alert type, severity and raised time never change"))
 out.append("-- 12. Single-row tables")
 for t in ("app_settings","update_check"):
     T(f"tr_{t}_bi_single_row",f"BEFORE INSERT ON {t} FOR EACH ROW WHEN (SELECT count(*) FROM {t}) > 0",R("ONE",f"{t} holds exactly one row"))

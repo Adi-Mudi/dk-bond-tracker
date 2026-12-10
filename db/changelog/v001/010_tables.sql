@@ -58,11 +58,11 @@ CREATE TABLE data_source (
   id TEXT NOT NULL
     CONSTRAINT ck_data_source_id CHECK (length(id) = 26),
   source_code TEXT NOT NULL
-    CONSTRAINT ck_data_source_source_code CHECK (length(source_code) <= 40),
+    CONSTRAINT ck_data_source_source_code CHECK (length(trim(source_code)) > 0 AND length(source_code) <= 40),
   source_name TEXT NOT NULL
-    CONSTRAINT ck_data_source_source_name CHECK (length(source_name) <= 80),
+    CONSTRAINT ck_data_source_source_name CHECK (length(trim(source_name)) > 0 AND length(source_name) <= 80),
   website_url TEXT NOT NULL
-    CONSTRAINT ck_data_source_website_url CHECK (length(website_url) <= 200),
+    CONSTRAINT ck_data_source_website_url CHECK (length(trim(website_url)) > 0 AND length(website_url) <= 200),
   priority_rank INTEGER NOT NULL
     CONSTRAINT ck_data_source_priority_rank CHECK (priority_rank >= 1),
   is_enabled INTEGER NOT NULL DEFAULT 1
@@ -84,7 +84,7 @@ CREATE TABLE feedback_outbox (
   idempotency_key TEXT NOT NULL
     CONSTRAINT ck_feedback_outbox_idempotency_key CHECK (idempotency_key GLOB '[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f]-4[0-9a-f][0-9a-f][0-9a-f]-[89ab][0-9a-f][0-9a-f][0-9a-f]-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'),
   message_body TEXT NOT NULL
-    CONSTRAINT ck_feedback_outbox_message_body CHECK (length(message_body) <= 2000),
+    CONSTRAINT ck_feedback_outbox_message_body CHECK (length(trim(message_body)) > 0 AND length(message_body) <= 2000),
   route TEXT NOT NULL
     CONSTRAINT ck_feedback_outbox_route CHECK (route IN ('email', 'github')),
   submitted_at INTEGER NOT NULL
@@ -136,7 +136,7 @@ CREATE TABLE goal (
   id TEXT NOT NULL
     CONSTRAINT ck_goal_id CHECK (length(id) = 26),
   goal_name TEXT NOT NULL
-    CONSTRAINT ck_goal_goal_name CHECK (length(goal_name) <= 120),
+    CONSTRAINT ck_goal_goal_name CHECK (length(trim(goal_name)) > 0 AND length(goal_name) <= 120),
   monthly_amount_minor INTEGER NOT NULL
     CONSTRAINT ck_goal_monthly_amount_minor CHECK (monthly_amount_minor >= 0),
   start_on TEXT NOT NULL
@@ -394,7 +394,7 @@ CREATE TABLE instrument_change (
   data_source_id TEXT NOT NULL
     CONSTRAINT ck_instrument_change_data_source_id CHECK (length(data_source_id) = 26),
   changed_field TEXT NOT NULL
-    CONSTRAINT ck_instrument_change_changed_field CHECK (length(changed_field) <= 60),
+    CONSTRAINT ck_instrument_change_changed_field CHECK (length(trim(changed_field)) > 0 AND length(changed_field) <= 60),
   old_value TEXT
     CONSTRAINT ck_instrument_change_old_value CHECK (length(old_value) <= 200),
   new_value TEXT
@@ -445,7 +445,7 @@ CREATE TABLE monthly_payment (
   exit_remark TEXT
     CONSTRAINT ck_monthly_payment_exit_remark CHECK (length(exit_remark) <= 200),
   recorded_at INTEGER
-    CONSTRAINT ck_monthly_payment_recorded_at CHECK (recorded_at > 0 AND ((recorded_at IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND exit_remark IS NOT NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))),
+    CONSTRAINT ck_monthly_payment_recorded_at CHECK (recorded_at > 0 AND ((recorded_at IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND length(trim(exit_remark)) > 0 AND remarks_chip IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))),
   created_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_monthly_payment_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
@@ -539,7 +539,7 @@ CREATE TABLE alert (
   bond_instrument_id TEXT
     CONSTRAINT ck_alert_bond_instrument_id CHECK (length(bond_instrument_id) = 26),
   holding_id TEXT
-    CONSTRAINT ck_alert_holding_id CHECK (length(holding_id) = 26 AND (CASE alert_type WHEN 'ratingChange' THEN bond_instrument_id IS NOT NULL AND holding_id IS NULL WHEN 'paymentDue' THEN holding_id IS NOT NULL AND payout_month IS NOT NULL AND bond_instrument_id IS NULL WHEN 'paymentDelayed' THEN holding_id IS NOT NULL AND payout_month IS NOT NULL AND bond_instrument_id IS NULL WHEN 'maturityNear' THEN holding_id IS NOT NULL AND bond_instrument_id IS NULL WHEN 'fetchFailed' THEN holding_id IS NULL AND bond_instrument_id IS NULL ELSE 0 END)),
+    CONSTRAINT ck_alert_holding_id CHECK (length(holding_id) = 26 AND (CASE alert_type WHEN 'ratingChange' THEN bond_instrument_id IS NOT NULL AND holding_id IS NULL WHEN 'paymentDue' THEN holding_id IS NOT NULL AND payout_month IS NOT NULL AND bond_instrument_id IS NULL WHEN 'paymentDelayed' THEN holding_id IS NOT NULL AND payout_month IS NOT NULL AND bond_instrument_id IS NULL WHEN 'maturityNear' THEN holding_id IS NOT NULL AND payout_month IS NOT NULL AND bond_instrument_id IS NULL WHEN 'fetchFailed' THEN holding_id IS NULL AND bond_instrument_id IS NULL ELSE 0 END)),
   alert_type TEXT NOT NULL
     CONSTRAINT ck_alert_alert_type CHECK (alert_type IN ('ratingChange', 'paymentDue', 'paymentDelayed', 'maturityNear', 'fetchFailed')),
   severity TEXT NOT NULL
@@ -551,7 +551,7 @@ CREATE TABLE alert (
   body TEXT
     CONSTRAINT ck_alert_body CHECK (length(body) <= 500),
   message TEXT NOT NULL
-    CONSTRAINT ck_alert_message CHECK (length(message) <= 300),
+    CONSTRAINT ck_alert_message CHECK (length(trim(message)) > 0 AND length(message) <= 300),
   payout_month TEXT
     CONSTRAINT ck_alert_payout_month CHECK (payout_month IS strftime('%Y-%m', payout_month || '-01')),
   raised_at INTEGER NOT NULL

@@ -19,7 +19,7 @@ SELECT
                       AND m.payment_type IN ('maturityRedemption', 'earlyExit')
                       AND m.recorded_at IS NOT NULL)
   END AS has_final_exit,
-  CASE WHEN h.bond_position_id IS NULL THEN (w.bond_position_id IS NOT NULL AND w.moved_at IS NULL)
+  CASE WHEN h.bond_position_id IS NULL THEN (w.moved_at IS NULL)  
        ELSE NOT EXISTS (SELECT 1 FROM monthly_payment m
                         WHERE m.holding_id = p.id
                           AND m.payment_type IN ('maturityRedemption', 'earlyExit')

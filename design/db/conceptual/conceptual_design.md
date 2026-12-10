@@ -184,7 +184,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 1. **Add to Watchlist:** enter ISIN → fetch from 11 Data Sources → Bond Instrument created/updated → user picks broker (+ optional goal) → Save → Bond Position + Watchlist Entry (watching) + Change Log (saved).
 2. **Move to Portfolio:** purchase details → Holding added to the Bond Position → Watchlist Entry = moved → Monthly Payment schedule generated → Change Log (moved).
 3. **Fill an empty field:** allowed only when empty → value saved → locks → Change Log (field filled).
-4. **Midnight:** Job Run (raw data clear) deletes the day's Fetch Runs and their Source Snapshots. Nothing else changes.
+4. **Midnight:** Job Run (raw data clear) deletes the Source Snapshots older than today. The small Fetch Run log is kept, so the last-synced time and the failure state survive (DBC-14). Nothing else changes.
 5. **Monthly payout:** payment due → user confirms credit → paid → settled; delays raise Alerts.
 
 ## 7a. Design decisions (v0.2.1)
@@ -240,3 +240,5 @@ exactly that resource; its two subtypes carry the phase-specific facts. The sign
   - the resolved assumptions ⓐ–ⓒ.
 
   No entity, relationship or ERD change.
+
+- v0.2.4 (2026-12-10): one text fix found at P7. Flow 4 now says midnight deletes only the Source Snapshots and keeps the Fetch Runs, matching DBC-14 and L4 B12. No entity, relationship or ERD change.

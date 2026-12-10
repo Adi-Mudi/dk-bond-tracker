@@ -16,7 +16,7 @@ class Migrations(unittest.TestCase):
         c = migrate.open_db(self.path); self.addCleanup(c.close)
         q = lambda s: c.execute(s).fetchone()[0]
         counts = {t: q(f"SELECT count(*) FROM sqlite_schema WHERE type='{t}' AND name NOT LIKE 'sqlite_%'") for t in ("table", "view", "index", "trigger")}
-        self.assertEqual(counts, {"table": 17, "view": 2, "index": 24, "trigger": 56})
+        self.assertEqual(counts, {"table": 17, "view": 2, "index": 24, "trigger": 58})
         self.assertEqual((q("PRAGMA user_version"), q("PRAGMA application_id"), q("PRAGMA auto_vacuum")), (1, migrate.APP_ID, 2))
         self.assertEqual((q("PRAGMA journal_mode"), q("PRAGMA foreign_keys"), q("PRAGMA secure_delete"), q("PRAGMA trusted_schema")), ("wal", 1, 1, 0))
         self.assertEqual([r[0] for r in c.execute("SELECT source_code FROM data_source ORDER BY priority_rank")],

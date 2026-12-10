@@ -7,9 +7,9 @@ PRAGMA auto_vacuum = INCREMENTAL;     -- must precede the first table; lets the 
 PRAGMA application_id = 1145848404;   -- 0x444B4254 = 'DKBT': marks the file as ours; a restore of any other file is refused (P5 §6)
 
 -- @block EVERY-CONNECTION
+PRAGMA busy_timeout = 5000;           -- wait up to 5 s instead of failing when the file is briefly locked; FIRST, before anything that needs a lock (P7)
 PRAGMA foreign_keys = ON;             -- SQLite default is OFF; every link rule (P1) depends on it
 PRAGMA journal_mode = WAL;            -- crash-safe; readers never block the writer
 PRAGMA synchronous = NORMAL;          -- safe with WAL (no corruption on power loss; at most the last commit is lost)
-PRAGMA busy_timeout = 5000;           -- wait up to 5 s instead of failing when the file is briefly locked
 PRAGMA secure_delete = ON;            -- deleted content is overwritten, so Remove really leaves no trace (DBC-22, DBC-43)
 PRAGMA trusted_schema = OFF;          -- SQLite hardening: schema code may only call harmless built-in functions

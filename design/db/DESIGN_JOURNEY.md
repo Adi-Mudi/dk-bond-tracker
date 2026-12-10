@@ -194,14 +194,17 @@ Result: v0.4.0, **175 columns**. Requirements v1.3 (DBC-34..38) plus 4 contract 
 
 ---
 
-# PART 3 — WHAT COMES NEXT (Physical)
-1. SQLite types (STRICT tables), with percent stored × 10,000 as an integer.
-2. Primary, unique and foreign keys, with the delete rules.
-3. CHECK constraints for every L4 domain rule.
-4. Triggers for B1, B2, B4–B8, B11, B15, B16.
-5. Technical columns `created_at` / `updated_at`.
-6. Indexes for the screens' filters and sorts.
-7. Migrations: the Liquibase home is `db/`.
-8. Audit, then freeze.
+# PART 3 — PHYSICAL (SQLite), P0–P7
 
-After that, merge into the global PRD and the main line, with developer approval.
+| Stage | What was done | Commit · record |
+|---|---|---|
+| P0 Entry gate | SQLite ≥ 3.37 STRICT; type mapping (no REAL; paise and percent × 10,000 as INTEGER); naming; technical columns; Liquibase + phone runner decided | `9a60f50f`, `860983c0` · `physical/P0_entry_gate.md` |
+| P1 Base tables | 17 STRICT tables, 205 columns, keys, foreign-key indexes, defaults | `759ad087` · `P1_base_tables.md` |
+| P2 Rules | a CHECK on 204 of 205 columns, anchored table rules (B8/B13/B14), generated `normalised_name`, triggers for B1–B16 | `bf3d30cc` · `P2_constraints_triggers.md` |
+| P3 Indexes | measured on 30k payments: 3 indexes kept (one partial), 1 rejected because it made a screen slower | `2a4f9c23` · `P3_indexes.md` |
+| P4 Derived data | every calculated value placed; views `v_bond_position`, `v_payment`; the "today" rule; no denormalisation | `bb88d837` · `P4_derived_data_views.md` |
+| P5 Storage & security | private file, secure delete, WAL, hardening, app marker, encrypted Drive backup spec; 12.2 MB at heavy use | `632af76b` · `P5_storage_security.md` |
+| P6 Migrations & tests | `db/` Liquibase changelog v001 generated from the design; phone runner `migrate.py`; 11 data sources seeded | `6b3fec26` · `P6_migrations_tests.md` |
+| P7 Review & audit | dual audit (both FAIL, no blocker); all real findings fixed; physical ERD v0.5.1; 58 triggers; **73 tests pass** | `b6c45dd5`, `6a0cbc20` + fix commit · `P7_review_freeze.md` |
+
+Next: the developer approves the freeze (tag `v0.5.1-db-claude-physical`). Then the whole database design is complete, and the merge into the global PRD and the main line follows, with developer approval.

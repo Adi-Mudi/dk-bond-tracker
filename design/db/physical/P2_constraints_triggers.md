@@ -87,3 +87,14 @@ Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one pa
 - `design/db/physical/tests/test_p2_rules.py`: the rule tests
 
 Next: **P3, indexes** for the screens' filters, sorts and searches.
+
+## 8. P7 update (dual audit)
+- **58 triggers** now (56 + 2):
+  - `tr_issuer_company_au_b1_rename`: B1 on a company rename (DBC-03);
+  - `tr_alert_bu_dbc30_history`: alert type, severity and raised time never change (DBC-30).
+- Stricter CHECKs:
+  - `maturityNear` needs its month (DBC-41 uniqueness);
+  - an early exit has no regular remarks chip;
+  - required free text may not be blank.
+- Accepted: `updated_at` can be written directly, but the engine never does (P7 §2 #13).
+- Details: `P7_review_freeze.md`.

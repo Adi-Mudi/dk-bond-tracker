@@ -259,42 +259,52 @@ BEGIN
   SELECT RAISE(ABORT, 'B1: DBC-01 this company already has an active ISIN');
 END;
 
---changeset db-claude:v001-030-037-tr_bond_position_bu_b7_fill_once splitStatements:false
+--changeset db-claude:v001-030-037-tr_issuer_company_au_b1_rename splitStatements:false
+CREATE TRIGGER tr_issuer_company_au_b1_rename
+AFTER UPDATE OF company_name ON issuer_company FOR EACH ROW WHEN NEW.normalised_name <> ''
+  AND NEW.normalised_name IS NOT OLD.normalised_name
+  AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id = NEW.id)
+  AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id <> NEW.id AND v.normalised_name = NEW.normalised_name)
+BEGIN
+  SELECT RAISE(ABORT, 'B1: DBC-03 this name belongs to another company that already has an active ISIN');
+END;
+
+--changeset db-claude:v001-030-038-tr_bond_position_bu_b7_fill_once splitStatements:false
 CREATE TRIGGER tr_bond_position_bu_b7_fill_once
 BEFORE UPDATE ON bond_position FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.bond_instrument_id IS NOT OLD.bond_instrument_id OR NEW.saved_at IS NOT OLD.saved_at OR (OLD.goal_id IS NOT NULL AND NEW.goal_id IS NOT OLD.goal_id) OR (OLD.planned_amount_minor IS NOT NULL AND NEW.planned_amount_minor IS NOT OLD.planned_amount_minor) OR (OLD.planned_quantity IS NOT NULL AND NEW.planned_quantity IS NOT OLD.planned_quantity) OR (OLD.broker_name IS NOT NULL AND NEW.broker_name IS NOT OLD.broker_name) OR (OLD.offered_yield_percent IS NOT NULL AND NEW.offered_yield_percent IS NOT OLD.offered_yield_percent) OR (OLD.source_note IS NOT NULL AND NEW.source_note IS NOT OLD.source_note) OR (OLD.limit_override_minor IS NOT NULL AND NEW.limit_override_minor IS NOT OLD.limit_override_minor) OR (OLD.limit_override_acknowledged_at IS NOT NULL AND NEW.limit_override_acknowledged_at IS NOT OLD.limit_override_acknowledged_at)
 BEGIN
   SELECT RAISE(ABORT, 'B7: DBC-24 entered values never change; empty fields may be filled once');
 END;
 
---changeset db-claude:v001-030-038-tr_watchlist_entry_bi_b4_unmoved splitStatements:false
+--changeset db-claude:v001-030-039-tr_watchlist_entry_bi_b4_unmoved splitStatements:false
 CREATE TRIGGER tr_watchlist_entry_bi_b4_unmoved
 BEFORE INSERT ON watchlist_entry FOR EACH ROW WHEN NEW.moved_at IS NOT NULL
 BEGIN
   SELECT RAISE(ABORT, 'B4: a new watchlist entry cannot start as moved');
 END;
 
---changeset db-claude:v001-030-039-tr_watchlist_entry_bu_b4_moved_once splitStatements:false
+--changeset db-claude:v001-030-040-tr_watchlist_entry_bu_b4_moved_once splitStatements:false
 CREATE TRIGGER tr_watchlist_entry_bu_b4_moved_once
 BEFORE UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.bond_position_id IS NOT OLD.bond_position_id OR (OLD.moved_at IS NOT NULL AND NEW.moved_at IS NOT OLD.moved_at) OR (NEW.moved_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = NEW.bond_position_id))
 BEGIN
   SELECT RAISE(ABORT, 'B4: moved_at is set once, only by a Move');
 END;
 
---changeset db-claude:v001-030-040-tr_holding_bi_b4_from_watchlist splitStatements:false
+--changeset db-claude:v001-030-041-tr_holding_bi_b4_from_watchlist splitStatements:false
 CREATE TRIGGER tr_holding_bi_b4_from_watchlist
 BEFORE INSERT ON holding FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM watchlist_entry w WHERE w.bond_position_id = NEW.bond_position_id AND w.moved_at IS NULL)
 BEGIN
   SELECT RAISE(ABORT, 'B4: only an unmoved watchlist entry can be moved to the portfolio');
 END;
 
---changeset db-claude:v001-030-041-tr_holding_ai_b4_set_moved splitStatements:false
+--changeset db-claude:v001-030-042-tr_holding_ai_b4_set_moved splitStatements:false
 CREATE TRIGGER tr_holding_ai_b4_set_moved
 AFTER INSERT ON holding FOR EACH ROW
 BEGIN
   UPDATE watchlist_entry SET moved_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE bond_position_id = NEW.bond_position_id;
 END;
 
---changeset db-claude:v001-030-042-tr_holding_bi_b2_company_limit splitStatements:false
+--changeset db-claude:v001-030-043-tr_holding_bi_b2_company_limit splitStatements:false
 CREATE TRIGGER tr_holding_bi_b2_company_limit
 BEFORE INSERT ON holding FOR EACH ROW WHEN
   (SELECT count(*) FROM app_settings) = 0
@@ -304,70 +314,70 @@ BEGIN
   SELECT RAISE(ABORT, 'B2: DBC-06 invested amount is above the company limit; acknowledge an override for this company first');
 END;
 
---changeset db-claude:v001-030-043-tr_holding_bd_b5_permanent splitStatements:false
+--changeset db-claude:v001-030-044-tr_holding_bd_b5_permanent splitStatements:false
 CREATE TRIGGER tr_holding_bd_b5_permanent
 BEFORE DELETE ON holding FOR EACH ROW
 BEGIN
   SELECT RAISE(ABORT, 'B5: DBC-23 a holding can never be deleted');
 END;
 
---changeset db-claude:v001-030-044-tr_holding_bu_b7_fill_once splitStatements:false
+--changeset db-claude:v001-030-045-tr_holding_bu_b7_fill_once splitStatements:false
 CREATE TRIGGER tr_holding_bu_b7_fill_once
 BEFORE UPDATE ON holding FOR EACH ROW WHEN NEW.bond_position_id IS NOT OLD.bond_position_id OR NEW.purchase_on IS NOT OLD.purchase_on OR NEW.quantity IS NOT OLD.quantity OR NEW.invested_minor IS NOT OLD.invested_minor OR (OLD.broker_ref IS NOT NULL AND NEW.broker_ref IS NOT OLD.broker_ref) OR (OLD.credit_day IS NOT NULL AND NEW.credit_day IS NOT OLD.credit_day)
 BEGIN
   SELECT RAISE(ABORT, 'B7: DBC-24 purchase details never change');
 END;
 
---changeset db-claude:v001-030-045-tr_watchlist_entry_bd_b6 splitStatements:false
+--changeset db-claude:v001-030-046-tr_watchlist_entry_bd_b6 splitStatements:false
 CREATE TRIGGER tr_watchlist_entry_bd_b6
 BEFORE DELETE ON watchlist_entry FOR EACH ROW WHEN OLD.moved_at IS NOT NULL
 BEGIN
   SELECT RAISE(ABORT, 'B6: a moved entry belongs to a holding and cannot be removed');
 END;
 
---changeset db-claude:v001-030-046-tr_instrument_change_bu_b11 splitStatements:false
+--changeset db-claude:v001-030-047-tr_instrument_change_bu_b11 splitStatements:false
 CREATE TRIGGER tr_instrument_change_bu_b11
 BEFORE UPDATE ON instrument_change FOR EACH ROW
 BEGIN
   SELECT RAISE(ABORT, 'B11: history is append-only');
 END;
 
---changeset db-claude:v001-030-047-tr_instrument_change_bd_b11 splitStatements:false
+--changeset db-claude:v001-030-048-tr_instrument_change_bd_b11 splitStatements:false
 CREATE TRIGGER tr_instrument_change_bd_b11
 BEFORE DELETE ON instrument_change FOR EACH ROW
 BEGIN
   SELECT RAISE(ABORT, 'B11: history is append-only');
 END;
 
---changeset db-claude:v001-030-048-tr_change_log_bu_b11 splitStatements:false
+--changeset db-claude:v001-030-049-tr_change_log_bu_b11 splitStatements:false
 CREATE TRIGGER tr_change_log_bu_b11
 BEFORE UPDATE ON change_log FOR EACH ROW
 BEGIN
   SELECT RAISE(ABORT, 'B11: history is append-only');
 END;
 
---changeset db-claude:v001-030-049-tr_change_log_bd_b11 splitStatements:false
+--changeset db-claude:v001-030-050-tr_change_log_bd_b11 splitStatements:false
 CREATE TRIGGER tr_change_log_bd_b11
 BEFORE DELETE ON change_log FOR EACH ROW WHEN EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = OLD.bond_position_id)
 BEGIN
   SELECT RAISE(ABORT, 'B11: the log of a held position is never deleted (only Remove of a watching entry, B6)');
 END;
 
---changeset db-claude:v001-030-050-tr_source_snapshot_bu_b12 splitStatements:false
+--changeset db-claude:v001-030-051-tr_source_snapshot_bu_b12 splitStatements:false
 CREATE TRIGGER tr_source_snapshot_bu_b12
 BEFORE UPDATE ON source_snapshot FOR EACH ROW
 BEGIN
   SELECT RAISE(ABORT, 'B12: raw scraped data is never edited');
 END;
 
---changeset db-claude:v001-030-051-tr_monthly_payment_bu_b7_fill_once splitStatements:false
+--changeset db-claude:v001-030-052-tr_monthly_payment_bu_b7_fill_once splitStatements:false
 CREATE TRIGGER tr_monthly_payment_bu_b7_fill_once
 BEFORE UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.holding_id IS NOT OLD.holding_id OR NEW.payout_month IS NOT OLD.payout_month OR NEW.cycle_number IS NOT OLD.cycle_number OR (OLD.recorded_at IS NOT NULL AND NEW.payment_type IS NOT OLD.payment_type) OR (OLD.received_minor IS NOT NULL AND NEW.received_minor IS NOT OLD.received_minor) OR (OLD.tds_minor IS NOT NULL AND NEW.tds_minor IS NOT OLD.tds_minor) OR (OLD.principal_minor IS NOT NULL AND NEW.principal_minor IS NOT OLD.principal_minor) OR (OLD.credit_on IS NOT NULL AND NEW.credit_on IS NOT OLD.credit_on) OR (OLD.remarks_chip IS NOT NULL AND NEW.remarks_chip IS NOT OLD.remarks_chip) OR (OLD.note IS NOT NULL AND NEW.note IS NOT OLD.note) OR (OLD.exit_on IS NOT NULL AND NEW.exit_on IS NOT OLD.exit_on) OR (OLD.liquidation_proceeds_minor IS NOT NULL AND NEW.liquidation_proceeds_minor IS NOT OLD.liquidation_proceeds_minor) OR (OLD.exit_reason_chip IS NOT NULL AND NEW.exit_reason_chip IS NOT OLD.exit_reason_chip) OR (OLD.exit_remark IS NOT NULL AND NEW.exit_remark IS NOT OLD.exit_remark) OR (OLD.recorded_at IS NOT NULL AND NEW.recorded_at IS NOT OLD.recorded_at)
 BEGIN
   SELECT RAISE(ABORT, 'B7: DBC-25 a recorded payment never changes');
 END;
 
---changeset db-claude:v001-030-052-tr_monthly_payment_bd_b16 splitStatements:false
+--changeset db-claude:v001-030-053-tr_monthly_payment_bd_b16 splitStatements:false
 CREATE TRIGGER tr_monthly_payment_bd_b16
 BEFORE DELETE ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NOT NULL
   OR NOT EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = OLD.holding_id AND e.payment_type = 'earlyExit'
@@ -376,28 +386,35 @@ BEGIN
   SELECT RAISE(ABORT, 'B16: DBC-38 only unpaid months after a recorded early exit can be removed');
 END;
 
---changeset db-claude:v001-030-053-tr_app_settings_bi_single_row splitStatements:false
+--changeset db-claude:v001-030-054-tr_alert_bu_dbc30_history splitStatements:false
+CREATE TRIGGER tr_alert_bu_dbc30_history
+BEFORE UPDATE OF severity, raised_at, alert_type ON alert FOR EACH ROW WHEN NEW.severity IS NOT OLD.severity OR NEW.raised_at IS NOT OLD.raised_at OR NEW.alert_type IS NOT OLD.alert_type
+BEGIN
+  SELECT RAISE(ABORT, 'DBC-30: alert type, severity and raised time never change');
+END;
+
+--changeset db-claude:v001-030-055-tr_app_settings_bi_single_row splitStatements:false
 CREATE TRIGGER tr_app_settings_bi_single_row
 BEFORE INSERT ON app_settings FOR EACH ROW WHEN (SELECT count(*) FROM app_settings) > 0
 BEGIN
   SELECT RAISE(ABORT, 'ONE: app_settings holds exactly one row');
 END;
 
---changeset db-claude:v001-030-054-tr_app_settings_bd_single_row splitStatements:false
+--changeset db-claude:v001-030-056-tr_app_settings_bd_single_row splitStatements:false
 CREATE TRIGGER tr_app_settings_bd_single_row
 BEFORE DELETE ON app_settings FOR EACH ROW
 BEGIN
   SELECT RAISE(ABORT, 'ONE: app_settings row is never deleted');
 END;
 
---changeset db-claude:v001-030-055-tr_update_check_bi_single_row splitStatements:false
+--changeset db-claude:v001-030-057-tr_update_check_bi_single_row splitStatements:false
 CREATE TRIGGER tr_update_check_bi_single_row
 BEFORE INSERT ON update_check FOR EACH ROW WHEN (SELECT count(*) FROM update_check) > 0
 BEGIN
   SELECT RAISE(ABORT, 'ONE: update_check holds exactly one row');
 END;
 
---changeset db-claude:v001-030-056-tr_update_check_bd_single_row splitStatements:false
+--changeset db-claude:v001-030-058-tr_update_check_bd_single_row splitStatements:false
 CREATE TRIGGER tr_update_check_bd_single_row
 BEFORE DELETE ON update_check FOR EACH ROW
 BEGIN

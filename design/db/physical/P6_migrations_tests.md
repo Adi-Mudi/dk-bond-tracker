@@ -94,4 +94,16 @@ liquibase update --changelog-file=db/changelog/db.changelog-master.yaml --url=jd
 
 Then compare the resulting schema with the one `migrate.py` creates. The phone path does not depend on this step.
 
-Next: **P7, review, dual audit and freeze.**
+## 7. P7 update (dual audit)
+- **v002 path fixed.**
+  - As soon as a `v002/` folder exists, v001 is frozen (never regenerated).
+  - The master lists every version folder.
+  - `--check` now also proves that all versions, migrated, give exactly the schema the design builds.
+- **Runner hardened:**
+  - busy_timeout first;
+  - clear error for a damaged file;
+  - user_version and links checked **before** COMMIT (rollback otherwise);
+  - `*_notx.sql` only in v001.
+- 58 triggers. **73 tests pass.** Details: `P7_review_freeze.md`.
+
+Next: **freeze** (developer approval).
