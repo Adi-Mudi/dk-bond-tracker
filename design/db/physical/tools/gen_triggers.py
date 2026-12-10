@@ -17,17 +17,14 @@ T("tr_bond_instrument_bu_identity","BEFORE UPDATE OF isin, issuer_company_id ON 
 T("tr_issuer_company_bu_code","BEFORE UPDATE OF issuer_code ON issuer_company FOR EACH ROW WHEN NEW.issuer_code IS NOT OLD.issuer_code",R("B10","issuer code never changes"))
 for t,code in (("issuer_company","CRUD"),("bond_instrument","CRUD"),("goal","CRUD"),("data_source","CRUD")):
     T(f"tr_{t}_bd_never",f"BEFORE DELETE ON {t} FOR EACH ROW",R(code,f"{t} rows are never deleted"))
-out.append("-- 3. B1 + B15: one active ISIN per company (issuer code OR normalised name); a holding stays active until a RECORDED final exit")
+out.append("-- 3. B1 + B15: one active ISIN per company (issuer code OR normalised name); 'active' is defined ONCE in v_bond_position (P4_views.sql)")
 T("tr_bond_position_bi_b1_one_active","""BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
   SELECT 1
-  FROM bond_instrument nb JOIN issuer_company nc ON nc.id = nb.issuer_company_id,
-       bond_position p JOIN bond_instrument b ON b.id = p.bond_instrument_id JOIN issuer_company c ON c.id = b.issuer_company_id
+  FROM v_bond_position v,
+       bond_instrument nb JOIN issuer_company nc ON nc.id = nb.issuer_company_id
   WHERE nb.id = NEW.bond_instrument_id
-    AND (c.id = nc.id OR (c.normalised_name <> '' AND c.normalised_name = nc.normalised_name))
-    AND (EXISTS (SELECT 1 FROM watchlist_entry w WHERE w.bond_position_id = p.id AND w.moved_at IS NULL)
-         OR (EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = p.id)
-             AND NOT EXISTS (SELECT 1 FROM monthly_payment m WHERE m.holding_id = p.id
-                             AND m.payment_type IN ('maturityRedemption', 'earlyExit') AND m.recorded_at IS NOT NULL))))""",
+    AND v.is_active
+    AND (v.issuer_company_id = nc.id OR (v.normalised_name <> '' AND v.normalised_name = nc.normalised_name)))""",
   R("B1","DBC-01 this company already has an active ISIN"))
 out.append("-- 4. B7 fill-once on bond_position (identity never changes; empty fields may be filled once)")
 fo=["goal_id","planned_amount_minor","planned_quantity","broker_name","offered_yield_percent","source_note","limit_override_minor","limit_override_acknowledged_at"]

@@ -2,7 +2,7 @@
 
 Run:  python3 -m unittest design/db/physical/tests/test_p2_rules.py   (from the worktree root)
 Builds an in-memory SQLite database from design/db/erd/physical_erd.json (tools/gen_ddl.py)
-plus design/db/physical/P2_triggers.sql. Standard library only.
+plus design/db/physical/P4_views.sql and P2_triggers.sql. Standard library only.
 """
 import os, sqlite3, subprocess, sys, tempfile, unittest
 
@@ -10,13 +10,14 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..",
 PHYS = os.path.join(ROOT, "design", "db", "erd", "physical_erd.json")
 TOOLS = os.path.join(ROOT, "design", "db", "physical", "tools")
 TRIG = os.path.join(ROOT, "design", "db", "physical", "P2_triggers.sql")
+VIEWS = os.path.join(ROOT, "design", "db", "physical", "P4_views.sql")
 
 def build():
     out = os.path.join(tempfile.mkdtemp(), "tables.sql")
     subprocess.run([sys.executable, os.path.join(TOOLS, "gen_ddl.py"), PHYS, out], check=True, capture_output=True)
     c = sqlite3.connect(":memory:")
-    with open(out) as a, open(TRIG) as b:
-        c.executescript(a.read() + b.read())
+    with open(out) as a, open(VIEWS) as v, open(TRIG) as b:
+        c.executescript(a.read() + v.read() + b.read())   # tables → views → triggers
     c.execute("PRAGMA foreign_keys = ON")
     return c
 
