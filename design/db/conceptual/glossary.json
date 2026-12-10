@@ -1,7 +1,7 @@
 {
   "doc": "DK Bond Tracker — business glossary (conceptual)",
-  "version": "v0.2.2",
-  "date": "2026-12-09",
+  "version": "v0.2.6",
+  "date": "2026-12-10",
   "standard": "DAMA-DMBOK2 ch. 5 business glossary; ISO/IEC 11179-5 naming",
   "terms": [
     "Data Source",
@@ -33,7 +33,24 @@
     "fill once",
     "Issuer Company",
     "issuer code",
-    "company limit"
+    "company limit",
+    "watching",
+    "moved",
+    "removed",
+    "on-going",
+    "maturing",
+    "matured",
+    "settled",
+    "danger",
+    "delayed",
+    "scheduled",
+    "recorded",
+    "achieved",
+    "archived",
+    "active",
+    "raised",
+    "read",
+    "dismissed"
   ],
   "abbreviations": {
     "ISIN": "International Securities Identification Number (ISO 6166)",
@@ -69,6 +86,36 @@
     "fill once": "An empty field may be filled one time; after that it is locked like all entered data.",
     "Issuer Company": "The company that issued a bond, identified by its NSDL issuer code (ISIN characters 4-7); at most one of its ISINs may be active at a time, and investment in it is capped by the company limit.",
     "issuer code": "The 4-character NSDL company code inside an Indian ISIN (characters 4-7), e.g. 601U in INE601U07238.",
-    "company limit": "Maximum investment in one Issuer Company: the default limit in Settings (Rs 1,00,000) plus a fixed Rs 5,000 buffer; can be overridden for one company at a time with acknowledgement."
+    "company limit": "Maximum investment in one Issuer Company: the default limit in Settings (Rs 1,00,000) plus a fixed Rs 5,000 buffer; can be overridden for one company at a time with acknowledgement.",
+    "watching": "State of a Bond Position whose Watchlist Entry is not moved: considered, not bought.",
+    "moved": "State of a Watchlist Entry after Move: the bond was bought and is now a Holding.",
+    "removed": "A watching position deleted by the owner's guarded Remove; no trace is kept (DBC-22).",
+    "on-going": "Holding status: paying as scheduled (derived at read time).",
+    "maturing": "Holding status: maturity date is near (derived).",
+    "matured": "Holding status: maturity date has passed (derived).",
+    "settled": "Holding status: the final exit (maturity redemption or early exit) is recorded (derived).",
+    "danger": "Holding status: a serious problem such as a rating downgrade or a missed payout (derived).",
+    "delayed": "Holding status: a payout is late (derived).",
+    "scheduled": "State of a Monthly Payment that is expected but not yet confirmed.",
+    "recorded": "State of a Monthly Payment the owner confirmed; it never changes again.",
+    "achieved": "Goal state: the target was reached (set by the engine).",
+    "archived": "Goal state: closed by the owner; linked bonds are not affected.",
+    "active": "Goal state: being tracked. For a company: has an active ISIN (watching, or held without a recorded final exit).",
+    "raised": "Alert state: shown, not yet opened.",
+    "read": "Alert state: opened by the owner.",
+    "dismissed": "Alert state: dismissed by the owner; kept until the retention purge."
+  },
+  "relationship_verbs": {
+    "changes / is changed by": "conceptual relationship R1 (conceptual_design.md §4, §12.3)",
+    "is reported by / reports": "conceptual relationship R2 (conceptual_design.md §4, §12.3)",
+    "tracks / is tracked as": "conceptual relationship R3 (conceptual_design.md §4, §12.3)",
+    "is assigned to / groups": "conceptual relationship R4 (conceptual_design.md §4, §12.3)",
+    "is a kind of / is specialised as": "conceptual relationship R5, R6 (conceptual_design.md §4, §12.3)",
+    "is paid on / receives": "conceptual relationship R7 (conceptual_design.md §4, §12.3)",
+    "records change of / is recorded by": "conceptual relationship R8 (conceptual_design.md §4, §12.3)",
+    "warns about / is warned by": "conceptual relationship R9 (conceptual_design.md §4, §12.3)",
+    "reminds about / triggers": "conceptual relationship R10 (conceptual_design.md §4, §12.3)",
+    "is issued by / issues": "conceptual relationship R11 (conceptual_design.md §4, §12.3)",
+    "is supplied by / supplies": "conceptual relationship M:N (conceptual_design.md §4, §12.3)"
   }
 }
