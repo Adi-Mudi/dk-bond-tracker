@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · physical · v0.2.0 · 2026-12-10",
-  "version": "0.2.0",
+  "title": "DK Bond Tracker · physical · v0.3.0 · 2026-12-10",
+  "version": "0.3.0",
   "date": "2026-12-10",
   "database": "sqlite",
   "tables": [
@@ -9,7 +9,16 @@
       "name": "issuer_company",
       "comment": "entity: Issuer Company",
       "color": "#175e7a",
-      "indices": [],
+      "indices": [
+        {
+          "id": 0,
+          "name": "ix_issuer_company_normalised_name",
+          "unique": false,
+          "fields": [
+            "normalised_name"
+          ]
+        }
+      ],
       "x": 40,
       "y": 1580,
       "fields": [
@@ -1100,6 +1109,15 @@
             "holding_id",
             "payout_month"
           ]
+        },
+        {
+          "id": 1,
+          "name": "ix_monthly_payment_open",
+          "unique": false,
+          "fields": [
+            "payout_month"
+          ],
+          "where": "recorded_at IS NULL"
         }
       ],
       "x": 800,
@@ -1472,6 +1490,14 @@
           "unique": false,
           "fields": [
             "holding_id"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "ix_alert_raised_at",
+          "unique": false,
+          "fields": [
+            "raised_at"
           ]
         }
       ],
@@ -3075,8 +3101,8 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Physical ERD v0.2.0 (P2 constraints, SQLite)",
-      "content": "Physical model for SQLite >= 3.37, every table STRICT (P0). Built from logical v0.5.0 (tag v0.5.0-db-claude-logical); same tables, columns, keys and links. Types: identifier/code/text/date/document = TEXT; amount (paise), decimal (percent x 10,000), count, instant (epoch ms UTC), boolean (0/1) = INTEGER; REAL never. Technical columns created_at / updated_at (INTEGER epoch ms, default now) on the 14 changeable tables; append-only history tables keep their own timestamp. Defaults from the contract and ST-X4/ST-P3/ST-N1-N2. Unique business keys = unique indexes uq_*; every foreign key has an index ix_* (or leads the primary key). P2: every column carries its CHECK (domain, enum, range, length; NULL-safe). Multi-column table rules sit on an anchor column: monthly_payment.recorded_at = B8, bond_position.limit_override_acknowledged_at = B13, alert.holding_id + direction = B14, plus date-order rules. issuer_company.normalised_name is a STORED generated column. Triggers (B1, B2, B4-B7, B11, B12, B15, B16, never-delete guards, single-row, updated_at) live in design/db/physical/P2_triggers.sql. Records: P1_base_tables.md, P2_constraints_triggers.md. Screen indexes in P3."
+      "title": "Legend · Physical ERD v0.3.0 (P3 indexes, SQLite)",
+      "content": "Physical model for SQLite >= 3.37, every table STRICT (P0). Built from logical v0.5.0 (tag v0.5.0-db-claude-logical); same tables, columns, keys and links. Types: identifier/code/text/date/document = TEXT; amount (paise), decimal (percent x 10,000), count, instant (epoch ms UTC), boolean (0/1) = INTEGER; REAL never. Technical columns created_at / updated_at (INTEGER epoch ms, default now) on the 14 changeable tables; append-only history tables keep their own timestamp. Defaults from the contract and ST-X4/ST-P3/ST-N1-N2. Unique business keys = unique indexes uq_*; every foreign key has an index ix_* (or leads the primary key). P2: every column carries its CHECK (domain, enum, range, length; NULL-safe). Multi-column table rules sit on an anchor column: monthly_payment.recorded_at = B8, bond_position.limit_override_acknowledged_at = B13, alert.holding_id + direction = B14, plus date-order rules. issuer_company.normalised_name is a STORED generated column. Triggers (B1, B2, B4-B7, B11, B12, B15, B16, never-delete guards, single-row, updated_at) live in design/db/physical/P2_triggers.sql. Records: P1_base_tables.md, P2_constraints_triggers.md. P3 (measured on 30,000 payments / 5,400 alerts / 20,000 log rows): ix_issuer_company_normalised_name (B1 name match), ix_monthly_payment_open = payout_month WHERE recorded_at IS NULL (partial: unpaid months), ix_alert_raised_at (feed + purge). Record: P3_indexes.md."
     },
     {
       "id": 1,

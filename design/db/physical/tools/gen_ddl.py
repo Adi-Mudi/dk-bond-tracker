@@ -33,6 +33,6 @@ for n in order:
     for f in t['fields']:
         if f['unique'] and not f['primary']: out.append(f"CREATE UNIQUE INDEX uq_{n}_{f['name']} ON {n} ({f['name']});")
     for i in t['indices']:
-        out.append(f"CREATE {'UNIQUE ' if i['unique'] else ''}INDEX {i['name']} ON {n} ({', '.join(i['fields'])});")
+        out.append(f"CREATE {'UNIQUE ' if i['unique'] else ''}INDEX {i['name']} ON {n} ({', '.join(i['fields'])})" + (f" WHERE {i['where']}" if i.get('where') else "") + ";")
 open(sys.argv[2],'w').write("\n".join(out)+"\n")
 print('tables',len(order),'statements',len(out))
