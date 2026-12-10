@@ -40,8 +40,8 @@ STRICT tables allow only INTEGER, REAL, TEXT, BLOB and ANY. The project checker'
 | amount (`_minor`) | INTEGER | whole paise (₹100.09 = 10009) | `x >= 0` |
 | decimal (`_percent`) | INTEGER | percent × 10,000 (9.1250% = 91250) | `x BETWEEN 0 AND 1000000` |
 | count | INTEGER | whole number | ranges from L4 §2 |
-| date (`_on`) | TEXT | `YYYY-MM-DD` | `x = date(x)` |
-| month (`payout_month`) | TEXT | `YYYY-MM` | pattern check |
+| date (`_on`) | TEXT | `YYYY-MM-DD` | `x IS date(x)` (NULL-safe; refuses 2026-13-40, 2026-02-30, 10-12-2026) |
+| month (`payout_month`) | TEXT | `YYYY-MM` | `x IS strftime('%Y-%m', x \|\| '-01')` |
 | instant (`_at`) | INTEGER | Unix epoch **milliseconds, UTC** | `x > 0` |
 | boolean (`is_`/`has_`) | INTEGER | 0 / 1 | `x IN (0,1)` |
 | document (`field_sources`) | TEXT | JSON | `json_valid(x)` |
@@ -50,6 +50,14 @@ Notes:
 - **REAL is never used**, so money and percents are exact (C1 ruling).
 - **Instants as INTEGER epoch ms.** The checker does not allow TEXT for instants, and integers sort and compare exactly (midnight clear, retention, cooldown). The engine converts to and from the contract's RFC 3339 `DateTimeUtc` strings, so the API does not change.
 - Dates stay TEXT `YYYY-MM-DD`, which is ISO 8601 and sorts correctly. The front end displays DD-MM-YYYY.
+
+**Tested on SQLite 3.46.1 (2026-12-10):**
+- STRICT refused text in an INTEGER column.
+- The generated normalised name produced `TATACAPITAL`.
+- `RETURNING` works.
+- The first date guard `x = date(x)` wrongly **accepted** `2026-13-40`, because an invalid date gives NULL and a NULL CHECK passes. The NULL-safe `IS` form refused every bad date and month.
+
+**Rule for all CHECKs:** use NULL-safe comparisons (`IS`, or `x IS NULL OR …`) so an invalid value can never slip through as NULL.
 
 ## 4. Naming (physical)
 
