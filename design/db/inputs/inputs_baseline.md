@@ -45,7 +45,7 @@
 | IN-07 | Non-functional requirements (NFR) | v1.0.6 · signed pack NFR-P4 2026-12-05 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json` (reference only) |
 | IN-08 | Security Plan | v1.1.0 · 2026-12-06 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json` (reference only) |
 | IN-09 | Domain Model | v1.1.0 · approved for DB input 2026-12-06 | approved for this use | `design/architecture/dk_bond_tracker_domain_model_v1.json` |
-| IN-10 | Glossary (requirements) / business glossary (DB) | `docs/planning/glossary.csv` @ commit `c7b86e2d` 2026-12-10 · `glossary.json` v0.2.2 2026-12-09 | DB glossary approved with conceptual freeze `v0.2.3-db-claude-conceptual` | `docs/planning/glossary.csv`, `design/db/conceptual/glossary.json` |
+| IN-10 | Glossary (requirements) / business glossary (DB) | `docs/planning/glossary.csv` @ commit `c7b86e2d` 2026-12-10 · `glossary.json` v0.2.7 2026-12-10 (commit `32deef60`) | DB glossary approved with conceptual freeze `v0.2.3-db-claude-conceptual` | `docs/planning/glossary.csv`, `design/db/conceptual/glossary.json` |
 | IN-11 | Locked front end (18 locked screens, Nordic Mist) | registry as of 2026-12-10 | locked | `frontend/confirmed/`, `frontend/confirmed/STITCH_LOCK_REGISTRY.json` |
 | IN-12 | Developer rulings (session 2026-12-09/10) | recorded in IN-01 and L0 (`L0_entry_gate.md` @ commit `8810845d` 2026-12-10) | approved | `design/db/logical/L0_entry_gate.md`, IN-01 changelog |
 | IN-CON-* | One input per contract schema (14) | as IN-05 | | `design/db/coverage/coverage_tracker.csv` |

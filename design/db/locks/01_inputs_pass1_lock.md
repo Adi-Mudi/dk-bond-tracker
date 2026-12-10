@@ -9,7 +9,7 @@
 
 | File | SHA-256 |
 |---|---|
-| `design/db/inputs/inputs_baseline.md` | `9345f906ba4a0b17a33a44d056426acc3a6aa2e0a2d8119603c3f8d094069a22` |
+| `design/db/inputs/inputs_baseline.md` | `b84d8e99a57fca499b84a7adf8cda2f83547051648160501898138dac9fe9422` |
 
 ## Approver (filled in by the developer only)
 
