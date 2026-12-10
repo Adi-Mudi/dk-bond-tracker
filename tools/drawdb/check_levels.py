@@ -130,7 +130,7 @@ def deep_checks(level, doc, against=None, glossary=None, technical=(), pass_="fu
             for t in tables:
                 kind, _, rest = t.get("comment", "").partition(":")
                 rest = rest.strip()
-                if kind in ("entity", "subtype", "history", "reference", "singleton"):
+                if kind in ("entity", "subtype", "history", "reference", "singleton") and "(system)" not in rest:   # System-area tables (Logical 2.16) have no Conceptual box (Conceptual 11.3)
                     if rest not in boxes: out.append(("B15", t["name"], f"{kind}: {rest} is not a Conceptual box (Logical 13.15)"))
                     used.add(rest)
             for b in sorted(boxes - used): out.append(("COVER", b, "Conceptual box with no Logical table (Logical 12.2)"))

@@ -5,9 +5,9 @@ Rounds: L6 dual audit (AGY 15 + OpenCode 24 findings, `design/db/logical/L6_audi
 | # | id | finding (short) | disposition | where |
 |---|---|---|---|---|
 | 1–4 | S7-12.12, 6.19, 6.17, 13.13 | checker: 168 B13 (words outside the glossary) | **fixed**: glossary v0.2.8 — property terms (ISO/IEC 11179-5) + representation terms and approved abbreviations; B13 = 0 | conceptual/glossary.json |
-| 1, 2, 5, 24 | S7-12.12, 6.19, 13.15, 12.2 | checker: 5 B15 — System-area tables are not Conceptual boxes | **waiting for the developer**: Logical 2.16 puts app-owned tables in a System area and Conceptual 11.3 forbids them as boxes, but checker B15 accepts only Conceptual boxes or junctions; the checker (developer's tool) needs a `system:` kind or a System-area exemption | tools/drawdb/check_levels.py (main worktree) |
-| 2 | S7-6.19 | CI skips the checker when it is not in the branch | **waiting for the developer**: `tools/drawdb/` is the developer's tool; vendoring it into db-claude needs permission | .github/workflows/db-migrate.yml |
-| 8 | S7-5.2 | singleton tags + PK check on app_settings / update_check | **waiting for the developer** (same B15 ruling: `singleton:` requires a Conceptual box) | logical_erd.json |
+| 1, 2, 5, 24 | S7-12.12, 6.19, 13.15, 12.2 | checker: 5 B15 — System-area tables are not Conceptual boxes | **fixed** (developer approved 2026-12-10): checker accepts the `system` kind and skips B15 for `(system)` tables (self-test 26 / 0 failures); the 5 tables retagged in Logical v0.6.1; logical errors 0 | tools/drawdb/, erd/logical_erd.json |
+| 2 | S7-6.19 | CI skips the checker when it is not in the branch | **fixed** (developer approved): `tools/` committed to db-claude; the checker is a required CI step | tools/, .github/workflows/db-migrate.yml |
+| 8 | S7-5.2 | singleton tags + PK check on app_settings / update_check | **fixed**: `singleton:` tags + one-row rule on the key of app_settings and update_check (Logical v0.6.1) | erd/logical_erd.json |
 | 6, 7, 14, 15 | S7-6.9, 11.19, 6.1, 11.17 | no created_at / updated_at at Logical | **fixed**: Logical v0.6.0 via DrawDB MCP — 28 audit columns; 205 columns at both levels | erd/logical_erd.json |
 | 9, 30, 31 | S7-12.9, 6.20, 11.18 | no check rules in the logical file | **fixed**: 70 check rules on code, count, amount, decimal and date-range fields | erd/logical_erd.json |
 | 27 | S7-6.3 | defaults | **fixed**: 23 business defaults | erd/logical_erd.json |

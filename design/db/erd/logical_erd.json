@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · logical · v0.6.0 · 2026-12-10",
-  "version": "0.6.0",
+  "title": "DK Bond Tracker · logical · v0.6.1 · 2026-12-10",
+  "version": "0.6.1",
   "date": "2026-12-10",
   "database": "generic",
   "tables": [
@@ -1986,7 +1986,7 @@
     {
       "id": "T0137ldm",
       "name": "fetch_run",
-      "comment": "reference: Fetch Run — one manual fetch attempt (system)",
+      "comment": "system: Fetch Run — one manual fetch attempt (system); writer: fetch",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
@@ -2108,7 +2108,7 @@
     {
       "id": "T0145ldm",
       "name": "job_run",
-      "comment": "reference: Job Run — one midnight job per type per date (system)",
+      "comment": "system: Job Run — one midnight job per type per date (system); writer: midnight job",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
@@ -2239,7 +2239,7 @@
     {
       "id": "T0153ldm",
       "name": "app_settings",
-      "comment": "reference: App Settings — single row per install (system)",
+      "comment": "singleton: App Settings — single row per install (system); writer: install, updatePrefs",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1960,
@@ -2250,7 +2250,7 @@
           "name": "id",
           "type": "CHAR",
           "default": "",
-          "check": "",
+          "check": "length(id) = 26 — exactly one row, so one key value: a second row is refused (trigger tr_app_settings_bi_single_row) and the row is never deleted",
           "primary": true,
           "unique": false,
           "notNull": true,
@@ -2519,7 +2519,7 @@
     {
       "id": "T0173ldm",
       "name": "feedback_outbox",
-      "comment": "reference: Feedback Outbox — messages waiting to send (system)",
+      "comment": "system: Feedback Outbox — messages waiting to send (system); writer: sendFeedback",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
@@ -2656,7 +2656,7 @@
     {
       "id": "T0182ldm",
       "name": "update_check",
-      "comment": "reference: Update Check — single row per install (system)",
+      "comment": "singleton: Update Check — single row per install (system); writer: install, checkUpdates",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1960,
@@ -2667,7 +2667,7 @@
           "name": "id",
           "type": "CHAR",
           "default": "",
-          "check": "",
+          "check": "length(id) = 26 — exactly one row, so one key value: a second row is refused (trigger tr_update_check_bi_single_row) and the row is never deleted",
           "primary": true,
           "unique": false,
           "notNull": true,
@@ -3116,7 +3116,7 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Logical ERD v0.6.0 (checklist batch 5: audit columns, check rules, defaults)",
+      "title": "Legend · Logical ERD v0.6.1 (checklist batch 5: audit columns, check rules, defaults; System-area tags)",
       "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.md). L6: dual-audit fixes (design/db/logical/L6_audit/). Technical columns created_at / updated_at (contract updatedAt) are added to every mutable table in Physical. Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys.\n\nKey (checklist S5-6.5): area colours A Bond reference #175e7a (teal) · B Investor positions #2f7d4f (green) · C Notifications #7a5a17 (amber) · D System #5b5b7a (slate). Lines: crow's foot = many, bar = one, circle = optional; delete rule on every link (Restrict, except source_snapshot → fetch_run Cascade). Colour is never the only cue: every area is also named."
     },
     {
