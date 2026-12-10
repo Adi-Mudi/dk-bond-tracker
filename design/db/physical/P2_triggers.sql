@@ -1,0 +1,364 @@
+-- P2 triggers — DK Bond Tracker physical v0.2.0 (db-claude lane). Design source; moves into the Liquibase changelog at P6.
+-- Every RAISE message starts with the rule id (L4 B-number / DBC) so the engine can map it to the friendly error.
+
+-- 1. Technical columns: created_at never changes; updated_at refreshed on every change
+CREATE TRIGGER tr_issuer_company_bu_created_at
+BEFORE UPDATE OF created_at ON issuer_company FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_issuer_company_au_updated_at
+AFTER UPDATE ON issuer_company FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE issuer_company SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_data_source_bu_created_at
+BEFORE UPDATE OF created_at ON data_source FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_data_source_au_updated_at
+AFTER UPDATE ON data_source FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE data_source SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_bond_instrument_bu_created_at
+BEFORE UPDATE OF created_at ON bond_instrument FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_bond_instrument_au_updated_at
+AFTER UPDATE ON bond_instrument FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE bond_instrument SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_goal_bu_created_at
+BEFORE UPDATE OF created_at ON goal FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_goal_au_updated_at
+AFTER UPDATE ON goal FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE goal SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_bond_position_bu_created_at
+BEFORE UPDATE OF created_at ON bond_position FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_bond_position_au_updated_at
+AFTER UPDATE ON bond_position FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE bond_position SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_watchlist_entry_bu_created_at
+BEFORE UPDATE OF created_at ON watchlist_entry FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_watchlist_entry_au_updated_at
+AFTER UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE watchlist_entry SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_holding_bu_created_at
+BEFORE UPDATE OF created_at ON holding FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_holding_au_updated_at
+AFTER UPDATE ON holding FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE holding SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_monthly_payment_bu_created_at
+BEFORE UPDATE OF created_at ON monthly_payment FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_monthly_payment_au_updated_at
+AFTER UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE monthly_payment SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_alert_bu_created_at
+BEFORE UPDATE OF created_at ON alert FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_alert_au_updated_at
+AFTER UPDATE ON alert FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE alert SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_fetch_run_bu_created_at
+BEFORE UPDATE OF created_at ON fetch_run FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_fetch_run_au_updated_at
+AFTER UPDATE ON fetch_run FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE fetch_run SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_job_run_bu_created_at
+BEFORE UPDATE OF created_at ON job_run FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_job_run_au_updated_at
+AFTER UPDATE ON job_run FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE job_run SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_app_settings_bu_created_at
+BEFORE UPDATE OF created_at ON app_settings FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_app_settings_au_updated_at
+AFTER UPDATE ON app_settings FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE app_settings SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_feedback_outbox_bu_created_at
+BEFORE UPDATE OF created_at ON feedback_outbox FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_feedback_outbox_au_updated_at
+AFTER UPDATE ON feedback_outbox FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE feedback_outbox SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+CREATE TRIGGER tr_update_check_bu_created_at
+BEFORE UPDATE OF created_at ON update_check FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'TECH: created_at cannot change');
+END;
+
+CREATE TRIGGER tr_update_check_au_updated_at
+AFTER UPDATE ON update_check FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+BEGIN
+  UPDATE update_check SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+END;
+
+-- 2. Reference data: ISIN / issuer code fixed; ISIN chars 4-7 = issuer code (L4 §4); security master never deleted
+CREATE TRIGGER tr_bond_instrument_bi_issuer_code
+BEFORE INSERT ON bond_instrument FOR EACH ROW WHEN (SELECT issuer_code FROM issuer_company WHERE id = NEW.issuer_company_id) IS NOT substr(NEW.isin, 4, 4)
+BEGIN
+  SELECT RAISE(ABORT, 'L4-4: ISIN characters 4-7 must equal the issuer code of its company');
+END;
+
+CREATE TRIGGER tr_bond_instrument_bu_identity
+BEFORE UPDATE OF isin, issuer_company_id ON bond_instrument FOR EACH ROW WHEN NEW.isin IS NOT OLD.isin OR NEW.issuer_company_id IS NOT OLD.issuer_company_id
+BEGIN
+  SELECT RAISE(ABORT, 'B10: ISIN and issuer link never change');
+END;
+
+CREATE TRIGGER tr_issuer_company_bu_code
+BEFORE UPDATE OF issuer_code ON issuer_company FOR EACH ROW WHEN NEW.issuer_code IS NOT OLD.issuer_code
+BEGIN
+  SELECT RAISE(ABORT, 'B10: issuer code never changes');
+END;
+
+CREATE TRIGGER tr_issuer_company_bd_never
+BEFORE DELETE ON issuer_company FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'CRUD: issuer_company rows are never deleted');
+END;
+
+CREATE TRIGGER tr_bond_instrument_bd_never
+BEFORE DELETE ON bond_instrument FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'CRUD: bond_instrument rows are never deleted');
+END;
+
+CREATE TRIGGER tr_goal_bd_never
+BEFORE DELETE ON goal FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'CRUD: goal rows are never deleted');
+END;
+
+CREATE TRIGGER tr_data_source_bd_never
+BEFORE DELETE ON data_source FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'CRUD: data_source rows are never deleted');
+END;
+
+-- 3. B1 + B15: one active ISIN per company (issuer code OR normalised name); a holding stays active until a RECORDED final exit
+CREATE TRIGGER tr_bond_position_bi_b1_one_active
+BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
+  SELECT 1
+  FROM bond_instrument nb JOIN issuer_company nc ON nc.id = nb.issuer_company_id,
+       bond_position p JOIN bond_instrument b ON b.id = p.bond_instrument_id JOIN issuer_company c ON c.id = b.issuer_company_id
+  WHERE nb.id = NEW.bond_instrument_id
+    AND (c.id = nc.id OR (c.normalised_name <> '' AND c.normalised_name = nc.normalised_name))
+    AND (EXISTS (SELECT 1 FROM watchlist_entry w WHERE w.bond_position_id = p.id AND w.moved_at IS NULL)
+         OR (EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = p.id)
+             AND NOT EXISTS (SELECT 1 FROM monthly_payment m WHERE m.holding_id = p.id
+                             AND m.payment_type IN ('maturityRedemption', 'earlyExit') AND m.recorded_at IS NOT NULL))))
+BEGIN
+  SELECT RAISE(ABORT, 'B1: DBC-01 this company already has an active ISIN');
+END;
+
+-- 4. B7 fill-once on bond_position (identity never changes; empty fields may be filled once)
+CREATE TRIGGER tr_bond_position_bu_b7_fill_once
+BEFORE UPDATE ON bond_position FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.bond_instrument_id IS NOT OLD.bond_instrument_id OR NEW.saved_at IS NOT OLD.saved_at OR (OLD.goal_id IS NOT NULL AND NEW.goal_id IS NOT OLD.goal_id) OR (OLD.planned_amount_minor IS NOT NULL AND NEW.planned_amount_minor IS NOT OLD.planned_amount_minor) OR (OLD.planned_quantity IS NOT NULL AND NEW.planned_quantity IS NOT OLD.planned_quantity) OR (OLD.broker_name IS NOT NULL AND NEW.broker_name IS NOT OLD.broker_name) OR (OLD.offered_yield_percent IS NOT NULL AND NEW.offered_yield_percent IS NOT OLD.offered_yield_percent) OR (OLD.source_note IS NOT NULL AND NEW.source_note IS NOT OLD.source_note) OR (OLD.limit_override_minor IS NOT NULL AND NEW.limit_override_minor IS NOT OLD.limit_override_minor) OR (OLD.limit_override_acknowledged_at IS NOT NULL AND NEW.limit_override_acknowledged_at IS NOT OLD.limit_override_acknowledged_at)
+BEGIN
+  SELECT RAISE(ABORT, 'B7: DBC-24 entered values never change; empty fields may be filled once');
+END;
+
+-- 5. B4: Move is one-way — holding only from an unmoved watchlist entry; moved_at set automatically, write-once
+CREATE TRIGGER tr_watchlist_entry_bi_b4_unmoved
+BEFORE INSERT ON watchlist_entry FOR EACH ROW WHEN NEW.moved_at IS NOT NULL
+BEGIN
+  SELECT RAISE(ABORT, 'B4: a new watchlist entry cannot start as moved');
+END;
+
+CREATE TRIGGER tr_watchlist_entry_bu_b4_moved_once
+BEFORE UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.bond_position_id IS NOT OLD.bond_position_id OR (OLD.moved_at IS NOT NULL AND NEW.moved_at IS NOT OLD.moved_at) OR (NEW.moved_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = NEW.bond_position_id))
+BEGIN
+  SELECT RAISE(ABORT, 'B4: moved_at is set once, only by a Move');
+END;
+
+CREATE TRIGGER tr_holding_bi_b4_from_watchlist
+BEFORE INSERT ON holding FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM watchlist_entry w WHERE w.bond_position_id = NEW.bond_position_id AND w.moved_at IS NULL)
+BEGIN
+  SELECT RAISE(ABORT, 'B4: only an unmoved watchlist entry can be moved to the portfolio');
+END;
+
+CREATE TRIGGER tr_holding_ai_b4_set_moved
+AFTER INSERT ON holding FOR EACH ROW
+BEGIN
+  UPDATE watchlist_entry SET moved_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE bond_position_id = NEW.bond_position_id;
+END;
+
+-- 6. B2: company limit at Move (override for this position only, else default) + fixed buffer
+CREATE TRIGGER tr_holding_bi_b2_company_limit
+BEFORE INSERT ON holding FOR EACH ROW WHEN
+  (SELECT count(*) FROM app_settings) = 0
+  OR NEW.invested_minor > (SELECT COALESCE(p.limit_override_minor, s.company_limit_minor) + s.company_limit_buffer_minor
+                           FROM bond_position p, app_settings s WHERE p.id = NEW.bond_position_id)
+BEGIN
+  SELECT RAISE(ABORT, 'B2: DBC-06 invested amount is above the company limit; acknowledge an override for this company first');
+END;
+
+-- 7. B5 holding permanent; B7 holding fill-once
+CREATE TRIGGER tr_holding_bd_b5_permanent
+BEFORE DELETE ON holding FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'B5: DBC-23 a holding can never be deleted');
+END;
+
+CREATE TRIGGER tr_holding_bu_b7_fill_once
+BEFORE UPDATE ON holding FOR EACH ROW WHEN NEW.bond_position_id IS NOT OLD.bond_position_id OR NEW.purchase_on IS NOT OLD.purchase_on OR NEW.quantity IS NOT OLD.quantity OR NEW.invested_minor IS NOT OLD.invested_minor OR (OLD.broker_ref IS NOT NULL AND NEW.broker_ref IS NOT OLD.broker_ref) OR (OLD.credit_day IS NOT NULL AND NEW.credit_day IS NOT OLD.credit_day)
+BEGIN
+  SELECT RAISE(ABORT, 'B7: DBC-24 purchase details never change');
+END;
+
+-- 8. B6: Remove — a moved watchlist entry (and the log of a held position) can never be deleted
+CREATE TRIGGER tr_watchlist_entry_bd_b6
+BEFORE DELETE ON watchlist_entry FOR EACH ROW WHEN OLD.moved_at IS NOT NULL
+BEGIN
+  SELECT RAISE(ABORT, 'B6: a moved entry belongs to a holding and cannot be removed');
+END;
+
+-- 9. B11 history append-only; B12 raw snapshots never edited
+CREATE TRIGGER tr_instrument_change_bu_b11
+BEFORE UPDATE ON instrument_change FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'B11: history is append-only');
+END;
+
+CREATE TRIGGER tr_instrument_change_bd_b11
+BEFORE DELETE ON instrument_change FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'B11: history is append-only');
+END;
+
+CREATE TRIGGER tr_change_log_bu_b11
+BEFORE UPDATE ON change_log FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'B11: history is append-only');
+END;
+
+CREATE TRIGGER tr_change_log_bd_b11
+BEFORE DELETE ON change_log FOR EACH ROW WHEN EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = OLD.bond_position_id)
+BEGIN
+  SELECT RAISE(ABORT, 'B11: the log of a held position is never deleted (only Remove of a watching entry, B6)');
+END;
+
+CREATE TRIGGER tr_source_snapshot_bu_b12
+BEFORE UPDATE ON source_snapshot FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'B12: raw scraped data is never edited');
+END;
+
+-- 10. B7/B8 payments: identity fixed; type changes only until recorded; recorded fields fill-once
+CREATE TRIGGER tr_monthly_payment_bu_b7_fill_once
+BEFORE UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.id IS NOT OLD.id OR NEW.holding_id IS NOT OLD.holding_id OR NEW.payout_month IS NOT OLD.payout_month OR NEW.cycle_number IS NOT OLD.cycle_number OR (OLD.recorded_at IS NOT NULL AND NEW.payment_type IS NOT OLD.payment_type) OR (OLD.received_minor IS NOT NULL AND NEW.received_minor IS NOT OLD.received_minor) OR (OLD.tds_minor IS NOT NULL AND NEW.tds_minor IS NOT OLD.tds_minor) OR (OLD.principal_minor IS NOT NULL AND NEW.principal_minor IS NOT OLD.principal_minor) OR (OLD.credit_on IS NOT NULL AND NEW.credit_on IS NOT OLD.credit_on) OR (OLD.remarks_chip IS NOT NULL AND NEW.remarks_chip IS NOT OLD.remarks_chip) OR (OLD.note IS NOT NULL AND NEW.note IS NOT OLD.note) OR (OLD.exit_on IS NOT NULL AND NEW.exit_on IS NOT OLD.exit_on) OR (OLD.liquidation_proceeds_minor IS NOT NULL AND NEW.liquidation_proceeds_minor IS NOT OLD.liquidation_proceeds_minor) OR (OLD.exit_reason_chip IS NOT NULL AND NEW.exit_reason_chip IS NOT OLD.exit_reason_chip) OR (OLD.exit_remark IS NOT NULL AND NEW.exit_remark IS NOT OLD.exit_remark) OR (OLD.recorded_at IS NOT NULL AND NEW.recorded_at IS NOT OLD.recorded_at)
+BEGIN
+  SELECT RAISE(ABORT, 'B7: DBC-25 a recorded payment never changes');
+END;
+
+-- 11. B16: only unrecorded rows after a RECORDED early exit may be deleted
+CREATE TRIGGER tr_monthly_payment_bd_b16
+BEFORE DELETE ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NOT NULL
+  OR NOT EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = OLD.holding_id AND e.payment_type = 'earlyExit'
+                 AND e.recorded_at IS NOT NULL AND e.payout_month < OLD.payout_month)
+BEGIN
+  SELECT RAISE(ABORT, 'B16: DBC-38 only unpaid months after a recorded early exit can be removed');
+END;
+
+-- 12. Single-row tables
+CREATE TRIGGER tr_app_settings_bi_single_row
+BEFORE INSERT ON app_settings FOR EACH ROW WHEN (SELECT count(*) FROM app_settings) > 0
+BEGIN
+  SELECT RAISE(ABORT, 'ONE: app_settings holds exactly one row');
+END;
+
+CREATE TRIGGER tr_app_settings_bd_single_row
+BEFORE DELETE ON app_settings FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'ONE: app_settings row is never deleted');
+END;
+
+CREATE TRIGGER tr_update_check_bi_single_row
+BEFORE INSERT ON update_check FOR EACH ROW WHEN (SELECT count(*) FROM update_check) > 0
+BEGIN
+  SELECT RAISE(ABORT, 'ONE: update_check holds exactly one row');
+END;
+
+CREATE TRIGGER tr_update_check_bd_single_row
+BEFORE DELETE ON update_check FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'ONE: update_check row is never deleted');
+END;
