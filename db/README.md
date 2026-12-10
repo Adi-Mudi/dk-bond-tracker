@@ -1,0 +1,27 @@
+# db/ — DK Bond Tracker database (Liquibase changelog + phone migration runner)
+
+This folder **creates the real `bonds.db`**. Everything in `db/changelog/` is **generated** from the design in `design/db/` — never edit it by hand.
+
+| Path | What it is |
+|---|---|
+| `changelog/db.changelog-master.yaml` | Liquibase master changelog (includes each version's files in order) |
+| `changelog/v001/000_on_create_notx.sql` | create-time settings: `auto_vacuum`, `application_id` (outside a transaction) |
+| `changelog/v001/010_tables.sql` | 17 STRICT tables + 24 indexes (from `design/db/erd/physical_erd.json`) |
+| `changelog/v001/020_views.sql` | `v_bond_position`, `v_payment` (from `design/db/physical/P4_views.sql`) |
+| `changelog/v001/030_triggers.sql` | 56 rule triggers (from `design/db/physical/tools/gen_triggers.py`) |
+| `changelog/v001/040_seed_reference.sql` | the 11 data websites (reference rows) |
+| `changelog/v001/090_version.sql` | `PRAGMA user_version = 1` |
+| `changelog/connection_pragmas.sql` | settings the engine runs on **every** connection (from P5) |
+| `tools/build_changelog.py` | regenerates all of the above + `design/db/schema.sql`; `--check` fails on drift |
+| `tools/migrate.py` | **phone-side runner**: applies the same SQL by `PRAGMA user_version`, one transaction per version |
+
+## How a change is made
+1. Change the design (DrawDB MCP → `design/db/erd/physical_erd.json`, or the P2/P4/P5 sources).
+2. `python3 db/tools/build_changelog.py` (for a schema change after release, add a **new** `vNNN` folder; never edit a released version).
+3. Run the tests: `python3 -m unittest discover -s design/db/physical/tests -p "test_*.py"`.
+
+## Two ways the same SQL is applied
+- **Phone (Android):** `migrate.open_db(path)`. Liquibase is Java and does not run on Android.
+- **Dev / CI:** `liquibase update --changelog-file=db/changelog/db.changelog-master.yaml --url=jdbc:sqlite:<file>`. This needs the `sqlite-jdbc` driver jar.
+
+Not seeded on purpose: the `app_settings` and `update_check` rows. Their `install_key` must be a fresh ULID **per install**, so the engine creates them on first start, with the P1 defaults.

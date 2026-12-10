@@ -6,26 +6,25 @@ backup snapshot + SHA-256 + verified restore (the checks the engine must run, wr
 """
 import hashlib, os, shutil, sqlite3, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(__file__))
-from test_p2_rules import PHYS, TOOLS, TRIG, VIEWS
+from test_p2_rules import PHYS, TOOLS, TRIG, VIEWS, SRC  # also puts db/tools on sys.path
 
 PRAGMAS = os.path.join(os.path.dirname(__file__), "..", "P5_pragmas.sql")
 APP_ID = 1145848404          # 'DKBT'
 SCHEMA_VERSION = 1           # set by the P6 migration runner (PRAGMA user_version)
 
+def read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
 def block(name):
-    text = open(PRAGMAS).read()
+    with open(PRAGMAS) as f:
+        text = f.read()
     part = text.split(f"-- @block {name}")[1].split("-- @block")[0]
     return [l.split("--")[0].strip() for l in part.splitlines() if l.strip().startswith("PRAGMA")]
 
 def create(path):
-    out = os.path.join(os.path.dirname(path), "tables.sql")
-    subprocess.run([sys.executable, os.path.join(TOOLS, "gen_ddl.py"), PHYS, out], check=True, capture_output=True)
-    c = sqlite3.connect(path)
-    for p in block("ON-CREATE"): c.execute(p)
-    with open(out) as a, open(VIEWS) as v, open(TRIG) as t:
-        c.executescript(a.read() + v.read() + t.read())
-    c.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-    c.close()
+    import migrate                       # the real migration (db/tools/migrate.py), imported via test_p2_rules
+    c = sqlite3.connect(path); migrate.migrate(c); c.close()
 
 def connect(path):
     c = sqlite3.connect(path)
@@ -34,7 +33,7 @@ def connect(path):
 
 def verify_restore_candidate(path, app_schema_version=SCHEMA_VERSION, expected_sha=None):
     """Spec of the engine's restore check (DBC-44). Returns None if safe, else the reason."""
-    if expected_sha and hashlib.sha256(open(path, "rb").read()).hexdigest() != expected_sha:
+    if expected_sha and hashlib.sha256(read_bytes(path)).hexdigest() != expected_sha:
         return "hash mismatch"
     c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
@@ -77,14 +76,14 @@ class Storage(unittest.TestCase):
         self.c.execute("INSERT INTO watchlist_entry(bond_position_id) VALUES (?)", (U("P"),)); self.c.commit()
         self.c.execute("DELETE FROM watchlist_entry"); self.c.execute("DELETE FROM bond_position"); self.c.commit()
         self.c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        raw = open(self.path, "rb").read()
-        if os.path.exists(self.path + "-wal"): raw += open(self.path + "-wal", "rb").read()
+        raw = read_bytes(self.path)
+        if os.path.exists(self.path + "-wal"): raw += read_bytes(self.path + "-wal")
         self.assertNotIn(secret.encode(), raw)
 
     def test_backup_snapshot_and_verified_restore(self):   # DBC-44
         snap = os.path.join(self.dir, "snapshot.db")
         dst = sqlite3.connect(snap); self.c.backup(dst); dst.close()          # consistent copy even while in use (WAL)
-        sha = hashlib.sha256(open(snap, "rb").read()).hexdigest()
+        sha = hashlib.sha256(read_bytes(snap)).hexdigest()
         self.assertIsNone(verify_restore_candidate(snap, expected_sha=sha))
         with open(snap, "r+b") as f: f.seek(5000); f.write(b"\x00\xff")       # tampered / damaged in transit
         self.assertEqual(verify_restore_candidate(snap, expected_sha=sha), "hash mismatch")

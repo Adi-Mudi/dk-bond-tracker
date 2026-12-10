@@ -1,8 +1,8 @@
 """P2 rule tests — every L4 rule is tried with good data (must pass) and bad data (must be refused).
 
 Run:  python3 -m unittest design/db/physical/tests/test_p2_rules.py   (from the worktree root)
-Builds an in-memory SQLite database from design/db/erd/physical_erd.json (tools/gen_ddl.py)
-plus design/db/physical/P4_views.sql and P2_triggers.sql. Standard library only.
+Builds an in-memory SQLite database with the real migration (db/tools/migrate.py → db/changelog),
+which is generated from the design sources. Standard library only.
 """
 import os, sqlite3, subprocess, sys, tempfile, unittest
 
@@ -12,12 +12,15 @@ TOOLS = os.path.join(ROOT, "design", "db", "physical", "tools")
 TRIG = os.path.join(ROOT, "design", "db", "physical", "P2_triggers.sql")
 VIEWS = os.path.join(ROOT, "design", "db", "physical", "P4_views.sql")
 
+sys.path.insert(0, os.path.join(ROOT, "db", "tools"))
+import migrate  # noqa: E402  — the SAME migration the phone runs (db/changelog)
+SRC = "01JFDKBTSRC000000000000001"   # seeded reference row: NSDL (db/changelog v001 040_seed_reference.sql)
+
 def build():
-    out = os.path.join(tempfile.mkdtemp(), "tables.sql")
-    subprocess.run([sys.executable, os.path.join(TOOLS, "gen_ddl.py"), PHYS, out], check=True, capture_output=True)
+    """In-memory database built by the real migration: tables → views → triggers → seed (P6)."""
     c = sqlite3.connect(":memory:")
-    with open(out) as a, open(VIEWS) as v, open(TRIG) as b:
-        c.executescript(a.read() + v.read() + b.read())   # tables → views → triggers
+    migrate.migrate(c)
+    c.isolation_level = ""          # back to Python's default transaction handling for the tests
     c.execute("PRAGMA foreign_keys = ON")
     return c
 
@@ -30,7 +33,6 @@ class Base(unittest.TestCase):
         self.addCleanup(self.c.close)
         x = self.c.execute
         x("INSERT INTO app_settings(id, install_key) VALUES (?, ?)", (uid("SET"), uid("INST")))
-        x("INSERT INTO data_source(id, source_code, source_name, website_url, priority_rank) VALUES (?,?,?,?,?)", (uid("SRC"), "nsdl", "NSDL", "https://nsdl.example", 1))
         self.company("C1", "601U", "Tata Capital Ltd")
         self.bond("B1", "INE601U07238", "C1")
         self.bond("B2", "INE601U07246", "C1")
@@ -192,7 +194,7 @@ class B8_B9_B16_Payments(Base):
 
 class B11_B12_History(Base):
     def test_append_only(self):
-        self.c.execute("INSERT INTO instrument_change(id, bond_instrument_id, data_source_id, changed_field, changed_at) VALUES (?,?,?,?,?)", (uid("IC"), uid("B1"), uid("SRC"), "credit_rating", 1))
+        self.c.execute("INSERT INTO instrument_change(id, bond_instrument_id, data_source_id, changed_field, changed_at) VALUES (?,?,?,?,?)", (uid("IC"), uid("B1"), SRC, "credit_rating", 1))
         self.refused(self.c.execute, "UPDATE instrument_change SET new_value = 'AA'", code="B11")
         self.refused(self.c.execute, "DELETE FROM instrument_change", code="B11")
         self.watch("P1", "B1")
@@ -206,7 +208,7 @@ class B11_B12_History(Base):
             self.c.execute("INSERT INTO change_log(id, bond_position_id, action_code, changed_field, actor, logged_at) VALUES (?,?,?,?,?,?)", (uid("CL", i), uid("P1"), "fieldFilled", f, "user", 5))
     def test_snapshot_never_edited(self):
         self.c.execute("INSERT INTO fetch_run(id, started_at, trigger_code) VALUES (?,?,?)", (uid("F"), 1, "isinEntry"))
-        self.c.execute("INSERT INTO source_snapshot(fetch_run_id, bond_instrument_id, data_source_id, fetch_outcome, fetched_at) VALUES (?,?,?,?,?)", (uid("F"), uid("B1"), uid("SRC"), "ok", 1))
+        self.c.execute("INSERT INTO source_snapshot(fetch_run_id, bond_instrument_id, data_source_id, fetch_outcome, fetched_at) VALUES (?,?,?,?,?)", (uid("F"), uid("B1"), SRC, "ok", 1))
         self.refused(self.c.execute, "UPDATE source_snapshot SET credit_rating = 'AAA'", code="B12")
 
 class B14_Alerts(Base):
