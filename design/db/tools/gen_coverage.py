@@ -14,6 +14,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 P = lambda *a: os.path.join(ROOT, *a)
 sys.path.insert(0, P("design", "db", "coverage"))
 import requirement_map as RM  # noqa: E402
+import definitions as DEFS  # noqa: E402
 
 DATE = "2026-12-10"
 OWNER = "Developer (data owner)"
@@ -134,10 +135,20 @@ EXAMPLE = {"isin": "INE601U07238", "issuer_code": "601U", "company_name": "Tata 
            "release_notes_body": "Fixes the payout sheet.", "download_url": "https://github.com/dk-bond-tracker/releases/download/v1.0.5/app.apk",
            "install_key": "01JFDKBTINST00000000000001", "idempotency_key": "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b"}
 
-def comment_def(c):
-    c = c or ""
-    c = re.sub(r"^domain:\s*\w+\s*(—\s*)?", "", c)
-    return c.split(" · SQLite")[0].strip() or "see dictionary"
+def definition(table, col):
+    """One sentence: what the element IS (coverage/definitions.py; generic patterns for keys and timestamps)."""
+    if (table, col) in DEFS.D: return DEFS.D[(table, col)]
+    ent = table.replace("_", " ")
+    if col == "id": return f"The unique identifier of the {ent}."
+    if col == "created_at": return f"The instant the {ent} row was inserted."
+    if col == "updated_at": return f"The instant the {ent} row last changed."
+    if col == "bond_position_id" and table in ("watchlist_entry", "holding"): return f"The bond position this {ent} is (one-to-one subtype key)."
+    if col.endswith("_id"):
+        parent = {"holding_id": "holding"}.get(col, col[:-3]).replace("_", " ")
+        return f"The {parent} this {ent} belongs to."
+    if table == "source_snapshot" and ("bond_instrument", col) in DEFS.D:
+        return DEFS.D[("bond_instrument", col)].rstrip(".") + ", as reported by one website in one fetch."
+    raise SystemExit(f"no definition for {table}.{col} — add it to coverage/definitions.py")
 
 def allowed(check):
     m = re.search(r"IN \(([^)]*)\)", check or "")
@@ -181,7 +192,7 @@ def inventory():
             rows.append({
                 "element_id": f"E-{tname}.{f['name']}", "name": f["name"], "entity": tname, "category": CATEGORY[tname],
                 "source_requirement_ids": src, "technical_tag": ("key" if f["name"] == "id" or key in FKS else "audit") if tech else "",
-                "definition": comment_def(f.get("comment")), "type": f["type"],
+                "definition": definition(tname, f["name"]), "type": f["type"],
                 "size_format_unit": re.sub(r"\s+", " ", (f.get("check") or ""))[:160], "allowed_values": allowed(f.get("check")),
                 "required": "yes" if f.get("notNull") or f.get("primary") else "no", "default": f.get("default") or "",
                 "unique": uq, "owner": OWNER, "privacy": CLASS.get(key, CLASS.get((tname, "*"), "internal")),
@@ -341,6 +352,33 @@ def field_mapping():
                      "element_id": f"E-{col[0]}.{col[1]}" if col else f"D-{r['contract_field']}", "status": r["status"],
                      "types_sizes": type_note, "requiredness": req_note, "enumerations": enum_note})
     return rows
+
+PAGE_EXTRA = [  # (page, page field, kind, home, note)
+ ("Watchlist ledger", "status sort Danger > Maturing > On-going > Matured", "sort", "derived holding status (DBC-29)", "WL-H5"),
+ ("Watchlist ledger", "Load More (100 rows per page)", "paging", "bond_position ordered by saved_at", "WL-H4"),
+ ("Watchlist ledger", "ADD FORM / LEDGER live counts", "display", "count of bond_position + watchlist_entry", "WL-A2"),
+ ("Watchlist remove dialog", "typed full ISIN + 2 s hold", "input (guard)", "not stored — compared with bond_instrument.isin", "WL-F3"),
+ ("Portfolio holdings", "filter chips All / Active / Maturing / Redeemed", "filter", "derived holding status", "PF-H1"),
+ ("Portfolio matrix", "CY year selector", "filter", "monthly_payment.payout_month (year part)", "PF-P1"),
+ ("Portfolio matrix", "current-month-first column order", "sort", "monthly_payment.payout_month vs device date", "PF-P5"),
+ ("Dashboard", "status filter chips with counts", "filter", "derived holding status", "DB-O2"),
+ ("Dashboard returns", "FY ledger filter", "filter", "monthly_payment.payout_month (fiscal year)", "DB-R3"),
+ ("Dashboard returns", "newest month first", "sort", "monthly_payment.payout_month DESC", "DB-R6"),
+ ("Dashboard cashflow", "month chip selector", "filter", "monthly_payment.payout_month", "DB-C2"),
+ ("Alerts", "severity filter chips with counts", "filter", "alert.severity / alert.alert_type", "AL-F1"),
+ ("Alerts", "order Danger > Mismatch > reminders", "sort", "alert.severity, alert.raised_at", "AL-L2"),
+ ("Alerts", "Clear all", "input", "app_settings.alerts_cleared_at", "DBC-36"),
+ ("Search", "query text", "input", "not stored (searched live; no recent-search history)", "SE-F1, SE-E1"),
+ ("Search", "scope pills All / Portfolio / Watchlist / Goals", "filter", "entity type of bond_position / holding / goal", "SE-F2"),
+ ("Goals", "status sort", "sort", "goal.goal_status + derived health", "GL-34"),
+ ("Goals", "archived / completed shown last, dimmed", "sort", "goal.goal_status", "GL-36"),
+]
+def page_extra():
+    return [{"mapping_id": f"FM-page-{i:02d}", "page": pg, "page_field": fld, "contract_operations": "", "contract_field": f"(page {kind})",
+             "target_entity": home.split(".")[0] if "." in home and not home.startswith(("not", "derived", "count")) else "(computed / not stored)",
+             "table_column": home if re.fullmatch(r"[a-z_]+\.[a-z_]+", home) else "", "transformation": home, "element_id": "",
+             "status": "page", "types_sizes": "page limits = contract limits (locked screens state no separate limits)",
+             "requiredness": "", "enumerations": "", } | {"note": src} for i, (pg, fld, kind, home, src) in enumerate(PAGE_EXTRA, 1)]
 
 def backward(inv, fmap):
     traced = {m["element_id"] for m in fmap}
@@ -524,7 +562,7 @@ def outputs():
         C + "code-lists.csv": csv_text(["code_list", "value", "meaning"], code_lists()),
         C + "crud-matrix.csv": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
         C + "role-access.csv": csv_text(["role"] + ENTITY_ORDER, ROLE),
-        C + "field-mapping.csv": csv_text(list(fmap[0]), fmap),
+        C + "field-mapping.csv": csv_text(list(fmap[0]) + ["note"], fmap + page_extra()),
         C + "backward-trace.csv": csv_text(["column", "element_id", "traced_by"], back),
         C + "business-rules.csv": csv_text(list(rules[0]), rules),
         C + "gap-log.csv": csv_text(list(gaps[0]), gaps),

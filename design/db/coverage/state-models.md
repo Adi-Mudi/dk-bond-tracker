@@ -27,6 +27,8 @@ WATCHING --Remove (user, guarded)--> [deleted, no trace]
 - **Illegal:** achieved/archived → active, or any → deleted. Delete is refused by a trigger (database). Re-activation is refused by the **service**. Reason: there is no locked screen that offers it (GL-17/23), so no database trigger is needed yet. Recorded for the backend handover.
 
 ## 4. Alert (`alert.is_read`, `dismissed_at`, retention)
+Recorded deviation from "one status column" (S4-6.2): an alert's state is two independent facts, read (0/1) and dismissed (an instant). Both are CHECK-guarded. A single status column would lose the dismiss time the feed needs.
+
 `RAISED --open--> READ --dismiss--> DISMISSED --retention days pass (midnight job)--> deleted`. "Clear all" moves `app_settings.alerts_cleared_at`, so rows are hidden, not changed (DBC-36).
 - **Illegal:** changing type, severity or raised time (trigger DBC-30); a second reminder for the same holding, month and type (UNIQUE).
 

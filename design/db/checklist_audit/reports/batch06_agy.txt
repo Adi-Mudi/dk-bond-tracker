@@ -1,0 +1,126 @@
+  1. Audited commit: f98cc9a324ac52cd4cb8c2fa32ab502e072debec (branch db-claude, frozen design tag v0.5.1-db-claude-physical; read-only checks verified: check_levels.py physical
+  design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at → errors 0; python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py" →
+  73 tests OK; python3 -B db/tools/build_changelog.py --check → drift: none; python3 -B design/db/tools/gen_docs.py --check → stale: none; p3_workload.py → 30,000 payment rows, Q1–Q12 measured).
+  2. Verdict lines (111 / 111 checkpoints):
+  • PASS: S8-1.1, S8-1.2, S8-1.3, S8-1.4, S8-1.5, S8-1.6, S8-1.7, S8-1.8, S8-1.9, S8-1.10, S8-1.11, S8-1.12, S8-1.14, S8-1.16, S8-1.17, S8-1.18, S8-1.19, S8-2.1, S8-2.2, S8-2.3, S8-2.4, S8-2.5, S8-
+  2.6, S8-2.7, S8-2.10, S8-2.11, S8-2.14, S8-2.15, S8-3.1, S8-3.2, S8-3.3, S8-3.4, S8-3.5, S8-3.6, S8-3.8, S8-3.11, S8-3.12, S8-4.2, S8-4.3, S8-4.5, S8-4.6, S8-5.1, S8-5.3, S8-5.4, S8-5.5, S8-5.7,
+  S8-5.8, S8-5.12, S8-5.14, S8-5.16, S8-5.19, S8-5.20, S8-6.2, S8-6.3, S8-6.4, S8-6.5, S8-6.7, S8-6.10, S8-7.1, S8-7.2, S8-7.3, S8-7.4, S8-7.5, S8-7.6, S8-7.7, S8-7.8, S8-7.9, S8-7.10, S8-7.11, S8-
+  7.12, S8-7.13, S8-7.14, S8-7.15
+  • PARTIAL: S8-1.20, S8-1.21, S8-1.22, S8-2.8, S8-3.9, S8-4.1, S8-4.4, S8-4.7, S8-5.2, S8-5.6, S8-5.9, S8-5.11, S8-5.13, S8-5.17, S8-5.18, S8-5.22, S8-6.1, S8-6.6, S8-6.8
+  • FAIL: S8-5.15, S8-5.21, S8-6.9, S8-8.1
+  • N/A: S8-1.13 (max table at 10-year heavy use is 30,000 rows per design/db/inputs/inputs_baseline.md §8, far below 10M rows, and SQLite uses variable-length records rather than byte-alignment
+  padding), S8-1.15 (no files, images, or >1 MB blobs exist; max text CHECK is 2,000 chars and 10-year DB size is 12.2 MB per design/db/physical/P5_storage_security.md §5), S8-2.9 (hard delete
+  policy only, no deleted_at per design/db/adr/0003-delete-policy.md), S8-2.12 (no circular FKs or deferrable constraints; design/db/logical/L4_integrity_rules.md §6 orders statements safely), S8-
+  2.13 (no multi-tenancy; single-user private file per design/db/adr/0004-no-tenancy.md), S8-3.7 (no FTS/GIN special indexes; design/db/physical/P3_indexes.md §4 documents leaving free-text search
+  unindexed at ≤ 500 bonds), S8-3.10 (single-user local SQLite ≤ 30,000 rows, migrated offline at startup by migrate.py), S8-3.13 (no covering INCLUDE columns needed; all measured queries ≤ 7 ms in
+  design/db/physical/P3_indexes.md §3), S8-3.14 (single-user OLTP averaging a few writes/day per design/db/inputs/inputs_baseline.md §7, nowhere near 100 writes/sec; max indexes on any table is 5),
+  S8-3.15 (SQLite has no pg_stat_user_indexes runtime stats and local app has no telemetry; PRAGMA optimize runs on close/midnight per design/db/physical/P5_storage_security.md §3), S8-4.8 (SQLite
+  has no FILLFACTOR storage parameter), S8-4.9 (SQLite has no PostgreSQL per-table autovacuum settings; auto_vacuum = INCREMENTAL + PRAGMA incremental_vacuum/optimize run in midnight job per
+  design/db/physical/P5_storage_security.md §2–§3), S8-4.10 (no partitioned tables per design/db/inputs/inputs_baseline.md §16), S8-4.11 (Flutter has no separate Room/drift on-device store per
+  design/db/adr/0001-engine-sqlite.md and design/db/standards_register.md D13), S8-5.10 (SQLite has no GRANT/REVOKE/PUBLIC roles; single-process sandbox isolation per
+  design/db/governance/access-roles.md)
+  (Key PASS evidence: design/db/erd/physical_erd.json — database: "sqlite", 17 tables, 205 columns (INTEGER/TEXT only, 0 REAL, 0 CHAR(n)), 204 CHECKs, 14 FKs, 17 indices + 7 unique fields = 24
+  indexes; design/db/schema.sql — 17 PKs, 14 FKs, 204 CKs, 14 UQs, 10 IXs, 2 views, 58 triggers; design/db/physical/P0_entry_gate.md; design/db/physical/P1_base_tables.md;
+  design/db/physical/P2_constraints_triggers.md; design/db/physical/P3_indexes.md; design/db/physical/P4_derived_data_views.md; design/db/physical/P4_views.sql;
+  design/db/physical/P5_storage_security.md; design/db/physical/P7_review_freeze.md; tools/drawdb/engine-types.json.)
+  3. Findings table (4 FAIL + 19 PARTIAL = 23 rows, most important first):
+   #  │ id      │ PARTIAL/FAIL │ what is missing or wrong                                      │ evidence looked at                               │ suggested fix (which file)
+  ────┼─────────┼──────────────┼───────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────┼──────────────────────────────────────────────────
+   1  │ S8-8.1  │ FAIL         │ Physical gate has 3 FAILs (S8-5.15, S8-5.21, S8-6.9) and 19   │ design/db/physical/P7_review_freeze.md,          │ Close the open Physical findings below and
+      │         │              │ PARTIALs open across Groups 1–7 (P7_review_freeze.md froze    │ design/db/coverage/                              │ update the gate record
+      │         │              │ v0.5.1 before these checklist items were closed)              │                                                  │
+   2  │ S8-5.21 │ FAIL         │ design/db/coverage/data-requirements-inventory.csv does not   │ design/db/coverage/, design/db/dictionary.md     │ Create design/db/coverage/data-requirements-
+      │         │              │ exist, so each column's physical type, length, precision,     │                                                  │ inventory.csv and verify 0 mismatches against
+      │         │              │ nullability, and default cannot be verified against inventory │                                                  │ physical_erd.json
+      │         │              │ rows                                                          │                                                  │
+   3  │ S8-6.9  │ FAIL         │ Neither P3_indexes.md nor P1_base_tables.md contains a        │ design/db/physical/P3_indexes.md,                │ Add a complete 24-index table (17 indices + 7
+      │         │              │ consolidated index list table in the 6-column format name |   │ design/db/physical/P1_base_tables.md             │ single-column unique indexes) in that 6-column
+      │         │              │ table | columns | query it serves | unique | partial          │                                                  │ format to design/db/physical/P3_indexes.md
+      │         │              │ condition with zero empty cells                               │                                                  │
+   4  │ S8-5.15 │ FAIL         │ No record exists of re-importing the Liquibase-built DDL      │ design/db/physical/P6_migrations_tests.md,       │ Run and record a round-trip DrawDB re-import
+      │         │              │ (design/db/schema.sql) into a fresh DrawDB diagram and        │ design/db/physical/P7_review_freeze.md,          │ check of design/db/schema.sql in
+      │         │              │ checking tables, columns, FKs, enums, timestamps, and         │ design/db/verification/                          │ design/db/verification/ or P7_review_freeze.md
+      │         │              │ precision by hand                                             │                                                  │
+   5  │ S8-3.9  │ PARTIAL      │ P3_indexes.md §3 documents the 3 added query indexes and      │ design/db/physical/P3_indexes.md,                │ Consolidate all 24 indexes with their served
+      │         │              │ P1_base_tables.md §2 lists UQ/FK columns, but no single       │ design/db/physical/P1_base_tables.md §2          │ queries in design/db/physical/P3_indexes.md
+      │         │              │ complete list documents name | table | columns | query it     │                                                  │
+      │         │              │ serves for all 24 indexes                                     │                                                  │
+   6  │ S8-5.2  │ PARTIAL      │ Same as S8-3.9 / S8-6.9: P3_indexes.md §3 and                 │ design/db/physical/P3_indexes.md,                │ Consolidate the complete 24-index list in
+      │         │              │ P1_base_tables.md §2 split index information and lack a       │ design/db/physical/P1_base_tables.md §2          │ design/db/physical/P3_indexes.md
+      │         │              │ single 24-index list with unique/partial and query reason per │                                                  │
+      │         │              │ index                                                         │                                                  │
+   7  │ S8-6.6  │ PARTIAL      │ physical_erd.json defines 17 indices entries (plus 7 single-  │ design/db/erd/physical_erd.json,                 │ Add every index from physical_erd.json to the
+      │         │              │ col unique fields), while P3_indexes.md §3 lists only the 3   │ design/db/physical/P3_indexes.md                 │ consolidated index table in
+      │         │              │ added query indexes — 14 indices in physical_erd.json lack a  │                                                  │ design/db/physical/P3_indexes.md
+      │         │              │ row in P3_indexes.md                                          │                                                  │
+   8  │ S8-5.9  │ PARTIAL      │ P3_indexes.md §3 saves measured timings for Q1, Q2, Q3, Q4,   │ design/db/physical/P3_indexes.md §2–§3,          │ Save full p3_workload.py EXPLAIN QUERY PLAN +
+      │         │              │ Q6, Q7 and p3_workload.py + test_p3_indexes.py exist, but     │ design/db/physical/tools/p3_workload.py          │ timing output for all Q1–Q12 in
+      │         │              │ full EXPLAIN QUERY PLAN outputs and individual baseline       │                                                  │ design/db/physical/P3_indexes.md
+      │         │              │ timings for Q5, Q8–Q12 are not saved in design/db/physical/   │                                                  │
+   9  │ S8-5.13 │ PARTIAL      │ gen_ddl.py generates SQLite DDL from physical_erd.json        │ design/db/physical/tools/gen_ddl.py,             │ Test/record DrawDB's export_sql check (or
+      │         │              │ (database: sqlite) and executes cleanly on an empty database, │ design/db/physical/P1_base_tables.md §3          │ document why gen_ddl.py is the canonical
+      │         │              │ but DrawDB's native export_sql output was not separately      │                                                  │ generator) in
+      │         │              │ exported or tested                                            │                                                  │ design/db/physical/P1_base_tables.md
+   10 │ S8-5.11 │ PARTIAL      │ design/db/dictionary.md shows SQLite types, nullability,      │ design/db/dictionary.md,                         │ Update dictionary() in
+      │         │              │ PK/FK/single-UQ, defaults, and all 204 CHECK rules, but omits │ design/db/tools/gen_docs.py                      │ design/db/tools/gen_docs.py to annotate
+      │         │              │ composite uq_* and non-unique ix_* index annotations          │                                                  │ composite uq_* and ix_* indexes per table/column
+   11 │ S8-1.22 │ PARTIAL      │ check_levels.py physical ... --against logical_erd.json --    │ .github/workflows/, tools/drawdb/check_levels.py │ Add a check_levels.py physical step to
+      │         │              │ technical created_at,updated_at passes locally with 0 errors, │                                                  │ .github/workflows/db-migrate.yml
+      │         │              │ but no GitHub Actions workflow in .github/workflows/ runs it  │                                                  │
+      │         │              │ on PRs changing design/db/erd/                                │                                                  │
+   12 │ S8-1.20 │ PARTIAL      │ check_levels.py physical reconciles all 205 columns with 0    │ design/db/erd/README.md,                         │ Add the level map and --technical
+      │         │              │ errors and P0 §5/P1 §1/conventions.md §5 list                 │ design/db/physical/P0_entry_gate.md §5           │ created_at,updated_at rule to
+      │         │              │ created_at,updated_at, but design/db/erd/README.md omits the  │                                                  │ design/db/erd/README.md
+      │         │              │ level map listing technical columns                           │                                                  │
+   13 │ S8-6.8  │ PARTIAL      │ Same as S8-1.20: check_levels.py passes with --technical      │ design/db/erd/README.md,                         │ Record the entity/table level map and technical
+      │         │              │ created_at,updated_at, but design/db/erd/README.md omits the  │ design/db/physical/P1_base_tables.md §1          │ columns in design/db/erd/README.md
+      │         │              │ level map naming them                                         │                                                  │
+   14 │ S8-1.21 │ PARTIAL      │ Physical table/column names match Logical 1:1 and             │ design/db/conceptual/glossary.json,              │ Add approved abbreviations and domain words to
+      │         │              │ constraint/index names follow conventions.md §2, but          │ design/db/conventions.md §2                      │ design/db/conceptual/glossary.json and
+      │         │              │ conceptual/glossary.json lacks property words and an approved │                                                  │ conventions.md §2
+      │         │              │ abbreviations list for app, ref, ok, and                      │                                                  │
+      │         │              │ pk_/fk_/uq_/ck_/ix_/tr_                                       │                                                  │
+   15 │ S8-5.22 │ PARTIAL      │ instrument_change, change_log, B11 triggers,                  │ design/db/governance/retention-and-erasure.md,   │ Create design/db/coverage/history-and-audit.md
+      │         │              │ created_at/updated_at triggers, and midnight purge jobs are   │ design/db/coverage/                              │ covering all 17 entities
+      │         │              │ defined and tested in Physical (retention-and-erasure.md, P2, │                                                  │
+      │         │              │ P5), but design/db/coverage/history-and-audit defining every  │                                                  │
+      │         │              │ entity's required history level does not exist                │                                                  │
+   16 │ S8-5.6  │ PARTIAL      │ P1–P5 separate DDL/constraints/indexes/views/storage cleanly, │ design/db/physical/P6_migrations_tests.md,       │ Note the P6 cross-reference cleanly or separate
+      │         │              │ but P6_migrations_tests.md and test_p6_migrations.py          │ design/db/physical/tests/test_p6_migrations.py,  │ migration process docs under db/ /
+      │         │              │ (Liquibase changelog generation and migrate.py runner) live   │ db/                                              │ design/db/migration-plan.md
+      │         │              │ inside design/db/physical/ rather than kept solely under      │                                                  │
+      │         │              │ Migrations                                                    │                                                  │
+   17 │ S8-4.1  │ PARTIAL      │ inputs_baseline.md §8 and P3/P5 apply 1-year and 10-year row  │ design/db/inputs/inputs_baseline.md §8,          │ Tag each table small (< 1M) / archive candidate
+      │         │              │ counts (all ≤ 30,000 rows) and retention-and-erasure.md marks │ design/db/governance/retention-and-erasure.md    │ in inputs_baseline.md §8 or
+      │         │              │ source_snapshot/alert purge rules, but tables are not         │                                                  │ P5_storage_security.md §5
+      │         │              │ explicitly tagged small / large / archive candidate           │                                                  │
+   18 │ S8-4.4  │ PARTIAL      │ P5_storage_security.md §3 and inputs_baseline.md §7 establish │ design/db/physical/P5_storage_security.md §3,    │ Record the single-writer + fill-once reason for
+      │         │              │ single-writer + BEGIN IMMEDIATE + WAL and L4 B7 enforces      │ design/db/conventions.md                         │ omitting row version optimistic locking in
+      │         │              │ fill-once, but omitting a version column for optimistic       │                                                  │ design/db/physical/P0_entry_gate.md or
+      │         │              │ locking is not formally recorded with its reason              │                                                  │ P5_storage_security.md
+   19 │ S8-4.7  │ PARTIAL      │ P5_storage_security.md §5 and inputs_baseline.md §8 record    │ design/db/physical/P5_storage_security.md §5,    │ Add a per-table and index size breakdown
+      │         │              │ total measured file sizes (308 KB empty, ~1.5 MB 1 yr, 12.2   │ design/db/inputs/inputs_baseline.md §8           │ (sqlite_analyzer / dbstat at heavy volume) to
+      │         │              │ MB 10-yr heavy), but per-table and per-index size estimates   │                                                  │ design/db/physical/P5_storage_security.md §5
+      │         │              │ are not itemized                                              │                                                  │
+   20 │ S8-2.8  │ PARTIAL      │ physical_erd.json and dictionary.md hold table/column         │ design/db/schema.sql,                            │ Emit brief -- table/column comments in
+      │         │              │ descriptions and P2_triggers.sql/P4_views.sql/P5_pragmas.sql  │ design/db/physical/tools/gen_ddl.py              │ gen_ddl.py / design/db/schema.sql
+      │         │              │ have SQL -- comments, but gen_ddl.py / design/db/schema.sql   │                                                  │
+      │         │              │ omits -- table and column comments in DDL                     │                                                  │
+   21 │ S8-6.1  │ PARTIAL      │ physical_erd.json title (DK Bond Tracker · physical · v0.5.1  │ design/db/erd/physical_erd.json,                 │ Document physical_erd.json naming explicitly in
+      │         │              │ · 2026-12-10) and database: "sqlite" match the format, but    │ design/db/erd/README.md                          │ design/db/conventions.md §6
+      │         │              │ filename is design/db/erd/physical_erd.json (erd/README.md)   │                                                  │
+      │         │              │ rather than physical.json                                     │                                                  │
+   22 │ S8-5.17 │ PARTIAL      │ physical_erd.json has 0 overlapping/hidden tables, matching   │ design/db/erd/physical_erd.json Note 0           │ Update Legend Note 0 in DrawDB MCP
+      │         │              │ title v0.5.1 · 2026-12-10, Legend Note 0, and 4 coloured      │                                                  │ (physical_erd.json) to explain area colours and
+      │         │              │ subject areas, though Note 0 omits area colour and line-style │                                                  │ line styles
+      │         │              │ explanations (S5-6.5)                                         │                                                  │
+   23 │ S8-5.18 │ PARTIAL      │ physical_erd.svg is exported and verified on light #ffffff    │ design/db/erd/physical_erd.svg,                  │ Verify and document light/dark theme visibility
+      │         │              │ background via gen_docs.py, but dark-theme visibility was not │ design/db/tools/gen_docs.py                      │ for physical_erd
+      │         │              │ checked/exported                                              │                                                  │
+  4. Counts:
+  • PASS: 73
+  • PARTIAL: 19
+  • FAIL: 4
+  • N/A: 15
+  • Total: 111
+  TAG: DB-CHECKLIST-B6 FAIL

@@ -175,7 +175,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 - **Holding:** on-going → maturing → matured → settled; side states danger / delayed (from payments or alerts). No delete.
 - **Monthly Payment:** due → scheduled → paid → settled.
 - **Fetch Run (Logical):** running → succeeded | partly succeeded | failed.
-- **Job Run (Logical):** pending → running → done | failed.
+- **Job Run (Logical):** running → done | failed (one per job type and date).
 - **Alert:** unread → read → dismissed.
 - **Goal:** active → achieved | archived.
 
@@ -242,3 +242,4 @@ exactly that resource; its two subtypes carry the phase-specific facts. The sign
   No entity, relationship or ERD change.
 
 - v0.2.4 (2026-12-10): one text fix found at P7. Flow 4 now says midnight deletes only the Source Snapshots and keeps the Fetch Runs, matching DBC-14 and L4 B12. No entity, relationship or ERD change.
+- v0.2.5 (2026-12-10): one text fix found at checklist batch 2. The Job Run lifecycle is running → done | failed, matching the physical CHECK; 'pending' was never a stored state. No entity, relationship or ERD change.
