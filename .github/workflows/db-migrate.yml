@@ -47,6 +47,7 @@ jobs:
           python3 -B design/db/tools/gen_docs.py --check
           python3 -B design/db/tools/gen_coverage.py --check
           python3 -B design/db/tools/gen_locks.py --check
+          python3 -B design/db/tools/config_audit.py --check
           python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"
       - name: ERD level checks (tools/drawdb/check_levels.py, every change to design/db/erd/ — checklist Logical 6.19)
         if: steps.dbguard.outputs.skip != 'yes'

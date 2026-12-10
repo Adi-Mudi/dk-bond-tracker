@@ -16,7 +16,7 @@
 | D12 Percona / GitLab / Crunchy | **n/a**: no server or failover | — |
 | D13 Flutter on-device store docs | **n/a as chosen**: the engine owns SQLite; the UI does not store data (conventions §1) | — |
 | D14 Fowler & Sadalage | versioned, forward-only migrations | P6, migration-plan.md |
-| D15 Migration linter | **To check**: Liquibase policy checks are not run yet (no sqlite-jdbc); the drift guard covers schema equality | inputs §17 O1 |
+| D15 Migration linter | **confirmed with an alternative** (2026-12-11): `test_p9_lint.py` + `liquibase validate` (CI) + `build_changelog.py --check` + `config_audit.py --check`; paid Liquibase policy checks not used | `schema-lock.md` §5 |
 | D16 ISO 22301 / NIST 800-34 | RPO / RTO, restore test | inputs §14, P5 §6 |
 | D17 IEEE 828 / 1028 / ISO 20246 | baselines, change control, reviews | inputs §6, DESIGN_JOURNEY reviews |
 | D18 ISO 3166 / 4217 / 639 / 8601 | ISO 8601 dates; INR only; ISIN ISO 6166 | inputs §11 |
@@ -46,4 +46,4 @@
 
 The citations listed here earlier without a D-entry (ISO/IEC 25010, MoSCoW, W3C PROV-O, MADR 4.0, ISO/IEC/IEEE 15289, Barker / crow's foot) now map to D35–D39 in the updated checklist (1,222 checkpoints).
 
-"To check" entries: **D15** only, to be confirmed before Schema Lock (batch 11).
+"To check" entries: none (D15 confirmed at Schema Lock).
