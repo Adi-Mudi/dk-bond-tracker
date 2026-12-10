@@ -7,7 +7,7 @@
 |---|---|---|---|---|
 | Requirements with data rows or a no-data reason | 298 | 298 | 100.0 % | 100 % |
 | Acceptance criteria rows (each mapped on its own) | 324 | 324 | 100.0 % | 100 % |
-| Contract fields mapped forward | 188 | 188 | 100.0 % | 100 % |
+| Contract fields mapped forward | 350 | 350 | 100.0 % | 100 % |
 | Columns traced backward | 205 | 205 | 100.0 % | 100 % |
 | Entities with C, R, U, D or a recorded reason | 17 | 17 | 100.0 % | 100 % |
 | Rules with enforcement and a test id | 37 | 37 | 100.0 % | 100 % |
@@ -15,7 +15,7 @@
 | Open gaps (not closed or waived) | 0 | 22 | — | 0 |
 
 - Acceptance-criteria rows with data: 226; with a recorded no-data reason: 98.
-- Contract fields: 113 stored · 68 computed · 7 constant / UI state.
+- Contract fields: 204 stored · 80 computed · 66 constant / UI state.
 - Backward: every one of the 205 columns is traced to a contract field, a requirement, or tagged technical.
 - Targets met: **YES**.
 
@@ -27,4 +27,4 @@
 | logical v0.5.0 | `8810845d` | DBC-34..41 (G1–G4, R1–R2), L6 |
 | physical v0.5.0 | `bf3d30cc`…`6b3fec26` | B1–B16, DBC-42..44 (P1–P6) |
 | physical v0.5.1 | `0a6469ab` | GAP-P7-01..10 (P7 audit) |
-| coverage run 1 | this commit | GAP-CK1-*, GAP-CK2-* (checklist batches 1–2) |
+| coverage run 1 | `9e23dc76`, `1c2b169c`, `1aacf2ec` | GAP-CK1-*, GAP-CK2-* (checklist batches 1–2) |

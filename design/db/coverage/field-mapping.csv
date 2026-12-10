@@ -205,3 +205,165 @@ FM-page-15,Search,query text,,(page input),(computed / not stored),,not stored (
 FM-page-16,Search,scope pills All / Portfolio / Watchlist / Goals,,(page filter),(computed / not stored),,entity type of bond_position / holding / goal,,page,page limits = contract limits (locked screens state no separate limits),,,SE-F2
 FM-page-17,Goals,status sort,,(page sort),goal,,goal.goal_status + derived health,,page,page limits = contract limits (locked screens state no separate limits),,,GL-34
 FM-page-18,Goals,"archived / completed shown last, dimmed",,(page sort),goal,goal.goal_status,goal.goal_status,,page,page limits = contract limits (locked screens state no separate limits),,,GL-36
+FM-op-001,,,getDashboard,getDashboard.query:fy,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-002,,,getDashboard,getDashboard.query:month,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-003,,,getBonds,getBonds.query:view,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-004,,,getBonds,getBonds.query:status,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-005,,,getBonds,getBonds.query:group,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-006,,,getBonds,getBonds.query:sort,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-007,,,getBonds,getBonds.query:q,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-008,,,getBonds,getBonds.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-009,,,getBonds,getBonds.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-010,,,createBond,createBond.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-011,,,createBond,createBond.body:isin,bond_instrument,bond_instrument.isin,bond_instrument.isin,,stored,,,,same as bond.isin
+FM-op-012,,,createBond,createBond.body:company,issuer_company,issuer_company.company_name,issuer_company.company_name,,stored,,,,same as bond.company
+FM-op-013,,,createBond,createBond.body:name,bond_instrument,bond_instrument.bond_name,bond_instrument.bond_name,,stored,,,,same as bond.name
+FM-op-014,,,createBond,createBond.body:amount,holding,,holding.invested_minor (holding) / bond_position.planned_amount_minor (watching),,stored,,,,same as bond.amount
+FM-op-015,,,createBond,createBond.body:watchState,(not stored),,v_bond_position.watch_state,,derived,,,,same as bond.watchState
+FM-op-016,,,createBond,createBond.body:rating,bond_instrument,bond_instrument.credit_rating,bond_instrument.credit_rating,,stored,,,,same as bond.rating
+FM-op-017,,,createBond,createBond.body:agency,bond_instrument,bond_instrument.rating_agency,bond_instrument.rating_agency,,stored,,,,same as bond.agency
+FM-op-018,,,createBond,createBond.body:couponPercent,bond_instrument,bond_instrument.coupon_percent,bond_instrument.coupon_percent,,stored,,,,same as bond.couponPercent
+FM-op-019,,,createBond,createBond.body:expectedYieldPercent,bond_position,bond_position.offered_yield_percent,bond_position.offered_yield_percent,,stored,,,,same as bond.expectedYieldPercent
+FM-op-020,,,createBond,createBond.body:faceValue,bond_instrument,bond_instrument.face_value_minor,bond_instrument.face_value_minor,,stored,,,,same as bond.faceValue
+FM-op-021,,,createBond,createBond.body:payoutCycle,bond_instrument,bond_instrument.payout_cycle,bond_instrument.payout_cycle,,stored,,,,same as bond.payoutCycle
+FM-op-022,,,createBond,createBond.body:issuerType,bond_instrument,bond_instrument.issuer_type,bond_instrument.issuer_type,,stored,,,,same as bond.issuerType
+FM-op-023,,,createBond,createBond.body:listingStatus,bond_instrument,bond_instrument.listing_status,bond_instrument.listing_status,,stored,,,,same as bond.listingStatus
+FM-op-024,,,createBond,createBond.body:maturityDate,bond_instrument,bond_instrument.maturity_on,bond_instrument.maturity_on,,stored,,,,same as bond.maturityDate
+FM-op-025,,,createBond,createBond.body:secured,bond_instrument,bond_instrument.is_secured,bond_instrument.is_secured,,stored,,,,same as bond.secured
+FM-op-026,,,createBond,createBond.body:qty,holding,,holding.quantity / bond_position.planned_quantity,,stored,,,,same as bond.qty
+FM-op-027,,,createBond,createBond.body:broker,bond_position,bond_position.broker_name,bond_position.broker_name,,stored,,,,same as bond.broker
+FM-op-028,,,createBond,createBond.body:creditDay,(not stored),,holding.credit_day else bond_instrument.credit_day else day of bond_instrument.maturity_on,,derived,,,,same as bond.creditDay
+FM-op-029,,,createBond,createBond.body:sourceNote,bond_position,bond_position.source_note,bond_position.source_note,,stored,,,,same as bond.sourceNote
+FM-op-030,,,updateBond,updateBond.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-031,,,updateBond,updateBond.body:company,issuer_company,issuer_company.company_name,issuer_company.company_name,,stored,,,,same as bond.company
+FM-op-032,,,updateBond,updateBond.body:name,bond_instrument,bond_instrument.bond_name,bond_instrument.bond_name,,stored,,,,same as bond.name
+FM-op-033,,,updateBond,updateBond.body:amount,holding,,holding.invested_minor (holding) / bond_position.planned_amount_minor (watching),,stored,,,,same as bond.amount
+FM-op-034,,,updateBond,updateBond.body:rating,bond_instrument,bond_instrument.credit_rating,bond_instrument.credit_rating,,stored,,,,same as bond.rating
+FM-op-035,,,updateBond,updateBond.body:agency,bond_instrument,bond_instrument.rating_agency,bond_instrument.rating_agency,,stored,,,,same as bond.agency
+FM-op-036,,,updateBond,updateBond.body:couponPercent,bond_instrument,bond_instrument.coupon_percent,bond_instrument.coupon_percent,,stored,,,,same as bond.couponPercent
+FM-op-037,,,updateBond,updateBond.body:expectedYieldPercent,bond_position,bond_position.offered_yield_percent,bond_position.offered_yield_percent,,stored,,,,same as bond.expectedYieldPercent
+FM-op-038,,,updateBond,updateBond.body:faceValue,bond_instrument,bond_instrument.face_value_minor,bond_instrument.face_value_minor,,stored,,,,same as bond.faceValue
+FM-op-039,,,updateBond,updateBond.body:payoutCycle,bond_instrument,bond_instrument.payout_cycle,bond_instrument.payout_cycle,,stored,,,,same as bond.payoutCycle
+FM-op-040,,,updateBond,updateBond.body:issuerType,bond_instrument,bond_instrument.issuer_type,bond_instrument.issuer_type,,stored,,,,same as bond.issuerType
+FM-op-041,,,updateBond,updateBond.body:listingStatus,bond_instrument,bond_instrument.listing_status,bond_instrument.listing_status,,stored,,,,same as bond.listingStatus
+FM-op-042,,,updateBond,updateBond.body:maturityDate,bond_instrument,bond_instrument.maturity_on,bond_instrument.maturity_on,,stored,,,,same as bond.maturityDate
+FM-op-043,,,updateBond,updateBond.body:secured,bond_instrument,bond_instrument.is_secured,bond_instrument.is_secured,,stored,,,,same as bond.secured
+FM-op-044,,,updateBond,updateBond.body:qty,holding,,holding.quantity / bond_position.planned_quantity,,stored,,,,same as bond.qty
+FM-op-045,,,updateBond,updateBond.body:broker,bond_position,bond_position.broker_name,bond_position.broker_name,,stored,,,,same as bond.broker
+FM-op-046,,,updateBond,updateBond.body:sourceNote,bond_position,bond_position.source_note,bond_position.source_note,,stored,,,,same as bond.sourceNote
+FM-op-047,,,getBondHistory,getBondHistory.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-048,,,getBondHistory,getBondHistory.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-049,,,refreshBondFacts,refreshBondFacts.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-050,,,setListingStatus,setListingStatus.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-051,,,setListingStatus,setListingStatus.body:listingStatus,(not stored),,"refused: official fact, read-only (DBC-28, L5 C1)",,not-stored,,,,
+FM-op-052,,,removeInvalidBond,removeInvalidBond.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-053,,,moveBond,moveBond.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-054,,,moveBond,moveBond.body:target,bond_position,bond_position.id,bond_position.id,,stored,,,,the position being moved
+FM-op-055,,,moveBond,moveBond.body:quantity,holding,holding.quantity,holding.quantity,,stored,,,,
+FM-op-056,,,moveBond,moveBond.body:amount,holding,holding.invested_minor,holding.invested_minor,,stored,,,,
+FM-op-057,,,moveBond,moveBond.body:executionDate,holding,holding.purchase_on,holding.purchase_on,,stored,,,,
+FM-op-058,,,moveBond,moveBond.body:brokerRef,holding,holding.broker_ref,holding.broker_ref,,stored,,,,
+FM-op-059,,,moveBond,moveBond.body:goalId,bond_position,bond_position.goal_id,bond_position.goal_id,,stored,,,,fill-once
+FM-op-060,,,moveBond,moveBond.body:creditDay,holding,holding.credit_day,holding.credit_day,,stored,,,,
+FM-op-061,,,browseFacts,browseFacts.query:q,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-062,,,browseFacts,browseFacts.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-063,,,browseFacts,browseFacts.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-064,,,lookupIsin,lookupIsin.query:isin,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-065,,,applyLookup,applyLookup.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-066,,,applyLookup,applyLookup.body:isin,bond_instrument,bond_instrument.isin,bond_instrument.isin,,stored,,,,
+FM-op-067,,,refreshWatchlist,refreshWatchlist.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-068,,,getPayments,getPayments.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-069,,,getPayments,getPayments.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-070,,,createPayment,createPayment.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-071,,,createPayment,createPayment.body:month,monthly_payment,monthly_payment.payout_month,monthly_payment.payout_month,,stored,,,,same as payment.month
+FM-op-072,,,createPayment,createPayment.body:amount,monthly_payment,monthly_payment.received_minor,monthly_payment.received_minor,,stored,,,,same as payment.amount
+FM-op-073,,,createPayment,createPayment.body:paid,(not stored),,v_payment.is_paid,,derived,,,,same as payment.paid
+FM-op-074,,,createPayment,createPayment.body:tdsApplied,(not stored),,v_payment.is_tds_applied,,derived,,,,same as payment.tdsApplied
+FM-op-075,,,createPayment,createPayment.body:paymentType,monthly_payment,monthly_payment.payment_type,monthly_payment.payment_type,,stored,,,,same as payment.paymentType
+FM-op-076,,,createPayment,createPayment.body:cycleNumber,monthly_payment,monthly_payment.cycle_number,monthly_payment.cycle_number,,stored,,,,same as payment.cycleNumber
+FM-op-077,,,createPayment,createPayment.body:scheduledGross,(not stored),,engine: official facts,,derived,,,,same as payment.scheduledGross
+FM-op-078,,,createPayment,createPayment.body:expectedNet,(not stored),,engine: gross − 10% TDS,,derived,,,,same as payment.expectedNet
+FM-op-079,,,createPayment,createPayment.body:interest,(not stored),,v_payment.interest_minor,,derived,,,,same as payment.interest
+FM-op-080,,,createPayment,createPayment.body:principal,monthly_payment,monthly_payment.principal_minor,monthly_payment.principal_minor,,stored,,,,same as payment.principal
+FM-op-081,,,createPayment,createPayment.body:tds,monthly_payment,monthly_payment.tds_minor,monthly_payment.tds_minor,,stored,,,,same as payment.tds
+FM-op-082,,,createPayment,createPayment.body:creditDate,monthly_payment,monthly_payment.credit_on,monthly_payment.credit_on,,stored,,,,same as payment.creditDate
+FM-op-083,,,createPayment,createPayment.body:remarksChip,monthly_payment,monthly_payment.remarks_chip,monthly_payment.remarks_chip,,stored,,,,same as payment.remarksChip
+FM-op-084,,,createPayment,createPayment.body:note,monthly_payment,monthly_payment.note,monthly_payment.note,,stored,,,,same as payment.note
+FM-op-085,,,createPayment,createPayment.body:exitDate,monthly_payment,monthly_payment.exit_on,monthly_payment.exit_on,,stored,,,,same as payment.exitDate
+FM-op-086,,,createPayment,createPayment.body:liquidationProceeds,monthly_payment,monthly_payment.liquidation_proceeds_minor,monthly_payment.liquidation_proceeds_minor,,stored,,,,same as payment.liquidationProceeds
+FM-op-087,,,createPayment,createPayment.body:exitReasonChip,monthly_payment,monthly_payment.exit_reason_chip,monthly_payment.exit_reason_chip,,stored,,,,same as payment.exitReasonChip
+FM-op-088,,,createPayment,createPayment.body:exitRemark,monthly_payment,monthly_payment.exit_remark,monthly_payment.exit_remark,,stored,,,,same as payment.exitRemark
+FM-op-089,,,updatePayment,updatePayment.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-090,,,updatePayment,updatePayment.body:amount,monthly_payment,monthly_payment.received_minor,monthly_payment.received_minor,,stored,,,,same as payment.amount
+FM-op-091,,,updatePayment,updatePayment.body:paid,(not stored),,v_payment.is_paid,,derived,,,,same as payment.paid
+FM-op-092,,,updatePayment,updatePayment.body:tdsApplied,(not stored),,v_payment.is_tds_applied,,derived,,,,same as payment.tdsApplied
+FM-op-093,,,updatePayment,updatePayment.body:paymentType,monthly_payment,monthly_payment.payment_type,monthly_payment.payment_type,,stored,,,,same as payment.paymentType
+FM-op-094,,,updatePayment,updatePayment.body:cycleNumber,monthly_payment,monthly_payment.cycle_number,monthly_payment.cycle_number,,stored,,,,same as payment.cycleNumber
+FM-op-095,,,updatePayment,updatePayment.body:scheduledGross,(not stored),,engine: official facts,,derived,,,,same as payment.scheduledGross
+FM-op-096,,,updatePayment,updatePayment.body:expectedNet,(not stored),,engine: gross − 10% TDS,,derived,,,,same as payment.expectedNet
+FM-op-097,,,updatePayment,updatePayment.body:interest,(not stored),,v_payment.interest_minor,,derived,,,,same as payment.interest
+FM-op-098,,,updatePayment,updatePayment.body:principal,monthly_payment,monthly_payment.principal_minor,monthly_payment.principal_minor,,stored,,,,same as payment.principal
+FM-op-099,,,updatePayment,updatePayment.body:tds,monthly_payment,monthly_payment.tds_minor,monthly_payment.tds_minor,,stored,,,,same as payment.tds
+FM-op-100,,,updatePayment,updatePayment.body:creditDate,monthly_payment,monthly_payment.credit_on,monthly_payment.credit_on,,stored,,,,same as payment.creditDate
+FM-op-101,,,updatePayment,updatePayment.body:remarksChip,monthly_payment,monthly_payment.remarks_chip,monthly_payment.remarks_chip,,stored,,,,same as payment.remarksChip
+FM-op-102,,,updatePayment,updatePayment.body:note,monthly_payment,monthly_payment.note,monthly_payment.note,,stored,,,,same as payment.note
+FM-op-103,,,updatePayment,updatePayment.body:exitDate,monthly_payment,monthly_payment.exit_on,monthly_payment.exit_on,,stored,,,,same as payment.exitDate
+FM-op-104,,,updatePayment,updatePayment.body:liquidationProceeds,monthly_payment,monthly_payment.liquidation_proceeds_minor,monthly_payment.liquidation_proceeds_minor,,stored,,,,same as payment.liquidationProceeds
+FM-op-105,,,updatePayment,updatePayment.body:exitReasonChip,monthly_payment,monthly_payment.exit_reason_chip,monthly_payment.exit_reason_chip,,stored,,,,same as payment.exitReasonChip
+FM-op-106,,,updatePayment,updatePayment.body:exitRemark,monthly_payment,monthly_payment.exit_remark,monthly_payment.exit_remark,,stored,,,,same as payment.exitRemark
+FM-op-107,,,getCashflowMatrix,getCashflowMatrix.query:cy,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-108,,,getPayoutSchedule,getPayoutSchedule.query:cy,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-109,,,getPayoutSchedule,getPayoutSchedule.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-110,,,getPayoutSchedule,getPayoutSchedule.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-111,,,getGoals,getGoals.query:sort,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-112,,,getGoals,getGoals.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-113,,,getGoals,getGoals.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-114,,,createGoal,createGoal.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-115,,,createGoal,createGoal.body:name,goal,goal.goal_name,goal.goal_name,,stored,,,,same as goal.name
+FM-op-116,,,createGoal,createGoal.body:monthlyAmount,goal,goal.monthly_amount_minor,goal.monthly_amount_minor,,stored,,,,same as goal.monthlyAmount
+FM-op-117,,,createGoal,createGoal.body:startDate,goal,goal.start_on,goal.start_on,,stored,,,,same as goal.startDate
+FM-op-118,,,createGoal,createGoal.body:endDate,goal,goal.end_on,goal.end_on,,stored,,,,same as goal.endDate
+FM-op-119,,,updateGoal,updateGoal.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-120,,,updateGoal,updateGoal.body:name,goal,goal.goal_name,goal.goal_name,,stored,,,,same as goal.name
+FM-op-121,,,updateGoal,updateGoal.body:monthlyAmount,goal,goal.monthly_amount_minor,goal.monthly_amount_minor,,stored,,,,same as goal.monthlyAmount
+FM-op-122,,,updateGoal,updateGoal.body:startDate,goal,goal.start_on,goal.start_on,,stored,,,,same as goal.startDate
+FM-op-123,,,updateGoal,updateGoal.body:endDate,goal,goal.end_on,goal.end_on,,stored,,,,same as goal.endDate
+FM-op-124,,,archiveGoal,archiveGoal.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-125,,,getAlerts,getAlerts.query:severity,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-126,,,getAlerts,getAlerts.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-127,,,getAlerts,getAlerts.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-128,,,dismissAlert,dismissAlert.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-129,,,markAllAlertsRead,markAllAlertsRead.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-130,,,clearAlerts,clearAlerts.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-131,,,searchEntities,searchEntities.query:query,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-132,,,searchEntities,searchEntities.query:scope,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-133,,,searchEntities,searchEntities.query:CursorParam,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-134,,,searchEntities,searchEntities.query:limit,(not stored),,request query parameter: filter / sort / paging over stored columns,,not-stored,,,,
+FM-op-135,,,updatePrefs,updatePrefs.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-136,,,updatePrefs,updatePrefs.body:hideAmounts,app_settings,app_settings.is_amounts_hidden,app_settings.is_amounts_hidden,,stored,,,,same as prefs.hideAmounts
+FM-op-137,,,updatePrefs,updatePrefs.body:startupHideAmounts,app_settings,app_settings.is_startup_amounts_hidden,app_settings.is_startup_amounts_hidden,,stored,,,,same as prefs.startupHideAmounts
+FM-op-138,,,updatePrefs,updatePrefs.body:emailAddress,app_settings,app_settings.email_address,app_settings.email_address,,stored,,,,same as prefs.emailAddress
+FM-op-139,,,updatePrefs,updatePrefs.body:notificationRetentionDays,app_settings,app_settings.notification_retention_days,app_settings.notification_retention_days,,stored,,,,same as prefs.notificationRetentionDays
+FM-op-140,,,updatePrefs,updatePrefs.body:biometricLock,app_settings,app_settings.is_biometric_lock_on,app_settings.is_biometric_lock_on,,stored,,,,same as prefs.biometricLock
+FM-op-141,,,updatePrefs,updatePrefs.body:lockTimeout,app_settings,app_settings.lock_timeout,app_settings.lock_timeout,,stored,,,,same as prefs.lockTimeout
+FM-op-142,,,updatePrefs,updatePrefs.body:alertPayout,app_settings,app_settings.is_payout_alert_on,app_settings.is_payout_alert_on,,stored,,,,same as prefs.alertPayout
+FM-op-143,,,updatePrefs,updatePrefs.body:alertRating,app_settings,app_settings.is_rating_alert_on,app_settings.is_rating_alert_on,,stored,,,,same as prefs.alertRating
+FM-op-144,,,updatePrefs,updatePrefs.body:alertSync,app_settings,app_settings.is_sync_alert_on,app_settings.is_sync_alert_on,,stored,,,,same as prefs.alertSync
+FM-op-145,,,updatePrefs,updatePrefs.body:emailAlert,app_settings,app_settings.is_email_alert_on,app_settings.is_email_alert_on,,stored,,,,same as prefs.emailAlert
+FM-op-146,,,updatePrefs,updatePrefs.body:watchlistAutoDeleteDays,app_settings,app_settings.watchlist_auto_delete_days,app_settings.watchlist_auto_delete_days,,stored,,,,same as prefs.watchlistAutoDeleteDays
+FM-op-147,,,updatePrefs,updatePrefs.body:autoFetch,app_settings,app_settings.is_auto_fetch_on,app_settings.is_auto_fetch_on,,stored,,,,same as prefs.autoFetch
+FM-op-148,,,autoFetchConsent,autoFetchConsent.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-149,,,autoFetchConsent,autoFetchConsent.body:consent,app_settings,app_settings.is_auto_fetch_on,app_settings.is_auto_fetch_on,,stored,,,,coming soon
+FM-op-150,,,autoFetchSync,autoFetchSync.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-151,,,testEmailAlert,testEmailAlert.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-152,,,dismissUpdate,dismissUpdate.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-153,,,dismissUpdate,dismissUpdate.body:mode,update_check,,update_check.is_update_dismissed / update_check.remind_after_at,,stored,,,,
+FM-op-154,,,triggerSync,triggerSync.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-155,,,oauthCallback,oauthCallback.query:code,(not stored),,"OAuth values go to the Android Keystore, never the database (SEC-15)",,not-stored,,,,
+FM-op-156,,,oauthCallback,oauthCallback.query:state,(not stored),,"OAuth values go to the Android Keystore, never the database (SEC-15)",,not-stored,,,,
+FM-op-157,,,oauthCallback,oauthCallback.query:error,(not stored),,"OAuth values go to the Android Keystore, never the database (SEC-15)",,not-stored,,,,
+FM-op-158,,,disconnectGmail,disconnectGmail.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,
+FM-op-159,,,sendFeedback,sendFeedback.header:Idempotency-Key,feedback_outbox,feedback_outbox.idempotency_key,feedback_outbox.idempotency_key,,stored,,,,
+FM-op-160,,,sendFeedback,sendFeedback.body:message,feedback_outbox,feedback_outbox.message_body,feedback_outbox.message_body,,stored,,,,
+FM-op-161,,,sendFeedback,sendFeedback.body:route,feedback_outbox,feedback_outbox.route,feedback_outbox.route,,stored,,,,
+FM-op-162,,,retryFeedback,retryFeedback.header:Idempotency-Key,(not stored),,"request header: engine de-duplicates the retry, not stored",,not-stored,,,,

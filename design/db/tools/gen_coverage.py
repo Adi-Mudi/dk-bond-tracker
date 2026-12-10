@@ -23,7 +23,7 @@ CODES = {"IC": "issuer_company", "DS": "data_source", "BI": "bond_instrument", "
          "BP": "bond_position", "WE": "watchlist_entry", "HO": "holding", "MP": "monthly_payment", "CL": "change_log", "AL": "alert",
          "SS": "source_snapshot", "FR": "fetch_run", "JR": "job_run", "AS": "app_settings", "FO": "feedback_outbox", "UC": "update_check"}
 ENTITY_ORDER = ["data_source", "app_settings", "update_check", "issuer_company", "bond_instrument", "goal", "bond_position", "watchlist_entry",
-                "holding", "monthly_payment", "alert", "fetch_run", "source_snapshot", "job_run", "feedback_outbox", "change_log", "instrument_change"]
+                "holding", "monthly_payment", "alert", "fetch_run", "feedback_outbox", "source_snapshot", "job_run", "change_log", "instrument_change"]
 CATEGORY = {"data_source": "reference", "app_settings": "foundation", "update_check": "foundation", "issuer_company": "master",
             "bond_instrument": "master", "goal": "master", "bond_position": "transaction", "watchlist_entry": "transaction", "holding": "transaction",
             "monthly_payment": "transaction", "alert": "transaction", "fetch_run": "transaction", "source_snapshot": "link",
@@ -176,6 +176,29 @@ def semantics(f):
     if f["type"] == "TEXT" and not allowed(f.get("check")) and not n.endswith("_id") and n != "id": return "text: UTF-8, stored as entered or fetched; not translated"
     return ""
 
+def _prop(cf):
+    schema, fld = cf.split(".", 1)
+    spec = json.load(open(P(f"contracts/schemas/{schema}.json"), encoding="utf-8"))
+    return resolve("contracts/schemas", spec["properties"][fld]), spec["properties"][fld]
+
+def derived_semantics(cf):
+    prop, raw = _prop(cf); ref = json.dumps(raw)
+    if "Money" in ref: return "money: INR paise (ISO 4217, single currency)"
+    if "DateTimeUtc" in ref or prop.get("format") == "date-time": return "instant: UTC, RFC 3339 with ms; shown in IST"
+    if "Date" in ref or prop.get("format") == "date": return "calendar date (IST local); shown DD-MM-YYYY"
+    if "MonthKey" in ref: return "calendar month YYYY-MM (IST)"
+    if prop.get("type") == "string": return "text: English, calculated by the engine; not translated"
+    return "number / flag calculated by the engine"
+
+def derived_example(cf):
+    prop, raw = _prop(cf)
+    for k in ("examples", "example"):
+        v = raw.get(k, prop.get(k))
+        if v not in (None, [], ""): return json.dumps(v[0] if isinstance(v, list) else v, ensure_ascii=False)[:60]
+    if "enum" in prop: return str([e for e in prop["enum"] if e is not None][0])
+    sem = derived_semantics(cf)
+    return {"m": '{"minor": 4575000}', "i": "2026-12-10T05:30:00.000Z", "c": "2026-12-10"}.get(sem[0], "12" if prop.get("type") in ("integer", "number") else "On track")
+
 def inventory():
     contract = {}
     for r in FIELD_REG:
@@ -197,15 +220,16 @@ def inventory():
                 "required": "yes" if f.get("notNull") or f.get("primary") else "no", "default": f.get("default") or "",
                 "unique": uq, "owner": OWNER, "privacy": CLASS.get(key, CLASS.get((tname, "*"), "internal")),
                 "retention": RETENTION.get(tname, "permanent"), "derived": "no (stored)", "semantics": semantics(f),
-                "example": example(tname, f), "glossary_term": t.get("comment", "").split(":", 1)[-1].strip()})
+                "example": example(tname, f), "glossary_term": t.get("comment", "").split(":", 1)[-1].split(" — ")[0].strip()})
     for r in FIELD_REG:
         if r["status"] == "derived":
             rows.append({"element_id": f"D-{r['contract_field']}", "name": r["contract_field"], "entity": "(computed)", "category": "derived",
                          "source_requirement_ids": f"{r['field_id']} {r['note']}".strip(), "technical_tag": "",
                          "definition": f"calculated value for contract field {r['contract_field']}", "type": "computed", "size_format_unit": "",
                          "allowed_values": "", "required": "n/a", "default": "", "unique": "", "owner": OWNER, "privacy": "internal",
-                         "retention": "not stored", "derived": f"computed at read time: {r['home']} (DBC-31: never stored)", "semantics": "",
-                         "example": "", "glossary_term": ""})
+                         "retention": "not stored", "derived": f"computed at read time: {r['home']} (DBC-31: never stored)",
+                         "semantics": derived_semantics(r["contract_field"]), "example": derived_example(r["contract_field"]),
+                         "glossary_term": "(computed value of " + r["contract_field"].split(".")[0] + ")"})
     return rows
 
 # ------------------------------------------------------------------ 3. CRUD matrix (S4-5.x)
@@ -278,7 +302,7 @@ def entity_rows(crud):
         creators = [r["feature_id"] for r in crud if "C" in r[e]]
         children = sorted({f"{c}.{col} → {rule}" for (c, col), (p, rule) in FKS.items() if p == e})
         nu, nd = NO_U_D[e]
-        rows.append({"entity": e, "category": CATEGORY[e], "glossary_term": TABLES[e].get("comment", "").split(":", 1)[-1].strip(),
+        rows.append({"entity": e, "category": CATEGORY[e], "glossary_term": TABLES[e].get("comment", "").split(":", 1)[-1].split(" — ")[0].strip(),
                      "crud_found": acts, "creators": " ".join(creators[:6]) + (" …" if len(creators) > 6 else ""),
                      "creator_reason": MULTI_CREATOR.get(e, "") if len(creators) > 1 else "",
                      "no_update_reason": nu if "U" not in acts else "", "no_delete_reason": nd if "D" not in acts else "",
@@ -380,6 +404,46 @@ def page_extra():
              "status": "page", "types_sizes": "page limits = contract limits (locked screens state no separate limits)",
              "requiredness": "", "enumerations": "", } | {"note": src} for i, (pg, fld, kind, home, src) in enumerate(PAGE_EXTRA, 1)]
 
+BODY_SCHEMA = {"createBond": "bond", "updateBond": "bond", "createPayment": "payment", "updatePayment": "payment",
+               "createGoal": "goal", "updateGoal": "goal", "updatePrefs": "prefs"}
+OP_FIELDS = {
+ ("moveBond", "target"): ("stored", "bond_position.id", "the position being moved"),
+ ("moveBond", "quantity"): ("stored", "holding.quantity", ""), ("moveBond", "amount"): ("stored", "holding.invested_minor", ""),
+ ("moveBond", "executionDate"): ("stored", "holding.purchase_on", ""), ("moveBond", "brokerRef"): ("stored", "holding.broker_ref", ""),
+ ("moveBond", "goalId"): ("stored", "bond_position.goal_id", "fill-once"), ("moveBond", "creditDay"): ("stored", "holding.credit_day", ""),
+ ("setListingStatus", "listingStatus"): ("not-stored", "refused: official fact, read-only (DBC-28, L5 C1)", ""),
+ ("applyLookup", "isin"): ("stored", "bond_instrument.isin", ""), ("autoFetchConsent", "consent"): ("stored", "app_settings.is_auto_fetch_on", "coming soon"),
+ ("dismissUpdate", "mode"): ("stored", "update_check.is_update_dismissed / update_check.remind_after_at", ""),
+ ("sendFeedback", "message"): ("stored", "feedback_outbox.message_body", ""), ("sendFeedback", "route"): ("stored", "feedback_outbox.route", ""),
+}
+def op_fields():
+    import yaml
+    y = yaml.safe_load(open(P("contracts/openapi.yaml"), encoding="utf-8"))
+    reg = {r["contract_field"]: r for r in FIELD_REG}; rows = []; n = 0
+    for path, item in y["paths"].items():
+        for verb, op in item.items():
+            if not isinstance(op, dict) or "operationId" not in op: continue
+            oid = op["operationId"]
+            for prm in op.get("parameters", []):
+                name, where = (prm.get("name"), prm.get("in")) if "name" in prm else (prm["$ref"].rsplit("/", 1)[1], "query")
+                if where == "header" and name == "Idempotency-Key":
+                    home = ("stored", "feedback_outbox.idempotency_key", "") if oid == "sendFeedback" else ("not-stored", "request header: engine de-duplicates the retry, not stored", "")
+                elif where == "path": home = ("stored", "row key (id) of the addressed row", "")
+                elif oid == "oauthCallback": home = ("not-stored", "OAuth values go to the Android Keystore, never the database (SEC-15)", "")
+                else: home = ("not-stored", f"request {where} parameter: filter / sort / paging over stored columns", "")
+                n += 1; rows.append((oid, f"{where}:{name}", *home))
+            body = op.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
+            for fld in body.get("properties", {}):
+                if (oid, fld) in OP_FIELDS: home = OP_FIELDS[(oid, fld)]
+                elif oid in BODY_SCHEMA and f"{BODY_SCHEMA[oid]}.{fld}" in reg:
+                    r = reg[f"{BODY_SCHEMA[oid]}.{fld}"]; home = (r["status"], r["home"], f"same as {r['contract_field']}")
+                else: raise SystemExit(f"unmapped request field {oid}.{fld}")
+                n += 1; rows.append((oid, f"body:{fld}", *home))
+    return [{"mapping_id": f"FM-op-{i:03d}", "page": "", "page_field": "", "contract_operations": oid, "contract_field": f"{oid}.{fld}",
+             "target_entity": (home.split(".")[0] if st == "stored" and "." in home else "(not stored)"), "table_column": home if st == "stored" and re.fullmatch(r"[a-z_]+\.[a-z_]+", home) else "",
+             "transformation": home, "element_id": "", "status": st, "types_sizes": "", "requiredness": "", "enumerations": "", "note": note}
+            for i, (oid, fld, st, home, note) in enumerate(rows, 1)]
+
 def backward(inv, fmap):
     traced = {m["element_id"] for m in fmap}
     out = []
@@ -435,9 +499,14 @@ RULES = [  # (id, statement, source, enforcement, db object, tests)
  ("X-REMOVE", "Remove = change log → watchlist entry → position in one transaction + WAL checkpoint", "DBC-22 DBC-43", "service (engine) + database", "B6, secure_delete", "test_p5_storage"),
  ("X-MOVE", "Move = holding + schedule rows + moved_at + log in one transaction", "WL-E4 DBC-16", "service (engine) + database", "B2, B4, B9", "test_p2_rules.B4_B5_B6_Move"),
 ]
+CROSS = {"B1": "createBond transaction + fetch merge (engine repository)", "B2": "moveBond transaction", "B4": "moveBond transaction", "B6": "Remove transaction",
+         "B10": "fetch merge transaction", "B14": "alert rules (engine) — one transaction per raised alert", "B15": "view v_bond_position (read) + record-payment transaction",
+         "B16": "record early exit transaction", "C-ACTIVE": "view v_bond_position", "C-SCHED": "engine payment service", "C-STATUS": "engine holding-status service",
+         "C-GOAL": "engine goal service", "C-TOTALS": "engine dashboard / matrix service", "C-CREDITDAY": "engine bond service", "X-MERGE": "fetch merge transaction",
+         "X-MIDNIGHT": "midnight job transaction", "X-REMOVE": "Remove transaction", "X-MOVE": "moveBond transaction"}
 def rules_rows():
     return [{"rule_id": r[0], "statement": r[1], "source_requirements": r[2], "enforcement_point": r[3], "database_object": r[4],
-             "test_ids": r[5], "cross_entity_owner": "engine repository transaction (L4 transactions)" if r[3].startswith(("both", "service")) and r[0][0] in "BX" else ""}
+             "test_ids": r[5], "cross_entity_owner": CROSS.get(r[0], "")}
             for r in RULES]
 
 # ------------------------------------------------------------------ 6. code lists (S4-4.4)
@@ -506,7 +575,7 @@ def report(extr, inv, crud, ents, fmap, back, rules, gaps):
               "| Model version | Commit | Implements |", "|---|---|---|",
               "| conceptual v0.2.3 | `8810845d` | DBC-01..41, L6 findings |", "| logical v0.5.0 | `8810845d` | DBC-34..41 (G1–G4, R1–R2), L6 |",
               "| physical v0.5.0 | `bf3d30cc`…`6b3fec26` | B1–B16, DBC-42..44 (P1–P6) |", "| physical v0.5.1 | `0a6469ab` | GAP-P7-01..10 (P7 audit) |",
-              "| coverage run 1 | this commit | GAP-CK1-*, GAP-CK2-* (checklist batches 1–2) |"]
+              "| coverage run 1 | `9e23dc76`, `1c2b169c`, `1aacf2ec` | GAP-CK1-*, GAP-CK2-* (checklist batches 1–2) |"]
     return "\n".join(lines) + "\n", ok
 
 GAPS = [  # gap log (S4-12.x): every gap found so far, typed, owned, decided, closed
@@ -529,13 +598,13 @@ GAPS = [  # gap log (S4-12.x): every gap found so far, typed, owned, decided, cl
  ("GAP-CK1-01", "2026-12-10", "missing history or audit", "checklist batch 1", "inputs baseline / sign-off", "inputs_baseline.md v1.0 signed", "9e23dc76"),
  ("GAP-CK1-02", "2026-12-10", "contradiction between layers", "checklist batch 1", "conceptual flow 4 (midnight)", "text fixed (fetch_run kept)", "0a6469ab"),
  ("GAP-CK1-03", "2026-12-10", "contradiction between layers", "inputs §9", "IN-08 'pii: none' vs app_settings.email_address", "classified confidential personal data", "9e23dc76"),
- ("GAP-CK2-01", "2026-12-10", "orphan table or column", "backward trace (S4-7.3)", "all 205 columns", "every column traced or tagged technical", "this run"),
+ ("GAP-CK2-01", "2026-12-10", "orphan table or column", "backward trace (S4-7.3)", "all 205 columns", "every column traced or tagged technical", "1c2b169c"),
  ("GAP-CK2-02", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-7.5)",
   "bond.company, bond.name (contract required; columns nullable because a failed fetch never blocks Save, DBC-39)",
   "change request to the contract owner: allow null until the first successful fetch; meanwhile the engine returns the ISIN as name and an empty company label", "—",
   "waived", "contract owner", "2027-01-09"),
  ("GAP-CK2-03", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-7.5)", "bond.listingStatus, payment.amount",
-  "engine returns listingStatus 'unknown' and amount 0 for an unpaid row (P7 #12) — no model change", "this run"),
+  "engine returns listingStatus 'unknown' and amount 0 for an unpaid row (P7 #12) — no model change", "1aacf2ec"),
 ]
 def gap_rows():
     return [{"gap_id": g[0], "date": g[1], "gap_type": g[2], "source": g[3], "affected": g[4], "owner": g[8] if len(g) > 8 else OWNER,
@@ -553,7 +622,9 @@ def outputs():
     back = backward(inv, fmap)
     rules = rules_rows()
     gaps = gap_rows()
-    rep, ok = report(extr, inv, crud, ents, fmap, back, rules, gaps)
+    global OPROWS
+    OPROWS = op_fields()
+    rep, ok = report(extr, inv, crud, ents, fmap + OPROWS, back, rules, gaps)
     C = "design/db/coverage/"
     out = {
         C + "requirement-extraction.csv": csv_text(list(extr[0]), extr),
@@ -562,7 +633,7 @@ def outputs():
         C + "code-lists.csv": csv_text(["code_list", "value", "meaning"], code_lists()),
         C + "crud-matrix.csv": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
         C + "role-access.csv": csv_text(["role"] + ENTITY_ORDER, ROLE),
-        C + "field-mapping.csv": csv_text(list(fmap[0]) + ["note"], fmap + page_extra()),
+        C + "field-mapping.csv": csv_text(list(fmap[0]) + ["note"], fmap + page_extra() + OPROWS),
         C + "backward-trace.csv": csv_text(["column", "element_id", "traced_by"], back),
         C + "business-rules.csv": csv_text(list(rules[0]), rules),
         C + "gap-log.csv": csv_text(list(gaps[0]), gaps),
