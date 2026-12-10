@@ -96,7 +96,7 @@ jobs:
               (re.compile(r'-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'), 'private key'),
               (re.compile(r'(?i)(password|secret|api[_-]?key)\s*[=:]\s*[\'\"][^\'\"]{8,}[\'\"]'), 'hardcoded secret'),
           ]
-          roots = [Path('design/db'), Path('.github/workflows'), Path('src')]
+          roots = [Path('design/db'), Path('db'), Path('.github/workflows'), Path('src')]
           bad = []
           for root in roots:
               if not root.exists():

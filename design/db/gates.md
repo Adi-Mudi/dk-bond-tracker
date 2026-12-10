@@ -12,7 +12,7 @@ One record of every Database subtab gate: who signed, when, and the evidence. Ga
 | Physical (S8-12.1) + P7 freeze | **signed**; freeze approved, tag `v0.5.1-db-claude-physical` (the readiness checklist line written before this approval is superseded by this row) | Developer · 2026-12-10 | `physical/P7_review_freeze.md` §4; lock 06 v0.1.0; checklist batch 6 PASS-WITH-MINORS |
 | Data Governance & Security (S9-13.11) | **signed** | Developer · 2026-12-10 | `governance/`; lock 07 v0.2.0 (CR-002 approved); checklist batch 7 PASS-WITH-MINORS |
 | Operations & Resilience (S10-10.9) | **signed** | Developer · 2026-12-10 | `operations/`; lock 08 v0.2.0 (CR-002, CR-003, CR-005 approved); checklist batch 8 PASS-WITH-MINORS |
-| Migrations (S11-8.16) | lock signed (CR-004, CR-005 approved); gate after checklist batch 9 dual review | Developer · 2026-12-10 (lock) | `migration-plan.md`; lock 09 v0.2.0 |
+| Migrations (S11-8.16) | lock signed (CR-004, CR-005 approved); checklist batch 9 passed (AGY R2 PASS-WITH-MINORS) | Developer · 2026-12-10 (lock) | `migration-plan.md`; lock 09 v0.2.0 |
 | Verification (S12) | checklist batch 10 | — | `verification/` |
 | Schema Lock (S13) | checklist batch 11 | — | — |
 
