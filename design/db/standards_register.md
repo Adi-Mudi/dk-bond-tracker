@@ -37,4 +37,15 @@
 | D33 Ambler / Disciplined Agile / Evans DDD | Path B choice, ubiquitous language | inputs §1, glossary |
 | D34 ITIL / DORA / FinOps / NIST 800-57 | change, capacity, cost (no running cost), key handling (Keystore) | inputs §10 |
 
+Checklist citations that have **no D-entry** in the checklist's own register: a checklist-side gap, recorded here so every citation resolves.
+
+| Citation | Used in this design | Where |
+|---|---|---|
+| ISO/IEC 25010 | performance and reliability targets (NFR) | inputs §7, §14 |
+| MoSCoW | priority order | inputs §5 |
+| W3C PROV-O | ingest provenance: `source_snapshot` (source, fetched_at), `field_sources` | P1, conceptual |
+| MADR 4.0 | ADR format (context, options, decision, consequences) | adr/ |
+| ISO/IEC/IEEE 15289 | content of the life-cycle records (stage records, baselines) | DESIGN_JOURNEY |
+| Barker / crow's-foot notation | cardinality and optionality in the ERDs | erd/ |
+
 "To check" entries: **D15** only, to be confirmed before Schema Lock (batch 11).

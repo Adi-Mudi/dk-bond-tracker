@@ -220,4 +220,12 @@ Next: the developer approves the freeze (tag `v0.5.1-db-claude-physical`). Then 
 | Physical + Migrations | P7 dual audit (`db/` in scope) | AGY + OpenCode | 2026-12-10 |
 | Full checklist (`design/05_database.json`) | 11 batches; each is audit → fix → re-audit → next | AGY + OpenCode | from 2026-12-10 |
 
+**Coverage at gates** (S3-11.13; source `design/db/coverage/README.md`):
+
+| Gate | Inputs covered | Contract fields with a home |
+|---|---|---|
+| Checklist batch 1 (Inputs) · 2026-12-10 | 66 / 70 = **94.3 %** (4 pending = DBC-H1..H4, on hold) | 188 / 188 = **100 %** |
+
+Every later gate (batches 2–11, Schema Lock) adds a row here.
+
 Data roles, the inputs baseline and the sign-off are in `design/db/inputs/inputs_baseline.md`. The coverage % is in `design/db/coverage/README.md`.

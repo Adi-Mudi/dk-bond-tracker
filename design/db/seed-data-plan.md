@@ -7,3 +7,5 @@
 | Everything else | 0 | user actions and fetches | — |
 
 Planned at P0/P6 (2026-12-10). Source of the website list: `contracts/third_party_contract.json` 1.2.
+
+**Approved:** Developer (data owner), 2026-12-10. The seed list was presented in the P6 report (the 11 websites and their priority) and accepted when the developer ordered P7. It is re-confirmed in the signed inputs baseline (`inputs/inputs_baseline.md` §20).
