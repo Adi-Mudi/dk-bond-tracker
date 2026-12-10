@@ -116,3 +116,96 @@ The CRUD matrix above was corrected after the dual audit:
 - Save creates bare `issuer_company` / `bond_instrument` rows when a fetch fails.
 
 The contract `updatedAt` fields are served by the Physical technical columns `created_at` / `updated_at`. Details are in L4 §8.
+
+## 9. Logical table list (checklist S7-2.6; logical v0.6.0)
+
+Owner of every table's data: Developer (data owner). Writer = who creates rows (§3).
+
+| # | Table | Purpose (one line) | Source Conceptual entity | Writer |
+|---|---|---|---|---|
+| 1 | data_source | one of the 11 websites bond facts come from, with its priority | Data Source | install seed |
+| 2 | app_settings | the owner's preferences for this install (single row) | — System area (app-owned, Logical 2.16) | install, updatePrefs |
+| 3 | update_check | the last app-release check (single row) | — System area | install, checkUpdates |
+| 4 | issuer_company | one bond issuer (NSDL issuer code + name) | Issuer Company | createBond, fetch merge |
+| 5 | bond_instrument | the merged official facts of one ISIN | Bond Instrument | createBond (bare), fetch merge |
+| 6 | goal | one savings goal (monthly amount over a date window) | Goal | createGoal |
+| 7 | bond_position | one saved bond the owner tracks (supertype) | Bond Position | createBond |
+| 8 | watchlist_entry | the watching phase of a position | Watchlist Entry (subtype) | createBond |
+| 9 | holding | the bought phase of a position (one purchase) | Holding (subtype) | moveBond |
+| 10 | monthly_payment | one payout month of a holding (scheduled or recorded) | Monthly Payment | moveBond, createPayment |
+| 11 | alert | one raised notification | Alert | engine alert rules |
+| 12 | fetch_run | one manual fetch attempt | — System area | fetch |
+| 13 | feedback_outbox | one feedback message waiting to be sent | — System area | sendFeedback |
+| 14 | source_snapshot | one source's raw answer for one ISIN in one fetch | junction "Bond Instrument is supplied by Data Source" | fetch |
+| 15 | job_run | one midnight job run per type per date | — System area | midnight job |
+| 16 | change_log | one user action on a position, with old/new value | Change Log | every position action |
+| 17 | instrument_change | one change of an official fact | Instrument Change | fetch merge |
+
+## 10. Logical model validation walks (checklist S7-9.1 … 9.6, 10.1, 10.3)
+
+**Sample data (9.1).** The spec examples and ≥ 3 edge rows per entity of `design/db/physical/tests/test_p8_examples.py` were loaded against tables that carry exactly this model's keys, links and rules (Physical adds only types, indexes and triggers); all load and all bad rows are refused. Result: 0 key, link or rule gaps.
+
+**Query join paths Q1–Q12 (9.2)** (`inputs/inputs_baseline.md` §7) — every path follows declared links only:
+
+| Q | Path through the model | Ok |
+|---|---|---|
+| Q1 | issuer_company (issuer code / normalised_name) → bond_instrument → bond_position (active) | yes |
+| Q2 | monthly_payment (payout_month in the year) → holding → bond_position → bond_instrument | yes |
+| Q3 | monthly_payment (recorded_at empty, month ≥ from) → holding → bond_position → bond_instrument | yes |
+| Q4 | monthly_payment (recorded) grouped by payout_month | yes |
+| Q5 | monthly_payment by holding_id | yes |
+| Q6 | alert (not dismissed, raised after app_settings.alerts_cleared_at) | yes |
+| Q7 | alert (raised before the retention date) — delete | yes |
+| Q8 | change_log by bond_position_id + instrument_change by its bond_instrument_id | yes |
+| Q9 | bond_instrument by isin (UNIQUE) | yes |
+| Q10 | fetch_run latest by started_at (UNIQUE) | yes |
+| Q11 | bond_position by goal_id → goal | yes |
+| Q12 | bond_position ⋈ watchlist_entry (moved_at empty) | yes |
+
+**CRUD walk (9.3).** All 232 rows of `design/db/coverage/crud-matrix.csv` (226 features + 6 system/contract rows) were walked against this model by `gen_coverage.py` (each C/R/U/D names an existing table; every table has a creator and a reader). Result: 0 unknown tables, 0 orphan tables; `role-access.csv` is built from the same matrix.
+
+**Delete paths (9.4)** — every D in the CRUD matrix against `entities.csv` deletion types:
+
+| Table | Deleted by | Children handled | Ok |
+|---|---|---|---|
+| bond_position, watchlist_entry, change_log | Remove (B6), one transaction, children first | holding blocks it (Restrict, B5) | yes |
+| monthly_payment | early-exit clean-up of later unrecorded rows (B16) | none | yes |
+| alert | retention purge | none | yes |
+| source_snapshot | midnight clear | none | yes |
+| feedback_outbox | after a successful send | none | yes |
+| all others | never (triggers or no path) | — | yes |
+
+**Insert order per create unit (9.5)** — the 14 links form a cycle-free graph, so each unit inserts parents first:
+
+| Unit | Insert order |
+|---|---|
+| install | data_source → app_settings → update_check |
+| createBond | issuer_company → bond_instrument → bond_position → watchlist_entry → change_log |
+| moveBond | holding → monthly_payment (schedule) → update watchlist_entry.moved_at → change_log |
+| fetch | fetch_run → source_snapshot → update bond_instrument / issuer_company → instrument_change → alert |
+| createGoal / createPayment | goal / monthly_payment (+ change_log) |
+| sendFeedback · midnight job | feedback_outbox · job_run |
+
+**One global model (10.1).** N/A — a single global logical model was built from the one Conceptual model; there were no local or per-team models to merge.
+
+**Growth check, 12 months and v1.1 (10.3):**
+
+| Coming feature | Model impact | Risk | Owner |
+|---|---|---|---|
+| DBC-H1 re-buy (top-up) of the same ISIN | `holding` key = `bond_position_id` (1:1) must become its own id + purchase number, or a new `purchase` child table | key change on holding and its payment link — medium | Developer (v1.1) |
+| DBC-H2 approval-based watchlist expiry | new expiry columns on `watchlist_entry` + a job | low (additive) | Developer (v1.1) |
+| DBC-H3 auto-fetch | uses `app_settings.is_auto_fetch_on` + `fetch_run.trigger_code` (already in the model) | low | Developer (v1.1) |
+| DBC-H4 multi-broker | `bond_position.broker_name` → a broker reference table | low–medium (additive, then backfill) | Developer (v1.1) |
+| 12-month volume (`entities.csv`) | ≤ 2,000 change_log, ≤ 540 alerts, ≤ 300 payments | none: single-device SQLite | — |
+
+## 11. Held back for Physical (checklist S7-11.23)
+
+| Item | Physical group | Where it was done |
+|---|---|---|
+| engine types (TEXT / INTEGER, STRICT), money in paise, instants in epoch ms | Physical types (S8) | `physical/P1_base_tables.md`, `physical_erd.json` |
+| indexes for Q1–Q12 | Physical indexes (S8) | `physical/P3_indexes.md` |
+| triggers for B1, B2, B4–B7, B11, B15, B16 | Physical rules (S8) | `physical/P2_constraints_triggers.md`, `schema.sql` |
+| generated column `normalised_name` | Physical (S8) | `physical_erd.json` |
+| views `v_bond_position`, `v_payment` | Physical derived data (S8) | `physical/P4_derived_data_views.md` |
+| storage, encryption, pragmas | Physical storage (S8) | `physical/P5_storage_security.md` |
+| defaults computed by the database (`created_at` / `updated_at` epoch ms) | Physical (S8) | `physical_erd.json` |

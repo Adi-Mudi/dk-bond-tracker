@@ -12,7 +12,7 @@
 | `design/db/erd/conceptual_erd.json` | `7778102ff01afa35a1f2e83481aee927160018abc2ce151829bd05739f7fc575` |
 | `design/db/erd/conceptual_erd.svg` | `519fc7b2a83ff08940e3bfe45c43ba0076e34155abea36fb8c43b56b56d8db40` |
 | `design/db/conceptual/conceptual_design.md` | `bc2ca35ac315b76f4e6f76698b5cb389b4b292ae87984f176d557fa028e74fab` |
-| `design/db/conceptual/glossary.json` | `34c033a33b4476aa24176af59b85959b435e5b706d8dd5ef89f0950b896b59c4` |
+| `design/db/conceptual/glossary.json` | `430ac60b12de5a7abfb81e3dcc2e4b8a02acfbbdf33459607a53289ce9bc6e1b` |
 
 ## Approver (filled in by the developer only)
 

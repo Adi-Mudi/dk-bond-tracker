@@ -79,3 +79,45 @@ Evidence: PF-E1..E7 (Payment Edit sheet), PF-H3/H4 (status pills), design note 9
 - F4 LOCKED — holding status computed by the backend engine, not stored in the database.
 - F5 withdrawn — `alert.severity` stays (historical event snapshot).
 - Logical model v0.3.0: 17 tables, 171 columns.
+
+## 7. Per-table normal-form check, 1NF → 4NF (checklist S7-7.8, S7-7.11, S7-7.12, S7-7.17; logical v0.6.0)
+
+Method: for every table the functional dependencies are written from the business rules (L4 §3, §5) and the glossary, not from sample rows; they are listed per table in `design/db/dictionary.md` (generated). The closure of each candidate key is the whole row (each key determines every other column), and no non-key column or column set determines another column except the generated `normalised_name` (register D1 below). 4NF: a table breaks 4NF only if it holds two independent multi-valued facts about the same key; no table here holds any multi-valued fact (lists live in their own child tables: payments, changes, alerts, snapshots).
+
+| Table | 1NF (atomic, no repeats) | 2NF (no partial key dependency) | 3NF (no transitive dependency) | BCNF (every determinant a key) | 4NF (no independent multi-valued facts) | Highest |
+|---|---|---|---|---|---|---|
+| data_source | yes | yes (single-column key) | yes | yes | yes | 4NF |
+| app_settings | yes | yes | yes | yes | yes | 4NF |
+| update_check | yes | yes | yes | yes | yes | 4NF |
+| issuer_company | yes | yes | yes on base columns; `normalised_name` is generated from `company_name` (D1) | yes on base columns | yes | 4NF (D1 kept) |
+| bond_instrument | yes (`field_sources` is one JSON document read whole, conventions §3) | yes | yes (F1–F5 removed the derivable totals) | yes | yes | 4NF |
+| goal | yes | yes | yes | yes ({goal_name, start_on, end_on} and {id} are keys) | yes | 4NF |
+| bond_position | yes | yes | yes | yes | yes | 4NF |
+| watchlist_entry | yes | yes (key = bond_position_id) | yes | yes | yes | 4NF |
+| holding | yes | yes (key = bond_position_id) | yes (F3, F4 removed) | yes | yes | 4NF |
+| monthly_payment | yes | yes: `cycle_number` depends on the whole key {holding_id, payout_month} | yes (F1, F2 removed) | yes | yes | 4NF |
+| alert | yes | yes | yes: `severity` is stored as the raised value (DBC-30), not re-derived | yes | yes | 4NF |
+| fetch_run | yes | yes | yes | yes | yes | 4NF |
+| feedback_outbox | yes | yes | yes | yes | yes | 4NF |
+| source_snapshot | yes | yes: every fact depends on the whole key {fetch_run_id, bond_instrument_id, data_source_id} | yes | yes | yes | 4NF |
+| job_run | yes | yes | yes | yes | yes | 4NF |
+| change_log | yes | yes | yes | yes | yes | 4NF |
+| instrument_change | yes | yes | yes | yes | yes | 4NF |
+
+## 8. Anomaly check per table (checklist S7-7.15)
+
+Each table was walked for the three anomalies with the edge rows of `design/db/physical/tests/test_p8_examples.py` (≥ 3 per entity, same keys and rules as this model):
+
+| Anomaly | Result | Why |
+|---|---|---|
+| Insert | none | no table needs an unrelated fact to insert a row: a bond instrument is saved bare (DBC-39), a position without a goal, a holding without payments |
+| Update | none | every fact is stored once (one home per fact, conceptual §6); totals and statuses are computed (DBC-31), so no second copy can drift |
+| Delete | none | removing a watching position removes only its own rows (B6); history and facts are never deleted (B5, B11, DBC-32) |
+
+## 9. Denormalisation register (checklist S7-7.18)
+
+| # | Kept derived value | Source | How it stays in sync | Drift check | Gain |
+|---|---|---|---|---|---|
+| D1 | `issuer_company.normalised_name` | `company_name` | Physical: a GENERATED column, so the database computes it; it cannot be written by hand | none needed (cannot drift); `test_p2_rules` checks B1 mechanism 2 | lets the database enforce B1 (same company by name) with a UNIQUE index instead of trusting the engine |
+
+The other "checked and kept" items in §3 (`last_fetched_at`, `dissenting_rating`, `company_limit_buffer_minor`, snapshot fact columns, `alert.severity`) are **not** denormalisations: each is its own fact that cannot be derived after the raw-data purge or the raise time (reasons in §3). No table is below 3NF, so no denormalisation ADR is needed.

@@ -63,6 +63,21 @@ Set column by column in `logical_erd.json` (L2/L3). Rule of thumb used: a value 
 | B15 | **Final exit counts only when recorded** (added in L5). A holding is finished only when a `monthly_payment` row of type Maturity redemption or Early exit has `recorded_at` set. Expected-type schedule rows don't count. | DBC-02, DBC-37 | B1 check | trigger on `bond_position` insert reads recorded rows only |
 | B16 | **Early exit clean-up** (added in L5). Recording an Early exit deletes the later *unrecorded* schedule rows of that holding in the same transaction; recorded rows are never deleted, and **earlier** unpaid months stay (they are real missed payments). | DBC-38 | Record payment transaction | trigger BEFORE DELETE on `monthly_payment`: refuse when `recorded_at` is set |
 
+### 5a. What each refusal returns (checklist S7-8.4)
+
+Contract errors are the Problem shape of `contracts/openapi.yaml` (`code` = validationError · conflict · notFound …). The engine checks first and returns this error; the database rule is the backstop (a trigger RAISE is mapped to the same error).
+
+| Rule | Operation | HTTP · Problem code | Message / requirement |
+|---|---|---|---|
+| B1, B15 | createBond | 409 · conflict | existing duplicate-company error (AF-04, DBC-01..03) |
+| B2, B13 | moveBond | 409 · conflict | over the company limit until an acknowledged override is set (DBC-04..08) |
+| B3, B4 | moveBond | 409 · conflict | move transition invalid for the current state (already holding) |
+| B5, B6 | deleteWatchBond | 409 · conflict | held positions are never deleted (FEAT-037, SEC-16) |
+| B7 | updateBond | 400 · validationError | attempt to change a filled or server-managed field (fill-once, DBC-24) |
+| B8, R-MONEY | createPayment, updatePayment | 400 · validationError | wrong payment set for the type, or an amount that is not whole paise ≥ 0 (DBC-25, DBC-17) |
+| B9 | createPayment, updatePayment | 409 · conflict | a row for this (bond, month) already exists |
+| B10, B11, B12, B14, B16 | — (engine only: fetch merge, midnight job, alert raise, record-payment transaction) | no API path can break them; a trigger RAISE inside the engine is an internalError (500) and is logged | DBC-15/28, DBC-14, AL-D3, DBC-38 |
+
 ## 6. Transactions (all-or-nothing units)
 
 | Unit | Steps |

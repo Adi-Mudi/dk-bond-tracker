@@ -218,3 +218,53 @@ FORMULA = {
  "sync-result.stale": ("latest fetch_run.run_outcome = 'failed' AND an earlier successful fetch_run exists", "Bond Instrument"),
  "sync-result.error": ("problem built from source_snapshot.error_message of the failed run (same day), else the engine problem; NULL unless state = failure", "Bond Instrument"),
 }
+
+# ---------------------------------------------------------------------------
+# What NULL means for every nullable column (checklist S7-6.12): "not yet" (the
+# value arrives later), "not applicable" (the row kind has no such value) or
+# "unknown" (the source did not give it). Table default first, then overrides.
+NULL_TABLE = {
+ "issuer_company": "not yet: the company name arrives with the first fetch (offline save keeps only the issuer code, DBC-39)",
+ "bond_instrument": "not yet / unknown: official fact not fetched yet, or no source gave it (DBC-39)",
+ "source_snapshot": "unknown: this source did not return the value in this fetch",
+ "update_check": "not yet: no update check has returned this value",
+ "monthly_payment": "not applicable / not yet: the part belongs to the other payment kind (regular vs exit), or the payment is not recorded yet",
+}
+NULL_MEANING = {
+ ("instrument_change", "old_value"): "not applicable: the fact had no value before (first value found)",
+ ("instrument_change", "new_value"): "not applicable: the source no longer gives the fact",
+ ("goal", "note"): "not applicable: no note written (the locked form never sets it)",
+ ("bond_position", "goal_id"): "not applicable: the position is not assigned to a goal",
+ ("bond_position", "broker_name"): "unknown: the user did not name a broker",
+ ("bond_position", "planned_amount_minor"): "not yet: no planned amount typed",
+ ("bond_position", "offered_yield_percent"): "not yet: no offered yield typed",
+ ("bond_position", "source_note"): "not applicable: no note written",
+ ("bond_position", "limit_override_minor"): "not applicable: the company limit was not overridden",
+ ("bond_position", "limit_override_acknowledged_at"): "not applicable: no override, so nothing acknowledged",
+ ("bond_position", "planned_quantity"): "not yet: no planned quantity typed",
+ ("watchlist_entry", "moved_at"): "not yet: still watching, not moved to a holding",
+ ("holding", "broker_ref"): "unknown: the user did not type a broker reference",
+ ("holding", "credit_day"): "not applicable: the official credit day is used (DBC-34)",
+ ("monthly_payment", "recorded_at"): "not yet: scheduled, not recorded",
+ ("change_log", "changed_field"): "not applicable: the action is not a field change (save, move, remove)",
+ ("change_log", "old_value"): "not applicable: no earlier value (first fill)",
+ ("change_log", "new_value"): "not applicable: the value was cleared",
+ ("alert", "bond_instrument_id"): "not applicable: the alert is not about a bond (fetch failed, app alerts)",
+ ("alert", "holding_id"): "not applicable: the alert is not about a holding",
+ ("alert", "direction"): "not applicable: only rating-change alerts have a direction",
+ ("alert", "title"): "not applicable: the alert type has no title line",
+ ("alert", "body"): "not applicable: the alert type has no body text",
+ ("alert", "payout_month"): "not applicable: only payout alerts name a month",
+ ("alert", "dismissed_at"): "not yet: not dismissed",
+ ("source_snapshot", "error_message"): "not applicable: the source answered without error",
+ ("fetch_run", "finished_at"): "not yet: the fetch is still running",
+ ("job_run", "finished_at"): "not yet: the job is still running",
+ ("app_settings", "email_address"): "not applicable: the owner gave no email (email alerts off)",
+ ("app_settings", "notification_retention_days"): "not applicable: alerts are kept forever (never purge)",
+ ("app_settings", "last_backup_at"): "not yet: no backup made",
+ ("app_settings", "snapshot_status"): "not yet: no backup snapshot made",
+ ("app_settings", "alerts_cleared_at"): "not yet: Clear all never used",
+ ("feedback_outbox", "last_attempt_at"): "not yet: no send attempt",
+ ("feedback_outbox", "last_error"): "not applicable: the last attempt had no error",
+ ("update_check", "remind_after_at"): "not applicable: no 'remind me later' chosen",
+}

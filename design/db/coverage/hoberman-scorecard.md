@@ -22,3 +22,17 @@ Model: physical v0.5.1 · scored 2026-12-10 by the db-claude modeller · confirm
 
 **CDM total: 57 / 60.**
 
+
+## Logical model (LDM v0.6.0) — completeness, structure, definitions, consistency with the CDM (S7-11.8)
+
+Scored 2026-12-10 by the db-claude modeller after checklist batch 5.
+
+| Category | Score (of 10) | Evidence | Action |
+|---|---|---|---|
+| Completeness | 10 | 17 tables cover 11 CDM boxes + 1 junction + 5 System-area tables; 205 columns incl. audit columns on every table; every column traced (`backward-trace.csv`) | — |
+| Structure | 10 | every table BCNF + 4NF (L3 §7); keys and composite UNIQUEs declared; 14 links with delete and update rules; cycle-free insert order (L5 §10) | — |
+| Definitions | 10 | every column has a meaning, domain, NULL meaning and source element (`dictionary.md`); glossary v0.2.8 holds every name word (checker B13 = 0) | — |
+| Consistency with the CDM | 9 | every CDM box has a table (checker COVER = 0); subtypes and history follow the CDM | the 5 System-area tables are flagged by the checker rule B15 (not a CDM box) — waiting for the developer's ruling on the checker (Logical 2.16 vs B15) |
+| Rules | 10 | check rules on every code, count, amount and decimal field (70), defaults (23), business rules B1–B16 with error codes (L4 §5a) | — |
+
+**LDM: 49 / 50.**
