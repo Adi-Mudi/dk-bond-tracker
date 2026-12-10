@@ -1,6 +1,6 @@
 # Database conventions — DK Bond Tracker (the house rules, one file)
 
-Locked at P0 (2026-12-10) and used unchanged by every table. Sources: `physical/P0_entry_gate.md` §2–§7, `logical/L0_entry_gate.md` (C1–C7), DBC-17..21. A change to a rule here is a change-control item (`inputs/inputs_baseline.md` §6).
+Engine-independent rules (naming, money, time, keys) were locked at the L0 gate on 2026-12-09, **before** the conceptual model (L0 C1–C7, DBC-17..21). The engine rules were locked at P0 (2026-12-10). This file consolidates both. Used unchanged by every table. Sources: `physical/P0_entry_gate.md` §2–§7, `logical/L0_entry_gate.md` (C1–C7), DBC-17..21. A change to a rule here is a change-control item (`inputs/inputs_baseline.md` §6).
 
 ## 1. Engine and global locks
 
@@ -13,14 +13,40 @@ Locked at P0 (2026-12-10) and used unchanged by every table. Sources: `physical/
 | Denormalisation | none. Derived values are views or engine calculations (DBC-31); the four kept stored values are justified in P4 | P4 §5 |
 | Migrations | Liquibase formatted SQL generated from the design; on the phone, `db/tools/migrate.py` applies the same SQL, versioned by `PRAGMA user_version` | ADR-0005 |
 | Schema version | `PRAGMA user_version` = changelog version (v001 = 1) | P6 |
+| SQLite version window | floor **3.37.0** (STRICT). The engine refuses an older library at start. Supported while the bundled Python `sqlite3` library on the app's Android runtime is ≥ 3.37. **Upgrade owner:** backend lane, checked at every app release; the device runtime version is recorded at the first Android build (inputs §17 O6) | P0 §2 |
 | On-device store | the engine's SQLite file (Python `sqlite3`). The Flutter app never opens it; it talks to the engine over HTTP loopback | AGENTS.md IF-P1 |
 
 ## 2. Naming (DBC-21, ISO/IEC 11179-5)
 - Lowercase `snake_case`; **singular** table names; `id` primary key; `<table>_id` foreign keys; booleans `is_` / `has_`.
 - Suffixes: money `_minor`, percent `_percent`, date `_on`, instant `_at`.
+- **Prefix wins over suffix:** a name starting with `is_` / `has_` is always a 0/1 boolean, even when it ends in `_on`, which here means "switched on" (`is_biometric_lock_on`, `is_payout_alert_on`, `is_auto_fetch_on`, …). The `_on` date suffix applies only to names without a boolean prefix. The linter enforces this.
 - Value lists use the contract's camelCase enum values (DBC-20).
 - Constraint names: `pk_<table>`, `uq_<table>_<n>`, `fk_<child>_<parent>`, `ck_<table>_<column/rule>`, `ix_<table>_<columns>`, `tr_<table>_<bi|bu|bd|ai|au>_<rule>`.
 - Every rule object carries its rule id (B1–B16 / DBC-xx), and every RAISE message starts with it.
+- **Style guide:** SQL Style Guide (Simon Holywell, sqlstyle.guide) for layout and naming, plus ISO/IEC 11179-5 for data-element names. Project choices that differ are written here.
+- **Full words only.** Abbreviations are allowed only from this list:
+
+| Abbreviation | Meaning |
+|---|---|
+| `id` | identifier |
+| `isin` | International Securities Identification Number |
+| `tds` | tax deducted at source |
+| `url` | web address |
+| `app` | the application (`app_settings`) |
+| `ref` | reference (`broker_ref`) |
+| `ok` | succeeded (`sources_ok`) |
+| `minor` | minor currency unit (paise) |
+
+  A new abbreviation is added here first.
+- **Same concept = same name** in every table, for example `credit_day`, `payout_month`, `run_outcome`, `company_name`, `isin`, `created_at`. A different meaning gets a different name (`credit_day` in `bond_instrument` = official; in `holding` = the owner's bank).
+- **No type in names:** no `_int`, `_text`, `_str`, `_flag`. Suffixes express meaning (`_minor`, `_percent`, `_on`, `_at`), not storage.
+- **Identifier length ≤ 63 characters**, the portable limit (SQLite itself has none). The longest today is 47 (`ck_bond_position_limit_override_acknowledged_at`).
+- **Role prefix:** when a table needs two links to the same parent, each is named `<role>_<parent>_id` (for example `buyer_party_id`, `seller_party_id`). No table needs it today.
+- **`id` exceptions** (all deliberate):
+  - subtype tables `watchlist_entry` and `holding` use the supertype key `bond_position_id` as their primary key (one-to-one);
+  - the junction `source_snapshot` uses the composite key (`fetch_run_id`, `bond_instrument_id`, `data_source_id`).
+  - Every other table uses `id`.
+- **Code values** are stored **exactly as the signed contract enum** (DBC-20), never display labels. The contract mixes styles (camelCase `earlyExit`, snake_case `corporate_bond`, PascalCase `Danger`), and the database keeps them verbatim, so the API needs no mapping. They are stable: a value is never renamed, only added. Every list and every meaning is in `coverage/code-lists.csv`.
 
 ## 3. Types (STRICT; REAL never)
 
@@ -40,15 +66,45 @@ Locked at P0 (2026-12-10) and used unchanged by every table. Sources: `physical/
 
 All CHECKs are NULL-safe (`IS`).
 
+- **NOT NULL by default.** A column is nullable only when "not known yet" or "not applicable" is a real state, and every nullable column says why in the dictionary. Examples:
+  - official facts are empty until a fetch (DBC-39);
+  - payment amounts are empty until recorded;
+  - an optional user field is empty until filled once.
+- **Booleans are NOT NULL with a default**, except where "unknown" is a real third value:
+  - `bond_instrument.is_secured` / `source_snapshot.is_secured`: not reported yet;
+  - `update_check.is_verified_stable`: no check done yet.
+- **Money:** a single currency, **INR (ISO 4217)**, fixed for the whole app. There is no per-row currency column (inputs §11). Amounts are INTEGER paise, never REAL.
+
 ## 4. Time, money and encoding
 - **Time:** instants are stored in UTC and dates as ISO 8601; the display is IST, DD-MM-YYYY. Views never read `'now'`; the engine passes the device-local date (P4 §3).
 - **Money:** whole paise; typed amounts are stored exactly; calculated amounts are rounded once, half-up (DBC-17).
-- **Encoding:** UTF-8 (SQLite default). Collation is BINARY (the default). Case-insensitive matching uses the generated `normalised_name`, never a collation.
+- **Encoding:** UTF-8 (SQLite default).
+- **Unicode normalisation: NFC (Unicode UAX #15).** The engine normalises every text value to NFC before it writes, and normalises search input the same way. So equal-looking text is byte-equal, and BINARY comparison and UNIQUE work. `normalised_name` is derived from the NFC name.
+- **Collation:** BINARY (the default) on every column. Case-insensitive matching uses the generated `normalised_name` (company check) or engine-side case folding (search), never a collation. Sorting of names for display is done by the engine.
+- **Instant round trip:** the database stores INTEGER epoch milliseconds (UTC). The API sends RFC 3339 with **exactly 3 fraction digits** and `Z` (`2026-12-10T05:30:00.000Z`). ms → RFC 3339 → ms gives the same value, and the engine never truncates to seconds.
 
 ## 5. Technical columns
 `created_at` and `updated_at` are on the 14 changeable tables. `updated_at` is set by trigger, and `created_at` can never change. Append-only tables keep one timestamp.
 
 ## 6. DrawDB diagram conventions
+- **Notation:** crow's foot (Information Engineering): crow's foot = many, bar = one, circle = optional. Every relationship has cardinality and optionality on both ends. Delete rules are on the physical links.
+- **Subject-area colour map** (also in each diagram's legend):
+
+| Area | Colour |
+|---|---|
+| A Bond reference | `#175e7a` teal |
+| B Investor positions | `#2f7d4f` green |
+| C Notifications | `#7a5a17` amber |
+| D System | `#5b5b7a` slate |
+
+- **Title format:** `DK Bond Tracker · <level> · v<semver> · <YYYY-MM-DD>`. The legend note repeats the version. Legend text changes are presentation only and do not change the model version.
+- **Layout:**
+  - 0 overlapping boxes;
+  - one area column per subject area, parents above or left of children where possible;
+  - ≤ 20 tables per diagram;
+  - in the generated SVG, lines meet the facing box sides and are drawn **beneath** the boxes, so a line never covers table text.
+- **Contrast:** text ≥ 4.5:1 (body `#0f172a` on white 17.9:1; white header text on the area colours 5.0–7.2:1); lines and markers ≥ 3:1 (`#64748b` 4.8:1, `#334155` 10.4:1 on white). The light area outline `#94a3b8` (2.6:1) is decorative: every area also carries its name. **One light theme only** (Nordic Mist Light, AGENTS.md Q12), so there is no dark variant. **Colour is never the only cue:** every area is named, every key is labelled `PK` / `UQ`, optional columns end in `?`, and cascade lines are dashed *and* named in the legend.
+- **SQL import/export hand-check:** DDL is generated from the JSON by `design/db/physical/tools/gen_ddl.py`, not by DrawDB's SQL export, and DrawDB SQL import is not used. If either is ever used, hand-check the known gaps (enum / CHECK lists, time zones, numeric precision, STRICT, generated columns) against `design/db/schema.sql` before accepting.
 - One diagram per level: conceptual, logical, physical.
 - Snapshots live in `design/db/erd/*.json` and are exported only from DrawDB MCP. SVG pictures are generated (ADR-0006).
 - Subject areas: A bond reference · B investor positions · C notifications · D system.
@@ -69,3 +125,14 @@ All CHECKs are NULL-safe (`IS`).
 - **Server stores:** `YYYYMMDDHHMMSS-FEAT-NNN-[feature-name]-[description].sql` (Liquibase formatted SQL).
 - **On-device store (this project):** named by schema version, for example `v002/010_tables.sql`.
 - See ADR-0005.
+
+## 9. Select gate (checklist S5-7.x)
+
+| Item | Status |
+|---|---|
+| Every Select line written above, or an explicit default / N/A with a reason | done (2026-12-10, checklist batch 3 fixes) |
+| Naming linter | `design/db/physical/tests/test_p9_lint.py` runs on every test run: names, lengths, abbreviations, no type names, STRICT, no REAL, NULL-safe date checks, booleans |
+| Review | conventions walked by the db-claude modeller and audited by AGY + OpenCode (checklist batch 3). Record: `docs/reviews/2026-12-10-db-select-conventions-review.md` |
+| Version | conventions v1.0 (2026-12-10) |
+| Data modeller | db-claude lane — signed 2026-12-10 |
+| Product owner / tech lead | Developer — **PENDING** (signs after the batch 3 re-audit) |

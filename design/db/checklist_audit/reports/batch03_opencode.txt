@@ -1,0 +1,89 @@
+1. Audited commit: f98cc9a324ac52cd4cb8c2fa32ab502e072debec (branch db-claude, tag v0.5.1-db-claude-physical)
+Read-only checks run at start: 73 unit tests OK · build_changelog.py --check drift none · gen_docs.py --check stale none · check_levels.py physical errors 0.
+2. Verdict lines (71 / 71 ids, each once)
+- PASS (37): S5-1.1, S5-1.3, S5-1.5, S5-1.7, S5-1.8, S5-1.9, S5-1.12, S5-2.1, S5-2.2, S5-2.3, S5-2.4, S5-2.6, S5-2.9, S5-3.1, S5-3.2, S5-3.3, S5-3.4, S5-3.6, S5-4.1, S5-4.6, S5-4.7, S5-4.8, S5-5.1,
+  S5-5.2, S5-5.3, S5-5.4, S5-5.5, S5-5.7, S5-5.8, S5-5.9, S5-6.1, S5-6.2, S5-6.9, S5-6.10, S5-6.11, S5-6.13, S5-7.2
+- PARTIAL (26): S5-1.2, S5-1.4, S5-1.6, S5-1.10, S5-1.11, S5-1.13, S5-1.14, S5-1.15, S5-1.16, S5-1.18, S5-2.8, S5-4.2, S5-4.5, S5-5.6, S5-6.3, S5-6.4, S5-6.5, S5-6.6, S5-6.7, S5-6.8, S5-6.12, S5-6.14,
+  S5-7.1, S5-7.3, S5-7.4, S5-7.5
+- FAIL (2): S5-3.7, S5-7.6
+- N/A (6): S5-1.17 (SQLite single file bonds.db, no CREATE SCHEMA namespaces — ADR-0001, conventions §1), S5-2.5 (single user, single device, one zone; no cross-zone sharing — ADR-0004, UTC still
+  locked in conventions §4), S5-2.7 (no future wall-clock appointment entities; only YYYY-MM-DD / YYYY-MM calendar facts, Asia/Kolkata fixed — inputs §10, dictionary.md), S5-3.5 (SQLite has one built-
+  in BINARY collation, no ICU/builtin provider choice or provider version to pin; the related risk — unknown bundled SQLite on Android — is recorded as P0 §8 K1), S5-4.3 (no auto-numbered keys at all;
+  PKs are engine-generated ULID TEXT — ADR-0002, schema.sql pk_*), S5-4.4 (UUID keys were not chosen; 26-char ULID is used instead — ADR-0002)
+3. Findings table (2 FAIL + 26 PARTIAL = 28 rows, most important first)
+#   id       V        what is missing or wrong                                                        evidence looked at                                 suggested fix
+1   S5-7.6   FAIL     No Select exit-gate record exists (items 1.1–7.5 ticked → Conceptual opens);    conventions.md line 3; DESIGN_JOURNEY.md stage     add a "Select gate" section (items, date,
+                      conventions were consolidated "at P0 (2026-12-10)", i.e. after Conceptual v0.   table; physical/P0_entry_gate.md §9                owner) to design/db/conventions.md
+                      2.3 and Logical v0.5.0, and ~14 S5 lines are unwritten, so the gate cannot be
+                      ticked
+2   S5-3.7   FAIL     No Unicode normalisation form (NFC / UAX #15) locked for storage or             grep NFC|UAX|normalisation form over design/db/ →  lock NFC in design/db/conventions.md §4
+                      comparison; standards_register.md D30 names UAX #15 only in its title, with no  only standards_register.md:34; conventions.md §4
+                      rule anywhere
+3   S5-7.3   PARTIAL  No owner sign-off + date + version block on the Select conventions; only the    conventions.md header; inputs/inputs_baseline.md   add sign-off/date/version block to conventions.
+                      inputs baseline is signed (§20, Adi-Mudi)                                       §20                                                md
+4   S5-7.4   PARTIAL  CI lints only snake_case names; no type/name migration linter on db/changelog/  .github/workflows/db-migrate.yml:68;               extend db-migrate.yml + close D15
+                      ; D15 still "To check"                                                          standards_register.md D15
+5   S5-7.5   PARTIAL  No dedicated Select review record (owner + one engineer, findings closed) — L0  DESIGN_JOURNEY.md PART 4; logical/L0_entry_gate.   record Select review + findings closure in
+                      walkthrough, P0 and batch-1 audit cover other artefacts                         md; physical/P0_entry_gate.md                      conventions.md or governance/
+6   S5-6.8   PARTIAL  0 overlapping boxes, but layout rules are not written, and generated SVGs draw  conventions.md §6; tools/gen_docs.py:40-46; erd/   document layout rules in conventions.md §6;
+                      centre-to-centre lines that cross other tables (I measured 4 conceptual / 6     *.svg                                              route lines in gen_docs.py
+                      logical / 6 physical)
+7   S5-6.6   PARTIAL  No 3:1 / 4.5:1 contrast, dark-theme or "colour is never the only cue" rule;     conventions.md §6; tools/gen_docs.py svg()         add contrast/theme rules to conventions.md §6
+                      SVG palette is light-only (#ffffff canvas, #64748b lines)
+8   S5-6.5   PARTIAL  All 3 JSONs have Legend notes, but none explain area colours or line styles (   erd/conceptual_erd.json:609, logical_erd.json:     update Legend notes via DrawDB MCP
+                      solid vs dashed); conceptual legend still says v0.2.2 (frozen v0.2.3)           2783, physical_erd.json:3104
+9   S5-6.4   PARTIAL  4 subject areas with hex colours (#175e7a #2f7d4f #7a5a17 #5b5b7a) used on      erd/*_erd.json areas/tables; conventions.md §6     write the hex colour map in conventions.md §6
+                      table headers, but the colour map is not written once (conventions lists area
+                      names only)
+10  S5-6.3   PARTIAL  All 14 relationships carry cardinality + optionality both ends; notation named  erd/physical_erd.json relationship fields;         add crow's-foot rule to conventions.md §6;
+                      in DESIGN_JOURNEY.md / standards_register.md, but conventions.md §6 omits it    gen_docs.py:45; DESIGN_JOURNEY.md:11               render markers in gen_docs.py
+                      and SVGs render plain lines with no crow's-foot markers
+11  S5-6.7   PARTIAL  Title format database · level · vX · date holds for logical (v0.5.0 · 2026-12-  erd/*_erd.json title; DESIGN_JOURNEY.md stage      fix conceptual title via DrawDB MCP; document
+                      10) and physical (v0.5.1), but conceptual still reads v0.2.2 · 2026-12-09 vs    table                                              format in conventions.md §6
+                      frozen v0.2.3; format not documented
+12  S5-6.14  PARTIAL  README lists the 3 JSON/SVG pairs with per-level tags, but has no shared        design/db/erd/README.md                            add the level map + shared baseline line to
+                      version and no entity → logical table → physical table map                                                                         erd/README.md
+13  S5-6.12  PARTIAL  No hand-check rule after DrawDB SQL import/export, and no evidence of such a    conventions.md §6; physical/tools/gen_ddl.py;      write the hand-check rule or an explicit N/A
+                      round-trip (DDL is generated from the JSON by gen_ddl.py); enum/tz/numeric(p,   P0_entry_gate.md §3                                reason in conventions.md §6
+                      s) do not exist in this STRICT model, so the risk is neither checked nor
+                      closed in writing
+14  S5-1.16  PARTIAL  Approved-abbreviations list has only ISIN and TDS; app (app_settings), ref (    conceptual/glossary.json (abbreviations); schema.  add the allowed-abbreviations list to
+                      broker_ref), ok (sources_ok) are used unlisted                                  sql                                                conventions.md §2
+15  S5-1.15  PARTIAL  ISO/IEC 11179-5 is cited, but no named SQL style guide anywhere (grep sqlstyle  conventions.md §2; standards_register.md D5        cite a named style guide in conventions.md §2
+                      → 0 hits outside audit reports)
+16  S5-1.14  PARTIAL  No identifier-length rule written; longest name is 47 chars and SQLite's 128-   schema.sql (                                       add length rule to conventions.md §2
+                      byte default is never cited                                                     ck_bond_position_limit_override_acknowledged_at);
+                                                                                                      conventions.md §2
+17  S5-1.18  PARTIAL  Code values are locked to contract enums (DBC-20) and never display labels,     conventions.md §2; P0_entry_gate.md §3; coverage/  state the contract-enum exception + mixed
+                      but styles are mixed — camelCase earlyExit, snake_case corporate_bond,          code-lists.csv                                     styles in conventions.md §2
+                      PascalCase Danger — so not "stable lowercase snake"; conventions just says
+                      "camelCase"
+18  S5-1.13  PARTIAL  Practice is consistent (credit_day, payout_month, run_outcome, status           schema.sql, dictionary.md; conventions.md §2       add the rule to conventions.md §2
+                      prefixes), but the "same concept = same name" rule is not written
+19  S5-1.11  PARTIAL  No column encodes a SQL type (_int, _text), but the "no type in names" rule is  schema.sql (205 columns); conventions.md §2        add the rule to conventions.md §2
+                      not written
+20  S5-1.6   PARTIAL  No table today has two FKs to the same parent, but no role-prefix rule (        schema.sql (14 FKs, all distinct parents);         add the role-prefix rule to conventions.md §2
+                      <role>_<table>_id) is locked for that case                                      conventions.md §2
+21  S5-1.4   PARTIAL  "id on every table" is written, but 3 exceptions exist undocumented in          schema.sql lines 367/485/504; logical/             list the subtype/junction PK exceptions in
+                      conventions: holding/watchlist_entry PK = bond_position_id, source_snapshot 3-  L4_integrity_rules.md §3; conventions.md §2        conventions.md §2
+                      column composite PK (14/17 tables use id)
+22  S5-1.2   PARTIAL  "Full words only" rule not written, and short forms (app, ref, ok) appear       schema.sql; conventions.md §2                      add the full-words rule to conventions.md §2
+                      without an approved list
+23  S5-1.10  PARTIAL  Money is integer _minor (paise) with guards, but there is no ISO 4217           conventions.md §3-§4; inputs_baseline.md §11;      record "currency INR (ISO 4217) fixed app-wide,
+                      currency_code column and conventions.md never states the currency (INR-only     schema.sql                                         no per-row column" in conventions.md §4
+                      lives in inputs §11 / standards D18)
+24  S5-4.2   PARTIAL  Same gap as 1.10 at type level: no float/engine money type (good), but the ISO  conventions.md §3; P0_entry_gate.md §3             same fix as #23
+                      4217 currency side of the rule is not in the type table
+25  S5-4.5   PARTIAL  "NOT NULL by default; booleans NOT NULL with default" is not locked in          conventions.md §3; dictionary.md:315; logical/     lock the rule in conventions.md §3; document or
+                      conventions, and update_check.is_verified_stable is a nullable boolean with no  L4_integrity_rules.md §1                           tighten that column
+                      default and no written reason
+26  S5-5.6   PARTIAL  Version floor (≥ 3.37.0) is locked, but no support-window / end-of-support      conventions.md §1; P0_entry_gate.md §2, §8 K1      add version window + upgrade owner to
+                      date and no upgrade owner; Android runtime SQLite still unknown                                                                    conventions.md §1
+27  S5-2.8   PARTIAL  DB side is locked to epoch ms UTC, but the API boundary (DateTimeUtc, generic   conventions.md §3; P0_entry_gate.md §3;            state the ms ↔ RFC 3339 round-trip rule in
+                      RFC 3339, example without fraction) never locks matching millisecond            contracts/shared-conventions.json $defs/           conventions.md §4
+                      precision, so round-trip equality is not written down                           DateTimeUtc
+28  S5-7.1   PARTIAL  No blank cells inside conventions.md, but ~14 Select lines (1.2, 1.6, 1.10-1.   conventions.md (whole file)                        fill each open Select line or write its
+                      11, 1.13-1.16, 1.18, 2.8, 4.5, 5.6, 6.3-6.8, 6.12, 7.3-7.5) have neither a                                                         explicit default
+                      written value nor an explicit default/N-A
+4. Counts: PASS 37 · PARTIAL 26 · FAIL 2 · N/A 6 — total 71
+TAG: DB-CHECKLIST-B3-OC FAIL

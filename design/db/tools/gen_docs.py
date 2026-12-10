@@ -25,6 +25,22 @@ def load(p):
 # ---------------------------------------------------------------- SVG
 W, HEAD, ROW = 250, 40, 24
 
+# Crow's-foot (Information Engineering) end markers; the line meets the box at x = 14 of the marker.
+_M = '<marker id="{id}" viewBox="0 0 16 12" refX="14" refY="6" markerWidth="16" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse">{body}</marker>'
+_CROW = '<path d="M2 6 L14 0 M2 6 L14 6 M2 6 L14 12" stroke="#334155" fill="none" stroke-width="1.3"/>'
+_BAR = '<path d="M10 0 L10 12" stroke="#334155" stroke-width="1.3"/>'
+_OPT = '<circle cx="3.5" cy="6" r="2.6" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>'
+MARKERS = "<defs>" + "".join(_M.format(id=i, body=b) for i, b in (("many", _CROW), ("one", _BAR), ("many-opt", _CROW + _OPT), ("one-opt", _BAR + _OPT))) + "</defs>"
+
+def anchors(a, b):
+    """Connect the facing sides of two boxes (left/right when they sit side by side, else top/bottom)."""
+    (ax, ay, aw, ah), (bx, by, bw, bh) = a, b
+    if bx >= ax + aw or ax >= bx + bw:
+        y1, y2 = ay + ah / 2, by + bh / 2
+        return ((ax + aw, y1), (bx, y2)) if bx >= ax + aw else ((ax, y1), (bx + bw, y2))
+    x1, x2 = ax + aw / 2, bx + bw / 2
+    return ((x1, ay + ah), (x2, by)) if by >= ay + ah else ((x1, ay), (x2, by + bh))
+
 def svg(level):
     d = load(f"design/db/erd/{level}_erd.json")
     tables = {t["id"]: t for t in d["tables"]}
@@ -33,17 +49,20 @@ def svg(level):
     xs = [a["x"] + a["width"] for a in d.get("areas", [])] + [t["x"] + W for t in d["tables"]]
     ys = [a["y"] + a["height"] for a in d.get("areas", [])] + [box(t)[1] + box(t)[3] for t in d["tables"]]
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{max(xs) + 40}" height="{max(ys) + 60}" font-family="Inter, Arial, sans-serif" font-size="12">',
-           f'<title>{html.escape(d.get("title", level))}</title>', '<rect width="100%" height="100%" fill="#ffffff"/>']
+           f'<title>{html.escape(d.get("title", level))}</title>', MARKERS, '<rect width="100%" height="100%" fill="#ffffff"/>']
     for a in d.get("areas", []):
         out.append(f'<rect x="{a["x"]}" y="{a["y"]}" width="{a["width"]}" height="{a["height"]}" rx="8" fill="{a.get("color", "#eef2f6")}" fill-opacity="0.12" stroke="#94a3b8"/>'
                    f'<text x="{a["x"] + 10}" y="{a["y"] + 18}" font-weight="600" fill="#334155">{html.escape(a["name"])}</text>')
-    for r in d["relationships"]:
+    for r in d["relationships"]:   # drawn BEFORE the boxes, so a line never covers table text (layout rule, conventions §6)
         a, b = tables[r["startTableId"]], tables[r["endTableId"]]
-        (ax, ay, aw, ah), (bx, by, bw, bh) = box(a), box(b)
-        x1, y1, x2, y2 = ax + aw / 2, ay + ah / 2, bx + bw / 2, by + bh / 2
+        (x1, y1), (x2, y2) = anchors(box(a), box(b))
+        card = r.get("cardinality", "many_to_one")
+        start = ("many" if card in ("many_to_one", "many_to_many") else "one") + ("-opt" if r.get("startParticipation") == "optional" else "")
+        end = ("many" if card in ("one_to_many", "many_to_many") else "one") + ("-opt" if r.get("endParticipation") == "optional" else "")
         dash = ' stroke-dasharray="6 4"' if r.get("deleteConstraint") == "Cascade" else ""
-        out.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="#64748b" stroke-width="1.4"{dash}>'
-                   f'<title>{html.escape(r["name"])} · {r.get("cardinality", "")} · on delete {r.get("deleteConstraint", "")}</title></line>')
+        out.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="#64748b" stroke-width="1.4"{dash} '
+                   f'marker-start="url(#{start})" marker-end="url(#{end})">'
+                   f'<title>{html.escape(r["name"])} · {card} · on delete {r.get("deleteConstraint", "")}</title></line>')
     for t in d["tables"]:
         x, y, w, h = box(t)
         out.append(f'<g><title>{html.escape(t.get("comment") or t["name"])}</title>'
@@ -58,7 +77,7 @@ def svg(level):
                        f'<tspan x="{x + w - 10}" text-anchor="end" fill="#64748b">{html.escape(str(f.get("type", "")))}</tspan></text>')
         out.append("</g>")
     out.append(f'<text x="20" y="{max(ys) + 40}" fill="#64748b">{html.escape(d.get("title", level))} · generated from {level}_erd.json by design/db/tools/gen_docs.py · '
-               'PK primary key · UQ unique · ? optional · dashed line = cascade delete</text></svg>')
+               'PK primary key · UQ unique · ? optional column · lines: crow\'s foot = many, bar = one, circle = optional · dashed = cascade delete · area colours: see legend</text></svg>')
     return "\n".join(out) + "\n"
 
 # ---------------------------------------------------------------- dictionary
