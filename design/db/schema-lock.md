@@ -1,6 +1,6 @@
 # Schema Lock — DK Bond Tracker database (checklist S13)
 
-Baseline proposed: **db-baseline 1.0.0** = schema `user_version` 1 (`db/changelog/v001/`) · physical v0.5.1 · logical v0.6.1 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
+Baseline proposed: **db-baseline 1.0.0** = schema `user_version` 1 (`db/changelog/v001/`) · physical v0.5.1 · logical v0.6.2 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
 
 ## 1. Lock package (S13-1.1) — what the reviewers receive
 

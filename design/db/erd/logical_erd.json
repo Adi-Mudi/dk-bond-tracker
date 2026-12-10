@@ -1,7 +1,7 @@
 {
-  "title": "DK Bond Tracker · logical · v0.6.1 · 2026-12-10",
-  "version": "0.6.1",
-  "date": "2026-12-10",
+  "title": "DK Bond Tracker · logical · v0.6.2 · 2026-12-11",
+  "version": "0.6.2",
+  "date": "2026-12-11",
   "database": "generic",
   "tables": [
     {
@@ -1699,8 +1699,8 @@
       "comment": "junction: Bond Instrument is supplied by Data Source",
       "color": "#5b5b7a",
       "indices": [],
-      "x": 1200,
-      "y": 660,
+      "x": 40,
+      "y": 1800,
       "fields": [
         {
           "id": "F0116ldm",
@@ -1986,7 +1986,7 @@
     {
       "id": "T0137ldm",
       "name": "fetch_run",
-      "comment": "system: Fetch Run — one manual fetch attempt (system); writer: fetch",
+      "comment": "system: one manual fetch attempt and its outcome (DBC-12, DBC-14); writer: fetch engine",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
@@ -2108,7 +2108,7 @@
     {
       "id": "T0145ldm",
       "name": "job_run",
-      "comment": "system: Job Run — one midnight job per type per date (system); writer: midnight job",
+      "comment": "system: one midnight job run per type per date (DBC-14, DBC-36); writer: midnight job",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
@@ -2239,7 +2239,7 @@
     {
       "id": "T0153ldm",
       "name": "app_settings",
-      "comment": "singleton: App Settings — single row per install (system); writer: install, updatePrefs",
+      "comment": "system: the owner's app settings, one row per install (company limit DBC-04/05, Settings screen ST-*); writer: install, updatePrefs",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1960,
@@ -2519,7 +2519,7 @@
     {
       "id": "T0173ldm",
       "name": "feedback_outbox",
-      "comment": "system: Feedback Outbox — messages waiting to send (system); writer: sendFeedback",
+      "comment": "system: feedback messages waiting to be sent (contract sendFeedback); writer: sendFeedback, retryFeedback",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
@@ -2656,7 +2656,7 @@
     {
       "id": "T0182ldm",
       "name": "update_check",
-      "comment": "singleton: Update Check — single row per install (system); writer: install, checkUpdates",
+      "comment": "system: the last app-update check, one row per install (contract checkUpdates); writer: install, checkUpdates",
       "color": "#5b5b7a",
       "indices": [],
       "x": 1960,
@@ -3032,7 +3032,7 @@
       "x": 20,
       "y": 10,
       "width": 390,
-      "height": 1800,
+      "height": 2400,
       "color": "#175e7a",
       "locked": false
     },
@@ -3074,7 +3074,7 @@
       "x": 20,
       "y": 10,
       "width": 390,
-      "height": 1800,
+      "height": 2400,
       "color": "#175e7a",
       "locked": false
     },
@@ -3116,7 +3116,7 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Logical ERD v0.6.1 (checklist batch 5: audit columns, check rules, defaults; System-area tags)",
+      "title": "Legend · Logical ERD v0.6.2 (System area = system: tables only; source_snapshot in area A)",
       "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.md). L6: dual-audit fixes (design/db/logical/L6_audit/). Technical columns created_at / updated_at (contract updatedAt) are added to every mutable table in Physical. Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys.\n\nKey (checklist S5-6.5): area colours A Bond reference #175e7a (teal) · B Investor positions #2f7d4f (green) · C Notifications #7a5a17 (amber) · D System #5b5b7a (slate). Lines: crow's foot = many, bar = one, circle = optional; delete rule on every link (Restrict, except source_snapshot → fetch_run Cascade). Colour is never the only cue: every area is also named."
     },
     {

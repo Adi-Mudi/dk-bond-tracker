@@ -18,11 +18,11 @@
 | `db/changelog/v001/030_triggers.sql` | `7a6741a048bb097ee23c8758da8200b28e937305f546a1486a5658f06b4e0682` |
 | `db/changelog/v001/040_seed_reference.sql` | `25688caa88a76e5448ef20e129b6df257df27e58afdf8e5a8d84f12e61dfd73d` |
 | `db/changelog/v001/090_version.sql` | `63a4da0d5d0dba2e3cd9039e68ac5cbba156b346ff94f2c6c0702861318c9b24` |
-| `design/db/dictionary.md` | `6d026158259412b47ca36c800585600f1cb1f37fbcb8b61036a014f5ecf1db9d` |
+| `design/db/dictionary.md` | `8972fd0a1bc4fe288ebf0bcc4a7e6ceeefc5b2548172c8ac2b0d4671748bf233` |
 | `design/db/erd/conceptual_erd.json` | `7778102ff01afa35a1f2e83481aee927160018abc2ce151829bd05739f7fc575` |
 | `design/db/erd/conceptual_erd.svg` | `519fc7b2a83ff08940e3bfe45c43ba0076e34155abea36fb8c43b56b56d8db40` |
-| `design/db/erd/logical_erd.json` | `58ef1224d6b1d7bd3c527c56a00d2f30693d7014ceb121b9f8ac30ff4906d1bb` |
-| `design/db/erd/logical_erd.svg` | `3b2b859c58b43049afcc4e91782a63740dc5165583de60397e5e9daddccf1e1a` |
+| `design/db/erd/logical_erd.json` | `631238e0143d16c96c192f5ce039268dd1d6d9064892842ac3d3d86ca0c56275` |
+| `design/db/erd/logical_erd.svg` | `a24502bdb47311b0045b0a231d70db89d18c9736ab3a07b0799c24d254878da9` |
 | `design/db/erd/physical_erd.json` | `22fba5d1de06d99e7c946b7e0c8c864d8b5a9a5b817eb8a1e440dec27316822a` |
 | `design/db/erd/physical_erd.svg` | `c72514690875dc87840c4bceff738eb21247b1ae214e85bf7211ea221fa80d37` |
 | `design/db/schema.sql` | `674be60efedbdb7419f5543927544e90a385b0f82a93bb02c638288f4ff39b20` |
