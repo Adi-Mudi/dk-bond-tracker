@@ -15,7 +15,7 @@ Rounds: P7 dual audit (`db/` in scope) · old checklist batch 9 · updated check
 | 9, 10 | S11-3.2, 3.3 | phone user_version vs DATABASECHANGELOG; checksums | **fixed** (boundary recorded) | migration-plan.md |
 | 11 | S11-3.7 | preconditions | **fixed** (policy); runner support **deferred** → Migrations/Back End with the first v002 (M7) | migration-plan.md |
 | 12 | S11-3.9 | release tags | **fixed** (`db-vNNN` rule) | migration-plan.md |
-| 13, 15, 17 | S11-5.2, 5.10, 5.18 | PR checklist, risk tiers, proposer ≠ approver | **fixed**; branch protection **waiting for the developer** (M5) | migration-plan.md, .github/pull_request_template.md |
+| 13, 15, 17 | S11-5.2, 5.10, 5.18 | PR checklist, risk tiers, proposer ≠ approver | **fixed**; branch protection **deferred by the developer to merge time** (M5, outside the database design) | migration-plan.md, .github/pull_request_template.md |
 | 14, 22, 23, 24 | S11-5.7, 8.6, 8.7, 8.10 | audit record, policy version, change-record link, requirement ids | **fixed** | migration-plan.md |
 | 16 | S11-5.12 | migration linter D15 | **deferred** → Schema Lock, batch 11 (M3) | migration-plan.md |
 | 18–21 | S11-6.2, 6.3, 6.19, 7.3 | rehearsal, expand/contract, rebuild, constraints on populated tables | **fixed** (rules) | migration-plan.md |

@@ -45,7 +45,7 @@ Learned while testing #14: `PRAGMA incremental_vacuum` frees **one page per resu
 | Physical ERD | **v0.5.1** (DrawDB MCP import → fresh export) |
 | bonds.db v1 | 17 tables · 2 views · 24 indexes · **58 triggers** · 11 data sources · user_version 1 |
 
-## 4. Freeze (needs the developer's approval)
+## 4. Freeze — **approved by the Developer on 2026-12-10** (tag `v0.5.1-db-claude-physical`; record in `design/db/gates.md`)
 - Tag to create: `v0.5.1-db-claude-physical` on the commit that holds these fixes.
 - After the freeze, `db/changelog/v001/` is the base version. A change before the first release regenerates v001; after the first release every change is a new `v002/` folder (procedure in `db/README.md`).
 - Still open, both recorded and outside the schema:

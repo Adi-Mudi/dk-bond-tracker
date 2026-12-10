@@ -10,7 +10,7 @@ Rounds: old checklist batch 8 · updated checklist (1,222 checkpoints): AGY roun
 | 4 | S10-7.6 | disk full / busy runbooks | **fixed** | operations/runbooks.md |
 | 5–7 | S10-1.2, 2.1, 2.3 | NFR version, SLOs, error budget | **fixed**: NFR v1.0.6 (NFR-P4) table + fail-fast policy | operations/topology.md |
 | 8 | S10-2.4 | capacity forecast + review | **fixed** | operations/topology.md |
-| 9 | S10-6.2 | backup cadence, stale threshold | cadence **fixed** (owner-started); stale age **waiting for the developer** (proposal 7 days, O3) | operations/backup-and-restore.md |
+| 9 | S10-6.2 | backup cadence, stale threshold | cadence **fixed** (owner-started); stale age **moved to the backend lane** — app behaviour, not database design (Developer 2026-12-10, O3) | operations/backup-and-restore.md |
 | 10–13 | S10-6.3, 6.4, 6.5, 6.7 | copies/WORM, drill cadence, failure surfacing, verification | **fixed** | operations/backup-and-restore.md |
 | 15 | S10-4.5 | DR restore measured | **deferred by phase** → Verification, build step 8 (O4) | operations/handover.md |
 | 16 | S10-4.6 | recovery window | **fixed** | operations/backup-and-restore.md |

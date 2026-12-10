@@ -54,7 +54,7 @@ The db-claude lane proposes; only the Developer approves and merges (AGENTS.md Q
 | M2 | Liquibase CLI run in CI (`sqlite-jdbc`, physical P9 / operations O1) | CI on first push | `db-migrate.yml` Liquibase step green | open — first push |
 | M3 | Liquibase policy checks / migration linter (D15, conventions S7) | Schema Lock (batch 11) | decision + CI step | open |
 | M4 | On-device upgrade v001 → v002 on a real phone (operations O4) | Verification (build step 8) | run log | open by phase |
-| M5 | Branch protection on `dev` (review + `db-migrate` required) | Developer (repository settings) | GitHub settings | waiting for the Developer |
+| M5 | Branch protection on `dev` (review + `db-migrate` required) | Developer, at merge time (outside the database design — Developer 2026-12-10) | GitHub settings | deferred by the Developer |
 | M7 | `-- precondition:` support in `migrate.py` (+ test) | Migrations / Back End, with the first v002 that needs it | unit test: a failing precondition leaves the file unchanged | open |
 | M6 | Naming, versions-by-folder, frozen released versions (conventions S1, S6) | Migrations | `build_changelog.py --check`, `test_p9_lint.py` | active |
 
