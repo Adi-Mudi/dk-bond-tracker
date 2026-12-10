@@ -1,6 +1,6 @@
 # Schema Lock — DK Bond Tracker database (checklist S13)
 
-Baseline proposed: **db-baseline 1.0.0** = schema `user_version` 1 (`db/changelog/v001/`) · physical v0.5.1 · logical v0.6.2 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
+Baseline: **db-baseline 1.0.0** (locked 2026-12-11, tag `db-baseline-1.0.0`) = schema `user_version` 1 (`db/changelog/v001/`) · physical v0.5.1 · logical v0.6.2 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
 
 ## 1. Lock package (S13-1.1) — what the reviewers receive
 
@@ -81,4 +81,4 @@ Liquibase policy checks are a paid Liquibase feature and need the JDBC driver; t
 
 | Decision | Deciders | Date |
 |---|---|---|
-| **Proposed: locked with conditions** — conditions = the open items in §3 | Developer (product owner, tech lead, data owner) | PENDING |
+| **LOCKED WITH CONDITIONS** — conditions = the open items in §3 · baseline tag `db-baseline-1.0.0` | Developer (product owner, tech lead, data owner) | 2026-12-11 |
