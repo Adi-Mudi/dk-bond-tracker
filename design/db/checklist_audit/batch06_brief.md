@@ -30,6 +30,8 @@ Developer rulings that override checklist wording: on-device changelog files are
 - **N/A** — genuinely does not apply to a single-user, on-device SQLite app; give the reason. Missing ≠ N/A. The same content in a clearly named other file counts (cite it).
 - Items that can only happen later (on-device GO run at build, Schema Lock at batch 11) may be PARTIAL "open by phase" — say whether an owner and due point are recorded.
 
+- **Pass 1 locks and sign-offs (state at dispatch):** the 9 pass 1 lock records are in `design/db/locks/` (SHA-256, `gen_locks.py --check`), unsigned; a retrospective waiver of "pass 2 after the lock" is requested in `design/db/locks/README.md` because the two-pass rule arrived after this design was built. Developer signatures and gate sign-offs are **waiting for the developer**. Judge lock and sign-off checkpoints on whether the records are complete except for the signature, mark them PARTIAL "waiting for developer", and say so — do not FAIL them for the missing signature alone. Earlier batch results and dispositions: `design/db/checklist_audit/batch01_dispositions.md`, `batch02_dispositions.md`.
+
 ## 4. Reply format (in chat only, no files) — compact
 1. **Audited commit:** `<hash>`
 2. **Verdict lines** — every id of this batch exactly once: `PASS: …` · `PARTIAL: …` · `FAIL: …` · `N/A: id (reason), …`
