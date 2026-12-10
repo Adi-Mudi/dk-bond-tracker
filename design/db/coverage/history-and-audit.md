@@ -22,6 +22,9 @@ The checklist standard is `created_at`, `created_by`, `updated_at`, `updated_by`
 ## Security audit log (S4-6.5): N/A
 There is no sign-in, no permission change, no data export and no admin. The app lock is handled by the OS (biometric) and is not a database event. Recorded in `governance/access-roles.md`.
 
+## Request id in the audit rows (S9-11.3): not stored
+`change_log` and `instrument_change` hold actor/source, time, action/field and old/new values, but no `request_id`. With one owner and one engine process, every change is already tied to one action and one instant; a request id would only join to HTTP logs, which the engine keeps outside the database if it needs them. Recorded as a single-user exclusion (ADR-0007 reasoning).
+
 ## Retention of history (S4-6.6)
 
 | Data | Kept |

@@ -200,6 +200,8 @@ NORMAL_FORM = {t: "BCNF + 4NF" for t in ORDER}   # L3 §3 (BCNF) and §7 (4NF); 
 EXTRA_FD = {"issuer_company": ["company_name → normalised_name (generated column; register D1 in L3 §8)"]}
 
 def dictionary():
+    global ENT
+    ENT = {r["entity"]: r for r in csv.DictReader(open(P("design/db/coverage/entities.csv"), encoding="utf-8"))}
     """Dictionary of the model: one row per column (checklist S7-12.10 row format), tables in dependency order (S7-2.14)."""
     sys.path.insert(0, P("design/db/coverage"))
     import definitions as DEFS
@@ -239,6 +241,8 @@ def dictionary():
                 f"- **Normal form:** {NORMAL_FORM[name]} (`design/db/logical/L3_normalisation.md`).",
                 f"- **Candidate keys:** " + " · ".join("{" + ", ".join(k) + "}" for k in keys if k),
                 f"- **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): " + "; ".join(fds),
+                f"- **Retention:** {ENT[name]['retention']} · end of retention: {ENT[name]['end_of_retention_action']} · deletion: {ENT[name]['deletion_type']}",
+                f"- **Lineage:** created by {ENT[name]['creators'] or '—'}; history level: {ENT[name]['history_level']} (`coverage/entities.csv`, `crud-matrix.csv`)",
                 "- **Indexes:** " + " · ".join(f"`{r['name']}` ({r['columns']}{', unique' if r['unique'] == 'yes' else ''}{', where ' + r['partial'] if r['partial'] != '—' else ''})" for r in index_rows() if r["table"] == name), "",
                 "| Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |",
                 "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]

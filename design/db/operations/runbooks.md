@@ -9,3 +9,4 @@
 | Midnight job (or first open after a missed night) | one `job_run` per date: delete old raw snapshots and expired alerts → WAL checkpoint TRUNCATE → `PRAGMA incremental_vacuum` (read all rows) | nothing |
 | Remove | one transaction + WAL checkpoint | entry gone, no trace |
 | Restore | see `backup-and-restore.md` | success, or a clear failure with the data untouched |
+| Security defect found by the developer (possible data exposure) | the Developer decides within 72 hours: fix release + in-app notice explaining what to do (e.g. rotate the backup password, delete an old backup); no authority notice — personal use (`governance/retention-and-erasure.md`, breach response) | an in-app notice with the action to take |
