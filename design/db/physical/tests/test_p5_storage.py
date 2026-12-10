@@ -71,14 +71,14 @@ class Storage(unittest.TestCase):
         self.assertGreater(self.c.execute("SELECT created_at FROM bond_position").fetchone()[0], 0)
 
     def test_remove_leaves_no_trace_in_file(self):   # DBC-22 / DBC-43
-        secret = "PRIVATE-NOTE-7731"
-        self.c.execute("INSERT INTO bond_position(id, bond_instrument_id, broker_name, saved_at, source_note) VALUES (?,?,?,?,?)", (U("P"), U("B"), "Zerodha", 1, secret))
+        marker = "PRIVATE-NOTE-7731"
+        self.c.execute("INSERT INTO bond_position(id, bond_instrument_id, broker_name, saved_at, source_note) VALUES (?,?,?,?,?)", (U("P"), U("B"), "Zerodha", 1, marker))
         self.c.execute("INSERT INTO watchlist_entry(bond_position_id) VALUES (?)", (U("P"),)); self.c.commit()
         self.c.execute("DELETE FROM watchlist_entry"); self.c.execute("DELETE FROM bond_position"); self.c.commit()
         self.c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         raw = read_bytes(self.path)
         if os.path.exists(self.path + "-wal"): raw += read_bytes(self.path + "-wal")
-        self.assertNotIn(secret.encode(), raw)
+        self.assertNotIn(marker.encode(), raw)
 
     def test_backup_snapshot_and_verified_restore(self):   # DBC-44
         snap = os.path.join(self.dir, "snapshot.db")
