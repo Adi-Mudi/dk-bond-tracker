@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · logical · v0.4.0 · 2026-12-10",
-  "version": "0.4.0",
+  "title": "DK Bond Tracker · logical · v0.5.0 · 2026-12-10",
+  "version": "0.5.0",
   "date": "2026-12-10",
   "database": "generic",
   "tables": [
@@ -47,9 +47,22 @@
           "check": "",
           "primary": false,
           "unique": false,
-          "notNull": true,
+          "notNull": false,
           "increment": false,
-          "comment": "domain: text — contract bond.company",
+          "comment": "domain: text — contract bond.company; empty until the first successful fetch or the bundled CC0 snapshot fills it — a failed fetch never blocks Save (AF-02, WL-X5)",
+          "size": 120
+        },
+        {
+          "id": "F0004aldm",
+          "name": "normalised_name",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text — company_name uppercased, punctuation/spaces and LIMITED/LTD/PRIVATE/PVT removed (DBC-03 mechanism 2); kept so the DB can enforce B1 (Physical: generated column + index); empty while company_name is empty",
           "size": 120
         }
       ]
@@ -317,6 +330,19 @@
           "size": 15
         },
         {
+          "id": "F0026aldm",
+          "name": "dissenting_rating",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code — rating reported by another source when it disagrees with credit_rating, set at fetch merge; empty = sources agree (contract getBondDetail.ratingAudit, PF-D3) — survives the midnight raw-data clear",
+          "size": 10
+        },
+        {
           "id": "F0026ldm",
           "name": "start_on",
           "type": "DATE",
@@ -363,7 +389,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: code — LIQ-01..04: liquid / active / thin / no trades",
+          "comment": "domain: code — LIQ-01..04: liquid / active / thin / noTrades",
           "size": 10
         },
         {
@@ -680,9 +706,9 @@
           "check": "",
           "primary": false,
           "unique": false,
-          "notNull": true,
+          "notNull": false,
           "increment": false,
-          "comment": "domain: text — free text (WL-C13)",
+          "comment": "domain: text — free text (WL-C13); optional, fill-once (contract broker is nullable)",
           "size": 60
         },
         {
@@ -695,7 +721,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: amount — paise; Target Invested, contract bond.amount; optional, starts empty, fill-once via Edit target (WL-C11, DBC-24) (L5 G3)"
+          "comment": "domain: amount — paise; Target Invested, contract bond.amount; optional, starts empty, fill-once via Edit target (WL-C11, DBC-24) (L5 G3); API returns zero Money while empty"
         },
         {
           "id": "F0054ldm",
@@ -907,7 +933,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: count — optional Move-form credit day 1-31 (contract moveBond.creditDay, WL-C8); empty = use bond_instrument.credit_day (L5 G1)"
+          "comment": "domain: count — optional Move-form credit day 1-31 (contract moveBond.creditDay, WL-C8); empty = bond_instrument.credit_day, else the day of maturity_on (contract creditDay is always returned)"
         }
       ],
       "uniqueConstraints": [
@@ -1184,7 +1210,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "comment": "domain: code — saved / removed / moved / field filled / limit override / payment recorded",
+          "comment": "domain: code — saved / moved / fieldFilled / limitOverride / paymentRecorded (no 'removed': Remove leaves no trace, DBC-22)",
           "size": 30
         },
         {
@@ -1258,6 +1284,7 @@
           "fields": [
             "bond_position_id",
             "action_code",
+            "changed_field",
             "logged_at"
           ]
         }
@@ -1295,7 +1322,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: identifier — optional — rating alerts",
+          "comment": "domain: identifier — optional — rating alerts; contract alert.bondId = the instrument's current bond_position (one active per company, B1)",
           "size": 26
         },
         {
@@ -1321,7 +1348,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "comment": "domain: code — rating change / payment due / payment delayed / maturity near / fetch failed",
+          "comment": "domain: code — ratingChange / paymentDue / paymentDelayed / maturityNear / fetchFailed",
           "size": 30
         },
         {
@@ -1444,9 +1471,8 @@
           "name": "uq_alert_1",
           "fields": [
             "alert_type",
-            "bond_instrument_id",
             "holding_id",
-            "raised_at"
+            "payout_month"
           ]
         }
       ]
@@ -1711,7 +1737,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: code — LIQ-01..04: liquid / active / thin / no trades",
+          "comment": "domain: code — LIQ-01..04: liquid / active / thin / noTrades",
           "size": 10
         },
         {
@@ -1785,7 +1811,7 @@
           "unique": false,
           "notNull": true,
           "increment": false,
-          "comment": "domain: code — isin entry / refresh icon (manual only, DBC-12)",
+          "comment": "domain: code — isinEntry / refreshIcon (manual only, DBC-12)",
           "size": 15
         },
         {
@@ -2125,7 +2151,7 @@
           "unique": false,
           "notNull": false,
           "increment": false,
-          "comment": "domain: count — contract 1-365"
+          "comment": "domain: count — contract 1-365; empty = alerts are never purged"
         },
         {
           "id": "F0168ldm",
@@ -2754,8 +2780,8 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Logical ERD v0.4.0 (L5 validated)",
-      "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.md). Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys."
+      "title": "Legend · Logical ERD v0.5.0 (L6 audit fixes)",
+      "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.md). L6: dual-audit fixes (design/db/logical/L6_audit/). Technical columns created_at / updated_at (contract updatedAt) are added to every mutable table in Physical. Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys."
     },
     {
       "id": 1,
@@ -2764,7 +2790,7 @@
       "height": 260,
       "color": "#d9f2e6",
       "title": "Delete policy",
-      "content": "Links are Restrict. Human Remove (guarded, WL-F1..F4) deletes a watching-only bond_position with its watchlist_entry and its own change_log rows in one transaction — no trace kept (DBC-22). No automatic deletion in MVP. holding permanent (BR5) — a position with a holding can never be removed. Early exit: unrecorded monthly_payment schedule rows after the exit month are deleted in the same transaction (B16); recorded rows never. Raw scraped data purge: deleting a fetch_run cascades to its source_snapshot rows (midnight clear, one day kept)."
+      "content": "Links are Restrict. Human Remove (guarded, WL-F1..F4) deletes a watching-only bond_position with its watchlist_entry and its own change_log rows in one transaction — no trace kept (DBC-22). No automatic deletion in MVP. holding permanent (BR5) — a position with a holding can never be removed. Early exit: unrecorded monthly_payment schedule rows after the exit month are deleted in the same transaction (B16); recorded rows and earlier unpaid months never. Midnight clear deletes source_snapshot rows only (raw data, one day kept); fetch_run rows are kept so last-synced time and the red failure state survive (AF-A3..A5). The fetch_run -> source_snapshot Cascade applies only if a run is ever deleted."
     },
     {
       "id": 2,
@@ -2773,7 +2799,7 @@
       "height": 260,
       "color": "#fcf7ac",
       "title": "Integrity rules (L4 — design/db/logical/L4_integrity_rules.md)",
-      "content": "B1 one active ISIN per company (issuer code OR normalised name; existing AF-04 error). B2 company limit at Move: invested <= limit (or acknowledged per-position override) + Rs 5,000. B3 one purchase per position. B4 Move one-way, moved_at write-once. B5 holding never deleted. B6 human-only Remove: change_log -> watchlist_entry -> bond_position, only without a holding, no trace. B7 fill-once (goal, target, planned quantity, holding, recorded payment fields). B8 payment recorded as a set; TDS only on interest. B9 one payment per holding per month. B10 official facts read-only, changes logged. B11 history append-only. B12 raw data one day. B13 override pair. B14 alert targets by type. B15 final exit = a RECORDED Maturity redemption or Early exit row (recorded_at set) — frees the company (DBC-02). B16 Early exit deletes later unrecorded schedule rows. Domain CHECKs use contract enums. Every rule enforced twice: ENGINE (friendly error) + DB (constraint/trigger in Physical)."
+      "content": "B1 one active ISIN per company (issuer code OR normalised name; existing AF-04 error). B2 company limit at Move: invested <= limit (or acknowledged per-position override) + Rs 5,000. B3 one purchase per position. B4 Move one-way, moved_at write-once. B5 holding never deleted. B6 human-only Remove: change_log -> watchlist_entry -> bond_position, only without a holding, no trace. B7 fill-once (goal, target, planned quantity, broker, offered yield, source note, holding, recorded payment fields); instrument link and saved_at never change. B8 payment recorded as one of two sets: regular (received, tds, principal, remarks_chip; exit fields empty) or Early exit (exit_on, liquidation_proceeds, exit_reason_chip, exit_remark; regular amounts empty); TDS only on interest. B9 one payment per holding per month. B10 official facts read-only, changes logged. B11 history append-only. B12 raw data (source_snapshot) one day; fetch_run kept. B13 override pair. B14 alert targets by type; one reminder per holding per month per type. B15 final exit = a RECORDED Maturity redemption or Early exit row (recorded_at set) — frees the company (DBC-02). B16 Early exit deletes later unrecorded schedule rows. Domain CHECKs use contract enums. Every rule enforced twice: ENGINE (friendly error) + DB (constraint/trigger in Physical)."
     }
   ],
   "enums": [],

@@ -2,7 +2,7 @@
   "id": "db_claude_core_rules_psrs_20261209",
   "kind": "srs_rtm",
   "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
-  "version": "1.3",
+  "version": "1.4",
   "status": "draft",
   "project": "dk-bond-tracker",
   "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -24,6 +24,10 @@
     {
       "item": "ST-X5 Settings auto-delete row",
       "by": "DBC-11 — row not shown in MVP; returns with DBC-H2"
+    },
+    {
+      "item": "AF-14 'continue typing manually' / ILF-05 'unpublished fields stay editable' (user-typed official facts)",
+      "by": "DBC-28 (official facts only from scraping, read-only); a failed fetch leaves them empty, never blocks Save (DBC-39)"
     }
   ],
   "contract_flags": [
@@ -32,7 +36,11 @@
     "setListingStatus is unused in MVP: listing status is an official read-only scraped fact (DBC-28) and no locked screen edits it (L5 C1).",
     "Company limit: prefs has no companyLimit field (DBC-04) and moveBond has no override fields (DBC-06/07) — add with the front-end design (L5 C2).",
     "createBond/updateBond accept official facts; the backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24) (L5 C3).",
-    "createBond summary allows the same ISIN under a different broker (WL-D6) — v1.1, parked as DBC-H4; MVP blocks via DBC-01 (L5 C4)."
+    "createBond summary allows the same ISIN under a different broker (WL-D6) — v1.1, parked as DBC-H4; MVP blocks via DBC-01 (L5 C4).",
+    "moveBond.quantity and createBond.qty are type number — narrow to integer with bond.qty (DBC-33) (L6).",
+    "bond.creditDay is required non-null: the backend returns holding credit day, else the official credit day, else the day of the maturity date (L6).",
+    "moveBond.executionDate allows null but the Move form always captures it (WL-E1); the backend rejects null — narrow to non-null at the next revision (L6).",
+    "bond.amount is non-null Money: an empty Target Invested is returned as zero Money (L6)."
   ],
   "front_end_design_needed": [
     "DBC-04 Settings field: company limit",
@@ -45,8 +53,8 @@
     "v1.1": "post-MVP"
   },
   "totals": {
-    "requirements": 42,
-    "MVP": 38,
+    "requirements": 45,
+    "MVP": 41,
     "on_hold": 4,
     "proposed": 0
   },
@@ -276,12 +284,12 @@
     },
     {
       "id": "DBC-14",
-      "text": "Raw scraped data SHALL be kept for ONE day only and cleared at midnight; no alert is raised for the clear.",
+      "text": "Raw scraped data (per-source snapshots) SHALL be kept for ONE day only and cleared at midnight; no alert is raised for the clear. The small fetch-run log (time, outcome) is kept, so the last-synced time and the red failure state survive the clear (AF-A3..A5).",
       "category": "raw_data",
       "check_method": "db_review",
       "status": "accepted",
       "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D5)",
+      "source": "Developer ruling 2026-12-09 (L0 D5); L6 audit fix 2026-12-10",
       "acceptance_criteria": [
         {
           "given": "raw rows from today",
@@ -681,6 +689,54 @@
           "given": "a monthly holding with rows Jan-Dec and Jan-Mar recorded",
           "when": "an Early exit is recorded in April",
           "then": "May-Dec unrecorded rows are deleted; Jan-Apr remain"
+        }
+      ]
+    },
+    {
+      "id": "DBC-39",
+      "text": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bond is saved with its ISIN and the user's entries; the company is identified by the issuer code inside the ISIN, and the company name and official facts are filled by a later successful fetch or the bundled CC0 snapshot. Broker is optional (contract).",
+      "category": "watchlist",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); AF-02, AF-03, AF-11, WL-X5; contract createBond requires only isin + watchState",
+      "acceptance_criteria": [
+        {
+          "given": "the device is offline",
+          "when": "the user enters ISIN INE601U07238, a target amount, and taps Save",
+          "then": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch"
+        }
+      ]
+    },
+    {
+      "id": "DBC-40",
+      "text": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount, TDS, principal, remarks chip) or an EARLY EXIT (exit date, liquidation proceeds, exit reason chip, exit remark) — never a mix (PF-E9).",
+      "category": "payment",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-E3, PF-E9, DBC-25",
+      "acceptance_criteria": [
+        {
+          "given": "the Payment Edit sheet in exit mode",
+          "when": "the user confirms",
+          "then": "only the exit fields are stored and the regular amount fields stay empty"
+        }
+      ]
+    },
+    {
+      "id": "DBC-41",
+      "text": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the bond at fetch merge so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
+      "category": "alert",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-D3, contract getBondDetail.ratingAudit, AL-D3",
+      "acceptance_criteria": [
+        {
+          "given": "NSDL says AAA and another source says AA",
+          "when": "the next day the bond detail opens",
+          "then": "the Rating Audit still shows the mismatch"
         }
       ]
     },
@@ -1085,6 +1141,30 @@
       "steps": "Given a monthly holding with rows Jan-Dec and Jan-Mar recorded; when an Early exit is recorded in April.",
       "expected": "May-Dec unrecorded rows are deleted; Jan-Apr remain",
       "status": "planned"
+    },
+    {
+      "id": "TC-DBC-39",
+      "title": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bon",
+      "type": "db_review",
+      "steps": "Given the device is offline; when the user enters ISIN INE601U07238, a target amount, and taps Save.",
+      "expected": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-40",
+      "title": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount,",
+      "type": "db_review",
+      "steps": "Given the Payment Edit sheet in exit mode; when the user confirms.",
+      "expected": "only the exit fields are stored and the regular amount fields stay empty",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-41",
+      "title": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the",
+      "type": "db_review",
+      "steps": "Given NSDL says AAA and another source says AA; when the next day the bond detail opens.",
+      "expected": "the Rating Audit still shows the mismatch",
+      "status": "planned"
     }
   ],
   "test_bindings": [
@@ -1297,9 +1377,28 @@
       "requirement_id": "DBC-38",
       "test_case_id": "TC-DBC-38",
       "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-39",
+      "test_case_id": "TC-DBC-39",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-40",
+      "test_case_id": "TC-DBC-40",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-41",
+      "test_case_id": "TC-DBC-41",
+      "covers": "full"
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-10",
+      "note": "v1.4: L6 dual-audit fixes — DBC-14 keeps the fetch-run log; DBC-39 save never blocked by a failed fetch (AF-02/WL-X5); DBC-40 two payment sets (regular / early exit); DBC-41 stored rating mismatch + one reminder per holding-month-type; 4 contract flags; AF-14/ILF-05 manual facts superseded by DBC-28."
+    },
     {
       "date": "2026-12-10",
       "note": "v1.3: L5 validation (50/50 contract operations) — DBC-34 two-source credit day, DBC-35 target parameters optional + planned quantity, DBC-36 clear-all watermark, DBC-37 final exit counts only when recorded, DBC-38 early exit deletes later unrecorded schedule rows; contract flags L5 C1-C4; TC-DBC-02/22 refreshed."

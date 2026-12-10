@@ -1,6 +1,6 @@
 # L0 — Logical Design Entry Gate (db-claude lane)
 
-- Date: 2026-12-09 · Status: **CLOSED — all rulings recorded 2026-12-09** (P1 audit timing still open)
+- Date: 2026-12-09 · Status: **CLOSED — all rulings recorded 2026-12-09** (P1 settled 2026-12-10: audited together at L6)
 - Input baseline: conceptual model v0.2.1 (`design/db/erd/conceptual_erd.json`, tag `v0.2.1-db-claude-draft`)
 - Purpose: close every open conceptual question and fix the cross-cutting conventions **before** L1 (Outline) starts,
   so logical work never builds on an assumption. Method: Connolly & Begg Step 2 entry · DAMA-DMBOK2 ch. 5.
@@ -108,9 +108,9 @@ Purpose: personal safety guard against putting too much money into one company. 
 
 ## 4. Gate exit criteria
 
-- [ ] D1–D4 ruled by the developer (D5 already confirmed)
-- [ ] C1–C7 confirmed
-- [ ] P1 chosen
-- [ ] Conceptual model updated to v0.2.2 if any ruling changes it (BR2 text, assumptions marked confirmed)
+- [x] D1–D4 ruled by the developer (D5 already confirmed)
+- [x] C1–C7 confirmed
+- [x] P1 chosen — conceptual + logical audited together at L6 (2026-12-10)
+- [x] Conceptual model updated to v0.2.2 if any ruling changes it (BR2 text, assumptions marked confirmed)
 
 When all boxes are ticked, L1 (Outline) starts in this worktree.

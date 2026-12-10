@@ -49,19 +49,19 @@ C = create · R = read · U = update · D = delete · calc = computed by the bac
 
 | Table | Created by | Updated by | Deleted by |
 |---|---|---|---|
-| issuer_company | createBond / fetch merge | fetch merge (name) | never |
+| issuer_company | createBond (issuer code from ISIN, works offline) / fetch merge | fetch merge (name, normalised name) | never |
 | data_source | install seed (reference data) | — | never |
-| bond_instrument | createBond / lookup | fetch merge only | never (permanent security master) |
+| bond_instrument | createBond (bare ISIN when fetch fails, AF-02) / fetch merge | fetch merge only (facts, dissenting_rating) | never (permanent security master) |
 | instrument_change | fetch merge | never (B11) | never |
 | goal | createGoal | updateGoal, archiveGoal | never (hard delete deferred, Q-DELETE) |
 | bond_position | createBond | updateBond (fill-once), moveBond (goal, override) | Remove (B6) |
 | watchlist_entry | createBond | moveBond (moved_at) | Remove (B6) |
 | holding | moveBond | never (fill-once fields only) | never (B5) |
-| monthly_payment | moveBond (schedule rows) | createPayment / updatePayment (fill-once) | **R2**: unrecorded rows after a final exit |
+| monthly_payment | moveBond (schedule rows); createPayment inserts only when no row exists for that month (off-cycle Early exit) | createPayment fills the existing month row; updatePayment fills empty fields (fill-once) | **R2**: unrecorded rows after a final exit |
 | change_log | every position action | never | only with its position (B6) |
 | alert | backend rules (payout due/delayed, rating, maturity, fetch) | dismissAlert, markAllAlertsRead | retention purge (notification_retention_days) |
-| source_snapshot | fetch | never | midnight clear (cascade from fetch_run) |
-| fetch_run | fetch / sync | fetch end | midnight clear |
+| source_snapshot | fetch | never | midnight clear (rows older than today) |
+| fetch_run | fetch / sync | fetch end | never (kept for last-synced time and failure state; L6) |
 | job_run | midnight job | job end | never |
 | app_settings | install (single row) | updatePrefs | never |
 | feedback_outbox | sendFeedback | retryFeedback | after successful send |
@@ -107,3 +107,12 @@ Not needing storage now (v1.1 / coming soon): Browse NSDL list (WL-D8; `bond_ins
 2. **R1 + R2 accepted.** Recorded as L4 rules B15/B16 and requirements DBC-37/DBC-38. G1–G4 are recorded as DBC-34..36.
 3. Contract notes C1–C4 added to the requirements `contract_flags`.
 4. Checker (`check_levels.py logical --against conceptual`): 0 errors.
+
+## 8. L6 audit corrections (2026-12-10)
+
+The CRUD matrix above was corrected after the dual audit:
+- `fetch_run` is now kept;
+- `createPayment` either fills the month's row or inserts a row;
+- Save creates bare `issuer_company` / `bond_instrument` rows when a fetch fails.
+
+The contract `updatedAt` fields are served by the Physical technical columns `created_at` / `updated_at`. Details are in L4 §8.

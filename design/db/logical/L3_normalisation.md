@@ -41,6 +41,9 @@
 | `bond_position.planned_amount_minor` vs `holding.invested_minor` | Different facts: plan vs actual purchase. |
 | `app_settings.company_limit_buffer_minor` | Fixed Rs 5,000 today (DBC-05), stored so it can change later without a schema change. |
 | Goal health, target, total months, saved amount, pace; bond tenure | Already not stored (L2). |
+| `bond_instrument.last_fetched_at` (L6) | Cannot be derived: per-source snapshots are purged daily, so the last successful fetch of this ISIN would be lost. |
+| `issuer_company.normalised_name` (L6) | Derived from `company_name`, kept on purpose so the database can enforce B1 mechanism 2; Physical makes it a generated column, so it can never disagree with the name. |
+| `bond_instrument.dissenting_rating` (L6) | A fact of the merge (another source disagreed); not derivable after the raw-data purge (contract ratingAudit). |
 
 ### BCNF
 
@@ -67,7 +70,7 @@ Evidence: PF-E1..E7 (Payment Edit sheet), PF-H3/H4 (status pills), design note 9
 ## 5. Open questions carried from L2 (developer)
 
 1. Should a `bond_instrument` row be kept for an ISIN that was only looked up and never saved?
-2. Is quantity always a whole number of units (contract allows decimals)?
+2. ~~Is quantity always a whole number of units?~~ **Closed: yes — DBC-33 (whole units, industry standard).**
 
 ## 6. Lock record (developer 2026-12-09)
 
