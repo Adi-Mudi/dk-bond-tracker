@@ -1,6 +1,6 @@
 # Batch 8 (Operations & Resilience, S10) — one merged findings list with dispositions (S10-10.4, S10-10.5)
 
-Rounds: old checklist batch 8 · updated checklist (1,222 checkpoints): AGY round 1 `reports/batch08_v2_agy.txt` (FAIL 21/26/2/16). OpenCode's batch 8 report is added here when it arrives.
+Rounds: old checklist batch 8 · updated checklist (1,222 checkpoints): AGY round 1 `reports/batch08_v2_agy.txt` (FAIL 21/26/2/16). OpenCode round 2 `reports/batch08_v2_r2_opencode.txt` (PASS-WITH-MINORS 40/9/0/16) merged below.
 
 | # | id | finding (short) | disposition | where |
 |---|---|---|---|---|
@@ -22,3 +22,5 @@ Rounds: old checklist batch 8 · updated checklist (1,222 checkpoints): AGY roun
 | 27, 28 | S10-10.4, 10.9 | OpenCode report, gate | **waiting** for OpenCode and the sign-offs | — |
 
 Locked files changed by these fixes are recorded as change request CR-003.
+
+**OpenCode round 2:** S10-3.2, 10.9 → **waiting for the developer** (CR-006); S10-3.1 walkthrough → **waiting for the developer**; S10-6.2 stale age → **moved to the backend lane** by the developer (O3, app behaviour); S10-6.8, 4.5, 6.4, 10.3 → **deferred by phase** (O2 backend, O4 build step 8); S10-6.3 → **accepted limitation** (2 copies, no WORM). Cross-batch note (logical B16 = 3) → **in progress**: System-area retag through DrawDB MCP (evidence-pack corrected).
