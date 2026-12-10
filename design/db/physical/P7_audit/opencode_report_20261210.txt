@@ -1,0 +1,85 @@
+Audited commit: b6c45dd52effcb6c1d651cf751c9c4a47961eb7f (branch db-claude)
+Read-only commands run, all as expected: 56 tests OK · drift: none · checker errors 0. Additional evidence gathered with one in-memory SQLite probe (no
+files written). Composition: 0 BLOCKER · 3 MAJOR · 8 MINOR.
+Findings
+#   severit  artifact + location       finding                                               evidence                       suggested fix
+    y
+1   MAJOR    db/tools/                 The generator is single-version, so the documented    build_changelog.py code        Generate master + snapshot from
+             build_changelog.py:13,    v002 path is broken. Bumping VERSION=2 regenerates    above; db/README.md "How a     all existing v* folders; make --
+             65,75-87,98-104           db.changelog-master.yaml with only v002 includes (    change is made"; P6 §3 "add    check iterate existing versions;
+                                       Liquibase then applies no base schema), rewrites      v002/"; check 6 asks "a v002   support incremental changesets
+                                       schema.sql from v002 files only, and --check crashes  can be added safely"           per version
+                                       (GENERATED hardcodes v001 paths absent from the temp
+                                       tree). Hand-adding v002/ + editing master makes --
+                                       check report drift forever, so
+                                       test_changelog_matches_design stays red.
+2   MAJOR    design/db/schema.sql:     B1/DBC-01 second mechanism (normalised name) has no   Probe: UPDATE issuer_company   Add BEFORE UPDATE OF
+             159-176 (issuer_company)  UPDATE path. issuer_company.company_name is mutable   SET company_name=… accepted;   company_name ON issuer_company
+             vs :806-816 (             (fetch merge, B10), which rewrites the generated      B1 trigger is BEFORE INSERT    trigger refusing a rename that
+             tr_bond_position_bi_b1_o  normalised_name with no B1 re-check. Two companies    only; L4 §5 B1; DBC-03 (two    collides with another company's
+             ne_active)                with active positions can silently end up equal       mechanisms)                    normalised_name while either has
+                                       normalised names — the rule is violated in data and                                  an active position
+                                       both companies stay blocked.
+3   MAJOR    design/db/schema.sql:514  DBC-41 "at most one payment/maturity reminder per     Probe: two maturityNear rows   Require payout_month for
+             (ck_alert_holding_id), :  holding, month and type" is unenforceable for         with payout_month NULL         maturityNear in the CHECK (
+             544 (uq_alert_1)          maturityNear: the anchored CHECK does not require     inserted OK; DBC-41; L4 §5     maturity month), or add a
+                                       payout_month for that type, and SQLite UNIQUE treats  B14; test_p2_rules.py:214-224  partial unique index on (
+                                       NULLs as distinct, so duplicate maturity reminders                                   alert_type, holding_id) WHERE
+                                       for one holding are accepted. No test inserts a                                      payout_month IS NULL
+                                       maturityNear alert.
+4   MINOR    db/tools/migrate.py:71-   foreign_keys=ON is applied after migrate(), so        migrate.py order: migrate →    Run PRAGMA foreign_keys = ON
+             77                        future v002+ data migrations run with FK enforcement  connection_pragmas → checks;   before migrate()
+                                       and CASCADE off; a post-commit foreign_key_check      P5_pragmas.sql
+                                       failure then refuses the open ("restore from
+                                       backup") on an already-migrated file. v001 is DDL-
+                                       only, unaffected today.
+5   MINOR    db/tools/migrate.py:74-   Damaged-file refusal (brief check 6, P6 §3) has no    Test inventory:                Add a corrupt-file test
+             77 vs design/db/          test: the 56 cover foreign, newer and rollback,       test_p6_migrations.py (5       asserting MigrationError
+             physical/tests/           never a corrupt file hitting quick_check/             tests, none corrupt)
+                                       foreign_key_check.
+6   MINOR    db/tools/migrate.py:35-   On a corrupt file the first PRAGMA application_id     migrate.py:35-37 executes      Wrap the header PRAGMA reads and
+             37                        raises raw sqlite3.DatabaseError before any check     before quick_check             raise MigrationError
+                                       runs, so the engine shows a raw error instead of the
+                                       promised "restore from the Google Drive backup"
+                                       message (P5 §3).
+7   MINOR    design/db/schema.sql:     DBC-30 has no DB guard: severity (and raised_at,      Probe: UPDATE alert SET        BEFORE UPDATE OF severity,
+             508-542 (alert)           which drives feed + retention purge) can be           severity=… accepted; DBC-30    raised_at trigger
+                                       rewritten at any time.
+8   MINOR    design/db/physical/       is_tds_applied, gross_minor, interest_minor are NULL  payment.json required: [id,    Document the engine COALESCE
+             P4_views.sql:53-56 vs     for unrecorded and early-exit rows, while the         bondId, month, amount, paid,   mapping (NULL → false/0) in P4
+             contracts/schemas/        contract requires boolean tdsApplied and non-null     tdsApplied]; P4 §2
+             payment.json              amount. Only the gross NULL is documented; the
+                                       boolean mapping is not.
+9   MINOR    db/tools/                 P2_triggers.sql is outside the drift guard: --check   GENERATED list omits           Add P2_triggers.sql to GENERATED
+             build_changelog.py:98-    never compares it, and the tests import TRIG but      P2_triggers.sql; TRIG unused
+             99; design/db/physical/   never use it. It is byte-identical to shipped
+             tests/test_p2_rules.py:   triggers today (verified), but a hand edit would go
+             12                        unnoticed.
+10  MINOR    design/db/schema.sql:     updated_at can be written to any value: the AFTER     Probe result; test_p2_rules.   Accept and document it, or add a
+             602-605 (pattern ×14)     trigger fires only when NEW.updated_at IS OLD.        py:229                         BEFORE UPDATE guard rejecting
+                                       updated_at, so UPDATE … SET updated_at = 12345 is                                    explicit changes
+                                       accepted and the contract updatedAt can be wrong.
+                                       The test relies on this behaviour.
+11  MINOR    design/db/physical/       Untested rules: update_check single-row triggers (    Test files read in full        Add the listed cases
+             tests/                    test_p2_rules.py:233-235 covers app_settings only);
+                                       B2's missing-app_settings branch (:131-140);
+                                       source_snapshot → fetch_run CASCADE delete; goal/
+                                       data_source never-delete triggers; all ON UPDATE
+                                       RESTRICT FK paths; maturityNear target rule.
+What is correct
+- Logical → physical fidelity: 14/14 FKs match the logical model exactly (13 Restrict + source_snapshot→fetch_run Cascade, all ON UPDATE RESTRICT); checker
+  0 errors; 17 tables / 205 columns; no REAL anywhere — every domain follows the P0 STRICT mapping; all value enums match the signed contract (
+  AlertSeverity, PayoutType, RemarksChip, ExitReasonChip, GoalStatus, lockTimeout, checkStatus, snapshotStatus verified).
+- Rules B1–B16: present at the DB layer with NULL-safe IS logic, correct OLD/NEW use, B8 two-set CHECK (TDS ≤ 10% of interest with half-paisa tolerance),
+  B16 delete guard, fill-once triggers, single-row guards — 56 tests build through the real migration and all pass; no false-pass pattern found in the
+  refusal assertions.
+- Indexes: every FK is indexed or PK-leading (checker's Physical 7.6 rule passes); the partial ix_monthly_payment_open is proven used with no sort step; the
+  redundant year-scan index was measured and rejected; 24 total matches the documentation.
+- Pragmas and privacy: correct split (on-create auto_vacuum/application_id vs every-connection FK/WAL/NORMAL/busy_timeout/secure_delete/trusted_schema),
+  json_valid and the B1 view-trigger verified working under trusted_schema=OFF, and android:allowBackup="false" is already in frontend/android/.../
+  AndroidManifest.xml (DBC-42).
+- Migrations: per-version atomicity with rollback proven by test, foreign/newer refused, user_version verified after each version, no Liquibase tables on
+  the phone, --check drift guard clean and tied to ERD/views/triggers/pragmas sources.
+Verdict: no BLOCKER, but three MAJOR findings (v002 tooling, B1 UPDATE path, DBC-41 maturity uniqueness) block the P7 freeze until fixed and re-audited —
+consistent with the lane's L6 precedent (FAIL with no BLOCKER).
+TAG: DB-CLAUDE-P7-AUDIT-OC FAIL
