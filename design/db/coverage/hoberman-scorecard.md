@@ -1,4 +1,4 @@
-# Hoberman Data Model Scorecard — requirements and completeness (S4-11.2)
+# Hoberman Data Model Scorecard — requirements and completeness (S4-12.2)
 
 Model: physical v0.5.1 · scored 2026-12-10 by the db-claude modeller · confirmed by the owner at the S4 gate.
 

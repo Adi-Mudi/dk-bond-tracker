@@ -9,7 +9,7 @@
 
 | File | SHA-256 |
 |---|---|
-| `design/db/governance/access-roles.md` | `a011c0f98bc7f127b6975cb20ec2c4db8bc8d19ff69882aedfe7223cd32a5bee` |
+| `design/db/governance/access-roles.md` | `9054e45ca907959ad8925958bd6b007708734f8f458ec7b428fd2efd84b252db` |
 | `design/db/governance/classification.csv` | `51606cdf906d2752a9fcd43bdc6e7b35c67054c8201e479e3a7f9e97d3481cfd` |
 | `design/db/governance/control-map.md` | `6e29969416ee7ef5cf481d46337e66a879830d2f29682eb46cc184b046cb2d02` |
 | `design/db/governance/quality-rules.md` | `0c41459aa9da739a7dadc5366dd72e483df361feee64629755682d64e46be584` |

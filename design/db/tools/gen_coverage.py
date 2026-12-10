@@ -18,7 +18,7 @@ import definitions as DEFS  # noqa: E402
 
 DATE = "2026-12-10"
 OWNER = "Developer (data owner)"
-MODEL = "physical v0.5.1 (tag v0.5.1-db-claude-physical)"
+MODEL = "physical v0.5.1 (tag v0.5.1-db-claude-physical) — snapshot files `design/db/erd/physical_erd.json` + `design/db/schema.sql`"
 CODES = {"IC": "issuer_company", "DS": "data_source", "BI": "bond_instrument", "ICH": "instrument_change", "GO": "goal",
          "BP": "bond_position", "WE": "watchlist_entry", "HO": "holding", "MP": "monthly_payment", "CL": "change_log", "AL": "alert",
          "SS": "source_snapshot", "FR": "fetch_run", "JR": "job_run", "AS": "app_settings", "FO": "feedback_outbox", "UC": "update_check"}
@@ -59,7 +59,8 @@ TESTCASE = {b["requirement_id"]: b["test_case_id"] for b in PRD["test_bindings"]
 CLASS = {}
 with open(P("design/db/governance/classification.csv"), encoding="utf-8") as f:
     for r in csv.DictReader(f):
-        CLASS[(r["table"], r["column"])] = r["classification"]
+        CLASS[(r["table"], r["column"])] = r["classification"] + (" · personal data" if r["personal_data"].startswith("yes") else "")
+RANK = ["public", "internal", "confidential", "restricted"]
 FIELD_REG = []
 with open(P("design/db/coverage/field_register.csv"), encoding="utf-8") as f:
     FIELD_REG = list(csv.DictReader(f))
@@ -75,7 +76,7 @@ def requirements():
             out.append((key, src, r, spec))
     return out
 
-# ------------------------------------------------------------------ 1. requirement extraction (S4-3.1, 3.2, 16.2)
+# ------------------------------------------------------------------ 1. requirement extraction (S4-3.1, 3.2, 17.2)
 def extraction(reqs):
     rows = []
     for key, src, r, spec in reqs:
@@ -196,8 +197,60 @@ def derived_example(cf):
         v = raw.get(k, prop.get(k))
         if v not in (None, [], ""): return json.dumps(v[0] if isinstance(v, list) else v, ensure_ascii=False)[:60]
     if "enum" in prop: return str([e for e in prop["enum"] if e is not None][0])
+    ty = prop.get("type"); ty = [t for t in ty if t != "null"][0] if isinstance(ty, list) else ty
+    if ty == "boolean": return "true"
+    if ty == "integer": return "3"
+    if ty == "number": return "9.15"
+    if ty == "array": return "[ … ] (list of rows; empty list = empty state)"
+    money = any(x.get("$ref", "").endswith("/Money") for x in [raw] + raw.get("oneOf", []))
+    if (ty == "object" or "$ref" in prop) and not money: return "{ … } (object; fields per contract schema)"
     sem = derived_semantics(cf)
-    return {"m": '{"minor": 4575000}', "i": "2026-12-10T05:30:00.000Z", "c": "2026-12-10"}.get(sem[0], "12" if prop.get("type") in ("integer", "number") else "On track")
+    return {"m": '{"minor": 4575000}', "i": "2026-12-10T05:30:00.000Z", "c": "2026-12-10"}.get(sem[0], EXAMPLE_TEXT.get(cf, "text"))
+
+EXAMPLE_TEXT = {"search-result.isin": "INE601U07238", "about.storageInformation": "1.2 MB · schema v1", "alert.bondId": "01JFDKBTBOND000000000000AB", "alert.action": "open",
+                "goal.paceText": "On pace: 6 of 12 months", "lookup.state": "found", "portfolio-matrix.cy": "2026",
+                "search-result.entityType": "bond", "search-result.id": "01JFDKBTBOND000000000000AB", "search-result.title": "Tata Capital 9.15% 2029",
+                "search-result.subtitle": "Tata Capital Limited · Series A", "search-result.ratingChip": "AAA CRISIL", "search-result.broker": "Zerodha"}
+
+def term(table):
+    """Business term of a table: glossary.json terms, or system_terms for app-owned tables (S4-8.10)."""
+    if table == "source_snapshot": return "Source Snapshot"
+    return TABLES[table].get("comment", "").split(":", 1)[-1].split(" — ")[0].strip()
+
+def plain_format(f):
+    n = f["name"]
+    if n == "normalised_name": return "upper-case A–Z and 0–9 only, built by the engine from company_name (no limit beyond company_name)"
+    if f["type"] == "INTEGER": return "integer"
+    if f["type"] == "BLOB": return "bytes"
+    return "free text, UTF-8"
+
+def derived_definition(cf):
+    _, raw = _prop(cf)
+    return (raw.get("description") or f"calculated value for contract field {cf}").strip()
+
+def derived_format(cf):
+    prop, raw = _prop(cf); ref = json.dumps(raw)
+    if "Money" in ref: return "Money {minor: integer INR paise}"
+    if "DateTimeUtc" in ref: return "RFC 3339 instant with ms, UTC"
+    if "DateUtc" in ref or prop.get("format") == "date": return "date YYYY-MM-DD"
+    ty = prop.get("type"); ty = [t for t in ty if t != "null"][0] if isinstance(ty, list) else (ty or "object")
+    lim = [f"{k} {prop[k]}" for k in ("minimum", "maximum", "maxLength", "maxItems") if k in prop]
+    return ty + (" (" + ", ".join(lim) + ")" if lim else "") + (" · nullable" if "null" in ref else "")
+
+def derived_allowed(cf):
+    prop, _ = _prop(cf)
+    return ", ".join(str(e) for e in prop.get("enum", []) if e is not None)
+
+def derived_privacy(cf):
+    """Highest classification of the tables the formula reads (governance/classification.csv)."""
+    text = DEFS.FORMULA[cf][0]; best = None; personal = False
+    for t in TABLES:
+        if re.search(rf"\b{t}\b", text):
+            for (tb, col), c in CLASS.items():
+                if tb == t and (col == "*" or re.search(rf"\b{col}\b", text)):
+                    base = c.split(" · ")[0]; personal |= "personal" in c
+                    if best is None or RANK.index(base) > RANK.index(best): best = base
+    return (best or "internal") + (" · personal data" if personal else "")
 
 def inventory():
     contract = {}
@@ -216,20 +269,21 @@ def inventory():
                 "element_id": f"E-{tname}.{f['name']}", "name": f["name"], "entity": tname, "category": CATEGORY[tname],
                 "source_requirement_ids": src, "technical_tag": ("key" if f["name"] == "id" or key in FKS else "audit") if tech else "",
                 "definition": definition(tname, f["name"]), "type": f["type"],
-                "size_format_unit": re.sub(r"\s+", " ", (f.get("check") or ""))[:160], "allowed_values": allowed(f.get("check")),
+                "size_format_unit": re.sub(r"\s+", " ", f.get("check") or "") or plain_format(f), "allowed_values": allowed(f.get("check")),
                 "required": "yes" if f.get("notNull") or f.get("primary") else "no", "default": f.get("default") or "",
                 "unique": uq, "owner": OWNER, "privacy": CLASS.get(key, CLASS.get((tname, "*"), "internal")),
                 "retention": RETENTION.get(tname, "permanent"), "derived": "no (stored)", "semantics": semantics(f),
-                "example": example(tname, f), "glossary_term": t.get("comment", "").split(":", 1)[-1].split(" — ")[0].strip()})
+                "example": example(tname, f), "glossary_term": term(tname)})
     for r in FIELD_REG:
         if r["status"] == "derived":
             rows.append({"element_id": f"D-{r['contract_field']}", "name": r["contract_field"], "entity": "(computed)", "category": "derived",
                          "source_requirement_ids": f"{r['field_id']} {r['note']}".strip(), "technical_tag": "",
-                         "definition": f"calculated value for contract field {r['contract_field']}", "type": "computed", "size_format_unit": "",
-                         "allowed_values": "", "required": "n/a", "default": "", "unique": "", "owner": OWNER, "privacy": "internal",
-                         "retention": "not stored", "derived": f"computed at read time: {r['home']} (DBC-31: never stored)",
+                         "definition": derived_definition(r["contract_field"]), "type": "computed", "size_format_unit": derived_format(r["contract_field"]),
+                         "allowed_values": derived_allowed(r["contract_field"]), "required": "n/a", "default": "", "unique": "", "owner": OWNER,
+                         "privacy": derived_privacy(r["contract_field"]),
+                         "retention": "not stored", "derived": f"computed at read time (DBC-31: never stored): {DEFS.FORMULA[r['contract_field']][0]}",
                          "semantics": derived_semantics(r["contract_field"]), "example": derived_example(r["contract_field"]),
-                         "glossary_term": "(computed value of " + r["contract_field"].split(".")[0] + ")"})
+                         "glossary_term": DEFS.FORMULA[r["contract_field"]][1]})
     return rows
 
 # ------------------------------------------------------------------ 3. CRUD matrix (S4-5.x)
@@ -252,7 +306,7 @@ def crud_rows():
         feats.append(row)
     return feats
 
-NO_U_D = {  # recorded reasons when an entity has no U or no D (S4-5.4)
+NO_U_D = {  # recorded reasons when an entity has no U or no D (S4-4.4)
  "data_source": ("no U in MVP: reference list (is_enabled reserved for the steward)", "never deleted (trigger)"),
  "issuer_company": ("", "never deleted (security master, trigger)"), "bond_instrument": ("", "never deleted (security master, DBC-32)"),
  "instrument_change": ("append-only history (B11)", "append-only history (B11)"), "goal": ("", "never deleted: archive only (GL-17)"),
@@ -302,7 +356,7 @@ def entity_rows(crud):
         creators = [r["feature_id"] for r in crud if "C" in r[e]]
         children = sorted({f"{c}.{col} → {rule}" for (c, col), (p, rule) in FKS.items() if p == e})
         nu, nd = NO_U_D[e]
-        rows.append({"entity": e, "category": CATEGORY[e], "glossary_term": TABLES[e].get("comment", "").split(":", 1)[-1].split(" — ")[0].strip(),
+        rows.append({"entity": e, "category": CATEGORY[e], "glossary_term": term(e),
                      "crud_found": acts, "creators": " ".join(creators[:6]) + (" …" if len(creators) > 6 else ""),
                      "creator_reason": MULTI_CREATOR.get(e, "") if len(creators) > 1 else "",
                      "no_update_reason": nu if "U" not in acts else "", "no_delete_reason": nd if "D" not in acts else "",
@@ -314,11 +368,20 @@ def entity_rows(crud):
                      "children_on_delete": "; ".join(children) or "—"})
     return rows
 
-ROLE = [{"role": "owner (device user, via the app)", **{e: v for e, v in zip(ENTITY_ORDER,
-         ["R", "RU", "RU", "R", "R", "CRU", "CRUD", "CRUD", "CR", "RU", "RU", "R", "R", "", "C", "R", "R"])}},
-        {"role": "engine jobs (midnight, fetch merge, alert rules)", **{e: v for e, v in zip(ENTITY_ORDER,
-         ["R", "R", "RU", "CU", "CRU", "R", "R", "R", "R", "R", "CD", "CRU", "CRD", "CRU", "RUD", "", "C"])}},
-        {"role": "install (first start)", **{e: v for e, v in zip(ENTITY_ORDER, ["C", "C", "C"] + [""] * 14)}}]
+def role_rows(crud):
+    """Who does what, built FROM the CRUD matrix so the two can never disagree (S4-4.7).
+    owner = every feature row and the owner-started contract calls (CON-*); engine = the SYS-* jobs; install = SYS-INSTALL.
+    The owner also reads (R) every entity a feature shows, already in the feature rows."""
+    who = {"owner (device user, via the app)": lambda k: k.startswith(("FEAT", "CON-")),
+           "engine jobs (midnight, fetch merge, alert rules)": lambda k: k.startswith("SYS-") and k != "SYS-INSTALL",
+           "install (first start)": lambda k: k == "SYS-INSTALL"}
+    out = []
+    for role, pick in who.items():
+        row = {"role": role}
+        for e in ENTITY_ORDER:
+            row[e] = "".join(sorted(set("".join(r[e] for r in crud if pick(r["feature_id"]))), key="CRUD".index))
+        out.append(row)
+    return out
 
 # ------------------------------------------------------------------ 4. field mapping both directions (S4-7.x)
 def openapi_ops():
@@ -345,6 +408,24 @@ def resolve(schema_dir, prop):
             if o.get("type") != "null": return resolve(schema_dir, o)
     return prop
 
+def compare(col, prop, req_c):
+    """Contract property vs column: size, requiredness, enumeration (S4-9.4..9.6)."""
+    type_note = req_note = enum_note = ""
+    f = next(x for x in TABLES[col[0]]["fields"] if x["name"] == col[1])
+    ml = prop.get("maxLength"); m = re.search(r"length\(\w+\) <= (\d+)", f.get("check") or "")
+    if ml and m: type_note = "agree" if int(m.group(1)) == ml else f"contract maxLength {ml} · column ≤ {m.group(1)} (stricter: {'column' if int(m.group(1)) < ml else 'contract'})"
+    elif ml or m: type_note = f"one-sided limit (contract {ml or '—'} · column {m.group(1) if m else '—'}); engine validates against the contract"
+    else: type_note = "agree (no length limit; numeric/date domain per conventions)"
+    nn = bool(f.get("notNull") or f.get("primary"))
+    req_note = "agree" if nn == req_c else (f"contract required · column nullable — engine supplies the value or the default (L6 flags)" if req_c else
+                                             "contract optional · column NOT NULL — engine always has the value (default or derived)")
+    ce, de = {v for v in (prop.get("enum") or []) if v is not None}, {v.strip() for v in allowed(f.get("check")).split(",") if v.strip()}
+    if col[1].startswith(("is_", "has_")): enum_note = "boolean: contract true/false ↔ column 0/1 (one domain)"
+    elif col[1] == "field_sources": enum_note = "JSON document: contract identitySource values are keys inside field_sources"
+    elif ce or de: enum_note = "agree" if ce == de else f"contract {sorted(ce)} · column {sorted(de)} (mapped by the engine)"
+    else: enum_note = "agree (no enumeration on either side)"
+    return type_note, req_note, enum_note
+
 def field_mapping():
     ops = openapi_ops(); rows = []
     for r in FIELD_REG:
@@ -353,28 +434,18 @@ def field_mapping():
         prop = resolve("contracts/schemas", spec["properties"][fld]); req_c = fld in spec.get("required", [])
         cols = re.findall(r"([a-z_]+)\.([a-z_]+)", r["home"]) if r["status"] == "stored" else []
         col = next(((t, c) for t, c in cols if t in TABLES), None)
-        type_note = req_note = enum_note = ""
-        if col:
-            f = next(x for x in TABLES[col[0]]["fields"] if x["name"] == col[1])
-            ml = prop.get("maxLength"); m = re.search(r"length\(\w+\) <= (\d+)", f.get("check") or "")
-            if ml and m: type_note = "agree" if int(m.group(1)) == ml else f"contract maxLength {ml} · column ≤ {m.group(1)} (stricter: {'column' if int(m.group(1)) < ml else 'contract'})"
-            elif ml or m: type_note = f"one-sided limit (contract {ml or '—'} · column {m.group(1) if m else '—'}); engine validates against the contract"
-            else: type_note = "agree (no length limit; numeric/date domain per conventions)"
-            nn = bool(f.get("notNull") or f.get("primary"))
-            req_note = "agree" if nn == req_c else (f"contract required · column nullable — engine supplies the value or the default (L6 flags)" if req_c else
-                                                     "contract optional · column NOT NULL — engine always has the value (default or derived)")
-            ce, de = {v for v in (prop.get("enum") or []) if v is not None}, {v.strip() for v in allowed(f.get("check")).split(",") if v.strip()}
-            if col[1].startswith(("is_", "has_")): enum_note = "boolean: contract true/false ↔ column 0/1 (one domain)"
-            elif col[1] == "field_sources": enum_note = "JSON document: contract identitySource values are keys inside field_sources"
-            elif ce or de: enum_note = "agree" if ce == de else f"contract {sorted(ce)} · column {sorted(de)} (mapped by the engine)"
+        type_note, req_note, enum_note = compare(col, prop, req_c) if col else ("", "", "")
         rows.append({"mapping_id": r["field_id"].replace("FR-", "FM-"), "page": PAGE.get(schema, ""), "page_field": fld,
                      "contract_operations": " ".join(sorted(ops.get(schema, []))), "contract_field": r["contract_field"],
                      "target_entity": col[0] if col else ("(computed)" if r["status"] == "derived" else "(not stored)"),
                      "table_column": f"{col[0]}.{col[1]}" if col else "", "transformation": r["home"] if not col or r["status"] != "stored" else
                      ("paise ↔ Money" if col[1].endswith("_minor") else "epoch ms ↔ RFC 3339" if col[1].endswith("_at") else
                       "×10,000 ↔ decimal" if col[1].endswith("_percent") else "0/1 ↔ boolean" if col[1].startswith("is_") else "as is"),
-                     "element_id": f"E-{col[0]}.{col[1]}" if col else f"D-{r['contract_field']}", "status": r["status"],
-                     "types_sizes": type_note, "requiredness": req_note, "enumerations": enum_note})
+                     "element_id": f"E-{col[0]}.{col[1]}" if col else (f"D-{r['contract_field']}" if r["status"] == "derived" else
+                                   "E-goal.* (whole goal row, same mapping as the goal schema)" if r["home"] == "goal.*" else
+                                   "none — constant app text, not data" if r["status"] == "constant" else "none — UI state only, not stored"),
+                     "status": r["status"],
+                     "types_sizes": type_note or ("agree (nested goal object = the goal schema rows FM-goal-*)" if r["home"] == "goal.*" else ""), "requiredness": req_note or ("agree (per FM-goal-*)" if r["home"] == "goal.*" else ""), "enumerations": enum_note or ("agree (per FM-goal-*)" if r["home"] == "goal.*" else "")})
     return rows
 
 PAGE_EXTRA = [  # (page, page field, kind, home, note)
@@ -397,10 +468,21 @@ PAGE_EXTRA = [  # (page, page field, kind, home, note)
  ("Goals", "status sort", "sort", "goal.goal_status + derived health", "GL-34"),
  ("Goals", "archived / completed shown last, dimmed", "sort", "goal.goal_status", "GL-36"),
 ]
+def page_element(home):
+    """Inventory element a page filter / sort / guard reads (S4-3.3); none when it is pure UI state."""
+    if "holding status" in home: return "D-bond.status"
+    if home.startswith("not stored"): return "none — not stored (UI input, compared or searched live)"
+    if home.startswith("count of"): return "D-dashboard-summary.watchCount D-dashboard-summary.holdingCount"
+    if home.startswith("entity type"): return "D-search-result.entityType"
+    ids = [f"E-{t}.{c}" for t, c in re.findall(r"([a-z_]+)\.([a-z_]+)", home) if t in TABLES]
+    if "goal.goal_status" in home and "health" in home: ids.append("D-goal.health")
+    if home.startswith("bond_position ordered by"): ids = ["E-bond_position.saved_at"]
+    return " ".join(dict.fromkeys(ids))
+
 def page_extra():
     return [{"mapping_id": f"FM-page-{i:02d}", "page": pg, "page_field": fld, "contract_operations": "", "contract_field": f"(page {kind})",
              "target_entity": home.split(".")[0] if "." in home and not home.startswith(("not", "derived", "count")) else "(computed / not stored)",
-             "table_column": home if re.fullmatch(r"[a-z_]+\.[a-z_]+", home) else "", "transformation": home, "element_id": "",
+             "table_column": home if re.fullmatch(r"[a-z_]+\.[a-z_]+", home) else "", "transformation": home, "element_id": page_element(home),
              "status": "page", "types_sizes": "page limits = contract limits (locked screens state no separate limits)",
              "requiredness": "", "enumerations": "", } | {"note": src} for i, (pg, fld, kind, home, src) in enumerate(PAGE_EXTRA, 1)]
 
@@ -431,18 +513,31 @@ def op_fields():
                 elif where == "path": home = ("stored", "row key (id) of the addressed row", "")
                 elif oid == "oauthCallback": home = ("not-stored", "OAuth values go to the Android Keystore, never the database (SEC-15)", "")
                 else: home = ("not-stored", f"request {where} parameter: filter / sort / paging over stored columns", "")
-                n += 1; rows.append((oid, f"{where}:{name}", *home))
+                n += 1; rows.append((oid, f"{where}:{name}", *home, {}, False))
             body = op.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {})
             for fld in body.get("properties", {}):
                 if (oid, fld) in OP_FIELDS: home = OP_FIELDS[(oid, fld)]
                 elif oid in BODY_SCHEMA and f"{BODY_SCHEMA[oid]}.{fld}" in reg:
                     r = reg[f"{BODY_SCHEMA[oid]}.{fld}"]; home = (r["status"], r["home"], f"same as {r['contract_field']}")
                 else: raise SystemExit(f"unmapped request field {oid}.{fld}")
-                n += 1; rows.append((oid, f"body:{fld}", *home))
-    return [{"mapping_id": f"FM-op-{i:03d}", "page": "", "page_field": "", "contract_operations": oid, "contract_field": f"{oid}.{fld}",
-             "target_entity": (home.split(".")[0] if st == "stored" and "." in home else "(not stored)"), "table_column": home if st == "stored" and re.fullmatch(r"[a-z_]+\.[a-z_]+", home) else "",
-             "transformation": home, "element_id": "", "status": st, "types_sizes": "", "requiredness": "", "enumerations": "", "note": note}
-            for i, (oid, fld, st, home, note) in enumerate(rows, 1)]
+                n += 1; rows.append((oid, f"body:{fld}", *home, resolve("contracts/schemas", body["properties"][fld]), fld in body.get("required", [])))
+    fm = {m["contract_field"]: m for m in field_mapping()}
+    out = []
+    for i, (oid, fld, st, home, note, prop, req) in enumerate(rows, 1):
+        cols = [(t, c) for t, c in re.findall(r"([a-z_]+)\.([a-z_]+)", home) if t in TABLES] if st == "stored" else []
+        same = fm.get(note[8:]) if note.startswith("same as ") else None
+        if same and st == "stored": notes = (same["types_sizes"], same["requiredness"], same["enumerations"])
+        elif cols: notes = compare(cols[0], prop, req)
+        elif st == "derived": notes = ("computed (see D- row)", "n/a (computed)", "n/a (computed)")
+        else: notes = ("n/a — not stored", "n/a — not stored", "n/a — not stored")
+        if st == "stored": eid = " ".join(f"E-{t}.{c}" for t, c in cols)
+        elif st == "derived": eid = same["element_id"] if same else ""
+        else: eid = "none — not stored (" + ("refused" if home.startswith("refused") else "Keystore" if "Keystore" in home else "transient request value") + ")"
+        out.append({"mapping_id": f"FM-op-{i:03d}", "page": "", "page_field": "", "contract_operations": oid, "contract_field": f"{oid}.{fld}",
+                    "target_entity": cols[0][0] if cols else ("(computed)" if st == "derived" else "(not stored)"),
+                    "table_column": " / ".join(f"{t}.{c}" for t, c in cols), "transformation": home, "element_id": eid, "status": st,
+                    "types_sizes": notes[0], "requiredness": notes[1], "enumerations": notes[2], "note": note})
+    return out
 
 def backward(inv, fmap):
     traced = {m["element_id"] for m in fmap}
@@ -509,7 +604,7 @@ def rules_rows():
              "test_ids": r[5], "cross_entity_owner": CROSS.get(r[0], "")}
             for r in RULES]
 
-# ------------------------------------------------------------------ 6. code lists (S4-4.4)
+# ------------------------------------------------------------------ 6. code lists (S4-8.4)
 MEANING = {"corporate_bond": "bond issued by a company", "ncd": "non-convertible debenture", "sdi": "securitised debt instrument", "government": "government security",
  "fd": "fixed deposit (corporate)", "nbfc": "NBFC-issued debt", "monthly": "pays every month", "quarterly": "pays every 3 months", "annual": "pays once a year",
  "crisil": "CRISIL Ratings", "icra": "ICRA", "care": "CARE Ratings", "acuite": "Acuite Ratings", "indiaRatings": "India Ratings & Research", "other": "any other",
@@ -542,7 +637,7 @@ def code_lists():
 def report(extr, inv, crud, ents, fmap, back, rules, gaps):
     reqs = {r["requirement_id"] for r in extr}
     req_ok = {r["requirement_id"] for r in extr if r["data"] == "yes" or r["no_data_reason"]}
-    fwd = [m for m in fmap if m["status"] in ("stored", "derived", "constant", "not-stored")]
+    fwd = [m for m in fmap if m["status"] in ("stored", "derived", "constant", "not-stored", "page") and m["element_id"]]
     untr = [b for b in back if b["traced_by"] == "UNTRACED"]
     crud_ok = [e for e in ents if all(x in e["crud_found"] or e[f"no_{'update' if x == 'U' else 'delete'}_reason"] for x in "UD") and "C" in e["crud_found"] and "R" in e["crud_found"]]
     rules_ok = [r for r in rules if r["enforcement_point"] and r["test_ids"]]
@@ -571,7 +666,7 @@ def report(extr, inv, crud, ents, fmap, back, rules, gaps):
               f"{sum(1 for x in fmap if x['status'] in ('constant','not-stored'))} constant / UI state.",
               f"- Backward: every one of the {len(back)} columns is traced to a contract field, a requirement, or tagged technical.",
               f"- Targets met: **{'YES' if ok else 'NO'}**.", "",
-              "## Model versions → requirement / gap ids (S4-14.1)", "",
+              "## Model versions → requirement / gap ids (S4-15.1)", "",
               "| Model version | Commit | Implements |", "|---|---|---|",
               "| conceptual v0.2.3 | `8810845d` | DBC-01..41, L6 findings |", "| logical v0.5.0 | `8810845d` | DBC-34..41 (G1–G4, R1–R2), L6 |",
               "| physical v0.5.0 | `bf3d30cc`…`6b3fec26` | B1–B16, DBC-42..44 (P1–P6) |", "| physical v0.5.1 | `0a6469ab` | GAP-P7-01..10 (P7 audit) |",
@@ -598,12 +693,12 @@ GAPS = [  # gap log (S4-12.x): every gap found so far, typed, owned, decided, cl
  ("GAP-CK1-01", "2026-12-10", "missing history or audit", "checklist batch 1", "inputs baseline / sign-off", "inputs_baseline.md v1.0 signed", "9e23dc76"),
  ("GAP-CK1-02", "2026-12-10", "contradiction between layers", "checklist batch 1", "conceptual flow 4 (midnight)", "text fixed (fetch_run kept)", "0a6469ab"),
  ("GAP-CK1-03", "2026-12-10", "contradiction between layers", "inputs §9", "IN-08 'pii: none' vs app_settings.email_address", "classified confidential personal data", "9e23dc76"),
- ("GAP-CK2-01", "2026-12-10", "orphan table or column", "backward trace (S4-7.3)", "all 205 columns", "every column traced or tagged technical", "1c2b169c"),
- ("GAP-CK2-02", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-7.5)",
+ ("GAP-CK2-01", "2026-12-10", "orphan table or column", "backward trace (S4-9.3)", "all 205 columns", "every column traced or tagged technical", "1c2b169c"),
+ ("GAP-CK2-02", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-9.5)",
   "bond.company, bond.name (contract required; columns nullable because a failed fetch never blocks Save, DBC-39)",
   "change request to the contract owner: allow null until the first successful fetch; meanwhile the engine returns the ISIN as name and an empty company label", "—",
   "waived", "contract owner", "2027-01-09"),
- ("GAP-CK2-03", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-7.5)", "bond.listingStatus, payment.amount",
+ ("GAP-CK2-03", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-9.5)", "bond.listingStatus, payment.amount",
   "engine returns listingStatus 'unknown' and amount 0 for an unpaid row (P7 #12) — no model change", "1aacf2ec"),
 ]
 def gap_rows():
@@ -624,7 +719,7 @@ def outputs():
     gaps = gap_rows()
     global OPROWS
     OPROWS = op_fields()
-    rep, ok = report(extr, inv, crud, ents, fmap + OPROWS, back, rules, gaps)
+    rep, ok = report(extr, inv, crud, ents, fmap + page_extra() + OPROWS, back, rules, gaps)
     C = "design/db/coverage/"
     out = {
         C + "requirement-extraction.csv": csv_text(list(extr[0]), extr),
@@ -632,7 +727,7 @@ def outputs():
         C + "entities.csv": csv_text(list(ents[0]), ents),
         C + "code-lists.csv": csv_text(["code_list", "value", "meaning"], code_lists()),
         C + "crud-matrix.csv": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
-        C + "role-access.csv": csv_text(["role"] + ENTITY_ORDER, ROLE),
+        C + "role-access.csv": csv_text(["role"] + ENTITY_ORDER, role_rows(crud)),
         C + "field-mapping.csv": csv_text(list(fmap[0]) + ["note"], fmap + page_extra() + OPROWS),
         C + "backward-trace.csv": csv_text(["column", "element_id", "traced_by"], back),
         C + "business-rules.csv": csv_text(list(rules[0]), rules),

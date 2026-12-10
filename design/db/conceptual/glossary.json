@@ -1,6 +1,6 @@
 {
   "doc": "DK Bond Tracker — business glossary (conceptual)",
-  "version": "v0.2.6",
+  "version": "v0.2.7",
   "date": "2026-12-10",
   "standard": "DAMA-DMBOK2 ch. 5 business glossary; ISO/IEC 11179-5 naming",
   "terms": [
@@ -117,5 +117,13 @@
     "reminds about / triggers": "conceptual relationship R10 (conceptual_design.md §4, §12.3)",
     "is issued by / issues": "conceptual relationship R11 (conceptual_design.md §4, §12.3)",
     "is supplied by / supplies": "conceptual relationship M:N (conceptual_design.md §4, §12.3)"
+  },
+  "system_terms": {
+    "App Settings": "The single row of the owner's app preferences on this install (privacy, alerts, company limit, backup state). App-owned, not a business entity (Conceptual 11.3).",
+    "Update Check": "The single row holding the latest app-release check and whether the owner dismissed or postponed it. App-owned.",
+    "Fetch Run": "One manual fetch of bond facts from the data sources: when it started and finished, why, and its outcome. App-owned.",
+    "Job Run": "One run of a midnight job (raw data clear, alert retention) for one date. App-owned.",
+    "Feedback Outbox": "One feedback message waiting to be sent to support; removed after a successful send. App-owned.",
+    "Source Snapshot": "The raw facts one Data Source returned for one Bond Instrument in one fetch; kept one day, then cleared. Realises the link 'Bond Instrument is supplied by Data Source'."
   }
 }

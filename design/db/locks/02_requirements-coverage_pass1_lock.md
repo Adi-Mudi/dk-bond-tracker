@@ -10,11 +10,11 @@
 | File | SHA-256 |
 |---|---|
 | `design/db/coverage/requirement-extraction.csv` | `a87dc30508eae45681b7473849b7a4c1c21278df9a277f713c47aadc46216977` |
-| `design/db/coverage/data-requirements-inventory.csv` | `c806b22df60e0be760c93672481b26813b3f30a9bbe4fc518a7f2e4bc865e553` |
-| `design/db/coverage/entities.csv` | `628345ba045ea94ef5f2741613a47c160489e4ce03256802cdd993d3feb4fe8b` |
+| `design/db/coverage/data-requirements-inventory.csv` | `87ee6a87f0985aa39113b6e39d9dc2f83b0b7a1d67f2dfe5018d97eefb2b8572` |
+| `design/db/coverage/entities.csv` | `c7ede6bbd12f29f7a4cfc2b0bf4118bdab47a2c307b89307bb80c0e36b83b953` |
 | `design/db/coverage/crud-matrix.csv` | `2907b460d17d29abe76cd7b025a7cf510f8dec1a06e0dae79c0a46ece86977cf` |
-| `design/db/coverage/state-models.md` | `b950847f9f493978668750fb5484030024d3dc531ea0d6e4092e2a4b2cf18adc` |
-| `design/db/coverage/history-and-audit.md` | `3c10458c531746271a728ef171e88e14514087d9e5a2713479eeac9b8dcbd2e8` |
+| `design/db/coverage/state-models.md` | `9d81cdbf2ed76943612c21965fc8e0799477a341ec9601aa567e2dab30f31c79` |
+| `design/db/coverage/history-and-audit.md` | `7d7c8ecf741d2d600f1ef4168a3c3d7ea09595b1711b264e7e3b3b3e95ed1cba` |
 
 ## Approver (filled in by the developer only)
 

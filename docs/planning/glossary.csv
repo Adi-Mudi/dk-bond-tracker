@@ -6,6 +6,7 @@ Alert,A notification row with severity Danger | Mismatch | Reminder; dismissed o
 AlertPrefs,User-chosen notification switches stored as key-value pairs; gates which alerts are raised.,—,draft,domain-model v1.1.0
 All-sections board,The review deliverable: one row of 412dp phone frames showing a page's full flow side by side (48px gaps).,review board,draft,AGENTS.md design review format (2026-11-25)
 App Release,A published version of the application distributed through the release channel; the app checks it for updates.,—,draft,domain-model v1.1.0
+App Settings,"The single row of the owner's app preferences on this install (privacy, alerts, company limit, backup state). App-owned, not a business entity (Conceptual 11.3).",—,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
 AppMeta,One runtime stamp used by the app shell,,active,
 AppPrefs,"User-chosen application settings stored as key-value pairs (hide amounts, biometric, lock timeout).",—,draft,domain-model v1.1.0
 Approved (component status),Stable — use this. Component status vocabulary: approved · experimental · deprecated · removed.,—,draft,app_essentials Essential 16/17
@@ -41,7 +42,9 @@ FEAT-NNN,"The global feature ID (e.g. FEAT-015), allocated only in the feature i
 Feature,A distinct capability a user can exercise that ships independently and delivers value; small and testable; includes hidden states (loading/empty/error).,—,draft,FI checkpoint
 Feature Inventory (FI),Level-1 living document (feature-inventory.html): the ONE place FEAT-NNN IDs are allocated; every other doc references IDs that exist here.,FI,draft,FI.1 checkpoint; ADR-003
 Feature spec,"Per-feature specification artifact; IDs (FEAT-NNN) live in the feature inventory and global PRD (docs/features/ corpus retired 2026-12-02, git history kept).",spec,draft,ADR-003
+Feedback Outbox,One feedback message waiting to be sent to support; removed after a successful send. App-owned.,FeedbackOutbox,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
 FeedbackOutbox,One feedback item waiting to be delivered until sent,,active,
+Fetch Run,"One manual fetch of bond facts from the data sources: when it started and finished, why, and its outcome. App-owned.",—,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
 First-open state,"A page's initial state with zero data: default tab, zeroed stats, empty placeholder, primary form hidden until its trigger.","empty-first, initial state",draft,watchlist/goals locked boards
 Flow,A sequence of screens the user moves through to complete a job.,user journey,draft,app_essentials Essential 17
 Global RTM,The requirements-axis traceability (dk_bond_tracker_global_rtm JSON): requirement to test-case bindings with zero-uncovered coverage.,requirement RTM,draft,global PRD/RTM suite
@@ -55,6 +58,7 @@ Holding,A Bond with watch_state='holding'; appears in portfolio with invested/re
 Instrument Change,"One value of a Bond Instrument that changed at a refresh, with old value, new value and the reporting source.",—,draft,design/db/conceptual/glossary.json v0.2.6 (database conceptual model)
 ISIN,12-character uppercase alphanumeric instrument code; unique per bond; normalized to uppercase before validation.,—,draft,domain-model v1.1.0
 Issuer Company,"The company that issued a bond, identified by its NSDL issuer code (ISIN characters 4-7); at most one of its ISINs may be active at a time, and investment in it is capped by the company limit.",—,draft,design/db/conceptual/glossary.json v0.2.6 (database conceptual model)
+Job Run,"One run of a midnight job (raw data clear, alert retention) for one date. App-owned.",—,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
 Kit (shared component kit),The 40-type reusable component registry used across at least 2 pages (app_components.html); promoted only after use in a second place.,component registry,draft,app_essentials Essential 16
 KITnn,Kit registry number (e.g. KIT33 = segmented control) cited in component inventories and maps.,kit ID,draft,app_components kit registry
 Legacy ID,"A historical page-local feature ID (watchlist A1–H7, goals G01–G36); retired from living-doc columns 2026-12-02 — retained only in git history and this definition.",page-local ID,draft,ADR-003; FI history
@@ -95,6 +99,7 @@ Settings,"The configuration destination: overview rows plus Privacy, Notificatio
 Seven Questions,The 7-question design checklist: 1 DATA · 2 ACTIONS · 3 STATES · 4 SCROLL · 5 RULES · 6 CONNECTION · 7 SCREENS — applied to pages (CP3) and components (CP4). Loading rule: never show a spinner where a skeleton would work.,7Q,draft,watchlist/goals seven-questions boards
 Severity order,Danger > Rating Mismatch > payout reminders; ties newest-first.,—,draft,domain-model v1.1.0
 Shared component,"Reused on at least 2 pages as the same component: identical tokens and behaviour, page content arrives via props (props in, callbacks out, no store coupling).",common component,draft,CI invariant; Essential 16
+Source Snapshot,"The raw facts one Data Source returned for one Bond Instrument in one fetch; kept one day, then cleared. Realises the link 'Bond Instrument is supplied by Data Source'.",—,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
 Status lifecycle (documents),created → reviewed → approved → locked → archived.,document states,draft,Global store layer checklists
 Stitch,"The design tool (project 16804812002355326779): the ONLY channel for design changes (edit screen / design-system / generate), export via stitch download.",design tool,draft,Q13; android-application-design skill
 Superseded,Replaced by a newer record (ADR status or document state); history is never deleted.,"retired, replaced",draft,ADR-001 DOC.3/DOC.7
@@ -104,6 +109,7 @@ TDS,Tax deducted at source applied to interest only — never to principal; bool
 Template,A page-level arrangement of sections and regions; not a single component.,layout template,draft,app_essentials Essential 17
 Token,"A named visual value (colour, radius, type) used once and referenced everywhere; a token change is a behaviour change (review like code).",design token,draft,app_essentials Essential 16
 Traceability,"The computed feature to requirement to test linkage (RTM/FCM), never hand-waved.",—,draft,Global Rule 17
+Update Check,The single row holding the latest app-release check and whether the owner dismissed or postponed it. App-owned.,—,draft,"design/db/conceptual/glossary.json v0.2.7 system_terms (database, app-owned table)"
 Variant,A prop of ONE component (e.g. variant=primary) — never a copied component.,prop,draft,CI checkpoint (CI-4)
 Watchlist (holding set),The set of Bonds with watch_state=watching — the domain sense of the word (distinct from the Watchlist page). Candidates are never auto-promoted to holdings.,"Watchlist domain, watch candidates",draft,domain-model v1.1.0
 Watchlist (page),"The watchlist destination screen: candidates, compare, Move flow; its all-sections board is the locked layout truth.",—,draft,planning docs; registry
