@@ -2,7 +2,7 @@
   "id": "db_claude_core_rules_psrs_20261209",
   "kind": "srs_rtm",
   "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
-  "version": "1.2",
+  "version": "1.3",
   "status": "draft",
   "project": "dk-bond-tracker",
   "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -28,7 +28,11 @@
   ],
   "contract_flags": [
     "bond.qty is a number in contract v0.2.9 — narrow to integer at the next contract revision (DBC-33).",
-    "prefs.watchlistAutoDeleteDays (signed contract v0.2.9) is unused in MVP under DBC-11 — contract owner to mark it coming-soon at the next contract revision (no breaking change)."
+    "prefs.watchlistAutoDeleteDays (signed contract v0.2.9) is unused in MVP under DBC-11 — contract owner to mark it coming-soon at the next contract revision (no breaking change).",
+    "setListingStatus is unused in MVP: listing status is an official read-only scraped fact (DBC-28) and no locked screen edits it (L5 C1).",
+    "Company limit: prefs has no companyLimit field (DBC-04) and moveBond has no override fields (DBC-06/07) — add with the front-end design (L5 C2).",
+    "createBond/updateBond accept official facts; the backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24) (L5 C3).",
+    "createBond summary allows the same ISIN under a different broker (WL-D6) — v1.1, parked as DBC-H4; MVP blocks via DBC-01 (L5 C4)."
   ],
   "front_end_design_needed": [
     "DBC-04 Settings field: company limit",
@@ -41,8 +45,8 @@
     "v1.1": "post-MVP"
   },
   "totals": {
-    "requirements": 37,
-    "MVP": 33,
+    "requirements": 42,
+    "MVP": 38,
     "on_hold": 4,
     "proposed": 0
   },
@@ -596,6 +600,91 @@
       ]
     },
     {
+      "id": "DBC-34",
+      "text": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the websites, shown read-only as AUTO on the Add form and stored with the bond's official facts; (2) an OPTIONAL credit day typed in the Move form. The backend uses the Move-form value when entered, otherwise the official one.",
+      "category": "position",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C8; contract lookup.creditDay (auto, nullable) and moveBond.creditDay (optional); L5 G1",
+      "acceptance_criteria": [
+        {
+          "given": "the website publishes credit day 15 and the Move form credit day is left empty",
+          "when": "holding status is calculated",
+          "then": "credit day 15 is used"
+        },
+        {
+          "given": "the official credit day is 15 and the user typed 17 at Move",
+          "when": "holding status is calculated",
+          "then": "credit day 17 is used"
+        }
+      ]
+    },
+    {
+      "id": "DBC-35",
+      "text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each may be filled once later through Edit target (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
+      "category": "watchlist",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C11, WL-C12; contract createBond requires only isin + watchState; L5 G2 + G3",
+      "acceptance_criteria": [
+        {
+          "given": "a watch entry saved with Target Invested and Planned Quantity empty",
+          "when": "the user opens Edit target and fills both",
+          "then": "both are saved once and lock; value per unit is shown"
+        }
+      ]
+    },
+    {
+      "id": "DBC-36",
+      "text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the feed hides alerts raised before that time. Rows are removed only by the retention purge.",
+      "category": "alert",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); Contract clearAlerts ('rows kept, cleared-through timestamp advances'); L5 G4",
+      "acceptance_criteria": [
+        {
+          "given": "5 alerts in the feed",
+          "when": "the user taps Clear all",
+          "then": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown"
+        }
+      ]
+    },
+    {
+      "id": "DBC-37",
+      "text": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit has been RECORDED by the user. The schedule row created at Move with the expected type Maturity redemption does not count until it is recorded.",
+      "category": "company_rule",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); DBC-02, DBC-16; L5 R1",
+      "acceptance_criteria": [
+        {
+          "given": "a holding whose last schedule row has expected type Maturity redemption but is not recorded",
+          "when": "another ISIN of the same company is entered",
+          "then": "save is blocked"
+        }
+      ]
+    },
+    {
+      "id": "DBC-38",
+      "text": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit month SHALL be deleted in the same transaction, so they never show as Due or Danger. Recorded rows are never deleted.",
+      "category": "payment",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); PF-E4, PF-E9, DBC-16; L5 R2",
+      "acceptance_criteria": [
+        {
+          "given": "a monthly holding with rows Jan-Dec and Jan-Mar recorded",
+          "when": "an Early exit is recorded in April",
+          "then": "May-Dec unrecorded rows are deleted; Jan-Apr remain"
+        }
+      ]
+    },
+    {
       "id": "DBC-H1",
       "text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
       "category": "coming_soon",
@@ -671,10 +760,10 @@
     },
     {
       "id": "TC-DBC-02",
-      "title": "When the company's active ISIN is completed (removed, expired, matured",
+      "title": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watc",
       "type": "db_review",
-      "steps": "Given company X's only ISIN is settled; when the user enters ISIN B of company X.",
-      "expected": "save succeeds",
+      "steps": "Given company X holds ISIN A with no final exit recorded; when the user enters ISIN B of company X.",
+      "expected": "save is blocked with the duplicate-company error naming ISIN A",
       "status": "planned"
     },
     {
@@ -831,10 +920,10 @@
     },
     {
       "id": "TC-DBC-22",
-      "title": "Watchlist entries SHALL be deleted only by the human, through the conf",
+      "title": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove",
       "type": "db_review",
-      "steps": "Given a watching entry; when the user types the full ISIN and holds confirm 2 s.",
-      "expected": "the entry and its own rows are deleted; a holding is never affected",
+      "steps": "Given a watching entry with history log rows; when the user types the full ISIN and holds confirm 2 s.",
+      "expected": "the entry, its position and all its history rows are deleted; nothing about it remains in the database",
       "status": "planned"
     },
     {
@@ -955,6 +1044,46 @@
       "type": "ui_review",
       "steps": "Given one ISIN at three brokers; when compared.",
       "expected": "a compare card shows yields and Best Yield",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-34",
+      "title": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the w",
+      "type": "db_review",
+      "steps": "Given the website publishes credit day 15 and the Move form credit day is left empty; when holding status is calculated.",
+      "expected": "credit day 15 is used",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-35",
+      "title": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units)",
+      "type": "db_review",
+      "steps": "Given a watch entry saved with Target Invested and Planned Quantity empty; when the user opens Edit target and fills both.",
+      "expected": "both are saved once and lock; value per unit is shown",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-36",
+      "title": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings;",
+      "type": "db_review",
+      "steps": "Given 5 alerts in the feed; when the user taps Clear all.",
+      "expected": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-37",
+      "title": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit",
+      "type": "db_review",
+      "steps": "Given a holding whose last schedule row has expected type Maturity redemption but is not recorded; when another ISIN of the same company is entered.",
+      "expected": "save is blocked",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-38",
+      "title": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit mont",
+      "type": "db_review",
+      "steps": "Given a monthly holding with rows Jan-Dec and Jan-Mar recorded; when an Early exit is recorded in April.",
+      "expected": "May-Dec unrecorded rows are deleted; Jan-Apr remain",
       "status": "planned"
     }
   ],
@@ -1143,9 +1272,38 @@
       "requirement_id": "DBC-H4",
       "test_case_id": "TC-DBC-H4",
       "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-34",
+      "test_case_id": "TC-DBC-34",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-35",
+      "test_case_id": "TC-DBC-35",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-36",
+      "test_case_id": "TC-DBC-36",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-37",
+      "test_case_id": "TC-DBC-37",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-38",
+      "test_case_id": "TC-DBC-38",
+      "covers": "full"
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-10",
+      "note": "v1.3: L5 validation (50/50 contract operations) — DBC-34 two-source credit day, DBC-35 target parameters optional + planned quantity, DBC-36 clear-all watermark, DBC-37 final exit counts only when recorded, DBC-38 early exit deletes later unrecorded schedule rows; contract flags L5 C1-C4; TC-DBC-02/22 refreshed."
+    },
     {
       "date": "2026-12-10",
       "note": "v1.2: DBC-03 two-mechanism company detection (ISIN issuer code + normalised name). L4 decisions locked: DBC-02 — company freed only by human Remove of a watching entry or a recorded final exit (Maturity redemption / Early exit, PF-E4/PF-E9); DBC-22 — Remove deletes everything, no trace kept."

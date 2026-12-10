@@ -52,7 +52,7 @@ Set column by column in `logical_erd.json` (L2/L3). Rule of thumb used: a value 
 | B4 | **Move is one-way and ordered.** A Holding may be created only for a position whose Watchlist entry exists; `watchlist_entry.moved_at` is set in the same transaction; no path back. | conceptual BR4 | Move transaction | trigger: `moved_at` write-once |
 | B5 | **Holding permanent.** A Holding row can never be deleted; a position with a Holding can never be removed. | DBC-23 | Remove disabled | trigger BEFORE DELETE on `holding` + Restrict |
 | B6 | **Human-only Remove.** Remove deletes, in one transaction: the position's `change_log` rows → `watchlist_entry` → `bond_position`. Allowed only when no Holding exists. No automatic deletion. | DBC-11, DBC-22, WL-F1..F4 | Remove transaction | Restrict blocks other orders |
-| B7 | **Fill-once.** Entered values never change; an empty value may be filled once. Applies to: `bond_position.goal_id`; `holding.*`; `monthly_payment` recorded fields (`received_minor`, `tds_minor`, `principal_minor`, `credit_on`, `remarks_chip`, `note`, `exit_*`, `recorded_at`) — `payment_type` may change only until recorded. Every fill writes a `change_log` row. | DBC-24, DBC-25 | update API allows only empty → value | trigger BEFORE UPDATE: refuse changing a non-empty value |
+| B7 | **Fill-once.** Entered values never change; an empty value may be filled once. Applies to: `bond_position.goal_id`, `planned_amount_minor`, `planned_quantity` (Edit target); `holding.*`; `monthly_payment` recorded fields (`received_minor`, `tds_minor`, `principal_minor`, `credit_on`, `remarks_chip`, `note`, `exit_*`, `recorded_at`) — `payment_type` may change only until recorded. Every fill writes a `change_log` row. | DBC-24, DBC-25 | update API allows only empty → value | trigger BEFORE UPDATE: refuse changing a non-empty value |
 | B8 | **Payment recorded as a set.** `received_minor`, `tds_minor`, `principal_minor`, `recorded_at` are all empty or all filled; `principal_minor` ≤ `received_minor` + `tds_minor`; TDS only on interest (TDS ≤ 10% of interest, rounded). | DBC-25, PF-E3 | Payment Edit confirm | CHECK on row |
 | B9 | **One payment per holding per month.** | DBC-16 | — | UNIQUE |
 | B10 | **Official facts read-only.** `bond_instrument` and `issuer_company` are written only by the fetch merge; every changed value writes an `instrument_change` row. | DBC-15, DBC-28 | merge only | — (single writer) |
@@ -60,6 +60,8 @@ Set column by column in `logical_erd.json` (L2/L3). Rule of thumb used: a value 
 | B12 | **Raw data kept one day.** Midnight job deletes fetch runs older than today (cascade to snapshots); one `job_run` per type per date. | DBC-14 | job | UNIQUE (job_type, run_on) |
 | B13 | **Override pair.** `limit_override_minor` and `limit_override_acknowledged_at` both empty or both set. | DBC-07 | — | CHECK |
 | B14 | **Alert targets.** A rating alert names a bond; a payment / maturity reminder names a holding (+ payout_month); a fetch alert names neither. | AL-D3 | raise | CHECK by `alert_type` |
+| B15 | **Final exit counts only when recorded** (added in L5). A holding is finished only when a `monthly_payment` row of type Maturity redemption or Early exit has `recorded_at` set. Expected-type schedule rows don't count. | DBC-02, DBC-37 | B1 check | trigger on `bond_position` insert reads recorded rows only |
+| B16 | **Early exit clean-up** (added in L5). Recording an Early exit deletes the later *unrecorded* schedule rows of that holding in the same transaction; recorded rows are never deleted. | DBC-38 | Record payment transaction | trigger BEFORE DELETE on `monthly_payment`: refuse when `recorded_at` is set |
 
 ## 6. Transactions (all-or-nothing units)
 
@@ -67,7 +69,7 @@ Set column by column in `logical_erd.json` (L2/L3). Rule of thumb used: a value 
 |---|---|
 | Save to Watchlist | B1 check → insert `bond_position` + `watchlist_entry` + `change_log(saved)` |
 | Move to Portfolio | B2 check → insert `holding` → set `watchlist_entry.moved_at` → insert `monthly_payment` schedule rows (no amounts) → `change_log(moved)` (+ `limitOverride`) |
-| Record payment | B7/B8 checks → fill the payment fields → `change_log(paymentRecorded)` |
+| Record payment | B7/B8 checks → fill the payment fields → (Early exit only: delete later unrecorded schedule rows, B16) → `change_log(paymentRecorded)` |
 | Remove (human) | B5/B6 → delete `change_log` → `watchlist_entry` → `bond_position` |
 | Fetch merge | insert `fetch_run` + `source_snapshot` rows → upsert `issuer_company`, `bond_instrument` → `instrument_change` rows → alerts |
 | Midnight clear | `job_run` row → delete old `fetch_run` (cascade) → finish `job_run` |

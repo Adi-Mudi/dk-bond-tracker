@@ -1,6 +1,6 @@
 # L5 — Validate the logical model against screens and the contract (db-claude lane)
 
-- Date: 2026-12-10 · Input: logical v0.3.0 + L4 locked (commit 03352005) · Status: **DRAFT — awaiting developer decisions (§6)**
+- Date: 2026-12-10 · Input: logical v0.3.0 + L4 locked (commit 03352005) · Status: **COMPLETE 2026-12-10** (developer approved G1–G4 and R2; logical ERD v0.4.0, 175 columns, checker 0 errors)
 - Method: Connolly & Begg Step 2.3 ("check the model supports the user transactions") + CRUD matrix (DAMA-DMBOK2 data-to-process mapping).
 - Sources checked:
   - all 50 operations in the signed contract `contracts/openapi.yaml` (v0.2.9), including their request and response fields;
@@ -96,7 +96,14 @@ No orphan table (each one is created and read by something). No operation needs 
 
 Not needing storage now (v1.1 / coming soon): Browse NSDL list (WL-D8; `bond_instrument` already works as the security master), Default History (WL-C9), multi-broker compare (WL-D6), Link to Goal at Move is v1.1 (WL-E2) but `goal_id` already exists.
 
-## 7. Decisions for the developer
+## 7. Developer decisions (approved 2026-12-10: "fix and update")
 
-1. Apply **G1–G4** (4 small column changes, no new tables)?
-2. Agree **R2**: on Early exit, delete the unpaid future schedule rows?
+1. **G1–G4 applied** in DrawDB (MCP), then exported to `design/db/erd/logical_erd.json` v0.4.0 (171 → 175 columns):
+   - `bond_instrument.credit_day` + `source_snapshot.credit_day` added;
+   - `holding.credit_day` made optional;
+   - `bond_position.planned_quantity` added;
+   - `bond_position.planned_amount_minor` made optional;
+   - `app_settings.alerts_cleared_at` added.
+2. **R1 + R2 accepted.** Recorded as L4 rules B15/B16 and requirements DBC-37/DBC-38. G1–G4 are recorded as DBC-34..36.
+3. Contract notes C1–C4 added to the requirements `contract_flags`.
+4. Checker (`check_levels.py logical --against conceptual`): 0 errors.
