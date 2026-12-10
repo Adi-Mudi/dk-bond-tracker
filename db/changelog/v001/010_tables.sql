@@ -47,6 +47,8 @@ CREATE TABLE app_settings (
     CONSTRAINT ck_app_settings_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_app_settings_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_app_settings_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_app_settings PRIMARY KEY (id)
 ) STRICT;
 
@@ -71,6 +73,8 @@ CREATE TABLE data_source (
     CONSTRAINT ck_data_source_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_data_source_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_data_source_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_data_source PRIMARY KEY (id)
 ) STRICT;
 
@@ -99,6 +103,8 @@ CREATE TABLE feedback_outbox (
     CONSTRAINT ck_feedback_outbox_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_feedback_outbox_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_feedback_outbox_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_feedback_outbox PRIMARY KEY (id)
 ) STRICT;
 
@@ -125,6 +131,8 @@ CREATE TABLE fetch_run (
     CONSTRAINT ck_fetch_run_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_fetch_run_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_fetch_run_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_fetch_run PRIMARY KEY (id)
 ) STRICT;
 
@@ -151,6 +159,8 @@ CREATE TABLE goal (
     CONSTRAINT ck_goal_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_goal_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_goal_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_goal PRIMARY KEY (id)
 ) STRICT;
 
@@ -170,6 +180,8 @@ CREATE TABLE issuer_company (
     CONSTRAINT ck_issuer_company_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_issuer_company_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_issuer_company_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_issuer_company PRIMARY KEY (id)
 ) STRICT;
 
@@ -199,6 +211,8 @@ CREATE TABLE job_run (
     CONSTRAINT ck_job_run_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_job_run_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_job_run_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_job_run PRIMARY KEY (id)
 ) STRICT;
 
@@ -235,6 +249,8 @@ CREATE TABLE update_check (
     CONSTRAINT ck_update_check_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_update_check_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_update_check_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_update_check PRIMARY KEY (id)
 ) STRICT;
 
@@ -289,6 +305,8 @@ CREATE TABLE bond_instrument (
     CONSTRAINT ck_bond_instrument_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_bond_instrument_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_bond_instrument_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_bond_instrument PRIMARY KEY (id),
   CONSTRAINT fk_bond_instrument_issuer_company FOREIGN KEY (issuer_company_id) REFERENCES issuer_company (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -327,6 +345,8 @@ CREATE TABLE bond_position (
     CONSTRAINT ck_bond_position_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_bond_position_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_bond_position_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_bond_position PRIMARY KEY (id),
   CONSTRAINT fk_bond_position_bond_instrument FOREIGN KEY (bond_instrument_id) REFERENCES bond_instrument (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_bond_position_goal FOREIGN KEY (goal_id) REFERENCES goal (id) ON DELETE RESTRICT ON UPDATE RESTRICT
@@ -381,6 +401,8 @@ CREATE TABLE holding (
     CONSTRAINT ck_holding_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_holding_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_holding_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_holding PRIMARY KEY (bond_position_id),
   CONSTRAINT fk_holding_bond_position FOREIGN KEY (bond_position_id) REFERENCES bond_position (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -450,6 +472,8 @@ CREATE TABLE monthly_payment (
     CONSTRAINT ck_monthly_payment_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_monthly_payment_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_monthly_payment_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_monthly_payment PRIMARY KEY (id),
   CONSTRAINT fk_monthly_payment_holding FOREIGN KEY (holding_id) REFERENCES holding (bond_position_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -528,6 +552,8 @@ CREATE TABLE watchlist_entry (
     CONSTRAINT ck_watchlist_entry_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_watchlist_entry_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_watchlist_entry_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_watchlist_entry PRIMARY KEY (bond_position_id),
   CONSTRAINT fk_watchlist_entry_bond_position FOREIGN KEY (bond_position_id) REFERENCES bond_position (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -564,6 +590,8 @@ CREATE TABLE alert (
     CONSTRAINT ck_alert_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_alert_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_alert_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_alert PRIMARY KEY (id),
   CONSTRAINT fk_alert_bond_instrument FOREIGN KEY (bond_instrument_id) REFERENCES bond_instrument (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_alert_holding FOREIGN KEY (holding_id) REFERENCES holding (bond_position_id) ON DELETE RESTRICT ON UPDATE RESTRICT

@@ -9,5 +9,6 @@ Format: context → options → decision → consequences. Numbered `NNNN-topic.
 - [ADR-0005](0005-changelog-naming-on-device.md) — Change-file naming for the on-device store
 - [ADR-0006](0006-erd-svg-generated.md) — ERD pictures: SVG generated from the DrawDB snapshots
 - [ADR-0007](0007-audit-columns-single-user.md) — Audit columns for a single-user store
+- [ADR-0008](0008-row-version-concurrency.md) — Optimistic concurrency with a row version number (supersedes the concurrency part of ADR-0007)
 
 Other decisions are recorded with date and decider in the stage records (L0 D1–D5, C1–C7; P0–P7).

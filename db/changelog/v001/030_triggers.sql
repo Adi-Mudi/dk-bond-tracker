@@ -8,11 +8,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-002-tr_issuer_company_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_issuer_company_au_updated_at
-AFTER UPDATE ON issuer_company FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-002-tr_issuer_company_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_issuer_company_au_row_version
+AFTER UPDATE ON issuer_company FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE issuer_company SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE issuer_company SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-003-tr_data_source_bu_created_at labels:schema,rule splitStatements:false
@@ -22,11 +22,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-004-tr_data_source_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_data_source_au_updated_at
-AFTER UPDATE ON data_source FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-004-tr_data_source_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_data_source_au_row_version
+AFTER UPDATE ON data_source FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE data_source SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE data_source SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-005-tr_bond_instrument_bu_created_at labels:schema,rule splitStatements:false
@@ -36,11 +36,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-006-tr_bond_instrument_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_bond_instrument_au_updated_at
-AFTER UPDATE ON bond_instrument FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-006-tr_bond_instrument_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_bond_instrument_au_row_version
+AFTER UPDATE ON bond_instrument FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE bond_instrument SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE bond_instrument SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-007-tr_goal_bu_created_at labels:schema,rule splitStatements:false
@@ -50,11 +50,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-008-tr_goal_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_goal_au_updated_at
-AFTER UPDATE ON goal FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-008-tr_goal_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_goal_au_row_version
+AFTER UPDATE ON goal FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE goal SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE goal SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-009-tr_bond_position_bu_created_at labels:schema,rule splitStatements:false
@@ -64,11 +64,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-010-tr_bond_position_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_bond_position_au_updated_at
-AFTER UPDATE ON bond_position FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-010-tr_bond_position_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_bond_position_au_row_version
+AFTER UPDATE ON bond_position FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE bond_position SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE bond_position SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-011-tr_watchlist_entry_bu_created_at labels:schema,rule splitStatements:false
@@ -78,11 +78,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-012-tr_watchlist_entry_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_watchlist_entry_au_updated_at
-AFTER UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-012-tr_watchlist_entry_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_watchlist_entry_au_row_version
+AFTER UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE watchlist_entry SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE watchlist_entry SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-013-tr_holding_bu_created_at labels:schema,rule splitStatements:false
@@ -92,11 +92,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-014-tr_holding_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_holding_au_updated_at
-AFTER UPDATE ON holding FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-014-tr_holding_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_holding_au_row_version
+AFTER UPDATE ON holding FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE holding SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE holding SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-015-tr_monthly_payment_bu_created_at labels:schema,rule splitStatements:false
@@ -106,11 +106,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-016-tr_monthly_payment_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_monthly_payment_au_updated_at
-AFTER UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-016-tr_monthly_payment_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_monthly_payment_au_row_version
+AFTER UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE monthly_payment SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE monthly_payment SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-017-tr_alert_bu_created_at labels:schema,rule splitStatements:false
@@ -120,11 +120,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-018-tr_alert_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_alert_au_updated_at
-AFTER UPDATE ON alert FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-018-tr_alert_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_alert_au_row_version
+AFTER UPDATE ON alert FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE alert SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE alert SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-019-tr_fetch_run_bu_created_at labels:schema,rule splitStatements:false
@@ -134,11 +134,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-020-tr_fetch_run_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_fetch_run_au_updated_at
-AFTER UPDATE ON fetch_run FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-020-tr_fetch_run_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_fetch_run_au_row_version
+AFTER UPDATE ON fetch_run FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE fetch_run SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE fetch_run SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-021-tr_job_run_bu_created_at labels:schema,rule splitStatements:false
@@ -148,11 +148,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-022-tr_job_run_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_job_run_au_updated_at
-AFTER UPDATE ON job_run FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-022-tr_job_run_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_job_run_au_row_version
+AFTER UPDATE ON job_run FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE job_run SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE job_run SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-023-tr_app_settings_bu_created_at labels:schema,rule splitStatements:false
@@ -162,11 +162,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-024-tr_app_settings_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_app_settings_au_updated_at
-AFTER UPDATE ON app_settings FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-024-tr_app_settings_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_app_settings_au_row_version
+AFTER UPDATE ON app_settings FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE app_settings SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE app_settings SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-025-tr_feedback_outbox_bu_created_at labels:schema,rule splitStatements:false
@@ -176,11 +176,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-026-tr_feedback_outbox_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_feedback_outbox_au_updated_at
-AFTER UPDATE ON feedback_outbox FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-026-tr_feedback_outbox_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_feedback_outbox_au_row_version
+AFTER UPDATE ON feedback_outbox FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE feedback_outbox SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE feedback_outbox SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-027-tr_update_check_bu_created_at labels:schema,rule splitStatements:false
@@ -190,11 +190,11 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
---changeset db-claude:v001-030-028-tr_update_check_au_updated_at labels:schema,rule splitStatements:false
-CREATE TRIGGER tr_update_check_au_updated_at
-AFTER UPDATE ON update_check FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+--changeset db-claude:v001-030-028-tr_update_check_au_row_version labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_update_check_au_row_version
+AFTER UPDATE ON update_check FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE update_check SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE update_check SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 --changeset db-claude:v001-030-029-tr_bond_instrument_bi_issuer_code labels:schema,rule splitStatements:false

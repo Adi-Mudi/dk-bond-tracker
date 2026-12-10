@@ -14,7 +14,9 @@ One record of every Database subtab gate: who signed, when, and the evidence. Ga
 | Operations & Resilience (S10-10.9) | **signed** | Developer · 2026-12-10 | `operations/`; lock 08 v0.2.0 (CR-002, CR-003, CR-005 approved); checklist batch 8 PASS-WITH-MINORS |
 | Migrations (S11-8.16) | **signed** (Developer 2026-12-11); lock signed (CR-004, CR-005 approved); checklist batch 9 passed (AGY R2 PASS-WITH-MINORS) | Developer · 2026-12-10 (lock) | `migration-plan.md`; lock 09 v0.2.0 |
 | Verification (S12) | **design-time GO** (batch 10 passed by AGY + OpenCode); build GO at build step 8 (`verification/go-live-plan.md`) | Developer · 2026-12-11 | `verification/` |
-| Schema Lock (S13) | **LOCKED WITH CONDITIONS** — tag `db-baseline-1.0.0` | Developer · 2026-12-11 | — |
+| Schema Lock (S13) | **LOCKED WITH CONDITIONS** — tag `db-baseline-1.1.0` (1.0.0 superseded by CR-008) | Developer · 2026-12-11 | — |
+
+**CR-008 (approved by the Developer 2026-12-11 — "fix and give me the final design"):** `row_version` optimistic concurrency on the 14 editable tables (ADR-0008); Logical v0.7.0, Physical v0.6.0; baseline `db-baseline-1.1.0`.
 
 **CR-007 (approved by the Developer 2026-12-11):** Logical v0.6.2 — the System area holds only `system:` tables under the updated checklist/checker (rule B16); lock 05 → v0.3.0. Checker 0 errors on all three levels.
 

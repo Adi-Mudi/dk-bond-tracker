@@ -231,6 +231,7 @@ def dictionary():
         if c == "id": return f"The identifier of one {t} row (ULID)."
         if c == "created_at": return "When the row was first written (audit column)."
         if c == "updated_at": return "When the row was last changed (audit column)."
+        if c == "row_version": return "Version number of the row, raised by 1 on every change; the engine updates only when it matches the value it read (ADR-0008)."
         if (t, c) in fk: return f"Link to the {fk[(t, c)][0]} row."
         return f"Property of {t}."
     out = [f"# Data dictionary — DK Bond Tracker, logical {lg['title'].split(' · ')[2]} / physical {d['title'].split(' · ')[2]}",

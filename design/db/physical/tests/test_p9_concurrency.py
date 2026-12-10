@@ -61,5 +61,15 @@ class Concurrency(unittest.TestCase):
         self.assertEqual(b.execute("SELECT note FROM goal WHERE id = ?", (uid("G1"),)).fetchone()[0], "a")
 
 
+    def test_row_version_refuses_a_stale_update_even_in_the_same_millisecond(self):
+        """ADR-0008: the version number, not the timestamp, decides — no sleep, both edits may share one millisecond."""
+        a, b = self.conn(), self.conn()
+        v = a.execute("SELECT row_version FROM goal WHERE id = ?", (uid("G1"),)).fetchone()[0]
+        self.assertEqual(v, b.execute("SELECT row_version FROM goal WHERE id = ?", (uid("G1"),)).fetchone()[0])
+        self.assertEqual(a.execute("UPDATE goal SET note = 'a' WHERE id = ? AND row_version = ?", (uid("G1"), v)).rowcount, 1)
+        self.assertEqual(b.execute("UPDATE goal SET note = 'b' WHERE id = ? AND row_version = ?", (uid("G1"), v)).rowcount, 0)
+        self.assertEqual(a.execute("SELECT note, row_version FROM goal WHERE id = ?", (uid("G1"),)).fetchone(), ("a", v + 1))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -115,7 +115,7 @@ COL_REQ = {
  ("app_settings", "is_drive_connected"): "ST-D1", ("app_settings", "last_backup_at"): "ST-D1", ("app_settings", "snapshot_status"): "ST-D3",
  ("app_settings", "is_auto_fetch_on"): "ST-D2", ("app_settings", "watchlist_auto_delete_days"): "ST-X5", ("feedback_outbox", "idempotency_key"): "WL-X5",
 }
-TECH = {"id", "created_at", "updated_at"}
+TECH = {"id", "created_at", "updated_at", "row_version"}
 RETENTION = {"source_snapshot": "1 day (midnight clear)", "alert": "notification_retention_days or never", "feedback_outbox": "until sent",
              "bond_position": "until Remove (watching) / permanent once held", "watchlist_entry": "until Remove / permanent once moved",
              "change_log": "with its position", "monthly_payment": "permanent (later unrecorded rows deleted after early exit)"}
@@ -143,6 +143,7 @@ def definition(table, col):
     if col == "id": return f"The unique identifier of the {ent}."
     if col == "created_at": return f"The instant the {ent} row was inserted."
     if col == "updated_at": return f"The instant the {ent} row last changed."
+    if col == "row_version": return f"The version number of the {ent} row, raised by 1 on every change (optimistic concurrency, ADR-0008)."
     if col == "bond_position_id" and table in ("watchlist_entry", "holding"): return f"The bond position this {ent} is (one-to-one subtype key)."
     if col.endswith("_id"):
         parent = {"holding_id": "holding"}.get(col, col[:-3]).replace("_", " ")

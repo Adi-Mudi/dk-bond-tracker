@@ -7,10 +7,11 @@ out=["-- P2 triggers — DK Bond Tracker physical v0.2.0 (db-claude lane). Desig
 def T(name,when,body):
     out.append(f"CREATE TRIGGER {name}\n{when}\nBEGIN\n  {body}\nEND;\n")
 changeable=[t['name'] for t in P['tables'] if any(f['name']=='updated_at' for f in t['fields'])]
-out.append("-- 1. Technical columns: created_at never changes; updated_at refreshed on every change")
+out.append("-- 1. Technical columns: created_at never changes; every change raises row_version by 1 and refreshes updated_at (optimistic concurrency, ADR-0008)")
 for t in changeable:
     T(f"tr_{t}_bu_created_at", f"BEFORE UPDATE OF created_at ON {t} FOR EACH ROW WHEN NEW.created_at IS NOT OLD.created_at", R("TECH","created_at cannot change"))
-    T(f"tr_{t}_au_updated_at", f"AFTER UPDATE ON {t} FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at", f"UPDATE {t} SET updated_at = {NOW} WHERE rowid = NEW.rowid;")
+    T(f"tr_{t}_au_row_version", f"AFTER UPDATE ON {t} FOR EACH ROW WHEN NEW.row_version IS OLD.row_version",
+      f"UPDATE {t} SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN {NOW} ELSE NEW.updated_at END WHERE rowid = NEW.rowid;")
 out.append("-- 2. Reference data: ISIN / issuer code fixed; ISIN chars 4-7 = issuer code (L4 §4); security master never deleted")
 T("tr_bond_instrument_bi_issuer_code","BEFORE INSERT ON bond_instrument FOR EACH ROW WHEN (SELECT issuer_code FROM issuer_company WHERE id = NEW.issuer_company_id) IS NOT substr(NEW.isin, 4, 4)",R("L4-4","ISIN characters 4-7 must equal the issuer code of its company"))
 T("tr_bond_instrument_bu_identity","BEFORE UPDATE OF isin, issuer_company_id ON bond_instrument FOR EACH ROW WHEN NEW.isin IS NOT OLD.isin OR NEW.issuer_company_id IS NOT OLD.issuer_company_id",R("B10","ISIN and issuer link never change"))

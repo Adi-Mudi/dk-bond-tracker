@@ -55,6 +55,8 @@ CREATE TABLE app_settings (
     CONSTRAINT ck_app_settings_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_app_settings_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_app_settings_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_app_settings PRIMARY KEY (id)
 ) STRICT;
 
@@ -77,6 +79,8 @@ CREATE TABLE data_source (
     CONSTRAINT ck_data_source_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_data_source_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_data_source_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_data_source PRIMARY KEY (id)
 ) STRICT;
 
@@ -103,6 +107,8 @@ CREATE TABLE feedback_outbox (
     CONSTRAINT ck_feedback_outbox_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_feedback_outbox_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_feedback_outbox_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_feedback_outbox PRIMARY KEY (id)
 ) STRICT;
 
@@ -127,6 +133,8 @@ CREATE TABLE fetch_run (
     CONSTRAINT ck_fetch_run_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_fetch_run_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_fetch_run_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_fetch_run PRIMARY KEY (id)
 ) STRICT;
 
@@ -151,6 +159,8 @@ CREATE TABLE goal (
     CONSTRAINT ck_goal_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_goal_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_goal_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_goal PRIMARY KEY (id)
 ) STRICT;
 
@@ -168,6 +178,8 @@ CREATE TABLE issuer_company (
     CONSTRAINT ck_issuer_company_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_issuer_company_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_issuer_company_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_issuer_company PRIMARY KEY (id)
 ) STRICT;
 
@@ -194,6 +206,8 @@ CREATE TABLE job_run (
     CONSTRAINT ck_job_run_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_job_run_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_job_run_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_job_run PRIMARY KEY (id)
 ) STRICT;
 
@@ -228,6 +242,8 @@ CREATE TABLE update_check (
     CONSTRAINT ck_update_check_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_update_check_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_update_check_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_update_check PRIMARY KEY (id)
 ) STRICT;
 
@@ -280,6 +296,8 @@ CREATE TABLE bond_instrument (
     CONSTRAINT ck_bond_instrument_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_bond_instrument_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_bond_instrument_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_bond_instrument PRIMARY KEY (id),
   CONSTRAINT fk_bond_instrument_issuer_company FOREIGN KEY (issuer_company_id) REFERENCES issuer_company (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -315,6 +333,8 @@ CREATE TABLE bond_position (
     CONSTRAINT ck_bond_position_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_bond_position_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_bond_position_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_bond_position PRIMARY KEY (id),
   CONSTRAINT fk_bond_position_bond_instrument FOREIGN KEY (bond_instrument_id) REFERENCES bond_instrument (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_bond_position_goal FOREIGN KEY (goal_id) REFERENCES goal (id) ON DELETE RESTRICT ON UPDATE RESTRICT
@@ -364,6 +384,8 @@ CREATE TABLE holding (
     CONSTRAINT ck_holding_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_holding_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_holding_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_holding PRIMARY KEY (bond_position_id),
   CONSTRAINT fk_holding_bond_position FOREIGN KEY (bond_position_id) REFERENCES bond_position (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -429,6 +451,8 @@ CREATE TABLE monthly_payment (
     CONSTRAINT ck_monthly_payment_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_monthly_payment_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_monthly_payment_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_monthly_payment PRIMARY KEY (id),
   CONSTRAINT fk_monthly_payment_holding FOREIGN KEY (holding_id) REFERENCES holding (bond_position_id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -501,6 +525,8 @@ CREATE TABLE watchlist_entry (
     CONSTRAINT ck_watchlist_entry_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_watchlist_entry_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_watchlist_entry_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_watchlist_entry PRIMARY KEY (bond_position_id),
   CONSTRAINT fk_watchlist_entry_bond_position FOREIGN KEY (bond_position_id) REFERENCES bond_position (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) STRICT;
@@ -536,6 +562,8 @@ CREATE TABLE alert (
     CONSTRAINT ck_alert_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_alert_updated_at CHECK (updated_at > 0),
+  row_version INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_alert_row_version CHECK (row_version >= 1),
   CONSTRAINT pk_alert PRIMARY KEY (id),
   CONSTRAINT fk_alert_bond_instrument FOREIGN KEY (bond_instrument_id) REFERENCES bond_instrument (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_alert_holding FOREIGN KEY (holding_id) REFERENCES holding (bond_position_id) ON DELETE RESTRICT ON UPDATE RESTRICT
@@ -599,10 +627,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_issuer_company_au_updated_at
-AFTER UPDATE ON issuer_company FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_issuer_company_au_row_version
+AFTER UPDATE ON issuer_company FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE issuer_company SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE issuer_company SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_data_source_bu_created_at
@@ -611,10 +639,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_data_source_au_updated_at
-AFTER UPDATE ON data_source FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_data_source_au_row_version
+AFTER UPDATE ON data_source FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE data_source SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE data_source SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_bond_instrument_bu_created_at
@@ -623,10 +651,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_bond_instrument_au_updated_at
-AFTER UPDATE ON bond_instrument FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_bond_instrument_au_row_version
+AFTER UPDATE ON bond_instrument FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE bond_instrument SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE bond_instrument SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_goal_bu_created_at
@@ -635,10 +663,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_goal_au_updated_at
-AFTER UPDATE ON goal FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_goal_au_row_version
+AFTER UPDATE ON goal FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE goal SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE goal SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_bond_position_bu_created_at
@@ -647,10 +675,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_bond_position_au_updated_at
-AFTER UPDATE ON bond_position FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_bond_position_au_row_version
+AFTER UPDATE ON bond_position FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE bond_position SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE bond_position SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_watchlist_entry_bu_created_at
@@ -659,10 +687,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_watchlist_entry_au_updated_at
-AFTER UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_watchlist_entry_au_row_version
+AFTER UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE watchlist_entry SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE watchlist_entry SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_holding_bu_created_at
@@ -671,10 +699,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_holding_au_updated_at
-AFTER UPDATE ON holding FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_holding_au_row_version
+AFTER UPDATE ON holding FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE holding SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE holding SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_monthly_payment_bu_created_at
@@ -683,10 +711,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_monthly_payment_au_updated_at
-AFTER UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_monthly_payment_au_row_version
+AFTER UPDATE ON monthly_payment FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE monthly_payment SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE monthly_payment SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_alert_bu_created_at
@@ -695,10 +723,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_alert_au_updated_at
-AFTER UPDATE ON alert FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_alert_au_row_version
+AFTER UPDATE ON alert FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE alert SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE alert SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_fetch_run_bu_created_at
@@ -707,10 +735,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_fetch_run_au_updated_at
-AFTER UPDATE ON fetch_run FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_fetch_run_au_row_version
+AFTER UPDATE ON fetch_run FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE fetch_run SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE fetch_run SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_job_run_bu_created_at
@@ -719,10 +747,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_job_run_au_updated_at
-AFTER UPDATE ON job_run FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_job_run_au_row_version
+AFTER UPDATE ON job_run FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE job_run SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE job_run SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_app_settings_bu_created_at
@@ -731,10 +759,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_app_settings_au_updated_at
-AFTER UPDATE ON app_settings FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_app_settings_au_row_version
+AFTER UPDATE ON app_settings FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE app_settings SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE app_settings SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_feedback_outbox_bu_created_at
@@ -743,10 +771,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_feedback_outbox_au_updated_at
-AFTER UPDATE ON feedback_outbox FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_feedback_outbox_au_row_version
+AFTER UPDATE ON feedback_outbox FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE feedback_outbox SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE feedback_outbox SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_update_check_bu_created_at
@@ -755,10 +783,10 @@ BEGIN
   SELECT RAISE(ABORT, 'TECH: created_at cannot change');
 END;
 
-CREATE TRIGGER tr_update_check_au_updated_at
-AFTER UPDATE ON update_check FOR EACH ROW WHEN NEW.updated_at IS OLD.updated_at
+CREATE TRIGGER tr_update_check_au_row_version
+AFTER UPDATE ON update_check FOR EACH ROW WHEN NEW.row_version IS OLD.row_version
 BEGIN
-  UPDATE update_check SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE rowid = NEW.rowid;
+  UPDATE update_check SET row_version = OLD.row_version + 1, updated_at = CASE WHEN NEW.updated_at IS OLD.updated_at THEN CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) ELSE NEW.updated_at END WHERE rowid = NEW.rowid;
 END;
 
 CREATE TRIGGER tr_bond_instrument_bi_issuer_code

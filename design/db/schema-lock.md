@@ -1,6 +1,6 @@
 # Schema Lock — DK Bond Tracker database (checklist S13)
 
-Baseline: **db-baseline 1.0.0** (locked 2026-12-11, tag `db-baseline-1.0.0`) = schema `user_version` 1 (`db/changelog/v001/`) · physical v0.5.1 · logical v0.6.2 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
+Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0.0 superseded the same day by CR-008, minor = additive) = schema `user_version` 1 (`db/changelog/v001/`, not yet released, so regenerated) · physical v0.6.0 · logical v0.7.0 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
 
 ## 1. Lock package (S13-1.1) — what the reviewers receive
 
@@ -34,7 +34,7 @@ Baseline: **db-baseline 1.0.0** (locked 2026-12-11, tag `db-baseline-1.0.0`) = s
 | Terms match the glossary (S13-3.6) | checker glossary rules 0 errors (conceptual box names, logical name words); glossary.csv rows are draft until the Requirements owner approves them | `conceptual/glossary.json` v0.2.8, `docs/planning/glossary.csv` |
 | Functional configuration audit (S13-6.1) | 298 requirements / 324 acceptance criteria mapped; 37 rules each with enforcement + a test id; DB-level tests pass; engine-side tests open by phase (coverage H4, H9) | `coverage/coverage-report.md` |
 | Standards register closed (S13-6.3) | D15 decided — see §5 | `standards_register.md` |
-| Decision log (S13-6.4) | ADR-0001 engine · 0002 keys · 0003 delete · 0004 tenancy · 0005 changelog naming · 0006 SVG · 0007 audit columns; linked to this baseline | `adr/` |
+| Decision log (S13-6.4) | ADR-0001 engine · 0002 keys · 0003 delete · 0004 tenancy · 0005 changelog naming · 0006 SVG · 0007 audit columns · 0008 row version; linked to this baseline | `adr/` |
 | DPIA outcome (S13-6.6) | "not required", decided by the Developer 2026-12-10 | `inputs/inputs_baseline.md` §9, §20 |
 | Input coverage (S13-8.6) | 67 / 71 done; the 4 pending (DBC-H1..H4) waived — §3 | `coverage/README.md` |
 | Coverage report + gap log (S13-8.9) | every target met; 0 open gaps (GAP-CK2-02 waived to 2027-01-09) | `coverage/coverage-report.md`, `coverage/gap-log.csv` |
@@ -81,4 +81,4 @@ Liquibase policy checks are a paid Liquibase feature and need the JDBC driver; t
 
 | Decision | Deciders | Date |
 |---|---|---|
-| **LOCKED WITH CONDITIONS** — conditions = the open items in §3 · baseline tag `db-baseline-1.0.0` | Developer (product owner, tech lead, data owner) | 2026-12-11 |
+| **LOCKED WITH CONDITIONS** — conditions = the open items in §3 · baseline tag `db-baseline-1.1.0` (CR-008 row_version, Developer instruction 2026-12-11) | Developer (product owner, tech lead, data owner) | 2026-12-11 |

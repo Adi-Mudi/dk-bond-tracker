@@ -42,8 +42,10 @@ class RestoreAtVolume(unittest.TestCase):
         self.assertGreaterEqual(before["monthly_payment"][0], 10000)          # NFR-REL-007 volume (≥ 10k ledger rows)
         snap = os.path.join(self.dir, "snapshot.db")
         dst = sqlite3.connect(snap); self.src.backup(dst); dst.close()
-        sha = hashlib.sha256(open(snap, "rb").read()).hexdigest()
-        self.assertEqual(sha, hashlib.sha256(open(snap, "rb").read()).hexdigest())   # hash stable on re-read
+        def digest():
+            with open(snap, "rb") as f:
+                return hashlib.sha256(f.read()).hexdigest()
+        self.assertEqual(digest(), digest())                                 # hash stable on re-read
         r = sqlite3.connect(snap)
         try:
             self.assertEqual(r.execute("PRAGMA quick_check").fetchone()[0], "ok")
