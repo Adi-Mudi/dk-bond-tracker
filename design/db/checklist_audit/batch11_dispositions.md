@@ -1,6 +1,6 @@
 # Batch 11 (Schema Lock, S13) — merged findings list with dispositions (S13-4.7)
 
-Rounds: AGY round 1 `reports/batch11_v2_agy.txt` (PASS-WITH-MINORS 28/15/0/0). OpenCode's report is added when it arrives.
+Rounds: AGY round 1 `reports/batch11_v2_agy.txt` (PASS-WITH-MINORS 28/15/0/0). OpenCode round 1 `reports/batch11_v2_opencode.txt` (PASS-WITH-MINORS 28/15/0/0) — same 15 open ids as AGY; merged below.
 
 | id | finding (short) | disposition |
 |---|---|---|
@@ -12,3 +12,6 @@ Rounds: AGY round 1 `reports/batch11_v2_agy.txt` (PASS-WITH-MINORS 28/15/0/0). O
 | S13-4.4 | lock communicated | **after** the lock decision (`schema-lock.md` §6) |
 | S13-8.1 | code owners / branch protection | **deferred by the developer** to merge time (outside the design) |
 | — | secret-scan hit on a quoted test marker in batch10_dispositions.md | **fixed** (rephrased; local scan PASS) |
+| S13-8.7 (OpenCode) | the existing physical tag does not hold the SVGs and dictionary.md | **fixed at the lock**: the `db-baseline-1.0.0` tag is cut on the commit that holds every artefact listed in `verification/config-audit.md` (JSON, SVG, schema.sql, changelog, dictionary) |
+| — (OpenCode note) | updated master checker: B16 System-area rule | **in progress**: master `tools/` synced into the branch; `app_settings` and `update_check` move from `singleton:` to `system:` through DrawDB MCP (server down — waiting for it) |
+
