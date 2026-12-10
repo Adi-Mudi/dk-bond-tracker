@@ -1,6 +1,6 @@
 # Batch 10 (Verification, S12) — one merged findings list with dispositions (S12-7.21, S12-7.22)
 
-Rounds: updated checklist (1,222 checkpoints): AGY round 1 `reports/batch10_v2_agy.txt` (FAIL 33/36/8/7). OpenCode's batch 10 report is added here when it arrives.
+Rounds: updated checklist (1,222 checkpoints): AGY round 1 `reports/batch10_v2_agy.txt` (FAIL 33/36/8/7). OpenCode round 2 `reports/batch10_v2_r2_opencode.txt` (PASS-WITH-MINORS 53/24/0/7) merged below.
 
 | # | id | finding (short) | disposition | where |
 |---|---|---|---|---|
@@ -22,3 +22,5 @@ Rounds: updated checklist (1,222 checkpoints): AGY round 1 `reports/batch10_v2_a
 | 38, 43, 44 | S12-7.4, 7.21, 7.26 | gate, OpenCode report | **waiting** for OpenCode and build step 8 | — |
 
 **AGY round 2** (`reports/batch10_v2_r2_agy.txt`, 49/27/1/7): the one FAIL, S12-5.4 — the CI secret scan matched the test marker assignment in `test_p5_storage.py` (a variable named like a secret holding a made-up note) — **fixed** (variable renamed `marker`; local run of the CI scan: SECRET SCAN PASS). The 27 PARTIAL are the open-by-phase proofs, accepted limitations and build-step-8 sign-offs already dispositioned above.
+
+**OpenCode round 2:** all 24 PARTIAL are the build-step-8, backend and first-push proofs already planned (proof-plan.md, handover.md V1–V7) — **deferred by phase**; S12-5.14 owner/due → **fixed** (handover V8, export N/A by ST-D1); minor stale counts and the DBC-H1..H4 review date → **fixed**.

@@ -106,6 +106,6 @@ Then compare the resulting schema with the one `migrate.py` creates. The phone p
   - clear error for a damaged file;
   - user_version and links checked **before** COMMIT (rollback otherwise);
   - `*_notx.sql` only in v001.
-- 58 triggers. **73 tests pass.** Details: `P7_review_freeze.md`.
+- 58 triggers. **73 tests pass at P7 (98 on 2026-12-11).** Details: `P7_review_freeze.md`.
 
 Next: **freeze** (developer approval).

@@ -417,7 +417,7 @@ def coverage_readme(tracker, fields):
 | `coverage_tracker.csv` (inputs → tables → C/L/P) | {len(tracker)} | {done} | {pend} | 0 | **{100 * done / len(tracker):.1f} %** |
 | `field_register.csv` (contract fields → home) | {len(fields)} | {fs.count('done')} | {fs.count('pending')} | 0 | **{100 * fs.count('done') / len(fields):.1f} %** |
 
-- Pending tracker rows are the four on-hold requirements DBC-H1..H4. Each arrives with its own release, and the owner is the developer. They are not part of MVP. Due date: none yet (v1.1 is not scheduled); the date is set when the v1.1 release plan is made.
+- Pending tracker rows are the four on-hold requirements DBC-H1..H4. Each arrives with its own release, and the owner is the developer. They are not part of MVP. Review: at the v1.1 release plan, latest 2027-06-30 (waiver, `design/db/schema-lock.md` §3).
 - Field homes: {kinds['stored']} stored in a column · {kinds['derived']} derived (view or engine, DBC-31) · {kinds['constant']} constant app text · {kinds['not-stored']} UI state only · {kinds['pending']} unmapped.
 - Columns of `coverage_tracker.csv`: input_id · input · tables / columns · conceptual · logical · physical · status · owner · date.
 - This coverage % is reported at every stage gate from now on (S3-11.13); the gate records cite this file.
