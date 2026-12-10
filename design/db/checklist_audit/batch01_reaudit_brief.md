@@ -4,29 +4,16 @@
 
 Everything in `design/db/checklist_audit/batch01_brief.md` still applies: the same 120 checkpoints, the same rules, the same reply format. This is the re-audit after the fixes. Audit the HEAD of `db-claude` (report the hash).
 
-## What changed since the first round
-- **First-round reports:** `design/db/checklist_audit/reports/batch01_agy.txt` and `batch01_opencode.txt`.
-- **Fix commit:** `9e23dc76`. New or changed files, all under `design/db/` unless a path says otherwise:
-
-| File | Content |
-|---|---|
-| `inputs/inputs_baseline.md` | **the signed Path B inputs baseline v1.0**: path choice and fallback, stakeholders and data roles, input register, quality screen, priority, scope, change control, workload and access-pattern matrix, volume, compliance, DPIA, risks, RPO/RTO/SLO, open questions, review, risk acceptance, sign-off |
-| `docs/requirements/db_claude_core_rules_psrs_20261209.json` | v1.6, **approved**, with `approval_record` |
-| `coverage/coverage_tracker.csv`, `coverage/field_register.csv`, `coverage/README.md` | coverage tracker (70 inputs), field register (188 contract fields), coverage % |
-| `dictionary.md` | data dictionary, 205 columns |
-| `conventions.md` | house rules in one file, including the DB browse tool and file naming |
-| `adr/0001…0006` | decision records |
-| `governance/` | classification.csv, access-roles, retention-and-erasure, quality-rules, control-map |
-| `operations/` | topology, backup-and-restore, runbooks, readiness-checklist |
-| `verification/` | evidence-pack, schema-diff-20261210, access-baseline.csv |
-| `schema-plan.md`, `migration-plan.md`, `seed-data-plan.md`, `standards_register.md` | plans and the standards register mapping |
-| `erd/*.svg`, `erd/README.md` | SVG pictures generated from the DrawDB JSON (`tools/gen_docs.py`, `--check` keeps them current) |
-| `DESIGN_JOURNEY.md` Part 4 | stage-review schedule |
-| `physical/P5_storage_security.md` §6 | RPO / RTO numbers |
-
-- Read-only checks you may run:
-  - `python3 -B design/db/tools/gen_docs.py --check` → `stale: none`;
-  - plus the commands in batch 1 §2 and P7.
+## What changed since the first round (updated checklist, 1,222 checkpoints)
+- **Round 1 on the updated checklist:** `design/db/checklist_audit/reports/batch01_v2_agy.txt` (FAIL 115/18/5). Earlier rounds on the old checklist: `batch01_agy.txt`, `batch01_opencode.txt` (fix `9e23dc76`).
+- **Fix commit:** `da93003e` (later commits `32deef60` and HEAD only regenerate lock hashes and batch 2 files):
+  - `design/db/locks/` — 9 pass 1 lock records (subtab, pass 1, v0.1.0, SHA-256 of every pass 1 record, approver block) + `README.md` (retrospective status and the waiver request); `design/db/tools/gen_locks.py` (`--check` proves the hashes);
+  - `standards_register.md` — D35–D41 added;
+  - `DESIGN_JOURNEY.md` — coverage 67 / 71 = 94.4 %; "Two-pass rule and pass 1 locks" note (actual order of the records, GAP-CK1-03 closure);
+  - `inputs/inputs_baseline.md` — §3 IN-10 / IN-12 pinned by commit; §12 count 71; §17 O5 due-date note;
+  - `seed-data-plan.md` (reference data, no dev-only seed), `erd/README.md` (folder layout, `schema.sql` placement), coverage README due-date note.
+- **Waiting for the developer (do not count as a fix failure, but report the status):** the lock signatures, the retrospective waiver (`design/db/locks/README.md`), and the pending gate sign-offs. Judge the lock checkpoints (S1-2.14, S1-3.6, S3-8.2, S3-8.3, S3-14.1) on whether the records are complete except for the signature, and say so.
+- Read-only checks: `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `db/tools/build_changelog.py --check`, unittest (89 OK).
 
 ## Developer rulings to apply (they override the checklist wording)
 1. **File naming (ADR-0005):** one changeset file per change.
