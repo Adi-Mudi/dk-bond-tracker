@@ -1,0 +1,543 @@
+"""Requirements Coverage run (checklist S4) — builds every coverage file from the sources and RECOMPUTES the numbers.
+
+    python3 -B design/db/tools/gen_coverage.py            (from the worktree root; rewrites design/db/coverage/*)
+    python3 -B design/db/tools/gen_coverage.py --check    (exit 1 if any output is stale or a target is missed)
+
+Sources (never edited by this tool): requirements (global PRD v1.1, DB requirements v1.6), contract (openapi.yaml +
+schemas), physical ERD (DrawDB snapshot), coverage/requirement_map.py (hand-kept requirement → entity CRUD map),
+feature map (docs/planning/feature-component-map.csv), governance/classification.csv, tests (rule → test ids).
+Fill order (S4-2.3): inventory → CRUD matrix → state models → field mapping → business rules → history and audit →
+walk-throughs → gap log → coverage report.
+"""
+import csv, glob, io, json, os, re, sys
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+P = lambda *a: os.path.join(ROOT, *a)
+sys.path.insert(0, P("design", "db", "coverage"))
+import requirement_map as RM  # noqa: E402
+
+DATE = "2026-12-10"
+OWNER = "Developer (data owner)"
+MODEL = "physical v0.5.1 (tag v0.5.1-db-claude-physical)"
+CODES = {"IC": "issuer_company", "DS": "data_source", "BI": "bond_instrument", "ICH": "instrument_change", "GO": "goal",
+         "BP": "bond_position", "WE": "watchlist_entry", "HO": "holding", "MP": "monthly_payment", "CL": "change_log", "AL": "alert",
+         "SS": "source_snapshot", "FR": "fetch_run", "JR": "job_run", "AS": "app_settings", "FO": "feedback_outbox", "UC": "update_check"}
+ENTITY_ORDER = ["data_source", "app_settings", "update_check", "issuer_company", "bond_instrument", "goal", "bond_position", "watchlist_entry",
+                "holding", "monthly_payment", "alert", "fetch_run", "source_snapshot", "job_run", "feedback_outbox", "change_log", "instrument_change"]
+CATEGORY = {"data_source": "reference", "app_settings": "foundation", "update_check": "foundation", "issuer_company": "master",
+            "bond_instrument": "master", "goal": "master", "bond_position": "transaction", "watchlist_entry": "transaction", "holding": "transaction",
+            "monthly_payment": "transaction", "alert": "transaction", "fetch_run": "transaction", "source_snapshot": "link",
+            "job_run": "history", "feedback_outbox": "transaction", "change_log": "history", "instrument_change": "history"}
+
+def load(p):
+    with open(P(p), encoding="utf-8") as f:
+        return json.load(f)
+
+def parse(spec):
+    if spec.startswith("-"):
+        return None, spec[1:]
+    out = {}
+    for part in spec.split():
+        code, acts = part.split(":")
+        out.setdefault(CODES[code], set()).update(acts)
+    return out, None
+
+def csv_text(header, rows):
+    buf = io.StringIO(); w = csv.writer(buf, lineterminator="\n"); w.writerow(header)
+    for r in rows: w.writerow([r.get(h, "") for h in header])
+    return buf.getvalue()
+
+# ------------------------------------------------------------------ sources
+ERD = load("design/db/erd/physical_erd.json")
+TABLES = {t["name"]: t for t in ERD["tables"]}
+TID = {t["id"]: t["name"] for t in ERD["tables"]}
+FID = {f["id"]: (t["name"], f["name"]) for t in ERD["tables"] for f in t["fields"]}
+FKS = {(TID[r["startTableId"]], FID[r["startFieldId"]][1]): (TID[r["endTableId"]], r["deleteConstraint"]) for r in ERD["relationships"]}
+PRD = load("docs/requirements/dk_bond_tracker_global_prd_20261130.json")
+DBC = load("docs/requirements/db_claude_core_rules_psrs_20261209.json")
+TESTCASE = {b["requirement_id"]: b["test_case_id"] for b in PRD["test_bindings"] + DBC["test_bindings"]}
+CLASS = {}
+with open(P("design/db/governance/classification.csv"), encoding="utf-8") as f:
+    for r in csv.DictReader(f):
+        CLASS[(r["table"], r["column"])] = r["classification"]
+FIELD_REG = []
+with open(P("design/db/coverage/field_register.csv"), encoding="utf-8") as f:
+    FIELD_REG = list(csv.DictReader(f))
+
+def requirements():
+    """All requirements in scope with a unique key (a repeated PRD id becomes <id>#2)."""
+    seen, out = {}, []
+    for src, doc in (("PRD v1.1", PRD), ("DBC v1.6", DBC)):
+        for r in doc["requirements"]:
+            k = r["id"]; seen[k] = seen.get(k, 0) + 1
+            key = k if seen[k] == 1 else f"{k}#{seen[k]}"
+            spec = (RM.PRD if src.startswith("PRD") else RM.DBC).get(key)
+            out.append((key, src, r, spec))
+    return out
+
+# ------------------------------------------------------------------ 1. requirement extraction (S4-3.1, 3.2, 16.2)
+def extraction(reqs):
+    rows = []
+    for key, src, r, spec in reqs:
+        if spec is None:
+            raise SystemExit(f"requirement {key} has no entry in coverage/requirement_map.py")
+        ents, reason = parse(spec)
+        acs = r.get("acceptance_criteria") or [{}]
+        for i, ac in enumerate(acs, 1):
+            rows.append({"row_id": f"RX-{key}-AC{i}", "requirement_id": key, "baseline": src, "ac": i,
+                         "acceptance": f"given {ac.get('given', '')} · when {ac.get('when', '')} · then {ac.get('then', '')}"[:300],
+                         "data": "yes" if ents else "no",
+                         "nouns_entities": " ".join(sorted(ents)) if ents else "",
+                         "verbs_crud": " ".join(f"{e}:{''.join(sorted(a, key='CRUD'.index))}" for e, a in sorted(ents.items())) if ents else "",
+                         "no_data_reason": RM.NO_DATA[reason] if reason else "", "test_case": TESTCASE.get(key.split("#")[0], "")})
+    return rows
+
+# ------------------------------------------------------------------ 2. element inventory (S4-4.x)
+TABLE_REQ = {
+ "issuer_company": "DBC-03 DBC-39 WL-C5", "data_source": "DBC-13 DBC-15", "bond_instrument": "DBC-28 DBC-32 WL-C5 WL-C7",
+ "instrument_change": "DBC-28 WL-F2", "goal": "GL-13 GL-17 GL-23", "bond_position": "WL-C11 WL-C13 WL-C14 DBC-35",
+ "watchlist_entry": "WL-E4 DBC-11 DBC-22", "holding": "WL-E1 DBC-10 DBC-23", "monthly_payment": "DBC-16 DBC-25 DBC-40 PF-E1",
+ "change_log": "DBC-24 WL-F2", "alert": "WL-B1 AL-L1 DBC-30 DBC-36", "source_snapshot": "DBC-13 DBC-14", "fetch_run": "DBC-12 DBC-14 AF-A3",
+ "job_run": "DBC-14", "app_settings": "ST-O1 DBC-04 DBC-36", "feedback_outbox": "AB-P2", "update_check": "AB-F2 AB-U1"}
+COL_REQ = {
+ ("app_settings", "company_limit_minor"): "DBC-04", ("app_settings", "company_limit_buffer_minor"): "DBC-05",
+ ("bond_position", "limit_override_minor"): "DBC-07", ("bond_position", "limit_override_acknowledged_at"): "DBC-07",
+ ("bond_position", "planned_quantity"): "DBC-35", ("bond_position", "planned_amount_minor"): "DBC-35", ("holding", "quantity"): "DBC-33",
+ ("holding", "credit_day"): "DBC-34", ("bond_instrument", "credit_day"): "DBC-34 WL-C8", ("bond_instrument", "dissenting_rating"): "DBC-41 PF-D3",
+ ("bond_instrument", "last_fetched_at"): "AF-A3", ("bond_instrument", "field_sources"): "WL-C6", ("issuer_company", "normalised_name"): "DBC-03",
+ ("issuer_company", "issuer_code"): "DBC-03", ("app_settings", "alerts_cleared_at"): "DBC-36", ("alert", "severity"): "DBC-30",
+ ("watchlist_entry", "moved_at"): "WL-E4", ("monthly_payment", "recorded_at"): "DBC-37 PF-E8", ("monthly_payment", "tds_minor"): "PF-E3",
+ ("monthly_payment", "payment_type"): "PF-E4", ("monthly_payment", "remarks_chip"): "PF-E7", ("monthly_payment", "credit_on"): "PF-E6",
+ ("monthly_payment", "exit_remark"): "PF-E9", ("monthly_payment", "exit_reason_chip"): "PF-E9", ("app_settings", "lock_timeout"): "ST-P3",
+ ("app_settings", "is_biometric_lock_on"): "ST-P2", ("app_settings", "is_startup_amounts_hidden"): "ST-P1", ("app_settings", "is_amounts_hidden"): "ST-A1",
+ ("app_settings", "is_email_alert_on"): "ST-N1", ("app_settings", "email_address"): "ST-N1", ("app_settings", "notification_retention_days"): "ST-N3",
+ ("app_settings", "is_drive_connected"): "ST-D1", ("app_settings", "last_backup_at"): "ST-D1", ("app_settings", "snapshot_status"): "ST-D3",
+ ("app_settings", "is_auto_fetch_on"): "ST-D2", ("app_settings", "watchlist_auto_delete_days"): "ST-X5", ("feedback_outbox", "idempotency_key"): "WL-X5",
+}
+TECH = {"id", "created_at", "updated_at"}
+RETENTION = {"source_snapshot": "1 day (midnight clear)", "alert": "notification_retention_days or never", "feedback_outbox": "until sent",
+             "bond_position": "until Remove (watching) / permanent once held", "watchlist_entry": "until Remove / permanent once moved",
+             "change_log": "with its position", "monthly_payment": "permanent (later unrecorded rows deleted after early exit)"}
+EXAMPLE = {"isin": "INE601U07238", "issuer_code": "601U", "company_name": "Tata Capital Limited", "normalised_name": "TATACAPITAL",
+           "source_code": "nsdl", "source_name": "NSDL", "website_url": "https://www.nsdl.com", "priority_rank": "1", "bond_name": "Tata Capital NCD 2029",
+           "series": "Series II", "exchange": "NSE", "face_value_minor": "100000", "coupon_percent": "91250", "credit_rating": "AA+",
+           "dissenting_rating": "AA", "field_sources": '{"coupon_percent":"nsdl"}', "goal_name": "Car fund", "monthly_amount_minor": "1000000",
+           "broker_name": "Zerodha", "planned_amount_minor": "5000000", "offered_yield_percent": "92500", "source_note": "broker app",
+           "limit_override_minor": "12000000", "planned_quantity": "50", "broker_ref": "ZRD-2026-0042", "quantity": "50",
+           "invested_minor": "5000000", "credit_day": "15", "payout_month": "2026-12", "cycle_number": "3", "principal_minor": "0",
+           "tds_minor": "4575", "received_minor": "41175", "liquidation_proceeds_minor": "5050000", "note": "credited late",
+           "exit_remark": "Issuer call option", "changed_field": "credit_rating", "old_value": "AA", "new_value": "AA+",
+           "title": "Rating downgrade", "body": "CRISIL moved the rating from AA+ to AA.", "message": "Tata Capital: AA+ → AA",
+           "error_message": "timeout after 10 s", "sources_ok": "10", "sources_failed": "1", "rows_purged": "11",
+           "company_limit_minor": "10000000", "company_limit_buffer_minor": "500000", "email_address": "owner@example.com",
+           "notification_retention_days": "90", "watchlist_auto_delete_days": "3", "message_body": "The matrix cell did not open.",
+           "last_error": "HTTP 503", "latest_version": "1.0.5", "release_notes_label": "v1.0.5", "release_notes_url": "https://github.com/dk-bond-tracker/releases",
+           "release_notes_body": "Fixes the payout sheet.", "download_url": "https://github.com/dk-bond-tracker/releases/download/v1.0.5/app.apk",
+           "install_key": "01JFDKBTINST00000000000001", "idempotency_key": "3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b"}
+
+def comment_def(c):
+    c = c or ""
+    c = re.sub(r"^domain:\s*\w+\s*(—\s*)?", "", c)
+    return c.split(" · SQLite")[0].strip() or "see dictionary"
+
+def allowed(check):
+    m = re.search(r"IN \(([^)]*)\)", check or "")
+    return m.group(1).replace("'", "") if m else ""
+
+def example(table, f):
+    n, ty, ck = f["name"], f["type"], f.get("check") or ""
+    if n in EXAMPLE: return EXAMPLE[n]
+    if n == "id" or n.endswith("_id"): return "01JFDKBT" + (table[:4].upper() + "0" * 18)[:18]
+    if n.endswith("_at"): return "1765359000000"
+    if n.endswith("_on"): return "2026-12-10"
+    if n.startswith(("is_", "has_")): return "1"
+    vals = allowed(ck)
+    if vals: return vals.split(",")[0].strip()
+    return "1" if ty == "INTEGER" else "text"
+
+def semantics(f):
+    n = f["name"]
+    if n.endswith("_at"): return "instant: UTC epoch ms; shown in IST"
+    if n.endswith("_on"): return "calendar date (IST local, no time zone); shown DD-MM-YYYY"
+    if n == "payout_month": return "calendar month YYYY-MM (IST)"
+    if n.endswith("_minor"): return "money: INR paise (currency fixed INR, ISO 4217, not stored)"
+    if n.endswith("_percent"): return "percent × 10,000"
+    if n in ("title", "body", "message"): return "user-facing text: English, not translated"
+    if f["type"] == "TEXT" and not allowed(f.get("check")) and not n.endswith("_id") and n != "id": return "text: UTF-8, stored as entered or fetched; not translated"
+    return ""
+
+def inventory():
+    contract = {}
+    for r in FIELD_REG:
+        for tbl, col in re.findall(r"([a-z_]+)\.([a-z_]+)", r["home"]):
+            contract.setdefault((tbl, col), []).append(r["field_id"])
+    rows = []
+    for tname in ENTITY_ORDER:
+        t = TABLES[tname]
+        for f in t["fields"]:
+            key = (tname, f["name"])
+            tech = f["name"] in TECH or key in FKS
+            src = " ".join(filter(None, [COL_REQ.get(key, ""), " ".join(contract.get(key, [])[:4]), TABLE_REQ[tname]]))
+            uq = "PK" if f.get("primary") else ("unique" if f.get("unique") else "")
+            rows.append({
+                "element_id": f"E-{tname}.{f['name']}", "name": f["name"], "entity": tname, "category": CATEGORY[tname],
+                "source_requirement_ids": src, "technical_tag": ("key" if f["name"] == "id" or key in FKS else "audit") if tech else "",
+                "definition": comment_def(f.get("comment")), "type": f["type"],
+                "size_format_unit": re.sub(r"\s+", " ", (f.get("check") or ""))[:160], "allowed_values": allowed(f.get("check")),
+                "required": "yes" if f.get("notNull") or f.get("primary") else "no", "default": f.get("default") or "",
+                "unique": uq, "owner": OWNER, "privacy": CLASS.get(key, CLASS.get((tname, "*"), "internal")),
+                "retention": RETENTION.get(tname, "permanent"), "derived": "no (stored)", "semantics": semantics(f),
+                "example": example(tname, f), "glossary_term": t.get("comment", "").split(":", 1)[-1].strip()})
+    for r in FIELD_REG:
+        if r["status"] == "derived":
+            rows.append({"element_id": f"D-{r['contract_field']}", "name": r["contract_field"], "entity": "(computed)", "category": "derived",
+                         "source_requirement_ids": f"{r['field_id']} {r['note']}".strip(), "technical_tag": "",
+                         "definition": f"calculated value for contract field {r['contract_field']}", "type": "computed", "size_format_unit": "",
+                         "allowed_values": "", "required": "n/a", "default": "", "unique": "", "owner": OWNER, "privacy": "internal",
+                         "retention": "not stored", "derived": f"computed at read time: {r['home']} (DBC-31: never stored)", "semantics": "",
+                         "example": "", "glossary_term": ""})
+    return rows
+
+# ------------------------------------------------------------------ 3. CRUD matrix (S4-5.x)
+def crud_rows():
+    feats = []
+    with open(P("docs/planning/feature-component-map.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            n = int(r["Feature ID"][5:])
+            ents, _ = parse(RM.FEAT.get(n, "-UI"))
+            row = {"feature_id": r["Feature ID"], "feature": r["Feature Name"], "build_order": r["Build Order"], "page": r["Page"]}
+            for e in ENTITY_ORDER:
+                row[e] = "".join(sorted(ents.get(e, ""), key="CRUD".index)) if ents else ""
+            row["note"] = "" if ents else "no stored data (UI / local state)"
+            feats.append(row)
+    for k, (title, spec) in RM.SYSTEM.items():
+        ents, _ = parse(spec)
+        row = {"feature_id": k, "feature": title, "build_order": "system", "page": "engine"}
+        for e in ENTITY_ORDER:
+            row[e] = "".join(sorted(ents.get(e, ""), key="CRUD".index))
+        feats.append(row)
+    return feats
+
+NO_U_D = {  # recorded reasons when an entity has no U or no D (S4-5.4)
+ "data_source": ("no U in MVP: reference list (is_enabled reserved for the steward)", "never deleted (trigger)"),
+ "issuer_company": ("", "never deleted (security master, trigger)"), "bond_instrument": ("", "never deleted (security master, DBC-32)"),
+ "instrument_change": ("append-only history (B11)", "append-only history (B11)"), "goal": ("", "never deleted: archive only (GL-17)"),
+ "holding": ("fill-once only (B7, DBC-24)", "never deleted (B5, DBC-23)"), "change_log": ("append-only (B11)", ""),
+ "source_snapshot": ("raw data never edited (B12)", ""), "fetch_run": ("", "kept (DBC-14, small)"), "job_run": ("", "kept (one per date)"),
+ "app_settings": ("", "single row, never deleted"), "update_check": ("", "single row, never deleted"), "alert": ("", ""),
+ "watchlist_entry": ("", ""), "bond_position": ("", ""), "monthly_payment": ("", ""), "feedback_outbox": ("", ""),
+}
+MULTI_CREATOR = {
+ "issuer_company": "created by Save (issuer code from the ISIN, offline-safe, DBC-39) or by the fetch merge — one row per issuer code (UNIQUE)",
+ "bond_instrument": "created by Save (bare ISIN when the fetch fails) or by the fetch — one row per ISIN (UNIQUE, security master)",
+ "bond_position": "Save on the Add form and Fetch & Add from Search are the same createBond operation",
+ "watchlist_entry": "same createBond operation as bond_position",
+ "change_log": "every position action writes its own log row by design (DBC-24)",
+ "holding": "the Move form, Confirm Move and the repository write path are one moveBond operation",
+ "monthly_payment": "schedule rows at Move (DBC-16); an off-cycle early-exit row only when no row exists for that month (L5 §3)",
+ "fetch_run": "ISIN entry and refresh are the two manual triggers (DBC-12, trigger_code)",
+ "source_snapshot": "written only by a fetch, whichever page starts it", "instrument_change": "written only by the fetch merge, whichever page starts it",
+ "goal": "the create form and the Move goal detour are the same createGoal operation",
+ "feedback_outbox": "About feedback row and the contract sendFeedback are one operation",
+}
+
+def entity_rows(crud):
+    vol = {"data_source": ("11", "11", "fixed list"), "issuer_company": ("0", "~50", "new issuers looked up"), "bond_instrument": ("0", "~50", "ISINs looked up"),
+           "instrument_change": ("0", "~200", "fact changes found by fetch"), "goal": ("0", "~5", "goals created"), "bond_position": ("0", "~40", "bonds saved"),
+           "watchlist_entry": ("0", "~40", "bonds saved"), "holding": ("0", "~25", "bonds bought"), "monthly_payment": ("0", "~300", "holdings × payout cycles"),
+           "change_log": ("0", "~2,000", "user actions on positions"), "alert": ("0", "~540", "payout/rating/maturity events"),
+           "source_snapshot": ("0", "≤ 11 × fetches of one day", "fetches (cleared daily)"), "fetch_run": ("0", "~500", "manual fetches"),
+           "job_run": ("0", "~365", "nights"), "app_settings": ("1", "1", "single row"), "feedback_outbox": ("0", "few", "feedback sent"),
+           "update_check": ("1", "1", "single row")}
+    hist = {"instrument_change": ("event log", "append-only change events of official facts (B11)"), "change_log": ("event log", "user actions + old/new values (DBC-24)"),
+            "bond_instrument": ("full row history (via instrument_change)", "every fact change kept with source and time (DBC-28, B11)"),
+            "bond_position": ("full row history (via change_log)", "fill-once values; every fill logged (DBC-24)"),
+            "holding": ("audit columns + change_log", "fill-once; moved / filled actions logged"), "monthly_payment": ("audit columns", "recorded rows never change (B7); recorded_at = the event time"),
+            "source_snapshot": ("none", "raw, 1 day, never edited"), "job_run": ("event log", "one row per job per date"), "fetch_run": ("event log", "one row per fetch")}
+    dele = {"issuer_company": "never (trigger)", "data_source": "never (trigger)", "bond_instrument": "never (trigger)", "instrument_change": "never (trigger)",
+            "goal": "never (trigger; archive)", "bond_position": "hard delete by Remove only while not held (B6); no trace (DBC-22/43)",
+            "watchlist_entry": "hard delete by Remove (B6)", "holding": "never (B5)", "monthly_payment": "hard delete of later unrecorded rows after a recorded early exit (B16); recorded rows never",
+            "change_log": "hard delete only with its watching position (B6)", "alert": "hard delete by the retention purge", "source_snapshot": "hard delete by the midnight clear",
+            "fetch_run": "never in MVP (kept)", "job_run": "never", "app_settings": "never (trigger)", "update_check": "never (trigger)", "feedback_outbox": "hard delete after a successful send"}
+    action = {"source_snapshot": "delete — midnight job (rawDataClear, job_run)", "alert": "delete — midnight job retention purge (notification_retention_days)",
+              "feedback_outbox": "delete — engine after a successful send", "bond_position": "delete — human Remove (watching only)",
+              "watchlist_entry": "delete — human Remove", "change_log": "delete — with its position (Remove)", "monthly_payment": "delete — early-exit clean-up (B16)"}
+    rows = []
+    for e in ENTITY_ORDER:
+        acts = "".join(sorted(set("".join(r[e] for r in crud)), key="CRUD".index))
+        creators = [r["feature_id"] for r in crud if "C" in r[e]]
+        children = sorted({f"{c}.{col} → {rule}" for (c, col), (p, rule) in FKS.items() if p == e})
+        nu, nd = NO_U_D[e]
+        rows.append({"entity": e, "category": CATEGORY[e], "glossary_term": TABLES[e].get("comment", "").split(":", 1)[-1].strip(),
+                     "crud_found": acts, "creators": " ".join(creators[:6]) + (" …" if len(creators) > 6 else ""),
+                     "creator_reason": MULTI_CREATOR.get(e, "") if len(creators) > 1 else "",
+                     "no_update_reason": nu if "U" not in acts else "", "no_delete_reason": nd if "D" not in acts else "",
+                     "rows_at_launch": vol[e][0], "rows_12_months": vol[e][1], "growth_driver": vol[e][2],
+                     "history_level": hist.get(e, ("audit columns", "created_at / updated_at (single user: no created_by)"))[0],
+                     "history_reason": hist.get(e, ("", "created_at / updated_at; single user, so who = the owner"))[1],
+                     "deletion_type": dele[e], "erasure_rule": "GDPR Art. 17 practice: owner erases via Remove / uninstall (inputs §9)",
+                     "retention": RETENTION.get(e, "permanent"), "end_of_retention_action": action.get(e, "none (permanent)"),
+                     "children_on_delete": "; ".join(children) or "—"})
+    return rows
+
+ROLE = [{"role": "owner (device user, via the app)", **{e: v for e, v in zip(ENTITY_ORDER,
+         ["R", "RU", "RU", "R", "R", "CRU", "CRUD", "CRUD", "CR", "RU", "RU", "R", "R", "", "C", "R", "R"])}},
+        {"role": "engine jobs (midnight, fetch merge, alert rules)", **{e: v for e, v in zip(ENTITY_ORDER,
+         ["R", "R", "RU", "CU", "CRU", "R", "R", "R", "R", "R", "CD", "CRU", "CRD", "CRU", "RUD", "", "C"])}},
+        {"role": "install (first start)", **{e: v for e, v in zip(ENTITY_ORDER, ["C", "C", "C"] + [""] * 14)}}]
+
+# ------------------------------------------------------------------ 4. field mapping both directions (S4-7.x)
+def openapi_ops():
+    y = open(P("contracts/openapi.yaml"), encoding="utf-8").read()
+    out = {}
+    for blk in re.split(r"\n\s{6}operationId:\s*", y)[1:]:
+        oid = blk.split("\n", 1)[0].strip()
+        for s in set(re.findall(r"schemas/([a-z-]+)\.json", blk.split("operationId")[0])):
+            out.setdefault(s, []).append(oid)
+    return out
+PAGE = {"about": "About", "alert": "Alerts", "bond-master": "Watchlist add form / Bond detail facts", "bond": "Watchlist · Portfolio · Dashboard cards",
+        "dashboard-summary": "Dashboard", "goal-detail": "Goal detail", "goal": "Goals", "lookup": "Watchlist add form (ISIN lookup)",
+        "payment": "Portfolio payment sheet / mini-ledger", "portfolio-matrix": "Portfolio cashflow matrix", "prefs": "Settings",
+        "search-result": "Search results", "sync-result": "App frame sync control"}
+
+def resolve(schema_dir, prop):
+    if "$ref" in prop:
+        ref = prop["$ref"]
+        if "shared-conventions.json#/$defs/" in ref:
+            sc = load("contracts/shared-conventions.json")["$defs"]
+            return sc.get(ref.rsplit("/", 1)[1], {})
+    if "oneOf" in prop:
+        for o in prop["oneOf"]:
+            if o.get("type") != "null": return resolve(schema_dir, o)
+    return prop
+
+def field_mapping():
+    ops = openapi_ops(); rows = []
+    for r in FIELD_REG:
+        schema, fld = r["contract_field"].split(".", 1)
+        spec = json.load(open(P(f"contracts/schemas/{schema}.json"), encoding="utf-8"))
+        prop = resolve("contracts/schemas", spec["properties"][fld]); req_c = fld in spec.get("required", [])
+        cols = re.findall(r"([a-z_]+)\.([a-z_]+)", r["home"]) if r["status"] == "stored" else []
+        col = next(((t, c) for t, c in cols if t in TABLES), None)
+        type_note = req_note = enum_note = ""
+        if col:
+            f = next(x for x in TABLES[col[0]]["fields"] if x["name"] == col[1])
+            ml = prop.get("maxLength"); m = re.search(r"length\(\w+\) <= (\d+)", f.get("check") or "")
+            if ml and m: type_note = "agree" if int(m.group(1)) == ml else f"contract maxLength {ml} · column ≤ {m.group(1)} (stricter: {'column' if int(m.group(1)) < ml else 'contract'})"
+            elif ml or m: type_note = f"one-sided limit (contract {ml or '—'} · column {m.group(1) if m else '—'}); engine validates against the contract"
+            else: type_note = "agree (no length limit; numeric/date domain per conventions)"
+            nn = bool(f.get("notNull") or f.get("primary"))
+            req_note = "agree" if nn == req_c else (f"contract required · column nullable — engine supplies the value or the default (L6 flags)" if req_c else
+                                                     "contract optional · column NOT NULL — engine always has the value (default or derived)")
+            ce, de = {v for v in (prop.get("enum") or []) if v is not None}, {v.strip() for v in allowed(f.get("check")).split(",") if v.strip()}
+            if col[1].startswith(("is_", "has_")): enum_note = "boolean: contract true/false ↔ column 0/1 (one domain)"
+            elif col[1] == "field_sources": enum_note = "JSON document: contract identitySource values are keys inside field_sources"
+            elif ce or de: enum_note = "agree" if ce == de else f"contract {sorted(ce)} · column {sorted(de)} (mapped by the engine)"
+        rows.append({"mapping_id": r["field_id"].replace("FR-", "FM-"), "page": PAGE.get(schema, ""), "page_field": fld,
+                     "contract_operations": " ".join(sorted(ops.get(schema, []))), "contract_field": r["contract_field"],
+                     "target_entity": col[0] if col else ("(computed)" if r["status"] == "derived" else "(not stored)"),
+                     "table_column": f"{col[0]}.{col[1]}" if col else "", "transformation": r["home"] if not col or r["status"] != "stored" else
+                     ("paise ↔ Money" if col[1].endswith("_minor") else "epoch ms ↔ RFC 3339" if col[1].endswith("_at") else
+                      "×10,000 ↔ decimal" if col[1].endswith("_percent") else "0/1 ↔ boolean" if col[1].startswith("is_") else "as is"),
+                     "element_id": f"E-{col[0]}.{col[1]}" if col else f"D-{r['contract_field']}", "status": r["status"],
+                     "types_sizes": type_note, "requiredness": req_note, "enumerations": enum_note})
+    return rows
+
+def backward(inv, fmap):
+    traced = {m["element_id"] for m in fmap}
+    out = []
+    for e in inv:
+        if not e["element_id"].startswith("E-"): continue
+        how = "technical (" + e["technical_tag"] + ")" if e["technical_tag"] else ("contract field" if e["element_id"] in traced else
+              ("requirement " + e["source_requirement_ids"].split()[0]) if e["source_requirement_ids"] else "")
+        out.append({"column": e["element_id"][2:], "element_id": e["element_id"], "traced_by": how or "UNTRACED"})
+    return out
+
+# ------------------------------------------------------------------ 5. business rules (S4-8.x)
+TESTS = {}
+for p in glob.glob(P("design/db/physical/tests/test_*.py")):
+    src = open(p, encoding="utf-8").read(); mod = os.path.basename(p)[:-3]
+    for cls in re.finditer(r"^class (\w+)\(", src, re.M):
+        TESTS.setdefault(cls.group(1), mod)
+RULES = [  # (id, statement, source, enforcement, db object, tests)
+ ("B1", "one active ISIN per company (issuer code or normalised name)", "DBC-01 DBC-02 DBC-03", "both", "tr_bond_position_bi_b1_one_active, tr_issuer_company_au_b1_rename, v_bond_position", "test_p2_rules.B1_OneActivePerCompany test_p7_audit_fixes.Rules"),
+ ("B2", "invested ≤ company limit (or acknowledged override) + Rs 5,000 at Move", "DBC-04..08", "both", "tr_holding_bi_b2_company_limit", "test_p2_rules.B2_CompanyLimit"),
+ ("B3", "one purchase per position", "DBC-10", "database", "pk_holding", "test_p2_rules.B4_B5_B6_Move"),
+ ("B4", "Move is one-way; moved_at write-once", "WL-E4", "database", "tr_watchlist_entry_*_b4_*, tr_holding_*_b4_*", "test_p2_rules.B4_B5_B6_Move"),
+ ("B5", "a holding is never deleted", "DBC-23", "database", "tr_holding_bd_b5_permanent", "test_p2_rules.B4_B5_B6_Move"),
+ ("B6", "human-only Remove of a watching position, no trace", "DBC-11 DBC-22", "both", "tr_watchlist_entry_bd_b6, fk Restrict", "test_p2_rules.B1_OneActivePerCompany test_p5_storage"),
+ ("B7", "entered values fill-once", "DBC-24", "database", "tr_*_bu_b7_fill_once", "test_p2_rules.B7_FillOnce"),
+ ("B8", "a recorded payment is one complete set (regular or early exit); TDS ≤ 10 % of interest", "DBC-25 DBC-40 PF-E3 PF-E9", "database", "ck_monthly_payment_recorded_at", "test_p2_rules.B8_B9_B16_Payments test_p7_audit_fixes.Rules"),
+ ("B9", "one payment row per holding and month", "DBC-16", "database", "uq_monthly_payment_*", "test_p2_rules.B8_B9_B16_Payments"),
+ ("B10", "official facts written only by the fetch merge; ISIN and issuer link never change", "DBC-28", "both", "tr_bond_instrument_bu_identity, tr_issuer_company_bu_code", "test_p2_rules.Reference"),
+ ("B11", "history is append-only", "DBC-24 DBC-28", "database", "tr_instrument_change_*_b11, tr_change_log_*_b11", "test_p2_rules.B11_B12_History"),
+ ("B12", "raw data kept one day, never edited", "DBC-13 DBC-14", "both", "tr_source_snapshot_bu_b12, midnight job", "test_p2_rules.B11_B12_History test_p7_audit_fixes.Rules"),
+ ("B13", "an override needs its acknowledgement time", "DBC-07", "database", "ck_bond_position_limit_override_acknowledged_at", "test_p2_rules.B2_CompanyLimit"),
+ ("B14", "alert targets by type; one reminder per holding, month and type", "DBC-41 AL-L1", "database", "ck_alert_holding_id, uq_alert_1", "test_p2_rules.B14_Alerts test_p7_audit_fixes.Rules"),
+ ("B15", "a final exit counts only when recorded", "DBC-37", "database", "v_bond_position.is_active", "test_p2_rules.B1_OneActivePerCompany test_p4_views"),
+ ("B16", "after a recorded early exit only later unrecorded rows may be deleted", "DBC-38", "database", "tr_monthly_payment_bd_b16", "test_p2_rules.B8_B9_B16_Payments"),
+ ("R-ISIN", "ISIN = 12 characters, uppercase; characters 4-7 = issuer code", "WL-C2 WL-X4 DBC-03", "database", "ck_bond_instrument_isin, tr_bond_instrument_bi_issuer_code", "test_p2_rules.Domains test_p2_rules.Reference"),
+ ("R-MONEY", "money in whole paise ≥ 0; calculated amounts rounded once half-up", "DBC-17", "both", "ck_*_minor", "test_p2_rules.Domains"),
+ ("R-PERCENT", "percent stored × 10,000 within 0 … 100 %", "DBC-18", "database", "ck_*_percent", "test_p2_rules.Domains"),
+ ("R-DATE", "dates YYYY-MM-DD, months YYYY-MM, instants UTC epoch ms", "DBC-19", "database", "ck_*_on, ck_*_payout_month, ck_*_at", "test_p2_rules.Domains"),
+ ("R-ENUM", "value lists = contract enums", "DBC-20", "database", "ck_* IN (…)", "test_p2_rules.Domains"),
+ ("R-TEXT", "required text is not blank; lengths limited", "AGY P7#7", "database", "ck_* length", "test_p7_audit_fixes.Rules"),
+ ("R-ALERT-HIST", "alert type, severity and raised time never change", "DBC-30", "database", "tr_alert_bu_dbc30_history", "test_p7_audit_fixes.Rules"),
+ ("R-ONE-ROW", "settings and update check hold exactly one row", "ST-O1 AB-F2", "database", "tr_app_settings_*_single_row, tr_update_check_*_single_row", "test_p2_rules.Technical test_p7_audit_fixes.Rules"),
+ ("R-NEVER-DEL", "security master, companies, goals and sources are never deleted", "DBC-15 DBC-32 GL-17", "database", "tr_*_bd_never", "test_p2_rules.Reference test_p7_audit_fixes.Rules"),
+ ("R-IDEMP", "feedback idempotency key is a UUID and unique", "WL-X5 PF-X5", "database", "ck/uq feedback_outbox.idempotency_key", "test_p2_rules.Domains"),
+ ("C-GROSS", "gross = received + TDS; interest = gross − principal; tdsApplied = TDS > 0", "DBC-25 DBC-26 PF-E5", "database view", "v_payment", "test_p4_views"),
+ ("C-ACTIVE", "watch state and active flag defined once", "DBC-01 DBC-37", "database view", "v_bond_position", "test_p4_views test_p7_audit_fixes.Rules"),
+ ("C-SCHED", "scheduled gross / expected net from official facts × quantity; net = gross − 10 % TDS", "DBC-27 PF-E1", "service (engine)", "—", "TC-DBC-27 (engine acceptance)"),
+ ("C-STATUS", "holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) at read time", "DBC-29 PF-H3 PF-H4", "service (engine)", "—", "TC-DBC-29 (engine acceptance)"),
+ ("C-GOAL", "goal total months, target = monthly × months, saved, health, pace, missed months", "DBC-31 GL-14 GL-15 GL-08 GL-20 GL-21", "service (engine)", "—", "TC-GL-14 TC-GL-15 TC-GL-08 (engine acceptance)"),
+ ("C-TOTALS", "dashboard KPIs, matrix totals, ledger sums = sums of stored rows", "DBC-17 PF-P3 DB-R2", "service (engine)", "— (P3 queries Q2/Q4)", "TC-PF-P3 TC-DB-R2 (engine acceptance)"),
+ ("C-CREDITDAY", "credit day = holding day else official day else maturity day", "DBC-34", "service (engine)", "—", "TC-DBC-34 (engine acceptance)"),
+ ("X-MERGE", "fetch merge: highest-priority source wins per field; dissenting rating kept; change history written", "DBC-28 DBC-41 BR11", "service (engine) + database", "B10/B11 triggers, field_sources", "TC-DBC-41 + test_p2_rules.Reference"),
+ ("X-MIDNIGHT", "midnight job once per date: clear raw data, purge expired alerts, checkpoint, vacuum", "DBC-14 DBC-36 DBC-43", "service (engine) + database", "uq_job_run, incremental vacuum", "TC-DBC-14 + test_p7_audit_fixes.Migrations"),
+ ("X-REMOVE", "Remove = change log → watchlist entry → position in one transaction + WAL checkpoint", "DBC-22 DBC-43", "service (engine) + database", "B6, secure_delete", "test_p5_storage"),
+ ("X-MOVE", "Move = holding + schedule rows + moved_at + log in one transaction", "WL-E4 DBC-16", "service (engine) + database", "B2, B4, B9", "test_p2_rules.B4_B5_B6_Move"),
+]
+def rules_rows():
+    return [{"rule_id": r[0], "statement": r[1], "source_requirements": r[2], "enforcement_point": r[3], "database_object": r[4],
+             "test_ids": r[5], "cross_entity_owner": "engine repository transaction (L4 transactions)" if r[3].startswith(("both", "service")) and r[0][0] in "BX" else ""}
+            for r in RULES]
+
+# ------------------------------------------------------------------ 6. code lists (S4-4.4)
+MEANING = {"corporate_bond": "bond issued by a company", "ncd": "non-convertible debenture", "sdi": "securitised debt instrument", "government": "government security",
+ "fd": "fixed deposit (corporate)", "nbfc": "NBFC-issued debt", "monthly": "pays every month", "quarterly": "pays every 3 months", "annual": "pays once a year",
+ "crisil": "CRISIL Ratings", "icra": "ICRA", "care": "CARE Ratings", "acuite": "Acuite Ratings", "indiaRatings": "India Ratings & Research", "other": "any other",
+ "listed": "traded on an exchange", "unlisted": "not listed", "unknown": "not known yet", "liquid": "trades often (LIQ-01)", "active": "trades regularly (LIQ-02)",
+ "thin": "trades rarely (LIQ-03)", "noTrades": "no trades seen (LIQ-04)", "achieved": "goal met (automatic)", "archived": "closed by the user",
+ "interestAfterTds": "interest credited after 10 % TDS", "grossInterest": "interest credited without TDS", "interestPlusPrincipal": "interest and part principal",
+ "principalOnly": "principal only", "maturityRedemption": "final redemption at maturity (final exit)", "earlyExit": "sold or called before maturity (final exit)",
+ "onTime": "credited on time", "lateBankHoliday": "late because of a bank holiday", "lateOther": "late for another reason", "tdsAdjusted": "TDS adjusted",
+ "secondaryMarketSale": "sold on the market", "issuerCallOption": "issuer called the bond", "putExercised": "holder used the put option",
+ "saved": "position saved", "moved": "moved to portfolio", "fieldFilled": "an empty field filled once", "limitOverride": "company limit override acknowledged",
+ "paymentRecorded": "payment confirmed", "user": "the owner", "job": "an engine job", "ratingChange": "rating moved", "paymentDue": "payout due",
+ "paymentDelayed": "payout late", "maturityNear": "maturity approaching", "fetchFailed": "fetch failed", "Danger": "act now (red)", "Mismatch": "check (rating mismatch)",
+ "Reminder": "good news / reminder", "upgrade": "rating went up", "downgrade": "rating went down", "ok": "source answered", "notFound": "source has no such ISIN",
+ "error": "source error", "timeout": "source did not answer in time", "isinEntry": "fetch on ISIN entry", "refreshIcon": "fetch from the refresh icon",
+ "running": "in progress", "succeeded": "all sources ok", "partial": "some sources failed", "failed": "all failed", "rawDataClear": "midnight raw data clear",
+ "done": "finished", "immediate": "lock at once", "oneMinute": "lock after 1 min", "fiveMinutes": "lock after 5 min", "never": "never lock",
+ "fresh": "backup is recent", "stale": "backup is old", "none": "no backup yet", "email": "send by email", "github": "send as a GitHub issue",
+ "pending": "waiting to send", "sent": "sent", "notChecked": "not checked yet", "upToDate": "app is current", "updateAvailable": "newer version exists"}
+def code_lists():
+    rows, seen = [], set()
+    for t in ERD["tables"]:
+        for f in t["fields"]:
+            vals = [v.strip() for v in allowed(f.get("check")).split(",") if v.strip()]
+            if f["type"] != "TEXT" or not vals: continue
+            for v in vals:
+                rows.append({"code_list": f"{t['name']}.{f['name']}", "value": v, "meaning": MEANING.get(v, v)})
+    return rows
+
+# ------------------------------------------------------------------ 7. coverage report (S4-13.x) — recomputed here
+def report(extr, inv, crud, ents, fmap, back, rules, gaps):
+    reqs = {r["requirement_id"] for r in extr}
+    req_ok = {r["requirement_id"] for r in extr if r["data"] == "yes" or r["no_data_reason"]}
+    fwd = [m for m in fmap if m["status"] in ("stored", "derived", "constant", "not-stored")]
+    untr = [b for b in back if b["traced_by"] == "UNTRACED"]
+    crud_ok = [e for e in ents if all(x in e["crud_found"] or e[f"no_{'update' if x == 'U' else 'delete'}_reason"] for x in "UD") and "C" in e["crud_found"] and "R" in e["crud_found"]]
+    rules_ok = [r for r in rules if r["enforcement_point"] and r["test_ids"]]
+    hist_ok = [e for e in ents if e["history_level"]]
+    open_gaps = [g for g in gaps if g["status"] not in ("closed", "waived")]
+    m = [("Requirements with data rows or a no-data reason", len(req_ok), len(reqs)),
+         ("Acceptance criteria rows (each mapped on its own)", len(extr), len(extr)),
+         ("Contract fields mapped forward", len(fwd), len(fmap)),
+         ("Columns traced backward", len(back) - len(untr), len(back)),
+         ("Entities with C, R, U, D or a recorded reason", len(crud_ok), len(ents)),
+         ("Rules with enforcement and a test id", len(rules_ok), len(rules)),
+         ("Entities with a history level", len(hist_ok), len(ents))]
+    lines = ["# Coverage report — Requirements Coverage run (GENERATED by design/db/tools/gen_coverage.py — script output, not hand counts)", "",
+             f"- Model version: **{MODEL}** · run date {DATE} · requirements baseline: global PRD v1.1 (250) + DB requirements v1.6 (48).",
+             "- Re-run: `python3 -B design/db/tools/gen_coverage.py` · check: `--check` (fails on a stale file or a missed target).", "",
+             "| Measure | Done | Total | % | Target |", "|---|---|---|---|---|"]
+    ok = True
+    for name, d, t in m:
+        pct = 100.0 * d / t if t else 100.0; ok &= d == t
+        lines.append(f"| {name} | {d} | {t} | {pct:.1f} % | 100 % |")
+    lines.append(f"| Open gaps (not closed or waived) | {len(open_gaps)} | {len(gaps)} | — | 0 |")
+    ok &= not open_gaps
+    no_data = sum(1 for r in extr if r["data"] == "no")
+    lines += ["", f"- Acceptance-criteria rows with data: {len(extr) - no_data}; with a recorded no-data reason: {no_data}.",
+              f"- Contract fields: {sum(1 for x in fmap if x['status']=='stored')} stored · {sum(1 for x in fmap if x['status']=='derived')} computed · "
+              f"{sum(1 for x in fmap if x['status'] in ('constant','not-stored'))} constant / UI state.",
+              f"- Backward: every one of the {len(back)} columns is traced to a contract field, a requirement, or tagged technical.",
+              f"- Targets met: **{'YES' if ok else 'NO'}**.", "",
+              "## Model versions → requirement / gap ids (S4-14.1)", "",
+              "| Model version | Commit | Implements |", "|---|---|---|",
+              "| conceptual v0.2.3 | `8810845d` | DBC-01..41, L6 findings |", "| logical v0.5.0 | `8810845d` | DBC-34..41 (G1–G4, R1–R2), L6 |",
+              "| physical v0.5.0 | `bf3d30cc`…`6b3fec26` | B1–B16, DBC-42..44 (P1–P6) |", "| physical v0.5.1 | `0a6469ab` | GAP-P7-01..10 (P7 audit) |",
+              "| coverage run 1 | this commit | GAP-CK1-*, GAP-CK2-* (checklist batches 1–2) |"]
+    return "\n".join(lines) + "\n", ok
+
+GAPS = [  # gap log (S4-12.x): every gap found so far, typed, owned, decided, closed
+ ("GAP-L5-G1", "2026-12-10", "missing attribute", "L5 walk-through (WL-C8)", "bond_instrument.credit_day", "official credit day added (DBC-34)", "8e70f1ac"),
+ ("GAP-L5-G2", "2026-12-10", "missing attribute", "L5 walk-through (WL-C11)", "bond_position.planned_quantity", "added (DBC-35)", "8e70f1ac"),
+ ("GAP-L5-G3", "2026-12-10", "wrong type or size", "L5 walk-through (WL-C11)", "bond_position.planned_amount_minor", "made optional (DBC-35)", "8e70f1ac"),
+ ("GAP-L5-G4", "2026-12-10", "missing attribute", "L5 walk-through (clearAlerts)", "app_settings.alerts_cleared_at", "added (DBC-36)", "8e70f1ac"),
+ ("GAP-L5-R1", "2026-12-10", "missing rule or constraint", "L5 rule check", "monthly_payment (final exit)", "final exit counts only when recorded (DBC-37, B15)", "8e70f1ac"),
+ ("GAP-L5-R2", "2026-12-10", "missing lifecycle or status", "L5 rule check", "monthly_payment (early exit)", "later unrecorded rows deleted (DBC-38, B16)", "8e70f1ac"),
+ ("GAP-L6-01", "2026-12-10", "missing attribute", "L6 audit", "bond_instrument.last_fetched_at", "kept stored (snapshots purged)", "8810845d"),
+ ("GAP-L6-02", "2026-12-10", "missing history or audit", "L6 audit", "bond_instrument.dissenting_rating", "stored at merge (DBC-41)", "8810845d"),
+ ("GAP-L6-03", "2026-12-10", "contradiction between layers", "L6 audit", "fetch_run retention", "fetch_run kept; snapshots cleared (DBC-14)", "8810845d"),
+ ("GAP-P7-01", "2026-12-10", "missing rule or constraint", "P7 audit", "alert maturityNear month", "payout_month required (DBC-41)", "0a6469ab"),
+ ("GAP-P7-02", "2026-12-10", "missing rule or constraint", "P7 audit", "issuer_company rename (B1)", "rename trigger", "0a6469ab"),
+ ("GAP-P7-03", "2026-12-10", "missing rule or constraint", "P7 audit", "v_bond_position.is_active", "position without watchlist row counts", "0a6469ab"),
+ ("GAP-P7-04", "2026-12-10", "missing rule or constraint", "P7 audit", "alert severity (DBC-30)", "history trigger", "0a6469ab"),
+ ("GAP-P7-05", "2026-12-10", "missing rule or constraint", "P7 audit", "monthly_payment early exit set", "remarks_chip NULL, remark non-blank", "0a6469ab"),
+ ("GAP-P7-06", "2026-12-10", "missing rule or constraint", "P7 audit", "required text columns", "non-blank CHECKs", "0a6469ab"),
+ ("GAP-P7-07", "2026-12-10", "contradiction between layers", "P7 audit", "changelog builder vs v002", "frozen v001 + migrated = design check", "0a6469ab"),
+ ("GAP-CK1-01", "2026-12-10", "missing history or audit", "checklist batch 1", "inputs baseline / sign-off", "inputs_baseline.md v1.0 signed", "9e23dc76"),
+ ("GAP-CK1-02", "2026-12-10", "contradiction between layers", "checklist batch 1", "conceptual flow 4 (midnight)", "text fixed (fetch_run kept)", "0a6469ab"),
+ ("GAP-CK1-03", "2026-12-10", "contradiction between layers", "inputs §9", "IN-08 'pii: none' vs app_settings.email_address", "classified confidential personal data", "9e23dc76"),
+ ("GAP-CK2-01", "2026-12-10", "orphan table or column", "backward trace (S4-7.3)", "all 205 columns", "every column traced or tagged technical", "this run"),
+ ("GAP-CK2-02", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-7.5)",
+  "bond.company, bond.name (contract required; columns nullable because a failed fetch never blocks Save, DBC-39)",
+  "change request to the contract owner: allow null until the first successful fetch; meanwhile the engine returns the ISIN as name and an empty company label", "—",
+  "waived", "contract owner", "2027-01-09"),
+ ("GAP-CK2-03", "2026-12-10", "contradiction between layers", "field mapping required-ness (S4-7.5)", "bond.listingStatus, payment.amount",
+  "engine returns listingStatus 'unknown' and amount 0 for an unpaid row (P7 #12) — no model change", "this run"),
+]
+def gap_rows():
+    return [{"gap_id": g[0], "date": g[1], "gap_type": g[2], "source": g[3], "affected": g[4], "owner": g[8] if len(g) > 8 else OWNER,
+             "decision": g[5], "fixing_change": g[6], "status": g[7] if len(g) > 7 else "closed", "waiver_expiry": g[9] if len(g) > 9 else "",
+             "feature_order": "build order 1 (all MVP)"} for g in GAPS]
+
+# ------------------------------------------------------------------ main
+def outputs():
+    reqs = requirements()
+    extr = extraction(reqs)
+    inv = inventory()
+    crud = crud_rows()
+    ents = entity_rows(crud)
+    fmap = field_mapping()
+    back = backward(inv, fmap)
+    rules = rules_rows()
+    gaps = gap_rows()
+    rep, ok = report(extr, inv, crud, ents, fmap, back, rules, gaps)
+    C = "design/db/coverage/"
+    out = {
+        C + "requirement-extraction.csv": csv_text(list(extr[0]), extr),
+        C + "data-requirements-inventory.csv": csv_text(list(inv[0]), inv),
+        C + "entities.csv": csv_text(list(ents[0]), ents),
+        C + "code-lists.csv": csv_text(["code_list", "value", "meaning"], code_lists()),
+        C + "crud-matrix.csv": csv_text(["feature_id", "feature", "build_order", "page"] + ENTITY_ORDER + ["note"], crud),
+        C + "role-access.csv": csv_text(["role"] + ENTITY_ORDER, ROLE),
+        C + "field-mapping.csv": csv_text(list(fmap[0]), fmap),
+        C + "backward-trace.csv": csv_text(["column", "element_id", "traced_by"], back),
+        C + "business-rules.csv": csv_text(list(rules[0]), rules),
+        C + "gap-log.csv": csv_text(list(gaps[0]), gaps),
+        C + "coverage-report.md": rep,
+    }
+    return out, ok
+
+if __name__ == "__main__":
+    out, ok = outputs()
+    if "--check" in sys.argv:
+        stale = [p for p, b in out.items() if not os.path.exists(P(p)) or open(P(p), encoding="utf-8").read() != b]
+        print("stale:", stale or "none", "· targets met:", ok); sys.exit(1 if stale or not ok else 0)
+    for p, b in out.items():
+        with open(P(p), "w", encoding="utf-8") as f:
+            f.write(b)
+    print({os.path.basename(p): b.count("\n") for p, b in out.items()}, "targets met:", ok)

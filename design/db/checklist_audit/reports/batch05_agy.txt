@@ -1,0 +1,167 @@
+  1. Audited commit: f98cc9a324ac52cd4cb8c2fa32ab502e072debec (branch db-claude, frozen design tag v0.5.1-db-claude-physical; read-only checks verified: check_levels.py logical
+  design/db/erd/logical_erd.json --against design/db/erd/conceptual_erd.json → errors 0 without --glossary, while --glossary design/db/conceptual/glossary.json emits B13 findings; python3 -B -m
+  unittest discover -s design/db/physical/tests -p "test_*.py" → 73 tests OK; python3 -B db/tools/build_changelog.py --check → drift: none; python3 -B design/db/tools/gen_docs.py --check → stale:
+  none).
+  2. Verdict lines (128 / 128 checkpoints):
+  • PASS: S7-1.1, S7-1.2, S7-1.3, S7-1.4, S7-1.5, S7-1.7, S7-1.11, S7-1.12, S7-1.13, S7-2.2, S7-2.3, S7-2.4, S7-2.5, S7-2.6, S7-2.10, S7-2.11, S7-2.14, S7-2.15, S7-2.17, S7-2.19, S7-3.1, S7-3.2,
+  S7-3.3, S7-3.4, S7-3.5, S7-3.6, S7-3.7, S7-3.8, S7-4.1, S7-4.2, S7-4.3, S7-4.4, S7-4.5, S7-4.6, S7-4.7, S7-4.9, S7-4.10, S7-4.11, S7-4.12, S7-4.13, S7-4.14, S7-4.16, S7-5.1, S7-5.2, S7-5.3, S7-5.
+  4, S7-5.5, S7-5.6, S7-5.7, S7-5.9, S7-5.13, S7-5.14, S7-6.1, S7-6.2, S7-6.4, S7-6.5, S7-6.6, S7-6.7, S7-6.10, S7-6.11, S7-6.12, S7-6.13, S7-6.14, S7-6.17, S7-6.18, S7-7.2, S7-7.3, S7-7.4, S7-7.5,
+  S7-7.7, S7-7.8, S7-8.1, S7-8.2, S7-8.3, S7-8.4, S7-8.5, S7-8.6, S7-8.7, S7-8.8, S7-8.9, S7-8.10, S7-8.11, S7-8.12, S7-8.14, S7-8.15
+  • PARTIAL: S7-1.6, S7-1.8, S7-1.14, S7-2.1, S7-2.7, S7-2.9, S7-2.12, S7-2.20, S7-5.8, S7-5.12, S7-5.16, S7-5.17, S7-5.18, S7-6.3, S7-6.9, S7-6.15, S7-6.16, S7-6.20, S7-6.21, S7-7.1, S7-7.6, S7-7.
+  9, S7-7.11, S7-7.12, S7-8.16
+  • FAIL: S7-2.13, S7-2.18, S7-5.10, S7-5.11, S7-5.15, S7-6.8, S7-6.19, S7-7.10, S7-8.13, S7-9.1
+  • N/A: S7-1.9 (no country, currency, or language lookup tables exist in this INR-only, English-only single-user app per design/db/inputs/inputs_baseline.md §10–§11), S7-1.10 (tenancy model is
+  none — single user, single device, single file per design/db/adr/0004-no-tenancy.md and design/db/conventions.md §1), S7-2.8 (delete policy is hard delete with no soft-delete flags per
+  design/db/adr/0003-delete-policy.md), S7-2.16 (English-only UI with no translated database content per design/db/inputs/inputs_baseline.md §10–§11), S7-4.8 (no self-referencing FKs exist in
+  design/db/erd/logical_erd.json), S7-4.15 (14-FK schema is an acyclic DAG with ordered transaction steps in design/db/logical/L4_integrity_rules.md §6; no circular FKs or deferred swaps exist),
+  S7-4.17 (no tree/hierarchical entities exist in design/db/erd/logical_erd.json), S7-4.18 (single local monolith database with no cross-service DB boundary per contracts/stage_selection.json Stage
+  3 and design/db/adr/0001-engine-sqlite.md)
+  (Key PASS evidence: design/db/erd/logical_erd.json — 17 tables, 177 columns, database: "generic", 0 indexes/checks/defaults, 100% domain: prefixes and FK-nullability alignment, 14 FKs with
+  explicit Restrict/Cascade; design/db/logical/L3_normalisation.md; design/db/logical/L4_integrity_rules.md; design/db/logical/L5_validation.md; design/db/logical/L6_audit;
+  design/db/adr/0002-ulid-keys.md; design/db/governance/classification.csv; design/db/DESIGN_JOURNEY.md Part 2 & Part 4.)
+  3. Findings table (10 FAIL + 25 PARTIAL = 35 rows, most important first):
+   #  │ id      │ PARTIAL/FAIL │ what is missing or wrong                                          │ evidence looked at                          │ suggested fix (which file)
+  ────┼─────────┼──────────────┼───────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────┼───────────────────────────────────────────────────
+   1  │ S7-9.1  │ FAIL         │ Logical gate is not closed: 9 FAILs and 25 PARTIALs remain across │ design/db/logical/,                         │ Close the Logical gaps below and record Logical
+      │         │              │ Groups 1–8, and no formal Logical exit gate sign-off closing      │ design/db/DESIGN_JOURNEY.md Part 2/4        │ gate sign-off
+      │         │              │ Groups 1–8 exists                                                 │                                             │
+   2  │ S7-6.19 │ FAIL         │ field_register.csv maps only 188 contract response fields         │ design/db/coverage/field_register.csv,      │ Create complete bidirectional
+      │         │              │ forward; OpenAPI request fields and page fields are incomplete    │ design/db/erd/physical_erd.json             │ design/db/coverage/field-mapping.csv covering
+      │         │              │ and 110 of 205 columns are untraced backward                      │                                             │ 100% forward and 100% backward
+   3  │ S7-2.13 │ FAIL         │ design/db/coverage/data-requirements-inventory.csv does not exist │ design/db/coverage/,                        │ Create design/db/coverage/data-requirements-
+      │         │              │ and field_register.csv leaves 110 of 205 columns untraced         │ design/db/coverage/field_register.csv       │ inventory.csv and trace every column to an
+      │         │              │ (including non-technical columns on feedback_outbox, job_run,     │                                             │ element ID or technical tag
+      │         │              │ data_source, instrument_change, change_log, source_snapshot)      │                                             │
+   4  │ S7-2.18 │ FAIL         │ check_levels.py logical --glossary                                │ design/db/conceptual/glossary.json,         │ Expand design/db/conceptual/glossary.json (terms
+      │         │              │ design/db/conceptual/glossary.json emits B13 errors across almost │ design/db/erd/logical_erd.json,             │ and abbreviations) so check_levels.py logical --
+      │         │              │ all columns because column property/representation words and      │ tools/drawdb/check_levels.py                │ glossary exits 0
+      │         │              │ approved abbreviations (id, name, url, minor, percent, on, at,    │                                             │
+      │         │              │ is, etc.) are absent from glossary.json                           │                                             │
+   5  │ S7-8.13 │ FAIL         │ check_levels.py logical --glossary                                │ design/db/conceptual/glossary.json,         │ Expand design/db/conceptual/glossary.json with
+      │         │              │ design/db/conceptual/glossary.json triggers B13 ("words outside   │ design/db/erd/logical_erd.json              │ all domain words and approved abbreviations until
+      │         │              │ the glossary and abbreviation list") across table and column      │                                             │ B13 = 0
+      │         │              │ names                                                             │                                             │
+   6  │ S7-7.10 │ FAIL         │ design/db/dictionary.md uses Column | Type | Null | Key | Default │ design/db/dictionary.md,                    │ Add normal form, source element, and missing
+      │         │              │ | Description | Rule (CHECK) — it lacks normal form and source    │ design/db/tools/gen_docs.py                 │ meanings (or generate a Logical dictionary view)
+      │         │              │ element columns, omits meanings on ~15 columns, and reflects      │                                             │ in design/db/dictionary.md via gen_docs.py
+      │         │              │ Physical SQLite types rather than the 9-column Logical dictionary │                                             │
+      │         │              │ format                                                            │                                             │
+   7  │ S7-5.10 │ FAIL         │ Neither design/db/dictionary.md nor                               │ design/db/logical/L3_normalisation.md,      │ Write the full functional dependencies
+      │         │              │ design/db/logical/L3_normalisation.md lists functional            │ design/db/dictionary.md                     │ (determinant -> dependents) for all 17 tables in
+      │         │              │ dependencies (determinant -> dependent columns) for each of the   │                                             │ design/db/logical/L3_normalisation.md and
+      │         │              │ 17 tables                                                         │                                             │ dictionary.md
+   8  │ S7-5.11 │ FAIL         │ Candidate keys are listed in L4 §3 / P1 §2, but no attribute-     │ design/db/logical/L3_normalisation.md,      │ Add per-table candidate-key derivation / closure
+      │         │              │ closure derivation proving each candidate key is minimal under    │ design/db/logical/L4_integrity_rules.md §3  │ checks in design/db/logical/L3_normalisation.md
+      │         │              │ the written functional dependencies is recorded per table         │                                             │
+   9  │ S7-5.15 │ FAIL         │ L3_normalisation.md contains no insert/update/delete anomaly      │ design/db/logical/L3_normalisation.md       │ Document insert/update/delete anomaly sample-row
+      │         │              │ sample-row test record for the 17 tables (failures = 0 not        │                                             │ checks across all 17 tables in
+      │         │              │ demonstrated at L3)                                               │                                             │ design/db/logical/L3_normalisation.md
+   10 │ S7-6.8  │ FAIL         │ No Hoberman Data Model Scorecard grading for completeness,        │ design/db/logical/,                         │ Grade the LDM on those 4 scorecard categories and
+      │         │              │ structure, definitions, and CDM consistency with scores and       │ design/db/standards_register.md D24         │ record scores/actions in design/db/logical/ or
+      │         │              │ actions is recorded for the LDM                                   │                                             │ docs/reviews/
+   11 │ S7-2.20 │ PARTIAL      │ check_levels.py logical --against conceptual_erd.json passes with │ tools/drawdb/check_levels.py,               │ Expand glossary.json so --glossary exits 0 and
+      │         │              │ 0 errors without --glossary, but fails B13 with --glossary        │ .github/workflows/,                         │ add check_levels.py to .github/workflows/db-
+      │         │              │ design/db/conceptual/glossary.json, and no workflow in            │ design/db/conceptual/glossary.json          │ migrate.yml
+      │         │              │ .github/workflows/ runs check_levels.py logical on PRs touching   │                                             │
+      │         │              │ design/db/erd/                                                    │                                             │
+   12 │ S7-7.12 │ PARTIAL      │ check_levels.py logical design/db/erd/logical_erd.json --against  │ tools/drawdb/check_levels.py,               │ Update design/db/conceptual/glossary.json so
+      │         │              │ design/db/erd/conceptual_erd.json exits 0, but fails B13 when --  │ design/db/conceptual/glossary.json          │ check_levels.py logical --against
+      │         │              │ glossary design/db/conceptual/glossary.json is passed             │                                             │ conceptual_erd.json --glossary exits 0
+   13 │ S7-6.20 │ PARTIAL      │ L4_integrity_rules.md §2–§5 places domains, keys, FKs, and B1–B16 │ design/db/erd/logical_erd.json,             │ Create design/db/coverage/business-rules.csv and
+      │         │              │ rules in Logical and logical_erd.json carries PKs, FKs, and       │ design/db/logical/L4_integrity_rules.md,    │ verify all DB-enforced rules map cleanly from
+      │         │              │ uniqueConstraints, but design/db/coverage/business-rules does not │ design/db/coverage/                         │ Logical to Physical
+      │         │              │ exist and CHECK rules (checks: 0 in logical_erd.json) were        │                                             │
+      │         │              │ populated only in Physical P2                                     │                                             │
+   14 │ S7-6.21 │ PARTIAL      │ instrument_change and change_log are in logical_erd.json and L4   │ design/db/erd/logical_erd.json,             │ Create design/db/coverage/history-and-audit.md
+      │         │              │ §8 records created_at/updated_at for Physical, but                │ design/db/logical/L4_integrity_rules.md §8, │ and record the Logical→Physical placement of
+      │         │              │ design/db/coverage/history-and-audit does not exist and           │ design/db/coverage/                         │ created_at/updated_at
+      │         │              │ created_at/updated_at are absent from logical_erd.json            │                                             │
+   15 │ S7-2.9  │ PARTIAL      │ L4_integrity_rules.md §8 records the rule to add UTC              │ design/db/erd/logical_erd.json,             │ Document or include created_at/updated_at in
+      │         │              │ created_at/updated_at to all 14 mutable tables, and               │ design/db/logical/L4_integrity_rules.md §8  │ Logical (or record the --technical Physical
+      │         │              │ physical_erd.json implements them, but they are absent from       │                                             │ boundary rule formally in Logical)
+      │         │              │ logical_erd.json (177 cols) itself                                │                                             │
+   16 │ S7-7.9  │ PARTIAL      │ L4_integrity_rules.md §2 and dictionary.md/physical_erd.json      │ design/db/erd/logical_erd.json,             │ Record CHECK rules in logical_erd.json (or
+      │         │              │ carry CHECK rules on every status, code, and bounded number       │ design/db/logical/L4_integrity_rules.md §2  │ document L4 §2 + physical_erd.json as their
+      │         │              │ field, but logical_erd.json itself has checks: 0                  │                                             │ authoritative home)
+   17 │ S7-8.16 │ PARTIAL      │ 0 tool-created tables (databasechangelog = 0, check_levels.py B16 │ design/db/erd/logical_erd.json,             │ Document the contract/business justification for
+      │         │              │ = 0 errors), while fetch_run, job_run, and feedback_outbox are    │ contracts/openapi.yaml                      │ fetch_run, feedback_outbox, and job_run in
+      │         │              │ operational log/outbox queue tables (fetch_run/feedback_outbox    │                                             │ design/db/logical/
+      │         │              │ back contract APIs sync-result/sendFeedback, whereas job_run is   │                                             │
+      │         │              │ an internal job-execution log)                                    │                                             │
+   18 │ S7-1.6  │ PARTIAL      │ P1_base_tables.md §2, L5_validation.md §3, and dictionary.md list │ design/db/physical/P1_base_tables.md §2,    │ Add a Logical table catalogue (name | purpose |
+      │         │              │ all 17 tables and their entity:/subtype:/junction:/reference:     │ design/db/dictionary.md,                    │ source CDM entity | owner) in design/db/logical/
+      │         │              │ tags, but no single Logical table list has name | purpose |       │ design/db/erd/logical_erd.json              │
+      │         │              │ source CDM entity | owner for all 17 tables                       │                                             │
+   19 │ S7-1.8  │ PARTIAL      │ standards_register.md D6 and L4_integrity_rules.md B11 choose     │ design/db/standards_register.md D6,         │ Create design/db/coverage/history-and-audit.md
+      │         │              │ append-only history tables (instrument_change, change_log) over   │ design/db/logical/L4_integrity_rules.md B11 │ specifying the history design per table
+      │         │              │ SQL:2011 temporal tables, but a per-table Logical history-and-    │                                             │
+      │         │              │ audit design register does not exist                              │                                             │
+   20 │ S7-1.14 │ PARTIAL      │ schema-plan.md and db/changelog/v001/010_tables.sql order tables  │ design/db/dictionary.md,                    │ Sort dictionary() in design/db/tools/gen_docs.py
+      │         │              │ in dependency order (reference -> master -> transactions ->       │ design/db/tools/gen_docs.py,                │ in dependency order instead of alphabetical order
+      │         │              │ history -> system), but design/db/dictionary.md (gen_docs.py)     │ design/db/schema-plan.md                    │
+      │         │              │ sorts tables alphabetically so child tables like alert appear     │                                             │
+      │         │              │ before parents                                                    │                                             │
+   21 │ S7-2.1  │ PARTIAL      │ field_register.csv maps 188 contract response fields to           │ design/db/coverage/field_register.csv,      │ Create data-requirements-inventory.csv and
+      │         │              │ columns/derivations, but data-requirements-inventory.csv is       │ design/db/coverage/,                        │ reconcile column words with glossary.json
+      │         │              │ missing and check_levels.py logical --glossary reports words      │ design/db/conceptual/glossary.json          │
+      │         │              │ outside glossary.json                                             │                                             │
+   22 │ S7-2.7  │ PARTIAL      │ dictionary.md gives descriptions for most columns, but ~15        │ design/db/dictionary.md,                    │ Add one-line meanings to all bare domain:
+      │         │              │ columns in logical_erd.json/dictionary.md carry only bare domain  │ design/db/erd/logical_erd.json              │ comments in DrawDB MCP (logical_erd.json &
+      │         │              │ tags (domain: text, domain: code, domain: count) without a one-   │                                             │ physical_erd.json) and regenerate dictionary.md
+      │         │              │ line meaning                                                      │                                             │
+   23 │ S7-2.12 │ PARTIAL      │ L4 §1 states the general rule for nullable columns and            │ design/db/dictionary.md,                    │ Add explicit NULL meaning (unknown / not
+      │         │              │ dictionary.md explains NULL for some (is_secured,                 │ design/db/logical/L4_integrity_rules.md §1  │ applicable / not yet) for every nullable column
+      │         │              │ dissenting_rating, moved_at, received_minor), but ~25 nullable    │                                             │ in DrawDB comments / dictionary.md
+      │         │              │ columns in dictionary.md lack an explicit NULL meaning (unknown   │                                             │
+      │         │              │ vs not applicable vs not yet)                                     │                                             │
+   24 │ S7-5.8  │ PARTIAL      │ Schema avoids independent multi-valued facts in one table, but    │ design/db/logical/L3_normalisation.md       │ Add an explicit 4NF check section to
+      │         │              │ L3_normalisation.md tests 1NF→2NF→3NF→BCNF without recording a    │                                             │ design/db/logical/L3_normalisation.md
+      │         │              │ 4NF check                                                         │                                             │
+   25 │ S7-5.12 │ PARTIAL      │ L3_normalisation.md tests 1NF→2NF→3NF→BCNF and removes F1–F4, but │ design/db/logical/L3_normalisation.md       │ Add a 17-table 1NF | 2NF | 3NF | BCNF | 4NF
+      │         │              │ omits 4NF and gives a per-table row only for 1NF rather than      │                                             │ result matrix to
+      │         │              │ recording 1NF–4NF per table across all 17 tables                  │                                             │ design/db/logical/L3_normalisation.md
+   26 │ S7-5.16 │ PARTIAL      │ source_snapshot (3 FKs) holds run-specific snapshot facts rather  │ design/db/logical/L3_normalisation.md §2    │ Add an explicit 5NF join-dependency check on
+      │         │              │ than a decomposable 3-way join dependency, but                    │                                             │ source_snapshot in
+      │         │              │ L3_normalisation.md checks it only for 2NF without recording a    │                                             │ design/db/logical/L3_normalisation.md
+      │         │              │ 5NF join-dependency check                                         │                                             │
+   27 │ S7-5.17 │ PARTIAL      │ L3_normalisation.md §3 records 3NF/BCNF collectively, but         │ design/db/dictionary.md,                    │ Add the per-table normal form to
+      │         │              │ design/db/dictionary.md does not record the highest normal form   │ design/db/logical/L3_normalisation.md §3    │ design/db/dictionary.md (via gen_docs.py)
+      │         │              │ met by each table                                                 │                                             │
+   28 │ S7-5.18 │ PARTIAL      │ L3_normalisation.md §3, P3_indexes.md §3, and P4 §2 justify       │ design/db/logical/L3_normalisation.md §3,   │ Add a denormalisation register table in
+      │         │              │ normalised_name, last_fetched_at, dissenting_rating, and          │ design/db/physical/P3_indexes.md §3         │ design/db/logical/L3_normalisation.md
+      │         │              │ alert.severity, but lack a dedicated Logical denormalisation      │                                             │
+      │         │              │ register table listing source, sync mechanism, drift check, and   │                                             │
+      │         │              │ measured gain                                                     │                                             │
+   29 │ S7-6.3  │ PARTIAL      │ logical_erd.json table comments link tables to Conceptual         │ design/db/erd/logical_erd.json,             │ Add instrument_change and a full table-level
+      │         │              │ boxes/system rules and coverage_tracker.csv maps DBC-01..44 to    │ design/db/coverage/coverage_tracker.csv     │ Logical → Conceptual → Requirement trace in
+      │         │              │ tables, but instrument_change is absent from coverage_tracker.csv │                                             │ coverage_tracker.csv / design/db/logical/
+      │         │              │ and no complete table-by-table Logical → Conceptual → Requirement │                                             │
+      │         │              │ table exists                                                      │                                             │
+   30 │ S7-6.9  │ PARTIAL      │ Conceptual had no sample-row set (S6-2.7 FAIL) and Logical        │ design/db/logical/,                         │ Record Logical sample-row verification for all 17
+      │         │              │ (design/db/logical/) did not run a sample-row load check, though  │ design/db/physical/tests/test_p2_rules.py   │ tables (extending test_p2_rules.py or a Logical
+      │         │              │ Physical test_p2_rules.py / test_p4_views.py later verified       │                                             │ fixture test)
+      │         │              │ sample rows on the 1:1 physical schema with 0 conflicts           │                                             │
+   31 │ S7-6.15 │ PARTIAL      │ logical_erd.json has Legend Note 0, matching title v0.5.0 · 2026- │ design/db/erd/logical_erd.json Note 0       │ Update Legend Note 0 in DrawDB MCP
+      │         │              │ 12-10, and 4 coloured subject areas, but Note 0 omits area colour │                                             │ (logical_erd.json) to explain area colours and
+      │         │              │ and line-style explanations                                       │                                             │ solid/dashed line styles
+   32 │ S7-6.16 │ PARTIAL      │ logical_erd.svg is exported on light #ffffff background via       │ design/db/erd/logical_erd.svg,              │ Verify and document light/dark theme visibility
+      │         │              │ gen_docs.py with PK/UQ/? markers, but dark-theme visibility was   │ design/db/tools/gen_docs.py                 │ for logical_erd
+      │         │              │ not checked/exported                                              │                                             │
+   33 │ S7-7.1  │ PARTIAL      │ logical_erd.json title (DK Bond Tracker · logical · v0.5.0 ·      │ design/db/erd/logical_erd.json,             │ Record logical_erd.json naming convention
+      │         │              │ 2026-12-10) and database: "generic" match the format, but file is │ design/db/erd/README.md                     │ explicitly in conventions.md §6 (or alias if
+      │         │              │ named logical_erd.json (erd/README.md) rather than logical.json   │                                             │ required)
+   34 │ S7-7.6  │ PARTIAL      │ logical_erd.json sets deleteConstraint/updateConstraint on all 14 │ design/db/erd/logical_erd.json,             │ Include the ON DELETE/ON UPDATE rule reason on FK
+      │         │              │ lines, L4 §4 documents the rationale, and dictionary.md prints    │ design/db/logical/L4_integrity_rules.md §4, │ rows in design/db/dictionary.md (via gen_docs.py)
+      │         │              │ (Restrict)/(Cascade) in Key, but dictionary.md does not include   │ design/db/dictionary.md                     │
+      │         │              │ the delete/update rule reason on each FK row                      │                                             │
+   35 │ S7-7.11 │ PARTIAL      │ logical_erd.json has Legend Note 0 (v0.5.0) and all 17 tables sit │ design/db/erd/logical_erd.json Note 0 and   │ Update Legend Note 0 in DrawDB MCP to explain the
+      │         │              │ inside 4 coloured subjectAreas (Conceptual's 3 + D · System), but │ subjectAreas                                │ 4 subject-area colours and line styles
+      │         │              │ Note 0 omits area colour/line-style explanations as noted in S7-  │                                             │
+      │         │              │ 6.15                                                              │                                             │
+  4. Counts:
+  • PASS: 85
+  • PARTIAL: 25
+  • FAIL: 10
+  • N/A: 8
+  • Total: 128
+  TAG: DB-CHECKLIST-B5 FAIL

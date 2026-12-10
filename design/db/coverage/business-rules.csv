@@ -1,0 +1,38 @@
+rule_id,statement,source_requirements,enforcement_point,database_object,test_ids,cross_entity_owner
+B1,one active ISIN per company (issuer code or normalised name),DBC-01 DBC-02 DBC-03,both,"tr_bond_position_bi_b1_one_active, tr_issuer_company_au_b1_rename, v_bond_position",test_p2_rules.B1_OneActivePerCompany test_p7_audit_fixes.Rules,engine repository transaction (L4 transactions)
+B2,"invested ≤ company limit (or acknowledged override) + Rs 5,000 at Move",DBC-04..08,both,tr_holding_bi_b2_company_limit,test_p2_rules.B2_CompanyLimit,engine repository transaction (L4 transactions)
+B3,one purchase per position,DBC-10,database,pk_holding,test_p2_rules.B4_B5_B6_Move,
+B4,Move is one-way; moved_at write-once,WL-E4,database,"tr_watchlist_entry_*_b4_*, tr_holding_*_b4_*",test_p2_rules.B4_B5_B6_Move,
+B5,a holding is never deleted,DBC-23,database,tr_holding_bd_b5_permanent,test_p2_rules.B4_B5_B6_Move,
+B6,"human-only Remove of a watching position, no trace",DBC-11 DBC-22,both,"tr_watchlist_entry_bd_b6, fk Restrict",test_p2_rules.B1_OneActivePerCompany test_p5_storage,engine repository transaction (L4 transactions)
+B7,entered values fill-once,DBC-24,database,tr_*_bu_b7_fill_once,test_p2_rules.B7_FillOnce,
+B8,a recorded payment is one complete set (regular or early exit); TDS ≤ 10 % of interest,DBC-25 DBC-40 PF-E3 PF-E9,database,ck_monthly_payment_recorded_at,test_p2_rules.B8_B9_B16_Payments test_p7_audit_fixes.Rules,
+B9,one payment row per holding and month,DBC-16,database,uq_monthly_payment_*,test_p2_rules.B8_B9_B16_Payments,
+B10,official facts written only by the fetch merge; ISIN and issuer link never change,DBC-28,both,"tr_bond_instrument_bu_identity, tr_issuer_company_bu_code",test_p2_rules.Reference,engine repository transaction (L4 transactions)
+B11,history is append-only,DBC-24 DBC-28,database,"tr_instrument_change_*_b11, tr_change_log_*_b11",test_p2_rules.B11_B12_History,
+B12,"raw data kept one day, never edited",DBC-13 DBC-14,both,"tr_source_snapshot_bu_b12, midnight job",test_p2_rules.B11_B12_History test_p7_audit_fixes.Rules,engine repository transaction (L4 transactions)
+B13,an override needs its acknowledgement time,DBC-07,database,ck_bond_position_limit_override_acknowledged_at,test_p2_rules.B2_CompanyLimit,
+B14,"alert targets by type; one reminder per holding, month and type",DBC-41 AL-L1,database,"ck_alert_holding_id, uq_alert_1",test_p2_rules.B14_Alerts test_p7_audit_fixes.Rules,
+B15,a final exit counts only when recorded,DBC-37,database,v_bond_position.is_active,test_p2_rules.B1_OneActivePerCompany test_p4_views,
+B16,after a recorded early exit only later unrecorded rows may be deleted,DBC-38,database,tr_monthly_payment_bd_b16,test_p2_rules.B8_B9_B16_Payments,
+R-ISIN,"ISIN = 12 characters, uppercase; characters 4-7 = issuer code",WL-C2 WL-X4 DBC-03,database,"ck_bond_instrument_isin, tr_bond_instrument_bi_issuer_code",test_p2_rules.Domains test_p2_rules.Reference,
+R-MONEY,money in whole paise ≥ 0; calculated amounts rounded once half-up,DBC-17,both,ck_*_minor,test_p2_rules.Domains,
+R-PERCENT,"percent stored × 10,000 within 0 … 100 %",DBC-18,database,ck_*_percent,test_p2_rules.Domains,
+R-DATE,"dates YYYY-MM-DD, months YYYY-MM, instants UTC epoch ms",DBC-19,database,"ck_*_on, ck_*_payout_month, ck_*_at",test_p2_rules.Domains,
+R-ENUM,value lists = contract enums,DBC-20,database,ck_* IN (…),test_p2_rules.Domains,
+R-TEXT,required text is not blank; lengths limited,AGY P7#7,database,ck_* length,test_p7_audit_fixes.Rules,
+R-ALERT-HIST,"alert type, severity and raised time never change",DBC-30,database,tr_alert_bu_dbc30_history,test_p7_audit_fixes.Rules,
+R-ONE-ROW,settings and update check hold exactly one row,ST-O1 AB-F2,database,"tr_app_settings_*_single_row, tr_update_check_*_single_row",test_p2_rules.Technical test_p7_audit_fixes.Rules,
+R-NEVER-DEL,"security master, companies, goals and sources are never deleted",DBC-15 DBC-32 GL-17,database,tr_*_bd_never,test_p2_rules.Reference test_p7_audit_fixes.Rules,
+R-IDEMP,feedback idempotency key is a UUID and unique,WL-X5 PF-X5,database,ck/uq feedback_outbox.idempotency_key,test_p2_rules.Domains,
+C-GROSS,gross = received + TDS; interest = gross − principal; tdsApplied = TDS > 0,DBC-25 DBC-26 PF-E5,database view,v_payment,test_p4_views,
+C-ACTIVE,watch state and active flag defined once,DBC-01 DBC-37,database view,v_bond_position,test_p4_views test_p7_audit_fixes.Rules,
+C-SCHED,scheduled gross / expected net from official facts × quantity; net = gross − 10 % TDS,DBC-27 PF-E1,service (engine),—,TC-DBC-27 (engine acceptance),
+C-STATUS,"holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) at read time",DBC-29 PF-H3 PF-H4,service (engine),—,TC-DBC-29 (engine acceptance),
+C-GOAL,"goal total months, target = monthly × months, saved, health, pace, missed months",DBC-31 GL-14 GL-15 GL-08 GL-20 GL-21,service (engine),—,TC-GL-14 TC-GL-15 TC-GL-08 (engine acceptance),
+C-TOTALS,"dashboard KPIs, matrix totals, ledger sums = sums of stored rows",DBC-17 PF-P3 DB-R2,service (engine),— (P3 queries Q2/Q4),TC-PF-P3 TC-DB-R2 (engine acceptance),
+C-CREDITDAY,credit day = holding day else official day else maturity day,DBC-34,service (engine),—,TC-DBC-34 (engine acceptance),
+X-MERGE,fetch merge: highest-priority source wins per field; dissenting rating kept; change history written,DBC-28 DBC-41 BR11,service (engine) + database,"B10/B11 triggers, field_sources",TC-DBC-41 + test_p2_rules.Reference,engine repository transaction (L4 transactions)
+X-MIDNIGHT,"midnight job once per date: clear raw data, purge expired alerts, checkpoint, vacuum",DBC-14 DBC-36 DBC-43,service (engine) + database,"uq_job_run, incremental vacuum",TC-DBC-14 + test_p7_audit_fixes.Migrations,engine repository transaction (L4 transactions)
+X-REMOVE,Remove = change log → watchlist entry → position in one transaction + WAL checkpoint,DBC-22 DBC-43,service (engine) + database,"B6, secure_delete",test_p5_storage,engine repository transaction (L4 transactions)
+X-MOVE,Move = holding + schedule rows + moved_at + log in one transaction,WL-E4 DBC-16,service (engine) + database,"B2, B4, B9",test_p2_rules.B4_B5_B6_Move,engine repository transaction (L4 transactions)

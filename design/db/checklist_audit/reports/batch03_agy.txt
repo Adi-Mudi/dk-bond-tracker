@@ -1,0 +1,126 @@
+  1. Audited commit: f98cc9a324ac52cd4cb8c2fa32ab502e072debec (branch db-claude, frozen design tag v0.5.1-db-claude-physical; read-only checks verified: python3 -B -m unittest discover -s
+  design/db/physical/tests -p "test_*.py" → 73 tests OK; python3 -B db/tools/build_changelog.py --check → drift: none; python3 -B design/db/tools/gen_docs.py --check → stale: none; check_levels.py
+  physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at → errors 0).
+  2. Verdict lines (71 / 71 checkpoints):
+  • PASS: S5-1.1, S5-1.3, S5-1.5, S5-1.7, S5-1.8, S5-1.9, S5-1.10, S5-1.12, S5-2.1, S5-2.2, S5-2.3, S5-2.4, S5-2.6, S5-2.9, S5-3.1, S5-3.2, S5-3.3, S5-3.5, S5-3.6, S5-4.1, S5-4.2, S5-4.4, S5-4.6,
+  S5-4.7, S5-4.8, S5-5.1, S5-5.2, S5-5.3, S5-5.4, S5-5.5, S5-5.7, S5-5.8, S5-5.9, S5-6.1, S5-6.2, S5-6.9, S5-6.10, S5-6.11, S5-6.13, S5-7.2
+  • PARTIAL: S5-1.2, S5-1.4, S5-1.6, S5-1.11, S5-1.13, S5-1.14, S5-1.15, S5-1.16, S5-1.18, S5-2.8, S5-3.4, S5-4.5, S5-5.6, S5-6.3, S5-6.4, S5-6.5, S5-6.6, S5-6.7, S5-6.8, S5-6.12, S5-6.14, S5-7.1,
+  S5-7.3, S5-7.4, S5-7.5
+  • FAIL: S5-3.7, S5-7.6
+  • N/A: S5-1.17 (SQLite single-file local database has no CREATE SCHEMA namespaces; all 17 tables live in bonds.db main per design/db/adr/0001-engine-sqlite.md and design/db/conventions.md §1),
+  S5-2.5 (single-user local device app with no multi-user cross-timezone sharing per design/db/adr/0004-no-tenancy.md, though UTC epoch ms is locked in design/db/conventions.md §4), S5-2.7 (no
+  future wall-clock appointment entities exist; payouts and maturity track calendar months/dates YYYY-MM and YYYY-MM-DD per design/db/dictionary.md and design/db/inputs/inputs_baseline.md §10), S5-
+  4.3 (surrogate PKs are engine-generated 26-char ULID TEXT values per design/db/adr/0002-ulid-keys.md; no auto-numbered integer PKs or AUTOINCREMENT/SERIAL are used)
+  (Key PASS evidence: design/db/conventions.md §1–§8, design/db/adr/0001-engine-sqlite.md, design/db/adr/0002-ulid-keys.md, design/db/adr/0003-delete-policy.md, design/db/adr/0004-no-tenancy.md,
+  design/db/adr/0005-changelog-naming-on-device.md, design/db/adr/0006-erd-svg-generated.md, design/db/physical/P0_entry_gate.md §2–§4, design/db/logical/L0_entry_gate.md §2/§3e,
+  design/db/logical/L3_normalisation.md §1, design/db/physical/P4_derived_data_views.md §1/§3/§5, design/db/physical/P5_storage_security.md §1, design/db/physical/P6_migrations_tests.md §1,
+  design/db/erd/README.md, design/db/schema.sql, contracts/shared-conventions.json, tools/drawdb/engine-types.json.)
+  3. Findings table (2 FAIL + 25 PARTIAL = 27 rows, most important first):
+   #  │ id      │ PARTIAL/FAIL │ what is missing or wrong                                               │ evidence looked at                          │ suggested fix (which file)
+  ────┼─────────┼──────────────┼────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────┼──────────────────────────────────────────────
+   1  │ S5-7.6  │ FAIL         │ Select gate is not closed: 1 FAIL (S5-3.7) and 24 PARTIALs remain      │ design/db/conventions.md,                   │ Close S5-3.7 and the missing convention/ERD
+      │         │              │ across Groups 1–7, and no formal Select exit gate record was signed    │ design/db/DESIGN_JOURNEY.md,                │ items, then record Select gate sign-off in
+      │         │              │ before Conceptual                                                      │ design/db/physical/P0_entry_gate.md         │ design/db/conventions.md
+   2  │ S5-3.7  │ FAIL         │ No Unicode normalisation form (NFC, Unicode UAX #15) is locked before  │ design/db/conventions.md §4,                │ Lock NFC Unicode normalisation before
+      │         │              │ storage or comparison (standards_register.md D30 cites UAX #15 only in │ design/db/standards_register.md D30         │ storage/comparison in
+      │         │              │ its title, not in conventions.md)                                      │                                             │ design/db/conventions.md §4
+   3  │ S5-7.3  │ PARTIAL      │ conventions.md cites P0 lock (2026-12-10) and inputs_baseline.md       │ design/db/conventions.md,                   │ Add version (v1.0) and owner sign-off + date
+      │         │              │ §6/§20 signs the baseline, but conventions.md has no explicit owner    │ design/db/inputs/inputs_baseline.md §20     │ block to design/db/conventions.md
+      │         │              │ sign-off, date, or version (v1.0) block and was consolidated after P7  │                                             │
+      │         │              │ rather than signed before Conceptual                                   │                                             │
+   4  │ S5-7.4  │ PARTIAL      │ .github/workflows/db-migrate.yml runs only a basic snake_case check on │ .github/workflows/db-migrate.yml,           │ Add CI migration/naming/type lint (and
+      │         │              │ design/db/schema.sql, check_levels.py checks locally, and              │ design/db/standards_register.md D15         │ resolve D15 Liquibase policy checks) in
+      │         │              │ build_changelog.py --check guards drift, but there is no               │                                             │ .github/workflows/db-migrate.yml and
+      │         │              │ SQLFluff/migration policy linter in CI checking all naming/type rules  │                                             │ design/db/standards_register.md
+      │         │              │ on db/changelog/ (standards_register.md D15 is "To check")             │                                             │
+   5  │ S5-7.5  │ PARTIAL      │ Conventions were reviewed across L0, P0, L6, P7, and Batch 1 audits,   │ design/db/logical/L0_entry_gate.md,         │ Record Select review & findings closure in
+      │         │              │ but no dedicated Select review record between the owner and an         │ design/db/physical/P0_entry_gate.md,        │ design/db/conventions.md / docs/reviews/
+      │         │              │ engineer before Conceptual sign-off exists                             │ design/db/DESIGN_JOURNEY.md                 │
+   6  │ S5-7.1  │ PARTIAL      │ conventions.md has no empty cells for what it covers, but omits        │ design/db/conventions.md                    │ Fill every missing Select line or state its
+      │         │              │ several S5 lines (S5-1.2, 1.6, 1.11, 1.13–1.16, 3.7, 4.5, 5.6,         │                                             │ explicit default/N/A in
+      │         │              │ 6.3–6.8, 6.12) without written values or explicit defaults             │                                             │ design/db/conventions.md
+   7  │ S5-6.14 │ PARTIAL      │ design/db/erd/README.md lists the 3 DrawDB JSON/SVG files with per-    │ design/db/erd/README.md,                    │ Add the conceptual entity → logical table →
+      │         │              │ level freeze tags (v0.2.3, v0.5.0, v0.5.1), and check_levels.py checks │ tools/drawdb/check_levels.py                │ physical table mapping table and shared
+      │         │              │ cross-level links, but erd/README.md lacks the explicit entity →       │                                             │ baseline reference to
+      │         │              │ logical table(s) → physical table map and a shared version             │                                             │ design/db/erd/README.md
+   8  │ S5-6.7  │ PARTIAL      │ logical_erd.json (v0.5.0 · 2026-12-10) and physical_erd.json (v0.5.1 · │ design/db/erd/conceptual_erd.json,          │ Update conceptual_erd.json title via DrawDB
+      │         │              │ 2026-12-10) match the format and freeze tags, but conceptual_erd.json  │ logical_erd.json, physical_erd.json,        │ MCP to v0.2.3 · 2026-12-10 (or note why
+      │         │              │ title still says v0.2.2 · 2026-12-09 instead of frozen v0.2.3, and     │ design/db/conventions.md §6                 │ unchanged) and document title format in
+      │         │              │ conventions.md §6 does not document the title format                   │                                             │ design/db/conventions.md §6
+   9  │ S5-6.8  │ PARTIAL      │ All 3 ERDs have 0 overlapping table boxes and ≤ 17 tables, but         │ design/db/erd/conceptual_erd.json,          │ Document layout rules in
+      │         │              │ straight relationship lines cross other table boxes (4 conceptual, 9   │ logical_erd.json, physical_erd.json,        │ design/db/conventions.md §6 and adjust box
+      │         │              │ logical, 10 physical in *_erd.svg), and conventions.md §6 does not     │ design/db/conventions.md §6                 │ positions or orthogonal routing in
+      │         │              │ record layout rules                                                    │                                             │ gen_docs.py / DrawDB MCP to eliminate line
+      │         │              │                                                                        │                                             │ crossings
+   10 │ S5-6.5  │ PARTIAL      │ All 3 DrawDB JSONs include Legend notes covering notation and version, │ design/db/erd/conceptual_erd.json,          │ Update Legend notes in DrawDB MCP to include
+      │         │              │ but none explain area colours or line styles (solid vs dashed), and    │ logical_erd.json, physical_erd.json         │ area colours, line styles, and v0.2.3 on
+      │         │              │ conceptual_erd.json Legend note still says v0.2.2                      │                                             │ Conceptual
+   11 │ S5-6.4  │ PARTIAL      │ All 3 DrawDB JSONs use DrawDB areas (#175e7a, #2f7d4f, #7a5a17,        │ design/db/conventions.md §6,                │ Write the 4-area hex colour map once in
+      │         │              │ #5b5b7a) with matching table header colours, but conventions.md §6     │ design/db/erd/physical_erd.json             │ design/db/conventions.md §6
+      │         │              │ says "Table colour by area" without writing the hex colour map once    │                                             │
+   12 │ S5-6.3  │ PARTIAL      │ DrawDB JSONs store many_to_one/one_to_one and conceptual_design.md §4  │ design/db/conventions.md §6,                │ Document crow's-foot notation in
+      │         │              │ / standards_register.md document crow's-foot cardinality/optionality,  │ design/db/tools/gen_docs.py,                │ design/db/conventions.md §6 and render
+      │         │              │ but conventions.md §6 omits the crow's-foot rule and *_erd.svg renders │ design/db/erd/*.svg                         │ cardinality/optionality markers in
+      │         │              │ plain lines without crow's-foot/optionality markers at both ends       │                                             │ design/db/tools/gen_docs.py
+   13 │ S5-6.6  │ PARTIAL      │ gen_docs.py light #ffffff SVG palette achieves >= 4.5:1 text/line      │ design/db/conventions.md §6,                │ Record contrast and non-colour-cue rules
+      │         │              │ contrast and labels areas by name, but conventions.md §6 lacks         │ design/db/tools/gen_docs.py                 │ (plus DrawDB light/dark check) in
+      │         │              │ contrast (3:1/4.5:1), dark-theme, and non-colour-cue rules, and dark   │                                             │ design/db/conventions.md §6
+      │         │              │ theme is unverified                                                    │                                             │
+   14 │ S5-6.12 │ PARTIAL      │ build_changelog.py / gen_ddl.py generate DDL from physical_erd.json    │ design/db/conventions.md §6,                │ Add the DrawDB SQL round-trip hand-check
+      │         │              │ directly (bypassing DrawDB SQL export) and check_levels.py validates   │ design/db/physical/tools/gen_ddl.py         │ rule (enums, instants, precision/scale) to
+      │         │              │ domains/checks, but conventions.md §6 does not document the DrawDB SQL │                                             │ design/db/conventions.md §6
+      │         │              │ import/export hand-check rule                                          │                                             │
+   15 │ S5-4.5  │ PARTIAL      │ L4_integrity_rules.md §1 documents nullable rules for late-arriving    │ design/db/dictionary.md,                    │ Lock NOT NULL by default in
+      │         │              │ fields and bond_instrument.is_secured documents empty = unknown, but   │ design/db/conventions.md,                   │ design/db/conventions.md §3 and document the
+      │         │              │ conventions.md does not lock "NOT NULL by default; booleans NOT NULL   │ design/db/logical/L4_integrity_rules.md §1  │ "unknown before first check" reason for
+      │         │              │ with default", and update_check.is_verified_stable is nullable with no │                                             │ update_check.is_verified_stable (or make it
+      │         │              │ default or written reason                                              │                                             │ NOT NULL default 0)
+   16 │ S5-5.6  │ PARTIAL      │ conventions.md §1 and P0_entry_gate.md §2 lock SQLite >= 3.37.0, but   │ design/db/conventions.md §1,                │ Record SQLite 3.x / Python runtime support
+      │         │              │ no engine major-version end-of-support date or pre-EOS upgrade owner   │ design/db/physical/P0_entry_gate.md §2, §8  │ window and upgrade owner in
+      │         │              │ is recorded, and P0 §8 K1 notes Android Python runtime's bundled       │ K1                                          │ design/db/conventions.md §1 (and verify K1
+      │         │              │ SQLite version is not pinned yet                                       │                                             │ on first Android build)
+   17 │ S5-3.4  │ PARTIAL      │ UTF-8 encoding and BINARY collation are written in conventions.md §4   │ design/db/schema-plan.md,                   │ Add UTF-8 encoding and BINARY collation
+      │         │              │ and inputs_baseline.md §10, but are omitted from design/db/schema-     │ design/db/migration-plan.md,                │ lines to design/db/schema-plan.md
+      │         │              │ plan.md and design/db/migration-plan.md                                │ design/db/conventions.md §4                 │
+   18 │ S5-2.8  │ PARTIAL      │ conventions.md §3 and P0_entry_gate.md §3 lock millisecond precision   │ design/db/conventions.md §3,                │ Document exact round-trip precision rule
+      │         │              │ (epoch ms, UTC) in SQLite, while contracts/shared-conventions.json     │ design/db/physical/P0_entry_gate.md §3,     │ (epoch ms ↔ RFC 3339) in
+      │         │              │ DateTimeUtc uses RFC 3339 strings without locking matching millisecond │ contracts/shared-conventions.json           │ design/db/conventions.md §4
+      │         │              │ precision at the API boundary                                          │                                             │
+   19 │ S5-1.18 │ PARTIAL      │ conventions.md §2 locks stable non-display contract enum codes (DBC-   │ design/db/conventions.md §2,                │ Clarify in design/db/conventions.md §2 that
+      │         │              │ 20) rather than lowercase snake_case, and states "camelCase" without   │ design/db/dictionary.md, contracts/shared-  │ code values follow signed contract v0.2.9
+      │         │              │ noting PascalCase AlertSeverity (Danger, Mismatch, Reminder) and       │ conventions.json                            │ enums verbatim (DBC-20, including
+      │         │              │ snake_case issuer_type (corporate_bond)                                │                                             │ AlertSeverity PascalCase and corporate_bond)
+   20 │ S5-1.16 │ PARTIAL      │ conceptual/glossary.json lists 2 abbreviations (ISIN, TDS) and         │ design/db/conventions.md §2,                │ Add an explicit approved abbreviations list
+      │         │              │ conventions.md §2 defines constraint prefixes, but there is no         │ design/db/conceptual/glossary.json,         │ to design/db/conventions.md §2
+      │         │              │ approved abbreviations list covering short forms used in names (app in │ design/db/dictionary.md                     │
+      │         │              │ app_settings, ref in broker_ref, ok in sources_ok, id, url)            │                                             │
+   21 │ S5-1.2  │ PARTIAL      │ Identifiers mostly use full words, but conventions.md §2 does not lock │ design/db/conventions.md §2,                │ Lock the full-words-only rule (with explicit
+      │         │              │ a "full words only" rule, and short forms app_settings (app) and       │ design/db/dictionary.md                     │ approved abbreviations) in
+      │         │              │ broker_ref (ref) are used without an approved abbreviations list       │                                             │ design/db/conventions.md §2
+   22 │ S5-1.4  │ PARTIAL      │ conventions.md §2 locks id as the primary key name (used on 14/17      │ design/db/conventions.md §2,                │ Document the subtype shared-PK and junction
+      │         │              │ tables), while subtypes watchlist_entry/holding (bond_position_id) and │ design/db/logical/L4_integrity_rules.md §3, │ composite-PK exceptions in
+      │         │              │ junction source_snapshot (3-column composite PK) follow L4 §3 / P1 §2  │ design/db/physical/P1_base_tables.md §2     │ design/db/conventions.md §2
+      │         │              │ without being listed as explicit exceptions in conventions.md §2       │                                             │
+   23 │ S5-1.6  │ PARTIAL      │ No current table has two FKs to the same parent table, but             │ design/db/conventions.md §2                 │ Add the role-prefixed FK naming rule to
+      │         │              │ conventions.md §2 does not lock a role-prefix rule (<role>_<table>_id) │                                             │ design/db/conventions.md §2
+      │         │              │ for future multi-FK tables                                             │                                             │
+   24 │ S5-1.11 │ PARTIAL      │ None of the 205 columns in physical_erd.json encode SQL type names     │ design/db/conventions.md §2,                │ Add the explicit "no SQL type encoding in
+      │         │              │ (_int, _text), but conventions.md §2 does not explicitly state the "no │ design/db/dictionary.md                     │ names" rule to design/db/conventions.md §2
+      │         │              │ type encoding in names" rule                                           │                                             │
+   25 │ S5-1.13 │ PARTIAL      │ Tables follow cross-table naming consistency (credit_day,              │ design/db/conventions.md §2,                │ Add the cross-table "same concept, same
+      │         │              │ payout_month, run_outcome, install_key) and prefix all status columns  │ design/db/dictionary.md                     │ name" rule to design/db/conventions.md §2
+      │         │              │ (goal_status, listing_status, etc.), but conventions.md §2 does not    │                                             │
+      │         │              │ state the "same concept, same name" rule                               │                                             │
+   26 │ S5-1.14 │ PARTIAL      │ Longest identifier in schema.sql is 47 chars                           │ design/db/conventions.md §2,                │ Document the identifier length limit /
+      │         │              │ (ck_bond_position_limit_override_acknowledged_at, table/col max 30     │ design/db/schema.sql                        │ convention (e.g. <= 60 chars, SQLite has no
+      │         │              │ chars) and SQLite has no 63-byte truncation limit, but conventions.md  │                                             │ 63-byte cutoff) in design/db/conventions.md
+      │         │              │ §2 does not document an identifier length rule                         │                                             │ §2
+   27 │ S5-1.15 │ PARTIAL      │ conventions.md §2 and DESIGN_JOURNEY.md cite ISO/IEC 11179-5, but do   │ design/db/conventions.md §2,                │ Cite sqlstyle.guide alongside ISO/IEC 11179-
+      │         │              │ not cite a named SQL style guide (e.g. sqlstyle.guide)                 │ design/db/standards_register.md D5          │ 5 in design/db/conventions.md §2
+  4. Counts:
+  • PASS: 40
+  • PARTIAL: 25
+  • FAIL: 2
+  • N/A: 4
+  • Total: 71
+  TAG: DB-CHECKLIST-B3 FAIL
