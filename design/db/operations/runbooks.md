@@ -10,3 +10,5 @@
 | Remove | one transaction + WAL checkpoint | entry gone, no trace |
 | Restore | see `backup-and-restore.md` | success, or a clear failure with the data untouched |
 | Security defect found by the developer (possible data exposure) | the Developer decides within 72 hours: fix release + in-app notice explaining what to do (e.g. rotate the backup password, delete an old backup); no authority notice — personal use (`governance/retention-and-erasure.md`, breach response) | an in-app notice with the action to take |
+| Disk full (`SQLITE_FULL`) | the transaction rolls back whole (nothing half-written); the engine returns an error; a backup snapshot that fails for space leaves the old backup untouched | "phone storage is full — free some space and try again" |
+| Database busy (`SQLITE_BUSY` after `busy_timeout` 5000 ms) | the unit of work fails cleanly before any change (`BEGIN IMMEDIATE`); the engine retries once, then returns a retryable error | "try again" (rare: one writer process) |
