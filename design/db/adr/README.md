@@ -1,0 +1,12 @@
+# Database decision records (ADR)
+
+Format: context → options → decision → consequences. Numbered `NNNN-topic.md`; never rewritten. A change gets a new ADR that supersedes the old one.
+
+- [ADR-0001](0001-engine-sqlite.md) — Engine: SQLite (STRICT) on the device
+- [ADR-0002](0002-ulid-keys.md) — Keys: ULID surrogate keys + business keys
+- [ADR-0003](0003-delete-policy.md) — Delete policy: hard delete through guarded flows; permanent tables
+- [ADR-0004](0004-no-tenancy.md) — Tenancy: none (single user)
+- [ADR-0005](0005-changelog-naming-on-device.md) — Change-file naming for the on-device store
+- [ADR-0006](0006-erd-svg-generated.md) — ERD pictures: SVG generated from the DrawDB snapshots
+
+Other decisions are recorded with date and decider in the stage records (L0 D1–D5, C1–C7; P0–P7).

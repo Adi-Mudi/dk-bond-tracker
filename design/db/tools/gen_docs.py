@@ -1,0 +1,260 @@
+"""Generate the database reference documents from the DrawDB diagrams and the contract (standard library only).
+
+    python3 -B design/db/tools/gen_docs.py            (from the worktree root; rewrites the outputs)
+    python3 -B design/db/tools/gen_docs.py --check    (exit 1 if any output is out of date)
+
+Outputs (never hand-edit; change the source, then rerun):
+  design/db/erd/{conceptual,logical,physical}_erd.svg   one picture per level, drawn from the DrawDB JSON (positions,
+                                                         tables, links, subject areas). DrawDB MCP has no SVG export.
+  design/db/dictionary.md                               every table and column of the physical ERD (205 columns)
+  design/db/coverage/field_register.csv                 every contract field → column / derived / constant (S3-11.14/15)
+  design/db/coverage/coverage_tracker.csv               every input → tables → C/L/P status (S3-11.10)
+  design/db/coverage/README.md                          coverage % (S3-11.13)
+"""
+import csv, glob, html, io, json, os, re, sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+P = lambda *a: os.path.join(ROOT, *a)
+DATE = "2026-12-10"
+OWNER = "Developer (data owner)"
+
+def load(p):
+    with open(P(p), encoding="utf-8") as f:
+        return json.load(f)
+
+# ---------------------------------------------------------------- SVG
+W, HEAD, ROW = 250, 40, 24
+
+def svg(level):
+    d = load(f"design/db/erd/{level}_erd.json")
+    tables = {t["id"]: t for t in d["tables"]}
+    def box(t):
+        return t["x"], t["y"], W, HEAD + ROW * max(1, len(t["fields"]))
+    xs = [a["x"] + a["width"] for a in d.get("areas", [])] + [t["x"] + W for t in d["tables"]]
+    ys = [a["y"] + a["height"] for a in d.get("areas", [])] + [box(t)[1] + box(t)[3] for t in d["tables"]]
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{max(xs) + 40}" height="{max(ys) + 60}" font-family="Inter, Arial, sans-serif" font-size="12">',
+           f'<title>{html.escape(d.get("title", level))}</title>', '<rect width="100%" height="100%" fill="#ffffff"/>']
+    for a in d.get("areas", []):
+        out.append(f'<rect x="{a["x"]}" y="{a["y"]}" width="{a["width"]}" height="{a["height"]}" rx="8" fill="{a.get("color", "#eef2f6")}" fill-opacity="0.12" stroke="#94a3b8"/>'
+                   f'<text x="{a["x"] + 10}" y="{a["y"] + 18}" font-weight="600" fill="#334155">{html.escape(a["name"])}</text>')
+    for r in d["relationships"]:
+        a, b = tables[r["startTableId"]], tables[r["endTableId"]]
+        (ax, ay, aw, ah), (bx, by, bw, bh) = box(a), box(b)
+        x1, y1, x2, y2 = ax + aw / 2, ay + ah / 2, bx + bw / 2, by + bh / 2
+        dash = ' stroke-dasharray="6 4"' if r.get("deleteConstraint") == "Cascade" else ""
+        out.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="#64748b" stroke-width="1.4"{dash}>'
+                   f'<title>{html.escape(r["name"])} · {r.get("cardinality", "")} · on delete {r.get("deleteConstraint", "")}</title></line>')
+    for t in d["tables"]:
+        x, y, w, h = box(t)
+        out.append(f'<g><title>{html.escape(t.get("comment") or t["name"])}</title>'
+                   f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#ffffff" stroke="{t.get("color", "#175e7a")}" stroke-width="1.5"/>'
+                   f'<rect x="{x}" y="{y}" width="{w}" height="{HEAD - 8}" rx="6" fill="{t.get("color", "#175e7a")}"/>'
+                   f'<text x="{x + 10}" y="{y + 21}" fill="#ffffff" font-weight="700">{html.escape(t["name"])}</text>')
+        for i, f in enumerate(t["fields"]):
+            fy = y + HEAD + ROW * i + 4
+            key = "PK " if f.get("primary") else ("UQ " if f.get("unique") else "")
+            null = "" if f.get("notNull") or f.get("primary") else "?"
+            out.append(f'<text x="{x + 10}" y="{fy}" fill="#0f172a"><tspan font-weight="{700 if key else 400}">{key}{html.escape(f["name"])}{null}</tspan>'
+                       f'<tspan x="{x + w - 10}" text-anchor="end" fill="#64748b">{html.escape(str(f.get("type", "")))}</tspan></text>')
+        out.append("</g>")
+    out.append(f'<text x="20" y="{max(ys) + 40}" fill="#64748b">{html.escape(d.get("title", level))} · generated from {level}_erd.json by design/db/tools/gen_docs.py · '
+               'PK primary key · UQ unique · ? optional · dashed line = cascade delete</text></svg>')
+    return "\n".join(out) + "\n"
+
+# ---------------------------------------------------------------- dictionary
+def dictionary():
+    d = load("design/db/erd/physical_erd.json")
+    rels = {}
+    for r in d["relationships"]:
+        rels.setdefault(r["startTableId"], []).append(r)
+    names = {t["id"]: t["name"] for t in d["tables"]}
+    fid = {f["id"]: f["name"] for t in d["tables"] for f in t["fields"]}
+    out = [f"# Data dictionary — DK Bond Tracker (SQLite), {d['title']}",
+           "", "GENERATED by `design/db/tools/gen_docs.py` from `design/db/erd/physical_erd.json`. Do not hand-edit: change the diagram in DrawDB MCP, export, rerun.",
+           f"Owner of every element: {OWNER}. Modeller: db-claude lane. Conventions: `design/db/conventions.md`. Business terms: `design/db/conceptual/glossary.json`.",
+           f"", f"{len(d['tables'])} tables · {sum(len(t['fields']) for t in d['tables'])} columns · every column below has a description (domain first).", ""]
+    for t in sorted(d["tables"], key=lambda t: t["name"]):
+        out += [f"## {t['name']}", "", t.get("comment") or "", ""]
+        out += ["| Column | Type | Null | Key | Default | Description | Rule (CHECK) |", "|---|---|---|---|---|---|---|"]
+        for f in t["fields"]:
+            key = "PK" if f.get("primary") else ("UQ" if f.get("unique") else "")
+            for r in rels.get(t["id"], []):
+                if r["startFieldId"] == f["id"]:
+                    key = (key + " " if key else "") + f"FK → {names[r['endTableId']]}.{fid[r['endFieldId']]} ({r['deleteConstraint']})"
+            cell = lambda s: str(s or "").replace("|", "\\|").replace("\n", " ")
+            out.append(f"| `{f['name']}` | {f.get('type')} | {'no' if f.get('notNull') or f.get('primary') else 'yes'} | {cell(key)} | {cell(f.get('default'))} | {cell(f.get('comment'))} | {cell(f.get('check'))} |")
+        out.append("")
+    return "\n".join(out)
+
+# ---------------------------------------------------------------- field register
+BI, POS, HOLD, PAY, ST, UC, AL, CO = "bond_instrument", "bond_position", "holding", "monthly_payment", "app_settings", "update_check", "alert", "issuer_company"
+# value: (status, home, note)  status ∈ stored | derived | constant | not-stored
+FIELDS = {
+ "about": {"version": ("constant", "app build", "app version string, not data"), "tagline": ("constant", "app text", ""),
+   "verifiedStable": ("stored", f"{UC}.is_verified_stable", ""), "updateAvailable": ("derived", f"engine: {UC}.latest_version > app version", "DBC-31"),
+   "checkStatus": ("stored", f"{UC}.check_status", ""), "lastCheckedAt": ("stored", f"{UC}.last_checked_at", ""), "latestVersion": ("stored", f"{UC}.latest_version", ""),
+   "releaseNotesLabel": ("stored", f"{UC}.release_notes_label", ""), "releaseNotesUrl": ("stored", f"{UC}.release_notes_url", ""), "releaseNotesBody": ("stored", f"{UC}.release_notes_body", ""),
+   "sourceUrl": ("constant", "app text", "AB-P2"), "feedbackDeskSla": ("constant", "app text", "AB-P2"), "license": ("constant", "app text", ""),
+   "updateDismissed": ("stored", f"{UC}.is_update_dismissed", ""), "remindTomorrowAt": ("stored", f"{UC}.remind_after_at", ""),
+   "storageInformation": ("derived", "engine: file size + PRAGMA user_version", "P5/P6"), "downloadUrl": ("stored", f"{UC}.download_url", "")},
+ "alert": {"id": ("stored", f"{AL}.id", ""), "createdAt": ("stored", f"{AL}.raised_at", ""), "severity": ("stored", f"{AL}.severity", "DBC-30"), "title": ("stored", f"{AL}.title", ""),
+   "body": ("stored", f"{AL}.body", ""), "message": ("stored", f"{AL}.message", ""), "bondId": ("derived", f"{AL}.holding_id or the position of {AL}.bond_instrument_id", "AL-D3"),
+   "action": ("derived", f"engine: from {AL}.alert_type / severity", "AL-L5"), "read": ("stored", f"{AL}.is_read", ""), "direction": ("stored", f"{AL}.direction", "")},
+ "bond-master": {"isin": ("stored", f"{BI}.isin", ""), "company": ("stored", f"{CO}.company_name", ""), "couponPercent": ("stored", f"{BI}.coupon_percent", "DBC-18"),
+   "payoutCycle": ("stored", f"{BI}.payout_cycle", ""), "faceValue": ("stored", f"{BI}.face_value_minor", ""), "rating": ("stored", f"{BI}.credit_rating", ""),
+   "ratingAgency": ("stored", f"{BI}.rating_agency", ""), "issuerType": ("stored", f"{BI}.issuer_type", ""), "secured": ("stored", f"{BI}.is_secured", ""),
+   "listingStatus": ("stored", f"{BI}.listing_status", ""), "maturityDate": ("stored", f"{BI}.maturity_on", ""), "source": ("stored", f"{BI}.field_sources", "winning data_source per field (BR11)"),
+   "fetchedAt": ("stored", f"{BI}.last_fetched_at", "")},
+ "bond": {"id": ("stored", f"{POS}.id", ""), "isin": ("stored", f"{BI}.isin", ""), "series": ("stored", f"{BI}.series", ""), "exchange": ("stored", f"{BI}.exchange", ""),
+   "payoutBlock": ("derived", f"engine: next/missed/last payout from {PAY}", "DBC-31"), "company": ("stored", f"{CO}.company_name", ""), "name": ("stored", f"{BI}.bond_name", ""),
+   "amount": ("stored", f"{HOLD}.invested_minor (holding) / {POS}.planned_amount_minor (watching)", "DBC-35; empty target → 0 (L6 flag)"),
+   "watchState": ("derived", "v_bond_position.watch_state", "P4"), "status": ("derived", "engine: holding status at read time", "DBC-29"),
+   "creditDay": ("derived", f"{HOLD}.credit_day else {BI}.credit_day else day of {BI}.maturity_on", "DBC-34; L6 flag"), "listingStatus": ("stored", f"{BI}.listing_status", ""),
+   "createdAt": ("stored", f"{POS}.saved_at", ""), "startDate": ("stored", f"{BI}.start_on", ""), "endDate": ("stored", f"{BI}.maturity_on", "end = maturity"),
+   "tenureMonths": ("derived", f"engine: {BI}.start_on..maturity_on", "DBC-31"), "maturity": ("derived", f"engine: face value × quantity at maturity", "DBC-31"),
+   "maturityDate": ("stored", f"{BI}.maturity_on", ""), "faceValue": ("stored", f"{BI}.face_value_minor", ""), "rating": ("stored", f"{BI}.credit_rating", ""),
+   "agency": ("stored", f"{BI}.rating_agency", ""), "couponPercent": ("stored", f"{BI}.coupon_percent", ""), "expectedYieldPercent": ("stored", f"{POS}.offered_yield_percent", ""),
+   "payoutCycle": ("stored", f"{BI}.payout_cycle", ""), "issuerType": ("stored", f"{BI}.issuer_type", ""), "secured": ("stored", f"{BI}.is_secured", ""),
+   "broker": ("stored", f"{POS}.broker_name", ""), "purchaseDate": ("stored", f"{HOLD}.purchase_on", ""), "goalId": ("stored", f"{POS}.goal_id", ""),
+   "sourceNote": ("stored", f"{POS}.source_note", ""), "qty": ("stored", f"{HOLD}.quantity / {POS}.planned_quantity", "DBC-33/35"), "brokerRef": ("stored", f"{HOLD}.broker_ref", ""),
+   "interestPayout": ("derived", "engine: official facts × quantity", "DBC-27"), "updatedAt": ("stored", f"{POS}.updated_at (latest of position, holding)", ""),
+   "fieldSources": ("stored", f"{BI}.field_sources", "")},
+ "dashboard-summary": {k: ("derived", "engine: aggregates of holding, monthly_payment, bond_instrument, alert", "DBC-31; L5 getDashboard") for k in
+   ("alertsBadge", "watchCount", "holdingCount", "kpis", "statusCounts", "ongoingSummary", "holdings", "returnsLedger", "cashflow", "topHolding", "recentAlerts")},
+ "goal-detail": {"goal": ("stored", "goal.*", "same as goal schema"), "months": ("derived", "engine: goal months × linked payments", "DBC-31"),
+   "totals": ("derived", "engine", "DBC-31"), "linkedBonds": ("derived", f"{POS} where goal_id = goal.id", ""), "missedMonthsCount": ("derived", "engine", "DBC-31")},
+ "goal": {"id": ("stored", "goal.id", ""), "name": ("stored", "goal.goal_name", ""), "monthlyAmount": ("stored", "goal.monthly_amount_minor", ""), "startDate": ("stored", "goal.start_on", ""),
+   "endDate": ("stored", "goal.end_on", ""), "totalMonths": ("derived", "engine: start..end", "DBC-31"), "targetAmount": ("derived", "engine: monthly × months", "DBC-31"),
+   "savedAmount": ("derived", "engine: from linked holdings", "DBC-31"), "note": ("stored", "goal.note", "legacy field; locked form never sets it"), "status": ("stored", "goal.goal_status", ""),
+   "health": ("derived", "engine", "DBC-31"), "completedMonths": ("derived", "engine", "DBC-31"), "missedMonthsCount": ("derived", "engine", "DBC-31"),
+   "paceText": ("derived", "engine", "DBC-31"), "updatedAt": ("stored", "goal.updated_at", "")},
+ "lookup": {"isin": ("stored", f"{BI}.isin", ""), "state": ("derived", "engine: fetch state of this lookup", "WL-C3"), "company": ("stored", f"{CO}.company_name", ""),
+   "rating": ("stored", f"{BI}.credit_rating", ""), "agency": ("stored", f"{BI}.rating_agency", ""), "issuerType": ("stored", f"{BI}.issuer_type", ""), "couponPercent": ("stored", f"{BI}.coupon_percent", ""),
+   "faceValue": ("stored", f"{BI}.face_value_minor", ""), "payoutCycle": ("stored", f"{BI}.payout_cycle", ""), "secured": ("stored", f"{BI}.is_secured", ""),
+   "maturityDate": ("stored", f"{BI}.maturity_on", ""), "creditDay": ("stored", f"{BI}.credit_day", "DBC-34 official"), "listingStatus": ("stored", f"{BI}.listing_status", ""),
+   "duplicateInWatchlist": ("derived", "v_bond_position (B1 / DBC-01)", "C4: MVP blocks per company"), "existingBroker": ("stored", f"{POS}.broker_name of the active position", ""),
+   "isinLocked": ("not-stored", "UI form state", "FEAT-012"), "identitySource": ("stored", f"{BI}.field_sources", "auto vs user chips"),
+   "staleData": ("derived", "latest fetch_run.run_outcome + last_fetched_at", "")},
+ "payment": {"id": ("stored", f"{PAY}.id", ""), "bondId": ("stored", f"{PAY}.holding_id", "= bond_position.id"), "month": ("stored", f"{PAY}.payout_month", ""),
+   "amount": ("stored", f"{PAY}.received_minor", "unpaid → 0 by engine (P7 #12)"), "paid": ("derived", "v_payment.is_paid", "DBC-31"), "tdsApplied": ("derived", "v_payment.is_tds_applied", "DBC-26"),
+   "paymentType": ("stored", f"{PAY}.payment_type", ""), "cycleNumber": ("stored", f"{PAY}.cycle_number", ""), "scheduledGross": ("derived", "engine: official facts", "DBC-27"),
+   "expectedNet": ("derived", "engine: gross − 10% TDS", "DBC-27"), "interest": ("derived", "v_payment.interest_minor", "DBC-25/31"), "principal": ("stored", f"{PAY}.principal_minor", ""),
+   "tds": ("stored", f"{PAY}.tds_minor", ""), "creditDate": ("stored", f"{PAY}.credit_on", ""), "remarksChip": ("stored", f"{PAY}.remarks_chip", ""), "note": ("stored", f"{PAY}.note", ""),
+   "exitDate": ("stored", f"{PAY}.exit_on", ""), "liquidationProceeds": ("stored", f"{PAY}.liquidation_proceeds_minor", ""), "exitReasonChip": ("stored", f"{PAY}.exit_reason_chip", ""),
+   "exitRemark": ("stored", f"{PAY}.exit_remark", ""), "updatedAt": ("stored", f"{PAY}.updated_at", "")},
+ "portfolio-matrix": {k: ("derived", "engine: cashflow matrix from monthly_payment", "DBC-31; P3 Q2") for k in ("cy", "months", "rows", "totalInflow")},
+ "prefs": {"hideAmounts": ("stored", f"{ST}.is_amounts_hidden", ""), "startupHideAmounts": ("stored", f"{ST}.is_startup_amounts_hidden", ""), "emailAddress": ("stored", f"{ST}.email_address", ""),
+   "autoFetchLastSyncedAt": ("derived", "latest successful fetch_run.finished_at", "L6"), "lastBackupAt": ("stored", f"{ST}.last_backup_at", ""), "snapshotStatus": ("stored", f"{ST}.snapshot_status", ""),
+   "notificationRetentionDays": ("stored", f"{ST}.notification_retention_days", ""), "systemInformation": ("derived", "engine: app version, platform, schema version (PRAGMA user_version)", "P5 flag"),
+   "biometricLock": ("stored", f"{ST}.is_biometric_lock_on", ""), "lockTimeout": ("stored", f"{ST}.lock_timeout", ""), "alertPayout": ("stored", f"{ST}.is_payout_alert_on", ""),
+   "alertRating": ("stored", f"{ST}.is_rating_alert_on", ""), "alertSync": ("stored", f"{ST}.is_sync_alert_on", ""), "emailAlert": ("stored", f"{ST}.is_email_alert_on", ""),
+   "autoFetch": ("stored", f"{ST}.is_auto_fetch_on", "coming soon (DBC-H3)"), "autoFetchComingSoon": ("constant", "feature flag in the app", "ST-D2"),
+   "driveConnected": ("stored", f"{ST}.is_drive_connected", "tokens in Android Keystore, never in the DB"), "watchlistAutoDeleteDays": ("stored", f"{ST}.watchlist_auto_delete_days", "unused in MVP (DBC-11, contract flag)")},
+ "search-result": {k: ("derived", "engine: search over bond_position, bond_instrument, goal", "L5 searchEntities") for k in
+   ("entityType", "id", "title", "subtitle", "isin", "ratingChip", "status", "watchState", "yieldPercent", "broker", "amount", "payoutDate", "endDate", "linkedBondCount", "progressPercent", "mappedYield")},
+ "sync-result": {"state": ("derived", "latest fetch_run.run_outcome", ""), "success": ("derived", "fetch_run.run_outcome", ""), "lastFetched": ("derived", "latest successful fetch_run.finished_at", "DBC-14 keeps fetch_run"),
+   "stale": ("derived", "failed latest fetch_run + earlier success", ""), "error": ("derived", "source_snapshot.error_message of the failed run (same day) / engine problem", "")},
+}
+
+def field_register():
+    rows = []
+    for p in sorted(glob.glob(P("contracts", "schemas", "*.json"))):
+        name = os.path.basename(p)[:-5]
+        props = list(json.load(open(p, encoding="utf-8")).get("properties", {}))
+        for i, f in enumerate(props, 1):
+            status, home, note = FIELDS.get(name, {}).get(f, ("pending", "", "NOT MAPPED"))
+            rows.append({"field_id": f"FR-{name}-{i:02d}", "parent_input_id": f"IN-CON-{name}", "contract_field": f"{name}.{f}",
+                         "status": status, "home": home, "note": note, "tracker_status": "done" if status != "pending" else "pending",
+                         "owner": OWNER, "date": DATE})
+    return rows
+
+# ---------------------------------------------------------------- coverage tracker
+DBC_TABLES = {
+ 1: "issuer_company, bond_position, watchlist_entry, holding, v_bond_position", 2: "bond_position, monthly_payment, v_bond_position", 3: "issuer_company (issuer_code, normalised_name)",
+ 4: "app_settings.company_limit_minor", 5: "app_settings.company_limit_buffer_minor", 6: "holding (B2 trigger), app_settings", 7: "bond_position.limit_override_*",
+ 8: "bond_position", 9: "— (nothing stored by design)", 10: "holding (PK = bond_position_id)", 11: "watchlist_entry", 12: "fetch_run.trigger_code", 13: "source_snapshot",
+ 14: "source_snapshot, fetch_run, job_run", 15: "bond_instrument, issuer_company, data_source", 16: "monthly_payment", 17: "all *_minor columns", 18: "all *_percent columns",
+ 19: "all *_on / *_at columns", 20: "all code columns (CHECK IN)", 21: "all tables (naming)", 22: "bond_position, watchlist_entry, change_log", 23: "holding",
+ 24: "bond_position, holding, change_log", 25: "monthly_payment", 26: "monthly_payment / v_payment", 27: "bond_instrument (engine calc)", 28: "bond_instrument",
+ 29: "holding, monthly_payment (engine calc)", 30: "alert.severity", 31: "v_payment, v_bond_position (nothing stored)", 32: "bond_instrument", 33: "holding.quantity, bond_position.planned_quantity",
+ 34: "bond_instrument.credit_day, holding.credit_day", 35: "bond_position.planned_amount_minor, planned_quantity", 36: "app_settings.alerts_cleared_at, alert",
+ 37: "monthly_payment, v_bond_position", 38: "monthly_payment (B16)", 39: "issuer_company, bond_instrument", 40: "monthly_payment (B8)",
+ 41: "bond_instrument.dissenting_rating, alert UNIQUE", 42: "file bonds.db (P5)", 43: "PRAGMA secure_delete / WAL checkpoint (P5)", 44: "backup / restore (P5 §6)"}
+CONVENTION = {17, 18, 19, 20, 21, 42, 43, 44}
+OTHER_INPUTS = [  # (id, title, tables, C, L, P)
+ ("IN-NFR-CAP-001", "volume bounds 500 bonds / 10k ledger / 1k alerts / 5k cache", "all (P3 measured at 30k payments)", "n/a", "done", "done"),
+ ("IN-NFR-CAP-002", "single writer + WAL", "PRAGMA journal_mode (P5)", "n/a", "n/a", "done"),
+ ("IN-NFR-REL-001", "no loss on kill mid-write", "transactions (L4) + WAL (P5)", "n/a", "done", "done"),
+ ("IN-NFR-REL-002", "restore all-or-nothing", "backup / restore (P5 §6, DBC-44)", "n/a", "n/a", "done"),
+ ("IN-NFR-REL-004", "RPO = last Drive backup, age shown", "app_settings.last_backup_at", "n/a", "done", "done"),
+ ("IN-NFR-REL-006", "clean start after kill", "WAL + quick_check (P5, migrate.py)", "n/a", "n/a", "done"),
+ ("IN-NFR-PERF-002", "offline use after first load", "all data local (DBC-42)", "done", "done", "done"),
+ ("IN-SEC-classification", "classification per table", "governance/classification.csv", "n/a", "done", "done"),
+ ("IN-SEC-erasure_map", "erasure per store", "governance/retention-and-erasure.md", "n/a", "n/a", "done"),
+]
+
+def coverage_tracker(field_rows):
+    rows = []
+    req = load("docs/requirements/db_claude_core_rules_psrs_20261209.json")["requirements"]
+    for r in req:
+        n = r["id"].split("-")[1]
+        if n.startswith("H"):
+            rows.append([r["id"], r["text"][:90], "— (coming soon / v1.1)", "pending", "pending", "pending", "pending",
+                         f"{OWNER}; arrives with its release (phase {r['phase']})", DATE])
+            continue
+        n = int(n)
+        c = "n/a" if n in CONVENTION else "done"
+        rows.append([r["id"], r["text"][:90], DBC_TABLES[n], c, "done", "done", "done", OWNER, DATE])
+    for i, t, tab, c, l, p in OTHER_INPUTS:
+        rows.append([i, t, tab, c, l, p, "done", OWNER, DATE])
+    schemas = sorted({r["parent_input_id"] for r in field_rows})
+    for s in schemas:
+        fr = [r for r in field_rows if r["parent_input_id"] == s]
+        done = all(r["tracker_status"] == "done" for r in fr)
+        rows.append([s, f"contract schema {s[7:]}.json ({len(fr)} fields, see field_register.csv)", "see field_register.csv", "n/a", "done", "done",
+                     "done" if done else "pending", OWNER, DATE])
+    return rows
+
+def csv_text(header, rows):
+    buf = io.StringIO(); w = csv.writer(buf, lineterminator="\n"); w.writerow(header)
+    for r in rows: w.writerow([r[h] for h in header] if isinstance(r, dict) else r)
+    return buf.getvalue()
+
+def coverage_readme(tracker, fields):
+    st = [r[6] for r in tracker]; done = st.count("done"); pend = st.count("pending")
+    fs = [r["tracker_status"] for r in fields]
+    kinds = {k: sum(1 for r in fields if r["status"] == k) for k in ("stored", "derived", "constant", "not-stored", "pending")}
+    return f"""# Coverage — DK Bond Tracker database (GENERATED by design/db/tools/gen_docs.py)
+
+| Register | Rows | Done | Pending | N/A | Coverage (done ÷ (total − N/A)) |
+|---|---|---|---|---|---|
+| `coverage_tracker.csv` (inputs → tables → C/L/P) | {len(tracker)} | {done} | {pend} | 0 | **{100 * done / len(tracker):.1f} %** |
+| `field_register.csv` (contract fields → home) | {len(fields)} | {fs.count('done')} | {fs.count('pending')} | 0 | **{100 * fs.count('done') / len(fields):.1f} %** |
+
+- Pending tracker rows are the four on-hold requirements DBC-H1..H4. Each arrives with its own release, and the owner is the developer. They are not part of MVP.
+- Field homes: {kinds['stored']} stored in a column · {kinds['derived']} derived (view or engine, DBC-31) · {kinds['constant']} constant app text · {kinds['not-stored']} UI state only · {kinds['pending']} unmapped.
+- Columns of `coverage_tracker.csv`: input_id · input · tables / columns · conceptual · logical · physical · status · owner · date.
+- This coverage % is reported at every stage gate from now on (S3-11.13); the gate records cite this file.
+"""
+
+# ---------------------------------------------------------------- main
+def outputs():
+    fields = field_register()
+    tracker = coverage_tracker(fields)
+    out = {f"design/db/erd/{lv}_erd.svg": svg(lv) for lv in ("conceptual", "logical", "physical")}
+    out["design/db/dictionary.md"] = dictionary()
+    out["design/db/coverage/field_register.csv"] = csv_text(["field_id", "parent_input_id", "contract_field", "status", "home", "note", "tracker_status", "owner", "date"], fields)
+    out["design/db/coverage/coverage_tracker.csv"] = csv_text(["input_id", "input", "tables", "conceptual", "logical", "physical", "status", "owner", "date"], tracker)
+    out["design/db/coverage/README.md"] = coverage_readme(tracker, fields)
+    return out
+
+if __name__ == "__main__":
+    out = outputs()
+    if "--check" in sys.argv:
+        stale = [p for p, body in out.items() if not os.path.exists(P(p)) or open(P(p), encoding="utf-8").read() != body]
+        print("stale:", stale or "none"); sys.exit(1 if stale else 0)
+    for p, body in out.items():
+        os.makedirs(os.path.dirname(P(p)), exist_ok=True)
+        with open(P(p), "w", encoding="utf-8") as f:
+            f.write(body)
+    print({p: len(b) for p, b in out.items()})

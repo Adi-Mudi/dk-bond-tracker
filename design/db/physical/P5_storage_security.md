@@ -87,6 +87,15 @@ Tests prove the snapshot, the hash check (a damaged byte is caught), and the ref
 
 - **Android Auto Backup must exclude `bonds.db`.** Otherwise Android could silently restore an old, unencrypted copy over a newer database. This is flagged for the Android build (manifest rules).
 
+**Recovery targets** (signed NFR pack NFR-P4, 2026-12-05):
+
+| Target | Value |
+|---|---|
+| RPO | zero loss of committed local writes (NFR-REL-001); off-device = the last successful Drive backup, its age shown (NFR-REL-004) |
+| RTO restart | ≤ 10 s (NFR-REL-005) |
+| RTO restore | ≤ 5 min for ≤ 10k ledger rows (NFR-REL-007) |
+| Availability | 100 % clean start after abnormal exit (NFR-REL-006) |
+
 ## 7. Recorded for the backup feature (not a schema item)
 **Recovering a backup on a NEW phone.** The requirements are silent on this. A key that lives only in this phone's secure hardware would make the backup **unrestorable on a new phone**. Industry practice, which WhatsApp's end-to-end encrypted backups also follow: the user sets a **backup password**, the encryption key is derived from it (e.g. scrypt), and this phone may keep a copy of the key in the Keystore for convenience. This needs a developer decision and a front-end screen when the backup feature is built. **It does not change the database design.**
 

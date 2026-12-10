@@ -208,3 +208,16 @@ Result: v0.4.0, **175 columns**. Requirements v1.3 (DBC-34..38) plus 4 contract 
 | P7 Review & audit | dual audit (both FAIL, no blocker); all real findings fixed; physical ERD v0.5.1; 58 triggers; **73 tests pass** | `b6c45dd5`, `6a0cbc20` + fix commit · `P7_review_freeze.md` |
 
 Next: the developer approves the freeze (tag `v0.5.1-db-claude-physical`). Then the whole database design is complete, and the merge into the global PRD and the main line follows, with developer approval.
+
+# PART 4 — Stage reviews and the checklist audit
+
+| Stage exit | Review | Reviewers | When |
+|---|---|---|---|
+| Inputs (L0 gate) | walkthrough of every input with the owner; D1–D5, C1–C7 closed | Developer + db-claude | 2026-12-09 |
+| Inputs baseline v1.0 | checklist batch 1 dual audit → fixes → re-audit | AGY + OpenCode | 2026-12-10 |
+| Conceptual | L6 dual audit (conceptual in scope) | AGY + OpenCode | 2026-12-10 |
+| Logical | L6 dual audit | AGY + OpenCode | 2026-12-10 |
+| Physical + Migrations | P7 dual audit (`db/` in scope) | AGY + OpenCode | 2026-12-10 |
+| Full checklist (`design/05_database.json`) | 11 batches; each is audit → fix → re-audit → next | AGY + OpenCode | from 2026-12-10 |
+
+Data roles, the inputs baseline and the sign-off are in `design/db/inputs/inputs_baseline.md`. The coverage % is in `design/db/coverage/README.md`.
