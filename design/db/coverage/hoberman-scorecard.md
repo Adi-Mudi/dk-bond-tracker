@@ -16,7 +16,7 @@ Model: physical v0.5.1 · scored 2026-12-10 by the db-claude modeller · confirm
 | Requirements fit | 10 | every DBC requirement and contract entity traced (`conceptual_design.md` §10, §12.2; coverage run 1) | — |
 | Completeness | 9 | 11 entities + 12 relationships; the system entities are deliberately added at Logical (§12.11) | none: recorded choice |
 | Structure | 10 | no fan or chasm trap (§12.4); M:N kept as a note and resolved at Logical; EER total and overlapping-in-sequence (§12.5) | — |
-| Readability | 9 | 3 named, colour-keyed areas; verbs both ways; legend; crow's-foot SVG | conceptual layout: lines cross 2 boxes in the generated SVG (drawn beneath the boxes) |
+| Readability | 9 | 3 named, colour-keyed areas; verbs both ways; legend; crow's-foot SVG | none: lines are routed around every table (0 crossings, `test_p9_layout.py`) |
 | Definitions | 10 | "This stores …" definition, owner, identity, states and sources per entity (§12.2); glossary v0.2.6 | — |
 | Enterprise consistency | 9 | entity terms added to the project glossary `docs/planning/glossary.csv` (draft, Requirements owns approval) | the Requirements owner approves the glossary rows |
 
