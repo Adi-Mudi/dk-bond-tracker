@@ -2,7 +2,7 @@
   "id": "db_claude_core_rules_psrs_20261209",
   "kind": "srs_rtm",
   "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
-  "version": "1.4",
+  "version": "1.5",
   "status": "draft",
   "project": "dk-bond-tracker",
   "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -45,7 +45,10 @@
   "front_end_design_needed": [
     "DBC-04 Settings field: company limit",
     "DBC-06/07 Move form: limit error + per-company override dialog",
-    "DBC-H2 expiry pop-up (coming soon)"
+    "DBC-H2 expiry pop-up (coming soon)",
+    "Settings › Privacy › System & Environment: 'Storage Engine IndexedDB AES-256' is factually wrong (IndexedDB is a web-browser store). Correct text: 'Storage Engine SQLite · encrypted by Android (AES-256)' (P5).",
+    "Settings › Data & Backup › Ledger Snapshot Status: 'DB Schema v2.4.1' must show the real schema version (PRAGMA user_version / Liquibase changelog version, P6) instead of a fixed number (P5).",
+    "Android build (manifest): exclude bonds.db from Android Auto Backup (dataExtractionRules / fullBackupContent), because backup is Google Drive only through the app (DBC-42)."
   ],
   "phase_legend": {
     "MVP": "ship first release",
@@ -53,8 +56,8 @@
     "v1.1": "post-MVP"
   },
   "totals": {
-    "requirements": 45,
-    "MVP": 41,
+    "requirements": 48,
+    "MVP": 44,
     "on_hold": 4,
     "proposed": 0
   },
@@ -741,6 +744,54 @@
       ]
     },
     {
+      "id": "DBC-42",
+      "text": "The database SHALL be one file, bonds.db, in the app's private internal storage (never shared storage, no storage permission). At rest it is protected by Android file-based encryption (AES-256, keys bound to the device's secure hardware). It SHALL be excluded from Android Auto Backup, because backup is Google Drive only, through the app (ST-D1).",
+      "category": "storage",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; WL-X2, PF-X2, ST-D1, ST-D3; Settings board 'master encryption keys never leave device secure hardware enclave'",
+      "acceptance_criteria": [
+        {
+          "given": "the app is installed",
+          "when": "another app or a USB file browser looks for bonds.db",
+          "then": "it is not reachable; the file exists only in the app's private storage"
+        }
+      ]
+    },
+    {
+      "id": "DBC-43",
+      "text": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHALL checkpoint the write-ahead log after a Remove and after the midnight purge, so removed data leaves no readable trace in the file.",
+      "category": "storage",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; DBC-22 (Remove leaves no trace); P5 test: without secure_delete a removed note stayed readable in the file",
+      "acceptance_criteria": [
+        {
+          "given": "a watching entry with a private source note",
+          "when": "the user Removes it",
+          "then": "the note's text no longer appears anywhere in bonds.db or its WAL file"
+        }
+      ]
+    },
+    {
+      "id": "DBC-44",
+      "text": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on the device before upload. A restore SHALL verify the hash, the app marker (application_id), the schema version (never newer than the app), integrity and links, then replace the database in one atomic step; any failure leaves the current data untouched.",
+      "category": "storage",
+      "check_method": "db_review",
+      "status": "accepted",
+      "phase": "MVP",
+      "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; ST-D1, ST-D3 ('All backups client-side encrypted', 'Hashing Engine SHA-256'), IR-04 (validate before writing, atomic)",
+      "acceptance_criteria": [
+        {
+          "given": "a backup file damaged in transit",
+          "when": "the user restores it",
+          "then": "the restore is refused ('hash mismatch') and the current data is unchanged"
+        }
+      ]
+    },
+    {
       "id": "DBC-H1",
       "text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
       "category": "coming_soon",
@@ -1165,6 +1216,30 @@
       "steps": "Given NSDL says AAA and another source says AA; when the next day the bond detail opens.",
       "expected": "the Rating Audit still shows the mismatch",
       "status": "planned"
+    },
+    {
+      "id": "TC-DBC-42",
+      "title": "The database SHALL be one file, bonds.db, in the app's private internal storage (never sha",
+      "type": "db_review",
+      "steps": "Given the app is installed; when another app or a USB file browser looks for bonds.db.",
+      "expected": "it is not reachable; the file exists only in the app's private storage",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-43",
+      "title": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHAL",
+      "type": "db_review",
+      "steps": "Given a watching entry with a private source note; when the user Removes it.",
+      "expected": "the note's text no longer appears anywhere in bonds.db or its WAL file",
+      "status": "planned"
+    },
+    {
+      "id": "TC-DBC-44",
+      "title": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256",
+      "type": "db_review",
+      "steps": "Given a backup file damaged in transit; when the user restores it.",
+      "expected": "the restore is refused ('hash mismatch') and the current data is unchanged",
+      "status": "planned"
     }
   ],
   "test_bindings": [
@@ -1392,9 +1467,28 @@
       "requirement_id": "DBC-41",
       "test_case_id": "TC-DBC-41",
       "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-42",
+      "test_case_id": "TC-DBC-42",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-43",
+      "test_case_id": "TC-DBC-43",
+      "covers": "full"
+    },
+    {
+      "requirement_id": "DBC-44",
+      "test_case_id": "TC-DBC-44",
+      "covers": "full"
     }
   ],
   "changelog": [
+    {
+      "date": "2026-12-10",
+      "note": "v1.5: physical P5 — DBC-42 private bonds.db + Android encryption + no Auto Backup; DBC-43 physical no-trace delete (secure_delete + WAL checkpoint); DBC-44 verified, encrypted Drive backup/restore; 3 front-end/Android flags (IndexedDB text, schema version label, Auto Backup exclusion)."
+    },
     {
       "date": "2026-12-10",
       "note": "merge_note updated: no merge until the whole database design (incl. physical) is complete; conceptual v0.2.3 + logical v0.5.0 frozen by tag."

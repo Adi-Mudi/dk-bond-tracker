@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · physical · v0.4.0 · 2026-12-10",
-  "version": "0.4.0",
+  "title": "DK Bond Tracker · physical · v0.5.0 · 2026-12-10",
+  "version": "0.5.0",
   "date": "2026-12-10",
   "database": "sqlite",
   "tables": [
@@ -3101,8 +3101,8 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Physical ERD v0.4.0 (P4 views, SQLite)",
-      "content": "Physical model for SQLite >= 3.37, every table STRICT (P0), built 1:1 from logical v0.5.0. Types: TEXT for ids/codes/text/dates/JSON; INTEGER for paise, percent x 10,000, counts, epoch-ms UTC instants, 0/1 booleans; REAL never. created_at / updated_at on the 14 changeable tables. P2: a CHECK on every column; table rules anchored (B8 monthly_payment.recorded_at, B13 bond_position.limit_override_acknowledged_at, B14 alert.holding_id/direction); normalised_name generated; 56 triggers in P2_triggers.sql. P3 (measured): ix_issuer_company_normalised_name, ix_monthly_payment_open (WHERE recorded_at IS NULL), ix_alert_raised_at. P4: nothing calculated is stored; views v_bond_position (watch_state, has_final_exit, is_active — also used by the B1 trigger) and v_payment (is_paid, gross, interest, is_tds_applied) in P4_views.sql; anything depending on today is calculated by the engine with the device-local date; no denormalisation. Build order: tables -> views -> triggers. Records: design/db/physical/P0..P4_*.md."
+      "title": "Legend · Physical ERD v0.5.0 (P5 storage & security, SQLite)",
+      "content": "Physical model for SQLite >= 3.37, every table STRICT (P0), built 1:1 from logical v0.5.0. Types: TEXT for ids/codes/text/dates/JSON; INTEGER for paise, percent x 10,000, counts, epoch-ms UTC instants, 0/1 booleans; REAL never. created_at / updated_at on the 14 changeable tables. P2: a CHECK on every column; table rules anchored (B8 monthly_payment.recorded_at, B13 bond_position.limit_override_acknowledged_at, B14 alert.holding_id/direction); normalised_name generated; 56 triggers in P2_triggers.sql. P3 (measured): ix_issuer_company_normalised_name, ix_monthly_payment_open (WHERE recorded_at IS NULL), ix_alert_raised_at. P4: nothing calculated is stored; views v_bond_position and v_payment in P4_views.sql; today-dependent values calculated by the engine. P5: one private file bonds.db (Android AES-256 file encryption, excluded from Auto Backup); P5_pragmas.sql: auto_vacuum INCREMENTAL + application_id 'DKBT' on create; foreign_keys ON, WAL, synchronous NORMAL, busy_timeout 5000, secure_delete ON (no-trace Remove), trusted_schema OFF on every connection; Drive backup = snapshot + SHA-256 + on-phone encryption, verified atomic restore. Build order: tables -> views -> triggers. Records: design/db/physical/P0..P5_*.md."
     },
     {
       "id": 1,
