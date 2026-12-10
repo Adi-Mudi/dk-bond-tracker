@@ -13,6 +13,7 @@ entity: Data Source
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {source_code}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {source_code} → every other column
+- **Indexes:** `pk_data_source (automatic)` (id, unique) · `uq_data_source_source_code` (source_code, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -32,6 +33,7 @@ reference: App Settings — single row per install (system)
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {install_key}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {install_key} → every other column
+- **Indexes:** `pk_app_settings (automatic)` (id, unique) · `uq_app_settings_install_key` (install_key, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -65,6 +67,7 @@ reference: Update Check — single row per install (system)
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {install_key}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {install_key} → every other column
+- **Indexes:** `pk_update_check (automatic)` (id, unique) · `uq_update_check_install_key` (install_key, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -90,6 +93,7 @@ entity: Issuer Company
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {issuer_code}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {issuer_code} → every other column; company_name → normalised_name (generated column; register D1 in L3 §8)
+- **Indexes:** `ix_issuer_company_normalised_name` (normalised_name) · `pk_issuer_company (automatic)` (id, unique) · `uq_issuer_company_issuer_code` (issuer_code, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -107,6 +111,7 @@ entity: Bond Instrument
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {isin}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {isin} → every other column
+- **Indexes:** `ix_bond_instrument_issuer_company_id` (issuer_company_id) · `pk_bond_instrument (automatic)` (id, unique) · `uq_bond_instrument_isin` (isin, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -141,6 +146,7 @@ entity: Goal
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {goal_name, start_on, end_on}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {goal_name, start_on, end_on} → every other column
+- **Indexes:** `pk_goal (automatic)` (id, unique) · `uq_goal_1` (goal_name, start_on, end_on, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -161,6 +167,7 @@ entity: Bond Position
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {bond_instrument_id, broker_name, saved_at}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {bond_instrument_id, broker_name, saved_at} → every other column
+- **Indexes:** `ix_bond_position_goal_id` (goal_id) · `pk_bond_position (automatic)` (id, unique) · `uq_bond_position_1` (bond_instrument_id, broker_name, saved_at, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -185,6 +192,7 @@ subtype: Watchlist Entry
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {bond_position_id}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {bond_position_id} → every other column
+- **Indexes:** `pk_watchlist_entry (automatic)` (bond_position_id, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -200,6 +208,7 @@ subtype: Holding
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {bond_position_id}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {bond_position_id} → every other column
+- **Indexes:** `pk_holding (automatic)` (bond_position_id, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -219,6 +228,7 @@ entity: Monthly Payment
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {holding_id, payout_month}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {holding_id, payout_month} → every other column
+- **Indexes:** `ix_monthly_payment_open` (payout_month, where recorded_at IS NULL) · `pk_monthly_payment (automatic)` (id, unique) · `uq_monthly_payment_1` (holding_id, payout_month, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -248,6 +258,7 @@ entity: Alert
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {alert_type, holding_id, payout_month}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {alert_type, holding_id, payout_month} → every other column
+- **Indexes:** `ix_alert_bond_instrument_id` (bond_instrument_id) · `ix_alert_holding_id` (holding_id) · `ix_alert_raised_at` (raised_at) · `pk_alert (automatic)` (id, unique) · `uq_alert_1` (alert_type, holding_id, payout_month, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -274,6 +285,7 @@ reference: Fetch Run — one manual fetch attempt (system)
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {started_at}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {started_at} → every other column
+- **Indexes:** `pk_fetch_run (automatic)` (id, unique) · `uq_fetch_run_started_at` (started_at, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -294,6 +306,7 @@ reference: Feedback Outbox — messages waiting to send (system)
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {idempotency_key}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {idempotency_key} → every other column
+- **Indexes:** `pk_feedback_outbox (automatic)` (id, unique) · `uq_feedback_outbox_idempotency_key` (idempotency_key, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -315,6 +328,7 @@ junction: Bond Instrument is supplied by Data Source
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {fetch_run_id, bond_instrument_id, data_source_id}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {fetch_run_id, bond_instrument_id, data_source_id} → every other column
+- **Indexes:** `ix_source_snapshot_bond_instrument_id` (bond_instrument_id) · `ix_source_snapshot_data_source_id` (data_source_id) · `pk_source_snapshot (automatic)` (fetch_run_id, bond_instrument_id, data_source_id, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -348,6 +362,7 @@ reference: Job Run — one midnight job per type per date (system)
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {job_type, run_on}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {job_type, run_on} → every other column
+- **Indexes:** `pk_job_run (automatic)` (id, unique) · `uq_job_run_1` (job_type, run_on, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -368,6 +383,7 @@ history: Change Log
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {bond_position_id, action_code, changed_field, logged_at}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {bond_position_id, action_code, changed_field, logged_at} → every other column
+- **Indexes:** `pk_change_log (automatic)` (id, unique) · `uq_change_log_1` (bond_position_id, action_code, changed_field, logged_at, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -387,6 +403,7 @@ history: Instrument Change
 - **Normal form:** BCNF + 4NF (`design/db/logical/L3_normalisation.md`).
 - **Candidate keys:** {id} · {bond_instrument_id, changed_field, changed_at}
 - **Functional dependencies** (from the keys and business rules in L3/L4; no other column determines another): {id} → every other column; {bond_instrument_id, changed_field, changed_at} → every other column
+- **Indexes:** `ix_instrument_change_data_source_id` (data_source_id) · `pk_instrument_change (automatic)` (id, unique) · `uq_instrument_change_1` (bond_instrument_id, changed_field, changed_at, unique)
 
 | Column | Meaning | Domain (logical) | Type (physical) | Required | NULL means | Key role | FK → parent (on delete / on update) | Default | Rule (CHECK) | Privacy | Normal form | Source element |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

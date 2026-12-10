@@ -44,10 +44,12 @@ Kept as **stored** on purpose, justified in L3/L6: `issuer_company.normalised_na
 
 ## 4. Views (`design/db/physical/P4_views.sql`)
 
-| View | Columns | Used by |
-|---|---|---|
-| `v_bond_position` | position id, instrument, ISIN, company, normalised name, broker, goal, saved time, **watch_state**, **has_final_exit**, **is_active** | getBonds, search, lookup duplicate check, dashboard counts, **the B1 trigger** |
-| `v_payment` | every payment column + **is_paid**, **gross_minor**, **interest_minor**, **is_tds_applied** | getPayments, payment mini-ledger, returns ledger |
+| View | Purpose | Columns | Used by | Owner |
+|---|---|---|---|---|
+| `v_bond_position` | one definition of a position's phase and "active" (B1, B15) | position id, instrument, ISIN, company, normalised name, broker, goal, saved time, **watch_state**, **has_final_exit**, **is_active** | getBonds, search, lookup duplicate check, dashboard counts, **the B1 trigger** | Developer (data owner); maintained by the db-claude lane |
+| `v_payment` | calculated payment values, never stored (DBC-25/26/31) | every payment column + **is_paid**, **gross_minor**, **interest_minor**, **is_tds_applied** | getPayments, payment mini-ledger, returns ledger | Developer (data owner); maintained by the db-claude lane |
+
+No materialised views (SQLite has none; nothing needs one at this volume).
 
 - **The B1 trigger now reads `v_bond_position`**, so "active" has a single definition shared by the rule and the screens. It was re-tested: all B1 cases pass. Cost measured: a Save with 400 active positions takes **0.19 ms**.
 - Build order is now **tables → views → triggers** (the generator, the tests and later the Liquibase changelog follow it).

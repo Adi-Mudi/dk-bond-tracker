@@ -7,6 +7,8 @@
   - **56 tests pass**: `python3 -m unittest discover -s design/db/physical/tests -p "test_*.py"`;
   - the drift check is clean: `python3 db/tools/build_changelog.py --check`.
 
+> **Where this belongs (checklist S8-8.6):** P6 was written while the physical layer was built, so it records the migration runner and changelog here. The Migrations subtab owns them now: the procedure is in `design/db/migration-plan.md`, `db/README.md` and ADR-0005, and is audited in checklist batch 9. This file stays as the build record; nothing in it is a second source.
+
 ## 1. One source, two ways to apply it
 ```
 design sources (DrawDB physical_erd.json · P4_views.sql · gen_triggers.py · P5_pragmas.sql · seed list)

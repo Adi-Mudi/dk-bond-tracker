@@ -21,6 +21,8 @@
 7. **Foreign keys.** The 14 links are named `fk_<child>_<parent>`, with ON DELETE / ON UPDATE Restrict, except `fk_source_snapshot_fetch_run`, which is Cascade. **Every foreign key has an index** (`ix_<table>_<column>`, 7 added) or leads the primary key. This is industry practice: without it, a parent delete or update scans the whole child table.
 8. `issuer_company.normalised_name` is marked as a **generated column**. Its expression is written in P2 with the other rules.
 
+**Defaults recorded (checklist S8-3.7, 2026-12-10):** the physical model has 51 defaults. 23 are business defaults carried from Logical v0.6.1 (item 5). 28 are **technical defaults** for the audit columns `created_at` / `updated_at` (the current time in epoch ms). Logical v0.6.1 now holds these two columns too, but without a default, because "now" is a physical mechanism (`julianday`-based expression) and Logical has no engine functions. These 28 are allowed physical-only defaults; no other physical default exists.
+
 ## 2. Tables
 
 | Table | Columns | Primary key | Unique business keys | FK indexes added | created/updated_at | Defaults |

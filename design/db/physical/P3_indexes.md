@@ -60,3 +60,31 @@ Final measurement: Q1 0.003 · Q2 2.1 · Q3 0.012 · Q4 6.4 · Q6 0.021 · Q7 0.
 - ISIN lookup uses its unique index.
 
 Next: **P4, calculated data and views.**
+
+## 6. Complete index list, volumes and peak rates (checklist S8-1.3, S8-5.2, S8-7.1, S8-9.6, S8-9.9; 2026-12-10)
+
+- **Every index** (24 named + 17 automatic primary-key indexes) with the query or rule it serves, unique and partial condition: `design/db/physical/index-list.md` (generated from `schema.sql`, so it cannot miss one). The dictionary repeats the indexes per table.
+- **Measured baseline** — EXPLAIN QUERY PLAN and time of Q1–Q12, size of every table and index: `P8_measured_baseline.md`.
+- **Volumes used:** 12 months from `design/db/coverage/entities.csv` (rows_12_months), 10 years heavy from `inputs/inputs_baseline.md` §8 (the P3 load).
+- **Peak rates** (design estimates for one owner on one phone; inputs §7 gives the 2 s target):
+
+| Query | Peak per hour | Why |
+|---|---|---|
+| Q10 last sync | 600 | read on every screen open |
+| Q3 next payout · Q6 alert feed · Q12 watchlist | 60 each | opening Dashboard, Alerts, Watchlist |
+| Q4 returns ledger · Q5 payments · Q2 cashflow | 30 · 30 · 20 | opening Returns, a bond, the matrix |
+| Q1 company check · Q9 ISIN lookup | 20 · 20 | adding bonds |
+| Q8 history · Q11 goal detail | 10 · 10 | rare detail screens |
+| Q7 retention purge | 1 per day | midnight job |
+| all writes together | ≤ 50 | saves, payments, fetch merges |
+
+Integrity indexes (unique keys and FK indexes) serve the rules named in `index-list.md`, not a screen query.
+
+## 7. Index-usage review after go-live (checklist S8-5.14)
+
+The app runs on one phone with no server, so there is no remote index monitoring. The review is part of every release instead:
+1. Before each release, `tools/p8_measure.py` is re-run on the heavy load and `P8_measured_baseline.md` is compared with the last one: any query that changes from SEARCH to SCAN, or slows down by more than 2×, is a finding.
+2. `test_p3_indexes.py` fails the build if a screen query stops using its index.
+3. An index that no Q1–Q12 plan and no rule in `index-list.md` uses is a drop candidate; it is dropped through a new migration version (`v00N/`), never by hand.
+4. On the phone, `PRAGMA optimize` (on close and after the midnight job, P5 §3) keeps `sqlite_stat1` current, so the planner keeps choosing well as the owner's data grows.
+

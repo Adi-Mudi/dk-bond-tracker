@@ -23,6 +23,10 @@ class Plans(unittest.TestCase):
         self.assertIn("uq_monthly_payment_1", self.plan(f"SELECT * FROM monthly_payment WHERE holding_id = '{uid('P1')}' ORDER BY payout_month"))
     def test_isin_lookup_uses_unique_index(self):
         self.assertIn("isin=?", self.plan("SELECT id FROM bond_instrument WHERE isin = 'INE601U07238'"))
+    def test_goal_detail_uses_goal_index(self):
+        self.assertIn("ix_bond_position_goal_id", self.plan(f"SELECT id FROM bond_position WHERE goal_id = '{uid('G1')}'"))
+    def test_last_sync_uses_started_at_key(self):
+        self.assertIn("uq_fetch_run_started_at", self.plan("SELECT * FROM fetch_run ORDER BY started_at DESC LIMIT 1"))
 
 if __name__ == "__main__":
     unittest.main()
