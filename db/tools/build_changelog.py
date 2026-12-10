@@ -77,10 +77,12 @@ def name_of(stmt):
     m = re.match(r"CREATE (?:UNIQUE )?(?:TABLE|INDEX|VIEW|TRIGGER) (\w+)", stmt)
     return m.group(1) if m else "stmt"
 
+LABELS = {"000": "schema,pragma", "010": "schema", "020": "schema,view", "030": "schema,rule", "040": "seed", "090": "version"}   # migration-plan.md §contexts/labels
+
 def changesets(version, prefix, stmts, extra=""):
     parts = [HEADER]
     for i, s in enumerate(stmts, 1):
-        parts.append(f"--changeset {AUTHOR}:v{version:03d}-{prefix}-{i:03d}-{name_of(s)} splitStatements:false{extra}\n{s}\n")
+        parts.append(f"--changeset {AUTHOR}:v{version:03d}-{prefix}-{i:03d}-{name_of(s)} labels:{LABELS[prefix]} splitStatements:false{extra}\n{s}\n")
     return "\n".join(parts)
 
 def pragma_block(name):
