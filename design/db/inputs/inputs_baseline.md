@@ -45,9 +45,9 @@
 | IN-07 | Non-functional requirements (NFR) | v1.0.6 · signed pack NFR-P4 2026-12-05 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json` (reference only) |
 | IN-08 | Security Plan | v1.1.0 · 2026-12-06 | approved | `legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json` (reference only) |
 | IN-09 | Domain Model | v1.1.0 · approved for DB input 2026-12-06 | approved for this use | `design/architecture/dk_bond_tracker_domain_model_v1.json` |
-| IN-10 | Glossary (requirements) / business glossary (DB) | `docs/planning/glossary.csv` (unversioned) · `glossary.json` v0.2.2 2026-12-09 | DB glossary approved with conceptual freeze `v0.2.3-db-claude-conceptual` | `docs/planning/glossary.csv`, `design/db/conceptual/glossary.json` |
+| IN-10 | Glossary (requirements) / business glossary (DB) | `docs/planning/glossary.csv` @ commit `c7b86e2d` 2026-12-10 · `glossary.json` v0.2.2 2026-12-09 | DB glossary approved with conceptual freeze `v0.2.3-db-claude-conceptual` | `docs/planning/glossary.csv`, `design/db/conceptual/glossary.json` |
 | IN-11 | Locked front end (18 locked screens, Nordic Mist) | registry as of 2026-12-10 | locked | `frontend/confirmed/`, `frontend/confirmed/STITCH_LOCK_REGISTRY.json` |
-| IN-12 | Developer rulings (session 2026-12-09/10) | recorded in IN-01 and L0 | approved | `design/db/logical/L0_entry_gate.md`, IN-01 changelog |
+| IN-12 | Developer rulings (session 2026-12-09/10) | recorded in IN-01 and L0 (`L0_entry_gate.md` @ commit `8810845d` 2026-12-10) | approved | `design/db/logical/L0_entry_gate.md`, IN-01 changelog |
 | IN-CON-* | One input per contract schema (14) | as IN-05 | | `design/db/coverage/coverage_tracker.csv` |
 
 Domain Model (2.1), feature data needs (2.2), NFR (2.3), security flags (2.4), glossary (2.7) and user roles (2.8) are all received through IN-02 … IN-10. The user role is a single actor, the device owner (IN-09, IN-08 ROPA).
@@ -249,7 +249,7 @@ All 50 operations with their tables are listed in L5 §2 and the CRUD owner of e
 | Currentness | age always shown; manual refresh |
 
 ## 12. Inputs coverage (S3-11.4, 11.9–11.15 · S3-5.x)
-- **Coverage tracker:** `design/db/coverage/coverage_tracker.csv` (70 inputs → tables → C/L/P → status → owner → date).
+- **Coverage tracker:** `design/db/coverage/coverage_tracker.csv` (71 inputs → tables → C/L/P → status → owner → date; 67 / 71 = 94.4 % at batch 1).
 - **Field register:** `design/db/coverage/field_register.csv` (all 188 contract fields → column / derived / constant).
 - **Coverage %:** `design/db/coverage/README.md` (reported at every gate from now on).
 - **Data dictionary:** `design/db/dictionary.md` (205 columns, each with a definition, type and owner).
@@ -292,7 +292,7 @@ See §11 and `design/db/governance/quality-rules.md`.
 | O2 | Backup-key recovery on a new phone (backup password) | backend lane | backup feature design |
 | O3 | 10 contract flags (IN-01 `contract_flags`) | contract owner | next contract revision |
 | O4 | Front-end flags: storage text, schema-version row, company-limit field and override dialog (IN-01 `front_end_design_needed`) | frontend lane | next design pass |
-| O5 | DBC-H1 re-buy · H2 expiry with approval · H3 auto-fetch · H4 multi-broker | Developer | with their release (coming soon / v1.1) |
+| O5 | DBC-H1 re-buy · H2 expiry with approval · H3 auto-fetch · H4 multi-broker | Developer | with their release (coming soon / v1.1); no calendar date: v1.1 is not yet scheduled, reviewed at each release plan |
 | O6 | On-device GO run of the built schema (S1-1.7) | backend lane + Developer | build step 8 |
 
 ## 18. Input review (S3-12.7)

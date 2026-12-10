@@ -5,7 +5,7 @@
 | `coverage_tracker.csv` (inputs → tables → C/L/P) | 71 | 67 | 4 | 0 | **94.4 %** |
 | `field_register.csv` (contract fields → home) | 188 | 188 | 0 | 0 | **100.0 %** |
 
-- Pending tracker rows are the four on-hold requirements DBC-H1..H4. Each arrives with its own release, and the owner is the developer. They are not part of MVP.
+- Pending tracker rows are the four on-hold requirements DBC-H1..H4. Each arrives with its own release, and the owner is the developer. They are not part of MVP. Due date: none yet (v1.1 is not scheduled); the date is set when the v1.1 release plan is made.
 - Field homes: 113 stored in a column · 68 derived (view or engine, DBC-31) · 6 constant app text · 1 UI state only · 0 unmapped.
 - Columns of `coverage_tracker.csv`: input_id · input · tables / columns · conceptual · logical · physical · status · owner · date.
 - This coverage % is reported at every stage gate from now on (S3-11.13); the gate records cite this file.

@@ -1,4 +1,4 @@
-# Standards register — how this design maps to the checklist register D1–D34
+# Standards register — how this design maps to the checklist register D1–D41
 
 | Register | Used in this design | Where |
 |---|---|---|
@@ -36,16 +36,14 @@
 | D32 DB unit-test tools | Python unittest instead of pgTAP (SQLite) | tests/ |
 | D33 Ambler / Disciplined Agile / Evans DDD | Path B choice, ubiquitous language | inputs §1, glossary |
 | D34 ITIL / DORA / FinOps / NIST 800-57 | change, capacity, cost (no running cost), key handling (Keystore) | inputs §10 |
+| D35 IDEF1X / Chen / Barker / crow's foot (IE) / UML 2.5.1 | model levels, crow's-foot cardinality and participation in the ERDs, CRUD matrix, state machines | erd/, coverage/crud-matrix.csv, coverage/state-models.md |
+| D36 Batini–Ceri–Navathe / Teorey / Silverston & Hay / Bernstein 3NF / Abbott / Business Rules Manifesto / sqlstyle.guide / Kimball (history) / Specification by Example | noun–verb entity discovery, view merge, 3NF synthesis, rules written as statements, naming style, history tables, spec examples as tests | conceptual_design.md, coverage/business-rules.csv, conventions.md, coverage/history-and-audit.md, tests/test_p8 |
+| D37 ISO/IEC 25010:2023 / ISO 9241-210 | performance, reliability, integrity and testability targets (NFR) | inputs §7, §14 |
+| D38 ISO/IEC/IEEE 15289 / MADR 4.0 / RACI / MoSCoW / IEEE 1044 / CODEOWNERS | life-cycle records, ADR format, owner roles, priority order, finding records | DESIGN_JOURNEY, adr/, governance/access-roles.md, inputs §5, checklist_audit/ |
+| D39 OpenAPI 3.1 / JSON Schema 2020-12 / RFC 4180 / BCP 47 / W3C PROV-O / IEEE 754 | contract fields mapped to columns, CSV registers, provenance (`source_snapshot`, `field_sources`), no floats for money | coverage/field_register.csv, coverage/*.csv, P1, conventions.md |
+| D40 Android Room docs / Android offline-first | on-device schema version, atomic migration, recovery (we use our own runner `migrate.py`, not Room) | db/tools/migrate.py, ADR-0005, operations/backup-and-restore.md |
+| D41 SLSA v1.2 / FIPS 180-4 / Twelve-Factor / OWASP Proactive Controls / Fowler PoEAA / BCBS 239 / WP248 | SHA-256 lock records and changelog checksums, one schema in dev and CI, rules enforced in DB and engine, transactions, DPIA screening | locks/, db/tools/build_changelog.py, .github/workflows/db-migrate.yml, governance/ |
 
-Checklist citations that have **no D-entry** in the checklist's own register: a checklist-side gap, recorded here so every citation resolves.
-
-| Citation | Used in this design | Where |
-|---|---|---|
-| ISO/IEC 25010 | performance and reliability targets (NFR) | inputs §7, §14 |
-| MoSCoW | priority order | inputs §5 |
-| W3C PROV-O | ingest provenance: `source_snapshot` (source, fetched_at), `field_sources` | P1, conceptual |
-| MADR 4.0 | ADR format (context, options, decision, consequences) | adr/ |
-| ISO/IEC/IEEE 15289 | content of the life-cycle records (stage records, baselines) | DESIGN_JOURNEY |
-| Barker / crow's-foot notation | cardinality and optionality in the ERDs | erd/ |
+The citations listed here earlier without a D-entry (ISO/IEC 25010, MoSCoW, W3C PROV-O, MADR 4.0, ISO/IEC/IEEE 15289, Barker / crow's foot) now map to D35–D39 in the updated checklist (1,222 checkpoints).
 
 "To check" entries: **D15** only, to be confirmed before Schema Lock (batch 11).
