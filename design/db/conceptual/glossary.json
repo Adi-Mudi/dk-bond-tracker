@@ -1,7 +1,7 @@
 {
   "doc": "DK Bond Tracker — business glossary (conceptual)",
-  "version": "v0.2.9",
-  "date": "2026-12-10",
+  "version": "v0.3.0",
+  "date": "2026-12-13",
   "standard": "DAMA-DMBOK2 ch. 5 business glossary; ISO/IEC 11179-5 naming",
   "terms": [
     "Data Source",
@@ -137,7 +137,17 @@
     "download",
     "verified stable",
     "remind after",
-    "row version"
+    "row version",
+    "cache hours",
+    "minute request limit",
+    "next retry",
+    "error detail",
+    "content fingerprint",
+    "send attempts",
+    "schema version",
+    "hash algorithm",
+    "attempt number",
+    "missed dates processed"
   ],
   "abbreviations": {
     "ISIN": "International Securities Identification Number (ISO 6166)",
@@ -288,7 +298,17 @@
     "download": "The web address the newest version is downloaded from. (column update_check.download_url)",
     "verified stable": "Whether the newest version is marked verified stable. (column update_check.is_verified_stable)",
     "remind after": "The instant after which the update offer may show again. (column update_check.remind_after_at)",
-    "row version": "The version number of a row, raised by 1 on every change; an update succeeds only when the version still matches the one that was read (optimistic concurrency, ADR-0008; column row_version on every editable table)."
+    "row version": "The version number of a row, raised by 1 on every change; an update succeeds only when the version still matches the one that was read (optimistic concurrency, ADR-0008; column row_version on every editable table).",
+    "next retry": "The earliest instant a website may be asked again after a failed fetch (DS-04). (column data_source.next_retry_at)",
+    "error detail": "Safe free-text detail of a failed fetch run, as in the contract Problem.detail; never internals (SEC-09). (column fetch_run.error_detail)",
+    "content fingerprint": "The SHA-256 (hex) of a fetched page; an equal value means the page did not change. (column source_snapshot.content_fingerprint)",
+    "schema version": "The database schema version (PRAGMA user_version) recorded with the last backup; a restore refuses a newer one (DBC-44). (column app_settings.last_backup_schema_version)",
+    "hash algorithm": "The hash used to verify the last backup, SHA-256 (DBC-44). (column app_settings.last_backup_hash_algorithm)",
+    "attempt number": "Which try of a job for one date this is: 1 = first try. (column job_run.attempt_number)",
+    "send attempts": "How many times sending a feedback message has been tried so far. (column feedback_outbox.send_attempts)",
+    "cache hours": "How many hours a fact fetched from a website stays fresh before a new fetch is advised (DS-04). (column data_source.cache_hours)",
+    "minute request limit": "The most requests the app sends to one website in one minute (DS-05 polite access). (column data_source.minute_request_limit)",
+    "missed dates processed": "How many missed dates one job run processed after the phone was off at midnight. (column job_run.missed_dates_processed)"
   },
   "relationship_verbs": {
     "changes / is changed by": "conceptual relationship R1 (conceptual_design.md §4, §12.3)",

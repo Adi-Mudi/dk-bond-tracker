@@ -139,6 +139,19 @@ D = {
  ("feedback_outbox", "send_status"): "The delivery state of the feedback.",
  ("feedback_outbox", "last_attempt_at"): "The instant of the last delivery attempt.",
  ("feedback_outbox", "last_error"): "The error text of the last failed delivery.",
+ ("data_source", "cache_hours"): "The number of hours a fact fetched from the website stays fresh before a new fetch is advised.",
+ ("data_source", "minute_request_limit"): "The most requests the app sends to the website in one minute.",
+ ("data_source", "last_error_code"): "The outcome code of the last failed fetch from the website.",
+ ("data_source", "next_retry_at"): "The earliest instant the website may be asked again after a failed fetch.",
+ ("fetch_run", "error_code"): "The error code of a fetch run that did not succeed.",
+ ("fetch_run", "error_detail"): "The safe detail text of a fetch run that did not succeed.",
+ ("source_snapshot", "content_fingerprint"): "The SHA-256 hash of the page the data source returned in this fetch.",
+ ("instrument_change", "rating_direction"): "Whether a credit rating change is an upgrade or a downgrade.",
+ ("feedback_outbox", "send_attempts"): "The number of times sending the feedback has been tried.",
+ ("app_settings", "last_backup_schema_version"): "The schema version of the database in the last backup.",
+ ("app_settings", "last_backup_hash_algorithm"): "The hash method used to verify the last backup.",
+ ("job_run", "attempt_number"): "Which try of the job for its date this run is.",
+ ("job_run", "missed_dates_processed"): "The number of missed dates the job processed in this run.",
 }
 
 # ---------------------------------------------------------------------------
@@ -267,4 +280,12 @@ NULL_MEANING = {
  ("feedback_outbox", "last_attempt_at"): "not yet: no send attempt",
  ("feedback_outbox", "last_error"): "not applicable: the last attempt had no error",
  ("update_check", "remind_after_at"): "not applicable: no 'remind me later' chosen",
+ ("data_source", "last_error_code"): "not applicable: the last fetch from the website succeeded",
+ ("data_source", "next_retry_at"): "not applicable: no failure is waiting for a retry",
+ ("fetch_run", "error_code"): "not applicable: the run succeeded or is still running",
+ ("fetch_run", "error_detail"): "not applicable: the run succeeded or gave no detail",
+ ("source_snapshot", "content_fingerprint"): "not applicable: the source returned no page (error or timeout)",
+ ("instrument_change", "rating_direction"): "not applicable: the change is not a credit rating change",
+ ("app_settings", "last_backup_schema_version"): "not yet: no backup made",
+ ("app_settings", "last_backup_hash_algorithm"): "not yet: no backup made",
 }

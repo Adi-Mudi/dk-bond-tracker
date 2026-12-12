@@ -57,6 +57,10 @@ CREATE TABLE app_settings (
     CONSTRAINT ck_app_settings_updated_at CHECK (updated_at > 0),
   row_version INTEGER NOT NULL DEFAULT 1
     CONSTRAINT ck_app_settings_row_version CHECK (row_version >= 1),
+  last_backup_schema_version INTEGER
+    CONSTRAINT ck_app_settings_last_backup_schema_version CHECK (last_backup_schema_version >= 1 AND (last_backup_schema_version IS NULL OR last_backup_at IS NOT NULL)),
+  last_backup_hash_algorithm TEXT
+    CONSTRAINT ck_app_settings_last_backup_hash_algorithm CHECK (last_backup_hash_algorithm IN ('SHA-256') AND (last_backup_hash_algorithm IS NULL OR last_backup_at IS NOT NULL)),
   CONSTRAINT pk_app_settings PRIMARY KEY (id)
 ) STRICT;
 
@@ -81,6 +85,14 @@ CREATE TABLE data_source (
     CONSTRAINT ck_data_source_updated_at CHECK (updated_at > 0),
   row_version INTEGER NOT NULL DEFAULT 1
     CONSTRAINT ck_data_source_row_version CHECK (row_version >= 1),
+  cache_hours INTEGER NOT NULL DEFAULT 168
+    CONSTRAINT ck_data_source_cache_hours CHECK (cache_hours BETWEEN 1 AND 720),
+  minute_request_limit INTEGER NOT NULL DEFAULT 30
+    CONSTRAINT ck_data_source_minute_request_limit CHECK (minute_request_limit BETWEEN 1 AND 600),
+  last_error_code TEXT
+    CONSTRAINT ck_data_source_last_error_code CHECK (last_error_code IN ('notFound', 'error', 'timeout')),
+  next_retry_at INTEGER
+    CONSTRAINT ck_data_source_next_retry_at CHECK (next_retry_at > 0),
   CONSTRAINT pk_data_source PRIMARY KEY (id)
 ) STRICT;
 
@@ -109,6 +121,8 @@ CREATE TABLE feedback_outbox (
     CONSTRAINT ck_feedback_outbox_updated_at CHECK (updated_at > 0),
   row_version INTEGER NOT NULL DEFAULT 1
     CONSTRAINT ck_feedback_outbox_row_version CHECK (row_version >= 1),
+  send_attempts INTEGER NOT NULL DEFAULT 0
+    CONSTRAINT ck_feedback_outbox_send_attempts CHECK (send_attempts >= 0),
   CONSTRAINT pk_feedback_outbox PRIMARY KEY (id)
 ) STRICT;
 
@@ -135,6 +149,10 @@ CREATE TABLE fetch_run (
     CONSTRAINT ck_fetch_run_updated_at CHECK (updated_at > 0),
   row_version INTEGER NOT NULL DEFAULT 1
     CONSTRAINT ck_fetch_run_row_version CHECK (row_version >= 1),
+  error_code TEXT
+    CONSTRAINT ck_fetch_run_error_code CHECK (error_code IN ('validationError', 'notFound', 'conflict', 'rateLimited', 'fetchFailed', 'authRequired', 'internalError') AND (error_code IS NULL OR run_outcome IN ('partial', 'failed'))),
+  error_detail TEXT
+    CONSTRAINT ck_fetch_run_error_detail CHECK (length(error_detail) <= 500),
   CONSTRAINT pk_fetch_run PRIMARY KEY (id)
 ) STRICT;
 
@@ -208,6 +226,10 @@ CREATE TABLE job_run (
     CONSTRAINT ck_job_run_updated_at CHECK (updated_at > 0),
   row_version INTEGER NOT NULL DEFAULT 1
     CONSTRAINT ck_job_run_row_version CHECK (row_version >= 1),
+  attempt_number INTEGER NOT NULL DEFAULT 1
+    CONSTRAINT ck_job_run_attempt_number CHECK (attempt_number >= 1),
+  missed_dates_processed INTEGER NOT NULL DEFAULT 0
+    CONSTRAINT ck_job_run_missed_dates_processed CHECK (missed_dates_processed >= 0),
   CONSTRAINT pk_job_run PRIMARY KEY (id)
 ) STRICT;
 
@@ -405,6 +427,8 @@ CREATE TABLE instrument_change (
     CONSTRAINT ck_instrument_change_new_value CHECK (length(new_value) <= 200),
   changed_at INTEGER NOT NULL
     CONSTRAINT ck_instrument_change_changed_at CHECK (changed_at > 0),
+  rating_direction TEXT
+    CONSTRAINT ck_instrument_change_rating_direction CHECK (rating_direction IN ('upgrade', 'downgrade') AND (rating_direction IS NULL OR changed_field = 'credit_rating')),
   CONSTRAINT pk_instrument_change PRIMARY KEY (id),
   CONSTRAINT fk_instrument_change_bond_instrument FOREIGN KEY (bond_instrument_id) REFERENCES bond_instrument (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_instrument_change_data_source FOREIGN KEY (data_source_id) REFERENCES data_source (id) ON DELETE RESTRICT ON UPDATE RESTRICT
@@ -506,6 +530,8 @@ CREATE TABLE source_snapshot (
     CONSTRAINT ck_source_snapshot_error_message CHECK (length(error_message) <= 200),
   credit_day INTEGER
     CONSTRAINT ck_source_snapshot_credit_day CHECK (credit_day BETWEEN 1 AND 31),
+  content_fingerprint TEXT
+    CONSTRAINT ck_source_snapshot_content_fingerprint CHECK (length(content_fingerprint) = 64 AND content_fingerprint NOT GLOB '*[^0-9a-f]*'),
   CONSTRAINT pk_source_snapshot PRIMARY KEY (fetch_run_id, bond_instrument_id, data_source_id),
   CONSTRAINT fk_source_snapshot_data_source FOREIGN KEY (data_source_id) REFERENCES data_source (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT fk_source_snapshot_bond_instrument FOREIGN KEY (bond_instrument_id) REFERENCES bond_instrument (id) ON DELETE RESTRICT ON UPDATE RESTRICT,

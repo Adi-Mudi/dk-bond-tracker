@@ -8,6 +8,10 @@ data_source.is_enabled,E-data_source.is_enabled,requirement DBC-13
 data_source.created_at,E-data_source.created_at,technical (audit)
 data_source.updated_at,E-data_source.updated_at,technical (audit)
 data_source.row_version,E-data_source.row_version,technical (audit)
+data_source.cache_hours,E-data_source.cache_hours,requirement DS-04
+data_source.minute_request_limit,E-data_source.minute_request_limit,requirement DS-05
+data_source.last_error_code,E-data_source.last_error_code,requirement DS-04
+data_source.next_retry_at,E-data_source.next_retry_at,requirement DS-04
 app_settings.id,E-app_settings.id,technical (key)
 app_settings.install_key,E-app_settings.install_key,requirement ST-O1
 app_settings.company_limit_minor,E-app_settings.company_limit_minor,requirement DBC-04
@@ -31,6 +35,8 @@ app_settings.alerts_cleared_at,E-app_settings.alerts_cleared_at,requirement DBC-
 app_settings.created_at,E-app_settings.created_at,technical (audit)
 app_settings.updated_at,E-app_settings.updated_at,technical (audit)
 app_settings.row_version,E-app_settings.row_version,technical (audit)
+app_settings.last_backup_schema_version,E-app_settings.last_backup_schema_version,requirement DBC-44
+app_settings.last_backup_hash_algorithm,E-app_settings.last_backup_hash_algorithm,requirement DBC-44
 update_check.id,E-update_check.id,technical (key)
 update_check.install_key,E-update_check.install_key,requirement AB-F2
 update_check.check_status,E-update_check.check_status,contract field
@@ -160,6 +166,8 @@ fetch_run.sources_failed,E-fetch_run.sources_failed,requirement DBC-12
 fetch_run.created_at,E-fetch_run.created_at,technical (audit)
 fetch_run.updated_at,E-fetch_run.updated_at,technical (audit)
 fetch_run.row_version,E-fetch_run.row_version,technical (audit)
+fetch_run.error_code,E-fetch_run.error_code,requirement AF-A5
+fetch_run.error_detail,E-fetch_run.error_detail,requirement AF-A5
 feedback_outbox.id,E-feedback_outbox.id,technical (key)
 feedback_outbox.idempotency_key,E-feedback_outbox.idempotency_key,requirement WL-X5
 feedback_outbox.message_body,E-feedback_outbox.message_body,requirement AB-P2
@@ -171,6 +179,7 @@ feedback_outbox.last_error,E-feedback_outbox.last_error,requirement AB-P2
 feedback_outbox.created_at,E-feedback_outbox.created_at,technical (audit)
 feedback_outbox.updated_at,E-feedback_outbox.updated_at,technical (audit)
 feedback_outbox.row_version,E-feedback_outbox.row_version,technical (audit)
+feedback_outbox.send_attempts,E-feedback_outbox.send_attempts,requirement AB-P2
 source_snapshot.fetch_run_id,E-source_snapshot.fetch_run_id,technical (key)
 source_snapshot.bond_instrument_id,E-source_snapshot.bond_instrument_id,technical (key)
 source_snapshot.data_source_id,E-source_snapshot.data_source_id,technical (key)
@@ -193,6 +202,7 @@ source_snapshot.listing_status,E-source_snapshot.listing_status,requirement DBC-
 source_snapshot.liquidity_grade,E-source_snapshot.liquidity_grade,requirement DBC-13
 source_snapshot.error_message,E-source_snapshot.error_message,requirement FR-sync-result-05
 source_snapshot.credit_day,E-source_snapshot.credit_day,requirement DBC-13
+source_snapshot.content_fingerprint,E-source_snapshot.content_fingerprint,requirement DBC-13
 job_run.id,E-job_run.id,technical (key)
 job_run.job_type,E-job_run.job_type,requirement DBC-14
 job_run.run_on,E-job_run.run_on,requirement DBC-14
@@ -203,6 +213,8 @@ job_run.rows_purged,E-job_run.rows_purged,requirement DBC-14
 job_run.created_at,E-job_run.created_at,technical (audit)
 job_run.updated_at,E-job_run.updated_at,technical (audit)
 job_run.row_version,E-job_run.row_version,technical (audit)
+job_run.attempt_number,E-job_run.attempt_number,requirement DBC-14
+job_run.missed_dates_processed,E-job_run.missed_dates_processed,requirement DBC-14
 change_log.id,E-change_log.id,technical (key)
 change_log.bond_position_id,E-change_log.bond_position_id,technical (key)
 change_log.action_code,E-change_log.action_code,requirement DBC-24
@@ -218,3 +230,4 @@ instrument_change.changed_field,E-instrument_change.changed_field,requirement DB
 instrument_change.old_value,E-instrument_change.old_value,requirement DBC-28
 instrument_change.new_value,E-instrument_change.new_value,requirement DBC-28
 instrument_change.changed_at,E-instrument_change.changed_at,requirement DBC-28
+instrument_change.rating_direction,E-instrument_change.rating_direction,requirement AL-L3

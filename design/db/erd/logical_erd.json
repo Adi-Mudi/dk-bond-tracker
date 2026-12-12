@@ -1,7 +1,7 @@
 {
-  "title": "DK Bond Tracker · logical · v0.7.0 · 2026-12-11",
-  "version": "0.7.0",
-  "date": "2026-12-11",
+  "title": "DK Bond Tracker · logical · v0.8.0 · 2026-12-13",
+  "version": "0.8.0",
+  "date": "2026-12-13",
   "database": "generic",
   "tables": [
     {
@@ -11,7 +11,7 @@
       "color": "#175e7a",
       "indices": [],
       "x": 40,
-      "y": 1580,
+      "y": 1700,
       "fields": [
         {
           "id": "F0002ldm",
@@ -223,6 +223,55 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "GCTCkB224VF0Ag2r7IzN1",
+          "name": "cache_hours",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "168",
+          "check": "cache_hours BETWEEN 1 AND 720",
+          "comment": "domain: count — hours a fetched fact from this website stays fresh before a new fetch is advised (DS-04: static facts 7-30 days, ratings 24 h-7 days)"
+        },
+        {
+          "id": "8cxZcbdul80HPKPa6HaD2",
+          "name": "minute_request_limit",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "30",
+          "check": "minute_request_limit BETWEEN 1 AND 600",
+          "comment": "domain: count — most requests per minute the app sends to this website (DS-05 polite access)"
+        },
+        {
+          "id": "4zsnv13WeJAINX0wuU_Nr",
+          "name": "last_error_code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "last_error_code IN ('notFound', 'error', 'timeout')",
+          "comment": "domain: code — outcome of the last failed fetch from this website: notFound / error / timeout; empty after a success (DS-04 failure isolation)",
+          "size": 10
+        },
+        {
+          "id": "p2y-ssbL1U2gQDny1kErE",
+          "name": "next_retry_at",
+          "type": "TIMESTAMP",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: instant — UTC; earliest time this website may be asked again after a failure (DS-04)"
         }
       ]
     },
@@ -233,7 +282,7 @@
       "color": "#175e7a",
       "indices": [],
       "x": 40,
-      "y": 360,
+      "y": 456,
       "fields": [
         {
           "id": "F0013ldm",
@@ -545,7 +594,7 @@
       "color": "#175e7a",
       "indices": [],
       "x": 40,
-      "y": 1220,
+      "y": 1316,
       "fields": [
         {
           "id": "F0033ldm",
@@ -636,6 +685,19 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: instant — UTC"
+        },
+        {
+          "id": "Uv-TUHfcjCaK8btqh7eQ_",
+          "name": "rating_direction",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "rating_direction IN ('upgrade', 'downgrade') AND (rating_direction IS NULL OR changed_field = 'credit_rating')",
+          "comment": "domain: code — upgrade / downgrade, set only on credit_rating changes (AL-L3, AL-X2)",
+          "size": 9
         }
       ],
       "uniqueConstraints": [
@@ -1808,7 +1870,7 @@
       "color": "#5b5b7a",
       "indices": [],
       "x": 40,
-      "y": 1800,
+      "y": 1920,
       "fields": [
         {
           "id": "F0116ldm",
@@ -2088,6 +2150,19 @@
           "default": "",
           "check": "credit_day BETWEEN 1 AND 31",
           "comment": "domain: count — interest credit day 1-31 as reported by this source (L5 G1)"
+        },
+        {
+          "id": "RRBST_pK1Htw0N-vCWvG2",
+          "name": "content_fingerprint",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: identifier — SHA-256 (lower-case hex) of the fetched page; the same value means the page did not change (DBC-13)",
+          "size": 64
         }
       ]
     },
@@ -2222,6 +2297,32 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "HvYf09qXIYNwDTglGHpIJ",
+          "name": "error_code",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "error_code IN ('validationError', 'notFound', 'conflict', 'rateLimited', 'fetchFailed', 'authRequired', 'internalError') AND (error_code IS NULL OR run_outcome IN ('partial', 'failed'))",
+          "comment": "domain: code — contract Problem.code (ErrorCode) when the run did not succeed",
+          "size": 20
+        },
+        {
+          "id": "DtbYNkRl22AEpTJs9xCxS",
+          "name": "error_detail",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "domain: text — contract Problem.detail; never stack traces, SQL, file paths, ISINs or amounts (SEC-09)",
+          "size": 500
         }
       ]
     },
@@ -2232,7 +2333,7 @@
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
-      "y": 1000,
+      "y": 1048,
       "fields": [
         {
           "id": "F0146ldm",
@@ -2356,6 +2457,30 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "gryb62c_pMUVNr__mH_6T",
+          "name": "attempt_number",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "attempt_number >= 1",
+          "comment": "domain: count — 1 = first try of this job for this date; each retry after a failure adds 1"
+        },
+        {
+          "id": "AWgz84MmFdp90F8zy9knx",
+          "name": "missed_dates_processed",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "missed_dates_processed >= 0",
+          "comment": "domain: count — missed dates processed by this run after the phone was off at midnight"
         }
       ],
       "uniqueConstraints": [
@@ -2657,6 +2782,31 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "jvT7XI5GKqaH7RafCsLyr",
+          "name": "last_backup_schema_version",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "last_backup_schema_version >= 1 AND (last_backup_schema_version IS NULL OR last_backup_at IS NOT NULL)",
+          "comment": "domain: count — schema version (PRAGMA user_version) of the last Google Drive backup; a restore refuses a newer one (DBC-44)"
+        },
+        {
+          "id": "fC5FQ55ZaG3Y7ME0CW5D3",
+          "name": "last_backup_hash_algorithm",
+          "type": "VARCHAR",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "last_backup_hash_algorithm IN ('SHA-256') AND (last_backup_hash_algorithm IS NULL OR last_backup_at IS NOT NULL)",
+          "comment": "domain: code — hash used to verify the last backup: SHA-256 (DBC-44)",
+          "size": 10
         }
       ]
     },
@@ -2667,7 +2817,7 @@
       "color": "#5b5b7a",
       "indices": [],
       "x": 1580,
-      "y": 1340,
+      "y": 1436,
       "fields": [
         {
           "id": "F0174ldm",
@@ -2806,6 +2956,18 @@
           "notNull": true,
           "increment": false,
           "comment": "domain: count — optimistic-concurrency version: starts at 1, raised by 1 on every change by a trigger; the engine updates WHERE row_version = the value it read (ADR-0008)"
+        },
+        {
+          "id": "y5lh8Ez8-8UjLgsS-z48D",
+          "name": "send_attempts",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "send_attempts >= 0",
+          "comment": "domain: count — send attempts made so far for this message"
         }
       ]
     },
@@ -2816,7 +2978,7 @@
       "color": "#5b5b7a",
       "indices": [],
       "x": 1960,
-      "y": 1460,
+      "y": 1508,
       "fields": [
         {
           "id": "F0183ldm",
@@ -3200,7 +3362,7 @@
       "x": 20,
       "y": 10,
       "width": 390,
-      "height": 2400,
+      "height": 2544,
       "color": "#175e7a",
       "locked": false
     },
@@ -3230,49 +3392,7 @@
       "x": 1185,
       "y": 640,
       "width": 1150,
-      "height": 1400,
-      "color": "#5b5b7a",
-      "locked": false
-    }
-  ],
-  "subjectAreas": [
-    {
-      "id": 0,
-      "name": "A · Bond reference",
-      "x": 20,
-      "y": 10,
-      "width": 390,
-      "height": 2400,
-      "color": "#175e7a",
-      "locked": false
-    },
-    {
-      "id": 1,
-      "name": "B · Investor positions",
-      "x": 420,
-      "y": 10,
-      "width": 760,
-      "height": 1800,
-      "color": "#2f7d4f",
-      "locked": false
-    },
-    {
-      "id": 2,
-      "name": "C · Notifications",
-      "x": 1185,
-      "y": 10,
-      "width": 380,
-      "height": 620,
-      "color": "#7a5a17",
-      "locked": false
-    },
-    {
-      "id": 3,
-      "name": "D · System (app operation)",
-      "x": 1185,
-      "y": 640,
-      "width": 1150,
-      "height": 1400,
+      "height": 1448,
       "color": "#5b5b7a",
       "locked": false
     }
@@ -3284,7 +3404,7 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Logical ERD v0.7.0 (row_version on every editable table, ADR-0008)",
+      "title": "Legend · Logical ERD v0.8.0 (CR-009: per-source fetch limits, error detail, backup check, retry counters)",
       "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.md). L6: dual-audit fixes (design/db/logical/L6_audit/). Technical columns created_at / updated_at (contract updatedAt) are added to every mutable table in Physical. Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys.\n\nKey (checklist S5-6.5): area colours A Bond reference #175e7a (teal) · B Investor positions #2f7d4f (green) · C Notifications #7a5a17 (amber) · D System #5b5b7a (slate). Lines: crow's foot = many, bar = one, circle = optional; delete rule on every link (Restrict, except source_snapshot → fetch_run Cascade). Colour is never the only cue: every area is also named."
     },
     {
@@ -3307,5 +3427,47 @@
     }
   ],
   "enums": [],
-  "types": []
+  "types": [],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "A · Bond reference",
+      "x": 20,
+      "y": 10,
+      "width": 390,
+      "height": 2544,
+      "color": "#175e7a",
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "B · Investor positions",
+      "x": 420,
+      "y": 10,
+      "width": 760,
+      "height": 1800,
+      "color": "#2f7d4f",
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "C · Notifications",
+      "x": 1185,
+      "y": 10,
+      "width": 380,
+      "height": 620,
+      "color": "#7a5a17",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "D · System (app operation)",
+      "x": 1185,
+      "y": 640,
+      "width": 1150,
+      "height": 1448,
+      "color": "#5b5b7a",
+      "locked": false
+    }
+  ]
 }

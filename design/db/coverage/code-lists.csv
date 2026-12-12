@@ -1,4 +1,7 @@
 code_list,value,meaning
+data_source.last_error_code,notFound,source has no such ISIN
+data_source.last_error_code,error,source error
+data_source.last_error_code,timeout,source did not answer in time
 bond_instrument.issuer_type,corporate_bond,bond issued by a company
 bond_instrument.issuer_type,ncd,non-convertible debenture
 bond_instrument.issuer_type,sdi,securitised debt instrument
@@ -21,6 +24,8 @@ bond_instrument.liquidity_grade,liquid,trades often (LIQ-01)
 bond_instrument.liquidity_grade,active,trades regularly (LIQ-02)
 bond_instrument.liquidity_grade,thin,trades rarely (LIQ-03)
 bond_instrument.liquidity_grade,noTrades,no trades seen (LIQ-04)
+instrument_change.rating_direction,upgrade,rating went up
+instrument_change.rating_direction,downgrade,rating went down
 goal.goal_status,active,trades regularly (LIQ-02)
 goal.goal_status,achieved,goal met (automatic)
 goal.goal_status,archived,closed by the user
@@ -88,6 +93,13 @@ fetch_run.run_outcome,running,in progress
 fetch_run.run_outcome,succeeded,all sources ok
 fetch_run.run_outcome,partial,some sources failed
 fetch_run.run_outcome,failed,all failed
+fetch_run.error_code,validationError,validationError
+fetch_run.error_code,notFound,source has no such ISIN
+fetch_run.error_code,conflict,conflict
+fetch_run.error_code,rateLimited,rateLimited
+fetch_run.error_code,fetchFailed,fetch failed
+fetch_run.error_code,authRequired,authRequired
+fetch_run.error_code,internalError,internalError
 job_run.job_type,rawDataClear,midnight raw data clear
 job_run.run_outcome,running,in progress
 job_run.run_outcome,done,finished
@@ -99,6 +111,7 @@ app_settings.lock_timeout,never,never lock
 app_settings.snapshot_status,fresh,backup is recent
 app_settings.snapshot_status,stale,backup is old
 app_settings.snapshot_status,none,no backup yet
+app_settings.last_backup_hash_algorithm,SHA-256,SHA-256
 feedback_outbox.route,email,send by email
 feedback_outbox.route,github,send as a GitHub issue
 feedback_outbox.send_status,pending,waiting to send

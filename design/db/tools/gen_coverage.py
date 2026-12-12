@@ -16,9 +16,9 @@ sys.path.insert(0, P("design", "db", "coverage"))
 import requirement_map as RM  # noqa: E402
 import definitions as DEFS  # noqa: E402
 
-DATE = "2026-12-10"
+DATE = "2026-12-13"
 OWNER = "Developer (data owner)"
-MODEL = "physical v0.5.1 (tag v0.5.1-db-claude-physical) — snapshot files `design/db/erd/physical_erd.json` + `design/db/schema.sql`"
+MODEL = "physical v0.7.0 (CR-009, after baseline tag db-baseline-1.1.0) — snapshot files `design/db/erd/physical_erd.json` + `design/db/schema.sql`"
 CODES = {"IC": "issuer_company", "DS": "data_source", "BI": "bond_instrument", "ICH": "instrument_change", "GO": "goal",
          "BP": "bond_position", "WE": "watchlist_entry", "HO": "holding", "MP": "monthly_payment", "CL": "change_log", "AL": "alert",
          "SS": "source_snapshot", "FR": "fetch_run", "JR": "job_run", "AS": "app_settings", "FO": "feedback_outbox", "UC": "update_check"}
@@ -114,6 +114,12 @@ COL_REQ = {
  ("app_settings", "is_email_alert_on"): "ST-N1", ("app_settings", "email_address"): "ST-N1", ("app_settings", "notification_retention_days"): "ST-N3",
  ("app_settings", "is_drive_connected"): "ST-D1", ("app_settings", "last_backup_at"): "ST-D1", ("app_settings", "snapshot_status"): "ST-D3",
  ("app_settings", "is_auto_fetch_on"): "ST-D2", ("app_settings", "watchlist_auto_delete_days"): "ST-X5", ("feedback_outbox", "idempotency_key"): "WL-X5",
+ # CR-009 (2026-12-13): per-source fetch limits, fetch error detail, snapshot fingerprint, rating direction, retry counters, backup check
+ ("data_source", "cache_hours"): "DS-04 DBC-H3", ("data_source", "minute_request_limit"): "DS-05", ("data_source", "last_error_code"): "DS-04 AF-A5",
+ ("data_source", "next_retry_at"): "DS-04", ("fetch_run", "error_code"): "AF-A5 WL-X1", ("fetch_run", "error_detail"): "AF-A5 WL-X1",
+ ("source_snapshot", "content_fingerprint"): "DBC-13", ("instrument_change", "rating_direction"): "AL-L3 AL-X2", ("feedback_outbox", "send_attempts"): "AB-P2",
+ ("app_settings", "last_backup_schema_version"): "DBC-44 ST-D1", ("app_settings", "last_backup_hash_algorithm"): "DBC-44 ST-D1",
+ ("job_run", "attempt_number"): "DBC-14", ("job_run", "missed_dates_processed"): "DBC-14",
 }
 TECH = {"id", "created_at", "updated_at", "row_version"}
 RETENTION = {"source_snapshot": "1 day (midnight clear)", "alert": "notification_retention_days or never", "feedback_outbox": "until sent",
