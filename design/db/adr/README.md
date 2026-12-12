@@ -10,6 +10,7 @@ Format: context → options → decision → consequences. Numbered `NNNN-topic.
 - [ADR-0006](0006-erd-svg-generated.md) — ERD pictures: SVG generated from the DrawDB snapshots
 - [ADR-0007](0007-audit-columns-single-user.md) — Audit columns for a single-user store
 - [ADR-0008](0008-row-version-concurrency.md) — Optimistic concurrency with a row version number (supersedes the concurrency part of ADR-0007)
-- [ADR-0009](0009-fetch-limits-error-detail-backup-check.md) — Per-source fetch limits, fetch error detail, backup check and retry counters (CR-009, proposed)
+- [ADR-0009](0009-fetch-limits-error-detail-backup-check.md) — Per-source fetch limits, fetch error detail, backup check and retry counters (CR-009, accepted)
+- [ADR-0010](0010-watchlist-expiry-job-and-data-sources.md) — Watchlist expiry job type and the Data Sources requirements in scope (CR-010)
 
 Other decisions are recorded with date and decider in the stage records (L0 D1–D5, C1–C7; P0–P7).

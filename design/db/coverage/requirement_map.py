@@ -1,6 +1,6 @@
 """Requirement → data map (HAND-MAINTAINED SOURCE for the Requirements Coverage run, checklist S4).
 
-Every requirement in scope (global PRD v1.1: 250 · DB requirements v1.6: 48) is mapped to the entities it creates (C),
+Every requirement in scope (global PRD v1.1: 256 incl. DS-01..06 since CR-010 · DB requirements v1.6: 48) is mapped to the entities it creates (C),
 reads (R), updates (U) or deletes (D) — or given a recorded "no data" reason. The generator
 (design/db/tools/gen_coverage.py) expands every acceptance criterion to its own inventory row (S4-16.2).
 Entity codes: IC issuer_company · DS data_source · BI bond_instrument · ICH instrument_change · GO goal · BP bond_position ·
@@ -18,7 +18,7 @@ NO_DATA = {
  "FIXTURE": "design-review fixture (locked roster) — sample data, not a stored rule",
  "FMT": "display format — the stored canonical form is in conventions.md §3–4",
  "NOREC": "recent searches are not stored (privacy; nothing kept)",
- "SUPER": "superseded by DBC-11 (no automatic watchlist deletion in MVP)",
+ "SUPER": "superseded by DBC-11 (no automatic watchlist deletion in MVP) — no longer used since CR-010: the schema supports both",
 }
 TOPBAR = "FR:R AL:R AS:R"
 FETCH = "FR:C SS:C BI:CU IC:CU ICH:C DS:R"
@@ -37,7 +37,7 @@ PRD = {
  "WL-G1": "WE:R AL:R", "WL-G2": "-UI", "WL-G3": "-UI",
  "WL-H1": "-UI", "WL-H2": "-UI", "WL-H3": "-UI", "WL-H4": "BP:R", "WL-H5": "HO:R MP:R", "WL-H6": "-UI", "WL-H7": "FR:CR",
  "WL-X1": FETCH, "WL-X2": "BP:CU WE:CUD HO:C CL:CD", "WL-X3": "-PERF", "WL-X4": "HO:R BI:R", "WL-X5": "BP:C",
- "WL-X6": "-ASSUME", "WL-X7": "-SUPER",
+ "WL-X6": "-ASSUME", "WL-X7": "JR:CU AS:R WE:D BP:D CL:D",
  "PF-A1": TOPBAR, "PF-A2": "HO:R", "PF-A3": "-UI", "PF-A4": "FR:CR",
  "PF-H1": "HO:R MP:R", "PF-H2": "HO:R BI:R IC:R MP:R", "PF-H3": "MP:R", "PF-H4": "HO:R MP:R", "PF-H5": "-FMT", "PF-H6": "-UI", "PF-H7": "-FIXTURE",
  "PF-P1": "MP:R HO:R BI:R IC:R", "PF-P2": "MP:R", "PF-P3": "MP:R", "PF-P4": "MP:R", "PF-P5": "-UI",
@@ -53,7 +53,7 @@ PRD = {
  "DB-X1": "-UI", "DB-X2": "-UI", "DB-X3": "-UI",
  "ST-A1": "AS:RU", "ST-A2": "-UI", "ST-O1": "AS:R", "ST-O2": "AS:R", "ST-O3": "AS:R", "ST-P1": "AS:U", "ST-P2": "AS:U", "ST-P3": "AS:U",
  "ST-P4": "AS:R", "ST-N1": "AS:U", "ST-N2": "AS:U", "ST-N3": "AS:R AL:D", "ST-D1": "AS:U", "ST-D2": "AS:R", "ST-D3": "AS:R",
- "ST-X1": "-UI", "ST-X2": "-NOEXP", "ST-X3": "-NOEXP", "ST-X4": "AS:R", "ST-X2#2": "-UI", "ST-X5": "AS:R",
+ "ST-X1": "-UI", "ST-X2": "-NOEXP", "ST-X3": "-NOEXP", "ST-X4": "AS:R", "ST-X2#2": "-UI", "ST-X5": "AS:RU",
  "AL-A1": TOPBAR, "AL-A2": "-UI", "AL-F1": "AL:R", "AL-E1": "AL:R", "AL-L1": "AL:R", "AL-L2": "AL:R", "AL-L3": "AL:R", "AL-L4": "AL:R",
  "AL-L5": "AL:R", "AL-L6": "AL:R", "AL-D1": "-UI", "AL-D2": "AL:R", "AL-D3": "AL:U HO:R", "AL-X1": "-UI", "AL-X2": "AL:R", "AL-X3": "-NOEXP",
  "SE-A1": TOPBAR, "SE-A2": "-UI", "SE-F1": "-UI", "SE-F2": "BP:R HO:R GO:R", "SE-E1": "-NOREC", "SE-E2": "-UI",
@@ -70,6 +70,8 @@ PRD = {
  "GL-26": "-UI", "GL-31": "-UI", "GL-33": "FR:CR", "GL-X1": "BP:R HO:R MP:R", "GL-X2": "GO:CU", "GL-X3": "-PERF", "GL-X4": "GO:R",
  "GL-X5": "GO:U", "GL-X6": "-ASSUME", "GL-X7": "-UI",
  "ES-1": "-UI", "ES-2": "-UI", "ES-3": "-UI", "ES-4": "-UI", "ES-5": "-UI", "AF-X1": "-UI",
+ # Data Sources (CR-010): DS-01 seeded register · DS-02 excluded sites = absence · DS-03 merge by priority_rank · DS-04 cache_hours / retry · DS-05 minute_request_limit · DS-06 field_sources
+ "DS-01": "DS:R", "DS-02": "-NOEXP", "DS-03": FETCH, "DS-04": "DS:RU FR:CU SS:C", "DS-05": "DS:R", "DS-06": "BI:CU SS:C",
 }
 DBC = {
  "DBC-01": "IC:R BP:C WE:R HO:R", "DBC-02": "BP:RD MP:R", "DBC-03": "IC:R", "DBC-04": "AS:RU", "DBC-05": "AS:R", "DBC-06": "HO:C AS:R",

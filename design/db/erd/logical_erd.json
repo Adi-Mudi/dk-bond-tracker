@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · logical · v0.8.0 · 2026-12-13",
-  "version": "0.8.0",
+  "title": "DK Bond Tracker · logical · v0.9.0 · 2026-12-13",
+  "version": "0.9.0",
   "date": "2026-12-13",
   "database": "generic",
   "tables": [
@@ -2353,12 +2353,12 @@
           "name": "job_type",
           "type": "VARCHAR",
           "default": "",
-          "check": "job_type IN ('rawDataClear')",
+          "check": "job_type IN ('rawDataClear', 'watchlistExpiry')",
           "primary": false,
           "unique": false,
           "notNull": true,
           "increment": false,
-          "comment": "domain: code — raw data clear (MVP); watchlist expiry with approval is coming soon",
+          "comment": "domain: code — rawDataClear: midnight clear of raw per-source data (DBC-14) · watchlistExpiry: watching-only entries older than app_settings.watchlist_auto_delete_days (WL-X7, ST-X5; whether it deletes on its own or asks first is the engine rule — DBC-11 / DBC-H2)",
           "size": 30
         },
         {
@@ -3404,7 +3404,7 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Logical ERD v0.8.0 (CR-009: per-source fetch limits, error detail, backup check, retry counters)",
+      "title": "Legend · Logical ERD v0.9.0 (CR-010: watchlist expiry job type; CR-009: fetch limits, error detail, backup check, retry counters)",
       "content": "L3: normalised to 3NF/BCNF (record: design/db/logical/L3_normalisation.md). L5: validated against all 50 contract operations + CRUD matrix (design/db/logical/L5_validation.md). L6: dual-audit fixes (design/db/logical/L6_audit/). Technical columns created_at / updated_at (contract updatedAt) are added to every mutable table in Physical. Every column traces to the signed contract (comment names the field) or a DBC requirement. NOT stored — computed by the backend engine at read time: goal target / total months / saved / health / pace, bond tenure, value per unit (target / planned quantity), payment gross (= received + tds) and interest (= gross - principal), TDS-applied flag (tds > 0), suggested payout per cycle (face value x quantity x coupon / cycles, from official scraped facts), holding status (paid months vs today + credit day, as legacy src/status.py; credit day = holding.credit_day if entered, else bond_instrument.credit_day). Generic types; comments start with the domain. Keys: id = ULID CHAR(26); business key UNIQUE beside it. Subtypes share bond_position_id. Naming: snake_case, singular tables, <table>_id foreign keys.\n\nKey (checklist S5-6.5): area colours A Bond reference #175e7a (teal) · B Investor positions #2f7d4f (green) · C Notifications #7a5a17 (amber) · D System #5b5b7a (slate). Lines: crow's foot = many, bar = one, circle = optional; delete rule on every link (Restrict, except source_snapshot → fetch_run Cascade). Colour is never the only cue: every area is also named."
     },
     {

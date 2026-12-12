@@ -8,14 +8,14 @@
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 250,
-  "areas": 10,
-  "requirements": 250,
-  "test_cases": 250,
-  "bindings": 250,
-  "covered_requirements": 250,
+  "rows": 256,
+  "areas": 11,
+  "requirements": 256,
+  "test_cases": 256,
+  "bindings": 256,
+  "covered_requirements": 256,
   "uncovered_requirements": 0,
-  "covered": 250,
+  "covered": 256,
   "uncovered": 0
  },
  "rows": [
@@ -2518,6 +2518,66 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "accepted"
+  },
+  {
+   "requirement_id": "DS-01",
+   "area": "Data Sources",
+   "requirement_text": "The system SHALL register exactly 11 bond data sources with their domain purposes: NSDL (nsdl.com — primary ISIN master, demat facts, participant JSON API, bulk ISIN_DETAILS CSV, CC0 snapshot), CDSL (cdslindia.com — secondary depository ISIN lookup for CDSL-held ISINs), BSE (bseindia.com / api.bseindia.com — debt segment listings, trades, corporate actions), NSE (nseindia.com / nsearchives.nseindia.com — debt segment listings, trades, UDiFF daily bhavcopy/security master), RBI (rbi.org.in — regulatory RSS feeds, G-sec/SDL/T-bill & FD guidelines), SEBI (sebi.gov.in — regulatory RSS feed and OBPP framework circulars, regulatory docs only), CRISIL (crisilratings.com — AEM JSON listing & RatingDocs rating rationales), ICRA (icra.in — ShowRationaleReport rating rationales), CARE (careratings.com — public /find-ratings rationales excluding OTP-gated portals), Acuite (acuite.in / connect.acuite.in — live ratings rationales), and India Ratings (indiaratings.co.in — Fitch group rating rationales).",
+   "test_case_id": "TC-DS-01",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DS-02",
+   "area": "Data Sources",
+   "requirement_text": "Developer assumption: SEBI SCORES (scores.sebi.gov.in) and SmartODR (smartodr.in) SHALL be explicitly excluded from bond data-source adapters because both are authenticated PII grievance and dispute-resolution rails carrying zero bond or ISIN instrument data.",
+   "test_case_id": "TC-DS-02",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DS-03",
+   "area": "Data Sources",
+   "requirement_text": "The system SHALL merge the 10 BondMaster instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "test_case_id": "TC-DS-03",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DS-04",
+   "area": "Data Sources",
+   "requirement_text": "Each of the 11 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached BondMaster data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "test_case_id": "TC-DS-04",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DS-05",
+   "area": "Data Sources",
+   "requirement_text": "All web data access SHALL enforce scraping and feed compliance: every adapter SHALL check and obey domain robots.txt rules (including CRISIL crawler disallows, SEBI /js /css disallows, and CDSL Content-Signal), SHALL never scrape authenticated/OTP/PII portals (CARE OTP, SCORES, SmartODR), SHALL prefer official JSON APIs, bulk CSVs, and RSS feeds over HTML/SPA scraping, SHALL enforce per-domain token-bucket rate limits (<=1–2 req/s rating agencies/CDSL, <=3 req/s exchanges, >=5s bulk page delay) plus the 60-second refresh cooldown (WL-H7/AF-07/AF-15), SHALL refresh liquidity grade at most once per day on demand (LIQ-04), and SHALL perform NO live web fetch or scraping on app start.",
+   "test_case_id": "TC-DS-05",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DS-06",
+   "area": "Data Sources",
+   "requirement_text": "Every fetched instrument fact stored in BondMaster or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
+   "test_case_id": "TC-DS-06",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
   }
  ],
  "changelog": [
@@ -2536,6 +2596,10 @@
   {
    "date": "2026-12-05",
    "note": "Added WL-X7, ST-X5 (watchlist auto-delete BR-S23) traced to TC-WL-X7 / TC-ST-X5; rows 250, 0 uncovered"
+  },
+  {
+   "date": "2026-12-13",
+   "note": "db-claude lane (CR-010): Data Sources group DS-01..DS-06 brought in unchanged from the wt-* PRD/RTM v1.1 update of 2026-12-09 so the database design is covered against all 256 requirements; nothing else changed (the wt-* WL-X6 RTM rewording was not taken: it differs from the PRD text)."
   }
  ]
 }

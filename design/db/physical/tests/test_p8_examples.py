@@ -198,6 +198,11 @@ class SpecExamples(Rows):
 class GeneratedRecords(unittest.TestCase):
     def test_docs_and_coverage_current_and_targets_met(self):   # S4-13.3: the numbers come from a script, and they are current
         import subprocess
+        needed = ["docs/requirements/dk_bond_tracker_global_prd_20261130.json", "docs/requirements/db_claude_core_rules_psrs_20261209.json",
+                  "contracts/openapi.yaml", "docs/planning/feature-component-map.csv"]
+        missing = [n for n in needed if not os.path.exists(os.path.join(ROOT, n))]
+        if missing:   # a bare copy of design/db without the repo: say so instead of failing with a stack trace
+            self.skipTest("needs the repository sources the generators read: " + ", ".join(missing))
         for tool in ("gen_docs.py", "gen_coverage.py"):
             r = subprocess.run([sys.executable, "-B", os.path.join(ROOT, "design", "db", "tools", tool), "--check"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, tool + ": " + r.stdout + r.stderr)

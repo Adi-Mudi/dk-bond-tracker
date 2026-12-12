@@ -209,7 +209,7 @@ CREATE TABLE job_run (
   id TEXT NOT NULL
     CONSTRAINT ck_job_run_id CHECK (length(id) = 26),
   job_type TEXT NOT NULL
-    CONSTRAINT ck_job_run_job_type CHECK (job_type IN ('rawDataClear')),
+    CONSTRAINT ck_job_run_job_type CHECK (job_type IN ('rawDataClear', 'watchlistExpiry')),
   run_on TEXT NOT NULL
     CONSTRAINT ck_job_run_run_on CHECK (run_on IS date(run_on)),
   started_at INTEGER NOT NULL

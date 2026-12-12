@@ -4,8 +4,8 @@
 
 | Evidence | Where / command | Result |
 |---|---|---|
-| Level checker, conceptual / logical / physical | `tools/drawdb/check_levels.py` (+ `--self-test`) | 0 errors at each level under the developer's updated checker (Logical v0.8.0, Physical v0.7.0 — CR-009); self-test 26 runs, 0 failures |
-| Automated tests (rules, indexes, views, storage, migrations, audit fixes, spec examples, lint, layout, concurrency, restore at volume) | `python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"` | all pass (110 on 2026-12-13, CR-009) |
+| Level checker, conceptual / logical / physical | `tools/drawdb/check_levels.py` (+ `--self-test`) | 0 errors at each level under the developer's updated checker (Logical v0.9.0, Physical v0.8.0 — CR-010); self-test 26 runs, 0 failures |
+| Automated tests (rules, indexes, views, storage, migrations, audit fixes, spec examples, lint, layout, concurrency, restore at volume) | `python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"` | all pass (113 on 2026-12-13, CR-010) |
 | Restore at volume: rows + money totals | `test_p10_restore_volume.py` | 30,000 payments; every table count and money total equal; quick_check ok; 0 FK errors |
 | Drift: changelog files + migrated schema = design | `python3 -B db/tools/build_changelog.py --check` | drift: none |
 | Generated documents, coverage, locks current | `gen_docs.py --check` · `gen_coverage.py --check` · `gen_locks.py --check` | stale: none · targets met · lock drift: none |
