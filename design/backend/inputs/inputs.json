@@ -2,8 +2,8 @@
   "id": "backend_inputs",
   "kind": "backend_design_inputs",
   "title": "Backend Stage 0 — Foundation / Inputs record",
-  "version": "2.1.0+audit-b2-fixes",
-  "status": "draft — fixes for audit batch 2 applied; re-audit next",
+  "version": "2.1.1+audit-b2-pass2",
+  "status": "audited — pass 2 PASS-WITH-MINORS (both auditors); waiting for the owned pendings and the Developer gate (P8)",
   "stage": 0,
   "checklist": "tools/checklists/design/06_back-end.json subtab 2 (60 checkpoints); print with python3 -B design/backend/checklist-audit/show_batch.py 2",
   "rule": "Inputs are received, never written here: each row points to the document in its own home with its version. A missing input is recorded as pending with an owner and a date, and is added in its own home, never invented in the design (ISO/IEC/IEEE 29148). Nothing is taken from legacy/ code; approved planning documents kept under legacy/pre-professional are used as reference copies, as the DB design did.",
@@ -1106,7 +1106,7 @@
       "id": "S2-L4-7.1",
       "title": "NO SILENT BLANKS",
       "status": "written",
-      "answer": "Every checkpoint is received, written, or pending with owner and a calendar due date (P1–P7).",
+      "answer": "Every checkpoint is received, written, or pending with owner and a calendar due date (P1–P8).",
       "evidence": [
         "checkpoints",
         "pending"
@@ -1163,6 +1163,11 @@
       "date": "2026-12-13",
       "version": "2.1.0+audit-b2-fixes",
       "note": "Audit batch 2 fixes: register dates and names corrected (BE-IN-01/02/03/06/11/14/15/18); 1.11, 1.12, 6.1 set to pending; date-format conflict recorded (WL-X4 prevails); per-call latency starts from api_style_selection §1.10; app → engine timeouts; capacity (req/s, payloads); calendar due dates for all pendings; P6 PRD quality screen, P7 glossary approval, P8 gate; STOP rule gate hold in stages.json"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.1.1+audit-b2-pass2",
+      "note": "Pass-2 results recorded; 7.1 wording P1–P8"
     }
   ],
   "capacity": {
@@ -1184,6 +1189,14 @@
       "AGY": "BE-CHECKLIST-B2 PASS-WITH-MINORS (48 PASS / 12 PARTIAL)",
       "OpenCode": "BE-CHECKLIST-B2-OC PASS-WITH-MINORS (51 PASS / 9 PARTIAL)",
       "disposition": "all 12 distinct findings fixed or turned into owned pendings with calendar dates (P1–P8)"
+    },
+    {
+      "batch": 2,
+      "pass": 2,
+      "commit": "179f80ca",
+      "AGY": "BE-CHECKLIST-B2R PASS-WITH-MINORS (54 PASS / 6 PARTIAL / 0 FAIL)",
+      "OpenCode": "BE-CHECKLIST-B2R-OC PASS-WITH-MINORS (54 PASS / 6 PARTIAL / 0 FAIL)",
+      "disposition": "all pass-1 findings closed; the 6 PARTIAL are the owned pendings P1, P2/P3, P5, P6, P7, P8 — both auditors confirm owner + date sufficient"
     }
   ]
 }
