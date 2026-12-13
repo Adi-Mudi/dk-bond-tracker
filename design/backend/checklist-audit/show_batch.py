@@ -3,7 +3,7 @@
 
 Plan: 11 batches, one per subtab of tools/checklists/design/06_back-end.json.
 Ids are printed as S<subtab>-L<level>-<id>, unique across the checklist.
-Usage: python3 -B design/backend/checklist_audit/show_batch.py <batch 1-11>   (no argument: the plan)
+Usage: python3 -B design/backend/checklist-audit/show_batch.py <batch 1-11>   (no argument: the plan)
 """
 import json, sys, hashlib
 from pathlib import Path

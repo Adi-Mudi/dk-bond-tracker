@@ -2,7 +2,7 @@
   "id": "backend_design_stages",
   "kind": "backend_design_stage_tracker",
   "title": "Backend design stages — progress tracker",
-  "version": "1.0.0+first-stage-tracker",
+  "version": "1.0.1+folder-paths",
   "status": "living",
   "rule": "Edit this file to change progress, then run python3 -B design/backend/tools/gen_stage_tracker.py; the HTML card follows. Step values: done · partial · todo · n/a.",
   "steps": {
@@ -17,6 +17,11 @@
       "date": "2026-12-13",
       "version": "1.0.0+first-stage-tracker",
       "note": "Stages 0–9 + three-layer rules from 06_back-end.json; status as of commit after the JSON conversion"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "1.0.1+folder-paths",
+      "note": "File paths follow the new design/backend folder layout"
     }
   ],
   "stages": [
@@ -27,7 +32,7 @@
       "question": "Same three layers in every feature, fixed stage order, two passes, design before code",
       "standard": "Fowler layering · ISO/IEC/IEEE 42010 · IEEE 828",
       "files": [
-        "layers.json",
+        "layers/layers.json",
         "backend_design_overview.html",
         "backend_design_overview.drawio"
       ],
@@ -47,7 +52,7 @@
       "question": "Do we have everything needed to start?",
       "standard": "ISO/IEC/IEEE 29148",
       "files": [
-        "inputs.json"
+        "inputs/inputs.json"
       ],
       "steps": {
         "outline": "done",
@@ -65,7 +70,7 @@
       "question": "What are the parts, and who may call whom?",
       "standard": "Fowler PoEAA · ISO/IEC/IEEE 42010 · C4",
       "files": [
-        "layers.json",
+        "layers/layers.json",
         "feature-folder-map.json",
         "service-layer-plan.json"
       ],
@@ -104,7 +109,7 @@
       "question": "How do reads and writes stay correct?",
       "standard": "Unit of work · SQLite WAL single writer",
       "files": [
-        "layers.json (transactions)"
+        "layers/layers.json (transactions)"
       ],
       "steps": {
         "outline": "partial",
@@ -158,8 +163,8 @@
       "question": "How do we talk to NSDL, Google and others safely?",
       "standard": "Timeouts · retries · circuit breaker · DS-01..06",
       "files": [
-        "layers.json (gateways)",
-        "inputs.json (DS rules)"
+        "layers/layers.json (gateways)",
+        "inputs/inputs.json (DS rules)"
       ],
       "steps": {
         "outline": "partial",
@@ -177,7 +182,7 @@
       "question": "What goes wrong, and how is it reported?",
       "standard": "RFC 9457 · OWASP Logging",
       "files": [
-        "errors-and-logs.json"
+        "errors-logs/errors-and-logs.json"
       ],
       "steps": {
         "outline": "done",
@@ -211,8 +216,8 @@
       "question": "Everything written, reviewed, traced and signed?",
       "standard": "IEEE 1028 · IEEE 828",
       "files": [
-        "coverage.csv",
-        "coverage-report.md"
+        "coverage/coverage.csv",
+        "coverage/coverage-report.md"
       ],
       "steps": {
         "outline": "partial",

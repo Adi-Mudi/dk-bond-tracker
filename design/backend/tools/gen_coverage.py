@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backend coverage check (GENERATED outputs: design/backend/coverage.csv, design/backend/coverage-report.md).
+"""Backend coverage check (GENERATED outputs: design/backend/coverage/coverage.csv, coverage/coverage-report.md).
 
 Traces every feature (docs/planning/feature-inventory.html) and every requirement
 (RTM, via design/db/coverage/requirement-extraction.csv) to the API call(s), service
@@ -19,8 +19,8 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT_CSV = ROOT / 'design/backend/coverage.csv'
-OUT_MD = ROOT / 'design/backend/coverage-report.md'
+OUT_CSV = ROOT / 'design/backend/coverage/coverage.csv'
+OUT_MD = ROOT / 'design/backend/coverage/coverage-report.md'
 ENGINE = {'fetch_run', 'source_snapshot', 'instrument_change', 'job_run'}
 PAGE_FOLDERS = {
     'Watchlist': ['watchlist'], 'Portfolio': ['portfolio'], 'Goals': ['goals'], 'Dashboard': ['dashboard'],
