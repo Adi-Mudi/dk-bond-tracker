@@ -2,7 +2,7 @@
   "id": "backend_design_stages",
   "kind": "backend_design_stage_tracker",
   "title": "Backend design stages — progress tracker",
-  "version": "1.0.2+stage0-record",
+  "version": "1.0.3+gate-hold",
   "status": "living",
   "rule": "Edit this file to change progress, then run python3 -B design/backend/tools/gen_stage_tracker.py; the HTML card follows. Step values: done · partial · todo · n/a.",
   "steps": {
@@ -27,6 +27,11 @@
       "date": "2026-12-13",
       "version": "1.0.2+stage0-record",
       "note": "Stage 0 detail done; audit next"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "1.0.3+gate-hold",
+      "note": "Stage 0 audit pass 1 done; gate hold for later stages (S2-L4-7.2)"
     }
   ],
   "stages": [
@@ -63,10 +68,10 @@
         "outline": "done",
         "pass1_lock": "n/a",
         "detail": "done",
-        "audit": "todo",
+        "audit": "partial",
         "gate": "todo"
       },
-      "note": "Full record: 20 inputs, 60 checkpoints (35 received, 22 written, 3 pending with owners P1–P5). Next: audit by AGY + OpenCode"
+      "note": "Audit batch 2: AGY + OpenCode PASS-WITH-MINORS; fixes applied (2.1.0); re-audit next, then Developer gate (P8, 2026-12-17)"
     },
     {
       "stage": 1,
@@ -233,5 +238,10 @@
       },
       "note": "Coverage check done (0 gaps); review and lock missing"
     }
-  ]
+  ],
+  "gate_hold": {
+    "since": "2026-12-13",
+    "rule": "Checklist S2-L4-7.2 (missing document = stop): outlines of stages 1–9 written before the Stage 0 gate stay drafts. No pass 1 lock of any later stage until the Stage 0 gate passes; the Stage 1 lock also needs P1 (per-call latency) and P2 (layer contract signature) closed.",
+    "source": "design/backend/inputs/inputs.json pending P1, P2, P8"
+  }
 }

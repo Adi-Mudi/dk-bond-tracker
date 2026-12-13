@@ -32,3 +32,7 @@ Known, accepted design rules: backend design is local-only, JSON documents (Born
 4. **Counts:** PASS / PARTIAL / FAIL / N/A (total 60).
 5. **Last line exactly:** `TAG: BE-CHECKLIST-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B2-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. **Delivery:** send the complete reply to my terminal through herdr (`hc send t290 "$(cat <<'REPORT' … REPORT)"`), then stop. Do not wait for me to read your screen.
+
+## 5. Re-audit (pass 2)
+Pass 1 (commit `81d89de0`): AGY `BE-CHECKLIST-B2 PASS-WITH-MINORS` (48/12/0/0), OpenCode `BE-CHECKLIST-B2-OC PASS-WITH-MINORS` (51/9/0/0). Fixes are in `inputs/inputs.json` 2.1.0 (`audit`, `changelog`, `capacity`, `client_behaviour`, `pending` P1–P8) and `stages.json` 1.0.3 (`gate_hold`).
+Re-audit **all 60** at the new HEAD with the same rules and reply format; in the findings table mark each pass-1 finding **closed** or **still open**. Items that are pending with a real owner and a calendar date stay PARTIAL by rule; say whether the owner and date are sufficient. Tags: `BE-CHECKLIST-B2R` (AGY) · `BE-CHECKLIST-B2R-OC` (OpenCode).

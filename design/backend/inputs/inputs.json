@@ -2,8 +2,8 @@
   "id": "backend_inputs",
   "kind": "backend_design_inputs",
   "title": "Backend Stage 0 — Foundation / Inputs record",
-  "version": "2.0.0+stage0-full-record",
-  "status": "draft — for Stage 0 audit",
+  "version": "2.1.0+audit-b2-fixes",
+  "status": "draft — fixes for audit batch 2 applied; re-audit next",
   "stage": 0,
   "checklist": "tools/checklists/design/06_back-end.json subtab 2 (60 checkpoints); print with python3 -B design/backend/checklist-audit/show_batch.py 2",
   "rule": "Inputs are received, never written here: each row points to the document in its own home with its version. A missing input is recorded as pending with an owner and a date, and is added in its own home, never invented in the design (ISO/IEC/IEEE 29148). Nothing is taken from legacy/ code; approved planning documents kept under legacy/pre-professional are used as reference copies, as the DB design did.",
@@ -17,8 +17,8 @@
     {
       "id": "BE-IN-01",
       "input": "Global PRD (requirements)",
-      "version": "v1.1",
-      "date": "2026-11-30",
+      "version": "v1.1 (last changed by CR-010/CR-011)",
+      "date": "2026-12-13",
       "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
       "status": "received",
       "owner": "Developer",
@@ -28,8 +28,8 @@
     {
       "id": "BE-IN-02",
       "input": "Global RTM",
-      "version": "v1.1",
-      "date": "2026-11-30",
+      "version": "v1.1 (last changed by CR-010/CR-011)",
+      "date": "2026-12-13",
       "source": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
       "status": "received",
       "owner": "Developer",
@@ -38,14 +38,15 @@
     },
     {
       "id": "BE-IN-03",
-      "input": "Page requirements (PSRS, 12 pages)",
+      "input": "Page requirements: the 10 page PSRS consolidated into PRD v1.1 (PRD consolidated_from) + 2 ISIN flow PSRS",
       "version": "dated in file names",
-      "date": "2026-11-12 … 2026-11-30",
-      "source": "docs/requirements/*_psrs_*.json",
+      "date": "2026-11-26 … 2026-11-30 (ISIN flows 2026-11-12, 2026-11-17)",
+      "source": "docs/requirements/app_frame_psrs_20261130.json, docs/requirements/watchlist_psrs_20261126.json, docs/requirements/portfolio_psrs_20261129.json, docs/requirements/dashboard_psrs_20261130.json, docs/requirements/settings_psrs_20261130.json, docs/requirements/alerts_psrs_20261130.json, docs/requirements/search_psrs_20261130.json, docs/requirements/about_psrs_20261130.json, docs/requirements/goals_psrs_20261129.json, docs/requirements/essentials_psrs_20261130.json, docs/requirements/isin_autofetch_psrs_20261112.json, docs/requirements/isin_lookup_forms_psrs_20261117.json",
       "status": "received",
       "owner": "Developer",
       "received_by": "backend-design lane (Claude)",
-      "received_on": "2026-12-13"
+      "received_on": "2026-12-13",
+      "note": "The other 8 *_psrs_* files in docs/requirements (android, layout, redesign, residuals, update safety, component upgrade, auto-fetch bug) are older, superseded change records, not inputs. db_claude_core_rules is BE-IN-04."
     },
     {
       "id": "BE-IN-04",
@@ -75,7 +76,7 @@
       "version": "living (backend terms added 2026-12-13)",
       "date": "2026-12-13",
       "source": "docs/planning/glossary.csv",
-      "status": "received",
+      "status": "received; 144 of 146 rows are status=draft, including the 8 backend terms — approval pending (P7)",
       "owner": "Developer",
       "received_by": "backend-design lane (Claude)",
       "received_on": "2026-12-13"
@@ -127,8 +128,8 @@
     {
       "id": "BE-IN-11",
       "input": "API contract (OpenAPI + schemas + shared conventions)",
-      "version": "0.2.9 frozen, signed",
-      "date": "2026-12-03",
+      "version": "0.2.9 frozen",
+      "date": "2026-12-08 (contracts/changelog.json); API style signed 2026-12-03",
       "source": "contracts/openapi.yaml, contracts/schemas/, contracts/shared-conventions.json",
       "status": "received",
       "owner": "Developer",
@@ -159,7 +160,7 @@
     },
     {
       "id": "BE-IN-14",
-      "input": "Third-party contract (IF-EXT-001..004, 11 vendors)",
+      "input": "Third-party contract (IF-EXT-001..004, 14 vendors: 11 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail)",
       "version": "1.0.0 draft — signature pending",
       "date": "2026-12-03",
       "source": "contracts/third_party_contract.json",
@@ -171,10 +172,10 @@
     {
       "id": "BE-IN-15",
       "input": "Database design (ERD, dictionary, migrations, select rules)",
-      "version": "db-baseline-1.1.0 locked",
-      "date": "2026-12-11",
+      "version": "db-baseline-1.1.0 locked 2026-12-11 + CR-009/010/011 applied 2026-12-13 (logical/physical v0.9.0, 232 columns); lock records 02–06 wait for re-signature → db-baseline-1.2.0",
+      "date": "2026-12-13",
       "source": "design/db/ (erd/, dictionary.md, migration-plan.md, schema.sql), db/",
-      "status": "received",
+      "status": "received; re-signature pending in the db lane (design/db/schema-lock.md). design/db/migration-plan.md still cites v0.5.1 — flagged to the db lane, not edited here",
       "owner": "Developer",
       "received_by": "backend-design lane (Claude)",
       "received_on": "2026-12-13"
@@ -204,8 +205,8 @@
     {
       "id": "BE-IN-18",
       "input": "Locked front end (18 screens, data per screen)",
-      "version": "registry 2026-12-10",
-      "date": "2026-12-10",
+      "version": "registry updated 2026-11-30",
+      "date": "2026-11-30",
       "source": "frontend/confirmed/, frontend/confirmed/STITCH_LOCK_REGISTRY.json, design/db/coverage/field-mapping.csv",
       "status": "received",
       "owner": "Developer",
@@ -401,7 +402,7 @@
     }
   ],
   "client_behaviour": {
-    "timeouts": "per outbound call by SEC-20 contract; the app shows the loading state and never blocks the screen",
+    "timeouts": "Engine → internet: per outbound call by the SEC-20 contract. App → engine on 127.0.0.1 (proposed, approved with P1): reads 5 s, writes 10 s, fetch calls (lookup, refresh, sync) 30 s; on timeout the app shows the retry state and never blocks the screen.",
     "retries": "the app retries writes with the same Idempotency-Key; fetch retries are user-initiated (retry button) after 502",
     "offline": "all read/entry flows work offline after first load (NFR-PERF-002); fetch calls return 502 and keep last-known data",
     "what_user_sees": "Problem title + safe message; Sync shows failure red until the next success (glossary: Sync)"
@@ -476,9 +477,9 @@
   "pending": [
     {
       "id": "P1",
-      "item": "Per-API-call latency budget (p95 / p99, measurement window) for the engine; the NFR register sets screen-level numbers only",
+      "item": "Per-API-call latency budget (p95 / p99, measurement window) for the engine; the NFR register sets screen-level numbers only; start from contracts/api_style_selection.json §1.10 (read p95 ≤ 200 ms) and include the app → engine timeouts in client_behaviour",
       "owner": "Developer (approve) — backend lane proposes",
-      "due": "before Stage 1 pass 1 lock",
+      "due": "2026-12-17",
       "checkpoints": [
         "S2-L3-4.11"
       ]
@@ -487,16 +488,17 @@
       "id": "P2",
       "item": "Signatures on contracts/layer_contract.json and contracts/third_party_contract.json (both draft, signature pending)",
       "owner": "Developer",
-      "due": "before Stage 1 pass 1 lock (layer) / Stage 6 (third party)",
+      "due": "2026-12-17 (layer contract) · 2026-12-27 (third-party contract)",
       "checkpoints": [
-        "S2-L1-1.11"
+        "S2-L1-1.11",
+        "S2-L4-7.2"
       ]
     },
     {
       "id": "P3",
       "item": "Contract does not describe DS-01..06 behaviour (only 502 fetchFailed)",
       "owner": "contract owner (Developer)",
-      "due": "next contract revision, before Stage 6",
+      "due": "2026-12-27",
       "checkpoints": [
         "S2-L1-1.11"
       ]
@@ -505,12 +507,13 @@
       "id": "P4",
       "item": "NFR, Security Plan and Test plan live under legacy/pre-professional (approved reference copies); their professional homes (docs/requirements, design/security, docs/testing/plan) hold no copy yet",
       "owner": "Developer",
-      "due": "before the Design Gate",
+      "due": "2026-12-20",
       "checkpoints": [
         "S2-L1-1.2",
         "S2-L1-1.9",
         "S2-L1-1.10"
-      ]
+      ],
+      "note": "the three documents are approved and used as reference copies; the checkpoints stay received"
     },
     {
       "id": "P5",
@@ -519,6 +522,33 @@
       "due": "2026-12-20",
       "checkpoints": [
         "S2-L3-4.6"
+      ]
+    },
+    {
+      "id": "P6",
+      "item": "Per-requirement ISO 29148 screen of the backend-relevant PRD requirements (169 linked or inferred in coverage.csv); results added in this record",
+      "owner": "backend lane (Claude) screens · Developer approves",
+      "due": "2026-12-17",
+      "checkpoints": [
+        "S2-L4-6.1"
+      ]
+    },
+    {
+      "id": "P7",
+      "item": "Approval of the 8 backend glossary terms (status draft → active in docs/planning/glossary.csv)",
+      "owner": "Developer",
+      "due": "2026-12-17",
+      "checkpoints": [
+        "S2-L1-1.12"
+      ]
+    },
+    {
+      "id": "P8",
+      "item": "Stage 0 gate decision after the re-audit",
+      "owner": "Developer",
+      "due": "2026-12-17",
+      "checkpoints": [
+        "S2-L4-7.4"
       ]
     }
   ],
@@ -630,20 +660,21 @@
     {
       "id": "S2-L1-1.11",
       "title": "INTERFACE REQUIREMENTS RECEIVED",
-      "status": "received",
-      "answer": "External interfaces: 11 Data Sources (DS-01..06, third-party contract vendor table), Google (OAuth, Gmail, Drive), GitHub Releases, Feedback desk (IF-EXT-001..004). Third-party contract signature is pending (see pending P2).",
+      "status": "pending",
+      "answer": "Interfaces listed: 11 Data Sources (DS-01..06), Google (OAuth, Gmail, Drive), GitHub Releases, Feedback desk (IF-EXT-001..004, 14 vendors). Pending: the third-party contract is unsigned (P2) and the API contract does not describe DS-01..06 (P3).",
       "evidence": [
-        "BE-IN-01 DS-01..06",
-        "BE-IN-14"
+        "BE-IN-14",
+        "pending P2, P3"
       ]
     },
     {
       "id": "S2-L1-1.12",
       "title": "GLOSSARY RECEIVED",
-      "status": "received",
-      "answer": "Glossary used; 8 backend terms added 2026-12-13 (Backend engine, layers, Repository, Gateway, Loopback nonce, Job scheduler).",
+      "status": "pending",
+      "answer": "Glossary used; 8 backend terms added 2026-12-13. Pending: the glossary rows are status=draft; the Developer approves the backend terms (P7).",
       "evidence": [
-        "BE-IN-06"
+        "BE-IN-06",
+        "pending P7"
       ]
     },
     {
@@ -801,7 +832,7 @@
       "id": "S2-L2-3.8",
       "title": "CLIENT BEHAVIOUR EXPECTATIONS",
       "status": "written",
-      "answer": "See client_behaviour.",
+      "answer": "See client_behaviour: the app's own timeouts to the engine on 127.0.0.1 (proposed, approved with P1), retries with the same Idempotency-Key, offline behaviour, and what the user sees.",
       "evidence": [
         "client_behaviour"
       ]
@@ -889,10 +920,10 @@
       "id": "S2-L3-4.9",
       "title": "TIME ZONE + LOCALE NEEDS",
       "status": "received",
-      "answer": "English UI; India (Asia/Kolkata); instants stored UTC epoch-ms; dates YYYY-MM-DD; shown DD Mon YYYY; ₹ with Indian digit grouping.",
+      "answer": "English UI; India (Asia/Kolkata); instants stored UTC epoch-ms; dates stored YYYY-MM-DD; shown DD Mon YYYY (e.g. 15 Nov 2024); ₹ with Indian digit grouping. Conflict recorded: WL-X4 (DD Mon YYYY, approved page requirement) prevails over design/db/inputs/inputs_baseline.md §10 (DD-MM-YYYY); the DB file is flagged to the db lane for its next edit. Display formatting is a front-end concern; the API carries ISO dates only.",
       "evidence": [
-        "design/db/inputs/inputs_baseline.md §10",
-        "BE-IN-01 WL-X4"
+        "BE-IN-03 watchlist WL-X4",
+        "design/db/inputs/inputs_baseline.md §10"
       ]
     },
     {
@@ -909,9 +940,10 @@
       "id": "S2-L3-4.11",
       "title": "AVAILABILITY + LATENCY TARGETS",
       "status": "pending",
-      "answer": "Received: screen-open ≤ 2.0 s p95 over 5 opens, ≤ 3.0 s p95 at max volume; 100 % clean start after abnormal exit. Missing: a per-API-call latency budget (p95/p99) for the engine — the NFR register only sets screen-level numbers.",
+      "answer": "Received: screen-open ≤ 2.0 s p95 over 5 opens; ≤ 3.0 s p95 at max volume; 100 % clean start after abnormal exit; no server uptime % (local-first, NFR-REL-NA1). Proposed starting point already in contracts/api_style_selection.json §1.10: local API read p95 ≤ 200 ms at NFR-CAP-001 bounds. Pending (P1): write and fetch budgets, p99, and the measurement window, approved by the Developer.",
       "evidence": [
-        "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json NFR-PERF-001, NFR-CAP-001, NFR-REL-006",
+        "NFR-PERF-001, NFR-CAP-001, NFR-REL-006",
+        "contracts/api_style_selection.json 1.10_sla_target",
         "pending P1"
       ]
     },
@@ -978,10 +1010,11 @@
       "id": "S2-L3-5.7",
       "title": "CAPACITY ESTIMATE",
       "status": "received",
-      "answer": "Peak = one fetch (11 snapshot rows + 1 merge) or one Move; a few writes per day; read-heavy ~20:1; bounds 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows; file ≤ 12.2 MB after 10 years heavy use.",
+      "answer": "Peak = one fetch (11 snapshot rows + 1 merge) or one Move; a few writes per day; read-heavy ~20:1; bounds 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows; file ≤ 12.2 MB after 10 years. Request rate and payload (estimate, see capacity): peak ≈ 10 requests/s for under 1 s at a screen open; average < 1 request/min; payloads see capacity.",
       "evidence": [
+        "capacity",
         "design/db/inputs/inputs_baseline.md §7–§8",
-        "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json NFR-CAP-001"
+        "NFR-CAP-001"
       ]
     },
     {
@@ -1006,11 +1039,13 @@
     {
       "id": "S2-L4-6.1",
       "title": "INPUT QUALITY SCREEN",
-      "status": "received",
-      "answer": "Requirements screened for singular, unambiguous, feasible, verifiable, traceable: 48/48 DB requirements pass; RTM gives every requirement a test case (256/256 covered).",
+      "status": "pending",
+      "answer": "Screened: DBC 48/48 pass ISO 29148 (singular, unambiguous, feasible, verifiable); RTM binds all 256 PRD requirements to Given/When/Then acceptance and a test case (traceable, verifiable). Not yet recorded: a per-requirement 29148 screen of the PRD requirements the backend uses (169 linked or inferred in coverage.csv); the PRD is still status draft. Pending P6.",
       "evidence": [
         "design/db/inputs/inputs_baseline.md §4",
-        "BE-IN-02 totals"
+        "BE-IN-02",
+        "design/backend/coverage/coverage.csv",
+        "pending P6"
       ]
     },
     {
@@ -1044,7 +1079,7 @@
       "id": "S2-L4-6.5",
       "title": "VERSION FRESHNESS",
       "status": "written",
-      "answer": "Versions re-checked on 2026-12-13 against git HEAD of backend-design; re-check again at the Stage 0 gate.",
+      "answer": "Versions re-checked 2026-12-13 against git: PRD/RTM last changed 2026-12-13 (CR-010/011); DB design carries CR-009/010/011 (v0.9.0, re-signature pending); contract 0.2.9 dated 2026-12-08; front-end registry 2026-11-30. Re-check again at the Stage 0 gate.",
       "evidence": [
         "register received_on"
       ]
@@ -1062,7 +1097,7 @@
       "id": "S2-L4-6.7",
       "title": "INPUT REGISTER",
       "status": "written",
-      "answer": "One table: register (id, input, version, date, source, status, owner, received by/on).",
+      "answer": "One table: register (id, input, version, date, source, status, owner, received by/on), corrected after audit batch 2 (dates of BE-IN-01/02/11/15/18, PSRS files named, 14 vendors).",
       "evidence": [
         "register"
       ]
@@ -1071,7 +1106,7 @@
       "id": "S2-L4-7.1",
       "title": "NO SILENT BLANKS",
       "status": "written",
-      "answer": "Every checkpoint above is received, written, or pending with owner + due date.",
+      "answer": "Every checkpoint is received, written, or pending with owner and a calendar due date (P1–P7).",
       "evidence": [
         "checkpoints",
         "pending"
@@ -1081,8 +1116,9 @@
       "id": "S2-L4-7.2",
       "title": "MISSING DOC = STOP",
       "status": "written",
-      "answer": "Pending P1–P5 are owned; none blocks the Layers outline except P1 and P2, which must be closed before the Stage 1 pass 1 lock.",
+      "answer": "STOP rule applied: stages.json records a gate hold. Stage 1–9 outlines written before Stage 0 stay drafts; no pass 1 lock of any later stage until the Stage 0 gate passes, and Stage 1 lock also needs P1 and P2 (layer contract) closed.",
       "evidence": [
+        "stages.json gate_hold",
         "pending"
       ]
     },
@@ -1099,7 +1135,7 @@
       "id": "S2-L4-7.4",
       "title": "GATE",
       "status": "pending",
-      "answer": "Gate opens Layers when this record passes the AGY + OpenCode audit and the Developer accepts the owned pendings.",
+      "answer": "Gate decision by the Developer after the re-audit of batch 2; target 2026-12-17. Opens Layers pass 1 lock when P1 and P2 (layer) are closed.",
       "evidence": [
         "stages.json stage 0"
       ]
@@ -1107,9 +1143,9 @@
   ],
   "summary": {
     "checkpoints": 60,
-    "received": 35,
+    "received": 32,
     "written": 22,
-    "pending": 3,
+    "pending": 6,
     "n/a": 0
   },
   "changelog": [
@@ -1122,6 +1158,32 @@
       "date": "2026-12-13",
       "version": "2.0.0+stage0-full-record",
       "note": "Full Stage 0 record against checklist subtab 2: input register (20 inputs with version, date, source, status, owner, receipt), scope, stakeholders, ranked quality goals, consumer flow, integrations, assumptions, client behaviour, hot paths, trust boundaries, observability needs, change control, 5 owned pendings, and all 60 checkpoints with status and evidence"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.1.0+audit-b2-fixes",
+      "note": "Audit batch 2 fixes: register dates and names corrected (BE-IN-01/02/03/06/11/14/15/18); 1.11, 1.12, 6.1 set to pending; date-format conflict recorded (WL-X4 prevails); per-call latency starts from api_style_selection §1.10; app → engine timeouts; capacity (req/s, payloads); calendar due dates for all pendings; P6 PRD quality screen, P7 glossary approval, P8 gate; STOP rule gate hold in stages.json"
+    }
+  ],
+  "capacity": {
+    "basis": "estimate from the access-pattern matrix (design/db/inputs/inputs_baseline.md §7) and the contract schemas; to be measured at build",
+    "peak_requests": "≈ 10 requests/s for under 1 s when a screen opens (dashboard + sync state + alerts + list); no sustained load",
+    "average_requests": "< 1 request/min over a day of use",
+    "payloads": {
+      "typical read": "2–20 KB JSON",
+      "largest read (500-bond list or 12-month matrix)": "≈ 150 KB",
+      "write body": "< 2 KB",
+      "fetch result": "≈ 5 KB to the app; ≤ 11 source pages read by the engine"
+    },
+    "concurrency": "one client, one engine writer; background fetch serialised with UI reads (NFR-CAP-002)"
+  },
+  "audit": [
+    {
+      "batch": 2,
+      "commit": "81d89de0",
+      "AGY": "BE-CHECKLIST-B2 PASS-WITH-MINORS (48 PASS / 12 PARTIAL)",
+      "OpenCode": "BE-CHECKLIST-B2-OC PASS-WITH-MINORS (51 PASS / 9 PARTIAL)",
+      "disposition": "all 12 distinct findings fixed or turned into owned pendings with calendar dates (P1–P8)"
     }
   ]
 }
