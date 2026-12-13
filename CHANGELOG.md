@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Removed
+
+- `android-release.yml`: it built and signed the retired legacy Chaquopy app (`legacy/android`, retired 2026-12-06); the Flutter app release workflow will use the VERSION+suffix tags. The file stays in git history.
+
 ## [1.1.0] - 2026-12-13 — 1.1.0+database-design-final
 
 ### Added

@@ -6,7 +6,7 @@ Standards followed:
   * Conventional Commits 1.0.0 — "feat: ..." -> MINOR, "fix: ..." -> PATCH, "feat!: ..." or a
     "BREAKING CHANGE:" footer -> MAJOR; other types (docs, chore, ci, refactor, test, ...) make no release.
   * Keep a Changelog 1.1.0 — CHANGELOG.md, newest first, Added / Changed / Fixed / Removed sections.
-  * Annotated, never-reused tags. No leading "v" (android-release.yml runs on v* tags).
+  * Annotated, never-reused tags. No leading "v" (one style, version first).
 
 Tag = VERSION+suffix only, e.g. 1.2.0+payment-exit-rule. The suffix names the main change: it is
 taken from the description of the most important commit (breaking > feat > fix).
@@ -132,7 +132,11 @@ def write_changelog(entry):
     text = open(CHANGELOG).read()
     m = re.search(r"^## \[", text, re.M)
     head, rest = (text[:m.start()], text[m.start():]) if m else (text.rstrip() + "\n\n", "")
-    rest = re.sub(r"^## \[Unreleased\]\n(?:(?!^## ).*\n?)*", "", rest, flags=re.M)
+    m = re.search(r"^## \[Unreleased\]\n((?:(?!^## ).*\n?)*)", rest, re.M)
+    carried = m.group(1).strip() if m else ""                  # hand-written notes move into this release
+    if m:
+        rest = rest[:m.start()] + rest[m.end():]
+    entry = entry.rstrip() + ("\n\n" + carried if carried else "") + "\n"
     open(CHANGELOG, "w").write(head + "## [Unreleased]\n\n" + entry + "\n" + rest.lstrip("\n"))
 
 

@@ -1,13 +1,12 @@
 name: tag-check
 
 # Every tag must be VERSION+suffix (version first, clear suffix, no branch names), developer rule 2026-12-13.
-# v* tags belong to android-release.yml and are not checked here.
+# Applies to every tag (the legacy v* android-release workflow was retired 2026-12-13).
 
 on:
   push:
     tags:
       - '**'
-      - '!v*'
 
 jobs:
   tag-check:
