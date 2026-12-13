@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend design overview</title>
-<meta name="claude:search" content="The backend design of a bond tracker app as two live animated flow charts. The first shows the whole system: the phone, the app, the local engine, the database, 11 market data sources and online services. The second opens the engine into its three layers with every part. Coloured dots run continuously along every data flow, like a live system map.">
-<meta name="design-version" content="1.2.0+whole-system-shows-three-layers">
+<meta name="claude:search" content="The backend design of a bond tracker app as two live animated flow charts. The first shows the whole system with the engine outlined as three layers: communication, service and repository. The second opens every part of the engine. Coloured dots run continuously along routed arrows for every data flow, like a live system map.">
+<meta name="design-version" content="1.3.0+arrows-routed-without-overlap">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#5a646b);--card:light-dark(#ffffff,#1c2024);--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135);
@@ -26,138 +26,171 @@ p{margin:6px 0;max-width:80ch}
 .box{overflow-x:auto;background:var(--panel);border-radius:14px;padding:10px}
 .alt .box{background:var(--bg)}
 svg{display:block;width:100%;height:auto;min-width:900px}
-.nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.5;fill-opacity:.94}
+.nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
 .nd .t{fill:var(--ink);font:700 15px "Inter Tight",Inter,sans-serif}
 .nd .s{fill:var(--mut);font:400 12.5px Inter,sans-serif}
 .zone{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:8 6}
-.zl{fill:var(--mut);font:600 14px Inter,sans-serif}
-.lk{stroke:var(--ink);stroke-width:2}.lkh{fill:var(--ink)}.lkt{fill:var(--ink);font:600 12.5px Inter,sans-serif}
-.zs{fill:var(--ink);font-weight:700}
 .zone.solid{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:none;fill:var(--l1)}
-.ll{fill:var(--ink);font:700 15px "Inter Tight",Inter,sans-serif}
-.fl{fill:none;stroke-width:2.2;stroke-linejoin:round;opacity:.55}
+.zl{fill:var(--mut);font:600 14px Inter,sans-serif}
+.zs{fill:var(--ink);font-weight:700}
+.ll{fill:var(--ink);font:700 14px "Inter Tight",Inter,sans-serif}
+.gl{fill:var(--ink);font:600 12.5px Inter,sans-serif}
+.fl{fill:none;stroke-width:2;stroke-linejoin:round}
 .dt{stroke:var(--card);stroke-width:1.5}
-@media(prefers-reduced-motion:reduce){.dt{display:none}.fl{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.dt{display:none}}
 </style>
 </head>
 <body>
 
 <header class="band alt"><div class="wrap">
 <h1>Backend design overview</h1>
-<p>Two live maps. The dots run into each part and out the other side, so you can follow the data through every step. The first shows the whole system and where data comes from and goes. The second opens the backend engine into its three layers, communication, service and repository, with every part. The dots never stop: each colour is one kind of data moving through the system at the same time.</p>
+<p>Two live maps. The first shows the whole system and where data comes from and goes, with the backend engine outlined as its three layers. The second opens every part of the engine. Each colour is one kind of data; its dots run along the arrows all the time, in the arrow's direction.</p>
 </div></header>
 
 <section class="band"><div class="wrap">
 <h2>1. The whole system</h2>
 <div class="legend" id="lg1"></div>
-<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, Python engine outlined with its three layers (communication, service, repository), SQLite and Keystore inside the phone; 11 market data sources and online services outside; coloured dots show every data flow"></svg></div>
+<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, the Python engine outlined with its three layers (communication, service, repository), SQLite and Keystore inside the phone; 11 market data sources and online services outside; coloured dots move along every arrow"></svg></div>
+<p class="mut" style="margin-top:12px">Inside the engine, arrows pointing down are calls to the layer below; arrows pointing up are results coming back. Only the repository layer reaches the database, the Keystore and the outside world.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
 <h2>2. Inside the backend engine: three layers, every part</h2>
 <div class="legend" id="lg2"></div>
-<div class="box"><svg id="c2" role="img" aria-label="Backend engine in three layers: communication, service and repository, with SQLite, Keystore, market sources and online services; coloured dots show requests, market data, alerts and account flows moving through every part"></svg></div>
-<p class="mut" style="margin-top:12px">Layer rule: communication calls only service, service calls only repository; no layer skips another. Every write goes through one database writer. The logger is shared by all layers and every log line carries the request ID.</p>
+<div class="box"><svg id="c2" role="img" aria-label="Backend engine in three layers with every part: communication (request ID, nonce guard, feature routes, schema check, response mapper, job scheduler), service (bond services, domain rules, sync and merge, alert service, account service, transaction, logger), repository (connection, DB writer, repositories, service clients, source adapters, fetch policy), plus SQLite, market sources, online services and Keystore"></svg></div>
+<p class="mut" style="margin-top:12px">Layer rule: communication calls only service, service calls only repository; results come back up the same way and no layer skips another. Every write goes through one database writer. The logger is shared by all layers and every log line carries the request ID.</p>
 </div></section>
 
 <script>
 {
-const NS='http://www.w3.org/2000/svg',reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg',reduce=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C={red:'var(--red)',blue:'var(--blue)',amber:'var(--amber)',teal:'var(--teal)'};
 
-const M1={w:1200,h:720,
-links:[[530,238,268,"calls ↓"],[650,268,238,"results ↑"],[530,346,376,"calls ↓"],[650,376,346,"results ↑"],[530,494,520,"SQL"],[650,520,494,"rows"]],
-zones:[[180,100,560,570,"Android phone · offline-first"],[452,148,276,345,"Python engine · 127.0.0.1:5000","solid"],[785,15,400,412,"Market data sources (11) · merge order in brackets"],[785,440,400,265,"Online services · only when the user opts in"]],
+/* ---------- card 1: whole system ---------- */
+const M1={w:1200,h:730,prefer:'h',lane:5,
+zones:[[180,100,560,580,"Android phone · offline-first"],[448,140,284,330,"Python engine · 127.0.0.1:5000","solid"],[785,15,400,412,"Market data sources (11) · merge order in brackets"],[785,440,400,275,"Online services · only when the user opts in"]],
 nodes:{
-owner:[20,250,135,100,"Owner",["phone user","taps · reads","hides amounts"],1],
+owner:[20,245,135,110,"Owner",["phone user","taps · reads","hides amounts"],1],
 app:[200,215,200,170,"Flutter app",["Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
-comm:[468,160,244,78,"1 · Communication layer",["request ID · nonce guard","12 feature routes · job scheduler","receives all work"]],
-svc:[468,268,244,78,"2 · Service layer",["business rules · transactions","bond · sync · alert · account"]],
-repo:[468,376,244,86,"3 · Repository layer",["SQL repositories · one DB writer","source adapters · service clients","the only way out to data"]],
-db:[468,520,244,112,"SQLite database",["17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
-ks:[200,520,200,112,"Android Keystore",["Google OAuth token","never stored in","the database"]],
+comm:[468,152,244,84,"1 · Communication layer",["request ID · nonce guard","12 feature routes · job scheduler","receives all work"]],
+svc:[468,268,244,74,"2 · Service layer",["business rules · transactions","bond · sync · alert · account"]],
+repo:[468,374,244,84,"3 · Repository layer",["SQL repositories · one DB writer","source adapters · service clients","the only way out to data"]],
+db:[468,530,244,112,"SQLite database",["17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
+ks:[200,530,200,112,"Android Keystore",["Google OAuth token","never stored in","the database"]],
 dep:[800,40,370,80,"Depositories",["NSDL (1) · CDSL (2)","ISIN master, demat facts · 7–30 days"]],
 exc:[800,135,370,80,"Exchanges",["NSE (3) · BSE (4)","listings, trades · daily, on demand"]],
 rat:[800,230,370,80,"Rating agencies",["CRISIL (5) · Acuité (6) · ICRA (7)","CARE (8) · India Ratings (9) · 24 h – 7 d"]],
 reg:[800,325,370,72,"Regulators",["RBI (10) · SEBI (11)","circulars, RSS · 1–6 hours"]],
-goo:[800,462,370,72,"Google",["sign-in (PKCE) · Gmail alerts","Drive backup of the ledger"]],
-gh:[800,544,370,58,"GitHub Releases",["newer version check · once a day"]],
-fb:[800,612,370,58,"Feedback desk",["email or GitHub · outbox retries"]]},
+goo:[800,465,370,72,"Google",["sign-in (PKCE) · Gmail alerts","Drive backup of the ledger"]],
+gh:[800,550,370,58,"GitHub Releases",["newer version check · once a day"]],
+fb:[800,620,370,58,"Feedback desk",["email or GitHub · outbox retries"]]},
 flows:[
-{c:'red',name:'App use: screen → communication → service → repository → database, and the answer back up',off:0,paths:[["owner","app","comm","svc","repo","db"],["db","repo","svc","comm","app","owner"]]},
-{c:'blue',name:'Market data: scheduler → service → repository adapters → sources, merged and saved with source and time',off:9,paths:[["comm","svc","repo"],["repo","dep"],["dep","repo","db"],["repo","exc"],["exc","repo","db"],["repo","rat"],["rat","repo","db"],["repo","reg"],["reg","repo","db"]]},
-{c:'amber',name:'Alerts: rules read the ledger, bell badge in the app, optional Gmail',off:-9,paths:[["comm","svc","repo","db"],["db","repo","svc","comm","app"],["repo","goo"]]},
-{c:'teal',name:'Account, backup, updates, feedback: all outside calls leave through the repository layer',off:16,paths:[["app","comm","svc","repo","goo"],["goo","repo","ks"],["repo","gh"],["gh","repo","svc","comm","app"],["repo","fb"]]}]};
+{c:'red',name:'App use: screen → communication → service → repository → database, and the answer back up',paths:[["owner","app","comm","svc","repo","db"],["db","repo","svc","comm","app","owner"]]},
+{c:'blue',name:'Market data: scheduler → service → repository adapters → 11 sources; merged and saved with source and time',paths:[["comm","svc","repo"],["repo","dep"],["dep","repo"],["repo","exc"],["exc","repo"],["repo","rat"],["rat","repo"],["repo","reg"],["reg","repo"],["repo","db"]]},
+{c:'amber',name:'Alerts: rules read the ledger, bell badge in the app, optional Gmail',paths:[["comm","svc","repo","db"],["db","repo","svc","comm","app"],["repo","goo"]]},
+{c:'teal',name:'Account, backup, updates, feedback: every outside call leaves through the repository layer',paths:[["app","comm","svc","repo","goo"],["goo","repo","ks"],["repo","gh"],["gh","repo","svc","comm","app"],["repo","fb"]]}]};
 
-const M2={w:1500,h:1000,
-zones:[[220,20,1000,810,"Python engine (backend)"]],
-layers:[[235,40,970,230,"1 · Communication layer: receives work","--l1"],[235,290,970,200,"2 · Service layer: business rules","--l2"],[235,510,970,210,"3 · Repository layer: data access and gateways","--l3"]],
+/* ---------- card 2: every part ---------- */
+const M2={w:1500,h:1015,prefer:'v',
+zones:[[220,20,1000,850,"Python engine (backend)"]],
+layers:[[232,40,976,230,"1 · Communication layer: receives work","--l1"],[232,290,976,210,"2 · Service layer: business rules","--l2"],[232,512,976,262,"3 · Repository layer: data access and gateways","--l3"]],
 nodes:{
-app:[20,110,180,250,"Flutter app",["Dashboard","Watchlist","Portfolio","Goals","Alerts","Search","Settings","About"]],
-reqid:[250,85,160,85,"Request ID",["middleware","tags every log line"]],
-guard:[430,85,160,85,"Nonce guard",["127.0.0.1 only","LoopbackNonce check"]],
-routes:[610,85,200,85,"Feature routes",["12 controllers","50 API calls"]],
-schema:[830,85,170,85,"Schema check",["contract models","bad body → 400"]],
-mapper:[430,185,160,70,"Response mapper",["JSON · problem+json"]],
-sched:[830,185,360,70,"Job scheduler",["source fetch · alert rules · midnight clean-up","update check · feedback retry · first start"]],
-rules:[243,335,126,135,"Domain rules",["TDS math","goal totals","DS-03 merge","cooldowns"]],
-bond:[381,335,126,135,"Bond services",["watchlist","portfolio","payments","goals · search","dashboard"]],
-tx:[519,335,126,135,"Transaction",["unit of work","one per","request"]],
-sync:[657,335,126,135,"Sync + merge",["11 sources","provenance","user edits","always win"]],
-alrt:[795,335,126,135,"Alert service",["due payouts","missed payouts","downgrades","notices"]],
-acct:[933,335,126,135,"Account service",["settings","Google sign-in","update check","feedback"]],
-log:[1071,335,126,135,"Logger",["shared by","all layers","JSON lines","request ID"]],
-conn:[250,560,150,125,"Connection",["WAL mode","foreign keys","busy_timeout"]],
-writer:[415,560,150,125,"DB writer",["single writer","BEGIN IMMEDIATE","short commits"]],
-repo:[580,560,170,125,"Repositories",["17 tables","SQL only","one per feature"]],
-adp:[770,560,150,125,"Source adapters",["one per source","validate · map","canonical record"]],
-policy:[935,560,130,125,"Fetch policy",["robots.txt","token bucket","backoff · breaker"]],
-cli:[1080,560,115,125,"Service clients",["Google","GitHub","feedback"]],
-db:[250,860,315,115,"SQLite",["17 tables · 60 triggers","rules enforced in the database"]],
-src:[1260,520,225,175,"Market sources (11)",["NSDL · CDSL","NSE · BSE","CRISIL · Acuité · ICRA","CARE · India Ratings","RBI · SEBI"]],
-onl:[1260,740,225,120,"Online services",["Google: sign-in, Gmail,","Drive backup","GitHub Releases","Feedback desk"]],
-ks:[1260,885,225,80,"Android Keystore",["Google token only"]]},
+app:[20,85,170,250,"Flutter app",["Dashboard","Watchlist","Portfolio","Goals","Alerts","Search","Settings","About"]],
+reqid:[268,85,150,85,"Request ID",["middleware","tags every log line"]],
+guard:[440,85,150,85,"Nonce guard",["127.0.0.1 only","LoopbackNonce check"]],
+routes:[612,85,190,85,"Feature routes",["12 controllers","50 API calls"]],
+schema:[824,85,160,85,"Schema check",["contract models","bad body → 400"]],
+mapper:[440,185,150,62,"Response mapper",["JSON · problem+json"]],
+sched:[824,185,370,62,"Job scheduler",["source fetch · alert rules · midnight clean-up","update check · feedback retry · first start"]],
+bond:[268,345,145,96,"Bond services",["watchlist · portfolio","payments · goals","search · dashboard"]],
+rules:[425,345,145,96,"Domain rules",["TDS math · goal totals","DS-03 merge","cooldowns"]],
+sync:[582,345,145,96,"Sync + merge",["11 sources","provenance","user edits win"]],
+alrt:[739,345,145,96,"Alert service",["due · missed payouts","downgrades","notices"]],
+acct:[896,345,145,96,"Account service",["settings · sign-in","update check","feedback"]],
+log:[1053,345,145,96,"Logger",["shared by all layers","JSON lines","request ID"]],
+tx:[268,462,302,30,"Transaction · unit of work",[]],
+conn:[268,620,140,118,"Connection",["WAL mode","foreign keys","busy_timeout"]],
+writer:[420,620,140,118,"DB writer",["single writer","BEGIN IMMEDIATE","short commits"]],
+repo:[572,620,165,118,"Repositories",["17 tables","SQL only","one per feature"]],
+cli:[749,620,145,118,"Service clients",["Google","GitHub","feedback desk"]],
+adp:[906,620,140,118,"Source adapters",["one per source","validate · map","canonical record"]],
+policy:[1058,620,140,118,"Fetch policy",["robots.txt","token bucket","backoff · breaker"]],
+db:[268,890,320,105,"SQLite",["17 tables · 60 triggers","rules enforced in the database"]],
+src:[1262,575,225,170,"Market sources (11)",["NSDL · CDSL","NSE · BSE","CRISIL · Acuité · ICRA","CARE · India Ratings","RBI · SEBI"]],
+onl:[1262,790,225,110,"Online services",["Google: sign-in, Gmail,","Drive backup","GitHub Releases · Feedback desk"]],
+ks:[1262,925,225,70,"Android Keystore",["Google token only"]]},
 flows:[
-{c:'red',name:'App request → service → database, and the answer back',off:0,paths:[["app","reqid","guard","routes","bond","tx","repo","writer","conn","db"],["db","conn","writer","repo","bond","routes","mapper","app"],["routes","schema","routes"],["bond","rules","bond"]]},
-{c:'blue',name:'Market data: scheduler → adapters → sources → merge → save',off:9,paths:[["sched","sync","adp","policy","src"],["src","policy","adp","sync","tx","repo"],["sync","rules","sync"]]},
-{c:'amber',name:'Alerts: rules read holdings and payments, write alerts, optional Gmail',off:-9,paths:[["sched","alrt","repo"],["repo","alrt"],["alrt","cli","onl"]]},
-{c:'teal',name:'Account, updates and feedback through service clients',off:16,paths:[["app","reqid","guard","routes","acct","cli","onl"],["onl","cli","ks"],["acct","repo"]]}]};
+{c:'red',name:'App request → service → database, and the answer back',paths:[["app","reqid","guard","routes","bond","tx","repo","writer","conn","db"],["db","conn","writer","repo","tx","bond","routes","mapper","app"],["routes","schema","routes"],["bond","rules","bond"]]},
+{c:'blue',name:'Market data: scheduler → sync → adapters → fetch policy → sources, then merge and save',paths:[["sched","sync","adp","policy","src"],["src","policy","adp","sync","tx","repo"],["sync","rules","sync"]]},
+{c:'amber',name:'Alerts: rules read holdings and payments, write alerts, optional Gmail',paths:[["sched","alrt","repo"],["repo","alrt"],["alrt","cli","onl"]]},
+{c:'teal',name:'Account, updates and feedback through service clients',paths:[["app","reqid","guard","routes","acct","cli","onl"],["onl","cli","ks"],["acct","repo"]]}]};
 
-function ctr(n){return[n[0]+n[2]/2,n[1]+n[3]/2]}
+/* ---------- routing ----------
+   facing boxes: straight arrows, each in its own lane inside the shared span
+   other boxes: right-angle arrows; one edge point per arrow; nested corridors so arrows never cut through a box */
+function route(M){
+const N=M.nodes,segs=[],G=M.lane||6;
+M.flows.forEach((f,fi)=>f.paths.forEach(p=>{for(let i=0;i<p.length-1;i++)segs.push({a:p[i],b:p[i+1],c:f.c,fi})}));
+const box=k=>{const[x,y,w,h]=N[k];return{x,y,w,h,r:x+w,b:y+h,cx:x+w/2,cy:y+h/2}};
+const pairs={};
+segs.forEach(s=>{const A=box(s.a),B=box(s.b);
+ const xo=Math.min(A.r,B.r)-Math.max(A.x,B.x),yo=Math.min(A.b,B.b)-Math.max(A.y,B.y);
+ const key=[s.a,s.b].sort().join('|');(pairs[key]=pairs[key]||[]).push(s);
+ s.xo=xo;s.yo=yo;
+ if(xo>0)s.vert=true;else if(yo>0)s.vert=false;else s.vert=M.prefer!=='h';
+ if(s.vert){s.down=B.y>A.y;s.sa=s.down?'b':'t';s.sb=s.down?'t':'b'}else{s.right=B.x>A.x;s.sa=s.right?'r':'l';s.sb=s.right?'l':'r'}});
+// straight lanes for facing boxes when the shared span is wide enough
+for(const key in pairs){const L=pairs[key],s0=L[0],span=s0.vert?s0.xo:s0.yo;
+ if(span<(L.length+1)*G*2)continue;
+ const A=box(s0.a),B=box(s0.b),lo=s0.vert?Math.max(A.x,B.x):Math.max(A.y,B.y);
+ L.sort((p,q)=>(p.fi-q.fi)||(p.a<q.a?-1:1));
+ L.forEach((s,i)=>{const v=lo+span*(i+1)/(L.length+1),P=box(s.a),Q=box(s.b);s.straight=true;
+  s.pts=s.vert?[[v,s.down?P.b:P.y],[v,s.down?Q.y:Q.b]]:[[s.right?P.r:P.x,v],[s.right?Q.x:Q.r,v]]})}
+// one edge point per remaining arrow end, ordered by where the other end is
+const side={};const add=(k,sd,s,end)=>{(side[k+sd]=side[k+sd]||[]).push({s,end})};
+segs.filter(s=>!s.straight).forEach(s=>{add(s.a,s.sa,s,'a');add(s.b,s.sb,s,'b')});
+const used={};segs.filter(s=>s.straight).forEach(s=>{used[s.a+s.sa]=(used[s.a+s.sa]||[]).concat(s.vert?s.pts[0][0]:s.pts[0][1]);used[s.b+s.sb]=(used[s.b+s.sb]||[]).concat(s.vert?s.pts[1][0]:s.pts[1][1])});
+for(const key in side){const L=side[key],k=key.slice(0,-1),sd=key.slice(-1),B=box(k),hz=(sd==='t'||sd==='b');
+ const other=e=>box(e.end==='a'?e.s.b:e.s.a);
+ L.sort((p,q)=>{const o1=other(p),o2=other(q);return (hz?o1.cx-o2.cx:o1.cy-o2.cy)||(p.s.fi-q.s.fi)||(p.end<q.end?-1:1)});
+ const lo=hz?B.x:B.y,len=hz?B.w:B.h,taken=(used[key]||[]);
+ // candidate slots avoiding straight lanes already on this edge
+ const n=L.length+taken.length,slots=[];for(let i=1;i<=n;i++)slots.push(lo+len*i/(n+1));
+ const free=slots.filter(v=>!taken.some(t=>Math.abs(t-v)<G));while(free.length<L.length)free.push(lo+len*(free.length+1)/(L.length+2));
+ L.forEach((e,i)=>{const v=free[i];e.s[e.end==='a'?'pa':'pb']=sd==='t'?[v,B.y]:sd==='b'?[v,B.b]:sd==='l'?[B.x,v]:[B.r,v]})}
+// corridors: grouped by the edge they turn next to; longer travel turns farther from that edge (nesting, no crossings through boxes)
+const groups={};
+segs.filter(s=>!s.straight).forEach(s=>{const[a,b]=[s.pa,s.pb];
+ if(s.vert?Math.abs(a[0]-b[0])<1:Math.abs(a[1]-b[1])<1){s.pts=[a,b];return}
+ let key,edge,dir;
+ if(s.vert){const low=s.down?box(s.b):box(s.a);edge=low.y;key='y'+edge;dir=-1}
+ else{const T=box(s.b);edge=s.right?T.x:T.r;key='x'+edge+(s.right?'r':'l');dir=s.right?-1:1}
+ (groups[key]=groups[key]||{edge,dir,L:[]}).L.push(s)});
+for(const key in groups){const g=groups[key];
+ g.L.sort((p,q)=>p.vert?Math.abs(p.pa[0]-p.pb[0])-Math.abs(q.pa[0]-q.pb[0]):Math.abs(p.pa[1]-p.pb[1])-Math.abs(q.pa[1]-q.pb[1]));
+ g.L.forEach((s,i)=>{const c=g.edge+g.dir*(10+i*G);const[a,b]=[s.pa,s.pb];s.pts=s.vert?[a,[a[0],c],[b[0],c],b]:[a,[c,a[1]],[c,b[1]],b]})}
+return segs;
+}
+
 function build(id,lgId,M){
 const sv=document.getElementById(id);sv.setAttribute('viewBox',`0 0 ${M.w} ${M.h}`);
-let h='<g class="lines"></g>';
-h+=(M.layers||[]).map(([x,y,w,hh,l,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" style="fill:var(${c})"/><text class="ll" x="${x+14}" y="${y+24}">${l}</text>`).join('');
+let h=`<defs>${Object.entries(C).map(([k,v])=>`<marker id="m${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:${v}"/></marker>`).join('')}</defs>`;
+h+=(M.layers||[]).map(([x,y,w,hh,l,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" style="fill:var(${c})"/><text class="ll" x="${x+w-14}" y="${y+22}" text-anchor="end">${l}</text>`).join('');
 h+=M.zones.map(([x,y,w,hh,l,k])=>`<rect class="zone${k?' solid':''}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="16"/><text class="zl${k?' zs':''}" x="${x+14}" y="${k?y-8:y+hh-10}">${l}</text>`).join('');
+const segs=route(M);
+h+=segs.map((s,i)=>`<path id="${id}s${i}" class="fl" d="M${s.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}" style="stroke:${C[s.c]}" marker-end="url(#m${id}${s.c})"/>`).join('');
+h+=`<g class="dots"></g>`;
+h+=Object.entries(M.nodes).map(([k,[x,y,w,hh,t,lines,p]])=>{const top=y+hh/2-(lines.length*16+20)/2+17;return `<g class="nd"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${p?40:10}"/><text class="t" x="${x+w/2}" y="${lines.length?top:y+hh/2+5}" text-anchor="middle">${t}</text>${lines.map((l,i)=>`<text class="s" x="${x+w/2}" y="${top+20+i*16}" text-anchor="middle">${l}</text>`).join('')}</g>`}).join('');
+h+=(M.gaps||[]).map(([x,y,l])=>`<text class="gl" x="${x}" y="${y}" text-anchor="${x<590?'start':'end'}">${l}</text>`).join('');
 sv.innerHTML=h;
-const lines=sv.querySelector('.lines');
-// lines sit under the layer bands only visually where bands are transparent: move them above bands, below boxes
-const ng=document.createElementNS(NS,'g');sv.appendChild(ng);
-const lg2=document.createElementNS(NS,'g');sv.appendChild(lg2);
-ng.innerHTML=Object.entries(M.nodes).map(([k,[x,y,w,hh,t,lines,p]])=>{const top=y+hh/2-((lines.length)*16+20)/2+17;return `<g class="nd"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${p?40:10}"/><text class="t" x="${x+w/2}" y="${top}" text-anchor="middle">${t}</text>${lines.map((l,i)=>`<text class="s" x="${x+w/2}" y="${top+20+i*16}" text-anchor="middle">${l}</text>`).join('')}</g>`}).join('');
-sv.insertBefore(lines,ng);
-if(M.links){const lk=document.createElementNS(NS,'g');lk.innerHTML=`<defs><marker id="lk${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="lkh"/></marker></defs>`+M.links.map(([x,y1,y2,l])=>`<line class="lk" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" marker-end="url(#lk${id})"/><text class="lkt" x="${x+(x<590?-8:8)}" y="${(y1+y2)/2+5}" text-anchor="${x<590?'end':'start'}">${l}</text>`).join('');sv.appendChild(lk)}
-const dots=document.createElementNS(NS,'g');sv.insertBefore(dots,ng);
-let n=0;
-M.flows.forEach(f=>{
-f.paths.forEach(p=>{
-const pts=p.map(k=>ctr(M.nodes[k]));
-// perpendicular offset per segment so flows sharing a segment run side by side
-const o=pts.map((pt,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[pt[0]-dy/L*f.off,pt[1]+dx/L*f.off]});
-const d='M'+o.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' L');
-const pid=`${id}p${n++}`;
-const path=document.createElementNS(NS,'path');path.setAttribute('id',pid);path.setAttribute('d',d);path.setAttribute('class','fl');path.style.stroke=C[f.c];lines.appendChild(path);
-if(reduce)return;
-const L=path.getTotalLength(),speed=110,dur=L/speed,count=Math.max(2,Math.round(L/120));
-for(let i=0;i<count;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r','6');c.setAttribute('class','dt');c.style.fill=C[f.c];
-const am=document.createElementNS(NS,'animateMotion');am.setAttribute('dur',dur.toFixed(2)+'s');am.setAttribute('repeatCount','indefinite');am.setAttribute('begin',(-i*dur/count).toFixed(2)+'s');
-const mp=document.createElementNS(NS,'mpath');mp.setAttribute('href','#'+pid);am.appendChild(mp);c.appendChild(am);dots.appendChild(c)}
-});
-});
+if(!reduce){const dg=sv.querySelector('.dots');let d='';
+ segs.forEach((s,i)=>{const L=sv.querySelector(`#${id}s${i}`).getTotalLength(),dur=Math.max(1.2,L/90),n=Math.max(1,Math.round(L/110));
+  for(let j=0;j<n;j++)d+=`<circle class="dt" r="5.5" style="fill:${C[s.c]}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(-j*dur/n).toFixed(2)}s"><mpath href="#${id}s${i}"/></animateMotion></circle>`});
+ dg.innerHTML=d}
 document.getElementById(lgId).innerHTML=M.flows.map(f=>`<span><i style="background:${C[f.c]}"></i>${f.name}</span>`).join('');
 }
-build('c1','lg1',M1);
-build('c2','lg2',M2);
+if(typeof document!=='undefined'){build('c1','lg1',M1);build('c2','lg2',M2)}
+if(typeof module!=='undefined')module.exports={M1,M2,route};
 }
 </script>
 </body>
