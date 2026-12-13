@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend design overview</title>
 <meta name="claude:search" content="The backend design of a bond tracker app as two live animated flow charts. The first shows the whole system: the phone, the app, the local engine, the database, 11 market data sources and online services. The second opens the engine into its three layers with every part. Coloured dots run continuously along every data flow, like a live system map.">
-<meta name="design-version" content="1.1.0+two-live-flow-cards">
+<meta name="design-version" content="1.2.0+whole-system-shows-three-layers">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#5a646b);--card:light-dark(#ffffff,#1c2024);--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135);
@@ -31,6 +31,9 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 .nd .s{fill:var(--mut);font:400 12.5px Inter,sans-serif}
 .zone{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:8 6}
 .zl{fill:var(--mut);font:600 14px Inter,sans-serif}
+.lk{stroke:var(--ink);stroke-width:2}.lkh{fill:var(--ink)}.lkt{fill:var(--ink);font:600 12.5px Inter,sans-serif}
+.zs{fill:var(--ink);font-weight:700}
+.zone.solid{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:none;fill:var(--l1)}
 .ll{fill:var(--ink);font:700 15px "Inter Tight",Inter,sans-serif}
 .fl{fill:none;stroke-width:2.2;stroke-linejoin:round;opacity:.55}
 .dt{stroke:var(--card);stroke-width:1.5}
@@ -47,7 +50,7 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 <section class="band"><div class="wrap">
 <h2>1. The whole system</h2>
 <div class="legend" id="lg1"></div>
-<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, Python engine, SQLite and Keystore inside the phone; 11 market data sources and online services outside; coloured dots show every data flow"></svg></div>
+<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, Python engine outlined with its three layers (communication, service, repository), SQLite and Keystore inside the phone; 11 market data sources and online services outside; coloured dots show every data flow"></svg></div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -62,26 +65,29 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 const NS='http://www.w3.org/2000/svg',reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C={red:'var(--red)',blue:'var(--blue)',amber:'var(--amber)',teal:'var(--teal)'};
 
-const M1={w:1200,h:700,
-zones:[[180,200,560,430,"Android phone · offline-first"],[785,15,400,400,"Market data sources (11) · merge order in brackets"],[785,432,400,250,"Online services · only when the user opts in"]],
+const M1={w:1200,h:720,
+links:[[530,238,268,"calls ↓"],[650,268,238,"results ↑"],[530,346,376,"calls ↓"],[650,376,346,"results ↑"],[530,494,520,"SQL"],[650,520,494,"rows"]],
+zones:[[180,100,560,570,"Android phone · offline-first"],[452,148,276,345,"Python engine · 127.0.0.1:5000","solid"],[785,15,400,412,"Market data sources (11) · merge order in brackets"],[785,440,400,265,"Online services · only when the user opts in"]],
 nodes:{
-owner:[20,275,135,100,"Owner",["phone user","taps · reads","hides amounts"],1],
-app:[200,240,200,170,"Flutter app",["Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
-eng:[470,240,240,170,"Python engine",["local JSON API","127.0.0.1:5000 + nonce","3 layers · 12 features","50 API calls","6 background jobs"]],
-db:[470,470,240,120,"SQLite database",["17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
-ks:[200,470,200,120,"Android Keystore",["Google OAuth token","never stored in","the database"]],
+owner:[20,250,135,100,"Owner",["phone user","taps · reads","hides amounts"],1],
+app:[200,215,200,170,"Flutter app",["Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
+comm:[468,160,244,78,"1 · Communication layer",["request ID · nonce guard","12 feature routes · job scheduler","receives all work"]],
+svc:[468,268,244,78,"2 · Service layer",["business rules · transactions","bond · sync · alert · account"]],
+repo:[468,376,244,86,"3 · Repository layer",["SQL repositories · one DB writer","source adapters · service clients","the only way out to data"]],
+db:[468,520,244,112,"SQLite database",["17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
+ks:[200,520,200,112,"Android Keystore",["Google OAuth token","never stored in","the database"]],
 dep:[800,40,370,80,"Depositories",["NSDL (1) · CDSL (2)","ISIN master, demat facts · 7–30 days"]],
 exc:[800,135,370,80,"Exchanges",["NSE (3) · BSE (4)","listings, trades · daily, on demand"]],
 rat:[800,230,370,80,"Rating agencies",["CRISIL (5) · Acuité (6) · ICRA (7)","CARE (8) · India Ratings (9) · 24 h – 7 d"]],
 reg:[800,325,370,72,"Regulators",["RBI (10) · SEBI (11)","circulars, RSS · 1–6 hours"]],
-goo:[800,455,370,72,"Google",["sign-in (PKCE) · Gmail alerts","Drive backup of the ledger"]],
-gh:[800,537,370,58,"GitHub Releases",["newer version check · once a day"]],
-fb:[800,605,370,58,"Feedback desk",["email or GitHub · outbox retries"]]},
+goo:[800,462,370,72,"Google",["sign-in (PKCE) · Gmail alerts","Drive backup of the ledger"]],
+gh:[800,544,370,58,"GitHub Releases",["newer version check · once a day"]],
+fb:[800,612,370,58,"Feedback desk",["email or GitHub · outbox retries"]]},
 flows:[
-{c:'red',name:'App use: request in, answer back',off:0,paths:[["owner","app","eng","db"],["db","eng","app","owner"]]},
-{c:'blue',name:'Market data: fetched, merged by priority, saved with source and time',off:9,paths:[["eng","dep"],["dep","eng","db"],["eng","exc"],["exc","eng","db"],["eng","rat"],["rat","eng","db"],["eng","reg"],["reg","eng","db"]]},
-{c:'amber',name:'Alerts: rules read the ledger, bell badge and optional email',off:-9,paths:[["db","eng","app"],["eng","goo"]]},
-{c:'teal',name:'Account, backup, updates, feedback',off:16,paths:[["eng","goo"],["goo","eng","ks"],["eng","gh"],["gh","eng","app"],["app","eng","fb"]]}]};
+{c:'red',name:'App use: screen → communication → service → repository → database, and the answer back up',off:0,paths:[["owner","app","comm","svc","repo","db"],["db","repo","svc","comm","app","owner"]]},
+{c:'blue',name:'Market data: scheduler → service → repository adapters → sources, merged and saved with source and time',off:9,paths:[["comm","svc","repo"],["repo","dep"],["dep","repo","db"],["repo","exc"],["exc","repo","db"],["repo","rat"],["rat","repo","db"],["repo","reg"],["reg","repo","db"]]},
+{c:'amber',name:'Alerts: rules read the ledger, bell badge in the app, optional Gmail',off:-9,paths:[["comm","svc","repo","db"],["db","repo","svc","comm","app"],["repo","goo"]]},
+{c:'teal',name:'Account, backup, updates, feedback: all outside calls leave through the repository layer',off:16,paths:[["app","comm","svc","repo","goo"],["goo","repo","ks"],["repo","gh"],["gh","repo","svc","comm","app"],["repo","fb"]]}]};
 
 const M2={w:1500,h:1000,
 zones:[[220,20,1000,810,"Python engine (backend)"]],
@@ -122,7 +128,7 @@ function build(id,lgId,M){
 const sv=document.getElementById(id);sv.setAttribute('viewBox',`0 0 ${M.w} ${M.h}`);
 let h='<g class="lines"></g>';
 h+=(M.layers||[]).map(([x,y,w,hh,l,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" style="fill:var(${c})"/><text class="ll" x="${x+14}" y="${y+24}">${l}</text>`).join('');
-h+=M.zones.map(([x,y,w,hh,l])=>`<rect class="zone" x="${x}" y="${y}" width="${w}" height="${hh}" rx="16"/><text class="zl" x="${x+14}" y="${y+hh-10}">${l}</text>`).join('');
+h+=M.zones.map(([x,y,w,hh,l,k])=>`<rect class="zone${k?' solid':''}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="16"/><text class="zl${k?' zs':''}" x="${x+14}" y="${k?y-8:y+hh-10}">${l}</text>`).join('');
 sv.innerHTML=h;
 const lines=sv.querySelector('.lines');
 // lines sit under the layer bands only visually where bands are transparent: move them above bands, below boxes
@@ -130,6 +136,7 @@ const ng=document.createElementNS(NS,'g');sv.appendChild(ng);
 const lg2=document.createElementNS(NS,'g');sv.appendChild(lg2);
 ng.innerHTML=Object.entries(M.nodes).map(([k,[x,y,w,hh,t,lines,p]])=>{const top=y+hh/2-((lines.length)*16+20)/2+17;return `<g class="nd"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${p?40:10}"/><text class="t" x="${x+w/2}" y="${top}" text-anchor="middle">${t}</text>${lines.map((l,i)=>`<text class="s" x="${x+w/2}" y="${top+20+i*16}" text-anchor="middle">${l}</text>`).join('')}</g>`}).join('');
 sv.insertBefore(lines,ng);
+if(M.links){const lk=document.createElementNS(NS,'g');lk.innerHTML=`<defs><marker id="lk${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="lkh"/></marker></defs>`+M.links.map(([x,y1,y2,l])=>`<line class="lk" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" marker-end="url(#lk${id})"/><text class="lkt" x="${x+(x<590?-8:8)}" y="${(y1+y2)/2+5}" text-anchor="${x<590?'end':'start'}">${l}</text>`).join('');sv.appendChild(lk)}
 const dots=document.createElementNS(NS,'g');sv.insertBefore(dots,ng);
 let n=0;
 M.flows.forEach(f=>{
