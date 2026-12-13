@@ -2,8 +2,8 @@
   "id": "backend_inputs",
   "kind": "backend_design_inputs",
   "title": "Backend Stage 0 — Foundation / Inputs record",
-  "version": "2.2.0+requirement-screen",
-  "status": "audited — pass 2 PASS-WITH-MINORS (both auditors); waiting for the owned pendings and the Developer gate (P8)",
+  "version": "2.3.0+developer-approvals",
+  "status": "complete — waiting only for the Developer's Stage 0 gate decision (P8)",
   "stage": 0,
   "checklist": "tools/checklists/design/06_back-end.json subtab 2 (60 checkpoints); print with python3 -B design/backend/checklist-audit/show_batch.py 2",
   "rule": "Inputs are received, never written here: each row points to the document in its own home with its version. A missing input is recorded as pending with an owner and a date, and is added in its own home, never invented in the design (ISO/IEC/IEEE 29148). Nothing is taken from legacy/ code; approved planning documents kept under legacy/pre-professional are used as reference copies, as the DB design did.",
@@ -76,7 +76,7 @@
       "version": "living (backend terms added 2026-12-13)",
       "date": "2026-12-13",
       "source": "docs/planning/glossary.csv",
-      "status": "received; 144 of 146 rows are status=draft, including the 8 backend terms — approval pending (P7)",
+      "status": "received; the 8 backend terms approved (status active) by the Developer 2026-12-13",
       "owner": "Developer",
       "received_by": "backend-design lane (Claude)",
       "received_on": "2026-12-13"
@@ -150,10 +150,10 @@
     {
       "id": "BE-IN-13",
       "input": "Internal layer contract",
-      "version": "1.0.0 draft — signature pending",
+      "version": "1.0.0 frozen, signed 2026-12-13",
       "date": "2026-12-03",
       "source": "contracts/layer_contract.json",
-      "status": "pending signature",
+      "status": "received",
       "owner": "Developer",
       "received_by": "backend-design lane (Claude)",
       "received_on": "2026-12-13"
@@ -161,10 +161,10 @@
     {
       "id": "BE-IN-14",
       "input": "Third-party contract (IF-EXT-001..004, 14 vendors: 11 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail)",
-      "version": "1.0.0 draft — signature pending",
+      "version": "1.0.0 frozen, signed 2026-12-13",
       "date": "2026-12-03",
       "source": "contracts/third_party_contract.json",
-      "status": "pending signature",
+      "status": "received",
       "owner": "Developer",
       "received_by": "backend-design lane (Claude)",
       "received_on": "2026-12-13"
@@ -402,7 +402,7 @@
     }
   ],
   "client_behaviour": {
-    "timeouts": "Engine → internet: per outbound call by the SEC-20 contract. App → engine on 127.0.0.1 (proposed, approved with P1): reads 5 s, writes 10 s, fetch calls (lookup, refresh, sync) 30 s; on timeout the app shows the retry state and never blocks the screen.",
+    "timeouts": "Engine → internet: per outbound call by the SEC-20 contract. App → engine on 127.0.0.1 (approved 2026-12-13): read 5 s, save 10 s, fetch (lookup, refresh, sync) 30 s; on timeout the app shows Retry and never blocks the screen.",
     "retries": "the app retries writes with the same Idempotency-Key; fetch retries are user-initiated (retry button) after 502",
     "offline": "all read/entry flows work offline after first load (NFR-PERF-002); fetch calls return 502 and keep last-known data",
     "what_user_sees": "Problem title + safe message; Sync shows failure red until the next success (glossary: Sync)"
@@ -482,7 +482,8 @@
       "due": "2026-12-17",
       "checkpoints": [
         "S2-L3-4.11"
-      ]
+      ],
+      "status": "closed 2026-12-13 — approved (latency_budget)"
     },
     {
       "id": "P2",
@@ -492,16 +493,18 @@
       "checkpoints": [
         "S2-L1-1.11",
         "S2-L4-7.2"
-      ]
+      ],
+      "status": "closed 2026-12-13 — both contracts signed"
     },
     {
       "id": "P3",
       "item": "Contract does not describe DS-01..06 behaviour (only 502 fetchFailed)",
       "owner": "contract owner (Developer)",
-      "due": "2026-12-27",
+      "due": "Stage 6",
       "checkpoints": [
         "S2-L1-1.11"
-      ]
+      ],
+      "status": "moved to Stage 6 (Integrations) — not a Stage 0 gap: DS-01..06 are received in the PRD; whether the API contract shows more than 502 fetchFailed is decided in Stage 6"
     },
     {
       "id": "P4",
@@ -513,7 +516,8 @@
         "S2-L1-1.9",
         "S2-L1-1.10"
       ],
-      "note": "the three documents are approved and used as reference copies; the checkpoints stay received"
+      "note": "the three documents are approved and used as reference copies; the checkpoints stay received",
+      "status": "follow-up, not blocking Stage 0 — the three approved documents are received as reference copies (1.2, 1.9, 1.10 received; auditors agreed); copying them to their professional homes stays with the Developer"
     },
     {
       "id": "P5",
@@ -522,7 +526,8 @@
       "due": "2026-12-20",
       "checkpoints": [
         "S2-L3-4.6"
-      ]
+      ],
+      "status": "closed 2026-12-13 — 2027-01-31 (milestones)"
     },
     {
       "id": "P6",
@@ -541,7 +546,8 @@
       "due": "2026-12-17",
       "checkpoints": [
         "S2-L1-1.12"
-      ]
+      ],
+      "status": "closed 2026-12-13 — 8 terms active"
     },
     {
       "id": "P8",
@@ -661,21 +667,21 @@
     {
       "id": "S2-L1-1.11",
       "title": "INTERFACE REQUIREMENTS RECEIVED",
-      "status": "pending",
-      "answer": "Interfaces listed: 11 Data Sources (DS-01..06), Google (OAuth, Gmail, Drive), GitHub Releases, Feedback desk (IF-EXT-001..004, 14 vendors). Pending: the third-party contract is unsigned (P2) and the API contract does not describe DS-01..06 (P3).",
+      "status": "received",
+      "answer": "External interfaces defined: 14 vendors with owner, auth, data sent, failure expectation and exit plan in the signed third-party contract (IF-EXT-001..004; 11 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail); Data Source behaviour in the approved requirements DS-01..06 (PRD v1.1). The app-facing API shows a fetch failure as 502 fetchFailed; DS-01..06 are engine-internal and are designed in Stage 6 (Integrations).",
       "evidence": [
-        "BE-IN-14",
-        "pending P2, P3"
+        "BE-IN-14 (signed 2026-12-13)",
+        "BE-IN-01 DS-01..06",
+        "data_source_rules"
       ]
     },
     {
       "id": "S2-L1-1.12",
       "title": "GLOSSARY RECEIVED",
-      "status": "pending",
-      "answer": "Glossary used; 8 backend terms added 2026-12-13. Pending: the glossary rows are status=draft; the Developer approves the backend terms (P7).",
+      "status": "received",
+      "answer": "Glossary used; the 8 backend terms (Backend engine, Communication layer, Service layer, Data access layer, Repository, Gateway, Loopback nonce, Job scheduler) approved, status active, 2026-12-13.",
       "evidence": [
-        "BE-IN-06",
-        "pending P7"
+        "BE-IN-06"
       ]
     },
     {
@@ -891,11 +897,11 @@
     {
       "id": "S2-L3-4.6",
       "title": "COST + TIMELINE CONSTRAINT",
-      "status": "pending",
-      "answer": "Cost: no running cost (no server; storage ≤ 12.2 MB + owner's Drive) — received. Timeline / milestone for the backend build: not recorded.",
+      "status": "received",
+      "answer": "Cost: no running cost (no server; storage ≤ 12.2 MB + the owner's Drive). Timeline: working backend code by 2027-01-31 (Developer, 2026-12-13); design stages 1–9 first.",
       "evidence": [
-        "design/db/inputs/inputs_baseline.md §10",
-        "pending P5"
+        "milestones",
+        "design/db/inputs/inputs_baseline.md §10"
       ]
     },
     {
@@ -940,12 +946,11 @@
     {
       "id": "S2-L3-4.11",
       "title": "AVAILABILITY + LATENCY TARGETS",
-      "status": "pending",
-      "answer": "Received: screen-open ≤ 2.0 s p95 over 5 opens; ≤ 3.0 s p95 at max volume; 100 % clean start after abnormal exit; no server uptime % (local-first, NFR-REL-NA1). Proposed starting point already in contracts/api_style_selection.json §1.10: local API read p95 ≤ 200 ms at NFR-CAP-001 bounds. Pending (P1): write and fetch budgets, p99, and the measurement window, approved by the Developer.",
+      "status": "received",
+      "answer": "Screen level: ≤ 2.0 s p95 warm, ≤ 3.0 s p95 at max volume; 100 % clean start after abnormal exit; no server uptime % (local-first). Per API call (approved 2026-12-13): reads p95 ≤ 200 ms, writes p95 ≤ 300 ms, fetch p95 ≤ 15 s; measured over 20 runs on the reference phone at max volume.",
       "evidence": [
-        "NFR-PERF-001, NFR-CAP-001, NFR-REL-006",
-        "contracts/api_style_selection.json 1.10_sla_target",
-        "pending P1"
+        "latency_budget",
+        "NFR-PERF-001, NFR-CAP-001, NFR-REL-006"
       ]
     },
     {
@@ -1105,7 +1110,7 @@
       "id": "S2-L4-7.1",
       "title": "NO SILENT BLANKS",
       "status": "written",
-      "answer": "Every checkpoint is received, written, or pending with owner and a calendar due date (P1–P8).",
+      "answer": "Every checkpoint is received or written; the only open item is the gate itself (P8).",
       "evidence": [
         "checkpoints",
         "pending"
@@ -1115,7 +1120,7 @@
       "id": "S2-L4-7.2",
       "title": "MISSING DOC = STOP",
       "status": "written",
-      "answer": "STOP rule applied: stages.json records a gate hold. Stage 1–9 outlines written before Stage 0 stay drafts; no pass 1 lock of any later stage until the Stage 0 gate passes, and Stage 1 lock also needs P1 and P2 (layer contract) closed.",
+      "answer": "STOP rule applied: stages.json gate hold — outlines of stages 1–9 stay drafts and no later stage is locked until the Stage 0 gate passes. P1 and P2 (needed for the Stage 1 lock) are closed.",
       "evidence": [
         "stages.json gate_hold",
         "pending"
@@ -1142,9 +1147,9 @@
   ],
   "summary": {
     "checkpoints": 60,
-    "received": 33,
+    "received": 37,
     "written": 22,
-    "pending": 5,
+    "pending": 1,
     "n/a": 0
   },
   "changelog": [
@@ -1172,6 +1177,11 @@
       "date": "2026-12-13",
       "version": "2.2.0+requirement-screen",
       "note": "P6 closed: ISO 29148 screen of the 169 backend PRD requirements in requirement-screen.json (156 pass, 13 pass-with-note, 0 fail); 6.1 received"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.3.0+developer-approvals",
+      "note": "Developer approvals recorded: P1 latency budget, P2 layer + third-party contracts signed, P5 build date 2027-01-31, P7 8 glossary terms active; P3 moved to Stage 6; P4 follow-up; 1.11, 1.12, 4.6, 4.11 received"
     }
   ],
   "capacity": {
@@ -1202,5 +1212,19 @@
       "OpenCode": "BE-CHECKLIST-B2R-OC PASS-WITH-MINORS (54 PASS / 6 PARTIAL / 0 FAIL)",
       "disposition": "all pass-1 findings closed; the 6 PARTIAL are the owned pendings P1, P2/P3, P5, P6, P7, P8 — both auditors confirm owner + date sufficient"
     }
-  ]
+  ],
+  "latency_budget": {
+    "status": "approved by the Developer 2026-12-13",
+    "reads": "p95 ≤ 200 ms (from contracts/api_style_selection.json §1.10)",
+    "writes": "p95 ≤ 300 ms",
+    "fetch": "p95 ≤ 15 s (network-bound)",
+    "app_timeouts": "read 5 s · save 10 s · fetch 30 s, then the app shows Retry",
+    "measurement": "20 runs on the reference phone with the NFR-CAP-001 maximum data set",
+    "evidence": "developer's answers in the backend-design session 2026-12-13 (Stage 0 questions P1, P2, P5, P7)"
+  },
+  "milestones": {
+    "backend_working_code": "2027-01-31",
+    "set_by": "Developer 2026-12-13",
+    "plan": "design stages 1–9 first, then code"
+  }
 }
