@@ -1,6 +1,6 @@
 {
   "$schema": "./structure.schema.json",
-  "manifestVersion": "1.0.0",
+  "manifestVersion": "1.1.0+version-check-tool-registered",
   "title": "Repository folder structure — web + Android full-stack application",
   "source": "Architecture Flow · Workshop/folders/ (10 tab pages) · built by Workshop/folders/html-to-json-converter/html_to_json.py",
   "rules": {
@@ -1823,6 +1823,20 @@
       "stage": "folder-lock",
       "presence": "required",
       "purpose": "Compares the repository with structure.json, JSON output"
+    },
+    {
+      "path": "tools/versioning/",
+      "kind": "folder",
+      "stage": "overview",
+      "presence": "required",
+      "purpose": "Version check for versioned documents (MAJOR.MINOR.PATCH+suffix rule, developer 2026-12-13)"
+    },
+    {
+      "path": "tools/versioning/check_versions.py",
+      "kind": "file",
+      "stage": "overview",
+      "presence": "required",
+      "purpose": "Checker run by .github/workflows/version-check.yml on every pull request"
     },
     {
       "path": "docs/adr/",

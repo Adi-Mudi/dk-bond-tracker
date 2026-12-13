@@ -1,0 +1,23 @@
+name: version-check
+
+# Developer rule 2026-12-13: a versioned document (JSON "version"/"manifestVersion", OpenAPI info.version)
+# that a pull request adds or changes must carry a higher MAJOR.MINOR.PATCH+suffix version, and the suffix
+# must name the change clearly (no vague words). See tools/versioning/check_versions.py.
+
+on:
+  pull_request:
+
+jobs:
+  version-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Checker self-test
+        run: python3 tools/versioning/check_versions.py --self-test
+      - name: Versioned documents changed in this pull request
+        run: python3 tools/versioning/check_versions.py --base "origin/${{ github.base_ref }}"
