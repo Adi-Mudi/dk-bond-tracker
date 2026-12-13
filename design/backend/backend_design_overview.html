@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend design overview</title>
 <meta name="claude:search" content="The backend design of a bond tracker app as two live animated flow charts. The first shows the whole system with the engine outlined as three layers: communication, service and repository. The second opens every part of the engine. Coloured dots run continuously along routed arrows for every data flow, like a live system map.">
-<meta name="design-version" content="1.6.0+repositories-and-gateways-glossary-names">
+<meta name="design-version" content="1.7.0+c4-model-notation">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#5a646b);--card:light-dark(#ffffff,#1c2024);--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135);
---red:#e8251a;--blue:light-dark(#1662d6,#5b9bff);--amber:light-dark(#c47a00,#f0a929);--teal:light-dark(#0d7680,#3fc1cc)}
+--ext:light-dark(#eceef0,#2b3136);--red:#e8251a;--blue:light-dark(#1662d6,#5b9bff);--amber:light-dark(#c47a00,#f0a929);--teal:light-dark(#0d7680,#3fc1cc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -29,6 +29,11 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 .nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
 .nd .t{fill:var(--ink);font:700 15px "Inter Tight",Inter,sans-serif}
 .nd .s{fill:var(--mut);font:400 12.5px Inter,sans-serif}
+.nd .ty{fill:var(--mut);font:italic 500 11.5px Inter,sans-serif}
+.nd.ext rect{fill:var(--ext);stroke-dasharray:none}
+.nb circle{fill:var(--ink)}.nb text{fill:var(--bg);font:700 11px Inter,sans-serif}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 22px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.key b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px;margin-right:8px}
 .zone{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:8 6}
 .zone.solid{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:none;fill:var(--l1)}
 .zl{fill:var(--mut);font:600 14px Inter,sans-serif}
@@ -49,14 +54,17 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 </div></header>
 
 <section class="band"><div class="wrap">
-<h2>1. The whole system</h2>
+<h2>1. The whole system · C4 level 2: container diagram</h2>
+<p class="mut">Scope: DK Bond Tracker on the phone and the outside systems it talks to. The engine box also shows its three layers, opened fully in card 2.</p>
 <div class="legend" id="lg1"></div>
 <div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, the Python engine outlined with its three layers (communication, service, data access split into repositories and gateways), SQLite and Keystore inside the phone; 11 Data Sources and online services outside; one two-way arrow per connection with dots moving both ways"></svg></div>
+<ol class="key" id="key1"></ol>
 <p class="mut" style="margin-top:12px">Inside the engine a layer calls only the layer below it (filled dots going down) and the result comes back up (hollow dots). The bottom layer has two kinds of part, as in the industry-standard repository and gateway patterns: repositories talk only to the database; gateways talk only to the internet (Data Sources and online services). The service layer decides which one to call.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
-<h2>2. Inside the backend engine: three layers, every part</h2>
+<h2>2. Inside the backend engine · C4 level 3: component diagram</h2>
+<p class="mut">Scope: the Backend engine container. Every box inside the dashed engine boundary is a component; boxes outside are the containers and external systems from card 1.</p>
 <div class="legend" id="lg2"></div>
 <div class="box"><svg id="c2" role="img" aria-label="Backend engine in three layers with every part: communication (request ID, nonce guard, feature routes, schema check, response mapper, job scheduler), service (bond services, domain rules, sync and merge, alert service, account service, transaction, logger), repository (connection, DB writer, repositories, service clients, source adapters, fetch policy), plus SQLite, market sources, online services and Keystore"></svg></div>
 <p class="mut" style="margin-top:12px">Layer rule: communication calls only service; service calls repositories (database) or gateways (internet); results come back up the same way and no layer skips another. Every write goes through one database writer. The logger is shared by all layers and every log line carries the request ID.</p>
@@ -68,41 +76,41 @@ const NS='http://www.w3.org/2000/svg',reduce=typeof matchMedia!=='undefined'&&ma
 const C={red:'var(--red)',blue:'var(--blue)',amber:'var(--amber)',teal:'var(--teal)'};
 
 /* ---------- card 1: whole system ---------- */
-const M1={w:1200,h:730,
-zones:[[180,100,592,580,"Android phone · local-first"],[440,132,312,350,"Python engine · 127.0.0.1:5000","solid"],[785,15,400,412,"Data Sources (11) · DS-03 merge order in brackets"],[785,440,400,275,"Online services · only when the user opts in"]],
+const M1={w:1200,h:730,c4:1,
+zones:[[180,100,592,600,"Android phone · local-first [boundary]"],[440,132,312,362,"Backend engine [Container: Python, Flask]","solid"],[785,15,400,415,"Data Sources (11) · DS-03 merge order in brackets"],[785,445,400,270,"Online services · only when the user opts in"]],
 nodes:{
-owner:[20,245,135,110,"Owner",["phone user","taps · reads","hides amounts"],1],
-app:[200,215,200,170,"Flutter app",["Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
-comm:[455,146,280,80,"1 · Communication layer",["Request ID · Loopback nonce","12 feature routes · Job scheduler","receives all work"]],
-svc:[455,272,280,70,"2 · Service layer",["Watchlist · Portfolio · Goals · Alerts","Search · Sync · Settings · About"]],
-rp:[455,388,136,80,"3 · Repositories",["database only","17 tables","one writer"]],
-gw:[599,388,136,80,"3 · Gateways",["internet only","Data Sources","Google · GitHub"]],
-db:[440,530,160,112,"SQLite database",["17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
-ks:[610,530,150,112,"Android Keystore",["Google token","read only by","the Google gateway"]],
-dep:[800,40,370,80,"Depositories",["NSDL (1) · CDSL (2)","ISIN master, demat facts · 7–30 days"]],
-exc:[800,135,370,80,"Exchanges",["NSE (3) · BSE (4)","listings, trades · daily, on demand"]],
-rat:[800,230,370,80,"Rating agencies",["CRISIL (5) · Acuité (6) · ICRA (7)","CARE (8) · India Ratings (9) · 24 h – 7 d"]],
-reg:[800,325,370,72,"Regulators",["RBI (10) · SEBI (11)","circulars, RSS · 1–6 hours"]],
-goo:[800,465,370,72,"Google",["sign-in (PKCE) · Gmail alerts","Google Drive Backup"]],
-gh:[800,550,370,58,"GitHub Releases",["Update Check · once a day"]],
-fb:[800,620,370,58,"Feedback desk",["email or GitHub · Feedback Outbox retries"]]},
+owner:[20,240,135,120,"Owner",["[Person]","phone user","taps · reads","hides amounts"],1],
+app:[200,205,200,190,"Flutter app",["[Container: Flutter, Dart]","Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
+comm:[455,146,280,80,"1 · Communication layer",["[Components]","Request ID · Loopback nonce","12 feature routes · Job scheduler"]],
+svc:[455,265,280,84,"2 · Service layer",["[Components]","Watchlist · Portfolio · Goals · Alerts","Search · Sync · Settings · About"]],
+rp:[455,395,136,84,"3 · Repositories",["[Components]","database only","17 tables · SQL"]],
+gw:[599,395,136,84,"3 · Gateways",["[Components]","internet only","HTTPS clients"]],
+db:[440,530,160,130,"SQLite database",["[Container: SQLite]","17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
+ks:[610,530,150,130,"Android Keystore",["[Container: Android OS]","Google token","read only by","the Google gateway"]],
+dep:[800,35,370,84,"Depositories",["[External system]","NSDL (1) · CDSL (2)","ISIN master, demat facts · 7–30 days"]],
+exc:[800,127,370,84,"Exchanges",["[External system]","NSE (3) · BSE (4)","listings, trades · daily, on demand"]],
+rat:[800,219,370,84,"Rating agencies",["[External system]","CRISIL (5) · Acuité (6) · ICRA (7)","CARE (8) · India Ratings (9) · 24 h – 7 d"]],
+reg:[800,311,370,84,"Regulators",["[External system]","RBI (10) · SEBI (11)","circulars, RSS · 1–6 hours"]],
+goo:[800,458,370,76,"Google",["[External system]","sign-in (PKCE) · Gmail alerts","Google Drive Backup"]],
+gh:[800,542,370,64,"GitHub Releases",["[External system]","Update Check · once a day"]],
+fb:[800,614,370,64,"Feedback desk",["[External system]","email or GitHub · Feedback Outbox retries"]]},
 links:[
-["Owner ↔ Flutter app: taps in, screens back",[[155,300],[200,300]]],
-["Flutter app ↔ communication layer: JSON request + Loopback nonce, JSON answer",[[400,220],[455,220]]],
-["Communication ↔ service: call, result",[[595,226],[595,272]]],
-["Service ↔ repositories: read or save, records back",[[523,342],[523,388]]],
-["Service ↔ gateways: fetch or send, data back",[[667,342],[667,388]]],
-["Repositories ↔ SQLite: SQL, rows",[[522,468],[522,530]]],
-["Google gateway ↔ Keystore: store and read the Google token",[[675,468],[675,530]]],
-["Gateways ↔ Data Sources: request, facts back",[[735,405],[768,405],[768,220],[785,220]]],
-["Gateways ↔ online services: call, token / release notes / receipt back",[[735,450],[777,450],[777,577],[785,577]]]]};
+["Uses · taps and forms",[[155,300],[200,300]]],
+["Calls the API · JSON over HTTP, Loopback nonce",[[400,220],[455,220]]],
+["Calls · in-process",[[595,226],[595,265]]],
+["Reads and saves through · in-process",[[523,349],[523,395]]],
+["Fetches and sends through · in-process",[[667,349],[667,395]]],
+["Reads and writes · SQL",[[522,479],[522,530]]],
+["Stores and reads the Google token · Keystore API",[[675,479],[675,530]]],
+["Fetches bond facts · HTTPS, robots.txt, rate limit",[[735,415],[768,415],[768,220],[785,220]]],
+["Signs in, mails, backs up, checks updates, sends feedback · HTTPS, opt-in",[[735,460],[777,460],[777,577],[785,577]]]]};
 
 /* ---------- card 2: every part ---------- */
 const M2={w:1500,h:1015,prefer:'v',
-zones:[[220,20,1000,850,"Python engine (backend)"]],
+zones:[[220,20,1000,850,">Backend engine [Container: Python, Flask]"]],
 layers:[[232,40,976,230,"1 · Communication layer|receives work","--l1"],[232,290,976,210,"2 · Service layer|business rules","--l2"],[232,512,976,262,"3 · Data access layer|repositories + gateways","--l3"]],
 nodes:{
-app:[20,85,170,250,"Flutter app",["Dashboard","Watchlist","Portfolio","Goals","Alerts","Search","Settings","About"]],
+app:[20,85,170,250,"Flutter app",["[Container: Flutter, Dart]","Dashboard","Watchlist","Portfolio","Goals","Alerts","Search","Settings","About"]],
 reqid:[268,85,150,85,"Request ID",["middleware","tags every log line"]],
 guard:[440,85,150,85,"Nonce guard",["127.0.0.1 only","LoopbackNonce check"]],
 routes:[612,85,190,85,"Feature routes",["12 controllers","50 API calls"]],
@@ -122,10 +130,10 @@ repo:[572,620,165,118,"Repositories",["database only","17 tables · SQL","one pe
 cli:[749,620,145,118,"Service gateways",["internet only","Google · GitHub","Feedback desk"]],
 adp:[906,620,140,118,"Source gateways",["internet only","one per Data Source","→ BondMaster facts"]],
 policy:[1058,620,140,118,"Fetch policy",["robots.txt","token bucket","backoff · breaker"]],
-db:[268,890,320,105,"SQLite",["17 tables · 60 triggers","rules enforced in the database"]],
-src:[1262,575,225,170,"Data Sources (11)",["NSDL · CDSL","NSE · BSE","CRISIL · Acuité · ICRA","CARE · India Ratings","RBI · SEBI"]],
-onl:[1262,790,225,110,"Online services",["Google: sign-in, Gmail,","Google Drive Backup","GitHub Releases · Feedback desk"]],
-ks:[1262,925,225,70,"Android Keystore",["Google token only"]]},
+db:[268,890,320,105,"SQLite",["[Container: SQLite]","17 tables · 60 triggers","rules enforced in the database"]],
+src:[1262,575,225,170,"Data Sources (11)",["[External system]","NSDL · CDSL","NSE · BSE","CRISIL · Acuité · ICRA","CARE · India Ratings","RBI · SEBI"]],
+onl:[1262,790,225,110,"Online services",["[External system]","Google: sign-in, Gmail,","Google Drive Backup","GitHub Releases · Feedback desk"]],
+ks:[1262,925,225,70,"Android Keystore",["[Container: Android OS]","Google token only"]]},
 flows:[
 {c:'red',name:'App request → service → database, and the answer back',paths:[["app","reqid","guard","routes","bond","tx","repo","writer","conn","db"],["db","conn","writer","repo","tx","bond","routes","mapper","app"],["routes","schema","routes"],["bond","rules","bond"]]},
 {c:'blue',name:'Sync: Job scheduler → Sync service → source gateways → fetch policy → Data Sources, then merge and save',paths:[["sched","sync","adp","policy","src"],["src","policy","adp","sync","tx","repo"],["sync","rules","sync"]]},
@@ -183,19 +191,22 @@ function build(id,lgId,M){
 const sv=document.getElementById(id);sv.setAttribute('viewBox',`0 0 ${M.w} ${M.h}`);
 let h=`<defs>${Object.entries(C).map(([k,v])=>`<marker id="m${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${v}"/></marker>`).join('')}</defs>`;
 h+=(M.layers||[]).map(([x,y,w,hh,l,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" style="fill:var(${c})"/>${l.split('|').map((t,i)=>`<text class="ll" x="${x+w-14}" y="${y+22+i*17}" text-anchor="end">${t}</text>`).join('')}`).join('');
-h+=M.zones.map(([x,y,w,hh,l,k])=>`<rect class="zone${k?' solid':''}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="16"/><text class="zl${k?' zs':''}" x="${x+14}" y="${k?y-8:y+hh-10}">${l}</text>`).join('');
-const segs=M.links?M.links.map(([n,pts])=>({pts,c:'red',name:n,both:true})):route(M);
-h+=segs.map((s,i)=>`<path id="${id}s${i}" class="fl" d="M${s.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}" style="stroke:${C[s.c]}" marker-end="url(#m${id}${s.c})"${s.both?` marker-start="url(#m${id}${s.c})"`:''}/>`).join('');
+h+=M.zones.map(([x,y,w,hh,l,k])=>`<rect class="zone${k?' solid':''}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="16"/><text class="zl${k?' zs':''}" x="${l[0]==='>'?x+w-14:x+14}" y="${k?y-8:y+hh-10}"${l[0]==='>'?' text-anchor="end"':''}>${l.replace(/^>/,'')}</text>`).join('');
+const segs=M.links?M.links.map(([n,pts])=>({pts,c:'red',name:n,both:true,c4:M.c4})):route(M);
+h+=segs.map((s,i)=>`<path id="${id}s${i}" class="fl" d="M${s.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}" style="stroke:${C[s.c]}" marker-end="url(#m${id}${s.c})"${s.both&&!s.c4?` marker-start="url(#m${id}${s.c})"`:''}/>`).join('');
 h+=`<g class="dots"></g>`;
-h+=Object.entries(M.nodes).map(([k,[x,y,w,hh,t,lines,p]])=>{const top=y+hh/2-(lines.length*16+20)/2+17;return `<g class="nd"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${p?40:10}"/><text class="t" x="${x+w/2}" y="${lines.length?top:y+hh/2+5}" text-anchor="middle">${t}</text>${lines.map((l,i)=>`<text class="s" x="${x+w/2}" y="${top+20+i*16}" text-anchor="middle">${l}</text>`).join('')}</g>`}).join('');
+if(M.c4)h+=segs.map((s,i)=>{const[a,b]=s.pts.length>2?[s.pts[1],s.pts[2]]:[s.pts[0],s.pts[1]],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;return `<g class="nb"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${i+1}</text></g>`}).join('');
+h+=Object.entries(M.nodes).map(([k,[x,y,w,hh,t,lines,p]])=>{const top=y+hh/2-(lines.length*16+20)/2+17;return `<g class="nd${lines[0]=='[External system]'?' ext':''}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${p?40:10}"/><text class="t" x="${x+w/2}" y="${lines.length?top:y+hh/2+5}" text-anchor="middle">${t}</text>${lines.map((l,i)=>`<text class="${l[0]==='['?'ty':'s'}" x="${x+w/2}" y="${top+20+i*16}" text-anchor="middle">${l}</text>`).join('')}</g>`}).join('');
 h+=(M.gaps||[]).map(([x,y,l])=>`<text class="gl" x="${x}" y="${y}" text-anchor="${x<590?'start':'end'}">${l}</text>`).join('');
+if(M.c4){const re=/<g class="nb">.*?<\/g>/g,nb=h.match(re)||[];h=h.replace(re,'')+nb.join('')}
 sv.innerHTML=h;
 if(!reduce){const dg=sv.querySelector('.dots');let d='';
  segs.forEach((s,i)=>{const L=sv.querySelector(`#${id}s${i}`).getTotalLength(),dur=Math.max(1.2,L/90),n=Math.max(1,Math.round(L/110));
   for(let j=0;j<n;j++){d+=`<circle class="dt" r="5.5" style="fill:${C[s.c]}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(-j*dur/n).toFixed(2)}s"><mpath href="#${id}s${i}"/></animateMotion></circle>`;
    if(s.both)d+=`<circle class="dt back" r="5" style="stroke:${C[s.c]}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(-(j+.5)*dur/n).toFixed(2)}s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#${id}s${i}"/></animateMotion></circle>`}});
  dg.innerHTML=d}
-document.getElementById(lgId).innerHTML=M.links?`<span><i style="background:${C.red}"></i>One two-way arrow per connection: filled dots are requests going out, hollow dots are answers coming back. Every flow in detail is in card 2.</span>`:M.flows.map(f=>`<span><i style="background:${C[f.c]}"></i>${f.name}</span>`).join('');
+if(M.c4)document.getElementById('key1').innerHTML=segs.map((s,i)=>`<li><b>${i+1}</b>${s.name}</li>`).join('');
+document.getElementById(lgId).innerHTML=M.links?`<span><i style="background:${C.red}"></i>Arrow = who calls whom (C4 rule: one arrow, pointing from caller to callee). Filled dots: request going out. Hollow dots: answer coming back on the same line.</span><span><i style="background:var(--ext);height:12px;border:1px solid var(--line)"></i>Grey box = external system (not ours)</span>`:M.flows.map(f=>`<span><i style="background:${C[f.c]}"></i>${f.name}</span>`).join('');
 }
 if(typeof document!=='undefined'){build('c1','lg1',M1);build('c2','lg2',M2)}
 if(typeof module!=='undefined')module.exports={M1,M2,route};
