@@ -2,8 +2,8 @@
   "id": "backend_inputs",
   "kind": "backend_design_inputs",
   "title": "Backend Stage 0 — Foundation / Inputs record",
-  "version": "2.3.0+developer-approvals",
-  "status": "complete — waiting only for the Developer's Stage 0 gate decision (P8)",
+  "version": "3.0.0+stage0-gate-approved",
+  "status": "approved — Stage 0 gate passed 2026-12-13; changes only through change control",
   "stage": 0,
   "checklist": "tools/checklists/design/06_back-end.json subtab 2 (60 checkpoints); print with python3 -B design/backend/checklist-audit/show_batch.py 2",
   "rule": "Inputs are received, never written here: each row points to the document in its own home with its version. A missing input is recorded as pending with an owner and a date, and is added in its own home, never invented in the design (ISO/IEC/IEEE 29148). Nothing is taken from legacy/ code; approved planning documents kept under legacy/pre-professional are used as reference copies, as the DB design did.",
@@ -556,7 +556,8 @@
       "due": "2026-12-17",
       "checkpoints": [
         "S2-L4-7.4"
-      ]
+      ],
+      "status": "closed 2026-12-13 — gate approved by the Developer"
     }
   ],
   "data_source_rules": {
@@ -1110,7 +1111,7 @@
       "id": "S2-L4-7.1",
       "title": "NO SILENT BLANKS",
       "status": "written",
-      "answer": "Every checkpoint is received or written; the only open item is the gate itself (P8).",
+      "answer": "Every checkpoint is received or written; no open item.",
       "evidence": [
         "checkpoints",
         "pending"
@@ -1138,18 +1139,19 @@
     {
       "id": "S2-L4-7.4",
       "title": "GATE",
-      "status": "pending",
-      "answer": "Gate decision by the Developer after the re-audit of batch 2; target 2026-12-17. Opens Layers pass 1 lock when P1 and P2 (layer) are closed.",
+      "status": "received",
+      "answer": "Gate passed: the Developer approved Stage 0 on 2026-12-13 after the AGY + OpenCode audit (pass 2 PASS-WITH-MINORS, all findings closed). Layers (Stage 1) is open.",
       "evidence": [
-        "stages.json stage 0"
+        "developer's answer 'approved' in the backend-design session 2026-12-13",
+        "audit"
       ]
     }
   ],
   "summary": {
     "checkpoints": 60,
-    "received": 37,
+    "received": 38,
     "written": 22,
-    "pending": 1,
+    "pending": 0,
     "n/a": 0
   },
   "changelog": [
@@ -1182,6 +1184,11 @@
       "date": "2026-12-13",
       "version": "2.3.0+developer-approvals",
       "note": "Developer approvals recorded: P1 latency budget, P2 layer + third-party contracts signed, P5 build date 2027-01-31, P7 8 glossary terms active; P3 moved to Stage 6; P4 follow-up; 1.11, 1.12, 4.6, 4.11 received"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "3.0.0+stage0-gate-approved",
+      "note": "Stage 0 gate approved by the Developer; 60/60 checkpoints closed"
     }
   ],
   "capacity": {
@@ -1226,5 +1233,12 @@
     "backend_working_code": "2027-01-31",
     "set_by": "Developer 2026-12-13",
     "plan": "design stages 1–9 first, then code"
+  },
+  "gate": {
+    "stage": 0,
+    "decision": "approved",
+    "by": "Developer (Adi-Mudi)",
+    "date": "2026-12-13",
+    "evidence": "developer's answer 'approved' in the backend-design session 2026-12-13"
   }
 }
