@@ -1,0 +1,100 @@
+Audited commit: cfbd0feeae9bc06c09ba878f7a52b30491bd4590 (branch db-claude)
+Project checker: check_levels.py logical ... --against conceptual → 0 errors (run read-only, exit 0).
+Findings
+#   severity  artifact + location             finding                        evidence                                      suggested fix
+1   MAJOR     logical_erd.json →              No updated_at column, but the  contracts/schemas/bond.json, payment.json,    Add updated_at (instant, NOT
+              bond_position,                  contract requires it on all    goal.json property updatedAt: "Matches DB     NULL) to the three tables; L5 C-
+              monthly_payment, goal           three resources.               updated_at NOT NULL DEFAULT now"; grep        list gets a new note.
+                                                                             updated_at design/db/ → 0 hits;
+                                                                             L5_validation.md §2 claims 50/50 coverage.
+2   MAJOR     logical_erd.json →              creditDay is required and      bond.json required: [... 'creditDay' ...],    Make the contract field nullable,
+              bond_instrument.credit_day,     non-null in every bond         type integer (no null); ERD both nn=false;    or add a documented fallback rule
+              holding.credit_day vs           response, but both source      L5_validation.md G1 says "empty when the      before physical.
+              contracts/schemas/bond.json     columns are nullable.          website does not publish it".
+3   MAJOR     logical_erd.json → holding.     executionDate may be null,     moveBond body: executionDate: oneOf [         Document engine default (e.g.
+              purchase_on vs contracts/       but purchase_on is NOT NULL    DateUtc, null], in required; ERD purchase_on  today) in L4, or make purchase_on
+              openapi.yaml moveBond           and no default is documented.  nn=true; grep executionDate design/ → 0       nullable.
+                                                                             hits.
+4   MAJOR     logical_erd.json →              Contract-valid requests carry  createBond required: [isin, watchState];      Add engine default/validation
+              bond_position.broker_name,      no broker and no company;      broker: ["string","null"], company optional;  rule in L4, or relax the columns.
+              issuer_company.company_name vs  both columns are NOT NULL.     ERD both nn=true; L5_validation.md §4 G3
+              createBond                                                     quotes the same requirement list.
+5   MAJOR     logical_erd.json → change_log   Business key omits             Constraint = (bond_position_id, action_code,  Add changed_field to the key: (
+              uq_change_log_1                 changed_field, so two field    logged_at); L4 B7 "Every fill writes a        bond_position_id, action_code,
+                                              fills in one save collide.     change_log row"; DBC-35 fills Target          changed_field, logged_at) —
+                                                                             Invested + Planned Quantity in one Edit       matches uq_instrument_change_1.
+                                                                             target save; both rows use fieldFilled at
+                                                                             one timestamp.
+6   MAJOR     conceptual_design.md §5 BR12    Rule still orders midnight     Text: "Midnight only expires Watchlist        Rewrite BR12 to manual fetch +
+                                              expiry of Watchlist entries.   entries and clears raw scraped data";         raw-data clear only; bump CDM to
+                                                                             contradicts DR-05 in the same file, DBC-11,   v0.2.3.
+                                                                             and L0_entry_gate.md §3g.
+7   MINOR     conceptual_design.md §3.9       States history is never        "never edited or deleted — even when its      Supersede with a pointer to DBC-
+              Change Log                      deleted and keeps the ISIN     Watchlist entry is removed it keeps the       22.
+                                              after Remove.                  ISIN" vs DBC-22 and L4 B6 (delete
+                                                                             change_log, no trace).
+8   MINOR     conceptual_design.md §3.4       Restates the old active rule.  "One active position per ISIN + broker (BR2)  Correct the sentence.
+                                                                             " vs BR2 and DBC-01 (one active ISIN per
+                                                                             company).
+9   MINOR     conceptual_design.md §5         Rule IDs BR9 and BR10 each     Lines 166–168.                                Renumber to unique IDs.
+                                              used twice (midnight job /
+                                              company limit; expiry days /
+                                              money).
+10  MINOR     conceptual_design.md §3.10      Severity values written        "{danger, mismatch, reminder}" vs contract    Match contract casing.
+                                              lowercase.                     AlertSeverity = Danger/Mismatch/Reminder (
+                                                                             DBC-20).
+11  MINOR     conceptual_design.md §3.1a      Issuer Company lists "issuer   ERD issuer_company = id, issuer_code,         Move the attribute note to Bond
+                                              type" as its attribute;        company_name only; issuer_type sits on        Instrument.
+                                              logical has no such column.    bond_instrument.
+12  MINOR     conceptual_design.md §3.2       Lists "expected yield" as a    ERD stores offered_yield_percent on           Move the attribute note to Bond
+                                              Bond Instrument attribute.     bond_position (per broker).                   Position.
+13  MINOR     L4_integrity_rules.md §4        Says all 14 links are          ERD: 13 Restrict + source_snapshot→fetch_run  Reword to "13 Restrict + 1
+                                              Restrict, then lists a         Cascade = 14 relationships.                   Cascade".
+                                              Cascade.
+14  MINOR     L4_integrity_rules.md §3 vs     Business-key list omits        ERD marks started_at field unique: true; L4   Add it to the L4 §3 list.
+              logical_erd.json → fetch_run    fetch_run.started_at.          list has no entry for it.
+15  MINOR     logical_erd.json →              Key (bond_instrument_id,       L4 §3 lists it as a business key; DBC-01      Drop it, or key on (
+              bond_position                   broker_name, saved_at) can     relies only on the B1 trigger.                bond_instrument_id, broker_name)
+              uq_bond_position_1              never fire, because saved_at                                                 once DBC-H4 lands.
+                                              always differs.
+16  MINOR     L4_integrity_rules.md B1        Name-based detection has no    B1 mechanism (2) needs normalisation of       Add a generated/stored
+                                              stored normalised key, so the  issuer_company.company_name; no column; L4    company_name_norm, or state
+                                              DB layer cannot enforce it.    intro claims both layers always on.           mechanism (2) is engine-only.
+17  MINOR     logical_erd.json →              Stored value is derivable      Not listed in L3_normalisation.md §3          Add it to the kept-list with its
+              bond_instrument.                from source_snapshot.          "Checked and kept".                           justification, or drop it.
+              last_fetched_at                 fetched_at / fetch_run.
+18  MINOR     logical_erd.json →              One contract field maps to     bond.amount is non-null Money; G3 made the    Document NULL↔0 mapping and which
+              bond_position.                  two columns and cannot         column nullable; createBond says "amount      column wins per watchState.
+              planned_amount_minor vs bond.   express empty.                 defaults to zero Money".
+              json.amount
+19  MINOR     logical_erd.json → holding.     Contract quantity fields are   moveBond.quantity and createBond.qty = type:  Extend the DBC-33 contract flag
+              quantity, bond_position.        number, columns are INT.       number; DBC-33 flags only bond.qty.           to moveBond.quantity and
+              planned_quantity                                                                                             createBond.qty.
+20  MINOR     logical_erd.json → alert.       Contract alert.bondId is the   alert.json bondId = "Target bond for the      Add bond_position_id or document
+              bond_instrument_id              position id, not the           Open bond action"; no bond_position_id on     the instrument→position
+                                              instrument id.                 alert. After Remove + re-add, the alert       resolution rule.
+                                                                             opens the new position.
+21  MINOR     L3_normalisation.md §5          Open question 2 is already     "Is quantity always a whole number" vs DBC-   Close the question with the DBC-
+                                              answered but still open.       33 and §6 lock record.                        33 ruling.
+22  MINOR     L5_validation.md §3 CRUD        monthly_payment "Updated by    createPayment is POST /bounds.../payments;    State when createPayment inserts
+              matrix                          createPayment" hides an        schedule rows already exist from Move (DBC-   vs updates.
+                                              insert-or-update decision.     16).
+23  MINOR     logical_erd.json →              Column is nullable while L4    ERD nn=false; L4 §2 Counts row.               Give it a default or state "null
+              app_settings.                   defines domain 1–365; purge                                                  = no purge".
+              notification_retention_days     behaviour when null is
+                                              undefined.
+24  MINOR     logical_erd.json →              Value spelling differs         ERD comment: "no trades"; L4 internal list:   Use one spelling (noTrades).
+              bond_instrument.                between artifacts.             noTrades.
+              liquidity_grade vs L4 §2
+What is correct
+- Traceability of the core chain: all 11 conceptual entities map to logical tables; the 6 extra tables are exactly the system entities deferred by
+  conceptual_design.md §8; every field comment starts with domain: and every table comment with a kind (checked over all 175 fields / 17 tables).
+- Normalisation: F1–F5 are applied; gross, interest, TDS flag, expected interest, holding status and goal derived values are absent from the ERD and
+  correctly listed as engine calculations in the legend note.
+- Keys and relationships: 14 relationships with correct cardinality, the supertype/subtype pattern uses bond_position_id as subtype PK, and delete rules are
+  13 Restrict + the one documented Cascade; source_snapshot carries its 3-part key.
+- Rule set: B1–B16 cover DBC-01..38 without contradiction in L4, and B15/B16 correctly close the R1/R2 schedule-vs-recorded gap.
+- Conventions: money _minor, percent _percent with ×10,000 note, ULID ids, _on/_at suffixes, singular snake_case tables, is_ booleans, <table>_id keys — all
+  pass.
+TAG: DB-CLAUDE-L6-AUDIT-OC FAIL
+┃

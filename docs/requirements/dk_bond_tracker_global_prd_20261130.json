@@ -38,12 +38,12 @@
   "split": "part MVP part later"
  },
  "totals": {
-  "areas": 10,
-  "requirements": 250,
-  "acceptance_criteria": 271,
-  "test_cases": 250,
-  "bindings": 250,
-  "prd_items": 18
+  "areas": 11,
+  "requirements": 256,
+  "acceptance_criteria": 277,
+  "test_cases": 256,
+  "bindings": 256,
+  "prd_items": 19
  },
  "area_index": [
   {
@@ -115,6 +115,13 @@
    "source_id": "essentials_psrs_20261130",
    "requirements": "240..244",
    "count": 5
+  },
+  {
+   "area": "Data Sources",
+   "source_file": "design/backend/research/agy_scraping_research_20261125.json",
+   "source_id": "agy_scraping_research",
+   "requirements": "250..255",
+   "count": 6
   }
  ],
  "prd_items": [
@@ -207,6 +214,11 @@
    "id": "PRD-ES-1",
    "text": "Design-system documentation: one canonical element contract (E1–E22), a 40-type shared kit, specimen gallery, reuse map, and design-system binding — so every page reuses shared components instead of duplicating them.",
    "area": "Essentials"
+  },
+  {
+   "id": "PRD-DS-1",
+   "text": "Multi-source bond data ingestion & compliance: 11 named Indian market/regulatory/rating sources (NSDL, CDSL, BSE, NSE, RBI, SEBI, CRISIL, ICRA, CARE, Acuite, India Ratings; excluding SCORES/SmartODR), deterministic 10-fact merge order, per-source cadence & failure isolation, robots.txt/rate-limit/no-start-fetch compliance, and per-value provenance with as-of dates.",
+   "area": "Data Sources"
   }
  ],
  "requirements": [
@@ -3976,7 +3988,7 @@
    ]
   },
   {
-   "id": "ST-X2",
+   "id": "ST-X6",
    "text": "Settings SHALL render every active primary/accent element (buttons, active icons, toggles, active text) with Nordic accent #28595B; non-Nordic primary values such as #0A4244 are prohibited.",
    "category": "cross-cutting",
    "check_method": "ui_review",
@@ -4048,7 +4060,9 @@
      "when": "the auto-delete sweep runs",
      "then": "no watchlist rows are deleted (feature disabled)"
     }
-   ]
+   ],
+   "superseded_by": "DBC-11",
+   "note": "Superseded for the MVP by DBC-11 (docs/requirements/db_claude_core_rules_psrs_20261209.json supersedes_items): no automatic watchlist deletion without the user; the schema serves both (job_type watchlistExpiry + app_settings.watchlist_auto_delete_days, ADR-0010)."
   },
   {
    "id": "ST-X5",
@@ -4062,6 +4076,98 @@
      "given": "the Settings root overview",
      "when": "it is rendered",
      "then": "a Watchlist auto-delete row shows the current day value (factory default 3) and opens the editor; saving PATCHes /prefs with watchlistAutoDeleteDays and the value survives restart"
+    }
+   ],
+   "superseded_by": "DBC-11",
+   "note": "Superseded for the MVP by DBC-11 (docs/requirements/db_claude_core_rules_psrs_20261209.json supersedes_items): no automatic watchlist deletion without the user; the schema serves both (job_type watchlistExpiry + app_settings.watchlist_auto_delete_days, ADR-0010)."
+  },
+  {
+   "id": "DS-01",
+   "text": "The system SHALL register exactly 11 bond data sources with their domain purposes: NSDL (nsdl.com — primary ISIN master, demat facts, participant JSON API, bulk ISIN_DETAILS CSV, CC0 snapshot), CDSL (cdslindia.com — secondary depository ISIN lookup for CDSL-held ISINs), BSE (bseindia.com / api.bseindia.com — debt segment listings, trades, corporate actions), NSE (nseindia.com / nsearchives.nseindia.com — debt segment listings, trades, UDiFF daily bhavcopy/security master), RBI (rbi.org.in — regulatory RSS feeds, G-sec/SDL/T-bill & FD guidelines), SEBI (sebi.gov.in — regulatory RSS feed and OBPP framework circulars, regulatory docs only), CRISIL (crisilratings.com — AEM JSON listing & RatingDocs rating rationales), ICRA (icra.in — ShowRationaleReport rating rationales), CARE (careratings.com — public /find-ratings rationales excluding OTP-gated portals), Acuite (acuite.in / connect.acuite.in — live ratings rationales), and India Ratings (indiaratings.co.in — Fitch group rating rationales).",
+   "category": "interface",
+   "check_method": "code_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the backend data-source registry and source documentation",
+     "when": "the configured source catalogue is inspected",
+     "then": "all 11 sources (NSDL, CDSL, BSE, NSE, RBI, SEBI, CRISIL, ICRA, CARE, Acuite, India Ratings) are listed with their domain, endpoint type, and purpose (ISIN master/demat, exchange debt data, regulatory, or ratings)"
+    }
+   ]
+  },
+  {
+   "id": "DS-02",
+   "text": "Developer assumption: SEBI SCORES (scores.sebi.gov.in) and SmartODR (smartodr.in) SHALL be explicitly excluded from bond data-source adapters because both are authenticated PII grievance and dispute-resolution rails carrying zero bond or ISIN instrument data.",
+   "category": "assumption",
+   "check_method": "code_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the data-source registry and adapter allowlist",
+     "when": "checked for grievance portals",
+     "then": "neither scores.sebi.gov.in nor smartodr.in is configured as a scraping or API data source, and the exclusion is recorded as an explicit developer assumption"
+    }
+   ]
+  },
+  {
+   "id": "DS-03",
+   "text": "The system SHALL merge the 10 BondMaster instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "category": "logic",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "an ISIN lookup returning partial or overlapping facts across NSDL, CDSL, exchanges, and rating agencies plus existing user-edited fields",
+     "when": "the cross-source merger builds the BondMaster/prefill payload",
+     "then": "each of the 10 facts follows the NSDL -> CDSL -> exchange/rating-agency priority order and any field marked fieldSources='user' retains its user value unchanged"
+    }
+   ]
+  },
+  {
+   "id": "DS-04",
+   "text": "Each of the 11 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached BondMaster data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "category": "data",
+   "check_method": "test",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "one or more data sources fail (HTTP 403/418/429/5xx, WAF HTML block page, malformed body, or timeout) while another source or local cache has data",
+     "when": "an ISIN lookup or manual refresh runs",
+     "then": "the failing source records its isolated error state and retry availability without aborting other sources, last-known cached data remains intact, and permanent 404/401/418 errors are not retried"
+    }
+   ]
+  },
+  {
+   "id": "DS-05",
+   "text": "All web data access SHALL enforce scraping and feed compliance: every adapter SHALL check and obey domain robots.txt rules (including CRISIL crawler disallows, SEBI /js /css disallows, and CDSL Content-Signal), SHALL never scrape authenticated/OTP/PII portals (CARE OTP, SCORES, SmartODR), SHALL prefer official JSON APIs, bulk CSVs, and RSS feeds over HTML/SPA scraping, SHALL enforce per-domain token-bucket rate limits (<=1–2 req/s rating agencies/CDSL, <=3 req/s exchanges, >=5s bulk page delay) plus the 60-second refresh cooldown (WL-H7/AF-07/AF-15), SHALL refresh liquidity grade at most once per day on demand (LIQ-04), and SHALL perform NO live web fetch or scraping on app start.",
+   "category": "cross_cutting",
+   "check_method": "code_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "app startup, ISIN lookup, and manual sync executions",
+     "when": "outbound network requests and adapter configurations are inspected",
+     "then": "zero live web fetches occur on app start (bundled CC0 snapshot/local cache only), robots.txt disallows and domain rate limits/60s cooldown are honored, authenticated/OTP portals are never scraped, and liquidity refreshes at most once per day on demand"
+    }
+   ]
+  },
+  {
+   "id": "DS-06",
+   "text": "Every fetched instrument fact stored in BondMaster or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
+   "category": "provenance",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "a bond fact populated from any of the 11 sources or the bundled CC0 snapshot",
+     "when": "viewed in the Add Bond fetch-details popup, Watchlist/Portfolio detail, or offline cache fallback",
+     "then": "each value shows its source identifier, UTC as-of date, and fetch/user/default provenance chip without losing attribution when offline"
     }
    ]
   }
@@ -6273,8 +6379,8 @@
    "status": "planned"
   },
   {
-   "id": "TC-ST-X2",
-   "title": "ST-X2 check",
+   "id": "TC-ST-X6",
+   "title": "ST-X6 check",
    "type": "uat",
    "steps": "1. Open Settings. 2. Inspect every active control color (buttons, icons, toggles, active text). 3. Search the rendered CSS/values for #0A4244.",
    "expected": "active elements resolve to #28595B; #0A4244 absent as primary",
@@ -6314,6 +6420,60 @@
    "type": "uat",
    "steps": "1. Open Settings root. 2. Locate Watchlist auto-delete row. 3. Confirm default shows 3 days and holdings disclaimer. 4. Change value and reload app.",
    "expected": "Row present with default 3; copy states watching-only / holdings never; value persists across restart via /prefs",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-01",
+   "title": "DS-01 check",
+   "type": "code",
+   "steps": "1. Inspect backend data-source registry. 2. Verify all 11 sources (NSDL, CDSL, BSE, NSE, RBI, SEBI, CRISIL, ICRA, CARE, Acuite, India Ratings) and their documented domain purposes.",
+   "expected": "Exactly 11 data sources registered with accurate ISIN/exchange/regulatory/rating purposes matching research truth.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-02",
+   "title": "DS-02 check",
+   "type": "code",
+   "steps": "1. Inspect data-source allowlist and adapter modules. 2. Verify scores.sebi.gov.in and smartodr.in are absent from data adapters and documented as excluded.",
+   "expected": "SCORES and SmartODR have 0 adapters/calls and explicit exclusion assumption recorded.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-03",
+   "title": "DS-03 check",
+   "type": "logic",
+   "steps": "1. Feed mock payloads from NSDL, CDSL, NSE, BSE, CRISIL, Acuite, ICRA, CARE, India Ratings for the 10 instrument facts. 2. Pre-mark a subset as fieldSources='user'. 3. Run cross-source merge.",
+   "expected": "Core facts resolve NSDL -> CDSL -> NSE -> BSE; ratings resolve NSDL -> CDSL -> agency rationales; fieldSources='user' values remain untouched.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-04",
+   "title": "DS-04 check",
+   "type": "logic",
+   "steps": "1. Simulate HTTP 403/418/429/5xx, WAF HTML-200 block, timeout, and 404 on individual adapters. 2. Verify cache TTLs, fallback, error states, retry/backoff, and permanent-error stop.",
+   "expected": "Failing source isolates error state with retry, cached BondMaster facts remain available, fallback sources continue, and 404/401/418 stop immediately.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-05",
+   "title": "DS-05 check",
+   "type": "code",
+   "steps": "1. Boot app and trace outbound HTTP calls. 2. Verify robots.txt guard, rate limiter caps, 60s cooldown, once-daily on-demand liquidity cap, and absence of OTP/SCORES scraping.",
+   "expected": "0 live web requests on app start; robots.txt, per-domain rate limits, 60s cooldown, and daily liquidity cap enforced.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DS-06",
+   "title": "DS-06 check",
+   "type": "ui",
+   "steps": "1. Fetch ISIN facts from multiple sources (including snapshot). 2. Inspect BondMaster/fieldSources and UI badges online and offline.",
+   "expected": "Every fetched value displays source badge + UTC as-of date; fetch/user/default chips preserved offline.",
    "level": "LOCAL",
    "status": "planned"
   }
@@ -7545,8 +7705,8 @@
    "covers": "full"
   },
   {
-   "requirement_id": "ST-X2",
-   "test_case_id": "TC-ST-X2",
+   "requirement_id": "ST-X6",
+   "test_case_id": "TC-ST-X6",
    "covers": "full"
   },
   {
@@ -7568,6 +7728,36 @@
    "requirement_id": "ST-X5",
    "test_case_id": "TC-ST-X5",
    "covers": "full"
+  },
+  {
+   "requirement_id": "DS-01",
+   "test_case_id": "TC-DS-01",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-02",
+   "test_case_id": "TC-DS-02",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-03",
+   "test_case_id": "TC-DS-03",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-04",
+   "test_case_id": "TC-DS-04",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-05",
+   "test_case_id": "TC-DS-05",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DS-06",
+   "test_case_id": "TC-DS-06",
+   "covers": "full"
   }
  ],
  "changelog": [
@@ -7586,6 +7776,14 @@
   {
    "date": "2026-12-05",
    "note": "Developer ruling: watchlist auto-delete after 3 days (watching only, created_at basis). Added WL-X7 + ST-X5 with TC-WL-X7/TC-ST-X5 + bindings; prefs.watchlistAutoDeleteDays (0–90, default 3) in openapi/prefs schema; BR-S23 + AP-30 body field; storage = alert_prefs key app_watchlist_auto_delete_days (no new table)."
+  },
+  {
+   "date": "2026-12-13",
+   "note": "db-claude lane (CR-010): Data Sources group DS-01..DS-06 brought in unchanged from the wt-* PRD/RTM v1.1 update of 2026-12-09 so the database design is covered against all 256 requirements; nothing else changed (the wt-* WL-X6 RTM rewording was not taken: it differs from the PRD text)."
+  },
+  {
+   "date": "2026-12-13",
+   "note": "db-claude lane (CR-011): the second ST-X2 (Nordic accent #28595B) renumbered ST-X6 with test case TC-ST-X6 and its binding, matching the RTM row ST-X6 (ids now unique: 256 requirements, 256 test cases); WL-X7 and ST-X5 carry superseded_by DBC-11 with a note."
   }
  ]
 }

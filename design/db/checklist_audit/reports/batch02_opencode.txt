@@ -1,0 +1,120 @@
+1. Audited commit: f98cc9a324ac52cd4cb8c2fa32ab502e072debec (branch db-claude, HEAD at start)
+Read-only checks run: unittest 73 OK · gen_docs.py --check stale: none · check_levels.py physical errors 0.
+2. Verdict lines
+- PASS (39): S4-1.1, S4-1.2, S4-1.3, S4-1.4, S4-1.5, S4-2.2, S4-2.4, S4-3.1, S4-3.5, S4-3.7, S4-4.1, S4-4.3, S4-4.4, S4-4.5, S4-4.6, S4-4.7, S4-4.8, S4-5.2, S4-5.3, S4-5.4, S4-5.5, S4-5.6, S4-6.4, S4-
+  6.5, S4-6.6, S4-7.6, S4-7.7, S4-8.2, S4-8.3, S4-8.4, S4-9.6, S4-10.1, S4-12.5, S4-13.3, S4-14.1, S4-14.3, S4-16.1, S4-16.5, S4-16.6
+- PARTIAL (42): S4-2.1, S4-2.5, S4-2.6, S4-3.2, S4-3.3, S4-3.4, S4-3.6, S4-3.8, S4-4.2, S4-4.10, S4-4.11, S4-5.1, S4-5.7, S4-6.1, S4-6.2, S4-6.3, S4-7.1, S4-7.2, S4-7.3, S4-7.4, S4-7.5, S4-8.1, S4-8.
+  5, S4-9.1, S4-9.2, S4-9.3, S4-10.2, S4-10.3, S4-11.1, S4-11.3, S4-12.1, S4-12.3, S4-12.4, S4-13.1, S4-13.2, S4-14.2, S4-14.4, S4-15.3, S4-16.2, S4-16.3, S4-16.4, S4-17.1
+- FAIL (4): S4-2.3, S4-4.9, S4-11.2, S4-12.2
+- N/A (4): S4-9.4 (no subscription, offer or rate entity exists; period facts are bond tenor and goal dates, change time kept separately in change_log/instrument_change), S4-9.5 (no sign-in,
+  permission change, export (ST-D1 out of scope), admin change or multi-user access exists — single user, no DB logins, governance/access-roles.md), S4-15.1 (no pre-existing as-is schema; model built
+  from scratch, legacy bonds.db reference-only with no migration — inputs/inputs_baseline.md §10), S4-15.2 (no existing rows to check; fresh install, all constraints ship in v001)
+3. Findings table
+#   id       P/F      missing or wrong                                                                 evidence looked at                              suggested fix
+1   S4-2.3   FAIL     Prescribed fill order (                                                          design/db/coverage/ (3 files), DESIGN_JOURNEY.  Record the order in design/db/coverage/README.md
+                      inventory→CRUD→states→mapping→rules→history→walkthroughs→gap→report) is written  md                                              or mark it N/A with reason
+                      nowhere; only 3 of the 9 named artifacts exist
+2   S4-12.2  FAIL     No gap-type classification (the 10 types) anywhere                               L5 §4, P7 §2, coverage/                         Add a gap_type column to a new design/db/
+                                                                                                                                                       coverage/gap-log.csv
+3   S4-11.2  FAIL     Hoberman Data Model Scorecard requirements/completeness categories never scored  standards_register.md D24 (anti-patterns only)  Add a scorecard section to design/db/
+                                                                                                                                                       verification/evidence-pack.md
+4   S4-4.9   FAIL     No example value per element (205 columns); no example column anywhere           dictionary.md, field_register.csv, contracts/   Add example to field_register.csv / dictionary
+                                                                                                       fixtures/README.md (pointer only)               generator in tools/gen_docs.py
+5   S4-2.1   PARTIAL  coverage/ holds only tracker, field register, README; crud-matrix, business-     design/db/coverage/                             Create the 6 missing artifacts, or point the
+                      rules, state-models, history-and-audit, gap-log, coverage-report absent (                                                        checklist at the existing homes
+                      content partly in L4/L5/conceptual)
+6   S4-7.3   PARTIAL  Backward trace exists for only 95/205 columns; 110 keys/technical/history/       field_register.csv vs erd/physical_erd.json     Generate a column→requirement/technical-tag map
+                      system columns carry no element ID or technical tag                                                                              in gen_docs.py
+7   S4-13.2  PARTIAL  Fields forward 100 % and CRUD 100 % met, inputs 94.3 %; columns-traced-backward  coverage/README.md, L5 §3                       Measure and publish the two missing targets in
+                      and rules-with-test never measured; 4 pending rows have owner but no ≤30-day                                                     the README
+                      expiry
+8   S4-13.1  PARTIAL  Coverage report has 2 metrics only; no FRs-with-data-rows, columns traced,       coverage/README.md, coverage_tracker.csv        Extend gen_docs.py README output with the 6
+                      CRUD-complete, rules enforced+tested, entities with history level; 4/17 tables                                                   metrics
+                      never named in tracker (goal, instrument_change, feedback_outbox, update_check)
+9   S4-9.1   PARTIAL  No history-and-audit artifact; no per-entity history level with the regulation   L4 §5 B11, conventions.md §5, governance/       Add design/db/coverage/history-and-audit.csv (
+                      that sets it (grep "history level" = 0)                                          retention-and-erasure.md                        entity, level, basis)
+10  S4-16.4  PARTIAL  No recorded history level per entity before Physical; level only implied by      conventions.md §5, L4 §8                        Same file as #9; state "decided at P0" per table
+                      technical columns + append-only rules
+11  S4-6.1   PARTIAL  No state-models artifact; conceptual_design.md §6 lists states only — no         conceptual_design.md §6                         Create design/db/coverage/state-models/ with
+                      events, roles, start/end states per model                                                                                        transition tables
+12  S4-6.2   PARTIAL  Alert status is 2 columns (is_read, dismissed_at); holding status computed (L3   schema.sql L120,148,189,207;                    Align lifecycle text with CHECK lists, or record
+                      F4/DBC-29); job_run lifecycle lists a pending start state the CHECK does not     conceptual_design.md §6                         the deviation
+                      allow (running/done/failed)
+13  S4-6.3   PARTIAL  Illegal transitions never listed per model; only implicit (B4 write-once, B5     L4_integrity_rules.md §5                        Add an "illegal transitions" column to the state
+                      permanent, B7 fill-once, B11 append-only)                                                                                        models
+14  S4-8.1   PARTIAL  Rule catalogue has ID, statement, requirement, enforcement — no test ID, and it  L4_integrity_rules.md §5, conceptual_design.md  Add test_id column; create design/db/coverage/
+                      lives in L4 not in a business-rules artifact                                     §5                                              business-rules
+15  S4-8.5   PARTIAL  Tests break each rule (73) and DBC→TC bindings are 48/48, but no rule→test-ID    physical/tests/test_*.py,                       Add test_id per rule in the rule catalogue
+                      record; B4/B11 cite only conceptual BRs; B8 tests carry no rule id               db_claude_core_rules_psrs… test_bindings
+16  S4-3.6   PARTIAL  No business-rules file; spec rules split across L4 (B1–B16), conceptual (        same as #14                                     One catalogue file citing all sources
+                      BR1–BR14), L4 §2 domains, P4 catalogue
+17  S4-12.1  PARTIAL  Gap entries lack date, gap type, owner, status and affected entity — no gap-log  L5_validation.md §4, P7_review_freeze.md §2     Create design/db/coverage/gap-log.csv with the 10
+                      file                                                                                                                             fields
+18  S4-12.3  PARTIAL  docs/build/feature-order does not exist (docs/build/ = README only); gaps not    docs/build/README.md, schema-plan.md build      Create docs/build/feature-order or record the
+                      ordered by feature order (substance holds: all gaps closed before the next       order                                           single-track reason
+                      stage)
+19  S4-12.4  PARTIAL  Change control exists and files regenerate, but no per-fix Liquibase changeset   inputs_baseline.md §6, migration-plan.md, ADR-  Record "pre-release: all fixes in v001; post-
+                      (still pre-release in v001) and no PR evidence                                   0005                                            release: one changeset per fix (ADR-0005)"
+20  S4-11.3  PARTIAL  Findings recorded with owners/fixes in stage files and audit reports, but not    L5 §4, L6_audit/, P7_audit/                     Same gap-log as #17
+                      as gap-log entries
+21  S4-11.1  PARTIAL  Inputs walkthrough with owner recorded (2026-12-09) and stage reviews listed,    inputs_baseline.md §18, DESIGN_JOURNEY.md PART  Add a feature-by-feature walkthrough record (
+                      but no single recorded session walking every feature through the model           4                                               date, attendees, findings)
+22  S4-14.4  PARTIAL  Dated review records with participants and findings exist, but docs/reviews/     docs/reviews/README.md, inputs_baseline.md §18  Copy/link the L0, L6, P7 records under docs/
+                      holds only a README index                                                                                                        reviews/{gate}/
+23  S4-17.1  PARTIAL  Open by phase: no S4 sign-off (groups 1–16 not ticked/N/A, no signatures with    DESIGN_JOURNEY.md PART 4                        Sign at batch close: modeller + owner + lead,
+                      date + model version, Select not opened). Batch plan with owners/due point                                                       date, model version
+                      recorded
+24  S4-7.1   PARTIAL  Register has field id, contract field, home, parent schema — no page/field       coverage/field_register.csv header              Add page_field and transformation columns
+                      column and no transformation column
+25  S4-7.2   PARTIAL  Contract side 188/188 mapped, 0 unmapped; page fields never inventoried;         field_register.csv, contracts/schemas/ (14 vs   Add page-field rows and an IN-CON-problem row (or
+                      problem.json fields absent                                                       13 parents)                                     recorded reason)
+26  S4-3.3   PARTIAL  Page-level input/display/filter/sort fields not enumerated; design/frontend/     design/frontend/pages/README.md                 Inventory page fields from the PSRS, or record
+                      pages/ is an empty placeholder (page specs live in docs/requirements/*_psrs*)                                                    the mapping route
+27  S4-3.4   PARTIAL  188/188 fields of the 13 data schemas; the 14th (problem.json) not inventoried,  contracts/schemas/problem.json,                 Add problem fields or an explicit "error
+                      no reason recorded                                                               inputs_baseline.md §3 (14 schemas)              envelope, no data" note
+28  S4-3.8   PARTIAL  Inputs→tables mapping exists (tracker + conceptual §10), but no per-table trace  coverage_tracker.csv, schema-plan.md,           Add a source_refs column per table (FEAT/DBC/page
+                      to FEAT-NNN specs, the RTM, the migration-plan changeset or a page spec          migration-plan.md                               id)
+29  S4-3.2   PARTIAL  Nouns in tracker tables, verbs (C/R/U/D) in L5 §2 / L4 §6 — not written next to  coverage_tracker.csv, L5_validation.md §2       Add a verbs column to the tracker
+                      the FR id in one place
+30  S4-7.4   PARTIAL  Contract maxLength and dictionary CHECK agree where both exist (alert.title 80,  contracts/schemas/alert.json, dictionary.md     Record a length-agreement table (page / contract
+                      body 500, message 300), but no recorded cross-layer comparison and no page-                                                      / column)
+                      limit layer
+31  S4-7.5   PARTIAL  Required/optional copied 1:1 from logical (checker verifies) and L5 checked      P1_base_tables.md §1, L5 §2                     Add a required-ness comparison column
+                      operation fields, but no contract-required vs NOT NULL record per field
+32  S4-9.2   PARTIAL  created_at/updated_at UTC on 14 tables exist; created_by, updated_by and a       conventions.md §5, dictionary.md                Record "actor in change_log; version not needed (
+                      version number absent, and the omission has no recorded reason                                                                   single writer)" as the decision
+33  S4-9.3   PARTIAL  Past values kept in change_log / instrument_change (append-only B11), but no     standards_register.md D6, L4 §5                 Add history rows to the history-and-audit file (
+                      valid-from/valid-to and no per-entity decision row (D6 records SQL:2011 as not                                                   #9)
+                      used)
+34  S4-5.1   PARTIAL  No crud-matrix.csv; L5 §3 is table×creator/updater/deleter and L5 §2 is          L5_validation.md §2–§3                          Generate a feature×entity matrix from the two
+                      operation×tables — not feature×entity cells C/R/U/D                                                                              tables
+35  S4-5.7   PARTIAL  Role access exists at role level only (engine R/W, UI none, sandbox); no per-    governance/access-roles.md                      Add a per-entity CRUD view and a hand-off note
+                      entity C/R/U/D rights per role, no record of hand-off to Security Design / Back
+                      End authorisation
+36  S4-4.2   PARTIAL  All 205 columns carry a domain line, but no one-sentence "what it is"            dictionary.md, field_register.csv               Pull contract descriptions into the definition
+                      definition per element; field_register notes on 82/188 rows                                                                      column
+37  S4-4.10  PARTIAL  Entity box names checked against glossary (checker --glossary, 0 errors);        check_levels.py, conventions.md §2              Add an element→glossary check or state the rule
+                      element names only follow naming convention, never glossary-checked
+38  S4-4.11  PARTIAL  Rows at launch / 1 year / 10 years heavy present per table; no growth-driver     inputs_baseline.md §8                           Add a growth driver column
+                      column
+39  S4-10.2  PARTIAL  G/W/T exist as 48 planned test cases and rows are inserted by the 73 unit        db_claude_core_rules_psrs… test_cases,          Record an example-row fit check per feature
+                      tests, but no record of loading spec examples as sample rows with key/null/FK    physical/tests/
+                      results
+40  S4-10.3  PARTIAL  Boundary tests exist (length, range, FK, defaults); no ≥3 edge rows per entity;  test_p2_rules.py, test_p7_audit_fixes.py,       Add an edge-row table per entity or record the n/
+                      other currency/language out of scope (INR, English)                              inputs_baseline.md §10–§11                      a reasons
+41  S4-16.2  PARTIAL  Mapping is per requirement and per field; no per-acceptance-criterion mapping    db_claude_core_rules_psrs… test_bindings        Note AC→element mapping, or map ACs individually
+                      record (each DBC has 1 AC + 1 TC)
+42  S4-16.3  PARTIAL  Forward measured (94.3 %, 100 %); backward (column→requirement) never measured   coverage/README.md, field_register.csv          Publish a backward coverage number (with #6)
+                      — 95/205 columns named
+43  S4-2.5   PARTIAL  Build order recorded (schema-plan.md:                                            schema-plan.md, coverage_tracker.csv            Record the category order used, or map it to the
+                      reference→master→transactions→history→system), but foundation/link steps absent                                                  checklist order
+                      and tracker rows ordered by requirement id, not data category
+44  S4-2.6   PARTIAL  Change control written (inputs_baseline.md §6) but the three re-run triggers (   inputs_baseline.md §6                           Add one line: "coverage re-runs on …"
+                      new feature, CR touching data, Feature Spec version change) not written as re-
+                      run rules
+45  S4-14.2  PARTIAL  Contract/spec change impact recorded before acceptance (L5 C1–C4 →               L5_validation.md §6–§7, PSRS changelog          Record the pre-release exception (all in v001)
+                      contract_flags, G1–G4 → DBC-34..36); changeset impact only exists post-release
+46  S4-15.3  PARTIAL  After L6/P7 fixes all generated docs regenerated (--check clean) and README re-  gen_docs.py --check, coverage/README.md         Re-run and log after this batch's fixes
+                      reported, but targets not yet met (94.3 %) and no full S4 re-run record
+4. Counts: PASS 39 · PARTIAL 42 · FAIL 4 · N/A 4 (total 89)
+TAG: DB-CHECKLIST-B2-OC FAIL

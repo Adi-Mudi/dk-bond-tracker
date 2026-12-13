@@ -1,0 +1,258 @@
+  1. Audited commit: d1f79d97edc5c0a9ecccaba09df3ca33072c62e1 (branch db-claude, frozen design tag v0.5.1-db-claude-physical at 0a6469ab)
+  2. Verdict lines (120 / 120 checkpoints)
+  • PASS (44): S1-1.1, S1-1.2, S1-1.3, S1-1.4, S1-1.5, S1-1.6, S1-1.7, S1-1.8, S1-2.4, S1-2.5, S1-2.10, S1-3.4, S3-1.1, S3-1.2, S3-2.1, S3-2.2, S3-2.5, S3-2.8, S3-2.9, S3-2.16, S3-2.17, S3-2.18,
+  S3-2.20, S3-2.21, S3-3.2, S3-3.3, S3-4.1, S3-5.1, S3-5.2, S3-5.3, S3-5.4, S3-5.5, S3-6.1, S3-6.4, S3-6.6, S3-8.3, S3-8.4, S3-9.1, S3-9.2, S3-11.3, S3-11.5, S3-11.6, S3-11.12, S3-12.5
+  • PARTIAL (48): S1-2.1, S1-2.2, S1-2.3, S1-2.7, S1-2.8, S1-2.9, S1-2.11, S1-3.2, S1-3.3, S1-4.1, S3-2.3, S3-2.4, S3-2.7, S3-2.10, S3-2.11, S3-2.14, S3-2.15, S3-2.23, S3-2.24, S3-3.1, S3-3.4, S3-
+  3.5, S3-4.2, S3-4.3, S3-4.4, S3-4.5, S3-6.2, S3-6.3, S3-6.5, S3-7.1, S3-7.2, S3-7.4, S3-8.1, S3-8.2, S3-9.3, S3-10.2, S3-10.3, S3-10.6, S3-11.1, S3-11.2, S3-11.4, S3-11.7, S3-11.8, S3-11.9, S3-
+  11.11, S3-11.15, S3-12.3, S3-12.7
+  • FAIL (25): S1-2.6, S1-2.12, S1-2.13, S1-3.1, S1-3.5, S1-4.2, S3-1.3, S3-1.4, S3-2.6, S3-2.12, S3-2.13, S3-2.19, S3-2.22, S3-4.6, S3-10.4, S3-11.10, S3-11.13, S3-11.14, S3-12.1, S3-12.2, S3-12.4,
+  S3-12.6, S3-12.8, S3-12.9, S3-12.10
+  • N/A (3): S3-7.3 (single-user, single-file bonds.db ~12.2 MB at 10-year heavy load; no multi-tenancy or SQLite partitioning/sharding), S3-10.1 (single-user on-device SQLite app storing the
+  owner's own bond records locally with no server/controller processing third-party personal data; minimisation is covered in P5_storage_security.md §4), S3-10.5 (one install = one user so schema-
+  level per-person isolation does not apply; deletion/export rules are governed by DBC-22, DBC-23, and no-export)
+  3. Findings table (all 25 FAIL + 48 PARTIAL, most important first)
+   #  │ id       │ PARTIAL/FAIL │ what is missing or wrong                                    │ evidence looked at                                     │ suggested fix (which file to add or change)
+  ────┼──────────┼──────────────┼─────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────┼─────────────────────────────────────────────
+   1  │ S1-4.2   │ FAIL         │ Overview gate fails: Groups 2–3 have unresolved             │ design/db/DESIGN_JOURNEY.md                            │ Close all S1-2.*, S1-3.*, and S1-4.1 gaps
+      │          │              │ FAIL/PARTIAL items and Overview was not passed before       │                                                        │ and add design/db/overview_gate.md
+      │          │              │ Inputs/design                                               │                                                        │
+   2  │ S3-12.10 │ FAIL         │ Path B gate fails: Groups 1–12 are not all green and        │ design/db/logical/L0_entry_gate.md                     │ Complete Path B inputs baseline and create
+      │          │              │ Requirements Coverage (design/db/coverage/) was not opened  │                                                        │ design/db/coverage/
+   3  │ S3-12.9  │ FAIL         │ Path B entry/items/shared gate (1.1–1.4, 2.1–2.24, 3.1–3.5, │ design/db/logical/L0_entry_gate.md                     │ Add consolidated design/db/inputs.md
+      │          │              │ 4–11) failed due to missing artifacts and unrecorded items  │                                                        │ closing Groups 1–11
+   4  │ S3-12.8  │ FAIL         │ No committed, versioned Inputs baseline (e.g.               │ docs/requirements/db_claude_core_rules_psrs_20261209.j │ Commit versioned design/db/inputs.md v1.0
+      │          │              │ design/db/inputs v1.0);                                     │ son                                                    │ and mark DBC PSRS approved
+      │          │              │ db_claude_core_rules_psrs_20261209.json remains status:     │                                                        │
+      │          │              │ "draft"                                                     │                                                        │
+   5  │ S3-12.4  │ FAIL         │ No formal owner sign-off with date on a complete Inputs     │ design/db/logical/L0_entry_gate.md                     │ Add signed approval_record (owner name,
+      │          │              │ baseline prior to Conceptual/Select                         │                                                        │ role, date) to design/db/inputs.md
+   6  │ S3-12.6  │ FAIL         │ Shared inputs Groups 4–11 are incomplete (multiple          │ design/db/logical/L0_entry_gate.md                     │ Complete Groups 4–11 in design/db/inputs.md
+      │          │              │ FAIL/PARTIAL items) and unticked                            │                                                        │
+   7  │ S3-12.2  │ FAIL         │ Path B groups 2.1–2.24 and 3.1–3.5 are not all              │ design/db/logical/L0_entry_gate.md                     │ Complete 2.1–2.24 and 3.1–3.5 in
+      │          │              │ ticked/passing                                              │                                                        │ design/db/inputs.md
+   8  │ S3-12.1  │ FAIL         │ Missing required Database inputs — path: ___, entities ___, │ design/db/logical/L0_entry_gate.md                     │ Record exact summary output line in
+      │          │              │ top queries ___, scale ___, compliance ___ — recorded and   │                                                        │ design/db/inputs.md
+      │          │              │ sourced. output line                                        │                                                        │
+   9  │ S3-1.3   │ FAIL         │ No Path B inputs document compiles receipt list 2.1–2.24 +  │ design/db/logical/L0_entry_gate.md                     │ Create design/db/inputs.md compiling all
+      │          │              │ 3.1–3.5 (Domain Model, NFR, ISO 29148 screen, workload,     │                                                        │ Path B receipts
+      │          │              │ typed attributes, cardinality, four stakeholders)           │                                                        │
+   10 │ S3-4.6   │ FAIL         │ No single Inputs baseline with source and owner on every    │ design/db/logical/L0_entry_gate.md                     │ Add source, owner, and dated sign-off in
+      │          │              │ line and owner signature with date                          │                                                        │ design/db/inputs.md
+   11 │ S3-11.10 │ FAIL         │ Missing design/db/coverage/ coverage tracker (input ID ·    │ design/db/logical/L5_validation.md                     │ Create
+      │          │              │ entity/table · diagram C/L/P · status done/pending/N-A ·    │                                                        │ design/db/coverage/coverage_tracker.csv
+      │          │              │ owner · date)                                               │                                                        │
+   12 │ S3-11.14 │ FAIL         │ Missing field-level register listing every field from       │ design/db/logical/L5_validation.md                     │ Create
+      │          │              │ requirements, forms, screens, reports, and APIs with ID and │                                                        │ design/db/coverage/field_register.csv
+      │          │              │ parent input ID                                             │                                                        │
+   13 │ S3-11.13 │ FAIL         │ Input coverage % (Done ÷ total, N-A excluded) is not        │ design/db/logical/L5_validation.md;                    │ Add coverage % summary in
+      │          │              │ calculated or reported at stage gates                       │ design/db/physical/P7_review_freeze.md                 │ design/db/coverage/README.md and stage
+      │          │              │                                                             │                                                        │ gates
+   14 │ S1-2.12  │ FAIL         │ design/db/governance/ (classification.csv, access-roles,    │ design/db/physical/P5_storage_security.md              │ Create design/db/governance/* and
+      │          │              │ retention-and-erasure, quality-rules, control-map) and      │                                                        │ design/db/operations/* files
+      │          │              │ design/db/operations/ (topology, backup-and-restore,        │                                                        │
+      │          │              │ runbooks, readiness-checklist) folders do not exist         │                                                        │
+   15 │ S1-2.13  │ FAIL         │ design/db/verification/ (evidence-pack, dated schema diffs, │ design/db/physical/P7_review_freeze.md                 │ Create design/db/verification/* and
+      │          │              │ access-baseline.csv) and design/db/adr/NNNN-[topic] folders │                                                        │ design/db/adr/0001-*.md
+      │          │              │ do not exist                                                │                                                        │
+   16 │ S1-3.1   │ FAIL         │ Four database roles (data owner, data steward, data         │ design/db/DESIGN_JOURNEY.md; MAINTAINERS.md            │ Add RACI/role-assignment table in
+      │          │              │ modeller, DBA) and what each decides are not named in       │                                                        │ design/db/governance/access-roles.md (or
+      │          │              │ design/db/                                                  │                                                        │ DESIGN_JOURNEY.md)
+   17 │ S1-3.5   │ FAIL         │ Standards register D1–D34 is not cited by checkpoints, and  │ design/db/physical/P0_entry_gate.md                    │ Add design/db/standards_register.md mapping
+      │          │              │ "To check" entries are not confirmed                        │                                                        │ D1–D34 and confirmations
+   18 │ S1-2.6   │ FAIL         │ No live DB browse/inspection client (e.g. DBeaver for       │ design/db/physical/P0_entry_gate.md; db/README.md      │ Name DBeaver as the dev/inspection SQLite
+      │          │              │ SQLite) is named anywhere in design/db/ or db/              │                                                        │ client in design/db/conventions.md and
+      │          │              │                                                             │                                                        │ db/README.md
+   19 │ S3-2.12  │ FAIL         │ No ISO/IEC/IEEE 29148 individual quality screen record      │ design/db/logical/L0_entry_gate.md                     │ Add ISO 29148 quality screen table in
+      │          │              │ (unambiguous, singular, feasible, verifiable, ACs) for      │                                                        │ design/db/inputs.md
+      │          │              │ received requirements                                       │                                                        │
+   20 │ S3-2.13  │ FAIL         │ Mid-design requirement change control (request → schema     │ design/db/logical/L0_entry_gate.md; db/README.md       │ Add requirement change-control policy to
+      │          │              │ impact → new baseline version, decider, 2-working-day SLA)  │                                                        │ design/db/inputs.md
+      │          │              │ is not recorded                                             │                                                        │
+   21 │ S3-2.19  │ FAIL         │ Workload class (OLTP / OLAP / hybrid / streaming) is not    │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ Record OLTP workload class in design/nfr/
+      │          │              │ recorded in NFR, Architecture, or design/db/                │ nfr_v1.json; design/db/physical/P3_indexes.md          │ and cite in design/db/inputs.md
+   22 │ S3-2.22  │ FAIL         │ Stakeholder map (business, engineering, analytics,          │ design/db/logical/L0_entry_gate.md                     │ Add 4-role stakeholder map (marking
+      │          │              │ compliance — named or explicit n/a) is missing              │                                                        │ analytics: n/a) in design/db/inputs.md
+   23 │ S3-10.4  │ FAIL         │ GDPR Art. 35 DPIA trigger check (yes/no + who decided) is   │ design/db/physical/P5_storage_security.md;             │ Record explicit DPIA check (No + decider +
+      │          │              │ not recorded                                                │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ date) in design/db/governance/ or
+      │          │              │                                                             │ security_plan_v1.json                                  │ design/db/inputs.md
+   24 │ S3-2.6   │ FAIL         │ No parallel requirements-preparation rule with agreed hand- │ docs/requirements/db_claude_core_rules_psrs_20261209.j │ Document next-increment hand-off rule (or
+      │          │              │ off points is recorded                                      │ son                                                    │ single-track Q11 policy) in
+      │          │              │                                                             │                                                        │ design/db/inputs.md
+   25 │ S3-1.4   │ FAIL         │ No Path A fallback rule is recorded in design/db/ despite   │ design/db/logical/L0_entry_gate.md                     │ Record the Path A fallback rule in
+      │          │              │ gaps in Path B input artifacts                              │                                                        │ design/db/inputs.md
+   26 │ S1-2.1   │ PARTIAL      │ DrawDB JSONs and Liquibase SQL exist with 0 PNG/HTML/PDF,   │ design/db/erd/conceptual_erd.json;                     │ Export conceptual_erd.svg, logical_erd.svg,
+      │          │              │ but SVG exports (1 per level) and standalone dictionary     │ design/db/schema.sql                                   │ physical_erd.svg into design/db/erd/ and
+      │          │              │ document are missing                                        │                                                        │ add design/db/dictionary.md
+   27 │ S1-2.2   │ PARTIAL      │ 1 ERD per level + Liquibase formatted SQL exist, but        │ v001/                                                  │ Add design/db/dictionary.md; adopt
+      │          │              │ dictionary doc is missing and changelog uses 010_tables.sql │                                                        │ timestamp+FEAT naming for v002+ (or
+      │          │              │ (multiple changesets/file) instead of YYYYMMDDHHMMSS-FEAT-  │                                                        │ regenerate v001 pre-release)
+      │          │              │ NNN-[feature-name]-[description].sql (1 file/change)        │                                                        │
+   28 │ S1-2.3   │ PARTIAL      │ DrawDB JSONs and db/changelog/v001/*.sql are committed in   │ db/changelog/db.changelog-master.yaml                  │ Commit design/db/erd/*.svg and
+      │          │              │ git, but design/db/erd/*.svg and design/db/dictionary are   │                                                        │ design/db/dictionary.md
+      │          │              │ missing                                                     │                                                        │
+   29 │ S1-2.7   │ PARTIAL      │ conceptual/, logical/, physical/, erd/ (JSONs),             │ design/db/DESIGN_JOURNEY.md                            │ Create missing standard folders/files under
+      │          │              │ db/changelog/ exist, but conventions, dictionary,           │                                                        │ design/db/
+      │          │              │ coverage/, governance/, operations/, verification/, adr/,   │                                                        │
+      │          │              │ erd/*.svg, erd/README.md are missing                        │                                                        │
+   30 │ S1-2.8   │ PARTIAL      │ Schema tables/types/rels (P1_base_tables.md) preceded P6,   │ design/db/physical/P1_base_tables.md;                  │ Add design/db/schema-plan.md,
+      │          │              │ but schema-plan, migration-plan (with rollback strategy,    │ design/db/physical/P6_migrations_tests.md              │ design/db/migration-plan.md (with
+      │          │              │ approved pre-P6), and seed-data-plan do not exist           │                                                        │ rollback), and design/db/seed-data-plan.md
+   31 │ S1-2.9   │ PARTIAL      │ All 205 columns have comments in physical_erd.json and 30   │ design/db/erd/physical_erd.json;                       │ Generate design/db/dictionary.md covering
+      │          │              │ terms in glossary.json, but no standalone                   │ design/db/conceptual/glossary.json                     │ all 17 tables and 205 columns
+      │          │              │ design/db/dictionary document sits beside erd/              │                                                        │
+   32 │ S1-2.11  │ PARTIAL      │ House rules are split across L0_entry_gate.md and           │ design/db/logical/L0_entry_gate.md;                    │ Consolidate into design/db/conventions.md
+      │          │              │ P0_entry_gate.md rather than 1 design/db/conventions file;  │ design/db/physical/P0_entry_gate.md                    │ with explicit collation/global locks
+      │          │              │ encoding/collation rules are brief                          │                                                        │
+   33 │ S1-3.2   │ PARTIAL      │ Path B is noted in batch01_brief.md and                     │ design/db/checklist_audit/batch01_brief.md             │ Add design/db/inputs.md explicitly
+      │          │              │ dk_bond_tracker_domain_model_v1.json, but no completed      │                                                        │ recording Path B complete and Path A
+      │          │              │ Inputs record on disk ticks Path B complete vs Path A       │                                                        │ skipped
+   34 │ S1-3.3   │ PARTIAL      │ Dual audits ran at Logical L6 and Physical/Migrations P7,   │ design/db/logical/L6_audit_brief.md;                   │ Add stage-exit review schedule (with
+      │          │              │ but no stage-exit review was planned/held for Inputs (or    │ design/db/physical/P7_audit_brief.md                   │ reviewers) in design/db/DESIGN_JOURNEY.md
+      │          │              │ separate Conceptual exit)                                   │                                                        │
+   35 │ S1-4.1   │ PARTIAL      │ 05_database.json subtab 13 (Schema Lock) and                │ design/db/physical/P7_review_freeze.md                 │ Create design/db/schema_lock.md when
+      │          │              │ P7_review_freeze.md + freeze tag v0.5.1-db-claude-physical  │                                                        │ completing Batch 11
+      │          │              │ exist, but formal Schema Lock doc (entry criteria, lock     │                                                        │
+      │          │              │ sign-off, change control) awaits Batch 11                   │                                                        │
+   36 │ S3-2.3   │ PARTIAL      │ Scale/latency/retention NFRs exist in                       │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ Populate design/nfr/ and cite NFR targets
+      │          │              │ dk_bond_tracker_nfr_v1.json, api_style_selection.json, and  │ nfr_v1.json; design/nfr/README.md                      │ in design/db/inputs.md
+      │          │              │ db_claude_core_rules_psrs_20261209.json, but                │                                                        │
+      │          │              │ design/nfr/README.md is a stub and design/db/ does not cite │                                                        │
+      │          │              │ the NFR baseline                                            │                                                        │
+   37 │ S3-2.4   │ PARTIAL      │ Security Plan §1 records GDPR Art. 25 and no PCI, but       │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ Populate design/security/ and record
+      │          │              │ design/security/README.md is a stub and design/db/ lacks    │ security_plan_v1.json; design/security/README.md       │ PHI/PCI/GDPR flags in design/db/inputs.md
+      │          │              │ PHI/PCI/GDPR input flags                                    │                                                        │
+   38 │ S3-2.7   │ PARTIAL      │ Upstream glossaries (glossary.csv,                          │ docs/planning/glossary.csv;                            │ Approve upstream glossary and cite its
+      │          │              │ dk_bond_tracker_domain_model_v1.json v1.1.0) are draft and  │ design/db/conceptual/glossary.json                     │ version in design/db/inputs.md
+      │          │              │ not cited with version in design/db/                        │                                                        │
+      │          │              │ (conceptual/glossary.json v0.2.2 was authored separately)   │                                                        │
+   39 │ S3-2.10  │ PARTIAL      │ Only contracts v0.2.9, watchlist/portfolio PSRS, and        │ design/db/logical/L0_entry_gate.md;                    │ Pin every received input document version +
+      │          │              │ db_claude_core_rules_psrs_20261209.json v1.5 (draft) are    │ design/db/physical/P0_entry_gate.md                    │ date in design/db/inputs.md
+      │          │              │ cited; missing pinned versions/dates for global PRD/RTM,    │                                                        │
+      │          │              │ other page PSRS, NFR, Security Plan                         │                                                        │
+   40 │ S3-2.11  │ PARTIAL      │ Deferred/pending items (DBC-H1..H4,                         │ docs/requirements/db_claude_core_rules_psrs_20261209.j │ Add target arrival dates/milestones for
+      │          │              │ front_end_design_needed, contract_flags, P5 §7) are named,  │ son                                                    │ pending items in design/db/inputs.md
+      │          │              │ but arrival dates/milestones are missing                    │                                                        │
+   41 │ S3-2.14  │ PARTIAL      │ Informal "Developer" approvals with dates exist across      │ docs/requirements/dk_bond_tracker_global_prd_20261130. │ Add approval_record (name, role, date) and
+      │          │              │ L0_entry_gate.md, L5_validation.md, NFR, and Security Plan, │ json;                                                  │ flip status to approved
+      │          │              │ but dk_bond_tracker_global_prd_20261130.json and            │ docs/requirements/db_claude_core_rules_psrs_20261209.j │
+      │          │              │ db_claude_core_rules_psrs_20261209.json are status: "draft" │ son                                                    │
+      │          │              │ with no formal baseline approval_record                     │                                                        │
+   42 │ S3-2.15  │ PARTIAL      │ Partial source lists appear in L0_entry_gate.md,            │ design/db/logical/L0_entry_gate.md;                    │ Add complete Input Artifact Register table
+      │          │              │ L5_validation.md, and P0_entry_gate.md, but no unified      │ design/db/logical/L5_validation.md                     │ in design/db/inputs.md
+      │          │              │ Input Artifact Register lists Domain Model, PRD, NFR,       │                                                        │
+      │          │              │ Security, Glossary with version, date, and location         │                                                        │
+   43 │ S3-2.23  │ PARTIAL      │ Full ERDs, migrations, and traceability stay at MVP         │ design/db/DESIGN_JOURNEY.md                            │ Record owner sign-off accepting churn/over-
+      │          │              │ increment (DBC-H1..H4 parked), but no owner acceptance of   │                                                        │ detailing risk in design/db/inputs.md
+      │          │              │ up-front over-detailing risk is recorded                    │                                                        │
+   44 │ S3-2.24  │ PARTIAL      │ batch01_brief.md and dk_bond_tracker_domain_model_v1.json   │ design/architecture/dk_bond_tracker_domain_model_v1.js │ Record explicit comparison-table path fit
+      │          │              │ confirm Path B / canonical sequence, but no formal          │ on                                                     │ confirmation in design/db/inputs.md
+      │          │              │ comparison-table confirmation exists in design/db/ and      │                                                        │
+      │          │              │ PRD/DBC files remain draft                                  │                                                        │
+   45 │ S3-3.1   │ PARTIAL      │ Specific conflicts and gaps were fed back via               │ design/db/logical/L0_entry_gate.md                     │ Log holistic ISO 29148 set-quality check in
+      │          │              │ L0_entry_gate.md and L5_validation.md, but no holistic ISO  │                                                        │ design/db/inputs.md
+      │          │              │ 29148 set-characteristics check was logged at Inputs        │                                                        │
+   46 │ S3-3.4   │ PARTIAL      │ Technical retention periods exist (DBC-14 1d, DBC-15/23     │ docs/requirements/db_claude_core_rules_psrs_20261209.j │ Create design/db/governance/retention-and-
+      │          │              │ permanent, notification_retention_days), but no             │ son                                                    │ erasure.md citing governing basis per class
+      │          │              │ legal/compliance retention schedule per data class naming   │                                                        │
+      │          │              │ the law or contract                                         │                                                        │
+   47 │ S3-3.5   │ PARTIAL      │ Technical open questions were tracked in L0_entry_gate.md,  │ design/db/physical/P0_entry_gate.md                    │ Add Inputs Open Questions Log (owner + due
+      │          │              │ P0_entry_gate.md §8, and DBC JSON, but gaps across 2.1–2.24 │                                                        │ date) in design/db/inputs.md
+      │          │              │ lack an owner and due date                                  │                                                        │
+   48 │ S3-4.2   │ PARTIAL      │ Heavy-volume ceilings (NFR-CAP-001, P3_indexes.md §1,       │ design/db/physical/P3_indexes.md;                      │ Add current vs 1-year row growth table and
+      │          │              │ P5_storage_security.md §5) and retention (DBC-14/15/23)     │ design/db/physical/P5_storage_security.md              │ legal minimums in design/db/inputs.md
+      │          │              │ exist, but current vs 1-year growth and legal minimums are  │                                                        │
+      │          │              │ missing                                                     │                                                        │
+   49 │ S3-4.3   │ PARTIAL      │ Top 12 queries and read/write actors are documented         │ design/db/physical/P3_indexes.md                       │ State read-heavy posture and estimated R:W
+      │          │              │ (P3_indexes.md §1, L5_validation.md §2–3), but read-heavy   │                                                        │ ratio in design/db/inputs.md
+      │          │              │ vs write-heavy classification/ratio is missing              │                                                        │
+   50 │ S3-4.4   │ PARTIAL      │ Cardinality (conceptual_design.md §4) and keys              │ design/db/conceptual/conceptual_design.md;             │ Record OLTP workload class and clarify
+      │          │              │ (L0_entry_gate.md §2) exist, and Security Plan §1 states    │ design/db/physical/P5_storage_security.md              │ optional email_address sensitivity in
+      │          │              │ "pii": "none" (while app_settings.email_address exists),    │                                                        │ design/db/inputs.md
+      │          │              │ but workload class (OLTP/etc.) is missing                   │                                                        │
+   51 │ S3-4.5   │ PARTIAL      │ Private access, change_log, and UTC timestamps are in       │ design/db/physical/P5_storage_security.md              │ Record explicit PHI/PCI/GDPR compliance
+      │          │              │ P5_storage_security.md & L0/P0, and Security Plan §1 states │                                                        │ flags in design/db/inputs.md
+      │          │              │ GDPR Art. 25 / no PCI, but design/db/ lacks explicit        │                                                        │
+      │          │              │ PHI/PCI/GDPR flags                                          │                                                        │
+   52 │ S3-6.2   │ PARTIAL      │ SQL predicates/ordering and LIMIT on Q3/Q6 exist in         │ design/db/physical/tools/p3_workload.py;               │ Tabulate expected result cardinality and
+      │          │              │ p3_workload.py, and cursor pagination exists in             │ contracts/api_style_selection.json                     │ pagination per query in design/db/inputs.md
+      │          │              │ api_style_selection.json §1.5, but per-query expected       │                                                        │
+      │          │              │ cardinality and pagination are incomplete across all        │                                                        │
+      │          │              │ queries                                                     │                                                        │
+   53 │ S3-6.3   │ PARTIAL      │ Latency targets exist (NFR-PERF-001,                        │ contracts/api_style_selection.json;                    │ Add R:W ratio, peak vs average load, and
+      │          │              │ api_style_selection.json §1.10, P4_derived_data_views.md    │ design/db/physical/P4_derived_data_views.md            │ throughput targets in design/db/inputs.md
+      │          │              │ §5), but read-to-write ratio, peak vs average load, and     │                                                        │
+      │          │              │ throughput targets are missing                              │                                                        │
+   54 │ S3-6.5   │ PARTIAL      │ HTTP Idempotency-Key is defined in shared-conventions.json  │ contracts/shared-conventions.json;                     │ Document per-write-path retry/idempotency
+      │          │              │ and feedback_outbox.idempotency_key / job_run uniqueness    │ design/db/physical/P1_base_tables.md                   │ rules (and Idempotency-Key replay strategy)
+      │          │              │ exist in P1_base_tables.md, but no DB idempotency/retry     │                                                        │ in design/db/
+      │          │              │ table or spec covers all write paths                        │                                                        │
+   55 │ S3-7.1   │ PARTIAL      │ Heavy 10-year entity counts and total DB size (308 KB       │ design/db/physical/P3_indexes.md;                      │ Add per-entity current size and annual
+      │          │              │ empty, 12.2 MB heavy) are recorded, but current baseline    │ design/db/physical/P5_storage_security.md              │ growth rate table in design/db/inputs.md
+      │          │              │ and per-year growth rate per major entity are missing       │                                                        │
+   56 │ S3-7.2   │ PARTIAL      │ Retention durations exist (DBC-14/15/23,                    │ design/db/physical/P3_indexes.md                       │ Document query-recency windows and legal
+      │          │              │ notification_retention_days), but query-recency time        │                                                        │ minimums in design/db/inputs.md and
+      │          │              │ windows and legal minimums are not explicitly recorded      │                                                        │ governance/retention-and-erasure.md
+   57 │ S3-7.4   │ PARTIAL      │ RPO/RTO targets exist in dk_bond_tracker_nfr_v1.json (NFR-  │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ Record/cite RPO and RTO targets in
+      │          │              │ REL-004, NFR-REL-005, NFR-REL-007), but are not             │ nfr_v1.json; design/db/physical/P5_storage_security.md │ design/db/inputs.md and
+      │          │              │ recorded/cited in design/db/ (P5_storage_security.md §6)    │                                                        │ design/db/operations/backup-and-restore.md
+   58 │ S3-8.1   │ PARTIAL      │ dk_bond_tracker_security_plan_v1.json §1 notes GDPR Art. 25 │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ Record explicit PHI/PCI/GDPR flags in
+      │          │              │ and no PCI, but PHI/HIPAA is unmentioned and compliance     │ security_plan_v1.json                                  │ design/db/inputs.md and governance/
+      │          │              │ categories are not recorded in design/db/                   │                                                        │
+   59 │ S3-8.2   │ PARTIAL      │ Device isolation boundary (bonds.db private storage, no     │ design/db/physical/P5_storage_security.md;             │ Mark PII/confidential columns in
+      │          │              │ Auto Backup) is recorded, but personal/PII columns (e.g.    │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ design/db/governance/classification.csv
+      │          │              │ app_settings.email_address) are not marked per column and   │ security_plan_v1.json                                  │
+      │          │              │ Security Plan §1 says "pii": "none"                         │                                                        │
+   60 │ S3-9.3   │ PARTIAL      │ Latency (NFR-PERF-001, api_style_selection.json §1.10),     │ contracts/stage_selection.json;                        │ Cite latency, freshness, and cost targets
+      │          │              │ freshness (§1.9), and $0 cost (stage_selection.json §1.11)  │ contracts/api_style_selection.json                     │ in design/db/inputs.md
+      │          │              │ exist upstream, but were not compiled into design/db/       │                                                        │
+      │          │              │ Inputs before schema shape was chosen                       │                                                        │
+   61 │ S3-10.2  │ PARTIAL      │ On-device residency + encrypted Drive backup are noted in   │ contracts/stage_selection.json;                        │ Record residency & third-party transfer
+      │          │              │ stage_selection.json §1.9 and P5_storage_security.md §1/§6, │ design/db/physical/P5_storage_security.md              │ notes (Drive/Gmail/GitHub) in
+      │          │              │ but not recorded in design/db/ Inputs pre-engine and cross- │                                                        │ design/db/inputs.md
+      │          │              │ border transfer notes (Drive/Gmail/GitHub) are missing      │                                                        │
+   62 │ S3-10.3  │ PARTIAL      │ App-level confidential/internal/public exists in            │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ Assign
+      │          │              │ dk_bond_tracker_security_plan_v1.json §1 & §3, but not per  │ security_plan_v1.json                                  │ public/internal/confidential/restricted per
+      │          │              │ each of the 17 DB entities in design/db/                    │                                                        │ entity in
+      │          │              │                                                             │                                                        │ design/db/governance/classification.csv
+   63 │ S3-10.6  │ PARTIAL      │ secure_delete = ON, wal_checkpoint(TRUNCATE), and Android   │ design/db/physical/P5_storage_security.md              │ Document per-class disposal methods (incl.
+      │          │              │ AES-256 FBE are specified at Physical P5 (DBC-43), not as   │                                                        │ Drive backup/uninstall) in
+      │          │              │ an input per data class, and Drive/uninstall end-of-life    │                                                        │ design/db/governance/retention-and-
+      │          │              │ disposal is omitted                                         │                                                        │ erasure.md
+   64 │ S3-11.1  │ PARTIAL      │ Operations-to-tables mapping (L5_validation.md §2) and 12   │ design/db/logical/L5_validation.md;                    │ Create full R/W access-pattern matrix in
+      │          │              │ read query timings (P3_indexes.md) exist, but no unified    │ design/db/physical/P3_indexes.md                       │ design/db/inputs.md
+      │          │              │ R/W matrix records inputs, outputs, frequency, and latency  │                                                        │
+      │          │              │ target for every operation                                  │                                                        │
+   65 │ S3-11.2  │ PARTIAL      │ Precision (L0_entry_gate.md §3d) and integrity constraints  │ design/db/logical/L0_entry_gate.md;                    │ Add design/db/governance/quality-rules.md
+      │          │              │ (L4_integrity_rules.md) exist, but no ISO/IEC 25012         │ design/db/logical/L4_integrity_rules.md                │ with ISO 25012 targets
+      │          │              │ accuracy/completeness/consistency/currentness targets per   │                                                        │
+      │          │              │ critical element                                            │                                                        │
+   66 │ S3-11.4  │ PARTIAL      │ Elements in logical_erd.json and physical_erd.json have     │ design/db/erd/logical_erd.json;                        │ Create design/db/dictionary.md with element
+      │          │              │ names, type hints, and definitions, but no standalone       │ design/db/erd/physical_erd.json                        │ owner column
+      │          │              │ dictionary file and no owner per element                    │                                                        │
+   67 │ S3-11.7  │ PARTIAL      │ Availability SLO (100% clean local DB startup, NFR-REL-     │ contracts/api_style_selection.json;                    │ Record availability SLO beside RPO/RTO in
+      │          │              │ NA1/006) exists in api_style_selection.json §1.10 and       │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ design/db/inputs.md and
+      │          │              │ dk_bond_tracker_nfr_v1.json, but is not recorded next to    │ nfr_v1.json                                            │ design/db/operations/
+      │          │              │ RPO/RTO in design/db/                                       │                                                        │
+   68 │ S3-11.8  │ PARTIAL      │ Security threats (dk_bond_tracker_security_plan_v1.json §3) │ legacy/pre-professional/docs/planning/dk_bond_tracker_ │ Add data risk register (loss, leak, wrong
+      │          │              │ and sizing/key risks (P5_storage_security.md §5/§7) exist,  │ security_plan_v1.json;                                 │ data, growth) with likelihood, impact,
+      │          │              │ but no data risk log with likelihood, impact, and owner     │ design/db/physical/P5_storage_security.md              │ owner in design/db/inputs.md
+   69 │ S3-11.9  │ PARTIAL      │ Upstream IDs exist (DBC-*, FEAT-*, PRD IDs), but no unified │ docs/requirements/db_claude_core_rules_psrs_20261209.j │ Create
+      │          │              │ DB input register indexes all received inputs with ID and   │ son                                                    │ design/db/coverage/input_register.csv
+      │          │              │ source inside design/db/                                    │                                                        │
+   70 │ S3-11.11 │ PARTIAL      │ Pending/deferred items and N-A reasons appear in            │ docs/requirements/db_claude_core_rules_psrs_20261209.j │ Add owner and due date for every pending
+      │          │              │ db_claude_core_rules_psrs_20261209.json and                 │ son; design/db/logical/L5_validation.md                │ item in
+      │          │              │ L5_validation.md §6, but pending items lack owners and due  │                                                        │ design/db/coverage/coverage_tracker.csv
+      │          │              │ dates                                                       │                                                        │
+   71 │ S3-11.15 │ PARTIAL      │ Derived/un-stored fields are documented in                  │ design/db/physical/P4_derived_data_views.md;           │ Add column/derived mapping + status columns
+      │          │              │ P4_derived_data_views.md §2 and L5_validation.md §2–6, but  │ design/db/logical/L5_validation.md                     │ to design/db/coverage/field_register.csv
+      │          │              │ no field-level tracker shows every field mapped to a column │                                                        │
+      │          │              │ or derived/not-stored with done/pending/N-A status          │                                                        │
+   72 │ S3-12.3  │ PARTIAL      │ Existing DBC and L0 items cite sources, but missing Inputs  │ design/db/logical/L0_entry_gate.md;                    │ Ensure every row in design/db/inputs.md
+      │          │              │ sections leave gaps unsourced                               │ docs/requirements/db_claude_core_rules_psrs_20261209.j │ carries an explicit source
+      │          │              │                                                             │ son                                                    │
+   73 │ S3-12.7  │ PARTIAL      │ Conceptual questions (D1–D5, C1–C7) were walked through     │ design/db/logical/L0_entry_gate.md                     │ Log formal Inputs walkthrough findings and
+      │          │              │ with the developer (L0_entry_gate.md §3a–3e), but no formal │                                                        │ closure in design/db/inputs.md
+      │          │              │ review of the full Path B Inputs baseline with owner and    │                                                        │
+      │          │              │ engineer was logged                                         │                                                        │
+  4. Counts: PASS 44 / PARTIAL 48 / FAIL 25 / N/A 3 (total = 120)
+  TAG: DB-CHECKLIST-B1 FAIL

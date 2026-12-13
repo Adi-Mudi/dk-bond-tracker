@@ -1,24 +1,29 @@
 name: db-migrate
 
+# Database design rebuilt 2026-12-10 (db-claude lane): db/changelog v001 is generated from design/db (see db/README.md).
+# Forward-only versions (ADR-0005, design/db/migration-plan.md): no rollback step; recovery = verified backup restore.
 on:
   push:
     paths:
-      - 'db/changelog/**'
       - 'db/**'
-      - 'design/db/schema.sql'
+      - 'design/db/**'
+      - 'tools/drawdb/**'
       - '.github/workflows/db-migrate.yml'
   pull_request:
     paths:
-      - 'db/changelog/**'
       - 'db/**'
-      - 'design/db/schema.sql'
+      - 'design/db/**'
+      - 'tools/drawdb/**'
       - '.github/workflows/db-migrate.yml'
 
 jobs:
-  liquibase-validate-scratch:
+  database:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,110 +33,57 @@ jobs:
         run: |
           if [ ! -f db/changelog/db.changelog-master.yaml ]; then
             echo "skip=yes" >> "$GITHUB_OUTPUT"
-            echo "::notice::Database design retired 2026-12-08 - rebuild pending; db-migrate skipped"
+            echo "::notice::db/changelog missing - db-migrate skipped"
           else
             echo "skip=no" >> "$GITHUB_OUTPUT"
           fi
-      - name: Liquibase install + validate + empty update + dry-run + round-trip
+      - name: Design checks (drift, generated records, tests incl. schema linter)
         if: steps.dbguard.outputs.skip != 'yes'
-        working-directory: db
+        run: |
+          set -euo pipefail
+          python3 -c "import sqlite3; v=sqlite3.sqlite_version_info; print('sqlite', sqlite3.sqlite_version); assert v >= (3,37,0)"
+          python3 -m pip install --quiet pyyaml
+          python3 -B db/tools/build_changelog.py --check
+          python3 -B design/db/tools/gen_docs.py --check
+          python3 -B design/db/tools/gen_coverage.py --check
+          python3 -B design/db/tools/gen_locks.py --check
+          python3 -B design/db/tools/config_audit.py --check
+          python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py"
+      - name: ERD level checks (tools/drawdb/check_levels.py, every change to design/db/erd/ — checklist Logical 6.19)
+        if: steps.dbguard.outputs.skip != 'yes'
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet jsonschema
+          python3 -B tools/drawdb/check_levels.py conceptual design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json
+          python3 -B tools/drawdb/check_levels.py logical design/db/erd/logical_erd.json --against design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json
+          python3 -B tools/drawdb/check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at
+      - name: Liquibase validate + update + update-sql, then compare with the phone runner
+        if: steps.dbguard.outputs.skip != 'yes'
         run: |
           set -euo pipefail
           curl -fsSL -o /tmp/liquibase.zip https://github.com/liquibase/liquibase/releases/download/v4.29.2/liquibase-4.29.2.zip
-          rm -rf /tmp/liquibase
-          unzip -q /tmp/liquibase.zip -d /tmp/liquibase
-          LB=/tmp/liquibase/liquibase
-          if [ ! -f "$LB" ]; then
-            LB=$(find /tmp/liquibase -type f -name liquibase | head -n1)
-          fi
-          test -f "$LB"
-          chmod +x "$LB"
-          "$LB" --version
-          mkdir -p lib
-          if [ ! -f lib/sqlite-jdbc-3.47.1.0.jar ]; then
-            curl -fsSL -o lib/sqlite-jdbc-3.47.1.0.jar \
-              https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
-          fi
-          rm -f /tmp/ci_bonds.db
-          touch /tmp/ci_bonds.db
-          DB_URL="jdbc:sqlite:/tmp/ci_bonds.db"
-          CLS="lib/sqlite-jdbc-3.47.1.0.jar"
-          CHG="changelog/db.changelog-master.yaml"
-          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" validate
-          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update
-          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update-sql | tee /tmp/update-sql.out
-          test -s /tmp/update-sql.out
-          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" rollbackCount 1
-          "$LB" --url="$DB_URL" --changeLogFile="$CHG" --classpath="$CLS" update
-          echo "LIQUIBASE_OK"
-
-      - name: Naming lint snake_case
-        if: steps.dbguard.outputs.skip != 'yes'
-        run: |
-          python3 - <<'PY'
-          import re, sys
-          from pathlib import Path
-          sql = Path('design/db/schema.sql').read_text()
-          bad = []
-          for m in re.finditer(r'CREATE TABLE IF NOT EXISTS (\w+)', sql):
-              if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
-                  bad.append(m.group(1))
-          for m in re.finditer(r'^\s+([a-z_][a-z0-9_]*)\s+(TEXT|INTEGER|REAL)\b', sql, re.M):
-              if not re.fullmatch(r'[a-z][a-z0-9_]*', m.group(1)):
-                  bad.append(m.group(1))
-          if bad:
-              print('NAMING LINT FAIL', bad); sys.exit(1)
-          print('NAMING LINT PASS')
-          PY
-      - name: Integrity + constraint smoke
-        if: steps.dbguard.outputs.skip != 'yes'
-        run: |
-          python3 - <<'PY'
-          import sqlite3
-          c = sqlite3.connect('/tmp/ci_bonds.db')
-          c.execute('PRAGMA foreign_keys=ON')
-          assert c.execute('PRAGMA foreign_keys').fetchone()[0] == 1
-          assert c.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
-          tables = c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
-          assert tables >= 8, tables
-          try:
-              c.execute("INSERT INTO bond_master (isin,company,source,fetched_at) VALUES (NULL,'x','s','t')")
-              raise SystemExit('NULL PK accepted')
-          except sqlite3.IntegrityError:
-              pass
-          try:
-              c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('ine000a00001','A','A','holding',1,1,'2026-01-01')")
-              raise SystemExit('lowercase isin accepted')
-          except sqlite3.IntegrityError:
-              pass
-          c.execute("INSERT INTO financial_goals (name,monthly_amount_minor,start_date,end_date,total_months,target_amount_minor,created_at) VALUES ('G',1000,'2026-01-01','2026-12-31',12,12000,'2026-01-01')")
-          c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,goal_id) VALUES ('INE000A00001','A','A','holding',1,100,'2026-01-01',(SELECT id FROM financial_goals WHERE name='G'))")
-          c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor) SELECT id,'2026-01',10 FROM bonds WHERE isin='INE000A00001'")
-          try:
-              c.execute("DELETE FROM financial_goals WHERE name='G'")
-              raise SystemExit('RESTRICT failed to block')
-          except sqlite3.IntegrityError:
-              pass
-          c.execute("DELETE FROM bonds WHERE isin='INE000A00001'")
-          assert c.execute('SELECT count(*) FROM payment_ledger').fetchone()[0] == 0, 'CASCADE failed'
-          assert c.execute('PRAGMA foreign_key_check').fetchall() == [], 'FK orphans'
-          idx_n = c.execute("SELECT count(*) FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'").fetchone()[0]
-          assert idx_n == 11, idx_n
-          # F-VER2-03: duplicate UNIQUE rejects
-          c.execute("INSERT INTO financial_goals (name,monthly_amount_minor,start_date,end_date,total_months,target_amount_minor,created_at) VALUES ('U',1000,'2026-01-01','2026-12-31',12,12000,'2026-01-01')")
-          c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at,goal_id) VALUES ('INE000A00002','A','A','holding',1,100,'2026-01-01',(SELECT id FROM financial_goals WHERE name='U'))")
-          c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor,paid) SELECT id,'2026-01',10,0 FROM bonds WHERE isin='INE000A00002'")
-          try:
-              c.execute("INSERT INTO payment_ledger (bond_id,month,amount_minor,paid) SELECT id,'2026-01',20,0 FROM bonds WHERE isin='INE000A00002'")
-              raise SystemExit('duplicate ledger UNIQUE accepted')
-          except sqlite3.IntegrityError:
-              pass
-          try:
-              c.execute("INSERT INTO bonds (isin,company,name,watch_state,credit_day,amount_minor,created_at) VALUES ('INE000A00002','B','B','holding',1,1,'2026-01-01')")
-              raise SystemExit('duplicate holding isin UNIQUE accepted')
-          except sqlite3.IntegrityError:
-              pass
-          print('CI migrate smoke PASS', tables, 'idx', idx_n, 'unique_rejects OK')
+          rm -rf /tmp/liquibase && unzip -q /tmp/liquibase.zip -d /tmp/liquibase
+          LB=/tmp/liquibase/liquibase; [ -f "$LB" ] || LB=$(find /tmp/liquibase -type f -name liquibase | head -n1); chmod +x "$LB"
+          mkdir -p /tmp/lblib
+          curl -fsSL -o /tmp/lblib/sqlite-jdbc-3.47.1.0.jar https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/3.47.1.0/sqlite-jdbc-3.47.1.0.jar
+          rm -f /tmp/lb_bonds.db
+          ARGS=(--url=jdbc:sqlite:/tmp/lb_bonds.db --changeLogFile=changelog/db.changelog-master.yaml --classpath=/tmp/lblib/sqlite-jdbc-3.47.1.0.jar)
+          cd db
+          "$LB" "${ARGS[@]}" validate
+          "$LB" "${ARGS[@]}" update
+          "$LB" "${ARGS[@]}" update-sql | tee /tmp/update-sql.out
+          cd ..
+          python3 -B - <<'PY'
+          import sqlite3, sys
+          sys.path.insert(0, 'db/tools')
+          import build_changelog as bc, migrate
+          lb = sqlite3.connect('/tmp/lb_bonds.db')
+          lb.execute("DROP TABLE IF EXISTS DATABASECHANGELOG"); lb.execute("DROP TABLE IF EXISTS DATABASECHANGELOGLOCK")
+          ph = sqlite3.connect(':memory:'); migrate.migrate(ph)
+          a, b = bc.fingerprint(lb), bc.fingerprint(ph)
+          diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+          print('liquibase vs phone runner differences:', diff or 'none')
+          sys.exit(1 if diff else 0)
           PY
       - name: Secret scan (F-VER2-08 partial)
         if: steps.dbguard.outputs.skip != 'yes'
@@ -145,7 +97,7 @@ jobs:
               (re.compile(r'-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'), 'private key'),
               (re.compile(r'(?i)(password|secret|api[_-]?key)\s*[=:]\s*[\'\"][^\'\"]{8,}[\'\"]'), 'hardcoded secret'),
           ]
-          roots = [Path('design/db'), Path('.github/workflows'), Path('src')]
+          roots = [Path('design/db'), Path('db'), Path('.github/workflows'), Path('src')]
           bad = []
           for root in roots:
               if not root.exists():
@@ -171,10 +123,3 @@ jobs:
               sys.exit(1)
           print('SECRET SCAN PASS')
           PY
-      - name: Injection + purge + WAL + volume drills (F-VER2)
-        if: steps.dbguard.outputs.skip != 'yes'
-        run: |
-          python3 design/db/verification/injection_tests.py
-          python3 design/db/verification/growth_001_purge.py
-          python3 design/db/verification/wal_kill9_drill.py
-          python3 design/db/verification/tp_db_01_volume_bench.py

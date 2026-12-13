@@ -1,0 +1,72 @@
+input_id,input,tables,conceptual,logical,physical,status,owner,date
+DBC-01,Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a ,"issuer_company, bond_position, watchlist_entry, holding, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
+DBC-02,A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watc,"bond_position, monthly_payment, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
+DBC-03,"The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with ","issuer_company (issuer_code, normalised_name)",done,done,done,done,Developer (data owner),2026-12-10
+DBC-04,"App Settings SHALL hold a default per-company investment limit, default Rs 1,00,000, edita",app_settings.company_limit_minor,done,done,done,done,Developer (data owner),2026-12-10
+DBC-05,"A fixed buffer of Rs 5,000 (broker charges) SHALL be added to the limit: maximum per compa",app_settings.company_limit_buffer_minor,done,done,done,done,Developer (data owner),2026-12-10
+DBC-06,"At Move, an invested amount above the company maximum SHALL be blocked with an error the u","holding (B2 trigger), app_settings",done,done,done,done,Developer (data owner),2026-12-10
+DBC-07,The user MAY raise the limit for that ONE company only (explicit acknowledged override). T,bond_position.limit_override_*,done,done,done,done,Developer (data owner),2026-12-10
+DBC-08,An override SHALL NEVER carry over: every other company is checked against the default lim,bond_position,done,done,done,done,Developer (data owner),2026-12-10
+DBC-09,There SHALL be no monthly or portfolio-wide investment limit in MVP.,— (nothing stored by design),done,done,done,done,Developer (data owner),2026-12-10
+DBC-10,MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is bloc,holding (PK = bond_position_id),done,done,done,done,Developer (data owner),2026-12-10
+DBC-11,There SHALL be NO automatic deletion of Watchlist entries in MVP: an entry stays until the,watchlist_entry,done,done,done,done,Developer (data owner),2026-12-10
+DBC-12,Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh icon. No automatic ,fetch_run.trigger_code,done,done,done,done,Developer (data owner),2026-12-10
+DBC-13,"Each fetch SHALL store the FULL raw result per website with a FIXED, constant field set ev",source_snapshot,done,done,done,done,Developer (data owner),2026-12-10
+DBC-14,Raw scraped data (per-source snapshots) SHALL be kept for ONE day only and cleared at midn,"source_snapshot, fetch_run, job_run",done,done,done,done,Developer (data owner),2026-12-10
+DBC-15,"The merged bond record (Bond Instrument), Issuer Company and Data Source SHALL be permanen","bond_instrument, issuer_company, data_source",done,done,done,done,Developer (data owner),2026-12-10
+DBC-16,"Monthly payment rows SHALL be generated at Move, one per payout cycle (month, cycle number",monthly_payment,done,done,done,done,Developer (data owner),2026-12-10
+DBC-17,Money SHALL be stored as whole paise; typed amounts stored exactly (max 2 decimals); calcu,all *_minor columns,n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-18,"Percentages (coupon, yield) SHALL be stored exactly as percent x 10,000 (e.g. 9.125% = 912",all *_percent columns,n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-19,Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; timestamps stored in UTC.,all *_on / *_at columns,n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-20,"Value lists (status, payout type, payout cycle, etc.) SHALL use exactly the signed contrac",all code columns (CHECK IN),n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-21,"Database names SHALL follow the industry standard: lowercase snake_case, singular tables, ",all tables (naming),n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-22,"Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove","bond_position, watchlist_entry, change_log",done,done,done,done,Developer (data owner),2026-12-10
+DBC-23,Holdings SHALL be permanent; a holding ends only by maturity redemption or early exit.,holding,done,done,done,done,Developer (data owner),2026-12-10
+DBC-24,Entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then,"bond_position, holding, change_log",done,done,done,done,Developer (data owner),2026-12-10
+DBC-25,A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1,monthly_payment,done,done,done,done,Developer (data owner),2026-12-10
+DBC-26,The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown ON exactly when the,monthly_payment / v_payment,done,done,done,done,Developer (data owner),2026-12-10
+DBC-27,The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated f,bond_instrument (engine calc),done,done,done,done,Developer (data owner),2026-12-10
+DBC-28,"Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, l",bond_instrument,done,done,done,done,Developer (data owner),2026-12-10
+DBC-29,"Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated","holding, monthly_payment (engine calc)",done,done,done,done,Developer (data owner),2026-12-10
+DBC-30,Alert severity SHALL be recorded when the alert is raised and never rewritten later (histo,alert.severity,done,done,done,done,Developer (data owner),2026-12-10
+DBC-31,"Calculated values SHALL NOT be stored: goal target amount, total months, saved amount, hea","v_payment, v_bond_position (nothing stored)",done,done,done,done,Developer (data owner),2026-12-10
+DBC-32,A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has b,bond_instrument,done,done,done,done,Developer (data owner),2026-12-10
+DBC-33,Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs are held and traded,"holding.quantity, bond_position.planned_quantity",done,done,done,done,Developer (data owner),2026-12-10
+DBC-34,Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the w,"bond_instrument.credit_day, holding.credit_day",done,done,done,done,Developer (data owner),2026-12-10
+DBC-35,Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units),"bond_position.planned_amount_minor, planned_quantity",done,done,done,done,Developer (data owner),2026-12-10
+DBC-36,Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; ,"app_settings.alerts_cleared_at, alert",done,done,done,done,Developer (data owner),2026-12-10
+DBC-37,A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit,"monthly_payment, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
+DBC-38,"When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit mont",monthly_payment (B16),done,done,done,done,Developer (data owner),2026-12-10
+DBC-39,A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bon,"issuer_company, bond_instrument",done,done,done,done,Developer (data owner),2026-12-10
+DBC-40,"A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount, ",monthly_payment (B8),done,done,done,done,Developer (data owner),2026-12-10
+DBC-41,"When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the ","bond_instrument.dissenting_rating, alert UNIQUE",done,done,done,done,Developer (data owner),2026-12-10
+DBC-42,"The database SHALL be one file, bonds.db, in the app's private internal storage (never sha",file bonds.db (P5),n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-43,"Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHAL",PRAGMA secure_delete / WAL checkpoint (P5),n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-44,A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256,backup / restore (P5 §6),n/a,done,done,done,Developer (data owner),2026-12-10
+DBC-H1,"Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limi",— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase coming_soon),2026-12-10
+DBC-H2,"Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the",— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase coming_soon),2026-12-10
+DBC-H3,Automatic fetch (scheduled refresh of tracked bonds).,— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase coming_soon),2026-12-10
+DBC-H4,Multi-broker compare for the same ISIN (managed broker list).,— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase v1.1),2026-12-10
+IN-NFR-CAP-001,volume bounds 500 bonds / 10k ledger / 1k alerts / 5k cache,all (P3 measured at 30k payments),n/a,done,done,done,Developer (data owner),2026-12-10
+IN-NFR-CAP-002,single writer + WAL,PRAGMA journal_mode (P5),n/a,n/a,done,done,Developer (data owner),2026-12-10
+IN-NFR-REL-001,no loss on kill mid-write,transactions (L4) + WAL (P5),n/a,done,done,done,Developer (data owner),2026-12-10
+IN-NFR-REL-002,restore all-or-nothing,"backup / restore (P5 §6, DBC-44)",n/a,n/a,done,done,Developer (data owner),2026-12-10
+IN-NFR-REL-004,"RPO = last Drive backup, age shown",app_settings.last_backup_at,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-NFR-REL-006,clean start after kill,"WAL + quick_check (P5, migrate.py)",n/a,n/a,done,done,Developer (data owner),2026-12-10
+IN-NFR-PERF-002,offline use after first load,all data local (DBC-42),done,done,done,done,Developer (data owner),2026-12-10
+IN-SEC-classification,classification per table,governance/classification.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-SEC-erasure_map,erasure per store,governance/retention-and-erasure.md,n/a,n/a,done,done,Developer (data owner),2026-12-10
+IN-CON-problem,"contract schema problem.json (RFC 9457 error envelope: type, title, status, detail) — no data element",none — errors are not stored,n/a,n/a,n/a,done,Developer (data owner),2026-12-10
+IN-CON-about,"contract schema about.json (17 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-alert,"contract schema alert.json (10 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-bond,"contract schema bond.json (35 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-bond-master,"contract schema bond-master.json (13 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-dashboard-summary,"contract schema dashboard-summary.json (11 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-goal,"contract schema goal.json (15 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-goal-detail,"contract schema goal-detail.json (5 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-lookup,"contract schema lookup.json (18 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-payment,"contract schema payment.json (21 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-portfolio-matrix,"contract schema portfolio-matrix.json (4 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-prefs,"contract schema prefs.json (18 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-search-result,"contract schema search-result.json (16 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-sync-result,"contract schema sync-result.json (5 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10

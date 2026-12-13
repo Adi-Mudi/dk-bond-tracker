@@ -1,0 +1,49 @@
+AGY (t25s aud-agy-claude) — batch 1 on the updated checklist (1,222 checkpoints) — received via herdr 2026-12-10
+Audited commit: 21847393f9f8a8af5df4ee4183f88e7ddbda2cfb
+
+Read-only checks verified on HEAD:
+- unittest discover design/db/physical/tests -> Ran 89 tests, OK
+- gen_coverage.py --check -> stale: none · targets met: True
+- gen_docs.py --check -> stale: none
+- build_changelog.py --check -> drift: none
+- check_levels.py physical physical_erd.json --against logical_erd.json -> errors 0
+
+PASS: S1-1.1..1.6, S1-1.8, S1-2.1..2.4, S1-2.6, S1-2.9..2.13, S1-3.1..3.4, S3-1.1..1.4, S3-2.1..2.24,
+S3-3.1..3.5, S3-4.1..4.6, S3-5.1..5.5, S3-6.1..6.4, S3-7.1, S3-7.2, S3-9.1..9.6, S3-10.1..10.4,
+S3-11.1..11.3, S3-12.1..12.6, S3-13.1..13.9, S3-13.11, S3-13.12, S3-14.3, S3-14.4, S3-15.1..15.8,
+S3-15.10..15.13
+
+PARTIAL: S1-1.7, S1-2.5, S1-2.7, S1-2.8, S1-3.5, S1-3.7, S1-3.8, S1-3.9, S1-4.1, S1-4.2, S3-7.3, S3-8.1,
+S3-8.4, S3-13.10, S3-14.2, S3-14.5, S3-15.9, S3-15.14
+
+FAIL: S1-2.14, S1-3.6, S3-8.2, S3-8.3, S3-14.1
+
+N/A: none
+
+| # | id | verdict | what is missing or wrong | evidence | suggested fix |
+|1|S1-2.14|FAIL|design/db/locks/ does not exist (0 signed Pass 1 lock files with v0.N.0 + SHA-256 for any two-pass subtab)|listing of design/db/|create design/db/locks/ with signed Pass 1 lock records per two-pass subtab (or developer waiver on historical passes)|
+|2|S1-3.6|FAIL|no subtab has a signed Pass 1 lock preceding Pass 2 (inputs_baseline Pass 1 + Pass 2 written together in 9e23dc76, after the models)|locks/ missing; git log inputs_baseline.md (9e23dc76) vs L0_entry_gate.md (d17d469a)|create lock records; record retrospective sequence / waiver in DESIGN_JOURNEY.md|
+|3|S3-8.2|FAIL|no Pass 1 lock for Inputs · Path B (v0.N.0, SHA-256, approver name/role/date); §20 signs the combined v1.0 only|locks/ missing; inputs_baseline.md §20|create locks/inputs_pass1_lock.md|
+|4|S3-8.3|FAIL|Pass 2 detail (§§7–14) committed in the same commit with no prior Pass 1 lock date|git log --diff-filter=A inputs_baseline.md|lock record + historical waiver|
+|5|S3-14.1|FAIL|no Pass 1 lock, so "pass 2 items dated before signed pass 1 lock = 0" fails|as above|as S3-8.2/8.3|
+|6|S1-2.8|PARTIAL|schema/migration/seed plans created in 9e23dc76 after v001/010_tables.sql (6b3fec26); seed-data-plan specifies production data_source rows rather than dev-only seed|git log --diff-filter=A|note that P0/P1/P6 docs preceded 010_tables.sql; root plans consolidated at batch 1|
+|7|S1-3.5|PARTIAL|standards_register maps D1–D34; checklist cites D1–D41 (D35–D41 unmapped)|standards_register.md, 05_database.json|add D35–D41|
+|8|S1-1.7|PARTIAL|on-device Android GO run is at build step 8 (O6)|inputs_baseline §17 O6|open by phase|
+|9|S1-2.5|PARTIAL|Liquibase CLI not run locally (O1 sqlite-jdbc); CI covers on push|§17 O1, db-migrate.yml|open by phase / pending push|
+|10|S1-2.7|PARTIAL|schema.sql sits in design/db/ not design/db/erd/; locks/ missing|layout|add locks/; document schema.sql placement|
+|11|S1-3.7|PARTIAL|upstream gates pending owner sign-off; later subtabs lack signed entry records naming lock SHAs|L0/P0 entry gates, gate-signoff.md|sign gates; add entry checks|
+|12|S1-3.8|PARTIAL|earlier exits (L0, P0, governance/operations) did not each run 2 independent reviewers; hand-over tracking missing|DESIGN_JOURNEY Part 4, docs/reviews|checklist batches close it retrospectively; hand-over summaries|
+|13|S1-3.9|PARTIAL|common-error groups not ticked before original phase transitions|DESIGN_JOURNEY, reports|complete all 11 batches, log in gap-log|
+|14|S1-4.1|PARTIAL|Schema Lock (batch 11) not yet run|batch11_brief.md|open by phase|
+|15|S1-4.2|PARTIAL|S1-2.14, S1-3.6, S1-3.5 incomplete|—|resolve those|
+|16|S3-7.3|PARTIAL|DBC-H1..H4 pending inputs have owner + phase but no calendar due date|coverage_tracker.csv, §17 O5|add dates or explicit TBD note|
+|17|S3-8.1|PARTIAL|walkthrough record did not walk the consolidated Pass 1 rows before Pass 2|2026-12-09-db-inputs-walkthrough.md, §18|record Pass 1 walkthrough confirmation|
+|18|S3-8.4|PARTIAL|change control exists but no Pass 1 lock to bump|§6|link bumps to locks/|
+|19|S3-13.10|PARTIAL|DESIGN_JOURNEY.md line 227 + inputs_baseline.md line 252 cite stale 66/70 = 94.3 %; coverage says 67/71 = 94.4 %|coverage/README.md|update both|
+|20|S3-14.2|PARTIAL|IN-10 glossary.csv "(unversioned)"; IN-12 session dates only|§3|pin by commit hash/date|
+|21|S3-14.5|PARTIAL|GAP-CK1-03 IN-08 correction landed after Logical/Physical built|§9, gap-log GAP-CK1-03|confirm closure in DESIGN_JOURNEY|
+|22|S3-15.9|PARTIAL|Group 8 incomplete|locks/ missing|satisfy Group 8|
+|23|S3-15.14|PARTIAL|Pass 1 lock gates + stale count open|—|close the 5 FAILs + doc minors|
+
+Counts: PASS 115 / PARTIAL 18 / FAIL 5 / N/A 0 (total 138)
+TAG: DB-CHECKLIST-B1 FAIL

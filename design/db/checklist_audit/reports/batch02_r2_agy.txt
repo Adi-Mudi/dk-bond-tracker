@@ -1,0 +1,89 @@
+  Audited commit: 794dc6115ba0f4e9d72fb30230a7c196b49a664d
+  Read-only checks verified on HEAD:
+  • python3 -B -m unittest discover -s design/db/physical/tests -p "test_*.py" -> Ran 83 tests in 0.963s, OK
+  • python3 -B design/db/tools/gen_coverage.py --check -> stale: none · targets met: True
+  • python3 -B design/db/tools/gen_docs.py --check -> stale: none
+  • python3 -B db/tools/build_changelog.py --check -> drift: none
+  • python3 -B .../check_levels.py physical design/db/erd/physical_erd.json --against design/db/erd/logical_erd.json --technical created_at,updated_at -> physical · physical_erd.json · errors 0
+  PASS: S4-1.1, S4-1.2, S4-1.3, S4-1.4, S4-1.5, S4-2.1, S4-2.2, S4-2.3, S4-2.4, S4-2.6, S4-3.1, S4-3.2, S4-3.3, S4-3.5, S4-3.6, S4-3.7, S4-3.8, S4-4.1, S4-4.2, S4-4.3, S4-4.4, S4-4.5, S4-4.6, S4-
+  4.7, S4-4.11, S4-5.1, S4-5.2, S4-5.3, S4-5.4, S4-5.5, S4-5.6, S4-5.7, S4-6.1, S4-6.2, S4-6.3, S4-6.4, S4-6.5, S4-6.6, S4-7.1, S4-7.3, S4-7.4, S4-7.5, S4-7.6, S4-7.7, S4-8.1, S4-8.2, S4-8.3, S4-
+  9.1, S4-9.2, S4-9.3, S4-9.4, S4-9.6, S4-10.1, S4-10.3, S4-11.1, S4-11.2, S4-11.3, S4-12.1, S4-12.2, S4-12.4, S4-12.5, S4-13.1, S4-13.2, S4-13.3, S4-14.2, S4-14.4, S4-15.1, S4-15.3, S4-16.1, S4-
+  16.2, S4-16.3, S4-16.4, S4-16.5, S4-16.6
+  PARTIAL: S4-2.5, S4-3.4, S4-4.8, S4-4.9, S4-4.10, S4-7.2, S4-8.4, S4-8.5, S4-10.2, S4-12.3, S4-14.1, S4-14.3, S4-17.1
+  FAIL: (none)
+  N/A: S4-9.5 (single-user local Android SQLite store with no sign-in, permission changes, data export, or admin; OS biometric lock is outside DB — recorded in
+  design/db/coverage/history-and-audit.md), S4-15.2 (greenfield rebuild from scratch starting at pre-release baseline db/changelog/v001/; no existing on-device rows exist yet to inspect before
+  adding constraints)
+   #  │ id      │ PARTIAL/FAIL │ what is missing or wrong                               │ evidence looked at                                    │ suggested fix (which file)
+  ────┼─────────┼──────────────┼────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────┼────────────────────────────────────────────────────
+   1  │ S4-3.4  │ PARTIAL      │ Only the 14 named schemas in contracts/schemas/*.json  │ design/db/tools/gen_coverage.py:300-354,              │ Add the inline request-body and parameter fields
+      │         │              │ (188 fields across 34 operations) are extracted;       │ design/db/coverage/field_register.csv,                │ from openapi.yaml to field_register.csv and
+      │         │              │ inline requestBody schemas and operation parameters    │ contracts/openapi.yaml                                │ regenerate field-mapping.csv
+      │         │              │ defined directly in contracts/openapi.yaml across the  │                                                       │
+      │         │              │ other 16 of 50 operations (e.g.,                       │                                                       │
+      │         │              │ sendFeedback.message/route, dismissUpdate.mode,        │                                                       │
+      │         │              │ autoFetchConsent.consent, moveBond.target, query       │                                                       │
+      │         │              │ params cy/limit, header Idempotency-Key, oauthCallback │                                                       │
+      │         │              │ params) have no inventory/register rows                │                                                       │
+   2  │ S4-7.2  │ PARTIAL      │ Forward mapping covers 188/188 schema fields and 18    │ design/db/coverage/field-mapping.csv,                 │ Extend field_register.csv / field_mapping() in
+      │         │              │ FM-page-* controls, but omits the inline OpenAPI       │ design/db/tools/gen_coverage.py:324-382               │ design/db/tools/gen_coverage.py to map inline
+      │         │              │ request-only fields and parameters noted in S4-3.4 (16 │                                                       │ request/param fields (e.g., sendFeedback.message -
+      │         │              │ operations not linked in contract_operations)          │                                                       │ > feedback_outbox.message_body)
+   3  │ S4-17.1 │ PARTIAL      │ Everything built by the db-claude lane is in place and │ design/db/coverage/gate-signoff.md:1-11,              │ Developer signs Product owner & Tech lead in
+      │         │              │ passes (gen_coverage.py --check, gen_docs.py --check,  │ design/db/coverage/coverage-report.md:1-30            │ design/db/coverage/gate-signoff.md after reviewing
+      │         │              │ build_changelog.py --check, check_levels.py, 83 unit   │                                                       │ these minors
+      │         │              │ tests, 0 open gaps with GAP-CK2-02 waived until 2027-  │                                                       │
+      │         │              │ 01-09, data modeller signed 2026-12-10). Product owner │                                                       │
+      │         │              │ and Tech lead (Developer) signatures are PENDING until │                                                       │
+      │         │              │ this re-audit returns; minor PARTIALs in this table    │                                                       │
+      │         │              │ remain before final lock                               │                                                       │
+   4  │ S4-8.5  │ PARTIAL      │ All database-enforced rules (B1..B16, R-*, C-GROSS, C- │ design/db/coverage/business-rules.csv,                │ Open by phase (owner: backend lane, due: engine
+      │         │              │ ACTIVE, X-REMOVE, X-MOVE) map to runnable tests in     │ design/db/tools/gen_coverage.py:428-434               │ implementation); keep TC-* links and implement in
+      │         │              │ design/db/physical/tests/; open-by-phase engine rules  │                                                       │ backend acceptance tests
+      │         │              │ (C-SCHED, C-STATUS, C-GOAL, C-TOTALS, C-CREDITDAY, X-  │                                                       │
+      │         │              │ MERGE, X-MIDNIGHT) cite future TC-* (engine            │                                                       │
+      │         │              │ acceptance) IDs whose backend tests are not built yet  │                                                       │
+   5  │ S4-14.3 │ PARTIAL      │ 83 physical DB tests (including                        │ design/db/physical/tests/test_p8_examples.py:153-197, │ Open by phase (owner: backend lane, due: engine
+      │         │              │ design/db/physical/tests/test_p8_examples.py) verify   │ design/db/coverage/requirement-extraction.csv         │ build step)
+      │         │              │ DB triggers, constraints, views, and 5 core DB spec    │                                                       │
+      │         │              │ examples after migration; full per-FR application      │                                                       │
+      │         │              │ acceptance tests checking end-state DB rows belong to  │                                                       │
+      │         │              │ the backend/engine phase                               │                                                       │
+   6  │ S4-10.2 │ PARTIAL      │ SpecExamples runs 5 core DB Given/When/Then examples   │ design/db/physical/tests/test_p8_examples.py:153-197, │ Add sample fixture rows per remaining Feature Spec
+      │         │              │ (DBC-25, DBC-36, DBC-38, PF-H7, DBC-01) through the    │ design/db/coverage/walkthroughs.md:20-26              │ area in
+      │         │              │ real migration with 0 conflicts, rather than sample    │                                                       │ design/db/physical/tests/test_p8_examples.py (or
+      │         │              │ rows for all data-bearing Feature Specs (e.g., Goals,  │                                                       │ note why only representative specs are sampled)
+      │         │              │ Alerts, Search, Settings, Feedback, Update check)      │                                                       │
+   7  │ S4-8.4  │ PARTIAL      │ Multi-entity write/transaction rules (B1, B2, B6, B10, │ design/db/coverage/business-rules.csv,                │ Populate cross_entity_owner for B14, B15, and C-*
+      │         │              │ B12, X-*) name engine repository transaction (L4       │ design/db/tools/gen_coverage.py:438-441               │ rules in design/db/tools/gen_coverage.py
+      │         │              │ transactions) in cross_entity_owner, while cross-      │                                                       │
+      │         │              │ entity read/constraint rules (B14, B15, C-ACTIVE, C-   │                                                       │
+      │         │              │ GOAL, C-TOTALS, C-CREDITDAY, C-SCHED, C-STATUS) leave  │                                                       │
+      │         │              │ cross_entity_owner blank                               │                                                       │
+   8  │ S4-4.9  │ PARTIAL      │ All 205 stored (E-*) elements have realistic example   │ design/db/coverage/data-requirements-inventory.csv,   │ Populate realistic example values for D-* derived
+      │         │              │ values, while all 68 derived (D-*) rows in data-       │ design/db/tools/gen_coverage.py:201-209               │ rows in design/db/tools/gen_coverage.py
+      │         │              │ requirements-inventory.csv have blank example          │                                                       │
+   9  │ S4-4.8  │ PARTIAL      │ All 205 stored elements carry time-zone/money/language │ design/db/coverage/data-requirements-inventory.csv,   │ Inherit or emit semantics for computed
+      │         │              │ rules via semantics, whereas all 68 derived (D-*) rows │ /mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/01_excel_das │ amounts/dates/text on D-* rows in
+      │         │              │ have blank semantics (global rule is stated in         │ hboard-db-claude/design/db/tools/gen_coverage.py:201- │ design/db/tools/gen_coverage.py
+      │         │              │ README.md)                                             │ 209                                                   │
+   10 │ S4-4.10 │ PARTIAL      │ All 68 D-* rows have blank glossary_term; 14 of 17     │ design/db/coverage/entities.csv,                      │ Strip comment suffixes when writing glossary_term,
+      │         │              │ stored entity glossary_term values use DrawDB table    │ docs/planning/glossary.csv,                           │ populate D-* terms, and sync missing DB entity
+      │         │              │ comments (e.g., App Settings — single row per install  │ design/db/coverage/README.md:36                       │ terms into docs/planning/glossary.csv (or map to
+      │         │              │ (system)) rather than exact Term strings in            │                                                       │ its Terms)
+      │         │              │ docs/planning/glossary.csv                             │                                                       │
+   11 │ S4-2.5  │ PARTIAL      │ ENTITY_ORDER places job_run (history) before           │ design/db/tools/gen_coverage.py:25-26,                │ Move feedback_outbox into the transaction block
+      │         │              │ feedback_outbox (transaction), breaking strict         │ design/db/coverage/entities.csv                       │ before source_snapshot in ENTITY_ORDER and
+      │         │              │ reference → foundation → master → transaction → link → │                                                       │ regenerate
+      │         │              │ history order                                          │                                                       │
+   12 │ S4-12.3 │ PARTIAL      │ docs/build/ contains only README.md                    │ design/db/coverage/README.md:35,                      │ Write docs/build/feature-order or record owner/due
+      │         │              │ (docs/build/feature-order not written yet);            │ design/db/coverage/gap-log.csv                        │ date if deferred to build planning
+      │         │              │ coverage/README.md substitutes the Build Order column  │                                                       │
+      │         │              │ of feature-component-map.csv (build order 1 (all MVP)) │                                                       │
+   13 │ S4-14.1 │ PARTIAL      │ Prior model versions link to commit hashes (8810845d,  │ design/db/coverage/coverage-report.md:22-30,          │ Replace this commit / this run with actual commit
+      │         │              │ bf3d30cc..6b3fec26, 0a6469ab), but coverage-report.md  │ design/db/coverage/gap-log.csv                        │ hashes (e.g., 1c2b169c / 1aacf2ec) in
+      │         │              │ lists coverage run 1 against literal this commit, and  │                                                       │ design/db/tools/gen_coverage.py and re-run
+      │         │              │ gap-log.csv (GAP-CK2-01, GAP-CK2-03) lists this run    │                                                       │
+      │         │              │ rather than commit hashes                              │                                                       │
+  Counts: PASS 74 / PARTIAL 13 / FAIL 0 / N/A 2 (total 89)
+  TAG: DB-CHECKLIST-B2-R2 PASS-WITH-MINORS

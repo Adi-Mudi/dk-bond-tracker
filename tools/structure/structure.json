@@ -21,7 +21,10 @@
     "documentsListed": false,
     "caseExceptions": [
       ".github/ISSUE_TEMPLATE",
-      "frontend/integration_test"
+      "frontend/integration_test",
+      "design/db/checklist_audit",
+      "design/db/logical/L6_audit",
+      "design/db/physical/P7_audit"
     ],
     "waiveredFindings": [
       {
@@ -1314,6 +1317,20 @@
       "presence": "required",
       "purpose": "One folder per release",
       "repeat": true
+    },
+    {
+      "path": "db/changelog/v001/",
+      "kind": "folder",
+      "stage": "implementation",
+      "presence": "required",
+      "purpose": "Release v001 changesets — db-claude schema user_version 1 (ADR-0005 naming: v + 3 digits)"
+    },
+    {
+      "path": "db/changelog/connection_pragmas.sql",
+      "kind": "file",
+      "stage": "implementation",
+      "presence": "required",
+      "purpose": "Per-connection PRAGMAs applied by the engine on every open (foreign_keys, WAL, secure_delete, trusted_schema)"
     },
     {
       "path": "db/seeds/",

@@ -1,0 +1,48 @@
+  1. Audited commit: 71c56fa8e625e413ae89dee21e019365d93144ce (branch db-claude, frozen design tag v0.5.1-db-claude-physical at 0a6469ab; read-only checks verified: gen_docs.py --check -> stale:
+  none, build_changelog.py --check -> drift: none, 73/73 unit tests pass).
+  2. Verdict lines (120 / 120 checkpoints):
+  • PASS: S1-1.1, S1-1.2, S1-1.3, S1-1.4, S1-1.5, S1-1.6, S1-1.8, S1-2.1, S1-2.2, S1-2.3, S1-2.4, S1-2.5, S1-2.6, S1-2.7, S1-2.8, S1-2.9, S1-2.10, S1-2.11, S1-2.12, S1-2.13, S1-3.1, S1-3.2, S1-3.3,
+  S1-3.4, S3-1.1, S3-1.2, S3-1.3, S3-1.4, S3-2.1, S3-2.2, S3-2.3, S3-2.4, S3-2.5, S3-2.6, S3-2.7, S3-2.8, S3-2.9, S3-2.10, S3-2.11, S3-2.12, S3-2.13, S3-2.14, S3-2.15, S3-2.16, S3-2.17, S3-2.18,
+  S3-2.19, S3-2.20, S3-2.21, S3-2.22, S3-2.23, S3-2.24, S3-3.1, S3-3.2, S3-3.3, S3-3.4, S3-3.5, S3-4.1, S3-4.2, S3-4.3, S3-4.4, S3-4.5, S3-4.6, S3-5.1, S3-5.2, S3-5.3, S3-5.4, S3-5.5, S3-6.1, S3-6.
+  2, S3-6.3, S3-6.4, S3-6.5, S3-6.6, S3-7.1, S3-7.2, S3-7.4, S3-8.1, S3-8.2, S3-8.3, S3-8.4, S3-9.1, S3-9.2, S3-9.3, S3-10.1, S3-10.2, S3-10.3, S3-10.4, S3-10.5, S3-10.6, S3-11.1, S3-11.2, S3-11.3,
+  S3-11.4, S3-11.5, S3-11.6, S3-11.7, S3-11.8, S3-11.9, S3-11.10, S3-11.11, S3-11.12, S3-11.13, S3-11.14, S3-11.15, S3-12.1, S3-12.2, S3-12.3, S3-12.4, S3-12.5, S3-12.6, S3-12.7, S3-12.8, S3-12.9,
+  S3-12.10
+  • PARTIAL: S1-1.7, S1-3.5, S1-4.1, S1-4.2
+  • FAIL: (none)
+  • N/A: S3-7.3 (single-user, single-file SQLite <= 12.2 MB at 10-year heavy load with no multi-tenancy or time-window partitioning; documented in design/db/inputs/inputs_baseline.md:284-285)
+  Key evidence verified for Batch 1 fixes:
+  • design/db/inputs/inputs_baseline.md: signed Path B baseline v1.0 (dated 2026-12-10, signed by Adi-Mudi / Developer), output line, stakeholders & data roles, input artifact register (IN-01..IN-
+  12, IN-CON-*), ISO 29148 quality screens, OLTP workload & R/W access-pattern matrix, retry/idempotency, 1-year/10-year volume, DPDP/GDPR/DPIA=no/disposal/rights, data risks R1–R7, RPO/RTO/SLO.
+  • docs/requirements/db_claude_core_rules_psrs_20261209.json: version: "1.6", status: "approved", formal approval_record.
+  • design/db/coverage/coverage_tracker.csv (70 inputs: 66 done, 4 pending DBC-H1..H4, 0 N/A -> 94.3%), design/db/coverage/field_register.csv (188/188 contract fields mapped -> 100.0%),
+  design/db/dictionary.md (205/205 columns with non-empty descriptions), design/db/conventions.md (DBeaver Community, ADR-0005 version-folder naming), erd/ (3 JSON + 3 generated SVGs, 0
+  PNG/HTML/PDF), adr/ (0001..0006), governance/, operations/, verification/, schema-plan.md, migration-plan.md, seed-data-plan.md, standards_register.md, and DESIGN_JOURNEY.md Part 4. (All 92 S3
+  Inputs · Path B checkpoints now pass or are validly N/A.)
+  3. Findings table (all PARTIAL items, most important first; 0 FAIL):
+   # │ id     │ PARTIAL/FAIL │ what is missing or wrong                                             │ evidence looked at                                    │ suggested fix (which file to add or
+     │        │              │                                                                      │                                                       │ change)
+  ───┼────────┼──────────────┼──────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────┼────────────────────────────────────────
+   1 │ S1-4.2 │ PARTIAL      │ Overview gate has 3 phase-open PARTIAL items (S1-1.7, S1-3.5, S1-    │ design/db/DESIGN_JOURNEY.md:212-223,                  │ Close S1-3.5 (D15) and S1-4.1 at Batch
+     │        │              │ 4.1); all design-phase Overview items in Groups 1–3 are closed,      │ design/db/operations/readiness-checklist.md           │ 11 and S1-1.7 at build step 8
+     │        │              │ while build/Batch-11-gated items remain open by phase                │                                                       │
+   2 │ S1-4.1 │ PARTIAL      │ Open by phase: subtab 13 exists in 05_database.json and physical     │ design/db/physical/P7_review_freeze.md:48-54,         │ Create design/db/schema_lock.md when
+     │        │              │ freeze v0.5.1-db-claude-physical is in P7_review_freeze.md, but      │ design/db/checklist_audit/batch01_reaudit_brief.md:41 │ executing Batch 11
+     │        │              │ formal Schema Lock record (entry criteria, lock sign-off, change     │                                                       │
+     │        │              │ control) is scheduled for Batch 11. Correctly recorded with owner    │                                                       │
+     │        │              │ (Developer / db-claude lane) and due point (batch 11)                │                                                       │
+   3 │ S1-1.7 │ PARTIAL      │ Open by phase: bad-data rejection and backup restore pass in 73      │ design/db/inputs/inputs_baseline.md:296,              │ Execute on-device GO run and record
+     │        │              │ automated tests, but the on-device GO run in the official Flutter    │ design/db/operations/readiness-checklist.md:8         │ evidence at build step 8 (db-build /
+     │        │              │ Android build cannot execute before the build. Correctly recorded    │                                                       │ staging)
+     │        │              │ with owner (backend lane + Developer) and due point (build step 8)   │                                                       │
+   4 │ S1-3.5 │ PARTIAL      │ Open by phase: standards_register.md maps D1–D34 to design areas,    │ design/db/standards_register.md:19-40,                │ Approve sqlite-jdbc check and confirm
+     │        │              │ with D15 (migration linter / Liquibase policy checks) marked "To     │ design/db/inputs/inputs_baseline.md:291               │ D15 in design/db/standards_register.md
+     │        │              │ check" pending sqlite-jdbc download. Correctly recorded with owner   │                                                       │ before Schema Lock (Batch 11)
+     │        │              │ (Developer (approve)) and due point (before build step 8 (db-build)  │                                                       │
+     │        │              │ / before Schema Lock (batch 11))                                     │                                                       │
+  4. Counts:
+  • PASS: 115
+  • PARTIAL: 4
+  • FAIL: 0
+  • N/A: 1
+  • Total: 120
+  TAG: DB-CHECKLIST-B1-R2 PASS-WITH-MINORS

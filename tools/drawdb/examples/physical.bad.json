@@ -1,0 +1,255 @@
+{
+  "title": "shop physical diagram",
+  "tables": [
+    {
+      "id": "x92",
+      "name": "order",
+      "x": 0,
+      "y": 0,
+      "fields": [
+        {
+          "id": "x84",
+          "name": "id",
+          "type": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier"
+        },
+        {
+          "id": "x86",
+          "name": "total",
+          "type": "FLOAT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: amount"
+        },
+        {
+          "id": "x87",
+          "name": "note",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text",
+          "size": 255
+        },
+        {
+          "id": "x88",
+          "name": "ship_date",
+          "type": "TEXT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: date"
+        },
+        {
+          "id": "x85",
+          "name": "customer_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: identifier"
+        },
+        {
+          "id": "x89",
+          "name": "extra",
+          "type": "JSON",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: text"
+        },
+        {
+          "id": "x90",
+          "name": "placed_at",
+          "type": "TIME",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: instant"
+        },
+        {
+          "id": "x91",
+          "name": "promo_code",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "comment": "domain: code"
+        }
+      ],
+      "comment": "entity: Order",
+      "indices": [
+        {
+          "name": "idx1",
+          "unique": false,
+          "fields": [
+            "note"
+          ]
+        }
+      ],
+      "color": "#175e7a"
+    },
+    {
+      "id": "x94",
+      "name": "customer",
+      "x": 0,
+      "y": 0,
+      "fields": [
+        {
+          "id": "x93",
+          "name": "customer_id",
+          "type": "CHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier"
+        }
+      ],
+      "comment": "entity: Customer",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "x97",
+      "name": "order_history",
+      "x": 0,
+      "y": 0,
+      "fields": [
+        {
+          "id": "x95",
+          "name": "order_history_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier"
+        },
+        {
+          "id": "x96",
+          "name": "order_id",
+          "type": "BIGINT",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: identifier"
+        }
+      ],
+      "comment": "history: Order",
+      "indices": [],
+      "color": "#175e7a"
+    },
+    {
+      "id": "x99",
+      "name": "databasechangelog",
+      "x": 0,
+      "y": 0,
+      "fields": [
+        {
+          "id": "x98",
+          "name": "change_id",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "domain: code"
+        }
+      ],
+      "comment": "reference: tool",
+      "indices": [],
+      "color": "#175e7a"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "x100",
+      "name": "",
+      "startTableId": "x92",
+      "startFieldId": "x85",
+      "endTableId": "x94",
+      "endFieldId": "x93",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "x101",
+      "name": "fk_order_history_order",
+      "startTableId": "x97",
+      "startFieldId": "x96",
+      "endTableId": "x92",
+      "endFieldId": "x84",
+      "cardinality": "many_to_one",
+      "startParticipation": "mandatory",
+      "endParticipation": "optional",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Cascade"
+    }
+  ],
+  "notes": [
+    {
+      "id": 0,
+      "x": 0,
+      "y": 900,
+      "title": "Legend · v1.0.0",
+      "content": "Crow's foot; Order contains Product is many-to-many (resolved in Logical).",
+      "color": "#fcf7ac",
+      "height": 88
+    }
+  ],
+  "subjectAreas": [
+    {
+      "id": 0,
+      "name": "Sales",
+      "x": 0,
+      "y": 0,
+      "width": 900,
+      "height": 600,
+      "color": "#175e7a"
+    }
+  ],
+  "types": [],
+  "enums": [],
+  "database": "mysql"
+}

@@ -1,0 +1,189 @@
+field_id,parent_input_id,contract_field,status,home,note,tracker_status,owner,date
+FR-about-01,IN-CON-about,about.version,constant,app build,"app version string, not data",done,Developer (data owner),2026-12-10
+FR-about-02,IN-CON-about,about.tagline,constant,app text,,done,Developer (data owner),2026-12-10
+FR-about-03,IN-CON-about,about.verifiedStable,stored,update_check.is_verified_stable,,done,Developer (data owner),2026-12-10
+FR-about-04,IN-CON-about,about.updateAvailable,derived,engine: update_check.latest_version > app version,DBC-31,done,Developer (data owner),2026-12-10
+FR-about-05,IN-CON-about,about.checkStatus,stored,update_check.check_status,,done,Developer (data owner),2026-12-10
+FR-about-06,IN-CON-about,about.lastCheckedAt,stored,update_check.last_checked_at,,done,Developer (data owner),2026-12-10
+FR-about-07,IN-CON-about,about.latestVersion,stored,update_check.latest_version,,done,Developer (data owner),2026-12-10
+FR-about-08,IN-CON-about,about.releaseNotesLabel,stored,update_check.release_notes_label,,done,Developer (data owner),2026-12-10
+FR-about-09,IN-CON-about,about.releaseNotesUrl,stored,update_check.release_notes_url,,done,Developer (data owner),2026-12-10
+FR-about-10,IN-CON-about,about.releaseNotesBody,stored,update_check.release_notes_body,,done,Developer (data owner),2026-12-10
+FR-about-11,IN-CON-about,about.sourceUrl,constant,app text,AB-P2,done,Developer (data owner),2026-12-10
+FR-about-12,IN-CON-about,about.feedbackDeskSla,constant,app text,AB-P2,done,Developer (data owner),2026-12-10
+FR-about-13,IN-CON-about,about.license,constant,app text,,done,Developer (data owner),2026-12-10
+FR-about-14,IN-CON-about,about.updateDismissed,stored,update_check.is_update_dismissed,,done,Developer (data owner),2026-12-10
+FR-about-15,IN-CON-about,about.remindTomorrowAt,stored,update_check.remind_after_at,,done,Developer (data owner),2026-12-10
+FR-about-16,IN-CON-about,about.storageInformation,derived,engine: file size + PRAGMA user_version,P5/P6,done,Developer (data owner),2026-12-10
+FR-about-17,IN-CON-about,about.downloadUrl,stored,update_check.download_url,,done,Developer (data owner),2026-12-10
+FR-alert-01,IN-CON-alert,alert.id,stored,alert.id,,done,Developer (data owner),2026-12-10
+FR-alert-02,IN-CON-alert,alert.createdAt,stored,alert.raised_at,,done,Developer (data owner),2026-12-10
+FR-alert-03,IN-CON-alert,alert.severity,stored,alert.severity,DBC-30,done,Developer (data owner),2026-12-10
+FR-alert-04,IN-CON-alert,alert.title,stored,alert.title,,done,Developer (data owner),2026-12-10
+FR-alert-05,IN-CON-alert,alert.body,stored,alert.body,,done,Developer (data owner),2026-12-10
+FR-alert-06,IN-CON-alert,alert.message,stored,alert.message,,done,Developer (data owner),2026-12-10
+FR-alert-07,IN-CON-alert,alert.bondId,derived,alert.holding_id or the position of alert.bond_instrument_id,AL-D3,done,Developer (data owner),2026-12-10
+FR-alert-08,IN-CON-alert,alert.action,derived,engine: from alert.alert_type / severity,AL-L5,done,Developer (data owner),2026-12-10
+FR-alert-09,IN-CON-alert,alert.read,stored,alert.is_read,,done,Developer (data owner),2026-12-10
+FR-alert-10,IN-CON-alert,alert.direction,stored,alert.direction,,done,Developer (data owner),2026-12-10
+FR-bond-master-01,IN-CON-bond-master,bond-master.isin,stored,bond_instrument.isin,,done,Developer (data owner),2026-12-10
+FR-bond-master-02,IN-CON-bond-master,bond-master.company,stored,issuer_company.company_name,,done,Developer (data owner),2026-12-10
+FR-bond-master-03,IN-CON-bond-master,bond-master.couponPercent,stored,bond_instrument.coupon_percent,DBC-18,done,Developer (data owner),2026-12-10
+FR-bond-master-04,IN-CON-bond-master,bond-master.payoutCycle,stored,bond_instrument.payout_cycle,,done,Developer (data owner),2026-12-10
+FR-bond-master-05,IN-CON-bond-master,bond-master.faceValue,stored,bond_instrument.face_value_minor,,done,Developer (data owner),2026-12-10
+FR-bond-master-06,IN-CON-bond-master,bond-master.rating,stored,bond_instrument.credit_rating,,done,Developer (data owner),2026-12-10
+FR-bond-master-07,IN-CON-bond-master,bond-master.ratingAgency,stored,bond_instrument.rating_agency,,done,Developer (data owner),2026-12-10
+FR-bond-master-08,IN-CON-bond-master,bond-master.issuerType,stored,bond_instrument.issuer_type,,done,Developer (data owner),2026-12-10
+FR-bond-master-09,IN-CON-bond-master,bond-master.secured,stored,bond_instrument.is_secured,,done,Developer (data owner),2026-12-10
+FR-bond-master-10,IN-CON-bond-master,bond-master.listingStatus,stored,bond_instrument.listing_status,,done,Developer (data owner),2026-12-10
+FR-bond-master-11,IN-CON-bond-master,bond-master.maturityDate,stored,bond_instrument.maturity_on,,done,Developer (data owner),2026-12-10
+FR-bond-master-12,IN-CON-bond-master,bond-master.source,stored,bond_instrument.field_sources,winning data_source per field (BR11),done,Developer (data owner),2026-12-10
+FR-bond-master-13,IN-CON-bond-master,bond-master.fetchedAt,stored,bond_instrument.last_fetched_at,,done,Developer (data owner),2026-12-10
+FR-bond-01,IN-CON-bond,bond.id,stored,bond_position.id,,done,Developer (data owner),2026-12-10
+FR-bond-02,IN-CON-bond,bond.isin,stored,bond_instrument.isin,,done,Developer (data owner),2026-12-10
+FR-bond-03,IN-CON-bond,bond.series,stored,bond_instrument.series,,done,Developer (data owner),2026-12-10
+FR-bond-04,IN-CON-bond,bond.exchange,stored,bond_instrument.exchange,,done,Developer (data owner),2026-12-10
+FR-bond-05,IN-CON-bond,bond.payoutBlock,derived,engine: next/missed/last payout from monthly_payment,DBC-31,done,Developer (data owner),2026-12-10
+FR-bond-06,IN-CON-bond,bond.company,stored,issuer_company.company_name,,done,Developer (data owner),2026-12-10
+FR-bond-07,IN-CON-bond,bond.name,stored,bond_instrument.bond_name,,done,Developer (data owner),2026-12-10
+FR-bond-08,IN-CON-bond,bond.amount,stored,holding.invested_minor (holding) / bond_position.planned_amount_minor (watching),DBC-35; empty target → 0 (L6 flag),done,Developer (data owner),2026-12-10
+FR-bond-09,IN-CON-bond,bond.watchState,derived,v_bond_position.watch_state,P4,done,Developer (data owner),2026-12-10
+FR-bond-10,IN-CON-bond,bond.status,derived,engine: holding status at read time,DBC-29,done,Developer (data owner),2026-12-10
+FR-bond-11,IN-CON-bond,bond.creditDay,derived,holding.credit_day else bond_instrument.credit_day else day of bond_instrument.maturity_on,DBC-34; L6 flag,done,Developer (data owner),2026-12-10
+FR-bond-12,IN-CON-bond,bond.listingStatus,stored,bond_instrument.listing_status,,done,Developer (data owner),2026-12-10
+FR-bond-13,IN-CON-bond,bond.createdAt,stored,bond_position.saved_at,,done,Developer (data owner),2026-12-10
+FR-bond-14,IN-CON-bond,bond.startDate,stored,bond_instrument.start_on,,done,Developer (data owner),2026-12-10
+FR-bond-15,IN-CON-bond,bond.endDate,stored,bond_instrument.maturity_on,end = maturity,done,Developer (data owner),2026-12-10
+FR-bond-16,IN-CON-bond,bond.tenureMonths,derived,engine: bond_instrument.start_on..maturity_on,DBC-31,done,Developer (data owner),2026-12-10
+FR-bond-17,IN-CON-bond,bond.maturity,derived,engine: face value × quantity at maturity,DBC-31,done,Developer (data owner),2026-12-10
+FR-bond-18,IN-CON-bond,bond.maturityDate,stored,bond_instrument.maturity_on,,done,Developer (data owner),2026-12-10
+FR-bond-19,IN-CON-bond,bond.faceValue,stored,bond_instrument.face_value_minor,,done,Developer (data owner),2026-12-10
+FR-bond-20,IN-CON-bond,bond.rating,stored,bond_instrument.credit_rating,,done,Developer (data owner),2026-12-10
+FR-bond-21,IN-CON-bond,bond.agency,stored,bond_instrument.rating_agency,,done,Developer (data owner),2026-12-10
+FR-bond-22,IN-CON-bond,bond.couponPercent,stored,bond_instrument.coupon_percent,,done,Developer (data owner),2026-12-10
+FR-bond-23,IN-CON-bond,bond.expectedYieldPercent,stored,bond_position.offered_yield_percent,,done,Developer (data owner),2026-12-10
+FR-bond-24,IN-CON-bond,bond.payoutCycle,stored,bond_instrument.payout_cycle,,done,Developer (data owner),2026-12-10
+FR-bond-25,IN-CON-bond,bond.issuerType,stored,bond_instrument.issuer_type,,done,Developer (data owner),2026-12-10
+FR-bond-26,IN-CON-bond,bond.secured,stored,bond_instrument.is_secured,,done,Developer (data owner),2026-12-10
+FR-bond-27,IN-CON-bond,bond.broker,stored,bond_position.broker_name,,done,Developer (data owner),2026-12-10
+FR-bond-28,IN-CON-bond,bond.purchaseDate,stored,holding.purchase_on,,done,Developer (data owner),2026-12-10
+FR-bond-29,IN-CON-bond,bond.goalId,stored,bond_position.goal_id,,done,Developer (data owner),2026-12-10
+FR-bond-30,IN-CON-bond,bond.sourceNote,stored,bond_position.source_note,,done,Developer (data owner),2026-12-10
+FR-bond-31,IN-CON-bond,bond.qty,stored,holding.quantity / bond_position.planned_quantity,DBC-33/35,done,Developer (data owner),2026-12-10
+FR-bond-32,IN-CON-bond,bond.brokerRef,stored,holding.broker_ref,,done,Developer (data owner),2026-12-10
+FR-bond-33,IN-CON-bond,bond.interestPayout,derived,engine: official facts × quantity,DBC-27,done,Developer (data owner),2026-12-10
+FR-bond-34,IN-CON-bond,bond.updatedAt,stored,"bond_position.updated_at (latest of position, holding)",,done,Developer (data owner),2026-12-10
+FR-bond-35,IN-CON-bond,bond.fieldSources,stored,bond_instrument.field_sources,,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-01,IN-CON-dashboard-summary,dashboard-summary.alertsBadge,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-02,IN-CON-dashboard-summary,dashboard-summary.watchCount,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-03,IN-CON-dashboard-summary,dashboard-summary.holdingCount,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-04,IN-CON-dashboard-summary,dashboard-summary.kpis,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-05,IN-CON-dashboard-summary,dashboard-summary.statusCounts,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-06,IN-CON-dashboard-summary,dashboard-summary.ongoingSummary,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-07,IN-CON-dashboard-summary,dashboard-summary.holdings,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-08,IN-CON-dashboard-summary,dashboard-summary.returnsLedger,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-09,IN-CON-dashboard-summary,dashboard-summary.cashflow,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-10,IN-CON-dashboard-summary,dashboard-summary.topHolding,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-dashboard-summary-11,IN-CON-dashboard-summary,dashboard-summary.recentAlerts,derived,"engine: aggregates of holding, monthly_payment, bond_instrument, alert",DBC-31; L5 getDashboard,done,Developer (data owner),2026-12-10
+FR-goal-detail-01,IN-CON-goal-detail,goal-detail.goal,stored,goal.*,same as goal schema,done,Developer (data owner),2026-12-10
+FR-goal-detail-02,IN-CON-goal-detail,goal-detail.months,derived,engine: goal months × linked payments,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-detail-03,IN-CON-goal-detail,goal-detail.totals,derived,engine,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-detail-04,IN-CON-goal-detail,goal-detail.linkedBonds,derived,bond_position where goal_id = goal.id,,done,Developer (data owner),2026-12-10
+FR-goal-detail-05,IN-CON-goal-detail,goal-detail.missedMonthsCount,derived,engine,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-01,IN-CON-goal,goal.id,stored,goal.id,,done,Developer (data owner),2026-12-10
+FR-goal-02,IN-CON-goal,goal.name,stored,goal.goal_name,,done,Developer (data owner),2026-12-10
+FR-goal-03,IN-CON-goal,goal.monthlyAmount,stored,goal.monthly_amount_minor,,done,Developer (data owner),2026-12-10
+FR-goal-04,IN-CON-goal,goal.startDate,stored,goal.start_on,,done,Developer (data owner),2026-12-10
+FR-goal-05,IN-CON-goal,goal.endDate,stored,goal.end_on,,done,Developer (data owner),2026-12-10
+FR-goal-06,IN-CON-goal,goal.totalMonths,derived,engine: start..end,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-07,IN-CON-goal,goal.targetAmount,derived,engine: monthly × months,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-08,IN-CON-goal,goal.savedAmount,derived,engine: from linked holdings,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-09,IN-CON-goal,goal.note,stored,goal.note,legacy field; locked form never sets it,done,Developer (data owner),2026-12-10
+FR-goal-10,IN-CON-goal,goal.status,stored,goal.goal_status,,done,Developer (data owner),2026-12-10
+FR-goal-11,IN-CON-goal,goal.health,derived,engine,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-12,IN-CON-goal,goal.completedMonths,derived,engine,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-13,IN-CON-goal,goal.missedMonthsCount,derived,engine,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-14,IN-CON-goal,goal.paceText,derived,engine,DBC-31,done,Developer (data owner),2026-12-10
+FR-goal-15,IN-CON-goal,goal.updatedAt,stored,goal.updated_at,,done,Developer (data owner),2026-12-10
+FR-lookup-01,IN-CON-lookup,lookup.isin,stored,bond_instrument.isin,,done,Developer (data owner),2026-12-10
+FR-lookup-02,IN-CON-lookup,lookup.state,derived,engine: fetch state of this lookup,WL-C3,done,Developer (data owner),2026-12-10
+FR-lookup-03,IN-CON-lookup,lookup.company,stored,issuer_company.company_name,,done,Developer (data owner),2026-12-10
+FR-lookup-04,IN-CON-lookup,lookup.rating,stored,bond_instrument.credit_rating,,done,Developer (data owner),2026-12-10
+FR-lookup-05,IN-CON-lookup,lookup.agency,stored,bond_instrument.rating_agency,,done,Developer (data owner),2026-12-10
+FR-lookup-06,IN-CON-lookup,lookup.issuerType,stored,bond_instrument.issuer_type,,done,Developer (data owner),2026-12-10
+FR-lookup-07,IN-CON-lookup,lookup.couponPercent,stored,bond_instrument.coupon_percent,,done,Developer (data owner),2026-12-10
+FR-lookup-08,IN-CON-lookup,lookup.faceValue,stored,bond_instrument.face_value_minor,,done,Developer (data owner),2026-12-10
+FR-lookup-09,IN-CON-lookup,lookup.payoutCycle,stored,bond_instrument.payout_cycle,,done,Developer (data owner),2026-12-10
+FR-lookup-10,IN-CON-lookup,lookup.secured,stored,bond_instrument.is_secured,,done,Developer (data owner),2026-12-10
+FR-lookup-11,IN-CON-lookup,lookup.maturityDate,stored,bond_instrument.maturity_on,,done,Developer (data owner),2026-12-10
+FR-lookup-12,IN-CON-lookup,lookup.creditDay,stored,bond_instrument.credit_day,DBC-34 official,done,Developer (data owner),2026-12-10
+FR-lookup-13,IN-CON-lookup,lookup.listingStatus,stored,bond_instrument.listing_status,,done,Developer (data owner),2026-12-10
+FR-lookup-14,IN-CON-lookup,lookup.duplicateInWatchlist,derived,v_bond_position (B1 / DBC-01),C4: MVP blocks per company,done,Developer (data owner),2026-12-10
+FR-lookup-15,IN-CON-lookup,lookup.existingBroker,stored,bond_position.broker_name of the active position,,done,Developer (data owner),2026-12-10
+FR-lookup-16,IN-CON-lookup,lookup.isinLocked,not-stored,UI form state,FEAT-012,done,Developer (data owner),2026-12-10
+FR-lookup-17,IN-CON-lookup,lookup.identitySource,stored,bond_instrument.field_sources,auto vs user chips,done,Developer (data owner),2026-12-10
+FR-lookup-18,IN-CON-lookup,lookup.staleData,derived,latest fetch_run.run_outcome + last_fetched_at,,done,Developer (data owner),2026-12-10
+FR-payment-01,IN-CON-payment,payment.id,stored,monthly_payment.id,,done,Developer (data owner),2026-12-10
+FR-payment-02,IN-CON-payment,payment.bondId,stored,monthly_payment.holding_id,= bond_position.id,done,Developer (data owner),2026-12-10
+FR-payment-03,IN-CON-payment,payment.month,stored,monthly_payment.payout_month,,done,Developer (data owner),2026-12-10
+FR-payment-04,IN-CON-payment,payment.amount,stored,monthly_payment.received_minor,unpaid → 0 by engine (P7 #12),done,Developer (data owner),2026-12-10
+FR-payment-05,IN-CON-payment,payment.paid,derived,v_payment.is_paid,DBC-31,done,Developer (data owner),2026-12-10
+FR-payment-06,IN-CON-payment,payment.tdsApplied,derived,v_payment.is_tds_applied,DBC-26,done,Developer (data owner),2026-12-10
+FR-payment-07,IN-CON-payment,payment.paymentType,stored,monthly_payment.payment_type,,done,Developer (data owner),2026-12-10
+FR-payment-08,IN-CON-payment,payment.cycleNumber,stored,monthly_payment.cycle_number,,done,Developer (data owner),2026-12-10
+FR-payment-09,IN-CON-payment,payment.scheduledGross,derived,engine: official facts,DBC-27,done,Developer (data owner),2026-12-10
+FR-payment-10,IN-CON-payment,payment.expectedNet,derived,engine: gross − 10% TDS,DBC-27,done,Developer (data owner),2026-12-10
+FR-payment-11,IN-CON-payment,payment.interest,derived,v_payment.interest_minor,DBC-25/31,done,Developer (data owner),2026-12-10
+FR-payment-12,IN-CON-payment,payment.principal,stored,monthly_payment.principal_minor,,done,Developer (data owner),2026-12-10
+FR-payment-13,IN-CON-payment,payment.tds,stored,monthly_payment.tds_minor,,done,Developer (data owner),2026-12-10
+FR-payment-14,IN-CON-payment,payment.creditDate,stored,monthly_payment.credit_on,,done,Developer (data owner),2026-12-10
+FR-payment-15,IN-CON-payment,payment.remarksChip,stored,monthly_payment.remarks_chip,,done,Developer (data owner),2026-12-10
+FR-payment-16,IN-CON-payment,payment.note,stored,monthly_payment.note,,done,Developer (data owner),2026-12-10
+FR-payment-17,IN-CON-payment,payment.exitDate,stored,monthly_payment.exit_on,,done,Developer (data owner),2026-12-10
+FR-payment-18,IN-CON-payment,payment.liquidationProceeds,stored,monthly_payment.liquidation_proceeds_minor,,done,Developer (data owner),2026-12-10
+FR-payment-19,IN-CON-payment,payment.exitReasonChip,stored,monthly_payment.exit_reason_chip,,done,Developer (data owner),2026-12-10
+FR-payment-20,IN-CON-payment,payment.exitRemark,stored,monthly_payment.exit_remark,,done,Developer (data owner),2026-12-10
+FR-payment-21,IN-CON-payment,payment.updatedAt,stored,monthly_payment.updated_at,,done,Developer (data owner),2026-12-10
+FR-portfolio-matrix-01,IN-CON-portfolio-matrix,portfolio-matrix.cy,derived,engine: cashflow matrix from monthly_payment,DBC-31; P3 Q2,done,Developer (data owner),2026-12-10
+FR-portfolio-matrix-02,IN-CON-portfolio-matrix,portfolio-matrix.months,derived,engine: cashflow matrix from monthly_payment,DBC-31; P3 Q2,done,Developer (data owner),2026-12-10
+FR-portfolio-matrix-03,IN-CON-portfolio-matrix,portfolio-matrix.rows,derived,engine: cashflow matrix from monthly_payment,DBC-31; P3 Q2,done,Developer (data owner),2026-12-10
+FR-portfolio-matrix-04,IN-CON-portfolio-matrix,portfolio-matrix.totalInflow,derived,engine: cashflow matrix from monthly_payment,DBC-31; P3 Q2,done,Developer (data owner),2026-12-10
+FR-prefs-01,IN-CON-prefs,prefs.hideAmounts,stored,app_settings.is_amounts_hidden,,done,Developer (data owner),2026-12-10
+FR-prefs-02,IN-CON-prefs,prefs.startupHideAmounts,stored,app_settings.is_startup_amounts_hidden,,done,Developer (data owner),2026-12-10
+FR-prefs-03,IN-CON-prefs,prefs.emailAddress,stored,app_settings.email_address,,done,Developer (data owner),2026-12-10
+FR-prefs-04,IN-CON-prefs,prefs.autoFetchLastSyncedAt,derived,latest successful fetch_run.finished_at,L6,done,Developer (data owner),2026-12-10
+FR-prefs-05,IN-CON-prefs,prefs.lastBackupAt,stored,app_settings.last_backup_at,,done,Developer (data owner),2026-12-10
+FR-prefs-06,IN-CON-prefs,prefs.snapshotStatus,stored,app_settings.snapshot_status,,done,Developer (data owner),2026-12-10
+FR-prefs-07,IN-CON-prefs,prefs.notificationRetentionDays,stored,app_settings.notification_retention_days,,done,Developer (data owner),2026-12-10
+FR-prefs-08,IN-CON-prefs,prefs.systemInformation,derived,"engine: app version, platform, schema version (PRAGMA user_version)",P5 flag,done,Developer (data owner),2026-12-10
+FR-prefs-09,IN-CON-prefs,prefs.biometricLock,stored,app_settings.is_biometric_lock_on,,done,Developer (data owner),2026-12-10
+FR-prefs-10,IN-CON-prefs,prefs.lockTimeout,stored,app_settings.lock_timeout,,done,Developer (data owner),2026-12-10
+FR-prefs-11,IN-CON-prefs,prefs.alertPayout,stored,app_settings.is_payout_alert_on,,done,Developer (data owner),2026-12-10
+FR-prefs-12,IN-CON-prefs,prefs.alertRating,stored,app_settings.is_rating_alert_on,,done,Developer (data owner),2026-12-10
+FR-prefs-13,IN-CON-prefs,prefs.alertSync,stored,app_settings.is_sync_alert_on,,done,Developer (data owner),2026-12-10
+FR-prefs-14,IN-CON-prefs,prefs.emailAlert,stored,app_settings.is_email_alert_on,,done,Developer (data owner),2026-12-10
+FR-prefs-15,IN-CON-prefs,prefs.autoFetch,stored,app_settings.is_auto_fetch_on,coming soon (DBC-H3),done,Developer (data owner),2026-12-10
+FR-prefs-16,IN-CON-prefs,prefs.autoFetchComingSoon,constant,feature flag in the app,ST-D2,done,Developer (data owner),2026-12-10
+FR-prefs-17,IN-CON-prefs,prefs.driveConnected,stored,app_settings.is_drive_connected,"tokens in Android Keystore, never in the DB",done,Developer (data owner),2026-12-10
+FR-prefs-18,IN-CON-prefs,prefs.watchlistAutoDeleteDays,stored,app_settings.watchlist_auto_delete_days,"unused in MVP (DBC-11, contract flag)",done,Developer (data owner),2026-12-10
+FR-search-result-01,IN-CON-search-result,search-result.entityType,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-02,IN-CON-search-result,search-result.id,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-03,IN-CON-search-result,search-result.title,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-04,IN-CON-search-result,search-result.subtitle,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-05,IN-CON-search-result,search-result.isin,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-06,IN-CON-search-result,search-result.ratingChip,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-07,IN-CON-search-result,search-result.status,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-08,IN-CON-search-result,search-result.watchState,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-09,IN-CON-search-result,search-result.yieldPercent,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-10,IN-CON-search-result,search-result.broker,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-11,IN-CON-search-result,search-result.amount,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-12,IN-CON-search-result,search-result.payoutDate,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-13,IN-CON-search-result,search-result.endDate,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-14,IN-CON-search-result,search-result.linkedBondCount,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-15,IN-CON-search-result,search-result.progressPercent,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-search-result-16,IN-CON-search-result,search-result.mappedYield,derived,"engine: search over bond_position, bond_instrument, goal",L5 searchEntities,done,Developer (data owner),2026-12-10
+FR-sync-result-01,IN-CON-sync-result,sync-result.state,derived,latest fetch_run.run_outcome,,done,Developer (data owner),2026-12-10
+FR-sync-result-02,IN-CON-sync-result,sync-result.success,derived,fetch_run.run_outcome,,done,Developer (data owner),2026-12-10
+FR-sync-result-03,IN-CON-sync-result,sync-result.lastFetched,derived,latest successful fetch_run.finished_at,DBC-14 keeps fetch_run,done,Developer (data owner),2026-12-10
+FR-sync-result-04,IN-CON-sync-result,sync-result.stale,derived,failed latest fetch_run + earlier success,,done,Developer (data owner),2026-12-10
+FR-sync-result-05,IN-CON-sync-result,sync-result.error,derived,source_snapshot.error_message of the failed run (same day) / engine problem,,done,Developer (data owner),2026-12-10

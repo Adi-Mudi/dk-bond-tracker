@@ -1,0 +1,186 @@
+  1. Audited commit: f98cc9a324ac52cd4cb8c2fa32ab502e072debec (branch db-claude, frozen design tag v0.5.1-db-claude-physical; read-only checks verified: check_levels.py conceptual
+  design/db/erd/conceptual_erd.json --glossary design/db/conceptual/glossary.json → errors 0; check_levels.py --self-test → 11 files · failures 0; python3 -B -m unittest discover -s
+  design/db/physical/tests -p "test_*.py" → 73 tests OK; python3 -B db/tools/build_changelog.py --check → drift: none; python3 -B design/db/tools/gen_docs.py --check → stale: none).
+  2. Verdict lines (108 / 108 checkpoints):
+  • PASS: S6-1.1, S6-1.2, S6-1.4, S6-1.5, S6-1.6, S6-1.7, S6-1.8, S6-1.10, S6-1.12, S6-1.16, S6-2.1, S6-2.4, S6-2.5, S6-2.6, S6-2.8, S6-2.10, S6-2.14, S6-2.15, S6-3.1, S6-3.2, S6-3.3, S6-3.4, S6-3.
+  5, S6-3.6, S6-3.7, S6-3.8, S6-3.9, S6-3.10, S6-3.11, S6-3.12, S6-3.13, S6-3.14, S6-4.1, S6-4.2, S6-4.3, S6-4.4, S6-4.7, S6-4.11, S6-4.12, S6-4.14, S6-4.17, S6-5.1, S6-5.4, S6-5.5, S6-5.6, S6-6.2,
+  S6-6.3, S6-6.4, S6-6.5, S6-6.6, S6-6.7, S6-6.10, S6-7.1, S6-7.2, S6-7.3, S6-7.4, S6-7.5, S6-7.6, S6-7.7, S6-7.8, S6-7.9, S6-7.10, S6-7.11, S6-7.12, S6-7.13, S6-7.14, S6-7.15
+  • PARTIAL: S6-1.3, S6-1.9, S6-1.11, S6-1.13, S6-1.14, S6-1.15, S6-2.2, S6-2.3, S6-2.9, S6-2.11, S6-2.12, S6-2.13, S6-2.16, S6-3.15, S6-3.16, S6-4.5, S6-4.6, S6-4.10, S6-4.13, S6-4.15, S6-4.16,
+  S6-4.18, S6-5.3, S6-5.7, S6-5.8, S6-5.9, S6-5.12, S6-6.1
+  • FAIL: S6-1.17, S6-2.7, S6-4.8, S6-4.9, S6-4.19, S6-5.11, S6-6.8, S6-6.9, S6-8.1
+  • N/A: S6-1.18 (single-user, single-device app with no multi-tenancy per design/db/adr/0004-no-tenancy.md and design/db/conceptual/conceptual_design.md), S6-1.19 (no multi-role
+  person/organisation parties exist; Issuer Company is the only organisation entity and broker is a free-text attribute per design/db/conceptual/conceptual_design.md §7a and
+  design/db/adr/0004-no-tenancy.md), S6-5.2 (no unary/self-referencing entity relationships exist in design/db/erd/conceptual_erd.json or design/db/conceptual/conceptual_design.md §4), S6-5.10
+  (single-currency INR-only, English-only personal app; no country, currency, or language lookup entities exist per design/db/inputs/inputs_baseline.md §10–§11)
+  (Key PASS evidence: design/db/erd/conceptual_erd.json — 11 business boxes, database: "generic", 0 types/sizes/flags/defaults/checks/enums/indexes/surrogate IDs/derived attributes/junction
+  boxes/vague verbs, 11 complete relationships with startParticipation/endParticipation and No action constraints; design/db/conceptual/conceptual_design.md; design/db/conceptual/glossary.json;
+  design/db/DESIGN_JOURNEY.md Part 1 & Part 4; design/db/logical/L0_entry_gate.md.)
+  3. Findings table (9 FAIL + 28 PARTIAL = 37 rows, most important first):
+   #  │ id      │ PARTIAL/FAIL │ what is missing or wrong                                     │ evidence looked at                             │ suggested fix (which file)
+  ────┼─────────┼──────────────┼──────────────────────────────────────────────────────────────┼────────────────────────────────────────────────┼─────────────────────────────────────────────────────
+   1  │ S6-8.1  │ FAIL         │ Conceptual gate is not closed: 8 FAILs and 28 PARTIALs       │ design/db/conceptual/conceptual_design.md,     │ Close the Conceptual gaps below and record
+      │         │              │ remain in Groups 1–7, and Logical was opened before a        │ design/db/DESIGN_JOURNEY.md,                   │ Conceptual gate sign-off in
+      │         │              │ standalone Conceptual exit gate record was signed (audited   │ design/db/logical/L0_entry_gate.md             │ design/db/conceptual/conceptual_design.md
+      │         │              │ together at L6 per L0 P1)                                    │                                                │
+   2  │ S6-6.9  │ FAIL         │ conceptual_design.md §4 relationship table omits the Bond    │ design/db/conceptual/conceptual_design.md §4,  │ Update design/db/conceptual/conceptual_design.md §4
+      │         │              │ Instrument is issued by Issuer Company row completely, lacks │ design/db/erd/conceptual_erd.json              │ to include Issuer Company, (min..max) on both ends,
+      │         │              │ (min..max) cardinality/optionality on both ends, and lacks   │                                                │ and both full directional reading sentences for all
+      │         │              │ both directional reading sentences (each A may/must …; each  │                                                │ 12 relationships
+      │         │              │ B may/must …)                                                │                                                │
+   3  │ S6-6.8  │ FAIL         │ conceptual_design.md §3 lacks the required 7-column Entity   │ design/db/conceptual/conceptual_design.md §3   │ Add a 7-column Entity Definition summary table with
+      │         │              │ Definition row format (name | purpose starting This stores | │                                                │ zero empty cells to
+      │         │              │ owner | data category | identity rule | lifecycle states |   │                                                │ design/db/conceptual/conceptual_design.md §3
+      │         │              │ source requirement ID): owner and source requirement ID per  │                                                │
+      │         │              │ entity are absent, Purpose does not start with This stores,  │                                                │
+      │         │              │ and Watchlist Entry/Holding omit data category               │                                                │
+   4  │ S6-4.19 │ FAIL         │ Against docs/planning/glossary.csv, 8 of 11 Conceptual       │ docs/planning/glossary.csv,                    │ Align docs/planning/glossary.csv (and glossary.json
+      │         │              │ entity names (Data Source, Issuer Company, Bond Instrument,  │ design/db/erd/conceptual_erd.json,             │ for verbs) with approved Conceptual entity and verb
+      │         │              │ Instrument Change, Bond Position, Watchlist Entry, Monthly   │ design/db/conceptual/glossary.json             │ terms
+      │         │              │ Payment, Change Log) are missing, the 3 present (Goal,       │                                                │
+      │         │              │ Holding, Alert) are draft rather than approved, and          │                                                │
+      │         │              │ relationship verbs are absent                                │                                                │
+      │         │              │ (design/db/conceptual/glossary.json passes check_levels.py,  │                                                │
+      │         │              │ but lacks verbs)                                             │                                                │
+   5  │ S6-5.11 │ FAIL         │ design/db/coverage/crud-matrix.csv and                       │ design/db/coverage/,                           │ Create design/db/coverage/crud-matrix.csv and
+      │         │              │ design/db/coverage/state-models do not exist                 │ design/db/logical/L5_validation.md §3,         │ design/db/coverage/state-models.md covering all 11
+      │         │              │                                                              │ design/db/conceptual/conceptual_design.md §6   │ conceptual entities
+   6  │ S6-4.9  │ FAIL         │ Top queries Q1–Q12 in inputs_baseline.md §7 are mapped to    │ design/db/inputs/inputs_baseline.md §7,        │ Add a Conceptual query walk-through tracing Q1–Q12
+      │         │              │ Physical tables/views (P3_indexes.md), not walked step-by-   │ design/db/conceptual/conceptual_design.md      │ across named relationships in
+      │         │              │ step across the Conceptual ERD's named relationships         │                                                │ design/db/conceptual/conceptual_design.md
+   7  │ S6-2.7  │ FAIL         │ No sample-row test table in design/db/conceptual/ tests 3–5  │ design/db/conceptual/conceptual_design.md      │ Add a 3–5 sample-row verification section across
+      │         │              │ imaginary rows across every conceptual relationship          │                                                │ all 12 conceptual relationships in
+      │         │              │                                                              │                                                │ design/db/conceptual/conceptual_design.md
+   8  │ S6-4.8  │ FAIL         │ No Hoberman Data Model Scorecard grading across the 6        │ design/db/conceptual/conceptual_design.md,     │ Grade the CDM on the 6 scorecard categories and
+      │         │              │ categories (requirements fit, completeness, structure,       │ design/db/standards_register.md D24            │ record scores/actions in
+      │         │              │ readability, definitions, enterprise consistency) with       │                                                │ design/db/conceptual/conceptual_design.md or
+      │         │              │ scores and actions is recorded                               │                                                │ docs/reviews/
+   9  │ S6-1.17 │ FAIL         │ docs/build/feature-order does not exist (docs/build/ has     │ docs/build/README.md,                          │ Create docs/build/feature-order.md (linking
+      │         │              │ only README.md), and transaction/event entities (Monthly     │ design/db/conceptual/conceptual_design.md      │ docs/planning/feature-component-map.csv) and record
+      │         │              │ Payment, Alert) were designed in one conceptual pass rather  │                                                │ dependency ordering of transaction entities
+      │         │              │ than incrementally by feature order                          │                                                │
+   10 │ S6-1.11 │ PARTIAL      │ All 11 entities have business identity rules in              │ design/db/erd/conceptual_erd.json,             │ Update the Bond Position identity field in DrawDB
+      │         │              │ conceptual_design.md §3 and conceptual_erd.json, but         │ design/db/conceptual/conceptual_design.md §3.4 │ MCP (conceptual_erd.json) to match
+      │         │              │ conceptual_erd.json Bond Position still reads one per ISIN   │                                                │ conceptual_design.md §3.4
+      │         │              │ and broker and save whereas conceptual_design.md §3.4 was    │                                                │
+      │         │              │ updated to one per save ... at most one active per company,  │                                                │
+      │         │              │ BR2                                                          │                                                │
+   11 │ S6-4.18 │ PARTIAL      │ L0 rulings were redrawn in DrawDB (v0.2.2), and              │ design/db/erd/conceptual_erd.json,             │ Update Bond Position identity wording and
+      │         │              │ check_levels.py/gen_docs.py --check pass, but after L6/P7    │ design/db/DESIGN_JOURNEY.md C7                 │ version/date in DrawDB MCP and re-export
+      │         │              │ text fixes conceptual_erd.json still holds one per ISIN and  │                                                │ conceptual_erd.json + regenerate conceptual_erd.svg
+      │         │              │ broker and save on Bond Position and v0.2.2 in its           │                                                │
+      │         │              │ title/legend                                                 │                                                │
+   12 │ S6-6.1  │ PARTIAL      │ conceptual_erd.json sets database: "generic" and uses        │ design/db/erd/conceptual_erd.json,             │ Bump conceptual_erd.json title/version via DrawDB
+      │         │              │ database · conceptual · vMAJOR.MINOR.PATCH · date, but file  │ design/db/erd/README.md                        │ MCP to v0.2.3 · 2026-12-10 (or v0.2.4)
+      │         │              │ is named conceptual_erd.json (erd/README.md) rather than     │                                                │
+      │         │              │ conceptual.json and title version is v0.2.2 · 2026-12-09     │                                                │
+      │         │              │ instead of frozen v0.2.3                                     │                                                │
+   13 │ S6-4.6  │ PARTIAL      │ conceptual_design.md §11 (v0.2.4) and git tag v0.2.3-db-     │ design/db/conceptual/conceptual_design.md §11, │ Synchronise conceptual_erd.json version/date
+      │         │              │ claude-conceptual pin versions with change logs, but         │ design/db/erd/conceptual_erd.json              │ metadata with conceptual_design.md via DrawDB MCP
+      │         │              │ conceptual_erd.json metadata still reads v0.2.2 / 2026-12-09 │                                                │
+   14 │ S6-4.15 │ PARTIAL      │ conceptual_erd.json includes a Legend note, versioned title, │ design/db/erd/conceptual_erd.json Note 0       │ Update the DrawDB Legend note to explain area
+      │         │              │ and 3 subject-area colours, but the title/legend still says  │                                                │ colours, line styles, and current version
+      │         │              │ v0.2.2 instead of v0.2.3 and the Legend note omits area      │                                                │
+      │         │              │ colour and line-style explanations                           │                                                │
+   15 │ S6-4.16 │ PARTIAL      │ conceptual_erd.svg is generated and verified on a light      │ design/db/erd/conceptual_erd.svg,              │ Verify and document light/dark theme visibility
+      │         │              │ #ffffff background via gen_docs.py, but dark-theme           │ design/db/tools/gen_docs.py                    │ (e.g. from DrawDB or themed SVG check)
+      │         │              │ export/visibility was not checked                            │                                                │
+   16 │ S6-4.5  │ PARTIAL      │ coverage_tracker.csv maps DBC-01..44 to most entities and    │ design/db/coverage/coverage_tracker.csv,       │ Add source requirement IDs to every entity and
+      │         │              │ conceptual_design.md §1/§10 cite DR-01..DR-12 and contract   │ design/db/conceptual/conceptual_design.md      │ relationship row in conceptual_design.md and map
+      │         │              │ schemas, but conceptual_design.md §3–§4 lack per-entity/per- │ §3–§4                                          │ Instrument Change in coverage_tracker.csv
+      │         │              │ relationship requirement IDs and Instrument Change is absent │                                                │
+      │         │              │ from coverage_tracker.csv                                    │                                                │
+   17 │ S6-4.13 │ PARTIAL      │ All 11 entity box names match                                │ design/db/conceptual/glossary.json,            │ Add relationship verbs to glossary.json and
+      │         │              │ design/db/conceptual/glossary.json (check_levels.py --       │ docs/planning/glossary.csv,                    │ reconcile entity names with
+      │         │              │ glossary = 0 errors), but relationship verb labels are not   │ design/db/erd/conceptual_erd.json              │ docs/planning/glossary.csv
+      │         │              │ in glossary.json and 8 of 11 entities are missing from       │                                                │
+      │         │              │ docs/planning/glossary.csv                                   │                                                │
+   18 │ S6-1.9  │ PARTIAL      │ conceptual_design.md §2 and conceptual_erd.json group the 11 │ design/db/conceptual/conceptual_design.md §2,  │ Add one-line definitions for Areas A–C and add
+      │         │              │ entities (< 25) into 3 named subject areas, but §2 lacks a   │ design/db/erd/conceptual_erd.json              │ Issuer Company to Area A in
+      │         │              │ one-line definition for each subject area and omits Issuer   │                                                │ design/db/conceptual/conceptual_design.md §2
+      │         │              │ Company from Area A's Entities cell                          │                                                │
+   19 │ S6-2.2  │ PARTIAL      │ conceptual_erd.json sets cardinality on all 11 lines and     │ design/db/conceptual/conceptual_design.md §4,  │ Add Bond Instrument is issued by / issues Issuer
+      │         │              │ conceptual_design.md §4 sets cardinality on R1–R10 + M:N,    │ design/db/erd/conceptual_erd.json              │ Company to
+      │         │              │ but §4 omits the Bond Instrument is issued by Issuer Company │                                                │ design/db/conceptual/conceptual_design.md §4
+      │         │              │ row                                                          │                                                │
+   20 │ S6-2.3  │ PARTIAL      │ conceptual_erd.json sets startParticipation and              │ design/db/conceptual/conceptual_design.md §4,  │ Record both child-side and parent-side
+      │         │              │ endParticipation (mandatory/optional) on all 11 lines, but   │ design/db/erd/conceptual_erd.json              │ participation for all relationships in
+      │         │              │ conceptual_design.md §4 records only child-side              │                                                │ design/db/conceptual/conceptual_design.md §4
+      │         │              │ participation (Child must have parent?) and omits parent-    │                                                │
+      │         │              │ side optionality and Issuer Company                          │                                                │
+   21 │ S6-2.16 │ PARTIAL      │ conceptual_erd.json sets startParticipation and              │ design/db/erd/conceptual_erd.json,             │ Write min..max (0 or 1 minimum) on both ends of
+      │         │              │ endParticipation on all 11 lines, but conceptual_design.md   │ design/db/conceptual/conceptual_design.md §4   │ every relationship in
+      │         │              │ §4 lacks (0..1)/(1..1)/(0..N)/(1..N) minimum participation   │                                                │ design/db/conceptual/conceptual_design.md §4
+      │         │              │ on both ends and omits Issuer Company                        │                                                │
+   22 │ S6-2.9  │ PARTIAL      │ conceptual_design.md §4 provides two-way verb pairs (child   │ design/db/conceptual/conceptual_design.md §4   │ Add both full directional sentences for every
+      │         │              │ verb / parent verb), but does not write both full            │                                                │ relationship in
+      │         │              │ directional reading sentences (each A may/must …; each B     │                                                │ design/db/conceptual/conceptual_design.md §4
+      │         │              │ may/must …) and omits Issuer Company                         │                                                │
+   23 │ S6-2.11 │ PARTIAL      │ Change Log and Instrument Change capture history in          │ design/db/conceptual/conceptual_design.md      │ Flag time-variant links in
+      │         │              │ conceptual_design.md §3, but §4 does not explicitly flag     │ §3–§4                                          │ design/db/conceptual/conceptual_design.md §4
+      │         │              │ time-variant links (e.g. Bond Position -> Goal) for temporal │                                                │
+      │         │              │ design in Logical                                            │                                                │
+   24 │ S6-2.12 │ PARTIAL      │ conceptual_design.md §7a justifies Alert -> Holding directly │ design/db/conceptual/conceptual_design.md §7a, │ Add a fan-trap check note covering all 1:N fan-outs
+      │         │              │ and no ambiguous fan-trap exists in conceptual_erd.json, but │ design/db/erd/conceptual_erd.json              │ in design/db/conceptual/conceptual_design.md
+      │         │              │ no systematic fan-trap check is documented across Bond       │                                                │
+      │         │              │ Instrument, Bond Position, and Data Source                   │                                                │
+   25 │ S6-2.13 │ PARTIAL      │ conceptual_design.md §7a justifies Alert -> Holding directly │ design/db/conceptual/conceptual_design.md §7a, │ Record a chasm-trap check for optional links in
+      │         │              │ and field_register.csv resolves alert.bondId across optional │ design/db/coverage/field_register.csv          │ design/db/conceptual/conceptual_design.md
+      │         │              │ links, but no formal chasm-trap check across optional paths  │                                                │
+      │         │              │ (Bond Position -> Goal, Alert) is documented                 │                                                │
+   26 │ S6-1.3  │ PARTIAL      │ conceptual_design.md §3 tags DAMA categories and             │ design/db/conceptual/conceptual_design.md §3,  │ Add main / junction / lookup kind tags alongside
+      │         │              │ supertype/subtype (and logical_erd.json uses                 │ design/db/erd/conceptual_erd.json              │ DAMA categories in
+      │         │              │ entity/subtype/junction/reference), but Conceptual docs/ERD  │                                                │ design/db/conceptual/conceptual_design.md §3
+      │         │              │ do not tag entities as main, junction, or lookup             │                                                │
+   27 │ S6-1.15 │ PARTIAL      │ 9 of 11 entities in conceptual_design.md §3 carry explicit   │ design/db/conceptual/conceptual_design.md      │ Add the master data-category tag to Watchlist Entry
+      │         │              │ DAMA category tags, while subtypes Watchlist Entry and       │ §3.5–§3.6                                      │ and Holding in
+      │         │              │ Holding are tagged only subtype of Bond Position without a   │                                                │ design/db/conceptual/conceptual_design.md §3
+      │         │              │ data-category tag                                            │                                                │
+   28 │ S6-1.13 │ PARTIAL      │ conceptual_design.md §3 and §6 list lifecycle states for all │ design/db/conceptual/conceptual_design.md §3,  │ Add lifecycle state terms to
+      │         │              │ stateful entities, but individual state names (e.g.          │ §6, design/db/conceptual/glossary.json         │ design/db/conceptual/glossary.json
+      │         │              │ watching, on-going, maturing, settled, achieved, archived)   │                                                │
+      │         │              │ are mostly absent from conceptual/glossary.json              │                                                │
+   29 │ S6-1.14 │ PARTIAL      │ conceptual_design.md §3 tags DAMA categories, but entities   │ design/db/conceptual/conceptual_design.md §3,  │ Document the Conceptual vs Logical system-entity
+      │         │              │ were organised by subject area (A -> B -> C) with            │ §8                                             │ split against the layer order in
+      │         │              │ foundation/system entities (App Settings, Feedback Outbox,   │                                                │ design/db/conceptual/conceptual_design.md
+      │         │              │ Update Check) deferred to Logical §8 rather than finishing   │                                                │
+      │         │              │ layers 1→6 in order                                          │                                                │
+   30 │ S6-3.15 │ PARTIAL      │ conceptual_design.md §3 (Business attributes) and §8         │ design/db/conceptual/conceptual_design.md §3,  │ Separate the held-back list in
+      │         │              │ (Deferred to Logical) hold back early details, but §8 lumps  │ §8                                             │ design/db/conceptual/conceptual_design.md §8 with
+      │         │              │ Physical items (indexes, SQLite specifics) under "Deferred   │                                                │ explicit target levels (Logical vs Physical),
+      │         │              │ to Logical" without tagging Logical vs Physical per item and │                                                │ including delete rules
+      │         │              │ omits delete rules                                           │                                                │
+   31 │ S6-3.16 │ PARTIAL      │ check_levels.py conceptual design/db/erd/conceptual_erd.json │ .github/workflows/,                            │ Add a CI step running check_levels.py on PRs
+      │         │              │ --glossary design/db/conceptual/glossary.json passes with 0  │ tools/drawdb/check_levels.py                   │ modifying design/db/erd/ in .github/workflows/db-
+      │         │              │ errors locally, but no workflow in .github/workflows/ runs   │                                                │ migrate.yml
+      │         │              │ check_levels.py conceptual on PRs touching design/db/erd/    │                                                │
+   32 │ S6-4.10 │ PARTIAL      │ L5_validation.md §2–§3 documents creators and reads for most │ design/db/logical/L5_validation.md §2–§3,      │ Record explicit C/R/U/D coverage for all 11
+      │         │              │ entities across 50 operations, but design/db/coverage/crud-  │ design/db/coverage/                            │ conceptual entities (including Data Source reads)
+      │         │              │ matrix.csv is missing and Data Source lacks an explicit Read │                                                │ in design/db/coverage/crud-matrix.csv
+      │         │              │ entry in L5_validation.md §2                                 │                                                │
+   33 │ S6-5.3  │ PARTIAL      │ conceptual_design.md §3.4 and conceptual_erd.json Note 1     │ design/db/conceptual/conceptual_design.md      │ State explicit EER completeness (total) and
+      │         │              │ document Complete (total) and sequential subtype behaviour,  │ §3.4, design/db/erd/conceptual_erd.json Note 1 │ overlapping (sequential lifecycle) rules in
+      │         │              │ but do not explicitly state disjoint vs overlapping EER      │                                                │ conceptual_design.md §3.4 and Note 1
+      │         │              │ semantics (both subtype rows coexist once moved)             │                                                │
+   34 │ S6-5.7  │ PARTIAL      │ conceptual_design.md §7 and L4_integrity_rules.md §6 group   │ design/db/conceptual/conceptual_design.md §7,  │ Name the aggregate boundaries and aggregate roots
+      │         │              │ entities into atomic transactions, but conceptual_design.md  │ design/db/logical/L4_integrity_rules.md §6     │ (Bond Position, Bond Instrument, Goal, Alert) in
+      │         │              │ does not explicitly mark aggregate boundaries with named     │                                                │ design/db/conceptual/conceptual_design.md
+      │         │              │ aggregate roots                                              │                                                │
+   35 │ S6-5.8  │ PARTIAL      │ conceptual_design.md §5 and conceptual_erd.json Notes 3–5    │ design/db/conceptual/conceptual_design.md §5,  │ Add source and owner columns and one-sentence
+      │         │              │ list BR1–BR14 with IDs beside the diagram, but omit source   │ design/db/erd/conceptual_erd.json Notes 3–5    │ statements for BR1–BR14 in
+      │         │              │ (DBC-*/DR-*) and owner columns per rule and some entries     │                                                │ design/db/conceptual/conceptual_design.md §5
+      │         │              │ span multiple sentences                                      │                                                │
+   36 │ S6-5.9  │ PARTIAL      │ governance/classification.csv and inputs_baseline.md §9      │ design/db/governance/classification.csv,       │ Flag data privacy tiers (public vs internal
+      │         │              │ classify tables and flag personal data                       │ design/db/conceptual/conceptual_design.md      │ personal financial records, plus note on Logical
+      │         │              │ (app_settings.email_address, feedback_outbox.*), but         │                                                │ personal fields) in
+      │         │              │ conceptual_design.md and conceptual_erd.json do not mark     │                                                │ design/db/conceptual/conceptual_design.md §3
+      │         │              │ privacy/personal-data flags on the CDM                       │                                                │
+   37 │ S6-5.12 │ PARTIAL      │ L0 conceptual questions (L0_entry_gate.md) and L6 dual-audit │ design/db/logical/L0_entry_gate.md,            │ Record closed conceptual gaps in
+      │         │              │ conceptual findings (DESIGN_JOURNEY.md C7) were closed, but  │ design/db/DESIGN_JOURNEY.md C7,                │ design/db/coverage/gap-log.csv
+      │         │              │ design/db/coverage/gap-log does not exist                    │ design/db/coverage/                            │
+  4. Counts:
+  • PASS: 67
+  • PARTIAL: 28
+  • FAIL: 9
+  • N/A: 4
+  • Total: 108
+  TAG: DB-CHECKLIST-B4 FAIL

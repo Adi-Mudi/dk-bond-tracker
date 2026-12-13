@@ -1,0 +1,176 @@
+  • Audited commit: b6c45dd52effcb6c1d651cf751c9c4a47961eb7f
+   #  │ severity │ artifact + location             │ finding                         │ evidence                        │ suggested fix
+  ────┼──────────┼─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────┼─────────────────────────────────
+   1  │ MAJOR    │ design/db/schema.sql:514-544,   │ B14 / DBC-41 uniqueness bypass  │ Verified on SQLite 3.46.1:      │ Require AND payout_month IS NOT
+      │          │ design/db/erd/physical_erd.json │ on maturityNear alerts:         │ inserting two maturityNear rows │ NULL in the 'maturityNear'
+      │          │ (alert.holding_id, uq_alert_1)  │ ck_alert_holding_id requires    │ for the same holding_id with    │ branch of ck_alert_holding_id
+      │          │                                 │ holding_id IS NOT NULL AND      │ payout_month = NULL succeeds    │ (or add a partial unique index
+      │          │                                 │ bond_instrument_id IS NULL for  │ (count(*) = 2), contradicting   │ WHERE alert_type =
+      │          │                                 │ 'maturityNear', but omits AND   │ L4 B14 (at most one per holding │ 'maturityNear' if payout_month
+      │          │                                 │ payout_month IS NOT NULL        │ + month + type) and DBC-41.     │ is meant to be optional).
+      │          │                                 │ (unlike paymentDue and          │                                 │
+      │          │                                 │ paymentDelayed). Because        │                                 │
+      │          │                                 │ uq_alert_1 is on (alert_type,   │                                 │
+      │          │                                 │ holding_id, payout_month) and   │                                 │
+      │          │                                 │ SQLite treats NULLs as distinct │                                 │
+      │          │                                 │ in UNIQUE indexes, unlimited    │                                 │
+      │          │                                 │ duplicate maturityNear alerts   │                                 │
+      │          │                                 │ can be inserted for the same    │                                 │
+      │          │                                 │ holding when payout_month is    │                                 │
+      │          │                                 │ NULL.                           │                                 │
+   2  │ MAJOR    │ design/db/physical/P4_views.sql │ B1 bypass when bond_position    │ Verified on SQLite 3.46.1:      │ In v_bond_position, define
+      │          │ :24-36,                         │ exists without a                │ inserting bond_position P2      │ is_active for unheld rows as
+      │          │ design/db/schema.sql:565-577,   │ watchlist_entry: In             │ without watchlist_entry gives   │ w.moved_at IS NULL (matching
+      │          │ design/db/physical/tools/gen_tr │ v_bond_position, an unheld      │ ('watching', 0) from            │ watch_state = 'watching'),
+      │          │ iggers.py:21-34                 │ position (h.bond_position_id IS │ v_bond_position, allowing P3 on │ and/or add a BEFORE INSERT B1
+      │          │                                 │ NULL) yields watch_state =      │ the same company and subsequent │ trigger on watchlist_entry.
+      │          │                                 │ 'watching' yet is_active =      │ watchlist_entry inserts for     │
+      │          │                                 │ (w.bond_position_id IS NOT NULL │ both (count(*) = 2 active).     │
+      │          │                                 │ AND w.moved_at IS NULL). If a   │                                 │
+      │          │                                 │ bond_position is inserted       │                                 │
+      │          │                                 │ before/without its              │                                 │
+      │          │                                 │ watchlist_entry,                │                                 │
+      │          │                                 │ v_bond_position reports         │                                 │
+      │          │                                 │ is_active = 0, so               │                                 │
+      │          │                                 │ tr_bond_position_bi_b1_one_acti │                                 │
+      │          │                                 │ ve allows a second              │                                 │
+      │          │                                 │ bond_position for the same      │                                 │
+      │          │                                 │ company, after which both can   │                                 │
+      │          │                                 │ receive watchlist_entry rows.   │                                 │
+   3  │ MAJOR    │ db/tools/build_changelog.py:13- │ Cannot add v002 safely without  │ Inspection of                   │ Freeze v001/ upon release; add
+      │          │ 104,                            │ breaking --check and v001       │ build_changelog.py:13, 85-87,   │ v002/ as incremental SQL
+      │          │ design/db/physical/tests/test_p │ freeze: P6_migrations_tests.md  │ 98-104: adding v002 to          │ included in db.changelog-
+      │          │ 6_migrations.py:50-52,          │ states v001/ is never edited    │ db.changelog-master.yaml or     │ master.yaml after v001/; update
+      │          │ design/db/physical/P6_migration │ once released and future        │ changing physical_erd.json      │ --check to verify the resulting
+      │          │ s_tests.md:20-65                │ changes add v002/, while        │ causes --check and              │ live schema against
+      │          │                                 │ test_changelog_matches_design   │ test_p6_migrations.py to fail   │ design/db/schema.sql /
+      │          │                                 │ enforces build_changelog.py --  │ immediately.                    │ physical_erd.json rather than
+      │          │                                 │ check. However,                 │                                 │ overwriting v001/.
+      │          │                                 │ build_changelog.py hardcodes    │                                 │
+      │          │                                 │ VERSION = 1, overwrites         │                                 │
+      │          │                                 │ db.changelog-master.yaml with   │                                 │
+      │          │                                 │ only v{VERSION:03d} (dropping   │                                 │
+      │          │                                 │ v001 if VERSION is bumped), and │                                 │
+      │          │                                 │ regenerates full CREATE TABLE   │                                 │
+      │          │                                 │ DDL into                        │                                 │
+      │          │                                 │ v{VERSION:03d}/010_tables.sql.  │                                 │
+   4  │ MAJOR    │ db/tools/migrate.py:30-81,      │ open_db pragma ordering and     │ Tested migrate.open_db() on a   │ Apply PRAGMA busy_timeout =
+      │          │ design/db/physical/P5_pragmas.s │ damaged-file error handling:    │ non-SQLite file ->              │ 5000 first on conn (and first
+      │          │ ql:10-15,                       │ (a) open_db() runs              │ DatabaseError: file is not a    │ in P5_pragmas.sql), catch
+      │          │ db/changelog/connection_pragmas │ migrate(conn) before            │ database; migrate.py:35, 54-61, │ sqlite3.DatabaseError during
+      │          │ .sql:2-7                        │ connection_pragmas(conn), so    │ 70-74.                          │ header/migration probes to
+      │          │                                 │ BEGIN IMMEDIATE and migrations  │                                 │ raise MigrationError, and
+      │          │                                 │ run with busy_timeout = 0 and   │                                 │ ensure user_version is
+      │          │                                 │ foreign_keys = 0 (and in        │                                 │ verified/applied consistently.
+      │          │                                 │ connection_pragmas.sql,         │                                 │
+      │          │                                 │ busy_timeout = 5000 follows     │                                 │
+      │          │                                 │ journal_mode = WAL, which       │                                 │
+      │          │                                 │ itself needs a write lock); (b) │                                 │
+      │          │                                 │ opening a non-SQLite/corrupt-   │                                 │
+      │          │                                 │ header file raises raw          │                                 │
+      │          │                                 │ sqlite3.DatabaseError at PRAGMA │                                 │
+      │          │                                 │ application_id instead of       │                                 │
+      │          │                                 │ MigrationError; (c)             │                                 │
+      │          │                                 │ user_version != v is checked    │                                 │
+      │          │                                 │ after COMMIT;, so a buggy v002  │                                 │
+      │          │                                 │ missing PRAGMA user_version = 2 │                                 │
+      │          │                                 │ commits changes while leaving   │                                 │
+      │          │                                 │ user_version behind.            │                                 │
+   5  │ MINOR    │ db/tools/build_changelog.py:68- │ Double semicolons ;; in         │ 000_on_create_notx.sql:5, 8     │ Strip trailing ; (.rstrip(";"))
+      │          │ 95,                             │ generated pragma SQL:           │ (PRAGMA auto_vacuum =           │ in build_changelog.py lines 68
+      │          │ db/changelog/v001/000_on_create │ build_changelog.py strips       │ INCREMENTAL;;);                 │ and 93 before appending ; and
+      │          │ _notx.sql:5-8,                  │ comments with l.split("--       │ connection_pragmas.sql:2-7;     │ regenerate.
+      │          │ db/changelog/connection_pragmas │ ")[0].strip() (keeping the      │ schema.sql:6-8.                 │
+      │          │ .sql:2-7,                       │ trailing ; from P5_pragmas.sql) │                                 │
+      │          │ design/db/schema.sql:6-8        │ and then appends + ";". Strict  │                                 │
+      │          │                                 │ SQL/JDBC parsers can reject     │                                 │
+      │          │                                 │ empty statements.               │                                 │
+   6  │ MINOR    │ design/db/schema.sql:427,       │ B8 CHECK omits remarks_chip IS  │ design/db/schema.sql:427        │ Add AND remarks_chip IS NULL to
+      │          │ design/db/erd/physical_erd.json │ NULL on earlyExit: The regular  │ (contrast regular vs            │ the payment_type = 'earlyExit'
+      │          │ (monthly_payment.recorded_at)   │ branch of                       │ payment_type = 'earlyExit'      │ branch of
+      │          │                                 │ ck_monthly_payment_recorded_at  │ branch).                        │ ck_monthly_payment_recorded_at.
+      │          │                                 │ forbids all exit_* columns, but │                                 │
+      │          │                                 │ the earlyExit branch omits AND  │                                 │
+      │          │                                 │ remarks_chip IS NULL, allowing  │                                 │
+      │          │                                 │ a recorded earlyExit row to     │                                 │
+      │          │                                 │ carry a regular remarks_chip.   │                                 │
+   7  │ MINOR    │ design/db/schema.sql:67-526     │ Required text columns accept    │ design/db/schema.sql:67-71, 91, │ Add length(trim(col)) > 0 on
+      │          │                                 │ empty string '': Non-nullable   │ 139, 379, 425, 526.             │ required non-empty text columns
+      │          │                                 │ text fields such as             │                                 │ (and on exit_remark in the
+      │          │                                 │ goal.goal_name,                 │                                 │ earlyExit branch).
+      │          │                                 │ monthly_payment.exit_remark     │                                 │
+      │          │                                 │ (required on earlyExit),        │                                 │
+      │          │                                 │ alert.message,                  │                                 │
+      │          │                                 │ feedback_outbox.message_body,   │                                 │
+      │          │                                 │ data_source.*, and              │                                 │
+      │          │                                 │ instrument_change.changed_field │                                 │
+      │          │                                 │ only check length(col) <= N and │                                 │
+      │          │                                 │ allow ''.                       │                                 │
+   8  │ MINOR    │ design/db/physical/P3_indexes.m │ P3 doc/test stale on Q1 after   │ EXPLAIN QUERY PLAN on the       │ Update P3_indexes.md and
+      │          │ d:17-37,                        │ P4 B1 rewrite: P3_indexes.md    │ tr_bond_position_bi_b1_one_acti │ test_p3_indexes.py to
+      │          │ design/db/physical/P4_derived_d │ added                           │ ve query;                       │ document/test Q1 as the engine
+      │          │ ata_views.md:52,                │ ix_issuer_company_normalised_na │ test_p3_indexes.py:14-15.       │ pre-save lookup (or drop
+      │          │ design/db/physical/tests/test_p │ me for Q1 ("B1 trigger"), and   │                                 │ ix_issuer_company_normalised_na
+      │          │ 3_indexes.py:14-15              │ test_p3_indexes.py checks       │                                 │ me if unused).
+      │          │                                 │ SELECT id FROM issuer_company   │                                 │
+      │          │                                 │ WHERE normalised_name =         │                                 │
+      │          │                                 │ 'TATACAPITAL'. After P4 moved   │                                 │
+      │          │                                 │ B1 onto v_bond_position,        │                                 │
+      │          │                                 │ EXPLAIN QUERY PLAN for          │                                 │
+      │          │                                 │ tr_bond_position_bi_b1_one_acti │                                 │
+      │          │                                 │ ve shows SCAN p + PK lookups on │                                 │
+      │          │                                 │ b and c without using           │                                 │
+      │          │                                 │ ix_issuer_company_normalised_na │                                 │
+      │          │                                 │ me.                             │                                 │
+   9  │ MINOR    │ design/db/physical/tests/test_p │ Test coverage gaps across       │ Direct inspection of            │ Add targeted tests for
+      │          │ 2_rules.py,                     │ P2/P5/P6: All 56 tests pass     │ test_p2_rules.py:66-235,        │ damaged/broken-FK open_db(),
+      │          │ design/db/physical/tests/test_p │ genuinely, but key paths are    │ test_p5_storage.py:61-96,       │ successful v001 -> v002
+      │          │ 5_storage.py,                   │ untested: open_db() on damaged  │ test_p6_migrations.py:15-52.    │ upgrade, full B8/B14 matrices,
+      │          │ design/db/physical/tests/test_p │ files                           │                                 │ and remaining B7/CRUD/cascade
+      │          │ 6_migrations.py                 │ (quick_check/foreign_key_check/ │                                 │ rules.
+      │          │                                 │ non-SQLite) and a successful    │                                 │
+      │          │                                 │ v001 -> v002 upgrade in         │                                 │
+      │          │                                 │ test_p6_migrations.py;          │                                 │
+      │          │                                 │ maturityNear/fetchFailed target │                                 │
+      │          │                                 │ CHECKs (which masked #1),       │                                 │
+      │          │                                 │ invalid payout_month, principal │                                 │
+      │          │                                 │ > gross, update_check single-   │                                 │
+      │          │                                 │ row triggers, goal/data_source  │                                 │
+      │          │                                 │ undeletable triggers,           │                                 │
+      │          │                                 │ source_snapshot ON DELETE       │                                 │
+      │          │                                 │ CASCADE, and                    │                                 │
+      │          │                                 │ issuer_code/unrecorded          │                                 │
+      │          │                                 │ payment_type B7 rules in        │                                 │
+      │          │                                 │ test_p2_rules.py;               │                                 │
+      │          │                                 │ incremental_vacuum in           │                                 │
+      │          │                                 │ test_p5_storage.py.             │                                 │
+   10 │ MINOR    │ design/db/physical/tools/gen_tr │ Offline company-name collision  │ gen_triggers.py:17, 21-28;      │ Document isolation_level = None
+      │          │ iggers.py:17-28,                │ on later update & upgrade       │ migrate.py:34, 50, 72.          │ on open_db(), error if a v002+
+      │          │ db/tools/migrate.py:34-72       │ _notx.sql behavior: (a) If a    │                                 │ folder contains *_notx.sql, and
+      │          │                                 │ bond is saved offline with      │                                 │ confirm engine fetch-merge
+      │          │                                 │ company_name = NULL (DBC-39),   │                                 │ handles late normalised_name
+      │          │                                 │ another company is saved with a │                                 │ collisions.
+      │          │                                 │ name, and fetch later updates   │                                 │
+      │          │                                 │ issuer_company.company_name to  │                                 │
+      │          │                                 │ the same normalised_name, no    │                                 │
+      │          │                                 │ BEFORE UPDATE OF company_name   │                                 │
+      │          │                                 │ trigger catches the collision   │                                 │
+      │          │                                 │ (relies on engine fetch merge); │                                 │
+      │          │                                 │ (b) migrate.py:50 silently      │                                 │
+      │          │                                 │ skips *_notx.sql when is_new is │                                 │
+      │          │                                 │ False (upgrades), and open_db() │                                 │
+      │          │                                 │ leaves conn.isolation_level =   │                                 │
+      │          │                                 │ None undocumented in its        │                                 │
+      │          │                                 │ docstring.                      │                                 │
+  What is correct:
+  • Logical-to-physical fidelity & DDL generation: All 17 tables, 205 columns (177 logical + 28 created_at/updated_at), 14 FK relationships (13 RESTRICT,
+  1 CASCADE), and STRICT integer/text mappings (no REAL, paise INTEGER, percent ×10,000 INTEGER, epoch-ms instants, NULL-safe IS date(...) / strftime(...
+  ) checks) match logical_erd.json (check_levels.py physical = 0 errors).
+  • Indexes & query plans: All 14 FKs are covered by a leading-column index or PK without redundant FK indexes; the partial index ix_monthly_payment_open
+  (WHERE recorded_at IS NULL) eliminates temp B-tree sorting for open payout schedule queries, and ix_alert_raised_at serves both alert feed and
+  retention purge.
+  • Views & derived-data discipline: v_bond_position and v_payment calculate derived fields dynamically (matching DBC-31 and avoiding 'now' / CURRENT_*
+  per the IST device-local "today" rule); B15 properly requires recorded_at IS NOT NULL on maturityRedemption/earlyExit.
+  • Storage hardening & verification: P5_pragmas.sql sets auto_vacuum = INCREMENTAL, application_id = 'DKBT', WAL, synchronous = NORMAL, foreign_keys =
+  ON, secure_delete = ON, and trusted_schema = OFF; all 56 unit tests pass and build_changelog.py --check reports drift: none.
+  TAG: DB-CLAUDE-P7-AUDIT FAIL
