@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend design overview</title>
+<meta name="claude:search" content="The final backend design overview for a bond tracker app, drawn as animated flow charts. It shows where data comes from and goes, the three layers inside the engine, every feature's path from screen to database table, the background jobs, the 11 market data sources and the shared rules. It reads like an architecture handbook with C4-style and data-flow diagrams.">
+<meta name="design-version" content="1.0.0+backend-design-overview-from-scratch">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#56606786);--card:light-dark(#ffffff,#1c2024);--red:#e8251a;--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.4vw,48px) max(4vw,16px)}
+.alt{background:var(--panel)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4.6vw,50px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+h2{font:700 clamp(24px,3vw,34px)/1.08 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+h3{font:700 18px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+p{margin:6px 0;max-width:72ch}
+.mut{color:var(--mut)}
+nav.scroll{display:flex;gap:18px;margin-top:16px;overflow-x:auto;white-space:nowrap;padding-bottom:4px}
+nav a{color:var(--ink);font-weight:600;font-size:15px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px}
+.kpis div{font-size:14px;color:var(--mut)}.kpis b{display:block;font:700 28px "Inter Tight",sans-serif;color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+button{min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;margin-top:14px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{overflow-x:auto;background:var(--panel);border-radius:12px;padding:8px}
+.alt .box{background:var(--bg)}
+svg{display:block;width:100%;height:auto;min-width:640px}
+.nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.nd text{fill:var(--ink);font:600 14px Inter,sans-serif}
+.nd .s{fill:var(--mut);font:400 11.5px Inter,sans-serif}
+.nd.on rect{stroke:var(--red);stroke-width:3}
+.ed{fill:none;stroke:var(--line);stroke-width:1.3;stroke-dasharray:4 5}
+.ed.on{stroke:var(--red);stroke-width:2.4;stroke-dasharray:none}
+.ed.now{stroke-width:4}
+.num circle{fill:var(--red)}.num text{fill:#fff;font:700 11px Inter,sans-serif}
+.zone{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:8 6}
+.zl{fill:var(--mut);font:600 13px Inter,sans-serif}
+.ll{fill:var(--ink);font:700 13.5px "Inter Tight",Inter,sans-serif}
+.dot{fill:var(--red)}
+.chip rect{fill:var(--card);stroke:var(--line)}
+.chip text{fill:var(--mut);font:500 12px Inter,sans-serif}
+.chip.on rect{fill:var(--red);stroke:var(--red)}.chip.on text{fill:#fff}
+aside h3{font-size:20px}
+aside ol{margin:0;padding-left:24px}
+aside li{padding:5px 0;color:var(--mut);font-size:15px;cursor:pointer}
+aside li.on{color:var(--ink);font-weight:600}
+aside li.on::marker{color:var(--red)}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.ops{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.ops li{padding:4px 0;border-bottom:1px solid var(--panel);cursor:default;color:var(--ink)}
+.ops code{font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border-radius:10px;padding:16px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:15px}.card li{margin:3px 0}
+.tbl{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:10px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--panel);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.rank{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px}
+pre{background:var(--card);border-radius:10px;padding:16px;overflow-x:auto;font:13.5px/1.55 ui-monospace,Menlo,monospace;margin:14px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.dot{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band alt"><div class="wrap">
+<h1>Backend design overview</h1>
+<p>The final backend design, drawn from scratch from the locked requirements, contract and database. A Python engine on the phone serves the Flutter app over <code>127.0.0.1:5000</code>, in three layers: communication, service and repository. Every chart below is animated; pick a flow to follow it step by step.</p>
+<div class="kpis"><div><b>256</b>requirements</div><div><b>12 · 50</b>features · API calls</div><div><b>3</b>layers</div><div><b>6</b>background jobs</div><div><b>11</b>data sources</div><div><b>17</b>database tables</div></div>
+<nav class="scroll" aria-label="Sections"><a href="#eagle">Eagle view</a><a href="#layers">Three layers</a><a href="#deep">Deep dive</a><a href="#features">Features</a><a href="#jobs">Background jobs</a><a href="#sources">Data sources</a><a href="#rules">Shared rules</a><a href="#folders">Folder plan</a></nav>
+</div></header>
+
+<section class="band" id="eagle"><div class="wrap">
+<h2>1. Eagle view: where data comes from and where it goes</h2>
+<p class="mut">Everything inside the dashed phone line works offline. Market data and online services are reached only when the user asks or a job runs.</p>
+<div id="dEagle"></div>
+</div></section>
+
+<section class="band alt" id="layers"><div class="wrap">
+<h2>2. Inside the engine: the three layers</h2>
+<p class="mut">Communication receives work, service applies the business rules, repository reads and writes data and talks to the outside. Each layer calls only the one directly below it.</p>
+<div id="dInside"></div>
+</div></section>
+
+<section class="band" id="deep"><div class="wrap">
+<h2>3. Deep dive: one request through every part</h2>
+<p class="mut">The engine opened fully. Each box is one part we will build; the dot shows the exact order of calls, from the app's request to the database and back, including the outside fetch and the error path.</p>
+<div id="dDeep"></div>
+</div></section>
+
+<section class="band alt" id="features"><div class="wrap">
+<h2>4. Features: from screen to table</h2>
+<p class="mut">One feature folder per contract feature, each with its own controller, service and repository. Pick a feature to see its API calls and the tables it reads (R), creates (C), updates (U) or deletes (D).</p>
+<div id="dFeat"></div>
+</div></section>
+
+<section class="band" id="jobs"><div class="wrap">
+<h2>5. Background jobs</h2>
+<p class="mut">Timed and retried work enters through the job scheduler, never through a screen. Every run is recorded, and no live web fetch happens on app start (DS-05).</p>
+<div id="dJobs"></div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="wrap">
+<h2>6. Data sources and merge order</h2>
+<p class="mut">Eleven sources, one adapter each, all producing the same canonical record. Facts merge in a fixed priority order (DS-03); a value the user edited is never overwritten.</p>
+<div class="tbl"><table class="stack"><thead><tr><th>Order</th><th>Source</th><th>Supplies</th><th>Refresh</th><th>Rate limit</th></tr></thead><tbody id="srcRows"></tbody></table></div>
+<div class="cards">
+<div class="card"><h3>Every adapter</h3><ul><li>Obeys robots.txt; never scrapes login, OTP or personal-data portals</li><li>Prefers official APIs, bulk CSV and RSS over page scraping</li><li>Per-domain token-bucket limit; 60-second refresh cooldown</li></ul></div>
+<div class="card"><h3>When a source fails</h3><ul><li>Classifies blocks, bad payloads, timeouts, 403/418/429/5xx</li><li>Backoff with jitter, honours Retry-After; never retries 401/404/418</li><li>Keeps last-known data; shows a per-source error with manual retry</li></ul></div>
+<div class="card"><h3>Every stored fact</h3><ul><li>Carries its source and UTC fetch time (provenance)</li><li>Marked fetch, user or default</li><li>Excluded entirely: SEBI SCORES and SmartODR (DS-02)</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<h2>7. Shared rules for every layer</h2>
+<div class="cards" id="ruleCards"></div>
+</div></section>
+
+<section class="band alt" id="folders"><div class="wrap">
+<h2>8. Folder plan</h2>
+<p class="mut">Follows the project folder manifest: <code>backend/src/features/</code> holds one folder per feature, <code>backend/src/shared/</code> holds what every feature uses, and the tests mirror the features.</p>
+<pre id="tree"></pre>
+</div></section>
+
+<script>
+{
+const V={
+eagle:{name:"Eagle view",w:1000,h:615,
+note:"Eagle view = C4 system context and data flow diagram level 0: outside parties, the boundary of the phone, and every data flow in and out. Dashed line: inside the phone, works offline.",
+zones:[[150,60,500,420,"Android phone · offline-first"],[700,10,290,336,"Market data sources (11)"],[700,358,290,246,"Online services (opt-in)"]],
+layers:[],
+nodes:{owner:[20,200,115,70,"Owner","phone user",1],app:[175,200,160,70,"Flutter app","the screens"],eng:[390,200,240,70,"Python engine","local JSON API"],db:[405,365,210,64,"SQLite database","17 tables · 60 triggers"],ks:[175,365,160,64,"Android Keystore","Google token"],
+dep:[715,40,260,56,"Depositories","NSDL · CDSL"],exc:[715,110,260,56,"Exchanges","NSE · BSE"],rat:[715,180,260,56,"Rating agencies","CRISIL · ICRA · CARE · Ind-Ra · Acuité"],reg:[715,250,260,56,"Regulators","RBI · SEBI"],
+goo:[715,380,260,56,"Google","sign-in · Gmail · Drive"],gh:[715,450,260,56,"GitHub Releases","newer version"],fb:[715,520,260,56,"Feedback desk","email or GitHub"]},
+flows:{
+"Using the app":[["owner","app","Taps, forms, search"],["app","eng","JSON request + nonce on 127.0.0.1:5000"],["eng","db","Read or write (one writer at a time)"],["db","eng","Rows back; triggers enforce the rules"],["eng","app","JSON response, or a clear error"],["app","owner","Screens update; amounts masked if hidden"]],
+"Market data in":[["app","eng","Sync tap or ISIN lookup (or the fetch job)"],["eng","dep","Ask for ISIN facts: API, bulk CSV"],["dep","eng","ISIN master facts"],["eng","exc","Ask for listings and trades"],["exc","eng","Listing status, prices"],["eng","rat","Ask for ratings"],["rat","eng","Ratings and rationales"],["eng","reg","Read circulars and RSS"],["reg","eng","Regulatory notices"],["eng","db","Merge by DS-03 priority, keep source + time"],["eng","app","Last-fetched time; red if a source failed"]],
+"Alerts out":[["eng","db","Alert rules read holdings and payments"],["db","eng","Due, missed and downgraded items"],["eng","db","Save new alert rows"],["eng","app","Bell badge and alerts feed"],["eng","goo","Alert email via Gmail (off by default)"]],
+"Account and backup":[["owner","app","Connect Google"],["app","eng","Start sign-in"],["eng","goo","OAuth sign-in (PKCE)"],["goo","eng","Access token"],["eng","ks","Token kept in the Keystore only"],["eng","goo","Ledger backup to the user's Drive"]],
+"Updates and feedback":[["eng","gh","Check for a newer version (once a day)"],["gh","eng","Version and release notes"],["eng","app","Update modal, only if newer"],["owner","app","Write feedback"],["app","eng","Send feedback"],["eng","db","Hold in the outbox"],["eng","fb","Deliver; retry until sent"]]}},
+inside:{name:"Inside the engine: 3 layers",w:1000,h:710,
+note:"Inside view = C4 container and component level. Each layer calls only the layer directly below it: communication → service → repository; no layer skips another. Work enters in two ways: app requests through the guard, timed work through the scheduler. Adapters and service clients are the repository layer's gateways to the outside.",
+zones:[[170,14,610,566,"Python engine"]],
+layers:[[180,40,590,150,"1 · Communication layer (entry points)","--l1"],[180,200,590,150,"2 · Service layer (business rules)","--l2"],[180,360,590,190,"3 · Repository layer (data access + gateways)","--l3"]],
+nodes:{app:[20,90,130,64,"Flutter app","the screens"],
+guard:[195,90,170,64,"Loopback guard","127.0.0.1 · nonce"],routes:[390,90,170,64,"Feature routes","12 features · contract"],sched:[585,90,170,64,"Job scheduler","midnight · fetch · alerts"],
+bond:[195,250,135,64,"Bond services","bonds · goals"],alrt:[340,250,135,64,"Alert service","rules · notices"],sync:[485,250,135,64,"Sync + merge","DS-03 order"],acct:[630,250,135,64,"Account service","update · feedback"],
+repo:[195,420,170,64,"Repositories","SQL only · one writer"],cli:[390,420,170,64,"Service clients","Google · GitHub · desk"],adp:[585,420,170,64,"Source adapters","11 · retry · breaker"],
+db:[195,620,170,64,"SQLite","17 tables"],onl:[390,620,170,64,"Online services","Google · GitHub"],ks:[20,620,130,64,"Keystore","Google token"],src:[810,420,170,64,"Market sources","11 sites"]},
+flows:{
+"App request":[["app","guard","JSON request + nonce"],["guard","routes","Caller verified"],["routes","bond","Body matches the contract: call the service"],["bond","repo","Rules pass: load or save"],["repo","db","BEGIN IMMEDIATE · SQL · COMMIT"],["db","repo","Rows (or a trigger refusal)"],["repo","bond","Records"],["bond","routes","Result or a domain error"],["guard","app","JSON response or problem+json"]],
+"Data refresh":[["sched","sync","Fetch job starts (or Sync tap)"],["sync","adp","Each source in DS-03 order"],["adp","src","Download-first; backoff with jitter"],["src","adp","Files, JSON or a detected block"],["adp","sync","One canonical record per bond"],["sync","repo","Merge, keep source + time"],["repo","db","Snapshot + change log, one writer"]],
+"Alerts":[["sched","alrt","Alert rules run"],["alrt","repo","Read holdings and payments"],["repo","db","SELECT"],["alrt","repo","Write alert rows"],["alrt","cli","Alert email if opted in"],["cli","onl","Gmail send"]],
+"Account, updates, feedback":[["app","guard","Connect Google / send feedback"],["guard","routes","Caller verified"],["routes","acct","Call the service"],["acct","cli","OAuth, update check, feedback"],["cli","onl","Google · GitHub Releases · desk"],["onl","cli","Token, release notes, receipt"],["cli","ks","Store the token safely"],["acct","repo","update_check · feedback_outbox"]]}}};
+
+const F={"dashboard": {"ops": [["GET", "/", "Dashboard summary: counts, alerts badge, top holding header, recent al"]], "tables": {"app_settings": "R", "alert": "R", "fetch_run": "CR", "bond_instrument": "RU", "source_snapshot": "C", "holding": "R", "monthly_payment": "R", "issuer_company": "R"}}, "watchlist": {"ops": [["GET", "/bonds", "List bonds filtered by view/status/text with privacy-aware fields + ch"], ["POST", "/bonds", "Add a bond to the watchlist"], ["DELETE", "/bonds/{bondId}", "Remove a WATCHING bond via guarded 4-step flow"], ["POST", "/bonds/{bondId}/move", "Confirm move of a watch candidate to held"], ["GET", "/facts/{isin}", "Read-only reference facts for an ISIN"], ["GET", "/facts", "Paginated browse of the local NSDL depository bond-master facts"], ["GET", "/watch/lookup", "12-digit ISIN lookup + fetch with four states"], ["POST", "/watch/lookup/applied", "Apply fetched identity onto the form"], ["GET", "/watch/months", "Payout months calendar strip for the watchlist"], ["POST", "/watch/refresh", "Refresh watch candidates against depository"]], "tables": {"alert": "RU", "data_source": "R", "issuer_company": "CRU", "bond_instrument": "CRU", "fetch_run": "CR", "source_snapshot": "CR", "instrument_change": "CR", "bond_position": "CRUD", "watchlist_entry": "CRUD", "holding": "CR", "change_log": "CRD", "monthly_payment": "CR", "goal": "CR"}}, "portfolio": {"ops": [["GET", "/bonds/{bondId}", "Bond detail"], ["PATCH", "/bonds/{bondId}", "Edit target parameters on a bond position"], ["GET", "/bonds/{bondId}/detail", "Holding detail: bond + facts + returns overview + rating audit + payou"], ["GET", "/bonds/{bondId}/history", "Change history for a bond position"], ["POST", "/bonds/{bondId}/refresh", "Depository fetch for one ISIN"], ["POST", "/bonds/{bondId}/listing-status", "Update listing status"], ["POST", "/bonds/{bondId}/remove-invalid", "Remove an invalid candidate row"], ["GET", "/bonds/{bondId}/payments", "Payment ledger rows for a bond"], ["POST", "/bonds/{bondId}/payments", "Log a payout"], ["PATCH", "/payments/{paymentId}", "Edit a ledger row"], ["GET", "/portfolio/cashflow", "Cashflow Matrix for a calendar year: issuer/ISIN rows \u00d7 month columns "], ["GET", "/portfolio/schedule", "Complete payout schedule for the View Complete Schedule link"]], "tables": {"app_settings": "R", "alert": "R", "fetch_run": "CR", "holding": "CR", "monthly_payment": "RUD", "bond_instrument": "RU", "source_snapshot": "C", "instrument_change": "C", "issuer_company": "R"}}, "goals": {"ops": [["GET", "/goals", "List goals"], ["POST", "/goals", "Create goal"], ["GET", "/goals/{goalId}", "Goal detail: month-wise derivation table + totals + linked bonds"], ["PATCH", "/goals/{goalId}", "Edit goal fields"], ["POST", "/goals/{goalId}/archive", "Archive goal"]], "tables": {"goal": "CRU", "app_settings": "R", "alert": "R", "fetch_run": "CR", "bond_position": "R", "holding": "R", "monthly_payment": "R", "bond_instrument": "U", "source_snapshot": "C"}}, "alerts": {"ops": [["GET", "/alerts", "Alerts feed ordered by severity: Danger > Mismatch > Reminder"], ["GET", "/alerts/{alertId}", "Advisory detail card"], ["POST", "/alerts/{alertId}", "Dismiss this alert card"], ["POST", "/alerts/read-all", "Mark all alerts read"], ["POST", "/alerts/clear", "Clear feed via watermark"]], "tables": {"app_settings": "R", "alert": "RU", "fetch_run": "R", "holding": "R"}}, "search": {"ops": [["GET", "/search", "Multi-entity local search; exact 12-digit ISIN enables direct fetch"]], "tables": {"app_settings": "R", "alert": "R", "fetch_run": "CR", "goal": "R", "bond_position": "CR", "holding": "R", "issuer_company": "CRU", "bond_instrument": "CRU", "monthly_payment": "R", "data_source": "R", "watchlist_entry": "C", "source_snapshot": "C", "change_log": "C", "instrument_change": "C"}}, "settings": {"ops": [["GET", "/prefs", "App + alert prefs snapshot"], ["PATCH", "/prefs", "Update prefs"], ["POST", "/prefs/auto-fetch/consent", "Auto-fetch consent"], ["POST", "/prefs/auto-fetch/sync", "Trigger auto-fetch cycle"], ["POST", "/prefs/email/test", "Send test alert email"]], "tables": {"app_settings": "RU", "alert": "D"}}, "about": {"ops": [["GET", "/about", "About payload: version + update modal data"], ["POST", "/about/update/dismiss", "Dismiss update modal"], ["GET", "/updates", "Check GitHub Releases for a newer version"]], "tables": {"app_settings": "R", "alert": "R", "fetch_run": "R", "update_check": "RU"}}, "sync": {"ops": [["GET", "/sync", "Persisted sync state for the top-bar cluster at cold start: last-fetch"], ["POST", "/sync", "Manual sync"]], "tables": {"fetch_run": "CRU", "source_snapshot": "C", "bond_instrument": "RU", "app_settings": "R"}}, "oauth": {"ops": [["GET", "/gmail/connect", "Start Google Sign-In / Gmail connect"], ["GET", "/auth/google/callback", "OAuth redirect callback"], ["POST", "/gmail/disconnect", "Disconnect Gmail"]], "tables": {"app_settings": "RU"}}, "feedback": {"ops": [["POST", "/feedback", "Send feedback"], ["POST", "/feedback/retry", "Retry pending outbox feedback"]], "tables": {"feedback_outbox": "CRU"}}, "system": {"ops": [["GET", "/health", "Liveness probe"]], "tables": {}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,HOP=1300,HOLD=1100;
+const ctr=n=>[n[0]+n[2]/2,n[1]+n[3]/2];
+function edgePt(n,tx,ty){const[cx,cy]=ctr(n),dx=tx-cx,dy=ty-cy,s=Math.min(n[2]/2/Math.abs(dx||1e-9),n[3]/2/Math.abs(dy||1e-9));return[cx+dx*s,cy+dy*s]}
+
+/* one animated diagram: nodes, optional zones/layers/chips, named flows */
+function Diagram(host,spec){
+const st={flow:'',step:0,t0:0,playing:!reduce};
+host.innerHTML=`<div class="bar fl"></div><div class="grid"><div class="box"><svg role="img" aria-label="${spec.label}"></svg></div><aside><h3 class="ft"></h3><ol class="steps"></ol><div class="bar"><button type="button" class="pp">${reduce?'Play':'Pause'}</button><button type="button" class="nx">Next step</button></div><div class="extra"></div><p class="note">${spec.note||''}</p></aside></div>`;
+const sv=host.querySelector('svg'),fl=host.querySelector('.fl'),ol=host.querySelector('.steps');
+function geo(a,b){const A=spec.nodes[a],B=spec.nodes[b],[ax,ay]=ctr(A),[bx,by]=ctr(B);let p1=edgePt(A,bx,by),p2=edgePt(B,ax,ay);const dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*7,ny=dx/L*7;p1=[p1[0]+nx,p1[1]+ny];p2=[p2[0]+nx,p2[1]+ny];return{p1,p2}}
+function render(){
+sv.setAttribute('viewBox',`0 0 ${spec.w} ${spec.h}`);
+const used=new Map();Object.values(spec.flows).forEach(f=>f.forEach(([a,b])=>used.set(a+'>'+b,geo(a,b))));
+let h=`<defs><marker id="ah${spec.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8251a"/></marker></defs>`;
+h+=(spec.layers||[]).map(([x,y,w,hh,l,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" style="fill:var(${c})"/><text class="ll" x="${x+14}" y="${y+22}">${l}</text>`).join('');
+h+=(spec.zones||[]).map(([x,y,w,hh,l])=>`<rect class="zone" x="${x}" y="${y}" width="${w}" height="${hh}" rx="14"/><text class="zl" x="${x+12}" y="${y+hh-10}">${l}</text>`).join('');
+h+=[...used].map(([k,g])=>`<path class="ed" data-k="${k}" d="M${g.p1[0].toFixed(1)},${g.p1[1].toFixed(1)} L${g.p2[0].toFixed(1)},${g.p2[1].toFixed(1)}"/>`).join('');
+h+=Object.entries(spec.nodes).map(([k,[x,y,w,hh,a,b,p]])=>`<g class="nd" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${p?30:8}"/><text x="${x+w/2}" y="${y+hh/2-3}" text-anchor="middle">${a}</text><text class="s" x="${x+w/2}" y="${y+hh/2+15}" text-anchor="middle">${b}</text></g>`).join('');
+h+=(spec.chips||[]).map(([k,x,y,w,l])=>`<g class="chip" data-c="${k}"><rect x="${x}" y="${y}" width="${w}" height="28" rx="14"/><text x="${x+w/2}" y="${y+18}" text-anchor="middle">${l}</text></g>`).join('');
+h+=`<g class="nums"></g><circle class="dot" r="7" cx="-20" cy="-20"/>`;
+sv.innerHTML=h;
+fl.innerHTML=Object.keys(spec.flows).map(f=>`<button type="button" aria-pressed="false" data-f="${f}">${f}</button>`).join('');
+}
+function pick(f){
+st.flow=f;st.step=0;st.t0=0;const Fl=spec.flows[f];
+fl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+host.querySelector('.ft').textContent=f;
+ol.innerHTML=Fl.map(s=>`<li>${s[2]}</li>`).join('');
+sv.querySelectorAll('.ed').forEach(e=>{e.classList.remove('on','now');e.removeAttribute('marker-end')});
+let nh='';Fl.forEach(([a,b],i)=>{const e=sv.querySelector(`.ed[data-k="${a}>${b}"]`);e.classList.add('on');e.setAttribute('marker-end',`url(#ah${spec.id})`);const g=geo(a,b),x=(g.p1[0]+g.p2[0])/2,y=(g.p1[1]+g.p2[1])/2;nh+=`<g class="num"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4}" text-anchor="middle">${i+1}</text></g>`});
+sv.querySelector('.nums').innerHTML=nh;
+host.querySelector('.extra').innerHTML=spec.extra?spec.extra(f):'';
+mark();
+}
+function mark(){
+const[a,b]=spec.flows[st.flow][st.step];
+sv.querySelectorAll('.nd').forEach(n=>n.classList.toggle('on',n.dataset.k===a||n.dataset.k===b));
+sv.querySelectorAll('.ed.on').forEach(e=>e.classList.toggle('now',e.dataset.k===a+'>'+b));
+const lit=spec.chipsOn?spec.chipsOn(st.flow,st.step):[];
+sv.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',lit.includes(c.dataset.c)));
+[...ol.children].forEach((li,i)=>li.classList.toggle('on',i===st.step));
+}
+function tick(ts){
+if(st.playing&&st.flow){if(!st.t0)st.t0=ts;const e=ts-st.t0,Fl=spec.flows[st.flow],[a,b]=Fl[st.step],g=geo(a,b),k=Math.min(e/HOP,1),q=k<.5?2*k*k:1-((-2*k+2)**2)/2,d=sv.querySelector('.dot');
+if(d){d.setAttribute('cx',g.p1[0]+(g.p2[0]-g.p1[0])*q);d.setAttribute('cy',g.p1[1]+(g.p2[1]-g.p1[1])*q)}
+if(e>HOP+HOLD){st.step=(st.step+1)%Fl.length;st.t0=ts;mark()}}
+requestAnimationFrame(tick);
+}
+fl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.f)});
+ol.addEventListener('click',e=>{const li=e.target.closest('li');if(li){st.step=[...ol.children].indexOf(li);st.t0=0;mark()}});
+const pp=host.querySelector('.pp');pp.addEventListener('click',()=>{st.playing=!st.playing;pp.textContent=st.playing?'Pause':'Play';st.t0=0});
+host.querySelector('.nx').addEventListener('click',()=>{st.playing=false;pp.textContent='Play';st.step=(st.step+1)%spec.flows[st.flow].length;mark()});
+render();pick(Object.keys(spec.flows)[0]);requestAnimationFrame(tick);
+}
+
+Diagram(document.getElementById('dEagle'),Object.assign({id:'e',label:'Eagle view of backend data flow'},V.eagle));
+Diagram(document.getElementById('dInside'),Object.assign({id:'i',label:'Three layers inside the engine'},V.inside));
+const DEEP={id:'d',label:'Deep dive of one request through every engine part',w:1000,h:640,
+note:"Every box is a part to build. Communication: request ID, nonce guard, feature route, schema check, response mapper. Service: feature service, domain rules, transaction. Repository: repositories, single DB writer, connection, source adapters and fetch policy. The logger is shared by all layers.",
+zones:[[150,14,840,490,"Python engine"]],
+layers:[[160,30,820,170,"1 · Communication layer","--l1"],[160,210,820,120,"2 · Service layer","--l2"],[160,340,820,150,"3 · Repository layer","--l3"]],
+nodes:{app:[15,110,120,56,"Flutter app","screen"],
+reqid:[165,64,150,56,"Request ID","middleware"],guard:[330,64,150,56,"Nonce guard","127.0.0.1 only"],route:[495,64,150,56,"Feature route","controller"],schema:[660,64,150,56,"Schema check","contract models"],errh:[330,130,150,56,"Response mapper","JSON · problem+json"],
+rules:[330,246,150,56,"Domain rules","TDS · merge · limits"],svc:[495,246,150,56,"Feature service","the use case"],uow:[660,246,150,56,"Transaction","unit of work"],log:[825,246,150,56,"Logger","shared · JSON lines"],
+conn:[165,380,150,56,"Connection","WAL · FK · busy_timeout"],writer:[330,380,150,56,"DB writer","single-writer queue"],repo:[495,380,150,56,"Repository","SQL statements"],adapter:[660,380,150,56,"Source adapter","fetch · validate · map"],policy:[825,380,150,56,"Fetch policy","robots · bucket · breaker"],
+db:[165,560,150,56,"SQLite","17 tables · 60 triggers"],site:[825,560,150,56,"Source site","NSDL first, DS-03"]},
+flows:{
+"Record a payment":[["app","reqid","POST /bonds/{id}/payments with the nonce"],["reqid","guard","Request ID assigned for every log line"],["guard","route","Nonce valid: the caller is the app"],["route","schema","Check the body against the contract"],["schema","route","Valid, typed request"],["route","svc","PaymentService.record()"],["svc","rules","TDS math, one row per month, exit rule"],["svc","uow","Open one transaction"],["uow","repo","PaymentRepository.insert()"],["repo","writer","Queued to the single writer"],["writer","conn","BEGIN IMMEDIATE"],["conn","db","INSERT; triggers check integrity"],["db","conn","Row stored"],["conn","writer","COMMIT"],["writer","repo","Saved row"],["repo","svc","Payment record"],["svc","route","Result"],["route","errh","Map to the contract response"],["errh","log","One JSON log line with the request ID"],["errh","app","201 Created + X-Request-ID"]],
+"ISIN lookup":[["app","reqid","GET /watch/lookup with a 12-character ISIN"],["reqid","guard","Request ID assigned"],["guard","route","Nonce valid"],["route","schema","ISIN format checked"],["schema","route","Valid"],["route","svc","LookupService.lookup()"],["svc","repo","Are cached facts still fresh (DS-04)?"],["repo","svc","Stale or missing: fetch"],["svc","adapter","NSDL adapter first (DS-03 order)"],["adapter","policy","robots.txt, token bucket, breaker, cooldown"],["policy","site","HTTPS request; backoff with jitter"],["site","policy","JSON or CSV, or a block"],["policy","adapter","Response classified"],["adapter","svc","Canonical record + source + fetched_at"],["svc","rules","Merge by priority; user edits win"],["svc","uow","Save the snapshot"],["uow","repo","SourceSnapshotRepository.save()"],["repo","writer","Single writer"],["writer","conn","BEGIN IMMEDIATE · COMMIT"],["conn","db","Snapshot + change_log stored"],["svc","route","Found, not found or failed"],["route","errh","Map to one of the four lookup states"],["errh","app","200 + facts with source badge and date"]],
+"Rule refused":[["app","reqid","POST a payment after the bond's final exit"],["reqid","guard","Request ID assigned"],["guard","route","Nonce valid"],["route","schema","Body valid"],["schema","route","Typed request"],["route","svc","PaymentService.record()"],["svc","uow","Open one transaction"],["uow","repo","PaymentRepository.insert()"],["repo","writer","Queued"],["writer","conn","BEGIN IMMEDIATE"],["conn","db","INSERT attempted"],["db","conn","Trigger B17 refuses the row"],["conn","writer","ROLLBACK"],["writer","repo","Integrity error"],["repo","svc","Mapped to 'payment after exit'"],["svc","route","Domain error"],["route","errh","Problem Details, status 409"],["errh","log","Logged with the request ID"],["errh","app","409 application/problem+json"]]}};
+Diagram(document.getElementById('dDeep'),DEEP);
+
+
+/* features: a chain through the three layers, then the tables */
+const ALLT=["data_source","app_settings","update_check","issuer_company","bond_instrument","goal","bond_position","watchlist_entry","holding","monthly_payment","alert","fetch_run","feedback_outbox","source_snapshot","job_run","change_log","instrument_change"];
+const chips=ALLT.map((t,i)=>{const c=i%6,r=Math.floor(i/6);return[t,20+c*160,250+r*40,148,t]});
+const FN={dashboard:"Dashboard",watchlist:"Watchlist",portfolio:"Portfolio",goals:"Goals",alerts:"Alerts",search:"Search",settings:"Settings",about:"About",sync:"Sync",oauth:"Google sign-in",feedback:"Feedback",system:"Health"};
+const chainNodes={app:[20,45,140,60,"Flutter app","screen"],guard:[195,45,140,60,"Loopback guard","nonce check"],ctl:[370,45,140,60,"Controller","routes"],svc:[545,45,140,60,"Service","rules"],repo:[720,45,140,60,"Repository","SQL"]};
+const featFlows={};
+for(const[k,v]of Object.entries(F)){const tb=Object.keys(v.tables);featFlows[FN[k]]=[["app","guard",`${v.ops.length} API call${v.ops.length>1?'s':''} with nonce`],["guard","ctl",`${k} controller checks the contract`],["ctl","svc",`${k} service applies the rules`],["svc","repo",tb.length?`${k} repository: ${tb.length} table${tb.length>1?'s':''}`:"no table: process status only"],["repo","svc","Records or a domain error"],["svc","ctl","Result"],["ctl","app","JSON response or problem+json"]]}
+const keyOf=n=>Object.keys(FN).find(k=>FN[k]===n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+Diagram(document.getElementById('dFeat'),{id:'f',label:'Feature path through the layers to the tables',w:980,h:390,nodes:chainNodes,
+layers:[[360,6,160,114,"Communication","--l1"],[535,6,160,114,"Service","--l2"],[710,6,160,114,"Repository","--l3"]],
+zones:[[10,232,965,150,"Database tables (lit = used by this feature)"]],
+chips:chips.map(c=>[c[0],c[1],c[2]-0,c[3],c[4]]),flows:featFlows,
+chipsOn:(f,s)=>s>=3&&s<=4?Object.keys(F[keyOf(f)].tables):[],
+extra:f=>{const v=F[keyOf(f)];return `<ul class="ops">${v.ops.map(o=>`<li><code>${esc(o[0])} ${esc(o[1])}</code><br><span class="mut">${esc(o[2])}</span></li>`).join('')}</ul><p class="note">${Object.entries(v.tables).map(([t,c])=>`${esc(t)} ${esc(c)}`).join(' · ')||'No tables'}</p>`},
+note:"Columns: communication (controller), service, repository. Tables light up when the repository step runs."});
+
+/* jobs */
+const jobNodes={trg:[20,45,150,60,"Trigger","what starts it"],sch:[205,45,150,60,"Job scheduler","communication"],svc:[390,45,150,60,"Service","rules"],gw:[575,45,150,60,"Repository","data + gateways"],out:[760,45,110,60,"Outside","sites · services"]};
+const J={
+"Source fetch":{trg:"Sync tap, ISIN lookup or refresh",svc:"Sync + merge, DS-03 order",gw:"Source adapters + repositories",out:"11 market sources",t:["fetch_run","source_snapshot","bond_instrument","issuer_company","instrument_change","data_source"],rule:"60-second cooldown; per-source failure isolation; auto-fetch stays Coming soon (ST-D2)."},
+"Alert rules":{trg:"After each fetch and at midnight",svc:"Alert service: due, missed, downgrades",gw:"Repositories + Gmail client",out:"Gmail, only if email alerts are on",t:["holding","monthly_payment","bond_instrument","alert","app_settings"],rule:"Severity order Danger, Mismatch, Reminder; email off by default (ST-N1)."},
+"Midnight clean-up":{trg:"Midnight",svc:"rawDataClear and watchlistExpiry",gw:"Repositories",out:"none",t:["job_run","source_snapshot","watchlist_entry","alert"],rule:"Every run writes a job_run row with its status; safe to run twice."},
+"Update check":{trg:"Once a day",svc:"Account service",gw:"GitHub client + repositories",out:"GitHub Releases",t:["update_check"],rule:"The update modal shows only when a newer version exists (AB-U1)."},
+"Feedback retry":{trg:"After a failed send, or Retry",svc:"Account service",gw:"Feedback client + repositories",out:"Feedback desk",t:["feedback_outbox"],rule:"Feedback waits in the outbox until it is delivered."},
+"First start":{trg:"App installed or upgraded",svc:"Start-up: migrate and seed",gw:"Repositories",out:"none",t:["data_source","app_settings","update_check"],rule:"Liquibase changelog applied; 11 sources seeded with their priority; no web fetch on start."}};
+const jobFlows={};for(const[k,j]of Object.entries(J)){const f=[["trg","sch",j.trg],["sch","svc","Start the job; open its run record"],["svc","gw",j.svc]];if(j.out!=="none")f.push(["gw","out",`Reach ${j.out}`],["out","gw","Data or receipt back"]);f.push(["gw","svc","Saved to: "+j.t.join(', ')],["svc","sch","Run closed with status"]);jobFlows[k]=f}
+Diagram(document.getElementById('dJobs'),{id:'j',label:'Background job flow',w:980,h:390,nodes:jobNodes,layers:[[195,6,170,114,"Communication","--l1"],[380,6,170,114,"Service","--l2"],[565,6,170,114,"Repository","--l3"]],
+zones:[[10,232,965,150,"Database tables (lit = written or read by this job)"]],chips,flows:jobFlows,
+chipsOn:(f,s)=>{const L=jobFlows[f].length;return s>=L-2?J[f].t:[]},
+extra:f=>`<p class="note"><b>Rule:</b> ${esc(J[f].rule)}</p>`,note:"Columns: communication (scheduler), service, repository and gateways."});
+
+/* sources */
+const SRC=[[1,"NSDL","ISIN master, depository facts, first rating source","static facts 7–30 days","API, bulk CSV, CC0 snapshot"],[2,"CDSL","Secondary depository lookup","static facts 7–30 days","1–2 per second"],[3,"NSE","Debt listings and trades","liquidity daily, on demand","3 per second"],[4,"BSE","Debt listings, trades, corporate actions","liquidity daily, on demand","3 per second"],[5,"CRISIL","Ratings and rationales","24 hours – 7 days","1–2 per second"],[6,"Acuité","Ratings and rationales","24 hours – 7 days","1–2 per second"],[7,"ICRA","Ratings and rationales","24 hours – 7 days","1–2 per second"],[8,"CARE","Ratings (no OTP portal)","24 hours – 7 days","1–2 per second"],[9,"India Ratings","Ratings and rationales","24 hours – 7 days","1–2 per second"],[10,"RBI","Regulatory and G-sec context only","RSS 1–6 hours","bulk pages ≥ 5 s apart"],[11,"SEBI","Regulatory context only","RSS 1–6 hours","bulk pages ≥ 5 s apart"]];
+document.getElementById('srcRows').innerHTML=SRC.map(r=>`<tr><td><span class="rank">${r[0]}</span></td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+
+/* rules */
+const R=[["Errors",["One error shape for every failure: RFC 9457 Problem Details (application/problem+json)","Each error has a code, HTTP status and an owner layer","Database trigger refusals become clear domain errors"]],
+["Transactions",["SQLite allows one writer: all writes go through one writer","Writes start with BEGIN IMMEDIATE and stay short","busy_timeout set; on a busy error the whole transaction is retried"]],
+["Security",["Listens on 127.0.0.1 only; LoopbackNonce on every call except the OAuth callback","Google sign-in with PKCE; the token lives only in the Android Keystore","Checked against the OWASP API Security Top 10 (2023)"]],
+["Logging",["Structured JSON logs with a request ID, returned as X-Request-ID","No amounts, tokens or personal data in logs","Business changes go to change_log, not the log file"]],
+["Retries and idempotency",["Double-tap posts exactly one payment (FEAT-118)","Jobs are safe to run twice","Outbound calls: bounded backoff with jitter, circuit breaker per source"]],
+["Runtime and config",["The app starts the engine; migrate, seed, then serve","Config separate from code; one build for every environment","GET /health answers when the engine is up"]],
+["Testing",["Unit tests on services","Integration tests on repositories with real SQLite","Contract tests generated from openapi.yaml (Schemathesis)"]],
+["Layer rules",["Controller: HTTP, validation, mapping to the contract only","Service: business rules and transaction boundaries","Repository: SQL and outside calls only; no layer skips another"]]];
+document.getElementById('ruleCards').innerHTML=R.map(([h,l])=>`<div class="card"><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+/* folders */
+const feats=Object.keys(F).filter(k=>k!=='system');
+document.getElementById('tree').textContent=`backend/
+├─ src/
+│  ├─ app.py                  entry point: application factory, start-up order
+│  ├─ features/               one folder per contract feature
+${feats.map((k,i)=>`│  │  ${i===feats.length-1?'└':'├'}─ ${k}/${' '.repeat(Math.max(1,14-k.length))}controller.py · service.py · repository.py`).join('\n')}
+│  ├─ jobs/                   scheduler + the six background jobs
+│  ├─ gateways/               source adapters (11) + Google, GitHub, feedback clients
+│  └─ shared/                 loopback guard, errors, config, logging, health, metrics, db writer
+├─ tests/                     mirrors src/features/ · contract tests from openapi.yaml
+├─ requirements.txt           dependencies
+└─ requirements.lock          pinned versions`;
+}
+</script>
+</body>
+</html>
