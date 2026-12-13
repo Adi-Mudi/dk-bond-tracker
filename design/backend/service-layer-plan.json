@@ -1,0 +1,287 @@
+{
+  "id": "backend_service_layer_plan",
+  "kind": "backend_design_service_plan",
+  "title": "Service layer plan — functions, repositories, gateways and timed work per service",
+  "version": "1.1.0+json-generated",
+  "status": "draft",
+  "stage": 1,
+  "generated_by": "design/backend/tools/gen_plans.py",
+  "sources": [
+    "contracts/openapi.yaml v0.2.9",
+    "design/db/coverage/crud-matrix.csv",
+    "docs/planning/feature-inventory.html"
+  ],
+  "rules": [
+    "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
+    "Database work goes through repositories inside one unit of work (one transaction, BEGIN IMMEDIATE, short commit) through the single DB writer; reads use the shared connection (WAL).",
+    "Outside work goes through gateways. A gateway failure keeps last-known data and returns 502 fetchFailed (IF-EXT-001); it never rolls back unrelated saved data.",
+    "Fetched facts merge in DS-03 order, each value keeps its provenance (DS-06), and a user-edited value is never overwritten by a fetch.",
+    "Money is integer minor units; dates are YYYY-MM-DD; no floating point."
+  ],
+  "services": [
+    {
+      "service": "dashboard_service",
+      "functions": [
+        "get_dashboard"
+      ],
+      "repositories": {
+        "app_settings": "R",
+        "issuer_company": "R",
+        "bond_instrument": "RU",
+        "holding": "R",
+        "monthly_payment": "R",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C"
+      },
+      "gateways": [],
+      "timed_work": null
+    },
+    {
+      "service": "watchlist_service",
+      "functions": [
+        "get_bonds",
+        "create_bond",
+        "delete_watch_bond",
+        "move_bond",
+        "get_bond_facts",
+        "browse_facts",
+        "lookup_isin",
+        "apply_lookup",
+        "get_watch_months",
+        "refresh_watchlist"
+      ],
+      "repositories": {
+        "data_source": "R",
+        "issuer_company": "CRU",
+        "bond_instrument": "CRU",
+        "goal": "CR",
+        "bond_position": "CRUD",
+        "watchlist_entry": "CRUD",
+        "holding": "CR",
+        "monthly_payment": "CRU",
+        "alert": "RU",
+        "fetch_run": "CR",
+        "source_snapshot": "CR",
+        "change_log": "CRD",
+        "instrument_change": "CR"
+      },
+      "gateways": [
+        "Source gateways"
+      ],
+      "timed_work": null
+    },
+    {
+      "service": "portfolio_service",
+      "functions": [
+        "get_bond",
+        "update_bond",
+        "get_bond_detail",
+        "get_bond_history",
+        "refresh_bond_facts",
+        "set_listing_status",
+        "remove_invalid_bond",
+        "get_payments",
+        "create_payment",
+        "update_payment",
+        "get_cashflow_matrix",
+        "get_payout_schedule"
+      ],
+      "repositories": {
+        "app_settings": "R",
+        "issuer_company": "R",
+        "bond_instrument": "RU",
+        "holding": "CR",
+        "monthly_payment": "RUD",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "instrument_change": "C"
+      },
+      "gateways": [
+        "Source gateways"
+      ],
+      "timed_work": null
+    },
+    {
+      "service": "goals_service",
+      "functions": [
+        "get_goals",
+        "create_goal",
+        "get_goal_detail",
+        "update_goal",
+        "archive_goal"
+      ],
+      "repositories": {
+        "app_settings": "R",
+        "bond_instrument": "U",
+        "goal": "CRU",
+        "bond_position": "R",
+        "holding": "R",
+        "monthly_payment": "RU",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C"
+      },
+      "gateways": [],
+      "timed_work": null
+    },
+    {
+      "service": "alerts_service",
+      "functions": [
+        "get_alerts",
+        "get_alert",
+        "dismiss_alert",
+        "mark_all_alerts_read",
+        "clear_alerts"
+      ],
+      "repositories": {
+        "app_settings": "R",
+        "holding": "R",
+        "monthly_payment": "U",
+        "alert": "RU",
+        "fetch_run": "R"
+      },
+      "gateways": [],
+      "timed_work": "Job scheduler: Alert rules after each Sync and at midnight"
+    },
+    {
+      "service": "search_service",
+      "functions": [
+        "search_entities"
+      ],
+      "repositories": {
+        "data_source": "R",
+        "app_settings": "R",
+        "issuer_company": "CRU",
+        "bond_instrument": "CRU",
+        "goal": "R",
+        "bond_position": "CR",
+        "watchlist_entry": "C",
+        "holding": "R",
+        "monthly_payment": "R",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "change_log": "C",
+        "instrument_change": "C"
+      },
+      "gateways": [
+        "Source gateways"
+      ],
+      "timed_work": null
+    },
+    {
+      "service": "settings_service",
+      "functions": [
+        "get_prefs",
+        "update_prefs",
+        "auto_fetch_consent",
+        "auto_fetch_sync",
+        "test_email_alert"
+      ],
+      "repositories": {
+        "app_settings": "RU",
+        "monthly_payment": "U",
+        "alert": "D"
+      },
+      "gateways": [
+        "Google gateway",
+        "Source gateways"
+      ],
+      "timed_work": null
+    },
+    {
+      "service": "about_service",
+      "functions": [
+        "get_about",
+        "dismiss_update",
+        "check_updates"
+      ],
+      "repositories": {
+        "app_settings": "R",
+        "update_check": "RU",
+        "monthly_payment": "U",
+        "alert": "R",
+        "fetch_run": "R",
+        "feedback_outbox": "C"
+      },
+      "gateways": [
+        "GitHub Releases gateway"
+      ],
+      "timed_work": "Job scheduler: Update Check once a day"
+    },
+    {
+      "service": "sync_service",
+      "functions": [
+        "get_sync_state",
+        "trigger_sync"
+      ],
+      "repositories": {
+        "bond_instrument": "U",
+        "monthly_payment": "U",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "instrument_change": "C"
+      },
+      "gateways": [
+        "Source gateways"
+      ],
+      "timed_work": "Job scheduler: Sync on the user's auto-fetch setting (never on app start, DS-05)"
+    },
+    {
+      "service": "oauth_service",
+      "functions": [
+        "start_gmail_connect",
+        "oauth_callback",
+        "disconnect_gmail"
+      ],
+      "repositories": {
+        "app_settings": "U",
+        "monthly_payment": "U"
+      },
+      "gateways": [
+        "Google gateway"
+      ],
+      "timed_work": null
+    },
+    {
+      "service": "feedback_service",
+      "functions": [
+        "send_feedback",
+        "retry_feedback"
+      ],
+      "repositories": {
+        "update_check": "R",
+        "monthly_payment": "U",
+        "feedback_outbox": "C"
+      },
+      "gateways": [
+        "Feedback desk gateway"
+      ],
+      "timed_work": "Job scheduler: Feedback Outbox retry with backoff"
+    }
+  ],
+  "engine_jobs": [
+    {
+      "job": "Midnight Job Run",
+      "tables": "job_run CRU",
+      "does": "marks missed payment dates, clears Source Snapshots older than one day, runs incremental vacuum, writes one Job Run row"
+    },
+    {
+      "job": "Fetch merge",
+      "tables": "bond_instrument RU, source_snapshot RD, instrument_change C, fetch_run RU",
+      "does": "the Sync service merge step"
+    },
+    {
+      "job": "Alert rules",
+      "tables": "alert CD, holding R, monthly_payment R",
+      "does": "raise Danger, Mismatch and Reminder alerts; 90-day retention"
+    },
+    {
+      "job": "First start",
+      "tables": "data_source, app_settings, update_check C",
+      "does": "seeds the 11 Data Sources and default settings"
+    }
+  ]
+}

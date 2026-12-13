@@ -1,0 +1,117 @@
+{
+  "id": "backend_layers",
+  "kind": "backend_design_layers",
+  "title": "Backend layers — parts, jobs and rules of the three layers",
+  "version": "1.1.0+json",
+  "status": "draft",
+  "stage": 1,
+  "changelog": [
+    {
+      "date": "2026-12-13",
+      "version": "1.1.0+json",
+      "note": "Converted from layers.md to JSON; content unchanged"
+    }
+  ],
+  "engine": "One local Python (Flask) program on 127.0.0.1:5000 inside the app. A layer calls only the layer below it; results come back up; no layer skips another.",
+  "layers": [
+    {
+      "n": 1,
+      "name": "Communication layer",
+      "job": "receives all work",
+      "rule": "No business rule and no SQL here.",
+      "parts": [
+        {
+          "part": "Request ID",
+          "job": "Gives every request an ID; every log line carries it"
+        },
+        {
+          "part": "Nonce guard",
+          "job": "Checks the Loopback nonce (X-DKBT-Nonce); only this app may call the engine"
+        },
+        {
+          "part": "Feature routes",
+          "job": "One controller per feature; maps HTTP to one service call (api-route-plan.json)"
+        },
+        {
+          "part": "Schema check",
+          "job": "Validates body and query against the contract; bad input -> 400 validationError"
+        },
+        {
+          "part": "Response mapper",
+          "job": "JSON out (camelCase); errors as application/problem+json"
+        },
+        {
+          "part": "Job scheduler",
+          "job": "Starts timed work: Sync, Alert rules, midnight Job Run, Update Check, Feedback Outbox retry, first start"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "name": "Service layer",
+      "job": "business rules",
+      "rule": "All business rules live here; a service calls repositories for the database and gateways for the internet, never SQL or HTTP itself.",
+      "parts": [
+        {
+          "part": "Feature services",
+          "job": "One per feature: Watchlist, Portfolio, Goals, Alerts, Search, Dashboard, Sync, Settings, About, OAuth, Feedback (service-layer-plan.json)"
+        },
+        {
+          "part": "Domain rules",
+          "job": "TDS on interest only, goal totals, DS-03 merge, cooldowns"
+        },
+        {
+          "part": "Transaction",
+          "job": "Unit of work: one write request = one transaction"
+        },
+        {
+          "part": "Logger",
+          "job": "Shared by all layers (errors-and-logs.json)"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "name": "Data access layer",
+      "job": "repositories (database only) and gateways (internet only)",
+      "rule": "The only layer that touches SQLite, the Keystore or the network.",
+      "parts": [
+        {
+          "part": "Connection",
+          "talks_to": "SQLite",
+          "job": "Pragmas on open: busy_timeout=5000, foreign_keys=ON, WAL, synchronous=NORMAL, secure_delete=ON, trusted_schema=OFF"
+        },
+        {
+          "part": "DB writer",
+          "talks_to": "SQLite",
+          "job": "The only writer; BEGIN IMMEDIATE; short commits"
+        },
+        {
+          "part": "Repositories",
+          "talks_to": "SQLite only",
+          "job": "One per feature; SQL only; no network"
+        },
+        {
+          "part": "Service gateways",
+          "talks_to": "Google, GitHub Releases, Feedback desk",
+          "job": "HTTPS; opt-in; the Google gateway alone reads the token from the Android Keystore"
+        },
+        {
+          "part": "Source gateways",
+          "talks_to": "11 Data Sources",
+          "job": "One per source; maps raw data to BondMaster facts with provenance"
+        },
+        {
+          "part": "Fetch policy",
+          "talks_to": "used by source gateways",
+          "job": "robots.txt, token bucket, 60 s cooldown, backoff with jitter, circuit breaker"
+        }
+      ]
+    }
+  ],
+  "transactions": [
+    "A write request = one unit of work = one transaction through the DB writer.",
+    "A fetch never holds a transaction open while waiting on the network: fetch first, then save in one short transaction.",
+    "Database triggers (60) enforce the table rules; the service does not repeat them."
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "id": "backend_feature_folder_map",
+  "kind": "backend_design_feature_folders",
+  "title": "Feature-folder map — one folder per feature, three layers inside",
+  "version": "1.1.0+json-generated",
+  "status": "draft",
+  "stage": 1,
+  "generated_by": "design/backend/tools/gen_plans.py",
+  "sources": [
+    "contracts/openapi.yaml v0.2.9",
+    "design/db/coverage/crud-matrix.csv",
+    "docs/planning/feature-inventory.html"
+  ],
+  "layout": {
+    "feature_folder": "backend/src/features/<feature>/ (closed list, tools/structure/structure.json)",
+    "files_inside": {
+      "controller.py": "communication",
+      "service.py": "service",
+      "repository.py": "database",
+      "schemas.py": "contract models"
+    },
+    "tests": "backend/tests/features/<feature>/",
+    "gateways": "backend/src/shared/gateways/ (shared by several features)"
+  },
+  "folders": [
+    {
+      "folder": "backend/src/features/dashboard/",
+      "contract_tag": "dashboard",
+      "api_calls": 1,
+      "page_features": 31,
+      "page": "Dashboard",
+      "tables": {
+        "app_settings": "R",
+        "issuer_company": "R",
+        "bond_instrument": "RU",
+        "holding": "R",
+        "monthly_payment": "R",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C"
+      }
+    },
+    {
+      "folder": "backend/src/features/watchlist/",
+      "contract_tag": "watchlist",
+      "api_calls": 10,
+      "page_features": 42,
+      "page": "Watchlist",
+      "tables": {
+        "data_source": "R",
+        "issuer_company": "CRU",
+        "bond_instrument": "CRU",
+        "goal": "CR",
+        "bond_position": "CRUD",
+        "watchlist_entry": "CRUD",
+        "holding": "CR",
+        "monthly_payment": "CRU",
+        "alert": "RU",
+        "fetch_run": "CR",
+        "source_snapshot": "CR",
+        "change_log": "CRD",
+        "instrument_change": "CR"
+      }
+    },
+    {
+      "folder": "backend/src/features/portfolio/",
+      "contract_tag": "portfolio",
+      "api_calls": 12,
+      "page_features": 36,
+      "page": "Portfolio",
+      "tables": {
+        "app_settings": "R",
+        "issuer_company": "R",
+        "bond_instrument": "RU",
+        "holding": "CR",
+        "monthly_payment": "RUD",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "instrument_change": "C"
+      }
+    },
+    {
+      "folder": "backend/src/features/goals/",
+      "contract_tag": "goals",
+      "api_calls": 5,
+      "page_features": 36,
+      "page": "Goals",
+      "tables": {
+        "app_settings": "R",
+        "bond_instrument": "U",
+        "goal": "CRU",
+        "bond_position": "R",
+        "holding": "R",
+        "monthly_payment": "RU",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C"
+      }
+    },
+    {
+      "folder": "backend/src/features/alerts/",
+      "contract_tag": "alerts",
+      "api_calls": 5,
+      "page_features": 16,
+      "page": "Alerts",
+      "tables": {
+        "app_settings": "R",
+        "holding": "R",
+        "monthly_payment": "U",
+        "alert": "RU",
+        "fetch_run": "R"
+      }
+    },
+    {
+      "folder": "backend/src/features/search/",
+      "contract_tag": "search",
+      "api_calls": 1,
+      "page_features": 19,
+      "page": "Search",
+      "tables": {
+        "data_source": "R",
+        "app_settings": "R",
+        "issuer_company": "CRU",
+        "bond_instrument": "CRU",
+        "goal": "R",
+        "bond_position": "CR",
+        "watchlist_entry": "C",
+        "holding": "R",
+        "monthly_payment": "R",
+        "alert": "R",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "change_log": "C",
+        "instrument_change": "C"
+      }
+    },
+    {
+      "folder": "backend/src/features/settings/",
+      "contract_tag": "settings",
+      "api_calls": 5,
+      "page_features": 19,
+      "page": "Settings",
+      "tables": {
+        "app_settings": "RU",
+        "monthly_payment": "U",
+        "alert": "D"
+      }
+    },
+    {
+      "folder": "backend/src/features/about/",
+      "contract_tag": "about",
+      "api_calls": 3,
+      "page_features": 13,
+      "page": "About",
+      "tables": {
+        "app_settings": "R",
+        "update_check": "RU",
+        "monthly_payment": "U",
+        "alert": "R",
+        "fetch_run": "R",
+        "feedback_outbox": "C"
+      }
+    },
+    {
+      "folder": "backend/src/features/sync/",
+      "contract_tag": "sync",
+      "api_calls": 2,
+      "page_features": 0,
+      "page": null,
+      "tables": {
+        "bond_instrument": "U",
+        "monthly_payment": "U",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "instrument_change": "C"
+      }
+    },
+    {
+      "folder": "backend/src/features/oauth/",
+      "contract_tag": "oauth",
+      "api_calls": 3,
+      "page_features": 0,
+      "page": null,
+      "tables": {
+        "app_settings": "U",
+        "monthly_payment": "U"
+      }
+    },
+    {
+      "folder": "backend/src/features/feedback/",
+      "contract_tag": "feedback",
+      "api_calls": 2,
+      "page_features": 0,
+      "page": null,
+      "tables": {
+        "update_check": "R",
+        "monthly_payment": "U",
+        "feedback_outbox": "C"
+      }
+    },
+    {
+      "folder": "backend/src/shared/health/",
+      "contract_tag": "system",
+      "api_calls": 1,
+      "page_features": 0,
+      "page": null,
+      "tables": {}
+    }
+  ],
+  "shared_folders": {
+    "backend/src/shared/config/": "Settings loading (port, data folder, timeouts)",
+    "backend/src/shared/logging/": "JSON log lines",
+    "backend/src/shared/health/": "GET /health",
+    "backend/src/shared/metrics/": "Counters for requests, fetches and jobs",
+    "backend/src/shared/ (middleware)": "Request ID, Nonce guard, Idempotency-Key, Schema check, Response mapper, Job scheduler",
+    "backend/src/shared/ (data)": "Connection, DB writer, Transaction (unit of work)",
+    "backend/src/shared/gateways/": "Source gateways (one per Data Source), Fetch policy, Google, GitHub Releases, Feedback desk gateways"
+  },
+  "not_owned_by_one_page": {
+    "front_end_shell_features": 14,
+    "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth and feedback have no page; they serve Settings, About and the app bar."
+  },
+  "totals": {
+    "features_on_list": 226,
+    "api_calls": 50,
+    "tables": 17
+  }
+}

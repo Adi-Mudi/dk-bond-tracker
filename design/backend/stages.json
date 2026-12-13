@@ -1,0 +1,227 @@
+{
+  "id": "backend_design_stages",
+  "kind": "backend_design_stage_tracker",
+  "title": "Backend design stages — progress tracker",
+  "version": "1.0.0+first-stage-tracker",
+  "status": "living",
+  "rule": "Edit this file to change progress, then run python3 -B design/backend/tools/gen_stage_tracker.py; the HTML card follows. Step values: done · partial · todo · n/a.",
+  "steps": {
+    "outline": "Pass 1: outline (structure, key decisions)",
+    "pass1_lock": "Signed pass 1 lock (developer)",
+    "detail": "Pass 2: full detail",
+    "audit": "Audit by AGY + OpenCode",
+    "gate": "Gate ticked"
+  },
+  "changelog": [
+    {
+      "date": "2026-12-13",
+      "version": "1.0.0+first-stage-tracker",
+      "note": "Stages 0–9 + three-layer rules from 06_back-end.json; status as of commit after the JSON conversion"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "R",
+      "name": "Three-layer rules (apply to every stage)",
+      "checklist": "subtab 1 (49 checkpoints)",
+      "question": "Same three layers in every feature, fixed stage order, two passes, design before code",
+      "standard": "Fowler layering · ISO/IEC/IEEE 42010 · IEEE 828",
+      "files": [
+        "layers.json",
+        "backend_design_overview.html",
+        "backend_design_overview.drawio"
+      ],
+      "steps": {
+        "outline": "done",
+        "pass1_lock": "todo",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Missing: ADRs, sequence/state/data-flow diagrams, risk list, doc skeleton, owners"
+    },
+    {
+      "stage": 0,
+      "name": "Foundation / Inputs",
+      "checklist": "subtab 2 (60 checkpoints)",
+      "question": "Do we have everything needed to start?",
+      "standard": "ISO/IEC/IEEE 29148",
+      "files": [
+        "inputs.json"
+      ],
+      "steps": {
+        "outline": "done",
+        "pass1_lock": "n/a",
+        "detail": "partial",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Missing: quality numbers (latency, availability, growth), assumptions with owners"
+    },
+    {
+      "stage": 1,
+      "name": "Layers",
+      "checklist": "subtab 3 (172 checkpoints)",
+      "question": "What are the parts, and who may call whom?",
+      "standard": "Fowler PoEAA · ISO/IEC/IEEE 42010 · C4",
+      "files": [
+        "layers.json",
+        "feature-folder-map.json",
+        "service-layer-plan.json"
+      ],
+      "steps": {
+        "outline": "done",
+        "pass1_lock": "todo",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Outline drawn and written"
+    },
+    {
+      "stage": 2,
+      "name": "API",
+      "checklist": "subtab 4 (102 checkpoints)",
+      "question": "What does each call accept and return?",
+      "standard": "OpenAPI 3.1 · RFC 9457",
+      "files": [
+        "contracts/openapi.yaml",
+        "api-route-plan.json"
+      ],
+      "steps": {
+        "outline": "done",
+        "pass1_lock": "todo",
+        "detail": "partial",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Contract v0.2.9 + route plan for all 50 calls"
+    },
+    {
+      "stage": 3,
+      "name": "Data access & transactions",
+      "checklist": "subtab 5 (80 checkpoints)",
+      "question": "How do reads and writes stay correct?",
+      "standard": "Unit of work · SQLite WAL single writer",
+      "files": [
+        "layers.json (transactions)"
+      ],
+      "steps": {
+        "outline": "partial",
+        "pass1_lock": "todo",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Rules written; per-service detail missing"
+    },
+    {
+      "stage": 4,
+      "name": "Async & jobs",
+      "checklist": "subtab 6 (65 checkpoints)",
+      "question": "What runs in the background, and when?",
+      "standard": "AsyncAPI 3.0",
+      "files": [
+        "service-layer-plan.json (engine jobs)"
+      ],
+      "steps": {
+        "outline": "partial",
+        "pass1_lock": "todo",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Job list only"
+    },
+    {
+      "stage": 5,
+      "name": "Auth & security",
+      "checklist": "subtab 7 (92 checkpoints)",
+      "question": "Who may do what; how are secrets kept?",
+      "standard": "OWASP ASVS · ISO/IEC 27001",
+      "files": [
+        "api-route-plan.json (nonce)"
+      ],
+      "steps": {
+        "outline": "partial",
+        "pass1_lock": "todo",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Nonce guard only; threat model missing"
+    },
+    {
+      "stage": 6,
+      "name": "Integrations",
+      "checklist": "subtab 8 (141 checkpoints)",
+      "question": "How do we talk to NSDL, Google and others safely?",
+      "standard": "Timeouts · retries · circuit breaker · DS-01..06",
+      "files": [
+        "layers.json (gateways)",
+        "inputs.json (DS rules)"
+      ],
+      "steps": {
+        "outline": "partial",
+        "pass1_lock": "todo",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Gateways named; per-source design missing (legacy adapters = reference)"
+    },
+    {
+      "stage": 7,
+      "name": "Errors & logs",
+      "checklist": "subtab 9 (92 checkpoints)",
+      "question": "What goes wrong, and how is it reported?",
+      "standard": "RFC 9457 · OWASP Logging",
+      "files": [
+        "errors-and-logs.json"
+      ],
+      "steps": {
+        "outline": "done",
+        "pass1_lock": "todo",
+        "detail": "partial",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Error codes and log fields written"
+    },
+    {
+      "stage": 8,
+      "name": "Runtime & config",
+      "checklist": "subtab 10 (65 checkpoints)",
+      "question": "How does it start, get configured, show it is healthy?",
+      "standard": "Twelve-Factor App",
+      "files": [],
+      "steps": {
+        "outline": "todo",
+        "pass1_lock": "todo",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Not started"
+    },
+    {
+      "stage": 9,
+      "name": "Output & gate",
+      "checklist": "subtab 11 (81 checkpoints)",
+      "question": "Everything written, reviewed, traced and signed?",
+      "standard": "IEEE 1028 · IEEE 828",
+      "files": [
+        "coverage.csv",
+        "coverage-report.md"
+      ],
+      "steps": {
+        "outline": "partial",
+        "pass1_lock": "n/a",
+        "detail": "todo",
+        "audit": "todo",
+        "gate": "todo"
+      },
+      "note": "Coverage check done (0 gaps); review and lock missing"
+    }
+  ]
+}

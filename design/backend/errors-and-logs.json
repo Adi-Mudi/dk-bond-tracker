@@ -1,0 +1,111 @@
+{
+  "id": "backend_errors_and_logs",
+  "kind": "backend_design_errors_logs",
+  "title": "Errors and logs — one error shape, closed code list, log fields",
+  "version": "1.1.0+json",
+  "status": "draft",
+  "stage": 7,
+  "changelog": [
+    {
+      "date": "2026-12-13",
+      "version": "1.1.0+json",
+      "note": "Converted from errors-and-logs.md to JSON; content unchanged"
+    }
+  ],
+  "error_shape": {
+    "source": "contracts/shared-conventions.json $defs/Problem (RFC 9457 style)",
+    "media_type": "application/problem+json",
+    "required": [
+      "code",
+      "title",
+      "status"
+    ],
+    "optional": [
+      "type",
+      "instance",
+      "detail",
+      "errors[] (field, message)",
+      "correlationId"
+    ],
+    "never_in_body": [
+      "stack traces",
+      "SQL",
+      "file paths",
+      "ISINs",
+      "amounts"
+    ],
+    "rule_id": "SEC-09"
+  },
+  "codes": [
+    {
+      "code": "validationError",
+      "http": "400 (and 405)",
+      "when": "Body or query fails the contract",
+      "raised_by": "Schema check"
+    },
+    {
+      "code": "authRequired",
+      "http": "401",
+      "when": "Nonce missing or wrong",
+      "raised_by": "Nonce guard"
+    },
+    {
+      "code": "notFound",
+      "http": "404",
+      "when": "ID does not exist",
+      "raised_by": "Service"
+    },
+    {
+      "code": "conflict",
+      "http": "409",
+      "when": "Same ISIN + same broker (FEAT-011), or delete of a held bond refused",
+      "raised_by": "Service / database trigger"
+    },
+    {
+      "code": "rateLimited",
+      "http": "429",
+      "when": "Rate-group cooldown active (SEC-18)",
+      "raised_by": "Route rate group / fetch policy"
+    },
+    {
+      "code": "fetchFailed",
+      "http": "502",
+      "when": "A gateway failed; last-known data kept, retry offered (IF-EXT-001)",
+      "raised_by": "Gateway, passed up by the service"
+    },
+    {
+      "code": "internalError",
+      "http": "500",
+      "when": "Anything unexpected; safe shape only",
+      "raised_by": "Response mapper (catch-all)"
+    }
+  ],
+  "error_flow": [
+    "Repositories and gateways raise typed errors (NotFoundError, ConflictError, UpstreamError).",
+    "Services raise or pass them up; they never build HTTP answers.",
+    "The Response mapper turns each typed error into its Problem; anything else becomes internalError, and the full detail goes only to the log.",
+    "A database trigger refusal (for example a delete of a held bond) maps to conflict."
+  ],
+  "logs": {
+    "format": "one JSON line per event, app private storage",
+    "fields": [
+      "ts (RFC 3339 UTC)",
+      "level",
+      "requestId",
+      "layer",
+      "feature",
+      "event",
+      "durationMs",
+      "code (errors)"
+    ],
+    "never_logged": [
+      "amounts",
+      "ISINs",
+      "Loopback nonce",
+      "Google tokens",
+      "email addresses"
+    ],
+    "fetch_logs": "source, result, wait applied (backoff, Retry-After, cooldown)",
+    "job_logs": "start, end, counts; the midnight run also writes a job_run row"
+  }
+}

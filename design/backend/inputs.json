@@ -1,0 +1,100 @@
+{
+  "id": "backend_inputs",
+  "kind": "backend_design_inputs",
+  "title": "Backend design inputs — register of the locked documents the backend is built from",
+  "version": "1.1.0+json-register",
+  "status": "draft",
+  "stage": 0,
+  "changelog": [
+    {
+      "date": "2026-12-13",
+      "version": "1.1.0+json-register",
+      "note": "Converted from inputs.md to JSON (Born-JSON, Global Rule 17); content unchanged"
+    }
+  ],
+  "rule": "Inputs are received, never written here: each row points to the document in its own home with its version. A missing input is added in its own home (for example docs/requirements/), never invented in the design (ISO/IEC/IEEE 29148). Nothing is taken from legacy/.",
+  "inputs": [
+    {
+      "n": 1,
+      "input": "Product requirements",
+      "path": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
+      "version": "v1.1",
+      "takes": "256 requirements in 11 areas; DS-01..06 data-source rules"
+    },
+    {
+      "n": 2,
+      "input": "Requirements traceability",
+      "path": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+      "version": "v1.1",
+      "takes": "256 requirements, each with its test case (TC-…)"
+    },
+    {
+      "n": 3,
+      "input": "Feature list",
+      "path": "docs/planning/feature-inventory.html",
+      "version": "living",
+      "takes": "226 features by page (FEAT-001 … FEAT-230)"
+    },
+    {
+      "n": 4,
+      "input": "Glossary",
+      "path": "docs/planning/glossary.csv",
+      "version": "living",
+      "takes": "Names used in code and design"
+    },
+    {
+      "n": 5,
+      "input": "API contract",
+      "path": "contracts/openapi.yaml",
+      "version": "0.2.9",
+      "takes": "41 paths, 50 operations, 12 tags; LoopbackNonce security; shared errors"
+    },
+    {
+      "n": 6,
+      "input": "Shared conventions",
+      "path": "contracts/shared-conventions.json",
+      "version": "contract 0.2.9",
+      "takes": "Problem shape, 7 error codes, money in minor units, Idempotency-Key, cursor pagination"
+    },
+    {
+      "n": 7,
+      "input": "Database design (locked)",
+      "path": "design/db/",
+      "version": "db-baseline-1.1.0",
+      "takes": "17 tables, 60 triggers, WAL, busy_timeout 5000, foreign_keys ON"
+    },
+    {
+      "n": 8,
+      "input": "Table access",
+      "path": "design/db/coverage/crud-matrix.csv, design/db/coverage/role-access.csv",
+      "version": "db-baseline-1.1.0",
+      "takes": "Which feature reads or writes which table; actors owner, engine jobs, install"
+    },
+    {
+      "n": 9,
+      "input": "Folder layout",
+      "path": "tools/structure/structure.json",
+      "version": "1.1.0",
+      "takes": "backend/src/features/<feature>/, backend/src/shared/, backend/tests/ mirrors features"
+    },
+    {
+      "n": 10,
+      "input": "Overview design",
+      "path": "design/backend/backend_design_overview.html, design/backend/backend_design_overview.drawio",
+      "version": "1.7.0",
+      "takes": "C4 container and component views; three layers"
+    }
+  ],
+  "data_source_rules": {
+    "DS-01": "Exactly 11 Data Sources: NSDL, CDSL, NSE, BSE, CRISIL, Acuité, ICRA, CARE, India Ratings, RBI, SEBI.",
+    "DS-02": "SEBI SCORES and SmartODR are excluded (sign-in services).",
+    "DS-03": "Merge order NSDL 1 · CDSL 2 · NSE 3 · BSE 4 · CRISIL 5 · Acuité 6 · ICRA 7 · CARE 8 · India Ratings 9 · RBI 10 · SEBI 11.",
+    "DS-04": "Refresh per kind of fact (static 7–30 days, ratings 24 h–7 days, regulatory RSS 1–6 hours, liquidity daily or on demand); backoff with jitter; obey Retry-After; never retry 401/404/418.",
+    "DS-05": "Obey robots.txt; token-bucket rate limit; 60-second cooldown; no fetch on app start.",
+    "DS-06": "Every fetched value keeps the name of the source it came from."
+  },
+  "known_gaps": [
+    "The contract does not describe DS-01..06 behaviour (only 502 fetchFailed); the design follows the PRD; the contract needs a later update.",
+    "Quality numbers (latency, availability, data growth) are not yet recorded as an input — Stage 0 item."
+  ]
+}
