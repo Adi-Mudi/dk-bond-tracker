@@ -17,3 +17,5 @@ Back End design, rebuilt from scratch on 2026-12-13 (developer order). The earli
 - Contract: `contracts/openapi.yaml` v0.2.9 (41 paths, 50 operations, 12 features).
 - Database: `design/db/` final design (17 tables, 60 triggers); page-to-table map `design/db/coverage/crud-matrix.csv`.
 - Acceptance gate: `tools/checklists/design/06_back-end.json` (11 sections, 999 checkpoints).
+
+Draw.io form: `backend_design_overview.drawio` (developer request 2026-12-13): the same design as editable C4 diagrams, page 1 = C4 level 2 container diagram, page 2 = C4 level 3 component diagram; arrows animate in draw.io (flow animation). Open it in draw.io Desktop. Generated from the HTML's own boxes and checked arrow routes (55 arrows, every one attached to its boxes), so both forms match.
