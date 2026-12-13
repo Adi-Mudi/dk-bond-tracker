@@ -4,7 +4,7 @@ Back End design, rebuilt from scratch on 2026-12-13 (developer order). The earli
 
 ## Current design
 
-- `backend_design_overview.html` — version `1.3.0+arrows-routed-without-overlap`. Two always-animated cards (no tabs): 1) the whole system, with the engine outlined as its three layers (communication → service → repository; calls go down, results come up); every arrow has its own edge point and lane, an arrowhead, and crosses no box (checked: 41 + 46 arrows, 0 crossings, 0 shared lines), 2) the engine in three layers with every part; coloured dots run continuously along every flow (app requests, market data, alerts, account/updates/feedback). Earlier version 1.0.0 had these sections:
+- `backend_design_overview.html` — version `1.4.0+outline-card-single-forward-arrows`. Two always-animated cards (no tabs): 1) outline of the whole system, engine shown as its three layers, ONE forward arrow per connection (8 arrows, dots moving forward; answers return the same way); 2) every part in detail, each arrow in its own lane with an arrowhead (46 arrows, 0 crossings, 0 shared lines), 2) the engine in three layers with every part; coloured dots run continuously along every flow (app requests, market data, alerts, account/updates/feedback). Earlier version 1.0.0 had these sections:
   1. Eagle view: where data comes from and goes (owner, app, engine, SQLite, Keystore, 11 market sources, Google, GitHub Releases, feedback desk).
   2. Three layers: communication (controllers, scheduler), service (business rules), repository (data access + gateways).
   3. Deep dive: one request through every engine part (write, ISIN fetch, refused rule).
