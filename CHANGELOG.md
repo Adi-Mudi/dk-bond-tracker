@@ -2,11 +2,32 @@
 
 All notable changes to this project are documented in this file. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [Unreleased]
+
+## [1.1.0] - 2026-12-13 — 1.1.0+database-design-final
+
+### Added
+
+- Database design, final: SQLite schema (17 tables, 232 columns, 60 triggers, 2 views), Liquibase changelog `db/changelog/v001/`, ERDs (conceptual / logical v0.9.0 / physical v0.9.0), dictionary, coverage (304/304 requirements), 120 tests (PR #357).
+- Change requests CR-009 (per-source fetch limits, fetch error detail, backup check, retry counters), CR-010 (watchlist expiry job type, Data Sources DS-01..06 in the requirements), CR-011 (fixes from the AGY + OpenCode final audit).
+- Versioning: `version-check` (changed versioned documents need VERSION+clear-suffix, PR #358), automatic release on `feat` (`release.yml`, Conventional Commits → SemVer, this CHANGELOG, GitHub Release) and `tag-check` (tags must be VERSION+suffix).
+
+### Changed
+
+- Repository restructured to the folder standard (issue #348, S1-S5); folder manifest 1.1.0+version-check-tool-registered.
+- Requirements: Data Sources DS-01..06 added to the global PRD/RTM (256 requirements); duplicate ST-X2 renumbered ST-X6; WL-X7 / ST-X5 marked superseded by DBC-11.
+
+### Legacy reference (not released)
+
+The other database design lanes are kept for reference only; the selected design is the one in this release. Commits stay on their local branches:
+
+- wt-agy — `18427061` (2026-12-12)
+- wt-fb — `cc3d7f61` (2026-12-11)
+- wt-kimi — `97d607d5` (2026-12-11)
+- db-design-scratch (includes web-scrape-outline-kimi) — `27676f17` (2026-12-12)
+
 ## [1.0.12] - 2026-12-08
 
 - Carried baseline from pyproject 1.0.12 (ISIN autofetch AF-01..17, Secured default fix).
 - Folder structure standard adopted: tools/structure/structure.json 1.0.0 + checker (issue #348).
 
-## [Unreleased]
-
-- Repository restructure to the folder standard (S1-S5).

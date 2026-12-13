@@ -21,3 +21,10 @@ jobs:
         run: python3 tools/versioning/check_versions.py --self-test
       - name: Versioned documents changed in this pull request
         run: python3 tools/versioning/check_versions.py --base "origin/${{ github.base_ref }}"
+      - name: Commit messages follow Conventional Commits (feeds the automatic version)
+        run: |
+          fail=0
+          while IFS= read -r subject; do
+            python3 tools/versioning/release.py --check-commit "$subject" || fail=1
+          done < <(git log --no-merges --format=%s "origin/${{ github.base_ref }}..HEAD")
+          exit $fail
