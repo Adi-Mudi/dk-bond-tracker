@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend design overview</title>
 <meta name="claude:search" content="The backend design of a bond tracker app as two live animated flow charts. The first shows the whole system with the engine outlined as three layers: communication, service and repository. The second opens every part of the engine. Coloured dots run continuously along routed arrows for every data flow, like a live system map.">
-<meta name="design-version" content="1.4.0+outline-card-single-forward-arrows">
+<meta name="design-version" content="1.5.0+outline-arrows-two-way-animation">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#5a646b);--card:light-dark(#ffffff,#1c2024);--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135);
@@ -37,6 +37,7 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 .gl{fill:var(--ink);font:600 12.5px Inter,sans-serif}
 .fl{fill:none;stroke-width:2;stroke-linejoin:round}
 .dt{stroke:var(--card);stroke-width:1.5}
+.dt.back{fill:var(--card);stroke-width:2.5}
 @media(prefers-reduced-motion:reduce){.dt{display:none}}
 </style>
 </head>
@@ -50,8 +51,8 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 <section class="band"><div class="wrap">
 <h2>1. The whole system</h2>
 <div class="legend" id="lg1"></div>
-<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, the Python engine outlined with its three layers (communication, service, repository), SQLite and Keystore inside the phone; 11 market data sources and online services outside; one forward arrow per connection with moving dots"></svg></div>
-<p class="mut" style="margin-top:12px">Inside the engine each arrow points down: a layer calls only the layer below it, and the result comes back the same way. Only the repository layer reaches the database, the Keystore and the outside world.</p>
+<div class="box"><svg id="c1" role="img" aria-label="Whole system: owner, Flutter app, the Python engine outlined with its three layers (communication, service, repository), SQLite and Keystore inside the phone; 11 market data sources and online services outside; one two-way arrow per connection with dots moving both ways"></svg></div>
+<p class="mut" style="margin-top:12px">Inside the engine a layer calls only the layer below it (filled dots going down) and the result comes back up (hollow dots). Only the repository layer reaches the database, the Keystore and the outside world.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -68,13 +69,13 @@ const C={red:'var(--red)',blue:'var(--blue)',amber:'var(--amber)',teal:'var(--te
 
 /* ---------- card 1: whole system ---------- */
 const M1={w:1200,h:730,
-zones:[[180,100,560,580,"Android phone · offline-first"],[448,140,284,330,"Python engine · 127.0.0.1:5000","solid"],[785,15,400,412,"Market data sources (11) · merge order in brackets"],[785,440,400,275,"Online services · only when the user opts in"]],
+zones:[[180,100,560,580,"Android phone · offline-first"],[448,132,284,350,"Python engine · 127.0.0.1:5000","solid"],[785,15,400,412,"Market data sources (11) · merge order in brackets"],[785,440,400,275,"Online services · only when the user opts in"]],
 nodes:{
 owner:[20,245,135,110,"Owner",["phone user","taps · reads","hides amounts"],1],
 app:[200,215,200,170,"Flutter app",["Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
-comm:[468,152,244,84,"1 · Communication layer",["request ID · nonce guard","12 feature routes · job scheduler","receives all work"]],
-svc:[468,268,244,74,"2 · Service layer",["business rules · transactions","bond · sync · alert · account"]],
-repo:[468,374,244,84,"3 · Repository layer",["SQL repositories · one DB writer","source adapters · service clients","the only way out to data"]],
+comm:[468,146,244,80,"1 · Communication layer",["request ID · nonce guard","12 feature routes · job scheduler","receives all work"]],
+svc:[468,272,244,70,"2 · Service layer",["business rules · transactions","bond · sync · alert · account"]],
+repo:[468,388,244,80,"3 · Repository layer",["SQL repositories · one DB writer","source adapters · service clients","the only way out to data"]],
 db:[468,530,244,112,"SQLite database",["17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
 ks:[200,530,200,112,"Android Keystore",["Google OAuth token","never stored in","the database"]],
 dep:[800,40,370,80,"Depositories",["NSDL (1) · CDSL (2)","ISIN master, demat facts · 7–30 days"]],
@@ -85,14 +86,14 @@ goo:[800,465,370,72,"Google",["sign-in (PKCE) · Gmail alerts","Drive backup of 
 gh:[800,550,370,58,"GitHub Releases",["newer version check · once a day"]],
 fb:[800,620,370,58,"Feedback desk",["email or GitHub · outbox retries"]]},
 links:[
-["Owner → Flutter app: taps and forms",[[155,300],[200,300]]],
-["Flutter app → communication layer: JSON request + nonce",[[400,225],[468,225]]],
-["Communication → service: calls",[[590,236],[590,268]]],
-["Service → repository: calls",[[590,342],[590,374]]],
-["Repository → SQLite: SQL",[[590,458],[590,530]]],
-["Repository → Keystore: Google token",[[468,440],[300,440],[300,530]]],
-["Repository → market data sources: fetch facts",[[712,390],[748,390],[748,220],[785,220]]],
-["Repository → online services: opt-in calls",[[712,440],[766,440],[766,577],[785,577]]]]};
+["Owner ↔ Flutter app: taps in, screens back",[[155,300],[200,300]]],
+["Flutter app ↔ communication: JSON request + nonce, JSON answer",[[400,220],[468,220]]],
+["Communication ↔ service: call, result",[[590,226],[590,272]]],
+["Service ↔ repository: call, records",[[590,342],[590,388]]],
+["Repository ↔ SQLite: SQL, rows",[[590,468],[590,530]]],
+["Repository ↔ Keystore: store and read the Google token",[[468,448],[300,448],[300,530]]],
+["Repository ↔ market data sources: request, facts back",[[712,410],[748,410],[748,220],[785,220]]],
+["Repository ↔ online services: call, token / release notes / receipt back",[[712,450],[766,450],[766,577],[785,577]]]]};
 
 /* ---------- card 2: every part ---------- */
 const M2={w:1500,h:1015,prefer:'v',
@@ -178,20 +179,21 @@ return segs;
 
 function build(id,lgId,M){
 const sv=document.getElementById(id);sv.setAttribute('viewBox',`0 0 ${M.w} ${M.h}`);
-let h=`<defs>${Object.entries(C).map(([k,v])=>`<marker id="m${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:${v}"/></marker>`).join('')}</defs>`;
+let h=`<defs>${Object.entries(C).map(([k,v])=>`<marker id="m${id}${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:${v}"/></marker>`).join('')}</defs>`;
 h+=(M.layers||[]).map(([x,y,w,hh,l,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" style="fill:var(${c})"/><text class="ll" x="${x+w-14}" y="${y+22}" text-anchor="end">${l}</text>`).join('');
 h+=M.zones.map(([x,y,w,hh,l,k])=>`<rect class="zone${k?' solid':''}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="16"/><text class="zl${k?' zs':''}" x="${x+14}" y="${k?y-8:y+hh-10}">${l}</text>`).join('');
-const segs=M.links?M.links.map(([n,pts])=>({pts,c:'red',name:n})):route(M);
-h+=segs.map((s,i)=>`<path id="${id}s${i}" class="fl" d="M${s.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}" style="stroke:${C[s.c]}" marker-end="url(#m${id}${s.c})"/>`).join('');
+const segs=M.links?M.links.map(([n,pts])=>({pts,c:'red',name:n,both:true})):route(M);
+h+=segs.map((s,i)=>`<path id="${id}s${i}" class="fl" d="M${s.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')}" style="stroke:${C[s.c]}" marker-end="url(#m${id}${s.c})"${s.both?` marker-start="url(#m${id}${s.c})"`:''}/>`).join('');
 h+=`<g class="dots"></g>`;
 h+=Object.entries(M.nodes).map(([k,[x,y,w,hh,t,lines,p]])=>{const top=y+hh/2-(lines.length*16+20)/2+17;return `<g class="nd"><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${p?40:10}"/><text class="t" x="${x+w/2}" y="${lines.length?top:y+hh/2+5}" text-anchor="middle">${t}</text>${lines.map((l,i)=>`<text class="s" x="${x+w/2}" y="${top+20+i*16}" text-anchor="middle">${l}</text>`).join('')}</g>`}).join('');
 h+=(M.gaps||[]).map(([x,y,l])=>`<text class="gl" x="${x}" y="${y}" text-anchor="${x<590?'start':'end'}">${l}</text>`).join('');
 sv.innerHTML=h;
 if(!reduce){const dg=sv.querySelector('.dots');let d='';
  segs.forEach((s,i)=>{const L=sv.querySelector(`#${id}s${i}`).getTotalLength(),dur=Math.max(1.2,L/90),n=Math.max(1,Math.round(L/110));
-  for(let j=0;j<n;j++)d+=`<circle class="dt" r="5.5" style="fill:${C[s.c]}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(-j*dur/n).toFixed(2)}s"><mpath href="#${id}s${i}"/></animateMotion></circle>`});
+  for(let j=0;j<n;j++){d+=`<circle class="dt" r="5.5" style="fill:${C[s.c]}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(-j*dur/n).toFixed(2)}s"><mpath href="#${id}s${i}"/></animateMotion></circle>`;
+   if(s.both)d+=`<circle class="dt back" r="5" style="stroke:${C[s.c]}"><animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="${(-(j+.5)*dur/n).toFixed(2)}s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#${id}s${i}"/></animateMotion></circle>`}});
  dg.innerHTML=d}
-document.getElementById(lgId).innerHTML=M.links?`<span><i style="background:${C.red}"></i>One arrow per connection, pointing the way a request goes; the answer returns along the same arrow. Every flow in detail is in card 2.</span>`:M.flows.map(f=>`<span><i style="background:${C[f.c]}"></i>${f.name}</span>`).join('');
+document.getElementById(lgId).innerHTML=M.links?`<span><i style="background:${C.red}"></i>One two-way arrow per connection: filled dots are requests going out, hollow dots are answers coming back. Every flow in detail is in card 2.</span>`:M.flows.map(f=>`<span><i style="background:${C[f.c]}"></i>${f.name}</span>`).join('');
 }
 if(typeof document!=='undefined'){build('c1','lg1',M1);build('c2','lg2',M2)}
 if(typeof module!=='undefined')module.exports={M1,M2,route};
