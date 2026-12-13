@@ -19,3 +19,14 @@ Back End design, rebuilt from scratch on 2026-12-13 (developer order). The earli
 - Acceptance gate: `tools/checklists/design/06_back-end.json` (11 sections, 999 checkpoints).
 
 Draw.io form: `backend_design_overview.drawio` (developer request 2026-12-13): the same design as editable C4 diagrams, page 1 = C4 level 2 container diagram, page 2 = C4 level 3 component diagram; arrows animate in draw.io (flow animation). Open it in draw.io Desktop. Generated from the HTML's own boxes and checked arrow routes (55 arrows, every one attached to its boxes), so both forms match.
+
+## Low-level design (structure checkpoint 5.3, IEEE 1016)
+
+| File | Version | Contents |
+|---|---|---|
+| `inputs.md` | `1.0.0+first-inputs` | The 10 locked inputs and the DS-01..06 rules |
+| `layers.md` | `1.0.0+first-layers` | Every part of the three layers, its job and its rules; transactions |
+| `feature-folder-map.md` | `1.0.0+first-feature-folder-map` | 11 feature folders + shared folders; API calls, page features and tables per folder |
+| `errors-and-logs.md` | `1.0.0+first-errors-and-logs` | The one Problem shape, the 7 error codes, how errors travel, log fields and what is never logged |
+| `api-route-plan.md` | `1.0.0+first-route-plan` | All 50 operations, one section per feature: checks, service function, gateway, answers (generated from the contract) |
+| `service-layer-plan.md` | `1.0.0+first-service-plan` | One section per service: functions, repositories (tables), gateways, timed work; engine jobs |
