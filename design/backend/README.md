@@ -4,7 +4,7 @@ Back End design, rebuilt from scratch on 2026-12-13 (developer order). The earli
 
 ## Current design
 
-- `backend_design_overview.html` — version `1.0.0+backend-design-overview-from-scratch`. Animated overview, top-down:
+- `backend_design_overview.html` — version `1.1.0+two-live-flow-cards`. Two always-animated cards (no tabs): 1) the whole system, 2) the engine in three layers with every part; coloured dots run continuously along every flow (app requests, market data, alerts, account/updates/feedback). Earlier version 1.0.0 had these sections:
   1. Eagle view: where data comes from and goes (owner, app, engine, SQLite, Keystore, 11 market sources, Google, GitHub Releases, feedback desk).
   2. Three layers: communication (controllers, scheduler), service (business rules), repository (data access + gateways).
   3. Deep dive: one request through every engine part (write, ISIN fetch, refused rule).
