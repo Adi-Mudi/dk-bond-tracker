@@ -18,7 +18,7 @@ import definitions as DEFS  # noqa: E402
 
 DATE = "2026-12-13"
 OWNER = "Developer (data owner)"
-MODEL = "physical v0.8.0 (CR-010, after baseline tag db-baseline-1.1.0) — snapshot files `design/db/erd/physical_erd.json` + `design/db/schema.sql`"
+MODEL = "physical v0.9.0 (CR-011, after baseline tag db-baseline-1.1.0) — snapshot files `design/db/erd/physical_erd.json` + `design/db/schema.sql`"
 CODES = {"IC": "issuer_company", "DS": "data_source", "BI": "bond_instrument", "ICH": "instrument_change", "GO": "goal",
          "BP": "bond_position", "WE": "watchlist_entry", "HO": "holding", "MP": "monthly_payment", "CL": "change_log", "AL": "alert",
          "SS": "source_snapshot", "FR": "fetch_run", "JR": "job_run", "AS": "app_settings", "FO": "feedback_outbox", "UC": "update_check"}
@@ -117,7 +117,7 @@ COL_REQ = {
  # CR-009 (2026-12-13): per-source fetch limits, fetch error detail, snapshot fingerprint, rating direction, retry counters, backup check
  ("data_source", "cache_hours"): "DS-04 DBC-H3", ("data_source", "minute_request_limit"): "DS-05", ("data_source", "last_error_code"): "DS-04 AF-A5",
  ("data_source", "next_retry_at"): "DS-04", ("fetch_run", "error_code"): "AF-A5 WL-X1", ("fetch_run", "error_detail"): "AF-A5 WL-X1",
- ("source_snapshot", "content_fingerprint"): "DBC-13", ("instrument_change", "rating_direction"): "AL-L3 AL-X2", ("feedback_outbox", "send_attempts"): "AB-P2",
+ ("source_snapshot", "content_fingerprint"): "DBC-13", ("instrument_change", "rating_direction"): "AL-L3 AL-X2", ("feedback_outbox", "send_attempts"): "op:retryFeedback",
  ("app_settings", "last_backup_schema_version"): "DBC-44 ST-D1", ("app_settings", "last_backup_hash_algorithm"): "DBC-44 ST-D1",
  ("job_run", "attempt_number"): "DBC-14", ("job_run", "missed_dates_processed"): "DBC-14",
 }
@@ -552,7 +552,8 @@ def backward(inv, fmap):
     for e in inv:
         if not e["element_id"].startswith("E-"): continue
         how = "technical (" + e["technical_tag"] + ")" if e["technical_tag"] else ("contract field" if e["element_id"] in traced else
-              ("requirement " + e["source_requirement_ids"].split()[0]) if e["source_requirement_ids"] else "")
+              (("contract operation " + e["source_requirement_ids"].split()[0][3:]) if e["source_requirement_ids"].startswith("op:") else
+               ("requirement " + e["source_requirement_ids"].split()[0])) if e["source_requirement_ids"] else "")
         out.append({"column": e["element_id"][2:], "element_id": e["element_id"], "traced_by": how or "UNTRACED"})
     return out
 
@@ -572,6 +573,7 @@ RULES = [  # (id, statement, source, enforcement, db object, tests)
  ("B7", "entered values fill-once", "DBC-24", "database", "tr_*_bu_b7_fill_once", "test_p2_rules.B7_FillOnce"),
  ("B8", "a recorded payment is one complete set (regular or early exit); TDS ≤ 10 % of interest", "DBC-25 DBC-40 PF-E3 PF-E9", "database", "ck_monthly_payment_recorded_at", "test_p2_rules.B8_B9_B16_Payments test_p7_audit_fixes.Rules"),
  ("B9", "one payment row per holding and month", "DBC-16", "database", "uq_monthly_payment_*", "test_p2_rules.B8_B9_B16_Payments"),
+ ("B17", "nothing is recorded after a recorded final exit; at most one recorded final exit per holding", "DBC-37", "database", "tr_monthly_payment_bi_b17, tr_monthly_payment_bu_b17", "test_p13_cr011.FinalExit"),
  ("B10", "official facts written only by the fetch merge; ISIN and issuer link never change", "DBC-28", "both", "tr_bond_instrument_bu_identity, tr_issuer_company_bu_code", "test_p2_rules.Reference"),
  ("B11", "history is append-only", "DBC-24 DBC-28", "database", "tr_instrument_change_*_b11, tr_change_log_*_b11", "test_p2_rules.B11_B12_History"),
  ("B12", "raw data kept one day, never edited", "DBC-13 DBC-14", "both", "tr_source_snapshot_bu_b12, midnight job", "test_p2_rules.B11_B12_History test_p7_audit_fixes.Rules"),

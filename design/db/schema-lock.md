@@ -2,7 +2,7 @@
 
 Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0.0 superseded the same day by CR-008, minor = additive) = schema `user_version` 1 (`db/changelog/v001/`, not yet released, so regenerated) · physical v0.6.0 · logical v0.7.0 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
 
-**CR-009 + CR-010 (2026-12-13, developer approved the db-claude database update; lock records 02–06 wait for the developer's signature):** CR-009 = 13 columns from the 4-way comparison (ADR-0009); CR-010 = `watchlistExpiry` job type and Data Sources DS-01..06 in the requirement baseline (ADR-0010). Logical v0.9.0, Physical v0.8.0; 232 columns; 256 PRD + 48 DB requirements covered; checker 0/0/0; 113 tests; config audit PASS. The baseline stays `db-baseline-1.1.0` until the lock records are signed; then `db-baseline-1.2.0` (minor = additive).
+**CR-009 + CR-010 + CR-011 (2026-12-13, developer approved the db-claude database update and ordered the audit fixes — "fix and give me final DB design"; lock records 02–06 wait for the developer's signature):** CR-009 = 13 columns from the 4-way comparison (ADR-0009); CR-010 = `watchlistExpiry` job type and Data Sources DS-01..06 (ADR-0010); CR-011 = fixes from the AGY + OpenCode final audit — DS-03 merge priority seed, B17 final-exit rule, payment credit date / note empty until recorded, `field_sources` a JSON object, ST-X6 id, send_attempts traced to the contract (ADR-0011). Logical v0.9.0, Physical v0.9.0; 232 columns; 60 triggers; 304 requirements covered; checker 0/0/0; 120 tests; config audit PASS. The baseline stays `db-baseline-1.1.0` until the lock records are signed; then `db-baseline-1.2.0` (minor = additive).
 
 ## 1. Lock package (S13-1.1) — what the reviewers receive
 
@@ -22,7 +22,7 @@ Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0
 
 | Item | Status | Evidence |
 |---|---|---|
-| All subtab gates (S13-1.2) | 7 of 9 signed; Requirements Coverage and Conceptual PO/TL signatures pending; Verification design-time GO recorded, build GO at step 8 | `gates.md`, `verification/go-live-plan.md` |
+| All subtab gates (S13-1.2) | 9 of 9 signed (`gates.md`); lock records 02–06 re-signature pending after CR-009/010/011; Verification design-time GO recorded, build GO at step 8 | `gates.md`, `verification/go-live-plan.md` |
 | Upstream versions current (S13-1.3) | requirements v1.6 approved; NFR v1.0.6 (NFR-P4); contract `contracts/openapi.yaml` (signed API style) — same versions as in `inputs/inputs_baseline.md` §3 | inputs §3 |
 | All pass 1 locks signed (S13-1.4) | signed; CR-006 versions waiting for the Developer | `locks/` |
 | Master ER diagram (S13-2.1) | every table, column and link on `physical_erd.json` (config audit: ERD = changelog) | `verification/config-audit.md` |
@@ -33,10 +33,10 @@ Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0
 | Cross-tab consistency (S13-3.3) | 188 / 188 contract fields have a home; 68 calculated fields with formulas; NFR numbers in `operations/topology.md` = NFR v1.0.6 | `coverage/field_register.csv`, `coverage/data-requirements-inventory.csv` |
 | Privacy + security approved (S13-3.4) | Governance gate signed 2026-12-10 | `gates.md` |
 | Restore drill (S13-3.5) | design-time drill passed (30,000 payments, counts + money totals equal, `test_p10_restore_volume.py`); timed phone drill at build step 8 | `verification/evidence-pack.md` |
-| Terms match the glossary (S13-3.6) | checker glossary rules 0 errors (conceptual box names, logical name words); glossary.csv rows are draft until the Requirements owner approves them | `conceptual/glossary.json` v0.2.8, `docs/planning/glossary.csv` |
-| Functional configuration audit (S13-6.1) | 298 requirements / 324 acceptance criteria mapped; 37 rules each with enforcement + a test id; DB-level tests pass; engine-side tests open by phase (coverage H4, H9) | `coverage/coverage-report.md` |
+| Terms match the glossary (S13-3.6) | checker glossary rules 0 errors (conceptual box names, logical name words); glossary.csv rows are draft until the Requirements owner approves them | `conceptual/glossary.json` v0.3.0, `docs/planning/glossary.csv` |
+| Functional configuration audit (S13-6.1) | 304 requirements / 330 acceptance criteria mapped; 38 rules each with enforcement + a test id; DB-level tests pass; engine-side tests open by phase (coverage H4, H9) | `coverage/coverage-report.md` |
 | Standards register closed (S13-6.3) | D15 decided — see §5 | `standards_register.md` |
-| Decision log (S13-6.4) | ADR-0001 engine · 0002 keys · 0003 delete · 0004 tenancy · 0005 changelog naming · 0006 SVG · 0007 audit columns · 0008 row version · 0009 fetch limits / error detail / backup check (CR-009) · 0010 watchlist expiry job + Data Sources (CR-010); linked to this baseline | `adr/` |
+| Decision log (S13-6.4) | ADR-0001 engine · 0002 keys · 0003 delete · 0004 tenancy · 0005 changelog naming · 0006 SVG · 0007 audit columns · 0008 row version · 0009 fetch limits / error detail / backup check (CR-009) · 0010 watchlist expiry job + Data Sources (CR-010) · 0011 final-audit fixes (CR-011); linked to this baseline | `adr/` |
 | DPIA outcome (S13-6.6) | "not required", decided by the Developer 2026-12-10 | `inputs/inputs_baseline.md` §9, §20 |
 | Input coverage (S13-8.6) | 67 / 71 done; the 4 pending (DBC-H1..H4) waived — §3 | `coverage/README.md` |
 | Coverage report + gap log (S13-8.9) | every target met; 0 open gaps (GAP-CK2-02 waived to 2027-01-09) | `coverage/coverage-report.md`, `coverage/gap-log.csv` |

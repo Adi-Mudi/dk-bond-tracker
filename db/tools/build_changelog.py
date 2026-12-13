@@ -28,19 +28,22 @@ AUTHOR = "db-claude"
 BASE_FILES = ("000_on_create_notx.sql", "010_tables.sql", "020_views.sql", "030_triggers.sql", "040_seed_reference.sql", "090_version.sql")
 
 # Reference data: the 11 data websites (contract third_party_contract.json 1.2 vendor table).
-# Priority: AF-06 lookup order NSDL > RBI > NSE > BSE, then the depository and rating agencies, then SEBI.
-SEED = [  # (source_code, source_name, website_url)
-    ("nsdl", "NSDL", "https://www.nsdl.com"),
-    ("rbi", "RBI", "https://www.rbi.org.in"),
-    ("nse", "NSE", "https://www.nseindia.com"),
-    ("bse", "BSE", "https://www.bseindia.com"),
-    ("cdsl", "CDSL", "https://www.cdslindia.com"),
-    ("crisil", "CRISIL Ratings", "https://www.crisilratings.com"),
-    ("icra", "ICRA", "https://www.icra.in"),
-    ("care", "CARE Ratings", "https://www.careratings.com"),
-    ("indiaRatings", "India Ratings", "https://www.indiaratings.co.in"),
-    ("acuite", "Acuite Ratings", "https://connect.acuite.in"),
-    ("sebi", "SEBI", "https://www.sebi.gov.in"),
+# priority_rank = merge priority when sources disagree, DS-03 (CR-011, ADR-0011): NSDL > CDSL > NSE > BSE, then the rating
+# agencies CRISIL > Acuite > ICRA > CARE > India Ratings, then RBI and SEBI (regulatory / G-sec context only).
+# The AF-06 fallback order when a source is down (NSDL - RBI - NSE - BSE) is an engine read order by source_code.
+# The id stays tied to the list position, so the reference ids never move.
+SEED = [  # (source_code, source_name, website_url, priority_rank)
+    ("nsdl", "NSDL", "https://www.nsdl.com", 1),
+    ("rbi", "RBI", "https://www.rbi.org.in", 10),
+    ("nse", "NSE", "https://www.nseindia.com", 3),
+    ("bse", "BSE", "https://www.bseindia.com", 4),
+    ("cdsl", "CDSL", "https://www.cdslindia.com", 2),
+    ("crisil", "CRISIL Ratings", "https://www.crisilratings.com", 5),
+    ("icra", "ICRA", "https://www.icra.in", 7),
+    ("care", "CARE Ratings", "https://www.careratings.com", 8),
+    ("indiaRatings", "India Ratings", "https://www.indiaratings.co.in", 9),
+    ("acuite", "Acuite Ratings", "https://connect.acuite.in", 6),
+    ("sebi", "SEBI", "https://www.sebi.gov.in", 11),
 ]
 def seed_id(n):  # fixed, valid 26-char ULID-style ids for reference rows (Crockford base32, no I/L/O/U)
     return f"01JFDKBTSRC{n:015d}"
@@ -94,8 +97,8 @@ def design_files(version):
     trig_sql = run(D("design", "db", "physical", "tools", "gen_triggers.py"), D("design", "db", "erd", "physical_erd.json"))
     tables = statements(run(D("design", "db", "physical", "tools", "gen_ddl.py"), D("design", "db", "erd", "physical_erd.json")))
     views = [s.strip() + ";" for s in re.sub(r"--[^\n]*", "", _read(D("design", "db", "physical", "P4_views.sql"))).split(";") if s.strip()]
-    seed = [f"INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('{seed_id(i)}', '{c}', '{n}', '{u}', {i});"
-            for i, (c, n, u) in enumerate(SEED, 1)]
+    seed = [f"INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('{seed_id(i)}', '{c}', '{n}', '{u}', {rank});"
+            for i, (c, n, u, rank) in enumerate(SEED, 1)]
     files = dict(zip(BASE_FILES, (
         changesets(version, "000", pragma_block("ON-CREATE"), " runInTransaction:false"),
         changesets(version, "010", tables),

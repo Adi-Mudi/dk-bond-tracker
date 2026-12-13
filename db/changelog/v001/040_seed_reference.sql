@@ -5,7 +5,7 @@
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000001', 'nsdl', 'NSDL', 'https://www.nsdl.com', 1);
 
 --changeset db-claude:v001-040-002-stmt labels:seed splitStatements:false
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000002', 'rbi', 'RBI', 'https://www.rbi.org.in', 2);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000002', 'rbi', 'RBI', 'https://www.rbi.org.in', 10);
 
 --changeset db-claude:v001-040-003-stmt labels:seed splitStatements:false
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000003', 'nse', 'NSE', 'https://www.nseindia.com', 3);
@@ -14,10 +14,10 @@ INSERT INTO data_source (id, source_code, source_name, website_url, priority_ran
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000004', 'bse', 'BSE', 'https://www.bseindia.com', 4);
 
 --changeset db-claude:v001-040-005-stmt labels:seed splitStatements:false
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000005', 'cdsl', 'CDSL', 'https://www.cdslindia.com', 5);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000005', 'cdsl', 'CDSL', 'https://www.cdslindia.com', 2);
 
 --changeset db-claude:v001-040-006-stmt labels:seed splitStatements:false
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000006', 'crisil', 'CRISIL Ratings', 'https://www.crisilratings.com', 6);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000006', 'crisil', 'CRISIL Ratings', 'https://www.crisilratings.com', 5);
 
 --changeset db-claude:v001-040-007-stmt labels:seed splitStatements:false
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000007', 'icra', 'ICRA', 'https://www.icra.in', 7);
@@ -29,7 +29,7 @@ INSERT INTO data_source (id, source_code, source_name, website_url, priority_ran
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000009', 'indiaRatings', 'India Ratings', 'https://www.indiaratings.co.in', 9);
 
 --changeset db-claude:v001-040-010-stmt labels:seed splitStatements:false
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000010', 'acuite', 'Acuite Ratings', 'https://connect.acuite.in', 10);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000010', 'acuite', 'Acuite Ratings', 'https://connect.acuite.in', 6);
 
 --changeset db-claude:v001-040-011-stmt labels:seed splitStatements:false
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000011', 'sebi', 'SEBI', 'https://www.sebi.gov.in', 11);

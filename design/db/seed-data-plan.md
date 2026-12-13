@@ -2,7 +2,7 @@
 
 | Data | Rows | How | When |
 |---|---|---|---|
-| `data_source` | 11 (NSDL, RBI, NSE, BSE, CDSL, CRISIL, ICRA, CARE, India Ratings, Acuite, SEBI) with priority 1–11 | changeset `v001/040_seed_reference.sql`, fixed ids `01JFDKBTSRC…` | first install |
+| `data_source` | 11 with merge priority per DS-03 (CR-011): 1 NSDL · 2 CDSL · 3 NSE · 4 BSE · 5 CRISIL · 6 Acuite · 7 ICRA · 8 CARE · 9 India Ratings · 10 RBI · 11 SEBI (RBI/SEBI context only; ids unchanged) | changeset `v001/040_seed_reference.sql`, fixed ids `01JFDKBTSRC…` | first install |
 | `app_settings`, `update_check` | 1 each | **not seeded**: the engine creates them on first start, because `install_key` must be unique per install | first start |
 | Everything else | 0 | user actions and fetches | — |
 

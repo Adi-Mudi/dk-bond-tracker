@@ -114,11 +114,13 @@ class EdgeRows(Rows):
                         self.refused(self.c.execute, f"UPDATE {t} SET {col} = ?{where}", ("x" * (n + 1),))
                     continue
                 full = {col: "x" * n for col, n in lim.items()}
-                if t == "monthly_payment":      # exit_remark belongs to a recorded early exit only (B8)
-                    full = {"note": "x" * lim["note"]}
+                recorded = {}
+                if t == "monthly_payment":      # exit_remark belongs to a recorded early exit only (B8); the note waits for recording (CR-011)
+                    recorded = {"received_minor": 41175, "tds_minor": 4575, "principal_minor": 0, "remarks_chip": "onTime", "recorded_at": 5}
+                    full = {"note": "x" * lim["note"], **recorded}
                 self.row(t, k, **full)
                 col = next(iter(full)); n = lim[col]
-                bad = self.minimal(t, k + 100); bad[col] = "x" * (n + 1)
+                bad = self.minimal(t, k + 100); bad.update(recorded); bad[col] = "x" * (n + 1)
                 self.refused(self.ins, t, bad)
 
     def test_edge3_boundaries(self):

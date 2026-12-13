@@ -53,7 +53,7 @@ PRD = {
  "DB-X1": "-UI", "DB-X2": "-UI", "DB-X3": "-UI",
  "ST-A1": "AS:RU", "ST-A2": "-UI", "ST-O1": "AS:R", "ST-O2": "AS:R", "ST-O3": "AS:R", "ST-P1": "AS:U", "ST-P2": "AS:U", "ST-P3": "AS:U",
  "ST-P4": "AS:R", "ST-N1": "AS:U", "ST-N2": "AS:U", "ST-N3": "AS:R AL:D", "ST-D1": "AS:U", "ST-D2": "AS:R", "ST-D3": "AS:R",
- "ST-X1": "-UI", "ST-X2": "-NOEXP", "ST-X3": "-NOEXP", "ST-X4": "AS:R", "ST-X2#2": "-UI", "ST-X5": "AS:RU",
+ "ST-X1": "-UI", "ST-X2": "-NOEXP", "ST-X3": "-NOEXP", "ST-X4": "AS:R", "ST-X6": "-UI", "ST-X5": "AS:RU",
  "AL-A1": TOPBAR, "AL-A2": "-UI", "AL-F1": "AL:R", "AL-E1": "AL:R", "AL-L1": "AL:R", "AL-L2": "AL:R", "AL-L3": "AL:R", "AL-L4": "AL:R",
  "AL-L5": "AL:R", "AL-L6": "AL:R", "AL-D1": "-UI", "AL-D2": "AL:R", "AL-D3": "AL:U HO:R", "AL-X1": "-UI", "AL-X2": "AL:R", "AL-X3": "-NOEXP",
  "SE-A1": TOPBAR, "SE-A2": "-UI", "SE-F1": "-UI", "SE-F2": "BP:R HO:R GO:R", "SE-E1": "-NOREC", "SE-E2": "-UI",

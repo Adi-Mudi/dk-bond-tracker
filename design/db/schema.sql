@@ -309,7 +309,7 @@ CREATE TABLE bond_instrument (
   liquidity_grade TEXT
     CONSTRAINT ck_bond_instrument_liquidity_grade CHECK (liquidity_grade IN ('liquid', 'active', 'thin', 'noTrades')),
   field_sources TEXT
-    CONSTRAINT ck_bond_instrument_field_sources CHECK (json_valid(field_sources)),
+    CONSTRAINT ck_bond_instrument_field_sources CHECK (json_valid(field_sources) AND json_type(field_sources) = 'object'),
   last_fetched_at INTEGER NOT NULL
     CONSTRAINT ck_bond_instrument_last_fetched_at CHECK (last_fetched_at > 0),
   credit_day INTEGER
@@ -470,7 +470,7 @@ CREATE TABLE monthly_payment (
   exit_remark TEXT
     CONSTRAINT ck_monthly_payment_exit_remark CHECK (length(exit_remark) <= 200),
   recorded_at INTEGER
-    CONSTRAINT ck_monthly_payment_recorded_at CHECK (recorded_at > 0 AND ((recorded_at IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND length(trim(exit_remark)) > 0 AND remarks_chip IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))),
+    CONSTRAINT ck_monthly_payment_recorded_at CHECK (recorded_at > 0 AND ((recorded_at IS NULL AND credit_on IS NULL AND note IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND length(trim(exit_remark)) > 0 AND remarks_chip IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))),
   created_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_monthly_payment_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
@@ -979,6 +979,18 @@ BEGIN
   SELECT RAISE(ABORT, 'B16: DBC-38 only unpaid months after a recorded early exit can be removed');
 END;
 
+CREATE TRIGGER tr_monthly_payment_bi_b17
+BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEGIN
+  SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
+END;
+
+CREATE TRIGGER tr_monthly_payment_bu_b17
+BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEGIN
+  SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
+END;
+
 CREATE TRIGGER tr_alert_bu_dbc30_history
 BEFORE UPDATE OF severity, raised_at, alert_type ON alert FOR EACH ROW WHEN NEW.severity IS NOT OLD.severity OR NEW.raised_at IS NOT OLD.raised_at OR NEW.alert_type IS NOT OLD.alert_type
 BEGIN
@@ -1014,15 +1026,15 @@ END;
 
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000001', 'nsdl', 'NSDL', 'https://www.nsdl.com', 1);
 
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000002', 'rbi', 'RBI', 'https://www.rbi.org.in', 2);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000002', 'rbi', 'RBI', 'https://www.rbi.org.in', 10);
 
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000003', 'nse', 'NSE', 'https://www.nseindia.com', 3);
 
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000004', 'bse', 'BSE', 'https://www.bseindia.com', 4);
 
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000005', 'cdsl', 'CDSL', 'https://www.cdslindia.com', 5);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000005', 'cdsl', 'CDSL', 'https://www.cdslindia.com', 2);
 
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000006', 'crisil', 'CRISIL Ratings', 'https://www.crisilratings.com', 6);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000006', 'crisil', 'CRISIL Ratings', 'https://www.crisilratings.com', 5);
 
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000007', 'icra', 'ICRA', 'https://www.icra.in', 7);
 
@@ -1030,7 +1042,7 @@ INSERT INTO data_source (id, source_code, source_name, website_url, priority_ran
 
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000009', 'indiaRatings', 'India Ratings', 'https://www.indiaratings.co.in', 9);
 
-INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000010', 'acuite', 'Acuite Ratings', 'https://connect.acuite.in', 10);
+INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000010', 'acuite', 'Acuite Ratings', 'https://connect.acuite.in', 6);
 
 INSERT INTO data_source (id, source_code, source_name, website_url, priority_rank) VALUES ('01JFDKBTSRC000000000000011', 'sebi', 'SEBI', 'https://www.sebi.gov.in', 11);
 

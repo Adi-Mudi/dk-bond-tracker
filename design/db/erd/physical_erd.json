@@ -1,6 +1,6 @@
 {
-  "title": "DK Bond Tracker · physical · v0.8.0 · 2026-12-13",
-  "version": "0.8.0",
+  "title": "DK Bond Tracker · physical · v0.9.0 · 2026-12-13",
+  "version": "0.9.0",
   "date": "2026-12-13",
   "database": "sqlite",
   "tables": [
@@ -515,7 +515,7 @@
           "name": "field_sources",
           "type": "TEXT",
           "default": "",
-          "check": "json_valid(field_sources)",
+          "check": "json_valid(field_sources) AND json_type(field_sources) = 'object'",
           "primary": false,
           "unique": false,
           "notNull": false,
@@ -1454,7 +1454,7 @@
           "name": "recorded_at",
           "type": "INTEGER",
           "default": "",
-          "check": "recorded_at > 0 AND ((recorded_at IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND length(trim(exit_remark)) > 0 AND remarks_chip IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))",
+          "check": "recorded_at > 0 AND ((recorded_at IS NULL AND credit_on IS NULL AND note IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND length(trim(exit_remark)) > 0 AND remarks_chip IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))",
           "primary": false,
           "unique": false,
           "notNull": false,
@@ -3389,7 +3389,7 @@
       "y": 2100,
       "height": 260,
       "color": "#fcf7ac",
-      "title": "Legend · Physical ERD v0.8.0 (CR-010: watchlist expiry job type; CR-009: fetch limits, error detail, backup check, retry counters)",
+      "title": "Legend · Physical ERD v0.9.0 (CR-011: JSON object, payment fields empty until recorded; CR-010: watchlist expiry; CR-009: fetch limits, error detail, backup check, retry counters)",
       "content": "Physical model for SQLite >= 3.37, every table STRICT (P0), built 1:1 from logical v0.5.0. Types: TEXT for ids/codes/text/dates/JSON; INTEGER for paise, percent x 10,000, counts, epoch-ms UTC instants, 0/1 booleans; REAL never. created_at / updated_at on the 14 changeable tables. P2: a CHECK on every column; table rules anchored (B8 monthly_payment.recorded_at, B13 bond_position.limit_override_acknowledged_at, B14 alert.holding_id/direction); normalised_name generated; 56 triggers in P2_triggers.sql. P3 (measured): ix_issuer_company_normalised_name, ix_monthly_payment_open (WHERE recorded_at IS NULL), ix_alert_raised_at. P4: nothing calculated is stored; views v_bond_position and v_payment in P4_views.sql; today-dependent values calculated by the engine. P5: one private file bonds.db (Android AES-256 file encryption, excluded from Auto Backup); P5_pragmas.sql: auto_vacuum INCREMENTAL + application_id 'DKBT' on create; foreign_keys ON, WAL, synchronous NORMAL, busy_timeout 5000, secure_delete ON (no-trace Remove), trusted_schema OFF on every connection; Drive backup = snapshot + SHA-256 + on-phone encryption, verified atomic restore. Build order: tables -> views -> triggers. Records: design/db/physical/P0..P5_*.md. P7 (dual audit): maturityNear alerts need payout_month (DBC-41 uniqueness); early exit has no remarks chip and a non-blank exit remark; required free text non-blank; B1 also guards a company rename (trigger) and treats a position without its watchlist row as active (view).\n\nKey (checklist S5-6.5): area colours A Bond reference #175e7a (teal) · B Investor positions #2f7d4f (green) · C Notifications #7a5a17 (amber) · D System #5b5b7a (slate). Lines: crow's foot = many, bar = one, circle = optional; every link ON DELETE RESTRICT except fk_source_snapshot_fetch_run (CASCADE, dashed in the SVG). Colour is never the only cue: every area is also named."
     },
     {

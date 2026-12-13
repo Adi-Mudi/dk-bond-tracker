@@ -68,6 +68,12 @@ T("tr_monthly_payment_bd_b16","""BEFORE DELETE ON monthly_payment FOR EACH ROW W
   OR NOT EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = OLD.holding_id AND e.payment_type = 'earlyExit'
                  AND e.recorded_at IS NOT NULL AND e.payout_month < OLD.payout_month)""",
   R("B16","DBC-38 only unpaid months after a recorded early exit can be removed"))
+out.append("-- 11a. B17 (CR-011): nothing is recorded for a month after a recorded final exit, and a holding has at most one recorded final exit")
+fx="('maturityRedemption', 'earlyExit')"
+b17=(f"EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL "
+     f"AND e.payment_type IN {fx} AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN {fx}))")
+T("tr_monthly_payment_bi_b17",f"BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND {b17}",R("B17","DBC-37 nothing is recorded after a recorded final exit"))
+T("tr_monthly_payment_bu_b17",f"BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND {b17}",R("B17","DBC-37 nothing is recorded after a recorded final exit"))
 out.append("-- 11b. DBC-30: alert severity and raised time are a historical event, never rewritten")
 T("tr_alert_bu_dbc30_history","BEFORE UPDATE OF severity, raised_at, alert_type ON alert FOR EACH ROW WHEN NEW.severity IS NOT OLD.severity OR NEW.raised_at IS NOT OLD.raised_at OR NEW.alert_type IS NOT OLD.alert_type",R("DBC-30","alert type, severity and raised time never change"))
 out.append("-- 12. Single-row tables")

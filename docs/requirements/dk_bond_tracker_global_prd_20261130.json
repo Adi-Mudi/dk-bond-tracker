@@ -3988,7 +3988,7 @@
    ]
   },
   {
-   "id": "ST-X2",
+   "id": "ST-X6",
    "text": "Settings SHALL render every active primary/accent element (buttons, active icons, toggles, active text) with Nordic accent #28595B; non-Nordic primary values such as #0A4244 are prohibited.",
    "category": "cross-cutting",
    "check_method": "ui_review",
@@ -4060,7 +4060,9 @@
      "when": "the auto-delete sweep runs",
      "then": "no watchlist rows are deleted (feature disabled)"
     }
-   ]
+   ],
+   "superseded_by": "DBC-11",
+   "note": "Superseded for the MVP by DBC-11 (docs/requirements/db_claude_core_rules_psrs_20261209.json supersedes_items): no automatic watchlist deletion without the user; the schema serves both (job_type watchlistExpiry + app_settings.watchlist_auto_delete_days, ADR-0010)."
   },
   {
    "id": "ST-X5",
@@ -4075,7 +4077,9 @@
      "when": "it is rendered",
      "then": "a Watchlist auto-delete row shows the current day value (factory default 3) and opens the editor; saving PATCHes /prefs with watchlistAutoDeleteDays and the value survives restart"
     }
-   ]
+   ],
+   "superseded_by": "DBC-11",
+   "note": "Superseded for the MVP by DBC-11 (docs/requirements/db_claude_core_rules_psrs_20261209.json supersedes_items): no automatic watchlist deletion without the user; the schema serves both (job_type watchlistExpiry + app_settings.watchlist_auto_delete_days, ADR-0010)."
   },
   {
    "id": "DS-01",
@@ -6375,8 +6379,8 @@
    "status": "planned"
   },
   {
-   "id": "TC-ST-X2",
-   "title": "ST-X2 check",
+   "id": "TC-ST-X6",
+   "title": "ST-X6 check",
    "type": "uat",
    "steps": "1. Open Settings. 2. Inspect every active control color (buttons, icons, toggles, active text). 3. Search the rendered CSS/values for #0A4244.",
    "expected": "active elements resolve to #28595B; #0A4244 absent as primary",
@@ -7701,8 +7705,8 @@
    "covers": "full"
   },
   {
-   "requirement_id": "ST-X2",
-   "test_case_id": "TC-ST-X2",
+   "requirement_id": "ST-X6",
+   "test_case_id": "TC-ST-X6",
    "covers": "full"
   },
   {
@@ -7776,6 +7780,10 @@
   {
    "date": "2026-12-13",
    "note": "db-claude lane (CR-010): Data Sources group DS-01..DS-06 brought in unchanged from the wt-* PRD/RTM v1.1 update of 2026-12-09 so the database design is covered against all 256 requirements; nothing else changed (the wt-* WL-X6 RTM rewording was not taken: it differs from the PRD text)."
+  },
+  {
+   "date": "2026-12-13",
+   "note": "db-claude lane (CR-011): the second ST-X2 (Nordic accent #28595B) renumbered ST-X6 with test case TC-ST-X6 and its binding, matching the RTM row ST-X6 (ids now unique: 256 requirements, 256 test cases); WL-X7 and ST-X5 carry superseded_by DBC-11 with a note."
   }
  ]
 }

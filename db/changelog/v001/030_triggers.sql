@@ -386,35 +386,49 @@ BEGIN
   SELECT RAISE(ABORT, 'B16: DBC-38 only unpaid months after a recorded early exit can be removed');
 END;
 
---changeset db-claude:v001-030-054-tr_alert_bu_dbc30_history labels:schema,rule splitStatements:false
+--changeset db-claude:v001-030-054-tr_monthly_payment_bi_b17 labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_monthly_payment_bi_b17
+BEFORE INSERT ON monthly_payment FOR EACH ROW WHEN NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEGIN
+  SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
+END;
+
+--changeset db-claude:v001-030-055-tr_monthly_payment_bu_b17 labels:schema,rule splitStatements:false
+CREATE TRIGGER tr_monthly_payment_bu_b17
+BEFORE UPDATE OF recorded_at ON monthly_payment FOR EACH ROW WHEN OLD.recorded_at IS NULL AND NEW.recorded_at IS NOT NULL AND EXISTS (SELECT 1 FROM monthly_payment e WHERE e.holding_id = NEW.holding_id AND e.id IS NOT NEW.id AND e.recorded_at IS NOT NULL AND e.payment_type IN ('maturityRedemption', 'earlyExit') AND (e.payout_month < NEW.payout_month OR NEW.payment_type IN ('maturityRedemption', 'earlyExit')))
+BEGIN
+  SELECT RAISE(ABORT, 'B17: DBC-37 nothing is recorded after a recorded final exit');
+END;
+
+--changeset db-claude:v001-030-056-tr_alert_bu_dbc30_history labels:schema,rule splitStatements:false
 CREATE TRIGGER tr_alert_bu_dbc30_history
 BEFORE UPDATE OF severity, raised_at, alert_type ON alert FOR EACH ROW WHEN NEW.severity IS NOT OLD.severity OR NEW.raised_at IS NOT OLD.raised_at OR NEW.alert_type IS NOT OLD.alert_type
 BEGIN
   SELECT RAISE(ABORT, 'DBC-30: alert type, severity and raised time never change');
 END;
 
---changeset db-claude:v001-030-055-tr_app_settings_bi_single_row labels:schema,rule splitStatements:false
+--changeset db-claude:v001-030-057-tr_app_settings_bi_single_row labels:schema,rule splitStatements:false
 CREATE TRIGGER tr_app_settings_bi_single_row
 BEFORE INSERT ON app_settings FOR EACH ROW WHEN (SELECT count(*) FROM app_settings) > 0
 BEGIN
   SELECT RAISE(ABORT, 'ONE: app_settings holds exactly one row');
 END;
 
---changeset db-claude:v001-030-056-tr_app_settings_bd_single_row labels:schema,rule splitStatements:false
+--changeset db-claude:v001-030-058-tr_app_settings_bd_single_row labels:schema,rule splitStatements:false
 CREATE TRIGGER tr_app_settings_bd_single_row
 BEFORE DELETE ON app_settings FOR EACH ROW
 BEGIN
   SELECT RAISE(ABORT, 'ONE: app_settings row is never deleted');
 END;
 
---changeset db-claude:v001-030-057-tr_update_check_bi_single_row labels:schema,rule splitStatements:false
+--changeset db-claude:v001-030-059-tr_update_check_bi_single_row labels:schema,rule splitStatements:false
 CREATE TRIGGER tr_update_check_bi_single_row
 BEFORE INSERT ON update_check FOR EACH ROW WHEN (SELECT count(*) FROM update_check) > 0
 BEGIN
   SELECT RAISE(ABORT, 'ONE: update_check holds exactly one row');
 END;
 
---changeset db-claude:v001-030-058-tr_update_check_bd_single_row labels:schema,rule splitStatements:false
+--changeset db-claude:v001-030-060-tr_update_check_bd_single_row labels:schema,rule splitStatements:false
 CREATE TRIGGER tr_update_check_bd_single_row
 BEFORE DELETE ON update_check FOR EACH ROW
 BEGIN

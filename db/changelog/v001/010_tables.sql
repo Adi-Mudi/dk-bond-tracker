@@ -318,7 +318,7 @@ CREATE TABLE bond_instrument (
   liquidity_grade TEXT
     CONSTRAINT ck_bond_instrument_liquidity_grade CHECK (liquidity_grade IN ('liquid', 'active', 'thin', 'noTrades')),
   field_sources TEXT
-    CONSTRAINT ck_bond_instrument_field_sources CHECK (json_valid(field_sources)),
+    CONSTRAINT ck_bond_instrument_field_sources CHECK (json_valid(field_sources) AND json_type(field_sources) = 'object'),
   last_fetched_at INTEGER NOT NULL
     CONSTRAINT ck_bond_instrument_last_fetched_at CHECK (last_fetched_at > 0),
   credit_day INTEGER
@@ -491,7 +491,7 @@ CREATE TABLE monthly_payment (
   exit_remark TEXT
     CONSTRAINT ck_monthly_payment_exit_remark CHECK (length(exit_remark) <= 200),
   recorded_at INTEGER
-    CONSTRAINT ck_monthly_payment_recorded_at CHECK (recorded_at > 0 AND ((recorded_at IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND length(trim(exit_remark)) > 0 AND remarks_chip IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))),
+    CONSTRAINT ck_monthly_payment_recorded_at CHECK (recorded_at > 0 AND ((recorded_at IS NULL AND credit_on IS NULL AND note IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL AND remarks_chip IS NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL) OR (recorded_at IS NOT NULL AND payment_type <> 'earlyExit' AND received_minor IS NOT NULL AND tds_minor IS NOT NULL AND principal_minor IS NOT NULL AND remarks_chip IS NOT NULL AND exit_on IS NULL AND liquidation_proceeds_minor IS NULL AND exit_reason_chip IS NULL AND exit_remark IS NULL AND principal_minor <= received_minor + tds_minor AND 10 * tds_minor <= received_minor + tds_minor - principal_minor + 5) OR (recorded_at IS NOT NULL AND payment_type = 'earlyExit' AND exit_on IS NOT NULL AND liquidation_proceeds_minor IS NOT NULL AND exit_reason_chip IS NOT NULL AND length(trim(exit_remark)) > 0 AND remarks_chip IS NULL AND received_minor IS NULL AND tds_minor IS NULL AND principal_minor IS NULL))),
   created_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
     CONSTRAINT ck_monthly_payment_created_at CHECK (created_at > 0),
   updated_at INTEGER NOT NULL DEFAULT (CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))
