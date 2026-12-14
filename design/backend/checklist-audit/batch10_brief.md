@@ -21,3 +21,9 @@ PASS = the record answers the checkpoint for this system with evidence that exis
 ## 4. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 14). 5. Last line exactly: `TAG: BE-CHECKLIST-B10P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B10P1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 5. Pass 1 round 2 (re-check) + pass 2 batch A — error contract and taxonomy
+Round 1 (commit `8a6a27e4`): AGY FAIL (1.1 MINOR, 1.5 REAL, 3.1 REAL); OpenCode FAIL (3.1 REAL + note on 1.8 / 2.3). Fixes W1–W4 are in `errors-logs/pass1-walkthrough.json`; pass 1 was then locked: `design/backend/locks/s9-errors-pass1-v0.1.0.json` (verify the three SHA-256 at HEAD).
+Re-check **S9-L1-1.1, 1.5, 1.8, 2.3, 3.1, 3.2** (3.2 = the lock record; also confirm 3.3: no pass 2 file before the lock commit `a7b6ae5c`).
+Batch A: **S9-L2-4.1 … 4.13 and S9-L3-5.1 … 5.9 = 22 checkpoints** in the new `design/backend/errors-logs/errors-detail.json`. Check counts and headers against `contracts/openapi.yaml` (0.3.2) by script where it says so (4.5, 4.6, 4.10), 4.13 against `contracts/schemas/sync-result.json`, 5.2 against layers-detail S3-L3-6.16, 5.8 against integration-detail S8-L5-7.6 and auth-detail (GrantLost). New handoff HO-S7-02 (frontend lane).
+Counts total 28. Last line `TAG: BE-CHECKLIST-B10A <…>` (AGY) or `TAG: BE-CHECKLIST-B10A-OC <…>` (OpenCode). Deliver to t29f.

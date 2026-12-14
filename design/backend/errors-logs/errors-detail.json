@@ -1,0 +1,217 @@
+{
+  "id": "backend-errors-detail",
+  "kind": "pass2_detail",
+  "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
+  "version": "1.0.0+batch-a",
+  "status": "pass 2 batch A (groups 4–5) in audit",
+  "stage": 7,
+  "pass": 2,
+  "after_lock": "design/backend/locks/s9-errors-pass1-v0.1.0.json (pass 1 locked 2026-12-15, PROVISIONAL)",
+  "checkpoints": {
+    "S9-L2-4.1": {
+      "title": "Status correctness",
+      "status": "done",
+      "design": "Statuses come only from the registry: 400 / 405 / 406 / 413 / 415 / 422 validationError, 401 authRequired, 404 notFound, 409 / 412 conflict, 429 rateLimited, 502 fetchFailed, 500 internalError; never 200 with an error body. The one 200 that carries a Problem is GET /sync: SyncResult.error describes the last background sync (state = failure), not a failure of the request itself (4.13). Controller slice tests (layers-detail S3-L2-3.18) assert every status the contract lists per operation.",
+      "evidence": [
+        "contracts/openapi.yaml",
+        "errors-and-logs.json codes",
+        "layers-detail › S3-L2-3.18"
+      ]
+    },
+    "S9-L2-4.2": {
+      "title": "Field-level detail",
+      "status": "done",
+      "design": "validationError carries errors[] with field and message (contract Problem.errors). field = an RFC 6901 JSON Pointer into the request body (/faceValue, /payments/2/month); query and path parameters use their name with the location (query:limit, path:bondId); headers use header:<name>. At most 50 entries (the rest summarised in detail as 'and N more'); order stable: sorted by field, then by the failing schema keyword. The contract sets no maxItems on errors[]; the cap is the engine's and is written here for consumers.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs/Problem.errors"
+      ]
+    },
+    "S9-L2-4.3": {
+      "title": "No internals to clients",
+      "status": "done",
+      "design": "Problem bodies never carry the never_in_body list (errors-and-logs.json error_shape): stack traces, SQL, file paths, ISINs, amounts, the loopback nonce, Google tokens, the install key, host names. title is a fixed string per code; detail comes only from a fixed message table or a safe value (a field name, a count); vendor responses never reach a body (5.8). Test: every handler path is fed an exception whose message holds a marker string, and the response must not contain it.",
+      "evidence": [
+        "errors-and-logs.json error_shape",
+        "contracts/shared-conventions.json $defs/Problem (SEC-09)"
+      ]
+    },
+    "S9-L2-4.4": {
+      "title": "Correlation id in response",
+      "status": "done",
+      "design": "Every Problem from the engine carries correlationId = the request's requestId (a ULID made by the request middleware); every log line of that request carries the same requestId, and a job started by a request carries it as correlationId. The contract has no correlation header, so the id travels in the body only — enough for the app, which can show it under 'copy details' and put it in a feedback report (HO-S7-02). A header would be a contract addition; not needed while the app is the only client.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs/Problem.correlationId",
+        "errors-and-logs.json logs.fields, job_fields"
+      ]
+    },
+    "S9-L2-4.5": {
+      "title": "OpenAPI error responses",
+      "status": "done",
+      "design": "Contract 0.3.2: every operation lists its expected 4xx / 5xx — 12 shared responses in components.responses plus 157 per-operation error responses, all 157 with content application/problem+json and schema $ref ./schemas/problem.json (counted by script on 2026-12-15). No operation documents only 200 + default.",
+      "evidence": [
+        "contracts/openapi.yaml components.responses, paths"
+      ]
+    },
+    "S9-L2-4.6": {
+      "title": "Error examples",
+      "status": "done",
+      "design": "Each of the 12 shared responses and each of the 157 per-operation error responses carries an example problem+json (counted on 2026-12-15).",
+      "evidence": [
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S9-L2-4.7": {
+      "title": "Recovery guidance",
+      "status": "done",
+      "design": "Each registry code has next_action: fix the listed fields · re-read the nonce and send again · refresh the list · reload and decide · retry after Retry-After · retry later with last-known data · retry once, then report with the correlationId.",
+      "evidence": [
+        "errors-and-logs.json codes.next_action"
+      ]
+    },
+    "S9-L2-4.8": {
+      "title": "Type URI → documentation",
+      "status": "done (adapted)",
+      "design": "type = https://dk-bond-tracker.local/problems/<slug> (kebab-case, errors-and-logs.json type_rule). dk-bond-tracker.local is a name, not a served host (single-device app, no server); RFC 9457 §3.1.1 allows a type URI that is not dereferenced and tells consumers not to fetch it automatically. The human-readable documentation for each type is the registry row with that slug.",
+      "evidence": [
+        "errors-and-logs.json type_rule",
+        "RFC 9457 §3.1.1"
+      ]
+    },
+    "S9-L2-4.9": {
+      "title": "Detail is human-only",
+      "status": "done",
+      "design": "Stated for consumers here: clients branch on code and status; title and detail are English developer text and may change in any release. The app shows its own words per code (5.4, HO-S7-02).",
+      "evidence": [
+        "errors-outline 1.2"
+      ]
+    },
+    "S9-L2-4.10": {
+      "title": "Rate-limit headers on 429",
+      "status": "done",
+      "design": "Every 429 carries Retry-After and X-RateLimit-Limit / Remaining / Reset: the shared RateLimited response declares the four headers (contract 0.3.2, CR-BE-02 done) and the 11 per-operation 429s declare them inline (layers-detail S3-L3-6.8). The engine sends them on all 20 rate-grouped operations.",
+      "evidence": [
+        "contracts/openapi.yaml components.responses.RateLimited",
+        "layers-detail › S3-L3-6.8"
+      ]
+    },
+    "S9-L2-4.11": {
+      "title": "All validation errors at once",
+      "status": "done",
+      "design": "openapi-core (api-detail) reports every schema error of a request in one exception (its schema_errors list); the handler turns them all into errors[]. Service rules gather their field errors into one ValidationFailed before raising. One response lists them all, up to the 4.2 cap.",
+      "evidence": [
+        "api-detail (openapi-core request validation)"
+      ]
+    },
+    "S9-L2-4.12": {
+      "title": "Retryable flag exposed",
+      "status": "done (adapted)",
+      "design": "Adapted: the contract has no retryable member; retryability is fixed per code in the registry (retryable yes / no) and every 429 carries Retry-After. The app keeps one code → retryable table taken from the registry (HO-S7-02). A per-response flag would add nothing while each code has one answer.",
+      "evidence": [
+        "errors-and-logs.json codes.retryable"
+      ]
+    },
+    "S9-L2-4.13": {
+      "title": "Async errors shaped the same",
+      "status": "done",
+      "design": "The one long-running state the app reads, GET /sync, returns SyncResult, whose error member is the same Problem (contracts/schemas/sync-result.json → problem.json). sendFeedback (202) has no status resource (async-detail); a failed send surfaces as the 502 Problem of retryFeedback. Background job failures reach the app as alerts (fetchFailed), never as another error shape.",
+      "evidence": [
+        "contracts/schemas/sync-result.json",
+        "async-detail (sendFeedback 202, no status resource)"
+      ]
+    },
+    "S9-L3-5.1": {
+      "title": "No orphan errors",
+      "status": "done",
+      "design": "Each of the 12 shared and 157 per-operation error responses maps to one registry code, and each code has a cause (when) and a raising layer (raised_by). Test: a script lists every error status per operation in the contract and checks it against the registry's http column; a status with no code fails CI.",
+      "evidence": [
+        "errors-and-logs.json codes",
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S9-L3-5.2": {
+      "title": "Layer translation",
+      "status": "done",
+      "design": "As layers-detail S3-L3-6.16: at the repository edge, sqlite3.IntegrityError (UNIQUE / FK / CHECK) and a trigger RAISE(ABORT) → Conflict (the trigger's rule id kept for the log), 0 rows on a row_version update → StaleRow; the unit of work turns a busy database past its timeout into DatabaseBusy (data-access-detail). At the gateway edge, httpx / urllib errors, timeouts and bad pages → UpstreamFailed with the 7.6 class in the log; the SecretStore bridge turns Keystore failures into an AppError. No sqlite3 or HTTP-client exception crosses into a service; one that reaches the handler anyway is a bug and shows as internalError with an ERROR log naming its type.",
+      "evidence": [
+        "layers-detail › S3-L3-6.16",
+        "data-access-detail (DatabaseBusy)",
+        "integration-detail › S8-L5-7.6"
+      ]
+    },
+    "S9-L3-5.3": {
+      "title": "Recoverability class",
+      "status": "done",
+      "design": "Recorded per code: transient = rateLimited, fetchFailed, DatabaseBusy (retry helps: Retry-After, cooldown, backoff); permanent = validationError, authRequired, notFound, conflict (the caller must change something); bug = any other exception → internalError, logged ERROR with stack; unknown = treated as bug. Jobs use the same class to choose retry (async-detail retry rules) or give up and raise an alert.",
+      "evidence": [
+        "errors-and-logs.json codes.bucket, retryable",
+        "async-detail (job retry rules)"
+      ]
+    },
+    "S9-L3-5.4": {
+      "title": "I18n separation",
+      "status": "done",
+      "design": "Codes and slugs are language-free; title and detail are fixed English developer text from shared/errors. The words the owner sees come from the app, picked by code (and errors[].field), so the domain holds no user-facing sentences. Handoff HO-S7-02 → frontend lane.",
+      "evidence": [
+        "errors-outline 1.2"
+      ]
+    },
+    "S9-L3-5.5": {
+      "title": "No catch-and-swallow",
+      "status": "done",
+      "design": "Every except either re-raises, translates to an AppError (5.2), or handles with a log line naming the reason (for example a fallback selector used). Bare except and except-pass are refused by ruff BLE001 (blind except) and S110 (try-except-pass), added to the ruff set with the first code (like T201, registry 'enforcement'); controllers have no try at all (layers-detail AST rule).",
+      "evidence": [
+        "layers-detail (controller has no try; ruff set)"
+      ]
+    },
+    "S9-L3-5.6": {
+      "title": "Unhandled last resort",
+      "status": "done (adapted)",
+      "design": "The handler for Exception returns 500 application/problem+json internalError with correlationId — never an empty or HTML body (werkzeug HTTPExceptions are mapped too, so no HTML error page). It logs at ERROR with exception type and stack (6.14). Adapted from 'critical log': CRITICAL is kept for 'the engine cannot serve' (pass 1 levels); one failed request is ERROR. If the handler itself fails, a fixed minimal internalError Problem (pre-built bytes) is returned.",
+      "evidence": [
+        "layers-detail › S3-L2-3.9",
+        "errors-and-logs.json logs.levels"
+      ]
+    },
+    "S9-L3-5.7": {
+      "title": "Expected vs unexpected outcomes",
+      "status": "done",
+      "design": "Level per code: validationError, notFound, conflict, rateLimited → INFO (expected outcomes); authRequired → WARNING (security event); fetchFailed → WARNING (degraded, last-known data kept); internalError → ERROR. ERROR is only for faults that need action.",
+      "evidence": [
+        "errors-and-logs.json logs.levels"
+      ]
+    },
+    "S9-L3-5.8": {
+      "title": "Vendor error mapping table",
+      "status": "done",
+      "design": "Every vendor answer maps to one engine class and then to one outcome: the 7.6 classes (ok, not_found, timeout, server_error, layout_changed, blocked) → fetchFailed (502) for a user lookup, or the stored source_snapshot outcome for a job (integration-detail 7.6); Google invalid_grant → GrantLost → OauthService clears the grant (auth-detail 4.2); GitHub failures → the update check reports failure. Raw vendor statuses and messages stay in the outbound_call log line (HO-S6-02, pass 2 event catalog), never in a Problem.",
+      "evidence": [
+        "integration-detail › S8-L5-7.6",
+        "auth-detail (GrantLost)"
+      ]
+    },
+    "S9-L3-5.9": {
+      "title": "Code owner named",
+      "status": "done",
+      "design": "One-person project: the Developer owns every code and answers every alert. Per code, raised_by names the layer that raises it, and the feature folder of the raising class is where the fix lands. AGY, the Security Plan's security reviewer, reviews authRequired and the security events.",
+      "evidence": [
+        "errors-and-logs.json codes.raised_by",
+        "Security Plan roles"
+      ]
+    }
+  },
+  "handoffs": [
+    {
+      "id": "HO-S7-02",
+      "to": "frontend lane (the app's error handling)",
+      "item": "the app picks its own words by code (and errors[].field) and never shows title / detail as the main message; it keeps a code → retryable table taken from the registry; it can show correlationId under 'copy details' and add it to a feedback report",
+      "from": "S9-L2-4.4, 4.9, 4.12, S9-L3-5.4"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+batch-a",
+      "note": "groups 4–5 (22)"
+    }
+  ]
+}
