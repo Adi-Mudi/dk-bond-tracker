@@ -1,0 +1,39 @@
+{
+  "id": "backend-lock-s5-pass1",
+  "kind": "pass1_lock_record",
+  "standard": "IEEE 828-2012 baselines · EIA-649C",
+  "checkpoint": "S5-L1-2.2",
+  "subtab": "5 Backend Data access & transactions",
+  "stage": 3,
+  "pass": 1,
+  "version": "v0.2.0",
+  "records": [
+    {
+      "path": "design/backend/data-access/data-access-outline.json",
+      "sha256": "e95c5de14d9ef6d23cca37588a8ab58672568fd16054a3a7d38d796af6a45433"
+    },
+    {
+      "path": "design/backend/data-access/pass1-walkthrough.json",
+      "sha256": "730706b198c2e3e58ee2b9715e55a0024ce2f28931bf46956a19e95e0a7063bc"
+    }
+  ],
+  "approver": {
+    "name": "Adi-Mudi",
+    "role": "Developer / product owner",
+    "date": "2026-12-15",
+    "status": "PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-14; final Developer sign-off pending (single sign-off at the end)"
+  },
+  "rules": [
+    "Pass 2 (groups 3–9 of subtab 5) starts only after this record (S5-L1-2.3).",
+    "After the lock, a change to a pass 1 record needs a change request with its pass 2 impact and a new lock record v0.2.0 (S5-L1-2.4).",
+    "The SHA-256 values must match the files; re-hash only through a new lock version."
+  ],
+  "hashed_on": "2026-12-15, with CR-S3-01 (audited in the Stage 5 pass 1 round)",
+  "supersedes": "locks/s5-data-access-pass1-v0.1.0.json",
+  "change_request": {
+    "id": "CR-S3-01",
+    "what": "data-access-outline S5-L1-1.3 (d), (e) — Google tokens in the SecretStore (Keystore, SEC-11), never SQLite; disconnect per the contract's 502",
+    "pass2_impact": "none in data-access-detail; async-detail 4.3 corrected (CX-S5-1)",
+    "raised_in": "design/backend/auth/auth-outline.json"
+  }
+}

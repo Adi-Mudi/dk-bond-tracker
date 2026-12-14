@@ -2,7 +2,7 @@
   "id": "backend_design_stages",
   "kind": "backend_design_stage_tracker",
   "title": "Backend design stages — progress tracker",
-  "version": "1.8.0+stage4-gate-provisional",
+  "version": "1.8.1+stage5-pass1",
   "status": "living",
   "rule": "Edit this file to change progress, then run python3 -B design/backend/tools/gen_stage_tracker.py; the HTML card follows. Step values: done · partial · todo · n/a.",
   "steps": {
@@ -162,6 +162,11 @@
       "date": "2026-12-15",
       "version": "1.8.0+stage4-gate-provisional",
       "note": "Stage 4 complete; gate provisional"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.8.1+stage5-pass1",
+      "note": "Stage 5 pass 1 outline; CR-S3-01"
     }
   ],
   "stages": [
@@ -266,7 +271,7 @@
         "audit": "done",
         "gate": "partial"
       },
-      "note": "Complete: 80/80 audited clean by both auditors; pass 1 lock s5 v0.1.0 and gate PROVISIONAL (Developer signs at the end). Contract 0.3.2 (CR-API-02, CR-API-03); corrections CX-S3-1…5; handoff DB-HO-02"
+      "note": "Complete: 80/80 audited clean by both auditors; pass 1 lock s5 v0.2.0 (after CR-S3-01, Stage 5) and gate PROVISIONAL (Developer signs at the end). Contract 0.3.2 (CR-API-02, CR-API-03); corrections CX-S3-1…5; handoff DB-HO-02"
     },
     {
       "stage": 4,
@@ -298,16 +303,17 @@
       "question": "Who may do what; how are secrets kept?",
       "standard": "OWASP ASVS · ISO/IEC 27001",
       "files": [
-        "api-route-plan.json (nonce)"
+        "auth/auth-outline.json",
+        "adr/0006-loopback-nonce-and-google-pkce.json"
       ],
       "steps": {
-        "outline": "partial",
+        "outline": "done",
         "pass1_lock": "todo",
         "detail": "todo",
-        "audit": "todo",
+        "audit": "partial",
         "gate": "todo"
       },
-      "note": "Nonce guard only; threat model missing"
+      "note": "Pass 1 outline (1.1–2.4) + ADR-BE-0006 in audit; CR-S3-01 (Stage 3 lock v0.2.0); CX-S5-1; HO-S5-01; OI-S5-01"
     },
     {
       "stage": 6,
