@@ -2,8 +2,8 @@
   "id": "backend-runtime-detail",
   "kind": "pass2_detail",
   "title": "Stage 8 · Runtime & config — pass 2 detail (subtab 10 groups 3–10)",
-  "version": "1.0.0+batch-a",
-  "status": "pass 2 batch A (groups 3–5) in audit",
+  "version": "1.1.0+batch-b",
+  "status": "pass 2 batch A clean (minors fixed); batch B (groups 6–8) in audit",
   "stage": 8,
   "pass": 2,
   "after_lock": "design/backend/locks/s10-runtime-pass1-v0.1.0.json (pass 1 locked 2026-12-15, PROVISIONAL)",
@@ -11,7 +11,7 @@
     "S10-L2-3.1": {
       "title": "Config validated at start",
       "status": "done",
-      "design": "Settings.from_env() in shared/config.py runs first: DKBT_DATA_DIR must exist and be writable, DKBT_PORT an integer 1024–65535, DKBT_BUILD release | debug (missing → release), ENGINE_LOG_LEVEL one of the five levels (ignored in release). Any failure writes startup_failed (CRITICAL, the key name, never the value) to stderr and the log if the folder is usable, and the engine exits before binding the port; the shell sees no healthy getHealth and shows its start-up error (HO-S8-01).",
+      "design": "Settings.from_env() in shared/config.py runs first: DKBT_DATA_DIR must exist and be writable, DKBT_PORT an integer 1024–65535, DKBT_BUILD release | debug (missing → release), ENGINE_LOG_LEVEL one of the five levels (ignored in release). Any failure writes startup_failed (CRITICAL; field key = the key name, never the value — CX-S8-3) to stderr and the log if the folder is usable, and the engine exits before binding the port; the shell sees no healthy getHealth and shows its start-up error (HO-S8-01).",
       "evidence": [
         "runtime-outline › S10-L1-1.1",
         "errors-detail event_catalog (startup_failed)"
@@ -55,7 +55,7 @@
     "S10-L2-3.6": {
       "title": "Flag debt limit",
       "status": "done",
-      "design": "Two flags (outline 1.3): DRIVE_BACKUP — expires when SEC-P7 is decided (cleared → the flag is removed in the next release; dropped → the code is removed); DEBUG_TOOLS — permanent by design (debug builds only), not debt. The flag count and each expiry are a line of the go / no-go pack (integration-detail 14.9); a flag past its condition for two releases fails the pack.",
+      "design": "Two flags (outline 1.3): DRIVE_BACKUP — expires when SEC-P7 is decided (cleared → the flag is removed in the next release; dropped → the code is removed); DEBUG_TOOLS — permanent by design (debug builds only), not debt. The flag count and each expiry are a line of the go / no-go pack (integration-detail 14.9, written there by CX-S8-4); a flag past its condition for two releases fails the pack.",
       "evidence": [
         "runtime-outline › S10-L1-1.3",
         "integration-detail › S8-L6-14.9"
@@ -194,6 +194,157 @@
       "evidence": [
         "HO-S8-01"
       ]
+    },
+    "S10-L3-6.1": {
+      "title": "Upload allow-list",
+      "status": "n/a",
+      "design": "Not applicable: The API has no file upload or download: every request and response body is application/json or application/problem+json (contract 0.3.2, checked by script 2026-12-15); the owner's data never leaves the phone as a file ('NO export surfaces anywhere', frontend About manifest). Files the engine itself downloads from public sources are checked by expected content type per source (integration-detail 3.13) — anything else is refused.",
+      "evidence": [
+        "contracts/openapi.yaml",
+        "integration-detail › S8-L2-3.13"
+      ]
+    },
+    "S10-L3-6.2": {
+      "title": "Size limits",
+      "status": "done",
+      "design": "Request bodies: 64 KiB cap (MAX_CONTENT_LENGTH → 413 validationError, api-detail; the largest write is under 2 KB). Files the engine downloads: 2 MB per page / JSON and 25 MB per bulk catalog file, applied to the decoded size (integration-detail 3.13). There is no gateway in front of the engine; the app is the only enforcement point and it enforces both.",
+      "evidence": [
+        "api-detail (64 KiB, MAX_CONTENT_LENGTH)",
+        "integration-detail › S8-L2-3.13"
+      ]
+    },
+    "S10-L3-6.3": {
+      "title": "Server-side names",
+      "status": "n/a",
+      "design": "Not applicable to uploads (The API has no file upload or download: every reques…). Files the engine writes have names it makes itself: debug artifacts as <source>-<ULID>.html in logs/artifacts/ (no vendor or user text in the name), bulk catalog downloads as a temp file with a random name, removed after import.",
+      "evidence": [
+        "integration-detail › S8-L5-12.5"
+      ]
+    },
+    "S10-L3-6.4": {
+      "title": "Stored outside the web root",
+      "status": "n/a",
+      "design": "Not applicable to uploads. The engine serves no static files at all (JSON API only); its own files live under DKBT_DATA_DIR, which no route exposes, and nothing there is ever executed (pages are parsed, never run).",
+      "evidence": [
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S10-L3-6.5": {
+      "title": "Malware scan",
+      "status": "n/a",
+      "design": "Not applicable: nothing is uploaded and nothing is shared with anyone else. Downloaded vendor files are parsed into validated values (integration-detail 3.7, 11.1) and never opened by another program or user.",
+      "evidence": [
+        "integration-detail › S8-L2-3.7"
+      ]
+    },
+    "S10-L3-6.6": {
+      "title": "Signed, expiring downloads",
+      "status": "n/a",
+      "design": "Not applicable: no file is served to anyone, so no download URL exists.",
+      "evidence": [
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S10-L3-6.7": {
+      "title": "Streamed, not buffered",
+      "status": "done",
+      "design": "The only files over 10 MB are the two bulk catalog downloads (up to 25 MB, integration-detail 3.13): they are read as a stream into a temp file with the byte cap, decompressed as a stream (bz2) and parsed row by row, so engine memory does not grow with file size. API bodies are ≤ 64 KiB in and page-sized out (cursor paging), so they are not streamed.",
+      "evidence": [
+        "integration-detail › S8-L2-3.13",
+        "api-detail (cursor paging)"
+      ]
+    },
+    "S10-L4-7.1": {
+      "title": "OpenTelemetry SDK",
+      "status": "done (adapted)",
+      "design": "Adapted: no telemetry leaves the phone (privacy rule, api-detail), so no OpenTelemetry exporter or SDK pipeline is shipped. The log lines already use the OpenTelemetry log data model's names and severity numbers (errors-detail 6.6, 6.16), with service.name = 'engine', service.version = appVersion and the build type for the environment — a later exporter would map one to one.",
+      "evidence": [
+        "errors-detail › S9-L4-6.6, 6.16",
+        "api-detail (no telemetry leaves the phone)"
+      ]
+    },
+    "S10-L4-7.2": {
+      "title": "RED metrics per route",
+      "status": "done",
+      "design": "Rate, errors and duration per operationId: one request_summary line per request (operationId, status, code, durationMs) and, in the daily metrics_summary, request counts, error counts by code and operationId and duration p50 / p95 per operationId (CX-S8-3). Histograms are computed in memory per day (fixed buckets 10 / 25 / 50 / 100 / 250 / 500 / 1000 / 2500 / 5000 ms) and written once.",
+      "evidence": [
+        "errors-detail event_catalog (request_summary, metrics_summary)"
+      ]
+    },
+    "S10-L4-7.3": {
+      "title": "Dependency spans",
+      "status": "done (adapted)",
+      "design": "Adapted (no tracing, 7.1): each dependency call is timed instead — every SQL statement by the execute wrapper (slow_query, per-query statistics, data-access-detail), every transaction by the unit of work (slow_transaction), every outbound HTTP call (outbound_call with durationMs), every job (job_finished durationMs). The requestId on each line ties them to the request, which is what a span tree would show.",
+      "evidence": [
+        "data-access-detail (execute wrapper, unit of work)",
+        "errors-detail event_catalog"
+      ]
+    },
+    "S10-L4-7.4": {
+      "title": "Sampling decided",
+      "status": "done",
+      "design": "No sampling: every request writes its request_summary line and every error its full line — the volume of one user (a few hundred requests a day) fits the 5 MB / 7 day cap. Only repeated warnings are throttled (errors-detail 6.10); errors are never dropped by sampling.",
+      "evidence": [
+        "errors-detail › S9-L4-6.10, S9-L5-7.2"
+      ]
+    },
+    "S10-L4-7.5": {
+      "title": "UTC clocks synced",
+      "status": "done",
+      "design": "Every stored and logged time is UTC (DateTimeUtc in the contract; ts in logs; DB columns per the DB lane); the device clock is kept by Android's network time. The one local-time use is the business 'today' for due dates and the midnight job (Clock.today_local, the device time zone), which is a calendar date, not a timestamp.",
+      "evidence": [
+        "contracts/shared-conventions.json DateTimeUtc",
+        "layers-detail (shared/clock)"
+      ]
+    },
+    "S10-L4-7.6": {
+      "title": "Build info for ops",
+      "status": "done",
+      "design": "Version: getHealth and getAbout return the app version. Commit and build time: written into the engine at build time (backend/src/shared/build_info.py, generated by CI) and logged in engine_started (buildCommit, buildTime — CX-S8-3), so every pulled log names its exact build. Not added to an API body: the app needs only the version.",
+      "evidence": [
+        "contracts/openapi.yaml getHealth, getAbout",
+        "errors-detail event_catalog (engine_started)"
+      ]
+    },
+    "S10-L4-7.7": {
+      "title": "Runtime metrics",
+      "status": "done",
+      "design": "In the daily metrics_summary (CX-S8-3): peak RSS (VmHWM), thread count, open file descriptors (count of /proc/self/fd) and gc collections per generation (gc.get_stats); the job queue depth stands in for event-loop lag (there is no event loop — threads).",
+      "evidence": [
+        "errors-detail event_catalog (metrics_summary)"
+      ]
+    },
+    "S10-L4-8.1": {
+      "title": "Dependency scan",
+      "status": "done",
+      "design": "Every CI build and every pull request: pip-audit on requirements.lock and osv-scanner on pubspec.lock; a CRITICAL or HIGH finding fails the check and blocks the merge unless a waiver with reason and expiry is recorded (4.5, go / no-go pack). A weekly scheduled run catches advisories published after the merge.",
+      "evidence": [
+        "runtime-detail › S10-L2-4.5"
+      ]
+    },
+    "S10-L4-8.2": {
+      "title": "SBOM produced",
+      "status": "done",
+      "design": "CI produces a CycloneDX SBOM per release build with cdxgen over both lock files (Python and Dart) and the pinned CPython / serious_python versions; it is kept with the release record (go / no-go pack).",
+      "evidence": [
+        "integration-detail › S8-L6-14.9"
+      ]
+    },
+    "S10-L4-8.3": {
+      "title": "Licence check",
+      "status": "done",
+      "design": "Allow-list: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PSF-2.0, Python-2.0, Zlib, and MPL-2.0 (file-level copyleft, unmodified use). Anything else — GPL, AGPL, LGPL, SSPL, unknown — fails the CI licence step (read from the SBOM) until the Developer records a decision.",
+      "evidence": [
+        "runtime-detail › S10-L4-8.2"
+      ]
+    },
+    "S10-L4-8.4": {
+      "title": "Update cadence",
+      "status": "done",
+      "design": "Owner: the Developer. Security advisories: fixed in the next release, or within 7 days for a CRITICAL in reachable code. Routine updates: monthly batch of dependency bumps (Dependabot / Renovate pull requests, grouped), each through CI. Python minor version (3.13 → 3.14): reviewed once a year, never later than 6 months before the pinned line's end of security support (October 2029 for 3.13).",
+      "evidence": [
+        "ADR-BE-0008"
+      ]
     }
   },
   "config_keys": [
@@ -259,6 +410,11 @@
       "date": "2026-12-15",
       "version": "1.0.0+batch-a",
       "note": "groups 3–5 (22)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+batch-b",
+      "note": "batch A minors; groups 6–8 (18); CX-S8-3, CX-S8-4"
     }
   ],
   "corrections": [
@@ -266,6 +422,26 @@
       "id": "CX-S8-2",
       "to": "errors-logs/errors-detail.json (not locked)",
       "what": "event catalog gains memory_high and config_drift; metrics_summary gains peak RSS"
+    },
+    {
+      "id": "CX-S8-3",
+      "to": "errors-logs/errors-detail.json (not locked)",
+      "what": "startup_failed key; engine_started buildCommit, buildTime; metrics_summary runtime counts and per-operation duration p50 / p95"
+    },
+    {
+      "id": "CX-S8-4",
+      "to": "integrations/integration-detail.json (not locked)",
+      "what": "14.9 go / no-go pack adds feature flags with expiry and scan waivers"
     }
-  ]
+  ],
+  "round_1": {
+    "commit": "f9a5cc9e",
+    "scope": "pass 1 re-check (5) + groups 3–5 (22) + CX-S8-2",
+    "AGY": "not run — AGY quota reached (resets about 2026-12-18); catch-up audit pending",
+    "OpenCode": "PASS-WITH-MINORS 25/2/0 + 1 N/A",
+    "fixes": [
+      "3.1: startup_failed key field (CX-S8-3)",
+      "3.6: flag line in the 14.9 pack (CX-S8-4)"
+    ]
+  }
 }
