@@ -1,0 +1,42 @@
+{
+  "id": "backend-auth-incident-runbook",
+  "kind": "runbook",
+  "checkpoint": "S7-L5-7.9",
+  "standard": "NIST SP 800-61 · ISO/IEC 27001:2022 A.5.26",
+  "owner": "Developer",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "case": "Google token suspected stolen",
+      "steps": [
+        "In the app: Settings → disconnect Gmail (disconnectGmail revokes at Google), or revoke the app at myaccount.google.com → Security → third-party access",
+        "Reconnect Gmail for a new grant if still wanted",
+        "Read the oauth_* and auth_* events of the last 7 days (local log)",
+        "Record what happened in an Issues & Gate record (SEC-10)"
+      ]
+    },
+    {
+      "case": "Loopback nonce suspected exposed",
+      "steps": [
+        "Close the app fully and open it again — the engine starts a new run with a new nonce",
+        "If an unknown app on the phone is suspected, uninstall it; read auth_failed / auth_anomaly events"
+      ]
+    },
+    {
+      "case": "Release-signing key or CI secret exposed",
+      "steps": [
+        "Developer requests an upload-key reset in Play Console (Play app signing)",
+        "Replace DKBT_RELEASE_KEYSTORE_BASE64, DKBT_RELEASE_PASSWORD, DKBT_RELEASE_FINGERPRINT in GitHub Actions secrets (SEC-19)",
+        "Rebuild and re-sign; update the fingerprint the in-app update check verifies (SEC-13)"
+      ]
+    },
+    {
+      "case": "Vulnerable auth / HTTP library",
+      "steps": [
+        "SEC-07 gate blocks merges; upgrade the pinned version; release a fix build"
+      ]
+    }
+  ],
+  "notify": "the owner (the only user) in every case",
+  "test": "dry run of cases 1 and 2 once before the first release, result recorded with the release record"
+}

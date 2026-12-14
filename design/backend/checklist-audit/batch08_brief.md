@@ -38,3 +38,8 @@ Batch B (commit `94e5a339`): AGY PASS-WITH-MINORS (5.3, 5.7, 5.8; status line); 
 Re-check **S7-L3-5.3, 5.7, 5.8**.
 Batch C: **S7-L4-6.1 … 6.18 = 18 checkpoints** in `auth-detail.json`. Many are n/a (no passwords, cookies, accounts or OTPs) — judge each reason. Check 6.5 (CORS / DNS rebinding reasoning), 6.9 (headers), 6.12 (debug off), 6.13 (scans) against the Security Plan and api-detail.
 Counts total 21. Last line `TAG: BE-CHECKLIST-B8C <…>` (AGY) or `TAG: BE-CHECKLIST-B8C-OC <…>` (OpenCode). Deliver to t29f.
+
+## 7. Pass 2 batch D — verify & ship (and gate)
+Batch C (commit `c17f87d4`): PASS 21/21 from both; nothing to re-check.
+Batch D: **S7-L5-7.1 … 7.21 = 21 checkpoints** in `auth-detail.json`, plus new files `auth/incident-runbook.json` (7.9) and `auth/pass2-review.json` (7.21 — check it against this brief and the replies you sent), and handoff **HO-S5-06**. 7.13–7.20 are "checked absent" — verify each against the record and git (7.20: lock `949eabfa` before the first pass 2 commit `0cb5bc0b`; locked files unchanged).
+Counts total 21. Last line `TAG: BE-CHECKLIST-B8D <…>` (AGY) or `TAG: BE-CHECKLIST-B8D-OC <…>` (OpenCode). Deliver to t29f.
