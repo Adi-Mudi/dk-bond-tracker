@@ -53,3 +53,8 @@ Round 2 (commit `ee6a2896`): batch A closed for both (AGY 4.4/5.1/5.6 PASS; Open
 - 6.6: moveBond named in the fetch group; local writes without a rate group recorded as a justified deviation.
 - 6.16: validator library chosen in Stage 2 (openapi-core), version pinned in Stage 8.
 Re-check 6.1, 6.6, 6.14, 6.16 and spot-check the rest of batch B. Counts total **19**. Last line `TAG: BE-CHECKLIST-B5BC <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5BC-OC <…>` (OpenCode). Deliver to t29f.
+
+## 9. Round 4 — batch C (group 7, quality, 17 checkpoints)
+Round 3 (commit `4c8fc330`): batch B PASS 19/19 for both auditors — closed.
+Audit **S4-L5-7.1 … 7.17** in `design/backend/api/api-detail.json` against the files: `layers/layers-detail.json` (unit of work, correlation id, enforcement / test pyramid), `errors-logs/errors-and-logs.json` (logs), `inputs/inputs.json` (hot_paths, latency_budget, observability needs, client_behaviour), `design/db/inputs/inputs_baseline.md` §7 (Q1–Q12) and `design/db/schema.sql` (index names), `contracts/api_style_selection.json` (1.3, 1.7, 1.9), `contracts/changelog.json` rules, `adr/0004-user-fetch-is-request-reply.json`, `tools/structure/structure.json` (shared/metrics), contract schemas for 7.17. Only contract change in this commit: the getHealth example version 0.2.9 → 0.3.0 (changelog line). Judge the adaptations to an on-device app (7.5, 7.6, 7.7, 7.10, 7.11, 7.12, 7.14, 7.15).
+Counts total **17**. Last line `TAG: BE-CHECKLIST-B5C <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5C-OC <…>` (OpenCode). Deliver to t29f.
