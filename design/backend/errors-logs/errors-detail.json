@@ -2,7 +2,7 @@
   "id": "backend-errors-detail",
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
-  "version": "1.3.2+stage7-final",
+  "version": "1.3.3+cx-s8-2",
   "status": "complete — all 92 checkpoints of subtab 9 audited by both auditors; gate PROVISIONAL (pass2-review.json)",
   "stage": 7,
   "pass": 2,
@@ -687,6 +687,11 @@
       "date": "2026-12-15",
       "version": "1.3.2+stage7-final",
       "note": "Stage 7 gate PROVISIONAL"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.3+cx-s8-2",
+      "note": "CX-S8-2: memory_high, config_drift, peak RSS (Stage 8)"
     }
   ],
   "field_dictionary": {
@@ -747,7 +752,11 @@
     "bytes": "integer — log bytes written that day",
     "burn1d": "internalError burn rate over 1 day, as a multiple of the budget rate (kind burn only)",
     "burn7d": "internalError burn rate over 7 days, as a multiple of the budget rate (kind burn only)",
-    "kind": "burn | spike (error_spike rule that fired)"
+    "kind": "burn | spike (error_spike rule that fired)",
+    "rssMb": "integer MB",
+    "item": "what was compared (user_version | seed)",
+    "expected": "value the build expects (version number or checksum)",
+    "found": "value found on the device"
   },
   "event_catalog": {
     "engine_started": [
@@ -912,7 +921,7 @@
     ],
     "metrics_summary": [
       "INFO",
-      "once a day after the midnight job: requests — total and critical-path counts, error counts by code, by operationId and by dependency (vendor), internalError on the critical path (for the 8.5 budget), internal_error counts by fingerprint; security — counts of auth_failed, oauth_callback_rejected, malicious_host_refused and the auth_anomaly flag; jobs — per job type queue depth, oldest age, last run, failures 7 d; outbox — pending, failed, oldest age; per vendor the 14.1 metrics; per named query calls, total ms, max ms; pool — active, idle, waiting, acquire p50 / p95; transaction counters; log — lines per level, bytes, rotations, max queue depth, drops"
+      "once a day after the midnight job: requests — total and critical-path counts, error counts by code, by operationId and by dependency (vendor), internalError on the critical path (for the 8.5 budget), internal_error counts by fingerprint; security — counts of auth_failed, oauth_callback_rejected, malicious_host_refused and the auth_anomaly flag; jobs — per job type queue depth, oldest age, last run, failures 7 d; outbox — pending, failed, oldest age; per vendor the 14.1 metrics; per named query calls, total ms, max ms; pool — active, idle, waiting, acquire p50 / p95; transaction counters; process — peak RSS (VmHWM); log — lines per level, bytes, rotations, max queue depth, drops"
     ],
     "job_queue_slow": [
       "WARNING",
@@ -937,6 +946,14 @@
     "new_error_fingerprint": [
       "WARNING",
       "fingerprint, excType, operationId"
+    ],
+    "memory_high": [
+      "WARNING",
+      "rssMb (peak RSS of the day over 300 MB, runtime-detail 4.4)"
+    ],
+    "config_drift": [
+      "WARNING",
+      "item (user_version | seed), expected, found"
     ]
   },
   "handoffs_taken": [
@@ -967,6 +984,13 @@
       "what": "integration-detail S8-L6-14.9 pack inventory gains the 28-day internalError rate vs the 0.1 % budget (Stage 7 8.5 / 8.9)",
       "files": [
         "integrations/integration-detail.json"
+      ]
+    },
+    {
+      "id": "CX-S8-2",
+      "what": "Stage 8 runtime-detail adds memory_high and config_drift to the event catalog and peak RSS to metrics_summary",
+      "files": [
+        "errors-logs/errors-detail.json"
       ]
     }
   ],

@@ -1,0 +1,271 @@
+{
+  "id": "backend-runtime-detail",
+  "kind": "pass2_detail",
+  "title": "Stage 8 · Runtime & config — pass 2 detail (subtab 10 groups 3–10)",
+  "version": "1.0.0+batch-a",
+  "status": "pass 2 batch A (groups 3–5) in audit",
+  "stage": 8,
+  "pass": 2,
+  "after_lock": "design/backend/locks/s10-runtime-pass1-v0.1.0.json (pass 1 locked 2026-12-15, PROVISIONAL)",
+  "checkpoints": {
+    "S10-L2-3.1": {
+      "title": "Config validated at start",
+      "status": "done",
+      "design": "Settings.from_env() in shared/config.py runs first: DKBT_DATA_DIR must exist and be writable, DKBT_PORT an integer 1024–65535, DKBT_BUILD release | debug (missing → release), ENGINE_LOG_LEVEL one of the five levels (ignored in release). Any failure writes startup_failed (CRITICAL, the key name, never the value) to stderr and the log if the folder is usable, and the engine exits before binding the port; the shell sees no healthy getHealth and shows its start-up error (HO-S8-01).",
+      "evidence": [
+        "runtime-outline › S10-L1-1.1",
+        "errors-detail event_catalog (startup_failed)"
+      ]
+    },
+    "S10-L2-3.2": {
+      "title": "Safe defaults",
+      "status": "done",
+      "design": "Every default is the release value: DKBT_BUILD missing → release, log level INFO, DEBUG_TOOLS off, DRIVE_BACKUP off, werkzeug debugger and reloader off, bind host 127.0.0.1 fixed in code (not configurable), Problem bodies never carry internals in any build (errors-detail 4.3).",
+      "evidence": [
+        "runtime-outline › S10-L1-1.3",
+        "errors-detail › S9-L2-4.3"
+      ]
+    },
+    "S10-L2-3.3": {
+      "title": "Config documented",
+      "status": "done",
+      "design": "config_keys below lists every key with meaning, default, required / optional and the debug / release difference; constants in config.py carry a one-line comment that points at the design checkpoint that set them (timeouts → integration-detail 3.1, limits → api-detail).",
+      "evidence": [
+        "runtime-detail config_keys"
+      ]
+    },
+    "S10-L2-3.4": {
+      "title": "Undefined keys fail CI",
+      "status": "done",
+      "design": "os.environ is read only in shared/config.py (ruff banned-api TID251 for os.environ / os.getenv elsewhere, with the first code); a unit test compares the keys config.py reads with config_keys and fails on any key missing from the table or any table key never read; the Flutter shell's start-environment map is checked against the same table in the shell's tests (HO-S8-01).",
+      "evidence": [
+        "runtime-detail config_keys",
+        "layers-detail (ruff TID251)"
+      ]
+    },
+    "S10-L2-3.5": {
+      "title": "Drift detected",
+      "status": "done (adapted)",
+      "design": "Adapted: there is no running server to drift — engine config is code inside the signed APK and cannot be edited on the device. What can differ from the declared state is the database: at every start the engine compares PRAGMA user_version with the version the build expects (migrations run or start fails, getHealth) and the data_source seed checksum with the build's seed; a difference writes config_drift (WARNING) and the next migration re-applies the seed. The fix is always a new APK, never a patch on the device.",
+      "evidence": [
+        "contracts/openapi.yaml getHealth",
+        "design/db (seed migrations)"
+      ]
+    },
+    "S10-L2-3.6": {
+      "title": "Flag debt limit",
+      "status": "done",
+      "design": "Two flags (outline 1.3): DRIVE_BACKUP — expires when SEC-P7 is decided (cleared → the flag is removed in the next release; dropped → the code is removed); DEBUG_TOOLS — permanent by design (debug builds only), not debt. The flag count and each expiry are a line of the go / no-go pack (integration-detail 14.9); a flag past its condition for two releases fails the pack.",
+      "evidence": [
+        "runtime-outline › S10-L1-1.3",
+        "integration-detail › S8-L6-14.9"
+      ]
+    },
+    "S10-L2-3.7": {
+      "title": "Secret rotation tested",
+      "status": "done (adapted)",
+      "design": "Adapted to the secrets that exist: the Google access token is refreshed with the refresh token and a refresh-token rotation replaces the stored value in one SecretStore write (auth-detail); a gateway test with a stub token endpoint rotates the refresh token during a send and asserts the send succeeds, the old value is gone and nothing reached SQLite or the log. The nonce rotates every run by design; its test is an engine restart under a running shell (old nonce → 401 → shell reads the start channel → 200). No overlap window is needed: there is one client and it is told at once.",
+      "evidence": [
+        "auth-detail (refresh, GrantLost)",
+        "runtime-outline D8-3"
+      ]
+    },
+    "S10-L2-4.1": {
+      "title": "Dependencies pinned",
+      "status": "done",
+      "design": "Python: backend/requirements.lock made by pip-compile --generate-hashes and installed with pip --require-hashes when serious_python packages the app; Dart / Flutter: pubspec.lock committed; serious_python and CPython 3.13 pinned (ADR-BE-0008). CI builds the release APK from the locks only; two builds of one commit give the same site-packages file list and hashes (checked in CI).",
+      "evidence": [
+        "ADR-BE-0008"
+      ]
+    },
+    "S10-L2-4.2": {
+      "title": "Minimal pinned base image",
+      "status": "done (adapted)",
+      "design": "Adapted: there is no container image; the shipped artifact is the APK. Minimal: only runtime dependencies are packaged (requirements.lock has no test or build tools; pytest, ruff and pip-tools live in requirements-dev.lock, CI only); pinned: Flutter SDK, Gradle, the Android build tools and serious_python are fixed by version in the repository; the build runs in CI, so build tools never reach the APK.",
+      "evidence": [
+        "ADR-BE-0008"
+      ]
+    },
+    "S10-L2-4.3": {
+      "title": "Non-root, read-only root FS",
+      "status": "done (adapted)",
+      "design": "Adapted: Android runs the app as its own unprivileged Linux user in the app sandbox — there is no root to drop. The engine writes only under DKBT_DATA_DIR (bonds.db with -wal / -shm, logs/, run/nonce); the packaged Python code and assets are read-only in the APK; no exec of downloaded content (integration-detail: pages are parsed, never run).",
+      "evidence": [
+        "runtime-outline › S10-L1-1.6",
+        "integration-detail (parse only)"
+      ]
+    },
+    "S10-L2-4.4": {
+      "title": "Memory sized to the limit",
+      "status": "done (adapted)",
+      "design": "Adapted: no container limit; Android may kill the process under memory pressure. The engine keeps its peak small and bounded instead: response caps 2 MB / 25 MB with the decompression guard (integration-detail 3.13), jobs work in batches with one commit per batch (async-detail), pages and lists are cursor-paged (api-detail). metrics_summary records peak RSS (from /proc/self/status VmHWM); a day over 300 MB writes memory_high (WARNING). Target: engine peak RSS ≤ 150 MB at the NFR-CAP-001 volume (500 bonds / 10,000 ledger rows), measured on the reference device in the L3 volume pass.",
+      "evidence": [
+        "integration-detail › S8-L2-3.13",
+        "inputs NFR-CAP-001"
+      ]
+    },
+    "S10-L2-4.5": {
+      "title": "Image scanned",
+      "status": "done (adapted)",
+      "design": "Adapted (the APK is the image): every CI build runs pip-audit on requirements.lock and osv-scanner on pubspec.lock; HIGH or CRITICAL findings block the release unless the Developer records a waiver with reason and expiry date in the go / no-go pack. The release APK also passes the OWASP ZAP API scan already set by auth-detail 7.3.",
+      "evidence": [
+        "auth-detail › S7-L5-7.3",
+        "integration-detail › S8-L6-14.9"
+      ]
+    },
+    "S10-L3-5.1": {
+      "title": "Liveness probe",
+      "status": "done (adapted)",
+      "design": "Adapted: no orchestrator probes the engine. Liveness = the shell's own check that the Future returned by SeriousPython.run has not completed (the engine thread is alive) — process health only, no dependency call. getHealth is the readiness call (5.2); the contract has one health operation (api-detail 8.7).",
+      "evidence": [
+        "contracts/openapi.yaml getHealth",
+        "api-detail (8.7 one health call)"
+      ]
+    },
+    "S10-L3-5.2": {
+      "title": "Readiness probe",
+      "status": "done",
+      "design": "getHealth (contract): 200 status ok only when bonds.db opens, PRAGMA user_version equals the build's schema version and BEGIN IMMEDIATE + ROLLBACK succeeds; the health check uses a 1 s busy timeout, not the request one. The port is bound only after migrations finish, so 'not ready' during warm-up is 'connection refused', which the shell treats as starting. Outside providers are never checked (they fail per call with 502).",
+      "evidence": [
+        "contracts/openapi.yaml getHealth"
+      ]
+    },
+    "S10-L3-5.3": {
+      "title": "Startup time",
+      "status": "done",
+      "design": "Budget inside NFR-PERF-004 (cold open ≤ 3.5 s): engine ready (first 200 from getHealth) ≤ 2.0 s on the reference device with no migration to run, measured in the L3 cold-launch pass; a start with a migration may take up to 10 s (NFR-REL-005 restart ≤ 10 s). The shell polls getHealth every 200 ms for up to 15 s, then shows the start-up error with Retry (HO-S8-01).",
+      "evidence": [
+        "inputs NFR-PERF-004, NFR-REL-005"
+      ]
+    },
+    "S10-L3-5.4": {
+      "title": "Graceful shutdown",
+      "status": "done (adapted)",
+      "design": "Adapted: Android sends no SIGTERM to the embedded engine and may kill the process at any moment, so correctness never depends on a clean stop: every write is one SQLite transaction in WAL mode (NFR-REL-006, clean start after kill -9), jobs hold job_run claims with a lease and are taken over at the next start (async-detail), the outbox resends. On an orderly stop (atexit, or the shell's AppLifecycleState.detached path) the runtime: closes the listening socket, lets in-flight requests finish for up to 2 s, stops the scheduler and job worker after their current batch, flushes the log queue, closes the database connections.",
+      "evidence": [
+        "inputs NFR-REL-006",
+        "async-detail (job_run lease)"
+      ]
+    },
+    "S10-L3-5.5": {
+      "title": "Health endpoints safe",
+      "status": "done",
+      "design": "getHealth needs the nonce like every other operation except the two OAuth routes (auth-outline 1.2); its body is status and version only — the app version the owner already sees on About — with no paths, secrets or dependency detail; a failed check answers the safe 500 Problem and the failed check goes only to the log.",
+      "evidence": [
+        "auth-outline › S7-L1-1.2",
+        "contracts/openapi.yaml getHealth"
+      ]
+    },
+    "S10-L3-5.6": {
+      "title": "Resource limits",
+      "status": "done",
+      "design": "Request deadline 30 s (ADR-BE-0004); request body caps (413, api-detail); outbound timeouts 5 s / 10 s / 30 s and size caps (integration-detail 3.1, 3.13); database busy timeout min(deadline, 5 s) (data-access); job batches bounded; memory growth: memory_high (4.4). CPU: no cap on a phone; jobs yield between batches so requests are not starved.",
+      "evidence": [
+        "ADR-BE-0004",
+        "integration-detail › S8-L2-3.1"
+      ]
+    },
+    "S10-L3-5.7": {
+      "title": "PreStop delay",
+      "status": "n/a",
+      "design": "No load balancer and no rollout: one client on the same phone, and a new version arrives as a new APK while the app is closed by the installer. Nothing can route a request to a stopping engine.",
+      "evidence": []
+    },
+    "S10-L3-5.8": {
+      "title": "Shutdown fits the grace period",
+      "status": "done (adapted)",
+      "design": "Adapted: Android gives no guaranteed grace period. The orderly stop of 5.4 is bounded at about 3 s (2 s drain plus one batch and the log flush); if the process is killed earlier, 5.4's crash-safety applies, so no work depends on the stop finishing.",
+      "evidence": [
+        "runtime-detail › S10-L3-5.4"
+      ]
+    },
+    "S10-L3-5.9": {
+      "title": "Readiness false first",
+      "status": "done (adapted)",
+      "design": "Adapted: on an orderly stop the engine sets its stopping flag and closes the listening socket first, before draining, so no new request is accepted; keep-alive connections get Connection: close on their in-flight response. There is no balancer to read a 'not ready' answer, so the closed socket is the signal.",
+      "evidence": [
+        "runtime-detail › S10-L3-5.4"
+      ]
+    },
+    "S10-L3-5.10": {
+      "title": "No restart storms",
+      "status": "done",
+      "design": "The shell restarts the engine at most once automatically after a failed start; a second failure shows the start-up error with Retry and waits for the owner. One process, so there is no fleet to restart at once.",
+      "evidence": [
+        "HO-S8-01"
+      ]
+    }
+  },
+  "config_keys": [
+    {
+      "key": "DKBT_DATA_DIR",
+      "source": "start environment",
+      "required": true,
+      "default": null,
+      "meaning": "app files directory (bonds.db, logs/, run/)",
+      "debug_vs_release": "same"
+    },
+    {
+      "key": "DKBT_PORT",
+      "source": "start environment",
+      "required": false,
+      "default": 5000,
+      "meaning": "loopback port (AGENTS.md)",
+      "debug_vs_release": "same"
+    },
+    {
+      "key": "DKBT_BUILD",
+      "source": "start environment",
+      "required": false,
+      "default": "release",
+      "meaning": "release | debug",
+      "debug_vs_release": "debug enables DEBUG_TOOLS and ENGINE_LOG_LEVEL"
+    },
+    {
+      "key": "ENGINE_LOG_LEVEL",
+      "source": "start environment",
+      "required": false,
+      "default": "INFO",
+      "meaning": "log level",
+      "debug_vs_release": "ignored in release (fixed INFO)"
+    },
+    {
+      "key": "DRIVE_BACKUP",
+      "source": "config.py flag",
+      "required": false,
+      "default": false,
+      "meaning": "Drive backup feature (held, SEC-P7)",
+      "debug_vs_release": "same"
+    },
+    {
+      "key": "DEBUG_TOOLS",
+      "source": "config.py flag",
+      "required": false,
+      "default": false,
+      "meaning": "debug-only commands (errors-detail 6.17)",
+      "debug_vs_release": "on only in debug"
+    },
+    {
+      "key": "BIND_HOST",
+      "source": "config.py constant",
+      "required": false,
+      "default": "127.0.0.1",
+      "meaning": "bind address — not configurable",
+      "debug_vs_release": "same"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+batch-a",
+      "note": "groups 3–5 (22)"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "CX-S8-2",
+      "to": "errors-logs/errors-detail.json (not locked)",
+      "what": "event catalog gains memory_high and config_drift; metrics_summary gains peak RSS"
+    }
+  ]
+}
