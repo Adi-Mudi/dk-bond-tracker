@@ -22,3 +22,7 @@ PASS — evidence meets the condition · PARTIAL — say exactly what is missing
 ## 4. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once): PASS / PARTIAL / FAIL / N/A. 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 21). 5. Last line exactly: `TAG: BE-CHECKLIST-B3P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B3P1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 5. Confirmation check (after fixes)
+Pass 1 audit (commit `9e57110a`): AGY PASS-WITH-MINORS (19/2/0), OpenCode FAIL tag (19/2/0, 2 REAL). Fixes: `layers/layers.json` 2.1.0 (table_owner_rule wording), `tools/gen_plans.py` 2.0.0 regenerates `feature-folder-map.json`, `service-layer-plan.json`, `api-route-plan.json` from layers.json with an ownership check (run it: `python3 -B design/backend/tools/gen_plans.py --check`), walkthrough record `layers/pass1-walkthrough.json` (2.1), and an UNSIGNED lock record `locks/s3-layers-pass1-v0.1.0.json` (2.2 — verify the SHA-256 values match the files).
+Re-check the same 21 checkpoints at the current HEAD and confirm each finding closed. Tags: `BE-CHECKLIST-B3P1C` (AGY) · `BE-CHECKLIST-B3P1C-OC` (OpenCode). Deliver to t29f.

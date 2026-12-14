@@ -1,44 +1,57 @@
 {
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
-  "title": "Service layer plan — functions, repositories, gateways and timed work per service",
-  "version": "1.1.0+json-generated",
+  "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
+  "version": "2.0.0+layers-aligned",
   "status": "draft",
   "stage": 1,
   "generated_by": "design/backend/tools/gen_plans.py",
   "sources": [
     "contracts/openapi.yaml v0.2.9",
     "design/db/coverage/crud-matrix.csv",
-    "docs/planning/feature-inventory.html"
+    "docs/planning/feature-inventory.html",
+    "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
-    "Database work goes through repositories inside one unit of work (one transaction, BEGIN IMMEDIATE, short commit) through the single DB writer; reads use the shared connection (WAL).",
-    "Outside work goes through gateways. A gateway failure keeps last-known data and returns 502 fetchFailed (IF-EXT-001); it never rolls back unrelated saved data.",
+    "A service writes only its own tables (layers.json table owners) through its own repository; another feature's table is changed only by calling that feature's service (writes_via_service).",
+    "Reads of another feature's tables are named SELECT-only projections in the reader's own repository (reads_by_projection).",
+    "The first service called by a door owns the unit of work (BEGIN IMMEDIATE, short commit, single DB writer); called services join it.",
+    "Outside work goes through the feature's own gateway. A gateway failure keeps last-known data and returns 502 fetchFailed (IF-EXT-001); it never rolls back unrelated saved data.",
     "Fetched facts merge in DS-03 order, each value keeps its provenance (DS-06), and a user-edited value is never overwritten by a fetch.",
     "Money is integer minor units; dates are YYYY-MM-DD; no floating point."
   ],
+  "cross_cutting_features": {
+    "FEAT-118": "Idempotency-Key middleware (no double-post) — shared/http; its table effect belongs to the owner feature only"
+  },
   "services": [
     {
-      "service": "dashboard_service",
+      "service": "DashboardService",
+      "file": "backend/src/features/dashboard/service.py",
+      "level": 1,
       "functions": [
         "get_dashboard"
       ],
-      "repositories": {
-        "app_settings": "R",
-        "issuer_company": "R",
-        "bond_instrument": "RU",
-        "holding": "R",
-        "monthly_payment": "R",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C"
+      "owns_tables": {},
+      "reads_by_projection": [
+        "alert",
+        "app_settings",
+        "fetch_run"
+      ],
+      "writes_via_service": {
+        "bond_instrument": "SyncService (U)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)"
       },
-      "gateways": [],
-      "timed_work": null
+      "calls_services": [
+        "SyncService"
+      ],
+      "gateway": null
     },
     {
-      "service": "watchlist_service",
+      "service": "WatchlistService",
+      "file": "backend/src/features/watchlist/service.py",
+      "level": 2,
       "functions": [
         "get_bonds",
         "create_bond",
@@ -51,28 +64,40 @@
         "get_watch_months",
         "refresh_watchlist"
       ],
-      "repositories": {
-        "data_source": "R",
-        "issuer_company": "CRU",
-        "bond_instrument": "CRU",
-        "goal": "CR",
-        "bond_position": "CRUD",
-        "watchlist_entry": "CRUD",
-        "holding": "CR",
-        "monthly_payment": "CRU",
-        "alert": "RU",
-        "fetch_run": "CR",
-        "source_snapshot": "CR",
-        "change_log": "CRD",
-        "instrument_change": "CR"
+      "owns_tables": {
+        "watchlist_entry": "RUD"
       },
-      "gateways": [
-        "Source gateways"
+      "reads_by_projection": [
+        "bond_instrument",
+        "bond_position",
+        "data_source",
+        "fetch_run",
+        "holding",
+        "issuer_company",
+        "monthly_payment",
+        "source_snapshot"
       ],
-      "timed_work": null
+      "writes_via_service": {
+        "issuer_company": "SyncService (CU)",
+        "bond_instrument": "SyncService (CU)",
+        "bond_position": "PortfolioService (UD)",
+        "holding": "PortfolioService (C)",
+        "monthly_payment": "PortfolioService (C)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)",
+        "change_log": "shared audit recorder",
+        "instrument_change": "SyncService (C)"
+      },
+      "calls_services": [
+        "SyncService",
+        "PortfolioService"
+      ],
+      "gateway": null
     },
     {
-      "service": "portfolio_service",
+      "service": "PortfolioService",
+      "file": "backend/src/features/portfolio/service.py",
+      "level": 1,
       "functions": [
         "get_bond",
         "update_bond",
@@ -87,24 +112,30 @@
         "get_cashflow_matrix",
         "get_payout_schedule"
       ],
-      "repositories": {
-        "app_settings": "R",
-        "issuer_company": "R",
-        "bond_instrument": "RU",
-        "holding": "CR",
-        "monthly_payment": "RUD",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C",
-        "instrument_change": "C"
+      "owns_tables": {
+        "holding": "R",
+        "monthly_payment": "RU"
       },
-      "gateways": [
-        "Source gateways"
+      "reads_by_projection": [
+        "bond_instrument",
+        "issuer_company"
       ],
-      "timed_work": null
+      "writes_via_service": {
+        "bond_instrument": "SyncService (U)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)",
+        "instrument_change": "SyncService (C)"
+      },
+      "calls_services": [
+        "SyncService",
+        "GoalsService"
+      ],
+      "gateway": null
     },
     {
-      "service": "goals_service",
+      "service": "GoalsService",
+      "file": "backend/src/features/goals/service.py",
+      "level": 0,
       "functions": [
         "get_goals",
         "create_goal",
@@ -112,22 +143,18 @@
         "update_goal",
         "archive_goal"
       ],
-      "repositories": {
-        "app_settings": "R",
-        "bond_instrument": "U",
-        "goal": "CRU",
-        "bond_position": "R",
-        "holding": "R",
-        "monthly_payment": "RU",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C"
+      "owns_tables": {
+        "goal": "RU"
       },
-      "gateways": [],
-      "timed_work": null
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": null
     },
     {
-      "service": "alerts_service",
+      "service": "AlertsService",
+      "file": "backend/src/features/alerts/service.py",
+      "level": 2,
       "functions": [
         "get_alerts",
         "get_alert",
@@ -135,44 +162,53 @@
         "mark_all_alerts_read",
         "clear_alerts"
       ],
-      "repositories": {
-        "app_settings": "R",
-        "holding": "R",
-        "monthly_payment": "U",
-        "alert": "RU",
-        "fetch_run": "R"
+      "owns_tables": {
+        "alert": "RU"
       },
-      "gateways": [],
-      "timed_work": "Job scheduler: Alert rules after each Sync and at midnight"
+      "reads_by_projection": [
+        "app_settings",
+        "fetch_run",
+        "holding"
+      ],
+      "writes_via_service": {},
+      "calls_services": [
+        "OauthService",
+        "PortfolioService"
+      ],
+      "gateway": null
     },
     {
-      "service": "search_service",
+      "service": "SearchService",
+      "file": "backend/src/features/search/service.py",
+      "level": 3,
       "functions": [
         "search_entities"
       ],
-      "repositories": {
-        "data_source": "R",
-        "app_settings": "R",
-        "issuer_company": "CRU",
-        "bond_instrument": "CRU",
-        "goal": "R",
-        "bond_position": "CR",
-        "watchlist_entry": "C",
-        "holding": "R",
-        "monthly_payment": "R",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C",
-        "change_log": "C",
-        "instrument_change": "C"
-      },
-      "gateways": [
-        "Source gateways"
+      "owns_tables": {},
+      "reads_by_projection": [
+        "bond_instrument",
+        "data_source"
       ],
-      "timed_work": null
+      "writes_via_service": {
+        "issuer_company": "SyncService (CU)",
+        "bond_instrument": "SyncService (CU)",
+        "bond_position": "PortfolioService (C)",
+        "watchlist_entry": "WatchlistService (C)",
+        "fetch_run": "SyncService (C)",
+        "source_snapshot": "SyncService (C)",
+        "change_log": "shared audit recorder",
+        "instrument_change": "SyncService (C)"
+      },
+      "calls_services": [
+        "WatchlistService",
+        "SyncService"
+      ],
+      "gateway": null
     },
     {
-      "service": "settings_service",
+      "service": "SettingsService",
+      "file": "backend/src/features/settings/service.py",
+      "level": 1,
       "functions": [
         "get_prefs",
         "update_prefs",
@@ -180,108 +216,190 @@
         "auto_fetch_sync",
         "test_email_alert"
       ],
-      "repositories": {
-        "app_settings": "RU",
-        "monthly_payment": "U",
-        "alert": "D"
+      "owns_tables": {
+        "app_settings": "RU"
       },
-      "gateways": [
-        "Google gateway",
-        "Source gateways"
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [
+        "SyncService",
+        "OauthService"
       ],
-      "timed_work": null
+      "gateway": null
     },
     {
-      "service": "about_service",
+      "service": "AboutService",
+      "file": "backend/src/features/about/service.py",
+      "level": 1,
       "functions": [
         "get_about",
         "dismiss_update",
         "check_updates"
       ],
-      "repositories": {
-        "app_settings": "R",
-        "update_check": "RU",
-        "monthly_payment": "U",
-        "alert": "R",
-        "fetch_run": "R",
-        "feedback_outbox": "C"
+      "owns_tables": {
+        "update_check": "RU"
       },
-      "gateways": [
-        "GitHub Releases gateway"
+      "reads_by_projection": [
+        "alert",
+        "app_settings",
+        "fetch_run"
       ],
-      "timed_work": "Job scheduler: Update Check once a day"
+      "writes_via_service": {},
+      "calls_services": [
+        "FeedbackService"
+      ],
+      "gateway": "backend/src/features/about/gateway.py (GitHub Releases)"
     },
     {
-      "service": "sync_service",
+      "service": "SyncService",
+      "file": "backend/src/features/sync/service.py",
+      "level": 0,
       "functions": [
         "get_sync_state",
         "trigger_sync"
       ],
-      "repositories": {
+      "owns_tables": {
         "bond_instrument": "U",
-        "monthly_payment": "U",
         "fetch_run": "CR",
         "source_snapshot": "C",
         "instrument_change": "C"
       },
-      "gateways": [
-        "Source gateways"
-      ],
-      "timed_work": "Job scheduler: Sync on the user's auto-fetch setting (never on app start, DS-05)"
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": "backend/src/features/sync/gateways/ (one per Data Source)"
     },
     {
-      "service": "oauth_service",
+      "service": "OauthService",
+      "file": "backend/src/features/oauth/service.py",
+      "level": 0,
       "functions": [
         "start_gmail_connect",
         "oauth_callback",
         "disconnect_gmail"
       ],
-      "repositories": {
-        "app_settings": "U",
-        "monthly_payment": "U"
+      "owns_tables": {
+        "app_settings": "U"
       },
-      "gateways": [
-        "Google gateway"
-      ],
-      "timed_work": null
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": "backend/src/features/oauth/gateway.py (Google OAuth + Gmail)"
     },
     {
-      "service": "feedback_service",
+      "service": "FeedbackService",
+      "file": "backend/src/features/feedback/service.py",
+      "level": 0,
       "functions": [
         "send_feedback",
         "retry_feedback"
       ],
-      "repositories": {
-        "update_check": "R",
-        "monthly_payment": "U",
+      "owns_tables": {
         "feedback_outbox": "C"
       },
-      "gateways": [
-        "Feedback desk gateway"
+      "reads_by_projection": [
+        "update_check"
       ],
-      "timed_work": "Job scheduler: Feedback Outbox retry with backoff"
+      "writes_via_service": {},
+      "calls_services": [],
+      "gateway": "backend/src/features/feedback/gateway.py (Feedback desk)"
+    },
+    {
+      "service": "MaintenanceService",
+      "file": "backend/src/features/maintenance/service.py",
+      "level": 3,
+      "functions": [
+        "midnight_job_run",
+        "watchlistexpiry",
+        "alertrules",
+        "syncontheauto-fetchsetting",
+        "update_check",
+        "feedback_outboxretry",
+        "firststart"
+      ],
+      "owns_tables": {
+        "job_run": "CRU"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [
+        "PortfolioService",
+        "SyncService",
+        "AlertsService",
+        "WatchlistService",
+        "FeedbackService",
+        "AboutService"
+      ],
+      "gateway": null
     }
   ],
   "engine_jobs": [
     {
       "job": "Midnight Job Run",
-      "tables": "job_run CRU",
-      "does": "marks missed payment dates, clears Source Snapshots older than one day, runs incremental vacuum, writes one Job Run row"
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "PortfolioService (mark missed payment dates)",
+        "SyncService (clear Source Snapshots older than one day)",
+        "AlertsService (alert retention)"
+      ],
+      "writes_own": "job_run",
+      "does": "one Job Run row per date; incremental vacuum through the shared DB writer"
     },
     {
-      "job": "Fetch merge",
-      "tables": "bond_instrument RU, source_snapshot RD, instrument_change C, fetch_run RU",
-      "does": "the Sync service merge step"
+      "job": "Watchlist expiry",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "WatchlistService"
+      ],
+      "writes_own": "job_run",
+      "does": "removes watching-only entries after prefs.watchlistAutoDeleteDays (ST-X5)"
     },
     {
       "job": "Alert rules",
-      "tables": "alert CD, holding R, monthly_payment R",
-      "does": "raise Danger, Mismatch and Reminder alerts; 90-day retention"
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "AlertsService"
+      ],
+      "writes_own": "job_run",
+      "does": "raise Danger, Mismatch and Reminder alerts after each Sync and at midnight"
+    },
+    {
+      "job": "Sync on the auto-fetch setting",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "SyncService"
+      ],
+      "writes_own": "job_run",
+      "does": "never on app start (DS-05)"
+    },
+    {
+      "job": "Update Check",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "AboutService"
+      ],
+      "writes_own": "job_run",
+      "does": "once a day"
+    },
+    {
+      "job": "Feedback Outbox retry",
+      "door": "maintenance/jobs.py",
+      "calls": [
+        "FeedbackService"
+      ],
+      "writes_own": "job_run",
+      "does": "retry with backoff"
     },
     {
       "job": "First start",
-      "tables": "data_source, app_settings, update_check C",
-      "does": "seeds the 11 Data Sources and default settings"
+      "door": "app.py start-up (composition root) → MaintenanceService",
+      "calls": [
+        "SyncService (seed the 11 Data Sources)",
+        "SettingsService (default settings)",
+        "AboutService (update_check row)"
+      ],
+      "writes_own": "job_run",
+      "does": "one-shot at first start"
     }
   ]
 }

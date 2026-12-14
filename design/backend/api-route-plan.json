@@ -2,14 +2,15 @@
   "id": "backend_api_route_plan",
   "kind": "backend_design_route_plan",
   "title": "API route plan — every operation, one section per feature",
-  "version": "1.1.0+json-generated",
+  "version": "2.0.0+layers-aligned",
   "status": "draft",
   "stage": 2,
   "generated_by": "design/backend/tools/gen_plans.py",
   "sources": [
     "contracts/openapi.yaml v0.2.9",
     "design/db/coverage/crud-matrix.csv",
-    "docs/planning/feature-inventory.html"
+    "docs/planning/feature-inventory.html",
+    "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
   ],
   "rules": [
     "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
@@ -17,7 +18,7 @@
     "Idempotency-Key (UUID v4) required on every POST and PATCH write; same key + same body replays; same key + different body is refused.",
     "Schema check validates body and query against the contract before the controller runs; failure -> 400 validationError with field errors.",
     "Rate group: an operation that lists 429 checks its cooldown (SEC-18) before calling the service.",
-    "The controller only maps HTTP to one service call; no business rule and no SQL. Answers go through the Response mapper."
+    "The controller only maps HTTP to one service call of its own feature; no business rule and no SQL. Answers go through the Response mapper."
   ],
   "check_codes": {
     "N": "nonce",
@@ -28,7 +29,7 @@
   "features": [
     {
       "feature": "dashboard",
-      "controller": "backend/src/features/dashboard/controller.py",
+      "controller": "backend/src/features/dashboard/controller.py (DashboardController)",
       "operations": [
         {
           "method": "GET",
@@ -39,7 +40,7 @@
             "V",
             "RL"
           ],
-          "service": "dashboard_service.get_dashboard",
+          "service": "DashboardService.get_dashboard",
           "gateway": null,
           "answers": [
             "200",
@@ -52,7 +53,7 @@
     },
     {
       "feature": "watchlist",
-      "controller": "backend/src/features/watchlist/controller.py",
+      "controller": "backend/src/features/watchlist/controller.py (WatchlistController)",
       "operations": [
         {
           "method": "GET",
@@ -63,7 +64,7 @@
             "V",
             "RL"
           ],
-          "service": "watchlist_service.get_bonds",
+          "service": "WatchlistService.get_bonds",
           "gateway": null,
           "answers": [
             "200",
@@ -82,7 +83,7 @@
             "I",
             "V"
           ],
-          "service": "watchlist_service.create_bond",
+          "service": "WatchlistService.create_bond",
           "gateway": null,
           "answers": [
             "201",
@@ -100,7 +101,7 @@
             "N",
             "V"
           ],
-          "service": "watchlist_service.delete_watch_bond",
+          "service": "WatchlistService.delete_watch_bond",
           "gateway": null,
           "answers": [
             "204",
@@ -120,8 +121,8 @@
             "V",
             "RL"
           ],
-          "service": "watchlist_service.move_bond",
-          "gateway": "Source gateways",
+          "service": "WatchlistService.move_bond",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "400",
@@ -142,7 +143,7 @@
             "V",
             "RL"
           ],
-          "service": "watchlist_service.get_bond_facts",
+          "service": "WatchlistService.get_bond_facts",
           "gateway": null,
           "answers": [
             "200",
@@ -161,7 +162,7 @@
             "V",
             "RL"
           ],
-          "service": "watchlist_service.browse_facts",
+          "service": "WatchlistService.browse_facts",
           "gateway": null,
           "answers": [
             "200",
@@ -180,8 +181,8 @@
             "V",
             "RL"
           ],
-          "service": "watchlist_service.lookup_isin",
-          "gateway": "Source gateways",
+          "service": "WatchlistService.lookup_isin",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "400",
@@ -201,8 +202,8 @@
             "V",
             "RL"
           ],
-          "service": "watchlist_service.apply_lookup",
-          "gateway": "Source gateways",
+          "service": "WatchlistService.apply_lookup",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "400",
@@ -221,7 +222,7 @@
             "N",
             "V"
           ],
-          "service": "watchlist_service.get_watch_months",
+          "service": "WatchlistService.get_watch_months",
           "gateway": null,
           "answers": [
             "200",
@@ -239,8 +240,8 @@
             "V",
             "RL"
           ],
-          "service": "watchlist_service.refresh_watchlist",
-          "gateway": "Source gateways",
+          "service": "WatchlistService.refresh_watchlist",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "401",
@@ -253,7 +254,7 @@
     },
     {
       "feature": "portfolio",
-      "controller": "backend/src/features/portfolio/controller.py",
+      "controller": "backend/src/features/portfolio/controller.py (PortfolioController)",
       "operations": [
         {
           "method": "GET",
@@ -263,7 +264,7 @@
             "N",
             "V"
           ],
-          "service": "portfolio_service.get_bond",
+          "service": "PortfolioService.get_bond",
           "gateway": null,
           "answers": [
             "200",
@@ -281,7 +282,7 @@
             "I",
             "V"
           ],
-          "service": "portfolio_service.update_bond",
+          "service": "PortfolioService.update_bond",
           "gateway": null,
           "answers": [
             "200",
@@ -299,7 +300,7 @@
             "N",
             "V"
           ],
-          "service": "portfolio_service.get_bond_detail",
+          "service": "PortfolioService.get_bond_detail",
           "gateway": null,
           "answers": [
             "200",
@@ -316,7 +317,7 @@
             "N",
             "V"
           ],
-          "service": "portfolio_service.get_bond_history",
+          "service": "PortfolioService.get_bond_history",
           "gateway": null,
           "answers": [
             "200",
@@ -336,8 +337,8 @@
             "V",
             "RL"
           ],
-          "service": "portfolio_service.refresh_bond_facts",
-          "gateway": "Source gateways",
+          "service": "PortfolioService.refresh_bond_facts",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "401",
@@ -356,7 +357,7 @@
             "I",
             "V"
           ],
-          "service": "portfolio_service.set_listing_status",
+          "service": "PortfolioService.set_listing_status",
           "gateway": null,
           "answers": [
             "200",
@@ -375,7 +376,7 @@
             "I",
             "V"
           ],
-          "service": "portfolio_service.remove_invalid_bond",
+          "service": "PortfolioService.remove_invalid_bond",
           "gateway": null,
           "answers": [
             "204",
@@ -392,7 +393,7 @@
             "N",
             "V"
           ],
-          "service": "portfolio_service.get_payments",
+          "service": "PortfolioService.get_payments",
           "gateway": null,
           "answers": [
             "200",
@@ -411,7 +412,7 @@
             "I",
             "V"
           ],
-          "service": "portfolio_service.create_payment",
+          "service": "PortfolioService.create_payment",
           "gateway": null,
           "answers": [
             "201",
@@ -430,7 +431,7 @@
             "I",
             "V"
           ],
-          "service": "portfolio_service.update_payment",
+          "service": "PortfolioService.update_payment",
           "gateway": null,
           "answers": [
             "200",
@@ -450,7 +451,7 @@
             "V",
             "RL"
           ],
-          "service": "portfolio_service.get_cashflow_matrix",
+          "service": "PortfolioService.get_cashflow_matrix",
           "gateway": null,
           "answers": [
             "200",
@@ -469,7 +470,7 @@
             "V",
             "RL"
           ],
-          "service": "portfolio_service.get_payout_schedule",
+          "service": "PortfolioService.get_payout_schedule",
           "gateway": null,
           "answers": [
             "200",
@@ -483,7 +484,7 @@
     },
     {
       "feature": "goals",
-      "controller": "backend/src/features/goals/controller.py",
+      "controller": "backend/src/features/goals/controller.py (GoalsController)",
       "operations": [
         {
           "method": "GET",
@@ -494,7 +495,7 @@
             "V",
             "RL"
           ],
-          "service": "goals_service.get_goals",
+          "service": "GoalsService.get_goals",
           "gateway": null,
           "answers": [
             "200",
@@ -513,7 +514,7 @@
             "I",
             "V"
           ],
-          "service": "goals_service.create_goal",
+          "service": "GoalsService.create_goal",
           "gateway": null,
           "answers": [
             "201",
@@ -530,7 +531,7 @@
             "N",
             "V"
           ],
-          "service": "goals_service.get_goal_detail",
+          "service": "GoalsService.get_goal_detail",
           "gateway": null,
           "answers": [
             "200",
@@ -548,7 +549,7 @@
             "I",
             "V"
           ],
-          "service": "goals_service.update_goal",
+          "service": "GoalsService.update_goal",
           "gateway": null,
           "answers": [
             "200",
@@ -567,7 +568,7 @@
             "I",
             "V"
           ],
-          "service": "goals_service.archive_goal",
+          "service": "GoalsService.archive_goal",
           "gateway": null,
           "answers": [
             "200",
@@ -580,7 +581,7 @@
     },
     {
       "feature": "alerts",
-      "controller": "backend/src/features/alerts/controller.py",
+      "controller": "backend/src/features/alerts/controller.py (AlertsController)",
       "operations": [
         {
           "method": "GET",
@@ -591,7 +592,7 @@
             "V",
             "RL"
           ],
-          "service": "alerts_service.get_alerts",
+          "service": "AlertsService.get_alerts",
           "gateway": null,
           "answers": [
             "200",
@@ -609,7 +610,7 @@
             "N",
             "V"
           ],
-          "service": "alerts_service.get_alert",
+          "service": "AlertsService.get_alert",
           "gateway": null,
           "answers": [
             "200",
@@ -627,7 +628,7 @@
             "I",
             "V"
           ],
-          "service": "alerts_service.dismiss_alert",
+          "service": "AlertsService.dismiss_alert",
           "gateway": null,
           "answers": [
             "204",
@@ -645,7 +646,7 @@
             "I",
             "V"
           ],
-          "service": "alerts_service.mark_all_alerts_read",
+          "service": "AlertsService.mark_all_alerts_read",
           "gateway": null,
           "answers": [
             "204",
@@ -662,7 +663,7 @@
             "I",
             "V"
           ],
-          "service": "alerts_service.clear_alerts",
+          "service": "AlertsService.clear_alerts",
           "gateway": null,
           "answers": [
             "204",
@@ -674,7 +675,7 @@
     },
     {
       "feature": "search",
-      "controller": "backend/src/features/search/controller.py",
+      "controller": "backend/src/features/search/controller.py (SearchController)",
       "operations": [
         {
           "method": "GET",
@@ -685,8 +686,8 @@
             "V",
             "RL"
           ],
-          "service": "search_service.search_entities",
-          "gateway": "Source gateways",
+          "service": "SearchService.search_entities",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "400",
@@ -700,7 +701,7 @@
     },
     {
       "feature": "settings",
-      "controller": "backend/src/features/settings/controller.py",
+      "controller": "backend/src/features/settings/controller.py (SettingsController)",
       "operations": [
         {
           "method": "GET",
@@ -711,7 +712,7 @@
             "V",
             "RL"
           ],
-          "service": "settings_service.get_prefs",
+          "service": "SettingsService.get_prefs",
           "gateway": null,
           "answers": [
             "200",
@@ -729,7 +730,7 @@
             "I",
             "V"
           ],
-          "service": "settings_service.update_prefs",
+          "service": "SettingsService.update_prefs",
           "gateway": null,
           "answers": [
             "200",
@@ -747,7 +748,7 @@
             "I",
             "V"
           ],
-          "service": "settings_service.auto_fetch_consent",
+          "service": "SettingsService.auto_fetch_consent",
           "gateway": null,
           "answers": [
             "200",
@@ -766,8 +767,8 @@
             "V",
             "RL"
           ],
-          "service": "settings_service.auto_fetch_sync",
-          "gateway": "Source gateways",
+          "service": "SettingsService.auto_fetch_sync",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "401",
@@ -786,8 +787,8 @@
             "V",
             "RL"
           ],
-          "service": "settings_service.test_email_alert",
-          "gateway": "Google gateway",
+          "service": "SettingsService.test_email_alert",
+          "gateway": "oauth: Google gateway",
           "answers": [
             "200",
             "400",
@@ -801,7 +802,7 @@
     },
     {
       "feature": "about",
-      "controller": "backend/src/features/about/controller.py",
+      "controller": "backend/src/features/about/controller.py (AboutController)",
       "operations": [
         {
           "method": "GET",
@@ -812,7 +813,7 @@
             "V",
             "RL"
           ],
-          "service": "about_service.get_about",
+          "service": "AboutService.get_about",
           "gateway": null,
           "answers": [
             "200",
@@ -830,7 +831,7 @@
             "I",
             "V"
           ],
-          "service": "about_service.dismiss_update",
+          "service": "AboutService.dismiss_update",
           "gateway": null,
           "answers": [
             "204",
@@ -848,8 +849,8 @@
             "V",
             "RL"
           ],
-          "service": "about_service.check_updates",
-          "gateway": "GitHub Releases gateway",
+          "service": "AboutService.check_updates",
+          "gateway": "about: GitHub Releases gateway",
           "answers": [
             "200",
             "401",
@@ -862,7 +863,7 @@
     },
     {
       "feature": "sync",
-      "controller": "backend/src/features/sync/controller.py",
+      "controller": "backend/src/features/sync/controller.py (SyncController)",
       "operations": [
         {
           "method": "GET",
@@ -872,7 +873,7 @@
             "N",
             "V"
           ],
-          "service": "sync_service.get_sync_state",
+          "service": "SyncService.get_sync_state",
           "gateway": null,
           "answers": [
             "200",
@@ -890,8 +891,8 @@
             "V",
             "RL"
           ],
-          "service": "sync_service.trigger_sync",
-          "gateway": "Source gateways",
+          "service": "SyncService.trigger_sync",
+          "gateway": "sync: Source gateways",
           "answers": [
             "200",
             "401",
@@ -904,7 +905,7 @@
     },
     {
       "feature": "oauth",
-      "controller": "backend/src/features/oauth/controller.py",
+      "controller": "backend/src/features/oauth/controller.py (OauthController)",
       "operations": [
         {
           "method": "GET",
@@ -913,7 +914,7 @@
           "checks": [
             "V"
           ],
-          "service": "oauth_service.start_gmail_connect",
+          "service": "OauthService.start_gmail_connect",
           "gateway": null,
           "answers": [
             "302",
@@ -927,7 +928,7 @@
           "checks": [
             "V"
           ],
-          "service": "oauth_service.oauth_callback",
+          "service": "OauthService.oauth_callback",
           "gateway": null,
           "answers": [
             "302",
@@ -944,8 +945,8 @@
             "I",
             "V"
           ],
-          "service": "oauth_service.disconnect_gmail",
-          "gateway": "Google gateway",
+          "service": "OauthService.disconnect_gmail",
+          "gateway": "oauth: Google gateway",
           "answers": [
             "204",
             "401",
@@ -957,7 +958,7 @@
     },
     {
       "feature": "feedback",
-      "controller": "backend/src/features/feedback/controller.py",
+      "controller": "backend/src/features/feedback/controller.py (FeedbackController)",
       "operations": [
         {
           "method": "POST",
@@ -968,7 +969,7 @@
             "I",
             "V"
           ],
-          "service": "feedback_service.send_feedback",
+          "service": "FeedbackService.send_feedback",
           "gateway": null,
           "answers": [
             "202",
@@ -986,8 +987,8 @@
             "I",
             "V"
           ],
-          "service": "feedback_service.retry_feedback",
-          "gateway": "Feedback desk gateway",
+          "service": "FeedbackService.retry_feedback",
+          "gateway": "feedback: Feedback desk gateway",
           "answers": [
             "204",
             "401",
@@ -999,7 +1000,7 @@
     },
     {
       "feature": "system",
-      "controller": "backend/src/shared/health/",
+      "controller": "backend/src/shared/health/ (ops door, not a layer)",
       "operations": [
         {
           "method": "GET",
@@ -1009,7 +1010,7 @@
             "N",
             "V"
           ],
-          "service": "health_service.get_health",
+          "service": null,
           "gateway": null,
           "answers": [
             "200",

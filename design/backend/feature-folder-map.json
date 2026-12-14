@@ -2,25 +2,30 @@
   "id": "backend_feature_folder_map",
   "kind": "backend_design_feature_folders",
   "title": "Feature-folder map — one folder per feature, three layers inside",
-  "version": "1.1.0+json-generated",
+  "version": "2.0.0+layers-aligned",
   "status": "draft",
   "stage": 1,
   "generated_by": "design/backend/tools/gen_plans.py",
   "sources": [
     "contracts/openapi.yaml v0.2.9",
     "design/db/coverage/crud-matrix.csv",
-    "docs/planning/feature-inventory.html"
+    "docs/planning/feature-inventory.html",
+    "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
   ],
   "layout": {
-    "feature_folder": "backend/src/features/<feature>/ (closed list, tools/structure/structure.json)",
+    "feature_folder": "backend/src/features/<feature>/",
     "files_inside": {
-      "controller.py": "communication",
-      "service.py": "service",
-      "repository.py": "database",
-      "schemas.py": "contract models"
+      "controller.py": "layer 1",
+      "service.py": "layer 2",
+      "repository.py": "layer 3 (SQLite)",
+      "gateway.py or gateways/": "layer 3 (internet), only in a feature that owns an outside system",
+      "rules.py": "pure business rules called by the service (optional)",
+      "schemas.py": "request/response models at the edge"
     },
+    "rule": "one feature = one folder = the three roles; grow files, never the layer count",
     "tests": "backend/tests/features/<feature>/",
-    "gateways": "backend/src/shared/gateways/ (shared by several features)"
+    "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback)",
+    "job_door": "backend/src/features/maintenance/jobs.py"
   },
   "folders": [
     {
@@ -29,16 +34,12 @@
       "api_calls": 1,
       "page_features": 31,
       "page": "Dashboard",
-      "tables": {
-        "app_settings": "R",
-        "issuer_company": "R",
-        "bond_instrument": "RU",
-        "holding": "R",
-        "monthly_payment": "R",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C"
-      }
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {}
     },
     {
       "folder": "backend/src/features/watchlist/",
@@ -46,20 +47,13 @@
       "api_calls": 10,
       "page_features": 42,
       "page": "Watchlist",
-      "tables": {
-        "data_source": "R",
-        "issuer_company": "CRU",
-        "bond_instrument": "CRU",
-        "goal": "CR",
-        "bond_position": "CRUD",
-        "watchlist_entry": "CRUD",
-        "holding": "CR",
-        "monthly_payment": "CRU",
-        "alert": "RU",
-        "fetch_run": "CR",
-        "source_snapshot": "CR",
-        "change_log": "CRD",
-        "instrument_change": "CR"
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "watchlist_entry": "RUD"
       }
     },
     {
@@ -68,16 +62,14 @@
       "api_calls": 12,
       "page_features": 36,
       "page": "Portfolio",
-      "tables": {
-        "app_settings": "R",
-        "issuer_company": "R",
-        "bond_instrument": "RU",
-        "holding": "CR",
-        "monthly_payment": "RUD",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C",
-        "instrument_change": "C"
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "holding": "R",
+        "monthly_payment": "RU"
       }
     },
     {
@@ -86,16 +78,13 @@
       "api_calls": 5,
       "page_features": 36,
       "page": "Goals",
-      "tables": {
-        "app_settings": "R",
-        "bond_instrument": "U",
-        "goal": "CRU",
-        "bond_position": "R",
-        "holding": "R",
-        "monthly_payment": "RU",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C"
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "goal": "RU"
       }
     },
     {
@@ -104,12 +93,13 @@
       "api_calls": 5,
       "page_features": 16,
       "page": "Alerts",
-      "tables": {
-        "app_settings": "R",
-        "holding": "R",
-        "monthly_payment": "U",
-        "alert": "RU",
-        "fetch_run": "R"
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "alert": "RU"
       }
     },
     {
@@ -118,22 +108,12 @@
       "api_calls": 1,
       "page_features": 19,
       "page": "Search",
-      "tables": {
-        "data_source": "R",
-        "app_settings": "R",
-        "issuer_company": "CRU",
-        "bond_instrument": "CRU",
-        "goal": "R",
-        "bond_position": "CR",
-        "watchlist_entry": "C",
-        "holding": "R",
-        "monthly_payment": "R",
-        "alert": "R",
-        "fetch_run": "CR",
-        "source_snapshot": "C",
-        "change_log": "C",
-        "instrument_change": "C"
-      }
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {}
     },
     {
       "folder": "backend/src/features/settings/",
@@ -141,10 +121,13 @@
       "api_calls": 5,
       "page_features": 19,
       "page": "Settings",
-      "tables": {
-        "app_settings": "RU",
-        "monthly_payment": "U",
-        "alert": "D"
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "app_settings": "RU"
       }
     },
     {
@@ -153,13 +136,14 @@
       "api_calls": 3,
       "page_features": 13,
       "page": "About",
-      "tables": {
-        "app_settings": "R",
-        "update_check": "RU",
-        "monthly_payment": "U",
-        "alert": "R",
-        "fetch_run": "R",
-        "feedback_outbox": "C"
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
+        "update_check": "RU"
       }
     },
     {
@@ -168,9 +152,14 @@
       "api_calls": 2,
       "page_features": 0,
       "page": null,
-      "tables": {
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateways/"
+      ],
+      "owns_tables": {
         "bond_instrument": "U",
-        "monthly_payment": "U",
         "fetch_run": "CR",
         "source_snapshot": "C",
         "instrument_change": "C"
@@ -182,9 +171,14 @@
       "api_calls": 3,
       "page_features": 0,
       "page": null,
-      "tables": {
-        "app_settings": "U",
-        "monthly_payment": "U"
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
+        "app_settings": "U"
       }
     },
     {
@@ -193,9 +187,13 @@
       "api_calls": 2,
       "page_features": 0,
       "page": null,
-      "tables": {
-        "update_check": "R",
-        "monthly_payment": "U",
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
         "feedback_outbox": "C"
       }
     },
@@ -203,27 +201,47 @@
       "folder": "backend/src/shared/health/",
       "contract_tag": "system",
       "api_calls": 1,
-      "page_features": 0,
+      "role": "ops door, not a layer"
+    },
+    {
+      "folder": "backend/src/features/maintenance/",
+      "contract_tag": null,
+      "api_calls": 0,
       "page": null,
-      "tables": {}
+      "files": [
+        "jobs.py (job door)",
+        "service.py",
+        "repository.py"
+      ],
+      "owns_tables": {
+        "job_run": "CRU"
+      }
     }
   ],
   "shared_folders": {
-    "backend/src/shared/config/": "Settings loading (port, data folder, timeouts)",
-    "backend/src/shared/logging/": "JSON log lines",
-    "backend/src/shared/health/": "GET /health",
-    "backend/src/shared/metrics/": "Counters for requests, fetches and jobs",
-    "backend/src/shared/ (middleware)": "Request ID, Nonce guard, Idempotency-Key, Schema check, Response mapper, Job scheduler",
-    "backend/src/shared/ (data)": "Connection, DB writer, Transaction (unit of work)",
-    "backend/src/shared/gateways/": "Source gateways (one per Data Source), Fetch policy, Google, GitHub Releases, Feedback desk gateways"
+    "backend/src/shared/": [
+      "config (typed settings)",
+      "logging",
+      "health (ops door, not a layer)",
+      "metrics",
+      "http middleware (request ID, nonce guard, Idempotency-Key, schema check, central error handler)",
+      "db (connection, single DB writer, unit of work)",
+      "audit (change_log recorder)",
+      "outbound HTTP client (timeouts, bounded retry, robots.txt, token bucket, circuit breaker)",
+      "clock and ID generator",
+      "base error types"
+    ],
+    "rule": "depends on no feature; ≤ 10 % of backend code lines (checked at build); no 'utils' folder"
   },
+  "composition_root": "backend/src/app.py (the entry point in tools/structure/structure.json)",
   "not_owned_by_one_page": {
     "front_end_shell_features": 14,
-    "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth and feedback have no page; they serve Settings, About and the app bar."
+    "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback and maintenance have no page."
   },
   "totals": {
     "features_on_list": 226,
     "api_calls": 50,
-    "tables": 17
+    "tables": 17,
+    "feature_folders": 12
   }
 }
