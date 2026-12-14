@@ -2,10 +2,10 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.1.0+batch-b",
+  "version": "1.2.0+batch-c",
   "stage": 6,
   "pass": 2,
-  "status": "batches A–B written (groups 3–5); further batches follow",
+  "status": "batches A–C written (groups 3–9); batches D–E follow",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 8",
   "lock_basis": "design/backend/locks/s8-integrations-pass1-v0.1.0.json (PROVISIONAL, commit 16e40615) — pass 2 starts after it",
   "batches": [
@@ -22,7 +22,7 @@
     {
       "batch": "C",
       "groups": "6–9 Probe, session, headless, crawl",
-      "status": "todo"
+      "status": "written"
     },
     {
       "batch": "D",
@@ -504,6 +504,189 @@
         "5.3",
         "3.15"
       ]
+    },
+    "S8-L5-6.1": {
+      "title": "Raw-HTML test done",
+      "status": "done",
+      "design": "Done for every source when the third-party contract was written (live-verified 2026-11-25/26): each value the app needs was found either in the plain HTTP response or in a JSON / XML / CSV / XLSX response the page loads — no source needs JavaScript to show its data. Re-run when a source's parse fails (5.11).",
+      "evidence": [
+        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
+        "contracts/third_party_contract.json version_pin, docs_access"
+      ]
+    },
+    "S8-L5-6.2": {
+      "title": "Network tab checked",
+      "status": "done",
+      "design": "Where a page is fed by a JSON endpoint, that endpoint is called directly instead of parsing HTML: NSDL web API, BSE api.bseindia.com, CRISIL, CARE and India Ratings JSON (fixtures *.json). HTML is parsed only where no endpoint exists (CDSL, ICRA, Acuité).",
+      "evidence": [
+        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-6.3": {
+      "title": "Embedded data checked",
+      "status": "done",
+      "design": "Checked on the three HTML sources (CDSL, ICRA, Acuité): no JSON-LD or hydration blob carries the bond facts, so selectors are used (10.2). Re-checked whenever a fixture is renewed.",
+      "evidence": [
+        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-6.4": {
+      "title": "Fetch method recorded",
+      "status": "done",
+      "design": "Per source (from the fixtures and the vendor table): NSDL — JSON endpoint (nsdl_web_api_*.json); CDSL — plain HTML pages + XLSX lists (cdsl_*.html, *.xlsx; site behind Cloudflare, robots.txt allows); BSE — JSON on api.bseindia.com (bz2 debt scrip catalog) + notices RSS; NSE — daily CSV archive on nsearchives.nseindia.in (bz2 in fixtures); CRISIL — JSON endpoints (crisil_*.json); ICRA — plain HTML (icra_*.html); CARE — JSON endpoints behind the site's search form (care_*.json); Acuité — plain HTML (acuite_*.html); India Ratings — JSON endpoints (indiaratings_*.json); RBI, SEBI — RSS XML. No source uses a headless browser (group 8). The method is a constant in each gateway module and listed here.",
+      "evidence": [
+        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
+        "contracts/third_party_contract.json 1_2_vendor_table"
+      ]
+    },
+    "S8-L5-6.5": {
+      "title": "Sample pages saved",
+      "status": "done",
+      "design": "28 saved samples exist (list, detail, search and RSS pages, XLSX and bz2 catalogs) plus blocked_page.html for the block classifier. Missing page types — empty result and not-found per source — are added before each gateway's parser is written (part of the gateway's first PR); the samples are copied from legacy into the new backend tests folder then (5.8).",
+      "evidence": [
+        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-7.1": {
+      "title": "One session per source",
+      "status": "done",
+      "design": "One HTTP session per source host for the engine run (cookies and keep-alive kept); for sources that set cookies on the landing page (CDSL behind Cloudflare, NSE), the landing page is visited first in a session, then the data URL. The session is reset after a block (7.6).",
+      "evidence": [
+        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-7.2": {
+      "title": "Consistent browser headers",
+      "status": "done",
+      "design": "Per source a fixed header set copied from a real browser visit: User-Agent of a current mobile Chrome (the app is on Android), Accept matching the resource (text/html, application/json, application/rss+xml, text/csv), Accept-Language en-IN,en, and Referer = the source's page that normally calls the endpoint; gzip / br decoded (3.13). The header sets are reviewed with each fixture renewal. The contract's 'standard User-Agent' rule (third-party data_sent) is kept: no personal data in headers.",
+      "evidence": [
+        "contracts/third_party_contract.json data_sent"
+      ]
+    },
+    "S8-L5-7.3": {
+      "title": "Redirects and interstitials",
+      "status": "done",
+      "design": "Redirects followed (≤ 3, allow-listed hosts only — 3.12); a consent / region interstitial is detected by its markers and passed only when a plain GET or a cookie from the landing page does it; anything that needs solving a challenge is treated as a block (7.6), never bypassed.",
+      "evidence": [
+        "3.12"
+      ]
+    },
+    "S8-L5-7.4": {
+      "title": "Encoding decoded",
+      "status": "done",
+      "design": "Charset taken from Content-Type, then the XML declaration / HTML meta tag, else UTF-8 with replacement logged once; text normalised to Unicode NFC before parsing.",
+      "evidence": [
+        "Unicode UAX #15"
+      ]
+    },
+    "S8-L5-7.5": {
+      "title": "Timeouts on every request",
+      "status": "done",
+      "design": "Every request has connect and read timeouts (3.1); the client refuses a request without them (3.15 test). No browser navigations exist.",
+      "evidence": [
+        "3.1"
+      ]
+    },
+    "S8-L5-7.6": {
+      "title": "Response classified",
+      "status": "done",
+      "design": "Each response is labelled ok, not_found, blocked, server_error or layout_changed (source_snapshot.fetch_outcome; fetch_run.error_code). blocked = 403, 429 without a usable Retry-After, a CAPTCHA / challenge page or a login wall (markers from blocked_page.html and each site's known pages): the source stops for 24 h (3.3), the session is dropped, the event source_blocked is logged and counted for 14.2 — never retried in a loop (13.6).",
+      "evidence": [
+        "design/db/schema.sql source_snapshot.fetch_outcome",
+        "legacy/tests/bond_master/fixtures/blocked_page.html"
+      ]
+    },
+    "S8-L5-8.1": {
+      "title": "Headless tool chosen",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no source needs JavaScript (6.1, 6.4), and a headless browser cannot run inside the phone engine anyway. If a source ever needs one, it is dropped or replaced (1.11) — recorded in ADR-BE-0007's consequences.",
+      "evidence": [
+        "6.1",
+        "ADR-BE-0007"
+      ]
+    },
+    "S8-L5-8.2": {
+      "title": "Wait for data, not time",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no headless browser (8.1). Plain requests have no waits; pacing is the token bucket (3.4).",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-8.3": {
+      "title": "JSON response captured",
+      "status": "n/a (reason)",
+      "design": "Not applicable as a browser step; the same goal is met by calling the JSON endpoints directly (6.2).",
+      "evidence": [
+        "6.2"
+      ]
+    },
+    "S8-L5-8.4": {
+      "title": "Heavy resources blocked",
+      "status": "n/a (reason)",
+      "design": "Not applicable: only the data URL is requested; no images, fonts or scripts are fetched.",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-8.5": {
+      "title": "Scroll / load-more handled",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no browser; paged lists use the page guards of 9.1.",
+      "evidence": [
+        "9.1"
+      ]
+    },
+    "S8-L5-8.6": {
+      "title": "Frames and shadow DOM",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no browser. The CDSL ISIN popup is fetched as its own HTML page (cdsl_popup_isin.html).",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-8.7": {
+      "title": "Browser cleaned up",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no browser. HTTP sessions are closed at engine stop and reset after a block (7.1).",
+      "evidence": [
+        "7.1"
+      ]
+    },
+    "S8-L5-9.1": {
+      "title": "Pagination type known",
+      "status": "done",
+      "design": "Per paged source: ICRA rationale list — page number (icra_rationales_p1); CARE and India Ratings search — page / offset parameters in the JSON request; CRISIL listing — page parameter; others are single responses or full files. Stop rule: no next page, an empty page, or the first item repeated; plus the 5-page guard (3.14).",
+      "evidence": [
+        "3.14",
+        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-9.2": {
+      "title": "URL queue deduplicated",
+      "status": "done",
+      "design": "Requests are built from templates per source, not discovered by crawling; within a run a set of normalised URLs (scheme and host lower-case, sorted query, no fragment) prevents fetching the same URL twice.",
+      "evidence": [
+        "RFC 3986"
+      ]
+    },
+    "S8-L5-9.3": {
+      "title": "Resume after crash",
+      "status": "done",
+      "design": "A run is short (30 s per source, 5 min per run — async-catalog autoFetchSync) and each source's result is committed in its own short transaction (fetch_run + source_snapshot); after a crash the next run skips sources still fresh by cache_hours and fetches only the rest — no full restart.",
+      "evidence": [
+        "async-detail 8.2, 8.3",
+        "design/db/schema.sql data_source.cache_hours"
+      ]
+    },
+    "S8-L5-9.4": {
+      "title": "Max page guard",
+      "status": "done",
+      "design": "Each run is bounded: 5 pages per query (3.14), per-source and per-run time ceilings (30 s per source, 5 min per sync run — async-catalog autoFetchSync timeout), and the token bucket.",
+      "evidence": [
+        "async-catalog.json autoFetchSync",
+        "3.14"
+      ]
     }
   },
   "handoffs": [
@@ -537,6 +720,11 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "Batch B: group 4 webhooks (n/a, with the outbound-mail analogues), group 5 vendor change"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "Batch C: groups 6–9 probe, session, headless (n/a), crawl"
     }
   ],
   "round_1": {
@@ -560,5 +748,12 @@
       "file": "design/backend/async/async-detail.json S6-L3-6.2",
       "now": "one Gmail call per outbox attempt (no in-call retries); a block sets next_retry_at 24 h; next_retry_at is the breaker of integration-detail 3.3"
     }
-  ]
+  ],
+  "round_2": {
+    "commit": "3403f691",
+    "scope": "batch A re-check (5 + CX-S6-3) + groups 4–5 (37)",
+    "AGY": "PASS 42/42",
+    "OpenCode": "PASS 42/42",
+    "fixes": []
+  }
 }

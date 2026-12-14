@@ -32,3 +32,8 @@ Round 2 (commit `37601e96`): pass 1 re-check closed by both. Batch A: AGY FAIL (
 Re-check **S8-L2-3.2, 3.3, 3.11, 3.13, 3.17** and CX-S6-3.
 Batch B: **S8-L3-4.1 … 4.24 and S8-L4-5.1 … 5.13 = 37 checkpoints** in `integration-detail.json`, plus handoff **HO-S6-03** (DB lane: cache_hours seed vs DS-04). Most of group 4 is n/a (no webhooks in or out) — judge each reason and the outbound-mail analogues it points to.
 Counts total 42. Last line `TAG: BE-CHECKLIST-B9B <…>` (AGY) or `TAG: BE-CHECKLIST-B9B-OC <…>` (OpenCode). Deliver to t29f.
+
+## 6. Pass 2 batch C — probe, session, headless browser, crawl
+Round 3 (commit `3403f691`): PASS 42/42 from both; nothing to re-check.
+Batch C: **S8-L5-6.1 … 6.5, 7.1 … 7.6, 8.1 … 8.7, 9.1 … 9.4 = 22 checkpoints** in `integration-detail.json`. Check each source's fetch method (6.4) against the saved samples in `legacy/tests/bond_master/fixtures/` and the third-party vendor table; group 8 is n/a (no headless browser) — judge the reason; check 7.6's block classification against `source_snapshot.fetch_outcome` and 3.3.
+Counts total 22. Last line `TAG: BE-CHECKLIST-B9C <…>` (AGY) or `TAG: BE-CHECKLIST-B9C-OC <…>` (OpenCode). Deliver to t29f.
