@@ -2,10 +2,10 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.1.0+batch-b",
+  "version": "1.2.0+batch-c",
   "stage": 5,
   "pass": 2,
-  "status": "batch A written (group 4); batches B–D to follow",
+  "status": "batches A–C written (groups 4–6); batch D to follow",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 7",
   "lock_basis": "design/backend/locks/s7-auth-pass1-v0.1.0.json (PROVISIONAL, commit 949eabfa) — pass 2 starts after it",
   "batches": [
@@ -22,7 +22,7 @@
     {
       "batch": "C",
       "groups": "6 Abuse, secrets & transport",
-      "status": "todo"
+      "status": "written"
     },
     {
       "batch": "D",
@@ -216,10 +216,11 @@
     "S7-L3-5.3": {
       "title": "Field-level authz",
       "status": "done",
-      "design": "Responses are screen-shaped allowlists: each controller maps the service result into the contract's response schema (additionalProperties: false), never a raw row (layers-detail S3-L2-3.15 mapping at the edge). Never in any body: the nonce, Google tokens, the install key, file paths, SQL (never_in_body).",
+      "design": "Responses are screen-shaped allowlists: each controller maps the service result into the contract's response schema (additionalProperties: false), never a raw row (layers-detail S3-L2-3.15 mapping at the edge). Never in any body: the nonce, Google tokens, the install key, file paths, SQL (SEC-09; rule in layers-detail S3-L2-3.3). errors-and-logs never_in_body lists today stack traces, SQL, file paths, ISINs and amounts: handoff HO-S5-05 asks Stage 7 to add the nonce, Google tokens and the install key.",
       "evidence": [
-        "layers-detail › S3-L2-3.15",
-        "errors-and-logs.json never_in_body"
+        "layers-detail › S3-L2-3.3, S3-L2-3.15",
+        "Security Plan SEC-09",
+        "errors-and-logs.json never_in_body (+ HO-S5-05)"
       ]
     },
     "S7-L3-5.4": {
@@ -251,7 +252,7 @@
     "S7-L3-5.7": {
       "title": "Step-up auth",
       "status": "done (adapted)",
-      "design": "Identity changes do not exist. The privilege-like changes — connecting Gmail and changing the alert e-mail address — happen inside the app behind the app lock; connecting Gmail requires Google's own consent screen (Google re-authenticates as it sees fit). Turning the app lock off (is_biometric_lock_on) is guarded by the shell asking for the biometric / device credential first (SEC-02) — handoff HO-S5-04 to the Flutter lane via Stage 8 (front-end behaviour, no engine call).",
+      "design": "Identity changes do not exist. The privilege-like changes — connecting Gmail and changing the alert e-mail address — happen inside the app behind the app lock; connecting Gmail requires Google's own consent screen (Google re-authenticates as it sees fit). Turning the app lock off (is_biometric_lock_on) or lengthening lock_timeout is guarded by the shell asking for the biometric / device credential first (SEC-02) — handoff HO-S5-04 to the Flutter lane via Stage 8 (front-end behaviour, no engine call).",
       "evidence": [
         "Security Plan SEC-02"
       ]
@@ -259,7 +260,7 @@
     "S7-L3-5.8": {
       "title": "Authz matrix test",
       "status": "done",
-      "design": "Adapted matrix (one role, no tenants): for each of the 50 operations — no nonce → 401; wrong nonce → 401; old-run nonce → 401; right nonce → the contract's success status; the two public OAuth operations → never 401, bad state → 400. 403 is never returned (layers-detail S3-L2-3.8). Ids: unknown / wrong prefix / another entity's id → 404 and no change. Generated from the contract so a new operation is covered automatically.",
+      "design": "Adapted matrix (one role, no tenants): for each of the 50 operations — no nonce → 401; wrong nonce → 401; old-run nonce → 401; right nonce → the contract's success status; the two public OAuth operations → never 401; oauthCallback with a missing, unknown or reused state → 400 (startGmailConnect takes no state and lists 302 / 500 only). 403 is never returned (layers-detail S3-L2-3.8). Ids: unknown / wrong prefix / another entity's id → 404 and no change. Generated from the contract so a new operation is covered automatically.",
       "evidence": [
         "layers-detail › S3-L2-3.8",
         "contracts/openapi.yaml"
@@ -289,6 +290,157 @@
       "evidence": [
         "Security Plan SEC-04, SEC-P7, SEC-P8"
       ]
+    },
+    "S7-L4-6.1": {
+      "title": "Login / token rate limits",
+      "status": "done (adapted)",
+      "design": "Adapted: there is no login or token endpoint of ours. Guessing the 128-bit nonce over loopback is not feasible, so no limit is placed on 401s (a limit would only slow the app after an engine restart); every 401 is logged as auth_failed (warning, no header value) and counted for 7.10. The OAuth routes carry no rate group (auth-outline 1.13); Google rate-limits its own token endpoint.",
+      "evidence": [
+        "auth-outline 1.1, 1.13"
+      ]
+    },
+    "S7-L4-6.2": {
+      "title": "Lockout policy",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no accounts or passwords. The app lock's failed-attempt lockout is Android's own (BiometricPrompt / device credential lockout), used as is (SEC-02).",
+      "evidence": [
+        "Security Plan SEC-02"
+      ]
+    },
+    "S7-L4-6.3": {
+      "title": "Password rules",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no passwords.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.4": {
+      "title": "Secrets in vault / env",
+      "status": "done",
+      "design": "The engine ships no secret: the Google client is public (PKCE, no client secret); Google tokens live in the Keystore (SEC-11); the nonce is per run in memory. Build secrets (release keystore, its password and fingerprint) live only in GitHub Actions secrets; .env.example lists names only (SEC-19); rotation owner: Developer. Rule: nothing that is secret may be bundled into the APK, because anything in it can be extracted — so mail is sent with the owner's own Google grant, never with a shared SMTP password (third_party_contract lists 'SMTP auth via env secrets'; resolved under HO-S5-03).",
+      "evidence": [
+        "Security Plan SEC-11, SEC-19",
+        "contracts/third_party_contract.json"
+      ]
+    },
+    "S7-L4-6.5": {
+      "title": "CORS safe",
+      "status": "done",
+      "design": "No CORS: the engine sends no Access-Control-Allow-Origin header to any request (SEC-18), so a browser page cannot read a response, and cannot send X-DKBT-Nonce at all because a custom header needs a preflight that is refused. A page using DNS rebinding to reach 127.0.0.1 still lacks the nonce (401); it can only reach the two public OAuth routes, which start nothing without the owner's consent in the browser. If the API is ever exposed beyond loopback, an explicit origin allow-list comes first (SEC-18).",
+      "evidence": [
+        "Security Plan SEC-18",
+        "api-detail › transport / CORS"
+      ]
+    },
+    "S7-L4-6.6": {
+      "title": "CSRF only if cookies",
+      "status": "done",
+      "design": "No cookies are set or read; the nonce header is never sent automatically by a browser, so cross-site requests cannot authenticate. The OAuth callback's CSRF protection is the single-use state (4.16).",
+      "evidence": [
+        "4.16"
+      ]
+    },
+    "S7-L4-6.7": {
+      "title": "SSRF guard on outbound",
+      "status": "done",
+      "design": "No operation takes a URL from the caller. Outbound hosts are fixed in code: the data-source gateways (DS-01…06 hosts), Google's OAuth / Gmail / revoke endpoints and the release channel (SEC-08); HTTPS only (SEC-14); a redirect is followed only to a host on the same list. The per-host allow-list and redirect rule are detailed in Stage 6 Integrations.",
+      "evidence": [
+        "Security Plan SEC-08, SEC-14, SEC-20"
+      ]
+    },
+    "S7-L4-6.8": {
+      "title": "Password storage",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no passwords are stored.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.9": {
+      "title": "Security headers",
+      "status": "done",
+      "design": "Every response: Cache-Control: no-store (all responses, not only GETs — no response is worth caching), X-Content-Type-Options: nosniff, X-Frame-Options: DENY; set once in shared/http after the handler. HSTS is not sent: it is ignored over plain HTTP and the transport is loopback (1.5). CSP: no HTML is served (oauthCallback answers a 302 back into the app).",
+      "evidence": [
+        "contracts/api_style_selection.json (no-store)",
+        "api-detail › caching"
+      ]
+    },
+    "S7-L4-6.10": {
+      "title": "Cookie flags",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no cookies.",
+      "evidence": [
+        "6.6"
+      ]
+    },
+    "S7-L4-6.11": {
+      "title": "JSON-only writes, method allowlist",
+      "status": "done",
+      "design": "A request with a body must be application/json (415 otherwise, layers-detail S3-L2-3.11) — this also blocks text/plain and form posts that skip preflight; a bodiless POST from a page still needs the nonce (401). Unlisted methods → 405 (5.5).",
+      "evidence": [
+        "layers-detail › S3-L2-3.11",
+        "5.5"
+      ]
+    },
+    "S7-L4-6.12": {
+      "title": "No default / debug in prod",
+      "status": "done",
+      "design": "Release build: Flask debug off and the Werkzeug interactive debugger never enabled (it allows code execution); no Swagger UI or docs route served by the engine (Prism and docs are dev-only, api-detail); engine bound to 127.0.0.1 only; no default credentials exist. A start-up assertion refuses to run a release build with debug on.",
+      "evidence": [
+        "api-detail › mock / docs",
+        "Security Plan SEC-18"
+      ]
+    },
+    "S7-L4-6.13": {
+      "title": "Pipeline security scans",
+      "status": "done",
+      "design": "On every PR: dependency audit that blocks HIGH / CRITICAL (SEC-07, SEC-P1), secret scanning (SEC-P10, SEC-19), static analysis (ruff with the security rules, SEC-P7 wiring). 'Staging' DAST, adapted: there is no server to stage, so CI starts the engine on loopback and runs Schemathesis (api-detail) plus an OWASP ZAP API scan from the contract (7.3). The Stage 8 runtime and CI records own the wiring.",
+      "evidence": [
+        "Security Plan SEC-07, SEC-P1, SEC-P7, SEC-P10",
+        "api-detail › Schemathesis"
+      ]
+    },
+    "S7-L4-6.14": {
+      "title": "No account enumeration",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no login, sign-up or reset.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.15": {
+      "title": "Credential-stuffing defence",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no passwords or login.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.16": {
+      "title": "Sensitive changes re-authenticated",
+      "status": "done (adapted)",
+      "design": "Adapted: no password, MFA or recovery options. The sensitive settings are the alert e-mail address, the Gmail connection and the app lock itself; all are behind the app lock, and weakening the lock asks for the credential (HO-S5-04). No notice to an old address: the owner is the only user and the address only receives the owner's own alerts.",
+      "evidence": [
+        "5.7",
+        "HO-S5-04"
+      ]
+    },
+    "S7-L4-6.17": {
+      "title": "Security notifications",
+      "status": "done (adapted)",
+      "design": "No sign-ins exist. Gmail connect and disconnect, and a lost grant (4.2), show in the app's settings (Prefs.driveConnected); Google itself e-mails the owner when a new app gets access to the account.",
+      "evidence": [
+        "4.2"
+      ]
+    },
+    "S7-L4-6.18": {
+      "title": "OTP rate limits",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no one-time codes.",
+      "evidence": [
+        "context"
+      ]
     }
   },
   "handoffs": [
@@ -304,6 +456,13 @@
       "to": "Stage 8 Runtime / Flutter lane",
       "item": "turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02); front-end behaviour",
       "from": "S7-L3-5.7",
+      "status": "open"
+    },
+    {
+      "id": "HO-S5-05",
+      "to": "Stage 7 Errors & logs",
+      "item": "add the loopback nonce, Google tokens and the install key to errors-and-logs never_in_body (rule already in layers-detail S3-L2-3.3, SEC-09)",
+      "from": "S7-L3-5.3",
       "status": "open"
     }
   ],
@@ -322,6 +481,16 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "Batch B: group 5 authorization; HO-S5-04"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+round2",
+      "note": "Batch B minors: 5.3, 5.7, 5.8; HO-S5-05; CX-S5-2"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "Batch C: group 6 abuse, secrets & transport"
     }
   ],
   "round_1": {
@@ -338,5 +507,26 @@
     "accepted_notes": [
       "auth-outline inputs label '(controller pipeline: nonce guard first)' is a short label in a locked file; the checkpoint text 1.2 is correct — fixed only if the outline is re-locked for another reason"
     ]
-  }
+  },
+  "round_2": {
+    "commit": "94e5a339",
+    "scope": "batch A re-check (4) + batch B (11)",
+    "AGY": "PASS-WITH-MINORS 12/3/0",
+    "OpenCode": "PASS-WITH-MINORS 14/1/0",
+    "fixes": [
+      "5.3 citation: SEC-09 + layers-detail S3-L2-3.3; HO-S5-05 to Stage 7",
+      "5.7 names lock_timeout as HO-S5-04 does",
+      "5.8 state check named for oauthCallback only",
+      "status line updated",
+      "layers-detail S3-L2-3.3 citation corrected (CX-S5-2)"
+    ]
+  },
+  "corrections": [
+    {
+      "id": "CX-S5-2",
+      "file": "design/backend/layers/layers-detail.json S3-L2-3.3",
+      "was": "(SEC-09, errors-and-logs never_in_body)",
+      "now": "(SEC-09; errors-and-logs never_in_body, which Stage 7 extends under HO-S5-05)"
+    }
+  ]
 }

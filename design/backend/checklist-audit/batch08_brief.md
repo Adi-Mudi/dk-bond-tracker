@@ -32,3 +32,9 @@ Round 2 (commit `0cb5bc0b`): pass 1 re-check closed by both (6/6). Batch A: AGY 
 Re-check **S7-L2-4.2, 4.7, 4.16, 4.19**.
 Batch B: **S7-L3-5.1 … 5.11 = 11 checkpoints** in `auth-detail.json`, plus handoff **HO-S5-04**.
 Counts total 15. Last line `TAG: BE-CHECKLIST-B8B <…>` (AGY) or `TAG: BE-CHECKLIST-B8B-OC <…>` (OpenCode). Deliver to t29f.
+
+## 6. Batch B round 2 (3 ids) + pass 2 batch C — abuse, secrets & transport
+Batch B (commit `94e5a339`): AGY PASS-WITH-MINORS (5.3, 5.7, 5.8; status line); OpenCode PASS-WITH-MINORS (5.3). Fixes: 5.3 cites SEC-09 + layers-detail S3-L2-3.3 and hands the missing never_in_body items to Stage 7 (**HO-S5-05**); the same citation in layers-detail S3-L2-3.3 corrected (**CX-S5-2**, layers-detail 1.3.10); 5.7 names lock_timeout; 5.8 names the state check on oauthCallback only; status line updated.
+Re-check **S7-L3-5.3, 5.7, 5.8**.
+Batch C: **S7-L4-6.1 … 6.18 = 18 checkpoints** in `auth-detail.json`. Many are n/a (no passwords, cookies, accounts or OTPs) — judge each reason. Check 6.5 (CORS / DNS rebinding reasoning), 6.9 (headers), 6.12 (debug off), 6.13 (scans) against the Security Plan and api-detail.
+Counts total 21. Last line `TAG: BE-CHECKLIST-B8C <…>` (AGY) or `TAG: BE-CHECKLIST-B8C-OC <…>` (OpenCode). Deliver to t29f.
