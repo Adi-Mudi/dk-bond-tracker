@@ -2,7 +2,7 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.3.4+cx-s6-1",
+  "version": "1.3.5+cx-s6-3",
   "stage": 4,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -184,7 +184,7 @@
     "S6-L3-6.2": {
       "title": "Bounded retries + backoff",
       "status": "done",
-      "design": "Per job type: feedback send — 5 attempts per row (send_attempts), next try at the 15-min tick after a backoff of 15 min × 2^(attempts−1) ± 20 % jitter, then failed; each gateway call inside an attempt follows SEC-20 (≤ 3 tries, exponential backoff with jitter, transient errors only, Retry-After honoured); auto-fetch sync — per source data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 %, where n = consecutive failures of that source, kept as an in-memory counter in the sync service (no schema column): +1 on each failure, reset to 0 on a successful fetch and at engine start (a restart therefore starts again at 30 min — still bounded by 24 h and by SEC-20); midnight run — retried at the next engine start or next midnight, attempt_number counts, no limit because each run is a fresh day; update check — next day; alert rules — next trigger; alert e-mail copy — none (at-most-once).",
+      "design": "Per job type: feedback send — 5 attempts per row (send_attempts), next try at the 15-min tick after a backoff of 15 min × 2^(attempts−1) ± 20 % jitter, then failed; each attempt is exactly one Gmail send call — never retried inside the attempt, because a send is not idempotent (corrected CX-S6-3; integration-detail 3.2); auto-fetch sync — per source data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 %, where n = consecutive failures of that source, kept as an in-memory counter in the sync service (no schema column): +1 on each failure, reset to 0 on a successful fetch and at engine start (a restart therefore starts again at 30 min — still bounded by 24 h and by SEC-20); a block (403, CAPTCHA, login page) sets 24 h at once — the same next_retry_at is the circuit breaker of integration-detail 3.3); midnight run — retried at the next engine start or next midnight, attempt_number counts, no limit because each run is a fresh day; update check — next day; alert rules — next trigger; alert e-mail copy — none (at-most-once).",
       "evidence": [
         "contracts/third_party_contract.json SEC-20",
         "design/db/schema.sql data_source.next_retry_at, feedback_outbox.send_attempts, job_run.attempt_number"
@@ -537,6 +537,11 @@
       "date": "2026-12-15",
       "version": "1.3.4+cx-s6-1",
       "note": "5.2: no attempt counted without a Gmail grant (CX-S6-1 completed)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.5+cx-s6-3",
+      "note": "6.2: one Gmail call per attempt; block = 24 h; breaker = next_retry_at (Stage 6 CX-S6-3)"
     }
   ],
   "corrections": [

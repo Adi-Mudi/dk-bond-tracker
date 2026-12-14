@@ -26,3 +26,9 @@ Round 1 (commit `2ae78f5a`): AGY FAIL (2.1 + CX-S6-1, D6-3 REAL); OpenCode FAIL 
 Re-check **S8-L1-1.13, 2.1, 2.2, 2.3, 2.4, CX-S6-1, D6-3** (2.3: first pass 2 commit after the lock commit; 2.4: locked files unchanged — hashes and `git log`).
 Batch A: **S8-L2-3.1 … 3.19 = 19 checkpoints** in `design/backend/integrations/integration-detail.json`, plus handoff **HO-S6-02**. Check numbers against layers-detail S3-L3-6.10, the third-party contract (2_level_2), inputs DS-04/05, `design/db/schema.sql` (data_source, fetch_run, source_snapshot) and Stage 3/4 records.
 Counts total 26. Last line `TAG: BE-CHECKLIST-B9A <…>` (AGY) or `TAG: BE-CHECKLIST-B9A-OC <…>` (OpenCode). Deliver to t29f.
+
+## 5. Batch A round 2 (5 ids) + pass 2 batch B — webhooks and vendor change
+Round 2 (commit `37601e96`): pass 1 re-check closed by both. Batch A: AGY FAIL (3.2, 3.17 REAL; 3.13 MINOR); OpenCode PASS-WITH-MINORS (notes 3.2, 3.11). Fixes: 3.2 one Gmail call per outbox attempt, Stage 4 async-detail 6.2 corrected (**CX-S6-3**, async-detail 1.3.5), interim caveat; 3.17 explicit allow-list of 16 hosts from the third-party contract (BSE, NSE two each); 3.13 bz2 catalogs; 3.11 note on the contract's 5xx. Self-caught: 3.3's breaker and Stage 4's per-source backoff both wrote data_source.next_retry_at with different timings — now one rule (Stage 4 formula; 24 h on a block).
+Re-check **S8-L2-3.2, 3.3, 3.11, 3.13, 3.17** and CX-S6-3.
+Batch B: **S8-L3-4.1 … 4.24 and S8-L4-5.1 … 5.13 = 37 checkpoints** in `integration-detail.json`, plus handoff **HO-S6-03** (DB lane: cache_hours seed vs DS-04). Most of group 4 is n/a (no webhooks in or out) — judge each reason and the outbound-mail analogues it points to.
+Counts total 42. Last line `TAG: BE-CHECKLIST-B9B <…>` (AGY) or `TAG: BE-CHECKLIST-B9B-OC <…>` (OpenCode). Deliver to t29f.
