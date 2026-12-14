@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.1.0+batch-b",
+  "version": "1.1.1+batch-b-round-2",
   "stage": 2,
   "pass": 2,
   "status": "batches A–B (groups 4–6) written; batches C–D to follow",
@@ -310,9 +310,9 @@
     "S4-L4-6.1": {
       "title": "Error cases",
       "status": "done",
-      "design": "Every status in the contract has one cause and one raising layer (no orphan errors). 400 validationError — malformed JSON, schema failure, bad query/path value, missing or non-UUID Idempotency-Key → schema-check / idempotency middleware. 401 authRequired — nonce missing or wrong → nonce guard; on oauthCallback a bad state/PKCE → OauthService. 404 notFound — unknown route (central handler) or unknown/wrong-prefix id → repository returns none, service raises NotFound. 405 — method not listed → central handler (werkzeug MethodNotAllowed) with Allow. 406 — Accept excludes JSON → content-type middleware. 409 conflict — same ISIN + broker (B1 trigger / uq index), held-bond delete refused, row changed between read and write without If-Match (row_version) → service / repository. 412 conflict — If-Match not equal to the current ETag → service before the write. 413 / 415 validationError → content-type and size middleware. 422 validationError — business rule broken (rules.py) → service; Idempotency-Key reused with another body → idempotency middleware. 429 rateLimited → rate-group middleware. 500 internalError → central handler catch-all. 502 fetchFailed → gateway raises UpstreamFailed, service passes it up. 302 (OAuth redirects) → OauthService. Each code is in contracts/layer_contract.json 6_exception_map (one table, used by the central handler).",
+      "design": "Every status in the contract has one cause and one raising layer (no orphan errors). 400 validationError — malformed JSON, schema failure, bad query value, missing or non-UUID Idempotency-Key → schema-check / idempotency middleware; on oauthCallback a missing or wrong state, a failed PKCE check or a provider error → OauthService (its contract lists 302/400/500 only). 401 authRequired — nonce missing or wrong → nonce guard (never on the two public OAuth operations). 404 notFound — unknown route (central handler), or an id path parameter that is unknown, malformed, too long or of the wrong prefix → mapper / repository returns none, service raises NotFound. 405 — method not listed → central handler (werkzeug MethodNotAllowed) with Allow. 406 — Accept excludes JSON → content-type middleware. 409 conflict — same ISIN + broker (B1 trigger / uq index), held-bond delete refused, row changed between read and write without If-Match (row_version) → service / repository. 412 conflict — If-Match not equal to the current ETag → service before the write. 413 / 415 validationError → content-type and size middleware. 422 validationError — business rule broken (rules.py) → service; Idempotency-Key reused with another body → idempotency middleware. 429 rateLimited → rate-group middleware. 500 internalError → central handler catch-all. 502 fetchFailed → gateway raises UpstreamFailed, service passes it up. 302 (OAuth redirects) → OauthService. Each status is a row of contracts/layer_contract.json 6_exception_map (11 rows after CR-API-01, 405 included), the one table the central handler maps with; 302 is a normal OauthService answer, not an error row.",
       "evidence": [
-        "contracts/layer_contract.json 6_exception_map (10 rows after CR-API-01)",
+        "contracts/layer_contract.json 6_exception_map (11 rows after CR-API-01)",
         "design/backend/layers/layers-detail.json › controller › status_map",
         "design/backend/errors-logs/errors-and-logs.json"
       ]
@@ -356,8 +356,8 @@
     },
     "S4-L4-6.6": {
       "title": "Rate limit",
-      "status": "done",
-      "design": "20 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts), e-mail (testEmailAlert) and update check (checkUpdates), with the DS-05 60-second cooldown. Read groups (dashboard, lists, prefs, about) have a loose limit against a runaway client loop. Plain local writes have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
+      "status": "done (one justified deviation)",
+      "design": "20 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts, and moveBond, which verifies the holding against the depository before it saves — hence its 429 and 502), e-mail (testEmailAlert) and update check (checkUpdates), with the DS-05 60-second cooldown. Read groups (dashboard, lists, prefs, about) have a loose limit against a runaway client loop. Justified deviation from 'stricter on writes': plain local writes (create / update / delete with no outside call) have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 429 responses",
         "contracts/api_style_selection.json 1.7_rate_limit_tiers",
@@ -428,7 +428,7 @@
     "S4-L4-6.14": {
       "title": "Input bounds",
       "status": "done (OI-API-01 decided)",
-      "design": "Body: ≤ 64 KiB on every write (413). Strings: 53 of 54 top-level request strings have maxLength / enum / pattern / format; arrays: none in requests; paging limit ≤ 1000 (alerts ≤ 200, search ≤ 100). OI-API-01 decision: the 6 unbounded request fields and the id path parameters get these bounds — qty and quantity are whole numbers 1..10 000 000 (DBC-33 — the DB stores INTEGER; the response bond.qty is already integer in 0.3.0), cycleNumber 1..1200 (100 years of monthly cycles), ids ≤ 30 characters (prefix + 26-character ULID), Money.amountMinor ≤ 9 007 199 254 740 991 (2^53 − 1). In 0.3.0 they are written in the contract text (info.description, 'Request bounds') and checked by the service (→ 422), because adding a bound to a request schema is a 'tighten type' change that the contract rules make MAJOR + 12-month deprecation. They move into the schemas (maximum / maxLength / Id pattern) in the next MAJOR contract version together with OI-API-02.",
+      "design": "Body: ≤ 64 KiB on every write (413). Strings: top-level request-body string fields = 25 written inline (24 bounded by maxLength / enum / pattern / format; the 25th is moveBond.goalId) + 29 that $ref a shared string type (Isin pattern, date formats, enums — all bounded); arrays: none in requests; paging limit ≤ 1000 (alerts ≤ 200, search ≤ 100). OI-API-01 decision: the 6 unbounded request fields and the id path parameters get these bounds — qty and quantity are whole numbers 1..10 000 000 (DBC-33 — the DB stores INTEGER; the response bond.qty is already integer in 0.3.0), cycleNumber 1..1200 (100 years of monthly cycles), goalId in a body ≤ 30 characters (prefix + 26-character ULID), Money.amountMinor ≤ 9 007 199 254 740 991 (2^53 − 1). In 0.3.0 they are written in the contract text (info.description, 'Request bounds') and checked by the service (→ 422), because adding a bound to a request schema is a 'tighten type' change that the contract rules make MAJOR + 12-month deprecation. They move into the schemas (maximum / maxLength / Id pattern) in the next MAJOR contract version together with OI-API-02. Id path parameters are deliberately not part of this 422 rule: an id that is too long, malformed, of the wrong prefix or unknown answers 404 notFound with one body (6.17), and stays so at the next MAJOR (no schema pattern on path ids, so the schema check cannot turn it into 400). Other inputs outside OI-API-01: If-Match is compared with the current ETag, so a value over 64 characters can never match → 412; oauthCallback query values (code ≤ 512, state ≤ 128, error ≤ 64) → 400, its documented error. All written in info.description 'Request bounds'.",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 info.description 'Request bounds'",
         "contracts/changelog.json rules"
@@ -446,7 +446,7 @@
     "S4-L4-6.16": {
       "title": "Runtime schema validation",
       "status": "done",
-      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself (openapi-core or an equal library, chosen in Stage 9 runtime); hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
+      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself — library chosen here in Stage 2, as layers-detail 3.2 says: openapi-core (OpenAPI 3.1 request and response validation for Flask/werkzeug, built on jsonschema Draft 2020-12); its version is pinned with the other dependencies in Stage 8 Runtime; hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
       "evidence": [
         "layers-detail › controller pipeline step 5 (3.2)",
         "contracts/openapi.yaml 0.3.0 info.description contract check order"
@@ -519,6 +519,11 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "Batch B (group 6, 19 checkpoints); OI-API-01 decided; contract text: retry guidance, request bounds, 405/406 for all operations"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+batch-b-round-2",
+      "note": "Round 2 fixes: 6.1, 6.6, 6.14, 6.16"
     }
   ],
   "round_1": {
@@ -531,6 +536,17 @@
       "5.1: count basis stated; qty integer (DBC-33) response side now, request side in OI-API-01",
       "5.4 / 5.5 / 5.17: count basis stated (480 declarations; Money 53 + 21; 22 array declarations, 11 names)",
       "4.6: repeatable command noted"
+    ]
+  },
+  "round_2": {
+    "commit": "ee6a2896",
+    "AGY": "FAIL tag — part 1: 4.4, 5.1, 5.6 PASS; part 2: 16 PASS / 3 PARTIAL (6.1 REAL, 6.14 REAL, 6.6 MINOR)",
+    "OpenCode": "PASS-WITH-MINORS — part 1: 5.6 PASS; part 2: 19 PASS + 2 notes (6.6, 6.16)",
+    "fixes": [
+      "6.1: oauthCallback bad state/PKCE is 400 (not 401); 405 row added to layer_contract 6_exception_map",
+      "6.14: path ids malformed/overlong → 404 (aligned with 6.17); string count basis stated (25 inline + 29 via shared $ref); If-Match and oauthCallback query bounds written",
+      "6.6: moveBond in the fetch group; 'stricter on writes' recorded as a justified deviation",
+      "6.16: validator library chosen now (openapi-core), pinned in Stage 8"
     ]
   }
 }

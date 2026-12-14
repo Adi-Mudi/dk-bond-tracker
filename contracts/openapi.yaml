@@ -66,8 +66,12 @@ info:
 
     - Request bounds (api-detail 6.14, checked by the service as 422 until the schemas carry them in the next MAJOR
     version, because a new request bound is a breaking change under the changelog rules): qty and quantity are whole
-    numbers 1..10 000 000 (DBC-33); cycleNumber 1..1200; id path parameters and goalId at most 30 characters
-    (type prefix + 26-character ULID); Money.amountMinor at most 9 007 199 254 740 991 (2^53 - 1); body at most 64 KiB (413).
+    numbers 1..10 000 000 (DBC-33); cycleNumber 1..1200; goalId in a body at most 30 characters (type prefix +
+    26-character ULID); Money.amountMinor at most 9 007 199 254 740 991 (2^53 - 1); body at most 64 KiB (413).
+    Id path parameters are not a 422 case: an id that is too long, malformed, of the wrong type prefix or unknown is
+    404 notFound, always with the same body (no resource enumeration, api-detail 6.17). If-Match longer than 64
+    characters can never match an ETag and answers 412. oauthCallback query values: code at most 512, state at most
+    128, error at most 64 characters, else 400 (its documented error).
 
     - 405 and 406 apply to every operation and are not repeated per operation: 405 MethodNotAllowed (Allow header)
     for an unlisted method on a listed path; 406 NotAcceptable when Accept excludes application/json and

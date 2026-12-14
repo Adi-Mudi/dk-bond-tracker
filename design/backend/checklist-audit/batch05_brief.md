@@ -45,3 +45,11 @@ Round 1 (commit `188f409c`): AGY FAIL tag (22/3/0 + 1 N/A: 4.4 REAL, 5.6 REAL, 5
 **Part 1:** re-check the batch A ids that were not PASS for you (AGY: 4.4, 5.1, 5.6; OpenCode: 5.6) and spot-check that the fixes broke nothing else in batch A.
 **Part 2:** audit **S4-L4-6.1 … 6.19** in `api/api-detail.json` against the files (contract info.description now has retry guidance, request bounds and the 405/406 note; `contracts/layer_contract.json` 6_exception_map; `layers/layers-detail.json`; `contracts/api_style_selection.json`; `inputs/inputs.json` client_behaviour). OI-API-01 is now decided in 6.14 — judge the decision (service check now, schema bounds at the next MAJOR).
 Counts: part 1 = the ids you re-check; part 2 total **19**. Last line `TAG: BE-CHECKLIST-B5AB <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5AB-OC <…>` (OpenCode). Deliver to t29f.
+
+## 8. Round 3 — batch B confirmation
+Round 2 (commit `ee6a2896`): batch A closed for both (AGY 4.4/5.1/5.6 PASS; OpenCode 5.6 PASS). Batch B: AGY FAIL tag (16/3/0: 6.1 REAL, 6.14 REAL, 6.6 MINOR); OpenCode PASS-WITH-MINORS (19/19 + notes on 6.6 and 6.16). Fixes in `api/api-detail.json` › round_2, `contracts/openapi.yaml` info.description 'Request bounds', `contracts/layer_contract.json` (405 row), `contracts/changelog.json`:
+- 6.1: oauthCallback bad state / PKCE / provider error is 400 (its contract), not 401; 405 row in 6_exception_map (11 rows).
+- 6.14: malformed / overlong / wrong-prefix id path parameters are 404 (same as 6.17), not 422; string count basis (25 inline + 29 via shared $ref); If-Match and oauthCallback query bounds written.
+- 6.6: moveBond named in the fetch group; local writes without a rate group recorded as a justified deviation.
+- 6.16: validator library chosen in Stage 2 (openapi-core), version pinned in Stage 8.
+Re-check 6.1, 6.6, 6.14, 6.16 and spot-check the rest of batch B. Counts total **19**. Last line `TAG: BE-CHECKLIST-B5BC <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5BC-OC <…>` (OpenCode). Deliver to t29f.
