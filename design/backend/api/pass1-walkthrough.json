@@ -1,0 +1,84 @@
+{
+  "id": "backend_api_pass1_walkthrough",
+  "kind": "walkthrough_record",
+  "standard": "IEEE 1028-2008 walkthrough",
+  "checkpoint": "S4-L1-3.1",
+  "stage": 2,
+  "pass": 1,
+  "material": [
+    "design/backend/api/api-outline.json (scope, consumers, style guide, inventory, resource outline)",
+    "contracts/openapi.yaml 0.2.9 (the API description)",
+    "contracts/api_style_selection.json (applied style)"
+  ],
+  "roles": [
+    {
+      "role": "back-end lead / author",
+      "name": "backend-design lane (Claude Code)"
+    },
+    {
+      "role": "front-end lead (consumer alignment)",
+      "name": "Developer — owns the frontend lane; consumer view checked against consumers (Flutter app, 48 operations) and the contract built from the frontend confirmed designs",
+      "status": "PROVISIONAL under the Developer's delegation of 2026-12-14"
+    },
+    {
+      "role": "reviewer",
+      "name": "AGY (Antigravity CLI)"
+    },
+    {
+      "role": "reviewer",
+      "name": "OpenCode (MiMo-V2.6-Flash)"
+    }
+  ],
+  "date": "2026-12-14",
+  "rounds": [
+    {
+      "round": 1,
+      "commit": "34b3fe09",
+      "agy": "PASS-WITH-MINORS 11/3/0",
+      "opencode": "FAIL tag 12/2/0 (2 REAL)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "W1",
+      "checkpoint": "S4-L1-1.1",
+      "by": "AGY (MINOR), OpenCode (REAL)",
+      "finding": "x-feature-ids claimed on every operation; 47/50 have it (updateBond, getBondHistory: x-requirement-ids; getHealth: x-infra); getBondHistory has no feature row in coverage.csv",
+      "fix": "exact trace keys stated; CR-API-01 adds FEAT-035 (+ FEAT-018) x-feature-ids",
+      "status": "fixed — re-check in round 2"
+    },
+    {
+      "id": "W2",
+      "checkpoint": "S4-L1-2.2",
+      "by": "AGY (MINOR)",
+      "finding": "verb-like segment list incomplete",
+      "fix": "full list of carried-over deviations",
+      "status": "fixed — re-check in round 2"
+    },
+    {
+      "id": "W3",
+      "checkpoint": "S4-L1-3.1",
+      "by": "AGY (MINOR), OpenCode (REAL)",
+      "finding": "no walkthrough record",
+      "fix": "this record",
+      "status": "fixed — re-check in round 2"
+    },
+    {
+      "id": "W4",
+      "checkpoint": "S4-L1-2.1",
+      "by": "OpenCode (note)",
+      "finding": "api-route-plan.json has no tables",
+      "fix": "tables source = crud-matrix.csv + service-layer-plan.json",
+      "status": "fixed — re-check in round 2"
+    },
+    {
+      "id": "W5",
+      "checkpoint": "S4-L1-1.2",
+      "by": "AGY (note)",
+      "finding": "0.2.7 cited to the changelog, which records it under 0.2.9",
+      "fix": "cited to openapi info.description",
+      "status": "fixed — re-check in round 2"
+    }
+  ],
+  "open_findings": "0 REAL open after the fixes, pending the round 2 re-check; the pass 1 lock (3.2) is written only after both auditors confirm"
+}

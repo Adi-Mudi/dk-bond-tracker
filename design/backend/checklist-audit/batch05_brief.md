@@ -23,3 +23,7 @@ PASS / PARTIAL (say exactly what is missing) / FAIL / N/A (with reason). Mark ea
 ## 4. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 14). 5. Last line exactly: `TAG: BE-CHECKLIST-B5P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5P1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 5. Round 2 — pass 1 confirmation
+Round 1 (commit `34b3fe09`): AGY PASS-WITH-MINORS (11/3/0), OpenCode FAIL tag (12/2/0, 2 REAL: 1.1, 3.1). Fixes: `api/api-outline.json` 1.0.1 (1.1 exact trace keys + CR-API-01 x-feature-ids for updateBond/getBondHistory; 2.2 full list of carried-over deviations; 2.1 tables source; 1.2 citation) and new `api/pass1-walkthrough.json` (3.1: roles, material, findings W1–W5).
+Re-check the same 14 ids at HEAD and confirm each finding closed. Same reply format; last line `TAG: BE-CHECKLIST-B5P1C <…>` (AGY) or `TAG: BE-CHECKLIST-B5P1C-OC <…>` (OpenCode). Deliver to t29f.
