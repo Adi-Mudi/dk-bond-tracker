@@ -2,8 +2,8 @@
   "id": "backend_layers_detail",
   "kind": "backend_design_layers_detail",
   "title": "Backend Stage 1 — Layers: pass 2 detail record",
-  "version": "1.3.0+pass2-batch-d",
-  "status": "draft — pass 2 complete (batches A–C audited clean; batch D written, audit running)",
+  "version": "1.3.1+pass2-final-notes",
+  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
   "stage": 1,
   "pass": 2,
   "checklist": "tools/checklists/design/06_back-end.json subtab 3 Backend Layers, pass 2 = S3-L1-2.3, 2.4 and groups 3–12; print with python3 -B design/backend/checklist-audit/show_batch.py 3",
@@ -517,6 +517,11 @@
       "date": "2026-12-14",
       "version": "1.3.0+pass2-batch-d",
       "note": "Round 3 fixes (shared folder paths, 9.6 index source, 8.10 type note). Pass 2 batch D: enforcement group 10 (CI job layer-guard, 10 import-linter contracts, AST rules, banned APIs), errors absent group 11 (13), output and gate group 12 (layer map 13 rows, ADRs, review record, provisional gate)"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "1.3.1+pass2-final-notes",
+      "note": "Round 4 (both auditors clean: AGY PASS, OpenCode PASS-WITH-MINORS 67/67): 9.6 wording, gateways/ matched in 'pure rules' and 'jobs door thin', cross-feature rules.py import explained; gate set PROVISIONAL"
     }
   ],
   "repository": {
@@ -994,7 +999,7 @@
       },
       "S3-L5-9.6": {
         "title": "Job query patterns named",
-        "design": "Named in the DB access-pattern matrix (design/db/inputs/inputs_baseline.md §7): W6 midnight job (D source_snapshot, alert; W job_run), Q7 midnight alert purge, Q3 open payments (ix_monthly_payment_open, listed for getDashboard / getPayoutSchedule). Not yet in the matrix: the alert rules read of open payments (same predicate as Q3, so it is expected to use ix_monthly_payment_open), the watchlist expiry scan (watching entries saved before the cutoff, ≤ 500 rows, DB ADR-0010) and the due-sources scan (data_source, 11 rows) — handed to the DB lane as DB-HO-01 to add as rows; both are bounded and small, so no new index is expected.",
+        "design": "Named in the DB access-pattern matrix (design/db/inputs/inputs_baseline.md §7): W6 midnight job (D source_snapshot, alert; W job_run), Q7 midnight alert purge, Q3 open payments (ix_monthly_payment_open, listed for getDashboard / getPayoutSchedule). Not yet in the matrix: the alert rules read of open payments (same predicate as Q3, so it is expected to use ix_monthly_payment_open), the watchlist expiry scan (watching entries saved before the cutoff, ≤ 500 rows, DB ADR-0010) and the due-sources scan (data_source, 11 rows) — handed to the DB lane as DB-HO-01 to add as rows; all three are bounded and small, so no new index is expected.",
         "result": "applied, with hand-off DB-HO-01"
       },
       "S3-L5-9.7": {
@@ -1074,7 +1079,7 @@
       {
         "name": "cross-feature only service to service",
         "type": "forbidden",
-        "rule": "a module of feature X may import from feature Y only Y.service and Y.rules (records, errors); never Y.repository, Y.gateway(s), Y.controller, Y.schemas"
+        "rule": "a module of feature X may import from feature Y only Y.service and Y.rules (records, errors); never Y.repository, Y.gateway(s), Y.controller, Y.schemas. A feature's rules.py records and typed errors are the data types of its service's public functions (what the service takes and returns), so importing them is part of calling that service — not a second path to its data; pass 1 rule 1.16 (no import of another feature's repository or gateway) is unchanged."
       },
       {
         "name": "framework-free core",
@@ -1114,7 +1119,8 @@
           "httpx",
           "backend.src.shared.db",
           "features.*.repository",
-          "features.*.gateway"
+          "features.*.gateway",
+          "features.*.gateways"
         ]
       },
       {
@@ -1140,7 +1146,8 @@
         "forbidden": [
           "sqlite3",
           "features.*.repository",
-          "features.*.gateway"
+          "features.*.gateway",
+          "features.*.gateways"
         ]
       }
     ],
