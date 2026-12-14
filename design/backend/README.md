@@ -29,7 +29,8 @@ design/backend/
 │   ├── api-detail.json              # pass 2 detail + contract revision 0.3.0 (CR-API-01)
 │   └── pass2-review.json            # pass 2 review record + Stage 2 gate
 ├── integrations/                    # Stage 6 Integrations
-│   └── integration-outline.json     # pass 1 outline: inventory, owners, tiers, decisions D6-1…5
+│   ├── integration-outline.json     # pass 1 outline: inventory, owners, tiers, decisions D6-1…5
+│   └── pass1-walkthrough.json       # pass 1 walkthrough record (2.1)
 ├── auth/                            # Stage 5 Auth & security
 │   ├── auth-outline.json            # pass 1 outline (+ CR-S3-01)
 │   ├── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
@@ -57,6 +58,7 @@ design/backend/
 │   ├── s5-data-access-pass1-v0.1.0.json  # Stage 3 pass 1 (superseded by v0.2.0)
 │   ├── s5-data-access-pass1-v0.2.0.json  # Stage 3 pass 1 after CR-S3-01 (provisional signature)
 │   ├── s7-auth-pass1-v0.1.0.json    # Stage 5 pass 1 (provisional signature)
+│   ├── s8-integrations-pass1-v0.1.0.json  # Stage 6 pass 1 (provisional signature)
 │   └── s6-async-pass1-v0.1.0.json   # Stage 4 pass 1 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json

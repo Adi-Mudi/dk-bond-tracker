@@ -2,7 +2,7 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.3.3+cx-s6-1",
+  "version": "1.3.4+cx-s6-1",
   "stage": 4,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -149,7 +149,7 @@
     "S6-L3-5.2": {
       "title": "Relay defined",
       "status": "done",
-      "design": "Polling relay = the feedback outbox job: every 15 min while rows are pending (and once at engine start), it reads pending rows oldest first (query R19), and for each, under the sender lock (3.6): send_attempts = send_attempts + 1 and last_attempt_at = now are committed before the send; then the send through the feedback gateway and the Google wrapper (Gmail API for both routes — corrected CX-S6-1); on success the row is deleted (retention: 'Feedback — until sent — DELETE after send'); on a transient failure last_error (≤ 200 chars, no message text) is set and the row stays pending; after the last attempt it becomes failed (6.4).",
+      "design": "Polling relay = the feedback outbox job: every 15 min while rows are pending (and once at engine start), it reads pending rows oldest first (query R19), and for each, under the sender lock (3.6) — but only while a Gmail grant exists: with no grant the job reads no rows, sends nothing and counts no attempt, and the rows wait pending (corrected CX-S6-1) — send_attempts = send_attempts + 1 and last_attempt_at = now are committed before the send; then the send through the feedback gateway and the Google wrapper (Gmail API for both routes — corrected CX-S6-1); on success the row is deleted (retention: 'Feedback — until sent — DELETE after send'); on a transient failure last_error (≤ 200 chars, no message text) is set and the row stays pending; after the last attempt it becomes failed (6.4).",
       "evidence": [
         "design/db/governance/retention-and-erasure.md (Feedback: DELETE after send)",
         "data-access/query-index-map.json R19"
@@ -532,6 +532,11 @@
       "date": "2026-12-15",
       "version": "1.3.3+cx-s6-1",
       "note": "feedback transport: Gmail API for both routes (Stage 6 CX-S6-1)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.4+cx-s6-1",
+      "note": "5.2: no attempt counted without a Gmail grant (CX-S6-1 completed)"
     }
   ],
   "corrections": [

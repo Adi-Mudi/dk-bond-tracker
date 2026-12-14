@@ -2,8 +2,8 @@
   "id": "backend-integration-outline",
   "kind": "pass1_outline",
   "title": "Stage 6 · Integrations — pass 1 outline (subtab 8 group 1)",
-  "version": "1.0.0+pass1",
-  "status": "pass 1 outline — for walkthrough / audit, then lock",
+  "version": "1.0.1+pass1-locked",
+  "status": "pass 1 outline — locked by design/backend/locks/s8-integrations-pass1-v0.1.0.json (PROVISIONAL)",
   "stage": 6,
   "pass": 1,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 8 (141 checkpoints)",
@@ -221,7 +221,7 @@
     },
     "S8-L1-1.13": {
       "title": "One wrapper per vendor",
-      "outline": "One wrapper per vendor, on the gateway files the service plan already names: backend/src/features/sync/gateways/ (one module per Data Source), features/about/gateway.py (GitHub Releases), and for Google one wrapper module backend/src/shared/integrations/google.py (token exchange, refresh, revoke, Gmail send) used by the two thin feature adapters features/oauth/gateway.py (Google OAuth + Gmail) and features/feedback/gateway.py (Feedback desk — formats the feedback mail, no HTTP code of its own). Every wrapper uses the one shared outbound HTTP client (timeouts, retry, robots.txt, token bucket, breaker — layers-detail cross_cutting). Recorded exception kept from the third-party contract: one shared RSS adapter for RBI, SEBI and BSE notices (same protocol family).",
+      "outline": "One wrapper per vendor, on the gateway files the service plan already names: backend/src/features/sync/gateways/ (one module per Data Source), features/about/gateway.py (GitHub Releases), and for Google one wrapper module backend/src/shared/integrations/google.py (token exchange, refresh, revoke, Gmail send) used by the two thin feature adapters features/oauth/gateway.py (Google OAuth + Gmail) and features/feedback/gateway.py (Feedback desk — formats the feedback mail, no HTTP code of its own). Every wrapper uses the one shared outbound HTTP client (timeouts, retry, robots.txt, token bucket, breaker — layers-detail cross_cutting). The new folder backend/src/shared/integrations/ is registered in tools/structure/structure.json with the first backend code, as the other shared folders are. Recorded exception kept from the third-party contract: one shared RSS adapter for RBI, SEBI and BSE notices (same protocol family).",
       "evidence": [
         "design/backend/service-layer-plan.json gateway per service",
         "layers-detail › cross_cutting placement",
@@ -250,6 +250,20 @@
         "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_9_webhooks",
         "inputs DS-04, DS-05"
       ]
+    },
+    "S8-L1-2.1": {
+      "title": "Pass 1 walkthrough held",
+      "outline": "Recorded in design/backend/integrations/pass1-walkthrough.json: back-end lead (author), security reviewer AGY, reviewer OpenCode, Developer as approver (PROVISIONAL); findings W1–W4 closed; open findings 0.",
+      "evidence": [
+        "design/backend/integrations/pass1-walkthrough.json"
+      ]
+    },
+    "S8-L1-2.2": {
+      "title": "Pass 1 locked",
+      "outline": "design/backend/locks/s8-integrations-pass1-v0.1.0.json hashes integration-outline.json, pass1-walkthrough.json and ADR-BE-0007; approver PROVISIONAL.",
+      "evidence": [
+        "design/backend/locks/s8-integrations-pass1-v0.1.0.json"
+      ]
     }
   },
   "decisions": [
@@ -265,8 +279,8 @@
     },
     {
       "id": "D6-3",
-      "decision": "Google OAuth client: registered as the client type that allows the loopback redirect http://127.0.0.1:5000/auth/google/callback (contract-fixed); verified with the test Google account before GA (TP3-P6). If Google refuses that client type for this app, the fallback is a custom-scheme / App Link redirect — a contract change raised then as a CR.",
-      "resolves": "HO-S5-03 (a) — design decision; verification in pass 2 (5.3) and the sandbox test"
+      "decision": "Google OAuth client type: 'Desktop app' — Google allows the loopback redirect http://127.0.0.1:<port>/… only for Desktop app clients and does not allow it for the Android client type; the contract fixes the loopback callback http://127.0.0.1:5000/auth/google/callback, and the consent page opens in the system browser (Custom Tabs, never a WebView). Verified at the first build that has the OAuth code, with the test Google account (connect, send, revoke) — not left to GA; the result is recorded with third-party open item TP3-P6. If Google refuses a Desktop app client for this app (policy or verification review), the fallback is the Android client type with a custom-scheme / App Link redirect — a contract change raised then as a change request.",
+      "resolves": "HO-S5-03 (a)"
     },
     {
       "id": "D6-4",
@@ -282,7 +296,7 @@
   "corrections": [
     {
       "id": "CX-S6-1",
-      "file": "design/backend/async/async-catalog.json feedbackOutboxRelay (and async-detail.json S6-L5-11.4)",
+      "file": "design/backend/async/async-catalog.json feedbackOutboxRelay and async-detail.json S6-L3-5.2",
       "now": "consumer → FeedbackService → Gmail gateway (both routes, D6-1); a row is not attempted while no Gmail grant exists"
     },
     {
@@ -312,6 +326,11 @@
       "date": "2026-12-15",
       "version": "1.0.0+pass1",
       "note": "Stage 6 pass 1: 1.1–1.16, D6-1…5, CX-S6-1/2, HO-S6-01, OI-S6-01"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+pass1-locked",
+      "note": "P1-1 fixes: CX-S6-1 reference and 5.2 guard; D6-3 names the Desktop app client and verifies at first build; 1.13 structure note; 2.1, 2.2"
     }
   ]
 }
