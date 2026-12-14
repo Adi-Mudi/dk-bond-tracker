@@ -37,3 +37,9 @@ Counts total 42. Last line `TAG: BE-CHECKLIST-B9B <…>` (AGY) or `TAG: BE-CHECK
 Round 3 (commit `3403f691`): PASS 42/42 from both; nothing to re-check.
 Batch C: **S8-L5-6.1 … 6.5, 7.1 … 7.6, 8.1 … 8.7, 9.1 … 9.4 = 22 checkpoints** in `integration-detail.json`. Check each source's fetch method (6.4) against the saved samples in `legacy/tests/bond_master/fixtures/` and the third-party vendor table; group 8 is n/a (no headless browser) — judge the reason; check 7.6's block classification against `source_snapshot.fetch_outcome` and 3.3.
 Counts total 22. Last line `TAG: BE-CHECKLIST-B9C <…>` (AGY) or `TAG: BE-CHECKLIST-B9C-OC <…>` (OpenCode). Deliver to t29f.
+
+## 7. Batch C round 2 (5 ids) + pass 2 batch D — extraction, validate & store, keep working
+Batch C (commit `02b43379`): AGY FAIL (7.6 REAL); OpenCode FAIL (7.6 REAL; 6.5, 8.1 MINOR). Fixes: 7.6 maps each engine class to the schema's stored codes (fetch_outcome ok | notFound | timeout | error, last_error_code, fetch_run.error_code) and separates a single 429 (cooldown) from a block (third 429 in a run, 403, CAPTCHA, login wall); 3.3 and 3.4 aligned; 6.5 count (27 samples + blocked_page = 28); 8.1 no longer claims ADR-BE-0007 records it (that ADR is a locked pass 1 record).
+Re-check **S8-L2-3.3, 3.4, S8-L5-6.5, 7.6, 8.1**.
+Batch D: **S8-L5-10.1 … 10.5, 11.1 … 11.5, 12.1 … 12.6, 13.1 … 13.8 = 24 checkpoints** in `integration-detail.json`. Check every stored value against `design/db/schema.sql` (source_snapshot, fetch_run, bond_instrument, data_source) and the "adapted" reasons (no raw-page store, no quarantine table, no server).
+Counts total 29. Last line `TAG: BE-CHECKLIST-B9D <…>` (AGY) or `TAG: BE-CHECKLIST-B9D-OC <…>` (OpenCode). Deliver to t29f.

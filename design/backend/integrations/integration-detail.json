@@ -2,10 +2,10 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.2.0+batch-c",
+  "version": "1.3.0+batch-d",
   "stage": 6,
   "pass": 2,
-  "status": "batches A–C written (groups 3–9); batches D–E follow",
+  "status": "batches A–D written (groups 3–13); batch E follows",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 8",
   "lock_basis": "design/backend/locks/s8-integrations-pass1-v0.1.0.json (PROVISIONAL, commit 16e40615) — pass 2 starts after it",
   "batches": [
@@ -27,7 +27,7 @@
     {
       "batch": "D",
       "groups": "10–13 Extraction, validate & store, keep working, scraping errors absent",
-      "status": "todo"
+      "status": "written"
     },
     {
       "batch": "E",
@@ -58,7 +58,7 @@
     "S8-L2-3.3": {
       "title": "Circuit breaker",
       "status": "done",
-      "design": "Per vendor host. Data sources — one rule shared with Stage 4 (async-detail 6.2): every failed fetch of a source (after its ≤ 3 attempts) sets data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 % (n = consecutive failed fetches) and last_error_code; a block signal (403, CAPTCHA or login page — 7.6) sets 24 h at once. While now < next_retry_at the breaker is open: the client fails fast without calling and the service returns last-known data (502 fetchFailed); the first call after it is the half-open probe; success resets n and clears next_retry_at. Stored in the database, so it survives engine restarts. Google and GitHub: in memory, open after 3 consecutive failed calls for 5 min, then one probe.",
+      "design": "Per vendor host. Data sources — one rule shared with Stage 4 (async-detail 6.2): every failed fetch of a source (after its ≤ 3 attempts) sets data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 % (n = consecutive failed fetches) and last_error_code (notFound | timeout | error — the mapping of 7.6); a block signal (403, CAPTCHA or login page — 7.6) sets 24 h at once. While now < next_retry_at the breaker is open: the client fails fast without calling and the service returns last-known data (502 fetchFailed); the first call after it is the half-open probe; success resets n and clears next_retry_at. Stored in the database, so it survives engine restarts. Google and GitHub: in memory, open after 3 consecutive failed calls for 5 min, then one probe.",
       "evidence": [
         "design/db/schema.sql data_source.next_retry_at, last_error_code"
       ]
@@ -66,7 +66,7 @@
     "S8-L2-3.4": {
       "title": "Rate limits",
       "status": "done",
-      "design": "Per source token bucket from data_source.minute_request_limit (DS-05), one call in flight per host, at most 2 hosts at once for user lookups; a 429 with Retry-After waits that long when it fits the deadline, otherwise fails fast and sets next_retry_at = now + Retry-After (capped at 24 h, longer is a block); no Retry-After → 60 s cooldown (DS-05). GitHub: one check a day (SEC-18). Google: Gmail send paced one at a time by the outbox job; Google's quota is far above one person's alerts.",
+      "design": "Per source token bucket from data_source.minute_request_limit (DS-05), one call in flight per host, at most 2 hosts at once for user lookups; a 429 with Retry-After waits that long when it fits the deadline, otherwise fails fast and sets next_retry_at = now + Retry-After (capped at 24 h, longer is a block); no Retry-After → 60 s cooldown (DS-05); a third 429 from the same source in one run is treated as a block (7.6, 24 h). GitHub: one check a day (SEC-18). Google: Gmail send paced one at a time by the outbox job; Google's quota is far above one person's alerts.",
       "evidence": [
         "inputs DS-04, DS-05",
         "design/db/schema.sql data_source.minute_request_limit"
@@ -542,7 +542,7 @@
     "S8-L5-6.5": {
       "title": "Sample pages saved",
       "status": "done",
-      "design": "28 saved samples exist (list, detail, search and RSS pages, XLSX and bz2 catalogs) plus blocked_page.html for the block classifier. Missing page types — empty result and not-found per source — are added before each gateway's parser is written (part of the gateway's first PR); the samples are copied from legacy into the new backend tests folder then (5.8).",
+      "design": "28 saved files exist: 27 source samples (list, detail, search and RSS pages, XLSX and bz2 catalogs) and blocked_page.html for the block classifier. Missing page types — empty result and not-found per source — are added before each gateway's parser is written (part of the gateway's first PR); the samples are copied from legacy into the new backend tests folder then (5.8).",
       "evidence": [
         "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
       ]
@@ -590,19 +590,20 @@
     "S8-L5-7.6": {
       "title": "Response classified",
       "status": "done",
-      "design": "Each response is labelled ok, not_found, blocked, server_error or layout_changed (source_snapshot.fetch_outcome; fetch_run.error_code). blocked = 403, 429 without a usable Retry-After, a CAPTCHA / challenge page or a login wall (markers from blocked_page.html and each site's known pages): the source stops for 24 h (3.3), the session is dropped, the event source_blocked is logged and counted for 14.2 — never retried in a loop (13.6).",
+      "design": "Each response gets one engine class: ok, not_found, timeout, server_error, layout_changed (parse / validation / fill failure) or blocked (403, a CAPTCHA / challenge page or a login wall — markers from blocked_page.html and each site's known pages — or a third 429 from the same source in one run). A single 429 is not a block: it waits Retry-After or takes the 60 s cooldown of 3.4. Stored codes (the schema's own values): source_snapshot.fetch_outcome = 'ok' | 'notFound' | 'timeout' | 'error' — ok→ok, not_found→notFound, timeout→timeout, and server_error, layout_changed and blocked→'error' with error_message starting with the class ('blocked: captcha', 'layout_changed: invalid coupon', ≤ 200 chars, no values); data_source.last_error_code takes the same three codes (notFound | timeout | error); fetch_run.error_code holds only the API error the run answered (fetchFailed for a failed run). A block stops the source for 24 h (3.3), drops its session, logs source_blocked and counts for 14.2 — never retried in a loop (13.6). The class names blocked / layout_changed are log and metric labels only.",
       "evidence": [
-        "design/db/schema.sql source_snapshot.fetch_outcome",
-        "legacy/tests/bond_master/fixtures/blocked_page.html"
+        "design/db/schema.sql ck_source_snapshot_fetch_outcome, ck_data_source_last_error_code, ck_fetch_run_error_code",
+        "legacy/tests/bond_master/fixtures/blocked_page.html",
+        "3.3, 3.4"
       ]
     },
     "S8-L5-8.1": {
       "title": "Headless tool chosen",
       "status": "n/a (reason)",
-      "design": "Not applicable: no source needs JavaScript (6.1, 6.4), and a headless browser cannot run inside the phone engine anyway. If a source ever needs one, it is dropped or replaced (1.11) — recorded in ADR-BE-0007's consequences.",
+      "design": "Not applicable: no source needs JavaScript (6.1, 6.4), and a headless browser cannot run inside the phone engine anyway. If a source ever needs one, it is dropped or replaced (1.11).",
       "evidence": [
-        "6.1",
-        "ADR-BE-0007"
+        "6.1, 6.4",
+        "integration-outline 1.11"
       ]
     },
     "S8-L5-8.2": {
@@ -687,6 +688,207 @@
         "async-catalog.json autoFetchSync",
         "3.14"
       ]
+    },
+    "S8-L5-10.1": {
+      "title": "Fetch and parse separated",
+      "status": "done (adapted)",
+      "design": "Two steps in every gateway: fetch (bytes, status, final URL, content type, fetched_at) then parse (bytes → typed records), so a parser can be tested and re-run alone. Adapted on storage: raw bodies are not kept for successful fetches (phone storage; public data re-fetchable within cache_hours); source_snapshot keeps source, fetched_at and content_fingerprint (SHA-256 of the body). Bodies of failed parses are kept for diagnosis (12.5).",
+      "evidence": [
+        "design/db/schema.sql source_snapshot.content_fingerprint, fetched_at"
+      ]
+    },
+    "S8-L5-10.2": {
+      "title": "Selector priority",
+      "status": "done",
+      "design": "JSON / XML / CSV / XLSX sources: fields by key, element or header name — never by position. HTML sources (CDSL, ICRA, Acuité): structured data first (none found, 6.3), then id / data-* / itemprop / aria attributes, then text-label anchors (the cell after 'ISIN', 'Coupon', 'Rating'), CSS classes last; no generated class names, no absolute XPath (13.3).",
+      "evidence": [
+        "6.3"
+      ]
+    },
+    "S8-L5-10.3": {
+      "title": "Fallback per field",
+      "status": "done",
+      "design": "Identity and money fields (ISIN, bond name, coupon, maturity, face value, rating, rating agency) have a primary and a fallback selector per HTML source; each fallback use is counted per run (fallback_used in the fetch summary event, 11.5) so a slowly changing page is seen before it breaks.",
+      "evidence": [
+        "11.5"
+      ]
+    },
+    "S8-L5-10.4": {
+      "title": "Field cleaners",
+      "status": "done",
+      "design": "Text trimmed, whitespace collapsed, NFC; numbers parsed with Indian grouping ('1,00,000') and an explicit locale; percentages to decimals; rupee amounts to integer paise (the *_minor columns); dates parsed with explicit per-source formats (dd-mm-yyyy, dd MMM yyyy, ISO) and stored as ISO dates; timestamps (fetched_at) stored as UTC epoch — never a local time without zone.",
+      "evidence": [
+        "design/db/schema.sql face_value_minor, start_on, maturity_on"
+      ]
+    },
+    "S8-L5-10.5": {
+      "title": "Parser tests on fixtures",
+      "status": "done",
+      "design": "Every parser has unit tests on its saved samples (6.5) in CI, including the empty, not-found and blocked samples; a changed page becomes a new fixture in the PR that fixes the parser (5.8).",
+      "evidence": [
+        "6.5",
+        "5.8"
+      ]
+    },
+    "S8-L5-11.1": {
+      "title": "Schema check per record",
+      "status": "done (adapted)",
+      "design": "Each parsed record is validated (types, required fields, ranges, ISIN pattern, dates); an invalid record is not merged. Adapted quarantine: there is no separate table — the source's source_snapshot row is written with fetch_outcome 'error' and error_message 'invalid: <field>' (≤ 200 chars, no values), so the rejection and its reason are recorded per run without a schema change.",
+      "evidence": [
+        "design/db/schema.sql source_snapshot.fetch_outcome, error_message"
+      ]
+    },
+    "S8-L5-11.2": {
+      "title": "Fill-rate threshold",
+      "status": "done",
+      "design": "Per source, the required fields of its role must be filled: identity sources (NSDL, CDSL, NSE, BSE) — ISIN, bond name, maturity; rating sources — rating and agency. A response with HTTP 200 but required fields missing counts as a failed fetch of that source ('error', 'invalid: fill'); the run is 'partial' when some sources failed and 'failed' when none succeeded (fetch_run.run_outcome).",
+      "evidence": [
+        "design/db/schema.sql fetch_run.run_outcome"
+      ]
+    },
+    "S8-L5-11.3": {
+      "title": "Natural-key upsert",
+      "status": "done",
+      "design": "bond_instrument is keyed by ISIN (uq_bond_instrument_isin): a re-fetched bond updates its one row through the merge, never a duplicate; source_snapshot has one row per run, bond and source (pk_source_snapshot) and is cleared by the midnight job (W6).",
+      "evidence": [
+        "design/db/schema.sql uq_bond_instrument_isin, pk_source_snapshot"
+      ]
+    },
+    "S8-L5-11.4": {
+      "title": "Provenance on every row",
+      "status": "done (adapted)",
+      "design": "source_snapshot keeps data_source_id and fetched_at per value set; the merged bond keeps which source each fact came from (DS-06, Stage 3 merge). The URL is not stored per row: it is the gateway's template for that source plus the ISIN — adapted to avoid storing query URLs.",
+      "evidence": [
+        "inputs DS-06",
+        "design/db/schema.sql source_snapshot"
+      ]
+    },
+    "S8-L5-11.5": {
+      "title": "Run record",
+      "status": "done",
+      "design": "fetch_run stores start, finish, trigger, outcome, sources_ok, sources_failed, error code / detail; a fetch_summary log event adds pages fetched, items saved, items rejected, blocked count and fallback uses per source (no values). Added to the Stage 7 log record (HO-S6-02 extended).",
+      "evidence": [
+        "design/db/schema.sql fetch_run",
+        "HO-S6-02"
+      ]
+    },
+    "S8-L5-12.1": {
+      "title": "Same runtime local and server",
+      "status": "done (adapted)",
+      "design": "Adapted (no server): the engine runs in the embedded Python on the phone; CI runs the parser tests on the same pinned CPython version and the same pinned libraries (lock file); parsing never depends on the machine's locale or time zone (explicit formats, 10.4).",
+      "evidence": [
+        "10.4",
+        "Security Plan SEC-07"
+      ]
+    },
+    "S8-L5-12.2": {
+      "title": "Runs as a scheduled job",
+      "status": "done",
+      "design": "Background refresh is the autoFetchSync job on the one job thread with its timeout (30 s per source, 5 min per run) — two runs never overlap; user lookups are request-reply and join a running fetch of the same source and ISIN (single-flight, data-access 7.3).",
+      "evidence": [
+        "async-catalog.json autoFetchSync",
+        "data-access-detail › S5-L4-7.3"
+      ]
+    },
+    "S8-L5-12.3": {
+      "title": "Canary page",
+      "status": "done (adapted)",
+      "design": "Adapted: the weekly live check (5.2) is the canary — one known ISIN per source compared with known values; a mismatch switches that source to 'review' (logged source_drift, fixed before the source is trusted again). Inside every run, validation and fill rates (11.1, 11.2) stop bad data from being merged.",
+      "evidence": [
+        "5.2",
+        "11.2"
+      ]
+    },
+    "S8-L5-12.4": {
+      "title": "HTTP 200 is not success",
+      "status": "done",
+      "design": "A fetch succeeds only when the record validates and the fill rate is met (11.1, 11.2); a 200 page without the data is 'error'. Per source, a drop of fills or items against the last 7 days raises source_drift (14.2).",
+      "evidence": [
+        "11.2",
+        "14.2"
+      ]
+    },
+    "S8-L5-12.5": {
+      "title": "Debug artifacts on failure",
+      "status": "done",
+      "design": "On a parse failure or block, the raw body (≤ 512 KB, gzip) and the status / content type are saved in the app's private debug folder — last 10 files, deleted after 7 days like the logs; public page content only, never cookies or headers. No screenshot or HAR (no browser).",
+      "evidence": [
+        "errors-and-logs.json retention"
+      ]
+    },
+    "S8-L5-12.6": {
+      "title": "Re-parse from store",
+      "status": "done (adapted)",
+      "design": "After a parser fix, the saved failure bodies (12.5) are re-parsed by the new parser in a test, and the fixtures are renewed; successful pages are not stored, so normal data is refreshed by re-fetching within cache_hours.",
+      "evidence": [
+        "12.5"
+      ]
+    },
+    "S8-L5-13.1": {
+      "title": "No plain fetch on a JS page — checked absent",
+      "status": "checked absent",
+      "design": "No source needs JavaScript (6.1); a source that changes to JS-only fails validation and is switched off (1.11).",
+      "evidence": [
+        "6.1"
+      ]
+    },
+    "S8-L5-13.2": {
+      "title": "No fixed sleeps — checked absent",
+      "status": "checked absent",
+      "design": "No browser waits exist; pacing is the token bucket and Retry-After (3.4), never a fixed sleep in a parser.",
+      "evidence": [
+        "3.4"
+      ]
+    },
+    "S8-L5-13.3": {
+      "title": "No fragile selectors — checked absent",
+      "status": "checked absent",
+      "design": "Selector rule of 10.2; code review rejects generated class names and absolute XPath.",
+      "evidence": [
+        "10.2"
+      ]
+    },
+    "S8-L5-13.4": {
+      "title": "No new session per request — checked absent",
+      "status": "checked absent",
+      "design": "One session per source host per run (7.1).",
+      "evidence": [
+        "7.1"
+      ]
+    },
+    "S8-L5-13.5": {
+      "title": "No empty fields saved as success — checked absent",
+      "status": "checked absent",
+      "design": "Fill-rate rule (11.2): missing required fields make the fetch 'error', never 'ok'.",
+      "evidence": [
+        "11.2"
+      ]
+    },
+    "S8-L5-13.6": {
+      "title": "No retry loop on blocked — checked absent",
+      "status": "checked absent",
+      "design": "Blocks are not retried; the source stops for 24 h (3.3, 7.6).",
+      "evidence": [
+        "3.3",
+        "7.6"
+      ]
+    },
+    "S8-L5-13.7": {
+      "title": "No leaking browser — checked absent",
+      "status": "checked absent",
+      "design": "No browser (8.1); HTTP sessions closed at engine stop.",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-13.8": {
+      "title": "No duplicates or local times — checked absent",
+      "status": "checked absent",
+      "design": "ISIN upsert (11.3) and UTC epoch / ISO dates (10.4).",
+      "evidence": [
+        "11.3",
+        "10.4"
+      ]
     }
   },
   "handoffs": [
@@ -725,6 +927,16 @@
       "date": "2026-12-15",
       "version": "1.2.0+batch-c",
       "note": "Batch C: groups 6–9 probe, session, headless (n/a), crawl"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.1+round3",
+      "note": "Batch C fixes: 7.6 code mapping and 429 rule; 3.3, 3.4, 6.5, 8.1"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "Batch D: groups 10–13 extraction, validate & store, keep working, scraping errors absent"
     }
   ],
   "round_1": {
@@ -755,5 +967,20 @@
     "AGY": "PASS 42/42",
     "OpenCode": "PASS 42/42",
     "fixes": []
+  },
+  "round_3": {
+    "commit": "02b43379",
+    "scope": "groups 6–9 (22)",
+    "AGY": "FAIL 21/1/0 (7.6 REAL)",
+    "OpenCode": "FAIL 19/3/0 (7.6 REAL; 6.5, 8.1 MINOR)",
+    "fixes": [
+      "7.6: explicit mapping of the engine classes to the schema codes (fetch_outcome, last_error_code, fetch_run.error_code); a single 429 = cooldown, a third 429 in a run = block",
+      "3.3, 3.4 aligned with 7.6",
+      "6.5: 27 samples + blocked_page = 28",
+      "8.1: claim about ADR-BE-0007 removed (the ADR is a locked pass 1 record)"
+    ],
+    "self_caught": [
+      "the stored-code mismatch of 7.6 (and 3.3) was also found by the author while drafting batch D"
+    ]
   }
 }
