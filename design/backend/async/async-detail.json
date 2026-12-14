@@ -2,7 +2,7 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.3.5+cx-s6-3",
+  "version": "1.3.6+cx-s7-1",
   "stage": 4,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -158,7 +158,7 @@
     "S6-L3-5.3": {
       "title": "Outbox cleanup",
       "status": "done (adapted)",
-      "design": "Sent rows never stay: the relay deletes each row in the same step that records its success, so no 24 h purge is needed. Failed rows stay until they are sent (retention: 'Feedback — until sent'): only the user's Retry (retryFeedback, 6.5) sends them again; there is no automatic discard, because the DB lane's retention record has none — if one is wanted it is a change to design/db/governance/retention-and-erasure.md by the DB lane, not a backend rule. The outbox stays tiny (one person's feedback). Watched: outbox size (pending + failed) and age of the oldest pending row are in the local metrics on Settings › System information; a pending row older than 24 h writes a warning event outbox_stale once a day.",
+      "design": "Sent rows never stay: the relay deletes each row in the same step that records its success, so no 24 h purge is needed. Failed rows stay until they are sent (retention: 'Feedback — until sent'): only the user's Retry (retryFeedback, 6.5) sends them again; there is no automatic discard, because the DB lane's retention record has none — if one is wanted it is a change to design/db/governance/retention-and-erasure.md by the DB lane, not a backend rule. The outbox stays tiny (one person's feedback). Watched: outbox size (pending + failed) and age of the oldest pending row are in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01); a pending row older than 24 h writes a warning event outbox_stale once a day.",
       "evidence": [
         "design/db/governance/retention-and-erasure.md",
         "api-detail › S4-L5-7.8 local metrics"
@@ -201,7 +201,7 @@
     "S6-L3-6.4": {
       "title": "Dead-letter queue",
       "status": "done (adapted)",
-      "design": "The dead-letter state is the row itself: feedback_outbox send_status = 'failed', with last_error (≤ 200 chars) and send_attempts. Jobs without rows (alert rules, update check, sync) have no message to park: a failed run writes an error event (job_failed with job type and attempt) and the next trigger starts fresh; a source that keeps failing shows as failed on the sync chip (data_source.last_error_code). Alerting: the failed count is shown on Settings › System information and a new failed row writes warning event outbox_failed — there is no pager for a phone app; the user can push failed rows with Retry (retryFeedback).",
+      "design": "The dead-letter state is the row itself: feedback_outbox send_status = 'failed', with last_error (≤ 200 chars) and send_attempts. Jobs without rows (alert rules, update check, sync) have no message to park: a failed run writes an error event (job_failed with job type and attempt) and the next trigger starts fresh; a source that keeps failing shows as failed on the sync chip (data_source.last_error_code). Alerting: the failed count is in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) and a new failed row writes warning event outbox_failed — there is no pager for a phone app; the user can push failed rows with Retry (retryFeedback).",
       "evidence": [
         "design/db/schema.sql feedback_outbox, data_source.last_error_code"
       ]
@@ -209,7 +209,7 @@
     "S6-L3-6.5": {
       "title": "DLQ replay procedure",
       "status": "done",
-      "design": "Runbook (owner: the Developer as app owner; actor: the user): (1) inspect — the failed count is in the local metrics (Settings › System information) and each failure is in the debug log as event outbox_failed with row id, attempts and last_error (never the message text); no operation lists the rows themselves, and none is needed; (2) replay — the user taps Retry (retryFeedback): first every failed row is returned to pending with send_attempts = 0 in one transaction, then every pending row is sent once under the sender lock (the relay's own selection, R19 'pending', so the contract's 'Retry pending outbox feedback' holds); success deletes the row, a failure leaves it pending for the outbox job (502 tells the user); (3) discard — none: failed rows are kept until sent (5.3), and the contract has no delete. A support request uses the debug log export of these events, never the message text.",
+      "design": "Runbook (owner: the Developer as app owner; actor: the user): (1) inspect — the failed count is in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) and each failure is in the debug log as event outbox_failed with row id, attempts and last_error (never the message text); no operation lists the rows themselves, and none is needed; (2) replay — the user taps Retry (retryFeedback): first every failed row is returned to pending with send_attempts = 0 in one transaction, then every pending row is sent once under the sender lock (the relay's own selection, R19 'pending', so the contract's 'Retry pending outbox feedback' holds); success deletes the row, a failure leaves it pending for the outbox job (502 tells the user); (3) discard — none: failed rows are kept until sent (5.3), and the contract has no delete. A support request uses the debug log export of these events, never the message text.",
       "evidence": [
         "contracts/openapi.yaml retryFeedback (204 / 502)"
       ]
@@ -292,7 +292,7 @@
     "S6-L3-7.3": {
       "title": "Stuck-workflow detection",
       "status": "done",
-      "design": "Max time per state: feedback pending ≤ 24 h (else warning outbox_stale, 5.3); feedback failed — warning outbox_failed when it fails (6.4); job_run 'running' ≤ the job's deadline (5 min midnight, 1 min expiry) — a row still 'running' past it is logged job_stuck at the next claim and taken over (7.2); sync source failing — shown on the sync chip at once, and a warning event when failing for more than 3 days. All are local events shown on Settings › System information (no pager).",
+      "design": "Max time per state: feedback pending ≤ 24 h (else warning outbox_stale, 5.3); feedback failed — warning outbox_failed when it fails (6.4); job_run 'running' ≤ the job's deadline (5 min midnight, 1 min expiry) — a row still 'running' past it is logged job_stuck at the next claim and taken over (7.2); sync source failing — shown on the sync chip at once, and a warning event when failing for more than 3 days. All are local log events, counted in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) (no pager).",
       "evidence": [
         "async-outline › S6-L1-1.7"
       ]
@@ -326,7 +326,7 @@
     "S6-L4-8.4": {
       "title": "Job heartbeat alert",
       "status": "done (adapted)",
-      "design": "Dead-man's switch at engine start and on every scheduler tick: if the midnight job has no 'done' job_run row for yesterday (device date) while the engine has been running since before midnight, a warning event job_missed is written and the System information screen shows the last successful run per job (from job_run and the job log). There is no pager for a phone app; a run that never happens because Android kept the engine stopped is caught up at the next start (8.2, HO-S4-01).",
+      "design": "Dead-man's switch at engine start and on every scheduler tick: if the midnight job has no 'done' job_run row for yesterday (device date) while the engine has been running since before midnight, a warning event job_missed is written and the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) names the last successful run per job (from job_run). There is no pager for a phone app; a run that never happens because Android kept the engine stopped is caught up at the next start (8.2, HO-S4-01).",
       "evidence": [
         "design/db/schema.sql job_run",
         "api-detail › S4-L5-7.8 local metrics"
@@ -344,7 +344,7 @@
     "S6-L4-9.2": {
       "title": "Queue metrics",
       "status": "done (adapted)",
-      "design": "Local metrics per job type (Settings › System information, daily debug-log line): queue depth (jobs queued), age of the oldest queued job, last run time and duration, failures in the last 7 days; outbox: pending and failed counts and the oldest pending age. Alert thresholds written as warning events: oldest queued job > 10 min (job_queue_slow), any job failure (job_failed), outbox pending > 24 h (outbox_stale), outbox failed (outbox_failed), no midnight run (job_missed). No pager (phone app).",
+      "design": "Local metrics per job type (the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01)): queue depth (jobs queued), age of the oldest queued job, last run time and duration, failures in the last 7 days; outbox: pending and failed counts and the oldest pending age. Alert thresholds written as warning events: oldest queued job > 10 min (job_queue_slow), any job failure (job_failed), outbox pending > 24 h (outbox_stale), outbox failed (outbox_failed), no midnight run (job_missed). No pager (phone app).",
       "evidence": [
         "api-detail › S4-L5-7.8 local metrics"
       ]
@@ -435,7 +435,7 @@
     "S6-L5-10.8": {
       "title": "No silent DLQ",
       "status": "done (checked absent)",
-      "design": "Failed feedback rows write outbox_failed, are counted on System information, and the user can push them with Retry (6.4, 6.5).",
+      "design": "Failed feedback rows write outbox_failed, are counted in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01), and the user can push them with Retry (6.4, 6.5).",
       "evidence": [
         "async-detail › S6-L3-6.4, 6.5"
       ]
@@ -542,6 +542,11 @@
       "date": "2026-12-15",
       "version": "1.3.5+cx-s6-3",
       "note": "6.2: one Gmail call per attempt; block = 24 h; breaker = next_retry_at (Stage 6 CX-S6-3)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.6+cx-s7-1",
+      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
     }
   ],
   "corrections": [

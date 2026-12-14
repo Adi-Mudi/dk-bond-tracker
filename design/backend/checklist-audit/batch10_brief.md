@@ -27,3 +27,9 @@ Round 1 (commit `8a6a27e4`): AGY FAIL (1.1 MINOR, 1.5 REAL, 3.1 REAL); OpenCode 
 Re-check **S9-L1-1.1, 1.5, 1.8, 2.3, 3.1, 3.2** (3.2 = the lock record; also confirm 3.3: no pass 2 file before the lock commit `a7b6ae5c`).
 Batch A: **S9-L2-4.1 … 4.13 and S9-L3-5.1 … 5.9 = 22 checkpoints** in the new `design/backend/errors-logs/errors-detail.json`. Check counts and headers against `contracts/openapi.yaml` (0.3.2) by script where it says so (4.5, 4.6, 4.10), 4.13 against `contracts/schemas/sync-result.json`, 5.2 against layers-detail S3-L3-6.16, 5.8 against integration-detail S8-L5-7.6 and auth-detail (GrantLost). New handoff HO-S7-02 (frontend lane).
 Counts total 28. Last line `TAG: BE-CHECKLIST-B10A <…>` (AGY) or `TAG: BE-CHECKLIST-B10A-OC <…>` (OpenCode). Deliver to t29f.
+
+## 6. Pass 2 batch B — logging standards, plus correction CX-S7-1
+Batch A (commit `3d36636a`): both PASS 28/28. OpenCode's note (157 = inline; 225 per-operation entries in all) is applied to 4.5, 4.6, 5.1.
+Batch B: **S9-L4-6.1 … 6.18 = 18 checkpoints** in `errors-logs/errors-detail.json`, with its new `field_dictionary` and `event_catalog`, and `handoffs_taken` (HO-S5-06, HO-S6-02 — check against auth-detail S7-L5-7.1 / 7.10 and integration-detail HO-S6-02).
+Correction **CX-S7-1** (`errors-detail.json` corrections, open item OI-S7-01): the earlier detail files named a "Settings › System information" screen that exists neither in `contracts/` nor in `frontend/confirmed/settings/`. Check that claim, then check the six edited files (api-detail, async-detail, auth-detail, data-access-detail, integration-detail, integration-runbook) by `git diff 3d36636a -- design/backend/` — only those sentences and a changelog row each changed, none of them is a locked file.
+Counts total 19 (18 + CX-S7-1). Last line `TAG: BE-CHECKLIST-B10B <…>` (AGY) or `TAG: BE-CHECKLIST-B10B-OC <…>` (OpenCode). Deliver to t29f.

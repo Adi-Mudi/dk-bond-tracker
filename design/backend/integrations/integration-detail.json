@@ -2,7 +2,7 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.4.1+stage6-final",
+  "version": "1.4.2+cx-s7-1",
   "stage": 6,
   "pass": 2,
   "status": "complete — all batches audited; gate PROVISIONAL (pass2-review.json); 14.2 minor re-checked in the Stage 7 round",
@@ -311,7 +311,7 @@
     "S8-L3-4.14": {
       "title": "Dead endpoint handling",
       "status": "n/a (reason)",
-      "design": "No webhook endpoints. For feedback: rows that reach 'failed' are shown in the app (System information count and retryFeedback, async-detail 6.5) — the owner learns in the app, not by mail.",
+      "design": "No webhook endpoints. For feedback: rows that reach 'failed' are logged (outbox_failed) and counted in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01); the user can push them with retryFeedback (async-detail 6.5).",
       "evidence": [
         "async-detail 6.5"
       ]
@@ -894,7 +894,7 @@
     "S8-L6-14.1": {
       "title": "Integration metrics",
       "status": "done",
-      "design": "Local metrics per vendor per day, kept with the job metrics of Stage 4 9.2 (in memory + the daily summary log line): calls, timeouts, retries, 429s, 4xx / 5xx, blocks, breaker state and open time, fallbacks used (last-known data served), fallback selectors used (10.3), vendor_deprecation headers seen (5.6), p95 latency. Quota: Gmail sends per day (far below Google's limits). Shown in System information diagnostics (Stage 7, HO-S6-02).",
+      "design": "Local metrics per vendor per day, kept with the job metrics of Stage 4 9.2 (in memory + the daily summary log line): calls, timeouts, retries, 429s, 4xx / 5xx, blocks, breaker state and open time, fallbacks used (last-known data served), fallback selectors used (10.3), vendor_deprecation headers seen (5.6), p95 latency. Quota: Gmail sends per day (far below Google's limits). Written in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) (Stage 7, HO-S6-02).",
       "evidence": [
         "async-detail 9.2",
         "HO-S6-02"
@@ -1057,7 +1057,7 @@
     {
       "id": "HO-S6-02",
       "to": "Stage 7 Errors & logs",
-      "item": "add to errors-and-logs: outbound_call (vendor, host, path template, status, durationMs, attempt, breaker state, vendor request id); fetch_summary per run and source (pages fetched, items saved, items rejected, blocked count, fallback uses); source_blocked, source_drift, vendor_deprecation; the debug-artifact folder (≤ 10 files, ≤ 512 KB each, 7 days, NFR-OBS-001) and the integration metrics of 14.1 in System information diagnostics — never query values or bodies",
+      "item": "add to errors-and-logs: outbound_call (vendor, host, path template, status, durationMs, attempt, breaker state, vendor request id); fetch_summary per run and source (pages fetched, items saved, items rejected, blocked count, fallback uses); source_blocked, source_drift, vendor_deprecation; the debug-artifact folder (≤ 10 files, ≤ 512 KB each, 7 days, NFR-OBS-001) and the integration metrics of 14.1 in the daily metrics_summary line (CX-S7-1) — never query values or bodies",
       "from": "S8-L2-3.18, S8-L5-11.5, 12.5, S8-L6-14.1",
       "status": "open"
     },
@@ -1109,6 +1109,11 @@
       "date": "2026-12-15",
       "version": "1.4.1+stage6-final",
       "note": "14.2 minor; Stage 6 gate PROVISIONAL"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.2+cx-s7-1",
+      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
     }
   ],
   "round_1": {

@@ -2,7 +2,7 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.3.1+stage5-final",
+  "version": "1.3.2+cx-s7-1",
   "stage": 5,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -523,7 +523,7 @@
     "S7-L5-7.10": {
       "title": "Anomaly alerts",
       "status": "done (adapted)",
-      "design": "Adapted: no on-call. The engine counts auth_failed per run; more than 20 in 10 minutes logs auth_anomaly once (warning) and sets a flag the app shows in System information diagnostics. Repeated oauth_callback_rejected (≥ 3 in 10 minutes) does the same. No export volume exists to watch. Wiring and display in Stage 7 (HO-S5-06).",
+      "design": "Adapted: no on-call. The engine counts auth_failed per run; more than 20 in 10 minutes logs auth_anomaly once (warning) and sets a flag that is written in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). Repeated oauth_callback_rejected (≥ 3 in 10 minutes) does the same. No export volume exists to watch. Wiring and display in Stage 7 (HO-S5-06).",
       "evidence": [
         "HO-S5-06"
       ]
@@ -643,7 +643,7 @@
     {
       "id": "HO-S5-06",
       "to": "Stage 7 Errors & logs",
-      "item": "add the auth events of 7.1 (auth_failed, oauth_* , auth_anomaly) to errors-and-logs and show the anomaly flag of 7.10 in System information diagnostics",
+      "item": "add the auth events of 7.1 (auth_failed, oauth_* , auth_anomaly) to errors-and-logs and carry the anomaly flag of 7.10 in the daily metrics_summary line (CX-S7-1)",
       "from": "S7-L5-7.1, 7.10",
       "status": "open"
     }
@@ -683,6 +683,11 @@
       "date": "2026-12-15",
       "version": "1.3.1+stage5-final",
       "note": "Batch D clean; Stage 5 gate PROVISIONAL"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.2+cx-s7-1",
+      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
     }
   ],
   "round_1": {

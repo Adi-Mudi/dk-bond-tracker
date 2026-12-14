@@ -3,12 +3,12 @@
   "kind": "runbook",
   "checkpoint": "S8-L6-14.3",
   "owner": "Developer",
-  "version": "1.0.0",
+  "version": "1.0.1+cx-s7-1",
   "cases": [
     {
       "case": "A source is down or blocked (source_blocked / breaker open)",
       "steps": [
-        "Read the source's outbound_call and source_blocked events (System information diagnostics, local log)",
+        "Read the source's outbound_call and source_blocked events (local log; a debug build read over USB — OI-S7-01)",
         "If blocked: leave it — the breaker retries after 24 h; never change headers to get around a block",
         "If blocked for 30 days or its terms forbid automated access: retire it (integration-outline 1.11)",
         "Check that held bonds still have facts from other sources (merge)"
@@ -44,5 +44,12 @@
       ]
     }
   ],
-  "drill": "yearly dry run of cases 1 and 2 on a debug build, recorded with the release record"
+  "drill": "yearly dry run of cases 1 and 2 on a debug build, recorded with the release record",
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+cx-s7-1",
+      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
+    }
+  ]
 }
