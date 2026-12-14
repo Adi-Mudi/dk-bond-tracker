@@ -30,7 +30,8 @@ design/backend/
 │   └── pass2-review.json            # pass 2 review record + Stage 2 gate
 ├── auth/                            # Stage 5 Auth & security
 │   ├── auth-outline.json            # pass 1 outline (+ CR-S3-01)
-│   └── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
+│   ├── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
+│   └── auth-detail.json             # pass 2 detail (groups 4–7)
 ├── async/                           # Stage 4 Async & jobs
 │   ├── async-outline.json           # pass 1 outline
 │   ├── async-detail.json            # pass 2 detail (groups 3–11)

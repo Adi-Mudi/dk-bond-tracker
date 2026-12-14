@@ -20,3 +20,9 @@ PASS = the record answers the checkpoint for this system with evidence that exis
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 20). 5. Last line exactly: `TAG: BE-CHECKLIST-B8P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B8P1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Pass 1 round 2 (re-check) + pass 2 batch A — tokens & sessions
+Round 1 (commit `577960c1`): AGY FAIL 17/2/1; OpenCode FAIL 19/1/0. Fixes in commit `949eabfa` (walkthrough findings W1–W4): 1.2 guard position (step 3 of the pipeline); 1.13 no rate-group claim on the OAuth routes; HO-S5-02 (owner of the revoke-pending retry); walkthrough record `auth/pass1-walkthrough.json`; lock `locks/s7-auth-pass1-v0.1.0.json`.
+Re-check **S7-L1-1.2, 1.13, 3.1, 3.2, 3.3, 3.4** (3.3: the first pass 2 commit comes after the lock commit; 3.4: no pass 1 change after the lock without a change request — check hashes and `git log`).
+Batch A: **S7-L2-4.1 … 4.19 = 19 checkpoints** in `design/backend/auth/auth-detail.json`, plus handoff **HO-S5-03**. Several are "adapted" or "n/a (reason)" because the engine accepts no JWT and runs no sessions — judge each reason. Check Google facts (lifetimes, scopes, redirect rules) against Google's public documentation where you can.
+Counts total 25. Last line `TAG: BE-CHECKLIST-B8A <…>` (AGY) or `TAG: BE-CHECKLIST-B8A-OC <…>` (OpenCode). Deliver to t29f.
