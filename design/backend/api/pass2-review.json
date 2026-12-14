@@ -3,7 +3,7 @@
   "kind": "review_record",
   "standard": "IEEE 1028-2008 (technical review)",
   "title": "Stage 2 · Backend API — pass 2 review record and gate",
-  "version": "1.0.0+round-5-open",
+  "version": "1.1.0+round-5-final",
   "stage": 2,
   "pass": 2,
   "checkpoints": "subtab 4 groups 4–8 (85 checkpoints: S4-L2-4.x, S4-L3-5.x, S4-L4-6.x, S4-L5-7.x, S4-L6-8.x)",
@@ -70,10 +70,10 @@
     },
     {
       "round": 5,
-      "commit": "(this commit)",
+      "commit": "2264bcfb",
       "scope": "C re-check + batch D (23)",
-      "AGY": "pending",
-      "OpenCode": "pending"
+      "AGY": "PASS (3/3 + 23/23)",
+      "OpenCode": "PASS-WITH-MINORS (26/26; note 8.12 fixed after the round)"
     }
   ],
   "findings": [
@@ -138,7 +138,7 @@
       "class": "REAL",
       "what": "commit units wrong for goals, moveBond, fetch",
       "fix": "aligned with DB W2/W4/W7 and change_log constraints",
-      "status": "fixed — re-check in round 5"
+      "status": "closed (round 5)"
     },
     {
       "id": "R4-2",
@@ -147,7 +147,7 @@
       "class": "MINOR",
       "what": "Q12 index; Q4 deliberate scan; sync-chip premise",
       "fix": "corrected",
-      "status": "fixed — re-check in round 5"
+      "status": "closed (round 5)"
     },
     {
       "id": "SELF-1",
@@ -156,15 +156,24 @@
       "class": "REAL",
       "what": "CI oasdiff step could never fail (exit 0 on breaking; base $refs unresolvable)",
       "fix": "--fail-on ERR, whole base contracts/ folder, reviewed ignore + levels files",
-      "status": "fixed — audit in round 5"
+      "status": "closed (round 5)"
+    },
+    {
+      "id": "R5-1",
+      "checkpoint": "8.12",
+      "by": "OpenCode",
+      "class": "MINOR",
+      "what": "405/406 listed as an accepted risk without a date",
+      "fix": "recorded as a standing design decision (6.19)",
+      "status": "closed (after round 5)"
     }
   ],
-  "open_findings": "R4-1, R4-2, SELF-1 waiting for round 5",
+  "open_findings": 0,
   "gate": {
     "checkpoint": "S4-L6-8.23",
     "condition": "groups 1–7 ticked; pass 1 locked (s4 v0.1.0); group 8 checked",
-    "met": "pending round 5",
-    "status": "PROVISIONAL once round 5 is clean — set by Claude under the Developer's delegation; final Developer sign-off pending",
+    "met": "yes — 102 checkpoints of subtab 4: pass 1 (17) locked by s4 v0.1.0; pass 2 (85) written and audited until both auditors were clean (rounds 1–5)",
+    "status": "PROVISIONAL — set 2026-12-15 by Claude under the Developer's delegation; final Developer sign-off pending (single sign-off with lock s4 v0.1.0, contract revision 0.3.0 and the CI gate changes)",
     "next": "Stage 3 Data access & transactions (subtab 5)"
   }
 }
