@@ -2,8 +2,8 @@
   "id": "backend_errors_and_logs",
   "kind": "backend_design_errors_logs",
   "title": "Errors and logs — one error shape, closed code list, log fields",
-  "version": "1.2.0+pass1",
-  "status": "pass 1 registry (Stage 7) — for walkthrough / audit, then lock",
+  "version": "1.2.1+pass1-locked",
+  "status": "pass 1 registry — locked by design/backend/locks/s9-errors-pass1-v0.1.0.json (PROVISIONAL)",
   "stage": 7,
   "changelog": [
     {
@@ -15,6 +15,11 @@
       "date": "2026-12-15",
       "version": "1.2.0+pass1",
       "note": "Stage 7 pass 1: codes with bucket, exception, retryable, next action; never lists and log fields extended (HO-S4-02, HO-S5-05, HO-S7-01); levels"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.1+pass1-locked",
+      "note": "P1-1 fixes: kebab-case type slugs; error_flow names the AppError classes and the central handler (HO-S7-01 completed); enforcement note"
     }
   ],
   "error_shape": {
@@ -44,7 +49,7 @@
       "host names"
     ],
     "rule_id": "SEC-09",
-    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<code> (contract: optional, omit-when-absent) and instance = the request path without query"
+    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<slug>, where slug is the code in kebab-case as in the contract's Problem example (validationError → validation-error, authRequired → auth-required, notFound → not-found, conflict → conflict, rateLimited → rate-limited, fetchFailed → fetch-failed, internalError → internal-error), and instance = the request path without query; the contract keeps both optional (omit-when-absent)"
   },
   "codes": [
     {
@@ -119,10 +124,10 @@
     }
   ],
   "error_flow": [
-    "Repositories and gateways raise typed errors (NotFoundError, ConflictError, UpstreamError).",
-    "Services raise or pass them up; they never build HTTP answers.",
-    "The Response mapper turns each typed error into its Problem; anything else becomes internalError, and the full detail goes only to the log.",
-    "A database trigger refusal (for example a delete of a held bond) maps to conflict."
+    "Edge middleware raises the edge errors: ValidationFailed (content type, size, schema), AuthRequired (nonce guard), RateLimited (rate group).",
+    "Services, repositories and gateways raise AppError subclasses from backend/src/shared/errors — ValidationFailed, NotFound, Conflict, RateLimited, UpstreamFailed — usually through domain subclasses (BondNotFound, StaleRow, PaymentMonthTaken, SourceUnavailable, CooldownActive …); services never build HTTP answers.",
+    "A database trigger refusal or a row_version / If-Match mismatch is raised by the repository as Conflict.",
+    "The central handler (backend/src/shared/http/errors.py) maps each error by its base class to one Problem with the status table; werkzeug HTTPExceptions (404 route, 405, 413, 415) map to their codes; anything else becomes internalError with the full detail only in the log (one log line per error)."
   ],
   "logs": {
     "format": "one JSON line per event, app private storage",
@@ -172,5 +177,6 @@
     "HO-S5-05 (nonce, tokens, install key never in a body)",
     "HO-S7-01 (request bodies never logged; exception names = AppError subclasses)",
     "HO-S5-06, HO-S6-02 (event catalog) — in pass 2"
-  ]
+  ],
+  "enforcement": "Added with the first backend code (not yet in Stage 1's lists): AST rule 9 — no error code string literal outside backend/src/shared/errors; ruff T201 (flake8-print) on backend/src. Stage 1 enforcement lists (layers-detail AST rules 1–8; ruff C901, S608, TID251) are extended then."
 }

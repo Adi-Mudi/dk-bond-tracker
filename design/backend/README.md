@@ -62,6 +62,7 @@ design/backend/
 │   ├── s5-data-access-pass1-v0.2.0.json  # Stage 3 pass 1 after CR-S3-01 (provisional signature)
 │   ├── s7-auth-pass1-v0.1.0.json    # Stage 5 pass 1 (provisional signature)
 │   ├── s8-integrations-pass1-v0.1.0.json  # Stage 6 pass 1 (provisional signature)
+│   ├── s9-errors-pass1-v0.1.0.json  # Stage 7 pass 1 (provisional signature)
 │   └── s6-async-pass1-v0.1.0.json   # Stage 4 pass 1 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json
@@ -73,7 +74,8 @@ design/backend/
 │   └── 0007-integrations-wrappers-pull-gmail-api.json
 ├── errors-logs/                     # Stage 7 Errors & logs
 │   ├── errors-and-logs.json         # the error registry and log standard (edited in place)
-│   └── errors-outline.json          # pass 1 outline (1.1–2.3)
+│   ├── errors-outline.json          # pass 1 outline (1.1–2.3)
+│   └── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
 ├── coverage/                        # Stage 9 traceability · GENERATED
 │   ├── coverage.csv
 │   └── coverage-report.md
