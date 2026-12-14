@@ -76,7 +76,8 @@ design/backend/
 │   ├── errors-and-logs.json         # the error registry and log standard (edited in place)
 │   ├── errors-detail.json           # pass 2 detail (groups 4–8)
 │   ├── errors-outline.json          # pass 1 outline (1.1–2.3)
-│   └── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
+│   ├── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
+│   └── pass2-review.json            # audit rounds and gate (8.21)
 ├── coverage/                        # Stage 9 traceability · GENERATED
 │   ├── coverage.csv
 │   └── coverage-report.md

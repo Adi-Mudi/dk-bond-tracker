@@ -38,3 +38,8 @@ Counts total 19 (18 + CX-S7-1). Last line `TAG: BE-CHECKLIST-B10B <…>` (AGY) o
 Batch B (commit `723112a0`): AGY PASS 19/19; OpenCode FAIL (6.4 REAL: job_queue_slow, job_stuck missing from the catalog; 6.6 MINOR: field dictionary held only the common fields). Fixes: both events added, plus source_stale (integration-detail 14.2) found by a scan of all design files; the dictionary now holds every field the catalog uses. Re-check **S9-L4-6.4, 6.6** — scan the design files yourself for any event name not in `event_catalog`.
 Batch C: **S9-L5-7.1 … 7.15 = 15 checkpoints** in `errors-detail.json`. Check 7.2 against inputs NFR-OBS-001 and integration-detail 12.5, 7.5 against auth-detail (allowBackup = false), 7.11 against `design/db/schema.sql` tr_*_b11, 7.13 against the frontend manifests it cites. 7.10 is N/A with a reason.
 Counts total 17. Last line `TAG: BE-CHECKLIST-B10C <…>` (AGY) or `TAG: BE-CHECKLIST-B10C-OC <…>` (OpenCode). Deliver to t29f.
+
+## 8. Batch C round 2 (1 id) + pass 2 batch D — operate & ship gate
+Batch C (commit `0733f7cf`): both PASS-WITH-MINORS (6.6: fields, query, bytes missing from the dictionary) — added. Re-check **S9-L4-6.6** (every field of every catalog event is in field_dictionary).
+Batch D: **S9-L6-8.1 … 8.21 = 21 checkpoints** in `errors-detail.json`, its new `runbook`, two new events (error_spike, new_error_fingerprint), and the new `errors-logs/pass2-review.json` (8.21 — check it against this brief and the replies you sent). Check 8.20 by git, 8.9 / 8.2 against integration-detail 14.9 / 14.2, 8.12 / 8.13 against auth-detail 7.2 / 7.10.
+Counts total 22. Last line `TAG: BE-CHECKLIST-B10D <…>` (AGY) or `TAG: BE-CHECKLIST-B10D-OC <…>` (OpenCode). Deliver to t29f.
