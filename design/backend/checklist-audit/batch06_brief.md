@@ -22,3 +22,8 @@ PASS = the record answers the checkpoint for this engine with evidence that exis
 ## 4. Round 2 — pass 1 confirmation
 Round 1 (commit `ef5f8940`): AGY FAIL tag (8/2/0: 1.4 REAL, 2.1 MINOR); OpenCode FAIL tag (7/3/0: 1.1 REAL, 2.1 REAL, 1.6 MINOR). Fixes in `data-access/data-access-outline.json` 1.0.1 › round_1, new `data-access/pass1-walkthrough.json` (2.1), and `layers/layers-detail.json` › enforcement ast_rules (7th rule, CX-S3-2).
 Re-check the same 10 ids at HEAD and confirm each finding closed. Same reply format; last line `TAG: BE-CHECKLIST-B6P1C <…>` (AGY) or `TAG: BE-CHECKLIST-B6P1C-OC <…>` (OpenCode). Deliver to t29f.
+
+## 5. Pass 2 batch A — transactions and concurrency
+Pass 1 is locked: `design/backend/locks/s5-data-access-pass1-v0.1.0.json` (PROVISIONAL, commit 5c781841) — check the SHA-256 values match the files and that pass 2 starts after it (2.2, 2.3).
+**Audit S5-L1-2.2, 2.3, S5-L2-3.1 … 3.8 and S5-L2-4.1 … 4.8 = 18 checkpoints** in `design/backend/data-access/data-access-detail.json`. Verify every named index, trigger, constraint and column against `design/db/schema.sql` (including NULL behaviour of unique indexes), every SQLite claim against the SQLite docs, and every cross-reference against layers-detail / api-detail / contracts/openapi.yaml. "Adapted" or "not applicable" items must give a reason that holds for this engine.
+Same reply format (counts total 18); last line `TAG: BE-CHECKLIST-B6A <…>` (AGY) or `TAG: BE-CHECKLIST-B6A-OC <…>` (OpenCode). Deliver to t29f.

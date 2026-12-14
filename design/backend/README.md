@@ -30,6 +30,7 @@ design/backend/
 │   └── pass2-review.json            # pass 2 review record + Stage 2 gate
 ├── data-access/                     # Stage 3 Data access & transactions
 │   ├── data-access-outline.json     # pass 1 outline
+│   ├── data-access-detail.json      # pass 2 detail (groups 3–9)
 │   └── pass1-walkthrough.json
 ├── locks/                           # pass 1 lock records (signed by the Developer)
 │   ├── s3-layers-pass1-v0.1.0.json  # signed by the Developer
