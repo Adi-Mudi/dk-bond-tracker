@@ -2,7 +2,7 @@
   "id": "backend-data-access-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
-  "version": "1.1.0+batch-b",
+  "version": "1.1.1+batch-b-fixes",
   "stage": 3,
   "pass": 2,
   "status": "batch A (groups 3–4) audited clean; batch B (groups 5–6) written for audit; batches C–D to follow",
@@ -192,7 +192,7 @@
       "design": "Paged lists run `LIMIT :limit + 1` (the extra row says whether nextCursor is set), with limit from the contract bounds (getGoals etc. 1..1000 default 100, getAlerts ≤ 200, searchEntities ≤ 100). Unpaged lists carry a SQL LIMIT equal to the contract maxItems: getWatchMonths 24, dashboard recentAlerts 3 and holdings 500, matrix rows 500, goal linkedBonds 500. Aggregates (sums, counts) read many rows but return one row per group. No unbounded SELECT on a request path; only jobs scan whole tables, in batches (5.8).",
       "evidence": [
         "api-detail › S4-L3-5.2",
-        "contracts/openapi.yaml 0.3.1 maxItems"
+        "contracts/openapi.yaml 0.3.2 maxItems"
       ]
     },
     "S5-L3-5.4": {
@@ -388,6 +388,11 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "Batch B (groups 5–6, 24 checkpoints)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+batch-b-fixes",
+      "note": "Batch B round 1 fixes"
     }
   ],
   "round_1": {
@@ -424,6 +429,18 @@
     "fixes": [
       "contract 0.3.2 (CR-API-03, additive): 409 on removeInvalidBond",
       "4.1: per write family reason for no 409; fetch merges skip refused records (statement-level abort tested)"
+    ]
+  },
+  "round_3": {
+    "commit": "c0fbc2cf",
+    "AGY": "FAIL tag — 22 PASS / 3 PARTIAL (6.9 REAL; 4.1, 6.10 MINOR)",
+    "OpenCode": "PASS-WITH-MINORS 25/25 (note: 5.3 version label)",
+    "fixes": [
+      "6.9: watchdog on its own daemon thread; interrupt() only aborts a running statement (UoW then ROLLBACK); idle transactions expire on the next database call",
+      "6.10: reconnect excludes SQLITE_BUSY, SQLITE_INTERRUPT and constraint refusals",
+      "5.9/6.1: check_same_thread=False, one thread per connection at a time",
+      "4.1 contract: example on removeInvalidBond 409; applyLookup named in the v0.3.2 note",
+      "5.3: evidence label 0.3.2"
     ]
   }
 }

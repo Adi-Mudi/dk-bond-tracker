@@ -47,8 +47,8 @@ info:
     via components.responses.MethodNotAllowed (with an Allow header).
 
     - v0.3.2 (2026-12-15, CR-API-03, backend design Stage 3 — additive): 409 Conflict added to removeInvalidBond
-    (the position is held or moved). Fetch merges (refreshBondFacts, refreshWatchlist, triggerSync, autoFetchSync)
-    get no 409: a provider record the database refuses is skipped and logged, never a conflict of the caller.
+    (the position is held or moved). Fetch merges (refreshBondFacts, refreshWatchlist, triggerSync, autoFetchSync,
+    applyLookup) get no 409: a provider record the database refuses is skipped and logged, never a conflict of the caller.
 
     - v0.3.1 (2026-12-15, CR-API-02, backend design Stage 3 — additive): 409 Conflict added to updateBond (a
     fill-once rule refuses the change, DB triggers B7), createGoal and updateGoal (a goal with the same name and dates
@@ -1672,6 +1672,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: ./schemas/problem.json
+              example:
+                code: conflict
+                title: Conflict
+                status: 409
+                detail: This bond is held or moved, so it cannot be removed as an invalid candidate.
+                correlationId: 01J8XK9Q2M
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
