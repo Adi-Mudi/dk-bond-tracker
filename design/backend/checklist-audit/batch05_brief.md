@@ -1,0 +1,25 @@
+# Checklist audit · Stage 2 API — DK Bond Tracker back-end design
+
+**Identical brief for both auditors (AGY and OpenCode). READ-ONLY: do not create, edit, move or delete any file, and do not run git write commands. Report in your reply only.**
+
+Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `backend-design` · audit the HEAD when you start (report the hash).
+
+## 0. Background
+Stage 1 (Layers, subtab 3, 172 checkpoints) is complete: audited clean by both auditors; its gate is PROVISIONAL (the Developer delegated sign-off and signs everything once at the end). Stage 2 = checklist subtab 4 "Backend API — design in 6 levels" (102 checkpoints). Pass 1 = Level 1 groups 1–2 (1.1–1.10, 2.1–2.3) + walkthrough 3.1 and lock 3.2; pass 2 (groups 4–8) starts only after the lock. Signatures in this stage are recorded PROVISIONAL under the same delegation — judge the records, not the absence of a final signature.
+Print the checkpoints: `python3 -B design/backend/checklist-audit/show_batch.py 4`. Checklist md5 `8b8b46ee9058a1fcb190de13b593d598`.
+
+## 1. Pass 1 — audit now
+**S4-L1-1.1 … 1.10, S4-L1-2.1 … 2.3, S4-L1-3.1 (this audit is the walkthrough) = 14 checkpoints.** Do not audit 3.2–3.4 or groups 4–8 yet.
+
+## 2. Evidence
+- **Start here:** `design/backend/api/api-outline.json` 1.0.0 — checkpoints, consumers, style_guide, inventory, resources, prior_drafts.
+- Inputs: `contracts/openapi.yaml` 0.2.9, `contracts/api_style_selection.json` (signed Contract Stage 1 decisions — style is NOT re-decided in this tab, checkpoint 1.4), `contracts/shared-conventions.json`, `contracts/changelog.json`, `contracts/.spectral.yaml`, `.github/workflows/contract-lint.yml`, `docs/requirements/dk_bond_tracker_global_prd_20261130.json` (acceptance_criteria given/when/then), `design/backend/inputs/requirement-screen.json`, `design/backend/coverage/coverage.csv`, `design/backend/api-route-plan.json`, `design/db/migration-plan.md`, `design/db/coverage/crud-matrix.csv`, `design/backend/layers/layers-detail.json` (Stage 1, CR-BE-02).
+- Verify yourself: counts (operations by method, 201s without Location, list/item $ref reuse, consumers), that the style decisions quoted match api_style_selection, that Spectral runs (`npx --yes @stoplight/spectral-cli lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml`).
+- Known and accepted: contract changes found here (Location on 201, jsonSchemaDialect, 413/415/422, RateLimited headers, house Spectral rules) are planned for pass 2 as one additive contract revision 0.3.0 (CR-API-01); judge whether naming them now is enough for pass 1.
+
+## 3. How to judge
+PASS / PARTIAL (say exactly what is missing) / FAIL / N/A (with reason). Mark each finding **REAL** or **MINOR**. Loop rule: findings are fixed and re-checked in the next round until both auditors are clean.
+
+## 4. Reply format (chat only) — compact
+1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 14). 5. Last line exactly: `TAG: BE-CHECKLIST-B5P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5P1-OC <…>` (OpenCode).
+6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.

@@ -23,6 +23,8 @@ design/backend/
 │   ├── pass1-walkthrough.json
 │   ├── layers-detail.json           # pass 2 detail (controller, service, … gate)
 │   └── pass2-review.json            # pass 2 review record + Stage 1 gate
+├── api/                             # Stage 2 API
+│   └── api-outline.json             # pass 1 outline
 ├── locks/                           # pass 1 lock records (signed by the Developer)
 │   ├── s3-layers-pass1-v0.1.0.json  # signed by the Developer
 │   └── s3-layers-pass1-v0.2.0.json  # CR-BE-L-01 (provisional signature)
@@ -40,7 +42,8 @@ design/backend/
 │   ├── show_batch.py
 │   ├── batch02_brief.md             # Stage 0 audit brief (AGY + OpenCode)
 │   ├── batch03_brief.md             # Stage 1 pass 1 audit brief
-│   └── batch04_brief.md             # Stage 1 pass 2 audit briefs (batches A–D)
+│   ├── batch04_brief.md             # Stage 1 pass 2 audit briefs (batches A–D)
+│   └── batch05_brief.md             # Stage 2 API audit briefs
 └── tools/                           # generators and checks
     ├── gen_plans.py
     ├── gen_coverage.py
@@ -48,7 +51,7 @@ design/backend/
     └── screen_requirements.py
 ```
 
-Folders still to come, each created with its first file: `api/` (Stage 2), `data-access/` (3), `async/` (4), `auth/` (5), `integrations/` (6), `runtime/` (8) and `be-lock.json` (final Back End lock, checklist S11 1.19).
+Folders still to come, each created with its first file: `data-access/` (3), `async/` (4), `auth/` (5), `integrations/` (6), `runtime/` (8) and `be-lock.json` (final Back End lock, checklist S11 1.19).
 
 ## How each file is kept
 
