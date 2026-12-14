@@ -28,6 +28,8 @@ design/backend/
 │   ├── pass1-walkthrough.json
 │   ├── api-detail.json              # pass 2 detail + contract revision 0.3.0 (CR-API-01)
 │   └── pass2-review.json            # pass 2 review record + Stage 2 gate
+├── data-access/                     # Stage 3 Data access & transactions
+│   └── data-access-outline.json     # pass 1 outline
 ├── locks/                           # pass 1 lock records (signed by the Developer)
 │   ├── s3-layers-pass1-v0.1.0.json  # signed by the Developer
 │   ├── s3-layers-pass1-v0.2.0.json  # CR-BE-L-01 (provisional signature)
@@ -48,7 +50,8 @@ design/backend/
 │   ├── batch02_brief.md             # Stage 0 audit brief (AGY + OpenCode)
 │   ├── batch03_brief.md             # Stage 1 pass 1 audit brief
 │   ├── batch04_brief.md             # Stage 1 pass 2 audit briefs (batches A–D)
-│   └── batch05_brief.md             # Stage 2 API audit briefs
+│   ├── batch05_brief.md             # Stage 2 API audit briefs
+│   └── batch06_brief.md             # Stage 3 Data access audit briefs
 └── tools/                           # generators and checks
     ├── gen_plans.py
     ├── gen_coverage.py

@@ -2,7 +2,7 @@
   "id": "backend_design_stages",
   "kind": "backend_design_stage_tracker",
   "title": "Backend design stages — progress tracker",
-  "version": "1.6.0+stage2-gate-provisional",
+  "version": "1.6.1+stage3-pass1",
   "status": "living",
   "rule": "Edit this file to change progress, then run python3 -B design/backend/tools/gen_stage_tracker.py; the HTML card follows. Step values: done · partial · todo · n/a.",
   "steps": {
@@ -92,6 +92,11 @@
       "date": "2026-12-15",
       "version": "1.6.0+stage2-gate-provisional",
       "note": "Stage 2 complete; gate provisional; Stage 3 starts"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.6.1+stage3-pass1",
+      "note": "Stage 3 pass 1 outline"
     }
   ],
   "stages": [
@@ -182,16 +187,17 @@
       "question": "How do reads and writes stay correct?",
       "standard": "Unit of work · SQLite WAL single writer",
       "files": [
-        "layers/layers.json (transactions)"
+        "data-access/data-access-outline.json",
+        "layers/layers-detail.json (unit of work)"
       ],
       "steps": {
-        "outline": "partial",
+        "outline": "done",
         "pass1_lock": "todo",
         "detail": "todo",
-        "audit": "todo",
+        "audit": "partial",
         "gate": "todo"
       },
-      "note": "Rules written; per-service detail missing"
+      "note": "Pass 1 outline (1.1–1.9) written and in audit; lock after a clean audit; pass 2 after the lock"
     },
     {
       "stage": 4,

@@ -1,0 +1,20 @@
+# Checklist audit · Stage 3 Data access & transactions — DK Bond Tracker back-end design
+
+**Identical brief for both auditors (AGY and OpenCode). READ-ONLY: do not create, edit, move or delete any repository file, and do not run git write commands (scratch copies outside the repo are fine). Report in your reply only.**
+
+Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `backend-design` · audit the HEAD when you start (report the hash).
+
+## 0. Background
+Stages 1 (Layers) and 2 (API) are complete and audited clean; their gates are PROVISIONAL (the Developer delegated sign-off and signs everything once at the end). Stage 3 = checklist subtab 5 "Backend Data access & transactions" (80 checkpoints). Pass 1 = group 1 (1.1–1.9) + walkthrough 2.1 and lock 2.2; pass 2 starts only after the lock. Signatures are recorded PROVISIONAL under the same delegation — judge the records, not the absence of a final signature.
+Print the checkpoints: `python3 -B design/backend/checklist-audit/show_batch.py 5`. Checklist md5 `8b8b46ee9058a1fcb190de13b593d598`.
+The engine is one SQLite file on the phone, one process, one writer (BEGIN IMMEDIATE), WAL readers, no ORM / pooler / replica: judge each checkpoint for this engine ("selected engine docs" = SQLite docs).
+
+## 1. Pass 1 — audit now
+**S5-L1-1.1 … 1.9 and S5-L1-2.1 (this audit is the walkthrough: back-end lead = the author, database owner = the Developer, provisional) = 10 checkpoints.** Record: `design/backend/data-access/data-access-outline.json`. Check every claim against `design/db/schema.sql`, `design/db/physical/P5_pragmas.sql`, `design/db/physical/P8_measured_baseline.md`, `design/db/adr/0001`, `0008`, `0009`, `design/backend/layers/layers-detail.json` (4.3, 4.4, 4.12, 4.13, 6.2, enforcement) and `design/backend/api/api-detail.json` (7.1, 6.5). The outline also corrects a Stage 1 sentence (CX-S3-1, layers-detail 4.13) and opens handoff DB-HO-02 — judge both. Do not audit 2.2–2.4 or groups 3+ yet.
+
+## 2. How to judge
+PASS = the record answers the checkpoint for this engine with evidence that exists. PARTIAL = something is missing or a claim is wrong. FAIL = not answered. N/A only with a reason. REAL = would mislead a builder or breaks a rule; MINOR = wording / count.
+
+## 3. Reply format (chat only) — compact
+1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 10). 5. Last line exactly: `TAG: BE-CHECKLIST-B6P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B6P1-OC <…>` (OpenCode).
+6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
