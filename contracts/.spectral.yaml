@@ -1,4 +1,55 @@
 extends:
   - spectral:oas
+functionsDir: ./spectral
+functions:
+  - house-camel-case-properties
+  - house-kebab-paths
+  - house-problem-json-errors
+  - house-idempotency-key-on-writes
+  - house-cursor-pagination
+  - house-no-float-money
+  - house-closed-request-objects
 rules:
   oas3-valid-media-example: off
+  house-camel-case-properties:
+    description: JSON properties are camelCase (api-detail 5.4)
+    severity: error
+    given: $
+    then:
+      function: house-camel-case-properties
+  house-kebab-paths:
+    description: Path segments are lowercase kebab-case (5.8)
+    severity: error
+    given: $
+    then:
+      function: house-kebab-paths
+  house-problem-json-errors:
+    description: Every 4xx/5xx uses application/problem+json only (6.3)
+    severity: error
+    given: $
+    then:
+      function: house-problem-json-errors
+  house-idempotency-key-on-writes:
+    description: Every POST/PATCH requires Idempotency-Key (6.4)
+    severity: error
+    given: $
+    then:
+      function: house-idempotency-key-on-writes
+  house-cursor-pagination:
+    description: List GETs take cursor + limit and return {items, nextCursor} (5.2)
+    severity: error
+    given: $
+    then:
+      function: house-cursor-pagination
+  house-no-float-money:
+    description: Money is never a float — use shared-conventions Money (5.5)
+    severity: error
+    given: $
+    then:
+      function: house-no-float-money
+  house-closed-request-objects:
+    description: Request objects are closed — additionalProperties false (6.15)
+    severity: error
+    given: $
+    then:
+      function: house-closed-request-objects

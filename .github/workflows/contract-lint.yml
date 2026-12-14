@@ -112,13 +112,24 @@ jobs:
         with:
           go-version: 'stable'
       - name: Run oasdiff (first-release baseline skips cleanly)
+        # Backend design Stage 2 (api-detail 8.3): the whole contracts/ folder of the base is extracted so the relative
+        # $refs resolve; --fail-on ERR makes a breaking change fail the job (plain `oasdiff breaking` exits 0).
+        # contracts/oasdiff-err-ignore.txt = reviewed false positives (CR-API-01 schema move);
+        # contracts/oasdiff-levels.txt = a new response enum value is a WARNING (clients must tolerate unknown
+        # values, api-detail 5.13) and still needs a changelog line.
         run: |
           go install github.com/oasdiff/oasdiff@latest
           export PATH="$PATH:$(go env GOPATH)/bin"
-          PREV_SPEC="$(mktemp)"
-          if git show "$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1):contracts/openapi.yaml" >"$PREV_SPEC" 2>/dev/null; then
-            oasdiff breaking "$PREV_SPEC" contracts/openapi.yaml && echo "no breaking changes" || { echo "BREAKING CHANGE vs last release — MAJOR bump + 12-month deprecation window required"; exit 1; }
+          BASE="$(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~1)"
+          PREV="$(mktemp -d)"
+          if git archive "$BASE" contracts 2>/dev/null | tar -x -C "$PREV" 2>/dev/null && [ -f "$PREV/contracts/openapi.yaml" ]; then
+            oasdiff breaking "$PREV/contracts/openapi.yaml" contracts/openapi.yaml \
+              --fail-on ERR \
+              --err-ignore contracts/oasdiff-err-ignore.txt \
+              --severity-levels contracts/oasdiff-levels.txt \
+              && echo "no breaking changes vs $BASE" \
+              || { echo "BREAKING CHANGE vs $BASE — MAJOR bump + 12-month deprecation window required"; exit 1; }
           else
             echo "first-release baseline — oasdiff diff skipped"
           fi
-          rm -f "$PREV_SPEC"
+          rm -rf "$PREV"

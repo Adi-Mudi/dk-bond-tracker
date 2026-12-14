@@ -5659,6 +5659,11 @@ paths:
     get:
       operationId: getHealth
       summary: Liveness probe — process up and serving (infrastructure; no FI feature)
+      description: 'Liveness and readiness in one call (api-detail 8.7). The engine opens its port only after start-up migrations
+        finish. 200 status ok only when the real dependencies pass: the SQLite file opens, PRAGMA user_version equals the
+        schema version this build expects, and a write transaction can begin (BEGIN IMMEDIATE + ROLLBACK). Any failed
+        check answers 500 internalError (safe body; the failed check is in the log), and the app shows its start-up error.
+        Outside providers are not checked here: they fail per call with 502 and do not make the engine unready.'
       tags:
       - system
       x-infra: true
@@ -5678,7 +5683,7 @@ paths:
                     type: string
                     enum:
                     - ok
-                    description: Always 'ok' when process serves.
+                    description: "'ok' only when the database checks pass (see the operation description)."
                   version:
                     type: string
                     description: Contract/server version (info.version mirror).
