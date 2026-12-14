@@ -2,10 +2,10 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.4.0+batch-e",
+  "version": "1.4.1+stage6-final",
   "stage": 6,
   "pass": 2,
-  "status": "all batches written (groups 3–14); batch E in audit",
+  "status": "complete — all batches audited; gate PROVISIONAL (pass2-review.json); 14.2 minor re-checked in the Stage 7 round",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 8",
   "lock_basis": "design/backend/locks/s8-integrations-pass1-v0.1.0.json (PROVISIONAL, commit 16e40615) — pass 2 starts after it",
   "batches": [
@@ -903,11 +903,12 @@
     "S8-L6-14.2": {
       "title": "Gap alerts",
       "status": "done (adapted)",
-      "design": "Adapted (no pager; the owner is told in the app): source_drift — a source's fills or items fall below its 7-day baseline, or 404 / layout_changed > 3 in a day on a stable path; source_blocked — a 24 h block; source_stale — a held bond's facts older than twice their cache_hours; breaker open > 24 h on an identity source (NSDL, CDSL); Gmail grant lost (auth 4.2). Source problems (blocked, drift, stale, breaker) raise at most one alert per source per day in the notifications feed as alert_type 'fetchFailed' (the schema's only integration type: no bond or holding, title ≤ 80, message ≤ 300 chars, no values) — the third-party contract's 'alert target = local notifications feed'; a lost Gmail grant is not an alert type: it shows as Prefs.driveConnected = false (auth-detail 4.2). Every one also writes a log event.",
+      "design": "Adapted (no pager; the owner is told in the app): source_drift — a source's fills or items fall below its 7-day baseline, or 404 / layout_changed > 3 in a day on a stable path; source_blocked — a 24 h block; source_stale — a held bond's facts older than twice their cache_hours; breaker open > 24 h on an identity source (NSDL, CDSL); Gmail grant lost (auth 4.2). Source problems reach the notifications feed as alert_type 'fetchFailed' by two enforced rules: a failed fetch run raises one alert per failed run (Stage 3 data-access-detail 3.5 — uq_alert_1 cannot de-duplicate fetchFailed rows, whose holding_id and payout_month are NULL); problems seen outside a run (drift, stale facts, a breaker open over 24 h) are collected by the midnight job, which runs once a day under its job_run claim, into one alert naming the affected sources (the schema's only integration type: no bond or holding, title ≤ 80, message ≤ 300 chars, no values) — the third-party contract's 'alert target = local notifications feed'; a lost Gmail grant is not an alert type: it shows as Prefs.driveConnected = false (auth-detail 4.2). Every one also writes a log event.",
       "evidence": [
         "third-party 2_level_2.3_1_3_6_failure",
         "design/db/schema.sql ck_alert_alert_type (fetchFailed)",
-        "auth-detail 4.2"
+        "auth-detail 4.2",
+        "data-access-detail › 3.5 (one fetchFailed per failed run)"
       ]
     },
     "S8-L6-14.3": {
@@ -1103,6 +1104,11 @@
       "date": "2026-12-15",
       "version": "1.4.0+batch-e",
       "note": "Batch E: group 14 operate & ship gate; runbook; review record"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.1+stage6-final",
+      "note": "14.2 minor; Stage 6 gate PROVISIONAL"
     }
   ],
   "round_1": {
@@ -1157,6 +1163,15 @@
     "fixes": [
       "HO-S6-02 extended with fetch_summary, events, debug-artifact retention and metrics",
       "12.5 cites NFR-OBS-001"
+    ]
+  },
+  "round_5": {
+    "commit": "b953c6d0",
+    "scope": "batch D re-check (2) + group 14 (19)",
+    "AGY": "PASS 21/21",
+    "OpenCode": "PASS-WITH-MINORS 20/1/0 (14.2 MINOR)",
+    "fixes": [
+      "14.2: alert rule reworded to the enforced mechanisms (one per failed run, Stage 3 3.5; one daily summary alert from the midnight job) — re-checked in the Stage 7 pass 1 round"
     ]
   }
 }
