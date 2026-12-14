@@ -43,3 +43,8 @@ Counts total 17. Last line `TAG: BE-CHECKLIST-B10C <…>` (AGY) or `TAG: BE-CHEC
 Batch C (commit `0733f7cf`): both PASS-WITH-MINORS (6.6: fields, query, bytes missing from the dictionary) — added. Re-check **S9-L4-6.6** (every field of every catalog event is in field_dictionary).
 Batch D: **S9-L6-8.1 … 8.21 = 21 checkpoints** in `errors-detail.json`, its new `runbook`, two new events (error_spike, new_error_fingerprint), and the new `errors-logs/pass2-review.json` (8.21 — check it against this brief and the replies you sent). Check 8.20 by git, 8.9 / 8.2 against integration-detail 14.9 / 14.2, 8.12 / 8.13 against auth-detail 7.2 / 7.10.
 Counts total 22. Last line `TAG: BE-CHECKLIST-B10D <…>` (AGY) or `TAG: BE-CHECKLIST-B10D-OC <…>` (OpenCode). Deliver to t29f.
+
+## 9. Batch D round 2 — re-check (9 ids)
+Batch D (commit `cc75240e`): AGY FAIL (8.1, 8.6, 8.15 REAL; 8.13, 8.21 MINOR); OpenCode FAIL (8.1, 8.2/8.6 REAL; 8.9, 8.12 MINOR). Fixes are listed in `errors-detail.json` round_4; correction CX-S7-2 edits integration-detail S8-L6-14.9 (not locked) — check by `git diff cc75240e -- design/backend/`.
+Re-check **S9-L6-8.1, 8.2, 8.6, 8.9, 8.12, 8.13, 8.15, 8.21** and **CX-S7-2** = 9 items. For 8.21 the D-2 round and the gate stay open until this reply.
+Last line `TAG: BE-CHECKLIST-B10D2 <…>` (AGY) or `TAG: BE-CHECKLIST-B10D2-OC <…>` (OpenCode). Deliver to t29f.

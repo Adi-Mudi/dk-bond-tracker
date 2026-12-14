@@ -2,7 +2,7 @@
   "id": "backend-errors-detail",
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
-  "version": "1.3.0+batch-d",
+  "version": "1.3.1+batch-d-fixes",
   "status": "complete — all groups audited; gate PROVISIONAL (pass2-review.json) after batch D",
   "stage": 7,
   "pass": 2,
@@ -477,7 +477,7 @@
     "S9-L6-8.1": {
       "title": "Error dashboards",
       "status": "done (adapted)",
-      "design": "Adapted: no dashboard service. The one page is the daily metrics_summary line: error counts by code, by operationId and by dependency (vendor), and internal_error counts by fingerprint. The runbook (8.3) gives the jq one-liners that turn a pulled log into that table.",
+      "design": "Adapted: no dashboard service. The one page is the daily metrics_summary line (event catalog): error counts by code, by operationId and by dependency (vendor), critical-path internalError, internal_error counts by fingerprint. The runbook (8.3) gives the jq one-liners that build the same table from a pulled log.",
       "evidence": [
         "errors-detail event_catalog (metrics_summary)"
       ]
@@ -485,7 +485,7 @@
     "S9-L6-8.2": {
       "title": "Spike alerts",
       "status": "done (adapted)",
-      "design": "Adapted: no pager. The engine writes error_spike (WARNING) once a day when internal_error exceeds 5 in a day or a code's count is more than 3× its 7-day daily average, and new_error_fingerprint (WARNING) the first time a fingerprint appears. Problems the owner must see in the app already reach the notifications feed (fetchFailed alerts, integration-detail 14.2); an in-app view of the rest is OI-S7-01.",
+      "design": "Adapted: no pager. error_spike (WARNING, at most once a day per kind) has two rules, each with one scope: kind burn — the budgeted code only: critical-path internalError burns faster than 2× the budget rate over both 1 day and 7 days (8.5, 8.6); kind spike — any code: its count today is at least 5 and more than 3× its 7-day daily average (a hint, not a budget). new_error_fingerprint (WARNING) is written the first time a fingerprint appears. Problems the owner must see in the app already reach the notifications feed (fetchFailed alerts, integration-detail 14.2); an in-app view of the rest is OI-S7-01.",
       "evidence": [
         "integration-detail › S8-L6-14.2"
       ]
@@ -518,7 +518,7 @@
     "S9-L6-8.6": {
       "title": "Multi-window burn-rate alerts",
       "status": "done (adapted)",
-      "design": "Adapted: one user makes a few hundred requests a day, so 5-minute and 1-hour windows hold too few requests to mean anything, and there is no one to page. The engine computes the burn rate on two windows instead — 1 day and 7 days — and error_spike fires only when both exceed 2× the budget rate (a sustained burn, not one bad request).",
+      "design": "Adapted: one user makes a few hundred requests a day, so 5-minute and 1-hour windows hold too few requests to mean anything, and there is no one to page. The burn rate is computed for the one budgeted code (critical-path internalError, 8.5) on two windows — 1 day and 7 days — from metrics_summary; error_spike kind burn fires only when both exceed 2× the budget rate (a sustained burn, not one bad request). Other codes have no budget; their spikes are the kind spike hint of 8.2.",
       "evidence": [
         "errors-detail › S9-L6-8.2, 8.5"
       ]
@@ -543,7 +543,7 @@
     "S9-L6-8.9": {
       "title": "Deploy gate on budget",
       "status": "done",
-      "design": "The go / no-go pack (integration-detail 14.9) adds the 28-day internalError rate from the Developer's own device: when the budget is spent (≥ 0.1 %) or a Sev0 / Sev1 is open, only fixes ship until it recovers.",
+      "design": "This stage adds one item to the go / no-go pack of integration-detail 14.9 (CX-S7-2 writes it there): the 28-day critical-path internalError rate from the Developer's own device against the 0.1 % budget (8.5). When the budget is spent or a Sev0 / Sev1 is open, only fixes ship until it recovers.",
       "evidence": [
         "integration-detail › S8-L6-14.9"
       ]
@@ -568,9 +568,10 @@
     "S9-L6-8.12": {
       "title": "Logging tested",
       "status": "done",
-      "design": "backend/tests/shared/test_logging.py: for each catalog event, the code path that writes it is run under caplog and the line is checked for its level, its catalog fields and nothing else (6.15); security events (auth_failed, oauth_callback_rejected, auth_anomaly, validation_rejected) each have a test from the attack tests (auth-detail 7.2); plus the never-logged test (6.5) and the CI backstop (7.14).",
+      "design": "backend/tests/shared/test_logging.py: for each catalog event, the code path that writes it is run under caplog and the line is checked for its level, its catalog fields and nothing else (6.15) — this per-event test is what asserts the security events: auth_failed and oauth_callback_rejected through the attack-test requests of auth-detail 7.2 (which themselves assert only the status codes), auth_anomaly by driving the 7.10 rule past its threshold, validation_rejected through a controller slice 400 (layers-detail S3-L2-3.18); plus the never-logged test (6.5) and the CI backstop (7.14).",
       "evidence": [
-        "auth-detail › S7-L5-7.2",
+        "auth-detail › S7-L5-7.2, 7.10",
+        "layers-detail › S3-L2-3.18",
         "errors-detail › S9-L4-6.15"
       ]
     },
@@ -676,6 +677,11 @@
       "date": "2026-12-15",
       "version": "1.3.0+batch-d",
       "note": "6.6 minor; group 8 (21); runbook"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.1+batch-d-fixes",
+      "note": "batch D round 1 fixes (both auditors)"
     }
   ],
   "field_dictionary": {
@@ -734,8 +740,9 @@
     "fields": "list of failing field names — names only, never values",
     "query": "named query id (never SQL text or parameters)",
     "bytes": "integer — log bytes written that day",
-    "burn1d": "burn rate over 1 day (multiple of the budget rate)",
-    "burn7d": "burn rate over 7 days"
+    "burn1d": "internalError burn rate over 1 day, as a multiple of the budget rate (kind burn only)",
+    "burn7d": "internalError burn rate over 7 days, as a multiple of the budget rate (kind burn only)",
+    "kind": "burn | spike (error_spike rule that fired)"
   },
   "event_catalog": {
     "engine_started": [
@@ -840,7 +847,7 @@
     ],
     "job_failed": [
       "ERROR",
-      "jobId, jobType, attempt, code, excType"
+      "jobId, jobType, attempt, code, excType, stack"
     ],
     "job_timeout": [
       "WARNING",
@@ -900,7 +907,7 @@
     ],
     "metrics_summary": [
       "INFO",
-      "once a day after the midnight job: per job type (queue depth, oldest age, last run, failures 7 d); outbox (pending, failed, oldest age); per vendor (14.1 metrics); per named query (calls, total ms, max ms); pool (active, idle, waiting, acquire p50/p95); transaction counters; auth_anomaly flag; log drops"
+      "once a day after the midnight job: requests — total and critical-path counts, error counts by code, by operationId and by dependency (vendor), internalError on the critical path (for the 8.5 budget), internal_error counts by fingerprint; security — counts of auth_failed, oauth_callback_rejected, malicious_host_refused and the auth_anomaly flag; jobs — per job type queue depth, oldest age, last run, failures 7 d; outbox — pending, failed, oldest age; per vendor the 14.1 metrics; per named query calls, total ms, max ms; pool — active, idle, waiting, acquire p50 / p95; transaction counters; log — lines per level, bytes, rotations, max queue depth, drops"
     ],
     "job_queue_slow": [
       "WARNING",
@@ -920,7 +927,7 @@
     ],
     "error_spike": [
       "WARNING",
-      "code, count, burn1d, burn7d"
+      "kind (burn | spike), code, count, burn1d, burn7d"
     ],
     "new_error_fingerprint": [
       "WARNING",
@@ -949,6 +956,13 @@
         "integrations/integration-detail.json",
         "integrations/integration-runbook.json"
       ]
+    },
+    {
+      "id": "CX-S7-2",
+      "what": "integration-detail S8-L6-14.9 pack inventory gains the 28-day internalError rate vs the 0.1 % budget (Stage 7 8.5 / 8.9)",
+      "files": [
+        "integrations/integration-detail.json"
+      ]
     }
   ],
   "open_items": [
@@ -960,7 +974,7 @@
   ],
   "round_1": {
     "commit": "3d36636a",
-    "scope": "pass 1 re-check (7) + groups 4–5 (22)",
+    "scope": "pass 1 re-check (6 ids: 1.1, 1.5, 1.8, 2.3, 3.1, 3.2; 3.3 confirmed) + groups 4–5 (22)",
     "AGY": "PASS 28/28",
     "OpenCode": "PASS 28/28 (note: 157 = inline; 225 entries in all)",
     "fixes": [
@@ -993,6 +1007,7 @@
       "Get the correlationId from the user's 'copy details' or the feedback mail (HO-S7-02)",
       "Pull the log from a debug build over USB; jq 'select(.requestId==\"<id>\")' engine.jsonl*",
       "Read the code and fingerprint; jq -s 'map(select(.event==\"internal_error\"))|group_by(.fingerprint)|map({f:.[0].fingerprint,n:length})' for the top groups",
+      "Table by code and operation: jq -s 'map(select(.event==\"request_summary\" and .code))|group_by([.code,.operationId])|map({code:.[0].code,op:.[0].operationId,n:length})' engine.jsonl*; by dependency: jq -s 'map(select(.event==\"outbound_call\" and .status>=400))|group_by([.source,.status])|map({source:.[0].source,status:.[0].status,n:length})' engine.jsonl*",
       "Common codes: internalError (bug — read stack), fetchFailed (vendor — integration-runbook), conflict (stale data — expected), DatabaseBusy as internalError (a long job — slow_transaction lines)",
       "Mitigate: install the previous APK if the release had no migration; otherwise ship a fix; or turn the feature off (auto-fetch toggle, disconnect Gmail)",
       "Close: postmortem within 48 h (8.10), new rule / runbook line / code (8.4)"
@@ -1003,5 +1018,19 @@
       "Sev2": "feature broken, source down > 3 days — next release",
       "Sev3": "cosmetic, single failure — backlog"
     }
+  },
+  "round_4": {
+    "commit": "cc75240e",
+    "scope": "6.6 + group 8 (21)",
+    "AGY": "FAIL 17/5/0 (8.1, 8.6, 8.15 REAL; 8.13, 8.21 MINOR)",
+    "OpenCode": "FAIL 17/5/0 (8.1, 8.2/8.6 REAL; 8.9, 8.12 MINOR)",
+    "fixes": [
+      "8.1 / 8.13: metrics_summary row lists error counts by code, operationId, dependency, fingerprint, critical-path internalError and the security counts; runbook jq table",
+      "8.2 / 8.6: one error_spike event with two scoped kinds (burn: budgeted internalError, both windows > 2×; spike: any code ≥ 5 and > 3× 7-day average)",
+      "8.15: job_failed carries stack",
+      "8.9: CX-S7-2 adds the budget line to integration-detail 14.9",
+      "8.12: per-event caplog test asserts the security events",
+      "8.21: A-1 scope wording"
+    ]
   }
 }
