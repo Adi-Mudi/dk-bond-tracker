@@ -71,13 +71,16 @@ design/backend/
 │   ├── 0004-user-fetch-is-request-reply.json
 │   ├── 0005-job-door-database-durability.json
 │   ├── 0006-loopback-nonce-and-google-pkce.json
-│   └── 0007-integrations-wrappers-pull-gmail-api.json
+│   ├── 0007-integrations-wrappers-pull-gmail-api.json
+│   └── 0008-engine-embedding-serious-python.json
 ├── errors-logs/                     # Stage 7 Errors & logs
 │   ├── errors-and-logs.json         # the error registry and log standard (edited in place)
 │   ├── errors-detail.json           # pass 2 detail (groups 4–8)
 │   ├── errors-outline.json          # pass 1 outline (1.1–2.3)
 │   ├── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
 │   └── pass2-review.json            # audit rounds and gate (8.21)
+├── runtime/                         # Stage 8 Runtime & config
+│   └── runtime-outline.json         # pass 1 outline (1.1–1.8, D8-1…4)
 ├── coverage/                        # Stage 9 traceability · GENERATED
 │   ├── coverage.csv
 │   └── coverage-report.md
@@ -91,7 +94,8 @@ design/backend/
 │   ├── batch07_brief.md             # Stage 4 Async & jobs audit briefs
 │   ├── batch08_brief.md             # Stage 5 Auth & security audit briefs
 │   ├── batch09_brief.md             # Stage 6 Integrations audit briefs
-│   └── batch10_brief.md             # Stage 7 Errors & logs audit briefs
+│   ├── batch10_brief.md             # Stage 7 Errors & logs audit briefs
+│   └── batch11_brief.md             # Stage 8 Runtime & config audit briefs
 └── tools/                           # generators and checks
     ├── gen_plans.py
     ├── gen_query_index_map.py
@@ -101,7 +105,7 @@ design/backend/
     └── screen_requirements.py
 ```
 
-Folders still to come, each created with its first file: `runtime/` (8) and `be-lock.json` (final Back End lock, checklist S11 1.19).
+Still to come, created with its first content: `be-lock.json` (final Back End lock, checklist S11 1.19).
 
 ## How each file is kept
 

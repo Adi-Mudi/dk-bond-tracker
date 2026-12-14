@@ -1,0 +1,20 @@
+# Checklist audit · Stage 8 Runtime & config — DK Bond Tracker back-end design
+
+**Identical brief for both auditors (AGY and OpenCode). READ-ONLY: do not create, edit, move or delete any repository file, and do not run git write commands (scratch copies outside the repo are fine). Report in your reply only.**
+
+Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `backend-design` · audit the HEAD when you start (report the hash).
+
+## 0. Background
+Stages 1–7 are complete; their gates are PROVISIONAL (the Developer delegated sign-off and signs everything once at the end). Stage 8 = checklist subtab 10 "Backend Runtime & config" (65 checkpoints). Pass 1 = group 1 (1.1–1.8) + walkthrough 2.1 and lock 2.2; pass 2 only after the lock. The engine is a Python / Flask app inside a Flutter Android app (AGENTS.md: HTTP loopback 127.0.0.1:5000; old Chaquopy app retired). Many checkpoints are written for servers / containers: an adaptation must state the reason for this system; N/A needs a reason.
+Print the checkpoints: `python3 -B design/backend/checklist-audit/show_batch.py 10`. Checklist md5 `8b8b46ee9058a1fcb190de13b593d598`.
+
+## 1. Pass 1 — audit now
+**S10-L1-1.1 … 1.8 and S10-L1-2.1 (this audit is the walkthrough: back-end lead = the author, operations owner = the Developer (provisional), reviewers AGY and OpenCode) = 9 checkpoints.** Records: `design/backend/runtime/runtime-outline.json` (new) and `design/backend/adr/0008-engine-embedding-serious-python.json` (new). Also judge decisions D8-1…D8-4, correction CX-S8-1 (planned for pass 2), the handoffs it takes (HO-S4-01 async-outline, HO-S6-01 integration-outline, HO-S5-04 auth-detail) and OI-S8-01. Check facts against AGENTS.md, `contracts/openapi.yaml` (getHealth), auth-detail (nonce, start channel), integration-outline (D6-3, D6-4, D6-5), and the serious_python pages the ADR links (web check allowed).
+Do not audit 2.2–2.4 or groups 3+ yet.
+
+## 2. How to judge
+PASS = the record answers the checkpoint for this system with evidence that exists. PARTIAL = something is missing or a claim is wrong. FAIL = not answered. N/A only with a reason. REAL = would mislead a builder or breaks a rule; MINOR = wording / count.
+
+## 3. Reply format (chat only) — compact
+1. Audited commit. 2. Verdict lines (every id once, plus D8-1…4 / CX-S8-1 as notes). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 9). 5. Last line exactly: `TAG: BE-CHECKLIST-B11P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B11P1-OC <…>` (OpenCode).
+6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
