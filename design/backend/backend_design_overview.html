@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backend design overview</title>
 <meta name="claude:search" content="The backend design of a bond tracker app as two live animated flow charts. The first shows the whole system with the engine outlined as three layers: communication, service and repository. The second opens every part of the engine. Coloured dots run continuously along routed arrows for every data flow, like a live system map.">
-<meta name="design-version" content="1.8.1+controller-count">
+<meta name="design-version" content="1.9.0+stage5-8-labels">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282c);--ink:light-dark(#0b0c0d,#f2f4f5);--mut:light-dark(#4a5258,#a9b2b8);--line:light-dark(#8e989f,#5a646b);--card:light-dark(#ffffff,#1c2024);--l1:light-dark(#eef1f3,#1f2427);--l2:light-dark(#e4e8eb,#252a2e);--l3:light-dark(#d9dee2,#2b3135);
---ext:light-dark(#eceef0,#2b3136);--red:#e8251a;--blue:light-dark(#1662d6,#5b9bff);--amber:light-dark(#c47a00,#f0a929);--teal:light-dark(#0d7680,#3fc1cc)}
+--ext:light-dark(#eceef0,#2b3136);--red:#e8251a;--blue:light-dark(#1662d6,#5b9bff);--amber:light-dark(#c47a00,#f0a929);--teal:light-dark(#0d7680,#3fc1cc);--violet:light-dark(#7b3fc4,#b48cff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -57,7 +57,7 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 <section class="band" id="stages"><div class="wrap">
 <style>.stt{width:100%;border-collapse:collapse;font-size:14px;min-width:980px}.stt th,.stt td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.stt th{font-size:13px;color:var(--mut)}.stt .st{text-align:center;font-size:20px;line-height:1}.st.done{color:var(--teal)}.st.partial{color:var(--amber)}.st.todo{color:var(--line)}.st.na{color:var(--line)}.stt .sn{font:700 18px "Inter Tight",Inter,sans-serif}.stt code{font-size:12.5px}</style>
 <h2>0. Design stages · progress</h2>
-<p class="mut">Order from the project back-end checklist (<code>tools/checklists/design/06_back-end.json</code>): each stage passes its gate before the next opens. ● done · ◐ partial · ○ to do · – not needed. Steps done: <b>37 of 53</b>. Source: <code>design/backend/stages.json</code> v1.12.0+stage8-gate-provisional.</p>
+<p class="mut">Order from the project back-end checklist (<code>tools/checklists/design/06_back-end.json</code>): each stage passes its gate before the next opens. ● done · ◐ partial · ○ to do · – not needed. Steps done: <b>38 of 53</b>. Source: <code>design/backend/stages.json</code> v1.12.1+stage9-batch-a.</p>
 <div class="box"><table class="stt"><thead><tr><th>#</th><th>Stage</th><th title="Pass 1: outline (structure, key decisions)">Pass 1</th><th title="Signed pass 1 lock (developer)">Pass 1 lock</th><th title="Pass 2: full detail">Pass 2</th><th title="Audit by AGY + OpenCode">Audit</th><th title="Gate ticked">Gate</th><th>Files · what is missing</th><th>Standard · checklist</th></tr></thead><tbody>
 <tr><td class="sn">R</td><td><b>Three-layer rules (apply to every stage)</b><div class="mut">Same three layers in every feature, fixed stage order, two passes, design before code</div></td><td class="st done" title="Pass 1: outline (structure, key decisions): Done">●</td><td class="st todo" title="Signed pass 1 lock (developer): To do">○</td><td class="st todo" title="Pass 2: full detail: To do">○</td><td class="st todo" title="Audit by AGY + OpenCode: To do">○</td><td class="st todo" title="Gate ticked: To do">○</td><td><code>layers/layers.json</code>, <code>backend_design_overview.html</code>, <code>backend_design_overview.drawio</code><div class="mut">Missing: ADRs, sequence/state/data-flow diagrams, risk list, doc skeleton, owners</div></td><td class="mut">Fowler layering · ISO/IEC/IEEE 42010 · IEEE 828<br>subtab 1 (49 checkpoints)</td></tr>
 <tr><td class="sn">0</td><td><b>Foundation / Inputs</b><div class="mut">Do we have everything needed to start?</div></td><td class="st done" title="Pass 1: outline (structure, key decisions): Done">●</td><td class="st na" title="Signed pass 1 lock (developer): Not needed">–</td><td class="st done" title="Pass 2: full detail: Done">●</td><td class="st done" title="Audit by AGY + OpenCode: Done">●</td><td class="st done" title="Gate ticked: Done">●</td><td><code>inputs/inputs.json</code><div class="mut">Done and verified: gate approved 2026-12-13; final audit PASS 60/60 by AGY and OpenCode 2026-12-14</div></td><td class="mut">ISO/IEC/IEEE 29148<br>subtab 2 (60 checkpoints)</td></tr>
@@ -69,7 +69,7 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 <tr><td class="sn">6</td><td><b>Integrations</b><div class="mut">How do we talk to NSDL, Google and others safely?</div></td><td class="st done" title="Pass 1: outline (structure, key decisions): Done">●</td><td class="st done" title="Signed pass 1 lock (developer): Done">●</td><td class="st done" title="Pass 2: full detail: Done">●</td><td class="st done" title="Audit by AGY + OpenCode: Done">●</td><td class="st partial" title="Gate ticked: Partial">◐</td><td><code>layers/layers.json (gateways)</code>, <code>inputs/inputs.json (DS rules)</code>, <code>integrations/integration-outline.json</code>, <code>adr/0007-integrations-wrappers-pull-gmail-api.json</code>, <code>integrations/pass1-walkthrough.json</code>, <code>locks/s8-integrations-pass1-v0.1.0.json</code>, <code>integrations/integration-detail.json</code>, <code>integrations/integration-runbook.json</code>, <code>integrations/pass2-review.json</code><div class="mut">Complete: 141/141 audited by both auditors; pass 1 lock s8 v0.1.0 and gate PROVISIONAL (Developer signs at the end). CX-S6-1…3; resolves HO-S5-01…03; handoffs HO-S6-01 (Stage 8), HO-S6-02 (Stage 7), HO-S6-03 (DB lane); OI-S6-01</div></td><td class="mut">Timeouts · retries · circuit breaker · DS-01..06<br>subtab 8 (141 checkpoints)</td></tr>
 <tr><td class="sn">7</td><td><b>Errors &amp; logs</b><div class="mut">What goes wrong, and how is it reported?</div></td><td class="st done" title="Pass 1: outline (structure, key decisions): Done">●</td><td class="st done" title="Signed pass 1 lock (developer): Done">●</td><td class="st done" title="Pass 2: full detail: Done">●</td><td class="st done" title="Audit by AGY + OpenCode: Done">●</td><td class="st partial" title="Gate ticked: Partial">◐</td><td><code>errors-logs/errors-and-logs.json</code>, <code>errors-logs/errors-outline.json</code>, <code>errors-logs/pass1-walkthrough.json</code>, <code>locks/s9-errors-pass1-v0.1.0.json</code>, <code>errors-logs/errors-detail.json</code>, <code>errors-logs/pass2-review.json</code><div class="mut">Complete: 92/92 audited by both auditors; pass 1 lock s9 v0.1.0 and gate PROVISIONAL (Developer signs at the end). Takes HO-S4-02, HO-S5-05, HO-S5-06, HO-S6-02, HO-S7-01; CX-S7-1, CX-S7-2; HO-S7-02 (frontend lane); OI-S7-01</div></td><td class="mut">RFC 9457 · OWASP Logging<br>subtab 9 (92 checkpoints)</td></tr>
 <tr><td class="sn">8</td><td><b>Runtime &amp; config</b><div class="mut">How does it start, get configured, show it is healthy?</div></td><td class="st done" title="Pass 1: outline (structure, key decisions): Done">●</td><td class="st done" title="Signed pass 1 lock (developer): Done">●</td><td class="st done" title="Pass 2: full detail: Done">●</td><td class="st done" title="Audit by AGY + OpenCode: Done">●</td><td class="st partial" title="Gate ticked: Partial">◐</td><td><code>runtime/runtime-outline.json</code>, <code>adr/0008-engine-embedding-serious-python.json</code>, <code>runtime/pass1-walkthrough.json</code>, <code>locks/s10-runtime-pass1-v0.1.0.json</code>, <code>runtime/runtime-detail.json</code>, <code>runtime/pass2-review.json</code><div class="mut">Complete: 65/65 audited (pass 1 by both; pass 2 by OpenCode — AGY quota, catch-up pending); lock s10 v0.1.0 and gate PROVISIONAL. ADR-BE-0008; resolves HO-S4-01, HO-S6-01; HO-S8-01; CX-S8-2…4; OI-S8-01</div></td><td class="mut">Twelve-Factor App<br>subtab 10 (65 checkpoints)</td></tr>
-<tr><td class="sn">9</td><td><b>Output &amp; gate</b><div class="mut">Everything written, reviewed, traced and signed?</div></td><td class="st partial" title="Pass 1: outline (structure, key decisions): Partial">◐</td><td class="st na" title="Signed pass 1 lock (developer): Not needed">–</td><td class="st todo" title="Pass 2: full detail: To do">○</td><td class="st todo" title="Audit by AGY + OpenCode: To do">○</td><td class="st todo" title="Gate ticked: To do">○</td><td><code>coverage/coverage.csv</code>, <code>coverage/coverage-report.md</code><div class="mut">Coverage check done (0 gaps); review and lock missing</div></td><td class="mut">IEEE 1028 · IEEE 828<br>subtab 11 (81 checkpoints)</td></tr>
+<tr><td class="sn">9</td><td><b>Output &amp; gate</b><div class="mut">Everything written, reviewed, traced and signed?</div></td><td class="st done" title="Pass 1: outline (structure, key decisions): Done">●</td><td class="st na" title="Signed pass 1 lock (developer): Not needed">–</td><td class="st partial" title="Pass 2: full detail: Partial">◐</td><td class="st partial" title="Audit by AGY + OpenCode: Partial">◐</td><td class="st todo" title="Gate ticked: To do">○</td><td><code>coverage/coverage.csv</code>, <code>coverage/coverage-report.md</code>, <code>output-gate/output-gate.json</code><div class="mut">Batch A (group 1) in audit, OpenCode only (AGY quota); diagrams relabelled for Stages 5–8 and error flow added (design-version 1.9.0)</div></td><td class="mut">IEEE 1028 · IEEE 828<br>subtab 11 (81 checkpoints)</td></tr>
 </tbody></table></div>
 </div></section>
 <!-- STAGES:END -->
@@ -94,11 +94,11 @@ svg{display:block;width:100%;height:auto;min-width:900px}
 <script>
 {
 const NS='http://www.w3.org/2000/svg',reduce=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-const C={red:'var(--red)',blue:'var(--blue)',amber:'var(--amber)',teal:'var(--teal)'};
+const C={red:'var(--red)',blue:'var(--blue)',amber:'var(--amber)',teal:'var(--teal)',violet:'var(--violet)'};
 
 /* ---------- card 1: whole system ---------- */
 const M1={w:1200,h:730,c4:1,
-zones:[[180,100,592,600,"Android phone · local-first [boundary]"],[440,132,312,362,"Backend engine [Container: Python, Flask]","solid"],[785,15,400,415,"Data Sources (11) · DS-03 merge order in brackets"],[785,445,400,270,"Online services · only when the user opts in"]],
+zones:[[180,100,592,600,"Android phone · local-first [boundary]"],[440,132,312,362,"Backend engine [Container: Python 3.13, Flask]","solid"],[785,15,400,415,"Data Sources (11) · DS-03 merge order in brackets"],[785,445,400,270,"Online services · only when the user opts in"]],
 nodes:{
 owner:[20,240,135,120,"Owner",["[Person]","phone user","taps · reads","hides amounts"],1],
 app:[200,205,200,190,"Flutter app",["[Container: Flutter, Dart]","Dashboard · Watchlist","Portfolio · Goals","Alerts · Search","Settings · About","412dp · Nordic Mist"]],
@@ -107,14 +107,14 @@ svc:[455,265,280,84,"2 · Service layer",["[Components]","Watchlist · Portfolio
 rp:[455,395,136,84,"3 · Repositories",["[Components]","database only","17 tables · SQL"]],
 gw:[599,395,136,84,"3 · Gateways",["[Components]","internet only","HTTPS clients"]],
 db:[440,530,160,130,"SQLite database",["[Container: SQLite]","17 tables · 60 triggers","WAL · one writer","Liquibase migrations"]],
-ks:[610,530,150,130,"Android Keystore",["[Container: Android OS]","Google token","read only by","the Google gateway"]],
+ks:[610,530,150,130,"Android Keystore",["[Container: Android OS]","Google token","via the SecretStore","port only"]],
 dep:[800,35,370,84,"Depositories",["[External system]","NSDL (1) · CDSL (2)","ISIN master, demat facts · 7–30 days"]],
 exc:[800,127,370,84,"Exchanges",["[External system]","NSE (3) · BSE (4)","listings, trades · daily, on demand"]],
 rat:[800,219,370,84,"Rating agencies",["[External system]","CRISIL (5) · Acuité (6) · ICRA (7)","CARE (8) · India Ratings (9) · 24 h – 7 d"]],
 reg:[800,311,370,84,"Regulators",["[External system]","RBI (10) · SEBI (11)","circulars, RSS · 1–6 hours"]],
-goo:[800,458,370,76,"Google",["[External system]","sign-in (PKCE) · Gmail alerts","Google Drive Backup"]],
+goo:[800,458,370,76,"Google",["[External system]","Gmail send · OAuth PKCE","Drive backup held (SEC-P7)"]],
 gh:[800,542,370,64,"GitHub Releases",["[External system]","Update Check · once a day"]],
-fb:[800,614,370,64,"Feedback desk",["[External system]","email or GitHub · Feedback Outbox retries"]]},
+fb:[800,614,370,64,"Feedback desk",["[External system]","a mailbox · sent by the Gmail API · Outbox retries"]]},
 links:[
 ["Uses · taps and forms",[[155,300],[200,300]]],
 ["Calls the API · JSON over HTTP, Loopback nonce",[[400,220],[455,220]]],
@@ -128,7 +128,7 @@ links:[
 
 /* ---------- card 2: every part ---------- */
 const M2={w:1500,h:1015,prefer:'v',
-zones:[[220,20,1000,850,">Backend engine [Container: Python, Flask]"]],
+zones:[[220,20,1000,850,">Backend engine [Container: Python 3.13, Flask]"]],
 layers:[[232,40,976,230,"1 · Communication layer|receives work","--l1"],[232,290,976,210,"2 · Service layer|business rules","--l2"],[232,512,976,262,"3 · Data access layer|repositories + gateways","--l3"]],
 nodes:{
 app:[20,85,170,250,"Flutter app",["[Container: Flutter, Dart]","Dashboard","Watchlist","Portfolio","Goals","Alerts","Search","Settings","About"]],
@@ -136,14 +136,14 @@ reqid:[268,85,150,85,"Request ID",["middleware","tags every log line"]],
 guard:[440,85,150,85,"Nonce guard",["127.0.0.1 only","LoopbackNonce check"]],
 routes:[612,85,190,85,"Feature routes",["11 controllers + health","50 API calls"]],
 schema:[824,85,160,85,"Schema check",["contract models","bad body → 400"]],
-mapper:[440,185,150,62,"Response mapper",["JSON · problem+json"]],
+mapper:[440,185,150,62,"Responses & errors",["JSON answers","one central error map"]],
 sched:[824,185,370,62,"Job scheduler",["Sync · Alert rules · midnight Job Run","Update Check · Feedback Outbox retry · first start"]],
 bond:[268,345,145,96,"Bond services",["Watchlist · Portfolio","Payments · Goals","Search · Dashboard"]],
 rules:[425,345,145,96,"Domain rules",["TDS math · goal totals","DS-03 merge","cooldowns"]],
 sync:[582,345,145,96,"Sync service",["Fetch Run","DS-03 merge","Source Snapshot"]],
 alrt:[739,345,145,96,"Alerts service",["Alert rules","Danger · Mismatch","Reminder"]],
-acct:[896,345,145,96,"Settings & About",["App Settings · sign-in","Update Check","Feedback Outbox"]],
-log:[1053,345,145,96,"Logger",["shared by all layers","JSON lines","request ID"]],
+acct:[896,345,145,96,"Settings & About",["App Settings · Gmail link","Update Check","Feedback Outbox"]],
+log:[1053,345,145,96,"Logger",["JSON lines · local","7 days / 5 MB","daily metrics"]],
 tx:[268,462,302,30,"Transaction · unit of work",[]],
 conn:[268,620,140,118,"Connection",["WAL mode","foreign keys","busy_timeout"]],
 writer:[420,620,140,118,"DB writer",["single writer","BEGIN IMMEDIATE","short commits"]],
@@ -153,13 +153,14 @@ adp:[906,620,140,118,"Source gateways",["internet only","one per Data Source","�
 policy:[1058,620,140,118,"Fetch policy",["robots.txt","token bucket","backoff · breaker"]],
 db:[268,890,320,105,"SQLite",["[Container: SQLite]","17 tables · 60 triggers","rules enforced in the database"]],
 src:[1262,575,225,170,"Data Sources (11)",["[External system]","NSDL · CDSL","NSE · BSE","CRISIL · Acuité · ICRA","CARE · India Ratings","RBI · SEBI"]],
-onl:[1262,790,225,110,"Online services",["[External system]","Google: sign-in, Gmail,","Google Drive Backup","GitHub Releases · Feedback desk"]],
-ks:[1262,925,225,70,"Android Keystore",["[Container: Android OS]","Google token only"]]},
+onl:[1262,790,225,110,"Online services",["[External system]","Google: Gmail (OAuth PKCE),","Drive backup held","GitHub Releases · Feedback desk"]],
+ks:[1262,925,225,70,"Android Keystore",["[Container: Android OS]","Google token · SecretStore"]]},
 flows:[
 {c:'red',name:'App request → service → database, and the answer back',paths:[["app","reqid","guard","routes","bond","tx","repo","writer","conn","db"],["db","conn","writer","repo","tx","bond","routes","mapper","app"],["routes","schema","routes"],["bond","rules","bond"]]},
 {c:'blue',name:'Sync: Job scheduler → Sync service → source gateways → fetch policy → Data Sources, then merge and save',paths:[["sched","sync","adp","policy","src"],["src","policy","adp","sync","tx","repo"],["sync","rules","sync"]]},
 {c:'amber',name:'Alerts: rules read holdings and Monthly Payments, save Alerts, optional Gmail via a gateway',paths:[["sched","alrt","repo"],["repo","alrt"],["alrt","cli","onl"]]},
-{c:'teal',name:'Settings, Update Check and Feedback through service gateways',paths:[["app","reqid","guard","routes","acct","cli","onl"],["onl","cli","ks"],["acct","repo"]]}]};
+{c:'teal',name:'Settings, Update Check and Feedback through service gateways',paths:[["app","reqid","guard","routes","acct","cli","onl"],["onl","cli","ks"],["acct","repo"]]},
+{c:'violet',name:'Errors: a typed error → central handler → problem+json to the app, logged once; database refusals translated at the repository',paths:[["bond","routes","mapper","app"],["mapper","log"],["repo","tx","bond"]]}]};
 
 /* ---------- routing ----------
    facing boxes: straight arrows, each in its own lane inside the shared span
