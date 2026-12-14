@@ -2,7 +2,7 @@
   "id": "backend-data-access-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
-  "version": "1.0.0+batch-a",
+  "version": "1.0.1+batch-a-fixes",
   "stage": 3,
   "pass": 2,
   "status": "batch A (groups 3–4) written for audit; batches B–D to follow",
@@ -71,7 +71,7 @@
     "S5-L2-3.5": {
       "title": "Write skew covered",
       "status": "done",
-      "design": "Every multi-row invariant is protected twice: by SQLite's serialised writers (no two write transactions overlap, so read-then-write inside one transaction cannot be raced) and by a database rule that also holds for the job door: one active position per ISIN + broker — trigger tr_bond_position_bi_b1_one_active (B1); one payment row per holding and month — uq_monthly_payment_1; one goal per name + dates — uq_goal_1; one alert per type + holding + month — uq_alert_1 (holding-month alert types only, see note); one job run per type + day — uq_job_run_1; one feedback row per Idempotency-Key — uq_feedback_outbox_idempotency_key; one instrument per ISIN — uq_bond_instrument_isin. Rules that span rows and live only in code (a held bond cannot be deleted, goal link rules) run inside the same write transaction as the change. Note on NULLs: uq_alert_1 (alert_type, holding_id, payout_month) only de-duplicates paymentDue, paymentDelayed and maturityNear, where both columns are NOT NULL by ck_alert_holding_id; for ratingChange and fetchFailed, holding_id (and payout_month) are NULL and SQLite treats NULLs as distinct, so the key cannot catch a repeat. Those two are raised exactly once by construction instead: a ratingChange alert is inserted in the same transaction as the instrument_change row it reports (one per change, uq_instrument_change_1), and a fetchFailed alert in the transaction that closes its fetch_run (one per run, uq_fetch_run_started_at).",
+      "design": "Every multi-row invariant is protected twice: by SQLite's serialised writers (no two write transactions overlap, so read-then-write inside one transaction cannot be raced) and by a database rule that also holds for the job door: one active position per ISIN + broker — trigger tr_bond_position_bi_b1_one_active (B1); one payment row per holding and month — uq_monthly_payment_1; one goal per name + dates — uq_goal_1; one alert per type + holding + month — uq_alert_1 (holding-month alert types only, see note); one job run per type + day — uq_job_run_1; one feedback row per Idempotency-Key — uq_feedback_outbox_idempotency_key; one instrument per ISIN — uq_bond_instrument_isin. Rules that span rows are in the database too: a held bond cannot be deleted (fk_holding_bond_position ON DELETE RESTRICT and trigger B5), goal links (fk_bond_position_goal ON DELETE RESTRICT), the company limit (trigger B2 tr_holding_bi_b2_company_limit). Service-side checks of the same rules run inside the same write transaction, so their read and the write cannot be raced. Note on NULLs: uq_alert_1 (alert_type, holding_id, payout_month) only de-duplicates paymentDue, paymentDelayed and maturityNear, where both columns are NOT NULL by ck_alert_holding_id; for ratingChange and fetchFailed, holding_id (and payout_month) are NULL and SQLite treats NULLs as distinct, so the key cannot catch a repeat. Those two are raised exactly once by construction instead: a ratingChange alert is inserted in the same transaction as the instrument_change row it reports (one per change, uq_instrument_change_1), and a fetchFailed alert in the transaction that closes its fetch_run (one per run, uq_fetch_run_started_at).",
       "evidence": [
         "design/db/schema.sql unique indexes and B-triggers",
         "design/db/schema.sql ck_alert_holding_id, uq_alert_1"
@@ -80,7 +80,7 @@
     "S5-L2-3.6": {
       "title": "Read-only transactions marked",
       "status": "done",
-      "design": "Read use cases run on read connections opened with PRAGMA query_only = ON (any write there fails). A single-query read runs in autocommit without BEGIN; `uow.read` (deferred BEGIN, one WAL snapshot) is used only when a use case needs two or more queries that must agree (dashboard, bond detail, goal detail, cashflow matrix). No replica exists.",
+      "design": "Read use cases run on read connections opened with PRAGMA query_only = ON (any write there fails; connection setup is recorded in group 6, batch B). A single-query read runs in autocommit without BEGIN; `uow.read` (deferred BEGIN, one WAL snapshot) is used only when a use case needs two or more queries that must agree (dashboard, bond detail, goal detail, cashflow matrix). No replica exists.",
       "evidence": [
         "layers-detail › S3-L2-4.3 uow.read"
       ]
@@ -96,7 +96,7 @@
     "S5-L2-3.8": {
       "title": "Long transactions watched",
       "status": "done",
-      "design": "The unit of work times every transaction: > 250 ms → warning event slow_transaction (operation, duration, statements); > 1 s → error event long_transaction and a counter in the local metrics (Settings › System information). 60 s cannot be reached: every transaction is bounded by the request deadline (read 5 s, save 10 s) or the job's own deadline, and the unit of work rolls back when the deadline passes. The midnight job commits per batch (5.8).",
+      "design": "The unit of work times every transaction: > 250 ms → warning event slow_transaction (operation, duration, statements); > 1 s → error event long_transaction and a counter in the local metrics (Settings › System information). So any transaction over 60 s is always caught (the error event fires at 1 s). Request transactions are bounded by the request deadline (read 5 s, save 10 s); a job's whole run may take up to 5 min, but it commits per batch (5.8), and each batch transaction is bounded at 1 s of target work; the unit of work rolls back when a deadline passes.",
       "evidence": [
         "layers-detail › S3-L2-3.13 deadline",
         "api-detail › S4-L5-7.8 metrics"
@@ -105,10 +105,11 @@
     "S5-L2-4.1": {
       "title": "Conflict response",
       "status": "done",
-      "design": "A stale row_version (0 rows changed) → Conflict → 409 conflict, or 412 conflict when the client sent If-Match; both application/problem+json with the shared Problem. Never a silent overwrite: the UPDATE carries `AND row_version = :expected` (outline 1.4).",
+      "design": "Two cases, both never a silent overwrite. (1) The app sent If-Match (it read the item earlier): the UPDATE carries `AND row_version = :if_match`; 0 rows changed → 412 PreconditionFailed (code conflict). (2) No If-Match: the service reads the row and writes it inside the same BEGIN IMMEDIATE transaction, so no other writer can run in between; the version read there cannot be stale and no version conflict is possible. 409 Conflict is used only when a database rule refuses the change (duplicate key, fill-once trigger, delete of a held bond); after CR-API-02 (contract 0.3.1) every write that a database rule can refuse declares 409: createBond, createPayment, createGoal, updateBond, updatePayment, updateGoal, moveBond, deleteWatchBond. updatePrefs declares no 409 because no rule can refuse it (app_settings has only the single-row and audit triggers).",
       "evidence": [
-        "contracts/openapi.yaml 0.3.0 PreconditionFailed, Conflict",
-        "api-detail › S4-L4-6.5"
+        "contracts/openapi.yaml 0.3.1 (CR-API-02) PreconditionFailed, Conflict",
+        "api-detail › S4-L4-6.5 (corrected, CX-S3-3)",
+        "design/db/schema.sql B7 fill-once triggers, uq_goal_1"
       ]
     },
     "S5-L2-4.2": {
@@ -130,15 +131,16 @@
     "S5-L2-4.4": {
       "title": "Upsert for races",
       "status": "done",
-      "design": "Insert-if-absent uses INSERT … ON CONFLICT (<named target>) DO UPDATE / DO NOTHING: the fetch merge — issuer_company ON CONFLICT (issuer_code), bond_instrument ON CONFLICT (isin); first start — app_settings and update_check ON CONFLICT (install_key), data_source seed ON CONFLICT (source_code) DO NOTHING; alert rules — paymentDue / paymentDelayed / maturityNear alerts ON CONFLICT (alert_type, holding_id, payout_month) DO NOTHING (ratingChange and fetchFailed: see 3.5 note); job_run ON CONFLICT (job_type, run_on) DO NOTHING (the job sees 0 rows and skips the run). Creates the user starts (bond, payment, goal) use plain INSERT on purpose, so a duplicate becomes 409 instead of being merged.",
+      "design": "Insert-if-absent uses INSERT … ON CONFLICT (<named target>) DO UPDATE / DO NOTHING: the fetch merge — issuer_company ON CONFLICT (issuer_code), bond_instrument ON CONFLICT (isin); first start — data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check are single-row tables whose BEFORE INSERT triggers (tr_app_settings_bi_single_row, tr_update_check_bi_single_row) raise before ON CONFLICT is looked at, so they are seeded with `INSERT … SELECT … WHERE NOT EXISTS (SELECT 1 FROM <table>)` inside uow.write (BEGIN IMMEDIATE: no other writer between the check and the insert, and the trigger is the backstop) — tested on the real schema: first run 1 row, second run 0 rows, no error; alert rules — paymentDue / paymentDelayed / maturityNear alerts ON CONFLICT (alert_type, holding_id, payout_month) DO NOTHING (ratingChange and fetchFailed: see 3.5 note); job_run ON CONFLICT (job_type, run_on) DO NOTHING (the job sees 0 rows and skips the run). Creates the user starts (bond, payment, goal) use plain INSERT on purpose, so a duplicate becomes 409 instead of being merged.",
       "evidence": [
-        "design/db/schema.sql unique indexes"
+        "design/db/schema.sql unique indexes",
+        "design/db/schema.sql tr_app_settings_bi_single_row, tr_update_check_bi_single_row"
       ]
     },
     "S5-L2-4.5": {
       "title": "Concurrent test",
       "status": "done (planned with the first repository code)",
-      "design": "One integration test per guard fires two calls at once from two threads against one engine and a real SQLite file and expects exactly one winner: (1) two updates with the same row_version → one 200, one 409; (2) the same createBond twice with different keys and the same ISIN + broker → one 201, one 409 (B1); (3) createPayment for the same holding + month → one 201, one 409; (4) createGoal duplicate → one 201, one 409; (5) the same Idempotency-Key twice → one action, the second gets the stored answer; (6) two job starts for the same type + day → one run (uq_job_run_1); (7) a user write during a long job batch → waits, then succeeds within busy_timeout. Marker integration; part of the 20 % repository share.",
+      "design": "One integration test per guard fires two calls at once from two threads against one engine and a real SQLite file and expects exactly one winner: (1) two updateBond calls with the same If-Match → one 200, one 412; (2) the same createBond twice with different keys and the same ISIN + broker → one 201, one 409 (B1); (3) createPayment for the same holding + month → one 201, one 409; (4) createGoal duplicate → one 201, one 409; (5) the same Idempotency-Key twice → one action, the second gets the stored answer; (5b) sendFeedback replayed after an engine restart → 202 with the stored outbox row, still one row; (6) two job starts for the same type + day → one run (uq_job_run_1); (7) a user write during a long job batch → waits, then succeeds within busy_timeout. Marker integration; part of the 20 % repository share.",
       "evidence": [
         "layers-detail › enforcement test pyramid"
       ]
@@ -162,7 +164,7 @@
     "S5-L2-4.8": {
       "title": "Unique keys for idempotent writes",
       "status": "done",
-      "design": "Every idempotent create has a database key behind the replay store: createBond — B1 trigger (ISIN + broker active); createPayment — uq_monthly_payment_1; createGoal — uq_goal_1; sendFeedback — uq_feedback_outbox_idempotency_key (the key itself is stored); holding-month alerts — uq_alert_1 (ratingChange / fetchFailed once by construction, 3.5 note); jobs — uq_job_run_1. A retried insert after a lost answer hits the key → 409, never a second row (Stage 1 3.14).",
+      "design": "Every idempotent create has a database key behind the replay store: createBond — B1 trigger (ISIN + broker active); createPayment — uq_monthly_payment_1; createGoal — uq_goal_1; sendFeedback — uq_feedback_outbox_idempotency_key (the key itself is stored, so a replay is answered 202 from the existing row, not 409); holding-month alerts — uq_alert_1 (ratingChange / fetchFailed once by construction, 3.5 note); jobs — uq_job_run_1. For the other creates a retried insert after a lost answer hits the key → 409 Conflict, declared on each of them in contract 0.3.1 — never a second row (Stage 1 3.14, corrected CX-S3-4).",
       "evidence": [
         "layers-detail › S3-L2-3.14"
       ]
@@ -172,7 +174,39 @@
     {
       "date": "2026-12-15",
       "version": "1.0.0+batch-a",
-      "note": "Batch A (groups 3–4, 16 checkpoints)"
+      "note": "Batch A (groups 3–4, 16 checkpoints; with lock checks 2.2–2.3 the audit covers 18)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+batch-a-fixes",
+      "note": "Round 1 fixes; CR-API-02 contract 0.3.1"
+    }
+  ],
+  "round_1": {
+    "commit": "e99703b4",
+    "AGY": "FAIL tag — 14 PASS / 4 PARTIAL REAL (4.1, 4.4, 4.5, 4.8)",
+    "OpenCode": "PASS-WITH-MINORS — 16 PASS / 2 PARTIAL MINOR (3.5, 3.8) + note 3.6",
+    "fixes": [
+      "4.1/4.5/4.8: contract 0.3.1 (CR-API-02, additive) — 409 on updateBond, createGoal, updateGoal; stale If-Match = 412; without If-Match no stale write; sendFeedback replay = 202",
+      "4.4: singleton seeding by INSERT … WHERE NOT EXISTS (tested)",
+      "3.5: database-side rules named",
+      "3.8: 60 s always caught by the 1 s event; per-batch bound",
+      "3.6: query_only recorded in group 6 (batch B)",
+      "api-detail 6.5 corrected (CX-S3-3); layers-detail 3.14 corrected (CX-S3-4)"
+    ]
+  },
+  "corrections": [
+    {
+      "id": "CX-S3-3",
+      "file": "design/backend/api/api-detail.json S4-L4-6.5",
+      "was": "a call without If-Match … a lost race is 409 conflict",
+      "now": "no stale write is possible without If-Match; 409 only for database-rule refusals (contract 0.3.1)"
+    },
+    {
+      "id": "CX-S3-4",
+      "file": "design/backend/layers/layers-detail.json S3-L2-3.14",
+      "was": "every replayed create becomes 409",
+      "now": "sendFeedback replay → 202 from the stored row; the other creates 409 (declared in 0.3.1)"
     }
   ]
 }

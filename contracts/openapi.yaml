@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.3.0
+  version: 0.3.1
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -45,6 +45,11 @@ info:
 
     - 405 Method Not Allowed: any unlisted method on a listed path returns the Problem shape (code=validationError)
     via components.responses.MethodNotAllowed (with an Allow header).
+
+    - v0.3.1 (2026-12-15, CR-API-02, backend design Stage 3 — additive): 409 Conflict added to updateBond (a
+    fill-once rule refuses the change, DB triggers B7), createGoal and updateGoal (a goal with the same name and dates
+    exists, uq_goal_1). A stale If-Match is 412; without If-Match the row version is read inside the same serialised
+    write, so a stale write cannot happen. A replayed sendFeedback returns 202 with the stored outbox row.
 
     - v0.3.0 (2026-12-14, CR-API-01, backend design Stage 2 — additive, oasdiff: no breaking changes): explicit
     jsonSchemaDialect; Location + ETag headers on the three 201s; ETag on item reads/writes and optional If-Match
@@ -953,6 +958,8 @@ paths:
               broker: sample
               payoutCycle: annual
       responses:
+        '409':
+          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -3522,6 +3529,8 @@ paths:
               startDate: '2026-12-03'
               endDate: '2026-12-03'
       responses:
+        '409':
+          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -3767,6 +3776,8 @@ paths:
                 amountMinor: 500000
                 currency: INR
       responses:
+        '409':
+          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -5689,7 +5700,7 @@ paths:
                     description: Contract/server version (info.version mirror).
               example:
                 status: ok
-                version: 0.3.0
+                version: 0.3.1
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9

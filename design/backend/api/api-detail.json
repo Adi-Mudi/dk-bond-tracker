@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.3.1+stage2-final",
+  "version": "1.3.2+cx-s3-3",
   "stage": 2,
   "pass": 2,
   "status": "complete — 85 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json)",
@@ -348,7 +348,7 @@
     "S4-L4-6.5": {
       "title": "Concurrency",
       "status": "done (CR-API-01)",
-      "design": "ETag = a quoted string of the row's row_version (weak validators not used). It is returned on getBond, getGoalDetail, getPrefs, the three 201s and the four PATCH 200s. The four PATCH operations accept If-Match; a different value → 412 PreconditionFailed and nothing changes. If-Match is optional, not required (no 428): the app sends it from the screen that read the item; a call without it still cannot lose an update, because the repository writes with WHERE row_version = :read_version and a lost race is 409 conflict (layers-detail 5.x). All documented in the contract (headers + components.responses.PreconditionFailed).",
+      "design": "ETag = a quoted string of the row's row_version (weak validators not used). It is returned on getBond, getGoalDetail, getPrefs, the three 201s and the four PATCH 200s. The four PATCH operations accept If-Match; a different value → 412 PreconditionFailed and nothing changes. If-Match is optional, not required (no 428): the app sends it from the screen that read the item; a call without it still cannot lose an update, because the service reads and writes the row inside one BEGIN IMMEDIATE transaction (no other writer in between). 409 Conflict is only for database-rule refusals and is declared on every write a rule can refuse (corrected in Stage 3, CX-S3-3; contract 0.3.1 CR-API-02 added 409 to updateBond, createGoal, updateGoal). All documented in the contract (headers + components.responses.PreconditionFailed).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 updateBond / updatePayment / updateGoal / updatePrefs",
         "layers-detail › repository optimistic locking"
@@ -898,6 +898,11 @@
       "date": "2026-12-15",
       "version": "1.3.1+stage2-final",
       "note": "Round 5 clean; 8.12 note fixed; Stage 2 gate provisional"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.2+cx-s3-3",
+      "note": "6.5 corrected (Stage 3 batch A audit): no stale write without If-Match; 409 declared where a database rule can refuse (contract 0.3.1)"
     }
   ],
   "round_1": {
