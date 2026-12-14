@@ -3,7 +3,7 @@
   "kind": "review_record",
   "standard": "IEEE 1028-2008 (audit / walkthrough) · ISO/IEC 20246",
   "title": "Backend Stage 1 Layers — pass 2 review record and gate",
-  "version": "1.1.0+rounds-1-4-gate",
+  "version": "1.2.0+round-5-final",
   "stage": 1,
   "pass": 2,
   "checkpoints": "S3-L6-12.3 (review signed), S3-L6-12.4 (gate)",
@@ -61,6 +61,13 @@
       "scope": "batch C confirmation (43) + batch D (24)",
       "agy": "C 31/0/0 + 12 N/A · D 24/0/0 — PASS",
       "opencode": "C 43/0/0 · D 24/0/0 — PASS-WITH-MINORS (notes)"
+    },
+    {
+      "round": 5,
+      "commit": "e4c137b6",
+      "scope": "final confirmation (R4-1..R4-3, 9.6, 10.1–10.3, 12.3, 12.4) + overall verdict",
+      "agy": "PASS — 172/172 closed (159 PASS, 13 N/A)",
+      "opencode": "PASS — all 172 written and audited clean"
     }
   ],
   "findings": [
@@ -166,7 +173,7 @@
       "by": "AGY (implementation note)",
       "finding": "contracts name features.*.gateway but sync uses a gateways/ folder",
       "fix": "'pure rules' and 'jobs door thin' list features.*.gateways too",
-      "rechecked": "round 5"
+      "rechecked": "round 5, both: closed"
     },
     {
       "id": "R4-2",
@@ -174,7 +181,7 @@
       "by": "OpenCode (note)",
       "finding": "'both are bounded' after DB-HO-01 grew to three rows",
       "fix": "'all three'",
-      "rechecked": "round 5"
+      "rechecked": "round 5, both: closed"
     },
     {
       "id": "R4-3",
@@ -182,10 +189,10 @@
       "by": "OpenCode (note)",
       "finding": "allowance to import Y.rules could read as relaxing pass 1 rule 1.16",
       "fix": "one line: rules.py records/errors are the service's public data types; 1.16 unchanged",
-      "rechecked": "round 5"
+      "rechecked": "round 5, both: closed"
     }
   ],
-  "open_findings": "0 REAL open after round 4 (both auditors clean); round 4 notes fixed and confirmed in round 5",
+  "open_findings": "0 — every finding of rounds 1–4 fixed and confirmed closed by both auditors in round 5",
   "gate": {
     "checkpoint": "S3-L6-12.4",
     "condition": "groups 1–11 ticked; three layers locked (lock v0.2.0)",
