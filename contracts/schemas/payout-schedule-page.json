@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/payout-schedule-page.json",
+ "title": "Payout schedule page",
+ "description": "One page of upcoming payouts (getPayoutSchedule). Moved out of openapi.yaml by CR-API-01 (no change of meaning).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "items",
+  "nextCursor"
+ ],
+ "properties": {
+  "items": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "bondId",
+     "isin",
+     "company",
+     "month",
+     "kind",
+     "date",
+     "amount",
+     "paymentId"
+    ],
+    "properties": {
+     "bondId": {
+      "type": "string"
+     },
+     "isin": {
+      "$ref": "../shared-conventions.json#/$defs/Isin"
+     },
+     "company": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "sched",
+       "paid",
+       "settled"
+      ]
+     },
+     "date": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/DateUtc"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "amount": {
+      "oneOf": [
+       {
+        "$ref": "../shared-conventions.json#/$defs/Money"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "paymentId": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Ledger row link for already-paid entries (opens Payment Edit, PF-P4)."
+     }
+    }
+   },
+   "description": "Schedule rows, chronological (DB-C5 complete schedule)."
+  },
+  "nextCursor": {
+   "$ref": "../shared-conventions.json#/$defs/Cursor"
+  }
+ }
+}

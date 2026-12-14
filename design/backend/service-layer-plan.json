@@ -7,7 +7,7 @@
   "stage": 1,
   "generated_by": "design/backend/tools/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.2.9",
+    "contracts/openapi.yaml v0.3.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
     "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
@@ -113,18 +113,20 @@
         "get_payout_schedule"
       ],
       "owns_tables": {
-        "bond_position": "via other features or jobs",
+        "bond_position": "CU",
         "holding": "R",
         "monthly_payment": "RU"
       },
       "reads_by_projection": [
         "bond_instrument",
+        "instrument_change",
         "issuer_company"
       ],
       "writes_via_service": {
         "bond_instrument": "SyncService (U)",
         "fetch_run": "SyncService (C)",
         "source_snapshot": "SyncService (C)",
+        "change_log": "shared audit recorder",
         "instrument_change": "SyncService (C)"
       },
       "calls_services": [

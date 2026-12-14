@@ -27,3 +27,12 @@ PASS / PARTIAL (say exactly what is missing) / FAIL / N/A (with reason). Mark ea
 ## 5. Round 2 — pass 1 confirmation
 Round 1 (commit `34b3fe09`): AGY PASS-WITH-MINORS (11/3/0), OpenCode FAIL tag (12/2/0, 2 REAL: 1.1, 3.1). Fixes: `api/api-outline.json` 1.0.1 (1.1 exact trace keys + CR-API-01 x-feature-ids for updateBond/getBondHistory; 2.2 full list of carried-over deviations; 2.1 tables source; 1.2 citation) and new `api/pass1-walkthrough.json` (3.1: roles, material, findings W1–W5).
 Re-check the same 14 ids at HEAD and confirm each finding closed. Same reply format; last line `TAG: BE-CHECKLIST-B5P1C <…>` (AGY) or `TAG: BE-CHECKLIST-B5P1C-OC <…>` (OpenCode). Deliver to t29f.
+
+## 6. Pass 2 batch A — groups 4 (contract first) and 5 (resources & endpoints), 26 checkpoints
+Pass 1 locked (`locks/s4-api-pass1-v0.1.0.json`, provisional). Audit **S4-L2-4.1 … 4.6** and **S4-L3-5.1 … 5.20** in `design/backend/api/api-detail.json` › checkpoints, against the real files — do not trust the record's own claims:
+- Contract revision **0.3.0 (CR-API-01)**: `contracts/openapi.yaml`, `contracts/schemas/*.json` (5 new files), `contracts/changelog.json`, `contracts/CHANGELOG.md`, `contracts/layer_contract.json` (6_exception_map), `contracts/api_style_selection.json` (§1.9, §1.10). Compare with the previous commit (`git diff HEAD~1 -- contracts/`).
+- Re-run the checks yourself where you can: Spectral (`npx --yes @stoplight/spectral-cli lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml`), the example step of `.github/workflows/contract-lint.yml`, and `oasdiff breaking` (old contract from `git show HEAD~1:contracts/…` into one folder with its schemas). The record says: 0 errors / 49 warnings; 207 examples ok; only 9 response-property-one-of-added items from moving inline schemas to files — check that explanation.
+- Follow-on Stage 1 change: CR-BE-L-02 in `layers/layers-detail.json` › lock_rules › S3-L1-2.4 and `locks/s3-layers-pass1-v0.3.0.json` (hashes must match the files).
+- Open items OI-API-01 (request bounds, decided in batch B 6.14) and OI-API-02 (parked rename) are declared; judge whether parking them is acceptable for 5.1 / 5.10 / 5.14 / 5.16.
+Not in this batch: groups 6–8 (batches B–D).
+Reply format as §4, counts total **26**, last line `TAG: BE-CHECKLIST-B5A <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5A-OC <…>` (OpenCode). Deliver to t29f.

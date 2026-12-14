@@ -1,0 +1,29 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/email-test-result.json",
+ "title": "E-mail test result",
+ "description": "Result of the test e-mail (testEmailAlert). Moved out of openapi.yaml by CR-API-01 (no change of meaning).",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "sent": {
+   "type": "boolean",
+   "description": "Whether the test email was accepted for sending."
+  },
+  "error": {
+   "oneOf": [
+    {
+     "$ref": "./problem.json"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Problem describing the send failure (e.g. OAuth or SMTP failure)."
+  }
+ },
+ "required": [
+  "sent",
+  "error"
+ ]
+}

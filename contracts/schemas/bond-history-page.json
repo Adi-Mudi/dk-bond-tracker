@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/bond-history-page.json",
+ "title": "Bond history page",
+ "description": "One page of the bond change history (getBondHistory). Moved out of openapi.yaml by CR-API-01 (no change of meaning).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "items",
+  "nextCursor"
+ ],
+ "properties": {
+  "items": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "at",
+     "field",
+     "from",
+     "to",
+     "source"
+    ],
+    "properties": {
+     "at": {
+      "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
+      "description": "When the change happened."
+     },
+     "field": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Changed field name."
+     },
+     "from": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "to": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 120
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "user",
+       "fetch"
+      ],
+      "description": "Manual edit vs depository refresh provenance (WL-C6)."
+     }
+    }
+   },
+   "description": "History rows, newest first."
+  },
+  "nextCursor": {
+   "$ref": "../shared-conventions.json#/$defs/Cursor"
+  }
+ }
+}

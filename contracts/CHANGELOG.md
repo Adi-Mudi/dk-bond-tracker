@@ -1,3 +1,7 @@
 # Changelog
 
 Contract changes are recorded here per contract-lock.
+
+## 0.3.0 — 2026-12-14 (CR-API-01, additive)
+
+Backend design Stage 2 API: jsonSchemaDialect; Location + ETag on 201s; ETag + optional If-Match (412) on the four PATCH operations; 413 / 415 / 422 on writes with a body; rate-limit headers on the shared 429 response; Allow on 405; 406 defined; an example on every error response; x-feature-ids on updateBond and getBondHistory. Every response object now lists all its properties (unknown = null); five inline response schemas moved to contracts/schemas/; examples on the six older shared error responses; X-RateLimit-Reset is seconds until reset, not Unix time; PATCH semantics written; maxItems on bounded lists; api_style_selection §1.9/§1.10 wording updated. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.
