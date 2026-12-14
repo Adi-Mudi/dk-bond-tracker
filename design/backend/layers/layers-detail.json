@@ -2,14 +2,14 @@
   "id": "backend_layers_detail",
   "kind": "backend_design_layers_detail",
   "title": "Backend Stage 1 — Layers: pass 2 detail record",
-  "version": "1.1.0+pass2-batch-b",
-  "status": "draft — pass 2 in progress (batch A audited and fixed; batch B: repository + cross-cutting written)",
+  "version": "1.2.0+pass2-batch-c",
+  "status": "draft — pass 2 in progress (batches A–B audited and fixed; batch C: fourth/fifth layers + entry points written)",
   "stage": 1,
   "pass": 2,
   "checklist": "tools/checklists/design/06_back-end.json subtab 3 Backend Layers, pass 2 = S3-L1-2.3, 2.4 and groups 3–12; print with python3 -B design/backend/checklist-audit/show_batch.py 3",
   "builds_on": {
     "pass1_record": "design/backend/layers/layers.json 2.1.0 (locked)",
-    "pass1_lock": "design/backend/locks/s3-layers-pass1-v0.1.0.json — signed by the Developer 2026-12-14 (commit 173dea07)",
+    "pass1_lock": "design/backend/locks/s3-layers-pass1-v0.1.0.json — signed by the Developer 2026-12-14 (commit 173dea07); superseded after CR-BE-L-01 by design/backend/locks/s3-layers-pass1-v0.2.0.json (PROVISIONAL signature under the Developer's delegation; final sign-off at the end of Stage 1)",
     "rule": "This record adds detail only. It never changes a pass 1 decision; a change to pass 1 content needs a change request and lock v0.2.0 (S3-L1-2.4)."
   },
   "inputs": [
@@ -35,7 +35,7 @@
     {
       "batch": "C",
       "groups": "7 Fourth layer, 8 Fifth + edge layers, 9 Entry points",
-      "status": "todo"
+      "status": "written"
     },
     {
       "batch": "D",
@@ -56,7 +56,7 @@
     },
     "S3-L1-2.4": {
       "condition": "after the lock, pass 1 content changes only by change request + new lock v0.N+1.0",
-      "evidence": "No locked file is edited in pass 2: the 7 hashed files (layers.json, adr/0001–0003, pass1-walkthrough.json, feature-folder-map.json, service-layer-plan.json) keep the SHA-256 values in the lock. The status line inside layers.json still reads 'waiting for the Developer's pass 1 lock signature'; that line is superseded by the signed lock record and stages.json, and is not edited, so the hash stays valid. A change to pass 1 content is made only through a change request in the list below with a new lock record: CR-BE-L-01 → lock v0.2.0.",
+      "evidence": "The 7 locked files (layers.json, adr/0001–0003, pass1-walkthrough.json, feature-folder-map.json, service-layer-plan.json) match the SHA-256 values in the current lock v0.2.0; the two files that differ from v0.1.0 (feature-folder-map.json, service-layer-plan.json) changed only through CR-BE-L-01. The status line inside layers.json still reads 'waiting for the Developer's pass 1 lock signature'; that line is superseded by the signed lock record and stages.json, and is not edited, so the hash stays valid. A change to pass 1 content is made only through a change request in the list below with a new lock record: CR-BE-L-01 → lock v0.2.0.",
       "change_requests": [
         {
           "id": "CR-BE-L-01",
@@ -472,8 +472,18 @@
     {
       "id": "CR-BE-02",
       "to": "Stage 2 API (contracts/openapi.yaml owner)",
-      "asks": "Add 413 and 415 responses (code validationError); add 422 for an Idempotency-Key reused with a different body; decide 400 vs 422 for business validation per operation; consider ETag / If-Match carrying row_version for PATCH operations (DB ADR-0008 already allows it).",
+      "asks": "Add 413 and 415 responses (code validationError); add 422 for an Idempotency-Key reused with a different body; decide 400 vs 422 for business validation per operation; consider ETag / If-Match carrying row_version for PATCH operations (DB ADR-0008 already allows it). Add Retry-After and X-RateLimit-Limit / Remaining / Reset headers to components.responses.RateLimited (used by 9 of the 20 operations that answer 429).",
       "until_then": "the engine returns these statuses with the Problem shape; contract tests mark them as known additions"
+    },
+    {
+      "id": "HO-S7-01",
+      "to": "Stage 7 Errors & logs (design/backend/errors-logs/errors-and-logs.json)",
+      "asks": "add 'request bodies' to never_logged (6.7); align exception names with the shared typed errors (AppError subclasses, 4.8)."
+    },
+    {
+      "id": "DB-HO-01",
+      "to": "DB lane (design/db/inputs/inputs_baseline.md access-pattern matrix)",
+      "asks": "add rows for the watchlist expiry scan and the due-sources scan (9.6); both bounded and small, no new index expected."
     }
   ],
   "changelog": [
@@ -491,6 +501,16 @@
       "date": "2026-12-14",
       "version": "1.1.0+pass2-batch-b",
       "note": "Pass 2 batch B: repository group 5 (24), cross-cutting group 6 (17), placement table, job table (8 jobs: trigger, input, retry, idempotency, timeout)"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "1.1.1+pass2-batch-b-fixes",
+      "note": "Batch B round 2 fixes: 5.16 (8 paged endpoints, 1.5_pagination, payout schedule is paged), 5.9 (repository list matches table_owner_rule), 5.20 (getGoals wording), 6.8 (RateLimited headers gap → CR-BE-02)"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "1.2.0+pass2-batch-c",
+      "note": "OpenCode round 2 notes (6.4, 6.7, lock v0.2.0 pointers; HO-S7-01). Pass 2 batch C: groups 7–8 closed as not used with reasons (30), entry points group 9 (13): doors, job query patterns (DB-HO-01), adapted unused-index review"
     }
   ],
   "repository": {
@@ -532,7 +552,7 @@
       },
       "S3-L2-5.9": {
         "title": "One repository per aggregate",
-        "design": "One repository per feature, which is the aggregate boundary chosen in pass 1: PortfolioRepository holds the position aggregate (bond_position → holding → monthly_payment, children reached through the parent id); SyncRepository holds the instrument aggregate (bond_instrument with issuer_company, source_snapshot, instrument_change) plus data_source and fetch_run; the other features own one table each. No per-table repository classes."
+        "design": "One repository per feature, which is the aggregate boundary chosen in pass 1 (layers.json table_owner_rule): PortfolioRepository holds the position aggregate (bond_position → holding → monthly_payment, children reached through the parent id); SyncRepository holds the instrument aggregate (bond_instrument with issuer_company, source_snapshot, instrument_change) plus data_source and fetch_run; GoalsRepository (goal), WatchlistRepository (watchlist_entry), AlertsRepository (alert), FeedbackRepository (feedback_outbox), AboutRepository (update_check) and MaintenanceRepository (job_run) own one table each; SettingsRepository and OauthRepository share the single app_settings row by column group; DashboardRepository and SearchRepository own no table (projections only); change_log is written only by the shared audit recorder in backend/src/shared/audit. No per-table repository classes."
       },
       "S3-L2-5.10": {
         "title": "Unit of work",
@@ -560,7 +580,7 @@
       },
       "S3-L2-5.16": {
         "title": "No unbounded reads",
-        "design": "Contract list endpoints (getBonds, getPayments, getGoals, getAlerts, searchEntities) use cursor + limit: default 100, alert feed max 200 (api_style_selection 1.8). Full-set reads exist only as named, bounded methods: rows_for_dashboard, rows_for_cashflow_matrix (12 months), rows_for_payout_schedule, rows_for_watch_months and the jobs' scans — each bounded by NFR-CAP-001 (≤ 500 bonds, ≤ 10 000 ledger rows) and named all_* / rows_for_*; a silent SELECT without LIMIT elsewhere is rejected in review."
+        "design": "Every list endpoint of the contract uses cursor + limit with the {items, nextCursor} envelope (api_style_selection 1.5_pagination): getBonds, getBondHistory, browseFacts, getPayments, getPayoutSchedule, getGoals, getAlerts, searchEntities — default limit 100, alert feed max 200; their repository methods take a PageRequest and return Page (5.22). Full-set reads exist only as named, bounded methods for aggregates that are not lists: rows_for_dashboard, rows_for_cashflow_matrix (one year, ≤ 3,000 payment rows — DB access pattern Q2), rows_for_watch_months and the jobs' scans — each bounded by NFR-CAP-001 (≤ 500 bonds, ≤ 10,000 ledger rows) and named rows_for_* / all_*; a SELECT without LIMIT anywhere else is rejected in review (10.6)."
       },
       "S3-L2-5.17": {
         "title": "Domain ≠ persistence model",
@@ -576,7 +596,7 @@
       },
       "S3-L2-5.20": {
         "title": "Tenant + soft-delete filters central",
-        "design": "N/A with reason: there is no tenant (DB ADR-0004, one user) and no soft delete (DB ADR-0003: hard delete through guarded flows; 'there is no deleted state to filter'). Goal status 'archived' is a business state, not a deletion: getGoals filters it by an explicit, named parameter."
+        "design": "N/A with reason: there is no tenant (DB ADR-0004, one user) and no soft delete (DB ADR-0003: hard delete through guarded flows; 'there is no deleted state to filter'). Goal status 'archived' is a business state, not a deletion: getGoals returns archived goals like any other, ordered by its sort parameter; nothing is hidden by a global filter."
       },
       "S3-L2-5.21": {
         "title": "Read models for queries",
@@ -631,7 +651,7 @@
       },
       "S3-L3-6.4": {
         "title": "Folder tree matches",
-        "design": "design/backend/feature-folder-map.json (generated from layers.json) lists the same files for every feature: controller.py, service.py, repository.py, rules.py, schemas.py, plus gateway.py / gateways/ only where the feature owns an outside system; maintenance has jobs.py as its door instead of a controller. Checked when code exists by a CI test comparing backend/src/features to feature-folder-map.json (group 10)."
+        "design": "design/backend/feature-folder-map.json (generated from layers.json) gives the same three roles for every feature: controller.py, service.py, repository.py in each feature folder (maintenance has jobs.py as its door instead of a controller), gateway.py / gateways/ only where the feature owns an outside system, and the optional helpers rules.py and schemas.py listed once in layout.files_inside for all features. Checked when code exists by a CI test comparing backend/src/features to feature-folder-map.json (group 10)."
       },
       "S3-L3-6.5": {
         "title": "Cross-cutting defaults set",
@@ -643,11 +663,11 @@
       },
       "S3-L3-6.7": {
         "title": "Structured, safe logs",
-        "design": "One JSON line per event (errors-and-logs.json): ts, level, requestId, layer, feature, event, durationMs, code. Never logged: amounts, ISINs, the loopback nonce, Google tokens, e-mail addresses, request bodies. A log filter in shared/logging drops these keys before writing, and a unit test feeds it every forbidden key."
+        "design": "One JSON line per event (errors-and-logs.json): ts, level, requestId, layer, feature, event, durationMs, code. Never logged: amounts, ISINs, the loopback nonce, Google tokens, e-mail addresses, request bodies. A log filter in shared/logging drops these keys before writing, and a unit test feeds it every forbidden key. 'Request bodies' is stricter than errors-and-logs.json never_logged (5 items); that list gets the same line in Stage 7 (hand-off to errors-and-logs)."
       },
       "S3-L3-6.8": {
         "title": "Rate-limit default",
-        "design": "Inbound: the rate group middleware applies the SEC-18 per-operation-group cooldowns to the 20 operations whose contract lists 429, answering 429 rateLimited with Retry-After and X-RateLimit-Limit / Remaining / Reset (headers already in the contract). Numeric limits per group are owned by the Security Plan (SEC-18) and deferred to Stage 5 Auth (design/backend/auth/), owner: the Developer. Outbound: the token bucket per Data Source uses data_source.minute_request_limit (default 30/min) and the 60-second cooldown (DS-05)."
+        "design": "Inbound: the rate group middleware applies the SEC-18 per-operation-group cooldowns to the 20 operations whose contract lists 429, answering 429 rateLimited with Retry-After and X-RateLimit-Limit / Remaining / Reset on every one of them. The contract defines these headers inline on 11 of the 20 operations; the other 9 use components.responses.RateLimited, which has no headers block yet — added to CR-BE-02. The engine sends the headers on all 20 regardless. Numeric limits per group are owned by the Security Plan (SEC-18) and deferred to Stage 5 Auth (design/backend/auth/), owner: the Developer. Outbound: the token bucket per Data Source uses data_source.minute_request_limit (default 30/min) and the 60-second cooldown (DS-05)."
       },
       "S3-L3-6.9": {
         "title": "Audit rule",
@@ -752,5 +772,260 @@
         "timeout": "1 min"
       }
     ]
+  },
+  "extra_layers": {
+    "group": "7 Fourth layer + 8 Fifth layer and edge layers — closed as not used",
+    "decision": "Three layers stay (ADR-BE-0001; pass 1 fourth_layer_check: criteria A–D did not fire). No use-case layer and no separate domain ring are added. Each checkpoint of groups 7–8 is answered below: either the rule that would apply and why it does not fire, or the part that applies to a three-layer backend anyway (edges, helpers, dependency direction, domain inventory).",
+    "reopen_rule": "If a 7.2 / 7.7 / 7.8 / 9.4 trigger or an 8.1 condition appears, the Developer re-opens ADR-BE-0001 with an owner and a date before any code is written; the layer is added with all of group 7 (or 8) ticked first. Checked at each stage gate.",
+    "checkpoints": {
+      "S3-L4-7.1": {
+        "title": "Use-case layer defined",
+        "design": "Known and not added: a fourth layer would be Application / Use-Case between controller and service. Criteria (layers.json fourth_layer_check A–D, checklist 1.2) did not fire, so it is not used.",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.2": {
+        "title": "Why it appears",
+        "design": "(a) No service mixes workflows past one screen — heavy calculations sit in rules.py (4.1, 4.7). (b) No operation is driven by HTTP + CLI + queue: the doors are HTTP and the job door, and the job door calls distinct job functions, not the same flows as HTTP (9.4).",
+        "result": "N/A — triggers absent"
+      },
+      "S3-L4-7.3": {
+        "title": "One use case, one method",
+        "design": "Not used. The nearest equivalent is the service function shape (load → rules → save → after-commit), one function per contract operation (3.6, 4.x).",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.4": {
+        "title": "Use-case boundaries",
+        "design": "Not used. The same boundaries hold for the service: no HTTP types (4.5), no SQL (5.11), repository only stores (5.1).",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.5": {
+        "title": "No ceremony for CRUD",
+        "design": "Applied: 10 of 49 operations are pass-through reads and most writes are single-feature CRUD (sinkhole_review); a use-case layer would add a class per operation for no rule. This is one reason the layer is not added.",
+        "result": "applied"
+      },
+      "S3-L4-7.6": {
+        "title": "Folder shape with use case",
+        "design": "Not used; the feature folder keeps controller → service → repository | gateway → rules (feature-folder-map.json). If ever added, a use_cases.py would sit inside the same feature folder.",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.7": {
+        "title": "Multi-resource trigger",
+        "design": "Multi-table writes exist (createBond, moveBond) but they are within one database and one unit of work owned by the first service (4.18); no write spans two resources (no second database, no message broker). Outside calls run before the transaction (ADR-BE-0004). Trigger not fired.",
+        "result": "N/A — trigger absent"
+      },
+      "S3-L4-7.8": {
+        "title": "Copy-paste smell",
+        "design": "Absent by design: jobs and HTTP call the same service functions (4.14), so no flow is copied into a controller or a job. Review item in 10.6.",
+        "result": "N/A — smell absent"
+      },
+      "S3-L4-7.9": {
+        "title": "Orchestrate only",
+        "design": "Not used. In the three-layer form, business rules sit in rules.py and the service orchestrates (4.1).",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.10": {
+        "title": "Transaction in use case",
+        "design": "Not used. The transaction opens and closes in the service — never in the controller or repository alone (4.3, 4.18, 5.10).",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.11": {
+        "title": "All doors, one use case",
+        "design": "Not used as a layer; the same idea holds at service level: the HTTP door and the job door call the same service functions (4.14, 9.1).",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.12": {
+        "title": "Naming vocabulary",
+        "design": "One vocabulary: <Feature>Service (the layer) with verb functions (create_bond, move_bond); 'use case' is not used as a class name (layers.json naming).",
+        "result": "applied"
+      },
+      "S3-L4-7.13": {
+        "title": "Use-case tests",
+        "design": "Not used. Service tests with fake repositories and no HTTP stack cover the same need (4.20).",
+        "result": "N/A — not used"
+      },
+      "S3-L4-7.14": {
+        "title": "Fourth layer decision closed",
+        "design": "Closed: fourth layer not used → stay at three (group 1, ADR-BE-0001, pass 1 lock). Re-open only by reopen_rule.",
+        "result": "closed — three layers"
+      },
+      "S3-L4-8.1": {
+        "title": "Domain layer when complex",
+        "design": "The rules are moderately complex (DS-03 merge, payout schedule and TDS, status engine, B1–B17) but small and per feature; they live in each feature's rules.py, which is already pure and at the bottom of the feature's import order (D-BE1-3). A separate domain ring is not added (pass 1 criterion C).",
+        "result": "N/A — not used"
+      },
+      "S3-L4-8.2": {
+        "title": "Pure domain",
+        "design": "The part that applies is kept without a ring: rules.py has zero Flask/HTTP/sqlite imports (import-linter forbidden contract, group 10); repositories implement the port Protocols declared in rules.py (5.7).",
+        "result": "applied inside rules.py"
+      },
+      "S3-L4-8.3": {
+        "title": "Why fifth",
+        "design": "The two reasons (survive a framework swap, unit-test without DB) are already met by rules.py being pure and by fake repositories (4.10, 4.20); no extra layer is needed to get them.",
+        "result": "N/A — not used"
+      },
+      "S3-L4-8.4": {
+        "title": "Edge layers not counted",
+        "design": "Not counted as layers: HTTP middleware (shared/http), schemas.py (DTO / mapper), the job door (maintenance/jobs.py), the health door (shared/health.py), the shared outbound HTTP client. Layer count stays 3.",
+        "result": "applied"
+      },
+      "S3-L4-8.5": {
+        "title": "BFF rule",
+        "design": "No BFF: one client (the Flutter app) — pass 1 criterion D. Add only if a second client shape truly diverges.",
+        "result": "N/A — one client"
+      },
+      "S3-L4-8.6": {
+        "title": "Hard cap at five",
+        "design": "3 mid-stack layers; the cap of 5 is far away. Any proposal past 3 goes through reopen_rule.",
+        "result": "applied"
+      },
+      "S3-L4-8.7": {
+        "title": "Kind catalog",
+        "design": "4th = Use-Case (not used) · 5th = Domain (not used; rules.py instead) · edges = loopback HTTP middleware (no API gateway, no BFF) · helpers = schemas.py DTO / mapper, shared outbound client, paging, clock, ids (not layers).",
+        "result": "applied"
+      },
+      "S3-L4-8.8": {
+        "title": "Group exit",
+        "design": "Groups 1–8 ticked: three layers locked (pass 1 lock v0.1.0 / v0.2.0), groups 7–8 closed with written criteria → continue to group 9.",
+        "result": "met"
+      },
+      "S3-L4-8.9": {
+        "title": "Dependencies point inward",
+        "design": "Applies to rules.py: it imports only the standard library and backend/src/shared (types, errors) — never flask, werkzeug, sqlite3, httpx or a repository / gateway (import-linter, group 10).",
+        "result": "applied inside rules.py"
+      },
+      "S3-L4-8.10": {
+        "title": "Rich domain",
+        "design": "Invariants live next to the data they protect: value types validate themselves on construction (Isin, PayoutMonth, MinorAmount, RowVersion in rules.py / shared types), and cross-record rules (B1–B17, GL-*, DS-03) are rules.py functions called by the service — not drained into controllers (3.1) or repositories (5.1).",
+        "result": "applied"
+      },
+      "S3-L4-8.11": {
+        "title": "Domain inventory",
+        "design": "Per feature rules.py: records (entities) · value types · pure rule functions (domain services) · ports (repository / gateway Protocols) · domain errors (subclasses of shared typed errors, 4.8). Domain events: none beyond in-process after-commit hooks (4.12). Implementations stay in repository.py / gateway.py.",
+        "result": "applied"
+      },
+      "S3-L4-8.12": {
+        "title": "When to skip fifth",
+        "design": "Skip applies: MVP, single developer, one client, modest rule set (pass 1 fit_test). The endpoint count (50) is above 10, but the rules per feature are small and already isolated in rules.py.",
+        "result": "applied — skipped"
+      },
+      "S3-L4-8.13": {
+        "title": "Gateway scope",
+        "design": "There is no API gateway (loopback only, SEC-18). The edge middleware does routing, authentication (nonce), size / type checks and rate limiting only — no business logic, no aggregation (3.x, 6.11).",
+        "result": "applied"
+      },
+      "S3-L4-8.14": {
+        "title": "BFF scope",
+        "design": "No BFF (8.5).",
+        "result": "N/A — one client"
+      },
+      "S3-L4-8.15": {
+        "title": "Edge is not authz",
+        "design": "The edge only authenticates; record checks stay in the service (4.2, 6.14).",
+        "result": "applied"
+      },
+      "S3-L4-8.16": {
+        "title": "Hex vocabulary optional",
+        "design": "Used lightly and written down: 'port' = Protocol in rules.py, 'adapter' = repository.py / gateway.py, 'door' = driving adapter (HTTP controller, job door). No extra rings are forced.",
+        "result": "applied"
+      }
+    }
+  },
+  "entry_points": {
+    "group": "9 Entry points and indexes — not extra layers",
+    "doors": [
+      {
+        "door": "REST over loopback HTTP (Flask)",
+        "where": "features/*/controller.py via shared/http middleware",
+        "reaches": "one service function per operation"
+      },
+      {
+        "door": "Job door (in-process scheduler)",
+        "where": "backend/src/features/maintenance/jobs.py → MaintenanceService",
+        "reaches": "the owning feature's service functions"
+      },
+      {
+        "door": "First start (one-shot job)",
+        "where": "backend/src/app.py start-up → MaintenanceService.first_start",
+        "reaches": "SyncService, SettingsService, AboutService"
+      },
+      {
+        "door": "Health (ops)",
+        "where": "backend/src/shared/health.py (GET /health)",
+        "reaches": "shared db ping only — no feature service"
+      },
+      {
+        "door": "OAuth browser redirect",
+        "where": "oauth controller (startGmailConnect, oauthCallback) — REST operations, public by contract",
+        "reaches": "OauthService"
+      }
+    ],
+    "not_present": "gRPC, GraphQL, CLI, message queue consumer, webhook, WebSocket / SSE, file watcher — none (one local client over REST; jobs are in-process).",
+    "checkpoints": {
+      "S3-L5-9.1": {
+        "title": "Doors, not layers",
+        "design": "The job door and first start replace the controller as the door and call Service → Repository / Gateway the same way; they are not layers (8.4).",
+        "result": "applied"
+      },
+      "S3-L5-9.2": {
+        "title": "No rules in jobs",
+        "design": "jobs.py holds only schedules and calls MaintenanceService; MaintenanceService records job_run (where the DB allows it) and calls the owning services. No business rule and no SQL in jobs.py (import-linter: maintenance.jobs may import only maintenance.service and shared — group 10).",
+        "result": "applied"
+      },
+      "S3-L5-9.3": {
+        "title": "Safe long jobs",
+        "design": "Every job has idempotency, retry and timeout (6.3 jobs table); running the same job twice never double-applies (4.9).",
+        "result": "applied"
+      },
+      "S3-L5-9.4": {
+        "title": "Many doors → use case",
+        "design": "No flow is shared by 3 or more doors: HTTP flows and job flows are distinct functions of the same services; the scheduler alone does not force a new layer. Fourth layer stays closed (7.14).",
+        "result": "applied — not triggered"
+      },
+      "S3-L5-9.5": {
+        "title": "Indexes owned by Physical",
+        "design": "Indexes are in design/db/schema.sql (owned by the DB design, Physical handover design/db/physical/handover.md); repositories and jobs only use them and never CREATE INDEX (5.6).",
+        "result": "applied"
+      },
+      "S3-L5-9.6": {
+        "title": "Job query patterns named",
+        "design": "Named in the DB access-pattern matrix (design/db/inputs/inputs_baseline.md §7): W6 midnight job (D source_snapshot, alert; W job_run), Q7 midnight alert purge, Q3 open payments (ix_monthly_payment_open, used by alert rules). Not yet in the matrix: the watchlist expiry scan (watching entries saved before the cutoff, ≤ 500 rows, DB ADR-0010) and the due-sources scan (data_source, 11 rows) — handed to the DB lane as DB-HO-01 to add as rows; both are bounded and small, so no new index is expected.",
+        "result": "applied, with hand-off DB-HO-01"
+      },
+      "S3-L5-9.7": {
+        "title": "Entry points keep the lock",
+        "design": "Entry points do not change the three-layer lock; the tab gate stays last (12.4).",
+        "result": "applied"
+      },
+      "S3-L5-9.8": {
+        "title": "Every door named",
+        "design": "See doors and not_present above. Each door reaches a service; none is a layer.",
+        "result": "applied"
+      },
+      "S3-L5-9.9": {
+        "title": "Sync doors fail fast",
+        "design": "Every outbound call has a timeout bounded by the request deadline, and a per-source circuit breaker fails fast with 502 fetchFailed while a source is down (6.10, 3.13). No silent hang.",
+        "result": "applied"
+      },
+      "S3-L5-9.10": {
+        "title": "Async failure path",
+        "design": "There is no queue, so no DLQ; the equivalent path is written: job failure → logged once by the job door + job_run run_outcome failed (for the two recorded job types) → retried on the next trigger with attempt_number → after a source keeps failing a fetchFailed alert is raised for the owner (alert_type fetchFailed, NFR-OBS-002). Feedback: outbox rows stay until sent; nothing is dropped silently.",
+        "result": "applied"
+      },
+      "S3-L5-9.11": {
+        "title": "Health is ops, not a layer",
+        "design": "GET /health (getHealth) is served by shared/health.py: checks the DB connection and PRAGMA user_version; no feature service, not counted as a layer.",
+        "result": "applied"
+      },
+      "S3-L5-9.12": {
+        "title": "Index DDL via migrations",
+        "design": "Index DDL ships only in the DB migrations (design/db/migration-plan.md, PRAGMA user_version); never at boot, in a job or as a hotfix (5.6 CI check).",
+        "result": "applied"
+      },
+      "S3-L5-9.13": {
+        "title": "Unused-index review",
+        "design": "The engine runs on the owner's phone and sends no usage statistics, so '0 scans in 30 days' cannot be read from production. Replacement, every 30 days during development and at each release: a CI test runs EXPLAIN QUERY PLAN for every named repository query on the NFR-CAP-001 maximum data set and lists any index used by no query (candidate to drop, decided by the DB lane) and any query doing a full scan on a large table. Shape decisions stay with Physical.",
+        "result": "applied (adapted for an on-device database)"
+      }
+    }
   }
 }

@@ -35,3 +35,12 @@ Own finding, pass 1 change by change request (2.4): **CR-BE-L-01** (in `lock_rul
 - Part A — confirm batch A: re-check the same 42 ids (2.3, 2.4, 3.1–3.19, 4.1–4.21) at HEAD; confirm each round 1 finding closed.
 - Part B — audit batch B: **S3-L2-5.1 … 5.24 (repository) and S3-L3-6.1 … 6.17 (cross-cutting) = 41 checkpoints**, evidence `layers-detail.json` › repository and › cross_cutting (placement, jobs). Extra inputs: `contracts/api_style_selection.json` (1.8 pagination, 1.9 cache, 1.7 rate limit), `design/db/logical/L3_normalisation.md`, `design/db/adr/0009` (cache_hours, minute_request_limit), schema.sql change_log / instrument_change / job_run.
 Reply format as section 4, with verdict lines and counts per part (A 42, B 41). Last line exactly: `TAG: BE-CHECKLIST-B4AB <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B4AB-OC <…>` (OpenCode). Deliver to **t29f**.
+
+## 6. Round 3 — batch B confirmation + batch C audit (one reply)
+Round 2 (commit `0e07a878`): batch A confirmed by both (42/42). Batch B: AGY PASS-WITH-MINORS (37/3/0 + 1 N/A), OpenCode PASS-WITH-MINORS (41/0/0, notes a–f). Fixes in `layers/layers-detail.json` 1.2.0:
+5.16 cites api_style_selection 1.5_pagination, lists the 8 paged endpoints, payout schedule is paged · 5.9 repository list matches layers.json table_owner_rule · 5.20 getGoals wording · 6.8 RateLimited headers gap (11/20 inline, 9 via components.responses.RateLimited) added to CR-BE-02 · 6.4 wording vs feature-folder-map layout.files_inside · 6.7 'request bodies' → hand-off HO-S7-01 · builds_on and 2.4 evidence point at lock v0.2.0.
+
+**Audit now (one reply):**
+- Part B — confirm batch B: re-check the 41 ids (5.1–5.24, 6.1–6.17) at HEAD; confirm each round 2 finding/note closed.
+- Part C — audit batch C: **S3-L4-7.1 … 7.14, S3-L4-8.1 … 8.16, S3-L5-9.1 … 9.13 = 43 checkpoints**, evidence `layers-detail.json` › extra_layers (decision, reopen_rule, per-id design + result) and › entry_points (doors, not_present, per-id). Extra inputs: `layers.json` fourth_layer_check, fit_test, sinkhole_review; `design/db/inputs/inputs_baseline.md` §7 access-pattern matrix (Q/W rows); `design/db/adr/0010`; handoff DB-HO-01. Judge whether "N/A — not used" answers for groups 7–8 are acceptable given checklist 7.14 ("If 4th not used → stay at 3").
+Reply format as section 4, with verdict lines and counts per part (B 41, C 43). Last line exactly: `TAG: BE-CHECKLIST-B4BC <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B4BC-OC <…>` (OpenCode). Deliver to **t29f**.
