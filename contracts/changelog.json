@@ -86,6 +86,13 @@
    "author": "backend-design lane (CR-API-02; approval PROVISIONAL under the Developer's delegation of 2026-12-14, final sign-off pending)",
    "change": "Backend design Stage 3 data access (design/backend/data-access/data-access-detail.json 4.1/4.5/4.8, audit finding B6A AGY #1/#3/#4). Additive only: 409 Conflict on updateBond (B7 fill-once trigger refusal), createGoal and updateGoal (uq_goal_1 duplicate name + dates). Description note: stale If-Match → 412; without If-Match no stale write is possible (version read inside the BEGIN IMMEDIATE write); a replayed sendFeedback returns 202 from the stored feedback_outbox row. updatePrefs gets no 409: no database rule can refuse it.",
    "breaking": false
+  },
+  {
+   "version": "0.3.2",
+   "date": "2026-12-15",
+   "author": "backend-design lane (CR-API-03; approval PROVISIONAL under the Developer's delegation of 2026-12-14, final sign-off pending)",
+   "change": "Backend design Stage 3 data access (data-access-detail 4.1, audit finding B6AC-OC #1). Additive only: 409 Conflict on removeInvalidBond (held or moved position; DB B5/B6/B11). Description note: fetch merges have no 409 — a refused provider record is skipped and logged.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11)."

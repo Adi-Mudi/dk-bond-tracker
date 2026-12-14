@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.3.2 — 2026-12-15 (CR-API-03, additive)
+
+Backend design Stage 3 data access: 409 Conflict on removeInvalidBond (the position is held or moved). Fetch merges get no 409: a provider record the database refuses is skipped and logged. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.
+
 ## 0.3.1 — 2026-12-15 (CR-API-02, additive)
 
 Backend design Stage 3 data access: 409 Conflict on updateBond (fill-once rule refused), createGoal and updateGoal (same name and dates exist). Stale If-Match stays 412; without If-Match a stale write cannot happen. A replayed sendFeedback returns 202 from the stored outbox row. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.
