@@ -40,3 +40,8 @@ Counts total 25 (4.1 + 24). Last line `TAG: BE-CHECKLIST-B6B <…>` (AGY) or `TA
 ## 8. Batch B round 2 — confirmation
 Round 1 (commit `c0fbc2cf`): AGY FAIL tag (22/3/0: 6.9 REAL; 4.1, 6.10 MINOR); OpenCode PASS-WITH-MINORS 25/25 (note 5.3 label). Fixes in `data-access/data-access-detail.json` 1.1.1 › round_3; contract 0.3.2 edited in place (same CR-API-03, not yet released): example on removeInvalidBond 409, applyLookup in the v0.3.2 note.
 Re-check the same 25 ids (4.1 + 5.1–5.13 + 6.1–6.11). Last line `TAG: BE-CHECKLIST-B6BC <…>` (AGY) or `TAG: BE-CHECKLIST-B6BC-OC <…>` (OpenCode). Deliver to t29f.
+
+## 9. Batch B round 3 (4 ids) + pass 2 batch C — cache design and errors checked absent
+Batch B round 2 (commit `71c6cc4e`): both FAIL tag on 5.9, 6.1, 6.9 (REAL), 6.10 — the round 3 fixes had been listed in round_3 but not written into the checkpoint texts (the fix script did not save). Now applied (record 1.1.2 › round_4), plus the 6.2 cross-reference. Re-check **S5-L3-5.9, 6.1, 6.2, 6.9, 6.10**.
+Batch C: **S5-L4-7.1 … 7.9 and S5-L5-8.1 … 8.12 = 21 checkpoints** in `data-access/data-access-detail.json` 1.2.0. Most of group 7 is "not applicable — no cache"; judge whether each reason holds and whether the re-open rule is stated. For 8.x "checked absent", check the named guard exists in this record or in Stage 1. For 8.12, check git history: the pass 1 files unchanged since lock commit 5c781841 and their SHA-256 still match.
+Counts total 26 (5 + 21). Last line `TAG: BE-CHECKLIST-B6C <…>` (AGY) or `TAG: BE-CHECKLIST-B6C-OC <…>` (OpenCode). Deliver to t29f.

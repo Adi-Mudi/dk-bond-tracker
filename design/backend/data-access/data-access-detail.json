@@ -2,10 +2,10 @@
   "id": "backend-data-access-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
-  "version": "1.1.1+batch-b-fixes",
+  "version": "1.2.0+batch-c",
   "stage": 3,
   "pass": 2,
-  "status": "batch A (groups 3–4) audited clean; batch B (groups 5–6) written for audit; batches C–D to follow",
+  "status": "batches A–B audited; batch C (groups 7–8) written for audit; batch D to follow",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5",
   "lock_basis": "design/backend/locks/s5-data-access-pass1-v0.1.0.json (PROVISIONAL, commit 5c781841) — pass 2 starts after it",
   "engine": "SQLite (WAL) on the phone: one writer connection (BEGIN IMMEDIATE), read connections opened with PRAGMA query_only = ON, busy_timeout = min(remaining deadline, 5 s); plain sqlite3, no ORM, no pooler, no replica.",
@@ -23,7 +23,7 @@
     {
       "batch": "C",
       "groups": "7 Cache design, 8 Errors checked absent",
-      "status": "to do"
+      "status": "written"
     },
     {
       "batch": "D",
@@ -240,7 +240,7 @@
     "S5-L3-5.9": {
       "title": "ORM SQL reviewed",
       "status": "not applicable (no ORM)",
-      "design": "No ORM: every SQL statement is written by hand in the repository and reviewed as source code. The driver defaults are set on purpose in shared/db: isolation_level=None (the unit of work issues BEGIN itself), detect_types off (the mapper converts types), row_factory = sqlite3.Row, cached_statements left at 128 per connection.",
+      "design": "No ORM: every SQL statement is written by hand in the repository and reviewed as source code. The driver defaults are set on purpose in shared/db: isolation_level=None (the unit of work issues BEGIN itself), detect_types off (the mapper converts types), row_factory = sqlite3.Row, cached_statements left at 128 per connection, check_same_thread=False because pooled connections are handed to different request threads (the pool gives one connection to one thread at a time, so no connection is used by two threads at once).",
       "evidence": [
         "layers-detail › repository 5.x"
       ]
@@ -280,7 +280,7 @@
     "S5-L3-6.1": {
       "title": "Pool sized",
       "status": "done (adapted)",
-      "design": "SQLite has no max_connections. Numbers: the engine serves requests on 4 request threads (decided here for the WSGI server; Stage 8 Runtime configures it) and 1 job thread. Connections: 1 writer connection (writes are serialised by SQLite anyway, so more would only queue) + 3 read connections, total 4; the migration runner uses its own connection at start, closed before the port opens. Instance count = 1 (one engine process).",
+      "design": "SQLite has no max_connections. Numbers: the engine serves requests on 4 request threads (decided here for the WSGI server; Stage 8 Runtime configures it) and 1 job thread. Connections (opened with check_same_thread=False, used by one thread at a time through the pool, 5.9): 1 writer connection (writes are serialised by SQLite anyway, so more would only queue) + 3 read connections, total 4; the migration runner uses its own connection at start, closed before the port opens. Instance count = 1 (one engine process).",
       "evidence": [
         "data-access-outline › engine_facts"
       ]
@@ -288,7 +288,7 @@
     "S5-L3-6.2": {
       "title": "Pool timeouts",
       "status": "done (adapted)",
-      "design": "Acquire timeout: a request waits at most min(remaining deadline, 2 s) for a free read connection or the writer, then DatabaseBusy → logged, 500. Statement timeout: SQLite has none, so every connection has a progress handler (set_progress_handler, every 1,000 VM steps) that interrupts the running statement when the request or job deadline has passed. Idle-in-transaction timeout: a transaction cannot stay open idle because only the unit of work opens one and closes it in the same `with` block; a watchdog (6.9) interrupts any transaction open > 30 s. Lock timeout: busy_timeout = min(deadline, 5 s).",
+      "design": "Acquire timeout: a request waits at most min(remaining deadline, 2 s) for a free read connection or the writer, then DatabaseBusy → logged, 500. Statement timeout: SQLite has none, so every connection has a progress handler (set_progress_handler, every 1,000 VM steps) that interrupts the running statement when the request or job deadline has passed. Idle-in-transaction timeout: a transaction cannot stay open idle because only the unit of work opens one and closes it in the same `with` block; a watchdog on its own daemon thread (6.9) stops any transaction open > 30 s (interrupt of a running statement, or expiry on the next database call). Lock timeout: busy_timeout = min(deadline, 5 s).",
       "evidence": [
         "design/db/physical/P5_pragmas.sql busy_timeout",
         "layers-detail › S3-L2-3.13 deadline"
@@ -346,15 +346,16 @@
     "S5-L3-6.9": {
       "title": "Idle-in-transaction monitored",
       "status": "done (adapted)",
-      "design": "SQLite has no activity view, so the unit of work keeps the start time of every open transaction; a watchdog on the job thread checks every 5 s, and any transaction open > 30 s raises error event long_transaction_stuck (operation, age) and is interrupted (connection.interrupt()), which rolls it back. The 1 s long_transaction event (3.8) catches slow ones much earlier.",
+      "design": "SQLite has no activity view, so the unit of work keeps the start time and connection of every open transaction. A watchdog on its own daemon thread (threading.Timer-style, not the job thread, which may be busy with one job for up to 5 min) checks every 5 s. A transaction open > 30 s raises error event long_transaction_stuck (operation, age) and is stopped: (a) if a statement is running, connection.interrupt() aborts it — the statement fails with OperationalError 'interrupted' and the unit of work's exception path issues ROLLBACK; (b) if the transaction is idle in Python between statements (interrupt() does nothing there), the unit of work marks it expired, so its next database call raises TransactionExpired and the `with` block exits through ROLLBACK; a transaction can only be idle inside a `with uow.write` block, whose code is SQL plus in-memory work (3.1), so (b) means a bug. The 1 s long_transaction event (3.8) catches slow ones much earlier.",
       "evidence": [
-        "data-access-detail › S5-L2-3.8"
+        "data-access-detail › S5-L2-3.8",
+        "Python sqlite3 docs — Connection.interrupt()"
       ]
     },
     "S5-L3-6.10": {
       "title": "Failover reconnect",
       "status": "done (adapted)",
-      "design": "No failover (one local file). A connection that fails with a non-constraint sqlite3.OperationalError / DatabaseError (for example the file was replaced by a restore) is closed and dropped from the pool; the pool opens a new one, applying the P5 pragmas, and the call is retried once after 100 ms — only for reads and only before any write in the unit of work; a second failure → 500 and the error event db_connection_failed.",
+      "design": "No failover (one local file). A connection that fails with a connection-level error — sqlite3.DatabaseError or OperationalError other than SQLITE_BUSY ('database is locked'), SQLITE_INTERRUPT ('interrupted', from 6.2 / 6.9) and constraint or trigger refusals (for example 'disk I/O error' or a file replaced by a restore) is closed and dropped from the pool; the pool opens a new one, applying the P5 pragmas, and the call is retried once after 100 ms — only for reads and only before any write in the unit of work; a second failure → 500 and the error event db_connection_failed. SQLITE_BUSY is handled by 3.2 (no retry loop) and SQLITE_INTERRUPT by 6.2 / 6.9 (deadline passed: no retry).",
       "evidence": [
         "design/db/physical/P5_pragmas.sql"
       ]
@@ -365,6 +366,182 @@
       "design": "No short-lived functions: the engine is one long-running process that keeps its 4 connections open for its whole life.",
       "evidence": [
         "engine_facts"
+      ]
+    },
+    "S5-L4-7.1": {
+      "title": "TTL on every key",
+      "status": "not applicable (no cache)",
+      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: every key gets a TTL, hot keys ± 10 % random jitter.",
+      "evidence": [
+        "data-access-outline › S5-L1-1.7, 1.8"
+      ]
+    },
+    "S5-L4-7.2": {
+      "title": "Invalidation on write",
+      "status": "not applicable (no cache)",
+      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: the write path deletes the key in tx.on_commit, listed per entity. Provider data stored in bond_instrument / source_snapshot is database data with per-source cache_hours (DB ADR-0009), refreshed by the fetch merge, not a cache entry.",
+      "evidence": [
+        "data-access-outline › S5-L1-1.7, 1.8",
+        "design/db/adr/0009-fetch-limits-error-detail-backup-check.md"
+      ]
+    },
+    "S5-L4-7.3": {
+      "title": "Stampede guard",
+      "status": "done (adapted, provider fetch)",
+      "design": "No application cache, so no key stampede. The one 'miss → expensive reload' path is the provider fetch when stored data is older than its cache_hours: concurrent requests for the same refresh are single-flighted — one in-process lock per (source, ISIN or 'all') in the fetch service; a second caller waits for the running fetch and reads its result instead of calling the provider again; the rate limit (429) and the SEC-20 token bucket bound the rest.",
+      "evidence": [
+        "layers-detail › cross_cutting outbound HTTP client",
+        "contracts/openapi.yaml 0.3.2 429 on fetch operations"
+      ]
+    },
+    "S5-L4-7.4": {
+      "title": "Key naming + scope",
+      "status": "not applicable (no cache, single user)",
+      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). There is one user per install (DB ADR-0004 no tenancy), so a cross-tenant key cannot exist. If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: keys follow `v<schema>:<entity>:<id>`.",
+      "evidence": [
+        "design/db/adr/0004-no-tenancy.md"
+      ]
+    },
+    "S5-L4-7.5": {
+      "title": "No secrets or raw PII in cache",
+      "status": "done",
+      "design": "Nothing is cached in memory beyond the 24 h Idempotency-Key replay store (Stage 1 3.14), which holds response bodies of writes for one user. Response bodies never contain secrets: Gmail tokens and the nonce are never in a response (contract), and the e-mail address appears only in getPrefs / updatePrefs answers, which are kept 24 h in memory only and lost on restart — shorter than its source (app_settings, kept until changed). No disk cache of responses.",
+      "evidence": [
+        "layers-detail › S3-L2-3.14 replay store",
+        "ISO/IEC 27001:2022 A.8.11"
+      ]
+    },
+    "S5-L4-7.6": {
+      "title": "Cache down = database fallback",
+      "status": "not applicable (no cache)",
+      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). The replay store is in-process memory and cannot be 'down' separately from the engine; if it is empty (restart) the database keys are the backstop (4.8).",
+      "evidence": [
+        "data-access-detail › S5-L2-4.8"
+      ]
+    },
+    "S5-L4-7.7": {
+      "title": "HTTP cache headers",
+      "status": "done",
+      "design": "Every GET answers Cache-Control: no-store (contract api_style_selection §1.9: loopback reads are fresh SQLite reads and all data is private to the user); ETag is set on item reads and PATCH answers for If-Match only (not for conditional GET).",
+      "evidence": [
+        "contracts/api_style_selection.json §1.9",
+        "api-detail › S4-L4-6.5"
+      ]
+    },
+    "S5-L4-7.8": {
+      "title": "Cache metrics",
+      "status": "not applicable (no cache)",
+      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). If a cache is ever added under the 1.7 trigger, this checkpoint becomes a required part of that change: hit rate (target ≥ 80 %, 1.7), evictions and memory go into the local metrics with a warning event when the hit rate stays under target for a day. The replay store reports its size and hit count in the local metrics today.",
+      "evidence": [
+        "api-detail › S4-L5-7.8 local metrics"
+      ]
+    },
+    "S5-L4-7.9": {
+      "title": "Negative caching bounded",
+      "status": "not applicable (no cache)",
+      "design": "No application cache exists (pass 1 S5-L1-1.7: every hot read is measured far inside the 200 ms budget; a cache is added only on measured evidence, cache-aside, invalidated in tx.on_commit, S5-L1-1.8). 'Not found' answers (404) are never cached: every read goes to the database, so a new record appears at once.",
+      "evidence": [
+        "data-access-outline › S5-L1-1.7"
+      ]
+    },
+    "S5-L5-8.1": {
+      "title": "No transaction across a network call",
+      "status": "done (checked absent)",
+      "design": "Design rule 3.1 and the outline 1.3 order every outside call before BEGIN or after COMMIT. Check: a test fake for every gateway asserts `uow.in_transaction is False` when called; code review item from Stage 1 10.6.",
+      "evidence": [
+        "data-access-detail › S5-L2-3.1",
+        "data-access-outline › S5-L1-1.3"
+      ]
+    },
+    "S5-L5-8.2": {
+      "title": "No idle-in-transaction leak",
+      "status": "done (checked absent)",
+      "design": "Only the unit of work opens a transaction (transaction-control AST rule, CX-S3-2) and only as a `with` block whose exit always commits or rolls back (3.4); the watchdog (6.9) and the pool leak check in tests (6.3) catch the rest.",
+      "evidence": [
+        "data-access-detail › S5-L2-3.4, S5-L3-6.3, 6.9"
+      ]
+    },
+    "S5-L5-8.3": {
+      "title": "No max_connections as the fix",
+      "status": "done (checked absent)",
+      "design": "SQLite has no max_connections; the pool is fixed at 1 writer + 3 readers by the Little's Law sizing (6.7) and may change only after measurement shows waiting > 0 on the heavy-fixture load test (9.4). More writers cannot help (one write lock), so slow writes are fixed by shorter transactions and batches.",
+      "evidence": [
+        "data-access-detail › S5-L3-6.1, 6.7"
+      ]
+    },
+    "S5-L5-8.4": {
+      "title": "No read-modify-write in app code",
+      "status": "done (checked absent)",
+      "design": "Every update of an editable row carries `AND row_version = :expected` (outline 1.4) and runs inside BEGIN IMMEDIATE; counters change in one statement (4.2). A repository test lists every UPDATE statement in the code and fails if one on a row_version table lacks the row_version condition.",
+      "evidence": [
+        "data-access-outline › S5-L1-1.4",
+        "data-access-detail › S5-L2-4.2"
+      ]
+    },
+    "S5-L5-8.5": {
+      "title": "No check-then-insert",
+      "status": "done (checked absent)",
+      "design": "Uniqueness is enforced by unique indexes and triggers (4.3); a service-side pre-check exists only to give a friendly message and runs inside the same write transaction, with the database rule as the real guard. The only 'insert if absent' by a NOT EXISTS select is the single-row seeding of app_settings / update_check (4.4), inside BEGIN IMMEDIATE with the single-row trigger as backstop.",
+      "evidence": [
+        "data-access-detail › S5-L2-4.3, 4.4"
+      ]
+    },
+    "S5-L5-8.6": {
+      "title": "No untuned ORM defaults",
+      "status": "not applicable (no ORM)",
+      "design": "No ORM, no session or lazy loading; the driver defaults are set on purpose (5.9).",
+      "evidence": [
+        "data-access-detail › S5-L3-5.9"
+      ]
+    },
+    "S5-L5-8.7": {
+      "title": "No N+1 or SELECT *",
+      "status": "done (checked absent)",
+      "design": "Fixed query counts per list, checked by the query-counter test (5.2); SELECT * refused by the AST rule (5.4, CX-S3-5).",
+      "evidence": [
+        "data-access-detail › S5-L3-5.2, 5.4"
+      ]
+    },
+    "S5-L5-8.8": {
+      "title": "No deep OFFSET paging",
+      "status": "done (checked absent)",
+      "design": "Keyset paging on all 8 paged lists; the contract has no offset/page/skip parameter (5.5).",
+      "evidence": [
+        "data-access-detail › S5-L3-5.5"
+      ]
+    },
+    "S5-L5-8.9": {
+      "title": "No cache without invalidation",
+      "status": "done (checked absent)",
+      "design": "There is no cache entity at all (7.1–7.9); the replay store entries expire after 24 h.",
+      "evidence": [
+        "data-access-detail › S5-L4-7.1"
+      ]
+    },
+    "S5-L5-8.10": {
+      "title": "No swallowed serialization failures",
+      "status": "done (checked absent, adapted)",
+      "design": "SQLite raises no 40001 / 40P01 (3.2, 3.3). The equivalents — SQLITE_BUSY, SQLITE_INTERRUPT, constraint / trigger refusals — are never caught and ignored: busy → DatabaseBusy (warning event, 500); interrupt → rollback and error event; refusals → Conflict / ValidationFailed, or, in a fetch merge only, a logged data_rejected record skip (4.1). Enforced by the Stage 1 rule that only the central handler and the unit of work catch broad exceptions (layers-detail 3.16 no try in controllers; code review 10.6).",
+      "evidence": [
+        "data-access-detail › S5-L2-3.2, 4.1",
+        "layers-detail › enforcement"
+      ]
+    },
+    "S5-L5-8.11": {
+      "title": "No missing timeouts",
+      "status": "done (checked absent)",
+      "design": "Statement timeout: progress handler at the deadline (6.2); lock timeout: busy_timeout = min(deadline, 5 s) (P5, 6.2); pool-acquire timeout: min(deadline, 2 s) (6.2); stuck transaction: watchdog 30 s (6.9). A start-up check asserts busy_timeout and the progress handler are set on every pooled connection.",
+      "evidence": [
+        "data-access-detail › S5-L3-6.2, 6.9"
+      ]
+    },
+    "S5-L5-8.12": {
+      "title": "Detail written before the outline lock",
+      "status": "done (checked absent)",
+      "design": "data-access-detail.json first appears in commit e99703b4, after the lock commit 5c781841; the pass 1 files (data-access-outline.json, pass1-walkthrough.json) have not changed since the lock (git log 5c781841..HEAD on them is empty and their SHA-256 still matches locks/s5-data-access-pass1-v0.1.0.json). Changes to earlier stages made in this stage went through recorded corrections (CX-S3-1 … CX-S3-5) and contract change requests (CR-API-02, CR-API-03), not silent edits.",
+      "evidence": [
+        "design/backend/locks/s5-data-access-pass1-v0.1.0.json",
+        "git log"
       ]
     }
   },
@@ -393,6 +570,16 @@
       "date": "2026-12-15",
       "version": "1.1.1+batch-b-fixes",
       "note": "Batch B round 1 fixes"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.2+batch-b-fixes-applied",
+      "note": "Round 3 fixes actually applied (6.9, 6.10, 5.9, 6.1, 6.2)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "Batch C (groups 7–8, 21 checkpoints)"
     }
   ],
   "round_1": {
@@ -441,6 +628,17 @@
       "5.9/6.1: check_same_thread=False, one thread per connection at a time",
       "4.1 contract: example on removeInvalidBond 409; applyLookup named in the v0.3.2 note",
       "5.3: evidence label 0.3.2"
+    ]
+  },
+  "round_4": {
+    "commit": "71c6cc4e",
+    "AGY": "FAIL tag — 21 PASS / 4 PARTIAL (6.9 REAL; 5.9, 6.1, 6.10 MINOR)",
+    "OpenCode": "FAIL tag — same 4 ids",
+    "cause": "the round 3 fix script ended without writing the file; round_3.fixes was recorded but the 4 checkpoint texts were not changed",
+    "fixes": [
+      "6.9, 6.10, 5.9, 6.1 texts applied as listed in round_3",
+      "6.2 cross-reference to the 6.9 watchdog updated",
+      "process: every fix is now checked by reading the saved file back before commit"
     ]
   }
 }
