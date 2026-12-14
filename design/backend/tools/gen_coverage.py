@@ -55,18 +55,34 @@ def pick(c, text, ops, L='R'):
         return len(w & ops[o]['words']) * 3 + bonus
     return max(sorted(c), key=score)
 
+def owned_schema_text(spec):
+    """$ref'd contracts/schemas files used by exactly one operation count as that operation's own text
+    (contract 0.3.0 moved 5 inline response schemas into files; their ids must still trace to the operation)."""
+    refs = collections.defaultdict(set)
+    for p_, v_ in spec['paths'].items():
+        for m_, op_ in v_.items():
+            if m_ in ('get', 'post', 'put', 'patch', 'delete'):
+                for r_ in set(re.findall(r'"\$ref": "\./schemas/([a-z0-9-]+\.json)"', json.dumps(op_))):
+                    refs[r_].add(op_['operationId'])
+    out = collections.defaultdict(str)
+    for f_, users in refs.items():
+        if len(users) == 1:
+            out[next(iter(users))] += ' ' + (ROOT / 'contracts/schemas' / f_).read_text()
+    return out
+
 def load():
     global TABLES
     o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
     ops = {}
+    own = owned_schema_text(o)
     for p, v in o['paths'].items():
         for m, op in v.items():
             if m in ('get', 'post', 'put', 'patch', 'delete'):
                 tag = op.get('tags', ['?'])[0]
                 txt = ' '.join([op['operationId'], p, op.get('summary', ''), op.get('description', '')])
                 ops[op['operationId']] = dict(method=m.upper(), path=p, folder=tag, gw=gateway(p, op), words=words(txt),
-                    reqs=set(re.findall(r'\b(?:WL|GL|PF|DB|ST|SE|AL|AB|AF|DS|ES)-[A-Z]?\d{1,2}\b', json.dumps(op))),
-                    feats=set(re.findall(r'FEAT-\d{3}', json.dumps(op))), crud=collections.defaultdict(set))
+                    reqs=set(re.findall(r'\b(?:WL|GL|PF|DB|ST|SE|AL|AB|AF|DS|ES)-[A-Z]?\d{1,2}\b', json.dumps(op) + own[op['operationId']])),
+                    feats=set(re.findall(r'FEAT-\d{3}', json.dumps(op) + own[op['operationId']])), crud=collections.defaultdict(set))
     cm = {r['feature_id']: r for r in csv.DictReader(open(ROOT / 'design/db/coverage/crud-matrix.csv'))}
     TABLES = [c for c in next(iter(cm.values())) if c not in ('feature_id', 'feature', 'build_order', 'page', 'note')]
     for oid, d in ops.items():  # op-level CRUD = union of the features the contract links to it

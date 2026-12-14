@@ -56,7 +56,22 @@ info:
     Field presence rule (api-detail.json 5.6): every response object lists every property — a value that is not
     known is null, never a missing key; request bodies keep optional keys (PATCH: a missing key means "leave as is").
     The five inline 200 schemas of getBondDetail, getBondHistory, getPayoutSchedule, searchEntities and
-    testEmailAlert now live in contracts/schemas/ (same meaning).
+    testEmailAlert now live in contracts/schemas/ (same meaning). The Problem error body is the one exception and uses
+    the RFC 9457 omit rule: code, title, status always; type, instance, detail, errors, correlationId only when they apply.
+
+    - Retry guidance (api-detail 6.10): retryable — 429 (wait Retry-After), 502 (fetch retries are user-started: the
+    user taps Retry), and a write whose answer was lost (re-send with the SAME Idempotency-Key, up to 3 tries, backoff
+    1 s, 2 s, 4 s + jitter). 409 and 412: read the item again, then the user decides. Never retry 400, 401, 404, 405,
+    406, 413, 415, 422. 500: no automatic retry. 503 is not used.
+
+    - Request bounds (api-detail 6.14, checked by the service as 422 until the schemas carry them in the next MAJOR
+    version, because a new request bound is a breaking change under the changelog rules): qty and quantity are whole
+    numbers 1..10 000 000 (DBC-33); cycleNumber 1..1200; id path parameters and goalId at most 30 characters
+    (type prefix + 26-character ULID); Money.amountMinor at most 9 007 199 254 740 991 (2^53 - 1); body at most 64 KiB (413).
+
+    - 405 and 406 apply to every operation and are not repeated per operation: 405 MethodNotAllowed (Allow header)
+    for an unlisted method on a listed path; 406 NotAcceptable when Accept excludes application/json and
+    application/problem+json.
 
     '
   contact:
@@ -352,6 +367,7 @@ paths:
                 required:
                 - items
                 - nextCursor
+                - counts
                 properties:
                   items:
                     type: array
@@ -2057,6 +2073,7 @@ paths:
                 required:
                 - items
                 - nextCursor
+                - total
                 properties:
                   items:
                     type: array
@@ -2444,6 +2461,7 @@ paths:
                       required:
                       - month
                       - hasPayout
+                      - bondCount
                     maxItems: 24
                     description: Payout months strip — bounded calendar window (max 24 months).
                 required:
@@ -2452,6 +2470,7 @@ paths:
                 months:
                 - month: 2027-01
                   hasPayout: true
+                  bondCount: 1
           headers:
             Cache-Control:
               description: Loopback reads fresh-by-construction (SQLite); HTTP caching disabled per api_style_selection 1.9
@@ -3339,6 +3358,8 @@ paths:
                 required:
                 - items
                 - nextCursor
+                - total
+                - counts
                 properties:
                   items:
                     type: array
@@ -3955,6 +3976,7 @@ paths:
                 required:
                 - items
                 - nextCursor
+                - counts
                 properties:
                   items:
                     type: array

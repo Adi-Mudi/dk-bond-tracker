@@ -8,7 +8,7 @@ import csv, json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parents[3]; D = ROOT / 'design/backend'
-VER = '2.0.1+job-run-scope'
+VER = '2.0.2+schema-file-refs'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = json.loads((D / 'layers/layers.json').read_text())
 FEATURES = {f['feature']: f for f in L['features']}
@@ -48,9 +48,26 @@ cm = list(csv.DictReader(open(ROOT / 'design/db/coverage/crud-matrix.csv')))
 TABLES = [c for c in cm[0] if c not in ('feature_id','feature','build_order','page','note')]
 BYID = {r['feature_id']: r for r in cm}
 
+def owned_schema_text(spec):
+    """$ref'd contracts/schemas files used by exactly one operation count as that operation's own text
+    (contract 0.3.0 moved 5 inline response schemas into files; their ids must still trace to the operation)."""
+    refs = collections.defaultdict(set)
+    for p_, v_ in spec['paths'].items():
+        for m_, op_ in v_.items():
+            if m_ in ('get', 'post', 'put', 'patch', 'delete'):
+                for r_ in set(re.findall(r'"\$ref": "\./schemas/([a-z0-9-]+\.json)"', json.dumps(op_))):
+                    refs[r_].add(op_['operationId'])
+    out = collections.defaultdict(str)
+    for f_, users in refs.items():
+        if len(users) == 1:
+            out[next(iter(users))] += ' ' + (ROOT / 'contracts/schemas' / f_).read_text()
+    return out
+
+OWN = owned_schema_text(o)
+
 def op_tables(tag, op):
     agg = collections.defaultdict(set)
-    for fid in set(re.findall(r'FEAT-\d{3}', json.dumps(op))):
+    for fid in set(re.findall(r'FEAT-\d{3}', json.dumps(op) + OWN[op['operationId']])):
         if fid in CROSS_CUTTING and CROSS_CUTTING[fid][0] != tag:
             continue
         r = BYID.get(fid)

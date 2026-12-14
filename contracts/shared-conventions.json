@@ -150,6 +150,7 @@
   "Problem": {
    "type": "object",
    "additionalProperties": false,
+   "description": "RFC 9457 problem. Field presence: omit-when-absent (RFC 9457 members) — code, title and status are always sent; type, instance, detail, errors and correlationId are left out when not applicable, never sent as null (api-detail 5.6).",
    "required": [
     "code",
     "title",
@@ -157,19 +158,13 @@
    ],
    "properties": {
     "type": {
-     "type": [
-      "string",
-      "null"
-     ],
+     "type": "string",
      "maxLength": 120,
      "description": "RFC 9457 problem type URI for this error class (e.g. https://dk-bond-tracker.local/problems/validation-error).",
      "format": "uri"
     },
     "instance": {
-     "type": [
-      "string",
-      "null"
-     ],
+     "type": "string",
      "maxLength": 200,
      "description": "RFC 9457 instance pointer for the failing request (safe path only — no internals, SEC-09).",
      "format": "uri-reference"

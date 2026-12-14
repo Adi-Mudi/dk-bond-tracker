@@ -6,8 +6,8 @@ Inputs: feature list (226), RTM (256 requirements), `design/db/coverage/crud-mat
 
 | Kind | Total | Linked (contract names it) | Inferred (same page, same tables) | No backend need | Deferred (contract hold) | Gap |
 |---|---|---|---|---|---|---|
-| features | 226 | 64 | 104 | 58 | 0 | 0 |
-| requirements | 256 | 45 | 124 | 86 | 1 | 0 |
+| features | 226 | 66 | 102 | 58 | 0 | 0 |
+| requirements | 256 | 73 | 96 | 86 | 1 | 0 |
 
 - **Linked**: the contract operation carries the FEAT id; fully traced.
 - **Inferred**: an operation on the same page serves the same tables with the needed action. The design covers it; the contract should name the FEAT id to make it linked.
@@ -30,15 +30,15 @@ None.
 | Page / area | Linked | Inferred | No backend | Deferred | Gap |
 |---|---|---|---|---|---|
 | About | 7 | 7 | 12 | 0 | 0 |
-| Alerts | 7 | 17 | 8 | 0 | 0 |
+| Alerts | 8 | 16 | 8 | 0 | 0 |
 | App frame | 1 | 3 | 8 | 0 | 0 |
 | App frame (contract) | 2 | 1 | 1 | 0 | 0 |
 | App shell (all pages) | 0 | 3 | 2 | 0 | 0 |
-| Dashboard | 10 | 32 | 20 | 0 | 0 |
+| Dashboard | 22 | 20 | 20 | 0 | 0 |
 | Data Sources | 0 | 5 | 1 | 0 | 0 |
 | Essentials | 0 | 0 | 10 | 0 | 0 |
-| Goals | 17 | 44 | 18 | 0 | 0 |
-| Portfolio | 23 | 34 | 15 | 0 | 0 |
-| Search | 7 | 18 | 13 | 0 | 0 |
+| Goals | 24 | 37 | 18 | 0 | 0 |
+| Portfolio | 29 | 28 | 15 | 0 | 0 |
+| Search | 10 | 15 | 13 | 0 | 0 |
 | Settings | 9 | 21 | 9 | 1 | 0 |
-| Watchlist | 26 | 43 | 27 | 0 | 0 |
+| Watchlist | 27 | 42 | 27 | 0 | 0 |

@@ -2,10 +2,10 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.0.0+batch-a",
+  "version": "1.1.0+batch-b",
   "stage": 2,
   "pass": 2,
-  "status": "batch A (groups 4–5) written for audit; batches B–D to follow",
+  "status": "batches A–B (groups 4–6) written; batches C–D to follow",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 4",
   "lock_basis": "design/backend/locks/s4-api-pass1-v0.1.0.json (PROVISIONAL) — pass 2 started after it (S4-L1-3.3)",
   "inputs": [
@@ -28,7 +28,7 @@
     {
       "batch": "B",
       "groups": "6 Errors, authz & safety",
-      "status": "to do"
+      "status": "written"
     },
     {
       "batch": "C",
@@ -62,7 +62,8 @@
       "PATCH semantics written on the four PATCH operations; maxItems on bounded unpaged lists",
       "contracts/api_style_selection.json §1.9 (ETag for If-Match only) and §1.10 (latency approved, not proposed) — closes the Stage 0 open item 'proposed wording at the next contract revision'",
       "contracts/layer_contract.json 6_exception_map: rows for 422, 413/415/406, 412",
-      "contracts/changelog.json + CHANGELOG.md entry 0.3.0"
+      "contracts/changelog.json + CHANGELOG.md entry 0.3.0",
+      "audit round 1: inline list responses follow the field presence rule; Problem omit rule stated (type/instance not nullable); bond.qty integer > 0 (DBC-33); info.description: retry guidance, request bounds, 405/406 for all operations"
     ],
     "checks": {
       "spectral": "0 errors, 49 warnings (0.2.9: 0 errors, 52 warnings) — npx @stoplight/spectral-cli lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml",
@@ -105,7 +106,7 @@
     "S4-L2-4.4": {
       "title": "Traceability",
       "status": "done",
-      "design": "49 of 50 operations carry x-feature-ids (feature inventory ids); CR-API-01 closed the 3 gaps of 0.2.9 (updateBond, getBondHistory). The 50th, getHealth, is marked x-infra: true — it serves the health door (layers-detail entry_points) and NFR-REL-006 clean start, not a product feature. Generated reverse trace: design/backend/coverage/ (gen_coverage.py: gaps 0; unused operations: getHealth only, as expected).",
+      "design": "49 of 50 operations carry x-feature-ids (feature inventory ids); CR-API-01 closed the 2 gaps of 0.2.9 (updateBond, getBondHistory). The 50th, getHealth, is marked x-infra: true — it serves the health door (layers-detail entry_points) and NFR-REL-006 clean start, not a product feature. Generated reverse trace: design/backend/coverage/ (gen_coverage.py: gaps 0; unused operations: getHealth only, as expected). Audit round 1 fix: gen_coverage.py and gen_plans.py now read a contracts/schemas file that only one operation uses as that operation's own text, so ids written in the 5 moved schemas still trace (requirements linked 55 → 73, features linked 63 → 66, gaps 0); inputs/requirement-screen.json regenerated (fresh).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 x-feature-ids / x-infra",
         "design/backend/coverage/coverage-report.md",
@@ -124,7 +125,7 @@
     "S4-L2-4.6": {
       "title": "Mock from the spec",
       "status": "done",
-      "design": "Mock server from the OpenAPI file: `cd contracts && npx @stoplight/prism-cli mock openapi.yaml -p 4311`. Tried 2026-12-14 on 0.3.0: GET /goals with X-DKBT-Nonce → 200 with the contract example; without the nonce → 401; Prefer: code=404 on /goals/{goalId} → the NotFound example. The Flutter team (Developer) builds screens against it before the JSON API wave; Prism also validates requests against the schemas, so a wrong client body fails early.",
+      "design": "Mock server from the OpenAPI file: `cd contracts && npx @stoplight/prism-cli mock openapi.yaml -p 4311`. Tried 2026-12-14 on 0.3.0: GET /goals with X-DKBT-Nonce → 200 with the contract example; without the nonce → 401; Prefer: code=404 on /goals/{goalId} → the NotFound example. The Flutter team (Developer) builds screens against it before the JSON API wave; Prism also validates requests against the schemas, so a wrong client body fails early. The run is repeatable by anyone with the command above (the log was scratch output and is not kept).",
       "evidence": [
         "Prism mock run 2026-12-14 (scratch log, not committed)",
         "Stoplight Prism docs"
@@ -133,7 +134,7 @@
     "S4-L3-5.1": {
       "title": "Validation inputs",
       "status": "done (bounds gaps → batch B 6.14)",
-      "design": "Request bodies: 103 fields on 13 bodies — 54 strings (53 bounded by maxLength / enum / pattern / format), 13 numbers (8 with a maximum), 15 booleans, 21 objects ($ref Money / dates). Shape checks (type, range, format, required, closed object) run in the schema-check middleware (layers-detail pipeline step 5 → 400); business rules (month unique per bond, earlyExit needs exitRemark, endDate after startDate…) run in the service through rules.py (→ 422 or 409). Open item OI-API-01: 6 request fields have no upper bound — createBond.qty, updateBond.qty, moveBond.quantity, createPayment.cycleNumber, updatePayment.cycleNumber (no maximum) and moveBond.goalId (no maxLength); with the path id parameters and Money.amountMinor they are decided in batch B under 6.14 (adding a request bound is a breaking change for oasdiff, so it is decided once, together).",
+      "design": "Request bodies: 13 bodies with 103 top-level fields (more when the members of nested Money / date objects are counted) — 54 strings (53 bounded by maxLength / enum / pattern / format), 13 numbers (8 with a maximum), 15 booleans, 21 objects ($ref Money / dates); counted at the top level of each requestBody schema. Shape checks (type, range, format, required, closed object) run in the schema-check middleware (layers-detail pipeline step 5 → 400); business rules (month unique per bond, earlyExit needs exitRemark, endDate after startDate…) run in the service through rules.py (→ 422 or 409). Open item OI-API-01: 6 request fields have no upper bound — createBond.qty, updateBond.qty, moveBond.quantity, createPayment.cycleNumber, updatePayment.cycleNumber (no maximum) and moveBond.goalId (no maxLength); with the path id parameters and Money.amountMinor they are decided in batch B under 6.14 (adding a request bound is a breaking change for oasdiff, so it is decided once, together). qty and quantity are 'number' in the request schemas while the DB stores whole units (DBC-33): the response bond.qty is narrowed to integer (> 0) in 0.3.0; the request side is part of OI-API-01 (6.14).",
       "evidence": [
         "contracts/openapi.yaml 0.3.0 requestBody schemas",
         "design/backend/layers/layers-detail.json › controller 3.x pipeline, service rules"
@@ -161,16 +162,16 @@
     "S4-L3-5.4": {
       "title": "Field naming locked",
       "status": "done",
-      "design": "camelCase everywhere: 480 response/request properties checked, 0 not camelCase; query parameters are short camelCase / lower words (q, cy, fy, limit, cursor, scope…). Database snake_case column names never leave the repository (layers-detail 5.x mapper rule).",
+      "design": "camelCase everywhere: 480 property declarations checked (every properties map in contracts/schemas, shared-conventions $defs, paths and components — a name declared in two places counts twice), 0 not camelCase; query parameters are short camelCase / lower words (q, cy, fy, limit, cursor, scope…). Database snake_case column names never leave the repository (layers-detail 5.x mapper rule).",
       "evidence": [
-        "contract scan 2026-12-14 (480 properties, 0 non-camelCase)",
+        "contract scan 2026-12-15 (480 property declarations, 0 non-camelCase)",
         "house rule 'JSON properties camelCase' (api-outline style_guide, lint house-camel-case-properties)"
       ]
     },
     "S4-L3-5.5": {
       "title": "Date + money formats",
       "status": "done",
-      "design": "Money = {amountMinor: integer minor units (paise), currency: 'INR' (ISO 4217)} through shared-conventions Money (46 uses in schemas); never a float. Rates are numbers in percent (couponPercent, expectedYieldPercent), not money. Dates = DateUtc YYYY-MM-DD; instants = DateTimeUtc RFC 3339 UTC; months = YYYY-MM strings.",
+      "design": "Money = {amountMinor: integer minor units (paise), currency: 'INR' (ISO 4217)} through shared-conventions Money (53 structural $refs in contracts/schemas and 21 in openapi.yaml, examples not counted); never a float. Rates are numbers in percent (couponPercent, expectedYieldPercent), not money. Dates = DateUtc YYYY-MM-DD; instants = DateTimeUtc RFC 3339 UTC; months = YYYY-MM strings.",
       "evidence": [
         "contracts/shared-conventions.json $defs Money, DateUtc, DateTimeUtc"
       ]
@@ -178,9 +179,10 @@
     "S4-L3-5.6": {
       "title": "Null vs omit policy",
       "status": "done (CR-API-01)",
-      "design": "One rule for every response object: always include — every property is listed in required; a value that is not known is null, never a missing key. Fields that were optional and not nullable (updatedAt, status, booleans, counts, lists) always carry a value. 0.2.9 mixed the two in 33 objects; CR-API-01 made 169 properties always-present in contracts/schemas and moved the 5 inline response schemas into files so the rule is checkable in one place. Request bodies use the other rule on purpose and say so: a key that is not sent is 'not given' (POST: default / none; PATCH: keep the stored value), null clears a nullable field (5.11).",
+      "design": "One rule for every success response object: always include — every property is listed in required; a value that is not known is null, never a missing key; fields that cannot be unknown (updatedAt, status, booleans, counts, lists) always carry a value. 0.2.9 mixed the two in 33 schema objects and 5 inline list objects; CR-API-01 made 169 schema properties always-present, moved the 5 inline screen schemas into files, and (audit round 1) added the inline list extras to required: getBonds.counts, browseFacts.total, getGoals.total + counts, getAlerts.counts, getWatchMonths months[].bondCount. Scan: 0 success-response objects with an optional property. The Problem error body is the one stated exception and uses the RFC 9457 omit rule consistently (code, title, status always; type, instance, detail, errors, correlationId only when they apply; none of them nullable). Request bodies use the request rule and say so: a key that is not sent is 'not given' (POST: default / none; PATCH: keep the stored value), null clears a nullable field (5.11).",
       "evidence": [
-        "contracts/schemas/*.json required lists",
+        "contracts/schemas/*.json and inline 2xx schemas in contracts/openapi.yaml (required lists)",
+        "contracts/shared-conventions.json $defs Problem description",
         "openapi.yaml info.description 0.3.0 note"
       ]
     },
@@ -275,7 +277,7 @@
     "S4-L3-5.17": {
       "title": "Empty collections",
       "status": "done",
-      "design": "Every array in every response is required and not nullable (contract scan: 22 response arrays, none with null); an empty list is 200 with []. A list on a missing parent (payments of an unknown bond) is 404 for the parent, not an empty list.",
+      "design": "Every array in every response is required and not nullable (contract scan: 22 array property declarations in success responses — 11 distinct names — none nullable); an empty list is 200 with []. A list on a missing parent (payments of an unknown bond) is 404 for the parent, not an empty list.",
       "evidence": [
         "contract scan 2026-12-14"
       ]
@@ -304,6 +306,176 @@
         "design/backend/layers/layers-detail.json › repository mapper rule",
         "contracts/schemas/*"
       ]
+    },
+    "S4-L4-6.1": {
+      "title": "Error cases",
+      "status": "done",
+      "design": "Every status in the contract has one cause and one raising layer (no orphan errors). 400 validationError — malformed JSON, schema failure, bad query/path value, missing or non-UUID Idempotency-Key → schema-check / idempotency middleware. 401 authRequired — nonce missing or wrong → nonce guard; on oauthCallback a bad state/PKCE → OauthService. 404 notFound — unknown route (central handler) or unknown/wrong-prefix id → repository returns none, service raises NotFound. 405 — method not listed → central handler (werkzeug MethodNotAllowed) with Allow. 406 — Accept excludes JSON → content-type middleware. 409 conflict — same ISIN + broker (B1 trigger / uq index), held-bond delete refused, row changed between read and write without If-Match (row_version) → service / repository. 412 conflict — If-Match not equal to the current ETag → service before the write. 413 / 415 validationError → content-type and size middleware. 422 validationError — business rule broken (rules.py) → service; Idempotency-Key reused with another body → idempotency middleware. 429 rateLimited → rate-group middleware. 500 internalError → central handler catch-all. 502 fetchFailed → gateway raises UpstreamFailed, service passes it up. 302 (OAuth redirects) → OauthService. Each code is in contracts/layer_contract.json 6_exception_map (one table, used by the central handler).",
+      "evidence": [
+        "contracts/layer_contract.json 6_exception_map (10 rows after CR-API-01)",
+        "design/backend/layers/layers-detail.json › controller › status_map",
+        "design/backend/errors-logs/errors-and-logs.json"
+      ]
+    },
+    "S4-L4-6.2": {
+      "title": "Authorization",
+      "status": "done",
+      "design": "Who may call: only the owner's app, proven by the loopback nonce, on 48 operations; the two OAuth browser redirects (startGmailConnect, oauthCallback) are public by design and protected by PKCE verifier + state. On whose records: there is one owner and no tenancy (DB ADR-0004), so every row is the caller's; BOLA (object-level) has no second principal to protect against. Object checks still run in the service: the target exists, belongs to the expected parent (a payment of this bond, a bond linked to this goal) and is in an allowed state (held bonds cannot be deleted, archived goals cannot be edited). Field checks: the request objects are closed and list only the fields the user may set; locked fields (auto-fetch while 'coming soon', ISIN after apply) are refused by the service.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 security / security: []",
+        "layers-detail › controller 3.5 (nonce), service 4.x checks",
+        "DB ADR-0004 one owner"
+      ]
+    },
+    "S4-L4-6.3": {
+      "title": "RFC 9457 body",
+      "status": "done",
+      "design": "Every 4xx/5xx response in the contract uses application/problem+json with the shared Problem (house rule, lint house-problem-json-errors). Problem fields: type (URI), title, status, detail, instance, errors[] for field problems, correlationId (= the request id) and code (stable machine code, 6.8). Never stack traces, SQL, file paths, ISINs or amounts (SEC-09): the central handler builds the body from the error class only; the exception text goes to the log, not to the client.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs Problem",
+        "contracts/openapi.yaml 0.3.0 components.responses"
+      ]
+    },
+    "S4-L4-6.4": {
+      "title": "Idempotency-Key on unsafe writes",
+      "status": "done",
+      "design": "All 25 POST/PATCH operations require the Idempotency-Key header (UUID v4, shared-conventions IdempotencyKey). The client generates it once per user action and re-sends it on retry; the server never makes one. Server: replay store (key → body hash + stored answer, 24 h) in the idempotency middleware; same key + same body → the stored answer; same key + different body → 422; durable database backstops on the 6 create paths (B1 trigger, uq_monthly_payment_1, uq_goal_1, uq_feedback_outbox_idempotency_key, uq_alert_1, uq_job_run_1). DELETE /bonds/{id} is idempotent by nature (second delete → 404) and takes no key.",
+      "evidence": [
+        "contracts/shared-conventions.json x-conventions.idempotency_key",
+        "layers-detail › S3-L2-3.14"
+      ]
+    },
+    "S4-L4-6.5": {
+      "title": "Concurrency",
+      "status": "done (CR-API-01)",
+      "design": "ETag = a quoted string of the row's row_version (weak validators not used). It is returned on getBond, getGoalDetail, getPrefs, the three 201s and the four PATCH 200s. The four PATCH operations accept If-Match; a different value → 412 PreconditionFailed and nothing changes. If-Match is optional, not required (no 428): the app sends it from the screen that read the item; a call without it still cannot lose an update, because the repository writes with WHERE row_version = :read_version and a lost race is 409 conflict (layers-detail 5.x). All documented in the contract (headers + components.responses.PreconditionFailed).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 updateBond / updatePayment / updateGoal / updatePrefs",
+        "layers-detail › repository optimistic locking"
+      ]
+    },
+    "S4-L4-6.6": {
+      "title": "Rate limit",
+      "status": "done",
+      "design": "20 operations can answer 429 rateLimited with Retry-After + X-RateLimit-Limit / Remaining / Reset (CR-API-01 added the headers to the shared response). Groups follow SEC-18 (numbers live in the Security Plan, one source): the strict groups are the ones that reach outside the phone — provider fetch (refreshBondFacts, lookupIsin, applyLookup, refreshWatchlist, triggerSync, autoFetchSync, getBondFacts, browseFacts), e-mail (testEmailAlert) and update check (checkUpdates), with the DS-05 60-second cooldown. Read groups (dashboard, lists, prefs, about) have a loose limit against a runaway client loop. Plain local writes have no rate group: they are one-row SQLite transactions protected by the nonce and the Idempotency-Key, so a limit would only block the user. Every 429 is logged once as a warning event rate_limited with operation and group (never the body) — abuse visible in the local log (Stage 7).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 429 responses",
+        "contracts/api_style_selection.json 1.7_rate_limit_tiers",
+        "design/backend/inputs/inputs.json DS-05"
+      ]
+    },
+    "S4-L4-6.7": {
+      "title": "OWASP API Top 10 pass",
+      "status": "done",
+      "design": "API1 BOLA: one owner, no other principal; ids opaque and prefixed (5.14); object checks in the service (6.2). API2 broken auth: per-run nonce in a header, loopback only, constant-time compare; OAuth with PKCE + state. API3 object-property authz: closed request objects; responses screen-shaped (6.12). API4 resource consumption: 64 KiB body cap, bounded strings and lists, limit caps on paging, rate groups, deadlines 5/10/30 s. API5 function-level authz: no admin functions exist. API6 sensitive flows: see 6.18. API7 SSRF: provider URLs are fixed in the gateways, never taken from a request. API8 misconfiguration: loopback bind, no CORS, no-store, safe Problem bodies. API9 inventory: one contract file, 50 operations, oasdiff on every change. API10 unsafe consumption: gateways validate and map every fetched page/JSON before use (Stage 6).",
+      "evidence": [
+        "OWASP API Security Top 10 2023",
+        "layers-detail › errors_absent, cross_cutting"
+      ]
+    },
+    "S4-L4-6.8": {
+      "title": "Stable error codes",
+      "status": "done",
+      "design": "Every Problem carries code from one enum: validationError, notFound, conflict, rateLimited, fetchFailed, authRequired, internalError (shared-conventions ErrorCode). The Flutter client branches on status + code, never on title or detail text. Codes are versioned with the contract: adding a code is MINOR (clients must tolerate an unknown code → treat as internalError), renaming or removing is MAJOR. CR-API-01 added no code: 412 uses conflict; 406/413/415/422 use validationError.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs ErrorCode"
+      ]
+    },
+    "S4-L4-6.9": {
+      "title": "400 vs 422 policy",
+      "status": "done (CR-API-01)",
+      "design": "One split for the whole API, written in the contract (info.description) and in layer_contract 6_exception_map: 400 = the request cannot be read or fails the schema (bad JSON, wrong type, missing field, pattern, bounds, unknown field, bad header). 422 = the request is well formed and passes the schema, but breaks a business rule (end before start, payment month already recorded, earlyExit without exitRemark…) or reuses an Idempotency-Key with a different body. All 13 writes with a body list both 400 and 422.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description, components.responses.Unprocessable",
+        "contracts/layer_contract.json 6_exception_map"
+      ]
+    },
+    "S4-L4-6.10": {
+      "title": "Retry guidance in contract",
+      "status": "done (CR-API-01)",
+      "design": "Written in the contract (info.description, 'Retry guidance'): retryable: 429 (wait Retry-After, then retry), 502 (fetch retries are user-started only — the user taps Retry; the app never re-fetches in a loop) and a write that timed out or lost its answer (the app retries it with the SAME Idempotency-Key, up to 3 times with backoff 1 s, 2 s, 4 s plus jitter, inside the 10 s save budget's Retry flow) (inputs.json client_behaviour). 409 → read the item again, then the user decides. 412 → read again. Never retry 400, 401, 404, 405, 406, 413, 415, 422. 500 → no automatic retry; the user may try again. 503 is not used (the engine runs inside the app; if it is down there is no HTTP answer at all, handled by the app's start-up check of /health).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description"
+      ]
+    },
+    "S4-L4-6.11": {
+      "title": "Transport + token safety",
+      "status": "done (HTTPS: justified deviation)",
+      "design": "HTTPS: not used — the engine binds only to 127.0.0.1 inside the phone, so traffic never leaves the device; a certificate for loopback would add no protection against anything that can already read the app's memory. Recorded in the contract (servers: http://127.0.0.1:5000, 'Loopback only (SEC-18)') and re-opened if the API is ever exposed beyond loopback. Token: the nonce is only in the X-DKBT-Nonce header, never in a URL or query; logs never print it. The OAuth callback's code and state are in the query because Google's redirect puts them there (RFC 6749); they are single-use and never logged. CORS: none — no Access-Control-* headers, so a web page cannot call the engine from a browser (api_style_selection 1.8).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 servers",
+        "contracts/api_style_selection.json 1.8_cors_policy, 1.4_auth_scheme"
+      ]
+    },
+    "S4-L4-6.12": {
+      "title": "Field allowlist + no mass assignment",
+      "status": "done",
+      "design": "Request: each operation has its own closed request schema (additionalProperties: false) → the controller turns it into a typed input record (schemas.<Op>Request.to_input) → the service copies only named fields into the domain record; a request object is never bound to a database row. Response: screen-shaped schemas (5.20) — no internal columns, no keys, no row_version (sent as ETag), no secrets (Google tokens stay in app_settings and are never returned; prefs shows only connected yes/no).",
+      "evidence": [
+        "layers-detail › controller action_shape, repository mapper",
+        "contracts/openapi.yaml 0.3.0 request schemas"
+      ]
+    },
+    "S4-L4-6.13": {
+      "title": "Authn method recorded",
+      "status": "done",
+      "design": "Inbound: API key style — LoopbackNonce, a per-run single-use nonce in the X-DKBT-Nonce header (SEC-15/SEC-18), the only scheme in the contract. No user login (one owner on their own phone; the phone lock / optional biometric lock is the user gate). Outbound to Google: OAuth 2.0 authorization code with PKCE (RFC 7636) and state, for Gmail send only. NIST SP 800-63B password rules do not apply (no passwords).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 components.securitySchemes",
+        "contracts/api_style_selection.json 1.4_auth_scheme"
+      ]
+    },
+    "S4-L4-6.14": {
+      "title": "Input bounds",
+      "status": "done (OI-API-01 decided)",
+      "design": "Body: ≤ 64 KiB on every write (413). Strings: 53 of 54 top-level request strings have maxLength / enum / pattern / format; arrays: none in requests; paging limit ≤ 1000 (alerts ≤ 200, search ≤ 100). OI-API-01 decision: the 6 unbounded request fields and the id path parameters get these bounds — qty and quantity are whole numbers 1..10 000 000 (DBC-33 — the DB stores INTEGER; the response bond.qty is already integer in 0.3.0), cycleNumber 1..1200 (100 years of monthly cycles), ids ≤ 30 characters (prefix + 26-character ULID), Money.amountMinor ≤ 9 007 199 254 740 991 (2^53 − 1). In 0.3.0 they are written in the contract text (info.description, 'Request bounds') and checked by the service (→ 422), because adding a bound to a request schema is a 'tighten type' change that the contract rules make MAJOR + 12-month deprecation. They move into the schemas (maximum / maxLength / Id pattern) in the next MAJOR contract version together with OI-API-02.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 info.description 'Request bounds'",
+        "contracts/changelog.json rules"
+      ]
+    },
+    "S4-L4-6.15": {
+      "title": "Unknown-field policy",
+      "status": "done",
+      "design": "One rule everywhere: unknown request fields are rejected with 400 validationError (every request object has additionalProperties: false; house rule 'closed request objects', lint house-closed-request-objects). Unknown query parameters are ignored (standard HTTP practice; they cannot change any action). Responses are closed too, so the contract test notices an extra field the server would leak.",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 request schemas",
+        "api-outline style_guide"
+      ]
+    },
+    "S4-L4-6.16": {
+      "title": "Runtime schema validation",
+      "status": "done",
+      "design": "The schema-check middleware (pipeline step 5) validates every request (path, query, headers, body) against contracts/openapi.yaml at runtime with a validator built from the file itself (openapi-core or an equal library, chosen in Stage 9 runtime); hand-written checks exist only for business rules and for the OI-API-01 bounds until the next MAJOR. Contract tests (Schemathesis, contract check step 4) also validate every response against the schemas.",
+      "evidence": [
+        "layers-detail › controller pipeline step 5 (3.2)",
+        "contracts/openapi.yaml 0.3.0 info.description contract check order"
+      ]
+    },
+    "S4-L4-6.17": {
+      "title": "No resource enumeration",
+      "status": "done",
+      "design": "403 is never used. An id the caller cannot see does not exist for it: unknown id, wrong prefix or a malformed id → 404 notFound with the same title and detail for every case, so nothing about other rows leaks. With one owner there is no 'exists but not yours' case.",
+      "evidence": [
+        "layers-detail › controller 3.8 (401 vs 403)"
+      ]
+    },
+    "S4-L4-6.18": {
+      "title": "Sensitive business flows protected",
+      "status": "done",
+      "design": "No sign-up, checkout, voucher or booking flows. The flows that could be abused by automation are the ones that reach third parties: provider fetches (scraping limits / bans — SEC-18 cooldowns, DS-05 robots.txt + token bucket + 60 s cooldown), test e-mail (rate group) and feedback send (outbox; the outbox job sends at a fixed pace, limits set in Stage 6 integrations). All need the per-run nonce, so automation would need code inside the app process. Destructive flows (delete bond, clear alerts, disconnect Gmail) need an explicit confirm in the app and are single-row or owner-wide, never cross-account.",
+      "evidence": [
+        "contracts/third_party_contract.json",
+        "design/backend/inputs/inputs.json DS-05"
+      ]
+    },
+    "S4-L4-6.19": {
+      "title": "Method + media errors",
+      "status": "done (CR-API-01)",
+      "design": "405 with an Allow header for any unlisted method on a listed path (components.responses.MethodNotAllowed). 406 when Accept excludes application/json and application/problem+json (components.responses.NotAcceptable). 415 when a body is not application/json (listed on the 13 body operations). 405 and 406 can happen on every operation, so they are stated once for all operations in info.description instead of being repeated 50 times; Spectral therefore reports the two components as 'unused' (accepted warnings).",
+      "evidence": [
+        "contracts/openapi.yaml 0.3.0 components.responses MethodNotAllowed, NotAcceptable, UnsupportedMediaType"
+      ]
     }
   },
   "approvals": [
@@ -328,7 +500,7 @@
       "id": "OI-API-01",
       "item": "Request-side bounds: maximum on qty / quantity / cycleNumber, maxLength on moveBond.goalId and the 4 id path parameters, shared Id $def with prefixed-ULID pattern, Money.amountMinor ≤ 2^53 − 1 — decide together (oasdiff counts a new request bound as breaking)",
       "where": "batch B, S4-L4-6.14",
-      "status": "open"
+      "status": "decided in 6.14 (contract text + service check now; schema bounds in the next MAJOR)"
     },
     {
       "id": "OI-API-02",
@@ -342,6 +514,23 @@
       "date": "2026-12-14",
       "version": "1.0.0+batch-a",
       "note": "Batch A (groups 4–5, 26 checkpoints) + contract revision 0.3.0 (CR-API-01)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+batch-b",
+      "note": "Batch B (group 6, 19 checkpoints); OI-API-01 decided; contract text: retry guidance, request bounds, 405/406 for all operations"
     }
-  ]
+  ],
+  "round_1": {
+    "commit": "188f409c",
+    "AGY": "FAIL tag — 22 PASS / 3 PARTIAL (4.4 REAL, 5.6 REAL, 5.1 MINOR) / 1 N/A",
+    "OpenCode": "FAIL tag — 25 PASS / 1 PARTIAL (5.6 REAL) + 4 minor count notes",
+    "fixes": [
+      "5.6: 6 inline list properties added to required; Problem omit rule stated and made consistent",
+      "4.4: gen_coverage.py / gen_plans.py follow single-owner schema files; coverage and requirement-screen regenerated; '3 gaps' → '2 gaps'",
+      "5.1: count basis stated; qty integer (DBC-33) response side now, request side in OI-API-01",
+      "5.4 / 5.5 / 5.17: count basis stated (480 declarations; Money 53 + 21; 22 array declarations, 11 names)",
+      "4.6: repeatable command noted"
+    ]
+  }
 }

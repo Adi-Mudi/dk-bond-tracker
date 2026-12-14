@@ -36,3 +36,12 @@ Pass 1 locked (`locks/s4-api-pass1-v0.1.0.json`, provisional). Audit **S4-L2-4.1
 - Open items OI-API-01 (request bounds, decided in batch B 6.14) and OI-API-02 (parked rename) are declared; judge whether parking them is acceptable for 5.1 / 5.10 / 5.14 / 5.16.
 Not in this batch: groups 6–8 (batches B–D).
 Reply format as §4, counts total **26**, last line `TAG: BE-CHECKLIST-B5A <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5A-OC <…>` (OpenCode). Deliver to t29f.
+
+## 7. Round 2 — batch A confirmation + batch B (group 6, errors, authz & safety, 19 checkpoints)
+Round 1 (commit `188f409c`): AGY FAIL tag (22/3/0 + 1 N/A: 4.4 REAL, 5.6 REAL, 5.1 MINOR); OpenCode FAIL tag (25/1/0: 5.6 REAL + 4 count notes). Fixes in `api/api-detail.json` › round_1 and in the contract (still 0.3.0, not yet released):
+- 5.6: getBonds.counts, browseFacts.total, getGoals.total + counts, getAlerts.counts, getWatchMonths months[].bondCount now required; Problem is the one stated exception (RFC 9457 omit rule; type/instance no longer nullable — shared-conventions.json).
+- 4.4: `tools/gen_coverage.py` and `tools/gen_plans.py` (2.0.2) read a contracts/schemas file used by only one operation as that operation's text; coverage, requirement-screen and the 3 plans regenerated (all `--check` fresh). This changed DashboardService projections in the locked `service-layer-plan.json` → CR-BE-L-02 extended, `locks/s3-layers-pass1-v0.3.0.json` re-hashed.
+- 5.1/5.4/5.5/5.17 count basis stated; bond.qty in responses is integer (DBC-33).
+**Part 1:** re-check the batch A ids that were not PASS for you (AGY: 4.4, 5.1, 5.6; OpenCode: 5.6) and spot-check that the fixes broke nothing else in batch A.
+**Part 2:** audit **S4-L4-6.1 … 6.19** in `api/api-detail.json` against the files (contract info.description now has retry guidance, request bounds and the 405/406 note; `contracts/layer_contract.json` 6_exception_map; `layers/layers-detail.json`; `contracts/api_style_selection.json`; `inputs/inputs.json` client_behaviour). OI-API-01 is now decided in 6.14 — judge the decision (service check now, schema bounds at the next MAJOR).
+Counts: part 1 = the ids you re-check; part 2 total **19**. Last line `TAG: BE-CHECKLIST-B5AB <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B5AB-OC <…>` (OpenCode). Deliver to t29f.
