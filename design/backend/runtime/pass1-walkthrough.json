@@ -1,0 +1,94 @@
+{
+  "id": "backend-runtime-pass1-walkthrough",
+  "kind": "walkthrough_record",
+  "standard": "IEEE 1028-2008 walkthrough",
+  "checkpoint": "S10-L1-2.1",
+  "stage": 8,
+  "pass": 1,
+  "material": [
+    "design/backend/runtime/runtime-outline.json (1.1–1.8, D8-1…4)",
+    "design/backend/adr/0008-engine-embedding-serious-python.json",
+    "handoffs HO-S4-01, HO-S6-01, HO-S5-04; OI-S8-01"
+  ],
+  "roles": [
+    {
+      "role": "back-end lead (author, walks the material)",
+      "name": "backend-design lane (Claude Code)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "operations owner",
+      "name": "Adi-Mudi (Developer)",
+      "date": "2026-12-15",
+      "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14"
+    },
+    {
+      "role": "reviewer",
+      "name": "AGY (Antigravity CLI)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "reviewer",
+      "name": "OpenCode",
+      "date": "2026-12-15"
+    }
+  ],
+  "walked": "configuration source (1.1), secrets (1.2), flags (1.3), config as code (1.4), in-process state (1.5), backing services (1.6), process roles (1.7), runtime pin (1.8); embedding ADR, start sequence, background lifetime, SecretStore spike",
+  "rounds": [
+    {
+      "round": 1,
+      "commit": "a63ca825",
+      "AGY": "FAIL 5/3/1",
+      "OpenCode": "FAIL 7/2/0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "W1",
+      "checkpoint": "2.1",
+      "by": "both",
+      "class": "REAL",
+      "what": "walkthrough record missing",
+      "fix": "this file",
+      "status": "closed"
+    },
+    {
+      "id": "W2",
+      "checkpoint": "1.6",
+      "by": "both",
+      "class": "REAL",
+      "what": "database file named dkbt.sqlite3; the DB lane's name is bonds.db",
+      "fix": "DKBT_DATA_DIR/bonds.db",
+      "status": "closed"
+    },
+    {
+      "id": "W3",
+      "checkpoint": "1.2, CX-S8-1",
+      "by": "AGY",
+      "class": "REAL",
+      "what": "CX-S8-1 (shell makes the nonce) would change the locked auth outline S7-L1-1.1 and the locked registry without a change request, and its status claimed 'applied'",
+      "fix": "CX-S8-1 withdrawn; the locked rule is kept (engine makes the nonce); D8-3 defines the start channel as an app-private one-time file; ADR consequence and HO-S8-01 updated",
+      "status": "closed"
+    },
+    {
+      "id": "W4",
+      "checkpoint": "1.1",
+      "by": "AGY",
+      "class": "MINOR",
+      "what": "start environment omitted ENGINE_LOG_LEVEL (debug builds, errors-detail 6.17)",
+      "fix": "added; DKBT_NONCE removed from the start environment",
+      "status": "closed"
+    },
+    {
+      "id": "N1",
+      "checkpoint": "D8-1",
+      "by": "OpenCode (note)",
+      "class": "note",
+      "what": "the package default is 3.14, so the 3.13 pin must be explicit",
+      "fix": "ADR states SERIOUS_PYTHON_VERSION=3.13 explicitly",
+      "status": "closed"
+    }
+  ],
+  "open_findings": 0,
+  "result": "pass 1 accepted for lock; re-check of W2–W4 in the next audit round"
+}

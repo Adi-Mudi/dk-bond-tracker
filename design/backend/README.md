@@ -63,6 +63,7 @@ design/backend/
 │   ├── s7-auth-pass1-v0.1.0.json    # Stage 5 pass 1 (provisional signature)
 │   ├── s8-integrations-pass1-v0.1.0.json  # Stage 6 pass 1 (provisional signature)
 │   ├── s9-errors-pass1-v0.1.0.json  # Stage 7 pass 1 (provisional signature)
+│   ├── s10-runtime-pass1-v0.1.0.json  # Stage 8 pass 1 (provisional signature)
 │   └── s6-async-pass1-v0.1.0.json   # Stage 4 pass 1 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json
@@ -80,7 +81,8 @@ design/backend/
 │   ├── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)
 │   └── pass2-review.json            # audit rounds and gate (8.21)
 ├── runtime/                         # Stage 8 Runtime & config
-│   └── runtime-outline.json         # pass 1 outline (1.1–1.8, D8-1…4)
+│   ├── runtime-outline.json         # pass 1 outline (1.1–1.8, D8-1…4)
+│   └── pass1-walkthrough.json       # pass 1 walkthrough record (2.1)
 ├── coverage/                        # Stage 9 traceability · GENERATED
 │   ├── coverage.csv
 │   └── coverage-report.md
