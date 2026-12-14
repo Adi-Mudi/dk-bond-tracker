@@ -37,3 +37,8 @@ Re-check the same 19 ids plus **S6-L2-3.6** and the CX-S4-5 edits (run the claim
 Batch B round 2 (commit `4e013fda`): AGY PASS 20/20; OpenCode PASS-WITH-MINORS 20/20 (note: 6.9 / 7.2 evidence — completed).
 Batch C: **S6-L4-8.1 … 8.4, 9.1 … 9.5 and S6-L5-10.1 … 10.10 = 19 checkpoints** in `async/async-detail.json` 1.2.0. For 10.x "checked absent", the named guard must exist in this record or an earlier stage. For 10.10 check git: the three locked pass 1 files unchanged since `4e193e9f` and their SHA-256 still match. Verify log fields against `design/backend/errors-logs/errors-and-logs.json`, schema claims against `design/db/schema.sql`, and the trace decision against layers-detail S3-L3-6.6 / api-detail S4-L5-7.7.
 Counts total 19. Last line `TAG: BE-CHECKLIST-B7C <…>` (AGY) or `TAG: BE-CHECKLIST-B7C-OC <…>` (OpenCode). Deliver to t29f.
+
+## 8. Batch C round 2 (2 ids) + pass 2 batch D — output and gate
+Batch C (commit `514ec6f8`): AGY PASS 19/19; OpenCode PASS-WITH-MINORS (9.4 MINOR; note 8.3). Fixes: 9.4 handoff **HO-S4-02** to Stage 7 and corrected evidence; 8.3 pointer. Re-check **S6-L4-8.3, 9.4**.
+Batch D: **S6-L5-11.1 … 11.4 = 4 checkpoints.** New files: `async/async-catalog.json` (every job with producer, consumer, owner, class, schedule, timeout, retry, idempotency and a JSON Schema input — check against async-outline 1.7, async-detail and service-layer-plan) and `async/pass2-review.json` (check it against this brief and the replies you sent).
+Counts total 6. Last line `TAG: BE-CHECKLIST-B7D <…>` (AGY) or `TAG: BE-CHECKLIST-B7D-OC <…>` (OpenCode). Deliver to t29f.

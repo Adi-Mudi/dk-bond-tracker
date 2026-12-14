@@ -2,10 +2,10 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.2.0+batch-c",
+  "version": "1.3.0+batch-d",
   "stage": 4,
   "pass": 2,
-  "status": "batches A–B audited; batch C (groups 8–10) written for audit; batch D to follow",
+  "status": "batches A–C audited; batch D (group 11) written for audit",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 6",
   "lock_basis": "design/backend/locks/s6-async-pass1-v0.1.0.json (PROVISIONAL, commit 4e193e9f) — pass 2 starts after it",
   "engine": "One engine process; job door = scheduler tick every 60 s + in-process priority queue + one job thread (ADR-BE-0005); durable state in SQLite (job_run, feedback_outbox, data_source.next_retry_at, update_check).",
@@ -28,7 +28,7 @@
     {
       "batch": "D",
       "groups": "11 Output & gate",
-      "status": "to do"
+      "status": "written"
     }
   ],
   "checkpoints": {
@@ -318,7 +318,7 @@
     "S6-L4-8.3": {
       "title": "Idempotent re-run",
       "status": "done",
-      "design": "Re-running a job for the same window never duplicates data: midnight run — a 'done' (job_type, run_on) is never run again, and each of its steps is a state change, not an insert (mark missed payment dates, delete snapshots older than one day, delete alerts past retention); watchlist expiry — deletes only entries past their date; alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync — merge writes only changed values (ratingChange with its instrument_change row); update check — overwrites the single row; feedback relay — skips rows already deleted.",
+      "design": "Re-running a job for the same window never duplicates data: midnight run — a 'done' (job_type, run_on) is never run again, and each of its steps is a state change, not an insert (mark missed payment dates, delete snapshots older than one day, delete alerts past retention); watchlist expiry — deletes only entries past their date; alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync — merge writes only changed values (ratingChange with its instrument_change row); update check — overwrites the single row; feedback relay — skips rows already deleted. (The midnight job's data steps here follow the DB access matrix W6 / Q7; service-layer-plan.json engine_jobs, generated from the Stage 1 job list, names its job_run row and the incremental vacuum — the two lists together are the full job.)",
       "evidence": [
         "async-detail › S6-L3-6.1"
       ]
@@ -361,9 +361,10 @@
     "S6-L4-9.4": {
       "title": "Structured job logs",
       "status": "done",
-      "design": "Every job log line is the one JSON line of errors-and-logs (ts, level, requestId, layer, feature, event, durationMs, code) plus, for jobs: jobId, jobType, attempt, correlationId (= requestId of the producer, or the run id), and for the outbox relay the outbox row id (the 'message id'). Never logged: message text, e-mail address, tokens (never_logged list).",
+      "design": "Every job log line is the one JSON line of errors-and-logs (ts, level, requestId, layer, feature, event, durationMs, code) plus, for jobs: jobId, jobType, attempt, correlationId (= requestId of the producer, or the run id), and for the outbox relay the outbox row id (the 'message id'). Never logged: message text, e-mail address, tokens (never_logged list). errors-and-logs.json today lists only the common fields and 'start, end, counts' for jobs, and its never_logged list lacks message text: handoff HO-S4-02 asks Stage 7 (Errors & logs) to add jobId, jobType, attempt, correlationId and outbox row id to logs.job_logs and 'feedback message text' to logs.never_logged.",
       "evidence": [
-        "design/backend/errors-logs/errors-and-logs.json › logs.fields, logs.job_logs, logs.never_logged"
+        "design/backend/errors-logs/errors-and-logs.json › logs.fields (common fields today)",
+        "handoff HO-S4-02 → Stage 7 (job fields, never-logged message text)"
       ]
     },
     "S6-L4-9.5": {
@@ -455,6 +456,40 @@
         "design/backend/locks/s6-async-pass1-v0.1.0.json",
         "git log"
       ]
+    },
+    "S6-L5-11.1": {
+      "title": "Async catalog",
+      "status": "done",
+      "design": "design/backend/async/async-catalog.json — the 8 job types with producer, consumer, owner, class, schedule, timeout, retry, idempotency key and a JSON Schema 2020-12 input (schemaVersion 1); the one durable queue (feedback_outbox) with producer and consumer; the state machines of feedback_outbox, job_run and fetch_run (7.2). A table, not AsyncAPI: there are no brokered channels (ADR-BE-0005).",
+      "evidence": [
+        "design/backend/async/async-catalog.json"
+      ]
+    },
+    "S6-L5-11.2": {
+      "title": "Failure tests",
+      "status": "done (planned with the first job code)",
+      "design": "Integration tests on a real SQLite file (Stage 3 9.3): (1) duplicate delivery — every job run twice for the same window → no second row, no second send (job_run claim, uq_alert_1, merge, outbox delete); (2) retry exhaustion — a fake gateway that always fails → the feedback row goes to failed after 5 attempts, outbox_failed is logged, retryFeedback returns it to pending; (3) crash mid-job — the job thread is stopped between two batches and between the Gmail send and the row delete → after restart the committed batches stay, the open batch is gone, job_run 'running' is taken over after its deadline, and the feedback message is sent at most once more (CX-S4-4 window); (4) claim states — the five claim cases of R18 (tested on the real schema); (5) enqueue on rollback — no job is queued when the transaction rolls back.",
+      "evidence": [
+        "data-access-detail › S5-L5-9.3",
+        "data-access/query-index-map.json R18"
+      ]
+    },
+    "S6-L5-11.3": {
+      "title": "Review signed",
+      "status": "done (PROVISIONAL)",
+      "design": "design/backend/async/pass2-review.json — reviewers AGY and OpenCode with identical read-only briefs (checklist-audit/batch07_brief.md), every round with commit, verdicts and findings with their fixes and re-checks; Developer approval PROVISIONAL under the delegation of 2026-12-14.",
+      "evidence": [
+        "design/backend/async/pass2-review.json"
+      ]
+    },
+    "S6-L5-11.4": {
+      "title": "Gate",
+      "status": "done (PROVISIONAL)",
+      "design": "Groups 1–11 ticked when batch D is confirmed clean by both auditors → Stage 5 Auth & security opens. Recorded PROVISIONAL in pass2-review.json and stages.json.",
+      "evidence": [
+        "design/backend/async/pass2-review.json",
+        "design/backend/stages.json"
+      ]
     }
   },
   "changelog": [
@@ -477,6 +512,11 @@
       "date": "2026-12-15",
       "version": "1.2.0+batch-c",
       "note": "Batch C (groups 8–10, 19 checkpoints)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "Batch D (group 11, 4 checkpoints); async-catalog.json, pass2-review.json"
     }
   ],
   "corrections": [
@@ -518,6 +558,24 @@
     "OpenCode": "PASS-WITH-MINORS 20/20 (note: 6.9 / 7.2 evidence)",
     "fixes": [
       "6.9, 7.2 evidence lines completed"
+    ]
+  },
+  "handoffs": [
+    {
+      "id": "HO-S4-02",
+      "to": "Stage 7 Errors & logs",
+      "item": "add jobId, jobType, attempt, correlationId, outbox row id to errors-and-logs logs.job_logs; add 'feedback message text' to logs.never_logged",
+      "from": "S6-L4-9.4",
+      "status": "open"
+    }
+  ],
+  "round_4": {
+    "commit": "514ec6f8",
+    "AGY": "PASS 19/19",
+    "OpenCode": "PASS-WITH-MINORS 18/1/0 (9.4 evidence; note 8.3)",
+    "fixes": [
+      "9.4: handoff HO-S4-02 to Stage 7; evidence corrected",
+      "8.3: pointer to the job's step lists"
     ]
   }
 }

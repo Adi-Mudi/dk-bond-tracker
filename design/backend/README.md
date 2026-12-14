@@ -31,6 +31,8 @@ design/backend/
 ├── async/                           # Stage 4 Async & jobs
 │   ├── async-outline.json           # pass 1 outline
 │   ├── async-detail.json            # pass 2 detail (groups 3–11)
+│   ├── async-catalog.json           # every job: producer, consumer, owner, schedule, input schema (11.1)
+│   ├── pass2-review.json            # audit rounds and gate (11.3, 11.4)
 │   └── pass1-walkthrough.json
 ├── data-access/                     # Stage 3 Data access & transactions
 │   ├── data-access-outline.json     # pass 1 outline
