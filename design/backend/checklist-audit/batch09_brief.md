@@ -43,3 +43,9 @@ Batch C (commit `02b43379`): AGY FAIL (7.6 REAL); OpenCode FAIL (7.6 REAL; 6.5, 
 Re-check **S8-L2-3.3, 3.4, S8-L5-6.5, 7.6, 8.1**.
 Batch D: **S8-L5-10.1 … 10.5, 11.1 … 11.5, 12.1 … 12.6, 13.1 … 13.8 = 24 checkpoints** in `integration-detail.json`. Check every stored value against `design/db/schema.sql` (source_snapshot, fetch_run, bond_instrument, data_source) and the "adapted" reasons (no raw-page store, no quarantine table, no server).
 Counts total 29. Last line `TAG: BE-CHECKLIST-B9D <…>` (AGY) or `TAG: BE-CHECKLIST-B9D-OC <…>` (OpenCode). Deliver to t29f.
+
+## 8. Batch D round 2 (2 ids) + pass 2 batch E — operate & ship gate
+Batch D (commit `150e9b89`): AGY PASS-WITH-MINORS (11.5, 12.5); OpenCode PASS-WITH-MINORS (11.5). Fixes: HO-S6-02 now lists fetch_summary, the source events, debug-artifact retention and the integration metrics; 12.5 cites inputs NFR-OBS-001.
+Re-check **S8-L5-11.5, 12.5**.
+Batch E: **S8-L6-14.1 … 14.19 = 19 checkpoints** in `integration-detail.json`, plus new files `integrations/integration-runbook.json` (14.3) and `integrations/pass2-review.json` (14.19 — check it against this brief and the replies you sent). Check 14.2 against `design/db/schema.sql` alert (alert_type, lengths) and 14.18 by git.
+Counts total 21. Last line `TAG: BE-CHECKLIST-B9E <…>` (AGY) or `TAG: BE-CHECKLIST-B9E-OC <…>` (OpenCode). Deliver to t29f.

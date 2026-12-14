@@ -1,0 +1,48 @@
+{
+  "id": "backend-integration-runbook",
+  "kind": "runbook",
+  "checkpoint": "S8-L6-14.3",
+  "owner": "Developer",
+  "version": "1.0.0",
+  "cases": [
+    {
+      "case": "A source is down or blocked (source_blocked / breaker open)",
+      "steps": [
+        "Read the source's outbound_call and source_blocked events (System information diagnostics, local log)",
+        "If blocked: leave it — the breaker retries after 24 h; never change headers to get around a block",
+        "If blocked for 30 days or its terms forbid automated access: retire it (integration-outline 1.11)",
+        "Check that held bonds still have facts from other sources (merge)"
+      ]
+    },
+    {
+      "case": "A source's layout changed (source_drift / layout_changed)",
+      "steps": [
+        "Take the saved failure body from the debug folder (integration-detail 12.5)",
+        "Write a new fixture and fix the parser against it; keep the old fixture until the new tests pass",
+        "Ship in a debug build first, then the release (5.7); re-fetch held bonds (5.11)"
+      ]
+    },
+    {
+      "case": "Google outage or lost Gmail grant",
+      "steps": [
+        "Outage: nothing to do — alert copies are skipped and feedback waits in the outbox",
+        "Lost grant: the app shows Gmail as not connected; reconnect in Settings; pending feedback then sends"
+      ]
+    },
+    {
+      "case": "GitHub update check failing",
+      "steps": [
+        "Check githubstatus.com; the check retries the next day",
+        "If the API version is deprecated: update the pinned X-GitHub-Api-Version in the gateway (5.1)"
+      ]
+    },
+    {
+      "case": "Vendor deprecation notice (vendor_deprecation event or e-mail)",
+      "steps": [
+        "Classify info / review / migrate / urgent (5.11)",
+        "Plan the adapter change inside the end-of-life buffer (5.1)"
+      ]
+    }
+  ],
+  "drill": "yearly dry run of cases 1 and 2 on a debug build, recorded with the release record"
+}
