@@ -1,0 +1,97 @@
+{
+  "id": "backend-runtime-pass2-review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 · ISO/IEC 20246",
+  "checkpoint": "S10-L5-10.3",
+  "stage": 8,
+  "version": "1.0.0+batch-c",
+  "reviewers": [
+    {
+      "name": "AGY (Antigravity CLI)",
+      "role": "security reviewer and auditor",
+      "terminal": "t29h",
+      "note": "usage quota reached after round P1-1 (resets about 2026-12-18); catch-up audit of rounds A-1, B-1, C-1 pending"
+    },
+    {
+      "name": "OpenCode",
+      "role": "auditor",
+      "terminal": "t29j"
+    }
+  ],
+  "brief": "design/backend/checklist-audit/batch11_brief.md (sections 0–6)",
+  "approval": {
+    "name": "Adi-Mudi",
+    "role": "Developer",
+    "date": "2026-12-15",
+    "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14; final sign-off at the end, after AGY's catch-up"
+  },
+  "rounds": [
+    {
+      "round": "P1-1",
+      "commit": "a63ca825",
+      "scope": "pass 1 (9)",
+      "AGY": "FAIL 5/3/1",
+      "OpenCode": "FAIL 7/2/0",
+      "findings": [
+        "2.1 walkthrough (REAL, both)",
+        "1.6 bonds.db (REAL, both)",
+        "1.2 CX-S8-1 vs the locked auth outline (REAL, AGY)",
+        "1.1 ENGINE_LOG_LEVEL (MINOR)"
+      ],
+      "status": "fixed with the lock (43078655); CX-S8-1 withdrawn"
+    },
+    {
+      "round": "A-1",
+      "commit": "f9a5cc9e",
+      "scope": "pass 1 re-check (5) + groups 3–5 (22) + CX-S8-2",
+      "AGY": "not run (quota)",
+      "OpenCode": "PASS-WITH-MINORS 25/2/0 + 1 N/A",
+      "findings": [
+        "3.1 startup_failed key (MINOR) → CX-S8-3",
+        "3.6 flag line in the 14.9 pack (MINOR) → CX-S8-4"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "B-1",
+      "commit": "ac95ba1c",
+      "scope": "3.1, 3.6 + groups 6–8 (18) + CX-S8-3, CX-S8-4",
+      "AGY": "not run (quota)",
+      "OpenCode": "PASS 17/0/0 + 5 N/A",
+      "findings": [
+        "8.2 SBOM per build (note)"
+      ],
+      "status": "clean; note applied"
+    },
+    {
+      "round": "C-1",
+      "commit": "(this commit)",
+      "scope": "8.2 + groups 9–10 (13)",
+      "AGY": "not run (quota)",
+      "OpenCode": "pending"
+    }
+  ],
+  "corrections": [
+    "CX-S8-1 withdrawn (would have changed the locked auth outline)",
+    "CX-S8-2: errors-detail catalog memory_high, config_drift, peak RSS",
+    "CX-S8-3: errors-detail startup_failed key, engine_started build fields, metrics_summary runtime counts and p50 / p95",
+    "CX-S8-4: integration-detail 14.9 pack: flags, scan waivers"
+  ],
+  "handoffs_resolved": [
+    "HO-S4-01 by D8-2",
+    "HO-S6-01 by D8-3 (revoke retry) and D8-4 (SecretStore spike)",
+    "HO-S5-04 re-routed to the Flutter lane in HO-S8-01"
+  ],
+  "handoffs": [
+    "HO-S8-01 → frontend lane: start the engine, read the start channel, poll getHealth, start-up error; app-lock rule"
+  ],
+  "open_items": [
+    "OI-S8-01 (Developer): alert e-mails and the midnight job only on days the app is opened (D8-2)",
+    "AGY catch-up audit of Stage 8 rounds A-1…C-1 (and later single-auditor rounds)"
+  ],
+  "gate": {
+    "met": "pending batch C",
+    "status": "PROVISIONAL",
+    "opens": "Stage 9 Output & gate (subtab 11)"
+  }
+}

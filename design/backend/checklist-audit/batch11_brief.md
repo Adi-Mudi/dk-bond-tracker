@@ -29,3 +29,8 @@ Counts total 28 (5 + 22 + CX-S8-2). Last line `TAG: BE-CHECKLIST-B11A <…>` (AG
 AGY reached its usage quota (resets about 2026-12-18): from batch A on, OpenCode audits alone; AGY gets one catch-up brief for every round it missed when it is back. Batch A (commit `f9a5cc9e`): OpenCode PASS-WITH-MINORS (3.1 startup_failed has no key field; 3.6 flag line missing from the 14.9 pack). Fixes: CX-S8-3 (errors-detail catalog: startup_failed key; also engine_started buildCommit / buildTime and metrics_summary runtime counts and per-operation p50 / p95 for batch B) and CX-S8-4 (integration-detail 14.9 pack: flags with expiry, scan waivers). Re-check **S10-L2-3.1, 3.6**.
 Batch B: **S10-L3-6.1 … 6.7, S10-L4-7.1 … 7.7, S10-L4-8.1 … 8.4 = 18 checkpoints** in `runtime-detail.json`. Verify the 6.x N/A claim (no file bodies in `contracts/openapi.yaml`) by script, 6.2 against api-detail (64 KiB) and integration-detail 3.13, and the catalog fields batch B uses. `git diff f9a5cc9e -- design/backend/` shows the CX edits.
 Counts total 22 (2 + 18 + CX-S8-3, CX-S8-4). Last line `TAG: BE-CHECKLIST-B11B-OC <…>`. Deliver to t29f.
+
+## 6. Batch B note + pass 2 batch C — checked absent, output & gate
+Batch B (commit `ac95ba1c`): OpenCode PASS 17/0/0 + 5 N/A; its note (SBOM per build) is applied to 8.2. Re-check **S10-L4-8.2**.
+Batch C: **S10-L5-9.1 … 9.9 and S10-L5-10.1 … 10.4 = 13 checkpoints** in `runtime-detail.json`, plus the new `runtime/pass2-review.json` (10.3 — check it against this brief and your replies; AGY rounds are marked not run). Check 9.9 by git.
+Counts total 14. Last line `TAG: BE-CHECKLIST-B11C-OC <…>`. Deliver to t29f.

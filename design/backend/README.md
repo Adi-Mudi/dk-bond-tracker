@@ -83,7 +83,8 @@ design/backend/
 ├── runtime/                         # Stage 8 Runtime & config
 │   ├── runtime-outline.json         # pass 1 outline (1.1–1.8, D8-1…4)
 │   ├── runtime-detail.json          # pass 2 detail (groups 3–10), config key table
-│   └── pass1-walkthrough.json       # pass 1 walkthrough record (2.1)
+│   ├── pass1-walkthrough.json       # pass 1 walkthrough record (2.1)
+│   └── pass2-review.json            # audit rounds and gate (10.3, 10.4)
 ├── coverage/                        # Stage 9 traceability · GENERATED
 │   ├── coverage.csv
 │   └── coverage-report.md

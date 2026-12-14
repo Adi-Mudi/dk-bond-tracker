@@ -2,8 +2,8 @@
   "id": "backend-runtime-detail",
   "kind": "pass2_detail",
   "title": "Stage 8 · Runtime & config — pass 2 detail (subtab 10 groups 3–10)",
-  "version": "1.1.0+batch-b",
-  "status": "pass 2 batch A clean (minors fixed); batch B (groups 6–8) in audit",
+  "version": "1.2.0+batch-c",
+  "status": "pass 2 complete pending batch C audit; gate PROVISIONAL after it (pass2-review.json)",
   "stage": 8,
   "pass": 2,
   "after_lock": "design/backend/locks/s10-runtime-pass1-v0.1.0.json (pass 1 locked 2026-12-15, PROVISIONAL)",
@@ -325,7 +325,7 @@
     "S10-L4-8.2": {
       "title": "SBOM produced",
       "status": "done",
-      "design": "CI produces a CycloneDX SBOM per release build with cdxgen over both lock files (Python and Dart) and the pinned CPython / serious_python versions; it is kept with the release record (go / no-go pack).",
+      "design": "CI produces a CycloneDX SBOM on every build (pull requests included) with cdxgen over both lock files (Python and Dart) and the pinned CPython / serious_python versions; the release build's SBOM is kept with the release record (go / no-go pack), the others as CI artifacts.",
       "evidence": [
         "integration-detail › S8-L6-14.9"
       ]
@@ -344,6 +344,115 @@
       "design": "Owner: the Developer. Security advisories: fixed in the next release, or within 7 days for a CRITICAL in reachable code. Routine updates: monthly batch of dependency bumps (Dependabot / Renovate pull requests, grouped), each through CI. Python minor version (3.13 → 3.14): reviewed once a year, never later than 6 months before the pinned line's end of security support (October 2029 for 3.13).",
       "evidence": [
         "ADR-BE-0008"
+      ]
+    },
+    "S10-L5-9.1": {
+      "title": "No dependency checks in liveness",
+      "status": "checked absent",
+      "design": "Liveness is the shell's check that the engine thread is alive (5.1) — it calls nothing; the database checks are in getHealth, the readiness call (5.2).",
+      "evidence": [
+        "runtime-detail › S10-L3-5.1, 5.2"
+      ]
+    },
+    "S10-L5-9.2": {
+      "title": "No missing SIGTERM handler",
+      "status": "checked absent (adapted)",
+      "design": "Adapted: Android sends no SIGTERM to the embedded engine. The equivalent risk — dropping work when the process ends — is covered by crash-safety (one transaction per write, WAL, job_run leases, the outbox) and by the orderly stop on atexit / detached (5.4); the kill-during-write test (10.2) proves it.",
+      "evidence": [
+        "runtime-detail › S10-L3-5.4"
+      ]
+    },
+    "S10-L5-9.3": {
+      "title": "No heap equal to the limit",
+      "status": "checked absent (adapted)",
+      "design": "No container limit exists to equal; memory is bounded by design (caps, batches, paging) with a 150 MB target and a 300 MB warning (4.4).",
+      "evidence": [
+        "runtime-detail › S10-L2-4.4"
+      ]
+    },
+    "S10-L5-9.4": {
+      "title": "No root containers",
+      "status": "checked absent (adapted)",
+      "design": "No containers; the app runs as its own unprivileged sandbox user (4.3).",
+      "evidence": [
+        "runtime-detail › S10-L2-4.3"
+      ]
+    },
+    "S10-L5-9.5": {
+      "title": "No 'latest' tags",
+      "status": "checked absent",
+      "design": "Nothing is fetched by a moving name: Python packages from requirements.lock with hashes, Dart packages from pubspec.lock, CPython and serious_python by exact version (4.1), Flutter / Gradle / build tools by version (4.2), and CI actions pinned by commit SHA. A CI check fails on any unpinned requirement or version range in the lock inputs.",
+      "evidence": [
+        "runtime-detail › S10-L2-4.1, 4.2"
+      ]
+    },
+    "S10-L5-9.6": {
+      "title": "No unreviewed config changes",
+      "status": "checked absent",
+      "design": "Engine config is code in the signed APK (1.4) and cannot be changed on the device; owner settings change only through the validated API; a database that differs from the build is reported as config_drift and fixed by a release (3.5).",
+      "evidence": [
+        "runtime-outline › S10-L1-1.4",
+        "runtime-detail › S10-L2-3.5"
+      ]
+    },
+    "S10-L5-9.7": {
+      "title": "No env dumps",
+      "status": "checked absent",
+      "design": "Settings has a __repr__ that prints key names only; nothing logs os.environ or Settings at start-up (engine_started carries version and build fields only); os.environ is read only in shared/config.py (3.4); the never-logged test (errors-detail 6.5) feeds the start environment through the logger and finds no value.",
+      "evidence": [
+        "runtime-detail › S10-L2-3.4",
+        "errors-detail › S9-L4-6.5"
+      ]
+    },
+    "S10-L5-9.8": {
+      "title": "No server local time",
+      "status": "checked absent",
+      "design": "Every stored and logged timestamp is UTC (7.5); the device time zone is used only for the business date (Clock.today_local).",
+      "evidence": [
+        "runtime-detail › S10-L4-7.5"
+      ]
+    },
+    "S10-L5-9.9": {
+      "title": "Detail written before the outline lock",
+      "status": "checked absent",
+      "design": "The lock s10 v0.1.0 is commit 43078655; the first pass 2 file (runtime-detail.json) is commit f9a5cc9e, after it; the three locked files have not changed since (sha256 checked each round). CX-S8-1, which would have changed the locked auth outline, was withdrawn, not applied.",
+      "evidence": [
+        "locks/s10-runtime-pass1-v0.1.0.json",
+        "git log"
+      ]
+    },
+    "S10-L5-10.1": {
+      "title": "Runtime note",
+      "status": "done",
+      "design": "Written in design/backend/runtime/: runtime-outline.json (config sources, secrets, flags, process roles, start sequence and start channel D8-3, ADR-BE-0008) and runtime-detail.json (config_keys table, health and lifecycle 5.x, files 6.x, telemetry 7.x, supply chain 8.x).",
+      "evidence": [
+        "runtime/runtime-outline.json",
+        "runtime/runtime-detail.json"
+      ]
+    },
+    "S10-L5-10.2": {
+      "title": "Start + stop tests",
+      "status": "done",
+      "design": "backend/tests/runtime/: (1) missing or bad config — each config_keys row removed or corrupted in turn → the engine exits before binding, startup_failed names the key (3.1); (2) orderly stop under load — in-flight requests finish, the socket closes first, the log queue flushes (5.4, 5.9); (3) kill -9 during writes, repeated, then start → clean start, no lost committed row (NFR-REL-006); (4) readiness during a database outage — bonds.db locked by another writer past 1 s or made unreadable → getHealth answers 500 and recovers when the file does (5.2). Device timing of 5.3 in the L3 cold-launch pass.",
+      "evidence": [
+        "runtime-detail › S10-L2-3.1, S10-L3-5.2, 5.4",
+        "inputs NFR-REL-006"
+      ]
+    },
+    "S10-L5-10.3": {
+      "title": "Review signed",
+      "status": "done",
+      "design": "design/backend/runtime/pass2-review.json: reviewers, rounds, every finding and its re-check; approver PROVISIONAL under the Developer's delegation. AGY's part is pending its catch-up audit (quota), stated in the record.",
+      "evidence": [
+        "runtime/pass2-review.json"
+      ]
+    },
+    "S10-L5-10.4": {
+      "title": "Gate",
+      "status": "done",
+      "design": "Groups 1–10 ticked (pass2-review.json) → opens Stage 9 Output & gate (subtab 11). PROVISIONAL; the AGY catch-up for rounds A–C is a condition of the final sign-off.",
+      "evidence": [
+        "runtime/pass2-review.json"
       ]
     }
   },
@@ -415,6 +524,11 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "batch A minors; groups 6–8 (18); CX-S8-3, CX-S8-4"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "8.2 note; groups 9–10 (13)"
     }
   ],
   "corrections": [
@@ -442,6 +556,15 @@
     "fixes": [
       "3.1: startup_failed key field (CX-S8-3)",
       "3.6: flag line in the 14.9 pack (CX-S8-4)"
+    ]
+  },
+  "round_2": {
+    "commit": "ac95ba1c",
+    "scope": "3.1, 3.6 + groups 6–8 (18) + CX-S8-3, CX-S8-4",
+    "AGY": "not run (quota) — catch-up pending",
+    "OpenCode": "PASS 17/0/0 + 5 N/A (note: SBOM per build)",
+    "fixes": [
+      "8.2: SBOM on every CI build"
     ]
   }
 }
