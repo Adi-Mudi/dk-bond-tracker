@@ -2,8 +2,8 @@
   "id": "backend-errors-detail",
   "kind": "pass2_detail",
   "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
-  "version": "1.1.0+batch-b",
-  "status": "pass 2 batches A (clean) and B (group 6) — B in audit",
+  "version": "1.2.0+batch-c",
+  "status": "pass 2 batches A, B clean; C (group 7) in audit",
   "stage": 7,
   "pass": 2,
   "after_lock": "design/backend/locks/s9-errors-pass1-v0.1.0.json (pass 1 locked 2026-12-15, PROVISIONAL)",
@@ -245,7 +245,7 @@
     "S9-L4-6.6": {
       "title": "Semantic field names",
       "status": "done (adapted)",
-      "design": "One name per field, lowerCamelCase, listed once in the field dictionary below (requestId never request_id). Each common field has its OpenTelemetry log data-model equivalent written beside it (ts → Timestamp, level → SeverityText, event → EventName, requestId → trace correlation, operationId → http.route equivalent, durationMs, appVersion → service.version, service → service.name), so a later export would map one to one.",
+      "design": "One name per field, lowerCamelCase, listed once in the field dictionary below — every field any catalog event uses, common and per-event (requestId never request_id). Each common field has its OpenTelemetry log data-model equivalent written beside it (ts → Timestamp, level → SeverityText, event → EventName, requestId → trace correlation, operationId → http.route equivalent, durationMs, appVersion → service.version, service → service.name), so a later export would map one to one.",
       "evidence": [
         "errors-detail field_dictionary"
       ]
@@ -347,6 +347,132 @@
       "evidence": [
         "errors-and-logs.json logs.never_logged"
       ]
+    },
+    "S9-L5-7.1": {
+      "title": "Central store",
+      "status": "done (adapted)",
+      "design": "Adapted: one store, on the phone — the app-private folder files/logs/ (engine.jsonl and its rotated files), written only by the 6.9 listener. No log is shipped anywhere: there is no server, and no telemetry leaves the phone (privacy rule, api-detail). The 'queryable platform' is the JSON-lines file, read with jq on a debug build pulled over USB (OI-S7-01).",
+      "evidence": [
+        "inputs NFR-OBS-001",
+        "api-detail (no telemetry leaves the phone)"
+      ]
+    },
+    "S9-L5-7.2": {
+      "title": "Retention policy",
+      "status": "done",
+      "design": "NFR-OBS-001: at most 7 days and 5 MB. RotatingFileHandler with 5 files × 1 MB (oldest deleted first); at engine start and in the midnight job, files whose newest line is older than 7 days are deleted. Debug artifacts (integration-detail 12.5): files/logs/artifacts/, ≤ 10 files, ≤ 512 KB each, 7 days, same purge. The audit trail is not a log: change_log and instrument_change live in the database under their own rules (layers-detail S3-L3-6.9).",
+      "evidence": [
+        "inputs NFR-OBS-001",
+        "integration-detail › S8-L5-12.5",
+        "layers-detail › S3-L3-6.9"
+      ]
+    },
+    "S9-L5-7.3": {
+      "title": "Sampling + volume control",
+      "status": "done",
+      "design": "Noise is throttled, not sampled: any event above 100 lines a minute (and every repeat warning, 6.10) is written once a minute with a count. Debug levels exist only in debug builds (6.17). metrics_summary counts lines per level per day, so a jump after a release shows in the first summaries (14.8-style 7-day watch, integration-detail).",
+      "evidence": [
+        "errors-detail › S9-L4-6.10, 6.17"
+      ]
+    },
+    "S9-L5-7.4": {
+      "title": "Error tracker grouping",
+      "status": "done (adapted)",
+      "design": "Adapted: no Sentry-class tracker (nothing leaves the phone). Grouping is in the log itself: each internal_error line carries fingerprint = sha256(excType + the innermost frame in backend/src as file:function + operationId)[:12]; metrics_summary lists counts per fingerprint and per code, never per message text.",
+      "evidence": [
+        "errors-detail event_catalog"
+      ]
+    },
+    "S9-L5-7.5": {
+      "title": "Access control",
+      "status": "done (adapted)",
+      "design": "The log folder is in app-private storage: other apps cannot read it (Android app sandbox); Android file-based encryption covers it at rest; allowBackup = false (SEC-13) keeps it out of cloud and device backups. The only reader is the Developer with a debug build over USB. 'Who queried' auditing has no subject: one owner, one device, no log viewer.",
+      "evidence": [
+        "auth-detail (allowBackup = false, SEC-13)"
+      ]
+    },
+    "S9-L5-7.6": {
+      "title": "Cost guard",
+      "status": "done",
+      "design": "No spend: no log service. Volume is capped by 7.2; a day writing more than 2 MB logs log_volume_high once (WARNING) and is listed in metrics_summary, so a noisy release is visible before rotation hides older days.",
+      "evidence": [
+        "errors-detail › S9-L5-7.2"
+      ]
+    },
+    "S9-L5-7.7": {
+      "title": "Durable buffer",
+      "status": "done (adapted)",
+      "design": "Adapted: there is no destination to be out of reach — the local file is the store, so a disk-backed shipping queue has nothing to protect. The in-memory queue (6.9) is flushed by QueueListener.stop() on orderly shutdown (atexit, and the Android onDestroy path that stops the engine); a hard kill loses at most the records still queued — WARNING and above are written within one listener cycle.",
+      "evidence": [
+        "errors-detail › S9-L4-6.9"
+      ]
+    },
+    "S9-L5-7.8": {
+      "title": "Pipeline health metrics",
+      "status": "done",
+      "design": "Queue depth (maximum of the day), dropped records by level, log bytes written and rotation count go in metrics_summary; log_dropped (6.9) and log_volume_high (7.6) are the alerts. No export latency or ingest lag exists (no export).",
+      "evidence": [
+        "errors-detail event_catalog"
+      ]
+    },
+    "S9-L5-7.9": {
+      "title": "Loss policy documented",
+      "status": "done",
+      "design": "Written in 6.9: under pressure DEBUG / INFO are shed first; WARNING and above wait 50 ms, then shed and counted; rotation deletes the oldest file first; a hard kill loses only queued records (7.7). Security events and the audit trail: the security events are WARNING (kept longest); the audit trail is in the database, outside the log path, so log loss never loses audit.",
+      "evidence": [
+        "errors-detail › S9-L4-6.9"
+      ]
+    },
+    "S9-L5-7.10": {
+      "title": "Ship over TLS + source allowlist",
+      "status": "n/a",
+      "design": "Not applicable: logs are never transported — no shipper, no collector, no network path (7.1). Feedback e-mail carries the owner's text and address only (integration-detail, OI-S6-01), never log lines. Re-opened if a log export is ever added (OI-S7-01).",
+      "evidence": [
+        "errors-detail › S9-L5-7.1"
+      ]
+    },
+    "S9-L5-7.11": {
+      "title": "Tamper evidence for audit logs",
+      "status": "done",
+      "design": "The audit streams are database tables, append-only by trigger: instrument_change refuses UPDATE and DELETE; change_log refuses UPDATE, and DELETE while the position is held (design/db/schema.sql tr_*_b11; DB ADR-0003 'leave no trace' for watching entries). No hash chain: the threat is accidental change by app code (stopped by the triggers), not a hostile admin on a one-owner phone.",
+      "evidence": [
+        "design/db/schema.sql tr_instrument_change_bu_b11, bd_b11, tr_change_log_bu_b11, bd_b11"
+      ]
+    },
+    "S9-L5-7.12": {
+      "title": "Legal hold + erasure path",
+      "status": "done (adapted)",
+      "design": "Erasure: logs hold no personal data by design (6.2, 6.5) and expire in 7 days; the owner's data is erased by uninstalling, or per entry by Remove of a watching entry (change_log removed with it, DB ADR-0003). Legal hold: no organisation, no litigation process — for an incident the Developer copies the log off a debug build before the 7-day purge (8.10), which is the hold.",
+      "evidence": [
+        "inputs NFR-OBS-001",
+        "layers-detail › S3-L3-6.9"
+      ]
+    },
+    "S9-L5-7.13": {
+      "title": "Evidence export",
+      "status": "done (adapted)",
+      "design": "Adapted to the 'no export surfaces anywhere' ruling (frontend About and Settings manifests): the app has no export. Incident evidence is taken by the Developer from a debug build over USB (adb exec-out run-as … tar), and the incident note records the file list with sha256 of each file, date, device and who took it — the chain of custody (incident runbooks, auth/incident-runbook.json).",
+      "evidence": [
+        "frontend/confirmed/about/about_manifest.csv ('NO export surfaces anywhere')",
+        "frontend/confirmed/settings/settings_manifest.csv (no export / share formats)",
+        "auth/incident-runbook.json"
+      ]
+    },
+    "S9-L5-7.14": {
+      "title": "PII scanner backstop",
+      "status": "done",
+      "design": "CI backstop: a pytest fixture captures every log record written during the whole test suite and fails the run if any line matches the ISIN, e-mail or token patterns of 6.2 or contains a test fixture's amount. A backstop to the redaction filter, not the main control.",
+      "evidence": [
+        "errors-detail › S9-L4-6.2"
+      ]
+    },
+    "S9-L5-7.15": {
+      "title": "Log schema versioned",
+      "status": "done",
+      "design": "Each line carries logSchema (integer, 1 at release 1.0). The field dictionary and event catalog in this file are the schema; adding an event or a field is backward compatible; renaming or removing one bumps logSchema and is written in the app's release notes like an API change.",
+      "evidence": [
+        "errors-detail field_dictionary, event_catalog"
+      ]
     }
   },
   "handoffs": [
@@ -367,6 +493,11 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "group 6 (18); event catalog, field dictionary; HO-S5-06, HO-S6-02 taken; CX-S7-1; OI-S7-01; 4.5 count wording (225 entries)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "group 7 (15)"
     }
   ],
   "field_dictionary": {
@@ -393,7 +524,35 @@
     "source": "data_source code",
     "host": "allow-listed host",
     "status": "HTTP status of an outbound call",
-    "count": "integer for throttled repeats"
+    "count": "integer for throttled repeats",
+    "ageHours": "integer hours",
+    "ageMinutes": "integer minutes",
+    "blocked": "integer",
+    "breaker": "closed | open | half-open",
+    "countDebugInfo": "dropped DEBUG / INFO records",
+    "countWarnUp": "dropped WARNING+ records",
+    "counts": "object of integer counts per outcome",
+    "fallbackUses": "integer",
+    "field": "field name (no value)",
+    "fromVersion": "schema version before a migration",
+    "header": "deprecation header name",
+    "itemsRejected": "integer",
+    "itemsSaved": "integer",
+    "overdueMs": "integer ms past the lease",
+    "pagesFetched": "integer",
+    "pathTemplate": "URL path with ids replaced by {}",
+    "reason": "fixed reason word from the event's list",
+    "result": "ok | failed",
+    "retryAfter": "seconds",
+    "revoke": "ok | pending",
+    "rule": "validation rule id",
+    "schemaVersion": "database schema version at start",
+    "selector": "selector id (not page text)",
+    "statements": "statement count in a transaction",
+    "toVersion": "schema version after a migration",
+    "vendorRequestId": "vendor's request id header, if any",
+    "logSchema": "integer log schema version (7.15)",
+    "fingerprint": "12-hex group id for internal_error (7.4)"
   },
   "event_catalog": {
     "engine_started": [
@@ -426,7 +585,7 @@
     ],
     "internal_error": [
       "ERROR",
-      "operationId, excType, stack"
+      "operationId, excType, stack, fingerprint"
     ],
     "auth_failed": [
       "WARNING",
@@ -559,6 +718,22 @@
     "metrics_summary": [
       "INFO",
       "once a day after the midnight job: per job type (queue depth, oldest age, last run, failures 7 d); outbox (pending, failed, oldest age); per vendor (14.1 metrics); per named query (calls, total ms, max ms); pool (active, idle, waiting, acquire p50/p95); transaction counters; auth_anomaly flag; log drops"
+    ],
+    "job_queue_slow": [
+      "WARNING",
+      "jobType, ageMinutes (oldest queued job > 10 min, async-detail S6-L4-9.2)"
+    ],
+    "job_stuck": [
+      "WARNING",
+      "jobId, jobType, overdueMs (a 'running' row past its lease, taken over, async-detail S6-L3-7.3)"
+    ],
+    "source_stale": [
+      "WARNING",
+      "source, ageHours (a held bond's facts older than twice cache_hours, integration-detail 14.2)"
+    ],
+    "log_volume_high": [
+      "WARNING",
+      "bytes"
     ]
   },
   "handoffs_taken": [
@@ -599,6 +774,16 @@
     "OpenCode": "PASS 28/28 (note: 157 = inline; 225 entries in all)",
     "fixes": [
       "4.5, 4.6, 5.1 count wording"
+    ]
+  },
+  "round_2": {
+    "commit": "723112a0",
+    "scope": "group 6 (18) + CX-S7-1",
+    "AGY": "PASS 19/19",
+    "OpenCode": "FAIL 17/2/0 (6.4 REAL, 6.6 MINOR)",
+    "fixes": [
+      "6.4: job_queue_slow, job_stuck added to the catalog; self-scan of all design files found source_stale too — added",
+      "6.6: field dictionary now holds every field the catalog uses"
     ]
   }
 }
