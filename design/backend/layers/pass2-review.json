@@ -1,0 +1,44 @@
+{
+  "id": "backend_layers_pass2_review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 (audit / walkthrough) · ISO/IEC 20246",
+  "title": "Backend Stage 1 Layers — pass 2 review record and gate",
+  "version": "1.0.0+rounds-1-3",
+  "stage": 1,
+  "pass": 2,
+  "checkpoints": "S3-L6-12.3 (review signed), S3-L6-12.4 (gate)",
+  "subject": "design/backend/layers/layers-detail.json (pass 2 detail), design/backend/adr/0004-user-fetch-is-request-reply.json, CR-BE-L-01 with design/backend/locks/s3-layers-pass1-v0.2.0.json",
+  "roles": [
+    {"role": "author", "name": "backend-design lane (Claude Code)", "date": "2026-12-14"},
+    {"role": "auditor", "name": "AGY (Antigravity CLI)", "date": "2026-12-14"},
+    {"role": "auditor", "name": "OpenCode (MiMo-V2.6-Flash)", "date": "2026-12-14"},
+    {"role": "approver", "name": "Adi-Mudi", "title": "Developer / product owner", "date": "2026-12-14", "status": "PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-14; final sign-off pending"}
+  ],
+  "method": "Identical read-only brief to both auditors (design/backend/checklist-audit/batch04_brief.md); each batch audited, fixed, and re-checked in the next round until both auditors report no open PARTIAL/FAIL.",
+  "rounds": [
+    {"round": 1, "commit": "b07e91f8", "scope": "batch A (42)", "agy": "PASS-WITH-MINORS 40/2/0", "opencode": "FAIL tag 41/1/0 (1 REAL)"},
+    {"round": 2, "commit": "0e07a878", "scope": "batch A confirmation (42) + batch B (41)", "agy": "A 42/0/0 · B 37/3/0 + 1 N/A — PASS-WITH-MINORS", "opencode": "A 42/0/0 · B 41/0/0 — PASS-WITH-MINORS (notes)"},
+    {"round": 3, "commit": "0af47b88", "scope": "batch B confirmation (41) + batch C (43)", "agy": "B 40/0/0 + 1 N/A · C 30/1/0 + 12 N/A — PASS-WITH-MINORS", "opencode": "B 41/0/0 · C 43/0/0 — PASS-WITH-MINORS (notes)"}
+  ],
+  "findings": [
+    {"id": "R1-1", "checkpoint": "S3-L2-3.14", "by": "AGY (MINOR), OpenCode (REAL)", "finding": "uq_bond_position_1 named as the post-restart backstop for createBond, but saved_at is server-set", "fix": "backstop = service duplicate check + B1 trigger tr_bond_position_bi_b1_one_active", "rechecked": "round 2, both: closed"},
+    {"id": "R1-2", "checkpoint": "S3-L2-4.6", "by": "AGY (MINOR)", "finding": "retryFeedback and disconnectGmail (204/502) missing from the request-reply list", "fix": "added to 4.6 and ADR-BE-0004 (twelve operations)", "rechecked": "round 2, both: closed"},
+    {"id": "R1-3", "checkpoint": "S3-L2-3.7", "by": "OpenCode (note)", "finding": "405 had no own row in the status map", "fix": "405 row added", "rechecked": "round 2, both: closed"},
+    {"id": "R1-4", "checkpoint": "S3-L2-4.1", "by": "OpenCode (note)", "finding": "triggers cited to DB ADR-0003 only", "fix": "cites L4_integrity_rules.md, schema.sql, DB ADR-0011 / ADR-0003", "rechecked": "round 2, both: closed"},
+    {"id": "R1-5", "checkpoint": "S3-L2-4.9, S3-L1-2.4", "by": "author (self-found)", "finding": "every job said to write job_run; the DB allows only rawDataClear and watchlistExpiry; same error in locked service-layer-plan.json", "fix": "4.9 corrected; CR-BE-L-01, gen_plans.py 2.0.1, lock v0.2.0 (provisional)", "rechecked": "round 2, both: closed; CR process accepted"},
+    {"id": "R2-1", "checkpoint": "S3-L2-5.16", "by": "AGY (MINOR), OpenCode (note)", "finding": "wrong api_style section (1.8 vs 1.5), 3 paged endpoints missing, payout schedule wrongly unpaged", "fix": "1.5_pagination, 8 endpoints, payout schedule paged", "rechecked": "round 3, both: closed"},
+    {"id": "R2-2", "checkpoint": "S3-L3-6.8", "by": "AGY (MINOR)", "finding": "9 of 20 429 responses use components.responses.RateLimited without headers", "fix": "gap stated; added to CR-BE-02", "rechecked": "round 3, both: closed"},
+    {"id": "R2-3", "checkpoint": "S3-L2-5.9", "by": "AGY (MINOR), OpenCode (note)", "finding": "'other features own one table each' ignored projection-only repositories, app_settings split and change_log", "fix": "full repository list aligned with table_owner_rule", "rechecked": "round 3, both: closed"},
+    {"id": "R2-4", "checkpoint": "S3-L2-5.20, S3-L3-6.4, S3-L3-6.7, S3-L1-2.4", "by": "AGY / OpenCode (notes)", "finding": "getGoals wording; 6.4 folder wording; 'request bodies' stricter than Stage 7 list; lock pointers still at v0.1.0", "fix": "wording fixed; HO-S7-01; pointers to v0.2.0", "rechecked": "round 3, both: closed"},
+    {"id": "R3-1", "checkpoint": "S3-L5-9.11 (and every shared path)", "by": "AGY (MINOR)", "finding": "shared/health.py, shared/config.py written as files; structure.json uses one folder per concern", "fix": "all shared paths are folders (shared/health/, shared/config/, …); shared folder layout term added", "rechecked": "round 4"},
+    {"id": "R3-2", "checkpoint": "S3-L5-9.6", "by": "OpenCode (note)", "finding": "ix_monthly_payment_open said to be used by alert rules without a matrix row", "fix": "sourced to Q3; alert rules read added to DB-HO-01", "rechecked": "round 4"},
+    {"id": "R3-3", "checkpoint": "S3-L4-8.10", "by": "OpenCode (note)", "finding": "value types named that exist only as planned types", "fix": "marked planned, defined with the first code", "rechecked": "round 4"}
+  ],
+  "open_findings": "0 REAL open after round 3; round 3 minors fixed, re-checked in round 4 with the batch D audit",
+  "gate": {
+    "checkpoint": "S3-L6-12.4",
+    "condition": "groups 1–11 ticked; three layers locked",
+    "status": "PENDING round 4 (batch C confirmation + batch D audit)",
+    "next": "Stage 2 API, carrying CR-BE-02"
+  }
+}

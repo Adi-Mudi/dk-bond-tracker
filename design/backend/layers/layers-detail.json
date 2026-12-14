@@ -2,8 +2,8 @@
   "id": "backend_layers_detail",
   "kind": "backend_design_layers_detail",
   "title": "Backend Stage 1 — Layers: pass 2 detail record",
-  "version": "1.2.0+pass2-batch-c",
-  "status": "draft — pass 2 in progress (batches A–B audited and fixed; batch C: fourth/fifth layers + entry points written)",
+  "version": "1.3.0+pass2-batch-d",
+  "status": "draft — pass 2 complete (batches A–C audited clean; batch D written, audit running)",
   "stage": 1,
   "pass": 2,
   "checklist": "tools/checklists/design/06_back-end.json subtab 3 Backend Layers, pass 2 = S3-L1-2.3, 2.4 and groups 3–12; print with python3 -B design/backend/checklist-audit/show_batch.py 3",
@@ -40,13 +40,14 @@
     {
       "batch": "D",
       "groups": "10 Enforcement, 11 Errors absent, 12 Output and gate",
-      "status": "todo"
+      "status": "written"
     }
   ],
   "shared_terms": {
-    "RequestContext": "backend/src/shared/context.py — a frozen dataclass with request_id, deadline (monotonic seconds), idempotency_key (or null), origin ('http' or 'job'), tx (the active unit of work or null). Transport-free: it never holds a Flask object. Built by the controller (or the job door) and passed as the last argument of every service function.",
+    "RequestContext": "backend/src/shared/context/ — a frozen dataclass with request_id, deadline (monotonic seconds), idempotency_key (or null), origin ('http' or 'job'), tx (the active unit of work or null). Transport-free: it never holds a Flask object. Built by the controller (or the job door) and passed as the last argument of every service function.",
     "feature domain file": "rules.py holds the feature's domain: value types and records (frozen dataclasses), pure rule functions, and the Protocols (ports) its service needs from its repository and gateways. It imports only the standard library and backend/src/shared. Import order inside a feature: controller → service → repository | gateway → rules (rules is the bottom; repository and gateway import rules for the record types they return).",
-    "typed errors": "backend/src/shared/errors.py — AppError and one subclass per contract code: ValidationFailed (validationError), AuthRequired (authRequired), NotFound (notFound), Conflict (conflict), RateLimited (rateLimited), UpstreamFailed (fetchFailed). Anything else is internalError."
+    "typed errors": "backend/src/shared/errors/ — AppError and one subclass per contract code: ValidationFailed (validationError), AuthRequired (authRequired), NotFound (notFound), Conflict (conflict), RateLimited (rateLimited), UpstreamFailed (fetchFailed). Anything else is internalError.",
+    "shared folder layout": "backend/src/shared/ has one folder per concern, as tools/structure/structure.json already does for config/, health/, logging/, metrics/: context/, errors/, clock/, ids/, paging/, db/, http/, http_client/, audit/ are added the same way and registered in tools/structure/structure.json with the first backend code. A path like shared/errors/ means the module inside that folder."
   },
   "lock_rules": {
     "S3-L1-2.3": {
@@ -73,7 +74,7 @@
   },
   "controller": {
     "group": "3 Controller — thin HTTP edge",
-    "where": "backend/src/features/<feature>/controller.py (one per contract tag: dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync, oauth, feedback); the 'system' tag (getHealth) is served by backend/src/shared/health.py as an ops door (9.11).",
+    "where": "backend/src/features/<feature>/controller.py (one per contract tag: dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync, oauth, feedback); the 'system' tag (getHealth) is served by backend/src/shared/health/ as an ops door (9.11).",
     "request_pipeline": [
       "1 Request ID middleware — new request id (ULID) into the context",
       "2 Content-type and size check — 415 / 413 / 400 (3.11)",
@@ -309,7 +310,7 @@
       },
       "S3-L2-4.17": {
         "title": "Clock and IDs injected",
-        "design": "shared/clock.py (Clock.now_utc(), Clock.today_local()) and shared/ids.py (IdGenerator.new_ulid(), DB ADR-0002) are injected through the constructor. Feature code never calls datetime.now, date.today, time.time, uuid.uuid4 or random — ruff flake8-tidy-imports banned-api for backend/src/features (group 10)."
+        "design": "shared/clock/ (Clock.now_utc(), Clock.today_local()) and shared/ids/ (IdGenerator.new_ulid(), DB ADR-0002) are injected through the constructor. Feature code never calls datetime.now, date.today, time.time, uuid.uuid4 or random — ruff flake8-tidy-imports banned-api for backend/src/features (group 10)."
       },
       "S3-L2-4.18": {
         "title": "Nested-call transaction rule",
@@ -483,7 +484,7 @@
     {
       "id": "DB-HO-01",
       "to": "DB lane (design/db/inputs/inputs_baseline.md access-pattern matrix)",
-      "asks": "add rows for the watchlist expiry scan and the due-sources scan (9.6); both bounded and small, no new index expected."
+      "asks": "add rows for the alert rules read of open payments, the watchlist expiry scan and the due-sources scan (9.6); all bounded and small, no new index expected."
     }
   ],
   "changelog": [
@@ -511,6 +512,11 @@
       "date": "2026-12-14",
       "version": "1.2.0+pass2-batch-c",
       "note": "OpenCode round 2 notes (6.4, 6.7, lock v0.2.0 pointers; HO-S7-01). Pass 2 batch C: groups 7–8 closed as not used with reasons (30), entry points group 9 (13): doors, job query patterns (DB-HO-01), adapted unused-index review"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "1.3.0+pass2-batch-d",
+      "note": "Round 3 fixes (shared folder paths, 9.6 index source, 8.10 type note). Pass 2 batch D: enforcement group 10 (CI job layer-guard, 10 import-linter contracts, AST rules, banned APIs), errors absent group 11 (13), output and gate group 12 (layer map 13 rows, ADRs, review record, provisional gate)"
     }
   ],
   "repository": {
@@ -604,7 +610,7 @@
       },
       "S3-L2-5.22": {
         "title": "Paged result type",
-        "design": "backend/src/shared/paging.py: Page[T] (items: tuple[T, …], next_cursor: str | None) and PageRequest (cursor, limit). Every contract list method returns Page; the cursor is opaque (encoded last sort key + id), matching the contract envelope {items, nextCursor}."
+        "design": "backend/src/shared/paging/: Page[T] (items: tuple[T, …], next_cursor: str | None) and PageRequest (cursor, limit). Every contract list method returns Page; the cursor is opaque (encoded last sort key + id), matching the contract envelope {items, nextCursor}."
       },
       "S3-L2-5.23": {
         "title": "Repository integration tests",
@@ -687,7 +693,7 @@
       },
       "S3-L3-6.13": {
         "title": "Config injected, not read",
-        "design": "backend/src/shared/config.py builds one typed, frozen Settings object at start (environment + defaults); app.py passes the parts each object needs through its constructor. No os.environ / os.getenv outside shared/config.py — ruff banned-api rule for backend/src (group 10). User preferences (app_settings) are data read through SettingsService, not config."
+        "design": "backend/src/shared/config/ builds one typed, frozen Settings object at start (environment + defaults); app.py passes the parts each object needs through its constructor. No os.environ / os.getenv outside shared/config/ — ruff banned-api rule for backend/src (group 10). User preferences (app_settings) are data read through SettingsService, not config."
       },
       "S3-L3-6.14": {
         "title": "Authorization placement",
@@ -865,7 +871,7 @@
       },
       "S3-L4-8.4": {
         "title": "Edge layers not counted",
-        "design": "Not counted as layers: HTTP middleware (shared/http), schemas.py (DTO / mapper), the job door (maintenance/jobs.py), the health door (shared/health.py), the shared outbound HTTP client. Layer count stays 3.",
+        "design": "Not counted as layers: HTTP middleware (shared/http), schemas.py (DTO / mapper), the job door (maintenance/jobs.py), the health door (shared/health/), the shared outbound HTTP client. Layer count stays 3.",
         "result": "applied"
       },
       "S3-L4-8.5": {
@@ -895,7 +901,7 @@
       },
       "S3-L4-8.10": {
         "title": "Rich domain",
-        "design": "Invariants live next to the data they protect: value types validate themselves on construction (Isin, PayoutMonth, MinorAmount, RowVersion in rules.py / shared types), and cross-record rules (B1–B17, GL-*, DS-03) are rules.py functions called by the service — not drained into controllers (3.1) or repositories (5.1).",
+        "design": "Invariants live next to the data they protect: value types validate themselves on construction (Isin, PayoutMonth, MinorAmount, RowVersion in rules.py / shared types), and cross-record rules (B1–B17, GL-*, DS-03) are rules.py functions called by the service — not drained into controllers (3.1) or repositories (5.1). (Isin and Money exist in shared-conventions; PayoutMonth, MinorAmount and RowVersion are planned rules.py / shared types, defined with the first code.)",
         "result": "applied"
       },
       "S3-L4-8.11": {
@@ -950,7 +956,7 @@
       },
       {
         "door": "Health (ops)",
-        "where": "backend/src/shared/health.py (GET /health)",
+        "where": "backend/src/shared/health/ (GET /health)",
         "reaches": "shared db ping only — no feature service"
       },
       {
@@ -988,7 +994,7 @@
       },
       "S3-L5-9.6": {
         "title": "Job query patterns named",
-        "design": "Named in the DB access-pattern matrix (design/db/inputs/inputs_baseline.md §7): W6 midnight job (D source_snapshot, alert; W job_run), Q7 midnight alert purge, Q3 open payments (ix_monthly_payment_open, used by alert rules). Not yet in the matrix: the watchlist expiry scan (watching entries saved before the cutoff, ≤ 500 rows, DB ADR-0010) and the due-sources scan (data_source, 11 rows) — handed to the DB lane as DB-HO-01 to add as rows; both are bounded and small, so no new index is expected.",
+        "design": "Named in the DB access-pattern matrix (design/db/inputs/inputs_baseline.md §7): W6 midnight job (D source_snapshot, alert; W job_run), Q7 midnight alert purge, Q3 open payments (ix_monthly_payment_open, listed for getDashboard / getPayoutSchedule). Not yet in the matrix: the alert rules read of open payments (same predicate as Q3, so it is expected to use ix_monthly_payment_open), the watchlist expiry scan (watching entries saved before the cutoff, ≤ 500 rows, DB ADR-0010) and the due-sources scan (data_source, 11 rows) — handed to the DB lane as DB-HO-01 to add as rows; both are bounded and small, so no new index is expected.",
         "result": "applied, with hand-off DB-HO-01"
       },
       "S3-L5-9.7": {
@@ -1013,7 +1019,7 @@
       },
       "S3-L5-9.11": {
         "title": "Health is ops, not a layer",
-        "design": "GET /health (getHealth) is served by shared/health.py: checks the DB connection and PRAGMA user_version; no feature service, not counted as a layer.",
+        "design": "GET /health (getHealth) is served by shared/health/: checks the DB connection and PRAGMA user_version; no feature service, not counted as a layer.",
         "result": "applied"
       },
       "S3-L5-9.12": {
@@ -1025,6 +1031,478 @@
         "title": "Unused-index review",
         "design": "The engine runs on the owner's phone and sends no usage statistics, so '0 scans in 30 days' cannot be read from production. Replacement, every 30 days during development and at each release: a CI test runs EXPLAIN QUERY PLAN for every named repository query on the NFR-CAP-001 maximum data set and lists any index used by no query (candidate to drop, decided by the DB lane) and any query doing a full scan on a large table. Shape decisions stay with Physical.",
         "result": "applied (adapted for an on-device database)"
+      }
+    }
+  },
+  "enforcement": {
+    "group": "10 Enforcement and tests",
+    "status_today": "No backend/src code yet (backend/src holds READMEs only); .importlinter.ini still targets the legacy root 'src' and no CI workflow runs import-linter today. Everything below is written now and switched on in the same pull request as the first backend/src code (the walking skeleton, 10.5); the guard is blocking from that first PR (no continue-on-error, because the new tree has no legacy debt — layer_contract 4.5 INT-P2 flip happens at that point).",
+    "ci_job": {
+      "name": "layer-guard",
+      "workflow": ".github/workflows/ci.yml (new job)",
+      "runs": [
+        "lint-imports --config .importlinter.ini",
+        "ruff check backend (rules: C901 max-complexity 10, S608, TID251 banned-api)",
+        "python3 -B tools/arch/check_backend_rules.py (AST rules)",
+        "pytest backend/tests -m 'unit or integration or web' with the tier ratio check"
+      ],
+      "blocking": true
+    },
+    "import_linter_contracts": [
+      {
+        "name": "feature layers",
+        "type": "layers (containers = every backend.src.features.<feature>)",
+        "layers": [
+          "controller | jobs",
+          "service",
+          "repository | gateway | gateways",
+          "rules"
+        ],
+        "note": "rules is the bottom (D-BE1-3); schemas sits beside controller and may be imported only by it"
+      },
+      {
+        "name": "feature levels acyclic",
+        "type": "layers over backend.src.features",
+        "layers": [
+          "search | maintenance (L3)",
+          "alerts | watchlist (L2)",
+          "settings | portfolio | about | dashboard (L1)",
+          "sync | oauth | goals | feedback (L0)"
+        ],
+        "note": "same-level features independent; mirrors layers.json levels"
+      },
+      {
+        "name": "cross-feature only service to service",
+        "type": "forbidden",
+        "rule": "a module of feature X may import from feature Y only Y.service and Y.rules (records, errors); never Y.repository, Y.gateway(s), Y.controller, Y.schemas"
+      },
+      {
+        "name": "framework-free core",
+        "type": "forbidden",
+        "source": "features.*.service, *.rules, *.repository, *.gateway(s), shared.db, shared.audit",
+        "forbidden": [
+          "flask",
+          "werkzeug"
+        ]
+      },
+      {
+        "name": "database only in data access",
+        "type": "forbidden",
+        "source": "everything except features.*.repository, shared.db, shared.audit, shared.health",
+        "forbidden": [
+          "sqlite3"
+        ]
+      },
+      {
+        "name": "internet only in gateways",
+        "type": "forbidden",
+        "source": "everything except features.*.gateway(s) and shared.http_client",
+        "forbidden": [
+          "httpx",
+          "urllib.request",
+          "requests",
+          "socket"
+        ]
+      },
+      {
+        "name": "pure rules",
+        "type": "forbidden",
+        "source": "features.*.rules",
+        "forbidden": [
+          "sqlite3",
+          "flask",
+          "httpx",
+          "backend.src.shared.db",
+          "features.*.repository",
+          "features.*.gateway"
+        ]
+      },
+      {
+        "name": "shared depends on no feature",
+        "type": "forbidden",
+        "source": "backend.src.shared",
+        "forbidden": [
+          "backend.src.features"
+        ]
+      },
+      {
+        "name": "service never sees endpoint DTOs",
+        "type": "forbidden",
+        "source": "features.*.service",
+        "forbidden": [
+          "features.*.schemas"
+        ]
+      },
+      {
+        "name": "jobs door thin",
+        "type": "forbidden",
+        "source": "features.maintenance.jobs",
+        "forbidden": [
+          "sqlite3",
+          "features.*.repository",
+          "features.*.gateway"
+        ]
+      }
+    ],
+    "ast_rules": [
+      "controller.py: no try statement (3.16); every function body ≤ 15 lines (3.17)",
+      "no instantiation of *Service, *Repository, *Gateway or sqlite3.connect outside backend/src/app.py and tests (4.19)",
+      "no SQL keywords (SELECT, INSERT, UPDATE, DELETE) in string constants outside repositories, shared/db and shared/audit (5.11)",
+      "no DDL (CREATE, ALTER, DROP) or PRAGMA writes in backend/src/features (5.6, 9.12)",
+      "backend/src/features/* folder contents match design/backend/feature-folder-map.json (6.4)",
+      "shared/ code lines ≤ 10 % of backend/src code lines (layers.json shared_kernel)"
+    ],
+    "ruff_banned_api": [
+      "datetime.datetime.now",
+      "datetime.date.today",
+      "time.time",
+      "uuid.uuid4",
+      "random",
+      "os.environ",
+      "os.getenv"
+    ],
+    "checkpoints": {
+      "S3-L6-10.1": {
+        "title": "Layer rule in CI",
+        "design": "import-linter contract 'feature layers' (controller → service → repository | gateway → rules) plus 'cross-feature only service to service' in the blocking layer-guard job: a reverse or skipping import fails the build."
+      },
+      "S3-L6-10.2": {
+        "title": "Cycle rule in CI",
+        "design": "'feature levels acyclic' layers contract fails any feature cycle or upward feature call; import-linter layers contracts also reject any import cycle between the layers they list. tools/gen_plans.py keeps checking the planned calls (ownership problems 0)."
+      },
+      "S3-L6-10.3": {
+        "title": "Framework-free core check",
+        "design": "'framework-free core', 'pure rules' and 'database only in data access' forbidden contracts: service, rules and repository modules have no Flask; service and rules have no sqlite3."
+      },
+      "S3-L6-10.4": {
+        "title": "Test pyramid per layer",
+        "design": "Target: 70 % unit (service + rules, marker unit), 20 % repository integration (marker integration), 10 % controller / end-to-end (marker web). A CI step counts collected tests per marker and fails when a share drifts more than 10 points from the target, once there are ≥ 50 tests; every test must carry exactly one marker."
+      },
+      "S3-L6-10.5": {
+        "title": "Reference feature",
+        "design": "Walking skeleton = goals (level 0, one table, list + create + update + archive, no gateway): controller, schemas, service, rules, repository, tests of all three tiers, wired in app.py, guarded by layer-guard. The gateway template is the first sync source gateway (NSDL), built second. New features copy these two."
+      },
+      "S3-L6-10.6": {
+        "title": "Layer review checklist",
+        "design": "A 'Layers' section is added to .github/pull_request_template.md with the first backend code — one line per layer: Controller (belongs: parse, one service call, map · never: rules, SQL, try, side effects); Service (belongs: rules via rules.py, unit of work, typed errors, after-commit hooks · never: Flask, SQL, network, another feature's repository); Repository / gateway (belongs: one query or one outside call per method, mapping, error translation · never: rules, commit, HTTP types); Rules (belongs: records, value types, pure functions, ports · never: I/O); Jobs (belongs: schedule + one service call · never: rules, SQL). Reviewer ticks each line (IEEE 1028 / ISO/IEC 20246)."
+      },
+      "S3-L6-10.7": {
+        "title": "Violations tracked",
+        "design": "layer-guard writes the number of broken contracts, AST rule hits and ignore_imports exceptions to a small JSON artifact per CI run (layer-guard-metrics.json). The blocking guard keeps broken contracts at 0; the count of ignore_imports exceptions starts at 0 and may not rise without an ADR. The trend is reviewed at every stage gate."
+      }
+    }
+  },
+  "errors_absent": {
+    "group": "11 Common layering errors — checked absent",
+    "how": "At design time each error is shown absent from this design; at build time each has the check named here, so it stays absent.",
+    "checkpoints": {
+      "S3-L6-11.1": {
+        "title": "No fat controller",
+        "absent_because": "controller action shape is parse → one service call → map (3.1); no SQL, rules or transactions in controllers",
+        "kept_absent_by": "import-linter 'feature layers' + 'database only in data access'; AST: no try, ≤ 15 lines; review 10.6"
+      },
+      "S3-L6-11.2": {
+        "title": "No god service",
+        "absent_because": "one service per feature with one repository (4.15, service_inventory); MaintenanceService only routes jobs to owners and owns job_run",
+        "kept_absent_by": "ruff C901 complexity 10; review 10.6; re-check at each stage gate"
+      },
+      "S3-L6-11.3": {
+        "title": "No anemic domain where rules are complex",
+        "absent_because": "complex invariants are in rules.py next to the records, value types validate themselves (8.10); not scattered across services",
+        "kept_absent_by": "service unit tests per rule id (4.20); review 10.6"
+      },
+      "S3-L6-11.4": {
+        "title": "No leaked entities",
+        "absent_because": "no ORM; responses are built only from schemas.py whitelists (3.3); requests bind to schemas, never to records",
+        "kept_absent_by": "controller tests validate responses with additionalProperties false (3.18)"
+      },
+      "S3-L6-11.5": {
+        "title": "No lazy loading during serialization",
+        "absent_because": "no ORM and the unit of work closes before mapping (5.18)",
+        "kept_absent_by": "controller layer cannot import sqlite3 or shared.db (import-linter)"
+      },
+      "S3-L6-11.6": {
+        "title": "No upward calls",
+        "absent_because": "closed layers, one layer down only (ADR-BE-0003)",
+        "kept_absent_by": "import-linter 'feature layers'"
+      },
+      "S3-L6-11.7": {
+        "title": "No layer skipping",
+        "absent_because": "controller never calls a repository; no open read path (ADR-BE-0003, sinkhole review)",
+        "kept_absent_by": "import-linter 'feature layers' + 'cross-feature only service to service'"
+      },
+      "S3-L6-11.8": {
+        "title": "No utils dumping ground",
+        "absent_because": "shared kernel has named folders only (config, logging, health, metrics, http, db, audit, http_client, clock, ids, errors, paging, context), no utils / helpers / common; it depends on no feature (layers.json shared_kernel)",
+        "kept_absent_by": "import-linter 'shared depends on no feature'; AST rule shared ≤ 10 % of lines; folder check vs feature-folder-map.json"
+      },
+      "S3-L6-11.9": {
+        "title": "No log-and-rethrow",
+        "absent_because": "errors are logged once by the central handler or the job door (6.12)",
+        "kept_absent_by": "review 10.6; a unit test asserts one error log line per failing request"
+      },
+      "S3-L6-11.10": {
+        "title": "No hidden business rules in the database",
+        "absent_because": "the triggers that hold business rules (B1–B17, the never-delete guards, single-row tables) are not hidden: each is written in design/db/logical/L4_integrity_rules.md and decided in DB ADRs (ADR-0003 delete policy, ADR-0008 row_version, ADR-0011 B16/B17), and the service checks the same rule first (4.1); no stored procedures exist (SQLite)",
+        "kept_absent_by": "a new trigger needs a DB ADR (DB lane change control); repository tests cover each trigger refusal → Conflict (5.23)"
+      },
+      "S3-L6-11.11": {
+        "title": "No hidden dependencies",
+        "absent_because": "everything is built in app.py and passed through constructors; no singletons or service locator (4.19, composition root)",
+        "kept_absent_by": "AST rule on instantiation outside app.py; ruff banned-api for clock, ids, random, environment"
+      },
+      "S3-L6-11.12": {
+        "title": "No speculative abstractions",
+        "absent_because": "no fourth or fifth layer (groups 7–8 closed); the only interfaces are the repository / gateway ports used by tests (4.10) — allowed by the checkpoint",
+        "kept_absent_by": "reopen_rule for any new layer; review 10.6"
+      },
+      "S3-L6-11.13": {
+        "title": "Detail written before the outline lock",
+        "absent_because": "first pass 2 file created after the lock commit 173dea07 (2.3); the only pass 1 change went through CR-BE-L-01 with lock v0.2.0 (2.4)",
+        "kept_absent_by": "lock records with SHA-256; every later pass 1 change needs a CR and a new lock"
+      }
+    }
+  },
+  "output_gate": {
+    "group": "12 Output and gate",
+    "layer_map": [
+      {
+        "feature": "sync",
+        "folder": "backend/src/features/sync/",
+        "level": 0,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "SyncService (service.py) + rules.py",
+        "layer_3_data_access": "SyncRepository + 11 source gateways (gateways/)",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [],
+        "owns_tables": [
+          "data_source",
+          "issuer_company",
+          "bond_instrument",
+          "fetch_run",
+          "source_snapshot",
+          "instrument_change"
+        ],
+        "owns_outside_systems": [
+          "11 Data Sources (one source gateway each) — DS-01..06"
+        ]
+      },
+      {
+        "feature": "oauth",
+        "folder": "backend/src/features/oauth/",
+        "level": 0,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "OauthService (service.py) + rules.py",
+        "layer_3_data_access": "OauthRepository (app_settings Google columns) + GoogleGateway (OAuth PKCE, Gmail send)",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [],
+        "owns_tables": [
+          "app_settings — Google connection columns only"
+        ],
+        "owns_outside_systems": [
+          "Google OAuth (PKCE) + Gmail send (IF-EXT-004)"
+        ]
+      },
+      {
+        "feature": "goals",
+        "folder": "backend/src/features/goals/",
+        "level": 0,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "GoalsService (service.py) + rules.py",
+        "layer_3_data_access": "GoalsRepository",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [],
+        "owns_tables": [
+          "goal"
+        ],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "feedback",
+        "folder": "backend/src/features/feedback/",
+        "level": 0,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "FeedbackService (service.py) + rules.py",
+        "layer_3_data_access": "FeedbackRepository + FeedbackGateway",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [],
+        "owns_tables": [
+          "feedback_outbox"
+        ],
+        "owns_outside_systems": [
+          "Feedback desk (IF-EXT-004 mail transport)"
+        ]
+      },
+      {
+        "feature": "settings",
+        "folder": "backend/src/features/settings/",
+        "level": 1,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "SettingsService (service.py) + rules.py",
+        "layer_3_data_access": "SettingsRepository",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "SyncService",
+          "OauthService"
+        ],
+        "owns_tables": [
+          "app_settings — all columns except the Google connection columns"
+        ],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "portfolio",
+        "folder": "backend/src/features/portfolio/",
+        "level": 1,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "PortfolioService (service.py) + rules.py",
+        "layer_3_data_access": "PortfolioRepository",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "SyncService",
+          "GoalsService"
+        ],
+        "owns_tables": [
+          "bond_position",
+          "holding",
+          "monthly_payment"
+        ],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "about",
+        "folder": "backend/src/features/about/",
+        "level": 1,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "AboutService (service.py) + rules.py",
+        "layer_3_data_access": "AboutRepository + GithubReleasesGateway",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "FeedbackService"
+        ],
+        "owns_tables": [
+          "update_check"
+        ],
+        "owns_outside_systems": [
+          "GitHub Releases (IF-EXT-003)"
+        ]
+      },
+      {
+        "feature": "dashboard",
+        "folder": "backend/src/features/dashboard/",
+        "level": 1,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "DashboardService (service.py) + rules.py",
+        "layer_3_data_access": "DashboardRepository (projections only)",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "SyncService"
+        ],
+        "owns_tables": [],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "alerts",
+        "folder": "backend/src/features/alerts/",
+        "level": 2,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "AlertsService (service.py) + rules.py",
+        "layer_3_data_access": "AlertsRepository",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "OauthService",
+          "PortfolioService"
+        ],
+        "owns_tables": [
+          "alert"
+        ],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "watchlist",
+        "folder": "backend/src/features/watchlist/",
+        "level": 2,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "WatchlistService (service.py) + rules.py",
+        "layer_3_data_access": "WatchlistRepository",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "SyncService",
+          "PortfolioService"
+        ],
+        "owns_tables": [
+          "watchlist_entry"
+        ],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "search",
+        "folder": "backend/src/features/search/",
+        "level": 3,
+        "layer_1_communication": "controller.py",
+        "layer_2_service": "SearchService (service.py) + rules.py",
+        "layer_3_data_access": "SearchRepository (projections only)",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "WatchlistService",
+          "SyncService"
+        ],
+        "owns_tables": [],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "maintenance",
+        "folder": "backend/src/features/maintenance/",
+        "level": 3,
+        "layer_1_communication": "jobs.py (job door) + app.py first start",
+        "layer_2_service": "MaintenanceService (service.py) + rules.py",
+        "layer_3_data_access": "MaintenanceRepository (job_run)",
+        "layer_status": "all three closed (ADR-BE-0003)",
+        "may_call_services": [
+          "PortfolioService",
+          "SyncService",
+          "AlertsService",
+          "WatchlistService",
+          "FeedbackService",
+          "AboutService"
+        ],
+        "owns_tables": [
+          "job_run"
+        ],
+        "owns_outside_systems": []
+      },
+      {
+        "feature": "shared kernel (not a feature)",
+        "folder": "backend/src/shared/",
+        "level": "below all features",
+        "layer_1_communication": "http/ middleware, health/ (ops door)",
+        "layer_2_service": "— (no business rules)",
+        "layer_3_data_access": "db/ (connection, single writer, unit of work), audit/ (change_log), http_client/ (outbound)",
+        "layer_status": "imports no feature",
+        "may_call_services": [],
+        "owns_tables": [
+          "change_log (audit recorder)"
+        ],
+        "owns_outside_systems": []
+      }
+    ],
+    "layer_map_note": "One row per service (12 features + the shared kernel): layers, closed status, allowed calls, folder path. Pictures of the same map: backend_design_overview.html card 2 and backend_design_overview.drawio page 2 (C4 component, services grouped).",
+    "checkpoints": {
+      "S3-L6-12.1": {
+        "title": "Layer map documented",
+        "design": "layer_map above (13 rows) plus the C4 component card in the HTML and draw.io files."
+      },
+      "S3-L6-12.2": {
+        "title": "ADRs for layer decisions",
+        "design": "Layer count: ADR-BE-0001 (three layers). Open layer: none — ADR-BE-0003 (all closed, no open read path). Layers vs slices: ADR-BE-0002 (layers inside feature folders, table owners). Plus ADR-BE-0004 (user-started fetch is request-reply). All in design/backend/adr/."
+      },
+      "S3-L6-12.3": {
+        "title": "Review signed",
+        "design": "design/backend/layers/pass2-review.json: reviewers (AGY, OpenCode), author, approver with name, role and date; every finding of every round logged with its fix and re-check. Approver signature PROVISIONAL under the Developer's delegation (final sign-off at the end of Stage 1)."
+      },
+      "S3-L6-12.4": {
+        "title": "Gate",
+        "design": "Groups 1–11 written, audited and re-checked by both auditors; three layers locked (lock v0.2.0). Gate record in design/backend/layers/pass2-review.json › gate; status PROVISIONAL until the Developer's single final sign-off. Next stage: Stage 2 API (with CR-BE-02)."
       }
     }
   }

@@ -21,7 +21,8 @@ design/backend/
 ├── layers/                          # Stage 1 Layers
 │   ├── layers.json                  # pass 1 (locked)
 │   ├── pass1-walkthrough.json
-│   └── layers-detail.json           # pass 2 detail (controller, service, … gate)
+│   ├── layers-detail.json           # pass 2 detail (controller, service, … gate)
+│   └── pass2-review.json            # pass 2 review record + Stage 1 gate
 ├── locks/                           # pass 1 lock records (signed by the Developer)
 │   ├── s3-layers-pass1-v0.1.0.json  # signed by the Developer
 │   └── s3-layers-pass1-v0.2.0.json  # CR-BE-L-01 (provisional signature)
