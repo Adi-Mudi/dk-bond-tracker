@@ -11,7 +11,7 @@ import contextlib, io, json, os, re, runpy, sqlite3, sys
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/query-index-map.json")
-VER = "1.0.0+stage3"
+VER = "1.0.1+cx-s4-5"
 
 argv = sys.argv[:]
 sys.argv = ["p3_workload.py", P("design/db/erd/physical_erd.json")]
@@ -68,8 +68,8 @@ Q = [
  ("R17", "holding.update_versioned", "updateBond holding part (primary key bond_position_id)",
   "UPDATE holding SET broker_ref = :r WHERE bond_position_id = :id AND row_version = :v", {"r": "x", "id": U("P", 7), "v": 1}, ""),
  ("R18", "job_run.claim", "every MaintenanceService job: midnight_job_run, watchlist_expiry, alert_rules, sync_on_the_auto_fetch_setting, update_check, feedback_outbox_retry (S5-L2-4.7)",
-  "INSERT INTO job_run (id, job_type, run_on, started_at, created_at, updated_at) VALUES (:id, :t, :d, 1, 1, 1) ON CONFLICT (job_type, run_on) DO NOTHING",
-  {"id": "0" * 26, "t": "rawDataClear", "d": "2026-12-15"}, "an INSERT has no query plan; the conflict check uses uq_job_run_1 (job_type, run_on)"),
+  "INSERT INTO job_run (id, job_type, run_on, started_at, created_at, updated_at) VALUES (:id, :t, :d, :now, :now, :now) ON CONFLICT (job_type, run_on) DO UPDATE SET run_outcome = 'running', attempt_number = attempt_number + 1, started_at = excluded.started_at, finished_at = NULL WHERE job_run.run_outcome = 'failed' OR (job_run.run_outcome = 'running' AND job_run.started_at < :stale_before)",
+  {"id": "0" * 26, "t": "rawDataClear", "d": "2026-12-15", "now": 1, "stale_before": 0}, "an INSERT has no query plan; the conflict check uses uq_job_run_1 (job_type, run_on); 1 row changed = claimed, 0 = done or a fresh run is going (CX-S4-5)"),
  ("R19", "feedback_outbox.pending", "feedback_outbox_retry job, retryFeedback",
   "SELECT id, message_body, send_attempts FROM feedback_outbox WHERE send_status = 'pending' ORDER BY submitted_at LIMIT 50", {},
   "a few rows until sent (inputs §8): scan"),

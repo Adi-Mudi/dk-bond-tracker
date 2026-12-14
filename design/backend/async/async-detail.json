@@ -2,7 +2,7 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.1.0+batch-b",
+  "version": "1.1.1+batch-b-fixes",
   "stage": 4,
   "pass": 2,
   "status": "batch A audited; batch B (groups 5–7) written for audit; batches C–D to follow",
@@ -78,7 +78,7 @@
     "S6-L2-3.6": {
       "title": "Uniqueness where needed",
       "status": "done",
-      "design": "Only one job runs at a time (one job thread), so no job can overlap itself. Across engine restarts the database keys stop a second run for the same window: job_run (job_type, run_on) claimed with ON CONFLICT DO NOTHING for the midnight run and watchlist expiry (Stage 3 4.7) — the 'expiry' of this claim is the day itself; feedback sending: send_status allows only pending / sent / failed, so there is no 'sending' state; instead every send of an outbox row — by the outbox job or by a retryFeedback request on a request thread — takes one in-process sender lock (one send at a time), re-reads the row inside it and skips a row already 'sent'; a crash after Gmail accepted the message but before 'sent' was committed can repeat that one message (at-least-once, 1.3), which the Gmail message-id dedupe of the third-party contract absorbs; the scheduler does not queue a job type that is already queued or running.",
+      "design": "Only one job runs at a time (one job thread), so no job can overlap itself. Across engine restarts the database keys stop a second run for the same window: job_run (job_type, run_on) claimed for the midnight run and watchlist expiry with the retrying claim of Stage 3 4.7 (corrected CX-S4-5): a 'done' day is never run again, a 'failed' day is retried, and a 'running' row expires at the job's deadline; feedback sending: send_status allows only pending / sent / failed, so there is no 'sending' state; instead every send of an outbox row — by the outbox job or by a retryFeedback request on a request thread — takes one in-process sender lock (one send at a time), re-reads the row inside it and skips a row already 'sent'; a crash after Gmail accepted the message but before 'sent' was committed can repeat that one message (at-least-once, 1.3), which the Gmail message-id dedupe of the third-party contract absorbs; the scheduler does not queue a job type that is already queued or running.",
       "evidence": [
         "data-access-detail › S5-L2-4.7",
         "design/db/schema.sql uq_job_run_1, ck feedback_outbox send_status IN ('pending','sent','failed')",
@@ -158,7 +158,7 @@
     "S6-L3-5.3": {
       "title": "Outbox cleanup",
       "status": "done (adapted)",
-      "design": "Sent rows never stay: the relay deletes each row in the same step that records its success, so no 24 h purge is needed. Failed rows stay until the user retries (retryFeedback) or the row is older than 30 days, when the midnight job deletes it and logs feedback_dropped (the user was told at send time that delivery may fail). Watched: outbox size (pending + failed) and age of the oldest pending row are in the local metrics on Settings › System information; a pending row older than 24 h writes a warning event outbox_stale once a day.",
+      "design": "Sent rows never stay: the relay deletes each row in the same step that records its success, so no 24 h purge is needed. Failed rows stay until they are sent (retention: 'Feedback — until sent'): only the user's Retry (retryFeedback, 6.5) sends them again; there is no automatic discard, because the DB lane's retention record has none — if one is wanted it is a change to design/db/governance/retention-and-erasure.md by the DB lane, not a backend rule. The outbox stays tiny (one person's feedback). Watched: outbox size (pending + failed) and age of the oldest pending row are in the local metrics on Settings › System information; a pending row older than 24 h writes a warning event outbox_stale once a day.",
       "evidence": [
         "design/db/governance/retention-and-erasure.md",
         "api-detail › S4-L5-7.8 local metrics"
@@ -184,7 +184,7 @@
     "S6-L3-6.2": {
       "title": "Bounded retries + backoff",
       "status": "done",
-      "design": "Per job type: feedback send — 5 attempts per row (send_attempts), next try at the 15-min tick after a backoff of 15 min × 2^(attempts−1) ± 20 % jitter, then failed; each gateway call inside an attempt follows SEC-20 (≤ 3 tries, exponential backoff with jitter, transient errors only, Retry-After honoured); auto-fetch sync — per source data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 %, n = consecutive failures; midnight run — retried at the next engine start or next midnight, attempt_number counts, no limit because each run is a fresh day; update check — next day; alert rules — next trigger; alert e-mail copy — none (at-most-once).",
+      "design": "Per job type: feedback send — 5 attempts per row (send_attempts), next try at the 15-min tick after a backoff of 15 min × 2^(attempts−1) ± 20 % jitter, then failed; each gateway call inside an attempt follows SEC-20 (≤ 3 tries, exponential backoff with jitter, transient errors only, Retry-After honoured); auto-fetch sync — per source data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 %, where n = consecutive failures of that source, kept as an in-memory counter in the sync service (no schema column): +1 on each failure, reset to 0 on a successful fetch and at engine start (a restart therefore starts again at 30 min — still bounded by 24 h and by SEC-20); midnight run — retried at the next engine start or next midnight, attempt_number counts, no limit because each run is a fresh day; update check — next day; alert rules — next trigger; alert e-mail copy — none (at-most-once).",
       "evidence": [
         "contracts/third_party_contract.json SEC-20",
         "design/db/schema.sql data_source.next_retry_at, feedback_outbox.send_attempts, job_run.attempt_number"
@@ -209,7 +209,7 @@
     "S6-L3-6.5": {
       "title": "DLQ replay procedure",
       "status": "done",
-      "design": "Runbook (owner: the Developer as app owner; actor: the user): (1) inspect — the failed count is in the local metrics (Settings › System information) and each failure is in the debug log as event outbox_failed with row id, attempts and last_error (never the message text); no operation lists the rows themselves, and none is needed; (2) replay — the user taps Retry (retryFeedback): every failed and pending row is sent once under the sender lock; success deletes it, failure keeps it failed (502 tells the user); (3) discard — a failed row older than 30 days is deleted by the midnight job (5.3); there is no manual delete (the contract has none). A support request uses the debug log export of these events, never the message text.",
+      "design": "Runbook (owner: the Developer as app owner; actor: the user): (1) inspect — the failed count is in the local metrics (Settings › System information) and each failure is in the debug log as event outbox_failed with row id, attempts and last_error (never the message text); no operation lists the rows themselves, and none is needed; (2) replay — the user taps Retry (retryFeedback): first every failed row is returned to pending with send_attempts = 0 in one transaction, then every pending row is sent once under the sender lock (the relay's own selection, R19 'pending', so the contract's 'Retry pending outbox feedback' holds); success deletes the row, a failure leaves it pending for the outbox job (502 tells the user); (3) discard — none: failed rows are kept until sent (5.3), and the contract has no delete. A support request uses the debug log export of these events, never the message text.",
       "evidence": [
         "contracts/openapi.yaml retryFeedback (204 / 502)"
       ]
@@ -242,7 +242,7 @@
     "S6-L3-6.9": {
       "title": "Ack after success",
       "status": "done (adapted)",
-      "design": "There is no broker ack; the 'ack' is the database change that marks work done, made only after the work succeeds: the feedback row is deleted only after the gateway confirms the send; job_run.finished_at / run_outcome are written at the end of the run; data_source.last_fetched_at moves only after a successful merge commit. A crash before that point leaves the work due again (at-least-once, 1.3).",
+      "design": "There is no broker ack; the 'ack' is the database change that marks work done, made only after the work succeeds: the feedback row is deleted only after the gateway confirms the send; job_run.finished_at / run_outcome are written at the end of the run; a fetch is done only when its merge transaction commits — bond_instrument.last_fetched_at, fetch_run.finished_at / run_outcome are written in it, and data_source.last_error_code / next_retry_at are cleared for the sources that succeeded. A crash before that point leaves the work due again (at-least-once, 1.3).",
       "evidence": [
         "design/db/schema.sql job_run, data_source"
       ]
@@ -283,7 +283,7 @@
     "S6-L3-7.2": {
       "title": "State machine recorded",
       "status": "done",
-      "design": "Feedback outbox row: (new) → pending [insert in sendFeedback] → pending [transient failure, attempts < 5] → (deleted) [send succeeded] · pending → failed [permanent error, or attempt 5 failed] · failed → (deleted) [retryFeedback succeeds, or 30-day discard] · failed → failed [retryFeedback fails]. Job run (job_run.run_outcome): claimed (row inserted, started_at) → success / failure [end of run]; a claimed row with no outcome after the job deadline is treated as failed at the next start. Sync source: ok → failing [error, next_retry_at set] → ok [successful fetch]. The diagrams are drawn in the async catalog (11.1).",
+      "design": "Feedback outbox row: (new) → pending [insert in sendFeedback] → pending [transient failure, attempts < 5] → (deleted) [send succeeded] · pending → failed [permanent error, or attempt 5 failed] · failed → pending [retryFeedback, send_attempts reset to 0] → then as above. Job run (job_run.run_outcome, CHECK IN ('running', 'done', 'failed')): (new) → running [claim inserts the row, attempt_number 1] → done [end of run, finished_at] · running → failed [error or deadline, finished_at] · failed → running [next claim, attempt_number + 1] · running → running [a run left 'running' by a killed process is taken over once its deadline has passed, attempt_number + 1]. Fetch run (fetch_run.run_outcome IN ('running', 'succeeded', 'partial', 'failed')): running → succeeded / partial / failed in the merge transaction. Sync source: ok → failing [error, next_retry_at set] → ok [successful fetch]. The diagrams are drawn in the async catalog (11.1).",
       "evidence": [
         "design/db/schema.sql feedback_outbox, job_run, data_source"
       ]
@@ -291,7 +291,7 @@
     "S6-L3-7.3": {
       "title": "Stuck-workflow detection",
       "status": "done",
-      "design": "Max time per state: feedback pending ≤ 24 h (else warning outbox_stale, 5.3); job_run claimed without outcome ≤ the job's deadline (5 min midnight, 1 min expiry) — found at the next start and logged job_stuck, then closed as failed; sync source failing — shown on the sync chip at once, and a warning event when failing for more than 3 days. All are local events shown on Settings › System information (no pager).",
+      "design": "Max time per state: feedback pending ≤ 24 h (else warning outbox_stale, 5.3); feedback failed — warning outbox_failed when it fails (6.4); job_run 'running' ≤ the job's deadline (5 min midnight, 1 min expiry) — a row still 'running' past it is logged job_stuck at the next claim and taken over (7.2); sync source failing — shown on the sync chip at once, and a warning event when failing for more than 3 days. All are local events shown on Settings › System information (no pager).",
       "evidence": [
         "async-outline › S6-L1-1.7"
       ]
@@ -307,6 +307,11 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "Batch B (groups 5–7, 19 checkpoints); CX-S4-4"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+batch-b-fixes",
+      "note": "Batch B round 1 fixes; CX-S4-5 retrying job claim"
     }
   ],
   "corrections": [
@@ -315,6 +320,12 @@
       "file": "design/backend/data-access/data-access-detail.json S5-L2-4.8 and layers-detail.json S3-L2-3.14",
       "was": "a sendFeedback replay is answered 202 from the existing row",
       "now": "…while the row is pending or failed; once sent, the row and its key are deleted (retention rule), so a replay after an engine restart can send a second copy — accepted at-least-once (async-detail 6.1)"
+    },
+    {
+      "id": "CX-S4-5",
+      "file": "design/backend/data-access/data-access-detail.json S5-L2-4.4, 4.7; tools/gen_query_index_map.py R18",
+      "was": "job_run claimed with ON CONFLICT DO NOTHING (a failed day could never be retried)",
+      "now": "ON CONFLICT DO UPDATE … WHERE run_outcome = 'failed' OR stale 'running' (tested)"
     }
   ],
   "round_1": {
@@ -322,5 +333,18 @@
     "AGY": "PASS 17/17",
     "OpenCode": "PASS 17/17",
     "fixes": []
+  },
+  "round_2": {
+    "commit": "08ff62d9",
+    "AGY": "FAIL tag — 17 PASS / 2 PARTIAL REAL (6.9 column, 7.2 states)",
+    "OpenCode": "FAIL tag — 14 PASS / 5 PARTIAL (5.3, 6.2, 6.5 REAL; 6.9, 7.2 MINOR)",
+    "fixes": [
+      "6.9: real columns (bond_instrument.last_fetched_at, fetch_run.finished_at / run_outcome, data_source.last_error_code / next_retry_at)",
+      "7.2 / 7.3: schema literals running / done / failed and the fetch_run outcomes",
+      "found while fixing 7.2: the Stage 3 claim ON CONFLICT DO NOTHING could never retry a failed day — retrying claim (CX-S4-5) in Stage 3 4.4 / 4.7, here 3.6, and query-index-map R18",
+      "5.3: no 30-day discard (not in the DB retention record); failed rows kept until sent",
+      "6.2: consecutive-failure count is an in-memory counter per source with its reset rule",
+      "6.5 / 7.2: retryFeedback returns failed rows to pending (attempts reset) and sends pending rows"
+    ]
   }
 }

@@ -2,7 +2,7 @@
   "id": "backend-query-index-map",
   "kind": "query_index_map",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.0.0+stage3",
+  "version": "1.0.1+cx-s4-5",
   "generated_by": "design/backend/tools/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -218,13 +218,13 @@
       "id": "R18",
       "repository_method": "job_run.claim",
       "used_by": "every MaintenanceService job: midnight_job_run, watchlist_expiry, alert_rules, sync_on_the_auto_fetch_setting, update_check, feedback_outbox_retry (S5-L2-4.7)",
-      "sql": "INSERT INTO job_run (id, job_type, run_on, started_at, created_at, updated_at) VALUES (:id, :t, :d, 1, 1, 1) ON CONFLICT (job_type, run_on) DO NOTHING",
+      "sql": "INSERT INTO job_run (id, job_type, run_on, started_at, created_at, updated_at) VALUES (:id, :t, :d, :now, :now, :now) ON CONFLICT (job_type, run_on) DO UPDATE SET run_outcome = 'running', attempt_number = attempt_number + 1, started_at = excluded.started_at, finished_at = NULL WHERE job_run.run_outcome = 'failed' OR (job_run.run_outcome = 'running' AND job_run.started_at < :stale_before)",
       "plan": "",
       "indexes": [
         "none"
       ],
       "full_scan": false,
-      "why_ok": "an INSERT has no query plan; the conflict check uses uq_job_run_1 (job_type, run_on)"
+      "why_ok": "an INSERT has no query plan; the conflict check uses uq_job_run_1 (job_type, run_on); 1 row changed = claimed, 0 = done or a fresh run is going (CX-S4-5)"
     },
     {
       "id": "R19",

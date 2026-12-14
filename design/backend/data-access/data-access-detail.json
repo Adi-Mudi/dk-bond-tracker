@@ -2,7 +2,7 @@
   "id": "backend-data-access-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
-  "version": "1.3.2+cx-s4-4",
+  "version": "1.3.3+cx-s4-5",
   "stage": 3,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -131,7 +131,7 @@
     "S5-L2-4.4": {
       "title": "Upsert for races",
       "status": "done",
-      "design": "Insert-if-absent uses INSERT … ON CONFLICT (<named target>) DO UPDATE / DO NOTHING: the fetch merge — issuer_company ON CONFLICT (issuer_code), bond_instrument ON CONFLICT (isin); first start — data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check are single-row tables whose BEFORE INSERT triggers (tr_app_settings_bi_single_row, tr_update_check_bi_single_row) raise before ON CONFLICT is looked at, so they are seeded with `INSERT … SELECT … WHERE NOT EXISTS (SELECT 1 FROM <table>)` inside uow.write (BEGIN IMMEDIATE: no other writer between the check and the insert, and the trigger is the backstop) — tested on the real schema: first run 1 row, second run 0 rows, no error; alert rules — paymentDue / paymentDelayed / maturityNear alerts ON CONFLICT (alert_type, holding_id, payout_month) DO NOTHING (ratingChange and fetchFailed: see 3.5 note); job_run ON CONFLICT (job_type, run_on) DO NOTHING (the job sees 0 rows and skips the run). Creates the user starts (bond, payment, goal) use plain INSERT on purpose, so a duplicate becomes 409 instead of being merged.",
+      "design": "Insert-if-absent uses INSERT … ON CONFLICT (<named target>) DO UPDATE / DO NOTHING: the fetch merge — issuer_company ON CONFLICT (issuer_code), bond_instrument ON CONFLICT (isin); first start — data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check are single-row tables whose BEFORE INSERT triggers (tr_app_settings_bi_single_row, tr_update_check_bi_single_row) raise before ON CONFLICT is looked at, so they are seeded with `INSERT … SELECT … WHERE NOT EXISTS (SELECT 1 FROM <table>)` inside uow.write (BEGIN IMMEDIATE: no other writer between the check and the insert, and the trigger is the backstop) — tested on the real schema: first run 1 row, second run 0 rows, no error; alert rules — paymentDue / paymentDelayed / maturityNear alerts ON CONFLICT (alert_type, holding_id, payout_month) DO NOTHING (ratingChange and fetchFailed: see 3.5 note); job_run ON CONFLICT (job_type, run_on) DO UPDATE … WHERE the day failed or its run is stale (1 row = run it, 0 rows = skip; corrected CX-S4-5, see 4.7). Creates the user starts (bond, payment, goal) use plain INSERT on purpose, so a duplicate becomes 409 instead of being merged.",
       "evidence": [
         "design/db/schema.sql unique indexes",
         "design/db/schema.sql tr_app_settings_bi_single_row, tr_update_check_bi_single_row"
@@ -156,7 +156,7 @@
     "S5-L2-4.7": {
       "title": "Advisory locks named",
       "status": "done (adapted)",
-      "design": "SQLite has no advisory locks. Mutual exclusion that the app needs: (1) jobs — the job_run row is the lock: key scheme (job_type, run_on), claimed with INSERT … ON CONFLICT DO NOTHING; a job that loses the claim exits; stale-run timeout = the job's deadline, after which the next day's key is free; plus an in-process threading.Lock in the job door so two jobs never overlap; (2) writes — the SQLite write lock (BEGIN IMMEDIATE) with busy_timeout as the timeout.",
+      "design": "SQLite has no advisory locks. Mutual exclusion that the app needs: (1) jobs — the job_run row is the lock: key scheme (job_type, run_on), claimed with `INSERT … ON CONFLICT (job_type, run_on) DO UPDATE SET run_outcome = 'running', attempt_number = attempt_number + 1, started_at = now, finished_at = NULL WHERE run_outcome = 'failed' OR (run_outcome = 'running' AND started_at < now − the job's deadline)`: 1 row changed = this job owns the run; 0 rows = the day is done, or a fresh run is still going, so the job exits. A failed day is therefore retried (attempt_number counts), and a run left 'running' by a killed process is taken over once its deadline has passed — tested on the real schema (first claim 1, fresh running 0, after failed 1 with attempt 2, stale running 1, after done 0) (corrected in Stage 4, CX-S4-5); plus an in-process threading.Lock in the job door so two jobs never overlap; (2) writes — the SQLite write lock (BEGIN IMMEDIATE) with busy_timeout as the timeout.",
       "evidence": [
         "design/db/schema.sql uq_job_run_1"
       ]
@@ -650,6 +650,11 @@
       "date": "2026-12-15",
       "version": "1.3.2+cx-s4-4",
       "note": "4.8 sendFeedback replay limit (Stage 4 CX-S4-4)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.3+cx-s4-5",
+      "note": "4.4 / 4.7 retrying job_run claim (Stage 4 CX-S4-5)"
     }
   ],
   "round_1": {
