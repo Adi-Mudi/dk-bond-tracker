@@ -67,7 +67,8 @@ def tag_tables(tag):
 
 problems = []
 def split_access(feature, tables):
-    own, read, via = {}, [], {}
+    own = {t: '' for t in TABLES if owns(feature, t)}
+    read, via = [], {}
     for t, crud in tables.items():
         if owns(feature, t):
             own[t] = crud
@@ -82,7 +83,7 @@ def split_access(feature, tables):
                     via[t] = f"{cls(o_)}Service ({''.join(c for c in crud if c != 'R')})"
                 else:
                     problems.append(f"{feature} writes {t} ({crud}) but cannot reach owner {o_}")
-    return own, sorted(read), via
+    return {t: (c or 'via other features or jobs') for t, c in own.items()}, sorted(read), via
 
 def gateway(tag, p, op):
     if '502' not in op.get('responses', {}): return None
@@ -142,7 +143,7 @@ for tag, lst in ops.items():
         "functions": [snake(op['operationId']) for m,p,op in lst], "owns_tables": own, "reads_by_projection": read, "writes_via_service": via,
         "calls_services": [f"{cls(c)}Service" for c in calls[tag]], "gateway": GATEWAY_FILE.get(tag)})
 svc['services'].append({"service": "MaintenanceService", "file": "backend/src/features/maintenance/service.py", "level": FEATURES['maintenance']['level'],
-    "functions": [snake(j['job'].replace(' ', '')) for j in JOBS], "owns_tables": {"job_run": "CRU"}, "reads_by_projection": [], "writes_via_service": {},
+    "functions": [re.sub(r'[^a-z0-9]+', '_', j['job'].lower()).strip('_') for j in JOBS], "owns_tables": {"job_run": "CRU"}, "reads_by_projection": [], "writes_via_service": {},
     "calls_services": [f"{cls(c)}Service" for c in calls['maintenance']], "gateway": None})
 svc['engine_jobs'] = JOBS
 

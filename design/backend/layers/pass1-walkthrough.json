@@ -65,8 +65,29 @@
       "finding": "≤ 10 % shared-kernel line check has no named tool; generated plans used snake_case service ids",
       "fix": "service names now <Feature>Service (gen_plans 2.0.0); shared-kernel share measured with a line count in CI at build (pass 2, 10.x)",
       "status": "closed / accepted"
+    },
+    {
+      "id": "W6",
+      "by": "AGY confirmation note",
+      "checkpoint": "—",
+      "finding": "MaintenanceService job function names had spaces stripped (watchlistexpiry …)",
+      "fix": "gen_plans.py: snake_case job names (midnight_job_run, watchlist_expiry …)",
+      "status": "closed"
+    },
+    {
+      "id": "W7",
+      "by": "OpenCode confirmation note (a)",
+      "checkpoint": "S3-L1-1.16",
+      "finding": "owns_tables listed only tables the feature's own operations touch (data_source, issuer_company, bond_position missing)",
+      "fix": "gen_plans.py lists every owned table; untouched ones marked 'via other features or jobs'",
+      "status": "closed"
     }
   ],
   "open_findings": 0,
-  "confirmation": "short confirmation check by both auditors on the fixes before the lock (2.2)"
+  "confirmation": {
+    "commit": "0555379b",
+    "AGY": "BE-CHECKLIST-B3P1C PASS (21/0/0)",
+    "OpenCode": "BE-CHECKLIST-B3P1C-OC PASS-WITH-MINORS (21/0/0; 0 REAL open)",
+    "result": "walkthrough complete; open findings 0"
+  }
 }
