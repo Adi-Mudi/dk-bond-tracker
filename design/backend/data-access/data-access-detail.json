@@ -2,7 +2,7 @@
   "id": "backend-data-access-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
-  "version": "1.3.1+stage3-final",
+  "version": "1.3.2+cx-s4-4",
   "stage": 3,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -164,7 +164,7 @@
     "S5-L2-4.8": {
       "title": "Unique keys for idempotent writes",
       "status": "done",
-      "design": "Every idempotent create has a database key behind the replay store: createBond — B1 trigger (ISIN + broker active); createPayment — uq_monthly_payment_1; createGoal — uq_goal_1; sendFeedback — uq_feedback_outbox_idempotency_key (the key itself is stored, so a replay is answered 202 from the existing row, not 409); holding-month alerts — uq_alert_1 (ratingChange / fetchFailed once by construction, 3.5 note); jobs — uq_job_run_1. For the other creates a retried insert after a lost answer hits the key → 409 Conflict, declared on each of them in contract 0.3.1 — never a second row (Stage 1 3.14, corrected CX-S3-4).",
+      "design": "Every idempotent create has a database key behind the replay store: createBond — B1 trigger (ISIN + broker active); createPayment — uq_monthly_payment_1; createGoal — uq_goal_1; sendFeedback — uq_feedback_outbox_idempotency_key (the key itself is stored, so a replay is answered 202 from the existing row, not 409 — while the row is pending or failed; a sent row is deleted with its key by the retention rule, so a replay after an engine restart can send a second copy: accepted at-least-once, Stage 4 async-detail 6.1, CX-S4-4); holding-month alerts — uq_alert_1 (ratingChange / fetchFailed once by construction, 3.5 note); jobs — uq_job_run_1. For the other creates a retried insert after a lost answer hits the key → 409 Conflict, declared on each of them in contract 0.3.1 — never a second row (Stage 1 3.14, corrected CX-S3-4).",
       "evidence": [
         "layers-detail › S3-L2-3.14"
       ]
@@ -645,6 +645,11 @@
       "date": "2026-12-15",
       "version": "1.3.1+stage3-final",
       "note": "Batch D clean; Stage 3 gate PROVISIONAL"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.2+cx-s4-4",
+      "note": "4.8 sendFeedback replay limit (Stage 4 CX-S4-4)"
     }
   ],
   "round_1": {
