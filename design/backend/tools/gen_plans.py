@@ -8,7 +8,7 @@ import csv, json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parents[3]; D = ROOT / 'design/backend'
-VER = '2.0.0+layers-aligned'
+VER = '2.0.1+job-run-scope'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = json.loads((D / 'layers/layers.json').read_text())
 FEATURES = {f['feature']: f for f in L['features']}
@@ -117,13 +117,13 @@ for tag, lst in ops.items():
 route['totals'] = {"paths": len(o['paths']), "operations": sum(len(v) for v in ops.values()), "features": len(ops)}
 
 JOBS = [
- {"job": "Midnight Job Run", "door": "maintenance/jobs.py", "calls": ["PortfolioService (mark missed payment dates)", "SyncService (clear Source Snapshots older than one day)", "AlertsService (alert retention)"], "writes_own": "job_run", "does": "one Job Run row per date; incremental vacuum through the shared DB writer"},
- {"job": "Watchlist expiry", "door": "maintenance/jobs.py", "calls": ["WatchlistService"], "writes_own": "job_run", "does": "removes watching-only entries after prefs.watchlistAutoDeleteDays (ST-X5)"},
- {"job": "Alert rules", "door": "maintenance/jobs.py", "calls": ["AlertsService"], "writes_own": "job_run", "does": "raise Danger, Mismatch and Reminder alerts after each Sync and at midnight"},
- {"job": "Sync on the auto-fetch setting", "door": "maintenance/jobs.py", "calls": ["SyncService"], "writes_own": "job_run", "does": "never on app start (DS-05)"},
- {"job": "Update Check", "door": "maintenance/jobs.py", "calls": ["AboutService"], "writes_own": "job_run", "does": "once a day"},
- {"job": "Feedback Outbox retry", "door": "maintenance/jobs.py", "calls": ["FeedbackService"], "writes_own": "job_run", "does": "retry with backoff"},
- {"job": "First start", "door": "app.py start-up (composition root) → MaintenanceService", "calls": ["SyncService (seed the 11 Data Sources)", "SettingsService (default settings)", "AboutService (update_check row)"], "writes_own": "job_run", "does": "one-shot at first start"}]
+ {"job": "Midnight Job Run", "door": "maintenance/jobs.py", "calls": ["PortfolioService (mark missed payment dates)", "SyncService (clear Source Snapshots older than one day)", "AlertsService (alert retention)"], "writes_own": "job_run (job_type rawDataClear)", "does": "one Job Run row per date; incremental vacuum through the shared DB writer"},
+ {"job": "Watchlist expiry", "door": "maintenance/jobs.py", "calls": ["WatchlistService"], "writes_own": "job_run (job_type watchlistExpiry)", "does": "removes watching-only entries after prefs.watchlistAutoDeleteDays (ST-X5)"},
+ {"job": "Alert rules", "door": "maintenance/jobs.py", "calls": ["AlertsService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "raise Danger, Mismatch and Reminder alerts after each Sync and at midnight"},
+ {"job": "Sync on the auto-fetch setting", "door": "maintenance/jobs.py", "calls": ["SyncService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "never on app start (DS-05)"},
+ {"job": "Update Check", "door": "maintenance/jobs.py", "calls": ["AboutService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "once a day"},
+ {"job": "Feedback Outbox retry", "door": "maintenance/jobs.py", "calls": ["FeedbackService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "retry with backoff"},
+ {"job": "First start", "door": "app.py start-up (composition root) → MaintenanceService", "calls": ["SyncService (seed the 11 Data Sources)", "SettingsService (default settings)", "AboutService (update_check row)"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "one-shot at first start"}]
 
 svc = hdr('backend_service_layer_plan','backend_design_service_plan','Service layer plan — functions, own tables, projections, called services and gateways per service', 1)
 svc['rules'] = [

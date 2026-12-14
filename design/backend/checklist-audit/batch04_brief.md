@@ -25,3 +25,13 @@ PASS — evidence meets the condition · PARTIAL — say exactly what is missing
 ## 4. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once): PASS / PARTIAL / FAIL / N/A. 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 42). 5. Last line exactly: `TAG: BE-CHECKLIST-B4A <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B4A-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 5. Round 2 — batch A confirmation + batch B audit (one reply)
+Batch A round 1 (commit `b07e91f8`): AGY PASS-WITH-MINORS (40/2/0), OpenCode FAIL tag (41/1/0, one REAL: 3.14). Fixes in `layers/layers-detail.json` 1.1.0 and `adr/0004`:
+3.14 durable backstop for createBond = B1 rule / trigger `tr_bond_position_bi_b1_one_active` (not `uq_bond_position_1`) · 4.6 + ADR-BE-0004 add retryFeedback and disconnectGmail (204/502) · status_map has its own 405 row · 4.1 trigger citation (L4_integrity_rules.md, schema.sql, DB ADR-0011/0003) · 4.9 job_run scope (only rawDataClear and watchlistExpiry).
+Own finding, pass 1 change by change request (2.4): **CR-BE-L-01** (in `lock_rules › S3-L1-2.4 › change_requests`) — `service-layer-plan.json` engine_jobs no longer claims every job writes job_run; `tools/gen_plans.py` 2.0.1 regenerated the plans; new lock record `locks/s3-layers-pass1-v0.2.0.json` (approver status PROVISIONAL — the Developer delegated sign-off and signs once at the end; judge the CR process, and verify the SHA-256 values).
+
+**Audit now (one reply):**
+- Part A — confirm batch A: re-check the same 42 ids (2.3, 2.4, 3.1–3.19, 4.1–4.21) at HEAD; confirm each round 1 finding closed.
+- Part B — audit batch B: **S3-L2-5.1 … 5.24 (repository) and S3-L3-6.1 … 6.17 (cross-cutting) = 41 checkpoints**, evidence `layers-detail.json` › repository and › cross_cutting (placement, jobs). Extra inputs: `contracts/api_style_selection.json` (1.8 pagination, 1.9 cache, 1.7 rate limit), `design/db/logical/L3_normalisation.md`, `design/db/adr/0009` (cache_hours, minute_request_limit), schema.sql change_log / instrument_change / job_run.
+Reply format as section 4, with verdict lines and counts per part (A 42, B 41). Last line exactly: `TAG: BE-CHECKLIST-B4AB <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B4AB-OC <…>` (OpenCode). Deliver to **t29f**.

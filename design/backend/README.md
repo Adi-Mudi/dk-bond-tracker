@@ -23,7 +23,8 @@ design/backend/
 │   ├── pass1-walkthrough.json
 │   └── layers-detail.json           # pass 2 detail (controller, service, … gate)
 ├── locks/                           # pass 1 lock records (signed by the Developer)
-│   └── s3-layers-pass1-v0.1.0.json
+│   ├── s3-layers-pass1-v0.1.0.json  # signed by the Developer
+│   └── s3-layers-pass1-v0.2.0.json  # CR-BE-L-01 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json
 │   ├── 0002-feature-folders-and-table-owners.json
