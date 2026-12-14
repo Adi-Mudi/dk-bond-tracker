@@ -1,0 +1,33 @@
+{
+  "id": "ADR-BE-0004",
+  "title": "User-started fetches are synchronous request-reply with a deadline; all other long work runs on the job door",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "proposed — accepted with the Stage 1 gate",
+  "date": "2026-12-14",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 1,
+  "context": "Checklist S3-L2-4.6 says long work (export, scrape, notify) must not block the request path. The signed contract (openapi 0.2.9) defines ten user-started operations that reach the internet as request-reply — 200 with the result or 502 fetchFailed: lookupIsin, applyLookup, refreshBondFacts, refreshWatchlist, moveBond, triggerSync, autoFetchSync, testEmailAlert, checkUpdates, searchEntities. The user waits on that screen for the result (the add-bond form fills from the lookup). One local user, one engine, loopback HTTP.",
+  "decision_drivers": [
+    "the contract shape (200 / 502) is signed and the app is built for it",
+    "the user is waiting for the answer on the same screen",
+    "no other request may be blocked, and no write lock may be held during network I/O",
+    "work must stop when the app has given up (app fetch timeout 30 s)"
+  ],
+  "considered_options": [
+    {"option": "Synchronous request-reply bounded by a 30 s deadline; background work (midnight job, auto-fetch sync, expiry, alert rules and alert e-mail, update check, feedback retry) on the job door", "verdict": "chosen"},
+    {"option": "Asynchronous request-reply for every fetch (202 + status polling)", "verdict": "rejected — breaks the signed contract and adds polling to every lookup for one user"},
+    {"option": "Everything synchronous, including scheduled work", "verdict": "rejected — scheduled work has no waiting user"}
+  ],
+  "decision_outcome": "The ten operations above run in the request with RequestContext.deadline = now + 30 s; each gateway call uses min(remaining, SEC-20 timeout); network work runs before, never inside, the short write transaction; other requests keep being served (WAL reads, request threads). Feedback send stays 202 + outbox. Export does not exist (SEC-P8).",
+  "consequences": {
+    "good": ["matches the signed contract", "one simple path the user can retry", "no write lock held across the network"],
+    "bad": ["a slow source keeps one request thread busy up to 30 s"]
+  },
+  "confirmation": "layers-detail.json service 4.6 and controller 3.13; fetch p95 ≤ 15 s / p99 ≤ 30 s budget (inputs.json latency_budget); re-open if a fetch operation is added that has no waiting user",
+  "links": [
+    "design/backend/layers/layers-detail.json",
+    "contracts/openapi.yaml",
+    "contracts/third_party_contract.json",
+    "design/backend/inputs/inputs.json"
+  ]
+}
