@@ -1,0 +1,736 @@
+{
+  "id": "backend-data-access-service-notes",
+  "kind": "data_access_notes",
+  "checkpoint": "S5-L5-9.1",
+  "version": "1.0.0+stage3",
+  "generated_by": "design/backend/tools/gen_data_access_notes.py",
+  "sources": [
+    "design/backend/service-layer-plan.json",
+    "design/backend/data-access/query-index-map.json",
+    "contracts/openapi.yaml v0.3.2"
+  ],
+  "services": [
+    {
+      "service": "DashboardService",
+      "file": "backend/src/features/dashboard/service.py",
+      "owns_tables": {},
+      "reads_by_projection": [
+        "alert",
+        "app_settings",
+        "bond_instrument",
+        "fetch_run",
+        "holding",
+        "issuer_company"
+      ],
+      "operations": [
+        {
+          "function": "get_dashboard",
+          "operation": "getDashboard",
+          "method": "GET",
+          "path": "/",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R4",
+        "R5",
+        "R7",
+        "R10",
+        "R20"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "WatchlistService",
+      "file": "backend/src/features/watchlist/service.py",
+      "owns_tables": {
+        "watchlist_entry": "RUD"
+      },
+      "reads_by_projection": [
+        "bond_instrument",
+        "bond_position",
+        "data_source",
+        "fetch_run",
+        "holding",
+        "issuer_company",
+        "monthly_payment",
+        "source_snapshot"
+      ],
+      "operations": [
+        {
+          "function": "get_bonds",
+          "operation": "getBonds",
+          "method": "GET",
+          "path": "/bonds",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "create_bond",
+          "operation": "createBond",
+          "method": "POST",
+          "path": "/bonds",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "delete_watch_bond",
+          "operation": "deleteWatchBond",
+          "method": "DELETE",
+          "path": "/bonds/{bondId}",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "move_bond",
+          "operation": "moveBond",
+          "method": "POST",
+          "path": "/bonds/{bondId}/move",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "get_bond_facts",
+          "operation": "getBondFacts",
+          "method": "GET",
+          "path": "/facts/{isin}",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "browse_facts",
+          "operation": "browseFacts",
+          "method": "GET",
+          "path": "/facts",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "lookup_isin",
+          "operation": "lookupIsin",
+          "method": "GET",
+          "path": "/watch/lookup",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "apply_lookup",
+          "operation": "applyLookup",
+          "method": "POST",
+          "path": "/watch/lookup/applied",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "get_watch_months",
+          "operation": "getWatchMonths",
+          "method": "GET",
+          "path": "/watch/months",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "refresh_watchlist",
+          "operation": "refreshWatchlist",
+          "method": "POST",
+          "path": "/watch/refresh",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R1",
+        "R2",
+        "R12",
+        "R14"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "PortfolioService",
+      "file": "backend/src/features/portfolio/service.py",
+      "owns_tables": {
+        "bond_position": "CU",
+        "holding": "R",
+        "monthly_payment": "RU"
+      },
+      "reads_by_projection": [
+        "bond_instrument",
+        "instrument_change",
+        "issuer_company"
+      ],
+      "operations": [
+        {
+          "function": "get_bond",
+          "operation": "getBond",
+          "method": "GET",
+          "path": "/bonds/{bondId}",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "update_bond",
+          "operation": "updateBond",
+          "method": "PATCH",
+          "path": "/bonds/{bondId}",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409",
+            "412"
+          ]
+        },
+        {
+          "function": "get_bond_detail",
+          "operation": "getBondDetail",
+          "method": "GET",
+          "path": "/bonds/{bondId}/detail",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "get_bond_history",
+          "operation": "getBondHistory",
+          "method": "GET",
+          "path": "/bonds/{bondId}/history",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "refresh_bond_facts",
+          "operation": "refreshBondFacts",
+          "method": "POST",
+          "path": "/bonds/{bondId}/refresh",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "set_listing_status",
+          "operation": "setListingStatus",
+          "method": "POST",
+          "path": "/bonds/{bondId}/listing-status",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "remove_invalid_bond",
+          "operation": "removeInvalidBond",
+          "method": "POST",
+          "path": "/bonds/{bondId}/remove-invalid",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "get_payments",
+          "operation": "getPayments",
+          "method": "GET",
+          "path": "/bonds/{bondId}/payments",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "create_payment",
+          "operation": "createPayment",
+          "method": "POST",
+          "path": "/bonds/{bondId}/payments",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "update_payment",
+          "operation": "updatePayment",
+          "method": "PATCH",
+          "path": "/payments/{paymentId}",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409",
+            "412"
+          ]
+        },
+        {
+          "function": "get_cashflow_matrix",
+          "operation": "getCashflowMatrix",
+          "method": "GET",
+          "path": "/portfolio/cashflow",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "get_payout_schedule",
+          "operation": "getPayoutSchedule",
+          "method": "GET",
+          "path": "/portfolio/schedule",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R3",
+        "R4",
+        "R6",
+        "R9",
+        "R16",
+        "R17"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "GoalsService",
+      "file": "backend/src/features/goals/service.py",
+      "owns_tables": {
+        "goal": "RU"
+      },
+      "reads_by_projection": [],
+      "operations": [
+        {
+          "function": "get_goals",
+          "operation": "getGoals",
+          "method": "GET",
+          "path": "/goals",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "create_goal",
+          "operation": "createGoal",
+          "method": "POST",
+          "path": "/goals",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409"
+          ]
+        },
+        {
+          "function": "get_goal_detail",
+          "operation": "getGoalDetail",
+          "method": "GET",
+          "path": "/goals/{goalId}",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "update_goal",
+          "operation": "updateGoal",
+          "method": "PATCH",
+          "path": "/goals/{goalId}",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "409",
+            "412"
+          ]
+        },
+        {
+          "function": "archive_goal",
+          "operation": "archiveGoal",
+          "method": "POST",
+          "path": "/goals/{goalId}/archive",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R11",
+        "R13"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "AlertsService",
+      "file": "backend/src/features/alerts/service.py",
+      "owns_tables": {
+        "alert": "RU"
+      },
+      "reads_by_projection": [
+        "app_settings",
+        "fetch_run",
+        "holding"
+      ],
+      "operations": [
+        {
+          "function": "get_alerts",
+          "operation": "getAlerts",
+          "method": "GET",
+          "path": "/alerts",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "get_alert",
+          "operation": "getAlert",
+          "method": "GET",
+          "path": "/alerts/{alertId}",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "dismiss_alert",
+          "operation": "dismissAlert",
+          "method": "POST",
+          "path": "/alerts/{alertId}",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "mark_all_alerts_read",
+          "operation": "markAllAlertsRead",
+          "method": "POST",
+          "path": "/alerts/read-all",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "clear_alerts",
+          "operation": "clearAlerts",
+          "method": "POST",
+          "path": "/alerts/clear",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R7"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "SearchService",
+      "file": "backend/src/features/search/service.py",
+      "owns_tables": {},
+      "reads_by_projection": [
+        "bond_instrument",
+        "data_source"
+      ],
+      "operations": [
+        {
+          "function": "search_entities",
+          "operation": "searchEntities",
+          "method": "GET",
+          "path": "/search",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R15"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "SettingsService",
+      "file": "backend/src/features/settings/service.py",
+      "owns_tables": {
+        "app_settings": "RU"
+      },
+      "reads_by_projection": [],
+      "operations": [
+        {
+          "function": "get_prefs",
+          "operation": "getPrefs",
+          "method": "GET",
+          "path": "/prefs",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "update_prefs",
+          "operation": "updatePrefs",
+          "method": "PATCH",
+          "path": "/prefs",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": [
+            "412"
+          ]
+        },
+        {
+          "function": "auto_fetch_consent",
+          "operation": "autoFetchConsent",
+          "method": "POST",
+          "path": "/prefs/auto-fetch/consent",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "auto_fetch_sync",
+          "operation": "autoFetchSync",
+          "method": "POST",
+          "path": "/prefs/auto-fetch/sync",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "test_email_alert",
+          "operation": "testEmailAlert",
+          "method": "POST",
+          "path": "/prefs/email/test",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R20",
+        "R21"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "AboutService",
+      "file": "backend/src/features/about/service.py",
+      "owns_tables": {
+        "update_check": "RU"
+      },
+      "reads_by_projection": [
+        "alert",
+        "app_settings",
+        "fetch_run"
+      ],
+      "operations": [
+        {
+          "function": "get_about",
+          "operation": "getAbout",
+          "method": "GET",
+          "path": "/about",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "dismiss_update",
+          "operation": "dismissUpdate",
+          "method": "POST",
+          "path": "/about/update/dismiss",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "check_updates",
+          "operation": "checkUpdates",
+          "method": "GET",
+          "path": "/updates",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R22"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "SyncService",
+      "file": "backend/src/features/sync/service.py",
+      "owns_tables": {
+        "data_source": "via other features or jobs",
+        "issuer_company": "via other features or jobs",
+        "bond_instrument": "U",
+        "fetch_run": "CR",
+        "source_snapshot": "C",
+        "instrument_change": "C"
+      },
+      "reads_by_projection": [],
+      "operations": [
+        {
+          "function": "get_sync_state",
+          "operation": "getSyncState",
+          "method": "GET",
+          "path": "/sync",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "trigger_sync",
+          "operation": "triggerSync",
+          "method": "POST",
+          "path": "/sync",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R2",
+        "R10"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "OauthService",
+      "file": "backend/src/features/oauth/service.py",
+      "owns_tables": {
+        "app_settings": "U"
+      },
+      "reads_by_projection": [],
+      "operations": [
+        {
+          "function": "start_gmail_connect",
+          "operation": "startGmailConnect",
+          "method": "GET",
+          "path": "/gmail/connect",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "oauth_callback",
+          "operation": "oauthCallback",
+          "method": "GET",
+          "path": "/auth/google/callback",
+          "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "disconnect_gmail",
+          "operation": "disconnectGmail",
+          "method": "POST",
+          "path": "/gmail/disconnect",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R20",
+        "R21"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "FeedbackService",
+      "file": "backend/src/features/feedback/service.py",
+      "owns_tables": {
+        "feedback_outbox": "C"
+      },
+      "reads_by_projection": [
+        "update_check"
+      ],
+      "operations": [
+        {
+          "function": "send_feedback",
+          "operation": "sendFeedback",
+          "method": "POST",
+          "path": "/feedback",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        },
+        {
+          "function": "retry_feedback",
+          "operation": "retryFeedback",
+          "method": "POST",
+          "path": "/feedback/retry",
+          "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+          "conflict_statuses": []
+        }
+      ],
+      "queries": [
+        "R19",
+        "R23"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    },
+    {
+      "service": "MaintenanceService",
+      "file": "backend/src/features/maintenance/service.py",
+      "owns_tables": {
+        "job_run": "CRU"
+      },
+      "reads_by_projection": [],
+      "operations": [
+        {
+          "function": "midnight_job_run",
+          "operation": null,
+          "transaction": "job or internal function: each batch is its own `uow.write` (BEGIN IMMEDIATE … COMMIT), commit per batch of ≤ 500 rows (S5-L3-5.8)"
+        },
+        {
+          "function": "watchlist_expiry",
+          "operation": null,
+          "transaction": "job or internal function: each batch is its own `uow.write` (BEGIN IMMEDIATE … COMMIT), commit per batch of ≤ 500 rows (S5-L3-5.8)"
+        },
+        {
+          "function": "alert_rules",
+          "operation": null,
+          "transaction": "job or internal function: each batch is its own `uow.write` (BEGIN IMMEDIATE … COMMIT), commit per batch of ≤ 500 rows (S5-L3-5.8)"
+        },
+        {
+          "function": "sync_on_the_auto_fetch_setting",
+          "operation": null,
+          "transaction": "job or internal function: each batch is its own `uow.write` (BEGIN IMMEDIATE … COMMIT), commit per batch of ≤ 500 rows (S5-L3-5.8)"
+        },
+        {
+          "function": "update_check",
+          "operation": null,
+          "transaction": "job or internal function: each batch is its own `uow.write` (BEGIN IMMEDIATE … COMMIT), commit per batch of ≤ 500 rows (S5-L3-5.8)"
+        },
+        {
+          "function": "feedback_outbox_retry",
+          "operation": null,
+          "transaction": "job or internal function: each batch is its own `uow.write` (BEGIN IMMEDIATE … COMMIT), commit per batch of ≤ 500 rows (S5-L3-5.8)"
+        },
+        {
+          "function": "first_start",
+          "operation": null,
+          "transaction": "job or internal function: each batch is its own `uow.write` (BEGIN IMMEDIATE … COMMIT), commit per batch of ≤ 500 rows (S5-L3-5.8)"
+        }
+      ],
+      "queries": [
+        "R8",
+        "R18",
+        "R19",
+        "R22"
+      ],
+      "isolation": "SERIALIZABLE (SQLite: one writer at a time by the database write lock; a read transaction sees one WAL snapshot) — S5-L1-1.2",
+      "locks": "no row locks; the database write lock is taken at BEGIN IMMEDIATE, waiting at most busy_timeout = min(deadline, 5 s) — S5-L1-1.5, S5-L3-6.2",
+      "pool": "shared engine pool: 1 writer + 3 read connections (query_only), acquire timeout min(deadline, 2 s) — S5-L3-6.1, 6.2, 6.7",
+      "cache": "none (S5-L1-1.7); write operations pass through the 24 h in-memory Idempotency-Key replay store (Stage 1 3.14)",
+      "lost_update": "UPDATE … WHERE <primary key> = :key AND row_version = :expected; a stale If-Match → 412 (S5-L1-1.4, S5-L2-4.1)"
+    }
+  ]
+}

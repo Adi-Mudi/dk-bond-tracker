@@ -1,0 +1,291 @@
+{
+  "id": "backend-query-index-map",
+  "kind": "query_index_map",
+  "checkpoint": "S5-L5-9.2",
+  "version": "1.0.0+stage3",
+  "generated_by": "design/backend/tools/gen_query_index_map.py",
+  "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
+  "sqlite": "3.46.1",
+  "rule": "every repository query is listed here with its plan; a full scan needs a written reason; a new or changed query adds its row in the same change (S5-L3-5.12)",
+  "queries": [
+    {
+      "id": "R1",
+      "repository_method": "issuer_company.find_by_normalised_name",
+      "used_by": "createBond, lookupIsin (DB Q1)",
+      "sql": "SELECT id, issuer_code, company_name FROM issuer_company WHERE normalised_name = :n",
+      "plan": "SEARCH issuer_company USING INDEX ix_issuer_company_normalised_name (normalised_name=?)",
+      "indexes": [
+        "ix_issuer_company_normalised_name"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R2",
+      "repository_method": "bond_instrument.find_by_isin",
+      "used_by": "lookupIsin, createBond, applyLookup, triggerSync and refresh merges (DB Q9)",
+      "sql": "SELECT id, issuer_company_id, bond_name FROM bond_instrument WHERE isin = :isin",
+      "plan": "SEARCH bond_instrument USING INDEX uq_bond_instrument_isin (isin=?)",
+      "indexes": [
+        "uq_bond_instrument_isin"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R3",
+      "repository_method": "monthly_payment.matrix_year",
+      "used_by": "getCashflowMatrix (DB Q2)",
+      "sql": "SELECT holding_id, payout_month, principal_minor, received_minor FROM monthly_payment WHERE holding_id IN (SELECT bond_position_id FROM holding) AND payout_month > :y0 AND payout_month < :y1",
+      "plan": "SEARCH monthly_payment USING INDEX uq_monthly_payment_1 (holding_id=? AND payout_month>? AND payout_month<?) | USING INDEX sqlite_autoindex_holding_1 FOR IN-OPERATOR",
+      "indexes": [
+        "sqlite_autoindex_holding_1",
+        "uq_monthly_payment_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R4",
+      "repository_method": "monthly_payment.open_from_month",
+      "used_by": "getDashboard next payouts, getPayoutSchedule page (DB Q3, keyset)",
+      "sql": "SELECT id, holding_id, payout_month, principal_minor FROM monthly_payment WHERE recorded_at IS NULL AND payout_month >= :from AND (payout_month, id) > (:k, :id) ORDER BY payout_month, id LIMIT :n",
+      "plan": "SEARCH monthly_payment USING INDEX ix_monthly_payment_open (payout_month>?) | USE TEMP B-TREE FOR LAST TERM OF ORDER BY",
+      "indexes": [
+        "ix_monthly_payment_open"
+      ],
+      "full_scan": false,
+      "why_ok": "the index gives the order of the first sort key; only rows that tie on it are sorted by id (temporary b-tree for the last ORDER BY term), within the LIMIT"
+    },
+    {
+      "id": "R5",
+      "repository_method": "monthly_payment.received_per_month",
+      "used_by": "getDashboard returns ledger (DB Q4)",
+      "sql": "SELECT payout_month, sum(received_minor) FROM monthly_payment WHERE recorded_at IS NOT NULL GROUP BY payout_month",
+      "plan": "SCAN monthly_payment | USE TEMP B-TREE FOR GROUP BY",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "full scan by design: every paid row is summed; an index was measured slower (DB P3 §3)"
+    },
+    {
+      "id": "R6",
+      "repository_method": "monthly_payment.page_of_holding",
+      "used_by": "getPayments page (DB Q5, keyset)",
+      "sql": "SELECT id, payout_month, cycle_number, received_minor FROM monthly_payment WHERE holding_id = :h AND (payout_month, id) > (:k, :id) ORDER BY payout_month, id LIMIT :n",
+      "plan": "SEARCH monthly_payment USING INDEX uq_monthly_payment_1 (holding_id=? AND payout_month>?)",
+      "indexes": [
+        "uq_monthly_payment_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R7",
+      "repository_method": "alert.feed_page",
+      "used_by": "getAlerts page, getDashboard recentAlerts (DB Q6, keyset)",
+      "sql": "SELECT id, alert_type, severity, title, raised_at FROM alert WHERE dismissed_at IS NULL AND raised_at > :cleared AND (raised_at, id) < (:k, :id) ORDER BY raised_at DESC, id DESC LIMIT :n",
+      "plan": "SEARCH alert USING INDEX ix_alert_raised_at (raised_at>? AND raised_at<?) | USE TEMP B-TREE FOR LAST TERM OF ORDER BY",
+      "indexes": [
+        "ix_alert_raised_at"
+      ],
+      "full_scan": false,
+      "why_ok": "the index gives the order of the first sort key; only rows that tie on it are sorted by id (temporary b-tree for the last ORDER BY term), within the LIMIT"
+    },
+    {
+      "id": "R8",
+      "repository_method": "alert.purge_batch",
+      "used_by": "midnight_job_run alert retention (DB Q7, batch of 500)",
+      "sql": "DELETE FROM alert WHERE rowid IN (SELECT rowid FROM alert WHERE raised_at < :before LIMIT 500)",
+      "plan": "SEARCH alert USING INTEGER PRIMARY KEY (rowid=?) | LIST SUBQUERY 1 | SEARCH alert USING COVERING INDEX ix_alert_raised_at (raised_at<?)",
+      "indexes": [
+        "ix_alert_raised_at",
+        "primary key"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R9",
+      "repository_method": "change_log.history_page",
+      "used_by": "getBondHistory page (DB Q8, keyset)",
+      "sql": "SELECT id, action_code, changed_field, old_value, new_value, logged_at FROM change_log WHERE bond_position_id = :p AND (logged_at, id) < (:k, :id) ORDER BY logged_at DESC, id DESC LIMIT :n",
+      "plan": "SEARCH change_log USING INDEX uq_change_log_1 (bond_position_id=?) | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "uq_change_log_1"
+      ],
+      "full_scan": false,
+      "why_ok": "the sort uses a temporary b-tree over the rows of one position (≤ ~100)"
+    },
+    {
+      "id": "R10",
+      "repository_method": "fetch_run.last",
+      "used_by": "getSyncState, getDashboard top bar (DB Q10)",
+      "sql": "SELECT id, started_at, finished_at, run_outcome FROM fetch_run ORDER BY started_at DESC LIMIT 1",
+      "plan": "SCAN fetch_run USING INDEX uq_fetch_run_started_at",
+      "indexes": [
+        "uq_fetch_run_started_at"
+      ],
+      "full_scan": false,
+      "why_ok": "walks uq_fetch_run_started_at from the newest end and stops after one row"
+    },
+    {
+      "id": "R11",
+      "repository_method": "bond_position.linked_to_goal",
+      "used_by": "getGoalDetail linkedBonds (DB Q11)",
+      "sql": "SELECT id, bond_instrument_id, planned_amount_minor FROM bond_position WHERE goal_id = :g LIMIT 500",
+      "plan": "SCAN bond_position",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "the heavy load has no goals, so ANALYZE makes the planner scan; with goals it uses ix_bond_position_goal_id (DB test_p3_indexes.py)"
+    },
+    {
+      "id": "R12",
+      "repository_method": "bond_position.watching_page",
+      "used_by": "getBonds page, view watching (DB Q12, keyset)",
+      "sql": "SELECT p.id, p.bond_instrument_id, p.broker_name, p.saved_at FROM bond_position p JOIN watchlist_entry w ON w.bond_position_id = p.id WHERE w.moved_at IS NULL AND (p.saved_at, p.id) > (:k, :id) ORDER BY p.saved_at, p.id LIMIT :n",
+      "plan": "SCAN w | SEARCH p USING INDEX sqlite_autoindex_bond_position_1 (id=?) | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "sqlite_autoindex_bond_position_1"
+      ],
+      "full_scan": true,
+      "why_ok": "≤ 400 positions: scan of watchlist_entry, primary-key lookup of each position"
+    },
+    {
+      "id": "R13",
+      "repository_method": "goal.page",
+      "used_by": "getGoals page (keyset)",
+      "sql": "SELECT id, goal_name, monthly_amount_minor, start_on, end_on, goal_status FROM goal WHERE (start_on, id) > (:k, :id) ORDER BY start_on, id LIMIT :n",
+      "plan": "SCAN goal | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "≤ 20 goals (inputs §8): a scan is cheaper than any index"
+    },
+    {
+      "id": "R14",
+      "repository_method": "bond_instrument.facts_page",
+      "used_by": "browseFacts page (keyset)",
+      "sql": "SELECT id, isin, bond_name, credit_rating FROM bond_instrument WHERE (bond_name, id) > (:k, :id) ORDER BY bond_name, id LIMIT :n",
+      "plan": "SCAN bond_instrument | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "≤ 400 instruments: scan + sort"
+    },
+    {
+      "id": "R15",
+      "repository_method": "search.entities",
+      "used_by": "searchEntities (LIKE with ESCAPE)",
+      "sql": "SELECT b.id, b.isin, b.bond_name, i.company_name FROM bond_instrument b JOIN issuer_company i ON i.id = b.issuer_company_id WHERE b.bond_name LIKE :q ESCAPE '\\' OR b.isin LIKE :q ESCAPE '\\' OR i.company_name LIKE :q ESCAPE '\\' ORDER BY b.bond_name, b.id LIMIT :n",
+      "plan": "SCAN b | SEARCH i USING INDEX sqlite_autoindex_issuer_company_1 (id=?) | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "sqlite_autoindex_issuer_company_1"
+      ],
+      "full_scan": true,
+      "why_ok": "a contains-search cannot use a b-tree index; ≤ 400 instruments + 400 companies"
+    },
+    {
+      "id": "R16",
+      "repository_method": "monthly_payment.update_versioned",
+      "used_by": "updatePayment (optimistic, S5-L1-1.4)",
+      "sql": "UPDATE monthly_payment SET note = :note WHERE id = :id AND row_version = :v",
+      "plan": "SEARCH monthly_payment USING INDEX sqlite_autoindex_monthly_payment_1 (id=?)",
+      "indexes": [
+        "sqlite_autoindex_monthly_payment_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R17",
+      "repository_method": "holding.update_versioned",
+      "used_by": "updateBond holding part (primary key bond_position_id)",
+      "sql": "UPDATE holding SET broker_ref = :r WHERE bond_position_id = :id AND row_version = :v",
+      "plan": "SEARCH holding USING INDEX sqlite_autoindex_holding_1 (bond_position_id=?)",
+      "indexes": [
+        "sqlite_autoindex_holding_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R18",
+      "repository_method": "job_run.claim",
+      "used_by": "every MaintenanceService job: midnight_job_run, watchlist_expiry, alert_rules, sync_on_the_auto_fetch_setting, update_check, feedback_outbox_retry (S5-L2-4.7)",
+      "sql": "INSERT INTO job_run (id, job_type, run_on, started_at, created_at, updated_at) VALUES (:id, :t, :d, 1, 1, 1) ON CONFLICT (job_type, run_on) DO NOTHING",
+      "plan": "",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": false,
+      "why_ok": "an INSERT has no query plan; the conflict check uses uq_job_run_1 (job_type, run_on)"
+    },
+    {
+      "id": "R19",
+      "repository_method": "feedback_outbox.pending",
+      "used_by": "feedback_outbox_retry job, retryFeedback",
+      "sql": "SELECT id, message_body, send_attempts FROM feedback_outbox WHERE send_status = 'pending' ORDER BY submitted_at LIMIT 50",
+      "plan": "SCAN feedback_outbox | USE TEMP B-TREE FOR ORDER BY",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "a few rows until sent (inputs §8): scan"
+    },
+    {
+      "id": "R20",
+      "repository_method": "app_settings.get",
+      "used_by": "getPrefs, updatePrefs, autoFetchConsent, autoFetchSync, testEmailAlert, startGmailConnect, oauthCallback, disconnectGmail, getDashboard",
+      "sql": "SELECT id, is_amounts_hidden, is_startup_amounts_hidden, row_version FROM app_settings LIMIT 1",
+      "plan": "SCAN app_settings",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "single-row table (trigger ONE)"
+    },
+    {
+      "id": "R21",
+      "repository_method": "app_settings.update_versioned",
+      "used_by": "updatePrefs, autoFetchConsent, oauthCallback, disconnectGmail (optimistic, S5-L1-1.4)",
+      "sql": "UPDATE app_settings SET is_amounts_hidden = :h WHERE id = :id AND row_version = :v",
+      "plan": "SEARCH app_settings USING INDEX sqlite_autoindex_app_settings_1 (id=?)",
+      "indexes": [
+        "sqlite_autoindex_app_settings_1"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    },
+    {
+      "id": "R22",
+      "repository_method": "update_check.get",
+      "used_by": "getAbout, dismissUpdate, checkUpdates, update_check job",
+      "sql": "SELECT id, check_status, latest_version, is_update_dismissed, row_version FROM update_check LIMIT 1",
+      "plan": "SCAN update_check",
+      "indexes": [
+        "none"
+      ],
+      "full_scan": true,
+      "why_ok": "single-row table (trigger ONE)"
+    },
+    {
+      "id": "R23",
+      "repository_method": "feedback_outbox.find_by_key",
+      "used_by": "sendFeedback replay (S5-L2-4.8)",
+      "sql": "SELECT id, send_status FROM feedback_outbox WHERE idempotency_key = :k",
+      "plan": "SEARCH feedback_outbox USING INDEX uq_feedback_outbox_idempotency_key (idempotency_key=?)",
+      "indexes": [
+        "uq_feedback_outbox_idempotency_key"
+      ],
+      "full_scan": false,
+      "why_ok": "index lookup"
+    }
+  ],
+  "unexplained_full_scans": []
+}

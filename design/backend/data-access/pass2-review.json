@@ -1,0 +1,132 @@
+{
+  "id": "backend-data-access-pass2-review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 · ISO/IEC 20246",
+  "checkpoint": "S5-L5-9.5",
+  "stage": 3,
+  "version": "1.0.0+batch-d",
+  "reviewers": [
+    {
+      "name": "AGY (Antigravity CLI)",
+      "role": "auditor",
+      "terminal": "t29h"
+    },
+    {
+      "name": "OpenCode",
+      "role": "auditor",
+      "terminal": "t29j"
+    }
+  ],
+  "brief": "design/backend/checklist-audit/batch06_brief.md (sections 0–10, identical for both)",
+  "approval": {
+    "name": "Adi-Mudi",
+    "role": "Developer",
+    "date": "2026-12-15",
+    "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14; final sign-off at the end"
+  },
+  "rounds": [
+    {
+      "round": "P1-1",
+      "commit": "ef5f8940",
+      "scope": "pass 1 (10)",
+      "AGY": "FAIL 8/2/0",
+      "OpenCode": "FAIL 7/3/0",
+      "findings": [
+        "1.4 row_version written by the engine (REAL)",
+        "1.1 claimed enforcement missing (REAL)",
+        "1.6 attribution (MINOR)",
+        "2.1 walkthrough record (REAL/MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "P1-2",
+      "commit": "f27d35c0",
+      "scope": "pass 1 (10)",
+      "AGY": "PASS 10/10",
+      "OpenCode": "PASS 10/10",
+      "status": "clean → lock v0.1.0 (5c781841)"
+    },
+    {
+      "round": "A-1",
+      "commit": "e99703b4",
+      "scope": "2.2, 2.3, 3.x, 4.x (18)",
+      "AGY": "FAIL 14/4/0",
+      "OpenCode": "PASS-WITH-MINORS 16/2/0",
+      "findings": [
+        "4.1/4.5/4.8 409 not in the contract (REAL) → CR-API-02 0.3.1",
+        "4.4 ON CONFLICT on single-row tables (REAL)",
+        "3.5, 3.8 wording (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "A-2",
+      "commit": "1635edd0",
+      "scope": "18",
+      "AGY": "PASS 18/18",
+      "OpenCode": "FAIL 17/1/0",
+      "findings": [
+        "4.1 removeInvalidBond and fetch merges (REAL) → CR-API-03 0.3.2"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "A-3 + B-1",
+      "commit": "c0fbc2cf",
+      "scope": "4.1 + 5.x, 6.x (25)",
+      "AGY": "FAIL 22/3/0",
+      "OpenCode": "PASS-WITH-MINORS 25/25",
+      "findings": [
+        "6.9 watchdog thread and interrupt scope (REAL)",
+        "4.1 example, 6.10 reconnect scope (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "B-2",
+      "commit": "71c6cc4e",
+      "scope": "25",
+      "AGY": "FAIL 21/4/0",
+      "OpenCode": "FAIL 21/4/0",
+      "findings": [
+        "fixes listed but not written to 5.9, 6.1, 6.9, 6.10 (process slip)"
+      ],
+      "status": "fixed; read-back check added"
+    },
+    {
+      "round": "B-3 + C-1",
+      "commit": "1e4fe5af",
+      "scope": "5 + 7.x, 8.x (26)",
+      "AGY": "PASS 26/26",
+      "OpenCode": "PASS-WITH-MINORS 24/2/0",
+      "findings": [
+        "7.6, 7.9 re-open rule (MINOR)",
+        "7.3 evidence (note)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "D-1",
+      "commit": "(this commit)",
+      "scope": "7.3, 7.6, 7.9 + 9.x (9)",
+      "AGY": "pending",
+      "OpenCode": "pending"
+    }
+  ],
+  "corrections_to_earlier_stages": [
+    "CX-S3-1 layers-detail 4.13 alert e-mail at-most-once (handoff DB-HO-02)",
+    "CX-S3-2 7th AST rule transaction control",
+    "CX-S3-3 api-detail 6.5",
+    "CX-S3-4 layers-detail 3.14 sendFeedback replay 202",
+    "CX-S3-5 8th AST rule no formatted SQL / SELECT *"
+  ],
+  "contract_changes": [
+    "0.3.1 CR-API-02: 409 on updateBond, createGoal, updateGoal",
+    "0.3.2 CR-API-03: 409 on removeInvalidBond"
+  ],
+  "gate": {
+    "met": "pending batch D",
+    "status": "PROVISIONAL"
+  }
+}
