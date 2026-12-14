@@ -29,7 +29,8 @@ design/backend/
 │   ├── api-detail.json              # pass 2 detail + contract revision 0.3.0 (CR-API-01)
 │   └── pass2-review.json            # pass 2 review record + Stage 2 gate
 ├── async/                           # Stage 4 Async & jobs
-│   └── async-outline.json           # pass 1 outline
+│   ├── async-outline.json           # pass 1 outline
+│   └── pass1-walkthrough.json
 ├── data-access/                     # Stage 3 Data access & transactions
 │   ├── data-access-outline.json     # pass 1 outline
 │   ├── data-access-detail.json      # pass 2 detail (groups 3–9)
@@ -42,7 +43,8 @@ design/backend/
 │   ├── s3-layers-pass1-v0.2.0.json  # CR-BE-L-01 (provisional signature)
 │   ├── s3-layers-pass1-v0.3.0.json  # CR-BE-L-02 (provisional signature)
 │   ├── s4-api-pass1-v0.1.0.json     # Stage 2 pass 1 (provisional signature)
-│   └── s5-data-access-pass1-v0.1.0.json  # Stage 3 pass 1 (provisional signature)
+│   ├── s5-data-access-pass1-v0.1.0.json  # Stage 3 pass 1 (provisional signature)
+│   └── s6-async-pass1-v0.1.0.json   # Stage 4 pass 1 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json
 │   ├── 0002-feature-folders-and-table-owners.json

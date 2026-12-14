@@ -2,13 +2,13 @@
   "id": "backend-async-outline",
   "kind": "pass1_outline",
   "title": "Stage 4 · Async & jobs — pass 1 outline (subtab 6 group 1)",
-  "version": "1.0.0+pass1",
-  "status": "pass 1 outline — for walkthrough / audit, then lock",
+  "version": "1.0.1+pass1-locked",
+  "status": "pass 1 outline — audited (round 1, minors only), locked by design/backend/locks/s6-async-pass1-v0.1.0.json (PROVISIONAL)",
   "stage": 4,
   "pass": 1,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 6 (65 checkpoints)",
   "inputs": [
-    "design/backend/layers/layers-detail.json › cross_cutting jobs table, service S3-L2-4.12 / 4.13 / 4.16 (job door)",
+    "design/backend/layers/layers-detail.json › cross_cutting jobs table, service S3-L2-4.6 (job door), 4.12, 4.13",
     "design/backend/service-layer-plan.json › engine_jobs",
     "design/backend/adr/0004-user-fetch-is-request-reply.json",
     "design/backend/data-access/data-access-detail.json (Stage 3: 3.5, 4.7, 5.8, 6.1, 6.9)",
@@ -22,7 +22,7 @@
       "title": "Async criteria",
       "outline": "Work goes to the job door when (a) nobody waits for it on a screen, or (b) it must happen at a time, or (c) it must survive the request (durable send). The async task list: midnight job run, watchlist expiry, alert rules, alert e-mail copy, sync on the auto-fetch setting, update check, feedback outbox retry, first start. User-started fetches stay request-reply on purpose (ADR-BE-0004: the user waits on that screen; bounded by the 30 s deadline). sendFeedback is the one request that hands work to the job door: it writes the outbox row and answers 202.",
       "evidence": [
-        "layers-detail › S3-L2-4.16, cross_cutting jobs",
+        "layers-detail › S3-L2-4.6, cross_cutting jobs",
         "design/backend/adr/0004-user-fetch-is-request-reply.json"
       ]
     },
@@ -117,6 +117,20 @@
       "date": "2026-12-15",
       "version": "1.0.0+pass1",
       "note": "Stage 4 pass 1 outline: 1.1–1.7"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+pass1-locked",
+      "note": "Round 1 fixes (citation, walkthrough record); pass 1 locked PROVISIONAL"
     }
-  ]
+  ],
+  "round_1": {
+    "commit": "cce5ecb8",
+    "AGY": "PASS-WITH-MINORS 6/2/0 (1.1 citation, 2.1 record)",
+    "OpenCode": "FAIL tag 7/1/0 (2.1 record REAL; note 1.1 citation)",
+    "fixes": [
+      "1.1 / inputs: job door cited as layers-detail S3-L2-4.6 'Long work enqueued'",
+      "2.1: async/pass1-walkthrough.json written"
+    ]
+  }
 }
