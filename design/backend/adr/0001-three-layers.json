@@ -1,0 +1,45 @@
+{
+  "id": "ADR-BE-0001",
+  "title": "Three layers: Communication → Service → Data access",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "proposed — accepted with the Stage 1 pass 1 lock",
+  "date": "2026-12-14",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 1,
+  "context": "Single-user local engine, 50 operations, 17 tables, one Flutter client, one developer; signed layer contract requires Controller → Service → Repository.",
+  "decision_drivers": [
+    "readability for one developer",
+    "testability without a database",
+    "signed layer contract",
+    "YAGNI"
+  ],
+  "considered_options": [
+    {
+      "option": "Three layers (controller, service, repository/gateway)",
+      "verdict": "chosen"
+    },
+    {
+      "option": "Four layers with a use-case layer",
+      "verdict": "rejected — criteria A–D do not fire"
+    },
+    {
+      "option": "Five rings (clean/hexagonal domain)",
+      "verdict": "rejected — MVP, moderate domain, ≤ 1 client"
+    }
+  ],
+  "decision_outcome": "Three layers, one layer down only, no cycles. Heavy rules go to rules.py files inside the feature. The decision is made once for the whole backend; features do not re-decide it. Re-open only with an owner and a date when a fourth-layer criterion fires.",
+  "consequences": {
+    "good": [
+      "simple, matches the contract",
+      "services testable with fake repositories"
+    ],
+    "bad": [
+      "some services are thin pass-throughs (ADR-0003)"
+    ]
+  },
+  "confirmation": "import-linter layers contract in CI (layer-guard); pass 1 audit",
+  "links": [
+    "design/backend/layers/layers.json",
+    "contracts/layer_contract.json"
+  ]
+}
