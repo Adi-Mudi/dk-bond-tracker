@@ -30,7 +30,8 @@ design/backend/
 │   └── pass2-review.json            # pass 2 review record + Stage 2 gate
 ├── integrations/                    # Stage 6 Integrations
 │   ├── integration-outline.json     # pass 1 outline: inventory, owners, tiers, decisions D6-1…5
-│   └── pass1-walkthrough.json       # pass 1 walkthrough record (2.1)
+│   ├── pass1-walkthrough.json       # pass 1 walkthrough record (2.1)
+│   └── integration-detail.json      # pass 2 detail (groups 3–14)
 ├── auth/                            # Stage 5 Auth & security
 │   ├── auth-outline.json            # pass 1 outline (+ CR-S3-01)
 │   ├── pass1-walkthrough.json       # pass 1 walkthrough record (3.1)

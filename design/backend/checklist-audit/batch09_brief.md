@@ -20,3 +20,9 @@ PASS = the record answers the checkpoint for this system with evidence that exis
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 17). 5. Last line exactly: `TAG: BE-CHECKLIST-B9P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B9P1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Pass 1 round 2 (re-check) + pass 2 batch A — outbound calls
+Round 1 (commit `2ae78f5a`): AGY FAIL (2.1 + CX-S6-1, D6-3 REAL); OpenCode FAIL (2.1; note 1.13). Fixes in commit `16e40615` (walkthrough findings W1–W4): CX-S6-1 reference → async-detail S6-L3-5.2 and the no-grant guard written into 5.2 (async-detail 1.3.4); D6-3 names the 'Desktop app' client type and verifies at the first build with OAuth code; 1.13 structure.json note; walkthrough record `integrations/pass1-walkthrough.json`; lock `locks/s8-integrations-pass1-v0.1.0.json`.
+Re-check **S8-L1-1.13, 2.1, 2.2, 2.3, 2.4, CX-S6-1, D6-3** (2.3: first pass 2 commit after the lock commit; 2.4: locked files unchanged — hashes and `git log`).
+Batch A: **S8-L2-3.1 … 3.19 = 19 checkpoints** in `design/backend/integrations/integration-detail.json`, plus handoff **HO-S6-02**. Check numbers against layers-detail S3-L3-6.10, the third-party contract (2_level_2), inputs DS-04/05, `design/db/schema.sql` (data_source, fetch_run, source_snapshot) and Stage 3/4 records.
+Counts total 26. Last line `TAG: BE-CHECKLIST-B9A <…>` (AGY) or `TAG: BE-CHECKLIST-B9A-OC <…>` (OpenCode). Deliver to t29f.
