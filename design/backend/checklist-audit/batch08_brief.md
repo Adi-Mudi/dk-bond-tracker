@@ -26,3 +26,9 @@ Round 1 (commit `577960c1`): AGY FAIL 17/2/1; OpenCode FAIL 19/1/0. Fixes in com
 Re-check **S7-L1-1.2, 1.13, 3.1, 3.2, 3.3, 3.4** (3.3: the first pass 2 commit comes after the lock commit; 3.4: no pass 1 change after the lock without a change request — check hashes and `git log`).
 Batch A: **S7-L2-4.1 … 4.19 = 19 checkpoints** in `design/backend/auth/auth-detail.json`, plus handoff **HO-S5-03**. Several are "adapted" or "n/a (reason)" because the engine accepts no JWT and runs no sessions — judge each reason. Check Google facts (lifetimes, scopes, redirect rules) against Google's public documentation where you can.
 Counts total 25. Last line `TAG: BE-CHECKLIST-B8A <…>` (AGY) or `TAG: BE-CHECKLIST-B8A-OC <…>` (OpenCode). Deliver to t29f.
+
+## 5. Batch A round 2 (4 ids) + pass 2 batch B — authorization
+Round 2 (commit `0cb5bc0b`): pass 1 re-check closed by both (6/6). Batch A: AGY FAIL (4.2 REAL); OpenCode PASS-WITH-MINORS (4.7 MINOR; note 4.19). Fixes: 4.2 a lost grant clears `app_settings.is_drive_connected` through OauthService (R21) so `Prefs.driveConnected` turns false; 4.7 logs carry the operationId, never the URL; 4.16 names `secrets.token_urlsafe(48)`; 4.19 evidence note. AGY's note on the outline's inputs label is recorded as accepted (`auth-detail.json` round_1).
+Re-check **S7-L2-4.2, 4.7, 4.16, 4.19**.
+Batch B: **S7-L3-5.1 … 5.11 = 11 checkpoints** in `auth-detail.json`, plus handoff **HO-S5-04**.
+Counts total 15. Last line `TAG: BE-CHECKLIST-B8B <…>` (AGY) or `TAG: BE-CHECKLIST-B8B-OC <…>` (OpenCode). Deliver to t29f.
