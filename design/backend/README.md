@@ -28,6 +28,8 @@ design/backend/
 │   ├── pass1-walkthrough.json
 │   ├── api-detail.json              # pass 2 detail + contract revision 0.3.0 (CR-API-01)
 │   └── pass2-review.json            # pass 2 review record + Stage 2 gate
+├── async/                           # Stage 4 Async & jobs
+│   └── async-outline.json           # pass 1 outline
 ├── data-access/                     # Stage 3 Data access & transactions
 │   ├── data-access-outline.json     # pass 1 outline
 │   ├── data-access-detail.json      # pass 2 detail (groups 3–9)
@@ -45,7 +47,8 @@ design/backend/
 │   ├── 0001-three-layers.json
 │   ├── 0002-feature-folders-and-table-owners.json
 │   ├── 0003-closed-layers-no-open-read-path.json
-│   └── 0004-user-fetch-is-request-reply.json
+│   ├── 0004-user-fetch-is-request-reply.json
+│   └── 0005-job-door-database-durability.json
 ├── errors-logs/                     # Stage 7 Errors & logs
 │   └── errors-and-logs.json
 ├── coverage/                        # Stage 9 traceability · GENERATED
@@ -57,7 +60,8 @@ design/backend/
 │   ├── batch03_brief.md             # Stage 1 pass 1 audit brief
 │   ├── batch04_brief.md             # Stage 1 pass 2 audit briefs (batches A–D)
 │   ├── batch05_brief.md             # Stage 2 API audit briefs
-│   └── batch06_brief.md             # Stage 3 Data access audit briefs
+│   ├── batch06_brief.md             # Stage 3 Data access audit briefs
+│   └── batch07_brief.md             # Stage 4 Async & jobs audit briefs
 └── tools/                           # generators and checks
     ├── gen_plans.py
     ├── gen_query_index_map.py
@@ -67,7 +71,7 @@ design/backend/
     └── screen_requirements.py
 ```
 
-Folders still to come, each created with its first file: `async/` (4), `auth/` (5), `integrations/` (6), `runtime/` (8) and `be-lock.json` (final Back End lock, checklist S11 1.19).
+Folders still to come, each created with its first file: `auth/` (5), `integrations/` (6), `runtime/` (8) and `be-lock.json` (final Back End lock, checklist S11 1.19).
 
 ## How each file is kept
 

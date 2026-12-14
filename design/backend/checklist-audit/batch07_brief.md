@@ -1,0 +1,20 @@
+# Checklist audit · Stage 4 Async & jobs — DK Bond Tracker back-end design
+
+**Identical brief for both auditors (AGY and OpenCode). READ-ONLY: do not create, edit, move or delete any repository file, and do not run git write commands (scratch copies outside the repo are fine). Report in your reply only.**
+
+Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `backend-design` · audit the HEAD when you start (report the hash).
+
+## 0. Background
+Stages 1–3 are complete and audited clean; their gates are PROVISIONAL (the Developer delegated sign-off and signs everything once at the end). Stage 4 = checklist subtab 6 "Backend Async & jobs" (65 checkpoints). Pass 1 = group 1 (1.1–1.7) + walkthrough 2.1 and lock 2.2; pass 2 starts only after the lock. Signatures are recorded PROVISIONAL under the same delegation — judge the records, not the absence of a final signature.
+Print the checkpoints: `python3 -B design/backend/checklist-audit/show_batch.py 6`. Checklist md5 `8b8b46ee9058a1fcb190de13b593d598`.
+The engine is one process on one phone with one SQLite file: no broker, no second consumer, no server. Judge each checkpoint for this engine; "queue" here is the engine's job door (ADR-BE-0005).
+
+## 1. Pass 1 — audit now
+**S6-L1-1.1 … 1.7 and S6-L1-2.1 (this audit is the walkthrough: back-end lead = the author, operations owner = the Developer, provisional) = 8 checkpoints.** Records: `design/backend/async/async-outline.json` and `design/backend/adr/0005-job-door-database-durability.json`. Check every claim against `design/backend/layers/layers-detail.json` (cross_cutting jobs table, service 4.12, 4.13, 4.16), `design/backend/service-layer-plan.json` (engine_jobs), `design/backend/adr/0004-user-fetch-is-request-reply.json`, `design/backend/data-access/data-access-detail.json` (3.5, 4.4, 4.7, 5.8, 6.1), `design/db/schema.sql` (job_run, feedback_outbox, data_source, alert) and `contracts/openapi.yaml` 0.3.2. The outline also corrects three rows of the Stage 1 jobs table (CX-S4-1…3) and opens handoff HO-S4-01 — judge them. Do not audit 2.2–2.4 or groups 3+ yet.
+
+## 2. How to judge
+PASS = the record answers the checkpoint for this engine with evidence that exists. PARTIAL = something is missing or a claim is wrong. FAIL = not answered. N/A only with a reason. REAL = would mislead a builder or breaks a rule; MINOR = wording / count.
+
+## 3. Reply format (chat only) — compact
+1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 8). 5. Last line exactly: `TAG: BE-CHECKLIST-B7P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B7P1-OC <…>` (OpenCode).
+6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.

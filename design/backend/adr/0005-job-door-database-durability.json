@@ -1,0 +1,56 @@
+{
+  "id": "ADR-BE-0005",
+  "title": "Background jobs run on the engine's own job door; their durability comes from the SQLite database, not from a queue",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "proposed — accepted PROVISIONAL with the Stage 4 pass 1 lock (Developer's delegation of 2026-12-14)",
+  "date": "2026-12-15",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 4,
+  "context": "Checklist S6-L1-1.2 asks for a queue / job tool chosen against durability, ordering, retry, delay and visibility-timeout criteria. The engine is one process on one phone with one SQLite file; there is no server, no broker and no second consumer. Eight job types exist (async-outline 1.7), all small (≤ 5 min), most daily.",
+  "decision_drivers": [
+    "no extra process or service on a phone",
+    "jobs must survive the process being killed (Android may stop the app at any time)",
+    "one writer: jobs must never hold the write lock for long",
+    "the work set is tiny and single-user"
+  ],
+  "considered_options": [
+    {
+      "option": "In-process job door (one job thread, in-memory priority queue) + durable job state in the existing SQLite tables (job_run, feedback_outbox, data_source.next_retry_at, update_check)",
+      "verdict": "chosen"
+    },
+    {
+      "option": "A database-backed job queue table (generic jobs table with leases)",
+      "verdict": "rejected — needs a schema change for a work set the existing tables already describe; a generic lease adds nothing with one consumer"
+    },
+    {
+      "option": "A broker or library queue (Redis / RQ / Celery / SQS)",
+      "verdict": "rejected — no server on the phone; another process to keep alive"
+    }
+  ],
+  "criteria": {
+    "durability": "the in-memory queue is not durable; every job is re-derived at engine start from the database (missed dates from job_run, pending rows from feedback_outbox, due sources from cache_hours / next_retry_at), so the guarantee equals the database's: WAL with synchronous = NORMAL — at most the last commit is lost on power loss",
+    "ordering": "one job at a time in priority order; the 'after' rules of async-outline 1.4 hold by queue order",
+    "retry": "per job type from database timestamps and counters (attempt_number, send_attempts, next_retry_at)",
+    "delay": "by due time checked by the scheduler tick",
+    "visibility_timeout": "not needed: a single consumer; a job interrupted by a process kill is simply due again at the next start"
+  },
+  "decision_outcome": "backend/src/features/maintenance/jobs.py is the job door: a scheduler tick every 60 s puts due jobs on an in-process priority queue; one job thread runs them one at a time through the same service functions as HTTP, each in its own short transactions. The engine-start catch-up rebuilds the due set from the database.",
+  "consequences": {
+    "good": [
+      "nothing to install or keep alive besides the engine",
+      "the database already holds every job's state",
+      "restart-safe by construction"
+    ],
+    "bad": [
+      "jobs run only while the engine process is alive — background scheduling on Android is a Stage 8 Runtime decision (HO-S4-01)",
+      "no parallel jobs (none needed)"
+    ]
+  },
+  "confirmation": "async-outline 1.2–1.7; Stage 4 pass 2 failure tests (11.2): duplicate run, retry exhaustion, crash mid-job; re-open if a job needs parallelism or the engine ever runs as more than one process",
+  "links": [
+    "design/backend/async/async-outline.json",
+    "design/backend/layers/layers-detail.json",
+    "design/db/schema.sql",
+    "design/db/physical/P5_pragmas.sql"
+  ]
+}

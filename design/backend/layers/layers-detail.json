@@ -2,7 +2,7 @@
   "id": "backend_layers_detail",
   "kind": "backend_design_layers_detail",
   "title": "Backend Stage 1 — Layers: pass 2 detail record",
-  "version": "1.3.7+cx-s3-5",
+  "version": "1.3.8+cx-s4-1-3",
   "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
   "stage": 1,
   "pass": 2,
@@ -561,6 +561,11 @@
       "date": "2026-12-15",
       "version": "1.3.7+cx-s3-5",
       "note": "enforcement: 8th AST rule — no formatted SQL, no SELECT * (Stage 3 batch B)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.8+cx-s4-1-3",
+      "note": "jobs table: alert e-mail at-most-once, ratingChange raised by the merge, first-start seeding (Stage 4 pass 1)"
     }
   ],
   "repository": {
@@ -778,14 +783,14 @@
         "trigger": "after each sync and after the midnight run",
         "input": "today",
         "retry": "next trigger",
-        "idempotency": "uq_alert_1 for payment / maturity alerts; ratingChange raised once per instrument_change row (service checks an alert already exists for that change)",
+        "idempotency": "paymentDue / paymentDelayed / maturityNear: ON CONFLICT (alert_type, holding_id, payout_month) DO NOTHING (uq_alert_1). ratingChange is not raised here: the fetch merge inserts it in the same transaction as its instrument_change row, and fetchFailed in the transaction that closes its fetch_run (Stage 3 data-access-detail 3.5; corrected CX-S4-2)",
         "timeout": "1 min"
       },
       {
         "job": "Alert e-mail copy",
         "trigger": "after the alert rules commit, if e-mail alerts are on",
         "input": "alerts raised in that run",
-        "retry": "next run (in-process only, 4.13)",
+        "retry": "none — at-most-once (Stage 3 CX-S3-1; Stage 4 CX-S4-1) until DB-HO-02 adds a sent marker",
         "idempotency": "Gmail message-id dedupe (third_party_contract)",
         "timeout": "30 s"
       },
@@ -818,7 +823,7 @@
         "trigger": "once, at first start",
         "input": "none",
         "retry": "next start if not complete",
-        "idempotency": "seeds use the natural keys (uq_data_source_source_code, uq_app_settings_install_key, uq_update_check_install_key)",
+        "idempotency": "data_source seed ON CONFLICT (source_code) DO NOTHING; app_settings and update_check by INSERT … WHERE NOT EXISTS inside BEGIN IMMEDIATE (Stage 3 data-access-detail 4.4; corrected CX-S4-3)",
         "timeout": "1 min"
       }
     ]
