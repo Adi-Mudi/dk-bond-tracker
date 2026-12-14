@@ -18,3 +18,8 @@ PASS = the record answers the checkpoint for this engine with evidence that exis
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 8). 5. Last line exactly: `TAG: BE-CHECKLIST-B7P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B7P1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Pass 1 fixes + lock, and pass 2 batch A — when work goes async, messages
+Round 1 (commit `cce5ecb8`): AGY PASS-WITH-MINORS (6/2/0: 1.1 citation, 2.1 record); OpenCode FAIL tag (7/1/0: 2.1 record REAL; note 1.1 citation). Both findings were record fixes with no design change, so the fixes and the lock were cut together in commit `4e193e9f`: 1.1 now cites layers-detail S3-L2-4.6; `async/pass1-walkthrough.json` written (open findings 0); lock `locks/s6-async-pass1-v0.1.0.json` (PROVISIONAL). **Confirm the two fixes (re-check S6-L1-1.1 and 2.1)** and judge whether that order is acceptable.
+Batch A: **S6-L1-2.2, 2.3, 2.4 and S6-L2-3.1 … 3.6, 4.1 … 4.6 = 15 checkpoints** in `design/backend/async/async-detail.json`. Check lock hashes; every cross-reference (layers-detail, data-access-detail, ADR-BE-0004 / 0005, api-detail, errors-and-logs, third_party_contract), every schema claim against `design/db/schema.sql` (e.g. send_status values) and the contract (sendFeedback / retryFeedback). "Adapted" items must give a reason that holds for this engine.
+Counts total 17 (1.1 + 2.1 + 15). Last line `TAG: BE-CHECKLIST-B7A <…>` (AGY) or `TAG: BE-CHECKLIST-B7A-OC <…>` (OpenCode). Deliver to t29f.
