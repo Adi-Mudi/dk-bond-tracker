@@ -43,3 +43,7 @@ Pass 2 (commit `179f80ca`): both auditors PASS-WITH-MINORS (54/6/0/0); the 6 PAR
 - Developer approvals 2026-12-13 recorded in `inputs/inputs.json` 3.0.0 (`latency_budget`, `milestones`, `gate`, `pending` P1–P8 statuses): P1 latency budget, P2 signatures in `contracts/layer_contract.json` and `contracts/third_party_contract.json`, P5 build date, P7 8 glossary terms active in `docs/planning/glossary.csv`, P8 gate.
 - P3 moved to Stage 6 and P4 kept as a non-blocking follow-up — judge whether these moves are sound or hide a real Stage 0 gap.
 Re-audit **all 60** at the current HEAD with the same rules and reply format. Check that every claim of approval has evidence in the file it names, that the summary counts match the checkpoints, and that nothing was marked closed without evidence. Tags: `BE-CHECKLIST-B2F` (AGY) · `BE-CHECKLIST-B2F-OC` (OpenCode).
+
+## 7. Closing check (pass 4)
+Pass 3 (commit `2e4370d8`): AGY `BE-CHECKLIST-B2F PASS` (60/0/0); OpenCode `BE-CHECKLIST-B2F-OC PASS-WITH-MINORS` (59/1/0). Fixes in `inputs/inputs.json` 3.1.0: p99 added (`latency_budget`, decision D-BE0-6), new `decisions` table D-BE0-1..6 that the evidence lines now point to, P3 calendar date; `contracts/layer_contract.json` LC-P3 and `contracts/third_party_contract.json` TP3-P5 closed.
+Re-audit **all 60** at the current HEAD, same rules and reply format; confirm each pass-3 finding closed. Tags: `BE-CHECKLIST-B2C` (AGY) · `BE-CHECKLIST-B2C-OC` (OpenCode).
