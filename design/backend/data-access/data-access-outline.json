@@ -2,7 +2,7 @@
   "id": "backend-data-access-outline",
   "kind": "pass1_outline",
   "title": "Stage 3 · Data access & transactions — pass 1 outline (subtab 5 group 1)",
-  "version": "1.0.0+pass1",
+  "version": "1.0.1+pass1-audit-fixes",
   "status": "pass 1 outline — for walkthrough / audit, then lock",
   "stage": 3,
   "pass": 1,
@@ -21,10 +21,11 @@
   "checkpoints": {
     "S5-L1-1.1": {
       "title": "Boundary in service",
-      "outline": "The transaction opens and commits in the service: `with uow.write(ctx) as tx:` (BEGIN IMMEDIATE … COMMIT, ROLLBACK on any exception) in shared/db/unit_of_work.py, entered only by service functions (including job-door services). One use case = one write transaction; called services join it through ctx.tx (Stage 1 4.3 / 4.18). Controllers never touch the database; repositories take tx and never BEGIN / COMMIT / ROLLBACK (import-linter + AST rule from Stage 1 10.x). Reads use `uow.read(ctx)` (deferred BEGIN on a read connection) only when a use case runs two or more queries that must agree.",
+      "outline": "The transaction opens and commits in the service: `with uow.write(ctx) as tx:` (BEGIN IMMEDIATE … COMMIT, ROLLBACK on any exception) in shared/db/unit_of_work.py, entered only by service functions (including job-door services). One use case = one write transaction; called services join it through ctx.tx (Stage 1 4.3 / 4.18). Controllers never touch the database; repositories take tx and never BEGIN / COMMIT / ROLLBACK. Enforced by AST rules in layers-detail › enforcement: no sqlite3.connect outside app.py (4.19) and, added by this stage (CX-S3-2), 'transaction control only in shared/db' (no .commit() / .rollback(), no BEGIN / COMMIT / ROLLBACK / SAVEPOINT statements, no isolation_level changes elsewhere); import-linter keeps sqlite3 imports inside data access. Reads use `uow.read(ctx)` (deferred BEGIN on a read connection) only when a use case runs two or more queries that must agree.",
       "evidence": [
         "layers-detail › S3-L2-4.3, S3-L2-5.10",
-        "api-detail › S4-L5-7.1 commit units"
+        "api-detail › S4-L5-7.1 commit units",
+        "layers-detail › enforcement ast_rules (7th rule, CX-S3-2)"
       ]
     },
     "S5-L1-1.2": {
@@ -37,7 +38,7 @@
     },
     "S5-L1-1.3": {
       "title": "No dual write",
-      "outline": "Every place where a database change meets an outside call, and how it is made safe: (a) provider fetch — the HTTP calls are reads; their result is written in one merge transaction afterwards (no transaction open during the network part). (b) Feedback — the request writes feedback_outbox only; the outbox job sends and updates send_status (transactional outbox). (c) Alert e-mail copy — the alert row is the durable record (the app shows it); the e-mail is a copy sent after commit. Correction found here: Stage 1 said a failed copy is 'retried on the next run', but the alert table has no sent marker, so a retry could not tell sent from unsent. Decision for now: the e-mail copy is at-most-once (sent once after commit; a failure is logged, never retried); handoff DB-HO-02 asks the DB lane for alert.emailed_at (nullable) so the alert job can relay unsent copies like an outbox. (d) Gmail connect — the token exchange happens first, then one transaction stores the tokens; if the commit fails the user connects again (nothing half-written). (e) Gmail disconnect — revoke at Google first, then clear the tokens in one transaction; revoke failure = 502 and nothing changes locally; a commit failure after a successful revoke leaves dead tokens that Google refuses on next use, treated as disconnected. (f) Update check — HTTP read, then one write of update_check. No use case sends two independent writes.",
+      "outline": "Every place where a database change meets an outside call, and how it is made safe: (a) provider fetch — the HTTP calls are reads; their result is written in one merge transaction afterwards (no transaction open during the network part). (b) Feedback — the request writes feedback_outbox only; the outbox job sends and updates send_status (transactional outbox). (c) Alert e-mail copy — the alert row is the durable record (the app shows it); the e-mail is a copy sent after commit. Correction found here: Stage 1 said a failed copy is 'retried on the next run', but the alert table has no sent marker, so a retry could not tell sent from unsent. Decision for now: the e-mail copy is at-most-once (sent once after commit; a failure is logged, never retried); handoff DB-HO-02 asks the DB lane for alert.emailed_at (nullable) so the alert job can relay unsent copies like an outbox. (d) Gmail connect — the token exchange happens first, then one transaction stores the tokens; if the commit fails the user connects again (nothing half-written). (e) Gmail disconnect — revoke at Google first, then clear the tokens in one transaction; revoke failure = 502 and nothing changes locally; a commit failure after a successful revoke leaves dead tokens that Google refuses on next use, treated as disconnected. (f) Update check — HTTP read, then one write of update_check. No use case sends two independent writes. Points (d) and (e) are the data-access rule only; the Gmail OAuth flow itself is designed in Stage 5 Auth and Stage 6 Integrations, which must keep this ordering.",
       "evidence": [
         "layers-detail › S3-L2-4.12, S3-L2-4.13",
         "design/db/schema.sql feedback_outbox (send_status, send_attempts), alert (no sent marker)"
@@ -45,10 +46,11 @@
     },
     "S5-L1-1.4": {
       "title": "Lost-update guard",
-      "outline": "Optimistic locking on every user-editable row: the 14 tables with row_version (DB ADR-0008) are updated with `UPDATE … SET …, row_version = row_version + 1 WHERE id = :id AND row_version = :expected`; 0 rows changed → Conflict (409), or 412 when the client sent If-Match (ETag = row_version, contract 0.3.0). The 3 append-only tables (change_log, instrument_change, source_snapshot) are never updated, so they carry no version.",
+      "outline": "Optimistic locking on every user-editable row: the 14 tables with row_version (DB ADR-0008) are updated with `UPDATE <table> SET <changed columns> WHERE <primary key> = :key AND row_version = :expected` — the engine never writes row_version or updated_at itself: the table's trigger tr_<table>_au_row_version raises row_version by 1 and refreshes updated_at in the same step (DB ADR-0008). The primary key is id on 12 tables and bond_position_id on holding and watchlist_entry. 0 rows changed → Conflict (409), or 412 when the client sent If-Match (ETag = row_version, contract 0.3.0). The 3 append-only tables (change_log, instrument_change, source_snapshot) are never updated, so they carry no version.",
       "evidence": [
         "design/db/adr/0008-row-version-concurrency.md",
-        "api-detail › S4-L4-6.5"
+        "api-detail › S4-L4-6.5",
+        "design/db/schema.sql tr_<table>_au_row_version, pk_holding, pk_watchlist_entry"
       ]
     },
     "S5-L1-1.5": {
@@ -61,7 +63,7 @@
     },
     "S5-L1-1.6": {
       "title": "Repository owns SQL",
-      "outline": "All SQL lives in features/<feature>/repository.py (and shared/audit for change_log): named methods, named columns, bound parameters. Services never build SQL; the ruff banned-API rule (sqlite3 outside repositories / shared/db) and import-linter contract 'database only in data access' enforce it (Stage 1 10.x).",
+      "outline": "All SQL lives in features/<feature>/repository.py (and shared/audit for change_log): named methods, named columns, bound parameters. Services never build SQL; the import-linter contract 'database only in data access' (sqlite3 imported only by repositories, shared/db and shared/audit) and the AST rule 'no SQL keywords in string constants outside repositories, shared/db and shared/audit' (5.11) enforce it.",
       "evidence": [
         "layers-detail › repository 5.x, enforcement 10.x"
       ]
@@ -104,6 +106,12 @@
       "file": "design/backend/layers/layers-detail.json S3-L2-4.13",
       "was": "alert e-mail failure 'retried on the next run'",
       "now": "at-most-once until DB-HO-02; recorded there with a pointer here"
+    },
+    {
+      "id": "CX-S3-2",
+      "file": "design/backend/layers/layers-detail.json › enforcement ast_rules",
+      "was": "no rule kept transaction control in shared/db",
+      "now": "7th AST rule"
     }
   ],
   "pass2_after_lock": [
@@ -118,6 +126,23 @@
       "date": "2026-12-15",
       "version": "1.0.0+pass1",
       "note": "Stage 3 pass 1 outline: 1.1–1.9"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+pass1-audit-fixes",
+      "note": "Round 1 fixes: 1.1, 1.3, 1.4, 1.6; walkthrough record"
     }
-  ]
+  ],
+  "round_1": {
+    "commit": "ef5f8940",
+    "AGY": "FAIL tag — 8 PASS / 2 PARTIAL (1.4 REAL, 2.1 MINOR)",
+    "OpenCode": "FAIL tag — 7 PASS / 3 PARTIAL (1.1 REAL, 2.1 REAL, 1.6 MINOR) + note 1.3",
+    "fixes": [
+      "1.4: SQL per DB ADR-0008 — the trigger raises row_version and refreshes updated_at; per-table primary key",
+      "1.1: enforcement claim corrected; new AST rule 'transaction control only in shared/db' (CX-S3-2)",
+      "1.6: sqlite3 ban attributed to import-linter, plus the SQL-keyword AST rule",
+      "1.3: (d)/(e) pointed to Stage 5 / 6",
+      "2.1: data-access/pass1-walkthrough.json written"
+    ]
+  }
 }

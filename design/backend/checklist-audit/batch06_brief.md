@@ -18,3 +18,7 @@ PASS = the record answers the checkpoint for this engine with evidence that exis
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 10). 5. Last line exactly: `TAG: BE-CHECKLIST-B6P1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: BE-CHECKLIST-B6P1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — pass 1 confirmation
+Round 1 (commit `ef5f8940`): AGY FAIL tag (8/2/0: 1.4 REAL, 2.1 MINOR); OpenCode FAIL tag (7/3/0: 1.1 REAL, 2.1 REAL, 1.6 MINOR). Fixes in `data-access/data-access-outline.json` 1.0.1 › round_1, new `data-access/pass1-walkthrough.json` (2.1), and `layers/layers-detail.json` › enforcement ast_rules (7th rule, CX-S3-2).
+Re-check the same 10 ids at HEAD and confirm each finding closed. Same reply format; last line `TAG: BE-CHECKLIST-B6P1C <…>` (AGY) or `TAG: BE-CHECKLIST-B6P1C-OC <…>` (OpenCode). Deliver to t29f.
