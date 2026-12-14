@@ -2,14 +2,19 @@
   "id": "backend_errors_and_logs",
   "kind": "backend_design_errors_logs",
   "title": "Errors and logs — one error shape, closed code list, log fields",
-  "version": "1.1.0+json",
-  "status": "draft",
+  "version": "1.2.0+pass1",
+  "status": "pass 1 registry (Stage 7) — for walkthrough / audit, then lock",
   "stage": 7,
   "changelog": [
     {
       "date": "2026-12-13",
       "version": "1.1.0+json",
       "note": "Converted from errors-and-logs.md to JSON; content unchanged"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+pass1",
+      "note": "Stage 7 pass 1: codes with bucket, exception, retryable, next action; never lists and log fields extended (HO-S4-02, HO-S5-05, HO-S7-01); levels"
     }
   ],
   "error_shape": {
@@ -32,52 +37,85 @@
       "SQL",
       "file paths",
       "ISINs",
-      "amounts"
+      "amounts",
+      "the loopback nonce",
+      "Google tokens",
+      "the install key",
+      "host names"
     ],
-    "rule_id": "SEC-09"
+    "rule_id": "SEC-09",
+    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<code> (contract: optional, omit-when-absent) and instance = the request path without query"
   },
   "codes": [
     {
       "code": "validationError",
-      "http": "400 (and 405)",
-      "when": "Body or query fails the contract",
-      "raised_by": "Schema check"
+      "http": "400, 405, 406, 413, 415, 422",
+      "bucket": "client",
+      "exception": "ValidationFailed (and werkzeug MethodNotAllowed / RequestEntityTooLarge / UnsupportedMediaType mapped by the central handler)",
+      "when": "body, query or path fails the contract; wrong method, media type, size or Accept",
+      "raised_by": "schema check, content-type / size check (middleware), service rules",
+      "retryable": false,
+      "next_action": "fix the field(s) listed in errors[] and send again"
     },
     {
       "code": "authRequired",
       "http": "401",
-      "when": "Nonce missing or wrong",
-      "raised_by": "Nonce guard"
+      "bucket": "client",
+      "exception": "AuthRequired",
+      "when": "X-DKBT-Nonce missing or wrong",
+      "raised_by": "nonce guard",
+      "retryable": false,
+      "next_action": "the app re-reads the nonce from the start channel (engine restarted) and sends again"
     },
     {
       "code": "notFound",
       "http": "404",
-      "when": "ID does not exist",
-      "raised_by": "Service"
+      "bucket": "client",
+      "exception": "NotFound (e.g. BondNotFound)",
+      "when": "id unknown, malformed, wrong prefix; unknown route",
+      "raised_by": "service; central handler for routes",
+      "retryable": false,
+      "next_action": "refresh the list; the record is gone"
     },
     {
       "code": "conflict",
-      "http": "409",
-      "when": "Same ISIN + same broker (FEAT-011), or delete of a held bond refused",
-      "raised_by": "Service / database trigger"
+      "http": "409, 412",
+      "bucket": "client",
+      "exception": "Conflict (e.g. DuplicateBondForBroker, PaymentMonthTaken, StaleRow); trigger refusal",
+      "when": "state does not allow the action, duplicate, stale row_version / If-Match, database trigger refusal",
+      "raised_by": "service; repository (trigger RAISE, row_version)",
+      "retryable": false,
+      "next_action": "reload the record and decide again"
     },
     {
       "code": "rateLimited",
       "http": "429",
-      "when": "Rate-group cooldown active (SEC-18)",
-      "raised_by": "Route rate group / fetch policy"
+      "bucket": "client",
+      "exception": "RateLimited (e.g. CooldownActive)",
+      "when": "rate-group cooldown active",
+      "raised_by": "rate-group middleware; services for source cooldowns",
+      "retryable": true,
+      "next_action": "retry after Retry-After seconds"
     },
     {
       "code": "fetchFailed",
       "http": "502",
-      "when": "A gateway failed; last-known data kept, retry offered (IF-EXT-001)",
-      "raised_by": "Gateway, passed up by the service"
+      "bucket": "dependency",
+      "exception": "UpstreamFailed (e.g. SourceUnavailable)",
+      "when": "a source, Google or GitHub failed or is blocked; last-known data kept",
+      "raised_by": "gateway → service",
+      "retryable": true,
+      "next_action": "retry later; last-known data stays shown"
     },
     {
       "code": "internalError",
       "http": "500",
-      "when": "Anything unexpected; safe shape only",
-      "raised_by": "Response mapper (catch-all)"
+      "bucket": "own fault",
+      "exception": "anything not an AppError (incl. DatabaseBusy)",
+      "when": "bug, unexpected exception, database busy past its timeout",
+      "raised_by": "central handler",
+      "retryable": true,
+      "next_action": "retry once (same Idempotency-Key); if it repeats, report it via feedback with the correlationId"
     }
   ],
   "error_flow": [
@@ -89,12 +127,14 @@
   "logs": {
     "format": "one JSON line per event, app private storage",
     "fields": [
-      "ts (RFC 3339 UTC)",
+      "ts (RFC 3339 UTC, ms)",
       "level",
+      "service ('engine')",
+      "appVersion",
+      "event",
       "requestId",
       "layer",
       "feature",
-      "event",
       "durationMs",
       "code (errors)"
     ],
@@ -103,9 +143,34 @@
       "ISINs",
       "Loopback nonce",
       "Google tokens",
-      "email addresses"
+      "email addresses",
+      "request bodies",
+      "response bodies",
+      "feedback message text",
+      "query values",
+      "OAuth code and state"
     ],
     "fetch_logs": "source, result, wait applied (backoff, Retry-After, cooldown)",
-    "job_logs": "start, end, counts; the midnight run also writes a job_run row"
-  }
+    "job_logs": "start, end, counts; the midnight run also writes a job_run row",
+    "job_fields": [
+      "jobId",
+      "jobType",
+      "attempt",
+      "correlationId",
+      "outboxId"
+    ],
+    "levels": {
+      "DEBUG": "development builds only, off in release",
+      "INFO": "lifecycle: start / stop, job start / end, request summary",
+      "WARNING": "degraded but handled: retry, cooldown, block, db_busy, fallback used",
+      "ERROR": "failed: an operation or job did not complete; internalError",
+      "CRITICAL": "the engine cannot serve: database cannot open, migration failed, start-up check failed"
+    }
+  },
+  "handoffs_absorbed": [
+    "HO-S4-02 (job fields; feedback message text never logged)",
+    "HO-S5-05 (nonce, tokens, install key never in a body)",
+    "HO-S7-01 (request bodies never logged; exception names = AppError subclasses)",
+    "HO-S5-06, HO-S6-02 (event catalog) — in pass 2"
+  ]
 }

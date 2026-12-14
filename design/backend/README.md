@@ -72,7 +72,8 @@ design/backend/
 │   ├── 0006-loopback-nonce-and-google-pkce.json
 │   └── 0007-integrations-wrappers-pull-gmail-api.json
 ├── errors-logs/                     # Stage 7 Errors & logs
-│   └── errors-and-logs.json
+│   ├── errors-and-logs.json         # the error registry and log standard (edited in place)
+│   └── errors-outline.json          # pass 1 outline (1.1–2.3)
 ├── coverage/                        # Stage 9 traceability · GENERATED
 │   ├── coverage.csv
 │   └── coverage-report.md
@@ -85,7 +86,8 @@ design/backend/
 │   ├── batch06_brief.md             # Stage 3 Data access audit briefs
 │   ├── batch07_brief.md             # Stage 4 Async & jobs audit briefs
 │   ├── batch08_brief.md             # Stage 5 Auth & security audit briefs
-│   └── batch09_brief.md             # Stage 6 Integrations audit briefs
+│   ├── batch09_brief.md             # Stage 6 Integrations audit briefs
+│   └── batch10_brief.md             # Stage 7 Errors & logs audit briefs
 └── tools/                           # generators and checks
     ├── gen_plans.py
     ├── gen_query_index_map.py
