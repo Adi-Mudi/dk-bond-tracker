@@ -92,7 +92,7 @@ def counter(v):
     return int(m.group(4)) if m else None
 
 
-def check_one(path, old_text, new_text, start_text=None):
+def check_one(path, old_text, new_text, start_text=None, exempt=False):
     """Problems for one file against the base branch (empty list = fine). start_text = the file
     where this branch started changing it; a -dev.N version is compared with that start, because
     feat may have moved on (another branch landed the same number) and the release then picks
@@ -104,7 +104,8 @@ def check_one(path, old_text, new_text, start_text=None):
     if old_text is not None and old_text == new_text:
         return []
     if old_v is not None and new_v == old_v:
-        return [f"{path}: content changed but the version is still '{old_v}' — raise it to MAJOR.MINOR.PATCH-dev.1+suffix"]
+        form = "MAJOR.MINOR.PATCH+suffix (generated or baselined document)" if exempt or is_generated(new_text, path) else "MAJOR.MINOR.PATCH-dev.1+suffix"
+        return [f"{path}: content changed but the version is still '{old_v}' — raise it to {form}"]
     m = NEW.match(new_v) or DEV.match(new_v)
     if not m:
         return [f"{path}: version '{new_v}' must look like MAJOR.MINOR.PATCH-dev.N+suffix on a branch "
@@ -296,7 +297,7 @@ def main():
     files = changed_files(a.base)
     base_lined = baselined_paths()
     for f in files:
-        problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), start_text(a.base, f))
+        problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), start_text(a.base, f), f in base_lined)
         problems += check_history(f, branch_versions(a.base, f))
         problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
     for p in problems:

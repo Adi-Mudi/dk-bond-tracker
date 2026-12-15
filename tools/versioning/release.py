@@ -172,11 +172,12 @@ def json_depth(text, end):
     depth, in_str, esc = 0, False, False
     for ch in text[:end]:
         if in_str:
-            esc = not esc and ch == "\\"
-            if ch == '"' and not esc:
-                in_str = False
-            elif ch != "\\":
+            if esc:
                 esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
         elif ch == '"':
             in_str = True
         elif ch in "{[":
@@ -191,8 +192,8 @@ def set_version(text, path, old, new):
     if path.endswith(".json"):
         rx = re.compile(r'("(?:version|manifestVersion)"\s*:\s*")' + re.escape(old) + '"')
         top = [m for m in rx.finditer(text) if json_depth(text, m.start()) == 1]
-        n = 1 if top else 0
-        out = text[:top[0].start()] + top[0].group(1) + new + '"' + text[top[0].end():] if top else text
+        n = len(top)                                             # exactly one top-level match, else stop
+        out = text[:top[0].start()] + top[0].group(1) + new + '"' + text[top[0].end():] if n == 1 else text
     else:
         rx = re.compile(r"(^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?)" + re.escape(old), re.M)
         out, n = rx.subn(lambda m: m.group(1) + new, text, count=1)
@@ -255,7 +256,10 @@ def self_test():
     eq(slug("data-access split into repositories and services"), "data-access-split-into-repositories", "name drops a trailing joiner")
     eq(set_version('{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0-dev.1+a-b"}', "x.json", "1.0.0-dev.1+a-b", "1.0.0+a-b"),
        '{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0+a-b"}', "finalize JSON top-level only")
-    print(f"self-test · 23 checks · failures {bad}")
+    eq(set_version('{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0-dev.1+x-y"}', "x.json", "1.0.0-dev.1+x-y", "1.0.0+x-y"),
+       '{"note": "a \\"q b", "sub": {"version": "1.0.0-dev.1+x-y"}, "version": "1.0.0+x-y"}', "finalize JSON after an escaped quote")
+    eq(json_depth('{"a": "x\\\\", "b": {', 30), 2, "escaped backslash closes nothing")
+    print(f"self-test · 25 checks · failures {bad}")
     return 1 if bad else 0
 
 
