@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-15 — 1.1.1+finalize-needs-exactly-one-top-level
+
+### Changed
+
+- backend: design/backend folder layout follows the structure manifest (9163dd7)
+
+### Fixed
+
+- versioning: finalize needs exactly one top-level version match and reads escaped quotes right; hint names the released form for generated and baselined documents (820ac26)
+- backend: data access split into repositories and gateways; names follow the glossary (e06d660)
+- backend: outline arrows are two-way, with dots moving in both directions (f443497)
+- backend: outline card uses one forward arrow per connection (2d095cc)
+- backend: overview arrows routed with their own lanes; none cross a box or share a line (25a65fc)
+
 ### Removed
 
 - `android-release.yml`: it built and signed the retired legacy Chaquopy app (`legacy/android`, retired 2026-12-06); the Flutter app release workflow will use the VERSION+suffix tags. The file stays in git history.
