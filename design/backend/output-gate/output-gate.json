@@ -2,8 +2,8 @@
   "id": "backend-output-gate",
   "kind": "gate_record",
   "title": "Stage 9 · Output & gate — checklist subtab 11",
-  "version": "1.2.0+batch-c",
-  "status": "batches A–B done; batch C (groups 4, 5.1–5.14) in audit; D = subtab 1; E = be-lock + gate",
+  "version": "1.3.0+batch-d",
+  "status": "batches A–C done; batch D (subtab 1) in audit; E = be-lock + gate",
   "stage": 9,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 11 (81 checkpoints); no pass 1 lock for this subtab (stages.json: pass1_lock n/a)",
   "checkpoints": {
@@ -517,7 +517,7 @@
     "S11-L4-4.10": {
       "title": "Alert ↔ runbook links",
       "status": "done",
-      "design": "Every alerting event names its runbook: error_spike / new_error_fingerprint → errors-detail runbook 'errors spiking'; source_blocked / source_drift / vendor_deprecation / oauth_grant_lost → integration-runbook cases; auth_anomaly → auth/incident-runbook; fetchFailed in-app alert → integration-runbook 'source down'. No orphan alert (the event catalog's WARNING / ERROR events are all covered by these runbooks).",
+      "design": "Every alerting event names its runbook: error_spike / new_error_fingerprint → errors-detail runbook 'errors spiking'; source_blocked / source_drift / vendor_deprecation / oauth_grant_lost → integration-runbook cases; auth_anomaly → auth/incident-runbook; fetchFailed in-app alert → integration-runbook 'source down'. No orphan alert: every alerting event above names a runbook. The other WARNING / ERROR events of the catalog (slow_query, job_failed, outbox_stale, memory_high, …) are diagnostic lines read from the log when a runbook or the metrics_summary line points to them; they page no one and need no runbook of their own.",
       "evidence": [
         "errors-logs/errors-detail.json event_catalog, runbook",
         "integrations/integration-runbook.json",
@@ -766,6 +766,15 @@
       "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
       "accepted_by": "s10-runtime-pass1 v0.1.0",
       "superseded_by": null
+    },
+    {
+      "id": "ADR-BE-0009",
+      "file": "adr/0009-no-application-cache.json",
+      "title": "No application cache; a cache only on measured evidence, then cache-aside invalidated after commit",
+      "date": "2026-12-15",
+      "status": "Accepted (PROVISIONAL — Developer sign-off at the end)",
+      "accepted_by": "written from the locked Stage 3 decision (s5 data-access-outline S5-L1-1.7, 1.8); audited in Stage 9 batch D",
+      "superseded_by": null
     }
   ],
   "changelog": [
@@ -788,6 +797,11 @@
       "date": "2026-12-15",
       "version": "1.2.0+batch-c",
       "note": "batch C: operate readiness 4.1–4.16, gate rules 5.1–5.14; exit_criteria, readiness_review, service_catalogue"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "B12C-OC minor 4.10 reworded (alerting events have runbooks; diagnostic lines need none); ADR-BE-0009 in adr_index; risk_register priority order; open items for subtab 1 and DV-1/DV-2"
     }
   ],
   "sign_off_record": [
@@ -874,7 +888,7 @@
     },
     {
       "id": "Subtab 1 Three-layer rules",
-      "item": "49 checkpoints never written or audited (stages.json R: todo); added as Stage 9 batch D",
+      "item": "49 checkpoints written in layers/three-layer-rules.json (Stage 9 batch D, deviations DV-1, DV-2); in audit",
       "owner": "Claude (backend-design lane)",
       "due": "before be-lock",
       "kind": "condition",
@@ -991,6 +1005,14 @@
       "due": "with each feature's first pull request",
       "kind": "open",
       "status": "PENDING"
+    },
+    {
+      "id": "DV-1 / DV-2",
+      "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+      "owner": "Developer",
+      "due": "final sign-off",
+      "kind": "condition",
+      "status": "PENDING"
     }
   ],
   "risk_register": [
@@ -1002,47 +1024,8 @@
       "evidence_or_gap": "ADR-BE-0008; spike SP-1 (3.5)",
       "owner": "Developer",
       "next": "spike before the first route",
-      "status": "open"
-    },
-    {
-      "id": "RK-2",
-      "risk": "Alert e-mails and the midnight job run only on days the app is opened (no background service)",
-      "probability": "certain",
-      "impact": "medium",
-      "evidence_or_gap": "runtime-outline D8-2; OI-S8-01",
-      "owner": "Developer",
-      "next": "accept or reject at final sign-off",
-      "status": "open"
-    },
-    {
-      "id": "RK-3",
-      "risk": "Scraped data sources change their pages and break parsing",
-      "probability": "high",
-      "impact": "medium",
-      "evidence_or_gap": "integration-detail drift detection (source_drift, fetch_summary), integration-runbook",
-      "owner": "Developer",
-      "next": "watched by the daily log line; fixed per source",
-      "status": "open"
-    },
-    {
-      "id": "RK-4",
-      "risk": "Alert e-mail copy lost on a failed send (at-most-once) until DB-HO-02",
-      "probability": "low",
-      "impact": "low",
-      "evidence_or_gap": "data-access-outline DB-HO-02",
-      "owner": "DB lane",
-      "next": "next DB baseline",
-      "status": "open"
-    },
-    {
-      "id": "RK-5",
-      "risk": "Regulatory notices up to 7 days stale with the 168 h seed",
-      "probability": "medium",
-      "impact": "medium",
-      "evidence_or_gap": "HO-S6-03",
-      "owner": "DB lane",
-      "next": "before the first fetch run",
-      "status": "open"
+      "status": "open",
+      "priority": 1
     },
     {
       "id": "RK-6",
@@ -1052,7 +1035,41 @@
       "evidence_or_gap": "runtime/pass2-review.json; this record",
       "owner": "Claude / AGY",
       "next": "AGY catch-up ~2026-12-18",
-      "status": "open"
+      "status": "open",
+      "priority": 2
+    },
+    {
+      "id": "RK-2",
+      "risk": "Alert e-mails and the midnight job run only on days the app is opened (no background service)",
+      "probability": "certain",
+      "impact": "medium",
+      "evidence_or_gap": "runtime-outline D8-2; OI-S8-01",
+      "owner": "Developer",
+      "next": "accept or reject at final sign-off",
+      "status": "open",
+      "priority": 3
+    },
+    {
+      "id": "RK-3",
+      "risk": "Scraped data sources change their pages and break parsing",
+      "probability": "high",
+      "impact": "medium",
+      "evidence_or_gap": "integration-detail drift detection (source_drift, fetch_summary), integration-runbook",
+      "owner": "Developer",
+      "next": "watched by the daily log line; fixed per source",
+      "status": "open",
+      "priority": 4
+    },
+    {
+      "id": "RK-5",
+      "risk": "Regulatory notices up to 7 days stale with the 168 h seed",
+      "probability": "medium",
+      "impact": "medium",
+      "evidence_or_gap": "HO-S6-03",
+      "owner": "DB lane",
+      "next": "before the first fetch run",
+      "status": "open",
+      "priority": 5
     },
     {
       "id": "RK-7",
@@ -1062,7 +1079,19 @@
       "evidence_or_gap": "tools/check_locks.py",
       "owner": "Claude",
       "next": "check on every commit of this lane",
-      "status": "open"
+      "status": "open",
+      "priority": 6
+    },
+    {
+      "id": "RK-4",
+      "risk": "Alert e-mail copy lost on a failed send (at-most-once) until DB-HO-02",
+      "probability": "low",
+      "impact": "low",
+      "evidence_or_gap": "data-access-outline DB-HO-02",
+      "owner": "DB lane",
+      "next": "next DB baseline",
+      "status": "open",
+      "priority": 7
     }
   ],
   "tech_debt": [
@@ -1241,5 +1270,6 @@
       "integrations/integration-runbook.json",
       "auth/incident-runbook.json"
     ]
-  }
+  },
+  "risk_note": "priority = probability × impact (certain > high > medium > low), ties by impact"
 }
