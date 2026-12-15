@@ -24,7 +24,8 @@
     },
     "contract": "contracts/openapi.yaml 0.3.2",
     "database": "design/db baseline db-baseline-1.1.0 (DB lane)",
-    "tag": "VERSION+be-baseline — created by the auto-release workflow when this baseline reaches feat; never created by hand (versioning rule)"
+    "tag": "VERSION+be-baseline — created by the auto-release workflow when this baseline reaches feat; never created by hand (versioning rule)",
+    "note": "current baseline = the newest decision's baseline_sha256; earlier ones stay in their decision entries"
   },
   "signers": [
     {
@@ -78,7 +79,48 @@
         "owner": "Developer",
         "date": "build milestone 2027-01-31 (inputs P5)"
       },
-      "communicated": "README status line and the DB / frontend lane handoffs (HO-S6-03, DB-HO-01/02, HO-S7-02, HO-S8-01) within 48 hours of the Developer's signature"
+      "communicated": "README status line and the DB / frontend lane handoffs (HO-S6-03, DB-HO-01/02, HO-S7-02, HO-S8-01) within 48 hours of the Developer's signature",
+      "baseline_sha256": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3"
+    },
+    {
+      "id": "BE-GO-2",
+      "date": "2026-12-15",
+      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+      "outcome": "Conditional Go (unchanged)",
+      "rationale": "Audit round E-1 passed both ids (BE-CHECKLIST-B12E-OC); its two MINOR findings were status lines only (README 'still to come' sentence, three-layer-rules status) and output-gate gained the audit_rounds summary. EC-2 is now met for Stage 9. No design decision changed; the baseline is re-cut so the lock matches the files.",
+      "conditions": [
+        {
+          "id": "AGY catch-up",
+          "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
+          "owner": "Claude sends one brief; AGY audits",
+          "due": "AGY quota resets ~2026-12-18; before the final sign-off"
+        },
+        {
+          "id": "Developer final signature",
+          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+          "owner": "Developer",
+          "due": "end of Stage 9"
+        },
+        {
+          "id": "Glossary approval",
+          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+          "owner": "Developer",
+          "due": "final sign-off"
+        },
+        {
+          "id": "DV-1 / DV-2",
+          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+          "owner": "Developer",
+          "due": "final sign-off"
+        }
+      ],
+      "baseline_sha256": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
+      "supersedes_baseline": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
+      "next_milestone": {
+        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+        "owner": "Developer",
+        "date": "build milestone 2027-01-31 (inputs P5)"
+      }
     }
   ]
 }
