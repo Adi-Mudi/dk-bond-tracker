@@ -2,7 +2,7 @@
   "id": "backend-integration-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
-  "version": "1.4.4+cx-s8-4",
+  "version": "1.4.5+provider-samples-path-moved",
   "stage": 6,
   "pass": 2,
   "status": "complete — all batches audited; gate PROVISIONAL (pass2-review.json); 14.2 minor re-checked in the Stage 7 round",
@@ -458,7 +458,7 @@
     "S8-L4-5.8": {
       "title": "Fixtures owned and additive-tolerant",
       "status": "done",
-      "design": "Fixtures live in git with the tests (one per page type per source, 6.5); updated only deliberately, in the PR that changes the parser; parsers read the fields they need and ignore unknown fields / extra columns, so additive changes do not break CI. The legacy fixtures (legacy/tests/bond_master/fixtures, 28) are the starting set, copied into the new tests folder when the gateways are built.",
+      "design": "Fixtures live in git with the tests (one per page type per source, 6.5); updated only deliberately, in the PR that changes the parser; parsers read the fields they need and ignore unknown fields / extra columns, so additive changes do not break CI. The saved provider samples (design/integration/fixtures, one folder per provider, 28; moved out of legacy/ on 2026-12-15) are the starting set; the gateway tests read them in place (one source, never copied).",
       "evidence": [
         "third-party 3_provider_response_schemas"
       ]
@@ -510,7 +510,7 @@
       "status": "done",
       "design": "Done for every source when the third-party contract was written (live-verified 2026-11-25/26): each value the app needs was found either in the plain HTTP response or in a JSON / XML / CSV / XLSX response the page loads — no source needs JavaScript to show its data. Re-run when a source's parse fails (5.11).",
       "evidence": [
-        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
         "contracts/third_party_contract.json version_pin, docs_access"
       ]
     },
@@ -519,7 +519,7 @@
       "status": "done",
       "design": "Where a page is fed by a JSON endpoint, that endpoint is called directly instead of parsing HTML: NSDL web API, BSE api.bseindia.com, CRISIL, CARE and India Ratings JSON (fixtures *.json). HTML is parsed only where no endpoint exists (CDSL, ICRA, Acuité).",
       "evidence": [
-        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
       ]
     },
     "S8-L5-6.3": {
@@ -527,7 +527,7 @@
       "status": "done",
       "design": "Checked on the three HTML sources (CDSL, ICRA, Acuité): no JSON-LD or hydration blob carries the bond facts, so selectors are used (10.2). Re-checked whenever a fixture is renewed.",
       "evidence": [
-        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
       ]
     },
     "S8-L5-6.4": {
@@ -535,7 +535,7 @@
       "status": "done",
       "design": "Per source (from the fixtures and the vendor table): NSDL — JSON endpoint (nsdl_web_api_*.json); CDSL — plain HTML pages + XLSX lists (cdsl_*.html, *.xlsx; site behind Cloudflare, robots.txt allows); BSE — JSON on api.bseindia.com (bz2 debt scrip catalog) + notices RSS; NSE — daily CSV archive on nsearchives.nseindia.in (bz2 in fixtures); CRISIL — JSON endpoints (crisil_*.json); ICRA — plain HTML (icra_*.html); CARE — JSON endpoints behind the site's search form (care_*.json); Acuité — plain HTML (acuite_*.html); India Ratings — JSON endpoints (indiaratings_*.json); RBI, SEBI — RSS XML. No source uses a headless browser (group 8). The method is a constant in each gateway module and listed here.",
       "evidence": [
-        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
         "contracts/third_party_contract.json 1_2_vendor_table"
       ]
     },
@@ -544,7 +544,7 @@
       "status": "done",
       "design": "28 saved files exist: 27 source samples (list, detail, search and RSS pages, XLSX and bz2 catalogs) and blocked_page.html for the block classifier. Missing page types — empty result and not-found per source — are added before each gateway's parser is written (part of the gateway's first PR); the samples are copied from legacy into the new backend tests folder then (5.8).",
       "evidence": [
-        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
       ]
     },
     "S8-L5-7.1": {
@@ -552,7 +552,7 @@
       "status": "done",
       "design": "One HTTP session per source host for the engine run (cookies and keep-alive kept); for sources that set cookies on the landing page (CDSL behind Cloudflare, NSE), the landing page is visited first in a session, then the data URL. The session is reset after a block (7.6).",
       "evidence": [
-        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
       ]
     },
     "S8-L5-7.2": {
@@ -593,7 +593,7 @@
       "design": "Each response gets one engine class: ok, not_found, timeout, server_error, layout_changed (parse / validation / fill failure) or blocked (403, a CAPTCHA / challenge page or a login wall — markers from blocked_page.html and each site's known pages — or a third 429 from the same source in one run). A single 429 is not a block: it waits Retry-After or takes the 60 s cooldown of 3.4. Stored codes (the schema's own values): source_snapshot.fetch_outcome = 'ok' | 'notFound' | 'timeout' | 'error' — ok→ok, not_found→notFound, timeout→timeout, and server_error, layout_changed and blocked→'error' with error_message starting with the class ('blocked: captcha', 'layout_changed: invalid coupon', ≤ 200 chars, no values); data_source.last_error_code takes the same three codes (notFound | timeout | error); fetch_run.error_code holds only the API error the run answered (fetchFailed for a failed run). A block stops the source for 24 h (3.3), drops its session, logs source_blocked and counts for 14.2 — never retried in a loop (13.6). The class names blocked / layout_changed are log and metric labels only.",
       "evidence": [
         "design/db/schema.sql ck_source_snapshot_fetch_outcome, ck_data_source_last_error_code, ck_fetch_run_error_code",
-        "legacy/tests/bond_master/fixtures/blocked_page.html",
+        "design/integration/fixtures/common/blocked_page.html",
         "3.3, 3.4"
       ]
     },
@@ -660,7 +660,7 @@
       "design": "Per paged source: ICRA rationale list — page number (icra_rationales_p1); CARE and India Ratings search — page / offset parameters in the JSON request; CRISIL listing — page parameter; others are single responses or full files. Stop rule: no next page, an empty page, or the first item repeated; plus the 5-page guard (3.14).",
       "evidence": [
         "3.14",
-        "legacy/tests/bond_master/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
       ]
     },
     "S8-L5-9.2": {
