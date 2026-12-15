@@ -2,7 +2,7 @@
   "id": "backend-output-gate",
   "kind": "gate_record",
   "title": "Stage 9 · Output & gate — checklist subtab 11",
-  "version": "1.4.1+stage9-final",
+  "version": "1.4.2+agy-catchup-fixes",
   "status": "Stage 9 complete — all 81 (and subtab 1, 49) audited; open findings 0; gate Conditional Go PROVISIONAL (be-lock)",
   "stage": 9,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 11 (81 checkpoints); no pass 1 lock for this subtab (stages.json: pass1_lock n/a)",
@@ -19,7 +19,7 @@
     "S11-L1-1.2": {
       "title": "ADRs for material decisions",
       "status": "done",
-      "design": "Eight ADRs, one decision per file, MADR 4.0 JSON with context, options, outcome and consequences (adr_index below). ADR 0001–0007 still carry their proposal-time status text. 0001–0003 and 0005–0007 were hashed into their subtab's pass 1 lock while proposed, so the lock is the acceptance; 0004 is in no lock and was accepted by the Stage 1 gate (layers pass2-review). The index records each as Accepted with the lock or gate that accepted it; the locked files themselves are not edited. All acceptances are PROVISIONAL under the Developer's delegation.",
+      "design": "Nine ADRs, one decision per file, MADR 4.0 JSON with context, options, outcome and consequences (adr_index below). ADR 0001–0007 still carry their proposal-time status text. 0001–0003 and 0005–0007 were hashed into their subtab's pass 1 lock while proposed, so the lock is the acceptance; 0004 is in no lock and was accepted by the Stage 1 gate (layers pass2-review). The index records each as Accepted with the lock or gate that accepted it; the locked files themselves are not edited. All acceptances are PROVISIONAL under the Developer's delegation.",
       "evidence": [
         "output-gate adr_index",
         "locks/"
@@ -118,7 +118,7 @@
     "S11-L1-1.13": {
       "title": "ADR index",
       "status": "done",
-      "design": "adr_index below: ADR-BE-0001 … 0008 in order with title, date, status, the lock or gate that accepted it, and superseded_by (none superseded). The README folder map lists the same files.",
+      "design": "adr_index below: ADR-BE-0001 … 0009 in order with title, date, status, the lock or gate that accepted it, and superseded_by (none superseded). The README folder map lists the same files.",
       "evidence": [
         "output-gate adr_index",
         "README.md"
@@ -225,7 +225,7 @@
     "S11-L2-2.6": {
       "title": "Open items visible",
       "status": "done",
-      "design": "open_items: 17 rows, each PENDING with owner, due and kind (condition / open / deferred / handoff) — collected from every stage record, not from memory; internal handoffs (HO-S4-*, HO-S5-*, HO-S6-01/02) are closed by the later stages that took them.",
+      "design": "open_items: every row with owner, due and kind (condition / open / deferred / handoff) — collected from every stage record, not from memory; internal handoffs (HO-S4-*, HO-S5-*, HO-S6-01/02) are closed by the later stages that took them. Status now: 19 rows — 18 PENDING, 1 CLOSED (subtab 1, audited in batch D).",
       "evidence": [
         "open_items"
       ]
@@ -830,6 +830,11 @@
       "date": "2026-12-15",
       "version": "1.4.1+stage9-final",
       "note": "E-1 minors fixed (README line, three-layer-rules status, 2.1 tense); audit_rounds A-1…E-1"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.2+agy-catchup-fixes",
+      "note": "AGY catch-up fixes: ADR counts (9), open-item count; manifest leaves out checklist-audit/ (audit instructions, not design) and check_locks now re-builds the manifest so a stale one fails; drawio page 2 violet flow; CX-S9-1; HO-S9-01"
     }
   ],
   "sign_off_record": [
@@ -903,8 +908,8 @@
       "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
       "owner": "Claude sends one brief; AGY audits",
       "due": "AGY quota resets ~2026-12-18; before the final sign-off",
-      "kind": "condition",
-      "status": "PENDING"
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — AGY catch-up run (BE-CHECKLIST-AGY-CATCHUP: 7 findings, all fixed; re-check sent)"
     },
     {
       "id": "Developer final signature",
@@ -1039,6 +1044,22 @@
       "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
       "owner": "Developer",
       "due": "final sign-off",
+      "kind": "condition",
+      "status": "PENDING"
+    },
+    {
+      "id": "HO-S9-01",
+      "item": "shell deletes a leftover run/nonce before SeriousPython.run (hardening, AGY security note)",
+      "owner": "frontend lane (Flutter shell)",
+      "due": "frontend build",
+      "kind": "handoff",
+      "status": "PENDING"
+    },
+    {
+      "id": "AGY re-check",
+      "item": "AGY re-checks the 7 catch-up findings",
+      "owner": "AGY / Claude",
+      "due": "before the final sign-off",
       "kind": "condition",
       "status": "PENDING"
     }
@@ -1335,6 +1356,13 @@
       "auditor": "OpenCode (AGY on quota — catch-up is a condition)",
       "result": "PASS-WITH-MINORS: 2/2 PASS (1.19, 5.15), 2 MINOR status lines (README 'still to come', three-layer-rules status)",
       "fixed_in": "1.4.1 + be-lock BE-GO-3"
+    },
+    {
+      "round": "AGY catch-up",
+      "tag": "BE-CHECKLIST-AGY-CATCHUP",
+      "auditor": "AGY",
+      "result": "FAIL: 183 ids — 170 PASS, 6 N/A, 7 PARTIAL (2 REAL: EC-4 manifest stale after the brief commit; 5 MINOR: getHealth version wording, drawio page 2 violet flow, ADR counts ×2, open-item count)",
+      "fixed_in": "1.4.2 + CX-S9-1 + be-lock BE-GO-4"
     }
   ],
   "audit_rounds_note": "open findings 0 after the E-1 fixes; 81 + 49 checkpoints audited"

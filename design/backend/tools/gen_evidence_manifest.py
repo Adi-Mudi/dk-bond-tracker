@@ -15,6 +15,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 BASE = ROOT / "design/backend"
 OUT = BASE / "output-gate/evidence-manifest.json"
+# checklist-audit/ is left out: audit briefs are instructions, not design artifacts
 SKIP = {OUT, BASE / "backend_design_overview.html", BASE / "stages.json", BASE / "be-lock.json"}  # be-lock holds this manifest's hash
 
 
@@ -55,7 +56,7 @@ def row(path, pins):
 def build():
     pins = pinned_by()
     files = sorted(p for p in BASE.rglob("*") if p.is_file() and p not in SKIP
-                   and "__pycache__" not in p.parts and p.suffix in {".json", ".md", ".csv", ".py", ".drawio"})
+                   and "__pycache__" not in p.parts and "checklist-audit" not in p.parts and p.suffix in {".json", ".md", ".csv", ".py", ".drawio"})
     rows = [row(p, pins) for p in files]
     return {
         "id": "backend-evidence-manifest",

@@ -84,6 +84,11 @@ def main():
         current = {sub: lock for sub, lock in base["pass1_locks"].items()}
         newest = {s: sorted(LOCKS.glob(f"{s}-*-pass1-v*.json"), key=version_key)[-1].name for s in DETAIL}
         stale = [s for s in DETAIL if current.get(s) != f"design/backend/locks/{newest[s]}"]
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        import gen_evidence_manifest  # noqa: E402 — same folder
+        fresh = manifest.exists() and manifest.read_text() == json.dumps(gen_evidence_manifest.build(), ensure_ascii=False, indent=2) + "\n"
+        if not fresh:
+            failures.append("be-lock: evidence manifest is stale (a design file changed; regenerate it and add a decision entry)")
         if not ok:
             failures.append("be-lock: evidence manifest changed since the lock (new decision entry needed)")
         if stale:
