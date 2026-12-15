@@ -26,3 +26,8 @@ New in this commit, check each:
 - `open_items` (2.6): compare with the handoffs and open items in all stage records — anything open that is not listed, or listed but already closed?
 - Subtab 1 (Three-layer rules, 49) was never done; it is planned as batch D — say if you see a reason it must come earlier.
 Reply as in section 3 with total 30 (+ a line for the three re-checks); tag `BE-CHECKLIST-B12B-OC`.
+
+## 5. Batch C — operate readiness and gate rules (round C-1)
+Order changed as you advised in B-1: **C = S11-L4-4.1 … 4.16 and S11-L5-5.1 … 5.14 (30)**; D = subtab 1 Three-layer rules (49); E = S11-L1-1.19 be-lock + S11-L5-5.15 final gate, so the be-lock freezes everything.
+Record: `output-gate/output-gate.json` 1.2.0+batch-c, new sections `exit_criteria`, `readiness_review`, `service_catalogue`. Check every cited stage checkpoint says what this record claims (runbooks, rollback, probes, load test, metrics_summary contents, flags, secrets). Also re-check the three B-1 minors (output-gate 1.1.1 changelog: 2.5 text; glossary Problem row; layers-detail S3-L1-2.4 evidence).
+Reply as in section 3 with total 30 (+ a re-check line); tag `BE-CHECKLIST-B12C-OC`.

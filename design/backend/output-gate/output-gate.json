@@ -2,8 +2,8 @@
   "id": "backend-output-gate",
   "kind": "gate_record",
   "title": "Stage 9 · Output & gate — checklist subtab 11",
-  "version": "1.1.0+batch-b",
-  "status": "batch A fixed; batch B (groups 2–3) in audit",
+  "version": "1.2.0+batch-c",
+  "status": "batches A–B done; batch C (groups 4, 5.1–5.14) in audit; D = subtab 1; E = be-lock + gate",
   "stage": 9,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 11 (81 checkpoints); no pass 1 lock for this subtab (stages.json: pass1_lock n/a)",
   "checkpoints": {
@@ -207,8 +207,8 @@
     },
     "S11-L2-2.4": {
       "title": "Baseline frozen",
-      "status": "done (be-lock in batch C)",
-      "design": "One approved version per record (VERSION+suffix, changelog); pass 1 by SHA-256 lock; later changes only as new versions — CR + new lock for locked files, CX correction recorded in both files otherwise. The whole design set is frozen by be-lock.json (1.19, batch C) with the hash of every artifact (evidence manifest).",
+      "status": "done (be-lock in batch E)",
+      "design": "One approved version per record (VERSION+suffix, changelog); pass 1 by SHA-256 lock; later changes only as new versions — CR + new lock for locked files, CX correction recorded in both files otherwise. The whole design set is frozen by be-lock.json (1.19, batch E — after subtab 1, so it freezes everything) with the hash of every artifact (evidence manifest).",
       "evidence": [
         "locks/",
         "output-gate/evidence-manifest.json"
@@ -217,7 +217,7 @@
     "S11-L2-2.5": {
       "title": "Checklist counts match",
       "status": "done",
-      "design": "tools/check_counts.py: per subtab the checklist count = stages.json = the gate's stated count (999 checkpoints over 11 subtabs); it also lists ids answered without their own key (Layers pass 1 by topic; the lock-discipline ids checked by check_locks.py) and the 49 + 62 not yet written (subtab 1; Stage 9 batches B–D).",
+      "design": "tools/check_counts.py: per subtab the checklist count = stages.json = the gate's stated count (999 checkpoints over 11 subtabs); it also lists ids answered without their own key (Layers pass 1 by topic; the lock-discipline ids checked by check_locks.py) and the checkpoints not yet written when batch B was cut: 49 (subtab 1) + 32 (subtab 11 groups 4–5 and 1.19).",
       "evidence": [
         "tools/check_counts.py"
       ]
@@ -343,8 +343,8 @@
     },
     "S11-L3-3.6": {
       "title": "Three outcomes",
-      "status": "done (outcome in batch C)",
-      "design": "The final gate (batch C) chooses approved · approved with conditions · not approved. Proposed: approved with conditions — the conditions are the 'condition' rows of open_items, each with owner and due date.",
+      "status": "done (outcome in batch E)",
+      "design": "The final gate (batch E) chooses approved · approved with conditions · not approved. Proposed: approved with conditions — the conditions are the 'condition' rows of open_items, each with owner and due date.",
       "evidence": [
         "open_items"
       ]
@@ -430,6 +430,267 @@
       "design": "Names checked against docs/planning/glossary.csv: the 8 terms approved at Stage 0 plus 15 added now (Start channel, SecretStore, Keystore, Problem, Error code, Event catalog, Unit of work, Circuit breaker, Outbox relay, Request ID, Metrics summary, OAuth, PKCE, DB, DKBT) with status active (PROVISIONAL, Developer's delegation); 'job door' is recorded as the alias of Job scheduler. The abbreviations used in names (db_, oauth_, DKBT_) are defined; synonyms outside the alias column: 0.",
       "evidence": [
         "docs/planning/glossary.csv"
+      ]
+    },
+    "S11-L4-4.1": {
+      "title": "Runbooks named",
+      "status": "done",
+      "design": "Outage: errors-detail runbook 'errors spiking' and integration-runbook (source down / blocked, layout change, Google outage or lost grant, GitHub check failing, vendor deprecation). Deploy: api-detail S4-L6-8.21 staged rollout and 8.11 smoke + 7-day window. Rollback: api-detail S4-L6-8.8 (previous APK; data by the pre-upgrade backup). Key leak: auth/incident-runbook (Google token, nonce, release-signing key / CI secret, vulnerable library). All exist; first drills at the first debug build.",
+      "evidence": [
+        "errors-logs/errors-detail.json runbook",
+        "integrations/integration-runbook.json",
+        "auth/incident-runbook.json",
+        "api/api-detail.json S4-L6-8.8, 8.11, 8.21"
+      ]
+    },
+    "S11-L4-4.2": {
+      "title": "Dashboards + alerts ready",
+      "status": "done (adapted)",
+      "design": "Adapted (no server, no dashboard service): the daily metrics_summary line carries error rate by code / operation / dependency, latency p95 per operation and saturation (queue depth, memory_high, pool_waiting); error_spike and new_error_fingerprint are the alerts; jq one-liners in the runbook build the table from a pulled log (errors-detail S9-L6-8.1, 8.2; runtime-detail S10-L4-7.2, 7.7). Ready before go-live = the logging tests pass in CI.",
+      "evidence": [
+        "errors-logs/errors-detail.json S9-L6-8.1, 8.2",
+        "runtime/runtime-detail.json S10-L4-7.2, 7.7"
+      ]
+    },
+    "S11-L4-4.3": {
+      "title": "Owners named",
+      "status": "done",
+      "design": "One human owner for every area — API, auth, data access, integrations, errors & logs, runtime: the Developer (Adi-Mudi), recorded in api-detail S4-L6-8.9, the runbooks' owner fields and the service catalogue; the database schema itself is owned by the DB lane under the same Developer.",
+      "evidence": [
+        "service_catalogue",
+        "api/api-detail.json S4-L6-8.9"
+      ]
+    },
+    "S11-L4-4.4": {
+      "title": "Rollback + feature flags",
+      "status": "done",
+      "design": "Rollback written and testable: install the previous APK; data forward-only with the pre-upgrade backup; rehearsal N-1 → N → restore → N-1 before each schema-changing release (api-detail S4-L6-8.8). Flags: DRIVE_BACKUP (expires with SEC-P7) and DEBUG_TOOLS (debug builds only), per source data_source.is_enabled (runtime-detail S10-L2-3.6; integration-detail S8-L4-5.7).",
+      "evidence": [
+        "api/api-detail.json S4-L6-8.8",
+        "runtime/runtime-detail.json S10-L2-3.6"
+      ]
+    },
+    "S11-L4-4.5": {
+      "title": "Env + secrets plan",
+      "status": "done",
+      "design": "Environments: debug build (developer phone / emulator, DEBUG_TOOLS) and release build (reference phone, then the owner's phone) — one APK per build type, config as code (runtime-outline 1.1–1.4). Secrets: none ship — public PKCE client, Google tokens in the Keystore via SecretStore, nonce per run in memory, release-signing secrets only in GitHub Actions; secret scanning on every PR (auth-detail S7-L4-6.4, S7-L5-7.19).",
+      "evidence": [
+        "runtime/runtime-outline.json",
+        "auth/auth-detail.json S7-L4-6.4, S7-L5-7.19"
+      ]
+    },
+    "S11-L4-4.6": {
+      "title": "Test strategy linked",
+      "status": "done",
+      "design": "Where tests run (api-detail S4-L5-7.10): every PR — OpenAPI validate + Spectral, oasdiff, unit tests, layer-guard; merge to feat — SQLite integration (real file, data-access S5-L5-9.3) and Schemathesis contract tests; before release — reference phone functional run, max-volume load run (S4-L5-7.11), start / stop and kill tests (runtime-detail S10-L5-10.2), security checks of the Security Plan. Per requirement: output-gate/verification-trace.csv.",
+      "evidence": [
+        "api/api-detail.json S4-L5-7.10",
+        "output-gate/verification-trace.csv"
+      ]
+    },
+    "S11-L4-4.7": {
+      "title": "On-call can answer",
+      "status": "done (adapted)",
+      "design": "Adapted: no rotation and no pager (one owner, one phone). The 'page' is the error_spike / new_error_fingerprint log line and the in-app fetchFailed alert; the one human is the Developer, who owns the runbooks (errors-detail S9-L6-8.3).",
+      "evidence": [
+        "errors-logs/errors-detail.json S9-L6-8.3",
+        "service_catalogue"
+      ]
+    },
+    "S11-L4-4.8": {
+      "title": "Health probes",
+      "status": "done",
+      "design": "Liveness = the shell checks the engine thread is alive (no dependency call); readiness = getHealth: 200 only when bonds.db opens, the schema version matches and a write transaction can begin; outside providers never checked; port bound only after migrations (runtime-detail S10-L3-5.1, 5.2; checked absent 9.1).",
+      "evidence": [
+        "runtime/runtime-detail.json S10-L3-5.1, 5.2, S10-L5-9.1"
+      ]
+    },
+    "S11-L4-4.9": {
+      "title": "Capacity + load",
+      "status": "done (evidence at the first release run)",
+      "design": "Expected peak: one user — a screen open (≤ 3 calls) while one job runs; ceiling NFR-CAP-001 (500 bonds, 10k ledger rows). Headroom: load run at 3× peak on the max data set against the per-call budget. Scaling: fixed — 4 request threads, 1 job thread, one writer (data-access S5-L3-6.1); no autoscaling. Load-test evidence comes from the release run (api-detail S4-L5-7.11; data-access S5-L5-9.4).",
+      "evidence": [
+        "api/api-detail.json S4-L5-7.11",
+        "data-access/data-access-detail.json S5-L3-6.1, S5-L5-9.4"
+      ]
+    },
+    "S11-L4-4.10": {
+      "title": "Alert ↔ runbook links",
+      "status": "done",
+      "design": "Every alerting event names its runbook: error_spike / new_error_fingerprint → errors-detail runbook 'errors spiking'; source_blocked / source_drift / vendor_deprecation / oauth_grant_lost → integration-runbook cases; auth_anomaly → auth/incident-runbook; fetchFailed in-app alert → integration-runbook 'source down'. No orphan alert (the event catalog's WARNING / ERROR events are all covered by these runbooks).",
+      "evidence": [
+        "errors-logs/errors-detail.json event_catalog, runbook",
+        "integrations/integration-runbook.json",
+        "auth/incident-runbook.json"
+      ]
+    },
+    "S11-L4-4.11": {
+      "title": "Service catalogue entry",
+      "status": "done",
+      "design": "service_catalogue: name, tier, repo, owner, on-call, runbooks.",
+      "evidence": [
+        "service_catalogue"
+      ]
+    },
+    "S11-L4-4.12": {
+      "title": "Support handover",
+      "status": "done (adapted)",
+      "design": "Adapted: the Developer is builder, operator and only user — no support desk. Boundaries: in-app feedback mail (Feedback desk via the Gmail API) is the user channel; escalation = the Developer; hypercare = the 7-day observation window on the Developer's phone after every release (api-detail S4-L6-8.11).",
+      "evidence": [
+        "api/api-detail.json S4-L6-8.11"
+      ]
+    },
+    "S11-L4-4.13": {
+      "title": "Stateful recovery",
+      "status": "done",
+      "design": "Code rollback ≠ data rollback: the schema is forward-only; an older APK refuses a newer schema (getHealth 500); data returns through the automatic pre-upgrade backup, restore rehearsed before each schema-changing release (api-detail S4-L6-8.8; DB lane migration-plan.md). Crash safety: WAL, kill -9 tests (runtime-detail S10-L5-10.2).",
+      "evidence": [
+        "api/api-detail.json S4-L6-8.8",
+        "design/db/migration-plan.md",
+        "runtime/runtime-detail.json S10-L5-10.2"
+      ]
+    },
+    "S11-L4-4.14": {
+      "title": "Load test before launch + quarterly",
+      "status": "done",
+      "design": "Before launch: the release run at 3× peak (≥ 2× NFR peak). Every 90 days after launch: the same run repeated on the reference phone, and always with a release that changes a hot path; result in the release record. Owner: the Developer.",
+      "evidence": [
+        "api/api-detail.json S4-L5-7.11"
+      ]
+    },
+    "S11-L4-4.15": {
+      "title": "Dependency dashboard",
+      "status": "done (adapted)",
+      "design": "metrics_summary carries per dependency (each Data Source, Google, GitHub): call count, error count, p95 latency, breaker state; fetch_summary per run; source_stale when a source is overdue (errors-detail event catalog; integration-detail). Read the same way as 4.2.",
+      "evidence": [
+        "errors-logs/errors-detail.json event_catalog (metrics_summary, fetch_summary, outbound_call)"
+      ]
+    },
+    "S11-L4-4.16": {
+      "title": "Readiness review repeated",
+      "status": "done",
+      "design": "readiness_review: yearly (December, with the runbook drills) and after every major change listed there.",
+      "evidence": [
+        "readiness_review"
+      ]
+    },
+    "S11-L5-5.1": {
+      "title": "Exit criteria measurable",
+      "status": "done",
+      "design": "exit_criteria EC-1…EC-8, each a tool result or a named record.",
+      "evidence": [
+        "exit_criteria"
+      ]
+    },
+    "S11-L5-5.2": {
+      "title": "Named go decision-maker",
+      "status": "done",
+      "design": "The Developer (Adi-Mudi) decides; the evidence pack is this record + evidence-manifest.json + verification-trace.csv + the pass2-review gates.",
+      "evidence": [
+        "raci",
+        "output-gate/evidence-manifest.json"
+      ]
+    },
+    "S11-L5-5.3": {
+      "title": "Waivers owned",
+      "status": "done",
+      "design": "Every skipped or adapted item has an owner and a date: open_items (owner, due), the 'n/a' and 'adapted' checkpoints carry their reason in their stage record; no item is skipped without one.",
+      "evidence": [
+        "open_items"
+      ]
+    },
+    "S11-L5-5.4": {
+      "title": "Formal outcomes",
+      "status": "done",
+      "design": "exit_criteria.outcomes defines Go · Conditional Go · Hold · Stop with what each needs; the decision in be-lock.json (batch E) records one with its rationale.",
+      "evidence": [
+        "exit_criteria"
+      ]
+    },
+    "S11-L5-5.5": {
+      "title": "Signed decision record",
+      "status": "done (record in batch E)",
+      "design": "design/backend/be-lock.json (batch E): append-only list of decisions, each with date, decider, outcome, conditions and next milestone; a later decision is a new entry, never an edit (its hash is checked like a lock).",
+      "evidence": [
+        "be-lock.json (batch E)"
+      ]
+    },
+    "S11-L5-5.6": {
+      "title": "Criteria fixed before review",
+      "status": "done",
+      "design": "exit_criteria written and committed in batch C, before batch E (the decision) is audited.",
+      "evidence": [
+        "exit_criteria.written"
+      ]
+    },
+    "S11-L5-5.7": {
+      "title": "Decision communicated",
+      "status": "done",
+      "design": "Stakeholders: the Developer (decider), the DB lane and the frontend lane (handoffs). Within 48 hours of the decision: the decision line in be-lock.json, the README status line, and one handoff note per lane naming the open handoffs.",
+      "evidence": [
+        "be-lock.json (batch E)",
+        "README.md"
+      ]
+    },
+    "S11-L5-5.8": {
+      "title": "Next increment authorized",
+      "status": "done",
+      "design": "With Go / Conditional Go: next = the back-end build phase — scope: spike SP-1 then the first feature folder by the route plan; date: build milestone 2027-01-31 (inputs P5); owner: the Developer. Recorded in be-lock.json.",
+      "evidence": [
+        "spikes",
+        "inputs/inputs.json milestones"
+      ]
+    },
+    "S11-L5-5.9": {
+      "title": "Hold / stop forcing function",
+      "status": "done",
+      "design": "exit_criteria.outcomes: Hold has a deadline (≤ 14 days) and a re-review date; Stop records what is abandoned and why.",
+      "evidence": [
+        "exit_criteria"
+      ]
+    },
+    "S11-L5-5.10": {
+      "title": "Conformance during build",
+      "status": "done",
+      "design": "After approval the code is checked against the design: layer-guard (import-linter contracts), Schemathesis contract tests against contracts/openapi.yaml, generator checks, check_locks.py, the registry / catalog / config-key tests, and review sampling of each pull request against its design record; a deviation needs an ADR (and a CR if it touches a lock).",
+      "evidence": [
+        "layers/layers.json enforcement",
+        "api/api-detail.json S4-L5-7.10"
+      ]
+    },
+    "S11-L5-5.11": {
+      "title": "No rubber-stamp gate",
+      "status": "checked absent",
+      "design": "Checked absent: criteria are written (exit_criteria, each brief's 'How to judge'), the evidence is attached (manifest, trace, gates) and dissent is recorded — every auditor finding and its resolution is in the pass2-review rounds and this record's changelog.",
+      "evidence": [
+        "exit_criteria",
+        "*/pass2-review.json"
+      ]
+    },
+    "S11-L5-5.12": {
+      "title": "No oversight ending at approval",
+      "status": "checked absent",
+      "design": "Checked absent: conformance continues through the build (5.10) and the readiness review repeats (4.16).",
+      "evidence": [
+        "S11-L5-5.10",
+        "readiness_review"
+      ]
+    },
+    "S11-L5-5.13": {
+      "title": "No waiver without expiry",
+      "status": "checked absent",
+      "design": "Checked absent: every open item, deferral and flag has an owner and an end date or end condition (open_items; DRIVE_BACKUP expires with SEC-P7; OI-API-01/02 with the next MAJOR contract).",
+      "evidence": [
+        "open_items"
+      ]
+    },
+    "S11-L5-5.14": {
+      "title": "No silent scope cuts",
+      "status": "checked absent",
+      "design": "Checked absent: the only requirement not served is ST-D1 Drive backup, held by a recorded ruling (2026-12-08, SEC-P7) and shown as 'deferred' in coverage; 0 gaps; scope changes go through inputs change_control.",
+      "evidence": [
+        "coverage/coverage-report.md",
+        "inputs/inputs.json change_control"
       ]
     }
   },
@@ -517,6 +778,16 @@
       "date": "2026-12-15",
       "version": "1.1.0+batch-b",
       "note": "B12A-OC minors fixed (1.2 ADR-0004 by the Stage 1 gate; 1.15 OpenAPI link in README; 1.20 s3 v0.1.0 signed by the Developer, current locks PROVISIONAL, s3 now v0.4.0); batch B groups 2–3 (30): sign-off record, open items, risks, tech debt, spikes, past incidents, RACI, review policy, consistency scan, NFR verification; tools check_locks, check_counts, gen_evidence_manifest, gen_verification_trace; CR-BE-L-03"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+batch-b-fixes",
+      "note": "B12B-OC minors: 2.5 remaining counts (49 + 32); glossary Problem row lists all 8 members; layers-detail S3-L1-2.4 evidence names CR-BE-L-01…03. Order agreed with the auditor: batch C = groups 4–5 without 1.19 / 5.15; batch D = subtab 1; batch E = be-lock (1.19) + final gate (5.15), so the be-lock freezes everything"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "batch C: operate readiness 4.1–4.16, gate rules 5.1–5.14; exit_criteria, readiness_review, service_catalogue"
     }
   ],
   "sign_off_record": [
@@ -935,5 +1206,40 @@
       "verified_by": "log retention 7 days / 5 MB and never-logged fields: log tests in CI",
       "where": "errors-detail S9-L5-7.2 and the registry / catalog tests"
     }
-  ]
+  ],
+  "exit_criteria": {
+    "written": "2026-12-15, before batch E is audited (this record, batch C)",
+    "criteria": [
+      "EC-1 all 11 back-end subtabs written: tools/check_counts.py shows every checkpoint id answered (999)",
+      "EC-2 every subtab audited with open findings 0 (pass2-review gates; Stage 9 batches A–E)",
+      "EC-3 lock discipline clean: tools/check_locks.py exit 0",
+      "EC-4 generators fresh: gen_plans, gen_coverage, screen_requirements, gen_query_index_map, gen_data_access_notes, gen_evidence_manifest, gen_verification_trace --check",
+      "EC-5 traceability: 0 gaps (coverage) and 0 orphan operations (verification trace)",
+      "EC-6 every open item has owner and due date; every 'condition' row named in the decision",
+      "EC-7 open critical / high security findings: 0",
+      "EC-8 the Developer signs be-lock.json"
+    ],
+    "outcomes": {
+      "Go": "EC-1…EC-8 met and no condition open",
+      "Conditional Go": "EC-1…EC-7 met; conditions open, each with owner and due date",
+      "Hold": "an EC fails with a fix in reach — deadline written (at most 14 days), re-review on that date",
+      "Stop": "design abandoned — the record names what is abandoned and why"
+    }
+  },
+  "readiness_review": {
+    "repeat": "yearly (every December, with the runbook drills) and after any major change: a new data store, a new outside system, a new background mechanism (e.g. WorkManager for OI-S8-01), a security incident, or a MAJOR contract version",
+    "owner": "Developer"
+  },
+  "service_catalogue": {
+    "name": "DK Bond Tracker engine (backend)",
+    "tier": "single-user, on-device, local-first; critical data = the owner's ledger",
+    "repo": "this repository: backend/ (code), design/backend/ (design), contracts/ (API)",
+    "owner": "Developer (Adi-Mudi)",
+    "on_call": "Developer (single-person project; no pager)",
+    "runbooks": [
+      "errors-logs/errors-detail.json runbook",
+      "integrations/integration-runbook.json",
+      "auth/incident-runbook.json"
+    ]
+  }
 }
