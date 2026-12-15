@@ -16,3 +16,13 @@ PASS = answered for this system with evidence that exists. PARTIAL = something m
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Verdict lines (every id once, plus a line for the diagrams). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (total 19). 5. Last line exactly: `TAG: BE-CHECKLIST-B12A-OC <PASS|PASS-WITH-MINORS|FAIL>`.
 6. Delivery: send the complete reply to terminal **t29f** with `hc send t29f "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Batch B — evidence pack and quality reviews (round B-1)
+**S11-L2-2.1 … 2.14 and S11-L3-3.1 … 3.16 = 30 checkpoints** in `design/backend/output-gate/output-gate.json` 1.1.0+batch-b, with its new sections `sign_off_record`, `open_items`, `risk_register`, `tech_debt`, `spikes`, `past_incidents`, `raci`, `review_policy`, `consistency_scan`, `nfr_verification`. Also re-check the three batch A minors (1.2, 1.15, 1.20 — changelog 1.1.0).
+New in this commit, check each:
+- `design/backend/tools/check_locks.py` (run it; it must print `lock discipline: clean`). Its first run found two locked generated plans changed after lock s3 v0.3.0 → **CR-BE-L-03** in `layers/layers-detail.json › lock_rules › S3-L1-2.4` and new lock `locks/s3-layers-pass1-v0.4.0.json`: confirm the CR is honest (`git diff 188f409c HEAD -- design/backend/feature-folder-map.json design/backend/service-layer-plan.json`) and the new hashes match.
+- `tools/check_counts.py` (2.5), `tools/gen_verification_trace.py --check` + `output-gate/verification-trace.csv` (2.2, 2.9, 2.10), `tools/gen_evidence_manifest.py --check` + `output-gate/evidence-manifest.json` (2.7, 2.11).
+- `docs/planning/glossary.csv`: 15 terms appended and the alias 'job door' on Job scheduler (3.16) — are definitions true to the design records? Any name used in module / job / log-event names still missing?
+- `open_items` (2.6): compare with the handoffs and open items in all stage records — anything open that is not listed, or listed but already closed?
+- Subtab 1 (Three-layer rules, 49) was never done; it is planned as batch D — say if you see a reason it must come earlier.
+Reply as in section 3 with total 30 (+ a line for the three re-checks); tag `BE-CHECKLIST-B12B-OC`.
