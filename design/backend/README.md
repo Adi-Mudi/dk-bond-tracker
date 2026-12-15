@@ -118,7 +118,6 @@ design/backend/
     └── screen_requirements.py
 ```
 
-Still to come, created with its first content: `be-lock.json` (final Back End lock, checklist S11 1.19).
 
 ## How each file is kept
 
