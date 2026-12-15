@@ -167,11 +167,32 @@ def next_free(dev_num, prev_num):
     return (ma + 1, 0, 0)
 
 
+def json_depth(text, end):
+    """Object/array depth at position `end` of a JSON text (strings skipped)."""
+    depth, in_str, esc = 0, False, False
+    for ch in text[:end]:
+        if in_str:
+            esc = not esc and ch == "\\"
+            if ch == '"' and not esc:
+                in_str = False
+            elif ch != "\\":
+                esc = False
+        elif ch == '"':
+            in_str = True
+        elif ch in "{[":
+            depth += 1
+        elif ch in "}]":
+            depth -= 1
+    return depth
+
+
 def set_version(text, path, old, new):
-    """The document text with its version string `old` replaced by `new` (only the version field)."""
+    """The document text with its version string `old` replaced by `new` (only the TOP-LEVEL version field)."""
     if path.endswith(".json"):
         rx = re.compile(r'("(?:version|manifestVersion)"\s*:\s*")' + re.escape(old) + '"')
-        out, n = rx.subn(lambda m: m.group(1) + new + '"', text, count=1)
+        top = [m for m in rx.finditer(text) if json_depth(text, m.start()) == 1]
+        n = 1 if top else 0
+        out = text[:top[0].start()] + top[0].group(1) + new + '"' + text[top[0].end():] if top else text
     else:
         rx = re.compile(r"(^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?)" + re.escape(old), re.M)
         out, n = rx.subn(lambda m: m.group(1) + new, text, count=1)
@@ -232,7 +253,9 @@ def self_test():
     eq(set_version("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2-dev.1+a-b\n", "x.yaml", "0.3.2-dev.1+a-b", "0.3.2+a-b"),
        "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2+a-b\n", "finalize OpenAPI")
     eq(slug("data-access split into repositories and services"), "data-access-split-into-repositories", "name drops a trailing joiner")
-    print(f"self-test · 22 checks · failures {bad}")
+    eq(set_version('{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0-dev.1+a-b"}', "x.json", "1.0.0-dev.1+a-b", "1.0.0+a-b"),
+       '{"items": [{"version": "1.0.0-dev.1+a-b"}], "version": "1.0.0+a-b"}', "finalize JSON top-level only")
+    print(f"self-test · 23 checks · failures {bad}")
     return 1 if bad else 0
 
 

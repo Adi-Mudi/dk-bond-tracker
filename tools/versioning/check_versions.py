@@ -92,8 +92,11 @@ def counter(v):
     return int(m.group(4)) if m else None
 
 
-def check_one(path, old_text, new_text):
-    """Problems for one file against the base branch (empty list = fine)."""
+def check_one(path, old_text, new_text, start_text=None):
+    """Problems for one file against the base branch (empty list = fine). start_text = the file
+    where this branch started changing it; a -dev.N version is compared with that start, because
+    feat may have moved on (another branch landed the same number) and the release then picks
+    the next free number."""
     new_v = read_version(new_text, path)
     if new_v is None:
         return []                                   # not a versioned document
@@ -110,12 +113,59 @@ def check_one(path, old_text, new_text):
     p = suffix_problem(m.groups()[-1])
     if p:
         out.append(f"{path}: {p}")
-    if old_v is not None:
-        o, n = number(old_v), number(new_v)
-        same_line = o == n and counter(old_v) is not None and (counter(new_v) or 0) > counter(old_v)
+    ref_v = old_v
+    if counter(new_v) is not None and start_text is not None:
+        ref_v = read_version(start_text, path)
+    if ref_v is not None:
+        o, n = number(ref_v), number(new_v)
+        same_line = o == n and counter(ref_v) is not None and (counter(new_v) or 0) > counter(ref_v)
         if o is not None and n <= o and not same_line:
-            out.append(f"{path}: version {'.'.join(map(str, n))} is not higher than the base version '{old_v}'")
+            where = "the version where this branch started" if ref_v is not old_v else "the base version"
+            out.append(f"{path}: version {'.'.join(map(str, n))} is not higher than {where} '{ref_v}'")
     return out
+
+
+MANIFESTS = ("design/backend/output-gate/evidence-manifest.json",)   # baselines: files hashed here keep the released form
+
+
+def baselined_paths():
+    """Paths whose hash a baseline records (rule 5b)."""
+    out = set()
+    for m in MANIFESTS:
+        try:
+            d = json.load(open(m, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for a in d.get("artifacts", []):
+            if isinstance(a, dict) and a.get("path"):
+                out.add(a["path"])
+    return out
+
+
+def is_generated(text, path):
+    """A generated document names its generator in a top-level "generated_by" field (rule 5a)."""
+    if not path.endswith(".json"):
+        return False
+    try:
+        d = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(d, dict) and bool(d.get("generated_by"))
+
+
+def form_problem(path, old_text, new_text, exempt):
+    """Rule 2: an ordinary document changed on a branch carries -dev.N; generated and baselined
+    documents (rule 5) carry the released form."""
+    new_v = read_version(new_text, path)
+    if new_v is None or (old_text is not None and old_text == new_text) or new_v == read_version(old_text, path):
+        return []
+    if exempt or is_generated(new_text, path):
+        if counter(new_v) is not None:
+            return [f"{path}: generated or baselined document — write the released form MAJOR.MINOR.PATCH+suffix, not '{new_v}'"]
+        return []
+    if NEW.match(new_v):
+        return [f"{path}: '{new_v}' is the released form — on a branch write MAJOR.MINOR.PATCH-dev.N+suffix; the release on feat removes -dev.N"]
+    return []
 
 
 def check_history(path, versions):
@@ -143,10 +193,20 @@ def check_history(path, versions):
     return out
 
 
+def branch_shas(base, path):
+    """The branch's own commits (not in base) that changed the file, oldest first."""
+    return (git("log", "--reverse", "--no-merges", "--format=%H", f"{base}..HEAD", "--", path) or "").split()
+
+
 def branch_versions(base, path):
-    """The file's version after each commit in base..HEAD that changed it, oldest first."""
-    shas = git("log", "--reverse", "--format=%H", f"{base}..HEAD", "--", path) or ""
-    return [read_version(git("show", f"{sha}:{path}"), path) for sha in shas.split()]
+    """The file's version after each of the branch's own commits that changed it, oldest first."""
+    return [read_version(git("show", f"{sha}:{path}"), path) for sha in branch_shas(base, path)]
+
+
+def start_text(base, path):
+    """The file just before the branch's first own commit that changed it (None for a new file)."""
+    shas = branch_shas(base, path)
+    return git("show", f"{shas[0]}^1:{path}") if shas else None
 
 
 def changed_files(base):
@@ -181,6 +241,27 @@ def self_test():
         (j("1.5.0-dev.1+gate-decisions-recorded"), j("1.5.0-dev.2+td5-wording-fixed", "b"), True),  # base on dev form
         (j("1.4.3+audits-closed"), j("1.5.0-beta.1+gate-decisions-recorded", "b"), False), # only -dev.N
     ]
+    # another branch landed 1.5.0 first; this branch merged feat and keeps 1.5.0-dev.2 (release picks 1.6.0)
+    start = j("1.4.3+audits-closed")
+    landed = [(j("1.5.0+risk-register-sorted"), j("1.5.0-dev.2+td5-wording-fixed", "b"), start, True),
+              (j("1.5.0+risk-register-sorted"), j("1.5.0+td5-wording-fixed", "b"), start, False),   # released form must beat feat
+              (j("1.5.0+risk-register-sorted"), j("1.4.3-dev.2+td5-wording-fixed", "b"), start, False)]  # never raised
+    for i, (o, n, st, ok) in enumerate(landed, 1):
+        got = not check_one("x.json", o, n, st)
+        if got != ok:
+            bad += 1
+            print(f"self-test landed {i}: expected {'pass' if ok else 'fail'}: {check_one('x.json', o, n, st)}")
+    forms = [(j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), False, False),   # ordinary: needs -dev.N
+             (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), False, True),
+             (j("1.4.3+a-b-c"), j("1.5.0+gate-decisions-recorded", "b"), True, True),     # baselined: released form
+             (j("1.4.3+a-b-c"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True, False),
+             (None, json.dumps({"version": "1.0.0+service-notes-generated", "generated_by": "g.py"}), False, True)]
+    for i, (o, n, ex, ok) in enumerate(forms, 1):
+        got = not form_problem("x.json", o, n, ex)
+        if got != ok:
+            bad += 1
+            print(f"self-test form {i}: expected {'pass' if ok else 'fail'}: {form_problem('x.json', o, n, ex)}")
+    cases_n = len(cases) + len(landed) + len(forms)
     bad = 0
     for i, (o, n, ok) in enumerate(cases, 1):
         path = "x.yaml" if n.startswith("openapi") else "x.json"
@@ -200,7 +281,7 @@ def self_test():
         if got != ok:
             bad += 1
             print(f"self-test history {i}: expected {'pass' if ok else 'fail'}: {check_history('x.json', vs)}")
-    print(f"self-test · {len(cases) + len(hist)} cases · failures {bad}")
+    print(f"self-test · {cases_n + len(hist)} cases · failures {bad}")
     return 1 if bad else 0
 
 
@@ -213,9 +294,11 @@ def main():
         return self_test()
     problems = []
     files = changed_files(a.base)
+    base_lined = baselined_paths()
     for f in files:
-        problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read())
+        problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), start_text(a.base, f))
         problems += check_history(f, branch_versions(a.base, f))
+        problems += form_problem(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read(), f in base_lined)
     for p in problems:
         print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)
     print(f"version-check: {len(files)} versioned-file candidate(s) changed vs {a.base} · {len(problems)} problem(s)")

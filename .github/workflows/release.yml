@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:                       # one release job at a time on feat; a second push waits, never races
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}

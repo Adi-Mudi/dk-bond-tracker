@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the stage tracker card into design/backend/backend_design_overview.html from design/backend/stages.json
 (between the STAGES markers). Run after editing stages.json. --check: fail if the HTML is out of date."""
-import json, sys, html
+import json, re, sys, html
 from pathlib import Path
 D = Path(__file__).resolve().parents[1]
 d = json.loads((D / 'stages.json').read_text()); page = D / 'backend_design_overview.html'
@@ -18,7 +18,7 @@ card = f'''{B}
 <section class="band" id="stages"><div class="wrap">
 <style>.stt{{width:100%;border-collapse:collapse;font-size:14px;min-width:980px}}.stt th,.stt td{{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}}.stt th{{font-size:13px;color:var(--mut)}}.stt .st{{text-align:center;font-size:20px;line-height:1}}.st.done{{color:var(--teal)}}.st.partial{{color:var(--amber)}}.st.todo{{color:var(--line)}}.st.na{{color:var(--line)}}.stt .sn{{font:700 18px "Inter Tight",Inter,sans-serif}}.stt code{{font-size:12.5px}}</style>
 <h2>0. Design stages · progress</h2>
-<p class="mut">Order from the project back-end checklist (<code>tools/checklists/design/06_back-end.json</code>): each stage passes its gate before the next opens. ● done · ◐ partial · ○ to do · – not needed. Steps done: <b>{n} of {t}</b>. Source: <code>design/backend/stages.json</code> v{e(d["version"])}.</p>
+<p class="mut">Order from the project back-end checklist (<code>tools/checklists/design/06_back-end.json</code>): each stage passes its gate before the next opens. ● done · ◐ partial · ○ to do · – not needed. Steps done: <b>{n} of {t}</b>. Source: <code>design/backend/stages.json</code> v{e(re.match(r"\d+\.\d+\.\d+", d["version"]).group())}.</p>
 <div class="box"><table class="stt"><thead><tr><th>#</th><th>Stage</th>{"".join(f'<th title="{e(v)}">{e(v.split(":")[0].replace("Signed pass 1 lock (developer)","Pass 1 lock").replace("Audit by AGY + OpenCode","Audit").replace("Gate ticked","Gate"))}</th>' for v in d["steps"].values())}<th>Files · what is missing</th><th>Standard · checklist</th></tr></thead><tbody>
 {chr(10).join(rows)}
 </tbody></table></div>
