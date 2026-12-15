@@ -1,0 +1,84 @@
+{
+  "id": "backend-design-lock",
+  "kind": "be_lock_record",
+  "standard": "IEEE 828-2012 baseline · IEEE 1028-2008",
+  "checkpoint": "S11-L1-1.19, S11-L5-5.5, S11-L5-5.15",
+  "title": "Back-end design lock — DK Bond Tracker engine",
+  "lock_date": "2026-12-15",
+  "scope": "everything in design/backend/ (11 checklist subtabs, 999 checkpoints) and the API contract contracts/openapi.yaml 0.3.2 it designs against",
+  "baseline": {
+    "evidence_manifest": {
+      "path": "design/backend/output-gate/evidence-manifest.json",
+      "sha256": "599e4e37fd7377332932ed0e25d65eb02bdbbbb8806668ea170bfb4b98120cb3",
+      "artifacts": 93
+    },
+    "pass1_locks": {
+      "s3": "design/backend/locks/s3-layers-pass1-v0.4.0.json",
+      "s4": "design/backend/locks/s4-api-pass1-v0.1.0.json",
+      "s5": "design/backend/locks/s5-data-access-pass1-v0.2.0.json",
+      "s6": "design/backend/locks/s6-async-pass1-v0.1.0.json",
+      "s7": "design/backend/locks/s7-auth-pass1-v0.1.0.json",
+      "s8": "design/backend/locks/s8-integrations-pass1-v0.1.0.json",
+      "s9": "design/backend/locks/s9-errors-pass1-v0.1.0.json",
+      "s10": "design/backend/locks/s10-runtime-pass1-v0.1.0.json"
+    },
+    "contract": "contracts/openapi.yaml 0.3.2",
+    "database": "design/db baseline db-baseline-1.1.0 (DB lane)",
+    "tag": "VERSION+be-baseline — created by the auto-release workflow when this baseline reaches feat; never created by hand (versioning rule)"
+  },
+  "signers": [
+    {
+      "name": "Adi-Mudi",
+      "role": "Developer / product owner — decider",
+      "date": "2026-12-15",
+      "status": "PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-14; the Developer signs once at the end (EC-8)"
+    }
+  ],
+  "reviewers": "AGY (security / architecture; Stages 0–7 and Stage 8 pass 1; catch-up for Stage 8 pass 2 and Stage 9 pending) · OpenCode (every stage and batch)",
+  "rules": [
+    "Append-only: a later decision is a new entry in decisions; existing entries are never edited.",
+    "Any change to a design artifact after this lock changes the evidence manifest; tools/check_locks.py then fails until a new decision entry with a fresh baseline is added (change request for locked pass 1 records as before)."
+  ],
+  "decisions": [
+    {
+      "id": "BE-GO-1",
+      "date": "2026-12-15",
+      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+      "outcome": "Conditional Go",
+      "outcomes_available": "Go · Conditional Go · Hold · Stop (output-gate exit_criteria.outcomes)",
+      "rationale": "EC-1…EC-7 met: all 999 checkpoints answered (check_counts), every subtab audited with open findings 0, lock discipline clean, generators fresh, 0 traceability gaps and 0 orphan operations, every open item owned and dated, 0 open critical / high security findings. EC-8 (the Developer's signature) and the conditions below are open, so the outcome is Conditional Go, not Go.",
+      "conditions": [
+        {
+          "id": "AGY catch-up",
+          "item": "AGY audit of Stage 8 rounds A-1…C-1 and of Stage 9 (single-auditor rounds)",
+          "owner": "Claude sends one brief; AGY audits",
+          "due": "AGY quota resets ~2026-12-18; before the final sign-off"
+        },
+        {
+          "id": "Developer final signature",
+          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+          "owner": "Developer",
+          "due": "end of Stage 9"
+        },
+        {
+          "id": "Glossary approval",
+          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+          "owner": "Developer",
+          "due": "final sign-off"
+        },
+        {
+          "id": "DV-1 / DV-2",
+          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+          "owner": "Developer",
+          "due": "final sign-off"
+        }
+      ],
+      "next_milestone": {
+        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+        "owner": "Developer",
+        "date": "build milestone 2027-01-31 (inputs P5)"
+      },
+      "communicated": "README status line and the DB / frontend lane handoffs (HO-S6-03, DB-HO-01/02, HO-S7-02, HO-S8-01) within 48 hours of the Developer's signature"
+    }
+  ]
+}

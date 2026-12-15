@@ -15,7 +15,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 BASE = ROOT / "design/backend"
 OUT = BASE / "output-gate/evidence-manifest.json"
-SKIP = {OUT, BASE / "backend_design_overview.html", BASE / "stages.json"}
+SKIP = {OUT, BASE / "backend_design_overview.html", BASE / "stages.json", BASE / "be-lock.json"}  # be-lock holds this manifest's hash
 
 
 def pinned_by():

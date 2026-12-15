@@ -76,6 +76,19 @@ def main():
                 failures.append(f"{subtab}: {later.name} has no change_request")
         notes.append(f"{len(locks)} lock version(s), {len(locks) - 1} by change request")
         print(f"{subtab} {locks[-1].name}: " + "; ".join(notes))
+    be_lock = ROOT / "design/backend/be-lock.json"
+    if be_lock.exists():
+        base = json.loads(be_lock.read_text())["baseline"]
+        manifest = ROOT / base["evidence_manifest"]["path"]
+        ok = manifest.exists() and hashlib.sha256(manifest.read_bytes()).hexdigest() == base["evidence_manifest"]["sha256"]
+        current = {sub: lock for sub, lock in base["pass1_locks"].items()}
+        newest = {s: sorted(LOCKS.glob(f"{s}-*-pass1-v*.json"), key=version_key)[-1].name for s in DETAIL}
+        stale = [s for s in DETAIL if current.get(s) != f"design/backend/locks/{newest[s]}"]
+        if not ok:
+            failures.append("be-lock: evidence manifest changed since the lock (new decision entry needed)")
+        if stale:
+            failures.append(f"be-lock: pass 1 locks not current {stale}")
+        print(f"be-lock: manifest {'matches' if ok else 'CHANGED'}; pass 1 locks {'current' if not stale else 'STALE ' + ','.join(stale)}")
     print("lock discipline: " + ("clean" if not failures else "FAILED — " + " | ".join(failures)))
     return 1 if failures else 0
 

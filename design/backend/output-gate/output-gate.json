@@ -2,8 +2,8 @@
   "id": "backend-output-gate",
   "kind": "gate_record",
   "title": "Stage 9 · Output & gate — checklist subtab 11",
-  "version": "1.3.0+batch-d",
-  "status": "batches A–C done; batch D (subtab 1) in audit; E = be-lock + gate",
+  "version": "1.4.0+batch-e",
+  "status": "all 81 written; batch E (be-lock, gate) in audit",
   "stage": 9,
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 11 (81 checkpoints); no pass 1 lock for this subtab (stages.json: pass1_lock n/a)",
   "checkpoints": {
@@ -692,6 +692,24 @@
         "coverage/coverage-report.md",
         "inputs/inputs.json change_control"
       ]
+    },
+    "S11-L1-1.19": {
+      "title": "Back end lock record filed",
+      "status": "done (provisional)",
+      "design": "design/backend/be-lock.json: lock date 2026-12-15, the baseline (SHA-256 of output-gate/evidence-manifest.json, which holds the SHA-256 of every design artifact, plus the current pass 1 lock of each subtab), the baseline tag (VERSION+be-baseline, created by the auto-release workflow when this work reaches feat — never by hand) and the signers: Adi-Mudi, Developer, PROVISIONAL until the single final signature; an append-only decisions list. tools/check_locks.py checks the manifest hash.",
+      "evidence": [
+        "be-lock.json",
+        "tools/check_locks.py"
+      ]
+    },
+    "S11-L5-5.15": {
+      "title": "Gate",
+      "status": "done (provisional — Conditional Go)",
+      "design": "Groups 1–5 of subtab 11 ticked (81, audited in batches A–E) and subtab 1 ticked (49, batch D); exit criteria EC-1…EC-7 met (check_counts, check_locks, generators, trace, open items, security findings 0); EC-8 (the Developer's signature) open. Outcome recorded in be-lock.json: Conditional Go (PROVISIONAL) → Backend Design complete with conditions → the next step is the back-end build (spike SP-1 first), not a new Design tab.",
+      "evidence": [
+        "be-lock.json decisions",
+        "exit_criteria"
+      ]
     }
   },
   "adr_index": [
@@ -802,6 +820,11 @@
       "date": "2026-12-15",
       "version": "1.3.0+batch-d",
       "note": "B12C-OC minor 4.10 reworded (alerting events have runbooks; diagnostic lines need none); ADR-BE-0009 in adr_index; risk_register priority order; open items for subtab 1 and DV-1/DV-2"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.0+batch-e",
+      "note": "batch E: 1.19 be-lock.json, 5.15 gate (Conditional Go, PROVISIONAL); B12D-OC PASS 49/49"
     }
   ],
   "sign_off_record": [
@@ -891,8 +914,8 @@
       "item": "49 checkpoints written in layers/three-layer-rules.json (Stage 9 batch D, deviations DV-1, DV-2); in audit",
       "owner": "Claude (backend-design lane)",
       "due": "before be-lock",
-      "kind": "condition",
-      "status": "PENDING"
+      "kind": "closed",
+      "status": "CLOSED 2026-12-15 — audited PASS 49/49 (BE-CHECKLIST-B12D-OC)"
     },
     {
       "id": "P4",
