@@ -242,6 +242,7 @@ def self_test():
         (j("1.5.0-dev.1+gate-decisions-recorded"), j("1.5.0-dev.2+td5-wording-fixed", "b"), True),  # base on dev form
         (j("1.4.3+audits-closed"), j("1.5.0-beta.1+gate-decisions-recorded", "b"), False), # only -dev.N
     ]
+    bad = 0
     # another branch landed 1.5.0 first; this branch merged feat and keeps 1.5.0-dev.2 (release picks 1.6.0)
     start = j("1.4.3+audits-closed")
     landed = [(j("1.5.0+risk-register-sorted"), j("1.5.0-dev.2+td5-wording-fixed", "b"), start, True),
@@ -263,7 +264,6 @@ def self_test():
             bad += 1
             print(f"self-test form {i}: expected {'pass' if ok else 'fail'}: {form_problem('x.json', o, n, ex)}")
     cases_n = len(cases) + len(landed) + len(forms)
-    bad = 0
     for i, (o, n, ok) in enumerate(cases, 1):
         path = "x.yaml" if n.startswith("openapi") else "x.json"
         got = not check_one(path, o, n)
