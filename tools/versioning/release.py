@@ -11,6 +11,14 @@ Standards followed:
 Tag = VERSION+suffix only, e.g. 1.2.0+payment-exit-rule. The suffix names the main change: it is
 taken from the description of the most important commit (breaking > feat > fix).
 
+Document versions (developer rule 2026-12-15): a working branch writes MAJOR.MINOR.PATCH-dev.N+suffix
+in each versioned document it changes (SemVer pre-release; the number is raised once per branch, the
+counter N on every later commit). When the branch lands on feat, --apply first FINALIZES every such
+document: "-dev.N" is removed (1.5.0-dev.3+x -> 1.5.0+x); if feat already holds that number or a
+higher one (another branch landed first), the same kind of raise is applied to feat's version instead
+(minor 1.5.0 over 1.5.0 -> 1.6.0). The finalize changes go into the chore(release) commit, so branches
+never race for a final number.
+
 Usage:
   python3 tools/versioning/release.py                # dry run: show the next version and notes
   python3 tools/versioning/release.py --apply        # write CHANGELOG.md, commit, create the tag
@@ -26,7 +34,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_versions import NEW, suffix_problem  # noqa: E402
+from check_versions import NEW, DEV, EXCLUDE_FILES, EXCLUDE_PREFIX, number, read_version, suffix_problem  # noqa: E402
 
 TAG_RX = re.compile(r"^(\d+)\.(\d+)\.(\d+)\+[a-z0-9]+(?:-[a-z0-9]+)*$")
 CC_RX = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^)]+)\))?(?P<bang>!)?: (?P<desc>\S.*)$")
@@ -92,9 +100,14 @@ def commits_since(tag):
     return out
 
 
+JOINERS = {"and", "or", "the", "of", "to", "for", "with", "in", "on", "a", "an", "into", "from", "by"}
+
+
 def slug(text, limit=6):
-    words = re.sub(r"[^a-z0-9]+", " ", text.lower()).split()
-    return "-".join(words[:limit])
+    words = re.sub(r"[^a-z0-9]+", " ", text.lower()).split()[:limit]
+    while len(words) > 2 and words[-1] in JOINERS:              # never end a name on "and", "into", ...
+        words.pop()
+    return "-".join(words)
 
 
 def plan(commits, current):
@@ -140,6 +153,53 @@ def write_changelog(entry):
     open(CHANGELOG, "w").write(head + "## [Unreleased]\n\n" + entry + "\n" + rest.lstrip("\n"))
 
 
+def next_free(dev_num, prev_num):
+    """Final number for a -dev.N document: its own number, unless feat already holds that number or a
+    higher one; then the same kind of raise (patch / minor / major, read from the branch number)
+    is applied to feat's number."""
+    if prev_num is None or dev_num > prev_num:
+        return dev_num
+    ma, mi, pa = prev_num
+    if dev_num[2]:
+        return (ma, mi, pa + 1)
+    if dev_num[1]:
+        return (ma, mi + 1, 0)
+    return (ma + 1, 0, 0)
+
+
+def set_version(text, path, old, new):
+    """The document text with its version string `old` replaced by `new` (only the version field)."""
+    if path.endswith(".json"):
+        rx = re.compile(r'("(?:version|manifestVersion)"\s*:\s*")' + re.escape(old) + '"')
+        out, n = rx.subn(lambda m: m.group(1) + new + '"', text, count=1)
+    else:
+        rx = re.compile(r"(^info:\s*\n(?:[ \t]+.*\n)*?[ \t]+version:[ \t]*[\"']?)" + re.escape(old), re.M)
+        out, n = rx.subn(lambda m: m.group(1) + new, text, count=1)
+    if n != 1:
+        sys.exit(f"finalize: cannot find version '{old}' in {path}")
+    return out
+
+
+def finalize(before):
+    """Remove -dev.N from every versioned document on HEAD; returns [(path, old, new)]."""
+    done = []
+    for path in git("ls-files", "*.json", "*.yaml", "*.yml").split():
+        if path.startswith(EXCLUDE_PREFIX) or path in EXCLUDE_FILES or "node_modules/" in path:
+            continue
+        text = open(path, encoding="utf-8").read()
+        v = read_version(text, path)
+        m = DEV.match(v or "")
+        if not m:
+            continue
+        prev = read_version(git("show", f"{before}:{path}", check=False) or None, path) if before else None
+        prev_num = number(prev) if prev else None
+        final = next_free(tuple(map(int, m.groups()[:3])), prev_num)
+        new = f"{'.'.join(map(str, final))}+{m.group(5)}"
+        open(path, "w", encoding="utf-8").write(set_version(text, path, v, new))
+        done.append((path, v, new))
+    return done
+
+
 def self_test():
     bad = 0
     def eq(a, b, what):
@@ -162,7 +222,17 @@ def self_test():
     eq(plan([c[0]], (1, 1, 0))[0], "1.1.1+correct-seed-priority-order", "patch bump")
     eq(plan([("d4", "feat", None, True, "remove legacy routes")], (1, 1, 0))[0], "2.0.0+remove-legacy-routes", "major bump")
     eq(plan([c[2]], (1, 1, 0)), None, "docs only: no release")
-    print(f"self-test · 14 checks · failures {bad}")
+    eq(next_free((1, 5, 0), (1, 4, 3)), (1, 5, 0), "finalize keeps a free number")
+    eq(next_free((1, 5, 0), (1, 5, 0)), (1, 6, 0), "finalize: minor taken -> next minor")
+    eq(next_free((1, 4, 4), (1, 4, 4)), (1, 4, 5), "finalize: patch taken -> next patch")
+    eq(next_free((2, 0, 0), (2, 1, 0)), (3, 0, 0), "finalize: major taken -> next major")
+    eq(next_free((1, 0, 0), None), (1, 0, 0), "finalize: new document")
+    eq(set_version('{\n  "id": "x",\n  "version": "1.5.0-dev.2+a-b"\n}', "x.json", "1.5.0-dev.2+a-b", "1.5.0+a-b"),
+       '{\n  "id": "x",\n  "version": "1.5.0+a-b"\n}', "finalize JSON")
+    eq(set_version("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2-dev.1+a-b\n", "x.yaml", "0.3.2-dev.1+a-b", "0.3.2+a-b"),
+       "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.2+a-b\n", "finalize OpenAPI")
+    eq(slug("data-access split into repositories and services"), "data-access-split-into-repositories", "name drops a trailing joiner")
+    print(f"self-test · 22 checks · failures {bad}")
     return 1 if bad else 0
 
 
@@ -172,6 +242,7 @@ def main():
     ap.add_argument("--check-tag")
     ap.add_argument("--check-commit")
     ap.add_argument("--notes-file", help="with --apply: also write the release notes here (for the GitHub Release)")
+    ap.add_argument("--before", help="with --apply: the feat commit before this push (finalize compares with it)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -180,11 +251,21 @@ def main():
         p = check_tag(a.check_tag); print(p or f"tag OK: {a.check_tag}"); return 1 if p else 0
     if a.check_commit:
         p = check_commit(a.check_commit); print(p or "commit OK"); return 1 if p else 0
+    finalized = []
+    if a.apply:
+        before = a.before if a.before and set(a.before) != {"0"} else (git("rev-parse", "HEAD^1", check=False) or None)
+        finalized = finalize(before)
+        for path, old, new in finalized:
+            print(f"finalized {path}: {old} -> {new}")
+            git("add", path)
     tag, current = last_version()
     commits = commits_since(tag)
     pl = plan(commits, current)
     if not pl:
         print(f"no release: {len(commits)} conventional commit(s) since {tag or 'CHANGELOG ' + '.'.join(map(str, current))}, none is feat/fix/breaking")
+        if finalized:
+            git("commit", "-m", f"{RELEASE_PREFIX} finalize {len(finalized)} document version(s)")
+            print(f"created commit: {len(finalized)} document version(s) finalized")
         return 0
     new_tag, groups = pl
     entry = notes_text(new_tag, groups, datetime.date.today().isoformat())

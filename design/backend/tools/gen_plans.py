@@ -111,7 +111,7 @@ def gateway(tag, p, op):
 
 def hdr(i, kind, title, stage):
     return {"id": i, "kind": kind, "title": title, "version": VER, "status": "draft", "stage": stage, "generated_by": "design/backend/tools/gen_plans.py",
-            "sources": ["contracts/openapi.yaml v" + o['info']['version'], "design/db/coverage/crud-matrix.csv", "docs/planning/feature-inventory.html",
+            "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.csv", "docs/planning/feature-inventory.html",
                         "design/backend/layers/layers.json " + L['version']]}
 
 route = hdr('backend_api_route_plan','backend_design_route_plan','API route plan — every operation, one section per feature', 2)

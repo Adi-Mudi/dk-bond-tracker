@@ -11,7 +11,7 @@ import yaml
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/service-notes.json")
-VER = "1.0.0+stage3"
+VER = "1.0.0+service-data-access-notes"
 
 plan = json.load(open(P("design/backend/service-layer-plan.json"), encoding="utf-8"))
 qim = json.load(open(P("design/backend/data-access/query-index-map.json"), encoding="utf-8"))
@@ -54,7 +54,7 @@ for s in plan["services"]:
                      **COMMON})
 doc = {"id": "backend-data-access-service-notes", "kind": "data_access_notes", "checkpoint": "S5-L5-9.1", "version": VER,
        "generated_by": "design/backend/tools/gen_data_access_notes.py",
-       "sources": ["design/backend/service-layer-plan.json", "design/backend/data-access/query-index-map.json", f"contracts/openapi.yaml v{spec['info']['version']}"],
+       "sources": ["design/backend/service-layer-plan.json", "design/backend/data-access/query-index-map.json", "contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(spec['info']['version'])).group()],
        "services": services}
 text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
 if "--check" in sys.argv:

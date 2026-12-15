@@ -9,7 +9,7 @@
   "baseline": {
     "evidence_manifest": {
       "path": "design/backend/output-gate/evidence-manifest.json",
-      "sha256": "551cd517c4b68e1b066ace639fc56323b95367c85b61ab2033e3b40ac7e5f73d",
+      "sha256": "8e349a9f65782f69c07e9b0232e60099b6cd93ffb9ae3c6d4a90eb44621284db",
       "artifacts": 81
     },
     "pass1_locks": {
@@ -22,7 +22,7 @@
       "s9": "design/backend/locks/s9-errors-pass1-v0.1.0.json",
       "s10": "design/backend/locks/s10-runtime-pass1-v0.1.0.json"
     },
-    "contract": "contracts/openapi.yaml 0.3.2",
+    "contract": "contracts/openapi.yaml 0.3.2 (branch label 0.3.2-dev.1+concurrency-conflict-responses; the release on feat makes it 0.3.2+concurrency-conflict-responses)",
     "database": "design/db baseline db-baseline-1.1.0 (DB lane)",
     "tag": "VERSION+be-baseline — created by the auto-release workflow when this baseline reaches feat; never created by hand (versioning rule)",
     "note": "current baseline = the newest decision's baseline_sha256; earlier ones stay in their decision entries"
@@ -299,6 +299,40 @@
       ],
       "baseline_sha256": "551cd517c4b68e1b066ace639fc56323b95367c85b61ab2033e3b40ac7e5f73d",
       "supersedes_baseline": "1c03af66149017f9b157be2e65d72bb7fcc89b5cd9bc9888450efe68a9f8681b",
+      "next_milestone": {
+        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+        "owner": "Developer",
+        "date": "build milestone 2027-01-31 (inputs P5)"
+      }
+    },
+    {
+      "id": "BE-GO-8",
+      "date": "2026-12-15",
+      "decider": "Adi-Mudi (Developer) — versioning rule ordered by the Developer in session; outcome PROVISIONAL until the final signature",
+      "outcome": "Conditional Go (unchanged)",
+      "rationale": "Version labels only, no design content: the new versioning rule (AGENTS.md \"Versioning\", SemVer 2.0.0 pre-release) — branch documents carry MAJOR.MINOR.PATCH-dev.N+suffix and release.yml finalizes them on feat. Baselined documents (hashed in this evidence manifest or a lock) and generated documents keep the released form, because the release must not edit them after they land: the 12 lock records (version field only; file names, ids and hashes unchanged), three-layer-rules, incident-runbook and two pass2-review records now carry released versions with clear suffixes; service-notes keeps its generator version; gen_plans and gen_data_access_notes quote only the contract number (output unchanged). Contract files carry -dev.1 (contracts/openapi.yaml 0.3.2-dev.1+concurrency-conflict-responses). The final signature is held by the Developer.",
+      "conditions": [
+        {
+          "id": "Developer final signature",
+          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+          "owner": "Developer",
+          "due": "end of Stage 9"
+        },
+        {
+          "id": "Glossary approval",
+          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+          "owner": "Developer",
+          "due": "final sign-off"
+        },
+        {
+          "id": "DV-1 / DV-2",
+          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+          "owner": "Developer",
+          "due": "final sign-off"
+        }
+      ],
+      "baseline_sha256": "8e349a9f65782f69c07e9b0232e60099b6cd93ffb9ae3c6d4a90eb44621284db",
+      "supersedes_baseline": "551cd517c4b68e1b066ace639fc56323b95367c85b61ab2033e3b40ac7e5f73d",
       "next_milestone": {
         "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
         "owner": "Developer",

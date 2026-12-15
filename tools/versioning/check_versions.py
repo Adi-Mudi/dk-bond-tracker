@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Version check for versioned documents (developer rule 2026-12-13).
+"""Version check for versioned documents (developer rules 2026-12-13, 2026-12-15).
 
 A versioned document is a tracked JSON file with a top-level "version" or "manifestVersion"
 string, or a YAML file with an OpenAPI "info.version". For every such file that a pull request
 ADDS or CHANGES (compared with the base branch):
 
   1. the version must change when the content changes;
-  2. the new version must be  MAJOR.MINOR.PATCH+suffix   e.g. 1.1.0+db-changelog-paths-added
+  2. the new version must be one of (SemVer 2.0.0):
+       MAJOR.MINOR.PATCH-dev.N+suffix   on a working branch   e.g. 1.5.0-dev.2+gate-decisions-recorded
+       MAJOR.MINOR.PATCH+suffix         a released version   e.g. 1.5.0+gate-decisions-recorded
+     The branch writes the -dev.N form; the release workflow on feat removes "-dev.N" when the
+     pull request lands and moves to the next free number if another branch took it first.
   3. the number must be higher than the base version (old "v1.1" / "1.6" read as 1.1.0 / 1.6.0);
+     it is raised ONCE per branch: every later commit on the same branch that changes the file
+     keeps the number and raises only the counter N (1, 2, 3, ...);
   4. the suffix names the change: lower-case words joined by "-", 2 to 8 words, at most 60
      characters, and at least 2 words that are not vague (update, fix, changes, misc, wip, ...).
 
@@ -33,6 +39,7 @@ VAGUE = {
     "draft", "sync", "refresh", "again", "v", "file", "files", "doc", "docs", "and", "the", "of", "to",
 }
 NEW = re.compile(r"^(\d+)\.(\d+)\.(\d+)\+([a-z0-9]+(?:-[a-z0-9]+)*)$")
+DEV = re.compile(r"^(\d+)\.(\d+)\.(\d+)-dev\.([1-9]\d*)\+([a-z0-9]+(?:-[a-z0-9]+)*)$")
 OLD = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[+-].*)?$")
 
 
@@ -60,7 +67,7 @@ def read_version(text, path):
 
 
 def number(v):
-    m = NEW.match(v) or OLD.match(v)
+    m = NEW.match(v) or DEV.match(v) or OLD.match(v)
     if not m:
         return None
     return tuple(int(x or 0) for x in m.groups()[:3])
@@ -79,8 +86,14 @@ def suffix_problem(s):
     return None
 
 
+def counter(v):
+    """The -dev.N counter of a version, or None for any other form."""
+    m = DEV.match(v or "")
+    return int(m.group(4)) if m else None
+
+
 def check_one(path, old_text, new_text):
-    """Problems for one file (empty list = fine)."""
+    """Problems for one file against the base branch (empty list = fine)."""
     new_v = read_version(new_text, path)
     if new_v is None:
         return []                                   # not a versioned document
@@ -88,19 +101,52 @@ def check_one(path, old_text, new_text):
     if old_text is not None and old_text == new_text:
         return []
     if old_v is not None and new_v == old_v:
-        return [f"{path}: content changed but the version is still '{old_v}' — raise it to MAJOR.MINOR.PATCH+suffix"]
-    m = NEW.match(new_v)
+        return [f"{path}: content changed but the version is still '{old_v}' — raise it to MAJOR.MINOR.PATCH-dev.1+suffix"]
+    m = NEW.match(new_v) or DEV.match(new_v)
     if not m:
-        return [f"{path}: version '{new_v}' must look like MAJOR.MINOR.PATCH+suffix, e.g. 1.2.0+payment-exit-rule-added"]
+        return [f"{path}: version '{new_v}' must look like MAJOR.MINOR.PATCH-dev.N+suffix on a branch "
+                f"(e.g. 1.2.0-dev.1+payment-exit-rule-added) or MAJOR.MINOR.PATCH+suffix"]
     out = []
-    p = suffix_problem(m.group(4))
+    p = suffix_problem(m.groups()[-1])
     if p:
         out.append(f"{path}: {p}")
     if old_v is not None:
         o, n = number(old_v), number(new_v)
-        if o is not None and n <= o:
+        same_line = o == n and counter(old_v) is not None and (counter(new_v) or 0) > counter(old_v)
+        if o is not None and n <= o and not same_line:
             out.append(f"{path}: version {'.'.join(map(str, n))} is not higher than the base version '{old_v}'")
     return out
+
+
+def check_history(path, versions):
+    """Problems in the branch's own commits for one file: versions = the file's version after each
+    commit that changed it, oldest first. Once the -dev.N form appears, the number stays the same
+    and every later change raises the counter by at least 1; the branch never writes the released
+    form after it (the release workflow does that)."""
+    out, first, last = [], None, None
+    for v in versions:
+        if v is None:
+            continue
+        if counter(v) is None:
+            if first is not None:
+                out.append(f"{path}: '{v}' written after '{last}' on this branch — keep the -dev.N form; "
+                           f"the release workflow on feat removes it")
+            continue
+        if first is None:
+            first, last = v, v
+            continue
+        if number(v) != number(first):
+            out.append(f"{path}: number changed from '{last}' to '{v}' on the same branch — raise it once, then only the counter")
+        elif counter(v) <= counter(last):
+            out.append(f"{path}: counter did not go up from '{last}' to '{v}' — every commit that changes the file raises -dev.N")
+        last = v
+    return out
+
+
+def branch_versions(base, path):
+    """The file's version after each commit in base..HEAD that changed it, oldest first."""
+    shas = git("log", "--reverse", "--format=%H", f"{base}..HEAD", "--", path) or ""
+    return [read_version(git("show", f"{sha}:{path}"), path) for sha in shas.split()]
 
 
 def changed_files(base):
@@ -128,6 +174,12 @@ def self_test():
         ('{"no": "version"}', '{"no": "versions"}', True),                    # not versioned
         ("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n", "openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.3.0+feedback-retry-operation\n", True),
         ("openapi: 3.1.0\ninfo:\n  title: t\n  version: 0.2.9\n", "openapi: 3.1.0\ninfo:\n  title: u\n  version: 0.2.9\n", False),
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.1+gate-decisions-recorded", "b"), True),   # branch form
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.0+gate-decisions-recorded", "b"), False),  # counter starts at 1
+        (j("1.4.3+audits-closed"), j("1.4.3-dev.1+gate-decisions-recorded", "b"), False),  # number not raised
+        (j("1.4.3+audits-closed"), j("1.5.0-dev.2+update", "b"), False),                   # vague suffix
+        (j("1.5.0-dev.1+gate-decisions-recorded"), j("1.5.0-dev.2+td5-wording-fixed", "b"), True),  # base on dev form
+        (j("1.4.3+audits-closed"), j("1.5.0-beta.1+gate-decisions-recorded", "b"), False), # only -dev.N
     ]
     bad = 0
     for i, (o, n, ok) in enumerate(cases, 1):
@@ -136,7 +188,19 @@ def self_test():
         if got != ok:
             bad += 1
             print(f"self-test case {i}: expected {'pass' if ok else 'fail'}, got {'pass' if got else 'fail'}: {check_one(path, o, n)}")
-    print(f"self-test · {len(cases)} cases · failures {bad}")
+    hist = [
+        (["1.5.0-dev.1+a-b-c", "1.5.0-dev.2+c-d-e", "1.5.0-dev.3+e-f-g"], True),
+        (["1.5.0-dev.1+a-b-c", "1.6.0-dev.2+c-d-e"], False),                  # number raised twice
+        (["1.5.0-dev.2+a-b-c", "1.5.0-dev.2+c-d-e"], False),                  # counter not raised
+        (["1.4.4+old-style-bump", "1.5.0-dev.1+a-b-c"], True),                # older commits before the rule
+        (["1.5.0-dev.1+a-b-c", "1.5.0+a-b-c"], False),                        # hand-released on the branch
+    ]
+    for i, (vs, ok) in enumerate(hist, 1):
+        got = not check_history("x.json", vs)
+        if got != ok:
+            bad += 1
+            print(f"self-test history {i}: expected {'pass' if ok else 'fail'}: {check_history('x.json', vs)}")
+    print(f"self-test · {len(cases) + len(hist)} cases · failures {bad}")
     return 1 if bad else 0
 
 
@@ -151,6 +215,7 @@ def main():
     files = changed_files(a.base)
     for f in files:
         problems += check_one(f, git("show", f"{a.base}:{f}"), open(f, encoding="utf-8").read())
+        problems += check_history(f, branch_versions(a.base, f))
     for p in problems:
         print("::error::" + p if "GITHUB_ACTIONS" in __import__("os").environ else "ERROR " + p)
     print(f"version-check: {len(files)} versioned-file candidate(s) changed vs {a.base} · {len(problems)} problem(s)")
