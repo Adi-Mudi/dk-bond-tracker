@@ -1,0 +1,86 @@
+{
+  "id": "backend-auth-pass1-walkthrough",
+  "kind": "walkthrough_record",
+  "standard": "IEEE 1028-2008 walkthrough",
+  "checkpoint": "S7-L1-3.1",
+  "stage": 5,
+  "pass": 1,
+  "material": [
+    "design/backend/auth/auth-outline.json (1.1–1.15, 2.1–2.4)",
+    "design/backend/adr/0006-loopback-nonce-and-google-pkce.json",
+    "CR-S3-01 with design/backend/locks/s5-data-access-pass1-v0.2.0.json",
+    "CX-S5-1 (async-detail 4.3)"
+  ],
+  "roles": [
+    {
+      "role": "back-end lead (author, walks the material)",
+      "name": "backend-design lane (Claude Code)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "security reviewer (Security Plan roles: AGY CLI — read-only security checks)",
+      "name": "AGY (Antigravity CLI)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "reviewer",
+      "name": "OpenCode",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "approver",
+      "name": "Adi-Mudi (Developer)",
+      "date": "2026-12-15",
+      "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14"
+    }
+  ],
+  "walked": "method per audience (1.1), endpoint inventory (1.2), N/A items with reasons (1.3, 1.4, 1.7, 1.10–1.15), transport (1.5), decision record (1.6, ADR-BE-0006), OAuth flow (1.8), token storage (1.9), authorisation model (2.1–2.4), CR-S3-01, CX-S5-1, HO-S5-01, OI-S5-01",
+  "rounds": [
+    {
+      "round": 1,
+      "commit": "577960c1",
+      "AGY": "FAIL 17/2/1",
+      "OpenCode": "FAIL 19/1/0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "W1",
+      "checkpoint": "1.2",
+      "by": "AGY",
+      "class": "MINOR",
+      "what": "nonce guard called 'the first middleware'; it is step 3 after request id and content-type/size",
+      "fix": "wording corrected to the pipeline position",
+      "status": "closed"
+    },
+    {
+      "id": "W2",
+      "checkpoint": "1.13",
+      "by": "AGY",
+      "class": "REAL",
+      "what": "claimed the two public OAuth routes are in a SEC-18 rate group; the contract gives them no 429",
+      "fix": "claim removed; bounded by single-use state + PKCE and loopback bind",
+      "status": "closed"
+    },
+    {
+      "id": "W3",
+      "checkpoint": "3.1",
+      "by": "both",
+      "class": "REAL",
+      "what": "walkthrough record missing",
+      "fix": "this file",
+      "status": "closed"
+    },
+    {
+      "id": "W4",
+      "checkpoint": "CR-S3-01 (e)",
+      "by": "AGY (note)",
+      "class": "MINOR",
+      "what": "revoke-pending retry has no owning job or handoff",
+      "fix": "HO-S5-02 to Stage 6 Integrations",
+      "status": "closed (handoff open by design)"
+    }
+  ],
+  "open_findings": 0,
+  "result": "pass 1 accepted for lock; re-check of W1–W4 in the next audit round"
+}

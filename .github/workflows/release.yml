@@ -4,6 +4,8 @@ name: release
 # Conventional Commits since the last VERSION+suffix tag decide the bump (feat -> MINOR, fix -> PATCH,
 # ! or BREAKING CHANGE -> MAJOR); the tag is VERSION+suffix, the suffix names the main change;
 # CHANGELOG.md (Keep a Changelog) and a GitHub Release carry the details. See tools/versioning/release.py.
+# Document versions (developer rule 2026-12-15): branches write MAJOR.MINOR.PATCH-dev.N+suffix; this job removes
+# "-dev.N" on feat (next free number if another branch took it) and commits that with the release.
 
 on:
   push:
@@ -11,6 +13,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:                       # one release job at a time on feat; a second push waits, never races
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -29,13 +35,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 tools/versioning/release.py --apply --notes-file "$RUNNER_TEMP/notes.md"
+          python3 tools/versioning/release.py --apply --before "${{ github.event.before }}" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Push and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$(git rev-parse HEAD)" != "${{ github.sha }}" ]; then git push origin HEAD:feat; fi
           TAG="$(git tag --points-at HEAD | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\+' | head -1 || true)"
           if [ -z "$TAG" ] || [ ! -f "$RUNNER_TEMP/notes.md" ]; then echo "no release this time"; exit 0; fi
-          git push origin HEAD:feat
           git push origin "refs/tags/$TAG"
           gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --target feat

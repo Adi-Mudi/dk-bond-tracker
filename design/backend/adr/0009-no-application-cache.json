@@ -1,0 +1,67 @@
+{
+  "id": "ADR-BE-0009",
+  "title": "No application cache; a cache only on measured evidence, then cache-aside invalidated after commit",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "accepted (PROVISIONAL — Developer's delegation of 2026-12-14; final Developer sign-off at the end)",
+  "date": "2026-12-15",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 3,
+  "context": "Subtab 1 (S1-L2-2.6) asks for one ADR per material decision, naming the cache. The cache decision was made in Stage 3 pass 1 (data-access-outline S5-L1-1.7, 1.8, locked in s5) but had no ADR; this record writes it down without changing it.",
+  "decision_drivers": [
+    "read p95 budget 200 ms (api-detail 4.3)",
+    "measured plans at the NFR-CAP-001 data set: slowest read 12.6 ms (design/db/physical/P8_measured_baseline.md)",
+    "one user, one process: no shared cache needed",
+    "a cache adds invalidation bugs"
+  ],
+  "considered_options": [
+    {
+      "option": "No application cache; add one only on evidence",
+      "pros": [
+        "nothing to invalidate",
+        "reads already far inside budget"
+      ],
+      "cons": [
+        "a future slow read needs a change"
+      ]
+    },
+    {
+      "option": "In-process cache-aside for hot reads now",
+      "pros": [
+        "faster repeat reads"
+      ],
+      "cons": [
+        "no measured need",
+        "stale reads after writes if invalidation is wrong"
+      ]
+    },
+    {
+      "option": "Write-through cache",
+      "pros": [
+        "cache always filled"
+      ],
+      "cons": [
+        "every write pays twice",
+        "no measured need"
+      ]
+    }
+  ],
+  "decision_outcome": {
+    "chosen": "No application cache",
+    "reason": "every hot read is measured far inside the 200 ms budget; a cache is added only when a measured read p95 at the NFR-CAP-001 data set exceeds 200 ms, with a hit-rate target ≥ 80 %, as cache-aside invalidated in tx.on_commit. Provider data is stored data (bond_instrument / source_snapshot with per-source cache_hours, DB ADR-0009), not an application cache."
+  },
+  "consequences": {
+    "good": [
+      "no invalidation logic",
+      "no stale reads"
+    ],
+    "bad": [
+      "if data grows past NFR-CAP-001 a cache change is needed — a revisit trigger (three-layer-rules living_document)"
+    ]
+  },
+  "confirmation": "the load run at 3× peak on the max data set (api-detail S4-L5-7.11) shows read p95 ≤ 200 ms; data-access tests forbid module-level dict caches in repositories (layers-detail anti-goals)",
+  "links": [
+    "data-access/data-access-outline.json S5-L1-1.7, 1.8",
+    "design/db/physical/P8_measured_baseline.md",
+    "layers/layers-detail.json S3-L3-6.2"
+  ]
+}

@@ -1,0 +1,207 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dk-bond-tracker.local/contracts/schemas/bond-detail.json",
+ "title": "Bond detail",
+ "description": "Holding / watch detail screen payload (getBondDetail). Moved out of openapi.yaml by CR-API-01 (no change of meaning).",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "bond": {
+   "$ref": "./bond.json"
+  },
+  "facts": {
+   "oneOf": [
+    {
+     "$ref": "./bond-master.json"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Instrument facts (FEAT-103: issuer type, credit day, maturity date, payout frequency)."
+  },
+  "returnsOverview": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "invested",
+    "received",
+    "percentReturned",
+    "remaining",
+    "xirrPercent"
+   ],
+   "properties": {
+    "invested": {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    "received": {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    "percentReturned": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "remaining": {
+     "$ref": "../shared-conventions.json#/$defs/Money"
+    },
+    "xirrPercent": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "description": "XIRR badge value (PF-D2); null while insufficient data."
+    }
+   },
+   "description": "Returns overview — Invested, Received, % returned, Remaining, XIRR (FEAT-101, PF-D2)."
+  },
+  "ratingAudit": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "state",
+    "bondRating",
+    "agencyRating",
+    "note"
+   ],
+   "properties": {
+    "state": {
+     "type": "string",
+     "enum": [
+      "match",
+      "mismatch",
+      "none"
+     ],
+     "description": "Audit chip state: mismatch = Rating Mismatch (PF-D3 / AL-X2)."
+    },
+    "bondRating": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 10
+    },
+    "agencyRating": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 10
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 200,
+     "description": "Agency-match note (e.g. Rating Mismatch: None · Audit Pass)."
+    }
+   },
+   "description": "Rating audit line (FEAT-102, PF-D3)."
+  },
+  "nextPayout": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "date",
+      "amount"
+     ],
+     "properties": {
+      "date": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/DateUtc"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "amount": {
+       "oneOf": [
+        {
+         "$ref": "../shared-conventions.json#/$defs/Money"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     "description": "Next payout date (+ amount where known) for the Holding Detail KPI (DB-D3)."
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "recentReceipts": {
+   "type": "array",
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "month",
+     "amount"
+    ],
+    "properties": {
+     "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+     },
+     "amount": {
+      "$ref": "../shared-conventions.json#/$defs/Money"
+     }
+    }
+   },
+   "description": "Interest received — last 3 months of receipts (DB-D4)."
+  },
+  "paymentsMiniLedger": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "paymentId",
+     "month",
+     "amount",
+     "status"
+    ],
+    "properties": {
+     "paymentId": {
+      "type": "string"
+     },
+     "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}$"
+     },
+     "amount": {
+      "$ref": "../shared-conventions.json#/$defs/Money"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "scheduled",
+       "current",
+       "paid"
+      ],
+      "description": "Chips Scheduled / Current on rows 1-2; older rows paid without chip (FEAT-104, PF-D5)."
+     }
+    }
+   },
+   "description": "Mini-ledger rows ordered scheduled → current → old (FEAT-104, PF-D5)."
+  }
+ },
+ "required": [
+  "bond",
+  "facts",
+  "returnsOverview",
+  "ratingAudit",
+  "nextPayout",
+  "recentReceipts",
+  "paymentsMiniLedger"
+ ]
+}

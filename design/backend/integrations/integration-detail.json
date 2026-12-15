@@ -1,0 +1,1197 @@
+{
+  "id": "backend-integration-detail",
+  "kind": "pass2_detail_record",
+  "title": "Stage 6 · Integrations — pass 2 detail (subtab 8 groups 3–14)",
+  "version": "1.4.5+provider-samples-path-moved",
+  "stage": 6,
+  "pass": 2,
+  "status": "complete — all batches audited; gate PROVISIONAL (pass2-review.json); 14.2 minor re-checked in the Stage 7 round",
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 8",
+  "lock_basis": "design/backend/locks/s8-integrations-pass1-v0.1.0.json (PROVISIONAL, commit 16e40615) — pass 2 starts after it",
+  "batches": [
+    {
+      "batch": "A",
+      "groups": "3 Outbound calls",
+      "status": "written"
+    },
+    {
+      "batch": "B",
+      "groups": "4 Webhooks, 5 Vendor change",
+      "status": "written"
+    },
+    {
+      "batch": "C",
+      "groups": "6–9 Probe, session, headless, crawl",
+      "status": "written"
+    },
+    {
+      "batch": "D",
+      "groups": "10–13 Extraction, validate & store, keep working, scraping errors absent",
+      "status": "written"
+    },
+    {
+      "batch": "E",
+      "groups": "14 Operate & ship gate",
+      "status": "written"
+    }
+  ],
+  "checkpoints": {
+    "S8-L2-3.1": {
+      "title": "Timeouts",
+      "status": "done",
+      "design": "Every outbound call goes through the shared outbound client with an explicit connect and read timeout: connect 5 s, read 10 s for data-source pages and GitHub; Google token, revoke and Gmail send: connect 5 s, read 10 s; bulk catalogs (BSE ListofScripData, NSE WDM file): read 30 s, only from the sync job. Each timeout is capped by the remaining deadline (3.10). The client refuses to send a request without both values (no library default; test in 3.15). The numbers are the layers-detail defaults until the SEC-20 values are copied into the repo with the Security Plan (P4, third-party open item TP3-P2).",
+      "evidence": [
+        "layers-detail › S3-L3-6.10",
+        "third-party 4_open_items TP3-P2"
+      ]
+    },
+    "S8-L2-3.2": {
+      "title": "Bounded retries",
+      "status": "done",
+      "design": "At most 3 attempts per call; backoff 0.5 s × 2^(n−1) with full jitter, capped at 4 s, and never past the deadline. Retried only when the call is idempotent: GETs to sources and GitHub, the token refresh and the revoke. Gmail send is never retried inside the call — one call per outbox attempt; a failed send is left to the outbox job's own schedule (Stage 4 6.2, corrected to match under CX-S6-3), whose duplicate window is the recorded CX-S4-4 limit. Retry budget: a sync run stops calling a source after 3 failed calls to it in that run. The base and cap are interim like the timeouts of 3.1, until the SEC-20 numbers are copied in (TP3-P2).",
+      "evidence": [
+        "layers-detail › S3-L3-6.10",
+        "third-party 2_level_2.3_1_3_6_failure",
+        "async-detail 6.2"
+      ]
+    },
+    "S8-L2-3.3": {
+      "title": "Circuit breaker",
+      "status": "done",
+      "design": "Per vendor host. Data sources — one rule shared with Stage 4 (async-detail 6.2): every failed fetch of a source (after its ≤ 3 attempts) sets data_source.next_retry_at = now + min(24 h, 30 min × 2^(n−1)) ± 20 % (n = consecutive failed fetches) and last_error_code (notFound | timeout | error — the mapping of 7.6); a block signal (403, CAPTCHA or login page — 7.6) sets 24 h at once. While now < next_retry_at the breaker is open: the client fails fast without calling and the service returns last-known data (502 fetchFailed); the first call after it is the half-open probe; success resets n and clears next_retry_at. Stored in the database, so it survives engine restarts. Google and GitHub: in memory, open after 3 consecutive failed calls for 5 min, then one probe.",
+      "evidence": [
+        "design/db/schema.sql data_source.next_retry_at, last_error_code"
+      ]
+    },
+    "S8-L2-3.4": {
+      "title": "Rate limits",
+      "status": "done",
+      "design": "Per source token bucket from data_source.minute_request_limit (DS-05), one call in flight per host, at most 2 hosts at once for user lookups; a 429 with Retry-After waits that long when it fits the deadline, otherwise fails fast and sets next_retry_at = now + Retry-After (capped at 24 h, longer is a block); no Retry-After → 60 s cooldown (DS-05); a third 429 from the same source in one run is treated as a block (7.6, 24 h). GitHub: one check a day (SEC-18). Google: Gmail send paced one at a time by the outbox job; Google's quota is far above one person's alerts.",
+      "evidence": [
+        "inputs DS-04, DS-05",
+        "design/db/schema.sql data_source.minute_request_limit"
+      ]
+    },
+    "S8-L2-3.5": {
+      "title": "Write idempotency",
+      "status": "done",
+      "design": "The only outbound write that sends something is Gmail send; Gmail has no idempotency key. Guards: alert e-mail copies are marked before the send (at-most-once, Stage 4 1.3); feedback sends run under the sender lock with attempts committed before the send, and the RFC 5322 Message-ID is set from the outbox row id (<outboxId@dk-bond-tracker.invalid>) so a duplicate after a crash is recognisable by the receiver — the remaining duplicate window is CX-S4-4. Revoke is idempotent at Google.",
+      "evidence": [
+        "async-outline 1.3",
+        "async-detail 3.6, 6.x (CX-S4-4)"
+      ]
+    },
+    "S8-L2-3.6": {
+      "title": "Anti-corruption adapter",
+      "status": "done",
+      "design": "Gateways return only the feature's own records from rules.py (frozen dataclasses — e.g. SourceFacts with provenance, TokenSet, SendResult, ReleaseInfo); raw HTML, JSON, XML, CSV, XLSX and library response objects never leave the gateway module.",
+      "evidence": [
+        "layers-detail › feature domain file",
+        "integration-outline 1.13"
+      ]
+    },
+    "S8-L2-3.7": {
+      "title": "Responses validated",
+      "status": "done",
+      "design": "Per source: status and content type checked, then parsed, then the parsed record validated (types, ranges, ISIN pattern, date formats) — JSON sources also against contracts/schemas/provider/*.json; unversioned HTML / XML / XLSX against the pinned fixtures' expectations (third-party 3_provider_response_schemas). The raw vendor outcome is kept: source_snapshot.fetch_outcome / error_message and fetch_run.error_code / error_detail (≤ limits, no response body). Mapped to internal errors: UpstreamUnavailable, UpstreamBlocked, UpstreamChanged → the service answers 502 fetchFailed (IF-EXT-001).",
+      "evidence": [
+        "third-party 3_provider_response_schemas",
+        "design/db/schema.sql source_snapshot, fetch_run"
+      ]
+    },
+    "S8-L2-3.8": {
+      "title": "Fallback path",
+      "status": "done",
+      "design": "Written per vendor: data sources → last-known data kept, other sources still merged, 502 fetchFailed with Retry in the app; Google → alert e-mail copies skipped (alert stays in the app), feedback waits in the outbox, connect / test e-mail answer 502; GitHub → check skipped until the next day, About keeps the last result. Nothing is improvised: each path is a typed error the service already handles.",
+      "evidence": [
+        "integration-outline 1.6",
+        "inputs integrations failure_expectation"
+      ]
+    },
+    "S8-L2-3.9": {
+      "title": "Bulkhead per dependency",
+      "status": "done",
+      "design": "One connection pool per host (size 1 for sources, 2 for Google), separate breakers per host (3.3), and the job thread versus request threads (Stage 3 6.1): a slow source holds only its own slot; user requests never wait for the sync job's calls, except a user lookup on the same source and ISIN, which joins the running fetch (single-flight, data-access 7.3).",
+      "evidence": [
+        "data-access-detail › S5-L4-7.3",
+        "async-detail 1.4"
+      ]
+    },
+    "S8-L2-3.10": {
+      "title": "End-to-end deadline",
+      "status": "done",
+      "design": "RequestContext.deadline (30 s for a user fetch, ADR-BE-0004; job deadlines in Stage 4) wraps every attempt and backoff: each attempt's timeout = min(per-call timeout, time left); no new attempt or backoff starts if less than 1 s would be left. When the deadline passes, the gateway stops (the socket times out within its bound) and no follow-up call is made — no orphan work keeps running for a caller that is gone.",
+      "evidence": [
+        "layers-detail shared_terms RequestContext",
+        "ADR-BE-0004"
+      ]
+    },
+    "S8-L2-3.11": {
+      "title": "Retry classification",
+      "status": "done",
+      "design": "Retried: connect failure, read timeout, 429 (after Retry-After, 3.4), 502, 503, 504. Not retried: 400, 401, 403, 404, 410, 418, 500 (usually a vendor bug, retrying adds load), any block page, and any parse failure (a changed layout does not heal by retrying). DS-04 'never retry 401/404/418' is a subset. This narrows the third-party contract's '5xx' (2_level_2.3_1_3_6_failure) by leaving out 500 on purpose.",
+      "evidence": [
+        "inputs DS-04",
+        "third-party 2_level_2.3_1_3_6_failure (5xx, narrowed)"
+      ]
+    },
+    "S8-L2-3.12": {
+      "title": "Outbound transport",
+      "status": "done",
+      "design": "HTTPS only, TLS 1.2+, certificate verification always on (Android networkSecurityConfig forbids cleartext, SEC-14). Redirects: at most 3, each hop re-checked against the host allow-list and https (3.17); Authorization is never sent to a different host (the client drops it on any host change; Google calls do not follow redirects at all).",
+      "evidence": [
+        "Security Plan SEC-14"
+      ]
+    },
+    "S8-L2-3.13": {
+      "title": "Response size caps",
+      "status": "done",
+      "design": "Read as a stream with a byte cap per call: 2 MB for pages and JSON, 25 MB for the two bulk catalog files; gzip / br transfer encodings and the bz2-compressed catalog files (BSE debt scrip list, NSE WDM list — fixtures *.bz2) are decoded with the cap applied to the decoded size (decompression guard); content type checked against the source's expected types (text/html, application/json, application/xml / rss, text/csv, the XLSX type, application/x-bzip2 / application/octet-stream for the two catalog files) — anything else is UpstreamChanged.",
+      "evidence": [
+        "Security Plan SEC-20"
+      ]
+    },
+    "S8-L2-3.14": {
+      "title": "Pagination guards",
+      "status": "done",
+      "design": "Paged sources (rating search / rationale lists): at most 5 pages per query, stop on an empty page, a repeated first item or a missing next link; items de-duplicated by ISIN (or the source's own id). GitHub: first page of releases only (latest release).",
+      "evidence": [
+        "third-party vendor table"
+      ]
+    },
+    "S8-L2-3.15": {
+      "title": "Resilience failure tests",
+      "status": "done",
+      "design": "CI tests against a local stub HTTP server: read timeout and connect failure (retry then fallback), 429 with Retry-After (wait or fail fast), breaker opening after 5 failures and the half-open probe, block page (breaker 24 h, no retry), oversize and gzip-bomb bodies (cap), redirect to a host off the list (refused), a request built without timeouts (refused). 'Staging' is the CI run on loopback — there is no server environment.",
+      "evidence": [
+        "3.1–3.13"
+      ]
+    },
+    "S8-L2-3.16": {
+      "title": "Vendor data is untrusted",
+      "status": "done",
+      "design": "Vendor values are parsed into typed fields and validated (3.7) before storage; stored only through parameterised SQL (SEC-05); text fields length-capped and stripped of markup; never logged (3.18); the app renders them as plain text, never as HTML.",
+      "evidence": [
+        "Security Plan SEC-05",
+        "3.7"
+      ]
+    },
+    "S8-L2-3.17": {
+      "title": "Egress controlled",
+      "status": "done (adapted)",
+      "design": "Adapted for a phone (no proxy or firewall of ours): the shared client holds one explicit host allow-list in code, taken from the approved third-party contract — sources (13 hosts): www.nsdl.com, www.cdslindia.com, www.bseindia.com, api.bseindia.com, www.nseindia.com, nsearchives.nseindia.in, www.crisilratings.com, www.icra.in, www.careratings.com, connect.acuite.in, www.indiaratings.co.in, www.rbi.org.in, www.sebi.gov.in; Google (engine side): oauth2.googleapis.com (token, revoke), gmail.googleapis.com (send) — the consent page runs in the browser, not the engine; GitHub: api.github.com. Any other host is refused before connecting, including redirect targets (3.12). data_source.website_url stays the source's display / landing URL, not the allow-list. A new host is added only with a third-party contract change. Cleartext is blocked by networkSecurityConfig (SEC-14).",
+      "evidence": [
+        "contracts/third_party_contract.json 1_2_vendor_table domains",
+        "Security Plan SEC-14"
+      ]
+    },
+    "S8-L2-3.18": {
+      "title": "Every call logged",
+      "status": "done",
+      "design": "One event outbound_call per attempt: vendor code, host, path template (no query values — the ISIN is in queries and is never logged), status, durationMs, attempt, breaker state, and the vendor request id header when present (e.g. X-GitHub-Request-Id). Never: query values, bodies, tokens, e-mail addresses. Added to the Stage 7 log record with the other job / auth events (HO-S6-02).",
+      "evidence": [
+        "errors-and-logs.json never_logged",
+        "HO-S6-02"
+      ]
+    },
+    "S8-L2-3.19": {
+      "title": "Vendor request IDs kept",
+      "status": "done (adapted)",
+      "design": "Adapted: vendor request ids are kept in the outbound_call log lines (7 days), not in the database — the public sources return none, and the only vendors with support desks (Google, GitHub) are reached by the owner's own account, where the log line is enough to quote. A database column would add little and needs the DB lane.",
+      "evidence": [
+        "3.18"
+      ]
+    },
+    "S8-L3-4.1": {
+      "title": "HMAC verify",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No inbound webhooks exist: no vendor sends events to the app, and a loopback engine on a phone cannot be reached from the internet (third-party 1_9_webhooks; integration-outline 1.16 pull only).",
+      "evidence": [
+        "integration-outline 1.16"
+      ]
+    },
+    "S8-L3-4.2": {
+      "title": "Timestamp window",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No inbound webhooks exist: no vendor sends events to the app, and a loopback engine on a phone cannot be reached from the internet (third-party 1_9_webhooks; integration-outline 1.16 pull only).",
+      "evidence": [
+        "4.1"
+      ]
+    },
+    "S8-L3-4.3": {
+      "title": "Dedupe and replay store",
+      "status": "n/a (reason)",
+      "design": "Not applicable for webhooks. No inbound webhooks exist: no vendor sends events to the app, and a loopback engine on a phone cannot be reached from the internet (third-party 1_9_webhooks; integration-outline 1.16 pull only). The OAuth callback — the one inbound redirect — is single-use by its state (auth-detail 4.16).",
+      "evidence": [
+        "auth-detail 4.16"
+      ]
+    },
+    "S8-L3-4.4": {
+      "title": "2xx within 5 s, then queue",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No inbound webhooks exist: no vendor sends events to the app, and a loopback engine on a phone cannot be reached from the internet (third-party 1_9_webhooks; integration-outline 1.16 pull only).",
+      "evidence": [
+        "4.1"
+      ]
+    },
+    "S8-L3-4.5": {
+      "title": "Idempotent handler",
+      "status": "n/a (reason)",
+      "design": "Not applicable for webhooks. Idempotent handling of the engine's own jobs is Stage 4 (async-detail 6.1).",
+      "evidence": [
+        "async-detail 6.1"
+      ]
+    },
+    "S8-L3-4.6": {
+      "title": "Secret rotation",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no webhook signing secrets exist.",
+      "evidence": [
+        "4.1"
+      ]
+    },
+    "S8-L3-4.7": {
+      "title": "Status policy",
+      "status": "n/a (reason)",
+      "design": "Not applicable as a receiver. As a sender of mail, the same rule is applied to Gmail answers: 4xx other than 429 are permanent (row marked failed after the attempt cap, never hammered), 5xx and 429 temporary (async-detail 6.2; 3.11).",
+      "evidence": [
+        "async-detail 6.2",
+        "3.11"
+      ]
+    },
+    "S8-L3-4.8": {
+      "title": "Outbound webhooks",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No outbound webhooks exist: the engine posts events to no one. The nearest outbound delivery is feedback mail through Gmail (outbox, Stage 4): the destination is fixed (the developer feedback mailbox, public config) and the sent mail is the delivery evidence in the owner's Gmail 'Sent' folder.",
+      "evidence": [
+        "integration-outline 1.10"
+      ]
+    },
+    "S8-L3-4.9": {
+      "title": "Schema and event-type allowlist",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No inbound webhooks exist: no vendor sends events to the app, and a loopback engine on a phone cannot be reached from the internet (third-party 1_9_webhooks; integration-outline 1.16 pull only).",
+      "evidence": [
+        "4.1"
+      ]
+    },
+    "S8-L3-4.10": {
+      "title": "At-least-once documented",
+      "status": "n/a (reason)",
+      "design": "No webhooks. The engine's own delivery guarantees are written in Stage 4 (async-outline 1.3): jobs at-least-once with idempotent handlers; feedback at-least-once with the CX-S4-4 duplicate window; alert e-mail copies at-most-once. Exactly-once is never promised.",
+      "evidence": [
+        "async-outline 1.3"
+      ]
+    },
+    "S8-L3-4.11": {
+      "title": "Inbound size and content-type caps",
+      "status": "n/a (reason)",
+      "design": "Not applicable for webhooks; the engine's own inbound caps (64 KiB, application/json only) are layers-detail S3-L2-3.11.",
+      "evidence": [
+        "layers-detail › S3-L2-3.11"
+      ]
+    },
+    "S8-L3-4.12": {
+      "title": "Outbound delivery state machine",
+      "status": "n/a (reason)",
+      "design": "No webhooks. The nearest outbound delivery is feedback mail through Gmail (outbox, Stage 4) has its state machine in the schema: pending → sent (row deleted) / failed, the same row id across retries, last_attempt_at refreshed per attempt (async-detail 7.2; no 'delivering' state — the sender lock covers it).",
+      "evidence": [
+        "async-detail 7.2",
+        "design/db/schema.sql feedback_outbox"
+      ]
+    },
+    "S8-L3-4.13": {
+      "title": "Outbound retry schedule",
+      "status": "n/a (reason)",
+      "design": "No webhooks. Feedback retry schedule: 5 attempts, 15 min × 2^(n−1) ± 20 %, stop on permanent 4xx (except 429) — Stage 4 async-catalog feedbackOutboxRelay.",
+      "evidence": [
+        "async-catalog.json feedbackOutboxRelay"
+      ]
+    },
+    "S8-L3-4.14": {
+      "title": "Dead endpoint handling",
+      "status": "n/a (reason)",
+      "design": "No webhook endpoints. For feedback: rows that reach 'failed' are logged (outbox_failed) and counted in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01); the user can push them with retryFeedback (async-detail 6.5).",
+      "evidence": [
+        "async-detail 6.5"
+      ]
+    },
+    "S8-L3-4.15": {
+      "title": "Controlled replay",
+      "status": "n/a (reason)",
+      "design": "No webhooks. The only replay is retryFeedback: one row at a time under the sender lock, paced like the job (async-detail 6.4) — never an unthrottled 'replay all'.",
+      "evidence": [
+        "async-detail 6.4"
+      ]
+    },
+    "S8-L3-4.16": {
+      "title": "Multi-key verify",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no signatures to verify.",
+      "evidence": [
+        "4.1"
+      ]
+    },
+    "S8-L3-4.17": {
+      "title": "Signature-failure alerts",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no signatures. The nearest signal — rejected OAuth callbacks — has its anomaly flag in auth-detail 7.10.",
+      "evidence": [
+        "auth-detail 7.10"
+      ]
+    },
+    "S8-L3-4.18": {
+      "title": "Optional IP allowlist",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no inbound endpoint is reachable from outside the phone (loopback bind).",
+      "evidence": [
+        "auth-outline 1.5"
+      ]
+    },
+    "S8-L3-4.19": {
+      "title": "Standard webhook headers",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No outbound webhooks exist: the engine posts events to no one.",
+      "evidence": [
+        "4.8"
+      ]
+    },
+    "S8-L3-4.20": {
+      "title": "Verified on the raw body",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No inbound webhooks exist: no vendor sends events to the app, and a loopback engine on a phone cannot be reached from the internet (third-party 1_9_webhooks; integration-outline 1.16 pull only).",
+      "evidence": [
+        "4.1"
+      ]
+    },
+    "S8-L3-4.21": {
+      "title": "Inbound event log",
+      "status": "n/a (reason)",
+      "design": "Not applicable. No inbound webhooks exist: no vendor sends events to the app, and a loopback engine on a phone cannot be reached from the internet (third-party 1_9_webhooks; integration-outline 1.16 pull only). Every fetch the engine makes is recorded instead (fetch_run, source_snapshot — 11.5).",
+      "evidence": [
+        "design/db/schema.sql fetch_run"
+      ]
+    },
+    "S8-L3-4.22": {
+      "title": "Fetch, don't trust, thin events",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no events; the engine always fetches the current page from the source.",
+      "evidence": [
+        "integration-outline 1.16"
+      ]
+    },
+    "S8-L3-4.23": {
+      "title": "Reconcile when there is no replay",
+      "status": "done",
+      "design": "Applied in pull form: no source offers events or replay, so refresh is scheduled per kind of fact (DS-04: static 7–30 days, ratings 24 h–7 days, regulatory RSS 1–6 h) through data_source.cache_hours and the sync job; a missed run is caught up at the next start (Stage 4 8.2). Gap: the schema seeds cache_hours = 168 for all 11 sources, which fits static facts but not DS-04's 1–6 h for the RBI / SEBI RSS feeds or 24 h–7 days for ratings — handoff HO-S6-03 to the DB lane to seed per-kind values (the engine reads the column, it does not hard-code the cadence).",
+      "evidence": [
+        "inputs DS-04",
+        "design/db/schema.sql data_source.cache_hours",
+        "async-detail 8.2"
+      ]
+    },
+    "S8-L3-4.24": {
+      "title": "Receiver reachable",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no receiver. The OAuth callback is reached by the phone's own browser on loopback (auth-detail 4.15).",
+      "evidence": [
+        "auth-detail 4.15"
+      ]
+    },
+    "S8-L4-5.1": {
+      "title": "Version and EOL buffer",
+      "status": "done",
+      "design": "Recorded per vendor: GitHub REST X-GitHub-Api-Version 2022-11-28 (GitHub announces the end of a version at least 24 months ahead; migration started when a newer version is announced as the recommended one); Google OAuth 2.0 and Gmail API v1 (Google announces deprecations in its developer blogs and by e-mail to the OAuth client owner; migration started within the first month of a notice); the 11 sources are unversioned — their pinned fixtures are the version (third-party 2_3_version_policy).",
+      "evidence": [
+        "third-party 2_level_2.2_3_version_policy"
+      ]
+    },
+    "S8-L4-5.2": {
+      "title": "Contract tests",
+      "status": "done",
+      "design": "Two kinds: (1) on every PR, parser tests run against the pinned fixtures (no network); (2) a scheduled weekly live check, flag-gated, fetches one known page per source and compares fields, status and content type with the fixture (third-party open item TP3-P4, wired with TP3-P3). GitHub and Google contract checks use the test account in the same weekly run.",
+      "evidence": [
+        "third-party 2_level_2.3_6_wrapper_tests",
+        "third-party 4_open_items TP3-P3, TP3-P4"
+      ]
+    },
+    "S8-L4-5.3": {
+      "title": "Sandbox ≠ prod",
+      "status": "done",
+      "design": "Differences written: the sources have no sandbox — fixtures are recorded real pages, so they go stale; the weekly live check (5.2) catches drift. Google test account: same API, but a 'testing' OAuth app gets 7-day refresh tokens and an unverified-app screen (auth-detail 4.18). No owner data is ever copied into fixtures or the test account (fixtures hold public bond data only).",
+      "evidence": [
+        "auth-detail 4.18"
+      ]
+    },
+    "S8-L4-5.4": {
+      "title": "Changelog watch",
+      "status": "done",
+      "design": "GitHub: the REST changelog and the API versions page; Google: the Google Workspace developer release notes and the OAuth client-owner e-mails; sources: no changelog — a parse failure or the weekly check (5.2) is the signal. Plan for a breaking change: fix the adapter against new fixtures behind the source's switch (5.7), keep the old fixture until the new one passes.",
+      "evidence": [
+        "third-party 2_level_2.2_3_version_policy"
+      ]
+    },
+    "S8-L4-5.5": {
+      "title": "Pinned in config",
+      "status": "done",
+      "design": "The GitHub API version header is a constant in the GitHub gateway; library versions (HTTP client, HTML / XML parsers, OAuth helper) are pinned in the committed lock file (SEC-07). A library bump and an API version bump are separate PRs with separate test runs.",
+      "evidence": [
+        "Security Plan SEC-07"
+      ]
+    },
+    "S8-L4-5.6": {
+      "title": "Deprecation signals",
+      "status": "done",
+      "design": "The shared client reads Sunset (RFC 8594), Deprecation (RFC 9745) and Warning headers on every response and logs vendor_deprecation once per vendor per day (vendor, header, value) — shown with the integration metrics (14.1).",
+      "evidence": [
+        "14.1"
+      ]
+    },
+    "S8-L4-5.7": {
+      "title": "Staged upgrade rollout",
+      "status": "done (adapted)",
+      "design": "Adapted (one owner, no canary accounts): each source has its switch (data_source.is_enabled) and its parser version constant; a changed adapter ships first in a debug build tried against the live source, then in the release; rollback = the previous release or switching the source off (the merge goes on with the others).",
+      "evidence": [
+        "design/db/schema.sql data_source.is_enabled"
+      ]
+    },
+    "S8-L4-5.8": {
+      "title": "Fixtures owned and additive-tolerant",
+      "status": "done",
+      "design": "Fixtures live in git with the tests (one per page type per source, 6.5); updated only deliberately, in the PR that changes the parser; parsers read the fields they need and ignore unknown fields / extra columns, so additive changes do not break CI. The saved provider samples (design/integration/fixtures, one folder per provider, 28; moved out of legacy/ on 2026-12-15) are the starting set; the gateway tests read them in place (one source, never copied).",
+      "evidence": [
+        "third-party 3_provider_response_schemas"
+      ]
+    },
+    "S8-L4-5.9": {
+      "title": "Migration owner and notice clause",
+      "status": "done",
+      "design": "Migration owner per vendor: PM role (Developer) for the sources, Developer for Google and GitHub (third-party 2_3). No vendor signs a contract with us, so no notice clause is possible: recorded as an accepted risk — public sites can change without notice; mitigated by the merge over 11 sources, fixtures and the weekly check.",
+      "evidence": [
+        "third-party 2_level_2.2_3_version_policy"
+      ]
+    },
+    "S8-L4-5.10": {
+      "title": "Version telemetry",
+      "status": "done",
+      "design": "The outbound_call log carries the vendor and path template (3.18); the metrics of 14.1 count 404 / UpstreamChanged per source per day; a rise above 3 in a day on a stable path raises the source_drift warning (14.2).",
+      "evidence": [
+        "3.18",
+        "14.1, 14.2"
+      ]
+    },
+    "S8-L4-5.11": {
+      "title": "Breaking-change incident path",
+      "status": "done",
+      "design": "Classified when noticed: info (no action), review (read the notice), migrate (adapter change within the EOL buffer), urgent (a source already broken → switched off, fixed, fixtures renewed). Tracked as Issues & Gate records (SEC-10); after the fix, the source is re-fetched for the held bonds (reconcile).",
+      "evidence": [
+        "Security Plan SEC-10"
+      ]
+    },
+    "S8-L4-5.12": {
+      "title": "Vendor status subscribed",
+      "status": "done",
+      "design": "The Developer subscribes to githubstatus.com and the Google Workspace status dashboard feeds and to the GitHub changelog; sources have no status page (1.3).",
+      "evidence": [
+        "integration-outline 1.3"
+      ]
+    },
+    "S8-L4-5.13": {
+      "title": "Sandbox parity gaps listed",
+      "status": "done",
+      "design": "Listed: fixtures do not show rate limits, blocking, CAPTCHAs, slow responses or layout changes; the Google test account differs in refresh-token lifetime and the consent screen; GitHub's public API is production. Tests that need these use the stub server (3.15), not the fixtures.",
+      "evidence": [
+        "5.3",
+        "3.15"
+      ]
+    },
+    "S8-L5-6.1": {
+      "title": "Raw-HTML test done",
+      "status": "done",
+      "design": "Done for every source when the third-party contract was written (live-verified 2026-11-25/26): each value the app needs was found either in the plain HTTP response or in a JSON / XML / CSV / XLSX response the page loads — no source needs JavaScript to show its data. Re-run when a source's parse fails (5.11).",
+      "evidence": [
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
+        "contracts/third_party_contract.json version_pin, docs_access"
+      ]
+    },
+    "S8-L5-6.2": {
+      "title": "Network tab checked",
+      "status": "done",
+      "design": "Where a page is fed by a JSON endpoint, that endpoint is called directly instead of parsing HTML: NSDL web API, BSE api.bseindia.com, CRISIL, CARE and India Ratings JSON (fixtures *.json). HTML is parsed only where no endpoint exists (CDSL, ICRA, Acuité).",
+      "evidence": [
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-6.3": {
+      "title": "Embedded data checked",
+      "status": "done",
+      "design": "Checked on the three HTML sources (CDSL, ICRA, Acuité): no JSON-LD or hydration blob carries the bond facts, so selectors are used (10.2). Re-checked whenever a fixture is renewed.",
+      "evidence": [
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-6.4": {
+      "title": "Fetch method recorded",
+      "status": "done",
+      "design": "Per source (from the fixtures and the vendor table): NSDL — JSON endpoint (nsdl_web_api_*.json); CDSL — plain HTML pages + XLSX lists (cdsl_*.html, *.xlsx; site behind Cloudflare, robots.txt allows); BSE — JSON on api.bseindia.com (bz2 debt scrip catalog) + notices RSS; NSE — daily CSV archive on nsearchives.nseindia.in (bz2 in fixtures); CRISIL — JSON endpoints (crisil_*.json); ICRA — plain HTML (icra_*.html); CARE — JSON endpoints behind the site's search form (care_*.json); Acuité — plain HTML (acuite_*.html); India Ratings — JSON endpoints (indiaratings_*.json); RBI, SEBI — RSS XML. No source uses a headless browser (group 8). The method is a constant in each gateway module and listed here.",
+      "evidence": [
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)",
+        "contracts/third_party_contract.json 1_2_vendor_table"
+      ]
+    },
+    "S8-L5-6.5": {
+      "title": "Sample pages saved",
+      "status": "done",
+      "design": "28 saved files exist: 27 source samples (list, detail, search and RSS pages, XLSX and bz2 catalogs) and blocked_page.html for the block classifier. Missing page types — empty result and not-found per source — are added before each gateway's parser is written (part of the gateway's first PR); new samples are added to design/integration/fixtures/<provider>/ then, and the gateway tests read them in place (5.8).",
+      "evidence": [
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-7.1": {
+      "title": "One session per source",
+      "status": "done",
+      "design": "One HTTP session per source host for the engine run (cookies and keep-alive kept); for sources that set cookies on the landing page (CDSL behind Cloudflare, NSE), the landing page is visited first in a session, then the data URL. The session is reset after a block (7.6).",
+      "evidence": [
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-7.2": {
+      "title": "Consistent browser headers",
+      "status": "done",
+      "design": "Per source a fixed header set copied from a real browser visit: User-Agent of a current mobile Chrome (the app is on Android), Accept matching the resource (text/html, application/json, application/rss+xml, text/csv), Accept-Language en-IN,en, and Referer = the source's page that normally calls the endpoint; gzip / br decoded (3.13). The header sets are reviewed with each fixture renewal. The contract's 'standard User-Agent' rule (third-party data_sent) is kept: no personal data in headers.",
+      "evidence": [
+        "contracts/third_party_contract.json data_sent"
+      ]
+    },
+    "S8-L5-7.3": {
+      "title": "Redirects and interstitials",
+      "status": "done",
+      "design": "Redirects followed (≤ 3, allow-listed hosts only — 3.12); a consent / region interstitial is detected by its markers and passed only when a plain GET or a cookie from the landing page does it; anything that needs solving a challenge is treated as a block (7.6), never bypassed.",
+      "evidence": [
+        "3.12"
+      ]
+    },
+    "S8-L5-7.4": {
+      "title": "Encoding decoded",
+      "status": "done",
+      "design": "Charset taken from Content-Type, then the XML declaration / HTML meta tag, else UTF-8 with replacement logged once; text normalised to Unicode NFC before parsing.",
+      "evidence": [
+        "Unicode UAX #15"
+      ]
+    },
+    "S8-L5-7.5": {
+      "title": "Timeouts on every request",
+      "status": "done",
+      "design": "Every request has connect and read timeouts (3.1); the client refuses a request without them (3.15 test). No browser navigations exist.",
+      "evidence": [
+        "3.1"
+      ]
+    },
+    "S8-L5-7.6": {
+      "title": "Response classified",
+      "status": "done",
+      "design": "Each response gets one engine class: ok, not_found, timeout, server_error, layout_changed (parse / validation / fill failure) or blocked (403, a CAPTCHA / challenge page or a login wall — markers from blocked_page.html and each site's known pages — or a third 429 from the same source in one run). A single 429 is not a block: it waits Retry-After or takes the 60 s cooldown of 3.4. Stored codes (the schema's own values): source_snapshot.fetch_outcome = 'ok' | 'notFound' | 'timeout' | 'error' — ok→ok, not_found→notFound, timeout→timeout, and server_error, layout_changed and blocked→'error' with error_message starting with the class ('blocked: captcha', 'layout_changed: invalid coupon', ≤ 200 chars, no values); data_source.last_error_code takes the same three codes (notFound | timeout | error); fetch_run.error_code holds only the API error the run answered (fetchFailed for a failed run). A block stops the source for 24 h (3.3), drops its session, logs source_blocked and counts for 14.2 — never retried in a loop (13.6). The class names blocked / layout_changed are log and metric labels only.",
+      "evidence": [
+        "design/db/schema.sql ck_source_snapshot_fetch_outcome, ck_data_source_last_error_code, ck_fetch_run_error_code",
+        "design/integration/fixtures/common/blocked_page.html",
+        "3.3, 3.4"
+      ]
+    },
+    "S8-L5-8.1": {
+      "title": "Headless tool chosen",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no source needs JavaScript (6.1, 6.4), and a headless browser cannot run inside the phone engine anyway. If a source ever needs one, it is dropped or replaced (1.11).",
+      "evidence": [
+        "6.1, 6.4",
+        "integration-outline 1.11"
+      ]
+    },
+    "S8-L5-8.2": {
+      "title": "Wait for data, not time",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no headless browser (8.1). Plain requests have no waits; pacing is the token bucket (3.4).",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-8.3": {
+      "title": "JSON response captured",
+      "status": "n/a (reason)",
+      "design": "Not applicable as a browser step; the same goal is met by calling the JSON endpoints directly (6.2).",
+      "evidence": [
+        "6.2"
+      ]
+    },
+    "S8-L5-8.4": {
+      "title": "Heavy resources blocked",
+      "status": "n/a (reason)",
+      "design": "Not applicable: only the data URL is requested; no images, fonts or scripts are fetched.",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-8.5": {
+      "title": "Scroll / load-more handled",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no browser; paged lists use the page guards of 9.1.",
+      "evidence": [
+        "9.1"
+      ]
+    },
+    "S8-L5-8.6": {
+      "title": "Frames and shadow DOM",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no browser. The CDSL ISIN popup is fetched as its own HTML page (cdsl_popup_isin.html).",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-8.7": {
+      "title": "Browser cleaned up",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no browser. HTTP sessions are closed at engine stop and reset after a block (7.1).",
+      "evidence": [
+        "7.1"
+      ]
+    },
+    "S8-L5-9.1": {
+      "title": "Pagination type known",
+      "status": "done",
+      "design": "Per paged source: ICRA rationale list — page number (icra_rationales_p1); CARE and India Ratings search — page / offset parameters in the JSON request; CRISIL listing — page parameter; others are single responses or full files. Stop rule: no next page, an empty page, or the first item repeated; plus the 5-page guard (3.14).",
+      "evidence": [
+        "3.14",
+        "design/integration/fixtures/ (28 saved pages; live-verified 2026-11-25/26 per the third-party vendor table)"
+      ]
+    },
+    "S8-L5-9.2": {
+      "title": "URL queue deduplicated",
+      "status": "done",
+      "design": "Requests are built from templates per source, not discovered by crawling; within a run a set of normalised URLs (scheme and host lower-case, sorted query, no fragment) prevents fetching the same URL twice.",
+      "evidence": [
+        "RFC 3986"
+      ]
+    },
+    "S8-L5-9.3": {
+      "title": "Resume after crash",
+      "status": "done",
+      "design": "A run is short (30 s per source, 5 min per run — async-catalog autoFetchSync) and each source's result is committed in its own short transaction (fetch_run + source_snapshot); after a crash the next run skips sources still fresh by cache_hours and fetches only the rest — no full restart.",
+      "evidence": [
+        "async-detail 8.2, 8.3",
+        "design/db/schema.sql data_source.cache_hours"
+      ]
+    },
+    "S8-L5-9.4": {
+      "title": "Max page guard",
+      "status": "done",
+      "design": "Each run is bounded: 5 pages per query (3.14), per-source and per-run time ceilings (30 s per source, 5 min per sync run — async-catalog autoFetchSync timeout), and the token bucket.",
+      "evidence": [
+        "async-catalog.json autoFetchSync",
+        "3.14"
+      ]
+    },
+    "S8-L5-10.1": {
+      "title": "Fetch and parse separated",
+      "status": "done (adapted)",
+      "design": "Two steps in every gateway: fetch (bytes, status, final URL, content type, fetched_at) then parse (bytes → typed records), so a parser can be tested and re-run alone. Adapted on storage: raw bodies are not kept for successful fetches (phone storage; public data re-fetchable within cache_hours); source_snapshot keeps source, fetched_at and content_fingerprint (SHA-256 of the body). Bodies of failed parses are kept for diagnosis (12.5).",
+      "evidence": [
+        "design/db/schema.sql source_snapshot.content_fingerprint, fetched_at"
+      ]
+    },
+    "S8-L5-10.2": {
+      "title": "Selector priority",
+      "status": "done",
+      "design": "JSON / XML / CSV / XLSX sources: fields by key, element or header name — never by position. HTML sources (CDSL, ICRA, Acuité): structured data first (none found, 6.3), then id / data-* / itemprop / aria attributes, then text-label anchors (the cell after 'ISIN', 'Coupon', 'Rating'), CSS classes last; no generated class names, no absolute XPath (13.3).",
+      "evidence": [
+        "6.3"
+      ]
+    },
+    "S8-L5-10.3": {
+      "title": "Fallback per field",
+      "status": "done",
+      "design": "Identity and money fields (ISIN, bond name, coupon, maturity, face value, rating, rating agency) have a primary and a fallback selector per HTML source; each fallback use is counted per run (fallback_used in the fetch summary event, 11.5) so a slowly changing page is seen before it breaks.",
+      "evidence": [
+        "11.5"
+      ]
+    },
+    "S8-L5-10.4": {
+      "title": "Field cleaners",
+      "status": "done",
+      "design": "Text trimmed, whitespace collapsed, NFC; numbers parsed with Indian grouping ('1,00,000') and an explicit locale; percentages to decimals; rupee amounts to integer paise (the *_minor columns); dates parsed with explicit per-source formats (dd-mm-yyyy, dd MMM yyyy, ISO) and stored as ISO dates; timestamps (fetched_at) stored as UTC epoch — never a local time without zone.",
+      "evidence": [
+        "design/db/schema.sql face_value_minor, start_on, maturity_on"
+      ]
+    },
+    "S8-L5-10.5": {
+      "title": "Parser tests on fixtures",
+      "status": "done",
+      "design": "Every parser has unit tests on its saved samples (6.5) in CI, including the empty, not-found and blocked samples; a changed page becomes a new fixture in the PR that fixes the parser (5.8).",
+      "evidence": [
+        "6.5",
+        "5.8"
+      ]
+    },
+    "S8-L5-11.1": {
+      "title": "Schema check per record",
+      "status": "done (adapted)",
+      "design": "Each parsed record is validated (types, required fields, ranges, ISIN pattern, dates); an invalid record is not merged. Adapted quarantine: there is no separate table — the source's source_snapshot row is written with fetch_outcome 'error' and error_message 'invalid: <field>' (≤ 200 chars, no values), so the rejection and its reason are recorded per run without a schema change.",
+      "evidence": [
+        "design/db/schema.sql source_snapshot.fetch_outcome, error_message"
+      ]
+    },
+    "S8-L5-11.2": {
+      "title": "Fill-rate threshold",
+      "status": "done",
+      "design": "Per source, the required fields of its role must be filled: identity sources (NSDL, CDSL, NSE, BSE) — ISIN, bond name, maturity; rating sources — rating and agency. A response with HTTP 200 but required fields missing counts as a failed fetch of that source ('error', 'invalid: fill'); the run is 'partial' when some sources failed and 'failed' when none succeeded (fetch_run.run_outcome).",
+      "evidence": [
+        "design/db/schema.sql fetch_run.run_outcome"
+      ]
+    },
+    "S8-L5-11.3": {
+      "title": "Natural-key upsert",
+      "status": "done",
+      "design": "bond_instrument is keyed by ISIN (uq_bond_instrument_isin): a re-fetched bond updates its one row through the merge, never a duplicate; source_snapshot has one row per run, bond and source (pk_source_snapshot) and is cleared by the midnight job (W6).",
+      "evidence": [
+        "design/db/schema.sql uq_bond_instrument_isin, pk_source_snapshot"
+      ]
+    },
+    "S8-L5-11.4": {
+      "title": "Provenance on every row",
+      "status": "done (adapted)",
+      "design": "source_snapshot keeps data_source_id and fetched_at per value set; the merged bond keeps which source each fact came from (DS-06, Stage 3 merge). The URL is not stored per row: it is the gateway's template for that source plus the ISIN — adapted to avoid storing query URLs.",
+      "evidence": [
+        "inputs DS-06",
+        "design/db/schema.sql source_snapshot"
+      ]
+    },
+    "S8-L5-11.5": {
+      "title": "Run record",
+      "status": "done",
+      "design": "fetch_run stores start, finish, trigger, outcome, sources_ok, sources_failed, error code / detail; a fetch_summary log event adds pages fetched, items saved, items rejected, blocked count and fallback uses per source (no values). Added to the Stage 7 log record (HO-S6-02 extended).",
+      "evidence": [
+        "design/db/schema.sql fetch_run",
+        "HO-S6-02"
+      ]
+    },
+    "S8-L5-12.1": {
+      "title": "Same runtime local and server",
+      "status": "done (adapted)",
+      "design": "Adapted (no server): the engine runs in the embedded Python on the phone; CI runs the parser tests on the same pinned CPython version and the same pinned libraries (lock file); parsing never depends on the machine's locale or time zone (explicit formats, 10.4).",
+      "evidence": [
+        "10.4",
+        "Security Plan SEC-07"
+      ]
+    },
+    "S8-L5-12.2": {
+      "title": "Runs as a scheduled job",
+      "status": "done",
+      "design": "Background refresh is the autoFetchSync job on the one job thread with its timeout (30 s per source, 5 min per run) — two runs never overlap; user lookups are request-reply and join a running fetch of the same source and ISIN (single-flight, data-access 7.3).",
+      "evidence": [
+        "async-catalog.json autoFetchSync",
+        "data-access-detail › S5-L4-7.3"
+      ]
+    },
+    "S8-L5-12.3": {
+      "title": "Canary page",
+      "status": "done (adapted)",
+      "design": "Adapted: the weekly live check (5.2) is the canary — one known ISIN per source compared with known values; a mismatch switches that source to 'review' (logged source_drift, fixed before the source is trusted again). Inside every run, validation and fill rates (11.1, 11.2) stop bad data from being merged.",
+      "evidence": [
+        "5.2",
+        "11.2"
+      ]
+    },
+    "S8-L5-12.4": {
+      "title": "HTTP 200 is not success",
+      "status": "done",
+      "design": "A fetch succeeds only when the record validates and the fill rate is met (11.1, 11.2); a 200 page without the data is 'error'. Per source, a drop of fills or items against the last 7 days raises source_drift (14.2).",
+      "evidence": [
+        "11.2",
+        "14.2"
+      ]
+    },
+    "S8-L5-12.5": {
+      "title": "Debug artifacts on failure",
+      "status": "done",
+      "design": "On a parse failure or block, the raw body (≤ 512 KB, gzip) and the status / content type are saved in the app's private debug folder — last 10 files, deleted after 7 days like the logs; public page content only, never cookies or headers. No screenshot or HAR (no browser).",
+      "evidence": [
+        "design/backend/inputs/inputs.json NFR-OBS-001 (logs ≤ 7 days / 5 MB)",
+        "HO-S6-02 (debug-artifact retention to Stage 7)"
+      ]
+    },
+    "S8-L5-12.6": {
+      "title": "Re-parse from store",
+      "status": "done (adapted)",
+      "design": "After a parser fix, the saved failure bodies (12.5) are re-parsed by the new parser in a test, and the fixtures are renewed; successful pages are not stored, so normal data is refreshed by re-fetching within cache_hours.",
+      "evidence": [
+        "12.5"
+      ]
+    },
+    "S8-L5-13.1": {
+      "title": "No plain fetch on a JS page — checked absent",
+      "status": "checked absent",
+      "design": "No source needs JavaScript (6.1); a source that changes to JS-only fails validation and is switched off (1.11).",
+      "evidence": [
+        "6.1"
+      ]
+    },
+    "S8-L5-13.2": {
+      "title": "No fixed sleeps — checked absent",
+      "status": "checked absent",
+      "design": "No browser waits exist; pacing is the token bucket and Retry-After (3.4), never a fixed sleep in a parser.",
+      "evidence": [
+        "3.4"
+      ]
+    },
+    "S8-L5-13.3": {
+      "title": "No fragile selectors — checked absent",
+      "status": "checked absent",
+      "design": "Selector rule of 10.2; code review rejects generated class names and absolute XPath.",
+      "evidence": [
+        "10.2"
+      ]
+    },
+    "S8-L5-13.4": {
+      "title": "No new session per request — checked absent",
+      "status": "checked absent",
+      "design": "One session per source host per run (7.1).",
+      "evidence": [
+        "7.1"
+      ]
+    },
+    "S8-L5-13.5": {
+      "title": "No empty fields saved as success — checked absent",
+      "status": "checked absent",
+      "design": "Fill-rate rule (11.2): missing required fields make the fetch 'error', never 'ok'.",
+      "evidence": [
+        "11.2"
+      ]
+    },
+    "S8-L5-13.6": {
+      "title": "No retry loop on blocked — checked absent",
+      "status": "checked absent",
+      "design": "Blocks are not retried; the source stops for 24 h (3.3, 7.6).",
+      "evidence": [
+        "3.3",
+        "7.6"
+      ]
+    },
+    "S8-L5-13.7": {
+      "title": "No leaking browser — checked absent",
+      "status": "checked absent",
+      "design": "No browser (8.1); HTTP sessions closed at engine stop.",
+      "evidence": [
+        "8.1"
+      ]
+    },
+    "S8-L5-13.8": {
+      "title": "No duplicates or local times — checked absent",
+      "status": "checked absent",
+      "design": "ISIN upsert (11.3) and UTC epoch / ISO dates (10.4).",
+      "evidence": [
+        "11.3",
+        "10.4"
+      ]
+    },
+    "S8-L6-14.1": {
+      "title": "Integration metrics",
+      "status": "done",
+      "design": "Local metrics per vendor per day, kept with the job metrics of Stage 4 9.2 (in memory + the daily summary log line): calls, timeouts, retries, 429s, 4xx / 5xx, blocks, breaker state and open time, fallbacks used (last-known data served), fallback selectors used (10.3), vendor_deprecation headers seen (5.6), p95 latency. Quota: Gmail sends per day (far below Google's limits). Written in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01) (Stage 7, HO-S6-02).",
+      "evidence": [
+        "async-detail 9.2",
+        "HO-S6-02"
+      ]
+    },
+    "S8-L6-14.2": {
+      "title": "Gap alerts",
+      "status": "done (adapted)",
+      "design": "Adapted (no pager; the owner is told in the app): source_drift — a source's fills or items fall below its 7-day baseline, or 404 / layout_changed > 3 in a day on a stable path; source_blocked — a 24 h block; source_stale — a held bond's facts older than twice their cache_hours; breaker open > 24 h on an identity source (NSDL, CDSL); Gmail grant lost (auth 4.2). Source problems reach the notifications feed as alert_type 'fetchFailed' by two enforced rules: a failed fetch run raises one alert per failed run (Stage 3 data-access-detail 3.5 — uq_alert_1 cannot de-duplicate fetchFailed rows, whose holding_id and payout_month are NULL); problems seen outside a run (drift, stale facts, a breaker open over 24 h) are collected by the midnight job, which runs once a day under its job_run claim, into one alert naming the affected sources (the schema's only integration type: no bond or holding, title ≤ 80, message ≤ 300 chars, no values) — the third-party contract's 'alert target = local notifications feed'; a lost Gmail grant is not an alert type: it shows as Prefs.driveConnected = false (auth-detail 4.2). Every one also writes a log event.",
+      "evidence": [
+        "third-party 2_level_2.3_1_3_6_failure",
+        "design/db/schema.sql ck_alert_alert_type (fetchFailed)",
+        "auth-detail 4.2",
+        "data-access-detail › 3.5 (one fetchFailed per failed run)"
+      ]
+    },
+    "S8-L6-14.3": {
+      "title": "Runbooks",
+      "status": "done",
+      "design": "design/backend/integrations/integration-runbook.json: (1) a source down or blocked, (2) a source's layout changed, (3) Google outage or lost grant, (4) GitHub check failing, (5) a vendor deprecation notice. No webhook secrets exist (no leaked-secret case); the 'replay drill' is replaced by a yearly dry run of cases 1 and 2 on a debug build.",
+      "evidence": [
+        "integration-runbook.json"
+      ]
+    },
+    "S8-L6-14.4": {
+      "title": "Reconciliation",
+      "status": "done",
+      "design": "Daily in pull form: the midnight job lists held and watched bonds whose facts are older than their source's cache_hours and queues them for the next sync (Stage 4 8.3 / W6); the merge compares each source's values with the stored bond and records changes with provenance (DS-06). Gaps found (a source unable to give a held bond's facts for 7 days) are raised as source_stale (14.2).",
+      "evidence": [
+        "async-detail 8.3",
+        "inputs DS-06"
+      ]
+    },
+    "S8-L6-14.5": {
+      "title": "Integration SLO",
+      "status": "done",
+      "design": "Targets on the paths the owner feels: a user lookup returns facts or a clear 502 within the 30 s deadline in 99 % of attempts (fetch p95 ≤ 15 s, ADR-BE-0004); identity sources NSDL + CDSL together succeed on ≥ 95 % of lookups per month; feedback sent within 24 h of connecting Gmail in ≥ 99 % of cases. Reviewed with the release record each quarter; vendors themselves offer no SLA (outline 1.3).",
+      "evidence": [
+        "ADR-BE-0004",
+        "integration-outline 1.3"
+      ]
+    },
+    "S8-L6-14.6": {
+      "title": "Cost and quota budget",
+      "status": "done",
+      "design": "No vendor costs money. Quotas: per-source request budgets (minute_request_limit and the token bucket); Gmail daily send quota far above use — a local warning if more than 50 sends in a day (a loop would show here).",
+      "evidence": [
+        "design/db/schema.sql data_source.minute_request_limit"
+      ]
+    },
+    "S8-L6-14.7": {
+      "title": "Game day",
+      "status": "done (adapted)",
+      "design": "Adapted (no staging server): before each release, the resilience tests of 3.15 run in CI against the stub server, and the runbook cases 1–3 are walked on a debug build with a source host blocked in the allow-list and the network off; time to diagnose is recorded with the release record.",
+      "evidence": [
+        "3.15",
+        "14.3"
+      ]
+    },
+    "S8-L6-14.8": {
+      "title": "Prod smoke and observation",
+      "status": "done",
+      "design": "After a release is installed: the first real lookup of a known ISIN, a test e-mail (testEmailAlert) and an update check are done by the owner; the first 7 days are an observation window in which the metrics of 14.1 are read daily before the release is called stable (update_check.is_verified_stable stays false until then).",
+      "evidence": [
+        "design/db/schema.sql update_check.is_verified_stable"
+      ]
+    },
+    "S8-L6-14.9": {
+      "title": "Go / no-go evidence pack",
+      "status": "done",
+      "design": "Decider: the Developer. Pack per release: CI run (tests incl. 3.15 and fixture parser tests), weekly live-check result (5.2), Google test-account check (D6-3 / TP3-P6), runbooks (14.3), open handoffs and accepted risks with owners (outline 1.3 public-source risk, OI-S6-01), and the 28-day critical-path internalError rate against the 0.1 % error budget (Stage 7 errors-detail 8.5 / 8.9, CX-S7-2), the feature-flag count with each flag's expiry condition and the dependency-scan waivers with their expiry dates (Stage 8 runtime-detail 3.6, 4.5, CX-S8-4). Kept with the release record (Security Plan 7_release_gates).",
+      "evidence": [
+        "Security Plan 7_release_gates"
+      ]
+    },
+    "S8-L6-14.10": {
+      "title": "Post-incident loop",
+      "status": "done",
+      "design": "Every integration incident ends with: the runbook updated, a fixture / contract test added for the failure, the alert threshold reviewed; dependency targets (14.5) reviewed each quarter with the release record.",
+      "evidence": [
+        "14.3",
+        "14.5"
+      ]
+    },
+    "S8-L6-14.11": {
+      "title": "No hard-coded or leaked keys — checked absent",
+      "status": "checked absent",
+      "design": "No vendor keys exist (outline 1.12); secret scanning on every PR (SEC-P10).",
+      "evidence": [
+        "integration-outline 1.12"
+      ]
+    },
+    "S8-L6-14.12": {
+      "title": "No default timeouts — checked absent",
+      "status": "checked absent",
+      "design": "The shared client refuses a request without explicit timeouts (3.1, tested in 3.15).",
+      "evidence": [
+        "3.1"
+      ]
+    },
+    "S8-L6-14.13": {
+      "title": "No non-idempotent webhook handler — checked absent",
+      "status": "checked absent",
+      "design": "No webhooks (group 4). The nearest risk — a duplicate e-mail — is bounded by the alert copy's at-most-once and the feedback sender lock (3.5).",
+      "evidence": [
+        "3.5"
+      ]
+    },
+    "S8-L6-14.14": {
+      "title": "No blind trust in vendor data — checked absent",
+      "status": "checked absent",
+      "design": "Validation before storage (3.7, 11.1), parameterised SQL, plain-text rendering (3.16).",
+      "evidence": [
+        "3.16"
+      ]
+    },
+    "S8-L6-14.15": {
+      "title": "No silent integration failure — checked absent",
+      "status": "checked absent",
+      "design": "Every vendor path has a signal: blocks, drift, staleness, breaker, lost grant (14.2), outbox failures (Stage 4 6.5), update check failures in the daily summary.",
+      "evidence": [
+        "14.2"
+      ]
+    },
+    "S8-L6-14.16": {
+      "title": "No vendor types in the domain — checked absent",
+      "status": "checked absent",
+      "design": "Gateways return rules.py records only (3.6).",
+      "evidence": [
+        "3.6"
+      ]
+    },
+    "S8-L6-14.17": {
+      "title": "No sandbox-only testing — checked absent",
+      "status": "checked absent",
+      "design": "Each integration is exercised against the real vendor before release: weekly live check (5.2), Google test account at first OAuth build (D6-3), the owner's prod smoke (14.8).",
+      "evidence": [
+        "5.2",
+        "14.8"
+      ]
+    },
+    "S8-L6-14.18": {
+      "title": "Detail before the outline lock — checked absent",
+      "status": "checked absent",
+      "design": "Lock commit 16e40615 precedes the first pass 2 commit 37601e96; the three locked pass 1 files are unchanged since (hashes match locks/s8-integrations-pass1-v0.1.0.json); earlier-stage changes went through CX-S6-1…3.",
+      "evidence": [
+        "locks/s8-integrations-pass1-v0.1.0.json"
+      ]
+    },
+    "S8-L6-14.19": {
+      "title": "Gate",
+      "status": "done",
+      "design": "design/backend/integrations/pass2-review.json: groups 1–14 audited by both auditors; gate PROVISIONAL (Developer signs at the end) → opens Stage 7 Errors & logs.",
+      "evidence": [
+        "integrations/pass2-review.json"
+      ]
+    }
+  },
+  "handoffs": [
+    {
+      "id": "HO-S6-02",
+      "to": "Stage 7 Errors & logs",
+      "item": "add to errors-and-logs: outbound_call (vendor, host, path template, status, durationMs, attempt, breaker state, vendor request id); fetch_summary per run and source (pages fetched, items saved, items rejected, blocked count, fallback uses); source_blocked, source_drift, vendor_deprecation; the debug-artifact folder (≤ 10 files, ≤ 512 KB each, 7 days, NFR-OBS-001) and the integration metrics of 14.1 in the daily metrics_summary line (CX-S7-1) — never query values or bodies",
+      "from": "S8-L2-3.18, S8-L5-11.5, 12.5, S8-L6-14.1",
+      "status": "open"
+    },
+    {
+      "id": "HO-S6-03",
+      "to": "DB lane (db-claude)",
+      "item": "data_source seed: cache_hours = 168 for all sources; DS-04 asks regulatory RSS 1–6 h (RBI, SEBI, BSE notices) and ratings 24 h–7 days — seed per-kind values (DB-owned file design/db/schema.sql)",
+      "from": "S8-L3-4.23",
+      "status": "open"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+batch-a",
+      "note": "Batch A: group 3 outbound calls; HO-S6-02"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+round1",
+      "note": "Batch A round 1 fixes: 3.2, 3.3, 3.11, 3.13, 3.17; CX-S6-3"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+batch-b",
+      "note": "Batch B: group 4 webhooks (n/a, with the outbound-mail analogues), group 5 vendor change"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "Batch C: groups 6–9 probe, session, headless (n/a), crawl"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.1+round3",
+      "note": "Batch C fixes: 7.6 code mapping and 429 rule; 3.3, 3.4, 6.5, 8.1"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "Batch D: groups 10–13 extraction, validate & store, keep working, scraping errors absent"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.0+batch-e",
+      "note": "Batch E: group 14 operate & ship gate; runbook; review record"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.1+stage6-final",
+      "note": "14.2 minor; Stage 6 gate PROVISIONAL"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.2+cx-s7-1",
+      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.3+cx-s7-2",
+      "note": "CX-S7-2: 14.9 pack adds the error-budget line"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.4+cx-s8-4",
+      "note": "CX-S8-4: 14.9 pack adds flags and scan waivers"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.4.5+provider-samples-path-moved",
+      "note": "legacy tests removed (developer order); the 28 provider samples moved to design/integration/fixtures/<provider>/ — every sample path updated; 6.5 wording: samples are read in place, never copied (AGY BE-LEGACY-TESTS minors)"
+    }
+  ],
+  "round_1": {
+    "commit": "37601e96",
+    "scope": "pass 1 re-check (7) + group 3 (19)",
+    "AGY": "FAIL 23/3/0 (3.2, 3.17 REAL; 3.13 MINOR)",
+    "OpenCode": "PASS-WITH-MINORS 26/0/0 (notes 3.2, 3.11)",
+    "fixes": [
+      "3.2: one Gmail call per attempt; async-detail 6.2 corrected (CX-S6-3); interim-number caveat",
+      "3.17: explicit 16-host allow-list from the third-party contract (BSE, NSE two hosts each)",
+      "3.13: bz2 catalogs in the decompression guard and content types",
+      "3.11: narrowing of the contract's 5xx noted"
+    ],
+    "self_caught": [
+      "3.3 breaker and Stage 4's per-source backoff both wrote data_source.next_retry_at with different timings — unified into one rule (Stage 4 formula; 24 h on a block); recorded in CX-S6-3"
+    ]
+  },
+  "corrections": [
+    {
+      "id": "CX-S6-3",
+      "file": "design/backend/async/async-detail.json S6-L3-6.2",
+      "now": "one Gmail call per outbox attempt (no in-call retries); a block sets next_retry_at 24 h; next_retry_at is the breaker of integration-detail 3.3"
+    }
+  ],
+  "round_2": {
+    "commit": "3403f691",
+    "scope": "batch A re-check (5 + CX-S6-3) + groups 4–5 (37)",
+    "AGY": "PASS 42/42",
+    "OpenCode": "PASS 42/42",
+    "fixes": []
+  },
+  "round_3": {
+    "commit": "02b43379",
+    "scope": "groups 6–9 (22)",
+    "AGY": "FAIL 21/1/0 (7.6 REAL)",
+    "OpenCode": "FAIL 19/3/0 (7.6 REAL; 6.5, 8.1 MINOR)",
+    "fixes": [
+      "7.6: explicit mapping of the engine classes to the schema codes (fetch_outcome, last_error_code, fetch_run.error_code); a single 429 = cooldown, a third 429 in a run = block",
+      "3.3, 3.4 aligned with 7.6",
+      "6.5: 27 samples + blocked_page = 28",
+      "8.1: claim about ADR-BE-0007 removed (the ADR is a locked pass 1 record)"
+    ],
+    "self_caught": [
+      "the stored-code mismatch of 7.6 (and 3.3) was also found by the author while drafting batch D"
+    ]
+  },
+  "round_4": {
+    "commit": "150e9b89",
+    "scope": "batch C re-check (5) + groups 10–13 (24)",
+    "AGY": "PASS-WITH-MINORS 27/2/0",
+    "OpenCode": "PASS-WITH-MINORS 28/1/0",
+    "fixes": [
+      "HO-S6-02 extended with fetch_summary, events, debug-artifact retention and metrics",
+      "12.5 cites NFR-OBS-001"
+    ]
+  },
+  "round_5": {
+    "commit": "b953c6d0",
+    "scope": "batch D re-check (2) + group 14 (19)",
+    "AGY": "PASS 21/21",
+    "OpenCode": "PASS-WITH-MINORS 20/1/0 (14.2 MINOR)",
+    "fixes": [
+      "14.2: alert rule reworded to the enforced mechanisms (one per failed run, Stage 3 3.5; one daily summary alert from the midnight job) — re-checked in the Stage 7 pass 1 round"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+# oasdiff --err-ignore: reviewed false positives (backend design Stage 2, api-detail 8.3).
+# CR-API-01 moved 5 inline response schemas into contracts/schemas/*.json; oasdiff then names the same shared $defs
+# differently and reports response-property-one-of-added. Resolved schemas were compared equal (api-detail contract_revision.checks).
+GET /bonds/{bondId}/detail added `#/components/schemas/DateUtc` to the `nextPayout/oneOf[subschema #1]/date` response property `oneOf` list for the response status `200`
+GET /bonds/{bondId}/detail added `#/components/schemas/Money` to the `nextPayout/oneOf[subschema #1]/amount` response property `oneOf` list for the response status `200`
+GET /bonds/{bondId}/detail added `#/components/schemas/bond-master.json` to the `facts` response property `oneOf` list for the response status `200`
+GET /portfolio/schedule added `#/components/schemas/DateUtc` to the `items/items/date` response property `oneOf` list for the response status `200`
+GET /portfolio/schedule added `#/components/schemas/Money` to the `items/items/amount` response property `oneOf` list for the response status `200`
+POST /prefs/email/test added `#/components/schemas/problem.json` to the `error` response property `oneOf` list for the response status `200`
+GET /search added `#/components/schemas/IssuerType` to the `exactIsinPreview/oneOf[subschema #1]/issuerType` response property `oneOf` list for the response status `200`
+GET /search added `#/components/schemas/PayoutCycle` to the `exactIsinPreview/oneOf[subschema #1]/payoutCycle` response property `oneOf` list for the response status `200`
+GET /search added `#/components/schemas/RatingAgency` to the `exactIsinPreview/oneOf[subschema #1]/agency` response property `oneOf` list for the response status `200`

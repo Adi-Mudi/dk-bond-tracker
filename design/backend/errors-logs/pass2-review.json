@@ -1,0 +1,123 @@
+{
+  "id": "backend-errors-pass2-review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 · ISO/IEC 20246",
+  "checkpoint": "S9-L6-8.21",
+  "stage": 7,
+  "version": "1.1.0+stage7-gate",
+  "reviewers": [
+    {
+      "name": "AGY (Antigravity CLI)",
+      "role": "security reviewer and auditor",
+      "terminal": "t29h"
+    },
+    {
+      "name": "OpenCode",
+      "role": "auditor",
+      "terminal": "t29j"
+    }
+  ],
+  "brief": "design/backend/checklist-audit/batch10_brief.md (sections 0–8, identical for both)",
+  "approval": {
+    "name": "Adi-Mudi",
+    "role": "Developer",
+    "date": "2026-12-15",
+    "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14; final sign-off at the end"
+  },
+  "rounds": [
+    {
+      "round": "P1-1",
+      "commit": "8a6a27e4",
+      "scope": "14.2 carry-over + pass 1 (13)",
+      "AGY": "FAIL 11/2/1",
+      "OpenCode": "FAIL 13/1/0",
+      "findings": [
+        "3.1 walkthrough record (REAL, both)",
+        "1.5 error_flow draft names (REAL)",
+        "1.1 type slug case (MINOR)",
+        "1.8 / 2.3 enforcement wording (note)"
+      ],
+      "status": "fixed with the lock (a7b6ae5c)"
+    },
+    {
+      "round": "A-1",
+      "commit": "3d36636a",
+      "scope": "pass 1 re-check (6 ids: 1.1, 1.5, 1.8, 2.3, 3.1, 3.2; 3.3 confirmed) + groups 4–5 (22)",
+      "AGY": "PASS 28/28",
+      "OpenCode": "PASS 28/28",
+      "findings": [
+        "count wording 157 / 225 (note)"
+      ],
+      "status": "clean"
+    },
+    {
+      "round": "B-1",
+      "commit": "723112a0",
+      "scope": "group 6 (18) + CX-S7-1",
+      "AGY": "PASS 19/19",
+      "OpenCode": "FAIL 17/2/0",
+      "findings": [
+        "6.4 events missing from the catalog (REAL)",
+        "6.6 field dictionary (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "C-1",
+      "commit": "0733f7cf",
+      "scope": "6.4, 6.6 + group 7 (15)",
+      "AGY": "PASS-WITH-MINORS 16/1/0",
+      "OpenCode": "PASS-WITH-MINORS 15/1/0 + 1 N/A",
+      "findings": [
+        "6.6 three fields still missing (MINOR, both)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "D-1",
+      "commit": "cc75240e",
+      "scope": "6.6 + group 8 (21)",
+      "AGY": "FAIL 17/5/0",
+      "OpenCode": "FAIL 17/5/0",
+      "findings": [
+        "8.1 metrics_summary lacked the error counts (REAL, both)",
+        "8.2 / 8.6 conflicting error_spike rules (REAL, both)",
+        "8.15 job_failed without stack (REAL)",
+        "8.9 pack list (MINOR) → CX-S7-2",
+        "8.12 test wording, 8.13 security counts, 8.21 scope count (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "D-2",
+      "commit": "48874e43",
+      "scope": "re-check of the 9 ids of D-1",
+      "AGY": "PASS 9/9",
+      "OpenCode": "PASS 9/9",
+      "status": "clean"
+    }
+  ],
+  "corrections_to_earlier_stages": [
+    "CX-S7-1: 'Settings › System information' replaced by the daily metrics_summary log line in api-detail, async-detail, auth-detail, data-access-detail, integration-detail, integration-runbook",
+    "CX-S7-2: integration-detail 14.9 go / no-go pack adds the 28-day internalError rate vs the 0.1 % budget"
+  ],
+  "handoffs_taken": [
+    "HO-S4-02, HO-S5-05, HO-S7-01 (pass 1)",
+    "HO-S5-06, HO-S6-02 (pass 2, event catalog)"
+  ],
+  "handoffs": [
+    "HO-S7-02 → frontend lane: app wording by code, code → retryable table, correlationId under 'copy details'"
+  ],
+  "open_items": [
+    "OI-S7-01 (Developer): in-app diagnostics view — until decided, a release build shows no local metrics"
+  ],
+  "not_this_stage": [
+    "DB-HO-01 (DB lane access-pattern rows) stays with the DB lane"
+  ],
+  "gate": {
+    "met": "yes — all 92 checkpoints of subtab 9 audited by both auditors (pass 1 16, pass 2 76); open findings 0",
+    "status": "PROVISIONAL — Developer sign-off at the end",
+    "opens": "Stage 8 Runtime & config (subtab 10)",
+    "date": "2026-12-15"
+  }
+}

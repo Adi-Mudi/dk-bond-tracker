@@ -1,0 +1,551 @@
+{
+  "id": "backend-three-layer-rules",
+  "kind": "rules_record",
+  "title": "Three-layer rules — checklist subtab 1 (applies to every stage)",
+  "version": "1.0.1+three-layer-rules-audited",
+  "status": "written 2026-12-15 (late — DV-1); audited 49/49 in Stage 9 batch D, PASS (BE-CHECKLIST-B12D-OC)",
+  "stage": "R",
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 subtab 1 (49 checkpoints); runs once (no pass 1 lock)",
+  "checkpoints": {
+    "S1-L1-1.1": {
+      "title": "Three layers locked",
+      "status": "done",
+      "design": "Communication → Service → Data access (repositories for the database, gateways for the internet) in every feature folder; one layer down only; locked by ADR-BE-0001/0003 and layers/layers.json (s3 lock v0.4.0). No code yet; enforced from the first feature folder by layer-guard (import-linter).",
+      "evidence": [
+        "layers/layers.json",
+        "adr/0001-three-layers.json",
+        "adr/0003-closed-layers-no-open-read-path.json"
+      ]
+    },
+    "S1-L1-1.2": {
+      "title": "Feature folders",
+      "status": "done",
+      "design": "backend/src/features/<feature>/ with controller.py, service.py, repository.py (+ gateway.py where needed) — layers inside feature folders (ADR-BE-0002); feature-folder-map.json maps every feature.",
+      "evidence": [
+        "adr/0002-feature-folders-and-table-owners.json",
+        "feature-folder-map.json"
+      ]
+    },
+    "S1-L1-1.3": {
+      "title": "Subtab order followed",
+      "status": "done (deviations DV-1, DV-2 recorded)",
+      "design": "Inputs (gate 2026-12-13) → Layers → API → Data access → Async → Auth → Integrations → Errors & logs → Runtime → Output, each gate before the next (stages.json; pass2-review gates dated 2026-12-14…15); every pass 1 lock before its pass 2 (tools/check_locks.py: pass 2 after lock for all 8). Two deviations, recorded in deviations: DV-1 this subtab's own record was written last (2026-12-15) although its rules were followed from the start; DV-2 the Layers pass 1 outline was first committed 43 minutes before the Inputs gate decision was committed.",
+      "evidence": [
+        "stages.json",
+        "tools/check_locks.py",
+        "deviations"
+      ]
+    },
+    "S1-L1-1.4": {
+      "title": "Design before code",
+      "status": "done",
+      "design": "No feature code exists: backend/ holds only README files (checked 2026-12-15); the build starts after be-lock (spike SP-1 first).",
+      "evidence": [
+        "backend/ (README files only)",
+        "output-gate spikes"
+      ]
+    },
+    "S1-L1-1.5": {
+      "title": "Folder layout followed",
+      "status": "done",
+      "design": "Back-end design only in design/backend/, database design only in design/db/ (the DB lane's); the API contract in contracts/ (contract area), the glossary in docs/planning/. No back-end design file elsewhere.",
+      "evidence": [
+        "design/backend/README.md",
+        "tools/structure/structure.json"
+      ]
+    },
+    "S1-L1-1.6": {
+      "title": "Two passes per subtab",
+      "status": "done",
+      "design": "The eight two-pass subtabs (Layers … Runtime & config) each have pass 1 records, a pass 1 walkthrough, a lock record in locks/ and pass 2 after it; Inputs and Output & gate ran once (no lock: stages.json pass1_lock n/a); this subtab (overview rules) runs once.",
+      "evidence": [
+        "locks/",
+        "*/pass1-walkthrough.json",
+        "tools/check_locks.py"
+      ]
+    },
+    "S1-L2-2.1": {
+      "title": "Layer diagram",
+      "status": "done",
+      "design": "One engine (one service): its C4 level 3 component diagram is card 2 of backend_design_overview.html (and page 2 of the drawio), showing the three layers and every component.",
+      "evidence": [
+        "backend_design_overview.html card 2",
+        "backend_design_overview.drawio page 2"
+      ]
+    },
+    "S1-L2-2.2": {
+      "title": "API contract",
+      "status": "done",
+      "design": "contracts/openapi.yaml 0.3.2: one OpenAPI 3.1 file with all 50 operations, the Problem error body (contracts/shared-conventions.json) on every error response and the LoopbackNonce security scheme.",
+      "evidence": [
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S1-L2-2.3": {
+      "title": "Async catalog",
+      "status": "done",
+      "design": "async/async-catalog.json: every job, its producer, consumer, schedule, input schema, owner, the outbox queue and the state machines.",
+      "evidence": [
+        "async/async-catalog.json"
+      ]
+    },
+    "S1-L2-2.4": {
+      "title": "Errors & logs note",
+      "status": "done",
+      "design": "errors-logs/errors-and-logs.json: the 7 error codes and the log field rules; errors-detail.json: field dictionary and event catalog.",
+      "evidence": [
+        "errors-logs/errors-and-logs.json",
+        "errors-logs/errors-detail.json"
+      ]
+    },
+    "S1-L2-2.5": {
+      "title": "Data-access + runtime notes",
+      "status": "done",
+      "design": "Data access per service: data-access/service-notes.json (generated: transaction, tables, queries per service) with data-access-detail (cache rule: none, ADR-BE-0009). Runtime: runtime/runtime-detail.json config key table and probes — one engine process, so one runtime note.",
+      "evidence": [
+        "data-access/service-notes.json",
+        "runtime/runtime-detail.json"
+      ]
+    },
+    "S1-L2-2.6": {
+      "title": "Decision records",
+      "status": "done",
+      "design": "Nine ADRs: layers (0001–0003), user fetch request-reply (0004), queue / job tool (0005), auth (0006), integrations (0007), engine embedding (0008), cache (0009, written now from the locked Stage 3 decision).",
+      "evidence": [
+        "adr/",
+        "output-gate adr_index"
+      ]
+    },
+    "S1-L2-2.7": {
+      "title": "All in git, versioned",
+      "status": "done",
+      "design": "Every output above is committed in this repository with a VERSION+suffix or lock hash; the evidence manifest lists them with SHA-256.",
+      "evidence": [
+        "output-gate/evidence-manifest.json"
+      ]
+    },
+    "S1-L2-2.8": {
+      "title": "Context diagram",
+      "status": "done",
+      "design": "Card 1 of the overview (drawio page 1): the owner, the Flutter app, the engine and every outside system — 11 Data Sources, Google (Gmail), GitHub Releases, the Feedback desk — inside / outside the phone boundary.",
+      "evidence": [
+        "backend_design_overview.html card 1"
+      ]
+    },
+    "S1-L2-2.9": {
+      "title": "Key sequence diagrams",
+      "status": "done (adapted)",
+      "design": "Adapted: the critical flows are drawn as always-running animated flows over the component diagram (card 2) rather than UML lifelines — success (red: request → service → database and back), error (violet: typed error → central handler → problem+json, logged once), async (blue sync, amber alerts and Gmail, teal settings / update / feedback). The step order of each is in the stage records (api-detail, async-detail, errors-outline error_flow).",
+      "evidence": [
+        "backend_design_overview.html card 2",
+        "errors-logs/errors-and-logs.json error_flow"
+      ]
+    },
+    "S1-L2-2.10": {
+      "title": "State diagrams",
+      "status": "done",
+      "design": "Card 3 of the overview (drawio page 3), new: fetch_run, job_run, feedback_outbox, Gmail link, engine process and goal — states from schema.sql CHECK values and the async / auth / runtime records; update_check keeps only its last result, so it has none.",
+      "evidence": [
+        "backend_design_overview.html card 3",
+        "async/async-catalog.json state_machines"
+      ]
+    },
+    "S1-L2-2.11": {
+      "title": "Data-flow diagram + trust boundaries",
+      "status": "done (adapted)",
+      "design": "Card 1 is the data-flow view: data crosses the phone boundary only to the outside systems (HTTPS, allow-listed hosts), the app → engine hop is the loopback with the nonce, engine → database and engine → Keystore stay in the phone; the trust boundaries are listed in inputs trust_boundaries and analysed per element in the auth STRIDE model.",
+      "evidence": [
+        "backend_design_overview.html card 1",
+        "inputs/inputs.json trust_boundaries",
+        "auth/auth-detail.json S7-L5-7.6"
+      ]
+    },
+    "S1-L2-2.12": {
+      "title": "Risk + debt list",
+      "status": "done",
+      "design": "output-gate risk_register (now with priority order) and tech_debt, each with an owner.",
+      "evidence": [
+        "output-gate risk_register, tech_debt"
+      ]
+    },
+    "S1-L2-2.13": {
+      "title": "Glossary linked",
+      "status": "done",
+      "design": "docs/planning/glossary.csv: the 8 Stage 0 terms and the 15 added in Stage 9 (S11-L3-3.16); new terms go to the glossary, not invented in a record.",
+      "evidence": [
+        "docs/planning/glossary.csv"
+      ]
+    },
+    "S1-L2-2.14": {
+      "title": "Pass 1 lock records",
+      "status": "done (provisional)",
+      "design": "locks/ holds the current lock of all 8 two-pass subtabs (v0.N.0, SHA-256 of every pass 1 record, approver name, role, date); s3 v0.1.0 signed by the Developer, current ones PROVISIONAL until the final signature.",
+      "evidence": [
+        "locks/",
+        "tools/check_locks.py"
+      ]
+    },
+    "S1-L2-3.1": {
+      "title": "Fixed doc skeleton",
+      "status": "done (adapted)",
+      "design": "Adapted: the design is a set of JSON records keyed by checklist id, not one document. design_doc below gives the fixed skeleton — context · goals · non-goals · constraints · quality goals · design · alternatives · cross-cutting concerns · risks · rollout — in that order, each section short with the records that hold the detail.",
+      "evidence": [
+        "design_doc"
+      ]
+    },
+    "S1-L2-3.2": {
+      "title": "Goals + non-goals",
+      "status": "done",
+      "design": "design_doc.goals (5 bullets) and design_doc.non_goals (from inputs scope.out: no server, no multi-user, no web client, no export, no tax computation, no auto-fetch, Drive held).",
+      "evidence": [
+        "design_doc",
+        "inputs/inputs.json scope"
+      ]
+    },
+    "S1-L2-3.3": {
+      "title": "Quality goals ranked",
+      "status": "done",
+      "design": "inputs quality_goals, ranked 1–5 with numbers (reliability, security / privacy, performance, offline use, recoverability).",
+      "evidence": [
+        "inputs/inputs.json quality_goals"
+      ]
+    },
+    "S1-L2-3.4": {
+      "title": "Constraints section",
+      "status": "done",
+      "design": "design_doc.constraints: technical, organisational, legal and budget constraints.",
+      "evidence": [
+        "design_doc"
+      ]
+    },
+    "S1-L2-3.5": {
+      "title": "Alternatives considered",
+      "status": "done",
+      "design": "Every ADR lists 2–3 options with the trade-off that ruled each out (considered_options); design_doc.alternatives indexes them.",
+      "evidence": [
+        "adr/",
+        "design_doc"
+      ]
+    },
+    "S1-L2-3.6": {
+      "title": "Cross-cutting concerns",
+      "status": "done",
+      "design": "design_doc.cross_cutting: security, privacy, observability, scalability and cost each with a short section.",
+      "evidence": [
+        "design_doc"
+      ]
+    },
+    "S1-L2-3.7": {
+      "title": "Assumptions section",
+      "status": "done",
+      "design": "inputs assumptions A1–A6, each with owner and confirm-by date (2026-12-20).",
+      "evidence": [
+        "inputs/inputs.json assumptions"
+      ]
+    },
+    "S1-L2-3.8": {
+      "title": "Rollout + migration plan",
+      "status": "done",
+      "design": "design_doc.rollout: flags, forward-only migrations with pre-upgrade backup, backward compatibility (contract semver), rollback (api-detail S4-L6-8.8, 8.21).",
+      "evidence": [
+        "design_doc",
+        "api/api-detail.json S4-L6-8.8, 8.21"
+      ]
+    },
+    "S1-L2-3.9": {
+      "title": "Doc size matches risk",
+      "status": "done",
+      "design": "This system is new (new service, new data store, security-sensitive): full design and review. Rule for later changes: a change in one feature folder with no new table, operation or security impact → a one-page note in that stage's record (a CX correction); a new table, operation, outside system or security change → a full record change, CR if locked, and a two-auditor review (output-gate review_policy).",
+      "evidence": [
+        "output-gate review_policy"
+      ]
+    },
+    "S1-L3-4.1": {
+      "title": "Register applied",
+      "status": "done",
+      "design": "Every checkpoint of tools/checklists/design/06_back-end.json carries its standard in brackets; the records answer the checklist ids, so each answer inherits that standard; the register sits in the checklist file.",
+      "evidence": [
+        "tools/checklists/design/06_back-end.json"
+      ]
+    },
+    "S1-L3-4.2": {
+      "title": "Design owner named",
+      "status": "done",
+      "design": "Owner and approver: Adi-Mudi (Developer / product owner). Author: Claude (backend-design lane). Reviewers: AGY and OpenCode (output-gate raci).",
+      "evidence": [
+        "output-gate raci"
+      ]
+    },
+    "S1-L3-4.3": {
+      "title": "Security reviewer named",
+      "status": "done (AGY catch-up pending for Runtime pass 2)",
+      "design": "AGY, the security reviewer of the Security Plan roles, reviewed Auth (subtab 7), Integrations (8) and Runtime pass 1 (10); Runtime pass 2 and Stage 9 wait for AGY's catch-up (open item, before the final sign-off).",
+      "evidence": [
+        "auth/pass2-review.json",
+        "integrations/pass2-review.json",
+        "runtime/pass2-review.json"
+      ]
+    },
+    "S1-L3-4.4": {
+      "title": "Common errors screened",
+      "status": "checked absent",
+      "design": "Checked absent, each with its record: retries without idempotency (Idempotency-Key on writes, job claims, outbox delete-after-send — api-detail, async-detail); idempotency keys made by the server (the app makes the key — api-detail); transactions in controllers (unit of work owned by the first service — layers-detail 4.x); N+1 queries and unbounded queries (query-index-map; list bounds and keyset paging — data-access-detail, api-detail); dual writes (outbox in the same transaction — data-access-outline, async-detail); threads in request handlers (long work on the job door — ADR-BE-0004, 0005); secrets in config files (none ship — auth-detail S7-L4-6.4, S7-L5-7.19).",
+      "evidence": [
+        "api/api-detail.json",
+        "async/async-detail.json",
+        "data-access/data-access-detail.json",
+        "auth/auth-detail.json"
+      ]
+    },
+    "S1-L3-4.5": {
+      "title": "Stakeholders + concerns mapped",
+      "status": "done",
+      "design": "inputs stakeholders: product (Developer), security, operations, data (DB lane), client team (Flutter lane), each with its concern.",
+      "evidence": [
+        "inputs/inputs.json stakeholders"
+      ]
+    },
+    "S1-L3-4.6": {
+      "title": "Fixed review questions",
+      "status": "done",
+      "design": "review_questions below: requirements → scale numbers → data → failure modes → security → operations → cost, used for every design review from now on; the subtab order already followed it (Inputs → Data access → Async / Integrations → Auth → Errors / Runtime).",
+      "evidence": [
+        "review_questions"
+      ]
+    },
+    "S1-L3-4.7": {
+      "title": "Written review comments",
+      "status": "done",
+      "design": "Every auditor finding and its resolution is kept in the stage's pass1-walkthrough.json / pass2-review.json and in this record's changelog, not in a meeting.",
+      "evidence": [
+        "*/pass2-review.json",
+        "*/pass1-walkthrough.json"
+      ]
+    },
+    "S1-L3-4.8": {
+      "title": "Living document",
+      "status": "done",
+      "design": "living_document.revisit_triggers below; owner the Developer.",
+      "evidence": [
+        "living_document"
+      ]
+    },
+    "S1-L3-5.1": {
+      "title": "No design before requirements",
+      "status": "checked absent (one deviation, DV-2)",
+      "design": "Checked with one deviation: the Inputs gate (requirements) was decided 2026-12-13 and is committed at 18:33 (41a398d6); the Layers pass 1 outline was first committed at 17:50 (9163dd79), 43 minutes earlier, while the gate decision was being written. Impact none — Layers pass 1 was audited and locked on 2026-12-14 against the approved inputs. Recorded as DV-2.",
+      "evidence": [
+        "deviations DV-2"
+      ]
+    },
+    "S1-L3-5.2": {
+      "title": "No vague quality words",
+      "status": "checked absent",
+      "design": "Checked absent: a scan of every record for fast / scalable / secure / highly available / quickly / performant finds them only next to a number or as a technical term ('fails fast', 'secure storage' = the Keystore); quality goals all carry numbers.",
+      "evidence": [
+        "inputs/inputs.json quality_goals"
+      ]
+    },
+    "S1-L3-5.3": {
+      "title": "No missing numbers",
+      "status": "checked absent",
+      "design": "Checked absent: peak (one user, ≤ 3 calls per screen open; load run 9 reads/s), payload (request body limit with 413, list bounds ≤ 500), data growth (NFR-CAP-001: 500 bonds, 10k ledger rows; logs 7 days / 5 MB).",
+      "evidence": [
+        "api/api-detail.json S4-L5-7.11",
+        "inputs/inputs.json capacity"
+      ]
+    },
+    "S1-L3-5.4": {
+      "title": "No hidden assumptions",
+      "status": "checked absent",
+      "design": "Checked absent: the design's assumptions are A1–A6 in inputs; device and process facts the design depends on (SQLite version, one writer, device clock, whole units, one client, source availability) are those six.",
+      "evidence": [
+        "inputs/inputs.json assumptions"
+      ]
+    },
+    "S1-L3-5.5": {
+      "title": "No reverse-engineered requirements",
+      "status": "checked absent",
+      "design": "Checked absent: the PRD requirements were screened (ISO 29148, P6) and never rewritten; 13 compound ones were proposed for split in the next PRD revision by the requirements owner, not changed here.",
+      "evidence": [
+        "inputs/requirement-screen.json"
+      ]
+    },
+    "S1-L3-5.6": {
+      "title": "No happy-path-only design",
+      "status": "checked absent",
+      "design": "Checked absent: timeouts, retries, partial failure and error paths are designed for every flow (output-gate S11-L1-1.12; violet error flow on card 2).",
+      "evidence": [
+        "output-gate S11-L1-1.12"
+      ]
+    },
+    "S1-L3-5.7": {
+      "title": "No security bolted on late",
+      "status": "checked absent",
+      "design": "Checked absent: trust boundaries in Stage 0 inputs, auth outline locked in Stage 5 before Integrations, Errors and Runtime; the STRIDE model before the Stage 5 gate.",
+      "evidence": [
+        "inputs/inputs.json trust_boundaries",
+        "locks/s7-auth-pass1-v0.1.0.json"
+      ]
+    },
+    "S1-L3-5.8": {
+      "title": "No over-engineering",
+      "status": "checked absent",
+      "design": "Checked absent: no fourth layer (fit test), no broker or queue service (ADR-BE-0005), no cache (ADR-BE-0009), fixed threads (4 + 1) sized from NFR numbers, no autoscaling.",
+      "evidence": [
+        "layers/layers.json fourth_layer_check",
+        "adr/0005-job-door-database-durability.json",
+        "adr/0009-no-application-cache.json"
+      ]
+    },
+    "S1-L3-5.9": {
+      "title": "No decisions in heads only",
+      "status": "checked absent",
+      "design": "Checked absent: material decisions are ADRs or numbered decisions in the stage records (D6-1…5, D8-1…4); decisions made in conversation are written down — the Developer's delegation (locks PROVISIONAL), AGY's quota gap (single-auditor rounds) and this cache ADR.",
+      "evidence": [
+        "adr/",
+        "output-gate open_items"
+      ]
+    },
+    "S1-L3-5.10": {
+      "title": "No frozen-and-forgotten doc",
+      "status": "checked absent",
+      "design": "Checked absent: no code yet, so the design is not older than code; revisit dates exist (readiness review yearly, living-document triggers, assumption confirm-by dates).",
+      "evidence": [
+        "living_document",
+        "output-gate readiness_review"
+      ]
+    },
+    "S1-L4-6.1": {
+      "title": "Upstream designs locked",
+      "status": "done",
+      "design": "Front End: frontend/confirmed/INDEX.json, the confirmed page designs (last confirmed 2026-11-30). Database: LOCKED WITH CONDITIONS, db-baseline-1.1.0, signed by the Developer 2026-12-11 (design/db/gates.md). Contract: openapi.yaml 0.2.9 received as a Stage 0 input, layer_contract and third_party_contract signed 2026-12-13 (inputs P2). All before Layers pass 1 was locked (2026-12-14); the contract signatures were committed with the Inputs gate (DV-2).",
+      "evidence": [
+        "frontend/confirmed/INDEX.json",
+        "design/db/gates.md",
+        "inputs/inputs.json pending P2"
+      ]
+    },
+    "S1-L4-6.2": {
+      "title": "Gate",
+      "status": "done (late — DV-1)",
+      "design": "Groups 1–6 ticked (this record, 49 checkpoints). The gate opens Inputs: in practice Inputs opened on 2026-12-13 with these rules followed but this record unwritten — DV-1; the gate is recorded now so subtab 1 is part of the be-lock.",
+      "evidence": [
+        "deviations DV-1"
+      ]
+    }
+  },
+  "design_doc": {
+    "context": "DK Bond Tracker: a single-user, local-first Android app; the Flutter app talks to a Python 3.13 / Flask engine on 127.0.0.1:5000 inside the same app process; SQLite (bonds.db) holds the owner's ledger; the engine fetches public bond facts from 11 Data Sources and, only when the owner opts in, sends Gmail alerts, checks GitHub Releases and sends feedback. Card 1 of the overview.",
+    "goals": [
+      "Serve every screen of the confirmed front end through the 50 operations of contract 0.3.2",
+      "Never lose or corrupt a committed ledger row (kill-safe, one writer)",
+      "Keep the owner's data on the phone; nothing leaves except opted-in Gmail and public fetches",
+      "Answer a screen open in ≤ 2.0 s (p95), cold start ≤ 3.5 s",
+      "Keep the design checkable by tools (locks, generators, contract tests)"
+    ],
+    "non_goals": [
+      "No server, no multi-user, no tenants",
+      "No web client and no partner API",
+      "No data export / CSV (ST-D1)",
+      "No tax computation",
+      "No automatic fetch on app start or auto-fetch",
+      "No Drive backup / restore until the SEC-P7 encryption spec",
+      "No background service: jobs run while the app is open (OI-S8-01)"
+    ],
+    "constraints": {
+      "technical": "Android phone only; engine embedded with serious_python on CPython 3.13 (ADR-BE-0008); SQLite with WAL, one writer; HTTP only on the loopback with a per-run nonce; outside calls only to 16 allow-listed hosts; no secrets in the APK",
+      "organisational": "one developer (product owner, approver, operator); design written by the Claude backend-design lane, reviewed by two independent read-only auditors; the DB and frontend lanes own their designs (handoffs)",
+      "legal": "public-data scraping within robots.txt and rate limits; only the owner's own e-mail address as personal data (ROPA open item OI-S6-01); Google API user-data policy for the gmail.send scope",
+      "budget": "zero running cost: no server, no paid API, free Google and GitHub quotas"
+    },
+    "quality_goals": "inputs/inputs.json quality_goals (ranked 1–5 with numbers)",
+    "design": "Three layers in feature folders (layers/), API (contracts/, api/), data access and transactions (data-access/), async and jobs (async/), auth (auth/), integrations (integrations/), errors and logs (errors-logs/), runtime and config (runtime/); cards 1–3 of the overview",
+    "alternatives": [
+      {
+        "decision": "layering",
+        "adr": "ADR-BE-0001…0003"
+      },
+      {
+        "decision": "user fetch sync vs async",
+        "adr": "ADR-BE-0004"
+      },
+      {
+        "decision": "job tool",
+        "adr": "ADR-BE-0005"
+      },
+      {
+        "decision": "auth",
+        "adr": "ADR-BE-0006"
+      },
+      {
+        "decision": "integrations",
+        "adr": "ADR-BE-0007"
+      },
+      {
+        "decision": "engine embedding",
+        "adr": "ADR-BE-0008"
+      },
+      {
+        "decision": "cache",
+        "adr": "ADR-BE-0009"
+      }
+    ],
+    "cross_cutting": {
+      "security": "ASVS 5.0 L2; loopback nonce; PKCE public client; tokens only in the Keystore via SecretStore; STRIDE in auth-detail; secret scanning",
+      "privacy": "no telemetry leaves the phone; never-logged fields; the owner's e-mail address only for alerts and feedback; allowBackup = false",
+      "observability": "JSON-lines local log, 7 days / 5 MB, requestId on every line, daily metrics_summary, error_spike alerts (errors-detail)",
+      "scalability": "none needed: one user; fixed 4 request threads + 1 job thread; ceiling NFR-CAP-001 with a load run at 3× peak",
+      "cost": "none: no server, free quotas; dependency updates monthly (runtime-detail S10-L4-8.4)"
+    },
+    "risks": "output-gate risk_register and tech_debt",
+    "rollout": "One APK per release (engine + contract + schema). Flags DRIVE_BACKUP, DEBUG_TOOLS, per-source is_enabled. Forward-only migrations with an automatic pre-upgrade backup; contract semver with deprecation rules; staged rollout reference phone → owner's phone 7 days → public; rollback = previous APK, data by the backup (api-detail S4-L6-8.8, 8.11, 8.21)."
+  },
+  "review_questions": [
+    "1 requirements: which requirement does this serve, is it traced (coverage)?",
+    "2 scale numbers: peak, payload, growth — against NFR-CAP / PERF",
+    "3 data: which tables, owner, transaction, migration?",
+    "4 failure modes: timeout, retry, partial failure, crash — what does the owner see?",
+    "5 security: trust boundary crossed, secrets, abuse cases (STRIDE)?",
+    "6 operations: log events, metrics, runbook, rollback?",
+    "7 cost: any running cost or new dependency?"
+  ],
+  "living_document": {
+    "owner": "Developer",
+    "revisit_triggers": [
+      "data beyond NFR-CAP-001 (more than 500 bonds or 10k ledger rows) or 10× the load-run rate",
+      "a new consumer of the engine (a second client)",
+      "a new data class (personal data beyond the owner's e-mail, or financial data from a broker)",
+      "a major incident (a postmortem in docs/operations/postmortems/)",
+      "a team change (a second developer or a new lane)",
+      "a new background mechanism (OI-S8-01) or a new outside system"
+    ],
+    "review": "yearly with the readiness review"
+  },
+  "deviations": [
+    {
+      "id": "DV-1",
+      "what": "subtab 1 (this record) was never written before Inputs opened; it was found missing by tools/check_counts.py on 2026-12-15 and written last",
+      "impact": "none on the design: its rules (three layers, feature folders, subtab order, two passes, design before code) were followed and are each evidenced above",
+      "owner": "Developer (accept at the final sign-off)"
+    },
+    {
+      "id": "DV-2",
+      "what": "the Layers pass 1 outline (layers/layers.json) was first committed 2026-12-13 17:50 (9163dd79), 43 minutes before the Inputs gate decision and the contract signatures were committed (41a398d6, 18:33)",
+      "impact": "none found: Layers pass 1 was audited and locked on 2026-12-14 against the approved inputs and signed contracts",
+      "owner": "Developer (accept at the final sign-off)"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+batch-d",
+      "note": "subtab 1 written (49); ADR-BE-0009 (cache) from the locked Stage 3 decision; overview card 3 lifecycles; deviations DV-1, DV-2"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+audited",
+      "note": "status after audit D-1 (PASS 49/49)"
+    }
+  ]
+}

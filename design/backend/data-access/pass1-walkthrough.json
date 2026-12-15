@@ -1,0 +1,96 @@
+{
+  "id": "backend-data-access-pass1-walkthrough",
+  "kind": "walkthrough_record",
+  "standard": "IEEE 1028-2008 walkthrough",
+  "checkpoint": "S5-L1-2.1",
+  "stage": 3,
+  "pass": 1,
+  "material": [
+    "design/backend/data-access/data-access-outline.json (1.1–1.9)",
+    "design/backend/layers/layers-detail.json 4.13 (CX-S3-1) and enforcement (CX-S3-2)"
+  ],
+  "roles": [
+    {
+      "role": "back-end lead (author, walks the material)",
+      "name": "backend-design lane (Claude Code)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "database owner",
+      "name": "Adi-Mudi (Developer; DB design owner, db-baseline signed)",
+      "date": "2026-12-15",
+      "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14"
+    },
+    {
+      "role": "reviewer",
+      "name": "AGY (Antigravity CLI)"
+    },
+    {
+      "role": "reviewer",
+      "name": "OpenCode"
+    }
+  ],
+  "walked": "transaction boundary (1.1), isolation level (1.2), dual writes (1.3), conflict strategy (1.4, 1.5), SQL ownership (1.6), cache pattern (1.7–1.9)",
+  "rounds": [
+    {
+      "round": 1,
+      "commit": "ef5f8940",
+      "AGY": "FAIL tag 8/2/0",
+      "OpenCode": "FAIL tag 7/3/0"
+    },
+    {
+      "round": 2,
+      "commit": "f27d35c0",
+      "AGY": "PASS 10/10",
+      "OpenCode": "PASS 10/10"
+    }
+  ],
+  "findings": [
+    {
+      "id": "W1",
+      "checkpoint": "1.4",
+      "by": "AGY",
+      "class": "REAL",
+      "what": "SQL guard incremented row_version in the UPDATE — contradicts DB ADR-0008 and would stop the trigger refreshing updated_at; wrong key name for holding / watchlist_entry",
+      "fix": "trigger-owned row_version; per-table primary key",
+      "status": "closed (round 2)"
+    },
+    {
+      "id": "W2",
+      "checkpoint": "1.1",
+      "by": "OpenCode",
+      "class": "REAL",
+      "what": "claimed enforcement that does not exist",
+      "fix": "AST rule added (CX-S3-2); citations corrected",
+      "status": "closed (round 2)"
+    },
+    {
+      "id": "W3",
+      "checkpoint": "1.6",
+      "by": "OpenCode",
+      "class": "MINOR",
+      "what": "sqlite3 ban attributed to ruff",
+      "fix": "attributed to import-linter + SQL-keyword AST rule",
+      "status": "closed (round 2)"
+    },
+    {
+      "id": "W4",
+      "checkpoint": "2.1",
+      "by": "both",
+      "class": "REAL / MINOR",
+      "what": "walkthrough record missing",
+      "fix": "this file",
+      "status": "closed (round 2)"
+    },
+    {
+      "id": "W5",
+      "checkpoint": "1.3",
+      "by": "OpenCode",
+      "class": "note",
+      "what": "Gmail ordering evidence lies in later stages",
+      "fix": "pointed to Stage 5 / 6",
+      "status": "closed"
+    }
+  ],
+  "open_findings": 0
+}

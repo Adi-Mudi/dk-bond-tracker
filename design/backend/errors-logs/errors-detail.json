@@ -1,0 +1,1087 @@
+{
+  "id": "backend-errors-detail",
+  "kind": "pass2_detail",
+  "title": "Stage 7 · Errors & logs — pass 2 detail (subtab 9 groups 4–8)",
+  "version": "1.3.4+cx-s8-3",
+  "status": "complete — all 92 checkpoints of subtab 9 audited by both auditors; gate PROVISIONAL (pass2-review.json)",
+  "stage": 7,
+  "pass": 2,
+  "after_lock": "design/backend/locks/s9-errors-pass1-v0.1.0.json (pass 1 locked 2026-12-15, PROVISIONAL)",
+  "checkpoints": {
+    "S9-L2-4.1": {
+      "title": "Status correctness",
+      "status": "done",
+      "design": "Statuses come only from the registry: 400 / 405 / 406 / 413 / 415 / 422 validationError, 401 authRequired, 404 notFound, 409 / 412 conflict, 429 rateLimited, 502 fetchFailed, 500 internalError; never 200 with an error body. The one 200 that carries a Problem is GET /sync: SyncResult.error describes the last background sync (state = failure), not a failure of the request itself (4.13). Controller slice tests (layers-detail S3-L2-3.18) assert every status the contract lists per operation.",
+      "evidence": [
+        "contracts/openapi.yaml",
+        "errors-and-logs.json codes",
+        "layers-detail › S3-L2-3.18"
+      ]
+    },
+    "S9-L2-4.2": {
+      "title": "Field-level detail",
+      "status": "done",
+      "design": "validationError carries errors[] with field and message (contract Problem.errors). field = an RFC 6901 JSON Pointer into the request body (/faceValue, /payments/2/month); query and path parameters use their name with the location (query:limit, path:bondId); headers use header:<name>. At most 50 entries (the rest summarised in detail as 'and N more'); order stable: sorted by field, then by the failing schema keyword. The contract sets no maxItems on errors[]; the cap is the engine's and is written here for consumers.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs/Problem.errors"
+      ]
+    },
+    "S9-L2-4.3": {
+      "title": "No internals to clients",
+      "status": "done",
+      "design": "Problem bodies never carry the never_in_body list (errors-and-logs.json error_shape): stack traces, SQL, file paths, ISINs, amounts, the loopback nonce, Google tokens, the install key, host names. title is a fixed string per code; detail comes only from a fixed message table or a safe value (a field name, a count); vendor responses never reach a body (5.8). Test: every handler path is fed an exception whose message holds a marker string, and the response must not contain it.",
+      "evidence": [
+        "errors-and-logs.json error_shape",
+        "contracts/shared-conventions.json $defs/Problem (SEC-09)"
+      ]
+    },
+    "S9-L2-4.4": {
+      "title": "Correlation id in response",
+      "status": "done",
+      "design": "Every Problem from the engine carries correlationId = the request's requestId (a ULID made by the request middleware); every log line of that request carries the same requestId, and a job started by a request carries it as correlationId. The contract has no correlation header, so the id travels in the body only — enough for the app, which can show it under 'copy details' and put it in a feedback report (HO-S7-02). A header would be a contract addition; not needed while the app is the only client.",
+      "evidence": [
+        "contracts/shared-conventions.json $defs/Problem.correlationId",
+        "errors-and-logs.json logs.fields, job_fields"
+      ]
+    },
+    "S9-L2-4.5": {
+      "title": "OpenAPI error responses",
+      "status": "done",
+      "design": "Contract 0.3.2: every operation lists its expected 4xx / 5xx — 12 shared responses in components.responses plus 157 error responses declared inline in operations (68 more per-operation entries are $refs to the shared responses — 225 in all), all 157 with content application/problem+json and schema $ref ./schemas/problem.json (counted by script on 2026-12-15). No operation documents only 200 + default.",
+      "evidence": [
+        "contracts/openapi.yaml components.responses, paths"
+      ]
+    },
+    "S9-L2-4.6": {
+      "title": "Error examples",
+      "status": "done",
+      "design": "Each of the 12 shared responses and each of the 157 error responses declared inline in operations (68 more per-operation entries are $refs to the shared responses — 225 in all) carries an example problem+json (counted on 2026-12-15).",
+      "evidence": [
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S9-L2-4.7": {
+      "title": "Recovery guidance",
+      "status": "done",
+      "design": "Each registry code has next_action: fix the listed fields · re-read the nonce and send again · refresh the list · reload and decide · retry after Retry-After · retry later with last-known data · retry once, then report with the correlationId.",
+      "evidence": [
+        "errors-and-logs.json codes.next_action"
+      ]
+    },
+    "S9-L2-4.8": {
+      "title": "Type URI → documentation",
+      "status": "done (adapted)",
+      "design": "type = https://dk-bond-tracker.local/problems/<slug> (kebab-case, errors-and-logs.json type_rule). dk-bond-tracker.local is a name, not a served host (single-device app, no server); RFC 9457 §3.1.1 allows a type URI that is not dereferenced and tells consumers not to fetch it automatically. The human-readable documentation for each type is the registry row with that slug.",
+      "evidence": [
+        "errors-and-logs.json type_rule",
+        "RFC 9457 §3.1.1"
+      ]
+    },
+    "S9-L2-4.9": {
+      "title": "Detail is human-only",
+      "status": "done",
+      "design": "Stated for consumers here: clients branch on code and status; title and detail are English developer text and may change in any release. The app shows its own words per code (5.4, HO-S7-02).",
+      "evidence": [
+        "errors-outline 1.2"
+      ]
+    },
+    "S9-L2-4.10": {
+      "title": "Rate-limit headers on 429",
+      "status": "done",
+      "design": "Every 429 carries Retry-After and X-RateLimit-Limit / Remaining / Reset: the shared RateLimited response declares the four headers (contract 0.3.2, CR-BE-02 done) and the 11 per-operation 429s declare them inline (layers-detail S3-L3-6.8). The engine sends them on all 20 rate-grouped operations.",
+      "evidence": [
+        "contracts/openapi.yaml components.responses.RateLimited",
+        "layers-detail › S3-L3-6.8"
+      ]
+    },
+    "S9-L2-4.11": {
+      "title": "All validation errors at once",
+      "status": "done",
+      "design": "openapi-core (api-detail) reports every schema error of a request in one exception (its schema_errors list); the handler turns them all into errors[]. Service rules gather their field errors into one ValidationFailed before raising. One response lists them all, up to the 4.2 cap.",
+      "evidence": [
+        "api-detail (openapi-core request validation)"
+      ]
+    },
+    "S9-L2-4.12": {
+      "title": "Retryable flag exposed",
+      "status": "done (adapted)",
+      "design": "Adapted: the contract has no retryable member; retryability is fixed per code in the registry (retryable yes / no) and every 429 carries Retry-After. The app keeps one code → retryable table taken from the registry (HO-S7-02). A per-response flag would add nothing while each code has one answer.",
+      "evidence": [
+        "errors-and-logs.json codes.retryable"
+      ]
+    },
+    "S9-L2-4.13": {
+      "title": "Async errors shaped the same",
+      "status": "done",
+      "design": "The one long-running state the app reads, GET /sync, returns SyncResult, whose error member is the same Problem (contracts/schemas/sync-result.json → problem.json). sendFeedback (202) has no status resource (async-detail); a failed send surfaces as the 502 Problem of retryFeedback. Background job failures reach the app as alerts (fetchFailed), never as another error shape.",
+      "evidence": [
+        "contracts/schemas/sync-result.json",
+        "async-detail (sendFeedback 202, no status resource)"
+      ]
+    },
+    "S9-L3-5.1": {
+      "title": "No orphan errors",
+      "status": "done",
+      "design": "Each of the 12 shared and 157 error responses declared inline in operations (68 more per-operation entries are $refs to the shared responses — 225 in all) maps to one registry code, and each code has a cause (when) and a raising layer (raised_by). Test: a script lists every error status per operation in the contract and checks it against the registry's http column; a status with no code fails CI.",
+      "evidence": [
+        "errors-and-logs.json codes",
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S9-L3-5.2": {
+      "title": "Layer translation",
+      "status": "done",
+      "design": "As layers-detail S3-L3-6.16: at the repository edge, sqlite3.IntegrityError (UNIQUE / FK / CHECK) and a trigger RAISE(ABORT) → Conflict (the trigger's rule id kept for the log), 0 rows on a row_version update → StaleRow; the unit of work turns a busy database past its timeout into DatabaseBusy (data-access-detail). At the gateway edge, httpx / urllib errors, timeouts and bad pages → UpstreamFailed with the 7.6 class in the log; the SecretStore bridge turns Keystore failures into an AppError. No sqlite3 or HTTP-client exception crosses into a service; one that reaches the handler anyway is a bug and shows as internalError with an ERROR log naming its type.",
+      "evidence": [
+        "layers-detail › S3-L3-6.16",
+        "data-access-detail (DatabaseBusy)",
+        "integration-detail › S8-L5-7.6"
+      ]
+    },
+    "S9-L3-5.3": {
+      "title": "Recoverability class",
+      "status": "done",
+      "design": "Recorded per code: transient = rateLimited, fetchFailed, DatabaseBusy (retry helps: Retry-After, cooldown, backoff); permanent = validationError, authRequired, notFound, conflict (the caller must change something); bug = any other exception → internalError, logged ERROR with stack; unknown = treated as bug. Jobs use the same class to choose retry (async-detail retry rules) or give up and raise an alert.",
+      "evidence": [
+        "errors-and-logs.json codes.bucket, retryable",
+        "async-detail (job retry rules)"
+      ]
+    },
+    "S9-L3-5.4": {
+      "title": "I18n separation",
+      "status": "done",
+      "design": "Codes and slugs are language-free; title and detail are fixed English developer text from shared/errors. The words the owner sees come from the app, picked by code (and errors[].field), so the domain holds no user-facing sentences. Handoff HO-S7-02 → frontend lane.",
+      "evidence": [
+        "errors-outline 1.2"
+      ]
+    },
+    "S9-L3-5.5": {
+      "title": "No catch-and-swallow",
+      "status": "done",
+      "design": "Every except either re-raises, translates to an AppError (5.2), or handles with a log line naming the reason (for example a fallback selector used). Bare except and except-pass are refused by ruff BLE001 (blind except) and S110 (try-except-pass), added to the ruff set with the first code (like T201, registry 'enforcement'); controllers have no try at all (layers-detail AST rule).",
+      "evidence": [
+        "layers-detail (controller has no try; ruff set)"
+      ]
+    },
+    "S9-L3-5.6": {
+      "title": "Unhandled last resort",
+      "status": "done (adapted)",
+      "design": "The handler for Exception returns 500 application/problem+json internalError with correlationId — never an empty or HTML body (werkzeug HTTPExceptions are mapped too, so no HTML error page). It logs at ERROR with exception type and stack (6.14). Adapted from 'critical log': CRITICAL is kept for 'the engine cannot serve' (pass 1 levels); one failed request is ERROR. If the handler itself fails, a fixed minimal internalError Problem (pre-built bytes) is returned.",
+      "evidence": [
+        "layers-detail › S3-L2-3.9",
+        "errors-and-logs.json logs.levels"
+      ]
+    },
+    "S9-L3-5.7": {
+      "title": "Expected vs unexpected outcomes",
+      "status": "done",
+      "design": "Level per code: validationError, notFound, conflict, rateLimited → INFO (expected outcomes); authRequired → WARNING (security event); fetchFailed → WARNING (degraded, last-known data kept); internalError → ERROR. ERROR is only for faults that need action.",
+      "evidence": [
+        "errors-and-logs.json logs.levels"
+      ]
+    },
+    "S9-L3-5.8": {
+      "title": "Vendor error mapping table",
+      "status": "done",
+      "design": "Every vendor answer maps to one engine class and then to one outcome: the 7.6 classes (ok, not_found, timeout, server_error, layout_changed, blocked) → fetchFailed (502) for a user lookup, or the stored source_snapshot outcome for a job (integration-detail 7.6); Google invalid_grant → GrantLost → OauthService clears the grant (auth-detail 4.2); GitHub failures → the update check reports failure. Raw vendor statuses and messages stay in the outbound_call log line (HO-S6-02, pass 2 event catalog), never in a Problem.",
+      "evidence": [
+        "integration-detail › S8-L5-7.6",
+        "auth-detail (GrantLost)"
+      ]
+    },
+    "S9-L3-5.9": {
+      "title": "Code owner named",
+      "status": "done",
+      "design": "One-person project: the Developer owns every code and answers every alert. Per code, raised_by names the layer that raises it, and the feature folder of the raising class is where the fix lands. AGY, the Security Plan's security reviewer, reviews authRequired and the security events.",
+      "evidence": [
+        "errors-and-logs.json codes.raised_by",
+        "Security Plan roles"
+      ]
+    },
+    "S9-L4-6.1": {
+      "title": "Correlation on every line",
+      "status": "done",
+      "design": "The request middleware puts requestId in a contextvars slot that the JSON formatter reads, so every line written while serving the request carries it without being passed by hand; a job line carries jobId and, when a request started the job, correlationId = that requestId; an outbox send carries outboxId. One id end to end: app → engine → log → Problem.correlationId (4.4).",
+      "evidence": [
+        "layers-detail (request pipeline)",
+        "errors-and-logs.json logs.fields, job_fields"
+      ]
+    },
+    "S9-L4-6.2": {
+      "title": "Redact at source",
+      "status": "done",
+      "design": "The redaction filter in backend/src/shared/logging runs inside the logger, before any handler writes: it drops the never_logged keys (amounts, ISINs, nonce, tokens, e-mail addresses, bodies, feedback text, query values, OAuth code and state) and masks values that match an ISIN pattern ([A-Z]{2}[A-Z0-9]{9}[0-9]), an e-mail pattern or a Google token prefix (ya29., 1//) in any remaining field or exception message. There is no pipeline after it — the file is the end of the line.",
+      "evidence": [
+        "errors-and-logs.json logs.never_logged",
+        "layers-detail › S3-L3-6.7"
+      ]
+    },
+    "S9-L4-6.3": {
+      "title": "UTC + ISO-8601 timestamps",
+      "status": "done",
+      "design": "ts = RFC 3339 / ISO 8601 UTC with milliseconds (2026-12-15T03:14:50.123Z), taken from shared/clock. The phone keeps its clock by the OS (network time); the engine does not set it. Message = the fixed event name; values go in fields, never into the text (8.17).",
+      "evidence": [
+        "errors-and-logs.json logs.fields",
+        "layers-detail (shared/clock)"
+      ]
+    },
+    "S9-L4-6.4": {
+      "title": "High-value events logged",
+      "status": "done",
+      "design": "AuthN: auth_failed, oauth_* (HO-S5-06). Release: engine_started with appVersion, build type and schema version, and migration_applied. Data changes: the audit tables change_log and instrument_change hold who / what / when (layers-detail S3-L3-6.9); the log adds the request_summary line (operationId, status, code, durationMs) — no values. Failures: every internalError, job_failed, outbox_failed, source_blocked. The full list is the event catalog below.",
+      "evidence": [
+        "errors-detail event_catalog",
+        "layers-detail › S3-L3-6.9"
+      ]
+    },
+    "S9-L4-6.5": {
+      "title": "Secrets / PII never logged",
+      "status": "done",
+      "design": "The never_logged list (registry) plus the 6.2 masks; there are no cookies or passwords in this system. Test: the logging test feeds every forbidden key and a sample of each pattern through the real formatter and asserts none reaches the output (8.12).",
+      "evidence": [
+        "errors-and-logs.json logs.never_logged"
+      ]
+    },
+    "S9-L4-6.6": {
+      "title": "Semantic field names",
+      "status": "done (adapted)",
+      "design": "One name per field, lowerCamelCase, listed once in the field dictionary below — every field any catalog event uses, common and per-event (requestId never request_id). Each common field has its OpenTelemetry log data-model equivalent written beside it (ts → Timestamp, level → SeverityText, event → EventName, requestId → trace correlation, operationId → http.route equivalent, durationMs, appVersion → service.version, service → service.name), so a later export would map one to one.",
+      "evidence": [
+        "errors-detail field_dictionary"
+      ]
+    },
+    "S9-L4-6.7": {
+      "title": "Static context once",
+      "status": "done (adapted)",
+      "design": "service ('engine'), appVersion and buildType (release / debug) are set once at start-up on the formatter. Adapted: there are no spans — one process, one request at a time per thread, no distributed calls — so requestId plays the trace id and no span_id exists.",
+      "evidence": [
+        "errors-and-logs.json logs.fields"
+      ]
+    },
+    "S9-L4-6.8": {
+      "title": "Sanitize for injection",
+      "status": "done",
+      "design": "Every line is one json.dumps object: newlines and control characters inside values are escaped by the encoder, so a value can never start a new line (CWE-117). String fields are cut at 200 characters. The message is the fixed event name, never user text.",
+      "evidence": [
+        "errors-detail field_dictionary"
+      ]
+    },
+    "S9-L4-6.9": {
+      "title": "Async + backpressure",
+      "status": "done",
+      "design": "Writes go through logging.handlers.QueueHandler into a bounded queue (10 000 records) drained by one QueueListener thread to the rotating file handler, so a request never waits on the disk. When the queue is full, DEBUG and INFO records are dropped and counted; WARNING and above wait up to 50 ms for room and are then dropped and counted too; the drop counts go in the next metrics_summary line and in a log_dropped warning once a minute.",
+      "evidence": [
+        "layers-detail › S3-L3-6.7"
+      ]
+    },
+    "S9-L4-6.10": {
+      "title": "Cardinality + volume discipline",
+      "status": "done",
+      "design": "No log index exists (local file), but fields stay bounded anyway: ids are ULIDs, no free text, no values. One request_summary line per request at INFO; steps inside a request log only at WARNING and above; repeated warnings of one event and source (rate_limited, slow_query) are counted and written at most once a minute with a count.",
+      "evidence": [
+        "errors-detail event_catalog"
+      ]
+    },
+    "S9-L4-6.11": {
+      "title": "Exceptions in logs only",
+      "status": "done",
+      "design": "Exception type and stack go to the log only (6.14); the Problem carries code, title and correlationId (4.3). DEBUG is off in release builds — the level is fixed at INFO there and DEBUG lines are not even formatted.",
+      "evidence": [
+        "errors-and-logs.json logs.levels"
+      ]
+    },
+    "S9-L4-6.12": {
+      "title": "Security event vocabulary",
+      "status": "done",
+      "design": "Fixed security event names, each with the OWASP Logging Vocabulary name it stands for: auth_failed (authn_token_invalid — wrong or missing nonce), oauth_callback_rejected (authn_token_invalid — bad state or PKCE), oauth_connected (authn_login_success), oauth_disconnected (authn_token_revoked), oauth_grant_lost (authn_token_revoked by the provider), auth_anomaly (authn_login_fail_max), validation_rejected (input_validation_fail — operationId and field names only), malicious_host_refused (malicious_direct_reference — a fetch to a host outside the allow-list).",
+      "evidence": [
+        "auth-detail › S7-L5-7.1",
+        "integration-detail (allow-list)"
+      ]
+    },
+    "S9-L4-6.13": {
+      "title": "Minimum security events",
+      "status": "done (adapted)",
+      "design": "Login success / failure → oauth_connected / auth_failed and oauth_callback_rejected (the nonce has no 'success' event: every request would be one; request_summary covers it). Session end → oauth_disconnected (there are no sessions; the grant is the only lasting credential). Admin actions → none: one owner, no roles. Create / update / delete of sensitive data → the audit tables (change_log, instrument_change) plus request_summary. Input-validation failures → validation_rejected.",
+      "evidence": [
+        "auth-detail › S7-L5-7.1",
+        "layers-detail › S3-L3-6.9"
+      ]
+    },
+    "S9-L4-6.14": {
+      "title": "Full exception internally",
+      "status": "done",
+      "design": "An internalError line keeps exc.type, exc.message (through the 6.2 masks) and the stack trace from traceback.format_exception — not the message alone; local variables are never included (no 'locals' capture), so values cannot leak through frames.",
+      "evidence": [
+        "errors-detail event_catalog (internal_error)"
+      ]
+    },
+    "S9-L4-6.15": {
+      "title": "Allow-listed fields only",
+      "status": "done",
+      "design": "Engine code logs only through shared/logging log_event(event, **fields); the event catalog lists the fields each event may carry and log_event drops any other (a unit test fails on an unknown field). Whole request bodies, rows or dataclasses are never passed (ruff and review: no log_event(..., body=…) / obj=…).",
+      "evidence": [
+        "errors-detail event_catalog"
+      ]
+    },
+    "S9-L4-6.16": {
+      "title": "Severity mapped to OTel",
+      "status": "done",
+      "design": "DEBUG → SeverityNumber 5, INFO → 9, WARNING → 13, ERROR → 17, CRITICAL → 21 (OpenTelemetry logs data model); written as severityNumber on every line beside level.",
+      "evidence": [
+        "errors-and-logs.json logs.levels"
+      ]
+    },
+    "S9-L4-6.17": {
+      "title": "Runtime log level",
+      "status": "done (adapted)",
+      "design": "Adapted: a release build is fixed at INFO, with no switch — a runtime switch would need a contract operation and a screen (OI-S7-01) and would put DEBUG in production (8.16). A debug build reads ENGINE_LOG_LEVEL at start-up and can raise one feature to DEBUG for 30 minutes through a debug-only command (not in the contract, refused in release, like 6.12 of auth-detail).",
+      "evidence": [
+        "auth-detail (release build refuses debug)"
+      ]
+    },
+    "S9-L4-6.18": {
+      "title": "User ids pseudonymised",
+      "status": "done (adapted)",
+      "design": "One owner, no accounts: there is no user id to log. The owner's e-mail address (feedback, Gmail) is in never_logged; no name or phone is ever held by the engine.",
+      "evidence": [
+        "errors-and-logs.json logs.never_logged"
+      ]
+    },
+    "S9-L5-7.1": {
+      "title": "Central store",
+      "status": "done (adapted)",
+      "design": "Adapted: one store, on the phone — the app-private folder files/logs/ (engine.jsonl and its rotated files), written only by the 6.9 listener. No log is shipped anywhere: there is no server, and no telemetry leaves the phone (privacy rule, api-detail). The 'queryable platform' is the JSON-lines file, read with jq on a debug build pulled over USB (OI-S7-01).",
+      "evidence": [
+        "inputs NFR-OBS-001",
+        "api-detail (no telemetry leaves the phone)"
+      ]
+    },
+    "S9-L5-7.2": {
+      "title": "Retention policy",
+      "status": "done",
+      "design": "NFR-OBS-001: at most 7 days and 5 MB. RotatingFileHandler with 5 files × 1 MB (oldest deleted first); at engine start and in the midnight job, files whose newest line is older than 7 days are deleted. Debug artifacts (integration-detail 12.5): files/logs/artifacts/, ≤ 10 files, ≤ 512 KB each, 7 days, same purge. The audit trail is not a log: change_log and instrument_change live in the database under their own rules (layers-detail S3-L3-6.9).",
+      "evidence": [
+        "inputs NFR-OBS-001",
+        "integration-detail › S8-L5-12.5",
+        "layers-detail › S3-L3-6.9"
+      ]
+    },
+    "S9-L5-7.3": {
+      "title": "Sampling + volume control",
+      "status": "done",
+      "design": "Noise is throttled, not sampled: any event above 100 lines a minute (and every repeat warning, 6.10) is written once a minute with a count. Debug levels exist only in debug builds (6.17). metrics_summary counts lines per level per day, so a jump after a release shows in the first summaries (14.8-style 7-day watch, integration-detail).",
+      "evidence": [
+        "errors-detail › S9-L4-6.10, 6.17"
+      ]
+    },
+    "S9-L5-7.4": {
+      "title": "Error tracker grouping",
+      "status": "done (adapted)",
+      "design": "Adapted: no Sentry-class tracker (nothing leaves the phone). Grouping is in the log itself: each internal_error line carries fingerprint = sha256(excType + the innermost frame in backend/src as file:function + operationId)[:12]; metrics_summary lists counts per fingerprint and per code, never per message text.",
+      "evidence": [
+        "errors-detail event_catalog"
+      ]
+    },
+    "S9-L5-7.5": {
+      "title": "Access control",
+      "status": "done (adapted)",
+      "design": "The log folder is in app-private storage: other apps cannot read it (Android app sandbox); Android file-based encryption covers it at rest; allowBackup = false (SEC-13) keeps it out of cloud and device backups. The only reader is the Developer with a debug build over USB. 'Who queried' auditing has no subject: one owner, one device, no log viewer.",
+      "evidence": [
+        "auth-detail (allowBackup = false, SEC-13)"
+      ]
+    },
+    "S9-L5-7.6": {
+      "title": "Cost guard",
+      "status": "done",
+      "design": "No spend: no log service. Volume is capped by 7.2; a day writing more than 2 MB logs log_volume_high once (WARNING) and is listed in metrics_summary, so a noisy release is visible before rotation hides older days.",
+      "evidence": [
+        "errors-detail › S9-L5-7.2"
+      ]
+    },
+    "S9-L5-7.7": {
+      "title": "Durable buffer",
+      "status": "done (adapted)",
+      "design": "Adapted: there is no destination to be out of reach — the local file is the store, so a disk-backed shipping queue has nothing to protect. The in-memory queue (6.9) is flushed by QueueListener.stop() on orderly shutdown (atexit, and the Android onDestroy path that stops the engine); a hard kill loses at most the records still queued — WARNING and above are written within one listener cycle.",
+      "evidence": [
+        "errors-detail › S9-L4-6.9"
+      ]
+    },
+    "S9-L5-7.8": {
+      "title": "Pipeline health metrics",
+      "status": "done",
+      "design": "Queue depth (maximum of the day), dropped records by level, log bytes written and rotation count go in metrics_summary; log_dropped (6.9) and log_volume_high (7.6) are the alerts. No export latency or ingest lag exists (no export).",
+      "evidence": [
+        "errors-detail event_catalog"
+      ]
+    },
+    "S9-L5-7.9": {
+      "title": "Loss policy documented",
+      "status": "done",
+      "design": "Written in 6.9: under pressure DEBUG / INFO are shed first; WARNING and above wait 50 ms, then shed and counted; rotation deletes the oldest file first; a hard kill loses only queued records (7.7). Security events and the audit trail: the security events are WARNING (kept longest); the audit trail is in the database, outside the log path, so log loss never loses audit.",
+      "evidence": [
+        "errors-detail › S9-L4-6.9"
+      ]
+    },
+    "S9-L5-7.10": {
+      "title": "Ship over TLS + source allowlist",
+      "status": "n/a",
+      "design": "Not applicable: logs are never transported — no shipper, no collector, no network path (7.1). Feedback e-mail carries the owner's text and address only (integration-detail, OI-S6-01), never log lines. Re-opened if a log export is ever added (OI-S7-01).",
+      "evidence": [
+        "errors-detail › S9-L5-7.1"
+      ]
+    },
+    "S9-L5-7.11": {
+      "title": "Tamper evidence for audit logs",
+      "status": "done",
+      "design": "The audit streams are database tables, append-only by trigger: instrument_change refuses UPDATE and DELETE; change_log refuses UPDATE, and DELETE while the position is held (design/db/schema.sql tr_*_b11; DB ADR-0003 'leave no trace' for watching entries). No hash chain: the threat is accidental change by app code (stopped by the triggers), not a hostile admin on a one-owner phone.",
+      "evidence": [
+        "design/db/schema.sql tr_instrument_change_bu_b11, bd_b11, tr_change_log_bu_b11, bd_b11"
+      ]
+    },
+    "S9-L5-7.12": {
+      "title": "Legal hold + erasure path",
+      "status": "done (adapted)",
+      "design": "Erasure: logs hold no personal data by design (6.2, 6.5) and expire in 7 days; the owner's data is erased by uninstalling, or per entry by Remove of a watching entry (change_log removed with it, DB ADR-0003). Legal hold: no organisation, no litigation process — for an incident the Developer copies the log off a debug build before the 7-day purge (8.10), which is the hold.",
+      "evidence": [
+        "inputs NFR-OBS-001",
+        "layers-detail › S3-L3-6.9"
+      ]
+    },
+    "S9-L5-7.13": {
+      "title": "Evidence export",
+      "status": "done (adapted)",
+      "design": "Adapted to the 'no export surfaces anywhere' ruling (frontend About and Settings manifests): the app has no export. Incident evidence is taken by the Developer from a debug build over USB (adb exec-out run-as … tar), and the incident note records the file list with sha256 of each file, date, device and who took it — the chain of custody (incident runbooks, auth/incident-runbook.json).",
+      "evidence": [
+        "frontend/confirmed/about/about_manifest.csv ('NO export surfaces anywhere')",
+        "frontend/confirmed/settings/settings_manifest.csv (no export / share formats)",
+        "auth/incident-runbook.json"
+      ]
+    },
+    "S9-L5-7.14": {
+      "title": "PII scanner backstop",
+      "status": "done",
+      "design": "CI backstop: a pytest fixture captures every log record written during the whole test suite and fails the run if any line matches the ISIN, e-mail or token patterns of 6.2 or contains a test fixture's amount. A backstop to the redaction filter, not the main control.",
+      "evidence": [
+        "errors-detail › S9-L4-6.2"
+      ]
+    },
+    "S9-L5-7.15": {
+      "title": "Log schema versioned",
+      "status": "done",
+      "design": "Each line carries logSchema (integer, 1 at release 1.0). The field dictionary and event catalog in this file are the schema; adding an event or a field is backward compatible; renaming or removing one bumps logSchema and is written in the app's release notes like an API change.",
+      "evidence": [
+        "errors-detail field_dictionary, event_catalog"
+      ]
+    },
+    "S9-L6-8.1": {
+      "title": "Error dashboards",
+      "status": "done (adapted)",
+      "design": "Adapted: no dashboard service. The one page is the daily metrics_summary line (event catalog): error counts by code, by operationId and by dependency (vendor), critical-path internalError, internal_error counts by fingerprint. The runbook (8.3) gives the jq one-liners that build the same table from a pulled log.",
+      "evidence": [
+        "errors-detail event_catalog (metrics_summary)"
+      ]
+    },
+    "S9-L6-8.2": {
+      "title": "Spike alerts",
+      "status": "done (adapted)",
+      "design": "Adapted: no pager. error_spike (WARNING, at most once a day per kind) has two rules, each with one scope: kind burn — the budgeted code only: critical-path internalError burns faster than 2× the budget rate over both 1 day and 7 days (8.5, 8.6); kind spike — any code: its count today is at least 5 and more than 3× its 7-day daily average (a hint, not a budget). new_error_fingerprint (WARNING) is written the first time a fingerprint appears. Problems the owner must see in the app already reach the notifications feed (fetchFailed alerts, integration-detail 14.2); an in-app view of the rest is OI-S7-01.",
+      "evidence": [
+        "integration-detail › S8-L6-14.2"
+      ]
+    },
+    "S9-L6-8.3": {
+      "title": "On-call runbook",
+      "status": "done",
+      "design": "'Errors spiking' runbook in this file (runbook): find the line by correlationId from the user's 'copy details' (HO-S7-02), read the common codes table, then roll back (install the previous APK; the schema is forward-only, so only releases without a migration roll back — otherwise ship a fix) or turn the feature off (auto-fetch toggle, disconnect Gmail).",
+      "evidence": [
+        "errors-detail runbook"
+      ]
+    },
+    "S9-L6-8.4": {
+      "title": "Post-incident loop",
+      "status": "done",
+      "design": "Every incident ends with: a new or tuned rule in 8.2 or the event catalog, a runbook line, and — when the incident had no registry code — a new code by change request (the registry is locked: CR + lock v0.2.0) or a reason why an existing code fits.",
+      "evidence": [
+        "errors-detail runbook",
+        "locks/s9-errors-pass1-v0.1.0.json"
+      ]
+    },
+    "S9-L6-8.5": {
+      "title": "Error budget link",
+      "status": "done",
+      "design": "SLO: internalError ≤ 0.1 % of requests on the critical path (portfolio, payments and bond read / write operations) over 28 days, measured from metrics_summary; dependency failures (fetchFailed) are budgeted by the integration SLO (integration-detail 14.5), not here. Budget = 0.1 % of the period's critical-path requests.",
+      "evidence": [
+        "integration-detail › S8-L6-14.5"
+      ]
+    },
+    "S9-L6-8.6": {
+      "title": "Multi-window burn-rate alerts",
+      "status": "done (adapted)",
+      "design": "Adapted: one user makes a few hundred requests a day, so 5-minute and 1-hour windows hold too few requests to mean anything, and there is no one to page. The burn rate is computed for the one budgeted code (critical-path internalError, 8.5) on two windows — 1 day and 7 days — from metrics_summary; error_spike kind burn fires only when both exceed 2× the budget rate (a sustained burn, not one bad request). Other codes have no budget; their spikes are the kind spike hint of 8.2.",
+      "evidence": [
+        "errors-detail › S9-L6-8.2, 8.5"
+      ]
+    },
+    "S9-L6-8.7": {
+      "title": "Incident Sev0–3 defined",
+      "status": "done",
+      "design": "Sev0: committed data lost or corrupted, or a secret leaked — response the same day, hotfix release, budget spent in full. Sev1: the app cannot open or the engine cannot serve (CRITICAL) — within 1 day. Sev2: one feature broken or a source down more than 3 days — next release. Sev3: cosmetic or a single failure — backlog. Owner and only responder: the Developer; escalation: none (one-person project), recorded as an accepted limit.",
+      "evidence": [
+        "errors-detail runbook"
+      ]
+    },
+    "S9-L6-8.8": {
+      "title": "Alert noise policy",
+      "status": "done",
+      "design": "Minimum duration and dedupe: repeated warnings once a minute with a count (6.10), error_spike and new_error_fingerprint at most once a day each, source alerts at most as 14.2 states. 'Page' = an alert in the app's notifications feed (owner-visible); 'ticket' = a log event read at the next debug pull or release check. The Developer is the only on-call and owns this list.",
+      "evidence": [
+        "errors-detail › S9-L4-6.10",
+        "integration-detail › S8-L6-14.2"
+      ]
+    },
+    "S9-L6-8.9": {
+      "title": "Deploy gate on budget",
+      "status": "done",
+      "design": "This stage adds one item to the go / no-go pack of integration-detail 14.9 (CX-S7-2 writes it there): the 28-day critical-path internalError rate from the Developer's own device against the 0.1 % budget (8.5). When the budget is spent or a Sev0 / Sev1 is open, only fixes ship until it recovers.",
+      "evidence": [
+        "integration-detail › S8-L6-14.9"
+      ]
+    },
+    "S9-L6-8.10": {
+      "title": "Postmortem SLA",
+      "status": "done",
+      "design": "Within 48 h of a Sev0–2: a postmortem note with every action's owner (the Developer) and due date; before the 7-day purge the log and debug artifacts are copied off a debug build with their sha256 (7.13), which extends retention for that incident.",
+      "evidence": [
+        "errors-detail › S9-L5-7.13"
+      ]
+    },
+    "S9-L6-8.11": {
+      "title": "Runbook verified",
+      "status": "done",
+      "design": "The runbook carries last_verified and a yearly drill (with the integration drill, integration-runbook): force an internal_error in a debug build, find it by correlationId, read metrics_summary, and record the date.",
+      "evidence": [
+        "errors-detail runbook",
+        "integration-runbook (yearly drill)"
+      ]
+    },
+    "S9-L6-8.12": {
+      "title": "Logging tested",
+      "status": "done",
+      "design": "backend/tests/shared/test_logging.py: for each catalog event, the code path that writes it is run under caplog and the line is checked for its level, its catalog fields and nothing else (6.15) — this per-event test is what asserts the security events: auth_failed and oauth_callback_rejected through the attack-test requests of auth-detail 7.2 (which themselves assert only the status codes), auth_anomaly by driving the 7.10 rule past its threshold, validation_rejected through a controller slice 400 (layers-detail S3-L2-3.18); plus the never-logged test (6.5) and the CI backstop (7.14).",
+      "evidence": [
+        "auth-detail › S7-L5-7.2, 7.10",
+        "layers-detail › S3-L2-3.18",
+        "errors-detail › S9-L4-6.15"
+      ]
+    },
+    "S9-L6-8.13": {
+      "title": "Security log review cadence",
+      "status": "done (adapted)",
+      "design": "Adapted: no SIEM and no daily operator. The security counts (auth_failed, oauth_callback_rejected, auth_anomaly, malicious_host_refused) are in metrics_summary; the Developer reviews them at every debug pull and in every go / no-go pack, and AGY (security reviewer) checks them in the release review. The engine's own rule (auth-detail 7.10) flags anomalies without waiting for a review.",
+      "evidence": [
+        "auth-detail › S7-L5-7.10"
+      ]
+    },
+    "S9-L6-8.14": {
+      "title": "No log-and-throw duplicates (checked absent)",
+      "status": "checked absent",
+      "design": "An error is logged once, by the central handler (layers-detail S3-L2-3.9) or by the job runner for jobs; services, repositories and gateways raise without logging, except the outbound_call line, which records the call, not the error. Test: one failing request writes exactly one error line.",
+      "evidence": [
+        "layers-detail › S3-L2-3.9"
+      ]
+    },
+    "S9-L6-8.15": {
+      "title": "No message-only exceptions (checked absent)",
+      "status": "checked absent",
+      "design": "internal_error and job_failed carry excType and stack (6.14); log_event refuses an exception argument without them.",
+      "evidence": [
+        "errors-detail › S9-L4-6.14"
+      ]
+    },
+    "S9-L6-8.16": {
+      "title": "No debug in production by default (checked absent)",
+      "status": "checked absent",
+      "design": "Release builds are fixed at INFO; DEBUG exists only in debug builds (6.11, 6.17).",
+      "evidence": [
+        "errors-detail › S9-L4-6.11, 6.17"
+      ]
+    },
+    "S9-L6-8.17": {
+      "title": "No interpolated log strings (checked absent)",
+      "status": "checked absent",
+      "design": "The message is the fixed event name; values are keyword fields of log_event (6.15). ruff flake8-logging-format (G001–G004: format, %, + and f-string in a logging call) joins the ruff set with the first code.",
+      "evidence": [
+        "errors-detail › S9-L4-6.15"
+      ]
+    },
+    "S9-L6-8.18": {
+      "title": "No unsanitised user input in logs (checked absent)",
+      "status": "checked absent",
+      "design": "User input is never logged as a value — only field names (validation_rejected) and ids; every line is a json.dumps object, so control characters are escaped (6.8).",
+      "evidence": [
+        "errors-detail › S9-L4-6.8"
+      ]
+    },
+    "S9-L6-8.19": {
+      "title": "No infinite retention (checked absent)",
+      "status": "checked absent",
+      "design": "Logs ≤ 7 days / 5 MB and artifacts ≤ 7 days (7.2, NFR-OBS-001); the audit tables are database records with their own rules, not logs.",
+      "evidence": [
+        "errors-detail › S9-L5-7.2"
+      ]
+    },
+    "S9-L6-8.20": {
+      "title": "Detail written before the outline lock (checked absent)",
+      "status": "checked absent",
+      "design": "The lock s9 v0.1.0 is commit a7b6ae5c; the first pass 2 file (errors-detail.json) is commit 3d36636a, after it; no locked pass 1 file has changed since (sha256 checked each round). Changes to earlier stages went through CX-S7-1.",
+      "evidence": [
+        "locks/s9-errors-pass1-v0.1.0.json",
+        "git log"
+      ]
+    },
+    "S9-L6-8.21": {
+      "title": "Gate",
+      "status": "done",
+      "design": "Groups 1–7 ticked by both auditors (errors-logs/pass2-review.json); the gate opens Stage 8 Runtime & config (subtab 10). Status PROVISIONAL under the Developer's delegation.",
+      "evidence": [
+        "errors-logs/pass2-review.json"
+      ]
+    }
+  },
+  "handoffs": [
+    {
+      "id": "HO-S7-02",
+      "to": "frontend lane (the app's error handling)",
+      "item": "the app picks its own words by code (and errors[].field) and never shows title / detail as the main message; it keeps a code → retryable table taken from the registry; it can show correlationId under 'copy details' and add it to a feedback report",
+      "from": "S9-L2-4.4, 4.9, 4.12, S9-L3-5.4"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+batch-a",
+      "note": "groups 4–5 (22)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+batch-b",
+      "note": "group 6 (18); event catalog, field dictionary; HO-S5-06, HO-S6-02 taken; CX-S7-1; OI-S7-01; 4.5 count wording (225 entries)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "group 7 (15)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "6.6 minor; group 8 (21); runbook"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.1+batch-d-fixes",
+      "note": "batch D round 1 fixes (both auditors)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.2+stage7-final",
+      "note": "Stage 7 gate PROVISIONAL"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.3+cx-s8-2",
+      "note": "CX-S8-2: memory_high, config_drift, peak RSS (Stage 8)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.4+cx-s8-3",
+      "note": "CX-S8-3 (Stage 8)"
+    }
+  ],
+  "field_dictionary": {
+    "ts": "Timestamp — RFC 3339 UTC, ms",
+    "level": "SeverityText",
+    "severityNumber": "SeverityNumber (6.16)",
+    "event": "EventName — fixed snake_case name from the catalog",
+    "service": "service.name ('engine')",
+    "appVersion": "service.version",
+    "buildType": "release | debug",
+    "requestId": "ULID per request (trace correlation)",
+    "operationId": "contract operationId (route)",
+    "layer": "controller | service | repository | gateway | job | middleware",
+    "feature": "feature folder name",
+    "durationMs": "integer",
+    "code": "registry code (errors only)",
+    "jobId": "ULID",
+    "jobType": "job_type",
+    "attempt": "integer",
+    "correlationId": "requestId of the request that started a job",
+    "outboxId": "ULID",
+    "excType": "exception class (errors)",
+    "stack": "traceback text (errors)",
+    "source": "data_source code",
+    "host": "allow-listed host",
+    "status": "HTTP status of an outbound call",
+    "count": "integer for throttled repeats",
+    "ageHours": "integer hours",
+    "ageMinutes": "integer minutes",
+    "blocked": "integer",
+    "breaker": "closed | open | half-open",
+    "countDebugInfo": "dropped DEBUG / INFO records",
+    "countWarnUp": "dropped WARNING+ records",
+    "counts": "object of integer counts per outcome",
+    "fallbackUses": "integer",
+    "field": "field name (no value)",
+    "fromVersion": "schema version before a migration",
+    "header": "deprecation header name",
+    "itemsRejected": "integer",
+    "itemsSaved": "integer",
+    "overdueMs": "integer ms past the lease",
+    "pagesFetched": "integer",
+    "pathTemplate": "URL path with ids replaced by {}",
+    "reason": "fixed reason word from the event's list",
+    "result": "ok | failed",
+    "retryAfter": "seconds",
+    "revoke": "ok | pending",
+    "rule": "validation rule id",
+    "schemaVersion": "database schema version at start",
+    "selector": "selector id (not page text)",
+    "statements": "statement count in a transaction",
+    "toVersion": "schema version after a migration",
+    "vendorRequestId": "vendor's request id header, if any",
+    "logSchema": "integer log schema version (7.15)",
+    "fingerprint": "12-hex group id for internal_error (7.4)",
+    "fields": "list of failing field names — names only, never values",
+    "query": "named query id (never SQL text or parameters)",
+    "bytes": "integer — log bytes written that day",
+    "burn1d": "internalError burn rate over 1 day, as a multiple of the budget rate (kind burn only)",
+    "burn7d": "internalError burn rate over 7 days, as a multiple of the budget rate (kind burn only)",
+    "kind": "burn | spike (error_spike rule that fired)",
+    "rssMb": "integer MB",
+    "item": "what was compared (user_version | seed)",
+    "expected": "value the build expects (version number or checksum)",
+    "found": "value found on the device",
+    "key": "config key name (never the value)",
+    "buildCommit": "short git commit of the build",
+    "buildTime": "build time, RFC 3339 UTC"
+  },
+  "event_catalog": {
+    "engine_started": [
+      "INFO",
+      "appVersion, buildType, schemaVersion, buildCommit, buildTime"
+    ],
+    "engine_stopped": [
+      "INFO",
+      "durationMs"
+    ],
+    "migration_applied": [
+      "INFO",
+      "fromVersion, toVersion, durationMs"
+    ],
+    "startup_failed": [
+      "CRITICAL",
+      "key (config key name, never its value), excType, stack"
+    ],
+    "db_open_failed": [
+      "CRITICAL",
+      "excType"
+    ],
+    "request_summary": [
+      "INFO",
+      "operationId, status, code, durationMs"
+    ],
+    "validation_rejected": [
+      "INFO",
+      "operationId, fields (names only)"
+    ],
+    "internal_error": [
+      "ERROR",
+      "operationId, excType, stack, fingerprint"
+    ],
+    "auth_failed": [
+      "WARNING",
+      "operationId, reason (missing | malformed | wrong)"
+    ],
+    "auth_anomaly": [
+      "WARNING",
+      "count"
+    ],
+    "oauth_connect_started": [
+      "INFO",
+      ""
+    ],
+    "oauth_connected": [
+      "INFO",
+      ""
+    ],
+    "oauth_callback_rejected": [
+      "WARNING",
+      "reason (state | pkce | provider)"
+    ],
+    "oauth_disconnected": [
+      "INFO",
+      "revoke (ok | pending)"
+    ],
+    "oauth_revoke_retried": [
+      "INFO",
+      "result"
+    ],
+    "oauth_grant_lost": [
+      "WARNING",
+      ""
+    ],
+    "db_busy": [
+      "WARNING",
+      "operationId, durationMs"
+    ],
+    "slow_query": [
+      "WARNING",
+      "query, durationMs, count"
+    ],
+    "slow_transaction": [
+      "WARNING",
+      "operationId, durationMs, statements"
+    ],
+    "long_transaction": [
+      "ERROR",
+      "operationId, durationMs"
+    ],
+    "long_transaction_stuck": [
+      "ERROR",
+      "durationMs"
+    ],
+    "pool_waiting": [
+      "WARNING",
+      "count, durationMs"
+    ],
+    "db_connection_failed": [
+      "ERROR",
+      "excType"
+    ],
+    "job_started": [
+      "INFO",
+      "jobId, jobType, attempt, correlationId"
+    ],
+    "job_finished": [
+      "INFO",
+      "jobId, jobType, durationMs, counts"
+    ],
+    "job_failed": [
+      "ERROR",
+      "jobId, jobType, attempt, code, excType, stack"
+    ],
+    "job_timeout": [
+      "WARNING",
+      "jobId, jobType"
+    ],
+    "job_missed": [
+      "WARNING",
+      "jobType"
+    ],
+    "job_input_too_large": [
+      "WARNING",
+      "jobType, count"
+    ],
+    "outbox_failed": [
+      "WARNING",
+      "outboxId, attempt, code"
+    ],
+    "outbox_stale": [
+      "WARNING",
+      "outboxId, ageHours"
+    ],
+    "outbound_call": [
+      "INFO (WARNING on failure)",
+      "source, host, pathTemplate, status, durationMs, attempt, breaker, vendorRequestId"
+    ],
+    "fetch_summary": [
+      "INFO",
+      "jobId, source, pagesFetched, itemsSaved, itemsRejected, blocked, fallbackUses"
+    ],
+    "rate_limited": [
+      "WARNING",
+      "source, retryAfter, count"
+    ],
+    "source_blocked": [
+      "WARNING",
+      "source, reason"
+    ],
+    "source_drift": [
+      "WARNING",
+      "source, selector"
+    ],
+    "vendor_deprecation": [
+      "WARNING",
+      "source, header"
+    ],
+    "data_rejected": [
+      "WARNING",
+      "source, field, rule"
+    ],
+    "malicious_host_refused": [
+      "WARNING",
+      "host"
+    ],
+    "log_dropped": [
+      "WARNING",
+      "countDebugInfo, countWarnUp"
+    ],
+    "metrics_summary": [
+      "INFO",
+      "once a day after the midnight job: requests — total and critical-path counts, error counts by code, by operationId and by dependency (vendor), internalError on the critical path (for the 8.5 budget), internal_error counts by fingerprint; security — counts of auth_failed, oauth_callback_rejected, malicious_host_refused and the auth_anomaly flag; jobs — per job type queue depth, oldest age, last run, failures 7 d; outbox — pending, failed, oldest age; per vendor the 14.1 metrics; per named query calls, total ms, max ms; pool — active, idle, waiting, acquire p50 / p95; transaction counters; process — peak RSS (VmHWM), thread count, open file descriptors, gc collections per generation; requests — duration p50 / p95 per operationId; log — lines per level, bytes, rotations, max queue depth, drops"
+    ],
+    "job_queue_slow": [
+      "WARNING",
+      "jobType, ageMinutes (oldest queued job > 10 min, async-detail S6-L4-9.2)"
+    ],
+    "job_stuck": [
+      "WARNING",
+      "jobId, jobType, overdueMs (a 'running' row past its lease, taken over, async-detail S6-L3-7.3)"
+    ],
+    "source_stale": [
+      "WARNING",
+      "source, ageHours (a held bond's facts older than twice cache_hours, integration-detail 14.2)"
+    ],
+    "log_volume_high": [
+      "WARNING",
+      "bytes"
+    ],
+    "error_spike": [
+      "WARNING",
+      "kind (burn | spike), code, count, burn1d, burn7d"
+    ],
+    "new_error_fingerprint": [
+      "WARNING",
+      "fingerprint, excType, operationId"
+    ],
+    "memory_high": [
+      "WARNING",
+      "rssMb (peak RSS of the day over 300 MB, runtime-detail 4.4)"
+    ],
+    "config_drift": [
+      "WARNING",
+      "item (user_version | seed), expected, found"
+    ]
+  },
+  "handoffs_taken": [
+    {
+      "id": "HO-S5-06",
+      "status": "done: auth events in event_catalog and 6.12; the anomaly flag goes to metrics_summary (CX-S7-1), an in-app view is OI-S7-01"
+    },
+    {
+      "id": "HO-S6-02",
+      "status": "done: outbound_call, fetch_summary, source_blocked, source_drift, vendor_deprecation in event_catalog; integration metrics in metrics_summary; debug-artifact retention in group 7"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "CX-S7-1",
+      "what": "'Settings › System information' (screen and 'diagnostics') is named in api-detail, async-detail, auth-detail, data-access-detail, integration-detail and integration-runbook, but no contract operation returns metrics and the confirmed Settings frames (Overview, Privacy & General, Notifications, Data & Backup; system rows Version / Storage / Depository) have no such screen. Every mention now says the daily metrics_summary log line; an in-app view is OI-S7-01.",
+      "files": [
+        "api/api-detail.json",
+        "async/async-detail.json",
+        "auth/auth-detail.json",
+        "data-access/data-access-detail.json",
+        "integrations/integration-detail.json",
+        "integrations/integration-runbook.json"
+      ]
+    },
+    {
+      "id": "CX-S7-2",
+      "what": "integration-detail S8-L6-14.9 pack inventory gains the 28-day internalError rate vs the 0.1 % budget (Stage 7 8.5 / 8.9)",
+      "files": [
+        "integrations/integration-detail.json"
+      ]
+    },
+    {
+      "id": "CX-S8-2",
+      "what": "Stage 8 runtime-detail adds memory_high and config_drift to the event catalog and peak RSS to metrics_summary",
+      "files": [
+        "errors-logs/errors-detail.json"
+      ]
+    },
+    {
+      "id": "CX-S8-3",
+      "what": "startup_failed gains key; engine_started gains buildCommit, buildTime; metrics_summary gains thread / fd / gc counts and duration p50 / p95 per operationId (Stage 8 3.1, 7.2, 7.6, 7.7)",
+      "files": [
+        "errors-logs/errors-detail.json"
+      ]
+    }
+  ],
+  "open_items": [
+    {
+      "id": "OI-S7-01",
+      "owner": "Developer",
+      "item": "decide whether the app gets an in-app diagnostics view (contract addition to About or a new operation, plus a Settings frame) for metrics_summary and the auth anomaly flag; until then a release build shows none of the local metrics, and the log is read only from a debug build over USB"
+    }
+  ],
+  "round_1": {
+    "commit": "3d36636a",
+    "scope": "pass 1 re-check (6 ids: 1.1, 1.5, 1.8, 2.3, 3.1, 3.2; 3.3 confirmed) + groups 4–5 (22)",
+    "AGY": "PASS 28/28",
+    "OpenCode": "PASS 28/28 (note: 157 = inline; 225 entries in all)",
+    "fixes": [
+      "4.5, 4.6, 5.1 count wording"
+    ]
+  },
+  "round_2": {
+    "commit": "723112a0",
+    "scope": "group 6 (18) + CX-S7-1",
+    "AGY": "PASS 19/19",
+    "OpenCode": "FAIL 17/2/0 (6.4 REAL, 6.6 MINOR)",
+    "fixes": [
+      "6.4: job_queue_slow, job_stuck added to the catalog; self-scan of all design files found source_stale too — added",
+      "6.6: field dictionary now holds every field the catalog uses"
+    ]
+  },
+  "round_3": {
+    "commit": "0733f7cf",
+    "scope": "6.4, 6.6 re-check + group 7 (15)",
+    "AGY": "PASS-WITH-MINORS 16/1/0",
+    "OpenCode": "PASS-WITH-MINORS 15/1/0 + 1 N/A",
+    "fixes": [
+      "6.6: fields, query, bytes added to the field dictionary"
+    ]
+  },
+  "runbook": {
+    "last_verified": "2026-12-15 (desk check; first drill at the first debug build)",
+    "drill": "yearly, with the integration drill",
+    "errors_spiking": [
+      "Get the correlationId from the user's 'copy details' or the feedback mail (HO-S7-02)",
+      "Pull the log from a debug build over USB; jq 'select(.requestId==\"<id>\")' engine.jsonl*",
+      "Read the code and fingerprint; jq -s 'map(select(.event==\"internal_error\"))|group_by(.fingerprint)|map({f:.[0].fingerprint,n:length})' for the top groups",
+      "Table by code and operation: jq -s 'map(select(.event==\"request_summary\" and .code))|group_by([.code,.operationId])|map({code:.[0].code,op:.[0].operationId,n:length})' engine.jsonl*; by dependency: jq -s 'map(select(.event==\"outbound_call\" and .status>=400))|group_by([.source,.status])|map({source:.[0].source,status:.[0].status,n:length})' engine.jsonl*",
+      "Common codes: internalError (bug — read stack), fetchFailed (vendor — integration-runbook), conflict (stale data — expected), DatabaseBusy as internalError (a long job — slow_transaction lines)",
+      "Mitigate: install the previous APK if the release had no migration; otherwise ship a fix; or turn the feature off (auto-fetch toggle, disconnect Gmail)",
+      "Close: postmortem within 48 h (8.10), new rule / runbook line / code (8.4)"
+    ],
+    "severity": {
+      "Sev0": "data lost or corrupted, secret leaked — same day",
+      "Sev1": "app cannot open / engine cannot serve — 1 day",
+      "Sev2": "feature broken, source down > 3 days — next release",
+      "Sev3": "cosmetic, single failure — backlog"
+    }
+  },
+  "round_4": {
+    "commit": "cc75240e",
+    "scope": "6.6 + group 8 (21)",
+    "AGY": "FAIL 17/5/0 (8.1, 8.6, 8.15 REAL; 8.13, 8.21 MINOR)",
+    "OpenCode": "FAIL 17/5/0 (8.1, 8.2/8.6 REAL; 8.9, 8.12 MINOR)",
+    "fixes": [
+      "8.1 / 8.13: metrics_summary row lists error counts by code, operationId, dependency, fingerprint, critical-path internalError and the security counts; runbook jq table",
+      "8.2 / 8.6: one error_spike event with two scoped kinds (burn: budgeted internalError, both windows > 2×; spike: any code ≥ 5 and > 3× 7-day average)",
+      "8.15: job_failed carries stack",
+      "8.9: CX-S7-2 adds the budget line to integration-detail 14.9",
+      "8.12: per-event caplog test asserts the security events",
+      "8.21: A-1 scope wording"
+    ]
+  },
+  "round_5": {
+    "commit": "48874e43",
+    "scope": "re-check of the 9 items of round 4",
+    "AGY": "PASS 9/9",
+    "OpenCode": "PASS 9/9 (note: metrics_summary row is a content description, not a field list — accepted)",
+    "fixes": []
+  }
+}

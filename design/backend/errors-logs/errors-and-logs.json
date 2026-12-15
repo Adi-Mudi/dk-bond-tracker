@@ -1,0 +1,182 @@
+{
+  "id": "backend_errors_and_logs",
+  "kind": "backend_design_errors_logs",
+  "title": "Errors and logs — one error shape, closed code list, log fields",
+  "version": "1.2.1+pass1-locked",
+  "status": "pass 1 registry — locked by design/backend/locks/s9-errors-pass1-v0.1.0.json (PROVISIONAL)",
+  "stage": 7,
+  "changelog": [
+    {
+      "date": "2026-12-13",
+      "version": "1.1.0+json",
+      "note": "Converted from errors-and-logs.md to JSON; content unchanged"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+pass1",
+      "note": "Stage 7 pass 1: codes with bucket, exception, retryable, next action; never lists and log fields extended (HO-S4-02, HO-S5-05, HO-S7-01); levels"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.1+pass1-locked",
+      "note": "P1-1 fixes: kebab-case type slugs; error_flow names the AppError classes and the central handler (HO-S7-01 completed); enforcement note"
+    }
+  ],
+  "error_shape": {
+    "source": "contracts/shared-conventions.json $defs/Problem (RFC 9457 style)",
+    "media_type": "application/problem+json",
+    "required": [
+      "code",
+      "title",
+      "status"
+    ],
+    "optional": [
+      "type",
+      "instance",
+      "detail",
+      "errors[] (field, message)",
+      "correlationId"
+    ],
+    "never_in_body": [
+      "stack traces",
+      "SQL",
+      "file paths",
+      "ISINs",
+      "amounts",
+      "the loopback nonce",
+      "Google tokens",
+      "the install key",
+      "host names"
+    ],
+    "rule_id": "SEC-09",
+    "type_rule": "the engine always sends type = https://dk-bond-tracker.local/problems/<slug>, where slug is the code in kebab-case as in the contract's Problem example (validationError → validation-error, authRequired → auth-required, notFound → not-found, conflict → conflict, rateLimited → rate-limited, fetchFailed → fetch-failed, internalError → internal-error), and instance = the request path without query; the contract keeps both optional (omit-when-absent)"
+  },
+  "codes": [
+    {
+      "code": "validationError",
+      "http": "400, 405, 406, 413, 415, 422",
+      "bucket": "client",
+      "exception": "ValidationFailed (and werkzeug MethodNotAllowed / RequestEntityTooLarge / UnsupportedMediaType mapped by the central handler)",
+      "when": "body, query or path fails the contract; wrong method, media type, size or Accept",
+      "raised_by": "schema check, content-type / size check (middleware), service rules",
+      "retryable": false,
+      "next_action": "fix the field(s) listed in errors[] and send again"
+    },
+    {
+      "code": "authRequired",
+      "http": "401",
+      "bucket": "client",
+      "exception": "AuthRequired",
+      "when": "X-DKBT-Nonce missing or wrong",
+      "raised_by": "nonce guard",
+      "retryable": false,
+      "next_action": "the app re-reads the nonce from the start channel (engine restarted) and sends again"
+    },
+    {
+      "code": "notFound",
+      "http": "404",
+      "bucket": "client",
+      "exception": "NotFound (e.g. BondNotFound)",
+      "when": "id unknown, malformed, wrong prefix; unknown route",
+      "raised_by": "service; central handler for routes",
+      "retryable": false,
+      "next_action": "refresh the list; the record is gone"
+    },
+    {
+      "code": "conflict",
+      "http": "409, 412",
+      "bucket": "client",
+      "exception": "Conflict (e.g. DuplicateBondForBroker, PaymentMonthTaken, StaleRow); trigger refusal",
+      "when": "state does not allow the action, duplicate, stale row_version / If-Match, database trigger refusal",
+      "raised_by": "service; repository (trigger RAISE, row_version)",
+      "retryable": false,
+      "next_action": "reload the record and decide again"
+    },
+    {
+      "code": "rateLimited",
+      "http": "429",
+      "bucket": "client",
+      "exception": "RateLimited (e.g. CooldownActive)",
+      "when": "rate-group cooldown active",
+      "raised_by": "rate-group middleware; services for source cooldowns",
+      "retryable": true,
+      "next_action": "retry after Retry-After seconds"
+    },
+    {
+      "code": "fetchFailed",
+      "http": "502",
+      "bucket": "dependency",
+      "exception": "UpstreamFailed (e.g. SourceUnavailable)",
+      "when": "a source, Google or GitHub failed or is blocked; last-known data kept",
+      "raised_by": "gateway → service",
+      "retryable": true,
+      "next_action": "retry later; last-known data stays shown"
+    },
+    {
+      "code": "internalError",
+      "http": "500",
+      "bucket": "own fault",
+      "exception": "anything not an AppError (incl. DatabaseBusy)",
+      "when": "bug, unexpected exception, database busy past its timeout",
+      "raised_by": "central handler",
+      "retryable": true,
+      "next_action": "retry once (same Idempotency-Key); if it repeats, report it via feedback with the correlationId"
+    }
+  ],
+  "error_flow": [
+    "Edge middleware raises the edge errors: ValidationFailed (content type, size, schema), AuthRequired (nonce guard), RateLimited (rate group).",
+    "Services, repositories and gateways raise AppError subclasses from backend/src/shared/errors — ValidationFailed, NotFound, Conflict, RateLimited, UpstreamFailed — usually through domain subclasses (BondNotFound, StaleRow, PaymentMonthTaken, SourceUnavailable, CooldownActive …); services never build HTTP answers.",
+    "A database trigger refusal or a row_version / If-Match mismatch is raised by the repository as Conflict.",
+    "The central handler (backend/src/shared/http/errors.py) maps each error by its base class to one Problem with the status table; werkzeug HTTPExceptions (404 route, 405, 413, 415) map to their codes; anything else becomes internalError with the full detail only in the log (one log line per error)."
+  ],
+  "logs": {
+    "format": "one JSON line per event, app private storage",
+    "fields": [
+      "ts (RFC 3339 UTC, ms)",
+      "level",
+      "service ('engine')",
+      "appVersion",
+      "event",
+      "requestId",
+      "layer",
+      "feature",
+      "durationMs",
+      "code (errors)"
+    ],
+    "never_logged": [
+      "amounts",
+      "ISINs",
+      "Loopback nonce",
+      "Google tokens",
+      "email addresses",
+      "request bodies",
+      "response bodies",
+      "feedback message text",
+      "query values",
+      "OAuth code and state"
+    ],
+    "fetch_logs": "source, result, wait applied (backoff, Retry-After, cooldown)",
+    "job_logs": "start, end, counts; the midnight run also writes a job_run row",
+    "job_fields": [
+      "jobId",
+      "jobType",
+      "attempt",
+      "correlationId",
+      "outboxId"
+    ],
+    "levels": {
+      "DEBUG": "development builds only, off in release",
+      "INFO": "lifecycle: start / stop, job start / end, request summary",
+      "WARNING": "degraded but handled: retry, cooldown, block, db_busy, fallback used",
+      "ERROR": "failed: an operation or job did not complete; internalError",
+      "CRITICAL": "the engine cannot serve: database cannot open, migration failed, start-up check failed"
+    }
+  },
+  "handoffs_absorbed": [
+    "HO-S4-02 (job fields; feedback message text never logged)",
+    "HO-S5-05 (nonce, tokens, install key never in a body)",
+    "HO-S7-01 (request bodies never logged; exception names = AppError subclasses)",
+    "HO-S5-06, HO-S6-02 (event catalog) — in pass 2"
+  ],
+  "enforcement": "Added with the first backend code (not yet in Stage 1's lists): AST rule 9 — no error code string literal outside backend/src/shared/errors; ruff T201 (flake8-print) on backend/src. Stage 1 enforcement lists (layers-detail AST rules 1–8; ruff C901, S608, TID251) are extended then."
+}

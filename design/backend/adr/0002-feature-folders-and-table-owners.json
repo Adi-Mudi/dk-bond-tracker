@@ -1,0 +1,45 @@
+{
+  "id": "ADR-BE-0002",
+  "title": "Layers inside feature folders; one owner per table; feature calls only service to service",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "proposed — accepted with the Stage 1 pass 1 lock",
+  "date": "2026-12-14",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 1,
+  "context": "Contract has 12 tags; the DB has 17 tables used by many features; a pure per-feature table access gives cycles and shared writes.",
+  "decision_drivers": [
+    "no cycles between features",
+    "one place that writes each table",
+    "the folder layout in tools/structure/structure.json"
+  ],
+  "considered_options": [
+    {
+      "option": "Layers inside feature folders (package by feature)",
+      "verdict": "chosen"
+    },
+    {
+      "option": "Vertical slices (one handler per operation)",
+      "verdict": "rejected — rules of one feature would repeat across 5–12 handlers"
+    },
+    {
+      "option": "Global layer folders (all controllers, all services…)",
+      "verdict": "rejected — one change touches many folders"
+    }
+  ],
+  "decision_outcome": "backend/src/features/<feature>/ holds controller, service, repository (+ gateway, rules, schemas). Each table has one owning feature that alone writes it; other features call the owner's service to change it and may read it only through named SELECT-only projections in their own repository. Feature-to-feature calls go service → service along an acyclic graph (levels 0–3). change_log is written by the shared audit recorder.",
+  "consequences": {
+    "good": [
+      "no feature cycles",
+      "each rule and each table in one place"
+    ],
+    "bad": [
+      "a few reads are duplicated as projections",
+      "app_settings is split by column group between settings and oauth"
+    ]
+  },
+  "confirmation": "import-linter forbidden + layers contracts; table owner list 17/17",
+  "links": [
+    "design/backend/layers/layers.json",
+    "contracts/layer_contract.json"
+  ]
+}

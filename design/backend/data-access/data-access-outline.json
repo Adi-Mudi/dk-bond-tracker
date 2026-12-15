@@ -1,0 +1,174 @@
+{
+  "id": "backend-data-access-outline",
+  "kind": "pass1_outline",
+  "title": "Stage 3 · Data access & transactions — pass 1 outline (subtab 5 group 1)",
+  "version": "1.1.0+cr-s3-01",
+  "status": "pass 1 outline — locked by design/backend/locks/s5-data-access-pass1-v0.2.0.json (PROVISIONAL; CR-S3-01)",
+  "stage": 3,
+  "pass": 1,
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 5 (80 checkpoints)",
+  "inputs": [
+    "design/db/schema.sql (STRICT tables, 14 with row_version, triggers B1–B17)",
+    "design/db/physical/P5_pragmas.sql (WAL, busy_timeout 5000, foreign_keys ON)",
+    "design/db/adr/0001-engine-sqlite.md, 0008-row-version-concurrency.md, 0009-fetch-limits-error-detail-backup-check.md",
+    "design/db/inputs/inputs_baseline.md §7 (Q1–Q12 reads, W1–W7 writes)",
+    "design/db/physical/P8_measured_baseline.md",
+    "design/backend/layers/layers-detail.json (service 4.3 unit of work, 4.4 concurrency, 4.12 events after commit, 4.13 outbox; cross_cutting 6.2 caching)",
+    "design/backend/api/api-detail.json (7.1 commit units, 6.5 ETag/If-Match)",
+    "contracts/openapi.yaml 0.3.0"
+  ],
+  "engine_facts": "One SQLite file on the phone, one engine process, one writer connection (writes serialised by BEGIN IMMEDIATE) and a small set of WAL read connections. No server, no replica, no pooler, no ORM (plain sqlite3 with named SQL in repositories).",
+  "checkpoints": {
+    "S5-L1-1.1": {
+      "title": "Boundary in service",
+      "outline": "The transaction opens and commits in the service: `with uow.write(ctx) as tx:` (BEGIN IMMEDIATE … COMMIT, ROLLBACK on any exception) in shared/db/unit_of_work.py, entered only by service functions (including job-door services). One use case = one write transaction; called services join it through ctx.tx (Stage 1 4.3 / 4.18). Controllers never touch the database; repositories take tx and never BEGIN / COMMIT / ROLLBACK. Enforced by AST rules in layers-detail › enforcement: no sqlite3.connect outside app.py (4.19) and, added by this stage (CX-S3-2), 'transaction control only in shared/db' (no .commit() / .rollback(), no BEGIN / COMMIT / ROLLBACK / SAVEPOINT statements, no isolation_level changes elsewhere); import-linter keeps sqlite3 imports inside data access. Reads use `uow.read(ctx)` (deferred BEGIN on a read connection) only when a use case runs two or more queries that must agree.",
+      "evidence": [
+        "layers-detail › S3-L2-4.3, S3-L2-5.10",
+        "api-detail › S4-L5-7.1 commit units",
+        "layers-detail › enforcement ast_rules (7th rule, CX-S3-2)"
+      ]
+    },
+    "S5-L1-1.2": {
+      "title": "Isolation level named",
+      "outline": "Engine default, as SQLite actually behaves: every transaction is SERIALIZABLE — writers are serialised by the single database write lock (BEGIN IMMEDIATE takes it at the start), and a WAL read transaction sees one consistent snapshot from its first read to its end. SQLite has no READ COMMITTED / REPEATABLE READ settings (PRAGMA read_uncommitted only affects shared-cache mode, which is not used). So no use case needs a stronger level; the use cases that rely on it are named in pass 2 (write skew 3.5: one active position per ISIN + broker, one payment per bond + month, goal links).",
+      "evidence": [
+        "design/db/adr/0001-engine-sqlite.md",
+        "design/db/physical/P5_pragmas.sql journal_mode = WAL"
+      ]
+    },
+    "S5-L1-1.3": {
+      "title": "No dual write",
+      "outline": "Every place where a database change meets an outside call, and how it is made safe: (a) provider fetch — the HTTP calls are reads; their result is written in one merge transaction afterwards (no transaction open during the network part). (b) Feedback — the request writes feedback_outbox only; the outbox job sends and updates send_status (transactional outbox). (c) Alert e-mail copy — the alert row is the durable record (the app shows it); the e-mail is a copy sent after commit. Correction found here: Stage 1 said a failed copy is 'retried on the next run', but the alert table has no sent marker, so a retry could not tell sent from unsent. Decision for now: the e-mail copy is at-most-once (sent once after commit; a failure is logged, never retried); handoff DB-HO-02 asks the DB lane for alert.emailed_at (nullable) so the alert job can relay unsent copies like an outbox. (d) Gmail connect — the code is exchanged first, then the tokens go to the SecretStore (Android Keystore, SEC-11); no database write holds tokens; if storing fails the owner connects again (nothing half-written). (e) Gmail disconnect — revoke at Google; the token is removed from active use in any case (contract: 502 'local Keystore cleared, retry revoke'); if the revoke failed, the refresh token stays only in a revoke-pending entry of the SecretStore so the revoke can be retried (next start, then daily, up to 7 days), then it is deleted. Nothing about tokens touches SQLite. (Changed by CR-S3-01, Stage 5 auth-outline; lock v0.2.0.) (f) Update check — HTTP read, then one write of update_check. No use case sends two independent writes. Points (d) and (e) are the data-access rule only; the Gmail OAuth flow itself is designed in Stage 5 Auth and Stage 6 Integrations, which must keep this ordering.",
+      "evidence": [
+        "layers-detail › S3-L2-4.12, S3-L2-4.13",
+        "design/db/schema.sql feedback_outbox (send_status, send_attempts), alert (no sent marker)"
+      ]
+    },
+    "S5-L1-1.4": {
+      "title": "Lost-update guard",
+      "outline": "Optimistic locking on every user-editable row: the 14 tables with row_version (DB ADR-0008) are updated with `UPDATE <table> SET <changed columns> WHERE <primary key> = :key AND row_version = :expected` — the engine never writes row_version or updated_at itself: the table's trigger tr_<table>_au_row_version raises row_version by 1 and refreshes updated_at in the same step (DB ADR-0008). The primary key is id on 12 tables and bond_position_id on holding and watchlist_entry. 0 rows changed → Conflict (409), or 412 when the client sent If-Match (ETag = row_version, contract 0.3.0). The 3 append-only tables (change_log, instrument_change, source_snapshot) are never updated, so they carry no version.",
+      "evidence": [
+        "design/db/adr/0008-row-version-concurrency.md",
+        "api-detail › S4-L4-6.5",
+        "design/db/schema.sql tr_<table>_au_row_version, pk_holding, pk_watchlist_entry"
+      ]
+    },
+    "S5-L1-1.5": {
+      "title": "Pessimistic lock limited",
+      "outline": "No row locks and no SELECT … FOR UPDATE: SQLite has neither. The only lock is the database write lock taken by BEGIN IMMEDIATE, with busy_timeout = min(remaining request deadline, 5 s) as the lock timeout. There are no stock, balance or counter rows that need more (money totals are computed from ledger rows, not stored counters).",
+      "evidence": [
+        "design/db/physical/P5_pragmas.sql busy_timeout",
+        "layers-detail › S3-L2-4.4, S3-L2-3.13"
+      ]
+    },
+    "S5-L1-1.6": {
+      "title": "Repository owns SQL",
+      "outline": "All SQL lives in features/<feature>/repository.py (and shared/audit for change_log): named methods, named columns, bound parameters. Services never build SQL; the import-linter contract 'database only in data access' (sqlite3 imported only by repositories, shared/db and shared/audit) and the AST rule 'no SQL keywords in string constants outside repositories, shared/db and shared/audit' (5.11) enforce it.",
+      "evidence": [
+        "layers-detail › repository 5.x, enforcement 10.x"
+      ]
+    },
+    "S5-L1-1.7": {
+      "title": "Cache only on evidence",
+      "outline": "No application cache today: every hot read is measured well inside budget at the maximum data set (P8 measured plans: the slowest is Q4 returns ledger at 12.6 ms, then Q2 cashflow at 4.1 ms, against a 200 ms read p95). Rule: a cache is added only when a measured read p95 at the NFR-CAP-001 data set exceeds 200 ms, with the reason and a hit-rate target (≥ 80 %) written in the change. Provider data is not an application cache: it is stored data in bond_instrument / source_snapshot with per-source cache_hours (DB ADR-0009).",
+      "evidence": [
+        "design/db/physical/P8_measured_baseline.md",
+        "layers-detail › S3-L3-6.2"
+      ]
+    },
+    "S5-L1-1.8": {
+      "title": "Pattern named",
+      "outline": "If a cache is ever added (1.7 trigger), it is cache-aside, invalidated in tx.on_commit of the write that changes the source rows (never before commit). Write-through is not used. Today: no cache, so no entity has a pattern.",
+      "evidence": [
+        "layers-detail › S3-L2-4.12 on_commit"
+      ]
+    },
+    "S5-L1-1.9": {
+      "title": "Local vs shared cache",
+      "outline": "Not applicable as a choice: there is one engine process on one phone, so an in-process cache would be the only cache and could never differ between instances. No shared cache (no Redis or similar). Re-open if the engine ever runs as more than one process.",
+      "evidence": [
+        "engine_facts"
+      ]
+    }
+  },
+  "handoffs": [
+    {
+      "id": "DB-HO-02",
+      "to": "DB lane (db-claude)",
+      "item": "alert.emailed_at (nullable INTEGER ms) so the alert job can retry unsent e-mail copies safely (outbox relay); until then the copy is at-most-once",
+      "from": "S5-L1-1.3",
+      "status": "open"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "CX-S3-1",
+      "file": "design/backend/layers/layers-detail.json S3-L2-4.13",
+      "was": "alert e-mail failure 'retried on the next run'",
+      "now": "at-most-once until DB-HO-02; recorded there with a pointer here"
+    },
+    {
+      "id": "CX-S3-2",
+      "file": "design/backend/layers/layers-detail.json › enforcement ast_rules",
+      "was": "no rule kept transaction control in shared/db",
+      "now": "7th AST rule"
+    }
+  ],
+  "pass2_after_lock": [
+    "Transaction boundaries 3.x",
+    "Concurrency control 4.x",
+    "Data access patterns 5.x",
+    "Connections 6.x",
+    "remaining groups of subtab 5 (caching, verify & gate)"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+pass1",
+      "note": "Stage 3 pass 1 outline: 1.1–1.9"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+pass1-audit-fixes",
+      "note": "Round 1 fixes: 1.1, 1.3, 1.4, 1.6; walkthrough record"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.2+pass1-locked",
+      "note": "Round 2 clean; pass 1 locked (provisional)"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+cr-s3-01",
+      "note": "CR-S3-01: 1.3 (d), (e) token storage per SEC-11 and the contract's disconnect 502"
+    }
+  ],
+  "round_1": {
+    "commit": "ef5f8940",
+    "AGY": "FAIL tag — 8 PASS / 2 PARTIAL (1.4 REAL, 2.1 MINOR)",
+    "OpenCode": "FAIL tag — 7 PASS / 3 PARTIAL (1.1 REAL, 2.1 REAL, 1.6 MINOR) + note 1.3",
+    "fixes": [
+      "1.4: SQL per DB ADR-0008 — the trigger raises row_version and refreshes updated_at; per-table primary key",
+      "1.1: enforcement claim corrected; new AST rule 'transaction control only in shared/db' (CX-S3-2)",
+      "1.6: sqlite3 ban attributed to import-linter, plus the SQL-keyword AST rule",
+      "1.3: (d)/(e) pointed to Stage 5 / 6",
+      "2.1: data-access/pass1-walkthrough.json written"
+    ]
+  },
+  "round_2": {
+    "commit": "f27d35c0",
+    "AGY": "PASS 10/10",
+    "OpenCode": "PASS 10/10"
+  },
+  "change_requests": [
+    {
+      "id": "CR-S3-01",
+      "date": "2026-12-15",
+      "raised_in": "design/backend/auth/auth-outline.json (Stage 5 pass 1)",
+      "changes": "S5-L1-1.3 (d), (e): tokens in the SecretStore (Keystore), never SQLite; disconnect per the contract's 502",
+      "reason": "Security Plan SEC-11; contracts/openapi.yaml disconnectGmail 502",
+      "pass2_impact": "data-access-detail names no token table — none; async-detail 4.3 corrected (CX-S5-1)",
+      "lock": "locks/s5-data-access-pass1-v0.2.0.json"
+    }
+  ]
+}

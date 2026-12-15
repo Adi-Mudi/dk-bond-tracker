@@ -1,0 +1,60 @@
+{
+  "id": "ADR-BE-0008",
+  "title": "Engine embedded in the Flutter app with serious_python; one process, app-open lifetime",
+  "format": "MADR 4.0 (JSON)",
+  "status": "accepted (PROVISIONAL — Developer sign-off at the end)",
+  "date": "2026-12-15",
+  "deciders": [
+    "Developer (provisional, delegated 2026-12-14)",
+    "backend-design lane"
+  ],
+  "stage": 8,
+  "context": "AGENTS.md fixes the bridge (HTTP loopback 127.0.0.1:5000, OpenAPI, LoopbackNonce) and retires the old Chaquopy / Waydroid app; nothing yet says how CPython and the Flask engine run inside the Flutter Android build. Stage 4 (HO-S4-01) and Stage 6 (HO-S6-01) wait on it.",
+  "considered_options": [
+    {
+      "option": "serious_python (Flet) — Flutter plugin that bundles CPython and runs a Python app in the app process",
+      "pros": [
+        "made for Flutter; Android arm64-v8a and x86_64",
+        "Python 3.12 / 3.13 / 3.14 selectable (SERIOUS_PYTHON_VERSION)",
+        "the engine stays a plain Flask app, unchanged"
+      ],
+      "cons": [
+        "native wheels (for example rpds-py under jsonschema / openapi-core) must exist for Android",
+        "one more plugin to keep current"
+      ]
+    },
+    {
+      "option": "Chaquopy (Gradle plugin)",
+      "pros": [
+        "mature Android Python"
+      ],
+      "cons": [
+        "the Chaquopy app path was retired by the Developer (AGENTS.md Q8)",
+        "Gradle-side, outside the Flutter build"
+      ]
+    },
+    {
+      "option": "rewrite the engine in Dart",
+      "pros": [
+        "no embedded runtime"
+      ],
+      "cons": [
+        "throws away the Python engine AGENTS.md keeps; not this lane's call"
+      ]
+    }
+  ],
+  "decision_outcome": "serious_python, CPython pinned to 3.13 explicitly (SERIOUS_PYTHON_VERSION=3.13 — the package default is 3.14) (security support to October 2029); the Flutter shell starts the engine once per app process and the engine lives as long as that process. No WorkManager job and no foreground service in v1: background work runs while the app process lives and catches up at the next start (HO-S4-01). The first build is a spike that must show: every pinned dependency imports on arm64-v8a, the engine answers getHealth within the boot target, and the SecretStore bridge works (HO-S6-01).",
+  "exit_cost": "low for the engine (plain Flask, no plugin imports outside backend/src/shared/runtime); medium for the shell's start code",
+  "consequences": [
+    "alert e-mails and the midnight job run only when the app has been opened that day — accepted limit, open item OI-S8-01 for the Developer",
+    "one process: request threads, one scheduler thread, one job worker, one log listener",
+    "the per-run nonce is made by the engine at start (locked auth outline S7-L1-1.1) and handed to the shell through the start channel, an app-private one-time file (runtime-outline D8-3)"
+  ],
+  "links": [
+    "AGENTS.md (bridge, Q8)",
+    "https://pub.dev/documentation/serious_python/latest/",
+    "https://pub.dev/packages/serious_python_android/changelog",
+    "async-outline HO-S4-01",
+    "integration-outline HO-S6-01"
+  ]
+}

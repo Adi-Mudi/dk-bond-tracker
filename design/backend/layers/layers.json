@@ -1,0 +1,382 @@
+{
+  "id": "backend_layers",
+  "kind": "backend_design_layers",
+  "title": "Backend Stage 1 — Layers: pass 1 outline record",
+  "version": "2.1.0+pass1-audit-fixes",
+  "status": "draft — pass 1 outline, audited; waiting for the Developer's pass 1 lock signature",
+  "stage": 1,
+  "pass": 1,
+  "checklist": "tools/checklists/design/06_back-end.json subtab 3 Backend Layers, Level 1 (1.1–1.20) + pass 1 lock (2.1–2.4); print with python3 -B design/backend/checklist-audit/show_batch.py 3",
+  "inputs": [
+    "design/backend/inputs/inputs.json 3.2.0 (Stage 0, gate approved)",
+    "contracts/layer_contract.json 1.0.0 (signed 2026-12-13)",
+    "contracts/openapi.yaml 0.2.9",
+    "design/db/schema.sql (17 tables)",
+    "tools/structure/structure.json (backend/ paths)",
+    "docs/planning/glossary.csv (layer terms, active)"
+  ],
+  "decisions_adr": [
+    "design/backend/adr/0001-three-layers.json",
+    "design/backend/adr/0002-feature-folders-and-table-owners.json",
+    "design/backend/adr/0003-closed-layers-no-open-read-path.json"
+  ],
+  "layers": [
+    {
+      "n": 1,
+      "name": "Communication layer",
+      "checklist_role": "Controller (thin HTTP edge) — plus the job door",
+      "job": "receives all work and hands it to ONE service call",
+      "may_call": [
+        "Service layer (own feature)"
+      ],
+      "never": [
+        "SQL",
+        "sqlite3",
+        "gateways",
+        "business rules",
+        "transactions"
+      ],
+      "parts": [
+        "controller.py per feature (one controller per contract tag)",
+        "shared HTTP middleware: Request ID, Loopback nonce guard, Idempotency-Key, schema check, central error handler (Problem, RFC 9457)",
+        "job door: features/maintenance/jobs.py (Job scheduler) — a door, not a layer"
+      ]
+    },
+    {
+      "n": 2,
+      "name": "Service layer",
+      "checklist_role": "Service (business rules + transactions)",
+      "job": "business rules and the unit of work",
+      "may_call": [
+        "Data access layer (own feature's repository and gateways)",
+        "another feature's service (only along the allowed edges below)",
+        "shared kernel"
+      ],
+      "never": [
+        "Flask / HTTP types",
+        "SQL strings",
+        "network calls",
+        "another feature's repository or gateway"
+      ],
+      "parts": [
+        "service.py per feature",
+        "rules.py per feature where rules are heavy (pure functions, no I/O) — a file, not a layer"
+      ]
+    },
+    {
+      "n": 3,
+      "name": "Data access layer",
+      "checklist_role": "Repository (data access only) — plus gateways for the internet",
+      "job": "repositories touch SQLite only; gateways touch one outside system only",
+      "may_call": [
+        "shared kernel (connection, DB writer, outbound HTTP client)"
+      ],
+      "never": [
+        "services",
+        "controllers",
+        "business rules",
+        "another feature's tables for writes"
+      ],
+      "parts": [
+        "repository.py per feature (owner of its tables; named read-only projections allowed)",
+        "gateway.py / gateways/ in the feature that owns the outside system"
+      ]
+    }
+  ],
+  "dependency_rule": {
+    "order": "Communication → Service → Data access; one layer down only; results return up",
+    "closed": "every layer is closed (no skipping, no upward call) — ADR-0003",
+    "cycles": "none between layers; none between features (feature_calls below is acyclic, levels 0–3)",
+    "edge_never_touches_data": "a controller or job door never opens the database or the network; all I/O goes service → repository/gateway"
+  },
+  "feature_folder_rule": {
+    "path": "backend/src/features/<feature>/",
+    "files": {
+      "controller.py": "layer 1",
+      "service.py": "layer 2",
+      "repository.py": "layer 3 (SQLite)",
+      "gateway.py or gateways/": "layer 3 (internet), only in a feature that owns an outside system",
+      "rules.py": "pure business rules called by the service (optional)",
+      "schemas.py": "request/response models at the edge"
+    },
+    "rule": "one feature = one folder = the three roles; grow files, never the layer count",
+    "tests": "backend/tests/features/<feature>/"
+  },
+  "features": [
+    {
+      "feature": "sync",
+      "contract_tag": "sync",
+      "owns_tables": [
+        "data_source",
+        "issuer_company",
+        "bond_instrument",
+        "fetch_run",
+        "source_snapshot",
+        "instrument_change"
+      ],
+      "owns_outside_systems": [
+        "11 Data Sources (one source gateway each) — DS-01..06"
+      ],
+      "calls_services": [],
+      "level": 0
+    },
+    {
+      "feature": "oauth",
+      "contract_tag": "oauth",
+      "owns_tables": [
+        "app_settings — Google connection columns only"
+      ],
+      "owns_outside_systems": [
+        "Google OAuth (PKCE) + Gmail send (IF-EXT-004)"
+      ],
+      "calls_services": [],
+      "level": 0
+    },
+    {
+      "feature": "goals",
+      "contract_tag": "goals",
+      "owns_tables": [
+        "goal"
+      ],
+      "owns_outside_systems": [],
+      "calls_services": [],
+      "level": 0
+    },
+    {
+      "feature": "feedback",
+      "contract_tag": "feedback",
+      "owns_tables": [
+        "feedback_outbox"
+      ],
+      "owns_outside_systems": [
+        "Feedback desk (IF-EXT-004 mail transport)"
+      ],
+      "calls_services": [],
+      "level": 0
+    },
+    {
+      "feature": "settings",
+      "contract_tag": "settings",
+      "owns_tables": [
+        "app_settings — all columns except the Google connection columns"
+      ],
+      "owns_outside_systems": [],
+      "calls_services": [
+        "sync (autoFetchSync)",
+        "oauth (testEmailAlert)"
+      ],
+      "level": 1
+    },
+    {
+      "feature": "portfolio",
+      "contract_tag": "portfolio",
+      "owns_tables": [
+        "bond_position",
+        "holding",
+        "monthly_payment"
+      ],
+      "owns_outside_systems": [],
+      "calls_services": [
+        "sync (bond facts, refresh)",
+        "goals (goal exists)"
+      ],
+      "level": 1
+    },
+    {
+      "feature": "about",
+      "contract_tag": "about",
+      "owns_tables": [
+        "update_check"
+      ],
+      "owns_outside_systems": [
+        "GitHub Releases (IF-EXT-003)"
+      ],
+      "calls_services": [
+        "feedback"
+      ],
+      "level": 1
+    },
+    {
+      "feature": "dashboard",
+      "contract_tag": "dashboard",
+      "owns_tables": [],
+      "owns_outside_systems": [],
+      "calls_services": [
+        "sync (refresh)"
+      ],
+      "level": 1
+    },
+    {
+      "feature": "alerts",
+      "contract_tag": "alerts",
+      "owns_tables": [
+        "alert"
+      ],
+      "owns_outside_systems": [],
+      "calls_services": [
+        "oauth (email an alert)",
+        "portfolio (payment reminder state)"
+      ],
+      "level": 2
+    },
+    {
+      "feature": "watchlist",
+      "contract_tag": "watchlist",
+      "owns_tables": [
+        "watchlist_entry"
+      ],
+      "owns_outside_systems": [],
+      "calls_services": [
+        "sync (lookup, facts, instrument)",
+        "portfolio (create / delete position, Move → holding)"
+      ],
+      "level": 2
+    },
+    {
+      "feature": "search",
+      "contract_tag": "search",
+      "owns_tables": [],
+      "owns_outside_systems": [],
+      "calls_services": [
+        "watchlist (add from search)",
+        "sync (lookup)"
+      ],
+      "level": 3
+    },
+    {
+      "feature": "maintenance",
+      "contract_tag": "— (no API; job door)",
+      "owns_tables": [
+        "job_run"
+      ],
+      "owns_outside_systems": [],
+      "calls_services": [
+        "portfolio",
+        "sync",
+        "alerts",
+        "watchlist",
+        "feedback",
+        "about"
+      ],
+      "level": 3,
+      "note": "holds the Job scheduler door: midnight Job Run, watchlist expiry, alert rules, update check, feedback retry, first start"
+    }
+  ],
+  "table_owner_rule": "17 tables: 15 have exactly one owning feature; app_settings is one singleton row split by column group (Google connection columns → oauth, all other columns → settings); change_log is written only by the shared audit recorder (cross-cutting, no feature owner). Only the owner's repository writes a table; another feature changes it only by calling the owner's service, and reads it only through named SELECT-only projections in its own repository (never by importing the owner's repository). Checked by design/backend/tools/gen_plans.py: every write in the contract reaches its owner through the allowed calls (ownership problems 0; the generator fails otherwise).",
+  "transaction_rule_outline": "The first service called by the door owns the unit of work; services it calls join that transaction and never commit on their own (detail in pass 2, checkpoint 4.18).",
+  "shared_kernel": {
+    "path": "backend/src/shared/",
+    "holds": [
+      "config (typed settings)",
+      "logging",
+      "health (ops door, not a layer)",
+      "metrics",
+      "http middleware (request ID, nonce guard, Idempotency-Key, schema check, central error handler)",
+      "db (connection, single DB writer, unit of work)",
+      "audit (change_log recorder)",
+      "outbound HTTP client (timeouts, bounded retry, robots.txt, token bucket, circuit breaker)",
+      "clock and ID generator",
+      "base error types"
+    ],
+    "rule": "depends on no feature; ≤ 10 % of backend code lines (checked at build); no 'utils' folder"
+  },
+  "naming": {
+    "files": "controller.py · service.py · repository.py · gateway.py · rules.py · schemas.py",
+    "classes": "<Feature>Controller · <Feature>Service · <Feature>Repository · <System>Gateway (e.g. WatchlistService, NsdlGateway)",
+    "rule": "one convention for the whole backend"
+  },
+  "composition_root": {
+    "path": "backend/src/app.py (the entry point in tools/structure/structure.json)",
+    "does": "builds config, connection, DB writer, repositories, gateways, services, controllers and the job scheduler once, passing each its dependencies through the constructor; clock and IDs injected",
+    "rule": "no layer constructs its own dependencies; no service locator; no global singletons"
+  },
+  "fourth_layer_check": {
+    "result": "not needed — stay at three",
+    "criteria": {
+      "A service unreadable in one screen": "no — heavy rules (DS-03 merge, payout schedule, TDS, alert rules) go to pure rules.py files",
+      "B ≥ 3 entry points": "no — two kinds of door: HTTP and the job scheduler (first start is a one-shot job)",
+      "C complex domain": "moderate; covered by rules.py, not a domain ring (MVP, 50 operations, single developer)",
+      "D second divergent client": "no — one Flutter app"
+    },
+    "reopen": "If any criterion fires, the Developer re-opens ADR-0001 with an owner and a date; no layer is added silently."
+  },
+  "fit_test": "Mostly CRUD with stable rules plus a few rule-heavy spots → layered style with three layers inside feature folders (ADR-0001, ADR-0002).",
+  "anti_goals": [
+    "no 'future' layer",
+    "no DTO-only fake layer (schemas.py is a helper, not a layer)",
+    "no controller → repository sinkhole",
+    "no utils dumping ground",
+    "no generic Repository<T>"
+  ],
+  "sinkhole_review": {
+    "pass_through_operations": [
+      "getPrefs",
+      "getAlerts",
+      "getAlert",
+      "getPayments",
+      "getBondHistory",
+      "getSyncState",
+      "getAbout",
+      "getBondFacts",
+      "browseFacts",
+      "getGoals"
+    ],
+    "count": "10 of 49 business operations (getHealth is ops)",
+    "decision": "minority → layers stay closed; the thin pass-through service methods are accepted, no open read path (ADR-0003)"
+  },
+  "enforcement": {
+    "tool": "import-linter (grimp) — named in contracts/layer_contract.json 4.4; CI job layer-guard",
+    "planned_contracts": [
+      "layers per feature: backend.src.features.*.controller → service → (repository | gateway)  [type=layers, containers]",
+      "features cycle-free: the feature levels above as a layers contract over backend.src.features  [type=layers]",
+      "independence of repositories: no module imports another feature's repository or gateway  [type=forbidden]",
+      "no flask in service, repository, gateway, rules  [type=forbidden]",
+      "sqlite3 only in backend.src.shared.db and repositories  [type=forbidden]",
+      "shared imports no feature  [type=forbidden]"
+    ],
+    "status": "config written into .importlinter.ini with the first backend/src code (implementation); the existing file still targets the retired legacy layout (root src)",
+    "blocking": "from the first backend/src commit (contract 4.5 'INT-P2 flip' happens with the new code, not later)"
+  },
+  "contract_alignment": [
+    {
+      "item": "contracts/layer_contract.json 2_catalog lists legacy modules (bond_master.service, ledger, notifications, status, maturity, engine, prefs, lock, mailer, updater)",
+      "resolution": "mapped to the feature services: bond_master→sync · ledger, status, maturity→portfolio · goals→goals · alerts, notifications→alerts · engine→dashboard · prefs, lock→settings · mailer→oauth (Gmail) · updater→about",
+      "action": "change request CR-BE-01 to the contract owner: replace 2_catalog with the feature services and table owners (next contract revision)"
+    },
+    {
+      "item": "layer_contract 4.6 DTO names",
+      "resolution": "kept; DTOs live in each feature's schemas.py",
+      "action": "none"
+    },
+    {
+      "item": ".importlinter.ini targets root src/ (legacy layout)",
+      "resolution": "new contracts above, root package backend.src",
+      "action": "written with the first code commit"
+    }
+  ],
+  "pass2_after_lock": [
+    "Controller group 3.x, Service group 4.x, Repository group 5.x, Cross-cutting 6.x, fourth/fifth layer groups 7.x–8.x (closed as not used), entry points 9.x, enforcement 10.x, errors-absent 11.x, output 12.x"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-13",
+      "version": "1.1.0+json",
+      "note": "Converted from layers.md to JSON; content unchanged"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "2.0.0+pass1-outline",
+      "note": "Stage 1 pass 1 outline: three closed layers, feature folder rule, table owners (17/17), acyclic feature calls (levels 0–3), shared kernel, naming, composition root, fourth-layer check, sinkhole review, enforcement plan, contract alignment (CR-BE-01); ADR-0001..0003"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "2.1.0+pass1-audit-fixes",
+      "note": "Pass 1 audit fixes: table owner wording (15 + app_settings column split + change_log shared audit); generated plans now follow this record (gen_plans 2.0.0, ownership check)"
+    }
+  ],
+  "generated_from_this_record": [
+    "design/backend/feature-folder-map.json",
+    "design/backend/service-layer-plan.json",
+    "design/backend/api-route-plan.json (service names)"
+  ]
+}

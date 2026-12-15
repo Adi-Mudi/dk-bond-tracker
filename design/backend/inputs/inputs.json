@@ -1,0 +1,1357 @@
+{
+  "id": "backend_inputs",
+  "kind": "backend_design_inputs",
+  "title": "Backend Stage 0 — Foundation / Inputs record",
+  "version": "3.2.0+stage0-verified",
+  "status": "approved and verified — Stage 0 gate passed 2026-12-13; final audit PASS 60/60 by AGY and OpenCode 2026-12-14; changes only through change control",
+  "stage": 0,
+  "checklist": "tools/checklists/design/06_back-end.json subtab 2 (60 checkpoints); print with python3 -B design/backend/checklist-audit/show_batch.py 2",
+  "rule": "Inputs are received, never written here: each row points to the document in its own home with its version. A missing input is recorded as pending with an owner and a date, and is added in its own home, never invented in the design (ISO/IEC/IEEE 29148). Nothing is taken from legacy/ code; approved planning documents kept under legacy/pre-professional are used as reference copies, as the DB design did.",
+  "status_values": {
+    "received": "an input document with version",
+    "written": "answered in this record from sourced facts",
+    "pending": "missing; owner + due date",
+    "n/a": "does not apply, with reason"
+  },
+  "register": [
+    {
+      "id": "BE-IN-01",
+      "input": "Global PRD (requirements)",
+      "version": "v1.1 (last changed by CR-010/CR-011)",
+      "date": "2026-12-13",
+      "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-02",
+      "input": "Global RTM",
+      "version": "v1.1 (last changed by CR-010/CR-011)",
+      "date": "2026-12-13",
+      "source": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-03",
+      "input": "Page requirements: the 10 page PSRS consolidated into PRD v1.1 (PRD consolidated_from) + 2 ISIN flow PSRS",
+      "version": "dated in file names",
+      "date": "2026-11-26 … 2026-11-30 (ISIN flows 2026-11-12, 2026-11-17)",
+      "source": "docs/requirements/app_frame_psrs_20261130.json, docs/requirements/watchlist_psrs_20261126.json, docs/requirements/portfolio_psrs_20261129.json, docs/requirements/dashboard_psrs_20261130.json, docs/requirements/settings_psrs_20261130.json, docs/requirements/alerts_psrs_20261130.json, docs/requirements/search_psrs_20261130.json, docs/requirements/about_psrs_20261130.json, docs/requirements/goals_psrs_20261129.json, docs/requirements/essentials_psrs_20261130.json, docs/requirements/isin_autofetch_psrs_20261112.json, docs/requirements/isin_lookup_forms_psrs_20261117.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13",
+      "note": "The other 8 *_psrs_* files in docs/requirements (android, layout, redesign, residuals, update safety, component upgrade, auto-fetch bug) are older, superseded change records, not inputs. db_claude_core_rules is BE-IN-04."
+    },
+    {
+      "id": "BE-IN-04",
+      "input": "Database requirements DBC-01..44",
+      "version": "v1.6 approved",
+      "date": "2026-12-10",
+      "source": "docs/requirements/db_claude_core_rules_psrs_20261209.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-05",
+      "input": "Feature list (226 features)",
+      "version": "living",
+      "date": "2026-12-13",
+      "source": "docs/planning/feature-inventory.html",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-06",
+      "input": "Glossary",
+      "version": "living (backend terms added 2026-12-13)",
+      "date": "2026-12-13",
+      "source": "docs/planning/glossary.csv",
+      "status": "received; the 8 backend terms approved (status active) by the Developer 2026-12-13",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-07",
+      "input": "NFR register (numbers)",
+      "version": "1.0.6 approved-NFR-P4",
+      "date": "2026-12-05",
+      "source": "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json",
+      "status": "received (home in legacy/pre-professional, reference copy, as for the DB design IN-07)",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-08",
+      "input": "Security Plan (ASVS 5.0 L2, SEC-01..20, threat model)",
+      "version": "v1.1.0 approved",
+      "date": "2026-12-06",
+      "source": "legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json",
+      "status": "received (home in legacy/pre-professional, as DB IN-08)",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-09",
+      "input": "Test plan",
+      "version": "1.0.5 approved",
+      "date": "2026-12-06",
+      "source": "legacy/pre-professional/docs/planning/dk_bond_tracker_test_plan_v1.json",
+      "status": "received (home in legacy/pre-professional; docs/testing/plan/ holds no plan yet)",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-10",
+      "input": "Domain Model",
+      "version": "1.1.0 (approved for design input 2026-12-06)",
+      "date": "2026-12-06",
+      "source": "design/architecture/dk_bond_tracker_domain_model_v1.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-11",
+      "input": "API contract (OpenAPI + schemas + shared conventions)",
+      "version": "0.2.9 frozen",
+      "date": "2026-12-08 (contracts/changelog.json); API style signed 2026-12-03",
+      "source": "contracts/openapi.yaml, contracts/schemas/, contracts/shared-conventions.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-12",
+      "input": "API style + stage selection (HTTP loopback, REST)",
+      "version": "1.0.0 frozen, signed",
+      "date": "2026-12-03",
+      "source": "contracts/api_style_selection.json, contracts/stage_selection.json, contracts/internal_api_selection.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-13",
+      "input": "Internal layer contract",
+      "version": "1.0.0 frozen, signed 2026-12-13 (approval_record; open item closed)",
+      "date": "2026-12-03",
+      "source": "contracts/layer_contract.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-14",
+      "input": "Third-party contract (IF-EXT-001..004, 14 vendors: 11 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail)",
+      "version": "1.0.0 frozen, signed 2026-12-13 (approval_record; open item closed)",
+      "date": "2026-12-03",
+      "source": "contracts/third_party_contract.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-15",
+      "input": "Database design (ERD, dictionary, migrations, select rules)",
+      "version": "db-baseline-1.1.0 locked 2026-12-11 + CR-009/010/011 applied 2026-12-13 (logical/physical v0.9.0, 232 columns); lock records 02–06 wait for re-signature → db-baseline-1.2.0",
+      "date": "2026-12-13",
+      "source": "design/db/ (erd/, dictionary.md, migration-plan.md, schema.sql), db/",
+      "status": "received; re-signature pending in the db lane (design/db/schema-lock.md). design/db/migration-plan.md still cites v0.5.1 — flagged to the db lane, not edited here",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-16",
+      "input": "Database inputs baseline (stakeholders, workload, volume, compliance, RPO/RTO, risks)",
+      "version": "v1.0 signed",
+      "date": "2026-12-10",
+      "source": "design/db/inputs/inputs_baseline.md",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-17",
+      "input": "Table access (CRUD per feature, roles)",
+      "version": "db-baseline-1.1.0",
+      "date": "2026-12-11",
+      "source": "design/db/coverage/crud-matrix.csv, design/db/coverage/role-access.csv",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-18",
+      "input": "Locked front end (18 screens, data per screen)",
+      "version": "registry updated 2026-11-30",
+      "date": "2026-11-30",
+      "source": "frontend/confirmed/, frontend/confirmed/STITCH_LOCK_REGISTRY.json, design/db/coverage/field-mapping.csv",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-19",
+      "input": "Folder layout",
+      "version": "manifest 1.1.0",
+      "date": "2026-12-13",
+      "source": "tools/structure/structure.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    },
+    {
+      "id": "BE-IN-20",
+      "input": "Back-end design checklist",
+      "version": "1.0.0, 999 checkpoints, md5 8b8b46ee9058a1fcb190de13b593d598",
+      "date": "2026-12-13",
+      "source": "tools/checklists/design/06_back-end.json",
+      "status": "received",
+      "owner": "Developer",
+      "received_by": "backend-design lane (Claude)",
+      "received_on": "2026-12-13"
+    }
+  ],
+  "scope": {
+    "in": [
+      "The local engine API for the Flutter app: 50 operations of contract 0.2.9",
+      "Business rules per feature, transactions, the single DB writer",
+      "Fetching bond facts from the 11 Data Sources (DS-01..06) with merge and provenance",
+      "Background work: Sync, alert rules, midnight job, update check, feedback retry, first start",
+      "Opt-in Google sign-in / Gmail alerts, GitHub update check, feedback send"
+    ],
+    "out": [
+      "No server, no multi-user, no tenants",
+      "No web client, no partner API",
+      "No data export / CSV (ST-D1)",
+      "No tax computation",
+      "No automatic fetch on app start (DS-05) and no auto-fetch (coming soon, DBC-H3)",
+      "No Drive backup/restore operations until the SEC-P7 encryption spec (contract hold)",
+      "No storing of OAuth tokens or lock secrets in the database",
+      "No analytics or reporting copy"
+    ]
+  },
+  "stakeholders": [
+    {
+      "who": "Developer (Adi-Mudi) — product owner, only user, tech lead, signer",
+      "concern": "correct finance data, privacy, simple app, decisions recorded"
+    },
+    {
+      "who": "Flutter app (frontend lane)",
+      "concern": "stable contract 0.2.9, fast answers (≤ 2.0 s screen open), clear Problem errors"
+    },
+    {
+      "who": "Security (Developer as approver; AGY as read-only security reviewer per Security Plan roles)",
+      "concern": "ASVS L2, nonce on loopback, no secrets in DB or logs"
+    },
+    {
+      "who": "Operations (Developer on device)",
+      "concern": "clean start after a kill, restart ≤ 10 s, small logs"
+    },
+    {
+      "who": "Data (db-claude lane, Developer as data owner)",
+      "concern": "only repositories touch SQLite, one writer, rules in triggers respected"
+    },
+    {
+      "who": "Support (Developer via Feedback desk)",
+      "concern": "feedback delivered, request ID for tracing"
+    },
+    {
+      "who": "Auditors (AGY, OpenCode)",
+      "concern": "every checkpoint evidenced"
+    }
+  ],
+  "quality_goals": [
+    {
+      "rank": 1,
+      "goal": "Reliability — committed financial data never lost or corrupted",
+      "number": "0 rows lost in kill-during-write; 100 % clean start after abnormal exit",
+      "source": "NFR-REL-001, NFR-REL-006"
+    },
+    {
+      "rank": 2,
+      "goal": "Security / privacy",
+      "number": "ASVS 5.0 Level 2; 0 log lines with amounts, ISINs or tokens",
+      "source": "Security Plan, NFR-OBS-003"
+    },
+    {
+      "rank": 3,
+      "goal": "Performance",
+      "number": "warm screen open ≤ 2.0 s p95; ≤ 3.0 s p95 at max volume; cold open ≤ 3.5 s",
+      "source": "NFR-PERF-001, NFR-CAP-001, NFR-PERF-004"
+    },
+    {
+      "rank": 4,
+      "goal": "Offline use",
+      "number": "100 % of read/entry flows pass in airplane mode after first load",
+      "source": "NFR-PERF-002"
+    },
+    {
+      "rank": 5,
+      "goal": "Recoverability",
+      "number": "restart ≤ 10 s; full restore ≤ 5 min for ≤ 10k ledger rows",
+      "source": "NFR-REL-005, NFR-REL-007"
+    }
+  ],
+  "consumer_flow": {
+    "name": "Add a bond to the watchlist with ISIN lookup",
+    "steps": [
+      "Owner taps + on Watchlist; the form opens (front end only).",
+      "Owner types a 12-character ISIN; app calls GET /watch/lookup with X-DKBT-Nonce.",
+      "Engine: nonce guard → schema check → rate group (429 if cooling down) → watchlist service → source gateways fetch NSDL first (DS-03 order) under the fetch policy → merge → one short transaction saves fetch_run, source_snapshot, bond_instrument.",
+      "Success: facts with provenance return; the form fills. Failure: 502 fetchFailed with last-known data kept; the app shows retry.",
+      "Owner enters target fields and saves; app calls POST /bonds with Idempotency-Key.",
+      "Engine: one transaction writes issuer_company, bond_instrument, bond_position, watchlist_entry, change_log; a duplicate company/ISIN+broker returns 409 conflict.",
+      "201 created; the watchlist ledger shows the new row."
+    ],
+    "trace": [
+      "FEAT-011",
+      "WL-* requirements",
+      "lookupIsin",
+      "createBond"
+    ]
+  },
+  "integrations": [
+    {
+      "system": "11 Data Sources (NSDL, CDSL, NSE, BSE, CRISIL, Acuité, ICRA, CARE, India Ratings, RBI, SEBI)",
+      "owner": "PM / Developer (third-party contract vendor table)",
+      "failure_expectation": "502 fetchFailed; last-known data kept; retry offered (IF-EXT-001); backoff + jitter, Retry-After, never retry 401/404/418 (DS-04)"
+    },
+    {
+      "system": "Google (OAuth PKCE sign-in, Gmail alert send, Drive backup)",
+      "owner": "Developer",
+      "failure_expectation": "502 fetchFailed; the opt-in feature stays off; local data unaffected (IF-EXT-004 OAuth PKCE + Gmail send; IF-EXT-002 Drive backup, held behind SEC-P7)"
+    },
+    {
+      "system": "GitHub Releases (Update Check)",
+      "owner": "Developer",
+      "failure_expectation": "check fails quietly; retried next day (IF-EXT-003)"
+    },
+    {
+      "system": "Feedback desk (email or GitHub)",
+      "owner": "Developer",
+      "failure_expectation": "message stays in the Feedback Outbox; retried with backoff (IF-EXT-004 mail transport)"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "assumption": "The device SQLite is ≥ 3.37 (engine checks at start).",
+      "owner": "backend lane",
+      "confirm_by": "2026-12-20",
+      "source": "design/db/inputs/inputs_baseline.md §5"
+    },
+    {
+      "id": "A2",
+      "assumption": "One engine process is the only writer.",
+      "owner": "backend lane",
+      "confirm_by": "2026-12-20",
+      "source": "NFR-CAP-002"
+    },
+    {
+      "id": "A3",
+      "assumption": "The device clock gives the local date ('today').",
+      "owner": "Developer",
+      "confirm_by": "2026-12-20",
+      "source": "design/db/inputs/inputs_baseline.md §5"
+    },
+    {
+      "id": "A4",
+      "assumption": "Bonds are held in whole units.",
+      "owner": "Developer",
+      "confirm_by": "2026-12-20",
+      "source": "DBC-33"
+    },
+    {
+      "id": "A5",
+      "assumption": "The Flutter app is the only API client and ships in the same APK as the engine.",
+      "owner": "Developer",
+      "confirm_by": "2026-12-20",
+      "source": "AGENTS.md, api_style_selection.json"
+    },
+    {
+      "id": "A6",
+      "assumption": "The 11 public data sites stay reachable without sign-in; a format change is handled by the source gateway, not the service.",
+      "owner": "backend lane",
+      "confirm_by": "2026-12-20",
+      "source": "DS-01..05, third-party contract"
+    }
+  ],
+  "client_behaviour": {
+    "timeouts": "Engine → internet: per outbound call by the SEC-20 contract. App → engine on 127.0.0.1 (approved 2026-12-13): read 5 s, save 10 s, fetch (lookup, refresh, sync) 30 s; on timeout the app shows Retry and never blocks the screen.",
+    "retries": "the app retries writes with the same Idempotency-Key; fetch retries are user-initiated (retry button) after 502",
+    "offline": "all read/entry flows work offline after first load (NFR-PERF-002); fetch calls return 502 and keep last-known data",
+    "what_user_sees": "Problem title + safe message; Sync shows failure red until the next success (glossary: Sync)"
+  },
+  "hot_paths": [
+    {
+      "path": "GET / (getDashboard), GET /bonds (getBonds), GET /alerts, GET /sync",
+      "kind": "read",
+      "peak": "every screen open — many per day; ≤ 2.0 s p95 screen open"
+    },
+    {
+      "path": "POST /bonds, POST /bonds/{id}/move, payments",
+      "kind": "write",
+      "peak": "a few per day; one transaction each"
+    },
+    {
+      "path": "fetch (lookup, refresh, sync)",
+      "kind": "write + network",
+      "peak": "one fetch = 11 snapshot rows + 1 merge; network-bound"
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "boundary": "Flutter app → engine (127.0.0.1)",
+      "untrusted_input": "every request body/query",
+      "control": "Loopback nonce, schema check, Idempotency-Key, rate group"
+    },
+    {
+      "boundary": "engine → 11 Data Sources (internet)",
+      "untrusted_input": "every fetched page/JSON",
+      "control": "source gateway validates and maps; robots.txt; token bucket; timeouts (SEC-20); provenance kept"
+    },
+    {
+      "boundary": "engine → Google / GitHub / Feedback desk",
+      "untrusted_input": "responses",
+      "control": "HTTPS; opt-in; token only in Android Keystore; safe Problem on failure"
+    },
+    {
+      "boundary": "engine → SQLite file",
+      "untrusted_input": "none (own file)",
+      "control": "repositories only; triggers; application_id check refuses a foreign file"
+    }
+  ],
+  "observability_needs": [
+    {
+      "signal": "request count, error code counts, duration per operation",
+      "why": "spot failing or slow calls",
+      "source": "NFR-PERF-001"
+    },
+    {
+      "signal": "fetch result per Data Source (ok / failed / waited)",
+      "why": "see which source breaks",
+      "source": "DS-04, NFR-PERF-003"
+    },
+    {
+      "signal": "job runs (start, end, counts)",
+      "why": "midnight job and sync health",
+      "source": "job_run table"
+    },
+    {
+      "signal": "alert raised → visible delay",
+      "why": "NFR-OBS-002 ≤ 5 min",
+      "source": "NFR-OBS-002"
+    },
+    {
+      "signal": "log size and age",
+      "why": "NFR-OBS-001 ≤ 7 days / 5 MB",
+      "source": "NFR-OBS-001"
+    }
+  ],
+  "change_control": "Request (developer ruling or audit finding) → impact on the affected backend design file → new input version in this register + changelog row → re-run the generators (gen_plans, gen_coverage). Decider: the Developer.",
+  "pending": [
+    {
+      "id": "P1",
+      "item": "Per-API-call latency budget (p95 / p99, measurement window) for the engine; the NFR register sets screen-level numbers only; start from contracts/api_style_selection.json §1.10 (read p95 ≤ 200 ms) and include the app → engine timeouts in client_behaviour",
+      "owner": "Developer (approve) — backend lane proposes",
+      "due": "2026-12-17",
+      "checkpoints": [
+        "S2-L3-4.11"
+      ],
+      "status": "closed 2026-12-13 — approved (latency_budget)",
+      "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-1, D-BE0-6"
+    },
+    {
+      "id": "P2",
+      "item": "Signatures on contracts/layer_contract.json and contracts/third_party_contract.json (both draft, signature pending)",
+      "owner": "Developer",
+      "due": "2026-12-17 (layer contract) · 2026-12-27 (third-party contract)",
+      "checkpoints": [
+        "S2-L1-1.11",
+        "S2-L4-7.2"
+      ],
+      "status": "closed 2026-12-13 — both contracts signed",
+      "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-2"
+    },
+    {
+      "id": "P3",
+      "item": "Contract does not describe DS-01..06 behaviour (only 502 fetchFailed)",
+      "owner": "contract owner (Developer)",
+      "due": "2026-12-27 (reviewed in Stage 6)",
+      "checkpoints": [
+        "S2-L1-1.11"
+      ],
+      "status": "moved to Stage 6 (Integrations) — not a Stage 0 gap: DS-01..06 are received in the PRD; whether the API contract shows more than 502 fetchFailed is decided in Stage 6"
+    },
+    {
+      "id": "P4",
+      "item": "NFR, Security Plan and Test plan live under legacy/pre-professional (approved reference copies); their professional homes (docs/requirements, design/security, docs/testing/plan) hold no copy yet",
+      "owner": "Developer",
+      "due": "2026-12-20",
+      "checkpoints": [
+        "S2-L1-1.2",
+        "S2-L1-1.9",
+        "S2-L1-1.10"
+      ],
+      "note": "the three documents are approved and used as reference copies; the checkpoints stay received",
+      "status": "follow-up, not blocking Stage 0 — the three approved documents are received as reference copies (1.2, 1.9, 1.10 received; auditors agreed); copying them to their professional homes stays with the Developer"
+    },
+    {
+      "id": "P5",
+      "item": "Timeline / milestone for the backend build",
+      "owner": "Developer",
+      "due": "2026-12-20",
+      "checkpoints": [
+        "S2-L3-4.6"
+      ],
+      "status": "closed 2026-12-13 — 2027-01-31 (milestones)",
+      "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-3"
+    },
+    {
+      "id": "P6",
+      "item": "Per-requirement ISO 29148 screen of the backend-relevant PRD requirements (169 linked or inferred in coverage.csv); results added in this record",
+      "owner": "backend lane (Claude) screens · Developer approves",
+      "due": "2026-12-17",
+      "checkpoints": [
+        "S2-L4-6.1"
+      ],
+      "status": "closed 2026-12-13 — screen done (156 pass, 13 pass-with-note, 0 fail); split of the 13 compound items proposed for the next PRD revision (requirements owner: Developer)"
+    },
+    {
+      "id": "P7",
+      "item": "Approval of the 8 backend glossary terms (status draft → active in docs/planning/glossary.csv)",
+      "owner": "Developer",
+      "due": "2026-12-17",
+      "checkpoints": [
+        "S2-L1-1.12"
+      ],
+      "status": "closed 2026-12-13 — 8 terms active",
+      "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-4"
+    },
+    {
+      "id": "P8",
+      "item": "Stage 0 gate decision after the re-audit",
+      "owner": "Developer",
+      "due": "2026-12-17",
+      "checkpoints": [
+        "S2-L4-7.4"
+      ],
+      "status": "closed 2026-12-13 — gate approved by the Developer",
+      "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-5"
+    }
+  ],
+  "data_source_rules": {
+    "DS-01": "Exactly 11 Data Sources: NSDL, CDSL, NSE, BSE, CRISIL, Acuité, ICRA, CARE, India Ratings, RBI, SEBI.",
+    "DS-02": "SEBI SCORES and SmartODR are excluded (sign-in services).",
+    "DS-03": "Merge order NSDL 1 · CDSL 2 · NSE 3 · BSE 4 · CRISIL 5 · Acuité 6 · ICRA 7 · CARE 8 · India Ratings 9 · RBI 10 · SEBI 11.",
+    "DS-04": "Refresh per kind of fact (static 7–30 days, ratings 24 h–7 days, regulatory RSS 1–6 hours, liquidity daily or on demand); backoff with jitter; obey Retry-After; never retry 401/404/418.",
+    "DS-05": "Obey robots.txt; token-bucket rate limit; 60-second cooldown; no fetch on app start.",
+    "DS-06": "Every fetched value keeps the name of the source it came from."
+  },
+  "checkpoints": [
+    {
+      "id": "S2-L1-1.1",
+      "title": "REQUIREMENTS RECEIVED",
+      "status": "received",
+      "answer": "PRD v1.1, RTM v1.1, 12 page PSRS, DBC v1.6, feature list — all with version and date.",
+      "evidence": [
+        "register BE-IN-01..05"
+      ]
+    },
+    {
+      "id": "S2-L1-1.2",
+      "title": "NFR NUMBERS RECEIVED",
+      "status": "received",
+      "answer": "NFR register v1.0.6 with numbers: warm screen open ≤ 2.0 s p95; cold ≤ 3.5 s; ≤ 3.0 s p95 at max volume; restart ≤ 10 s; restore ≤ 5 min; alert visible ≤ 5 min; logs ≤ 7 days / 5 MB.",
+      "evidence": [
+        "BE-IN-07",
+        "quality_goals"
+      ]
+    },
+    {
+      "id": "S2-L1-1.3",
+      "title": "DATABASE DESIGN RECEIVED",
+      "status": "received",
+      "answer": "Locked at db-baseline-1.1.0: ERD, dictionary, migration plan, schema.",
+      "evidence": [
+        "BE-IN-15"
+      ]
+    },
+    {
+      "id": "S2-L1-1.4",
+      "title": "SELECT RULES FOLLOWED",
+      "status": "received",
+      "answer": "SQLite ≥ 3.37 STRICT tables, UTC epoch-ms instants, YYYY-MM-DD dates, 26-char ULID-style text keys, snake_case — followed, not re-decided.",
+      "evidence": [
+        "BE-IN-15",
+        "design/db/inputs/inputs_baseline.md §10"
+      ]
+    },
+    {
+      "id": "S2-L1-1.5",
+      "title": "STACK CONSTRAINT RECORDED",
+      "status": "received",
+      "answer": "Python engine (Flask, JSON API) inside the Android app on 127.0.0.1:5000; Flutter client; SQLite on device; Android 7.0 (API 24)+.",
+      "evidence": [
+        "BE-IN-12",
+        "AGENTS.md (Android/mobile only; HTTP loopback)",
+        "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json NFR-CMP-001"
+      ]
+    },
+    {
+      "id": "S2-L1-1.6",
+      "title": "COMPLIANCE CLASS RECEIVED",
+      "status": "received",
+      "answer": "No PHI, no PCI; one optional email (owner's own) + optional feedback text = confidential; DPDP Act personal-use exemption; GDPR principles by design; DPIA not required.",
+      "evidence": [
+        "design/db/inputs/inputs_baseline.md §9",
+        "BE-IN-08"
+      ]
+    },
+    {
+      "id": "S2-L1-1.7",
+      "title": "CONTRACT DESIGN RECEIVED",
+      "status": "received",
+      "answer": "Contract 0.2.9 frozen: REST over HTTP loopback, camelCase JSON, Problem (RFC 9457) error shape, Idempotency-Key, cursor paging, SemVer versioning.",
+      "evidence": [
+        "BE-IN-11",
+        "BE-IN-12"
+      ]
+    },
+    {
+      "id": "S2-L1-1.8",
+      "title": "FRONT-END DESIGN RECEIVED",
+      "status": "received",
+      "answer": "18 locked screens; data each reads/writes mapped field by field.",
+      "evidence": [
+        "BE-IN-18"
+      ]
+    },
+    {
+      "id": "S2-L1-1.9",
+      "title": "SECURITY REQUIREMENTS RECEIVED",
+      "status": "received",
+      "answer": "Security Plan v1.1.0: ASVS 5.0 Level 2, SEC-01..20, STRIDE threat model, abuse cases, data classes.",
+      "evidence": [
+        "BE-IN-08"
+      ]
+    },
+    {
+      "id": "S2-L1-1.10",
+      "title": "TEST PLAN RECEIVED",
+      "status": "received",
+      "answer": "Test plan v1.0.5 approved (levels, environments, entry/exit criteria).",
+      "evidence": [
+        "BE-IN-09"
+      ]
+    },
+    {
+      "id": "S2-L1-1.11",
+      "title": "INTERFACE REQUIREMENTS RECEIVED",
+      "status": "received",
+      "answer": "External interfaces defined: 14 vendors with owner, auth, data sent, failure expectation and exit plan in the signed third-party contract (IF-EXT-001..004; 11 Data Sources + Google Drive, GitHub Releases, Google Sign-In/Gmail); Data Source behaviour in the approved requirements DS-01..06 (PRD v1.1). The app-facing API shows a fetch failure as 502 fetchFailed; DS-01..06 are engine-internal and are designed in Stage 6 (Integrations).",
+      "evidence": [
+        "BE-IN-14 (signed 2026-12-13)",
+        "BE-IN-01 DS-01..06",
+        "data_source_rules"
+      ]
+    },
+    {
+      "id": "S2-L1-1.12",
+      "title": "GLOSSARY RECEIVED",
+      "status": "received",
+      "answer": "Glossary used; the 8 backend terms (Backend engine, Communication layer, Service layer, Data access layer, Repository, Gateway, Loopback nonce, Job scheduler) approved, status active, 2026-12-13.",
+      "evidence": [
+        "BE-IN-06",
+        "design/backend/inputs/inputs.json › decisions D-BE0-4"
+      ]
+    },
+    {
+      "id": "S2-L2-2.1",
+      "title": "SCOPE + OUT-OF-SCOPE",
+      "status": "written",
+      "answer": "See scope.",
+      "evidence": [
+        "scope"
+      ]
+    },
+    {
+      "id": "S2-L2-2.2",
+      "title": "USER ROLES RECEIVED",
+      "status": "received",
+      "answer": "One human actor: the device owner via the app. Machine actors: engine jobs (midnight, fetch merge, alert rules) and first start.",
+      "evidence": [
+        "BE-IN-17 role-access.csv",
+        "design/db/inputs/inputs_baseline.md §2"
+      ]
+    },
+    {
+      "id": "S2-L2-2.3",
+      "title": "CONSUMER FLOW WRITTEN",
+      "status": "written",
+      "answer": "See consumer_flow (Add a bond to the watchlist with ISIN lookup, end to end).",
+      "evidence": [
+        "consumer_flow"
+      ]
+    },
+    {
+      "id": "S2-L2-2.4",
+      "title": "ACCEPTANCE CRITERIA FIXED",
+      "status": "received",
+      "answer": "Every requirement has Given/When/Then acceptance rows and a test case (330 rows).",
+      "evidence": [
+        "design/db/coverage/requirement-extraction.csv",
+        "BE-IN-02"
+      ]
+    },
+    {
+      "id": "S2-L2-2.5",
+      "title": "INTEGRATIONS LISTED",
+      "status": "received",
+      "answer": "See integrations (owner + failure expectation each).",
+      "evidence": [
+        "integrations",
+        "BE-IN-14"
+      ]
+    },
+    {
+      "id": "S2-L2-2.6",
+      "title": "DECISION SIGNERS NAMED",
+      "status": "written",
+      "answer": "API and security decisions are signed by the Developer (Adi-Mudi, product owner and tech lead). Pre-dev review = this Stage 0 audit by AGY + OpenCode, then the Developer's gate decision.",
+      "evidence": [
+        "stakeholders"
+      ]
+    },
+    {
+      "id": "S2-L2-2.7",
+      "title": "STAKEHOLDERS + CONCERNS",
+      "status": "written",
+      "answer": "See stakeholders.",
+      "evidence": [
+        "stakeholders"
+      ]
+    },
+    {
+      "id": "S2-L2-2.8",
+      "title": "QUALITY GOALS RANKED",
+      "status": "written",
+      "answer": "See quality_goals (5, ranked, each with a number from the NFR register).",
+      "evidence": [
+        "quality_goals"
+      ]
+    },
+    {
+      "id": "S2-L2-2.9",
+      "title": "CONFLICTS RESOLVED",
+      "status": "received",
+      "answer": "Conflicts between page rules and DB rules are resolved and recorded with the decider (DBC supersedes_items; developer rulings).",
+      "evidence": [
+        "BE-IN-04 supersedes_items",
+        "design/db/inputs/inputs_baseline.md §4"
+      ]
+    },
+    {
+      "id": "S2-L2-3.1",
+      "title": "FEATURE ID + OUTCOME",
+      "status": "received",
+      "answer": "226 features, each FEAT-NNN with a one-sentence outcome.",
+      "evidence": [
+        "BE-IN-05"
+      ]
+    },
+    {
+      "id": "S2-L2-3.2",
+      "title": "FEATURE = USER VALUE",
+      "status": "received",
+      "answer": "Features are user-visible behaviours per page, not technical modules (feature list).",
+      "evidence": [
+        "BE-IN-05"
+      ]
+    },
+    {
+      "id": "S2-L2-3.3",
+      "title": "CONSUMERS LISTED",
+      "status": "written",
+      "answer": "One consumer: the Flutter Android app on the same phone, over 127.0.0.1. No web, no partners, no second client.",
+      "evidence": [
+        "BE-IN-12",
+        "AGENTS.md mobile-only rule"
+      ]
+    },
+    {
+      "id": "S2-L2-3.4",
+      "title": "RESOURCES NAMED",
+      "status": "received",
+      "answer": "41 paths / 50 operations in 12 tags (detail in the API stage).",
+      "evidence": [
+        "BE-IN-11",
+        "design/backend/api-route-plan.json"
+      ]
+    },
+    {
+      "id": "S2-L2-3.5",
+      "title": "DEPENDENCIES NOTED",
+      "status": "received",
+      "answer": "Feature dependencies in the feature list 'Depends On' column; system dependencies: 11 public data sites, Google, GitHub Releases, Android Keystore, contract 0.2.9.",
+      "evidence": [
+        "BE-IN-05",
+        "design/db/inputs/inputs_baseline.md §5"
+      ]
+    },
+    {
+      "id": "S2-L2-3.6",
+      "title": "ASSUMPTIONS LOGGED",
+      "status": "written",
+      "answer": "See assumptions (owner + confirm-by date each).",
+      "evidence": [
+        "assumptions"
+      ]
+    },
+    {
+      "id": "S2-L2-3.7",
+      "title": "TRACE TO REQUIREMENT IDs",
+      "status": "written",
+      "answer": "Every line here cites a register id, requirement id or file; full feature/requirement trace in design/backend/coverage/.",
+      "evidence": [
+        "design/backend/coverage/coverage.csv"
+      ]
+    },
+    {
+      "id": "S2-L2-3.8",
+      "title": "CLIENT BEHAVIOUR EXPECTATIONS",
+      "status": "written",
+      "answer": "See client_behaviour: the app's own timeouts to the engine on 127.0.0.1 (proposed, approved with P1), retries with the same Idempotency-Key, offline behaviour, and what the user sees.",
+      "evidence": [
+        "client_behaviour"
+      ]
+    },
+    {
+      "id": "S2-L3-4.1",
+      "title": "AUTH MECHANISM CHOSEN",
+      "status": "received",
+      "answer": "One primary path: per-run single-use Loopback nonce in header X-DKBT-Nonce (API key style) on 127.0.0.1 only; Google OAuth (PKCE) only for the opt-in Google features.",
+      "evidence": [
+        "BE-IN-11 securitySchemes LoopbackNonce",
+        "BE-IN-08 SEC-15/SEC-18"
+      ]
+    },
+    {
+      "id": "S2-L3-4.2",
+      "title": "SENSITIVE FIELDS LISTED",
+      "status": "received",
+      "answer": "Confidential: app_settings.email_address, feedback_outbox.message_body; Google token only in Android Keystore; amounts and ISINs never in logs or error bodies.",
+      "evidence": [
+        "design/db/governance/classification.csv",
+        "BE-IN-08 SEC-09",
+        "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json NFR-OBS-003"
+      ]
+    },
+    {
+      "id": "S2-L3-4.3",
+      "title": "ENVIRONMENTS + SECRETS PLAN",
+      "status": "written",
+      "answer": "Environments: dev (desktop engine + emulator), staging (official Flutter Android debug build on device/emulator), prod (release APK). Secrets: the Loopback nonce is generated per run in memory; the Google token lives in Android Keystore; OAuth client config from build config, never in git.",
+      "evidence": [
+        "BE-IN-08",
+        "AGENTS.md Q8 testing rule"
+      ]
+    },
+    {
+      "id": "S2-L3-4.4",
+      "title": "RATE-LIMIT POLICY",
+      "status": "received",
+      "answer": "Per rate group cooldowns (SEC-18) on calls that list 429; per source token bucket + 60 s cooldown (DS-05).",
+      "evidence": [
+        "BE-IN-08 SEC-18",
+        "BE-IN-01 DS-05"
+      ]
+    },
+    {
+      "id": "S2-L3-4.5",
+      "title": "VERSIONING POLICY",
+      "status": "received",
+      "answer": "Contract SemVer in info.version: additive = MINOR, breaking = MAJOR + deprecation window. The only client ships in the same APK as the engine, so the oldest client is always the matching one.",
+      "evidence": [
+        "contracts/shared-conventions.json x-conventions.versioning"
+      ]
+    },
+    {
+      "id": "S2-L3-4.6",
+      "title": "COST + TIMELINE CONSTRAINT",
+      "status": "received",
+      "answer": "Cost: no running cost (no server; storage ≤ 12.2 MB + the owner's Drive). Timeline: working backend code by 2027-01-31 (Developer, 2026-12-13); design stages 1–9 first.",
+      "evidence": [
+        "milestones",
+        "design/backend/inputs/inputs.json › decisions D-BE0-3",
+        "design/db/inputs/inputs_baseline.md §10"
+      ]
+    },
+    {
+      "id": "S2-L3-4.7",
+      "title": "RESIDENCY + RETENTION",
+      "status": "received",
+      "answer": "Data on the owner's phone; encrypted backup in the owner's Google Drive; retention per class in DB governance (alerts 1–365 days or never; raw snapshots 1 day; positions/payments permanent).",
+      "evidence": [
+        "design/db/inputs/inputs_baseline.md §8–§9",
+        "design/db/governance/retention-and-erasure.md"
+      ]
+    },
+    {
+      "id": "S2-L3-4.8",
+      "title": "AUDIT REQUIREMENT",
+      "status": "received",
+      "answer": "Who changed what: change_log for positions (actor, field, old/new, time; kept with the position) and instrument_change for official facts (source, field, old/new; permanent); readable by the owner in the app history screens.",
+      "evidence": [
+        "design/db/inputs/inputs_baseline.md §9 audit requirement"
+      ]
+    },
+    {
+      "id": "S2-L3-4.9",
+      "title": "TIME ZONE + LOCALE NEEDS",
+      "status": "received",
+      "answer": "English UI; India (Asia/Kolkata); instants stored UTC epoch-ms; dates stored YYYY-MM-DD; shown DD Mon YYYY (e.g. 15 Nov 2024); ₹ with Indian digit grouping. Conflict recorded: WL-X4 (DD Mon YYYY, approved page requirement) prevails over design/db/inputs/inputs_baseline.md §10 (DD-MM-YYYY); the DB file is flagged to the db lane for its next edit. Display formatting is a front-end concern; the API carries ISO dates only.",
+      "evidence": [
+        "BE-IN-03 watchlist WL-X4",
+        "design/db/inputs/inputs_baseline.md §10"
+      ]
+    },
+    {
+      "id": "S2-L3-4.10",
+      "title": "TENANCY MODEL",
+      "status": "received",
+      "answer": "Single-tenant: one device = one user = one database file; isolation = Android app sandbox.",
+      "evidence": [
+        "design/db/inputs/inputs_baseline.md §9",
+        "DBC-42"
+      ]
+    },
+    {
+      "id": "S2-L3-4.11",
+      "title": "AVAILABILITY + LATENCY TARGETS",
+      "status": "received",
+      "answer": "Screen level: ≤ 2.0 s p95 warm, ≤ 3.0 s p95 at max volume; 100 % clean start after abnormal exit; no server uptime % (local-first). Per API call (approved): reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, fetch p95 ≤ 15 s / p99 ≤ 30 s; window = 20 runs on the reference phone at the NFR-CAP-001 maximum data set.",
+      "evidence": [
+        "latency_budget",
+        "design/backend/inputs/inputs.json › decisions D-BE0-1, D-BE0-6",
+        "NFR-PERF-001, NFR-CAP-001, NFR-REL-006"
+      ]
+    },
+    {
+      "id": "S2-L3-5.1",
+      "title": "HOT PATHS NAMED",
+      "status": "written",
+      "answer": "See hot_paths.",
+      "evidence": [
+        "hot_paths",
+        "design/db/inputs/inputs_baseline.md §7"
+      ]
+    },
+    {
+      "id": "S2-L3-5.2",
+      "title": "CONSISTENCY NEEDS",
+      "status": "received",
+      "answer": "Strong consistency for every user write (one transaction each); fetched facts are as fresh as the last manual fetch (age shown) — the only 'eventual' data.",
+      "evidence": [
+        "design/db/inputs/inputs_baseline.md §7, §10"
+      ]
+    },
+    {
+      "id": "S2-L3-5.3",
+      "title": "CONCURRENT EDIT CASES",
+      "status": "received",
+      "answer": "Single user, single engine writer; UI reads during a background sync are serialised (NFR-CAP-002). Stale-write guard: row_version (CR-008, ADR-0008) refuses an update based on an old read.",
+      "evidence": [
+        "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json NFR-CAP-002",
+        "design/db/adr/ (ADR-0008)"
+      ]
+    },
+    {
+      "id": "S2-L3-5.4",
+      "title": "ASYNC WORK LIST",
+      "status": "received",
+      "answer": "Sync (manual / auto-fetch setting, never on app start), alert rules, midnight Job Run, Update Check (daily), Feedback Outbox retry, first start.",
+      "evidence": [
+        "BE-IN-17 role-access.csv",
+        "design/backend/service-layer-plan.json engine_jobs"
+      ]
+    },
+    {
+      "id": "S2-L3-5.5",
+      "title": "FILE HANDLING NEED",
+      "status": "received",
+      "answer": "No uploads or downloads through the API; no CSV import/export (ruling ST-D1, FEAT-217). The only file is the encrypted Drive backup (backup/restore ops deferred behind SEC-P7).",
+      "evidence": [
+        "BE-IN-01 ST-D1",
+        "contracts/openapi.yaml header ruling 2026-12-08"
+      ]
+    },
+    {
+      "id": "S2-L3-5.6",
+      "title": "RUNTIME TARGET",
+      "status": "written",
+      "answer": "One engine process inside the Android app (no container, no server, no serverless); instance count = 1; shutdown = Android app lifecycle: finish the open transaction (short commits) and close; WAL makes a kill safe (NFR-REL-001/006).",
+      "evidence": [
+        "AGENTS.md",
+        "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json NFR-REL-001, NFR-REL-006"
+      ]
+    },
+    {
+      "id": "S2-L3-5.7",
+      "title": "CAPACITY ESTIMATE",
+      "status": "received",
+      "answer": "Peak = one fetch (11 snapshot rows + 1 merge) or one Move; a few writes per day; read-heavy ~20:1; bounds 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows; file ≤ 12.2 MB after 10 years. Request rate and payload (estimate, see capacity): peak ≈ 10 requests/s for under 1 s at a screen open; average < 1 request/min; payloads see capacity.",
+      "evidence": [
+        "capacity",
+        "design/db/inputs/inputs_baseline.md §7–§8",
+        "NFR-CAP-001"
+      ]
+    },
+    {
+      "id": "S2-L3-5.8",
+      "title": "TRUST BOUNDARIES SKETCHED",
+      "status": "written",
+      "answer": "See trust_boundaries.",
+      "evidence": [
+        "trust_boundaries",
+        "BE-IN-08 threat model"
+      ]
+    },
+    {
+      "id": "S2-L3-5.9",
+      "title": "OBSERVABILITY NEEDS",
+      "status": "written",
+      "answer": "See observability_needs.",
+      "evidence": [
+        "observability_needs"
+      ]
+    },
+    {
+      "id": "S2-L4-6.1",
+      "title": "INPUT QUALITY SCREEN",
+      "status": "received",
+      "answer": "Screened with ISO/IEC/IEEE 29148: DBC 48/48 pass (DB inputs baseline §4); the 169 PRD requirements the backend uses (55 linked + 114 inferred) screened per requirement for singular, unambiguous, verifiable, traceable, conforming, feasible, accepted: 156 pass, 13 pass-with-note (compound items with 2–7 SHALL clauses; each clause tested separately, split proposed to the requirements owner), 0 fail. Set checks: complete, consistent, bounded, affordable.",
+      "evidence": [
+        "design/backend/inputs/requirement-screen.json (generated by tools/screen_requirements.py)",
+        "design/db/inputs/inputs_baseline.md §4"
+      ]
+    },
+    {
+      "id": "S2-L4-6.2",
+      "title": "NO VAGUE NFR WORDS",
+      "status": "received",
+      "answer": "Every NFR row carries a threshold and a measurement method (metric column).",
+      "evidence": [
+        "legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json"
+      ]
+    },
+    {
+      "id": "S2-L4-6.3",
+      "title": "NO VERBAL-ONLY INPUTS",
+      "status": "written",
+      "answer": "Every input in the register is a versioned file; developer rulings used here are recorded in files (DBC changelog, contract header, AGENTS.md).",
+      "evidence": [
+        "register"
+      ]
+    },
+    {
+      "id": "S2-L4-6.4",
+      "title": "NOT REVERSE-ENGINEERED",
+      "status": "written",
+      "answer": "No requirement was changed for this design; the backend design was rebuilt from scratch on 2026-12-13 from the locked inputs, and the legacy design was removed.",
+      "evidence": [
+        "design/backend/README.md"
+      ]
+    },
+    {
+      "id": "S2-L4-6.5",
+      "title": "VERSION FRESHNESS",
+      "status": "written",
+      "answer": "Versions re-checked 2026-12-13 against git: PRD/RTM last changed 2026-12-13 (CR-010/011); DB design carries CR-009/010/011 (v0.9.0, re-signature pending); contract 0.2.9 dated 2026-12-08; front-end registry 2026-11-30. Re-check again at the Stage 0 gate.",
+      "evidence": [
+        "register received_on"
+      ]
+    },
+    {
+      "id": "S2-L4-6.6",
+      "title": "CHANGE CONTROL AFTER RECEIPT",
+      "status": "written",
+      "answer": "A change to any input arrives as a change request (developer ruling or audit finding) → impact noted in the affected backend file → new input version in this register with a changelog row; locked DB changes only through gen_locks --change-request.",
+      "evidence": [
+        "change_control"
+      ]
+    },
+    {
+      "id": "S2-L4-6.7",
+      "title": "INPUT REGISTER",
+      "status": "written",
+      "answer": "One table: register (id, input, version, date, source, status, owner, received by/on), corrected after audit batch 2 (dates of BE-IN-01/02/11/15/18, PSRS files named, 14 vendors).",
+      "evidence": [
+        "register"
+      ]
+    },
+    {
+      "id": "S2-L4-7.1",
+      "title": "NO SILENT BLANKS",
+      "status": "written",
+      "answer": "Every checkpoint is received or written; no open item.",
+      "evidence": [
+        "checkpoints",
+        "pending"
+      ]
+    },
+    {
+      "id": "S2-L4-7.2",
+      "title": "MISSING DOC = STOP",
+      "status": "written",
+      "answer": "STOP rule applied: stages.json gate hold — outlines of stages 1–9 stay drafts and no later stage is locked until the Stage 0 gate passes. P1 and P2 (needed for the Stage 1 lock) are closed.",
+      "evidence": [
+        "stages.json gate_hold",
+        "pending"
+      ]
+    },
+    {
+      "id": "S2-L4-7.3",
+      "title": "RECEIPT LOGGED",
+      "status": "written",
+      "answer": "Receipt logged per input: received_by + received_on in the register.",
+      "evidence": [
+        "register"
+      ]
+    },
+    {
+      "id": "S2-L4-7.4",
+      "title": "GATE",
+      "status": "received",
+      "answer": "Gate passed: the Developer approved Stage 0 on 2026-12-13 after the AGY + OpenCode audit (pass 2 PASS-WITH-MINORS, all findings closed). Layers (Stage 1) is open.",
+      "evidence": [
+        "gate",
+        "design/backend/inputs/inputs.json › decisions D-BE0-5",
+        "audit"
+      ]
+    }
+  ],
+  "summary": {
+    "checkpoints": 60,
+    "received": 38,
+    "written": 22,
+    "pending": 0,
+    "n/a": 0
+  },
+  "changelog": [
+    {
+      "date": "2026-12-13",
+      "version": "1.1.0+json-register",
+      "note": "Converted from inputs.md to JSON (Born-JSON, Global Rule 17); content unchanged"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.0.0+stage0-full-record",
+      "note": "Full Stage 0 record against checklist subtab 2: input register (20 inputs with version, date, source, status, owner, receipt), scope, stakeholders, ranked quality goals, consumer flow, integrations, assumptions, client behaviour, hot paths, trust boundaries, observability needs, change control, 5 owned pendings, and all 60 checkpoints with status and evidence"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.1.0+audit-b2-fixes",
+      "note": "Audit batch 2 fixes: register dates and names corrected (BE-IN-01/02/03/06/11/14/15/18); 1.11, 1.12, 6.1 set to pending; date-format conflict recorded (WL-X4 prevails); per-call latency starts from api_style_selection §1.10; app → engine timeouts; capacity (req/s, payloads); calendar due dates for all pendings; P6 PRD quality screen, P7 glossary approval, P8 gate; STOP rule gate hold in stages.json"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.1.1+audit-b2-pass2",
+      "note": "Pass-2 results recorded; 7.1 wording P1–P8"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.2.0+requirement-screen",
+      "note": "P6 closed: ISO 29148 screen of the 169 backend PRD requirements in requirement-screen.json (156 pass, 13 pass-with-note, 0 fail); 6.1 received"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "2.3.0+developer-approvals",
+      "note": "Developer approvals recorded: P1 latency budget, P2 layer + third-party contracts signed, P5 build date 2027-01-31, P7 8 glossary terms active; P3 moved to Stage 6; P4 follow-up; 1.11, 1.12, 4.6, 4.11 received"
+    },
+    {
+      "date": "2026-12-13",
+      "version": "3.0.0+stage0-gate-approved",
+      "note": "Stage 0 gate approved by the Developer; 60/60 checkpoints closed"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "3.1.0+audit-b2-pass3",
+      "note": "Pass 3 fixes: p99 latency approved (D-BE0-6); decisions table D-BE0-1..6 as versioned evidence; P3 date; contract open items closed"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "3.2.0+stage0-verified",
+      "note": "Closing check pass 4: AGY PASS 60/0/0, OpenCode PASS 60/0/0; follow-ups listed"
+    }
+  ],
+  "capacity": {
+    "basis": "estimate from the access-pattern matrix (design/db/inputs/inputs_baseline.md §7) and the contract schemas; to be measured at build",
+    "peak_requests": "≈ 10 requests/s for under 1 s when a screen opens (dashboard + sync state + alerts + list); no sustained load",
+    "average_requests": "< 1 request/min over a day of use",
+    "payloads": {
+      "typical read": "2–20 KB JSON",
+      "largest read (500-bond list or 12-month matrix)": "≈ 150 KB",
+      "write body": "< 2 KB",
+      "fetch result": "≈ 5 KB to the app; ≤ 11 source pages read by the engine"
+    },
+    "concurrency": "one client, one engine writer; background fetch serialised with UI reads (NFR-CAP-002)"
+  },
+  "audit": [
+    {
+      "batch": 2,
+      "commit": "81d89de0",
+      "AGY": "BE-CHECKLIST-B2 PASS-WITH-MINORS (48 PASS / 12 PARTIAL)",
+      "OpenCode": "BE-CHECKLIST-B2-OC PASS-WITH-MINORS (51 PASS / 9 PARTIAL)",
+      "disposition": "all 12 distinct findings fixed or turned into owned pendings with calendar dates (P1–P8)"
+    },
+    {
+      "batch": 2,
+      "pass": 2,
+      "commit": "179f80ca",
+      "AGY": "BE-CHECKLIST-B2R PASS-WITH-MINORS (54 PASS / 6 PARTIAL / 0 FAIL)",
+      "OpenCode": "BE-CHECKLIST-B2R-OC PASS-WITH-MINORS (54 PASS / 6 PARTIAL / 0 FAIL)",
+      "disposition": "all pass-1 findings closed; the 6 PARTIAL are the owned pendings P1, P2/P3, P5, P6, P7, P8 — both auditors confirm owner + date sufficient"
+    },
+    {
+      "batch": 2,
+      "pass": 3,
+      "commit": "2e4370d8",
+      "AGY": "BE-CHECKLIST-B2F PASS (60/0/0)",
+      "OpenCode": "BE-CHECKLIST-B2F-OC PASS-WITH-MINORS (59/1/0)",
+      "disposition": "OpenCode 1: p99 added (D-BE0-6); 2: evidence now points to the decisions table; 3: P3 calendar date 2026-12-27; 4, 5: notes, no change. AGY: contract open items LC-P3 / TP3-P5 closed."
+    },
+    {
+      "batch": 2,
+      "pass": 4,
+      "commit": "7bcb6ec5",
+      "AGY": "BE-CHECKLIST-B2C PASS (60/0/0)",
+      "OpenCode": "BE-CHECKLIST-B2C-OC PASS (60/0/0)",
+      "disposition": "Stage 0 verified in its final form by both auditors; notes kept as follow-ups: P4 doc homes (2026-12-20), db lane re-signature + migration-plan version, api_style_selection §1.10 'proposed' wording at the next contract revision, remaining contract open items tracked in Stages 5/6/9"
+    }
+  ],
+  "latency_budget": {
+    "status": "approved by the Developer (p95 2026-12-13, p99 2026-12-14)",
+    "reads": "p95 ≤ 200 ms · p99 ≤ 500 ms (p95 from contracts/api_style_selection.json §1.10, which still says 'proposed'; the approval is D-BE0-1)",
+    "writes": "p95 ≤ 300 ms · p99 ≤ 800 ms",
+    "fetch": "p95 ≤ 15 s · p99 ≤ 30 s (network-bound; equals the app fetch timeout)",
+    "app_timeouts": "read 5 s · save 10 s · fetch 30 s, then the app shows Retry",
+    "measurement": "20 runs on the reference phone with the NFR-CAP-001 maximum data set",
+    "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-1, D-BE0-6"
+  },
+  "milestones": {
+    "backend_working_code": "2027-01-31",
+    "set_by": "Developer 2026-12-13",
+    "plan": "design stages 1–9 first, then code",
+    "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-3"
+  },
+  "gate": {
+    "stage": 0,
+    "decision": "approved",
+    "by": "Developer (Adi-Mudi)",
+    "date": "2026-12-13",
+    "evidence": "design/backend/inputs/inputs.json › decisions D-BE0-5"
+  },
+  "decisions": [
+    {
+      "id": "D-BE0-1",
+      "date": "2026-12-13",
+      "decision": "Per-call latency p95: reads 200 ms, writes 300 ms, fetch 15 s; app timeouts read 5 s / save 10 s / fetch 30 s; measured over 20 runs at max volume",
+      "answer": "Approve",
+      "closes": "P1"
+    },
+    {
+      "id": "D-BE0-2",
+      "date": "2026-12-13",
+      "decision": "Sign contracts/layer_contract.json and contracts/third_party_contract.json (1.0.0)",
+      "answer": "Sign both",
+      "closes": "P2"
+    },
+    {
+      "id": "D-BE0-3",
+      "date": "2026-12-13",
+      "decision": "Working backend code by 2027-01-31",
+      "answer": "2027-01-31",
+      "closes": "P5"
+    },
+    {
+      "id": "D-BE0-4",
+      "date": "2026-12-13",
+      "decision": "8 backend glossary terms status draft → active",
+      "answer": "Approve",
+      "closes": "P7"
+    },
+    {
+      "id": "D-BE0-5",
+      "date": "2026-12-13",
+      "decision": "Stage 0 gate",
+      "answer": "approved",
+      "closes": "P8"
+    },
+    {
+      "id": "D-BE0-6",
+      "date": "2026-12-14",
+      "decision": "Per-call latency p99: reads 500 ms, writes 800 ms, fetch 30 s",
+      "answer": "Approve",
+      "closes": "S2-L3-4.11 p99 (audit pass 3 OpenCode finding 1)"
+    }
+  ],
+  "decisions_note": "Each row is the Developer's answer to a written question in the backend-design Claude Code session (AskUserQuestion), recorded here on the day; decider: Developer (Adi-Mudi). This table is the versioned evidence the other blocks point to.",
+  "follow_ups": [
+    {
+      "item": "Copy NFR, Security Plan, Test plan to their professional homes",
+      "owner": "Developer",
+      "due": "2026-12-20",
+      "ref": "P4"
+    },
+    {
+      "item": "DB lock records 02–06 re-signature; design/db/migration-plan.md still cites v0.5.1; inputs_baseline.md §10 date format",
+      "owner": "db lane / Developer",
+      "due": "db lane",
+      "ref": "BE-IN-15, S2-L3-4.9"
+    },
+    {
+      "item": "contracts/api_style_selection.json §1.10 still says 'proposed' for the read p95 (approved as D-BE0-1)",
+      "owner": "contract owner (Developer)",
+      "due": "next contract revision",
+      "ref": "OpenCode pass 4 note 6"
+    },
+    {
+      "item": "Contract open items LC-P1, LC-P2, TP3-P1..P4, TP3-P6 (implementation, CI, sandbox)",
+      "owner": "as in the contracts",
+      "due": "Stages 5, 6, 9",
+      "ref": "OpenCode pass 4 note 5"
+    },
+    {
+      "item": "Data Source behaviour in the API contract beyond 502 fetchFailed",
+      "owner": "contract owner (Developer)",
+      "due": "2026-12-27 (Stage 6)",
+      "ref": "P3"
+    }
+  ]
+}

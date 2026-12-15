@@ -15,7 +15,32 @@
   "status",
   "creditDay",
   "listingStatus",
-  "createdAt"
+  "createdAt",
+  "series",
+  "exchange",
+  "payoutBlock",
+  "startDate",
+  "endDate",
+  "tenureMonths",
+  "maturity",
+  "maturityDate",
+  "faceValue",
+  "rating",
+  "agency",
+  "couponPercent",
+  "expectedYieldPercent",
+  "payoutCycle",
+  "issuerType",
+  "secured",
+  "broker",
+  "purchaseDate",
+  "goalId",
+  "sourceNote",
+  "qty",
+  "brokerRef",
+  "interestPayout",
+  "updatedAt",
+  "fieldSources"
  ],
  "properties": {
   "id": {
@@ -48,7 +73,8 @@
      "additionalProperties": false,
      "required": [
       "label",
-      "date"
+      "date",
+      "amount"
      ],
      "properties": {
       "label": {
@@ -288,11 +314,11 @@
   },
   "qty": {
    "type": [
-    "number",
+    "integer",
     "null"
    ],
    "exclusiveMinimum": 0,
-   "description": "Purchased quantity (WL-D4/WL-E1) — F-02."
+   "description": "Purchased quantity (WL-D4/WL-E1) — F-02 — whole units (DBC-33; integer since 0.3.0)."
   },
   "brokerRef": {
    "type": [
@@ -323,7 +349,16 @@
     "null"
    ],
    "additionalProperties": false,
-   "required": [],
+   "required": [
+    "amount",
+    "couponPercent",
+    "expectedYieldPercent",
+    "faceValue",
+    "payoutCycle",
+    "qty",
+    "creditDay",
+    "rating"
+   ],
    "properties": {
     "amount": {
      "type": [

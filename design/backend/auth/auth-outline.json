@@ -1,0 +1,233 @@
+{
+  "id": "backend-auth-outline",
+  "kind": "pass1_outline",
+  "title": "Stage 5 · Auth & security — pass 1 outline (subtab 7 groups 1–2)",
+  "version": "1.0.1+pass1-locked",
+  "status": "pass 1 outline — locked by design/backend/locks/s7-auth-pass1-v0.1.0.json (PROVISIONAL)",
+  "stage": 5,
+  "pass": 1,
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 7 (92 checkpoints)",
+  "inputs": [
+    "legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json (Security Plan v1.1.0 approved, BE-IN-08; read-only reference) — SEC-01…20, SEC-P1…P10",
+    "contracts/openapi.yaml 0.3.2 (securitySchemes LoopbackNonce, servers 127.0.0.1:5000, startGmailConnect, oauthCallback, disconnectGmail)",
+    "contracts/api_style_selection.json",
+    "design/db/adr/0004-no-tenancy.md",
+    "design/backend/layers/layers-detail.json (controller pipeline: nonce guard first)",
+    "design/backend/inputs/inputs.json (stakeholders: security; S2-L3-4.2 sensitive fields)"
+  ],
+  "context": "One person, one phone, one app. There are no user accounts, passwords, sign-up or admin: the owner unlocks the phone and the app (SEC-02 app lock, in the Flutter shell). The engine is a local HTTP server on 127.0.0.1 whose only client is the app's own Flutter shell. The engine also acts as an OAuth client of Google for the optional Gmail (alert e-mail, feedback) connection.",
+  "checkpoints": {
+    "S7-L1-1.1": {
+      "title": "Method per audience",
+      "outline": "Audiences and methods: (1) the app shell → engine: a per-run loopback nonce (SEC-15) in the X-DKBT-Nonce header — an API-key-style shared secret for the single app client, generated with a CSPRNG (≥ 128 bits) when the engine starts, handed to the shell at start, compared in constant time on every call; not a custom auth scheme but the standard header API key of OpenAPI. (2) the engine → Google (Gmail): OAuth 2.1 authorization code + PKCE, the engine being a native-app OAuth client (RFC 8252). (3) users: none — no accounts; the owner is authenticated by the device and the app lock (SEC-02, Flutter shell). (4) partners and services: none. OIDC ID tokens are not used: the engine needs Gmail authorization, not the user's identity.",
+      "evidence": [
+        "contracts/openapi.yaml securitySchemes LoopbackNonce",
+        "Security Plan SEC-02, SEC-15"
+      ]
+    },
+    "S7-L1-1.2": {
+      "title": "Endpoint inventory",
+      "outline": "50 operations: 48 authenticated (global security LoopbackNonce, including getHealth); 2 public by design — startGmailConnect (GET /gmail/connect) and oauthCallback (GET /auth/google/callback), because a browser redirect cannot carry the nonce; they are protected by the OAuth state + PKCE instead. Admin: none. Deny by default: the nonce guard is step 3 of the controller pipeline (after request id and the content-type / size check, layers-detail controller.request_pipeline) and the first check that admits or refuses a caller; it runs before routing to any operation; only the two named paths skip it; an unknown path answers after the guard (401 without nonce, 404 with).",
+      "evidence": [
+        "contracts/openapi.yaml security (global) and the two security: [] operations",
+        "layers-detail › controller pipeline"
+      ]
+    },
+    "S7-L1-1.3": {
+      "title": "No security questions",
+      "outline": "Not applicable: there are no accounts and no recovery flow; nothing asks knowledge-based questions. Access to the app is the device unlock plus the app lock (biometric or device credential, SEC-02).",
+      "evidence": [
+        "Security Plan SEC-02"
+      ]
+    },
+    "S7-L1-1.4": {
+      "title": "MFA when risk demands",
+      "outline": "No admin, no payments, no PII export (export was retired, SEC-P8). The app lock uses Android's biometric or device credential (SEC-02), which the device already binds to the owner; no extra factor applies. AAL3 is not in scope.",
+      "evidence": [
+        "Security Plan SEC-02, SEC-P8"
+      ]
+    },
+    "S7-L1-1.5": {
+      "title": "Transport first",
+      "outline": "Engine traffic is loopback only (http://127.0.0.1:5000, SEC-18): it never leaves the device, so TLS would add nothing on that hop; the engine binds 127.0.0.1 only and refuses other interfaces. The nonce travels in a header, never in a URL or query. All traffic that leaves the phone (Google, providers, update channel) is TLS 1.2+ with cleartext forbidden by the Android networkSecurityConfig (SEC-14). Named exception: OAuth's redirect carries code and state in the callback query by the OAuth standard; the code is single-use, PKCE-bound and exchanged at once.",
+      "evidence": [
+        "contracts/openapi.yaml servers",
+        "Security Plan SEC-14, SEC-18"
+      ]
+    },
+    "S7-L1-1.6": {
+      "title": "Decision recorded",
+      "outline": "ADR-BE-0006 (design/backend/adr/0006-loopback-nonce-and-google-pkce.json): goal (only this app's shell can call the engine; Gmail access only with the owner's consent), data sensitivity (holdings, amounts, e-mail address, Google tokens — Confidential, S2-L3-4.2), failure avoided (another app on the phone, or a web page in a browser, calling the engine or stealing Google tokens).",
+      "evidence": [
+        "design/backend/adr/0006-loopback-nonce-and-google-pkce.json"
+      ]
+    },
+    "S7-L1-1.7": {
+      "title": "IdP chosen",
+      "outline": "No identity provider is built or bought for users (no accounts). Google is the authorization server for the optional Gmail scope only. No enterprise SSO / SAML: a personal app with no B2B customers.",
+      "evidence": [
+        "ADR-BE-0006"
+      ]
+    },
+    "S7-L1-1.8": {
+      "title": "OAuth flows by client type",
+      "outline": "Authorization code + PKCE (S256) in the system browser (Custom Tabs), never an embedded WebView (RFC 8252); redirect to the fixed loopback callback /auth/google/callback; state is a CSPRNG value bound to the pending connect and single-use. Implicit flow and password grant are not used. Device flow and client credentials: not needed.",
+      "evidence": [
+        "contracts/openapi.yaml startGmailConnect, oauthCallback"
+      ]
+    },
+    "S7-L1-1.9": {
+      "title": "Token storage",
+      "outline": "No browser storage: the engine has no web client. Google tokens live only in the Android Keystore-backed secure storage of the app shell (SEC-11) — never in the SQLite file, never in logs, never in a response. The engine reaches them through one SecretStore port (shared/secrets) whose platform implementation is the shell's secure storage; inside the engine a token exists only in memory while a call needs it. How the port talks to the shell (platform channel or a loopback call from the shell) is an integration decision — handoff HO-S5-01 to Stage 6 Integrations, which may need a contract addition.",
+      "evidence": [
+        "Security Plan SEC-11, SEC-15",
+        "design/db/schema.sql app_settings (no token column)"
+      ]
+    },
+    "S7-L1-1.10": {
+      "title": "Factor map",
+      "outline": "One role (the owner). Factors are Android's: biometric (class 3) or device PIN / pattern / password for the app lock (SEC-02). No SMS or TOTP: nothing to sign in to.",
+      "evidence": [
+        "Security Plan SEC-02"
+      ]
+    },
+    "S7-L1-1.11": {
+      "title": "Passkeys supported",
+      "outline": "Not applicable: there are no passwords or sign-in; the device's own unlock (which may itself be a passkey-grade biometric) is the only gate.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L1-1.12": {
+      "title": "Account recovery designed",
+      "outline": "Not applicable: no accounts, no reset tokens. Recovery situations that do exist: a revoked or expired Google grant → the owner connects Gmail again (new consent); a lost phone → restore from the encrypted Drive backup (SEC-04, SEC-P7) on a new phone.",
+      "evidence": [
+        "Security Plan SEC-04, SEC-P7"
+      ]
+    },
+    "S7-L1-1.13": {
+      "title": "Sign-up abuse controls",
+      "outline": "Not applicable: no registration. The nearest abuse surface — the two public OAuth routes — is bounded by the single-use state + PKCE and by the loopback-only bind (only processes on this phone reach them); they carry no rate group (no 429 in the contract): a flood would only start or fail OAuth exchanges that need the owner's consent in the browser.",
+      "evidence": [
+        "Security Plan SEC-18"
+      ]
+    },
+    "S7-L1-1.14": {
+      "title": "Account linking rule",
+      "outline": "No accounts to link. Connecting Gmail never sets or replaces app_settings.email_address automatically: the alert address is what the owner typed; the connected Google account is only the sender.",
+      "evidence": [
+        "design/db/schema.sql app_settings.email_address"
+      ]
+    },
+    "S7-L1-1.15": {
+      "title": "Service identity",
+      "outline": "Not applicable: there are no service-to-service calls of ours; outbound calls go to Google (OAuth tokens) and to public sources (no credentials).",
+      "evidence": [
+        "contracts/third_party_contract.json"
+      ]
+    },
+    "S7-L1-2.1": {
+      "title": "Deny by default",
+      "outline": "The nonce guard denies every request without the current run's nonce (401 authRequired) before routing; the two public OAuth operations are listed explicitly in the contract (security: []) and in one allow-list constant in the guard; any other route without a nonce is 401.",
+      "evidence": [
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S7-L1-2.2": {
+      "title": "Model named",
+      "outline": "One principal, one role: 'the app shell of this install' holds every permission once it presents the nonce. No RBAC or ABAC is needed. What the role may do is limited by business rules, not by identity: action and lifecycle guards in the services (SEC-16: held bonds and goals are never hard-deleted, derived values never written directly), enforced again by database triggers. Reviewed when a feature adds an outside caller.",
+      "evidence": [
+        "Security Plan SEC-16",
+        "design/db/schema.sql B-triggers"
+      ]
+    },
+    "S7-L1-2.3": {
+      "title": "Central authz module",
+      "outline": "One nonce guard middleware (shared/http) that every route passes; services re-check their own business rules for every door (Stage 1 4.14), because the job door and first start never pass the HTTP guard.",
+      "evidence": [
+        "layers-detail › S3-L2-4.14"
+      ]
+    },
+    "S7-L1-2.4": {
+      "title": "Multi-tenant isolation",
+      "outline": "Not applicable: one user per install, no tenant column (DB ADR-0004).",
+      "evidence": [
+        "design/db/adr/0004-no-tenancy.md"
+      ]
+    },
+    "S7-L1-3.1": {
+      "title": "Pass 1 walkthrough held",
+      "outline": "Recorded in design/backend/auth/pass1-walkthrough.json: back-end lead (author), security reviewer AGY (per the Security Plan roles), reviewer OpenCode, Developer as approver (PROVISIONAL); findings W1–W4 closed; open findings 0.",
+      "evidence": [
+        "design/backend/auth/pass1-walkthrough.json"
+      ]
+    },
+    "S7-L1-3.2": {
+      "title": "Pass 1 locked",
+      "outline": "design/backend/locks/s7-auth-pass1-v0.1.0.json hashes auth-outline.json, pass1-walkthrough.json and ADR-BE-0006; approver PROVISIONAL.",
+      "evidence": [
+        "design/backend/locks/s7-auth-pass1-v0.1.0.json"
+      ]
+    }
+  },
+  "change_requests": [
+    {
+      "id": "CR-S3-01",
+      "against": "design/backend/locks/s5-data-access-pass1-v0.1.0.json (Stage 3 pass 1, data-access-outline.json S5-L1-1.3 (d), (e))",
+      "was": "(d) connect: '…then one transaction stores the tokens'; (e) disconnect: 'revoke failure = 502 and nothing changes locally … clear the tokens in one transaction'",
+      "now": "(d) connect: the code is exchanged first, then the tokens go to the SecretStore (Keystore, SEC-11) — no database write holds tokens; if storing fails the owner connects again. (e) disconnect: revoke at Google; the token is removed from active use in any case (the contract's 502: 'local Keystore cleared, retry revoke'); if the revoke failed, the refresh token stays only in a revoke-pending entry of the SecretStore so the revoke can be retried (next start, then daily, up to 7 days), and is then deleted. Nothing about tokens touches SQLite.",
+      "reason": "SEC-11 (tokens only in Keystore, never in SQLite; app_settings has no token column) and the contract's disconnectGmail 502 wording; found while reading the Security Plan for Stage 5.",
+      "pass2_impact": "Stage 3 pass 2 (data-access-detail) names no token table — no change; Stage 4 async-detail 4.3 said the alert e-mail job reads tokens 'from app_settings' — corrected CX-S5-1 (from the SecretStore).",
+      "new_lock": "design/backend/locks/s5-data-access-pass1-v0.2.0.json",
+      "status": "applied with this outline (PROVISIONAL)"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "CX-S5-1",
+      "file": "design/backend/async/async-detail.json S6-L2-4.3",
+      "was": "reads the address and tokens from app_settings",
+      "now": "reads the address from app_settings and the token from the SecretStore (Keystore)"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "HO-S5-01",
+      "to": "Stage 6 Integrations",
+      "item": "SecretStore bridge between engine and the shell's Keystore storage (platform channel or a loopback call; may need a contract addition)",
+      "status": "open"
+    },
+    {
+      "id": "HO-S5-02",
+      "to": "Stage 6 Integrations",
+      "item": "owner of the revoke-pending retry (CR-S3-01 (e)): the Google OAuth gateway retries a failed revoke at next start, then daily, up to 7 days, then deletes the entry; run from the first-start and midnight jobs (Stage 4 catalog gets a step, not a new job)",
+      "status": "open"
+    }
+  ],
+  "open_items": [
+    {
+      "id": "OI-S5-01",
+      "item": "contracts/openapi.yaml disconnectGmail 502 says 'local Keystore cleared, retry revoke' — a retry needs the token, so the design keeps a revoke-only copy (CR-S3-01 (e)); the Developer may want the contract wording adjusted",
+      "owner": "Developer",
+      "when": "final sign-off"
+    }
+  ],
+  "pass2_after_lock": [
+    "Tokens & sessions 4.x",
+    "Authorization 5.x+",
+    "Abuse, secrets & transport",
+    "Verify & ship"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+pass1",
+      "note": "Stage 5 pass 1 outline: 1.1–1.15, 2.1–2.4; CR-S3-01; CX-S5-1"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+pass1-locked",
+      "note": "P1-1 fixes: 1.2 guard position, 1.13 no rate group on the OAuth routes; HO-S5-02; 3.1, 3.2 recorded"
+    }
+  ]
+}

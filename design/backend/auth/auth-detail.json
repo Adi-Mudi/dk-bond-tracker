@@ -1,0 +1,743 @@
+{
+  "id": "backend-auth-detail",
+  "kind": "pass2_detail_record",
+  "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
+  "version": "1.3.2+cx-s7-1",
+  "stage": 5,
+  "pass": 2,
+  "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 7",
+  "lock_basis": "design/backend/locks/s7-auth-pass1-v0.1.0.json (PROVISIONAL, commit 949eabfa) — pass 2 starts after it",
+  "batches": [
+    {
+      "batch": "A",
+      "groups": "4 Tokens & sessions",
+      "status": "written"
+    },
+    {
+      "batch": "B",
+      "groups": "5 Authorization",
+      "status": "written"
+    },
+    {
+      "batch": "C",
+      "groups": "6 Abuse, secrets & transport",
+      "status": "written"
+    },
+    {
+      "batch": "D",
+      "groups": "7 Verify & ship",
+      "status": "written"
+    }
+  ],
+  "checkpoints": {
+    "S7-L2-4.1": {
+      "title": "Access token lifetime",
+      "status": "done",
+      "design": "Inbound (adapted): there is no JWT. The loopback nonce lives for one engine run and dies with the process; it never leaves the phone and is never written to disk, so a 15-minute expiry would only force a re-handshake with nothing gained — the remaining risk is code inside the app process, which a short expiry does not stop (ADR-BE-0006 consequences). Outbound: Google access tokens live ≤ 60 min (SEC-15, Google's default). The OAuth gateway refreshes before a call when fewer than 60 s remain (expiry time kept in memory with the token), not after a 401; a 401 from Google still triggers one refresh and one retry, then the call fails.",
+      "evidence": [
+        "auth-outline 1.1",
+        "Security Plan SEC-15",
+        "ADR-BE-0006"
+      ]
+    },
+    "S7-L2-4.2": {
+      "title": "Refresh rotation",
+      "status": "done",
+      "design": "Google issues and rotates the refresh token; the engine cannot force rotation. Rule: whenever a token response carries a new refresh token, the gateway replaces the stored one in the SecretStore in one write (old value gone); an invalid_grant answer (revoked, expired or reused grant) means the grant is lost — the gateway raises GrantLost; OauthService (the gateway's only caller) deletes the token from the SecretStore and, in one uow.write, sets app_settings.is_drive_connected = 0 with the same versioned update disconnectGmail uses (R21; on a version conflict it re-reads and retries once), so getPrefs returns Prefs.driveConnected = false; it logs oauth_grant_lost (no token text); alert e-mails stop until the owner connects again. The gateway itself never writes SQLite (layers rule). Reuse detection for the token family is Google's.",
+      "evidence": [
+        "Security Plan SEC-15",
+        "contracts/schemas/prefs.json driveConnected",
+        "design/db/schema.sql app_settings.is_drive_connected",
+        "query-index-map R21"
+      ]
+    },
+    "S7-L2-4.3": {
+      "title": "Validation on every call",
+      "status": "done (adapted)",
+      "design": "Not applicable for JWT: the engine accepts no JWT, and no ID token is requested (no openid scope, 4.10). The inbound credential check on every one of the 48 secured calls: X-DKBT-Nonce present, exactly the expected length and character set, compared with the current run's nonce by hmac.compare_digest (constant time); anything else → 401 authRequired (layers-detail S3-L2-3.5).",
+      "evidence": [
+        "layers-detail › S3-L2-3.5",
+        "auth-outline 1.1"
+      ]
+    },
+    "S7-L2-4.4": {
+      "title": "Revocation path",
+      "status": "done",
+      "design": "Nonce: revoked by ending the run — every engine start makes a new one, and the old value is worthless; the owner can force it by closing the app. Google grant: disconnectGmail revokes at Google's revocation endpoint (RFC 7009) and removes the token from active use; a failed revoke keeps a revoke-only entry retried per CR-S3-01 (e) (owner HO-S5-02). A lost grant (4.2) is treated as revoked. No passwords, so no password-reset revocation.",
+      "evidence": [
+        "contracts/openapi.yaml disconnectGmail",
+        "data-access-outline 1.3 (e) (CR-S3-01)"
+      ]
+    },
+    "S7-L2-4.5": {
+      "title": "Keys hashed and scoped",
+      "status": "done (adapted)",
+      "design": "Adapted: the only API-key-style credential is the nonce. It is never stored anywhere — held in the engine's memory and the shell's memory for the run — so there is no stored value to hash. One consumer (the app shell), one key per run, never shared; its scope is the one role (auth-outline 2.2). The Google client is a public native client (PKCE, no client secret): the client id is not a secret.",
+      "evidence": [
+        "auth-outline 1.1, 2.2"
+      ]
+    },
+    "S7-L2-4.6": {
+      "title": "Rotation with grace",
+      "status": "done",
+      "design": "The nonce rotates on every run with no overlap: the engine hands the new value to the shell through the start channel (never an HTTP endpoint); a shell that holds an old value after the engine restarted gets 401 and re-reads the value from the start channel (Stage 8 runtime, HO-S4-01). No signing keys exist in the engine. The release-signing key (SEC-13, SEC-19) belongs to the build pipeline (Stage 8 / CI), not to this API.",
+      "evidence": [
+        "auth-outline 1.1",
+        "Security Plan SEC-13, SEC-19"
+      ]
+    },
+    "S7-L2-4.7": {
+      "title": "Tokens never in logs or URLs",
+      "status": "done",
+      "design": "Nonce only in the X-DKBT-Nonce header; Google tokens only in the Authorization: Bearer header of calls to Google, never in a URL or query. The shared/logging filter drops the nonce, tokens, Authorization and X-DKBT-Nonce headers (never_logged); request events log the operationId, status and durationMs (layers-detail S3-L3-6.7), never the URL or query, so oauthCallback's code and state are never written; werkzeug's own access log is turned off. Problem bodies never carry them (never_in_body). Test: the log-filter unit test of layers-detail S3-L3-6.7 also gets the two header names and a token-shaped value.",
+      "evidence": [
+        "errors-and-logs.json never_logged / never_in_body",
+        "layers-detail › S3-L3-6.7 (structured, safe logs)"
+      ]
+    },
+    "S7-L2-4.8": {
+      "title": "Algorithm allowlist",
+      "status": "n/a (reason)",
+      "design": "Not applicable: the engine verifies no signed tokens (no JWT, no ID token). Checked absent again in 7.15.",
+      "evidence": [
+        "4.3"
+      ]
+    },
+    "S7-L2-4.9": {
+      "title": "JWKS rotation",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no JWT or ID token is verified, so no JWKS is fetched.",
+      "evidence": [
+        "4.3"
+      ]
+    },
+    "S7-L2-4.10": {
+      "title": "Token type separation",
+      "status": "done",
+      "design": "Three credentials never mix: the nonce is the only thing the engine accepts as authentication; the Google access token is only ever sent to Google and is never accepted by the engine; the refresh token only goes to Google's token and revocation endpoints. No ID token exists (no openid scope).",
+      "evidence": [
+        "auth-outline 1.1, 1.9"
+      ]
+    },
+    "S7-L2-4.11": {
+      "title": "Session timeouts",
+      "status": "done (adapted)",
+      "design": "Adapted: no server sessions or cookies. Idle limit = the app lock timeout (app_settings.lock_timeout, SEC-02) enforced by the shell before any screen, hence before any engine call (values immediate, oneMinute, fiveMinutes, never — 'never' is the owner's own choice to rely on the phone's lock only); absolute limit = the engine run.",
+      "evidence": [
+        "design/db/schema.sql app_settings.lock_timeout",
+        "Security Plan SEC-02"
+      ]
+    },
+    "S7-L2-4.12": {
+      "title": "Concurrent sessions and ID rotation",
+      "status": "done (adapted)",
+      "design": "One client per run (the shell). A new nonce on every run is the 'new session id'; there is no login inside a run, so there is nothing else to rotate.",
+      "evidence": [
+        "4.6"
+      ]
+    },
+    "S7-L2-4.13": {
+      "title": "Minimal JWT payload",
+      "status": "n/a (reason)",
+      "design": "Not applicable: the engine issues no JWT; the nonce is a random value with no claims.",
+      "evidence": [
+        "4.3"
+      ]
+    },
+    "S7-L2-4.14": {
+      "title": "Fail closed",
+      "status": "done",
+      "design": "Nonce guard: missing header, wrong length, wrong value, an exception inside the guard, or a request before the nonce exists (engine still starting) → 401, never allow. OAuth callback: unknown, expired or reused state, PKCE failure or a provider error → 400 and nothing stored. SecretStore unavailable → the Gmail call fails (alert e-mail not sent, logged; testEmailAlert 502) — never a fallback to SQLite or plain storage.",
+      "evidence": [
+        "layers-detail › S3-L2-3.5",
+        "contracts/openapi.yaml oauthCallback 400"
+      ]
+    },
+    "S7-L2-4.15": {
+      "title": "Exact redirect URI",
+      "status": "done",
+      "design": "One redirect URI registered with Google: http://127.0.0.1:5000/auth/google/callback (contract path fixed). Google compares it exactly; the engine accepts the callback only on that exact path and only with a state it issued. Open check: Google limits the loopback redirect to some OAuth client types (desktop-type clients); which client type the app registers, and whether the loopback redirect stays allowed for it, is HO-S5-03 to Stage 6 Integrations — a change there would be a contract change.",
+      "evidence": [
+        "contracts/openapi.yaml oauthCallback, servers"
+      ]
+    },
+    "S7-L2-4.16": {
+      "title": "State, nonce and PKCE",
+      "status": "done",
+      "design": "Every authorization request: PKCE S256 with a 64-character verifier from secrets.token_urlsafe(48) (RFC 7636 allows 43–128); state = 128-bit CSPRNG value, single-use, held in memory with its verifier for 10 minutes, deleted on first use or expiry. OIDC nonce: not applicable (no ID token).",
+      "evidence": [
+        "auth-outline 1.8"
+      ]
+    },
+    "S7-L2-4.17": {
+      "title": "Sender-constrained tokens",
+      "status": "n/a (reason)",
+      "design": "Not applicable: Google's Gmail API does not offer DPoP or mTLS-bound tokens to this client; the compensating control is that tokens never leave the phone and live only in the Keystore and in memory (SEC-11).",
+      "evidence": [
+        "Security Plan SEC-11"
+      ]
+    },
+    "S7-L2-4.18": {
+      "title": "Refresh token limits",
+      "status": "done (adapted)",
+      "design": "Bound to our client id by Google; revoked on disconnectGmail (4.4); deleted locally when the grant is lost (4.2). The absolute lifetime is Google's policy (e.g. refresh tokens of apps in 'testing' status expire after 7 days; unused ones expire after 6 months) — the engine treats each as a lost grant (4.2). There is no app logout or password.",
+      "evidence": [
+        "4.2, 4.4"
+      ]
+    },
+    "S7-L2-4.19": {
+      "title": "Audience per API",
+      "status": "done",
+      "design": "Least privilege per API: the engine's grant asks only for the Gmail send scope (https://www.googleapis.com/auth/gmail.send), nothing to read mail. Drive app-data backup (SEC-04, behind SEC-P7) is a separate grant with its own scope, asked for only when backup is turned on. Sending with gmail.send means the Gmail API send call; SMTP with OAuth (XOAUTH2) would need the full https://mail.google.com/ scope — the transport choice is HO-S5-03 to Stage 6 Integrations (third_party_contract lists SMTP).",
+      "evidence": [
+        "contracts/third_party_contract.json Google Sign-In / Gmail + SMTP, Google Drive",
+        "scope choice is first made here (the third-party rows name no scopes)"
+      ]
+    },
+    "S7-L3-5.1": {
+      "title": "Object-level check (BOLA)",
+      "status": "done",
+      "design": "One owner and no other principal (DB ADR-0004), so no id can reach another user's data. The object check that remains is existence and state: every service that takes an id loads the row and answers 404 notFound if it is absent, or 409/400 if its state forbids the action (layers-detail S3-L3-6.14). Ids are opaque and prefixed (api-detail 5.14); a malformed or wrong-prefix id is 404, never a different row.",
+      "evidence": [
+        "layers-detail › S3-L3-6.14",
+        "design/db/adr/0004-no-tenancy.md"
+      ]
+    },
+    "S7-L3-5.2": {
+      "title": "Function-level check (BFLA)",
+      "status": "done (adapted)",
+      "design": "No admin or privileged functions exist; the one role may call all 48 secured operations. The functions that need care are guarded by business rules in the service, not by role: hard deletes of held bonds and goals are refused (SEC-16), derived values (BondMaster, Goal.target_amount) reject direct writes, and destructive actions need a confirm in the app.",
+      "evidence": [
+        "Security Plan SEC-16",
+        "auth-outline 2.2"
+      ]
+    },
+    "S7-L3-5.3": {
+      "title": "Field-level authz",
+      "status": "done",
+      "design": "Responses are screen-shaped allowlists: each controller maps the service result into the contract's response schema (additionalProperties: false), never a raw row (layers-detail S3-L2-3.15 mapping at the edge). Never in any body: the nonce, Google tokens, the install key, file paths, SQL (SEC-09; rule in layers-detail S3-L2-3.3). errors-and-logs never_in_body lists today stack traces, SQL, file paths, ISINs and amounts: handoff HO-S5-05 asks Stage 7 to add the nonce, Google tokens and the install key.",
+      "evidence": [
+        "layers-detail › S3-L2-3.3, S3-L2-3.15",
+        "Security Plan SEC-09",
+        "errors-and-logs.json never_in_body (+ HO-S5-05)"
+      ]
+    },
+    "S7-L3-5.4": {
+      "title": "Server-side only",
+      "status": "done",
+      "design": "Every check is in the engine: the nonce guard at the edge, business rules in services, invariants in database triggers. Hidden buttons in the Flutter app are convenience only; the engine refuses the same action when called directly.",
+      "evidence": [
+        "layers-detail › S3-L3-6.14",
+        "design/db/schema.sql B-triggers"
+      ]
+    },
+    "S7-L3-5.5": {
+      "title": "Per-method decisions",
+      "status": "done",
+      "design": "Each route registers only the methods the contract lists; any other method → 405 (werkzeug MethodNotAllowed, layers-detail error table). The method-switching test is part of the controller slice tests: for each path, every unlisted method returns 405 and changes nothing.",
+      "evidence": [
+        "layers-detail › errors table (405)",
+        "layers-detail › S3-L2-3.18 slice tests"
+      ]
+    },
+    "S7-L3-5.6": {
+      "title": "Action-named scopes",
+      "status": "done (adapted)",
+      "design": "Inbound: no scopes (one role). Outbound: least-privilege Google scopes named per action — gmail.send to send alert / feedback mail, drive.appdata for backup only when backup is on (4.19).",
+      "evidence": [
+        "4.19"
+      ]
+    },
+    "S7-L3-5.7": {
+      "title": "Step-up auth",
+      "status": "done (adapted)",
+      "design": "Identity changes do not exist. The privilege-like changes — connecting Gmail and changing the alert e-mail address — happen inside the app behind the app lock; connecting Gmail requires Google's own consent screen (Google re-authenticates as it sees fit). Turning the app lock off (is_biometric_lock_on) or lengthening lock_timeout is guarded by the shell asking for the biometric / device credential first (SEC-02) — handoff HO-S5-04 to the Flutter lane via Stage 8 (front-end behaviour, no engine call).",
+      "evidence": [
+        "Security Plan SEC-02"
+      ]
+    },
+    "S7-L3-5.8": {
+      "title": "Authz matrix test",
+      "status": "done",
+      "design": "Adapted matrix (one role, no tenants): for each of the 50 operations — no nonce → 401; wrong nonce → 401; old-run nonce → 401; right nonce → the contract's success status; the two public OAuth operations → never 401; oauthCallback with a missing, unknown or reused state → 400 (startGmailConnect takes no state and lists 302 / 500 only). 403 is never returned (layers-detail S3-L2-3.8). Ids: unknown / wrong prefix / another entity's id → 404 and no change. Generated from the contract so a new operation is covered automatically.",
+      "evidence": [
+        "layers-detail › S3-L2-3.8",
+        "contracts/openapi.yaml"
+      ]
+    },
+    "S7-L3-5.9": {
+      "title": "Jobs with scoped identity",
+      "status": "done",
+      "design": "Jobs run inside the engine as the same single owner, with no extra power: they call the same services and repositories as requests (Stage 1 4.14 doors), pass the same business-rule checks, and the database triggers apply to them. They reach Google only through the OAuth gateway with the gmail.send grant.",
+      "evidence": [
+        "layers-detail › S3-L2-4.14",
+        "async-catalog.json"
+      ]
+    },
+    "S7-L3-5.10": {
+      "title": "Impersonation controlled",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no support staff, no 'log in as user' — a personal app on the owner's phone.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L3-5.11": {
+      "title": "Bulk export authorized",
+      "status": "n/a (reason)",
+      "design": "Not applicable: export surfaces were retired (SEC-04 no-export ruling, SEC-P8); the only bulk copy is the encrypted Drive backup to the owner's own app-data folder (SEC-P7), started by the owner. List endpoints are bounded (page sizes in the contract) and behind the nonce.",
+      "evidence": [
+        "Security Plan SEC-04, SEC-P7, SEC-P8"
+      ]
+    },
+    "S7-L4-6.1": {
+      "title": "Login / token rate limits",
+      "status": "done (adapted)",
+      "design": "Adapted: there is no login or token endpoint of ours. Guessing the 128-bit nonce over loopback is not feasible, so no limit is placed on 401s (a limit would only slow the app after an engine restart); every 401 is logged as auth_failed (warning, no header value) and counted for 7.10. The OAuth routes carry no rate group (auth-outline 1.13); Google rate-limits its own token endpoint.",
+      "evidence": [
+        "auth-outline 1.1, 1.13"
+      ]
+    },
+    "S7-L4-6.2": {
+      "title": "Lockout policy",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no accounts or passwords. The app lock's failed-attempt lockout is Android's own (BiometricPrompt / device credential lockout), used as is (SEC-02).",
+      "evidence": [
+        "Security Plan SEC-02"
+      ]
+    },
+    "S7-L4-6.3": {
+      "title": "Password rules",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no passwords.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.4": {
+      "title": "Secrets in vault / env",
+      "status": "done",
+      "design": "The engine ships no secret: the Google client is public (PKCE, no client secret); Google tokens live in the Keystore (SEC-11); the nonce is per run in memory. Build secrets (release keystore, its password and fingerprint) live only in GitHub Actions secrets; .env.example lists names only (SEC-19); rotation owner: Developer. Rule: nothing that is secret may be bundled into the APK, because anything in it can be extracted — so mail is sent with the owner's own Google grant, never with a shared SMTP password (third_party_contract lists 'SMTP auth via env secrets'; resolved under HO-S5-03).",
+      "evidence": [
+        "Security Plan SEC-11, SEC-19",
+        "contracts/third_party_contract.json"
+      ]
+    },
+    "S7-L4-6.5": {
+      "title": "CORS safe",
+      "status": "done",
+      "design": "No CORS: the engine sends no Access-Control-Allow-Origin header to any request (SEC-18), so a browser page cannot read a response, and cannot send X-DKBT-Nonce at all because a custom header needs a preflight that is refused. A page using DNS rebinding to reach 127.0.0.1 still lacks the nonce (401); it can only reach the two public OAuth routes, which start nothing without the owner's consent in the browser. If the API is ever exposed beyond loopback, an explicit origin allow-list comes first (SEC-18).",
+      "evidence": [
+        "Security Plan SEC-18",
+        "api-detail › transport / CORS"
+      ]
+    },
+    "S7-L4-6.6": {
+      "title": "CSRF only if cookies",
+      "status": "done",
+      "design": "No cookies are set or read; the nonce header is never sent automatically by a browser, so cross-site requests cannot authenticate. The OAuth callback's CSRF protection is the single-use state (4.16).",
+      "evidence": [
+        "4.16"
+      ]
+    },
+    "S7-L4-6.7": {
+      "title": "SSRF guard on outbound",
+      "status": "done",
+      "design": "No operation takes a URL from the caller. Outbound hosts are fixed in code: the data-source gateways (DS-01…06 hosts), Google's OAuth / Gmail / revoke endpoints and the release channel (SEC-08); HTTPS only (SEC-14); a redirect is followed only to a host on the same list. The per-host allow-list and redirect rule are detailed in Stage 6 Integrations.",
+      "evidence": [
+        "Security Plan SEC-08, SEC-14, SEC-20"
+      ]
+    },
+    "S7-L4-6.8": {
+      "title": "Password storage",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no passwords are stored.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.9": {
+      "title": "Security headers",
+      "status": "done",
+      "design": "Every response: Cache-Control: no-store (all responses, not only GETs — no response is worth caching), X-Content-Type-Options: nosniff, X-Frame-Options: DENY; set once in shared/http after the handler. HSTS is not sent: it is ignored over plain HTTP and the transport is loopback (1.5). CSP: no HTML is served (oauthCallback answers a 302 back into the app).",
+      "evidence": [
+        "contracts/api_style_selection.json (no-store)",
+        "api-detail › caching"
+      ]
+    },
+    "S7-L4-6.10": {
+      "title": "Cookie flags",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no cookies.",
+      "evidence": [
+        "6.6"
+      ]
+    },
+    "S7-L4-6.11": {
+      "title": "JSON-only writes, method allowlist",
+      "status": "done",
+      "design": "A request with a body must be application/json (415 otherwise, layers-detail S3-L2-3.11) — this also blocks text/plain and form posts that skip preflight; a bodiless POST from a page still needs the nonce (401). Unlisted methods → 405 (5.5).",
+      "evidence": [
+        "layers-detail › S3-L2-3.11",
+        "5.5"
+      ]
+    },
+    "S7-L4-6.12": {
+      "title": "No default / debug in prod",
+      "status": "done",
+      "design": "Release build: Flask debug off and the Werkzeug interactive debugger never enabled (it allows code execution); no Swagger UI or docs route served by the engine (Prism and docs are dev-only, api-detail); engine bound to 127.0.0.1 only; no default credentials exist. A start-up assertion refuses to run a release build with debug on.",
+      "evidence": [
+        "api-detail › mock / docs",
+        "Security Plan SEC-18"
+      ]
+    },
+    "S7-L4-6.13": {
+      "title": "Pipeline security scans",
+      "status": "done",
+      "design": "On every PR: dependency audit that blocks HIGH / CRITICAL (SEC-07, SEC-P1), secret scanning (SEC-P10, SEC-19), static analysis (ruff with the security rules, SEC-P7 wiring). 'Staging' DAST, adapted: there is no server to stage, so CI starts the engine on loopback and runs Schemathesis (api-detail) plus an OWASP ZAP API scan from the contract (7.3). The Stage 8 runtime and CI records own the wiring.",
+      "evidence": [
+        "Security Plan SEC-07, SEC-P1, SEC-P7, SEC-P10",
+        "api-detail › Schemathesis"
+      ]
+    },
+    "S7-L4-6.14": {
+      "title": "No account enumeration",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no login, sign-up or reset.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.15": {
+      "title": "Credential-stuffing defence",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no passwords or login.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L4-6.16": {
+      "title": "Sensitive changes re-authenticated",
+      "status": "done (adapted)",
+      "design": "Adapted: no password, MFA or recovery options. The sensitive settings are the alert e-mail address, the Gmail connection and the app lock itself; all are behind the app lock, and weakening the lock asks for the credential (HO-S5-04). No notice to an old address: the owner is the only user and the address only receives the owner's own alerts.",
+      "evidence": [
+        "5.7",
+        "HO-S5-04"
+      ]
+    },
+    "S7-L4-6.17": {
+      "title": "Security notifications",
+      "status": "done (adapted)",
+      "design": "No sign-ins exist. Gmail connect and disconnect, and a lost grant (4.2), show in the app's settings (Prefs.driveConnected); Google itself e-mails the owner when a new app gets access to the account.",
+      "evidence": [
+        "4.2"
+      ]
+    },
+    "S7-L4-6.18": {
+      "title": "OTP rate limits",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no one-time codes.",
+      "evidence": [
+        "context"
+      ]
+    },
+    "S7-L5-7.1": {
+      "title": "Auth event logs",
+      "status": "done",
+      "design": "Events (JSON lines, common fields of errors-and-logs): auth_failed (401: operationId, reason missing | malformed | wrong — never the header value), oauth_connect_started, oauth_connected, oauth_callback_rejected (reason state | pkce | provider), oauth_disconnected (revoke ok | revoke pending), oauth_revoke_retried, oauth_grant_lost. Caller id and IP: every caller is 127.0.0.1 and the one app, so they carry no information and are not logged. Never logged: tokens, codes, state, nonce (never_logged). Handoff HO-S5-06 adds these events to errors-and-logs in Stage 7.",
+      "evidence": [
+        "errors-and-logs.json logs.fields, never_logged",
+        "HO-S5-06"
+      ]
+    },
+    "S7-L5-7.2": {
+      "title": "Attack tests in CI",
+      "status": "done",
+      "design": "Tests that must fail closed, in backend/tests/shared and the controller slice tests: no nonce, empty, wrong, wrong length, previous-run nonce → 401 on all 48 secured operations (generated from the contract, 5.8); a forged oauthCallback (unknown, expired or reused state, wrong PKCE verifier, provider error) → 400 and nothing stored; an id from another entity or a wrong prefix → 404; unlisted methods → 405; text/plain body → 415; no Access-Control-Allow-Origin on any response; release build refuses debug (6.12); log filter drops nonce / token / Authorization. JWT cases (alg:none, wrong aud, expired) are not applicable — no JWT is accepted (4.3).",
+      "evidence": [
+        "5.8",
+        "6.11, 6.12",
+        "4.7"
+      ]
+    },
+    "S7-L5-7.3": {
+      "title": "Security scan",
+      "status": "done",
+      "design": "Before each release: OWASP ZAP API scan from contracts/openapi.yaml against the engine started on loopback in CI (6.13): 0 high and 0 medium alerts, or each one recorded with a reason the Developer accepts (Security Plan release gate: open REAL security issues = 0).",
+      "evidence": [
+        "Security Plan 7_release_gates",
+        "6.13"
+      ]
+    },
+    "S7-L5-7.4": {
+      "title": "Key / scope audit",
+      "status": "done",
+      "design": "Release checklist item: the engine's Google grants are exactly gmail.send (engine) and drive.appdata (backup, only when on); no other scope requested; no client secret anywhere; release-signing secrets only in GitHub Actions (SEC-19). Issuance / revocation trail: the oauth_* events of 7.1.",
+      "evidence": [
+        "4.19",
+        "6.4"
+      ]
+    },
+    "S7-L5-7.5": {
+      "title": "ASVS level chosen",
+      "status": "done",
+      "design": "ASVS 5.0 Level 2 (Security Plan asvs_baseline: on-device financial data). Design evidence per chapter: V6 authentication → auth-outline 1.1 (nonce, app lock SEC-02); V7 session management → 4.11, 4.12 (no server sessions; per-run nonce); V8 authorization → group 5; V9 self-contained tokens → 4.3, 4.8–4.10 (none accepted); V10 OAuth → 4.15, 4.16, 4.19 (the engine as OAuth client). Pass / fail test evidence is recorded at implementation against these (Security Plan 6_verification_and_testing_plan).",
+      "evidence": [
+        "Security Plan asvs_baseline"
+      ]
+    },
+    "S7-L5-7.6": {
+      "title": "Threat model for auth flows",
+      "status": "done",
+      "design": "Extends the Security Plan threat model (STRIDE per element) for the auth flows. Assets: the nonce, Google tokens, the ledger. Entry points: the loopback port, the two public OAuth routes, the start channel that hands over the nonce. Abuse cases: another app on the phone calls the engine (→ 401, nonce); a web page by DNS rebinding (→ no nonce, no CORS, 6.5); an attacker sends the owner a crafted callback link with the attacker's own code to connect the attacker's Gmail (login CSRF → refused: the state was not issued, 4.16); token theft from a backup (tokens only in Keystore, allowBackup=false SEC-13, never in SQLite); nonce theft from memory by code inside the app process (out of scope: ADR-BE-0006 consequences). Reviewed before each release that changes an auth flow.",
+      "evidence": [
+        "Security Plan 3_assets_and_threat_model",
+        "ADR-BE-0006"
+      ]
+    },
+    "S7-L5-7.7": {
+      "title": "Manual pen test",
+      "status": "done",
+      "design": "Before Play submission: pen-test / ASVS spot-check (SEC-P4), report kept with the release record, fixes tracked as Issues & Gate records (SEC-10).",
+      "evidence": [
+        "Security Plan SEC-P4, SEC-10"
+      ]
+    },
+    "S7-L5-7.8": {
+      "title": "Security sign-off",
+      "status": "done",
+      "design": "Approver: the Developer (Security Plan roles); AGY is the read-only security reviewer. Rule: open critical / high (REAL) security issues = 0 before a release (SEC-10, release gates); overrides only by the Developer with a written reason.",
+      "evidence": [
+        "Security Plan 2_roles_and_responsibilities, 7_release_gates, SEC-10"
+      ]
+    },
+    "S7-L5-7.9": {
+      "title": "Incident runbook",
+      "status": "done",
+      "design": "design/backend/auth/incident-runbook.json: (1) Google token suspected stolen → disconnectGmail (revoke) or revoke from the Google account page → reconnect for a new grant → read the oauth_* log events of the last 7 days. (2) Nonce suspected exposed → close and reopen the app (new run, new nonce). (3) Release-signing key exposed → Developer rotates via Play app signing upload-key reset and replaces the GitHub Actions secrets (SEC-19). (4) Vulnerable dependency → SEC-07 gate. The owner is the person notified in every case. Tested once before the first release by a dry run of (1) and (2).",
+      "evidence": [
+        "incident-runbook.json"
+      ]
+    },
+    "S7-L5-7.10": {
+      "title": "Anomaly alerts",
+      "status": "done (adapted)",
+      "design": "Adapted: no on-call. The engine counts auth_failed per run; more than 20 in 10 minutes logs auth_anomaly once (warning) and sets a flag that is written in the daily metrics_summary line of the local log (CX-S7-1; an in-app view is open item OI-S7-01). Repeated oauth_callback_rejected (≥ 3 in 10 minutes) does the same. No export volume exists to watch. Wiring and display in Stage 7 (HO-S5-06).",
+      "evidence": [
+        "HO-S5-06"
+      ]
+    },
+    "S7-L5-7.11": {
+      "title": "Auth library current",
+      "status": "done",
+      "design": "The OAuth client library (chosen in Stage 6 with HO-S5-03) and the HTTP / crypto libraries are pinned in the committed lock file and checked by the dependency audit on every PR (SEC-07); Python's secrets and hmac modules come with the pinned interpreter.",
+      "evidence": [
+        "Security Plan SEC-07"
+      ]
+    },
+    "S7-L5-7.12": {
+      "title": "Recovery and enumeration tests",
+      "status": "n/a (reason)",
+      "design": "Not applicable: no reset tokens, accounts or sessions. The fixation analogue — a nonce from an earlier run — is in 7.2.",
+      "evidence": [
+        "7.2"
+      ]
+    },
+    "S7-L5-7.13": {
+      "title": "No long-lived bearer tokens — checked absent",
+      "status": "checked absent",
+      "design": "Google access tokens ≤ 60 min (4.1). The nonce ends with its engine run and never leaves the phone (4.1); no credential is valid forever.",
+      "evidence": [
+        "4.1"
+      ]
+    },
+    "S7-L5-7.14": {
+      "title": "No tokens in localStorage — checked absent",
+      "status": "checked absent",
+      "design": "No browser client; tokens only in Keystore-backed storage; the nonce only in memory (1.9, 4.5).",
+      "evidence": [
+        "auth-outline 1.9",
+        "4.5"
+      ]
+    },
+    "S7-L5-7.15": {
+      "title": "No missing aud / iss checks — checked absent",
+      "status": "checked absent",
+      "design": "No JWT is accepted anywhere (4.3, 4.8).",
+      "evidence": [
+        "4.3"
+      ]
+    },
+    "S7-L5-7.16": {
+      "title": "No session kept after login — checked absent",
+      "status": "checked absent",
+      "design": "No login and no sessions; a new nonce on every run (4.12).",
+      "evidence": [
+        "4.12"
+      ]
+    },
+    "S7-L5-7.17": {
+      "title": "No logout that only deletes the cookie — checked absent",
+      "status": "checked absent",
+      "design": "No cookies; disconnect revokes at Google and keeps retrying a failed revoke (4.4, HO-S5-02).",
+      "evidence": [
+        "4.4"
+      ]
+    },
+    "S7-L5-7.18": {
+      "title": "No authorization only at the gateway or client — checked absent",
+      "status": "checked absent",
+      "design": "Edge guard plus service rules plus database triggers (5.4).",
+      "evidence": [
+        "5.4"
+      ]
+    },
+    "S7-L5-7.19": {
+      "title": "No hard-coded secrets — checked absent",
+      "status": "checked absent",
+      "design": "Nothing secret ships (6.4); secret scanning on every PR (SEC-P10). The Google client id is public configuration, not a secret.",
+      "evidence": [
+        "6.4"
+      ]
+    },
+    "S7-L5-7.20": {
+      "title": "Detail before the outline lock — checked absent",
+      "status": "checked absent",
+      "design": "Lock commit 949eabfa precedes the first pass 2 commit 0cb5bc0b; git log 949eabfa..HEAD on the three locked pass 1 files is empty; hashes match locks/s7-auth-pass1-v0.1.0.json; earlier-stage changes went through CR-S3-01, CX-S5-1, CX-S5-2.",
+      "evidence": [
+        "locks/s7-auth-pass1-v0.1.0.json"
+      ]
+    },
+    "S7-L5-7.21": {
+      "title": "Gate",
+      "status": "done",
+      "design": "design/backend/auth/pass2-review.json: groups 1–7 audited by both auditors; gate PROVISIONAL (Developer signs at the end) → opens Stage 6 Integrations.",
+      "evidence": [
+        "auth/pass2-review.json"
+      ]
+    }
+  },
+  "handoffs": [
+    {
+      "id": "HO-S5-03",
+      "to": "Stage 6 Integrations",
+      "item": "Google OAuth client type and redirect: confirm the loopback redirect http://127.0.0.1:5000/auth/google/callback is allowed for the registered client type (else custom scheme / App Link — contract change); send alert e-mail with the Gmail API (gmail.send scope) rather than SMTP XOAUTH2 (full mail scope)",
+      "from": "S7-L2-4.15, 4.19",
+      "status": "open"
+    },
+    {
+      "id": "HO-S5-04",
+      "to": "Stage 8 Runtime / Flutter lane",
+      "item": "turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02); front-end behaviour",
+      "from": "S7-L3-5.7",
+      "status": "open"
+    },
+    {
+      "id": "HO-S5-05",
+      "to": "Stage 7 Errors & logs",
+      "item": "add the loopback nonce, Google tokens and the install key to errors-and-logs never_in_body (rule already in layers-detail S3-L2-3.3, SEC-09)",
+      "from": "S7-L3-5.3",
+      "status": "open"
+    },
+    {
+      "id": "HO-S5-06",
+      "to": "Stage 7 Errors & logs",
+      "item": "add the auth events of 7.1 (auth_failed, oauth_* , auth_anomaly) to errors-and-logs and carry the anomaly flag of 7.10 in the daily metrics_summary line (CX-S7-1)",
+      "from": "S7-L5-7.1, 7.10",
+      "status": "open"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+batch-a",
+      "note": "Batch A: group 4 tokens & sessions; HO-S5-03"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+round1",
+      "note": "Batch A round 1 fixes: 4.2, 4.7, 4.16, 4.19"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.0+batch-b",
+      "note": "Batch B: group 5 authorization; HO-S5-04"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.1.1+round2",
+      "note": "Batch B minors: 5.3, 5.7, 5.8; HO-S5-05; CX-S5-2"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.2.0+batch-c",
+      "note": "Batch C: group 6 abuse, secrets & transport"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.0+batch-d",
+      "note": "Batch D: group 7 verify & ship; HO-S5-06; incident runbook; review record"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.1+stage5-final",
+      "note": "Batch D clean; Stage 5 gate PROVISIONAL"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.3.2+cx-s7-1",
+      "note": "CX-S7-1 (Stage 7): 'Settings › System information' does not exist in the contract or the confirmed frontend; local metrics go to the daily metrics_summary log line; an in-app view is open item OI-S7-01"
+    }
+  ],
+  "round_1": {
+    "commit": "0cb5bc0b",
+    "scope": "pass 1 re-check (6) + batch A (19)",
+    "AGY": "FAIL 24/1/0 (4.2 REAL)",
+    "OpenCode": "PASS-WITH-MINORS 24/1/0 (4.7 MINOR)",
+    "fixes": [
+      "4.2: lost grant clears app_settings.is_drive_connected via OauthService (R21); Prefs.driveConnected named",
+      "4.7: no URL in logs — operationId only; werkzeug access log off",
+      "4.16: secrets.token_urlsafe(48)",
+      "4.19: evidence note"
+    ],
+    "accepted_notes": [
+      "auth-outline inputs label '(controller pipeline: nonce guard first)' is a short label in a locked file; the checkpoint text 1.2 is correct — fixed only if the outline is re-locked for another reason"
+    ]
+  },
+  "round_2": {
+    "commit": "94e5a339",
+    "scope": "batch A re-check (4) + batch B (11)",
+    "AGY": "PASS-WITH-MINORS 12/3/0",
+    "OpenCode": "PASS-WITH-MINORS 14/1/0",
+    "fixes": [
+      "5.3 citation: SEC-09 + layers-detail S3-L2-3.3; HO-S5-05 to Stage 7",
+      "5.7 names lock_timeout as HO-S5-04 does",
+      "5.8 state check named for oauthCallback only",
+      "status line updated",
+      "layers-detail S3-L2-3.3 citation corrected (CX-S5-2)"
+    ]
+  },
+  "corrections": [
+    {
+      "id": "CX-S5-2",
+      "file": "design/backend/layers/layers-detail.json S3-L2-3.3",
+      "was": "(SEC-09, errors-and-logs never_in_body)",
+      "now": "(SEC-09; errors-and-logs never_in_body, which Stage 7 extends under HO-S5-05)"
+    }
+  ],
+  "round_3": {
+    "commit": "c17f87d4",
+    "scope": "batch B re-check (3) + batch C (18)",
+    "AGY": "PASS 21/21",
+    "OpenCode": "PASS 21/21",
+    "fixes": []
+  },
+  "round_4": {
+    "commit": "e65dc34b",
+    "scope": "group 7 (21)",
+    "AGY": "PASS 21/21",
+    "OpenCode": "PASS 21/21",
+    "fixes": []
+  }
+}

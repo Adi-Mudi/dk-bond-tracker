@@ -1,0 +1,179 @@
+{
+  "id": "backend-api-pass2-review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 (technical review)",
+  "title": "Stage 2 · Backend API — pass 2 review record and gate",
+  "version": "1.1.0+round-5-audit-closed",
+  "stage": 2,
+  "pass": 2,
+  "checkpoints": "subtab 4 groups 4–8 (85 checkpoints: S4-L2-4.x, S4-L3-5.x, S4-L4-6.x, S4-L5-7.x, S4-L6-8.x)",
+  "subject": [
+    "design/backend/api/api-detail.json",
+    "contracts/ revision 0.3.0 (CR-API-01)",
+    "contracts/.spectral.yaml + contracts/spectral/",
+    "contracts/oasdiff-err-ignore.txt, contracts/oasdiff-levels.txt",
+    ".github/workflows/contract-lint.yml (oasdiff step)"
+  ],
+  "roles": [
+    {
+      "role": "author",
+      "name": "backend-design lane (Claude Code)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "auditor",
+      "name": "AGY (Antigravity CLI)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "auditor",
+      "name": "OpenCode",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "approver",
+      "name": "Adi-Mudi",
+      "title": "Developer / product owner",
+      "date": "2026-12-15",
+      "status": "PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-14; final sign-off pending"
+    }
+  ],
+  "method": "Same read-only brief for both auditors (checklist-audit/batch05_brief.md §6–§10); each audits against the files and re-runs the tools; every PARTIAL / FAIL is fixed and re-checked until both are clean.",
+  "rounds": [
+    {
+      "round": 1,
+      "commit": "188f409c",
+      "scope": "batch A (26)",
+      "AGY": "FAIL tag 22/3/0 + 1 N/A",
+      "OpenCode": "FAIL tag 25/1/0"
+    },
+    {
+      "round": 2,
+      "commit": "ee6a2896",
+      "scope": "A re-check + batch B (19)",
+      "AGY": "A closed; B FAIL tag 16/3/0",
+      "OpenCode": "A closed; B PASS-WITH-MINORS 19/19"
+    },
+    {
+      "round": 3,
+      "commit": "4c8fc330",
+      "scope": "B re-check",
+      "AGY": "PASS 19/19",
+      "OpenCode": "PASS 19/19"
+    },
+    {
+      "round": 4,
+      "commit": "f6144b10",
+      "scope": "batch C (17)",
+      "AGY": "FAIL tag 15/2/0",
+      "OpenCode": "FAIL tag 16/1/0"
+    },
+    {
+      "round": 5,
+      "commit": "2264bcfb",
+      "scope": "C re-check + batch D (23)",
+      "AGY": "PASS (3/3 + 23/23)",
+      "OpenCode": "PASS-WITH-MINORS (26/26; note 8.12 fixed after the round)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1-1",
+      "checkpoint": "5.6",
+      "by": "both",
+      "class": "REAL",
+      "what": "inline list responses still had optional fields",
+      "fix": "6 properties added to required; Problem omit rule stated",
+      "status": "closed (round 2)"
+    },
+    {
+      "id": "R1-2",
+      "checkpoint": "4.4",
+      "by": "AGY",
+      "class": "REAL",
+      "what": "schema move broke coverage tracing; requirement-screen stale",
+      "fix": "generators follow single-owner schema files; regenerated",
+      "status": "closed (round 2)"
+    },
+    {
+      "id": "R1-3",
+      "checkpoint": "5.1 / 5.4 / 5.5 / 5.17",
+      "by": "both",
+      "class": "MINOR",
+      "what": "count bases not stated; qty number vs DBC-33",
+      "fix": "bases stated; bond.qty integer",
+      "status": "closed (round 2)"
+    },
+    {
+      "id": "R2-1",
+      "checkpoint": "6.1",
+      "by": "AGY",
+      "class": "REAL",
+      "what": "oauthCallback error mapped to 401; 405 missing from exception map",
+      "fix": "400; 405 row",
+      "status": "closed (round 3)"
+    },
+    {
+      "id": "R2-2",
+      "checkpoint": "6.14",
+      "by": "AGY",
+      "class": "REAL",
+      "what": "path id bounds as 422 contradicted 6.17; string count; header / OAuth query bounds",
+      "fix": "404 for path ids; basis; bounds written",
+      "status": "closed (round 3)"
+    },
+    {
+      "id": "R2-3",
+      "checkpoint": "6.6 / 6.16",
+      "by": "both",
+      "class": "MINOR",
+      "what": "moveBond group; library stage",
+      "fix": "named; openapi-core chosen in Stage 2",
+      "status": "closed (round 3)"
+    },
+    {
+      "id": "R4-1",
+      "checkpoint": "7.1",
+      "by": "both",
+      "class": "REAL",
+      "what": "commit units wrong for goals, moveBond, fetch",
+      "fix": "aligned with DB W2/W4/W7 and change_log constraints",
+      "status": "closed (round 5)"
+    },
+    {
+      "id": "R4-2",
+      "checkpoint": "7.4 / 7.17",
+      "by": "AGY / OpenCode",
+      "class": "MINOR",
+      "what": "Q12 index; Q4 deliberate scan; sync-chip premise",
+      "fix": "corrected",
+      "status": "closed (round 5)"
+    },
+    {
+      "id": "SELF-1",
+      "checkpoint": "8.3",
+      "by": "author",
+      "class": "REAL",
+      "what": "CI oasdiff step could never fail (exit 0 on breaking; base $refs unresolvable)",
+      "fix": "--fail-on ERR, whole base contracts/ folder, reviewed ignore + levels files",
+      "status": "closed (round 5)"
+    },
+    {
+      "id": "R5-1",
+      "checkpoint": "8.12",
+      "by": "OpenCode",
+      "class": "MINOR",
+      "what": "405/406 listed as an accepted risk without a date",
+      "fix": "recorded as a standing design decision (6.19)",
+      "status": "closed (after round 5)"
+    }
+  ],
+  "open_findings": 0,
+  "gate": {
+    "checkpoint": "S4-L6-8.23",
+    "condition": "groups 1–7 ticked; pass 1 locked (s4 v0.1.0); group 8 checked",
+    "met": "yes — 102 checkpoints of subtab 4: pass 1 (17) locked by s4 v0.1.0; pass 2 (85) written and audited until both auditors were clean (rounds 1–5)",
+    "status": "PROVISIONAL — set 2026-12-15 by Claude under the Developer's delegation; final Developer sign-off pending (single sign-off with lock s4 v0.1.0, contract revision 0.3.0 and the CI gate changes)",
+    "next": "Stage 3 Data access & transactions (subtab 5)"
+  }
+}

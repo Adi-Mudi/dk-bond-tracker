@@ -122,7 +122,7 @@ legacy/          frozen reference of the pre-professional app — never modified
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest legacy/tests -q -m 'not remote'   # backend engine suite (838 passed / 395 skipped)
+.venv/bin/python -m pytest tests -q -m 'not remote'          # new code tests (legacy/ is reference only, never tested)
 cd frontend && flutter test                                  # Flutter unit + widget tests
 python3 tools/structure/check_structure.py                   # folder standard check
 ```
@@ -178,7 +178,8 @@ Only then does the next track begins. "Done" means the audit says PASS — not "
 Issues and pull requests are welcome. Before opening a pull request:
 
 ```bash
-.venv/bin/python -m pytest legacy/tests -q -m 'not remote'    # must stay green
+.venv/bin/python -m pytest tests -q -m 'not remote'           # must stay green
+python3 tools/versioning/check_versions.py --base origin/feat # document versions (AGENTS.md › Versioning)
 ```
 
 Please keep changes scoped to a single issue, and note which files you touched. The project tracks work as issues with a documented plan per change, so opening an issue before a non-trivial pull request saves everyone time.

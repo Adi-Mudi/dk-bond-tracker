@@ -1,0 +1,38 @@
+{
+  "id": "ADR-BE-0003",
+  "title": "All layers closed; no open read path",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "proposed — accepted with the Stage 1 pass 1 lock",
+  "date": "2026-12-14",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 1,
+  "context": "10 of 49 business operations only read and map data (sinkhole check).",
+  "decision_drivers": [
+    "one path for every request",
+    "room to add rules later without re-routing"
+  ],
+  "considered_options": [
+    {
+      "option": "All layers closed",
+      "verdict": "chosen"
+    },
+    {
+      "option": "Open read path: controller → repository for pure reads",
+      "verdict": "rejected — only a minority (20 %) are pass-through"
+    }
+  ],
+  "decision_outcome": "Every request goes controller → service → repository/gateway. Thin pass-through service methods are accepted. Re-check the share at the Stage 1 gate and when it passes 50 %.",
+  "consequences": {
+    "good": [
+      "one rule, easy to check"
+    ],
+    "bad": [
+      "about 10 short pass-through methods"
+    ]
+  },
+  "confirmation": "sinkhole_review in layers.json; import-linter layers contract",
+  "links": [
+    "design/backend/layers/layers.json",
+    "contracts/layer_contract.json"
+  ]
+}

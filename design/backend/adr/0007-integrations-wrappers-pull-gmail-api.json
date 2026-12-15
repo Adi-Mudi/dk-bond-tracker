@@ -1,0 +1,49 @@
+{
+  "id": "ADR-BE-0007",
+  "title": "Integrations: one wrapper per vendor over one shared outbound client, pull only, Gmail API for all mail, no vendor secrets in the app",
+  "format": "MADR 4.0 fields in JSON (Born-JSON)",
+  "status": "proposed — accepted PROVISIONAL with the Stage 6 pass 1 lock (Developer's delegation of 2026-12-14)",
+  "date": "2026-12-15",
+  "deciders": "Developer (approver); backend-design lane (proposer)",
+  "stage": 6,
+  "context": "13 engine integrations: 11 public data sources without APIs contracts or SLAs, Google OAuth + Gmail (Tier 1), GitHub Releases. The engine runs on a phone; anything bundled in the APK can be extracted.",
+  "considered_options": [
+    {
+      "option": "One gateway per vendor on a shared outbound client (timeouts, retry, robots.txt, token bucket, breaker); pull only; Gmail API for both feedback routes",
+      "verdict": "chosen"
+    },
+    {
+      "option": "SMTP with XOAUTH2 or an SMTP password",
+      "verdict": "rejected — full mail scope or a bundled secret"
+    },
+    {
+      "option": "GitHub Issues API for the github feedback route",
+      "verdict": "rejected — needs a bundled token"
+    },
+    {
+      "option": "A server-side relay for feedback and fetching",
+      "verdict": "rejected — the product has no server (inputs scope 'out')"
+    }
+  ],
+  "decision_outcome": "integration-outline.json D6-1…D6-5 and 1.13, 1.16",
+  "exit_cost": {
+    "data_sources": "low per source (11 merged; NSDL backed by the local CC0 ISIN seed)",
+    "google": "medium — e-mail features off; feedback falls back to a prefilled mail draft opened by the app (front-end change)",
+    "github": "low — manual download link"
+  },
+  "consequences": {
+    "good": [
+      "no secret ships in the app",
+      "each vendor change is contained in one module",
+      "the merge survives losing any single source"
+    ],
+    "bad": [
+      "feedback needs the owner's Gmail grant",
+      "scraped sources can change without notice — fixture contract tests and the canary carry that risk (pass 2)"
+    ]
+  },
+  "links": [
+    "design/backend/integrations/integration-outline.json",
+    "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table"
+  ]
+}

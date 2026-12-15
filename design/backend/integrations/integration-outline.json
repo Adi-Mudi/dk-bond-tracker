@@ -1,0 +1,336 @@
+{
+  "id": "backend-integration-outline",
+  "kind": "pass1_outline",
+  "title": "Stage 6 · Integrations — pass 1 outline (subtab 8 group 1)",
+  "version": "1.0.1+pass1-locked",
+  "status": "pass 1 outline — locked by design/backend/locks/s8-integrations-pass1-v0.1.0.json (PROVISIONAL)",
+  "stage": 6,
+  "pass": 1,
+  "checklist": "tools/checklists/design/06_back-end.json v1.0.0 (md5 8b8b46ee9058a1fcb190de13b593d598) subtab 8 (141 checkpoints)",
+  "inputs": [
+    "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table",
+    "design/backend/inputs/inputs.json (integrations, DS-01…06)",
+    "Security Plan v1.1.0 (BE-IN-08)",
+    "design/backend/auth/auth-detail.json (HO-S5-01…03)",
+    "design/backend/async/async-catalog.json"
+  ],
+  "inventory": [
+    {
+      "vendor": "NSDL",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 1)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 2,
+      "engine": "yes"
+    },
+    {
+      "vendor": "CDSL",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 2)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 2,
+      "engine": "yes"
+    },
+    {
+      "vendor": "NSE",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 3)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "BSE",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 4)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "CRISIL",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 5)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "Acuité",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 6)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "ICRA",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 7)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "CARE",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 8)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "India Ratings",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 9)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "RBI",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 10)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "SEBI",
+      "purpose": "bond facts / ratings / regulatory notices (DS-01, merge order DS-03 position 11)",
+      "direction": "out (pull)",
+      "auth": "none — public GET with a browser User-Agent",
+      "tier": 3,
+      "engine": "yes"
+    },
+    {
+      "vendor": "Google OAuth + Gmail API",
+      "purpose": "opt-in Gmail connect; alert e-mail copy; feedback delivery (both routes, D6-1)",
+      "direction": "out (+ the browser redirect back to the loopback callback)",
+      "auth": "OAuth 2.1 auth code + PKCE, public client; scope gmail.send (auth-detail 4.19)",
+      "tier": 1,
+      "engine": "yes"
+    },
+    {
+      "vendor": "GitHub Releases",
+      "purpose": "update check (IF-EXT-003)",
+      "direction": "out (pull)",
+      "auth": "none — public GET, X-GitHub-Api-Version pinned",
+      "tier": 2,
+      "engine": "yes"
+    },
+    {
+      "vendor": "Google Drive (appDataFolder)",
+      "purpose": "encrypted backup / restore (IF-EXT-002)",
+      "direction": "out",
+      "auth": "OAuth, drive.appdata (separate grant)",
+      "tier": 1,
+      "engine": "no — held behind SEC-P7 (inputs scope 'out'); no engine operation in contract 0.3.2; recorded so the inventory is complete"
+    }
+  ],
+  "checkpoints": {
+    "S8-L1-1.1": {
+      "title": "Integration inventory",
+      "outline": "14 vendors, as in the approved third-party contract; 13 are called by the engine, Drive is recorded but held (SEC-P7). Purpose, direction, auth and tier per vendor in 'inventory' below. Owners per 1.7.",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table",
+        "design/backend/inputs/inputs.json integrations"
+      ]
+    },
+    "S8-L1-1.2": {
+      "title": "Data minimization",
+      "outline": "Data sources: only the ISIN (or the source's search term built from it) and standard browser headers leave the phone; nothing personal (SEC-05). GitHub: nothing but Accept / version headers. Google: the OAuth code exchange; for an alert e-mail the owner's own address (To and From) and the alert text (bond name, event — never amounts, SEC-09 spirit); for feedback the message text (≤ 2000 chars), route tag and app version, sent from the owner's Gmail to the developer's feedback mailbox. Retention: the vendors keep what their own terms say (the owner's Gmail 'Sent' folder; the developer mailbox until the developer deletes it); the engine deletes the outbox row after a send (Stage 4). Personal data note: the feedback mail carries the owner's e-mail address and text to the developer — the Security Plan ROPA says 'none collected': OI-S6-01 asks the Developer to update the ROPA (feedback is consent-based, legal basis consent).",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table data_sent",
+        "Security Plan v1.1.0 (BE-IN-08) ropa, processors_art28"
+      ]
+    },
+    "S8-L1-1.3": {
+      "title": "Vendor readiness",
+      "outline": "Public sources: no SLA, no status page, no sandbox, no deprecation policy — recorded as the risk that drives the design (last-known data kept, 11 sources merged, recorded fixtures as the sandbox, fixture contract tests). Google: no SLA for the consumer Gmail API; status page https://www.google.com/appsstatus/dashboard/; deprecation rules in the Google APIs Terms; sandbox = a test Google account (third-party open item TP3-P6: test date before GA). GitHub: status page https://www.githubstatus.com; REST API versioning by X-GitHub-Api-Version with a published support window; the public API is its own sandbox.",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table 1_7_sandbox_policy",
+        "third-party 4_open_items TP3-P6"
+      ]
+    },
+    "S8-L1-1.4": {
+      "title": "Escalation path",
+      "outline": "Internal on-call = the Developer (one-person project; the backend lane drafts fixes). Vendor contact: public sources — the site's published contact / grievance page, used only for persistent blocking (never to ask for scraping exemptions); Google — Google Cloud console support for the OAuth client and the OAuth verification team; GitHub — GitHub Support. A source that blocks us is switched off for that source (merge continues with the rest).",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table"
+      ]
+    },
+    "S8-L1-1.5": {
+      "title": "Risk tier",
+      "outline": "Rule: Tier 1 = confidential data crosses the boundary; Tier 2 = a core feature or the app's integrity depends on it; Tier 3 = everything else. Tier 1: Google OAuth + Gmail (tokens, e-mail address, feedback text), Google Drive (held). Tier 2: NSDL and CDSL (first two in the merge order, identity of a bond), GitHub Releases (update integrity, SEC-13). Tier 3: the other 9 sources. Review: Tier 1 at every release and when Google changes scopes or policy; Tier 2 each quarter (fixture refresh); Tier 3 when its contract test fails.",
+      "evidence": [
+        "Security Plan v1.1.0 (BE-IN-08) data classification"
+      ]
+    },
+    "S8-L1-1.6": {
+      "title": "Dependency and failure impact",
+      "outline": "Data sources → consumed by WatchlistService.lookup / applyLookup, SyncService (refresh, auto-fetch) and the midnight job; when down: 502 fetchFailed with last-known data kept, other sources still merge, nothing local is lost (IF-EXT-001). Google → consumed by OauthService, the alert e-mail job, the feedback relay; when down: e-mail copies are not sent (in-app alerts unaffected), feedback stays pending in the outbox, connect fails with 400 / 502. GitHub → UpdateService; when down: the check is skipped until the next day. Tier 1 RTO / RPO (Google): RTO = whenever Google is back (no own recovery needed); RPO = no feedback lost (durable outbox); alert e-mail copies are at-most-once by design (Stage 4 1.3) — a missed copy is accepted, the alert itself is in the app.",
+      "evidence": [
+        "design/backend/inputs/inputs.json integrations failure_expectation",
+        "async-outline 1.3"
+      ]
+    },
+    "S8-L1-1.7": {
+      "title": "Split owners",
+      "outline": "Business owner: PM role (held by the Developer) for the data sources and Google features, as the third-party contract names; Developer for GitHub Releases. Technical owner: backend lane (the gateway modules). Security / on-call: the Developer, with AGY as read-only security reviewer (Security Plan roles). One person holds several roles; the split is kept so each duty has a name.",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table owner",
+        "Security Plan v1.1.0 (BE-IN-08) roles"
+      ]
+    },
+    "S8-L1-1.8": {
+      "title": "Vendor security evidence",
+      "outline": "Google and GitHub publish ISO/IEC 27001 and SOC 2 reports (Google Cloud compliance page; GitHub trust center): checked once a year, at the first release of the year. Public sources: not applicable — they receive no data from us beyond a public ISIN query and hold none of ours.",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table"
+      ]
+    },
+    "S8-L1-1.9": {
+      "title": "Subprocessors listed",
+      "outline": "Only Google receives personal data (the owner's own account). Google's subprocessor lists are public; the relationship is the owner's own Google terms, not an Art. 28 contract with us (Security Plan processors_art28: 'user-consented OAuth; user-owned'). No other vendor receives personal data. Change notice: Google's published notice process; reviewed with the yearly evidence check (1.8).",
+      "evidence": [
+        "Security Plan v1.1.0 (BE-IN-08) processors_art28"
+      ]
+    },
+    "S8-L1-1.10": {
+      "title": "Data flow and system of record",
+      "outline": "Bond facts: source → gateway (fetch, size cap, parse) → normalise to canonical records → merge by DS-03 order with provenance (DS-06) → one short transaction writes fetch_run, source_snapshot, bond_instrument → raw snapshots cleared by the midnight job (W6) → deleted with the database. System of record: each source for its raw facts; bond_instrument (the merge) for the app; the owner's own entries (holdings, goals, payments) are the system of record for themselves — sources never overwrite them. Alerts: alert row (record) → e-mail copy via Gmail (copy only). Feedback: outbox row → Gmail send → row deleted (the developer mailbox becomes the record). Update: GitHub release JSON → update_check single row (latest seen).",
+      "evidence": [
+        "design/db/schema.sql",
+        "async-detail 8.3"
+      ]
+    },
+    "S8-L1-1.11": {
+      "title": "Retirement / offboarding",
+      "outline": "Trigger: a source blocks us for 30 days, its terms forbid automated access, or the Developer drops it. Steps: switch the source off in data_source (is_enabled), remove its gateway from the merge list, delete its fixtures and contract test, update the third-party contract and this inventory. Google: disconnectGmail revokes (and the revoke-pending retry, HO-S5-02), the OAuth client is deleted in the Google console. GitHub: the update check is turned off and About points to the manual download page. No webhooks to disable.",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table exit_plan"
+      ]
+    },
+    "S8-L1-1.12": {
+      "title": "Vendor credentials scoped",
+      "outline": "No vendor key exists in the engine: sources and GitHub are anonymous; Google uses the owner's own grant, least scope (gmail.send), stored in the Keystore (SEC-11), never in front-end code, CI logs or chat. The Google client id is public configuration per build (one OAuth client for development, one for release — per environment). No GitHub token (the 'optional token later' of the third-party row is rejected: it would be a bundled secret, auth-detail 6.4).",
+      "evidence": [
+        "auth-detail 4.19, 6.4"
+      ]
+    },
+    "S8-L1-1.13": {
+      "title": "One wrapper per vendor",
+      "outline": "One wrapper per vendor, on the gateway files the service plan already names: backend/src/features/sync/gateways/ (one module per Data Source), features/about/gateway.py (GitHub Releases), and for Google one wrapper module backend/src/shared/integrations/google.py (token exchange, refresh, revoke, Gmail send) used by the two thin feature adapters features/oauth/gateway.py (Google OAuth + Gmail) and features/feedback/gateway.py (Feedback desk — formats the feedback mail, no HTTP code of its own). Every wrapper uses the one shared outbound HTTP client (timeouts, retry, robots.txt, token bucket, breaker — layers-detail cross_cutting). The new folder backend/src/shared/integrations/ is registered in tools/structure/structure.json with the first backend code, as the other shared folders are. Recorded exception kept from the third-party contract: one shared RSS adapter for RBI, SEBI and BSE notices (same protocol family).",
+      "evidence": [
+        "design/backend/service-layer-plan.json gateway per service",
+        "layers-detail › cross_cutting placement",
+        "contracts/third_party_contract.json 1_4_wrapper_rule"
+      ]
+    },
+    "S8-L1-1.14": {
+      "title": "Data processing agreement",
+      "outline": "Not required: no personal data goes to a vendor under a contract of ours. Mail is sent from the owner's own Gmail account under the owner's Google terms; the feedback mail reaches the developer, who is then a controller of that message (OI-S6-01, ROPA). Data sources and GitHub get no personal data.",
+      "evidence": [
+        "Security Plan v1.1.0 (BE-IN-08) processors_art28, ropa"
+      ]
+    },
+    "S8-L1-1.15": {
+      "title": "Exit cost recorded",
+      "outline": "In ADR-BE-0007: data sources — low lock-in per source (the merge has 11; a lost source loses only its facts; NSDL loss is covered by the local CC0 ISIN snapshot seed); Google — medium (alert e-mail and feedback need a mail path; exit = turn e-mail off, feedback falls back to a prefilled mail draft opened by the app — a front-end change); GitHub — low (manual download link).",
+      "evidence": [
+        "adr/0007-integrations-wrappers-pull-gmail-api.json",
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_2_vendor_table exit_plan"
+      ]
+    },
+    "S8-L1-1.16": {
+      "title": "Push or pull decided",
+      "outline": "Pull only. No vendor offers webhooks for this data, and a phone app on loopback cannot receive them (third-party 1_9: zero vendor webhooks; the OAuth redirect is a user callback). Refresh cadence per kind of fact follows DS-04; no fetch on app start (DS-05); user-triggered lookups pull on demand.",
+      "evidence": [
+        "contracts/third_party_contract.json (approved 2026-12-13) 1_level_1.1_9_webhooks",
+        "inputs DS-04, DS-05"
+      ]
+    },
+    "S8-L1-2.1": {
+      "title": "Pass 1 walkthrough held",
+      "outline": "Recorded in design/backend/integrations/pass1-walkthrough.json: back-end lead (author), security reviewer AGY, reviewer OpenCode, Developer as approver (PROVISIONAL); findings W1–W4 closed; open findings 0.",
+      "evidence": [
+        "design/backend/integrations/pass1-walkthrough.json"
+      ]
+    },
+    "S8-L1-2.2": {
+      "title": "Pass 1 locked",
+      "outline": "design/backend/locks/s8-integrations-pass1-v0.1.0.json hashes integration-outline.json, pass1-walkthrough.json and ADR-BE-0007; approver PROVISIONAL.",
+      "evidence": [
+        "design/backend/locks/s8-integrations-pass1-v0.1.0.json"
+      ]
+    }
+  },
+  "decisions": [
+    {
+      "id": "D6-1",
+      "decision": "Feedback: both routes are delivered by the Gmail API from the owner's grant to the developer's feedback mailbox; the 'github' route is tagged in the subject so the developer files the issue. Reason: creating a GitHub issue needs a token, which would be a bundled secret (auth-detail 6.4). While no Gmail grant exists, a pending row is not attempted and no attempt is counted (CX-S6-1); the app shows 'connect Gmail to send'.",
+      "resolves": "third-party row 'Gmail + SMTP' and async-catalog 'Gmail / GitHub'"
+    },
+    {
+      "id": "D6-2",
+      "decision": "Mail transport = Gmail API users.messages.send with gmail.send; no SMTP (XOAUTH2 would need the full mail scope; SMTP passwords would be bundled secrets).",
+      "resolves": "HO-S5-03 (b)"
+    },
+    {
+      "id": "D6-3",
+      "decision": "Google OAuth client type: 'Desktop app' — Google allows the loopback redirect http://127.0.0.1:<port>/… only for Desktop app clients and does not allow it for the Android client type; the contract fixes the loopback callback http://127.0.0.1:5000/auth/google/callback, and the consent page opens in the system browser (Custom Tabs, never a WebView). Verified at the first build that has the OAuth code, with the test Google account (connect, send, revoke) — not left to GA; the result is recorded with third-party open item TP3-P6. If Google refuses a Desktop app client for this app (policy or verification review), the fallback is the Android client type with a custom-scheme / App Link redirect — a contract change raised then as a change request.",
+      "resolves": "HO-S5-03 (a)"
+    },
+    {
+      "id": "D6-4",
+      "decision": "SecretStore port (shared/secrets): get / put / delete by name; implementation on the device = Android Keystore-backed encrypted storage reached through the embedded Python runtime's Android bridge; no HTTP and no contract change. Which bridge depends on how the engine is embedded — HO-S6-01 to Stage 8 Runtime.",
+      "resolves": "HO-S5-01"
+    },
+    {
+      "id": "D6-5",
+      "decision": "Revoke-pending retry: OauthService.retry_pending_revokes, run as a step of midnightJobRun (daily) and once in the start-up sequence; deletes the entry after success or after 7 days (CX-S6-2 in async-catalog).",
+      "resolves": "HO-S5-02"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "CX-S6-1",
+      "file": "design/backend/async/async-catalog.json feedbackOutboxRelay and async-detail.json S6-L3-5.2",
+      "now": "consumer → FeedbackService → Gmail gateway (both routes, D6-1); a row is not attempted while no Gmail grant exists"
+    },
+    {
+      "id": "CX-S6-2",
+      "file": "design/backend/async/async-catalog.json midnightJobRun",
+      "now": "consumer adds OauthService.retry_pending_revokes (D6-5)"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "HO-S6-01",
+      "to": "Stage 8 Runtime",
+      "item": "SecretStore implementation bridge (D6-4) chosen with the engine's embedding; start-up sequence calls retry_pending_revokes once (D6-5)",
+      "status": "open"
+    }
+  ],
+  "open_items": [
+    {
+      "id": "OI-S6-01",
+      "item": "Security Plan ROPA / processors note says no personal data is collected; feedback mail carries the owner's e-mail address and text to the developer — update the ROPA (consent basis) in the Security Plan's professional copy (P4)",
+      "owner": "Developer",
+      "when": "with P4 (due 2026-12-20)"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-15",
+      "version": "1.0.0+pass1",
+      "note": "Stage 6 pass 1: 1.1–1.16, D6-1…5, CX-S6-1/2, HO-S6-01, OI-S6-01"
+    },
+    {
+      "date": "2026-12-15",
+      "version": "1.0.1+pass1-locked",
+      "note": "P1-1 fixes: CX-S6-1 reference and 5.2 guard; D6-3 names the Desktop app client and verifies at first build; 1.13 structure note; 2.1, 2.2"
+    }
+  ]
+}

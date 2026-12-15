@@ -1,0 +1,85 @@
+{
+  "id": "backend-errors-pass1-walkthrough",
+  "kind": "walkthrough_record",
+  "standard": "IEEE 1028-2008 walkthrough",
+  "checkpoint": "S9-L1-3.1",
+  "stage": 7,
+  "pass": 1,
+  "material": [
+    "design/backend/errors-logs/errors-outline.json (1.1–1.9, 2.1–2.3)",
+    "design/backend/errors-logs/errors-and-logs.json 1.2.0 (registry)",
+    "handoffs HO-S4-02, HO-S5-05, HO-S7-01 taken; HO-S5-06, HO-S6-02 left for pass 2"
+  ],
+  "roles": [
+    {
+      "role": "back-end lead (author, walks the material)",
+      "name": "backend-design lane (Claude Code)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "operations owner",
+      "name": "Adi-Mudi (Developer)",
+      "date": "2026-12-15",
+      "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14"
+    },
+    {
+      "role": "reviewer",
+      "name": "AGY (Antigravity CLI)",
+      "date": "2026-12-15"
+    },
+    {
+      "role": "reviewer",
+      "name": "OpenCode",
+      "date": "2026-12-15"
+    }
+  ],
+  "walked": "error body (1.1), machine codes and naming (1.2, 1.9), catalog and registry (1.3, 1.8), buckets (1.4), raising layer and handler (1.5, 1.6), severity (1.7), log format, levels, logger (2.1–2.3)",
+  "rounds": [
+    {
+      "round": 1,
+      "commit": "8a6a27e4",
+      "AGY": "FAIL 11/2/1",
+      "OpenCode": "FAIL 13/1/0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "W1",
+      "checkpoint": "3.1",
+      "by": "both",
+      "class": "REAL",
+      "what": "walkthrough record missing",
+      "fix": "this file",
+      "status": "closed"
+    },
+    {
+      "id": "W2",
+      "checkpoint": "1.5",
+      "by": "AGY",
+      "class": "REAL",
+      "what": "registry error_flow still named draft exceptions and a 'Response mapper' although HO-S7-01 was marked absorbed",
+      "fix": "error_flow rewritten with the AppError classes, the raising layers and the central handler",
+      "status": "closed"
+    },
+    {
+      "id": "W3",
+      "checkpoint": "1.1",
+      "by": "AGY",
+      "class": "MINOR",
+      "what": "type URI slug camelCase vs the contract example's kebab-case",
+      "fix": "kebab-case slug list in type_rule",
+      "status": "closed"
+    },
+    {
+      "id": "W4",
+      "checkpoint": "1.8, 2.3",
+      "by": "OpenCode (note)",
+      "class": "MINOR",
+      "what": "AST code-string rule and ruff T201 read as already enforced",
+      "fix": "marked as added with the first backend code (registry 'enforcement')",
+      "status": "closed"
+    }
+  ],
+  "open_findings": 0,
+  "result": "pass 1 accepted for lock; re-check of W2–W4 in the next audit round"
+}

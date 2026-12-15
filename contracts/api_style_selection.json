@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-api-style-selection-v1",
  "kind": "api_style_selection",
  "title": "DK Bond Tracker — Stage 1 Level 1: API Style Selection",
- "version": "1.0.0",
+ "version": "1.0.1-dev.1+cache-latency-wording-aligned",
  "status": "frozen",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -80,12 +80,12 @@
     "status": "confirmed-by-developer-2026-12-03"
    },
    "1.9_cache_policy_get": {
-    "selection": "disabled — Cache-Control: no-store, ETag N/A on loopback GETs",
+    "selection": "disabled — Cache-Control: no-store, no conditional GET / 304 on loopback GETs. Since contract 0.3.0 (CR-API-01) item reads and writes return an ETag (from row_version) for optimistic concurrency only (If-Match → 412), never for HTTP caching",
     "rationale": "JUSTIFIED DEVIATION from default-enabled: local loopback reads hit SQLite synchronously (fresh-by-construction); external feed caching lives in bond_master (IF-EXT-001), not HTTP cache semantics.",
     "status": "confirmed-by-developer-2026-12-03"
    },
    "1.10_sla_target": {
-    "api_latency": "local API read p95 <= 200 ms (loopback, seeded dataset up to NFR-CAP-001 bounds) — proposed; UI-level p95 <= 2.0 s warm screen-open per NFR-PERF-001",
+    "api_latency": "local API read p95 <= 200 ms (loopback, seeded dataset up to NFR-CAP-001 bounds) — approved 2026-12-13 (D-BE0-1), p99 <= 500 ms approved 2026-12-14 (D-BE0-6); writes p95 <= 300 ms / p99 <= 800 ms; fetch p95 <= 15 s / p99 <= 30 s (design/backend/inputs/inputs.json latency_budget); UI-level p95 <= 2.0 s warm screen-open per NFR-PERF-001",
     "availability": "no server uptime % — local-first (NFR-REL-NA1); availability = 100% clean local DB startup (NFR-REL-006)",
     "status": "confirmed-by-developer-2026-12-03"
    },

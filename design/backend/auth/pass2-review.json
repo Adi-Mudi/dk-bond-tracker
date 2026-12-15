@@ -1,0 +1,107 @@
+{
+  "id": "backend-auth-pass2-review",
+  "kind": "review_record",
+  "standard": "IEEE 1028-2008 · ISO/IEC 20246",
+  "checkpoint": "S7-L5-7.21",
+  "stage": 5,
+  "version": "1.1.0+stage5-gate",
+  "reviewers": [
+    {
+      "name": "AGY (Antigravity CLI)",
+      "role": "security reviewer (Security Plan roles) and auditor",
+      "terminal": "t29h"
+    },
+    {
+      "name": "OpenCode",
+      "role": "auditor",
+      "terminal": "t29j"
+    }
+  ],
+  "brief": "design/backend/checklist-audit/batch08_brief.md (sections 0–7, identical for both)",
+  "approval": {
+    "name": "Adi-Mudi",
+    "role": "Developer",
+    "date": "2026-12-15",
+    "status": "PROVISIONAL — recorded under the Developer's delegation of 2026-12-14; final sign-off at the end"
+  },
+  "rounds": [
+    {
+      "round": "P1-1",
+      "commit": "577960c1",
+      "scope": "pass 1 (20) + CR-S3-01, CX-S5-1",
+      "AGY": "FAIL 17/2/1",
+      "OpenCode": "FAIL 19/1/0",
+      "findings": [
+        "1.2 guard position (MINOR)",
+        "1.13 rate-group claim (REAL)",
+        "3.1 walkthrough record (REAL)",
+        "CR-S3-01 revoke retry owner (note)"
+      ],
+      "status": "fixed with the lock (949eabfa)"
+    },
+    {
+      "round": "A-1",
+      "commit": "0cb5bc0b",
+      "scope": "pass 1 re-check (6) + group 4 (19)",
+      "AGY": "FAIL 24/1/0",
+      "OpenCode": "PASS-WITH-MINORS 24/1/0",
+      "findings": [
+        "4.2 lost grant left driveConnected stale (REAL)",
+        "4.7 log line not in the log spec (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "B-1",
+      "commit": "94e5a339",
+      "scope": "4.2, 4.7, 4.16, 4.19 + group 5 (11)",
+      "AGY": "PASS-WITH-MINORS 12/3/0",
+      "OpenCode": "PASS-WITH-MINORS 14/1/0",
+      "findings": [
+        "5.3 citation (MINOR) → HO-S5-05, CX-S5-2",
+        "5.7, 5.8 wording (MINOR)"
+      ],
+      "status": "fixed"
+    },
+    {
+      "round": "C-1",
+      "commit": "c17f87d4",
+      "scope": "5.3, 5.7, 5.8 + group 6 (18)",
+      "AGY": "PASS 21/21",
+      "OpenCode": "PASS 21/21",
+      "status": "clean"
+    },
+    {
+      "round": "D-1",
+      "commit": "e65dc34b",
+      "scope": "group 7 (21)",
+      "AGY": "PASS 21/21",
+      "OpenCode": "PASS 21/21",
+      "status": "clean"
+    }
+  ],
+  "change_requests": [
+    "CR-S3-01 → Stage 3 pass 1 lock v0.2.0 (tokens in the Keystore SecretStore, never SQLite)"
+  ],
+  "corrections_to_earlier_stages": [
+    "CX-S5-1 async-detail 4.3 token source",
+    "CX-S5-2 layers-detail S3-L2-3.3 never_in_body citation"
+  ],
+  "handoffs": [
+    "HO-S5-01 → Stage 6: SecretStore bridge to the shell's Keystore storage",
+    "HO-S5-02 → Stage 6: revoke-pending retry owner",
+    "HO-S5-03 → Stage 6: Google client type / loopback redirect; Gmail API gmail.send instead of SMTP",
+    "HO-S5-04 → Stage 8 / Flutter: credential prompt before weakening the app lock",
+    "HO-S5-05 → Stage 7: never_in_body additions",
+    "HO-S5-06 → Stage 7: auth events and anomaly flag"
+  ],
+  "open_items": [
+    "OI-S5-01 (Developer): disconnectGmail 502 wording vs the revoke-only copy kept for retry"
+  ],
+  "gate": {
+    "met": "yes — all 92 checkpoints of subtab 7 audited clean by both auditors (pass 1 23, pass 2 69)",
+    "status": "PROVISIONAL — Developer sign-off at the end",
+    "opens": "Stage 6 Integrations (subtab 8)",
+    "date": "2026-12-15"
+  }
+}

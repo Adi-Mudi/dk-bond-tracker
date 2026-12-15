@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""GENERATES design/backend/api-route-plan.json, service-layer-plan.json, feature-folder-map.json
+from contracts/openapi.yaml, design/db/coverage/crud-matrix.csv, docs/planning/feature-inventory.html
+and the Stage 1 layer decisions in design/backend/layers/layers.json (table owners, allowed service calls, gateways).
+Re-run after any contract, CRUD or layer change: python3 -B design/backend/tools/gen_plans.py  (--check: fail if stale).
+Fails (exit 2) when a write cannot reach the owner of its table through the allowed service calls."""
+import csv, json, re, sys, collections, html as H
+from pathlib import Path
+import yaml
+ROOT = Path(__file__).resolve().parents[3]; D = ROOT / 'design/backend'
+VER = '2.0.2+schema-file-refs'
+o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
+L = json.loads((D / 'layers/layers.json').read_text())
+FEATURES = {f['feature']: f for f in L['features']}
+PAGE = {'dashboard':'Dashboard','watchlist':'Watchlist','portfolio':'Portfolio','goals':'Goals','alerts':'Alerts','search':'Search','settings':'Settings','about':'About'}
+EXEMPT = {'/gmail/connect', '/auth/google/callback'}
+CROSS_CUTTING = {'FEAT-118': ('portfolio', 'Idempotency-Key middleware (no double-post) — shared/http; its table effect belongs to the owner feature only')}
+snake = lambda s: re.sub(r'(?<!^)(?=[A-Z])', '_', s).lower()
+cls = lambda f: ''.join(w.capitalize() for w in f.split('_'))
+GATEWAY_FILE = {'sync': 'backend/src/features/sync/gateways/ (one per Data Source)', 'oauth': 'backend/src/features/oauth/gateway.py (Google OAuth + Gmail)',
+                'about': 'backend/src/features/about/gateway.py (GitHub Releases)', 'feedback': 'backend/src/features/feedback/gateway.py (Feedback desk)'}
+
+owner, column_split = {}, {}
+for f in L['features']:
+    for t in f['owns_tables']:
+        name = t.split(' ')[0]
+        if '—' in t and 'except' not in t:
+            column_split.setdefault(name, []).append(f['feature'])
+        else:
+            owner[name] = f['feature']
+owner['change_log'] = 'shared/audit'
+calls = {f: [c.split(' ')[0] for c in v['calls_services']] for f, v in FEATURES.items()}
+def reach(f, seen=None):
+    seen = set() if seen is None else seen
+    for c in calls.get(f, []):
+        if c not in seen:
+            seen.add(c); reach(c, seen)
+    return seen
+def owns(feature, table):
+    return owner.get(table) == feature or feature in column_split.get(table, [])
+
+ops = collections.OrderedDict()
+for p, v in o['paths'].items():
+    for m, op in v.items():
+        if m in ('get','post','put','patch','delete'):
+            ops.setdefault(op.get('tags',['?'])[0], []).append((m.upper(), p, op))
+cm = list(csv.DictReader(open(ROOT / 'design/db/coverage/crud-matrix.csv')))
+TABLES = [c for c in cm[0] if c not in ('feature_id','feature','build_order','page','note')]
+BYID = {r['feature_id']: r for r in cm}
+
+def owned_schema_text(spec):
+    """$ref'd contracts/schemas files used by exactly one operation count as that operation's own text
+    (contract 0.3.0 moved 5 inline response schemas into files; their ids must still trace to the operation)."""
+    refs = collections.defaultdict(set)
+    for p_, v_ in spec['paths'].items():
+        for m_, op_ in v_.items():
+            if m_ in ('get', 'post', 'put', 'patch', 'delete'):
+                for r_ in set(re.findall(r'"\$ref": "\./schemas/([a-z0-9-]+\.json)"', json.dumps(op_))):
+                    refs[r_].add(op_['operationId'])
+    out = collections.defaultdict(str)
+    for f_, users in refs.items():
+        if len(users) == 1:
+            out[next(iter(users))] += ' ' + (ROOT / 'contracts/schemas' / f_).read_text()
+    return out
+
+OWN = owned_schema_text(o)
+
+def op_tables(tag, op):
+    agg = collections.defaultdict(set)
+    for fid in set(re.findall(r'FEAT-\d{3}', json.dumps(op) + OWN[op['operationId']])):
+        if fid in CROSS_CUTTING and CROSS_CUTTING[fid][0] != tag:
+            continue
+        r = BYID.get(fid)
+        if r:
+            for t in TABLES:
+                agg[t].update(r[t] or '')
+    return agg
+def tag_tables(tag):
+    agg = collections.defaultdict(set)
+    for m, p, op in ops.get(tag, []):
+        for t, v in op_tables(tag, op).items():
+            agg[t] |= v
+    return {t: ''.join(c for c in 'CRUD' if c in agg[t]) for t in TABLES if agg[t]}
+
+problems = []
+def split_access(feature, tables):
+    own = {t: '' for t in TABLES if owns(feature, t)}
+    read, via = [], {}
+    for t, crud in tables.items():
+        if owns(feature, t):
+            own[t] = crud
+        elif owner.get(t) == 'shared/audit':
+            via[t] = 'shared audit recorder'
+        else:
+            if 'R' in crud:
+                read.append(t)
+            if set(crud) - {'R'}:
+                o_ = owner.get(t) or column_split.get(t, ['?'])[0]
+                if o_ in reach(feature):
+                    via[t] = f"{cls(o_)}Service ({''.join(c for c in crud if c != 'R')})"
+                else:
+                    problems.append(f"{feature} writes {t} ({crud}) but cannot reach owner {o_}")
+    return {t: (c or 'via other features or jobs') for t, c in own.items()}, sorted(read), via
+
+def gateway(tag, p, op):
+    if '502' not in op.get('responses', {}): return None
+    if p.startswith('/prefs/email') or p.startswith('/gmail'): return 'oauth: Google gateway'
+    if p == '/updates': return 'about: GitHub Releases gateway'
+    if p.startswith('/feedback'): return 'feedback: Feedback desk gateway'
+    return 'sync: Source gateways'
+
+def hdr(i, kind, title, stage):
+    return {"id": i, "kind": kind, "title": title, "version": VER, "status": "draft", "stage": stage, "generated_by": "design/backend/tools/gen_plans.py",
+            "sources": ["contracts/openapi.yaml v" + re.match(r'\d+\.\d+\.\d+', str(o['info']['version'])).group(), "design/db/coverage/crud-matrix.csv", "docs/planning/feature-inventory.html",
+                        "design/backend/layers/layers.json " + L['version']]}
+
+route = hdr('backend_api_route_plan','backend_design_route_plan','API route plan — every operation, one section per feature', 2)
+route['rules'] = [
+ "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
+ "Loopback nonce guard: header X-DKBT-Nonce (LoopbackNonce), single-use per run; missing or wrong -> 401 authRequired. Exempt only on /gmail/connect and /auth/google/callback. Mechanics live in the Security Plan (SEC-15/SEC-18).",
+ "Idempotency-Key (UUID v4) required on every POST and PATCH write; same key + same body replays; same key + different body is refused.",
+ "Schema check validates body and query against the contract before the controller runs; failure -> 400 validationError with field errors.",
+ "Rate group: an operation that lists 429 checks its cooldown (SEC-18) before calling the service.",
+ "The controller only maps HTTP to one service call of its own feature; no business rule and no SQL. Answers go through the Response mapper."]
+route['check_codes'] = {"N": "nonce", "I": "Idempotency-Key", "V": "schema check", "RL": "rate group"}
+route['features'] = []
+for tag, lst in ops.items():
+    feat = tag if tag != 'system' else None
+    route['features'].append({"feature": tag, "controller": f"backend/src/features/{tag}/controller.py ({cls(tag)}Controller)" if feat else "backend/src/shared/health/ (ops door, not a layer)",
+      "operations": [{"method": m, "path": p, "operationId": op['operationId'],
+        "checks": [c for c, ok in (("N", p not in EXEMPT), ("I", m in ('POST','PATCH')), ("V", True), ("RL", '429' in op.get('responses',{}))) if ok],
+        "service": f"{cls(tag)}Service.{snake(op['operationId'])}" if feat else None, "gateway": gateway(tag, p, op),
+        "answers": sorted(op.get('responses', {}))} for m, p, op in lst]})
+route['totals'] = {"paths": len(o['paths']), "operations": sum(len(v) for v in ops.values()), "features": len(ops)}
+
+JOBS = [
+ {"job": "Midnight Job Run", "door": "maintenance/jobs.py", "calls": ["PortfolioService (mark missed payment dates)", "SyncService (clear Source Snapshots older than one day)", "AlertsService (alert retention)"], "writes_own": "job_run (job_type rawDataClear)", "does": "one Job Run row per date; incremental vacuum through the shared DB writer"},
+ {"job": "Watchlist expiry", "door": "maintenance/jobs.py", "calls": ["WatchlistService"], "writes_own": "job_run (job_type watchlistExpiry)", "does": "removes watching-only entries after prefs.watchlistAutoDeleteDays (ST-X5)"},
+ {"job": "Alert rules", "door": "maintenance/jobs.py", "calls": ["AlertsService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "raise Danger, Mismatch and Reminder alerts after each Sync and at midnight"},
+ {"job": "Sync on the auto-fetch setting", "door": "maintenance/jobs.py", "calls": ["SyncService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "never on app start (DS-05)"},
+ {"job": "Update Check", "door": "maintenance/jobs.py", "calls": ["AboutService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "once a day"},
+ {"job": "Feedback Outbox retry", "door": "maintenance/jobs.py", "calls": ["FeedbackService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "retry with backoff"},
+ {"job": "First start", "door": "app.py start-up (composition root) → MaintenanceService", "calls": ["SyncService (seed the 11 Data Sources)", "SettingsService (default settings)", "AboutService (update_check row)"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "one-shot at first start"}]
+
+svc = hdr('backend_service_layer_plan','backend_design_service_plan','Service layer plan — functions, own tables, projections, called services and gateways per service', 1)
+svc['rules'] = [
+ "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
+ "A service writes only its own tables (layers.json table owners) through its own repository; another feature's table is changed only by calling that feature's service (writes_via_service).",
+ "Reads of another feature's tables are named SELECT-only projections in the reader's own repository (reads_by_projection).",
+ "The first service called by a door owns the unit of work (BEGIN IMMEDIATE, short commit, single DB writer); called services join it.",
+ "Outside work goes through the feature's own gateway. A gateway failure keeps last-known data and returns 502 fetchFailed (IF-EXT-001); it never rolls back unrelated saved data.",
+ "Fetched facts merge in DS-03 order, each value keeps its provenance (DS-06), and a user-edited value is never overwritten by a fetch.",
+ "Money is integer minor units; dates are YYYY-MM-DD; no floating point."]
+svc['cross_cutting_features'] = {k: v[1] for k, v in CROSS_CUTTING.items()}
+svc['services'] = []
+for tag, lst in ops.items():
+    if tag == 'system': continue
+    own, read, via = split_access(tag, tag_tables(tag))
+    svc['services'].append({"service": f"{cls(tag)}Service", "file": f"backend/src/features/{tag}/service.py", "level": FEATURES[tag]['level'],
+        "functions": [snake(op['operationId']) for m,p,op in lst], "owns_tables": own, "reads_by_projection": read, "writes_via_service": via,
+        "calls_services": [f"{cls(c)}Service" for c in calls[tag]], "gateway": GATEWAY_FILE.get(tag)})
+svc['services'].append({"service": "MaintenanceService", "file": "backend/src/features/maintenance/service.py", "level": FEATURES['maintenance']['level'],
+    "functions": [re.sub(r'[^a-z0-9]+', '_', j['job'].lower()).strip('_') for j in JOBS], "owns_tables": {"job_run": "CRU"}, "reads_by_projection": [], "writes_via_service": {},
+    "calls_services": [f"{cls(c)}Service" for c in calls['maintenance']], "gateway": None})
+svc['engine_jobs'] = JOBS
+
+h = (ROOT / 'docs/planning/feature-inventory.html').read_text()
+pages = collections.Counter()
+for r in re.findall(r'<tr>(.*?)</tr>', h, re.S)[1:]:
+    c = [re.sub(r'\s+', ' ', H.unescape(re.sub('<[^>]+>', '', x))).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
+    if len(c) >= 4: pages[c[3]] += 1
+fm = hdr('backend_feature_folder_map','backend_design_feature_folders','Feature-folder map — one folder per feature, three layers inside', 1)
+fm['layout'] = {"feature_folder": L['feature_folder_rule']['path'], "files_inside": L['feature_folder_rule']['files'], "rule": L['feature_folder_rule']['rule'],
+  "tests": L['feature_folder_rule']['tests'], "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback)", "job_door": "backend/src/features/maintenance/jobs.py"}
+fm['folders'] = []
+for t, l in ops.items():
+    if t == 'system':
+        fm['folders'].append({"folder": "backend/src/shared/health/", "contract_tag": t, "api_calls": len(l), "role": "ops door, not a layer"}); continue
+    own, read, via = split_access(t, tag_tables(t))
+    fm['folders'].append({"folder": f"backend/src/features/{t}/", "contract_tag": t, "api_calls": len(l), "page_features": pages.get(PAGE.get(t, ''), 0), "page": PAGE.get(t),
+       "files": ["controller.py", "service.py", "repository.py"] + (["gateways/" if t == 'sync' else "gateway.py"] if t in GATEWAY_FILE else []), "owns_tables": own})
+fm['folders'].append({"folder": "backend/src/features/maintenance/", "contract_tag": None, "api_calls": 0, "page": None,
+   "files": ["jobs.py (job door)", "service.py", "repository.py"], "owns_tables": {"job_run": "CRU"}})
+fm['shared_folders'] = {"backend/src/shared/": L['shared_kernel']['holds'], "rule": L['shared_kernel']['rule']}
+fm['composition_root'] = L['composition_root']['path']
+fm['not_owned_by_one_page'] = {"front_end_shell_features": pages['App shell (all pages)'] + pages['Essentials'] + pages['App frame (contract)'],
+  "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback and maintenance have no page."}
+fm['totals'] = {"features_on_list": sum(pages.values()), "api_calls": route['totals']['operations'], "tables": len(TABLES), "feature_folders": len(fm['folders']) - 1}
+
+if problems:
+    print('OWNERSHIP PROBLEMS:'); [print(' -', x) for x in problems]; sys.exit(2)
+out = {'api-route-plan.json': route, 'service-layer-plan.json': svc, 'feature-folder-map.json': fm}
+stale = []
+for name, doc in out.items():
+    text = json.dumps(doc, indent=2, ensure_ascii=False) + '\n'
+    if '--check' in sys.argv:
+        if not (D / name).exists() or (D / name).read_text() != text: stale.append(name)
+    else: (D / name).write_text(text)
+if '--check' in sys.argv: print('stale: ' + (', '.join(stale) or 'none')); sys.exit(1 if stale else 0)
+print('written:', ', '.join(out), '| operations', route['totals']['operations'], '| ownership problems 0')

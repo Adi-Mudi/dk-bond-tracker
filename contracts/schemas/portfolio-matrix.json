@@ -23,7 +23,8 @@
     "type": "string",
     "pattern": "^[0-9]{4}-[0-9]{2}$"
    },
-   "description": "Month columns, current-month FIRST with the current month highlighted (PF-P5)."
+   "description": "Month columns, current-month FIRST with the current month highlighted (PF-P5).",
+   "maxItems": 12
   },
   "rows": {
    "type": "array",
@@ -52,7 +53,13 @@
        "additionalProperties": false,
        "required": [
         "month",
-        "kind"
+        "kind",
+        "date",
+        "amount",
+        "cycleNumber",
+        "scheduledGross",
+        "expectedNet",
+        "paymentId"
        ],
        "properties": {
         "month": {
@@ -135,7 +142,8 @@
         }
        }
       },
-      "description": "One cell per month column (omit none-cells client-side is NOT allowed — always emit all months)."
+      "description": "One cell per month column (omit none-cells client-side is NOT allowed — always emit all months).",
+      "maxItems": 12
      },
      "bondId": {
       "type": "string",
@@ -143,7 +151,8 @@
      }
     }
    },
-   "description": "Matrix rows: one per issuer/ISIN (PF-P1)."
+   "description": "Matrix rows: one per issuer/ISIN (PF-P1).",
+   "maxItems": 500
   },
   "totalInflow": {
    "type": "array",
@@ -165,7 +174,8 @@
      }
     }
    },
-   "description": "TOTAL INFLOW row — one entry per month column (PF-P3)."
+   "description": "TOTAL INFLOW row — one entry per month column (PF-P3).",
+   "maxItems": 12
   }
  }
 }
