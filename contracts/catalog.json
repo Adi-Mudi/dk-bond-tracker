@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.8+handoff-update-check-write-query",
+ "version": "0.1.0-dev.9+handoffs-allow-list-and-desktop-client",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -565,6 +565,22 @@
    "to": "back-end design (design/backend/data-access/query-index-map.json, service-notes.json)",
    "item": "(1) add the update_check write query (dismissUpdate, checkUpdates and the Update Check job store their result; only R22 SELECT exists); (2) service-notes transaction for oauthCallback is a write (R21) and for testEmailAlert there is no write — it is derived from the HTTP verb today. The contract's layer_contract 2_method_contracts already states the corrected values.",
    "status": "open"
+  },
+  {
+   "id": "HO-CT-07",
+   "to": "back-end design (design/backend/integrations/integration-detail.json S8-L2-3.17 allow-list)",
+   "item": "Confirm the host form of two sources before the gateways are written: legacy wrappers call nsdl.com (NSDL search API) and rbi.org.in (RBI RSS feeds), while the allow-list names www.nsdl.com and www.rbi.org.in; a request to the bare host — or a redirect to it — would be refused. Add the host the live endpoint actually uses (third_party_contract operations_used, TP3-P7).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 8 (S8-L1-2.6 operations used)"
+  },
+  {
+   "id": "HO-CT-08",
+   "to": "back-end design (design/backend/auth/auth-detail.json S7-L5-7.4; integration-outline D6-3)",
+   "item": "Desktop-app OAuth client: Google issues it a client secret and its token endpoint may require it even with PKCE. The key / scope audit says 'no client secret anywhere'. At the first OAuth build (test account) confirm and, if required, record it as public installed-app configuration (not a protecting secret, not in CI logs as a secret) — third_party_contract 4_9, TP3-P8.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 8 (S8-L2-4.9 client-side keys)"
   }
  ],
  "files": {
