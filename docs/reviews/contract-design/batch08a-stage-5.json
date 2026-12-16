@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch08a",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 8a: Stage 5 Third-party Contract (S8) groups 1–4",
- "version": "0.1.0-dev.1+vendor-map-and-detail-decisions",
+ "version": "0.1.0-dev.2+round-1-contradictions-removed",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -143,15 +143,15 @@
    "id": "S8-L1-3.4",
    "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
    "verdict": "pass",
-   "note": "",
-   "evidence": "after the lock the changes came as CR-API-04 (Gmail API replaces SMTP) and this revision 1.0.2 (version bump, approval PROVISIONAL, open item TP3-P7)"
+   "note": "round 1",
+   "evidence": "after the lock the changes came as CR-API-04 (Gmail API replaces SMTP, 1.0.2-dev.1) and this revision (1.0.2-dev.2 onward: same number, counter raised — AGENTS.md versioning; approval PROVISIONAL, open item TP3-P7). Round 1: the first push of this batch raised the number a second time (1.1.0-dev.1); fixed by amending the unpushed commit (now e8712346), check_versions --base origin/feat 0 problems"
   },
   {
    "id": "S8-L2-4.1",
    "title": "AUTH MODEL",
    "verdict": "pass",
-   "note": "",
-   "evidence": "2_level_2 4_1_auth_model_2026_12: none for public GETs; Google OAuth 2.0 code + PKCE S256 in the system browser, loopback callback, Desktop app client (D6-3), rotation, Keystore SecretStore; scope gmail.send only (drive.appdata separate, only with backup). Corrected in this batch: the legacy \"openid email\" scope is not carried over (auth-detail S7-L2-4.19). OpenID Connect sign-in to our own backend does not exist (loopback nonce is the app auth)"
+   "note": "round 1",
+   "evidence": "2_level_2 4_1_auth_model_2026_12: none for public GETs; Google OAuth 2.0 code + PKCE S256 in the system browser, loopback callback, Desktop app client (D6-3), rotation, Keystore SecretStore; scope gmail.send only (drive.appdata separate, only with backup). Corrected in this batch: the legacy \"openid email\" scope is not carried over (auth-detail S7-L2-4.19). OpenID Connect sign-in to our own backend does not exist (loopback nonce is the app auth). Round 1: GitHub row auth corrected to unauthenticated GET only — no token (integration-outline S8-L1-1.12)"
   },
   {
    "id": "S8-L2-4.2",
@@ -171,8 +171,8 @@
    "id": "S8-L2-4.4",
    "title": "FAILURE POLICY",
    "verdict": "pass",
-   "note": "",
-   "evidence": "3_1_3_6_failure + design/backend/integrations/integration-detail.json S8-L2-3.1 timeouts, 3.2 backoff + jitter (max 3), 3.4 Retry-After / 429, 3.5 write idempotency (Gmail: at-most-once copy, sender lock), 3.8 user-visible fallback"
+   "note": "round 1",
+   "evidence": "3_1_3_6_failure + design/backend/integrations/integration-detail.json S8-L2-3.1 timeouts, 3.2 backoff + jitter (max 3), 3.4 Retry-After / 429, 3.5 write idempotency (Gmail: at-most-once copy, sender lock), 3.8 user-visible fallback. Round 1: 3_1_3_6_failure corrected in place — 502/503/504 retried, 500 not (S8-L2-3.11); 3 attempts only for idempotent calls, Gmail send one call per outbox attempt (S8-L2-3.2, CX-S6-3); \"message-id dedupe\" replaced by the real Gmail guards (S8-L2-3.5); TP3-P2 closed (numbers in S8-L2-3.1 / 3.2)"
   },
   {
    "id": "S8-L2-4.5",
@@ -230,5 +230,17 @@
    "note": "",
    "evidence": "1_11_output_line_2026_12: \"Vendors: 14 …, auth: …, wrapper: …, exit: per row, fallback: degrade / queue, DPA: not needed\""
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "078bf21b (amended to e8712346 for the version fix — unpushed)",
+  "agy": "TAG: CT-CHECKLIST-B8A FAIL — 27/29 (4.1 REAL: GitHub 'optional token later' contradicts S8-L1-1.12; 4.4 MINOR: 3_1_3_6_failure says retry 5xx and 3 attempts incl. Gmail)",
+  "dispositions": [
+   "GitHub row auth: unauthenticated GET only, no token",
+   "3_1_3_6_failure corrected in place (retry classes, idempotent-only attempts, Gmail guards); TP3-P2 closed",
+   "self-scan of the whole contract for other stale claims (openid, SMTP, token, 5xx, client secret): none left",
+   "version: 1.0.2-dev.N kept (amended unpushed commit e8712346; status, changelog, record aligned); lesson: run check_versions --base after committing too",
+   "residuals: 1_11_output_line_current_note (superseded), 1_4 split import boundary vs review, 2_6 engine-scoped note (consent page, APK download URL)"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B8A-OC FAIL — 28/29 (3.4 REAL: version number raised twice on the branch, check_versions --base origin/feat exits 1) + 3 residual notes"
+ }
 }

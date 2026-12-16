@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-third-party-contract-v1",
  "kind": "third_party_contract",
  "title": "DK Bond Tracker — Third-Party Contract (Stage 5)",
- "version": "1.0.2-dev.2+vendor-map-backend-wrappers",
+ "version": "1.0.2-dev.3+round-1-github-no-token-retry-classes",
  "status": "revision 1.0.2 in progress (contract-upgrade batch 8) — 1.0.x SIGNED 2026-12-13; revision approval PROVISIONAL",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -280,7 +280,7 @@
      "capability": "Update-check JSON + APK asset URLs (IF-EXT-003)",
      "wrapper": "backend/src/features/about/gateway.py",
      "buy_vs_build": "Platform capability -> buy (public API); our build = version compare + update state.",
-     "auth": "None (public GET) — optional token later",
+     "auth": "None — public unauthenticated GET only. No GitHub token: the former \"optional token later\" is rejected, it would be a bundled secret (integration-outline S8-L1-1.12, auth-detail 6.4)",
      "version_pin": "Pin X-GitHub-Api-Version: 2022-11-28 on every call; upgrade owner Developer (F-TP3-05)",
      "data_sent": "None (GET releases); Accept header only.",
      "exit_plan": "Point About page to manual download URL; update-check feature off.",
@@ -323,17 +323,18 @@
    "1_9_webhooks": "N/A — zero vendor webhooks received (OAuth redirect is a user PKCE callback, not a vendor webhook).",
    "1_11_output_line": "Vendors: 14 (11 market-data/regulatory feeds + Google Drive + GitHub Releases + Gmail API), auth: none(public GET/UA) + OAuth2 PKCE(Google, Gmail send scope), wrapper: one module per vendor (bond_master/*, updater, gmail_oauth, mailer; RSS shared exception), exit: per-vendor fallback notes + local snapshot seed.",
    "1_3_buy_vs_build_rule": "Buy (consume) for every vendor: public reference data, mail delivery and release hosting are not what this app differentiates on; the build is our wrapper + normalise + merge + cache. A vendor capability that is a differentiator would be rejected (per-row buy_vs_build).",
-   "1_4_wrapper_rule_2026_12": "Wrapper paths moved to the backend layout (backend/src/features/<feature>/gateway(s) and backend/src/shared/integrations/google.py); the legacy file stays in legacy_reference only. Gateways return the feature's own rules.py records (frozen dataclasses: SourceFacts, TokenSet, SendResult, ReleaseInfo); raw HTML / JSON / XML / CSV / XLSX and library response objects never leave the gateway (anti-corruption layer; design/backend/integrations/integration-detail.json S8-L2-3.6). Enforced by .importlinter.ini (own-data and door-ban contracts).",
+   "1_4_wrapper_rule_2026_12": "Wrapper paths moved to the backend layout (backend/src/features/<feature>/gateway(s) and backend/src/shared/integrations/google.py); the legacy file stays in legacy_reference only. Gateways return the feature's own rules.py records (frozen dataclasses: SourceFacts, TokenSet, SendResult, ReleaseInfo); raw HTML / JSON / XML / CSV / XLSX and library response objects never leave the gateway (anti-corruption layer; design/backend/integrations/integration-detail.json S8-L2-3.6). The import boundary (who may import a gateway) is enforced by .importlinter.ini (own-data and door-ban contracts); one wrapper per vendor and no vendor types past the wrapper rest on integration-detail S8-L2-3.6 and code review.",
    "1_5_data_and_legal_basis": "Per vendor in the rows: data_sent (field level) and legal_basis (DPA, storage region, transfer basis). Only Google receives personal data, under the owner's own account; no DPA of ours is needed (design/backend/integrations/integration-outline.json S8-L1-1.9, 1.14).",
    "1_6_compliance_scope": "No payments (no card data, PCI DSS out of scope) and no SMS (no OTP, no DLT registration) exist in version 1; the only send path is the owner's own Gmail (gmail.send scope). Re-open if a payment or SMS vendor is added.",
    "1_7_criticality_rule": "Each row has criticality (tier rule of integration-outline S8-L1-1.5: Tier 1 confidential data crosses, Tier 2 core feature or integrity depends on it, Tier 3 the rest) and fallback (degrade / queue for later; no secondary vendor needed because 11 sources are merged). Circuit breaker ON per host (integration-detail S8-L2-3.3).",
-   "2_6_operations_rule": "operations_used in each row is the complete list of vendor endpoints the engine calls; the shared outbound client refuses any other host (allow-list, integration-detail S8-L2-3.17). A new endpoint or host needs a change to this contract first.",
-   "1_11_output_line_2026_12": "Vendors: 14 (11 data sources + GitHub Releases + Google OAuth / Gmail API; Google Drive recorded, held with SEC-P7), auth: none for public GETs / OAuth 2.0 + PKCE for Google, wrapper: one gateway per vendor in backend/src (shared RSS adapter, one Google wrapper), exit: per row, fallback: degrade (last-known data) / queue (feedback outbox), DPA: not needed (owner's own Google account; no personal data to other vendors)"
+   "2_6_operations_rule": "operations_used in each row is the complete list of vendor endpoints the engine calls; the shared outbound client refuses any other host (allow-list, integration-detail S8-L2-3.17). A new endpoint or host needs a change to this contract first. Engine-scoped: calls made by the app shell are listed only where the shell makes them — the Google consent page (system browser) and the APK download URL that updateCheck returns (GitHub release asset, opened by the shell / browser, never fetched by the engine).",
+   "1_11_output_line_2026_12": "Vendors: 14 (11 data sources + GitHub Releases + Google OAuth / Gmail API; Google Drive recorded, held with SEC-P7), auth: none for public GETs / OAuth 2.0 + PKCE for Google, wrapper: one gateway per vendor in backend/src (shared RSS adapter, one Google wrapper), exit: per row, fallback: degrade (last-known data) / queue (feedback outbox), DPA: not needed (owner's own Google account; no personal data to other vendors)",
+   "1_11_output_line_current_note": "Superseded by 1_11_output_line_2026_12 (the signed line names the legacy wrappers; kept as the signed record)."
   },
   "2_level_2": {
    "1_4_doc_urls": "Vendor docs/access dates: see vendor rows docs_access (live-verified 2026-11-25/26 for all 11 feeds — extracted from legacy wrapper docstrings; Google/GitHub = code-path verified). These dates ARE the contract-source access record (F-TP3-09).",
    "2_3_version_policy": "GitHub: X-GitHub-Api-Version: 2022-11-28 pinned. Google OAuth: standard (no vendor version). HTML/RSS/CSV/XLSX feeds: UNVERSIONED -> fixture-pinned policy (saved sample = pinned contract; parse failure triggers re-verify + owner PM upgrade note). Upgrade owner: PM for feeds, Developer for Google/GitHub (F-TP3-05).",
-   "3_1_3_6_failure": "Retry policy (L1 1.8 / L2 3.2, policy shape written here; numeric mechanics one-source SEC-20): EXPONENTIAL backoff WITH JITTER, max 3 attempts per call, TRANSIENT errors only (timeout, connection, 5xx, 429) — never retry 4xx validation/not-found; honor Retry-After on 429 else capped backoff; user-visible degraded message on vendor outage (IF-EXT failure expectations). Per-vendor outbound idempotency: GETs naturally idempotent; Gmail send = outbox single-send + message-id dedupe; Drive backup PUT = overwrite-by-filename (idempotent by design). Upstream rate-limit headers (Retry-After, X-RateLimit-*): parse when present, else capped backoff (SEC-18/20; numeric limits L1S-P3/TP3-P2). Monitor (L2 3.6): per-vendor 4xx / 5xx / 429 rates + p95 latency; alert target = local notifications feed on sustained fetchFailed or 5xx run (NFR-OBS-002 surface).",
+   "3_1_3_6_failure": "Retry policy (L1 1.8 / L2 3.2, policy shape written here; numeric mechanics one-source SEC-20): EXPONENTIAL backoff WITH JITTER, max 3 attempts per idempotent call (source and GitHub GETs, token refresh, revoke), TRANSIENT errors only (timeout, connection, 502 / 503 / 504, 429 — HTTP 500 is not retried, integration-detail S8-L2-3.11); Gmail send is never retried inside the call — one call per outbox attempt (integration-detail S8-L2-3.2, CX-S6-3) — never retry 4xx validation/not-found; honor Retry-After on 429 else capped backoff; user-visible degraded message on vendor outage (IF-EXT failure expectations). Per-vendor outbound idempotency: GETs naturally idempotent; Gmail send has no idempotency key — guards: alert e-mail copy marked before the send (at-most-once), feedback under the sender lock with attempts committed before the send (integration-detail S8-L2-3.5); Drive backup PUT = overwrite-by-filename (idempotent by design). Upstream rate-limit headers (Retry-After, X-RateLimit-*): parse when present, else capped backoff (SEC-18/20; numeric limits L1S-P3/TP3-P2). Monitor (L2 3.6): per-vendor 4xx / 5xx / 429 rates + p95 latency; alert target = local notifications feed on sustained fetchFailed or 5xx run (NFR-OBS-002 surface).",
    "3_6_wrapper_tests": "Unit: 24 bond_master test files + gmail/updater tests, all mocked/fixtures (PASS today). Live: manual NSDL_LIVE=1 opt-in (excluded from gate per TPL.5). POLICY (F-TP3-14): scheduled weekly sandbox smoke (one feed, flag-gated) proposed for CI schedule — activated with TP-P5 conformance wiring; no silent live calls.",
    "4_4_exit": "Exit plans per vendor: see vendor rows (1.2). Aggregate: local CC0 snapshot seed (46,715 ISINs) + bond_master last-known cache means feed loss degrades freshness, never data (F-TP3-07).",
    "4_5_drive_deferred": "Drive wrapper/fixtures/tests deferred behind SEC-P7 (F-TP3-15); numeric timeouts under L1S-P3; provider-schema conformance tests under TP-P5.",
@@ -363,7 +364,8 @@
     "id": "TP3-P2",
     "item": "Numeric timeout values in SEC-18/20 (L1S-P3)",
     "severity": "MINOR",
-    "owner": "Developer"
+    "owner": "Developer",
+    "status": "closed 2026-12-17 — numbers decided in design/backend/integrations/integration-detail.json S8-L2-3.1 (connect 5 s, read 10 s; bulk catalogs longer) and 3.2 (backoff 0.5 s × 2^(n−1), cap 4 s)"
    },
    {
     "id": "TP3-P3",

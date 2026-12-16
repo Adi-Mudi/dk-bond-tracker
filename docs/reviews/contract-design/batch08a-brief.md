@@ -23,3 +23,8 @@ As batch 1 §2.
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 29). 5. Last line exactly: `TAG: CT-CHECKLIST-B8A <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B8A-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1: AGY FAIL (4.1 REAL GitHub token; 4.4 MINOR retry text); OpenCode FAIL (3.4 REAL version raised twice) + 3 residual notes. The round-1 commit 078bf21b was amended (unpushed) to **e8712346** to keep the version number (1.0.2-dev.2); the round-2 commit builds on it. Dispositions: `batch08a-stage-5.json` › round_1. Diff: `git diff e8712346 <round-2 commit> -- contracts/third_party_contract.json docs/reviews/contract-design/batch08a-stage-5.json`.
+Re-check rows **S8-L1-1.4, S8-L1-2.6, S8-L1-3.4, S8-L2-4.1, S8-L2-4.4, S8-L2-4.12** and run `python3 tools/versioning/check_versions.py --base origin/feat`. Read files with `git show <round-2 commit>:<path>`.
+Reply as in §3 (counts out of 6). Last line exactly: `TAG: CT-CHECKLIST-B8AR2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B8AR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.
