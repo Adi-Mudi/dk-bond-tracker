@@ -1,0 +1,703 @@
+{
+ "id": "contract-checklist-batch05",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 5: Stage 2 Internal Layer Contract (S5)",
+ "version": "0.1.0-dev.1+stage-2-layer-contract-self-audit",
+ "date": "2026-12-16",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "subtab": 5,
+  "checkpoints": 96,
+  "md5": "aaa57c731042dba2999955a41bd68819"
+ },
+ "verdict_words": "as batch 1 (+ exception = waived in contracts/catalog.json)",
+ "counts": {
+  "pass": 83,
+  "partial": 5,
+  "pending": 4,
+  "n/a": 3,
+  "exception": 1
+ },
+ "fixed_in_this_batch": [
+  "CR-BE-01: layer_contract 2_catalog_current — 12 feature services with levels, owned tables, calls and gateways (was 12 legacy modules)",
+  ".importlinter.ini rewritten for backend.src: 5 contracts (feature layers, feature levels, controller bans, no flask below controller, shared imports no feature) — was the retired root src layout",
+  "layer_contract notes: backend/src layout, guard blocking from the first commit, legacy debt superseded, tables = schema.sql 17/17",
+  "new rules: 3.8 not-found rule, 5.7 strict type check",
+  "LC-P1 / LC-P2 superseded, LC-P4 + HO-CT-05 (type checker)"
+ ],
+ "rows": [
+  {
+   "id": "S5-L1-1.1",
+   "title": "LAYER PATTERN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Controller-Service-Repository, three closed layers inside each feature folder (layers.json, ADR-BE-0001) — contracts/internal_api_selection.json (Stage 2 decisions, frozen 2026-12-03) + contracts/layer_contract.json + design/backend/layers/layers.json"
+  },
+  {
+   "id": "S5-L1-1.2",
+   "title": "FRAMEWORK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Flask 3 on Python 3.13 (embedded via serious_python) — contracts/internal_api_selection.json (Stage 2 decisions, frozen 2026-12-03) + contracts/layer_contract.json + design/backend/layers/layers.json"
+  },
+  {
+   "id": "S5-L1-1.3",
+   "title": "LAYERS IN SCOPE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "all three layers ON; 10 of 49 read operations accepted as thin pass-through service methods (layers.json sinkhole review, ADR-BE-0003) — contracts/internal_api_selection.json (Stage 2 decisions, frozen 2026-12-03) + contracts/layer_contract.json + design/backend/layers/layers.json"
+  },
+  {
+   "id": "S5-L1-1.4",
+   "title": "BOUNDARY GUARD",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "import-linter, .importlinter.ini rewritten for backend.src (5 contracts), CI job layer-guard named — fixed in this batch (was the retired legacy layout) — contracts/internal_api_selection.json (Stage 2 decisions, frozen 2026-12-03) + contracts/layer_contract.json + design/backend/layers/layers.json"
+  },
+  {
+   "id": "S5-L1-1.5",
+   "title": "WORKER RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "workers follow the three layers: job door maintenance/jobs.py calls services only — contracts/internal_api_selection.json (Stage 2 decisions, frozen 2026-12-03) + contracts/layer_contract.json + design/backend/layers/layers.json"
+  },
+  {
+   "id": "S5-L1-1.6",
+   "title": "PORTS AS INTERFACES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "repository and gateway ports are typing.Protocol classes in each feature rules.py (design/backend/layers/layers-detail.json) — contracts/internal_api_selection.json (Stage 2 decisions, frozen 2026-12-03) + contracts/layer_contract.json + design/backend/layers/layers.json"
+  },
+  {
+   "id": "S5-L1-2.1",
+   "title": "DOWNWARD ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-2.2",
+   "title": "NO SKIP-LAYER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-2.3",
+   "title": "NO UPWARD IMPORTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-2.4",
+   "title": "SHARED OBJECTS MINIMAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "DTO inventory contracts/layer_contract.json 4.6; DTOs live in each feature schemas.py — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-2.5",
+   "title": "ONE DOCUMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one file: contracts/layer_contract.json (no per-feature file) — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-2.6",
+   "title": "NO CIRCULAR IMPORTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "feature-levels contract (levels 3 → 0) + feature-layers contract in .importlinter.ini — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-2.7",
+   "title": "DOMAIN FREE OF FRAMEWORK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "flask forbidden below the controller (.importlinter.ini); rules.py imports only the standard library and shared/ — contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-2.8",
+   "title": "ALL DOORS THROUGH SERVICES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 4_boundaries (+ current_note 2026-12-16) + .importlinter.ini (rewritten) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L1-3.1",
+   "title": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "backend walkthrough design/backend/layers/pass1-walkthrough.json and lock design/backend/locks/s3-layers-pass1-v0.4.0.json; no contract-side record — batch 11"
+  },
+  {
+   "id": "S5-L1-3.2",
+   "title": "PASS 1 LOCKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "contracts/locks/ does not exist yet — batch 11"
+  },
+  {
+   "id": "S5-L1-3.3",
+   "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "history: layer_contract 1.0 (2026-12-03) predates the backend layers pass 1 lock; since the lock, changes come by change request (CR-BE-01 → this revision)"
+  },
+  {
+   "id": "S5-L1-3.4",
+   "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "after the lock the change came as CR-BE-01 (layers.json contract_alignment) → layer_contract 1.2.0-dev.1"
+  },
+  {
+   "id": "S5-L2-4.1",
+   "title": "DTO POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.2",
+   "title": "TEST SPLIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.3",
+   "title": "ERROR TRANSLATION RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.4",
+   "title": "VALIDATION SPLIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.5",
+   "title": "TRANSACTION OWNER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.6",
+   "title": "AUTHORIZATION LOCATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.7",
+   "title": "DEPENDENCY INJECTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.8",
+   "title": "TYPE CHECKING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "type check rule written (layer_contract 5.7: strict, 0 errors, CI) but the tool is not chosen — HO-CT-05 (proposed Pyright strict) — contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-4.9",
+   "title": "OUTPUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "internal_api_selection output line — contracts/internal_api_selection.json + contracts/layer_contract.json + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-5.1",
+   "title": "CONTROLLER JOB ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.2",
+   "title": "NO BUSINESS RULES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.3",
+   "title": "NO DATABASE ACCESS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.4",
+   "title": "NO SIDE EFFECTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.5",
+   "title": "VALIDATED AT THE DOOR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.6",
+   "title": "NO HTTP OBJECTS DOWNWARD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.7",
+   "title": "ONE SERVICE CALL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.8",
+   "title": "ERROR MAPPING DOCUMENTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.9",
+   "title": "ONE GLOBAL ERROR HANDLER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.10",
+   "title": "DTO MAPPING AT THE EDGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-5.11",
+   "title": "CALLER PASSED AS VALUE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 1_controller_rules + design/backend/layers/layers-detail.json (controller action_shape)"
+  },
+  {
+   "id": "S5-L2-6.1",
+   "title": "RULES LIVE HERE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.2",
+   "title": "NO HTTP IMPORTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.3",
+   "title": "NO SQL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.4",
+   "title": "UNIT-TESTABLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.5",
+   "title": "ONE RESPONSIBILITY",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "12 services, one feature each (2_catalog_current) — fixed in this batch (catalog listed legacy modules, CR-BE-01) — contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.6",
+   "title": "NO HTTP FORMATTING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.7",
+   "title": "TRANSACTIONS COORDINATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.8",
+   "title": "METHOD CONTRACT WRITTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.9",
+   "title": "DOMAIN EXCEPTIONS CATALOG",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.10",
+   "title": "NOT-FOUND RULE",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "layer_contract 3.8_not_found_rule: find_* returns None / empty, get_* raises NotFound — added in this batch — contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.11",
+   "title": "NO CROSS-DOMAIN REPOSITORY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "2_catalog_current rule: a service never imports another feature repository or gateway — contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.12",
+   "title": "SIDE EFFECTS AFTER COMMIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "email only via OauthService gateway after commit; feedback through feedback_outbox (design/backend/layers/layers-detail.json) — contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.13",
+   "title": "CLOCK AND IDS INJECTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "clock and id generator injected through the constructor at the composition root app.py (design/backend/layers/layers-detail.json) — contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-6.14",
+   "title": "IDEMPOTENT COMMANDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Idempotency-Key replay store + durable database backstops (api-detail 6.4) — contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+  },
+  {
+   "id": "S5-L2-7.1",
+   "title": "ONLY DATABASE DOOR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.2",
+   "title": "NO HTTP KNOWLEDGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.3",
+   "title": "RETURNS DOMAIN OBJECTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.4",
+   "title": "NO BUSINESS RULES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.5",
+   "title": "TABLES LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "3.5_tables_inventory_current_note: schema.sql 17 tables, one owner each (17/17) — the old 6-table list was retired — contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.6",
+   "title": "NAMED BY INTENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.7",
+   "title": "NO SECOND DATA PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.8",
+   "title": "INTERFACE PER REPOSITORY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "ports in rules.py as Protocol; implementation in repository.py — contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.9",
+   "title": "DRIVER ERRORS TRANSLATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "repository translates sqlite3.IntegrityError → Conflict / ValidationFailed; busy timeout → internalError (layers-detail, errors-and-logs) — contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.10",
+   "title": "NO COMMIT INSIDE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.11",
+   "title": "BOUNDED QUERIES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "list methods take cursor + limit with a maximum — contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.12",
+   "title": "FULLY LOADED RESULTS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no ORM: plain sqlite3 rows mapped to frozen dataclasses before return — no session, no lazy load — contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L2-7.13",
+   "title": "OWNER / TENANT FILTER",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "one owner, no tenants (DB ADR-0004) — contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+  },
+  {
+   "id": "S5-L3-8.1",
+   "title": "GUARD JOB NAMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "import-linter, CI job layer-guard — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+  },
+  {
+   "id": "S5-L3-8.2",
+   "title": "GUARD FAILS THE BUILD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "blocking from the first backend/src commit (layers.json enforcement) — the old continue-on-error / INT-P2 flip is superseded — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+  },
+  {
+   "id": "S5-L3-8.3",
+   "title": "WORKER RULE FOLLOWED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+  },
+  {
+   "id": "S5-L3-8.4",
+   "title": "TRACE CONTEXT CARRIED",
+   "verdict": "exception",
+   "note": "",
+   "evidence": "the request id (ULID) is the trace id carried through the layers by the context; W3C traceparent not used (catalog EX-4) — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+  },
+  {
+   "id": "S5-L3-8.5",
+   "title": "LOGGED ONCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "logged once at the edge with the request id (errors-and-logs.json) — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+  },
+  {
+   "id": "S5-L3-8.6",
+   "title": "ASYNC END TO END",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "WSGI Flask, synchronous code — no async handlers — contracts/layer_contract.json 4_boundaries + .importlinter.ini"
+  },
+  {
+   "id": "S5-L3-9.1",
+   "title": "SERVICE UNIT TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.2",
+   "title": "CONTROLLER TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.3",
+   "title": "REPOSITORY TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.4",
+   "title": "GUARD ON EVERY BRANCH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "layer-guard job defined to run on every branch once backend code lands — contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.5",
+   "title": "NO SHORTCUT TESTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.6",
+   "title": "COVERAGE RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.7",
+   "title": "ARCHITECTURE TESTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "5 import-linter contracts written in .importlinter.ini — contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.8",
+   "title": "ERROR MAPPING TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.9",
+   "title": "ROLLBACK TEST PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.10",
+   "title": "DTO MAPPING TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L3-9.11",
+   "title": "TYPE CHECK CONFIGURED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "strict type check planned (5.7) but the tool is open — HO-CT-05 — contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+  },
+  {
+   "id": "S5-L4-10.1",
+   "title": "FAT CONTROLLER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.2",
+   "title": "PASS-THROUGH SERVICES EVERYWHERE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.3",
+   "title": "GOD SERVICE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.4",
+   "title": "LEAKY REPOSITORY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.5",
+   "title": "SWALLOWED EXCEPTIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.6",
+   "title": "RAW DRIVER ERROR TO CLIENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.7",
+   "title": "TRANSACTION IN CONTROLLER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.8",
+   "title": "CROSS-DOMAIN REPOSITORY CALL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.9",
+   "title": "N+1 FROM LAZY LOADING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.10",
+   "title": "LOGGED AT EVERY LAYER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-10.11",
+   "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "see 3.3 — history — checked absent in contracts/layer_contract.json rules and design/backend/layers/layers-detail.json (code not written yet — the rules forbid each error)"
+  },
+  {
+   "id": "S5-L4-11.1",
+   "title": "DECISION GROUPS ALL DECIDED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "batch 11"
+  },
+  {
+   "id": "S5-L4-11.2",
+   "title": "ALL GROUPS 2, 3 AND 5–10 TICKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "batch 11"
+  },
+  {
+   "id": "S5-L4-11.3",
+   "title": "SIGNED THE SAME DOCUMENT",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Developer re-signature of revision 1.2.0 (PROVISIONAL)"
+  }
+ ]
+}

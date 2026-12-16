@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.6+ex-13-ex-14-oauth-get-conditional",
+ "version": "0.1.0-dev.7+layer-contract-feature-services",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -517,6 +517,11 @@
    "date": "2026-12-16",
    "version": "0.1.0-dev.6+ex-13-ex-14-oauth-get-conditional",
    "note": "Batch 4 auditor minors: EX-13 (OAuth callback GET side effect), EX-14 (If-None-Match / If-Match scope), EX-15 (in-flight Idempotency-Key); OD-1 gains the request email format."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.7+layer-contract-feature-services",
+   "note": "Batch 5: layer_contract 1.2.0-dev.1 (CR-BE-01 resolved); .importlinter.ini rewritten for backend.src; HO-CT-05 type checker."
   }
  ],
  "handoffs": [
@@ -542,6 +547,12 @@
    "id": "HO-CT-04",
    "to": "back-end design (design/backend/auth/auth-detail.json 6.9, design/backend/api/api-detail.json 6.4)",
    "item": "contract 0.4.0-dev.4 documents: every 401 sends WWW-Authenticate: DKBT-Nonce; 414 / 431 answered with the Problem shape; a second request with an Idempotency-Key that is still running waits and gets the stored answer (no in-progress 409). Add these to the backend design.",
+   "status": "open"
+  },
+  {
+   "id": "HO-CT-05",
+   "to": "back-end design (design/backend/layers/layers-detail.json, runtime)",
+   "item": "choose the static type checker for backend/src (strict mode, 0 errors, CI job) — layer_contract 5.7; proposed Pyright strict",
    "status": "open"
   }
  ],
