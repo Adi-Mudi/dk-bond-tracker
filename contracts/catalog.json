@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.24+health-metrics-changelog-homes",
+ "version": "0.1.0-dev.25+contract-lock-records",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -496,6 +496,13 @@
    "waiver": "Not sent: writes are serialised (single writer), so a second request with the same key waits and gets the stored answer (info.description; HO-CT-04).",
    "owner": "Developer",
    "expiry": "re-open if writes stop being serialised"
+  },
+  {
+   "id": "EX-16",
+   "rule": "Contract Lock 1.9 / Stage subtabs 3.2–3.3 — pass 1 lock records in contracts/locks/ dated before pass 2",
+   "waiver": "The contract-stage pass 1 decisions were signed as selection records on 2026-12-03 (api_style_selection, internal_api_selection, stage_selection — FROZEN) and the matching back-end pass 1 locks exist (design/backend/locks s3, s4, s5, s8, 2026-12-14/15); contracts/locks/ re-states them with checksums on 2026-12-17. The dated signatures, not the 2026-12-17 files, show pass 2 started after pass 1.",
+   "owner": "Developer",
+   "expiry": "closed when the Developer signs the contract lock (Stage 6.2); not repeated — later changes use change requests and new lock records"
   }
  ],
  "open_decisions": [
@@ -739,6 +746,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "contract checklist batch 10b (S10-L4-7.2)"
+  },
+  {
+   "id": "HO-CT-16",
+   "to": "Developer (CI / tooling)",
+   "item": "Pin the contract tool versions in contract-lint.yml (Spectral CLI and oasdiff are installed at latest today); choose and pin a mock server (e.g. Prism) so the app can start from the contract; record the generated-code plan (which clients / types are generated from openapi.yaml, if any); decide whether release tags are signed (git tag -s / Sigstore) so the baseline origin can be proven.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 11a (S11-L1-2.8, 2.13; S11-L2-3.4, 3.7, 4.4, 5.3)"
   }
  ],
  "files": {
@@ -1023,6 +1038,7 @@
   "exception_review": "every exception has a reason, approver and expiry or re-open trigger; the register is reviewed each release (Maintenance): expired → fixed, renewed with reason, or escalated to the Developer.",
   "ruleset_versioning": "contracts/.spectral.yaml and contracts/spectral/ are versioned in git with the contract; a rule change is a contract change (changelog line) and is never applied retroactively without the changelog entry.",
   "audit_cadence": "quarterly (Maintenance), owner the Developer: catalog vs the engine route table (the parity test, api-detail S4-L6-8.6) and vs the vendor list in third_party_contract.",
-  "gate_proof": "open: a test PR showing Spectral and oasdiff block a bad change is not recorded yet — HO-CT-15. CR-API-05 itself is a live case: oasdiff reports 32 breaking items against feat (contracts/changelog.json 0.4.0)."
+  "gate_proof": "open: a test PR showing Spectral and oasdiff block a bad change is not recorded yet — HO-CT-15. CR-API-05 itself is a live case: oasdiff reports 32 breaking items against feat (contracts/changelog.json 0.4.0).",
+  "baseline": "contracts/locks/contract-baseline.json (items, versions, checksums, tools, exceptions, open risks, signers) + pass 1 lock records contracts/locks/s1…s6; verified by contracts/locks/check_contract_lock.py --check"
  }
 }
