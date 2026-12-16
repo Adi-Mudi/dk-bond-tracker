@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch10a",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 10a: Governance & Evolution (S10) groups 1–2",
- "version": "0.1.0-dev.1+governance-groups-1-2",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,9 +11,10 @@
   "rows": "S10 groups 1–2 (18 of 48)"
  },
  "counts": {
-  "pass": 15,
+  "pass": 13,
+  "partial": 3,
   "n/a": 1,
-  "partial": 2
+  "pending": 1
  },
  "fixed_in_this_batch": [
   "catalog governance block (model, style_guide, change_classes, breaking_list, review_sla, review_tiers, design_first, docs_build, discovery)",
@@ -33,14 +34,14 @@
    "title": "STYLE GUIDE ADOPTED",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/catalog.json › governance.style_guide → shared-conventions x-conventions + api_style_selection, based on Zalando; listed with lint rules in design/backend/api/api-outline.json S4-L1-1.8; every catalog contract entry carries style_guide"
+   "evidence": "contracts/catalog.json › governance.style_guide → shared-conventions x-conventions + api_style_selection, based on Zalando; listed with lint rules in design/backend/api/api-outline.json S4-L1-1.8; every catalog contract entry carries style_guide (the link lives in the catalog; the other contract files are locked or owned by other lanes and point to the catalog)"
   },
   {
    "id": "S10-L1-1.3",
    "title": "RULES AS CODE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/.spectral.yaml: spectral:oas + 7 house rules (contracts/spectral/*.js) at severity error; the style_guide list in api-outline S4-L1-1.8 names the lint rule per style rule (\"review\" where not lintable)"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "contracts/.spectral.yaml: spectral:oas + 7 house rules at severity error — but the guide list (api-outline S4-L1-1.8 style_guide) disagrees in places: rule name house-path-kebab vs house-kebab-paths, plural nouns / DateUtc listed under rules that do not check them, stale \"extends spectral:oas only\" text, oas3-valid-media-example: off unmentioned. HO-CT-14 (api-outline is locked back-end design)"
   },
   {
    "id": "S10-L1-1.4",
@@ -74,8 +75,8 @@
    "id": "S10-L1-1.8",
    "title": "AUDIENCE LABEL",
    "verdict": "pass",
-   "note": "",
-   "evidence": "catalog contracts[].audience (private) for every contract; risk_tier per contract"
+   "note": "round 1",
+   "evidence": "catalog contracts[].audience: private on CT-0, CT-1, CT-2L, CT-2D, CT-6; partner (vendor terms) on CT-5; risk_tier per contract sets the stricter review for the high-risk ones"
   },
   {
    "id": "S10-L1-1.9",
@@ -87,9 +88,9 @@
   {
    "id": "S10-L1-1.10",
    "title": "NO SHADOW OR ZOMBIE APIS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "one client, loopback only; legacy HTML routes retired (api-outline); spec-vs-runtime parity test + Schemathesis planned as health metric (catalog health_metrics, api-detail 8.5 / 8.6) — runs once code exists"
+   "verdict": "pending",
+   "note": "round 1",
+   "evidence": "no running endpoint yet (backend/ has skeleton READMEs only); legacy HTML routes retired (api-outline); the route-vs-spec parity test + Schemathesis job is added with the walking skeleton (design/backend/api/api-detail.json S4-L6-8.6; catalog health_metrics)"
   },
   {
    "id": "S10-L2-2.1",
@@ -123,15 +124,15 @@
    "id": "S10-L2-2.5",
    "title": "REVIEW BY RISK TIER",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/catalog.json › governance.review_tiers + contracts[].risk_tier + reviewers"
+   "note": "round 1",
+   "evidence": "contracts/catalog.json › governance.review_tiers + contracts[].risk_tier + reviewers; catalog reviewers.security_review aligned to design/security/ + design/backend/auth/"
   },
   {
    "id": "S10-L2-2.6",
    "title": "REVIEW SLA",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/catalog.json › governance.review_sla: auditors one working day, Developer two"
+   "note": "round 1",
+   "evidence": "contracts/catalog.json › governance.review_sla: auditors one working day, Developer two — PROVISIONAL (Developer confirms at the final sign-off)"
   },
   {
    "id": "S10-L2-2.7",
@@ -147,5 +148,16 @@
    "note": "",
    "evidence": "catalog.clients: one consumer (the Flutter app, built by the Developer, who reviews every change as consumer view — catalog.reviewers)"
   }
- ]
+ ],
+ "round_1": {
+  "agy": "TAG: CT-CHECKLIST-B10A FAIL — 16/18 (1.10 → pending REAL; 1.3 → partial; 1.8 evidence; 2.5 security_review path)",
+  "dispositions": [
+   "1.10 pending (S4-L6-8.6 walking skeleton)",
+   "1.3 partial + HO-CT-14",
+   "1.8 evidence corrected",
+   "2.5 catalog reviewers aligned; 2.6 PROVISIONAL; 1.2 link location stated",
+   "catalog governance.review_sla marked PROVISIONAL; review_tiers names design/security/ + design/backend/auth/; 1.10 cites S4-L6-8.6 only"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B10A-OC FAIL — 16/18 (1.3 partial, 1.10 pending — same as AGY; 1.8 evidence; 2.6 PROVISIONAL not in the catalog; 2.5 two homes)"
+ }
 }

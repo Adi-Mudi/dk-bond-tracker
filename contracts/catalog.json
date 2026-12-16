@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.21+governance-record",
+ "version": "0.1.0-dev.22+batch-10a-round-1",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -347,7 +347,7 @@
  "not_contracts": "Android OS storage, the app shell start channel (one-time file), and the mail client hand-off are platform behaviour, not contracts; they are described in design/backend/runtime/ and design/backend/auth/.",
  "reviewers": {
   "every_change": "provider author (PM/Claude) + consumer view (Developer, who also builds the Flutter client) + two independent auditors (AGY, OpenCode) with the same brief",
-  "security_review": "when auth, data class or a vendor changes: security checkpoints of design/backend/auth/ re-run by the same auditors",
+  "security_review": "when auth, data class or a vendor changes: security checkpoints of design/security/ and design/backend/auth/ re-run by the same auditors",
   "business_review": "Developer as product owner reviews names and behaviour",
   "entry_criteria": "contract-lint.yml must pass first: parse + $ref check, Spectral (0 errors), example validation, oasdiff breaking (0 ERR)"
  },
@@ -705,6 +705,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "contract checklist batch 10a (S10-L1-1.9)"
+  },
+  {
+   "id": "HO-CT-14",
+   "to": "back-end design (design/backend/api/api-outline.json S4-L1-1.8 — locked)",
+   "item": "Align the style_guide list with contracts/.spectral.yaml: rule name house-path-kebab → house-kebab-paths; plural nouns / action sub-resources and the DateUtc / DateTimeUtc $ref rule are not checked by house-kebab-paths.js / house-no-float-money.js → mark them \"review\"; replace \"Today .spectral.yaml extends spectral:oas only\" with the 7 house rules; record oas3-valid-media-example: off (examples validated by the contract-lint example step instead).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 10a round 1 (AGY, S10-L1-1.3)"
   }
  ],
  "files": {
@@ -966,8 +974,8 @@
    "change authentication or required headers",
    "remove a response field or enum value the client reads"
   ],
-  "review_sla": "auditors answer within one working day of dispatch; the Developer decides within two working days; a change waiting longer is raised in the next status report (no change waits silently).",
-  "review_tiers": "low risk (additive, normal-tier contract): owner + both auditors (the minimum in this project); high risk (breaking, security, personal data, vendor): owner + both auditors + the security checkpoints of design/security/ re-run.",
+  "review_sla": "auditors answer within one working day of dispatch; the Developer decides within two working days; a change waiting longer is raised in the next status report (no change waits silently). — PROVISIONAL (Developer confirms at the final sign-off).",
+  "review_tiers": "low risk (additive, normal-tier contract): owner + both auditors (the minimum in this project); high risk (breaking, security, personal data, vendor): owner + both auditors + the security checkpoints of design/security/ and design/backend/auth/ re-run.",
   "design_first": "a contract change is merged and audited before the code that implements it (pre-implementation sequence; every back-end hand-off HO-CT-* waits for its contract revision).",
   "docs_build": "docs are generated from the contract files, never written separately (Redoc / Swagger UI locally); a docs build on every merge is not wired yet — HO-CT-13.",
   "discovery": "not applicable: no public or partner API; the engine listens on 127.0.0.1 only and has one client (catalog.clients)."

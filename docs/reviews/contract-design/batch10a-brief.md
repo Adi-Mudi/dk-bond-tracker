@@ -17,3 +17,7 @@ As batch 1 §2.
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 18). 5. Last line exactly: `TAG: CT-CHECKLIST-B10A <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B10A-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (`ebbceca7`): AGY FAIL and OpenCode FAIL, same two rows (1.3 → partial: guide list vs ruleset; 1.10 → pending: no running code, parity job starts with the walking skeleton), plus minors (1.8 evidence; 2.5 security-review homes; 2.6 PROVISIONAL). Dispositions: record › round_1; HO-CT-14 (api-outline style_guide alignment, locked back-end file); catalog reviewers + governance review_tiers / review_sla.
+Re-check rows **S10-L1-1.2, 1.3, 1.8, 1.10, S10-L2-2.5, 2.6** and HO-CT-14 at the round-2 commit (`git diff ebbceca7 <commit>`). Counts out of 6. Last line: `TAG: CT-CHECKLIST-B10AR2 <…>` (AGY) or `TAG: CT-CHECKLIST-B10AR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.
