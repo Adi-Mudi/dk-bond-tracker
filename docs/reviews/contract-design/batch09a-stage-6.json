@@ -1,0 +1,241 @@
+{
+ "id": "contract-checklist-batch09a",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 9a: Stage 6 Component Contract (S9) groups 1–4",
+ "version": "0.1.0-dev.1+stage-6-groups-1-4",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S9 groups 1–4 (31 of 93)"
+ },
+ "counts": {
+  "pass": 9,
+  "partial": 19,
+  "pending": 3
+ },
+ "scope_rule": "The component contract design/frontend/components_contract.json belongs to the locked front-end design (Developer 2026-12-16: never edit frontend/confirmed/ or design/frontend/). This batch is read-only on it: gaps are not fixed here; they are recorded as hand-offs HO-FE-01…04 in contracts/catalog.json for the front-end owner, and the rows stay partial / pending until that owner closes them. A PASS-WITH-MINORS here means the verdicts and hand-offs are right, not that the rows are closed.",
+ "fixed_in_this_batch": [
+  "catalog hand-offs HO-FE-01…04 raised"
+ ],
+ "rows": [
+  {
+   "id": "S9-L1-1.1",
+   "title": "STAGE 6 GATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Stage 6 = Yes: contracts/stage_selection.json stage_6_component + 2.3_output_line; design/frontend/components_contract.json 1_1_gate"
+  },
+  {
+   "id": "S9-L1-1.2",
+   "title": "FRAMEWORK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_2_framework: Flutter — named parameters, camelCase, compile-time required"
+  },
+  {
+   "id": "S9-L1-1.3",
+   "title": "DOCS HOME",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_5_docs_home names one home (this file, no Storybook / Widgetbook) — but it gives the old path docs/design/components_contract.json; the file lives at design/frontend/components_contract.json since the folder restructure (#348). HO-FE-01"
+  },
+  {
+   "id": "S9-L1-1.4",
+   "title": "COMPONENT TIERS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no tier scheme in design/frontend/components_contract.json; design/frontend/ has foundations/, patterns/, pages/ folders and docs/planning/component-inventory.html has \"Shared or page-specific\" only — tokens → primitives → shared → patterns → pages not recorded per component. HO-FE-02"
+  },
+  {
+   "id": "S9-L1-1.5",
+   "title": "COMPOSITION OVER FLAGS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_4_props_api_limit says \"split into composition\" but no rule \"variant enum + slots, not stacked booleans\". HO-FE-02"
+  },
+  {
+   "id": "S9-L1-1.6",
+   "title": "DESIGN HANDOFF",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design source is Stitch (frontend/confirmed/STITCH_LOCK_REGISTRY.json, frontend/confirmed/essentials/app_components.html kit names KIT*/E*); design/frontend/components_contract.json has no rule that widget and prop names match the Stitch component names one to one. HO-FE-02"
+  },
+  {
+   "id": "S9-L1-2.1",
+   "title": "STAGE 0 LINK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_1_gate quotes the Stage 0 output line"
+  },
+  {
+   "id": "S9-L1-2.2",
+   "title": "COMPONENT LIST",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/planning/component-inventory.html lists 108 components with name, size, shared or page-specific, variants, states — owning page by section; no file path (no widget code yet) and purpose is implicit. CMP-P1 count reconciliation open (25 / 40 / 18). HO-FE-03"
+  },
+  {
+   "id": "S9-L1-2.3",
+   "title": "ONE FRAMEWORK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_2_framework — Flutter only"
+  },
+  {
+   "id": "S9-L1-2.4",
+   "title": "DOCS ROW",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_level_2 1_4_row_links + 3_props_tables: one registry row \"(25 shared rows live in component-inventory.html)\" pending-build — no per-component row yet (CMP-P2)"
+  },
+  {
+   "id": "S9-L1-2.5",
+   "title": "PAGE-LOCAL MARKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_5_page_local: single-page components marked page-local in docs/planning/component-inventory.html (83 rows), no props table"
+  },
+  {
+   "id": "S9-L1-2.6",
+   "title": "ONE DOCUMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_6_one_document: one props document; new shared component appends before its code"
+  },
+  {
+   "id": "S9-L1-2.7",
+   "title": "TIER AND OWNER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no tier and no owner per component in docs/planning/component-inventory.html or design/frontend/components_contract.json. HO-FE-02 / HO-FE-03"
+  },
+  {
+   "id": "S9-L1-2.8",
+   "title": "STATUS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no draft / stable / deprecated status per component (contract status draft only). HO-FE-03"
+  },
+  {
+   "id": "S9-L1-2.9",
+   "title": "DESIGN LINK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/planning/component-inventory.html rows do not link each component to its Stitch screen / frontend/confirmed lock entry. HO-FE-03"
+  },
+  {
+   "id": "S9-L1-2.10",
+   "title": "NO DUPLICATES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "CMP-P1 open: shared counts disagree (inventory 25 vs app_components 40 kit types vs 18 in E1–E22) — duplicates cannot be ruled out until reconciled"
+  },
+  {
+   "id": "S9-L1-3.1",
+   "title": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "walkthrough held: design/frontend/components_contract.json status_of_enforcement first_review AGY-COMPONENT-CHECK R1 → R2 at a3256665 — but open findings CMP-P1…P4 ≠ 0"
+  },
+  {
+   "id": "S9-L1-3.2",
+   "title": "PASS 1 LOCKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "no lock record in contracts/locks/ for S9 pass 1 — locks come in batch 11 after the HO-FE items"
+  },
+  {
+   "id": "S9-L1-3.3",
+   "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "depends on 3.2 (no pass 1 lock yet)"
+  },
+  {
+   "id": "S9-L1-3.4",
+   "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "depends on 3.2"
+  },
+  {
+   "id": "S9-L2-4.1",
+   "title": "STATE RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_3_state_rule: page owns state, no Riverpod / provider reads inside shared widgets; controlled inputs via props + callbacks (2_4_state_source, 2_5_callbacks)"
+  },
+  {
+   "id": "S9-L2-4.2",
+   "title": "PROPS API LIMIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_4_props_api_limit = 8 (stricter than the checklist 9); 2_2_prop_cap split before merge. No ADR named for a change of the cap — note only"
+  },
+  {
+   "id": "S9-L2-4.3",
+   "title": "REQUIRED-PROP ENFORCEMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_6_required_prop_enforcement: Dart required named parameters, flutter analyze fails the build (activates with widget code, CMP-P4)"
+  },
+  {
+   "id": "S9-L2-4.4",
+   "title": "VISUAL TEST",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_7_visual_test: one golden per shared component in one fixed state — the extension to key states, themes and text scale is not written. HO-FE-04"
+  },
+  {
+   "id": "S9-L2-4.5",
+   "title": "A11Y RULE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_8_a11y: keyboard + Semantics label on every interactive component (pointers app_essentials M5/M6/E8/E9/E15–18) — the target \"WCAG 2.2 AA, 48dp touch target\" is not named in the contract. HO-FE-04"
+  },
+  {
+   "id": "S9-L2-4.6",
+   "title": "THEMING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_9_theming: tokens only (themes.md, Nordic Mist) — the token source is not a DTCG-format file. HO-FE-04"
+  },
+  {
+   "id": "S9-L2-4.7",
+   "title": "EVENT RULE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_5_callbacks typed onX callbacks + 3_4_no_fetch — \"never navigate or show global dialogs\" not written. HO-FE-04"
+  },
+  {
+   "id": "S9-L2-4.8",
+   "title": "LOCALISATION RULE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no localisation rule: text via props / l10n, RTL and 200% text scale are not written in design/frontend/components_contract.json (the app is English-only, Android — RTL can be recorded as not applicable with reason). HO-FE-04"
+  },
+  {
+   "id": "S9-L2-4.9",
+   "title": "ERROR AND STATE RULE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 4_behavior_quality 3_3_states points to the inventory States column — props-driven loading / empty / error and an error fallback are not stated as a rule. HO-FE-04"
+  },
+  {
+   "id": "S9-L2-4.10",
+   "title": "LIBRARY VERSIONING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 3_5_breaking: prop rename / removal = version bump + changelog of this document — \"removing or renaming a prop = MAJOR\" not explicit. HO-FE-04"
+  },
+  {
+   "id": "S9-L2-4.11",
+   "title": "OUTPUT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_10_output_line has components / state rule / docs — catalog, tokens and a11y target missing (and the old docs path). HO-FE-01 / HO-FE-04"
+  }
+ ]
+}
