@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.18+batch-9b-round-1",
+ "version": "0.1.0-dev.19+front-end-test-plan-handoff",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -619,10 +619,10 @@
   {
    "id": "HO-FE-01",
    "to": "front-end owner (design/frontend/components_contract.json — locked, not edited by the contract lane)",
-   "item": "components_contract.json gives pre-#348 paths: 1_5_docs_home and 1_10_output_line say docs/design/components_contract.json (now design/frontend/components_contract.json); 1_9_theming says docs/design/foundations/themes.md (now design/frontend/foundations/themes.md); 1_6_required_prop_enforcement says \"frontend/app skeleton today\" (the app is frontend/, lib/main.dart); 1_7_visual_test puts goldens under frontend/app/test/goldens/ (now frontend/test/goldens/) — five stale references in all; also 3_6_deprecation cites bare \"governance.md\" (design/governance.md)",
+   "item": "components_contract.json gives pre-#348 paths: 1_5_docs_home and 1_10_output_line say docs/design/components_contract.json (now design/frontend/components_contract.json); 1_9_theming says docs/design/foundations/themes.md (now design/frontend/foundations/themes.md); 1_6_required_prop_enforcement says \"frontend/app skeleton today\" (the app is frontend/, lib/main.dart); 1_7_visual_test puts goldens under frontend/app/test/goldens/ (now frontend/test/goldens/) — five stale references in all; also 3_6_deprecation cites bare \"governance.md\" (design/governance.md); 4_5_ci says flutter.yml runs analyze + imports + test — that workflow was retired by d9fd4e92 (#348), no Flutter workflow exists",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L1-1.3, S9-L2-4.11) + S9-L2-4.6 (batch 9a round 1) + S9-L2-4.3, 4.4 (batch 9a round 1, OpenCode) + S9-L3-6.2, 6.6 (batch 9b)"
+   "source": "contract checklist batch 9a (S9-L1-1.3, S9-L2-4.11) + S9-L2-4.6 (batch 9a round 1) + S9-L2-4.3, 4.4 (batch 9a round 1, OpenCode) + S9-L3-6.2, 6.6 (batch 9b) + S9-L3-8.2, 8.5 (batch 9c)"
   },
   {
    "id": "HO-FE-02",
@@ -630,7 +630,7 @@
    "item": "Add to the component contract: tiers (tokens → primitives → shared components → patterns → pages, one tier per component), composition rule (variant enum + slots, no stacked booleans), name parity with the Stitch component names (app_components.html KIT / E ids), owner per component",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L1-1.4, 1.5, 1.6, 2.7) + S9-L2-5.7 (batch 9b)"
+   "source": "contract checklist batch 9a (S9-L1-1.4, 1.5, 1.6, 2.7) + S9-L2-5.7 (batch 9b) + S9-L4-9.1 (batch 9c)"
   },
   {
    "id": "HO-FE-03",
@@ -643,10 +643,10 @@
   {
    "id": "HO-FE-04",
    "to": "front-end owner (design/frontend/components_contract.json — locked, not edited by the contract lane)",
-   "item": "Level 2 decision gaps: goldens for key states / themes / 200% text; a11y target WCAG 2.2 AA + 48dp; DTCG token source; callbacks never navigate or open global dialogs; localisation rule (text via props / l10n, 200% scale; RTL not applicable for an English-only app — say so); props-driven loading / empty / error + error fallback; prop rename / removal = MAJOR; output line with catalog, tokens, a11y target; controlled inputs: every interactive input takes a value prop + a change callback (S9-L2-4.1); props cap changes only by ADR — record an ADR for the stricter cap 8 or align to the checklist 9 (S9-L2-4.2)",
+   "item": "Level 2 decision gaps: goldens for key states / themes / 200% text; a11y target WCAG 2.2 AA + 48dp; DTCG token source; callbacks never navigate or open global dialogs; localisation rule (text via props / l10n, 200% scale; RTL not applicable for an English-only app — say so); props-driven loading / empty / error + error fallback; prop rename / removal = MAJOR; output line with catalog, tokens, a11y target; controlled inputs: every interactive input takes a value prop + a change callback (S9-L2-4.1); props cap changes only by ADR — record an ADR for the stricter cap 8 or align to the checklist 9 (S9-L2-4.2); focus order = reading order, no focus trap; role / value / state per interactive component; RTL: state \"not applicable — English-only\" (or design it)",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L2-4.1, 4.2, 4.4…4.11) + S9-L3-6.9 (batch 9b) + S9-L3-6.2, 6.5"
+   "source": "contract checklist batch 9a (S9-L2-4.1, 4.2, 4.4…4.11) + S9-L3-6.9 (batch 9b) + S9-L3-6.2, 6.5 + S9-L3-7.3, 7.4, 7.5, 7.8, 8.8, S9-L4-9.9 (batch 9c)"
   },
   {
    "id": "HO-CT-12",
@@ -671,6 +671,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "contract checklist batch 9b (S9-L2-5.8…5.14, S9-L3-6.7, 6.8, 6.10…6.12)"
+  },
+  {
+   "id": "HO-FE-07",
+   "to": "front-end owner + Developer (CI)",
+   "item": "Component test plan and CI: restore a Flutter workflow (flutter analyze + config/scripts/check_flutter_imports.sh + flutter test) — retired by d9fd4e92 (#348); automated a11y checks per component (meetsGuideline: tap target, label, contrast); interaction tests (tap / type fire the documented callback with its payload); props-table ↔ widget-signature parity check (dartdoc) that fails on drift; golden diffs reviewed and approved on the PR, never auto-accepted; a rule against prop-drilling chains (≥ 3 layers — page-level Riverpod providers instead).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 9c (S9-L3-8.5, 8.6, 8.7, 8.10, 8.11, S9-L4-9.4, 9.11, 9.12)"
   }
  ],
  "files": {

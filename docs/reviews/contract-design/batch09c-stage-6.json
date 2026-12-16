@@ -1,0 +1,277 @@
+{
+ "id": "contract-checklist-batch09c",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 9c: Stage 6 Component Contract (S9) groups 7–10",
+ "version": "0.1.0-dev.1+stage-6-groups-7-10",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S9 groups 7–10 (36 of 93)"
+ },
+ "counts": {
+  "pass": 12,
+  "partial": 18,
+  "n/a": 2,
+  "pending": 4
+ },
+ "scope_rule": "As batches 9a / 9b: design/frontend/ and frontend/confirmed/ are locked and not edited; gaps → hand-offs. Group 9 (common errors) is judged as \"prevented by a written rule\" because no widget code exists yet.",
+ "fixed_in_this_batch": [
+  "hand-off HO-FE-07 raised; HO-FE-01 gains 4_5_ci (flutter.yml retired)"
+ ],
+ "rows": [
+  {
+   "id": "S9-L3-7.1",
+   "title": "TOUCH TARGET SIZE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "frontend/confirmed/essentials/app_essentials.html: icon hit areas stay ≥ 48×48dp (Essential 7, InkWell) — the 48dp Android target"
+  },
+  {
+   "id": "S9-L3-7.2",
+   "title": "CONTRAST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "frontend/confirmed/essentials/app_essentials.html § colour contrast: 4.5:1 body, 3:1 large, WCAG AA verified for the theme; one theme only (Q12 Nordic Mist Light)"
+  },
+  {
+   "id": "S9-L3-7.3",
+   "title": "FOCUS VISIBLE AND ORDERED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "frontend/confirmed/essentials/app_essentials.html defines a visible focus style (.focus border + ring); focus order = reading order and no focus trap are not written. HO-FE-04"
+  },
+  {
+   "id": "S9-L3-7.4",
+   "title": "SCREEN READER ROLE AND STATE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "frontend/confirmed/essentials/app_essentials.html: every icon button carries a Semantics label, TalkBack test on a real device — role, value and state (checked / expanded / disabled) per component not written. HO-FE-04"
+  },
+  {
+   "id": "S9-L3-7.5",
+   "title": "TEXT SCALING",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no 200% text-scale rule in design/frontend/components_contract.json or frontend/confirmed/essentials/app_essentials.html. HO-FE-04"
+  },
+  {
+   "id": "S9-L3-7.6",
+   "title": "REDUCED MOTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "frontend/confirmed/essentials/app_essentials.html \"Rules · reduced motion\": animations off when the phone setting is off"
+  },
+  {
+   "id": "S9-L3-7.7",
+   "title": "NOT COLOUR ALONE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "frontend/confirmed/essentials/app_essentials.html: errors use icon + text + colour, \"never colour alone\""
+  },
+  {
+   "id": "S9-L3-7.8",
+   "title": "RIGHT-TO-LEFT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "RTL not addressed; the app copy is English-only — the contract must say \"RTL not applicable, English-only\" (HO-FE-04)"
+  },
+  {
+   "id": "S9-L3-7.9",
+   "title": "DARK THEME",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "one theme only: Q12 \"the app implements Nordic Mist Light only — no ThemeMode switching\" (frontend/confirmed/essentials/app_essentials.html); dark families parked"
+  },
+  {
+   "id": "S9-L3-8.1",
+   "title": "WIDGET TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 4_1_widget_rule: widget test per shared component from explicit props only, no app globals, no network (planned, activates with widget code)"
+  },
+  {
+   "id": "S9-L3-8.2",
+   "title": "GOLDEN TESTS PLANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_7_visual_test / 4_2_golden_rule: one golden per shared component, images committed at build — the golden path frontend/app/test/goldens/ is stale (HO-FE-01)"
+  },
+  {
+   "id": "S9-L3-8.3",
+   "title": "PROPS TABLE IN DOCS HOME",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 4_3_tables: props table per shared component appended at build (CMP-P2)"
+  },
+  {
+   "id": "S9-L3-8.4",
+   "title": "USAGE EXAMPLE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 4_4_examples: usage example appended with each props table at build"
+  },
+  {
+   "id": "S9-L3-8.5",
+   "title": "COMPONENT TEST JOB",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 4_5_ci says flutter.yml runs analyze + imports + test — but the Flutter workflows were retired by d9fd4e92 (#348 CI cleanup); no workflow in .github/workflows/ runs Flutter today. HO-FE-07, HO-FE-01"
+  },
+  {
+   "id": "S9-L3-8.6",
+   "title": "A11Y CHECKS PLANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no automated a11y checks planned (meetsGuideline tap target / label / contrast). HO-FE-07"
+  },
+  {
+   "id": "S9-L3-8.7",
+   "title": "INTERACTION TESTS PLANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no interaction tests planned (tap / type fire the documented callback with its payload). HO-FE-07"
+  },
+  {
+   "id": "S9-L3-8.8",
+   "title": "STATE AND THEME GOLDENS PLANNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "goldens for key states / 200% text not planned (HO-FE-04); themes and RTL not applicable (one theme, 7.9; English-only, 7.8)"
+  },
+  {
+   "id": "S9-L3-8.9",
+   "title": "CATALOG CHECK CONFIGURED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no catalog tool: design/frontend/components_contract.json 1_5_docs_home \"No Storybook; no second home\" — props tables live in the contract file (checklist 1.3 default \"a page in the repo\")"
+  },
+  {
+   "id": "S9-L3-8.10",
+   "title": "DOCS GENERATED FROM CODE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "props tables are hand-written JSON; no dartdoc parity check that fails when the table and the widget signature differ. HO-FE-07"
+  },
+  {
+   "id": "S9-L3-8.11",
+   "title": "VISUAL CHANGE REVIEWED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no rule that golden diffs are reviewed on the PR and never auto-accepted. HO-FE-07"
+  },
+  {
+   "id": "S9-L4-9.1",
+   "title": "BOOLEAN PROP EXPLOSION",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "prevention rule missing: no variant-enum / composition rule (HO-FE-02); no widget code yet, so no instance exists"
+  },
+  {
+   "id": "S9-L4-9.2",
+   "title": "GOD COMPONENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented by the props cap 8 and \"split before merge\" (design/frontend/components_contract.json 1_4, 2_2); no widget code yet"
+  },
+  {
+   "id": "S9-L4-9.3",
+   "title": "HIDDEN FETCH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented by design/frontend/components_contract.json 1_3_state_rule (no provider reads) + 3_4_no_fetch; no widget code yet"
+  },
+  {
+   "id": "S9-L4-9.4",
+   "title": "PROP DRILLING CHAIN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no rule against prop-drilling chains (≥ 3 layers) — Riverpod at page level is the intended answer but not written. HO-FE-07"
+  },
+  {
+   "id": "S9-L4-9.5",
+   "title": "HARD-CODED VALUES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented by tokens-only rule (design/frontend/components_contract.json 3_2_tokens; frontend/confirmed/essentials/app_essentials.html \"zero raw colours, font sizes, or spacing numbers\")"
+  },
+  {
+   "id": "S9-L4-9.6",
+   "title": "MISSING STATES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented: States column on all 108 inventory rows (docs/planning/component-inventory.html) + design/frontend/components_contract.json 3_3_states"
+  },
+  {
+   "id": "S9-L4-9.7",
+   "title": "ICON BUTTON WITHOUT LABEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented: frontend/confirmed/essentials/app_essentials.html every icon button carries a Semantics label"
+  },
+  {
+   "id": "S9-L4-9.8",
+   "title": "TINY TARGETS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented: frontend/confirmed/essentials/app_essentials.html ≥ 48×48dp hit areas"
+  },
+  {
+   "id": "S9-L4-9.9",
+   "title": "FIXED-SIZE TEXT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "not prevented: no 200% text-scale rule (HO-FE-04)"
+  },
+  {
+   "id": "S9-L4-9.10",
+   "title": "SILENT PROP RENAME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "prevented: design/frontend/components_contract.json 3_5_breaking (version bump + changelog) and 3_6_deprecation (one release @Deprecated)"
+  },
+  {
+   "id": "S9-L4-9.11",
+   "title": "DOCS DRIFT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "not prevented: no generated-docs / parity check (8.10, HO-FE-07)"
+  },
+  {
+   "id": "S9-L4-9.12",
+   "title": "AUTO-ACCEPTED GOLDENS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "not prevented: no golden review rule (8.11, HO-FE-07)"
+  },
+  {
+   "id": "S9-L4-9.13",
+   "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "no pass 1 lock yet (S9-L1-3.2, HO-FE-05) — cannot be judged until the lock date exists"
+  },
+  {
+   "id": "S9-L4-10.1",
+   "title": "DECISION GROUPS ALL DECIDED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "groups 1 and 4 not all decided: 1.3–1.6 and 4.1–4.11 partial (batch 9a; HO-FE-01…05)"
+  },
+  {
+   "id": "S9-L4-10.2",
+   "title": "ALL GROUPS 2, 3 AND 5–9 TICKED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "open items in groups 2, 3, 5–9: batches 9a, 9b, 9c partial / pending rows, all with hand-offs HO-FE-01…07 or CMP-P1 / P2"
+  },
+  {
+   "id": "S9-L4-10.3",
+   "title": "FRONT-END LEAD AND DESIGN REVIEWER SIGNED THE SAME DOCUMENT",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "not signed: design/frontend/components_contract.json approval_record approver \"Developer (pending)\" (CMP-P3); no design-reviewer signature"
+  }
+ ]
+}
