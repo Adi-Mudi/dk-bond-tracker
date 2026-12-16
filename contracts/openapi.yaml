@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.4.0-dev.2+descriptions-error-catalog-data-class
+  version: 0.4.0-dev.3+audit-round-1-descriptions-pointers
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -91,7 +91,11 @@ info:
     name: DK Bond Tracker — PM/Developer (owner)
     x-role: 'API owner: PM (design) + Developer (approvals). Consumer: Flutter Android app.'
 servers:
-- url: http://127.0.0.1:5000
+- url: http://127.0.0.1:{port}
+  variables:
+    port:
+      default: '5000'
+      description: Loopback port of the engine (DKBT_PORT); 5000 unless the app shell sets another.
   description: Loopback only (SEC-18 one-source; nonce per SEC-15 session policy)
 security:
 - LoopbackNonce: []
@@ -394,6 +398,7 @@ paths:
                       $ref: ./schemas/bond.json
                     description: Bond rows (constraints in shared-conventions / Domain Model).
                   nextCursor:
+                    description: 'Cursor for the next page; null = no more pages.'
                     $ref: ./shared-conventions.json#/$defs/Cursor
                   counts:
                     type: object
@@ -563,6 +568,7 @@ paths:
                 defaults to zero Money for watch-only candidates pending the Move/amount step.
               properties:
                 isin:
+                  description: 'ISIN of the bond (12 characters, ISO 6166); one active ISIN per company (DBC-01).'
                   $ref: ./shared-conventions.json#/$defs/Isin
                 company:
                   type: string
@@ -573,27 +579,30 @@ paths:
                   maxLength: 120
                   description: Human-readable bond name; defaults to company.
                 amount:
+                  description: 'Target Invested amount entered by the owner (fill-once user field, DBC-24); null or absent = zero Money.'
+                  x-data-class: personal-financial
                   $ref: ./shared-conventions.json#/$defs/Money
                 watchState:
+                  description: 'Initial watch state of the new entry (normally watching).'
                   $ref: ./shared-conventions.json#/$defs/WatchState
                 rating:
                   type:
                   - string
                   - 'null'
                   maxLength: 10
-                  description: Credit rating text (e.g. AAA).
+                  description: 'Credit rating text (e.g. AAA). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 agency:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/RatingAgency
                   - type: 'null'
-                  description: Rating agency enum (crisil|icra|care|acuite|indiaRatings|other).
+                  description: 'Rating agency enum (crisil|icra|care|acuite|indiaRatings|other). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 couponPercent:
                   type:
                   - number
                   - 'null'
                   minimum: 0
                   maximum: 100
-                  description: Annual coupon percent (WL-C4 economics).
+                  description: 'Annual coupon percent (WL-C4 economics). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 expectedYieldPercent:
                   type:
                   - number
@@ -605,32 +614,32 @@ paths:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
-                  description: Face/par value (WL-C4 economics).
+                  description: 'Face/par value (WL-C4 economics). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 payoutCycle:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/PayoutCycle
                   - type: 'null'
-                  description: Payout frequency monthly|quarterly|annual (WL-C4).
+                  description: 'Payout frequency monthly|quarterly|annual (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 issuerType:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/IssuerType
                   - type: 'null'
-                  description: Instrument type incl. nbfc (WL-C4).
+                  description: 'Instrument type incl. nbfc (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 listingStatus:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/ListingStatus
                   - type: 'null'
-                  description: Listing status (WL-C4).
+                  description: 'Listing status (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 maturityDate:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
                   - type: 'null'
-                  description: Maturity date (WL-C4).
+                  description: 'Maturity date (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 secured:
                   type:
                   - boolean
                   - 'null'
-                  description: Secured flag (WL-C4).
+                  description: 'Secured flag (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 qty:
                   x-data-class: personal-financial
                   type:
@@ -652,8 +661,7 @@ paths:
                   - 'null'
                   minimum: 1
                   maximum: 31
-                  description: Interest credit day of month (1..31) — AUTO-derived from provider facts (WL-C8);
-                    null until a fetch supplies it.
+                  description: 'Interest credit day of month (1..31) — AUTO-derived from provider facts (WL-C8); null until a fetch supplies it. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 sourceNote:
                   x-data-class: user-text
                   type:
@@ -914,19 +922,22 @@ paths:
                   type: string
                   maxLength: 120
                 amount:
+                  description: 'Target Invested amount (fill-once user field, DBC-24).'
+                  x-data-class: personal-financial
                   $ref: ./shared-conventions.json#/$defs/Money
                 rating:
-                  description: 'Official rating — read-only (DBC-28): a sent value is ignored.'
+                  description: 'Official rating. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   type:
                   - string
                   - 'null'
                   maxLength: 10
                 agency:
+                  description: 'Rating agency. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/RatingAgency
                   - type: 'null'
                 couponPercent:
-                  description: 'Official coupon rate — read-only (DBC-28): a sent value is ignored.'
+                  description: 'Official coupon rate in percent. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   type:
                   - number
                   - 'null'
@@ -940,27 +951,32 @@ paths:
                   minimum: 0
                   maximum: 100
                 faceValue:
+                  description: 'Face value per unit. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 payoutCycle:
+                  description: 'Interest payout cycle. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/PayoutCycle
                   - type: 'null'
                 issuerType:
+                  description: 'Issuer type. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/IssuerType
                   - type: 'null'
                 listingStatus:
+                  description: 'Listing status. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/ListingStatus
                   - type: 'null'
                 maturityDate:
+                  description: 'Maturity date. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
                   - type: 'null'
                 secured:
-                  description: 'Secured flag — official fact, read-only (DBC-28): a sent value is ignored.'
+                  description: 'Secured flag. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                   type:
                   - boolean
                   - 'null'
@@ -1566,6 +1582,7 @@ paths:
               additionalProperties: false
               properties:
                 listingStatus:
+                  description: 'New listing status. Not sent by the version 1 app (DBC-28: official read-only fact).'
                   $ref: ./shared-conventions.json#/$defs/ListingStatus
               required:
               - listingStatus
@@ -2180,6 +2197,7 @@ paths:
                       $ref: ./schemas/bond-master.json
                     description: Bond-master fact rows (instrument facts only, never position facts).
                   nextCursor:
+                    description: 'Cursor for the next page; null = no more pages.'
                     $ref: ./shared-conventions.json#/$defs/Cursor
                   total:
                     type: integer
@@ -2388,6 +2406,7 @@ paths:
               additionalProperties: false
               properties:
                 isin:
+                  description: 'ISIN whose fetched identity is applied to the form.'
                   $ref: ./shared-conventions.json#/$defs/Isin
               required:
               - isin
@@ -2751,6 +2770,7 @@ paths:
                       $ref: ./schemas/payment.json
                     description: Items value for this operation (constraints in shared-conventions / Domain Model).
                   nextCursor:
+                    description: 'Cursor for the next page; null = no more pages.'
                     $ref: ./shared-conventions.json#/$defs/Cursor
               example:
                 items:
@@ -2855,6 +2875,8 @@ paths:
                   pattern: ^[0-9]{4}-[0-9]{2}$
                   description: Payout month key YYYY-MM (unique per bond).
                 amount:
+                  description: 'Amount received for this payout month.'
+                  x-data-class: personal-financial
                   $ref: ./shared-conventions.json#/$defs/Money
                 paid:
                   type: boolean
@@ -2884,14 +2906,20 @@ paths:
                   - type: 'null'
                   description: Sheet cycle context Expected Net (PF-E1).
                 interest:
+                  description: 'Interest part of the amount received; null when not split.'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 principal:
+                  description: 'Principal part of the amount received; null when not split.'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 tds:
+                  description: 'Tax deducted at source on this payout; null when none.'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
@@ -3091,6 +3119,8 @@ paths:
               description: Partial payment edit — send only changed fields (PF-E1..E9 edit surface).
               properties:
                 amount:
+                  description: 'Amount received (fill-once, DBC-24).'
+                  x-data-class: personal-financial
                   $ref: ./shared-conventions.json#/$defs/Money
                 paid:
                   type: boolean
@@ -3099,6 +3129,7 @@ paths:
                   type: boolean
                   description: Whether TDS was deducted on this entry (interest only, PF-E3).
                 paymentType:
+                  description: 'Payment type (fill-once, DBC-24).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/PayoutType
                   - type: 'null'
@@ -3109,30 +3140,42 @@ paths:
                   - 'null'
                   minimum: 1
                 scheduledGross:
+                  description: 'Scheduled gross payout for the month (fill-once, DBC-24).'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 expectedNet:
+                  description: 'Expected net payout after TDS (fill-once, DBC-24).'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 interest:
+                  description: 'Interest part (fill-once, DBC-24).'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 principal:
+                  description: 'Principal part (fill-once, DBC-24).'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 tds:
+                  description: 'Tax deducted at source (fill-once, DBC-24).'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 creditDate:
+                  description: 'Date the payout reached the bank account (fill-once, DBC-24).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
                   - type: 'null'
                 remarksChip:
+                  description: 'Remarks chip chosen by the owner (fill-once, DBC-24).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/RemarksChip
                   - type: 'null'
@@ -3144,14 +3187,18 @@ paths:
                   - 'null'
                   maxLength: 200
                 exitDate:
+                  description: 'Exit date when the bond was sold or redeemed early (fill-once, DBC-24).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
                   - type: 'null'
                 liquidationProceeds:
+                  description: 'Money received on exit (fill-once, DBC-24).'
+                  x-data-class: personal-financial
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/Money
                   - type: 'null'
                 exitReasonChip:
+                  description: 'Exit reason chip (fill-once, DBC-24).'
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/ExitReasonChip
                   - type: 'null'
@@ -3503,6 +3550,7 @@ paths:
                       $ref: ./schemas/goal.json
                     description: Goal rows in GL-34 status-priority order (default sort=status) with achieved/archived ordered last (GL-36).
                   nextCursor:
+                    description: 'Cursor for the next page; null = no more pages.'
                     $ref: ./shared-conventions.json#/$defs/Cursor
                   total:
                     type: integer
@@ -3641,10 +3689,14 @@ paths:
                   maxLength: 120
                   description: Human-readable goal name.
                 monthlyAmount:
+                  description: 'Amount the owner plans to set aside each month.'
+                  x-data-class: personal-financial
                   $ref: ./shared-conventions.json#/$defs/Money
                 startDate:
+                  description: 'Goal start date.'
                   $ref: ./shared-conventions.json#/$defs/DateUtc
                 endDate:
+                  description: 'Goal end date.'
                   $ref: ./shared-conventions.json#/$defs/DateUtc
               required:
               - name
@@ -3901,10 +3953,14 @@ paths:
                   type: string
                   maxLength: 120
                 monthlyAmount:
+                  description: 'Amount set aside each month.'
+                  x-data-class: personal-financial
                   $ref: ./shared-conventions.json#/$defs/Money
                 startDate:
+                  description: 'Goal start date.'
                   $ref: ./shared-conventions.json#/$defs/DateUtc
                 endDate:
+                  description: 'Goal end date.'
                   $ref: ./shared-conventions.json#/$defs/DateUtc
               minProperties: 1
             example:
@@ -4143,6 +4199,7 @@ paths:
                       $ref: ./schemas/alert.json
                     description: Alert cards (constraints in shared-conventions / Domain Model).
                   nextCursor:
+                    description: 'Cursor for the next page; null = no more pages.'
                     $ref: ./shared-conventions.json#/$defs/Cursor
                   counts:
                     type: object
@@ -5589,6 +5646,14 @@ paths:
           $ref: '#/components/responses/UnexpectedProblem'
         '302':
           description: Redirect to Google consent
+          headers:
+            Cache-Control:
+              description: The redirect carries OAuth state; it must never be cached (RFC 9700).
+              schema:
+                type: string
+                enum:
+                - no-store
+              example: no-store
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -5639,6 +5704,14 @@ paths:
           $ref: '#/components/responses/UnexpectedProblem'
         '302':
           description: Redirect back into the app
+          headers:
+            Cache-Control:
+              description: The redirect carries OAuth state; it must never be cached (RFC 9700).
+              schema:
+                type: string
+                enum:
+                - no-store
+              example: no-store
         '400':
           description: Missing/invalid OAuth state or provider returned error (PKCE verification failed)
           content:
@@ -6030,7 +6103,7 @@ components:
             status: 400
             detail: month must match YYYY-MM.
             errors:
-            - field: month
+            - field: /month
               message: must match YYYY-MM
             correlationId: 01J8XK9Q2M
     NotFound:

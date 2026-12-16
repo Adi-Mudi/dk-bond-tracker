@@ -31,6 +31,7 @@
       "description": "Bond identifier (opaque id)."
      },
      "isin": {
+      "description": "ISIN of the bond.",
       "$ref": "../shared-conventions.json#/$defs/Isin"
      },
      "company": {
@@ -53,6 +54,7 @@
       "description": "Row kind: sched = scheduled, paid = payment logged, settled = maturity or exit settled."
      },
      "date": {
+      "description": "Payout date; null when not fixed yet.",
       "oneOf": [
        {
         "$ref": "../shared-conventions.json#/$defs/DateUtc"
@@ -63,6 +65,7 @@
       ]
      },
      "amount": {
+      "description": "Payout amount; null when not known yet.",
       "oneOf": [
        {
         "$ref": "../shared-conventions.json#/$defs/Money"
@@ -70,7 +73,8 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "x-data-class": "personal-financial"
      },
      "paymentId": {
       "type": [
@@ -84,6 +88,7 @@
    "description": "Schedule rows, chronological (DB-C5 complete schedule)."
   },
   "nextCursor": {
+   "description": "Cursor for the next page; null = no more pages.",
    "$ref": "../shared-conventions.json#/$defs/Cursor"
   }
  }

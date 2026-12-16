@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch01",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 1: Overview (S1)",
- "version": "0.1.0-dev.1+batch-1-self-audit",
+ "version": "0.1.0-dev.2+auditor-findings-dispositioned",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -13,10 +13,10 @@
  },
  "verdict_words": "pass · partial · exception (EX-n in contracts/catalog.json) · n/a · deferred (to the batch named) · pending (signature / auditors). note 'fixed' = changed in this batch.",
  "counts": {
-  "pass": 89,
+  "pass": 86,
   "partial": 6,
   "deferred": 3,
-  "exception": 10,
+  "exception": 13,
   "n/a": 5,
   "pending": 2
  },
@@ -47,8 +47,8 @@
    "id": "S1-L1-1.4",
    "title": "DESIGN-FIRST",
    "verdict": "pass",
-   "note": "",
-   "evidence": "Stage 0 freeze 2026-12-03 before any code; backend/src does not exist yet; api-detail 4.6 mock + 8.6 parity test check code against the contract"
+   "note": "round 1",
+   "evidence": "contract frozen 2026-12-03 before any code; backend/src holds README-only skeletons (887366ac), no implementation; api-detail 4.6 mock + 8.6 parity test check code against the contract"
   },
   {
    "id": "S1-L1-1.5",
@@ -116,16 +116,16 @@
   {
    "id": "S1-L1-2.2",
    "title": "COUNT & NAMING",
-   "verdict": "pass",
-   "note": "exception",
-   "evidence": "one file per contract kind; snake_case names of the frozen Stage records (stage_selection.json …) predate the kebab-case rule — renaming signed records is not worth it; listed in the catalog"
+   "verdict": "exception",
+   "note": "EX-9",
+   "evidence": "one file per contract kind; new files kebab-case; frozen Stage records keep snake_case names (EX-9)"
   },
   {
    "id": "S1-L1-2.3",
    "title": "LOCATION",
-   "verdict": "pass",
-   "note": "adapted",
-   "evidence": "contracts/ at the root with CODEOWNERS; schema.sql stays in design/db (DB lane owns it) and components_contract in design/frontend by the Stage 0 decision — both listed in the catalog"
+   "verdict": "exception",
+   "note": "EX-11",
+   "evidence": "contracts/ at the root with CODEOWNERS; components_contract.json (design/frontend) and schema.sql (design/db) outside it (EX-11), both in the catalog"
   },
   {
    "id": "S1-L1-2.4",
@@ -194,8 +194,8 @@
    "id": "S1-L1-2.13",
    "title": "CONTRACT CATALOG LISTS EVERY CONTRACT FILE",
    "verdict": "pass",
-   "note": "fixed",
-   "evidence": "contracts/catalog.json lists every contract file by id, name, version source and state"
+   "note": "round 1",
+   "evidence": "contracts/catalog.json contracts[] (6 records: id, name, version source, state) + files.rows (every one of the 57 files under contracts/ with its record)"
   },
   {
    "id": "S1-L1-2.14",
@@ -237,7 +237,7 @@
    "title": "SERVERS PER ENVIRONMENT",
    "verdict": "exception",
    "note": "EX-7",
-   "evidence": "one server http://127.0.0.1:5000 (DKBT_PORT)"
+   "evidence": "one environment; servers[0] = http://127.0.0.1:{port} with variable port (default 5000, DKBT_PORT) — no hard-coded port"
   },
   {
    "id": "S1-L1-3.4",
@@ -250,8 +250,8 @@
    "id": "S1-L1-3.5",
    "title": "EVERY OPERATION DESCRIBED",
    "verdict": "pass",
-   "note": "fixed",
-   "evidence": "contracts/openapi.yaml: 50/50 operations have summary, description, tag (45 descriptions added: service, outside call, checks, business rule); every field described (49 added); wrong texts fixed: prefs.driveConnected (Gmail grant, not Drive), watchlistAutoDeleteDays (coming soon, DBC-11), bond.creditDay fallback, bond.amount zero Money, createBond / updateBond official facts read-only (DBC-28, DBC-24), setListingStatus unused (DBC-28)"
+   "note": "round 1",
+   "evidence": "50/50 operations have summary, description, tag; 481/481 properties of the API schemas (openapi.yaml inline, contracts/schemas/*.json, shared-conventions) carry their own description, incl. oneOf / $ref properties; every shared $def described. Official facts in createBond / updateBond say read-only (DBC-28). Vendor response schemas (contracts/schemas/provider/, 426 vendor fields) are Stage 5 records, audited in batch 8."
   },
   {
    "id": "S1-L1-3.6",
@@ -313,8 +313,8 @@
    "id": "S1-L2-4.7",
    "title": "ENUMS EVOLVE SAFELY",
    "verdict": "pass",
-   "note": "",
-   "evidence": "api-detail S4-L3-5.13; shared-conventions x-conventions.unknown_fields; oasdiff levels make an added response enum value a warning"
+   "note": "round 1",
+   "evidence": "api-detail S4-L3-5.13 tolerant-client rule; 14 growable response enums in shared-conventions carry x-extensible-enum (x-conventions.extensible_enums); oasdiff levels make an added value a warning"
   },
   {
    "id": "S1-L2-4.8",
@@ -375,16 +375,16 @@
   {
    "id": "S1-L2-5.3",
    "title": "READ-ONLY / WRITE-ONLY MARKED",
-   "verdict": "pass",
-   "note": "adapted",
-   "evidence": "request and response schemas are separate and requests are closed, so server-set fields cannot be sent (api-detail S4-L3-5.12); no secrets in any body"
+   "verdict": "exception",
+   "note": "EX-10",
+   "evidence": "server-owned fields (id, timestamps, derived amounts) exist only in response schemas and requests are closed (api-detail S4-L3-5.12); BUT createBond / updateBond still accept the official bond facts, ignored by the service and marked read-only (DBC-28) — removal waits for the MAJOR (EX-10, OD-1)"
   },
   {
    "id": "S1-L2-5.4",
    "title": "NO SENSITIVE DATA IN URL",
    "verdict": "pass",
-   "note": "",
-   "evidence": "no token, password or personal data in path/query: nonce is a header; ISIN in /facts/{isin} is a public instrument id, not personal"
+   "note": "round 1",
+   "evidence": "nonce in a header, never in the URL. Only exception by protocol: oauthCallback receives OAuth code, state and error as query parameters (RFC 6749 redirect); code is single-use, bound to the PKCE verifier, ≤ 512 chars and never logged (api-detail 6.14, auth-detail). ISIN in /facts/{isin} is a public instrument id, not personal data."
   },
   {
    "id": "S1-L2-5.5",
@@ -397,15 +397,15 @@
    "id": "S1-L2-5.6",
    "title": "DATA CLASS PER FIELD",
    "verdict": "pass",
-   "note": "fixed",
-   "evidence": "contracts/shared-conventions.json x-conventions.data_classes + x-data-class on Money (personal-financial), emailAddress (personal), qty/quantity/broker/brokerRef (personal-financial), notes/remarks/feedback message (user-text)"
+   "note": "round 1",
+   "evidence": "x-conventions.data_classes; x-data-class on Money, emailAddress, qty / quantity / broker / brokerRef (incl. search-result.broker), all request and response amount fields, bond-history from / to (may hold amounts or owner text), notes / remarks / feedback text"
   },
   {
    "id": "S1-L2-6.1",
    "title": "ERROR CATALOG",
    "verdict": "pass",
-   "note": "fixed",
-   "evidence": "ErrorCode x-catalog (see 2.7)"
+   "note": "round 1",
+   "evidence": "ErrorCode x-catalog: 8 codes; the 7 of errors-and-logs.json + companyLimitExceeded (CR-API-04), hand-off HO-CT-01 asks the back-end design to add it there"
   },
   {
    "id": "S1-L2-6.2",
@@ -425,8 +425,8 @@
    "id": "S1-L2-6.4",
    "title": "ALL VALIDATION ERRORS AT ONCE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "Problem.errors[] (field + message), field = RFC 6901 JSON Pointer (errors-detail S9-L2-4.2)"
+   "note": "round 1",
+   "evidence": "Problem.errors[].field = RFC 6901 JSON Pointer, query:/path:/header: prefixes, maxItems 50 (shared-conventions, = errors-detail S9-L2-4.2); examples use /month"
   },
   {
    "id": "S1-L2-6.5",
@@ -509,8 +509,8 @@
    "id": "S1-L2-7.4",
    "title": "CACHE RULES",
    "verdict": "pass",
-   "note": "",
-   "evidence": "Cache-Control: no-store on every GET, no public caching (api-detail S4-L5-7.15)"
+   "note": "round 1",
+   "evidence": "Cache-Control: no-store on all 24 GETs: 22 JSON reads + the 2 OAuth redirects (302, added in round 1)"
   },
   {
    "id": "S1-L2-7.5",
@@ -677,8 +677,8 @@
    "id": "S1-L3-9.11",
    "title": "EXCEPTIONS REGISTER",
    "verdict": "pass",
-   "note": "fixed",
-   "evidence": "contracts/catalog.json exceptions EX-1…EX-8 with reason, owner, expiry"
+   "note": "round 1",
+   "evidence": "contracts/catalog.json exceptions EX-1…EX-12, each with rule, reason, owner, expiry; every exception row of this record names its EX-n"
   },
   {
    "id": "S1-L3-9.12",
@@ -803,8 +803,8 @@
    "id": "S1-L4-10.17",
    "title": "LINT WARNINGS IGNORED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "Spectral 3 warnings (unused shared responses kept for the build) — to be listed or removed in batch 4 (Stage 1)"
+   "note": "round 1",
+   "evidence": "Spectral 0 errors; the 3 oas3-unused-component warnings are registered as EX-12 (decision in batch 4)"
   },
   {
    "id": "S1-L4-11.1",
@@ -827,5 +827,28 @@
    "note": "auditors",
    "evidence": "opens Inputs after both auditors' verdicts"
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "dc4e05f3",
+  "agy": "TAG: CT-CHECKLIST-B1 FAIL — 109 agreed / 6 disagreed (3.5, 5.3, 5.6, 6.4, 9.11, 10.17)",
+  "opencode": "TAG: CT-CHECKLIST-B1-OC FAIL — 102 agreed / 13 disagreed (1.4, 2.2, 2.3, 2.13, 3.3, 3.5, 4.7, 5.4, 6.1, 6.4, 7.4, 9.11, 10.17)",
+  "dispositions": [
+   "3.5 (both, REAL): my count skipped oneOf / $ref properties — every API property now has its own description (481/481); DBC-28 read-only text on all official facts in createBond and updateBond; 4 $defs described",
+   "5.3 (AGY, REAL): accepted — the claim was false for createBond / updateBond; verdict → exception EX-10, removal added to OD-1",
+   "5.6 (AGY): search-result.broker and bond-history from/to tagged; all amount fields tagged",
+   "6.4 (both, REAL): Problem.errors[].field described as JSON Pointer with prefixes, maxItems 50, examples /month",
+   "6.1 (OC, REAL): 'mirrors' claim dropped; HO-CT-01 hand-off to the back-end errors table",
+   "4.7 (OC, REAL): x-extensible-enum on 14 growable enums",
+   "2.2 / 9.11 (both): EX-9 (snake_case Stage records) registered",
+   "2.3 (OC): EX-11 registered",
+   "2.13 (OC): catalog files.rows lists all 57 files",
+   "3.3 (OC): server port variable added; EX-7 widened",
+   "5.4 (OC): evidence reworded — OAuth callback query parameters named and justified",
+   "7.4 (OC): Cache-Control no-store added to the 2 redirect responses",
+   "10.17 (both): EX-12 registers the 3 Spectral warnings",
+   "1.4 (OC): evidence reworded (backend/src README skeletons)",
+   "AGY 9.11 path: CT-2L consumer now .importlinter.ini at the root",
+   "OC 3.5 count: changelog now states the measured numbers"
+  ]
+ }
 }

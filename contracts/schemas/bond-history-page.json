@@ -38,7 +38,8 @@
        "null"
       ],
       "maxLength": 120,
-      "description": "Value before the change, as display text (no amounts when hideAmounts is on); null when the field was empty."
+      "description": "Value before the change, as display text (no amounts when hideAmounts is on); null when the field was empty. May hold an amount or the owner's text, so it is treated as personal-financial.",
+      "x-data-class": "personal-financial"
      },
      "to": {
       "type": [
@@ -46,7 +47,8 @@
        "null"
       ],
       "maxLength": 120,
-      "description": "Value after the change, as display text; null when the field was cleared."
+      "description": "Value after the change, as display text; null when the field was cleared.",
+      "x-data-class": "personal-financial"
      },
      "source": {
       "type": "string",
@@ -61,6 +63,7 @@
    "description": "History rows, newest first."
   },
   "nextCursor": {
+   "description": "Cursor for the next page; null = no more pages.",
    "$ref": "../shared-conventions.json#/$defs/Cursor"
   }
  }

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.1+first-catalog",
+ "version": "0.1.0-dev.2+audit-round-1-exceptions-files",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -17,12 +17,22 @@
    "format": "OpenAPI 3.1.1, JSON Schema 2020-12 dialect",
    "version_source": "info.version",
    "provider": "Python engine (Flask, 127.0.0.1:5000) — backend/src/features/*/controller.py",
-   "consumers": ["Flutter Android app (frontend/lib) — the only consumer; ships in the same APK"],
+   "consumers": [
+    "Flutter Android app (frontend/lib) — the only consumer; ships in the same APK"
+   ],
    "audience": "private (one first-party client on the same device, loopback only, SEC-18)",
    "risk_tier": "high — personal financial data (holdings, amounts, e-mail address): two auditors + Developer approval on every change",
    "state": "approved (changes by contract change request CR-API-NN)",
-   "shared_parts": ["contracts/shared-conventions.json", "contracts/schemas/*.json (19 schema files)", "contracts/schemas/provider/ (12 vendor response schemas, CT-5)"],
-   "decision_records": ["contracts/api_style_selection.json (frozen, signed 2026-12-03)", "design/backend/api/api-outline.json", "design/backend/api/api-detail.json"]
+   "shared_parts": [
+    "contracts/shared-conventions.json",
+    "contracts/schemas/*.json (19 schema files)",
+    "contracts/schemas/provider/ (12 vendor response schemas, CT-5)"
+   ],
+   "decision_records": [
+    "contracts/api_style_selection.json (frozen, signed 2026-12-03)",
+    "design/backend/api/api-outline.json",
+    "design/backend/api/api-detail.json"
+   ]
   },
   {
    "id": "CT-2L",
@@ -32,11 +42,17 @@
    "format": "interface notes (JSON) + import-linter rules",
    "version_source": "version",
    "provider": "each layer of the engine",
-   "consumers": ["engine controllers, services, repositories, gateways", "backend/.importlinter.ini (enforcement)"],
+   "consumers": [
+    "engine controllers, services, repositories, gateways",
+    ".importlinter.ini at the repository root (enforcement; still targets the legacy layout until the first backend/src code, layers.json)"
+   ],
    "audience": "private (inside one process)",
    "risk_tier": "normal",
    "state": "frozen (signed 2026-12-13)",
-   "decision_records": ["contracts/internal_api_selection.json (frozen, signed 2026-12-03)", "design/backend/layers/"]
+   "decision_records": [
+    "contracts/internal_api_selection.json (frozen, signed 2026-12-03)",
+    "design/backend/layers/"
+   ]
   },
   {
    "id": "CT-2D",
@@ -46,11 +62,15 @@
    "format": "SQL DDL (SQLite, STRICT tables, triggers)",
    "version_source": "PRAGMA user_version / schema version line",
    "provider": "SQLite bonds.db",
-   "consumers": ["engine repositories (backend/src/features/*/repository.py)"],
+   "consumers": [
+    "engine repositories (backend/src/features/*/repository.py)"
+   ],
    "audience": "private",
    "risk_tier": "high — holds the personal financial data",
    "state": "locked by the DB lane (design/db/schema-lock.md)",
-   "decision_records": ["design/db/adr/"]
+   "decision_records": [
+    "design/db/adr/"
+   ]
   },
   {
    "id": "CT-5",
@@ -60,11 +80,16 @@
    "format": "vendor contract record + response JSON Schemas (contracts/schemas/provider/) + pinned fixtures (design/integration/fixtures/)",
    "version_source": "version",
    "provider": "outside vendors",
-   "consumers": ["engine gateways (backend/src/features/{sync,oauth,about,feedback}/gateway*)"],
+   "consumers": [
+    "engine gateways (backend/src/features/{sync,oauth,about,feedback}/gateway*)"
+   ],
    "audience": "partner (vendor terms)",
    "risk_tier": "high — OAuth grant, outbound personal e-mail",
    "state": "frozen (signed 2026-12-13); 1.0.2 Gmail API wording pending sign-off",
-   "decision_records": ["design/backend/integrations/", "design/backend/adr/ (ADR-BE-0007 Gmail API only)"]
+   "decision_records": [
+    "design/backend/integrations/",
+    "design/backend/adr/ (ADR-BE-0007 Gmail API only)"
+   ]
   },
   {
    "id": "CT-6",
@@ -74,11 +99,15 @@
    "format": "props table (JSON)",
    "version_source": "version",
    "provider": "Flutter components",
-   "consumers": ["Flutter pages"],
+   "consumers": [
+    "Flutter pages"
+   ],
    "audience": "private",
    "risk_tier": "normal",
    "state": "draft — approval pending (audited in batch 9)",
-   "decision_records": ["frontend/confirmed/ (locked designs)"]
+   "decision_records": [
+    "frontend/confirmed/ (locked designs)"
+   ]
   },
   {
    "id": "CT-0",
@@ -88,7 +117,9 @@
    "format": "decision record (JSON)",
    "version_source": "version",
    "provider": "PM",
-   "consumers": ["every contract stage"],
+   "consumers": [
+    "every contract stage"
+   ],
    "audience": "private",
    "risk_tier": "normal",
    "state": "frozen (signed 2026-12-03)",
@@ -96,17 +127,72 @@
   }
  ],
  "boundaries": [
-  {"from": "Flutter app", "to": "engine HTTP API", "contract": "CT-1", "transport": "HTTP loopback 127.0.0.1:5000 + X-DKBT-Nonce"},
-  {"from": "Flutter page", "to": "Flutter component", "contract": "CT-6", "transport": "in-process props"},
-  {"from": "engine controller", "to": "service", "contract": "CT-2L", "transport": "in-process call (DTO)"},
-  {"from": "service", "to": "repository", "contract": "CT-2L", "transport": "in-process call"},
-  {"from": "service", "to": "gateway", "contract": "CT-2L", "transport": "in-process call"},
-  {"from": "repository", "to": "SQLite bonds.db", "contract": "CT-2D", "transport": "sqlite3 (WAL)"},
-  {"from": "gateway", "to": "depository / rating / exchange sites", "contract": "CT-5", "transport": "HTTPS scrape / download"},
-  {"from": "gateway", "to": "Google Sign-In + Gmail API", "contract": "CT-5", "transport": "HTTPS OAuth 2.0 + PKCE, REST v1"},
-  {"from": "gateway", "to": "GitHub Releases", "contract": "CT-5", "transport": "HTTPS REST"},
-  {"from": "browser", "to": "engine oauthCallback", "contract": "CT-1", "transport": "HTTP redirect (no nonce, by design)"},
-  {"from": "engine jobs (MaintenanceService)", "to": "services", "contract": "CT-2L", "transport": "in-process (no AsyncAPI: Stage 4 = No)"}
+  {
+   "from": "Flutter app",
+   "to": "engine HTTP API",
+   "contract": "CT-1",
+   "transport": "HTTP loopback 127.0.0.1:5000 + X-DKBT-Nonce"
+  },
+  {
+   "from": "Flutter page",
+   "to": "Flutter component",
+   "contract": "CT-6",
+   "transport": "in-process props"
+  },
+  {
+   "from": "engine controller",
+   "to": "service",
+   "contract": "CT-2L",
+   "transport": "in-process call (DTO)"
+  },
+  {
+   "from": "service",
+   "to": "repository",
+   "contract": "CT-2L",
+   "transport": "in-process call"
+  },
+  {
+   "from": "service",
+   "to": "gateway",
+   "contract": "CT-2L",
+   "transport": "in-process call"
+  },
+  {
+   "from": "repository",
+   "to": "SQLite bonds.db",
+   "contract": "CT-2D",
+   "transport": "sqlite3 (WAL)"
+  },
+  {
+   "from": "gateway",
+   "to": "depository / rating / exchange sites",
+   "contract": "CT-5",
+   "transport": "HTTPS scrape / download"
+  },
+  {
+   "from": "gateway",
+   "to": "Google Sign-In + Gmail API",
+   "contract": "CT-5",
+   "transport": "HTTPS OAuth 2.0 + PKCE, REST v1"
+  },
+  {
+   "from": "gateway",
+   "to": "GitHub Releases",
+   "contract": "CT-5",
+   "transport": "HTTPS REST"
+  },
+  {
+   "from": "browser",
+   "to": "engine oauthCallback",
+   "contract": "CT-1",
+   "transport": "HTTP redirect (no nonce, by design)"
+  },
+  {
+   "from": "engine jobs (MaintenanceService)",
+   "to": "services",
+   "contract": "CT-2L",
+   "transport": "in-process (no AsyncAPI: Stage 4 = No)"
+  }
  ],
  "not_contracts": "Android OS storage, the app shell start channel (one-time file), and the mail client hand-off are platform behaviour, not contracts; they are described in design/backend/runtime/ and design/backend/auth/.",
  "reviewers": {
@@ -116,27 +202,384 @@
   "entry_criteria": "contract-lint.yml must pass first: parse + $ref check, Spectral (0 errors), example validation, oasdiff breaking (0 ERR)"
  },
  "health_metrics": [
-  {"metric": "Spectral errors and warnings on contracts/openapi.yaml", "target": "0 errors; every warning either fixed or in this exceptions register", "owner": "Developer", "tracked_in": "contract-lint.yml (each PR) → Maintenance · Contract Monitoring"},
-  {"metric": "oasdiff breaking findings blocked", "target": "0 merged without a MAJOR version", "owner": "Developer", "tracked_in": "contract-lint.yml"},
-  {"metric": "spec-vs-runtime drift", "target": "0 (route/contract parity test + Schemathesis, api-detail 8.5 / 8.6)", "owner": "Developer", "tracked_in": "Implementation · Contract Verification"}
+  {
+   "metric": "Spectral errors and warnings on contracts/openapi.yaml",
+   "target": "0 errors; every warning either fixed or in this exceptions register",
+   "owner": "Developer",
+   "tracked_in": "contract-lint.yml (each PR) → Maintenance · Contract Monitoring"
+  },
+  {
+   "metric": "oasdiff breaking findings blocked",
+   "target": "0 merged without a MAJOR version",
+   "owner": "Developer",
+   "tracked_in": "contract-lint.yml"
+  },
+  {
+   "metric": "spec-vs-runtime drift",
+   "target": "0 (route/contract parity test + Schemathesis, api-detail 8.5 / 8.6)",
+   "owner": "Developer",
+   "tracked_in": "Implementation · Contract Verification"
+  }
  ],
  "exceptions": [
-  {"id": "EX-1", "rule": "Overview 4.3 / 6.3 — enum values and reason codes in UPPER_SNAKE", "waiver": "camelCase error codes (validationError …) and lowercase enum values, as signed in api_style_selection and used since 0.2.x; renaming would be breaking for no gain", "owner": "Developer", "expiry": "revisit at the next MAJOR contract"},
-  {"id": "EX-2", "rule": "Overview 2.12 / 2.14 — one fragment file per feature under contracts/paths/", "waiver": "one bundled openapi.yaml (41 paths, 50 operations, one developer): fragments would add a bundle step and no reader; operations carry x-feature-ids for tracing", "owner": "Developer", "expiry": "revisit at Implementation · Contract Build (first feature build)"},
-  {"id": "EX-3", "rule": "Overview 6.2 — problem type URI resolves to a page", "waiver": "type URIs use the non-resolvable host dk-bond-tracker.local: the app is offline and loopback-only; the meaning of each type is in shared-conventions ErrorCode x-catalog", "owner": "Developer", "expiry": "none while the API is private"},
-  {"id": "EX-4", "rule": "Overview 4.11 / 4.12 — CloudEvents envelope and traceparent on every hop", "waiver": "no events and no service hops (Stage 3 and Stage 4 = No); the request id (correlationId) is the end-to-end id (api-detail 7.7)", "owner": "Developer", "expiry": "re-open if a second service or a broker is added"},
-  {"id": "EX-5", "rule": "Overview 5.2 / 8.3 — request-side schema bounds and type narrowing", "waiver": "qty / quantity integer, non-null executionDate and remaining request maxLength / maxItems are enforced by the service as 422 and written in the contract text; the schema change waits for the next MAJOR (OI-API-01)", "owner": "Developer", "expiry": "next MAJOR contract"},
-  {"id": "EX-6", "rule": "Overview 3.2 — license and terms of service in info", "waiver": "private API, not published", "owner": "Developer", "expiry": "none while private"},
-  {"id": "EX-7", "rule": "Overview 3.3 — servers per environment", "waiver": "one environment only: the engine runs on the phone at 127.0.0.1:5000 (DKBT_PORT); no staging or production server exists", "owner": "Developer", "expiry": "none"},
-  {"id": "EX-8", "rule": "Overview 8.5 / 8.7 — Deprecation / Sunset headers and old installed app versions", "waiver": "app and engine ship together in one APK, so no installed app calls an older engine; the rule stays written (api-detail 7.6) for the day they ship separately", "owner": "Developer", "expiry": "re-open if app and engine are released separately"}
+  {
+   "id": "EX-1",
+   "rule": "Overview 4.3 / 6.3 — enum values and reason codes in UPPER_SNAKE",
+   "waiver": "camelCase error codes (validationError …) and lowercase enum values, as signed in api_style_selection and used since 0.2.x; renaming would be breaking for no gain",
+   "owner": "Developer",
+   "expiry": "revisit at the next MAJOR contract"
+  },
+  {
+   "id": "EX-2",
+   "rule": "Overview 2.12 / 2.14 — one fragment file per feature under contracts/paths/",
+   "waiver": "one bundled openapi.yaml (41 paths, 50 operations, one developer): fragments would add a bundle step and no reader; operations carry x-feature-ids for tracing",
+   "owner": "Developer",
+   "expiry": "revisit at Implementation · Contract Build (first feature build)"
+  },
+  {
+   "id": "EX-3",
+   "rule": "Overview 6.2 — problem type URI resolves to a page",
+   "waiver": "type URIs use the non-resolvable host dk-bond-tracker.local: the app is offline and loopback-only; the meaning of each type is in shared-conventions ErrorCode x-catalog",
+   "owner": "Developer",
+   "expiry": "none while the API is private"
+  },
+  {
+   "id": "EX-4",
+   "rule": "Overview 4.11 / 4.12 — CloudEvents envelope and traceparent on every hop",
+   "waiver": "no events and no service hops (Stage 3 and Stage 4 = No); the request id (correlationId) is the end-to-end id (api-detail 7.7)",
+   "owner": "Developer",
+   "expiry": "re-open if a second service or a broker is added"
+  },
+  {
+   "id": "EX-5",
+   "rule": "Overview 5.2 / 8.3 — request-side schema bounds and type narrowing",
+   "waiver": "qty / quantity integer, non-null executionDate and remaining request maxLength / maxItems are enforced by the service as 422 and written in the contract text; the schema change waits for the next MAJOR (OI-API-01)",
+   "owner": "Developer",
+   "expiry": "next MAJOR contract"
+  },
+  {
+   "id": "EX-6",
+   "rule": "Overview 3.2 — license and terms of service in info",
+   "waiver": "private API, not published",
+   "owner": "Developer",
+   "expiry": "none while private"
+  },
+  {
+   "id": "EX-7",
+   "rule": "Overview 3.3 — servers per environment, with variables",
+   "waiver": "one environment only: the engine runs on the phone; servers[0] is http://127.0.0.1:{port} with the port variable (default 5000, DKBT_PORT); no staging or production server exists",
+   "owner": "Developer",
+   "expiry": "none"
+  },
+  {
+   "id": "EX-8",
+   "rule": "Overview 8.5 / 8.7 — Deprecation / Sunset headers and old installed app versions",
+   "waiver": "app and engine ship together in one APK, so no installed app calls an older engine; the rule stays written (api-detail 7.6) for the day they ship separately",
+   "owner": "Developer",
+   "expiry": "re-open if app and engine are released separately"
+  },
+  {
+   "id": "EX-9",
+   "rule": "Overview 2.2 — lowercase kebab-case contract file names",
+   "waiver": "the frozen, signed Stage records keep their snake_case names (stage_selection.json, api_style_selection.json, internal_api_selection.json, layer_contract.json, third_party_contract.json); renaming signed records breaks every reference for no reader benefit. New files are kebab-case.",
+   "owner": "Developer",
+   "expiry": "next re-signature of those records (Contract Lock, batch 11)"
+  },
+  {
+   "id": "EX-10",
+   "rule": "Overview 5.3 — server-owned fields cannot be sent (readOnly / mass assignment)",
+   "waiver": "createBond and updateBond request bodies still accept the official bond facts (rating, agency, couponPercent, faceValue, payoutCycle, issuerType, listingStatus, maturityDate, secured; createBond also creditDay). Each is described as read-only (DBC-28) and the service ignores the sent value, so nothing can be overwritten; removing them from the request is breaking and waits for the next MAJOR (OD-1).",
+   "owner": "Developer",
+   "expiry": "next MAJOR contract"
+  },
+  {
+   "id": "EX-11",
+   "rule": "Overview 2.3 / 2.15 — all contract files in contracts/",
+   "waiver": "components_contract.json stays in design/frontend/ (Stage 0 decision: the front-end homes stay the authority) and schema.sql in design/db/ (DB lane owns and generates it); both are listed in this catalog",
+   "owner": "Developer",
+   "expiry": "none"
+  },
+  {
+   "id": "EX-12",
+   "rule": "Overview 10.17 / health metric 1 — lint warnings fixed or registered",
+   "waiver": "Spectral oas3-unused-component × 3: components.responses NotAcceptable (406), MethodNotAllowed (405) and UpstreamFailed (502) are kept as the shapes the central error handler sends for any route (405/406) and the shared 502 body; operations still declare 502 inline. Keep-or-remove is decided in batch 4 (Stage 1 errors).",
+   "owner": "Developer",
+   "expiry": "batch 4 of the contract checklist audit"
+  }
  ],
  "open_decisions": [
-  {"id": "OD-1", "item": "Next MAJOR contract (1.0.0): prefs.companyLimit + PATCH /prefs companyLimit (DBC-04), bond.limitOverride in responses (DBC-07), integer qty / quantity (DBC-33), non-null executionDate (WL-E1), request bounds (OI-API-01), searchEntities query → q (OI-API-02)", "owner": "Developer"},
-  {"id": "OD-2", "item": "setListingStatus: unused by the version 1 app (DBC-28) — deprecate in the MAJOR or keep", "owner": "Developer"},
-  {"id": "OD-3", "item": "prefs.driveConnected name (it reports the Gmail grant) and Google Drive backup (not in version 1)", "owner": "Developer"},
-  {"id": "OD-4", "item": "updateBond / updatePayment editing vs DBC-24 fill-once (which fields stay editable)", "owner": "Developer"}
+  {
+   "id": "OD-1",
+   "item": "Next MAJOR contract (1.0.0): prefs.companyLimit + PATCH /prefs companyLimit (DBC-04), bond.limitOverride in responses (DBC-07), integer qty / quantity (DBC-33), non-null executionDate (WL-E1), request bounds (OI-API-01), searchEntities query → q (OI-API-02), remove the official bond facts from the createBond / updateBond request bodies (EX-10, DBC-28)",
+   "owner": "Developer"
+  },
+  {
+   "id": "OD-2",
+   "item": "setListingStatus: unused by the version 1 app (DBC-28) — deprecate in the MAJOR or keep",
+   "owner": "Developer"
+  },
+  {
+   "id": "OD-3",
+   "item": "prefs.driveConnected name (it reports the Gmail grant) and Google Drive backup (not in version 1)",
+   "owner": "Developer"
+  },
+  {
+   "id": "OD-4",
+   "item": "updateBond / updatePayment editing vs DBC-24 fill-once (which fields stay editable)",
+   "owner": "Developer"
+  }
  ],
  "changelog": [
-  {"date": "2026-12-16", "version": "0.1.0-dev.1+first-catalog", "note": "First catalog: inventory of 6 contract records, 11 boundaries, reviewers, health metrics, exceptions EX-1…EX-8, open decisions OD-1…OD-4 (contract checklist batch 1)."}
- ]
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.1+first-catalog",
+   "note": "First catalog: inventory of 6 contract records, 11 boundaries, reviewers, health metrics, exceptions EX-1…EX-8, open decisions OD-1…OD-4 (contract checklist batch 1)."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.2+audit-round-1-exceptions-files",
+   "note": "Batch 1 round 1 (AGY + OpenCode): EX-7 widened (port variable), EX-9…EX-12 added, OD-1 extended, handoff HO-CT-01, files index of every contracts/ file, .importlinter.ini path fixed."
+  }
+ ],
+ "handoffs": [
+  {
+   "id": "HO-CT-01",
+   "to": "back-end design (design/backend/errors-logs/errors-and-logs.json)",
+   "item": "add error code companyLimitExceeded (409, moveBond, CR-API-04) to the codes table; the contract's ErrorCode x-catalog already has it",
+   "status": "open"
+  }
+ ],
+ "files": {
+  "note": "every file under contracts/ (git ls-files) with the contract record it belongs to; versions live inside the files (2.4)",
+  "rows": [
+   {
+    "path": "contracts/.spectral.yaml",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/CHANGELOG.md",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/adr/README.md",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/api_style_selection.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/catalog.json",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/changelog.json",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/contract_design_draft.html",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/execution/README.md",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/fixtures/README.md",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/internal_api_selection.json",
+    "contract": "CT-2L"
+   },
+   {
+    "path": "contracts/layer_contract.json",
+    "contract": "CT-2L"
+   },
+   {
+    "path": "contracts/oasdiff-err-ignore.txt",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/oasdiff-levels.txt",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/openapi.yaml",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/paths/README.md",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/schemas/about.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/alert.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/bond-detail.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/bond-history-page.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/bond-master.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/bond.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/dashboard-summary.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/email-test-result.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/goal-detail.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/goal.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/lookup.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/payment.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/payout-schedule-page.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/portfolio-matrix.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/prefs.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/problem.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/provider/care_pr_document.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/care_printrating.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/care_rrd_data.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/care_searchlist.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/crisil_dr_by_isin.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/crisil_rr_listing.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/indiaratings_issuer_pr.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/indiaratings_pr_data.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/indiaratings_search.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/nsdl_corporate_bond_master.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/nsdl_expected.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/provider/nsdl_web_api_ine002z08143.json",
+    "contract": "CT-5"
+   },
+   {
+    "path": "contracts/schemas/search-page.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/search-result.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/sync-result.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/shared-conventions.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/shared/README.md",
+    "contract": "all"
+   },
+   {
+    "path": "contracts/spectral/house-camel-case-properties.js",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/spectral/house-closed-request-objects.js",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/spectral/house-cursor-pagination.js",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/spectral/house-idempotency-key-on-writes.js",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/spectral/house-kebab-paths.js",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/spectral/house-no-float-money.js",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/spectral/house-problem-json-errors.js",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/stage_selection.json",
+    "contract": "CT-0"
+   },
+   {
+    "path": "contracts/third_party_contract.json",
+    "contract": "CT-5"
+   }
+  ]
+ }
 }

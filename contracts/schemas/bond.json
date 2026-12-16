@@ -48,6 +48,7 @@
    "description": "Opaque bond id (never a raw DB rowid)."
   },
   "isin": {
+   "description": "ISIN of the bond.",
    "$ref": "../shared-conventions.json#/$defs/Isin"
   },
   "series": {
@@ -132,9 +133,11 @@
    "description": "Invested amount for this position (PF-H2 card INVESTED row) — wire format Money minor units; UI renders ₹ Indian grouping (WL-X4/PF-X4). An empty Target Invested is returned as zero Money, never null."
   },
   "watchState": {
+   "description": "Watching or held.",
    "$ref": "../shared-conventions.json#/$defs/WatchState"
   },
   "status": {
+   "description": "Bond status computed by the engine (Danger, On-going …).",
    "$ref": "../shared-conventions.json#/$defs/BondStatus"
   },
   "creditDay": {
@@ -144,6 +147,7 @@
    "description": "Interest credit day of month (1..31). Never null: the engine returns the holding's credit day, else the official credit day, else the day of the maturity date."
   },
   "listingStatus": {
+   "description": "Official listing status — read-only (DBC-28).",
    "$ref": "../shared-conventions.json#/$defs/ListingStatus"
   },
   "createdAt": {

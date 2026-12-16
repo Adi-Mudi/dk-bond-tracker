@@ -16,7 +16,8 @@
   "data_classes": "Every field has a data class (checklist Overview 5.6). Unmarked fields are 'app' (official bond facts, app state, counts: no personal data). Marked with x-data-class: 'personal' (e-mail address), 'personal-financial' (every Money value, quantity, broker and broker reference: the owner's holdings), 'user-text' (free text the owner types: notes, remarks, feedback). personal and user-text never appear in logs or error bodies (SEC-09); personal-financial is hidden on screen when hideAmounts is on.",
   "null_vs_absent": "Success responses: every property is present (listed in required); an unknown value is null, never a missing key. Requests: an absent key means no change (PATCH, RFC 7396-style); null clears a field whose schema allows null. Problem bodies: optional members are omitted, never null (api-detail 5.6, 5.11).",
   "unknown_fields": "Requests are closed (additionalProperties: false): an unknown field answers 400 validationError. Clients ignore unknown response fields and unknown enum values (tolerant reader, api-detail 5.13).",
-  "naming_exception": "Enum values and error codes are camelCase / lowercase, not UPPER_SNAKE (recorded exception EX-1 in contracts/catalog.json)."
+  "naming_exception": "Enum values and error codes are camelCase / lowercase, not UPPER_SNAKE (recorded exception EX-1 in contracts/catalog.json).",
+  "extensible_enums": "Response enums that may grow carry x-extensible-enum (same values as enum): clients must accept an unknown value with a neutral fallback; adding a value is MINOR with a changelog line (api-detail 5.13). Request enums are closed. Marked: ErrorCode, BondStatus, AlertSeverity, WatchState, SyncState, GoalHealth, GoalStatus, PayoutType, PayoutCycle, IssuerType, ListingStatus, RatingAgency, RemarksChip, ExitReasonChip."
  },
  "$defs": {
   "Money": {
@@ -44,7 +45,8 @@
      "currency": "INR"
     }
    ],
-   "x-data-class": "personal-financial"
+   "x-data-class": "personal-financial",
+   "description": "An amount of money: integer minor units (paise) + ISO 4217 currency. Never a float."
   },
   "DateUtc": {
    "type": "string",
@@ -93,6 +95,15 @@
     "principalOnly",
     "maturityRedemption",
     "earlyExit"
+   ],
+   "description": "Kind of payout row (interest, principal, maturity …).",
+   "x-extensible-enum": [
+    "interestAfterTds",
+    "grossInterest",
+    "interestPlusPrincipal",
+    "principalOnly",
+    "maturityRedemption",
+    "earlyExit"
    ]
   },
   "ListingStatus": {
@@ -102,7 +113,12 @@
     "unlisted",
     "unknown"
    ],
-   "description": "DM/ER listing_status (db CHECK)."
+   "description": "DM/ER listing_status (db CHECK).",
+   "x-extensible-enum": [
+    "listed",
+    "unlisted",
+    "unknown"
+   ]
   },
   "WatchState": {
    "type": "string",
@@ -110,11 +126,21 @@
     "holding",
     "watching"
    ],
-   "description": "DM watch_state (db CHECK): holding = held position, watching = watchlist."
+   "description": "DM watch_state (db CHECK): holding = held position, watching = watchlist.",
+   "x-extensible-enum": [
+    "holding",
+    "watching"
+   ]
   },
   "GoalStatus": {
    "type": "string",
    "enum": [
+    "active",
+    "achieved",
+    "archived"
+   ],
+   "description": "Lifecycle state of a goal.",
+   "x-extensible-enum": [
     "active",
     "achieved",
     "archived"
@@ -127,11 +153,25 @@
     "Mismatch",
     "Reminder"
    ],
-   "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2). Filter chip label for Reminder is PAYOUTS (AL-F1); rating DOWNGRADES carry Danger-level severity (AL-L3)."
+   "description": "DM Alert.severity exact values; display order Danger > Mismatch (UI label 'Rating Mismatch') > Reminder (AL-L2). Filter chip label for Reminder is PAYOUTS (AL-F1); rating DOWNGRADES carry Danger-level severity (AL-L3).",
+   "x-extensible-enum": [
+    "Danger",
+    "Mismatch",
+    "Reminder"
+   ]
   },
   "RatingAgency": {
    "type": "string",
    "enum": [
+    "crisil",
+    "icra",
+    "care",
+    "acuite",
+    "indiaRatings",
+    "other"
+   ],
+   "description": "Credit rating agency that published the rating.",
+   "x-extensible-enum": [
     "crisil",
     "icra",
     "care",
@@ -152,7 +192,7 @@
     "internalError",
     "companyLimitExceeded"
    ],
-   "description": "Machine error code. companyLimitExceeded (409, moveBond only): invested amount above the company maximum (DBC-05/06); the owner acknowledges, then may re-send with limitOverride (DBC-07). Clients must tolerate unknown codes. x-catalog lists every code once with its statuses, problem type URI, title, when it happens, whether a retry helps and what the client does (mirrors design/backend/errors-logs/errors-and-logs.json codes). Codes are never removed or given a new meaning without a MAJOR version.",
+   "description": "Machine error code. companyLimitExceeded (409, moveBond only): invested amount above the company maximum (DBC-05/06); the owner acknowledges, then may re-send with limitOverride (DBC-07). Clients must tolerate unknown codes. x-catalog lists every code once with its statuses, problem type URI, title, when it happens, whether a retry helps and what the client does (the seven codes of design/backend/errors-logs/errors-and-logs.json plus companyLimitExceeded, added by CR-API-04; hand-off HO-CT-01 asks the back-end design to add it there). Codes are never removed or given a new meaning without a MAJOR version.",
    "x-catalog": [
     {
      "code": "validationError",
@@ -248,6 +288,16 @@
      "retryable": true,
      "clientAction": "retry once with the same Idempotency-Key; if it repeats, report it via feedback with the correlationId"
     }
+   ],
+   "x-extensible-enum": [
+    "validationError",
+    "notFound",
+    "conflict",
+    "rateLimited",
+    "fetchFailed",
+    "authRequired",
+    "internalError",
+    "companyLimitExceeded"
    ]
   },
   "Problem": {
@@ -273,7 +323,8 @@
      "format": "uri-reference"
     },
     "code": {
-     "$ref": "#/$defs/ErrorCode"
+     "$ref": "#/$defs/ErrorCode",
+     "description": "Machine error code; clients branch on it (see ErrorCode x-catalog)."
     },
     "title": {
      "type": "string",
@@ -302,7 +353,8 @@
       "properties": {
        "field": {
         "type": "string",
-        "description": "Offending field name for a validation error."
+        "description": "Where the failing value is: an RFC 6901 JSON Pointer into the request body (/faceValue, /payments/2/month); query and path parameters as query:<name> / path:<name>; headers as header:<name> (errors-detail S9-L2-4.2).",
+        "maxLength": 200
        },
        "message": {
         "type": "string",
@@ -312,7 +364,8 @@
       },
       "additionalProperties": false
      },
-     "description": "Field-level validation errors when applicable."
+     "description": "Field-level validation errors when applicable. At most 50 entries (the rest summarised in detail as \"and N more\"), sorted by field.",
+     "maxItems": 50
     },
     "correlationId": {
      "type": "string",
@@ -327,7 +380,7 @@
     "detail": "month must match YYYY-MM.",
     "errors": [
      {
-      "field": "month",
+      "field": "/month",
       "message": "must match YYYY-MM"
      }
     ],
@@ -343,7 +396,7 @@
      "detail": "month must match YYYY-MM.",
      "errors": [
       {
-       "field": "month",
+       "field": "/month",
        "message": "must match YYYY-MM"
       }
      ],
@@ -363,7 +416,15 @@
     "Delayed",
     "Settled"
    ],
-   "description": "DM Bond.status (status engine output; exact DM strings). The engine emits all six; each page renders its locked 4-pill subset: Portfolio cards (PF-H4) = Delayed | Maturing | On-going | Settled; Dashboard cards (DB-O5) = Danger | Maturing | On-going | Matured; Watchlist company cards (WL-D2) = Delayed | Maturing | On-going | Settled. Wire values are the full set."
+   "description": "DM Bond.status (status engine output; exact DM strings). The engine emits all six; each page renders its locked 4-pill subset: Portfolio cards (PF-H4) = Delayed | Maturing | On-going | Settled; Dashboard cards (DB-O5) = Danger | Maturing | On-going | Matured; Watchlist company cards (WL-D2) = Delayed | Maturing | On-going | Settled. Wire values are the full set.",
+   "x-extensible-enum": [
+    "Danger",
+    "Maturing",
+    "On-going",
+    "Matured",
+    "Delayed",
+    "Settled"
+   ]
   },
   "PayoutCycle": {
    "type": "string",
@@ -372,7 +433,12 @@
     "quarterly",
     "annual"
    ],
-   "description": "DM payout_cycle (db CHECK)."
+   "description": "DM payout_cycle (db CHECK).",
+   "x-extensible-enum": [
+    "monthly",
+    "quarterly",
+    "annual"
+   ]
   },
   "IssuerType": {
    "type": "string",
@@ -384,7 +450,15 @@
     "fd",
     "nbfc"
    ],
-   "description": "DM issuer_type + nbfc (locked Bond Detail instrument facts show NBFC entries)."
+   "description": "DM issuer_type + nbfc (locked Bond Detail instrument facts show NBFC entries).",
+   "x-extensible-enum": [
+    "corporate_bond",
+    "ncd",
+    "sdi",
+    "government",
+    "fd",
+    "nbfc"
+   ]
   },
   "SyncState": {
    "type": "string",
@@ -394,7 +468,13 @@
     "success",
     "failure"
    ],
-   "description": "Locked app-frame sync legend (4 states): Synced (accent + relative time) | Syncing (rotating) | Success (just now) | FAILURE (red, stays red until next successful fetch — AF-A5)."
+   "description": "Locked app-frame sync legend (4 states): Synced (accent + relative time) | Syncing (rotating) | Success (just now) | FAILURE (red, stays red until next successful fetch — AF-A5).",
+   "x-extensible-enum": [
+    "synced",
+    "syncing",
+    "success",
+    "failure"
+   ]
   },
   "GoalHealth": {
    "type": "string",
@@ -404,7 +484,13 @@
     "safe",
     "achieved"
    ],
-   "description": "GL-09 four-tier goal status pill (colour + text): Behind | On track | Safe | Achieved."
+   "description": "GL-09 four-tier goal status pill (colour + text): Behind | On track | Safe | Achieved.",
+   "x-extensible-enum": [
+    "behind",
+    "onTrack",
+    "safe",
+    "achieved"
+   ]
   },
   "RemarksChip": {
    "type": "string",
@@ -415,7 +501,14 @@
     "tdsAdjusted",
     "other"
    ],
-   "description": "PF-E7 required remarks chips: On time | Late — bank holiday | Late — other | TDS adjusted | Other."
+   "description": "PF-E7 required remarks chips: On time | Late — bank holiday | Late — other | TDS adjusted | Other.",
+   "x-extensible-enum": [
+    "onTime",
+    "lateBankHoliday",
+    "lateOther",
+    "tdsAdjusted",
+    "other"
+   ]
   },
   "ExitReasonChip": {
    "type": "string",
@@ -425,7 +518,13 @@
     "putExercised",
     "other"
    ],
-   "description": "PF-E9 early-exit reason chips: Secondary Market Sale | Issuer Call Option | Put Exercised | Other."
+   "description": "PF-E9 early-exit reason chips: Secondary Market Sale | Issuer Call Option | Put Exercised | Other.",
+   "x-extensible-enum": [
+    "secondaryMarketSale",
+    "issuerCallOption",
+    "putExercised",
+    "other"
+   ]
   },
   "Cursor": {
    "type": [

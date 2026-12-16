@@ -7,6 +7,7 @@
  "additionalProperties": false,
  "properties": {
   "bond": {
+   "description": "The bond position this detail belongs to.",
    "$ref": "./bond.json"
   },
   "facts": {
@@ -32,10 +33,14 @@
    ],
    "properties": {
     "invested": {
-     "$ref": "../shared-conventions.json#/$defs/Money"
+     "description": "Amount invested in this holding.",
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "x-data-class": "personal-financial"
     },
     "received": {
-     "$ref": "../shared-conventions.json#/$defs/Money"
+     "description": "Amount received back so far.",
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "x-data-class": "personal-financial"
     },
     "percentReturned": {
      "type": "number",
@@ -44,7 +49,9 @@
      "description": "Share of the invested amount already received back, in percent (0..100)."
     },
     "remaining": {
-     "$ref": "../shared-conventions.json#/$defs/Money"
+     "description": "Amount still to come back.",
+     "$ref": "../shared-conventions.json#/$defs/Money",
+     "x-data-class": "personal-financial"
     },
     "xirrPercent": {
      "type": [
@@ -113,6 +120,7 @@
      ],
      "properties": {
       "date": {
+       "description": "Date of the next payout.",
        "oneOf": [
         {
          "$ref": "../shared-conventions.json#/$defs/DateUtc"
@@ -123,6 +131,7 @@
        ]
       },
       "amount": {
+       "description": "Expected amount of the next payout.",
        "oneOf": [
         {
          "$ref": "../shared-conventions.json#/$defs/Money"
@@ -130,7 +139,8 @@
         {
          "type": "null"
         }
-       ]
+       ],
+       "x-data-class": "personal-financial"
       }
      },
      "description": "Next payout date (+ amount where known) for the Holding Detail KPI (DB-D3)."
@@ -158,7 +168,9 @@
       "description": "Payout month (YYYY-MM)."
      },
      "amount": {
-      "$ref": "../shared-conventions.json#/$defs/Money"
+      "description": "Amount received that month.",
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "x-data-class": "personal-financial"
      }
     }
    },
@@ -186,7 +198,9 @@
       "description": "Payout month (YYYY-MM)."
      },
      "amount": {
-      "$ref": "../shared-conventions.json#/$defs/Money"
+      "description": "Amount of this ledger row.",
+      "$ref": "../shared-conventions.json#/$defs/Money",
+      "x-data-class": "personal-financial"
      },
      "status": {
       "type": "string",
