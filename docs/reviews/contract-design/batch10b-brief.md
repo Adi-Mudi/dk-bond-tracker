@@ -18,3 +18,7 @@ As batch 1 §2.
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 30). 5. Last line exactly: `TAG: CT-CHECKLIST-B10B <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B10B-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
 
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (`b5b67624`): AGY FAIL and OpenCode FAIL on the same row 5.3 (only 3 of 5 health metrics — REAL), plus 4.1 changelog homes overstated and 4.2 no before / after example. Dispositions: record › round_1 — catalog health_metrics gains review wait time, deprecated-API usage, catalog coverage; governance.communication.changelog states each home; CHANGELOG.md migration paragraph gains a before / after body + pointer to the openapi examples; 3.1 cites api_style_selection 1.3_base_url_version.
+Re-check rows **S10-L2-3.1, S10-L3-4.1, 4.2, 5.3** at the round-2 commit (`git diff b5b67624 <commit>`). Counts out of 4. Last line: `TAG: CT-CHECKLIST-B10BR2 <…>` (AGY) or `TAG: CT-CHECKLIST-B10BR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.

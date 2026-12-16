@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch10b",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 10b: Governance & Evolution (S10) groups 3–7",
- "version": "0.1.0-dev.1+governance-groups-3-7",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -28,7 +28,7 @@
    "title": "VERSIONING SCHEME",
    "verdict": "pass",
    "note": "",
-   "evidence": "one scheme: REST, no major in the URL (one client, one APK); full SemVer in openapi info.version; documents use MAJOR.MINOR.PATCH-dev.N+suffix (shared-conventions versioning; AGENTS.md versioning)"
+   "evidence": "one scheme: REST, no major in the URL (one client, one APK); full SemVer in openapi info.version; documents use MAJOR.MINOR.PATCH-dev.N+suffix (shared-conventions versioning; AGENTS.md versioning) — the no-/v1/ deviation is the signed decision contracts/api_style_selection.json 1.3_base_url_version (confirmed by the Developer 2026-12-03)"
   },
   {
    "id": "S10-L2-3.2",
@@ -90,15 +90,15 @@
    "id": "S10-L3-4.1",
    "title": "CHANGELOG",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/CHANGELOG.md + contracts/changelog.json one entry per version; every other contract file has its own changelog block (contracts/catalog.json › governance.communication)"
+   "note": "round 1",
+   "evidence": "contracts/CHANGELOG.md + changelog.json (openapi, shared-conventions, schemas, third_party_contract, internal_api_selection), own changelog arrays in layer_contract / stage_selection / api_style_selection / catalog, design/frontend/CHANGELOG.md for the component contract (contracts/catalog.json › governance.communication.changelog)"
   },
   {
    "id": "S10-L3-4.2",
    "title": "MIGRATION GUIDE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "CHANGELOG.md 0.4.0 \"Migration (CR-API-05)\" paragraph (client) + catalog HO-CT-10 (back end); rule in contracts/catalog.json › governance.communication.migration_guide"
+   "note": "round 1",
+   "evidence": "CHANGELOG.md 0.4.0 \"Migration (CR-API-05)\": client steps + one before / after createBond body; full updated examples in contracts/openapi.yaml; back end HO-CT-10"
   },
   {
    "id": "S10-L3-4.3",
@@ -132,8 +132,8 @@
    "id": "S10-L3-5.3",
    "title": "HEALTH METRICS DEFINED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "catalog health_metrics: Spectral errors / warnings, oasdiff findings blocked, spec-vs-runtime drift, and the others with owner and tracked_in (Maintenance)"
+   "note": "round 1",
+   "evidence": "catalog health_metrics: lint (Spectral errors / warnings), breaking changes blocked (oasdiff), spec-vs-runtime drift, and — added in round 1 — review wait time, deprecated-API usage, catalog coverage; each with target, owner and tracked_in (Maintenance)"
   },
   {
    "id": "S10-L3-5.4",
@@ -233,5 +233,14 @@
    "note": "",
    "evidence": "governance record not signed yet — Developer signature at the final sign-off (Stage 6.2); model and SLA PROVISIONAL"
   }
- ]
+ ],
+ "round_1": {
+  "agy": "TAG: CT-CHECKLIST-B10B FAIL — 29/30 (5.3 only 3 of 5 metrics, REAL; 4.1 changelog homes overstated; 4.2 no example)",
+  "dispositions": [
+   "3 health metrics added (review wait, deprecated usage, catalog coverage) → 5.3 pass",
+   "changelog homes stated exactly",
+   "migration paragraph gains a before / after body + pointer to openapi examples"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B10B-OC FAIL — 29/30 (5.3 partial: 3 of 5 metrics, REAL; 4.1 changelog homes) — both already fixed in the round-1 working tree; 3.1 note applied"
+ }
 }

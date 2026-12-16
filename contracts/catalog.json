@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.23+governance-lifecycle-communication",
+ "version": "0.1.0-dev.24+health-metrics-changelog-homes",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -369,6 +369,24 @@
    "target": "0 (route/contract parity test + Schemathesis, api-detail 8.5 / 8.6)",
    "owner": "Developer",
    "tracked_in": "Implementation · Contract Verification"
+  },
+  {
+   "metric": "review wait time (dispatch → both auditor verdicts; verdicts → Developer decision)",
+   "target": "auditors ≤ 1 working day, Developer ≤ 2 (governance.review_sla)",
+   "owner": "Developer",
+   "tracked_in": "audit records docs/reviews/contract-design/ (dates per round) → Maintenance · Contract Monitoring"
+  },
+  {
+   "metric": "deprecated-API usage (calls in the Flutter code to operations marked deprecated: true)",
+   "target": "0 before removal (setListingStatus: 0 — the version 1 app never calls it)",
+   "owner": "Developer",
+   "tracked_in": "code search for the operation id before each removal (governance.deprecation) → Maintenance"
+  },
+  {
+   "metric": "catalog coverage (contract files and boundaries in the catalog vs files under contracts/ + the Stage 0 homes; engine routes vs spec once code exists)",
+   "target": "100 % — every contract and boundary listed; 0 unlisted routes",
+   "owner": "Developer",
+   "tracked_in": "quarterly audit (governance.audit_cadence) + the route parity test (api-detail S4-L6-8.6) → Maintenance"
   }
  ],
  "exceptions": [
@@ -997,8 +1015,8 @@
   "deprecation": "a deprecated operation carries deprecated: true in the spec and a changelog line; Deprecation / Sunset headers are not sent while app and engine ship together (EX-8, api-detail 7.6). Notice period: internal single client — one release (the operation stays one release after the app stops calling it); partner / public — not applicable (none). Mobile rule: an old installed app never calls a newer engine because both ship in one APK, so removal does not wait on old app versions (EX-8). Usage before removal: the one client is in this repository — usage is checked by searching the Flutter code for the operation id before removal.",
   "retirement": "a retired operation is removed from the spec in the same release that removes its caller; if it must stay reachable for a release, it answers 410 Gone with a Problem Details body (RFC 9110 §15.5.11, RFC 9457); the catalog marks it retired and the changelog records it.",
   "communication": {
-   "changelog": "contracts/CHANGELOG.md (human) + contracts/changelog.json (machine), one entry per version; each other contract file carries its own changelog block",
-   "migration_guide": "every breaking change has a \"Migration\" paragraph in CHANGELOG.md listing what the client and the back end change (CR-API-05: see 0.4.0)",
+   "changelog": "contracts/CHANGELOG.md (human) + contracts/changelog.json (machine) cover openapi.yaml, shared-conventions, schemas, third_party_contract.json and internal_api_selection.json, one entry per version; layer_contract.json, stage_selection.json, api_style_selection.json and catalog.json also keep their own changelog arrays; design/frontend/CHANGELOG.md covers the component contract; design/db/ keeps the database changelog",
+   "migration_guide": "every breaking change has a \"Migration\" paragraph in CHANGELOG.md listing what the client and the back end change (CR-API-05: see 0.4.0) — the updated request / response examples live in contracts/openapi.yaml (each operation's examples) and the CHANGELOG.md paragraph shows one before / after body",
    "announcement": "the pull request into feat and its CHANGELOG.md entry; the Developer is the only consumer and is subscribed by CODEOWNERS review",
    "feedback": "GitHub issues (.github/ISSUE_TEMPLATE bug_report / feature_request) answered by the Developer; contract findings also arrive through the auditors"
   },
