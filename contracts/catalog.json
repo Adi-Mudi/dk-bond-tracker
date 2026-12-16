@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.17+front-end-props-handoff",
+ "version": "0.1.0-dev.18+batch-9b-round-1",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -619,10 +619,10 @@
   {
    "id": "HO-FE-01",
    "to": "front-end owner (design/frontend/components_contract.json — locked, not edited by the contract lane)",
-   "item": "components_contract.json gives pre-#348 paths: 1_5_docs_home and 1_10_output_line say docs/design/components_contract.json (now design/frontend/components_contract.json); 1_9_theming says docs/design/foundations/themes.md (now design/frontend/foundations/themes.md); 1_6_required_prop_enforcement says \"frontend/app skeleton today\" (the app is frontend/, lib/main.dart); 1_7_visual_test puts goldens under frontend/app/test/goldens/ (now frontend/test/goldens/) — five stale references in all",
+   "item": "components_contract.json gives pre-#348 paths: 1_5_docs_home and 1_10_output_line say docs/design/components_contract.json (now design/frontend/components_contract.json); 1_9_theming says docs/design/foundations/themes.md (now design/frontend/foundations/themes.md); 1_6_required_prop_enforcement says \"frontend/app skeleton today\" (the app is frontend/, lib/main.dart); 1_7_visual_test puts goldens under frontend/app/test/goldens/ (now frontend/test/goldens/) — five stale references in all; also 3_6_deprecation cites bare \"governance.md\" (design/governance.md)",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L1-1.3, S9-L2-4.11) + S9-L2-4.6 (batch 9a round 1) + S9-L2-4.3, 4.4 (batch 9a round 1, OpenCode)"
+   "source": "contract checklist batch 9a (S9-L1-1.3, S9-L2-4.11) + S9-L2-4.6 (batch 9a round 1) + S9-L2-4.3, 4.4 (batch 9a round 1, OpenCode) + S9-L3-6.2, 6.6 (batch 9b)"
   },
   {
    "id": "HO-FE-02",
@@ -630,7 +630,7 @@
    "item": "Add to the component contract: tiers (tokens → primitives → shared components → patterns → pages, one tier per component), composition rule (variant enum + slots, no stacked booleans), name parity with the Stitch component names (app_components.html KIT / E ids), owner per component",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L1-1.4, 1.5, 1.6, 2.7)"
+   "source": "contract checklist batch 9a (S9-L1-1.4, 1.5, 1.6, 2.7) + S9-L2-5.7 (batch 9b)"
   },
   {
    "id": "HO-FE-03",
@@ -646,7 +646,7 @@
    "item": "Level 2 decision gaps: goldens for key states / themes / 200% text; a11y target WCAG 2.2 AA + 48dp; DTCG token source; callbacks never navigate or open global dialogs; localisation rule (text via props / l10n, 200% scale; RTL not applicable for an English-only app — say so); props-driven loading / empty / error + error fallback; prop rename / removal = MAJOR; output line with catalog, tokens, a11y target; controlled inputs: every interactive input takes a value prop + a change callback (S9-L2-4.1); props cap changes only by ADR — record an ADR for the stricter cap 8 or align to the checklist 9 (S9-L2-4.2)",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L2-4.1, 4.2, 4.4…4.11)"
+   "source": "contract checklist batch 9a (S9-L2-4.1, 4.2, 4.4…4.11) + S9-L3-6.9 (batch 9b) + S9-L3-6.2, 6.5"
   },
   {
    "id": "HO-CT-12",
@@ -667,7 +667,7 @@
   {
    "id": "HO-FE-06",
    "to": "front-end owner (design/frontend/components_contract.json — locked)",
-   "item": "Props and behaviour rules missing from the component contract: controlled pair (value + onChanged, no drifting internal copy); nullability column in the props table format; view models, not API / DB objects (pages map contract DTOs); typed slots; no raw HTML / markdown props; stable Key for list items; units and formats (Money minor units formatted by the page, en-IN); state matrix per interactive component (default / focus / pressed / disabled / selected / error); error text as a prop shown beside the field; overflow rule for long text and 7+ digit amounts; window size class rule (phone 412dp compact; landscape behaviour); performance rule (const widgets, lazy lists).",
+   "item": "Props and behaviour rules missing from the component contract: controlled pair (value + onChanged, no drifting internal copy); nullability column in the props table format; view models, not API / DB objects (pages map contract DTOs); typed slots; no raw HTML / markdown props; stable Key for list items; units and formats (sizes in tokens or logical pixels; dates, numbers and Money passed pre-formatted by the page or with the en-IN locale — Money arrives in minor units); state matrix per interactive component (default / focus / pressed / disabled / selected / error); error text as a prop shown beside the field; overflow rule for long text and 7+ digit amounts; window size class rule (phone 412dp compact; landscape behaviour); performance rule (const widgets, lazy lists). Optional: extend config/scripts/check_flutter_imports.sh so lib/shared/widgets/ may not import http / dio / dart:io or Riverpod (today it guards lib/shared/utils/ and shared → features only).",
    "status": "open",
    "raised": "2026-12-17",
    "source": "contract checklist batch 9b (S9-L2-5.8…5.14, S9-L3-6.7, 6.8, 6.10…6.12)"

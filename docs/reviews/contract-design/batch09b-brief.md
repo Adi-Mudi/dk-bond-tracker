@@ -19,3 +19,6 @@ As batch 1 §2.
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 26). 5. Last line exactly: `TAG: CT-CHECKLIST-B9B <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B9B-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
 
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (`35e1ad21`): AGY PASS-WITH-MINORS (6.2 → partial; 6.4 script scope; 5.14 HO-FE-06 halves; 6.6 path + hand-off sources); OpenCode PASS-WITH-MINORS (HO-FE-02 / 04 source lines). Dispositions: record › round_1. Re-check rows **S9-L3-6.2, 6.4, 6.6, S9-L2-5.14** and the HO-FE-01 / 02 / 04 / 06 text and sources at the round-2 commit (`git diff 35e1ad21 <commit>`). Counts out of 4. Last line: `TAG: CT-CHECKLIST-B9BR2 <…>` (AGY) or `TAG: CT-CHECKLIST-B9BR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.

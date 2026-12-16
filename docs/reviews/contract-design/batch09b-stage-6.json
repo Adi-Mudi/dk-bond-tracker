@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch09b",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 9b: Stage 6 Component Contract (S9) groups 5–6",
- "version": "0.1.0-dev.1+stage-6-groups-5-6",
+ "version": "0.1.0-dev.2+round-1-agy-minors",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,8 +12,8 @@
  },
  "counts": {
   "pending": 6,
-  "pass": 6,
-  "partial": 14
+  "pass": 5,
+  "partial": 15
  },
  "scope_rule": "As batch 9a: design/frontend/components_contract.json is locked front-end design and is not edited; gaps → hand-offs; \"pending\" = the rule is written and the per-component table is appended when the widget is coded (CMP-P2).",
  "fixed_in_this_batch": [
@@ -115,7 +115,7 @@
    "id": "S9-L2-5.14",
    "title": "UNITS AND FORMATS",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1",
    "evidence": "no units / formats rule: money arrives as Money minor units (contracts/shared-conventions.json) and must be formatted by the page with en-IN locale before reaching a component — not written in design/frontend/components_contract.json. HO-FE-06"
   },
   {
@@ -128,9 +128,9 @@
   {
    "id": "S9-L3-6.2",
    "title": "TOKENS ONLY",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 3_2_tokens: tokens only, no hard-coded colour / spacing / font (themes.md, app_essentials M9)"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 3_2_tokens: tokens only — but decision 4.6 is partial (no DTCG token source, HO-FE-04) and 1_9_theming / 3_2_tokens point at the stale themes path (HO-FE-01)"
   },
   {
    "id": "S9-L3-6.3",
@@ -143,8 +143,8 @@
    "id": "S9-L3-6.4",
    "title": "NO DATA FETCHING",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 3_4_no_fetch: data source is the page; config/scripts/check_flutter_imports.sh guards imports"
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 3_4_no_fetch + 1_3_state_rule: data source is the page (app_components.html:59). config/scripts/check_flutter_imports.sh guards only lib/shared/utils/ (no dart:io / http / dio) and shared → features; lib/shared/widgets/ is not linted yet (optional, HO-FE-06)"
   },
   {
    "id": "S9-L3-6.5",
@@ -157,8 +157,8 @@
    "id": "S9-L3-6.6",
    "title": "DEPRECATION PATH",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 3_6_deprecation: old name kept one release with @Deprecated + migration note"
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 3_6_deprecation: old name kept one release with @Deprecated + migration note (bare \"governance.md\" = design/governance.md, HO-FE-01)"
   },
   {
    "id": "S9-L3-6.7",
@@ -202,5 +202,16 @@
    "note": "",
    "evidence": "no performance rule (const widgets, lazy lists — the Watchlist / Portfolio lists can be long). HO-FE-06"
   }
- ]
+ ],
+ "round_1": {
+  "agy": "TAG: CT-CHECKLIST-B9B PASS-WITH-MINORS — 25/26 (6.2 → partial; 6.4 script scope; 5.14 hand-off halves; 6.6 path + hand-off sources)",
+  "dispositions": [
+   "6.2 partial (HO-FE-01 / 04)",
+   "6.4 script scope stated, optional lint in HO-FE-06",
+   "HO-FE-06 units / formats complete",
+   "HO-FE-02 / 04 sources, governance.md path in HO-FE-01",
+   "HO-FE-02 source + 5.7; HO-FE-04 source + 6.2, 6.5, 6.9"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B9B-OC PASS-WITH-MINORS — 26/26 (HO-FE-02 / HO-FE-04 source lines miss 5.7, 6.5, 6.9)"
+ }
 }
