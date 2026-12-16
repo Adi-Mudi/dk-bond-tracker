@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.4+arrow-data-class-feature-ids",
+ "version": "0.1.0-dev.5+ex-12-decided-handoff-ho-ct-04",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -434,16 +434,20 @@
   {
    "id": "EX-12",
    "rule": "Overview 10.17 / health metric 1 — lint warnings fixed or registered",
-   "waiver": "Spectral oas3-unused-component × 3: components.responses NotAcceptable (406), MethodNotAllowed (405) and UpstreamFailed (502) are kept as the shapes the central error handler sends for any route (405/406) and the shared 502 body; operations still declare 502 inline. Keep-or-remove is decided in batch 4 (Stage 1 errors).",
+   "waiver": "Spectral oas3-unused-component × 2 (decided in batch 4): components.responses NotAcceptable (406) and MethodNotAllowed (405) are kept — the central error handler sends them for any route, and info.description says they apply to every operation without being repeated. UpstreamFailed is now referenced by the 9 operations whose 502 had the same text (the 3 with their own wording keep it inline).",
    "owner": "Developer",
-   "expiry": "batch 4 of the contract checklist audit"
+   "expiry": "next MAJOR (OD-1): declare 405 / 406 per operation or keep this waiver"
   }
  ],
  "open_decisions": [
   {
    "id": "OD-1",
    "item": "Next MAJOR contract (1.0.0): prefs.companyLimit + PATCH /prefs companyLimit (DBC-04), bond.limitOverride in responses (DBC-07), integer qty / quantity (DBC-33), non-null executionDate (WL-E1), request bounds (OI-API-01), searchEntities query → q (OI-API-02), remove the official bond facts from the createBond / updateBond request bodies (EX-10, DBC-28)",
-   "owner": "Developer"
+   "owner": "Developer",
+   "also_in_bundle": [
+    "one page-size maximum for every list (now 100 / 200 / 1000)",
+    "IETF RateLimit / RateLimit-Policy headers in place of X-RateLimit-* (adding both first is MINOR; removing X-RateLimit-* is MAJOR)"
+   ]
   },
   {
    "id": "OD-2",
@@ -481,6 +485,11 @@
    "date": "2026-12-16",
    "version": "0.1.0-dev.4+arrow-data-class-feature-ids",
    "note": "Batch 2 auditor minors: A3/A4/A6/A11 data class adds personal + user-text; A8/A9/A10 feature ids corrected from x-feature-ids; A10 named in boundary_rules."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.5+ex-12-decided-handoff-ho-ct-04",
+   "note": "Contract checklist batch 4 (Stage 1): EX-12 decided (UpstreamFailed referenced; 405/406 kept as global); HO-CT-04 (WWW-Authenticate, 414/431, in-flight Idempotency-Key); OD-1 gains one page-size maximum and IETF RateLimit headers."
   }
  ],
  "handoffs": [
@@ -493,13 +502,19 @@
   {
    "id": "HO-CT-02",
    "to": "front-end design (frontend/confirmed via Stitch, same screens)",
-   "item": "draw DBC-04 company limit field (Settings), DBC-06/07 Move limit error + override dialog, fix 'IndexedDB' storage text (Settings, Search) — db_claude_core_rules front_end_design_needed",
+   "item": "draw DBC-04 company limit field (Settings), DBC-06/07 Move limit error + override dialog, fix 'IndexedDB' storage text (Settings, Search) — db_claude_core_rules front_end_design_needed; choose the OpenAPI client generator, its version and output path for the Flutter app (contract checklist S4-L4-10.13)",
    "status": "open"
   },
   {
    "id": "HO-CT-03",
    "to": "requirements (docs/requirements RTM) + planning (docs/planning/feature-component-map.csv)",
    "item": "RTM: add the 48 DB rules, mark WL-C4 / WL-X7 / ST-X5 superseded (DBC-01, DBC-11); feature map: name the contract operationId per feature, drop or mark the Google Drive API line (OD-3)",
+   "status": "open"
+  },
+  {
+   "id": "HO-CT-04",
+   "to": "back-end design (design/backend/auth/auth-detail.json 6.9, design/backend/api/api-detail.json 6.4)",
+   "item": "contract 0.4.0-dev.4 documents: every 401 sends WWW-Authenticate: DKBT-Nonce; 414 / 431 answered with the Problem shape; a second request with an Idempotency-Key that is still running waits and gets the stored answer (no in-progress 409). Add these to the backend design.",
    "status": "open"
   }
  ],
