@@ -16,6 +16,8 @@ Contract checklist batch 8 (Stage 5 Third-party), same version: third_party_cont
 
 CR-API-05 (2026-12-17), same version — BREAKING, accepted before 1.0.0 (SemVer 2.0.0 §4; no code consumes the contract yet); OD-1…OD-4 decided PROVISIONAL: integer qty / quantity; executionDate required non-null; official bond facts removed from the createBond / updateBond request bodies; request bounds in the schemas (qty / quantity ≤ 10,000,000, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30 characters, Money.amountMinor ≤ 2^53 − 1); searchEntities query → q; format email on the PATCH /prefs emailAddress; RateLimit-Policy / RateLimit replace X-RateLimit-*; setListingStatus deprecated; prefs.gmailConnected added and driveConnected now means the Drive backup grant; the version 1 app sends no limitOverride (no override screen in the locked front end). The contract-lint oasdiff gate still treats any breaking change as a failure — its pre-1.0 rule needs the Developer's approval (recorded in contracts/catalog.json HO-CT-12).
 
+Migration (CR-API-05) — client (Flutter app, not yet built): send qty / quantity as whole numbers and executionDate always; never send official bond facts on createBond / updateBond; call searchEntities with q; read RateLimit-Policy / RateLimit; read prefs.gmailConnected for the Gmail state and prefs.driveConnected for Drive; do not call setListingStatus. Back end: catalog HO-CT-10.
+
 ## 0.3.2 — 2026-12-15 (CR-API-03, additive)
 
 Backend design Stage 3 data access: 409 Conflict on removeInvalidBond (the position is held or moved). Fetch merges get no 409: a provider record the database refuses is skipped and logged. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.

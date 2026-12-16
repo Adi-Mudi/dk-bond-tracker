@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.22+batch-10a-round-1",
+ "version": "0.1.0-dev.23+governance-lifecycle-communication",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -391,7 +391,7 @@
    "rule": "Overview 6.2 — problem type URI resolves to a page",
    "waiver": "type URIs use the non-resolvable host dk-bond-tracker.local: the app is offline and loopback-only; the meaning of each type is in shared-conventions ErrorCode x-catalog",
    "owner": "Developer",
-   "expiry": "none while the API is private"
+   "expiry": "none while the API is private — re-open if the API is published beyond loopback; reviewed each release"
   },
   {
    "id": "EX-4",
@@ -413,14 +413,14 @@
    "rule": "Overview 3.2 — license and terms of service in info",
    "waiver": "private API, not published",
    "owner": "Developer",
-   "expiry": "none while private"
+   "expiry": "none while private — re-open if the API is published beyond loopback; reviewed each release"
   },
   {
    "id": "EX-7",
    "rule": "Overview 3.3 — servers per environment, with variables",
    "waiver": "one environment only: the engine runs on the phone; servers[0] is http://127.0.0.1:{port} with the port variable (default 5000, DKBT_PORT); no staging or production server exists",
    "owner": "Developer",
-   "expiry": "none"
+   "expiry": "re-open if a second environment (staging or a server) is added; reviewed each release"
   },
   {
    "id": "EX-8",
@@ -449,7 +449,7 @@
    "rule": "Overview 2.3 / 2.15 — all contract files in contracts/",
    "waiver": "components_contract.json stays in design/frontend/ (Stage 0 decision: the front-end homes stay the authority) and schema.sql in design/db/ (DB lane owns and generates it); both are listed in this catalog",
    "owner": "Developer",
-   "expiry": "none"
+   "expiry": "re-open when Stage 0 is re-run (stage_selection revisit_triggers); reviewed each release"
   },
   {
    "id": "EX-12",
@@ -463,7 +463,7 @@
    "rule": "Stage 1 2.14 / 11.3 — no side effects on GET",
    "waiver": "oauthCallback (GET /auth/google/callback) exchanges the single-use code and stores the Gmail grant: the OAuth protocol delivers the code by a browser GET (RFC 6749, RFC 8252). Guarded by state + PKCE; a forged, replayed or failed callback stores nothing (400). Written in the operation description.",
    "owner": "Developer",
-   "expiry": "permanent while Gmail OAuth is used"
+   "expiry": "re-open if Gmail OAuth is replaced or the protocol offers a non-GET callback for installed apps; reviewed each release"
   },
   {
    "id": "EX-14",
@@ -712,7 +712,15 @@
    "item": "Align the style_guide list with contracts/.spectral.yaml: rule name house-path-kebab → house-kebab-paths; plural nouns / action sub-resources and the DateUtc / DateTimeUtc $ref rule are not checked by house-kebab-paths.js / house-no-float-money.js → mark them \"review\"; replace \"Today .spectral.yaml extends spectral:oas only\" with the 7 house rules; record oas3-valid-media-example: off (examples validated by the contract-lint example step instead).",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 10a round 1 (AGY, S10-L1-1.3)"
+   "source": "contract checklist batch 10a round 1 (AGY + OpenCode, S10-L1-1.3)"
+  },
+  {
+   "id": "HO-CT-15",
+   "to": "Developer (CI)",
+   "item": "Record one test PR (or CI run) that shows contract-lint blocks a bad change: a Spectral error (e.g. a snake_case property) and an oasdiff breaking change without the pre-1.0 changelog flag — link the failed run in catalog governance.gate_proof (contract checklist S10-L4-7.2).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 10b (S10-L4-7.2)"
   }
  ],
  "files": {
@@ -978,6 +986,25 @@
   "review_tiers": "low risk (additive, normal-tier contract): owner + both auditors (the minimum in this project); high risk (breaking, security, personal data, vendor): owner + both auditors + the security checkpoints of design/security/ and design/backend/auth/ re-run.",
   "design_first": "a contract change is merged and audited before the code that implements it (pre-implementation sequence; every back-end hand-off HO-CT-* waits for its contract revision).",
   "docs_build": "docs are generated from the contract files, never written separately (Redoc / Swagger UI locally); a docs build on every merge is not wired yet — HO-CT-13.",
-  "discovery": "not applicable: no public or partner API; the engine listens on 127.0.0.1 only and has one client (catalog.clients)."
+  "discovery": "not applicable: no public or partner API; the engine listens on 127.0.0.1 only and has one client (catalog.clients).",
+  "lifecycle_mapping": "Catalog states draft → review → approved → frozen → deprecated → retired map to the checklist stages: draft / review = alpha (anything may change, no notice); approved = beta (changes by change request with changelog, breaking allowed before 1.0.0 with changelog breaking: true); frozen = stable / GA (only additive and behaviour changes; breaking only through a new MAJOR); deprecated and retired as named. Each catalog contract shows its state (contracts[].state).",
+  "stability_promise": {
+   "draft_review": "may change without notice",
+   "approved": "every change has a changelog line and a catalog record; before 1.0.0 breaking allowed with breaking: true",
+   "frozen": "field names, types, required inputs, status codes and error codes never change; only additive / behaviour changes (change_classes)"
+  },
+  "parallel_majors": "not applicable while app and engine ship in one APK (EX-8): a new MAJOR replaces the old one in the same release; re-open with EX-8.",
+  "deprecation": "a deprecated operation carries deprecated: true in the spec and a changelog line; Deprecation / Sunset headers are not sent while app and engine ship together (EX-8, api-detail 7.6). Notice period: internal single client — one release (the operation stays one release after the app stops calling it); partner / public — not applicable (none). Mobile rule: an old installed app never calls a newer engine because both ship in one APK, so removal does not wait on old app versions (EX-8). Usage before removal: the one client is in this repository — usage is checked by searching the Flutter code for the operation id before removal.",
+  "retirement": "a retired operation is removed from the spec in the same release that removes its caller; if it must stay reachable for a release, it answers 410 Gone with a Problem Details body (RFC 9110 §15.5.11, RFC 9457); the catalog marks it retired and the changelog records it.",
+  "communication": {
+   "changelog": "contracts/CHANGELOG.md (human) + contracts/changelog.json (machine), one entry per version; each other contract file carries its own changelog block",
+   "migration_guide": "every breaking change has a \"Migration\" paragraph in CHANGELOG.md listing what the client and the back end change (CR-API-05: see 0.4.0)",
+   "announcement": "the pull request into feat and its CHANGELOG.md entry; the Developer is the only consumer and is subscribed by CODEOWNERS review",
+   "feedback": "GitHub issues (.github/ISSUE_TEMPLATE bug_report / feature_request) answered by the Developer; contract findings also arrive through the auditors"
+  },
+  "exception_review": "every exception has a reason, approver and expiry or re-open trigger; the register is reviewed each release (Maintenance): expired → fixed, renewed with reason, or escalated to the Developer.",
+  "ruleset_versioning": "contracts/.spectral.yaml and contracts/spectral/ are versioned in git with the contract; a rule change is a contract change (changelog line) and is never applied retroactively without the changelog entry.",
+  "audit_cadence": "quarterly (Maintenance), owner the Developer: catalog vs the engine route table (the parity test, api-detail S4-L6-8.6) and vs the vendor list in third_party_contract.",
+  "gate_proof": "open: a test PR showing Spectral and oasdiff block a bad change is not recorded yet — HO-CT-15. CR-API-05 itself is a live case: oasdiff reports 32 breaking items against feat (contracts/changelog.json 0.4.0)."
  }
 }
