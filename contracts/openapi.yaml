@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.4.0-dev.1+company-limit-override-gmail-api
+  version: 0.4.0-dev.2+descriptions-error-catalog-data-class
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -126,6 +126,7 @@ paths:
     get:
       operationId: getDashboard
       summary: 'Dashboard summary: counts, alerts badge, top holding header, recent alerts'
+      description: 'One composite read for the Dashboard screen (first load needs this call only). Handled by DashboardService.get_dashboard (backend/src/features/dashboard/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - dashboard
       parameters:
@@ -146,6 +147,8 @@ paths:
         description: Selected Cashflow month chip (DB-C2/C3); default = current month.
         example: '2026-12'
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Dashboard summary
           content:
@@ -308,6 +311,7 @@ paths:
     get:
       operationId: getBonds
       summary: List bonds filtered by view/status/text with privacy-aware fields + chip counts
+      description: 'Cursor-paged list (items, nextCursor) with chip counts; amounts follow the hideAmounts privacy pref. Handled by WatchlistService.get_bonds (backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       - portfolio
@@ -368,6 +372,8 @@ paths:
         description: Page size (default 100).
         example: 1
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
@@ -537,6 +543,7 @@ paths:
     post:
       operationId: createBond
       summary: Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN + same broker -> 409 FEAT-011; one active ISIN per company, DBC-01; the same ISIN under a different broker is v1.1, DBC-H4)
+      description: 'Stores the ISIN, identity fields and the fill-once user fields. Official bond facts (face value, coupon, payout cycle, maturity, rating, listing status) come only from the depository sync and are read-only: client values for them are ignored (DBC-28, DBC-24). One active ISIN per company (DBC-01) answers 409 conflict. Handled by WatchlistService.create_bond (backend/src/features/watchlist/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - watchlist
       x-feature-ids:
@@ -625,6 +632,7 @@ paths:
                   - 'null'
                   description: Secured flag (WL-C4).
                 qty:
+                  x-data-class: personal-financial
                   type:
                   - number
                   - 'null'
@@ -632,6 +640,7 @@ paths:
                   description: Purchased quantity (WL-D4/WL-E1) — whole units only; a decimal answers 422 (DBC-33).
                     The schema type narrows to integer in the next MAJOR version (request bounds rule).
                 broker:
+                  x-data-class: personal-financial
                   type:
                   - string
                   - 'null'
@@ -646,6 +655,7 @@ paths:
                   description: Interest credit day of month (1..31) — AUTO-derived from provider facts (WL-C8);
                     null until a fetch supplies it.
                 sourceNote:
+                  x-data-class: user-text
                   type:
                   - string
                   - 'null'
@@ -676,6 +686,8 @@ paths:
               broker: sample
               creditDay: null
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -795,9 +807,12 @@ paths:
     get:
       operationId: getBond
       summary: Bond detail (facts + audit line)
+      description: 'Read-only; the ETag answers If-Match on updateBond. Handled by PortfolioService.get_bond (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Bond
           content:
@@ -876,7 +891,7 @@ paths:
     patch:
       operationId: updateBond
       summary: Edit target parameters on a bond position (WL-F2 Edit target; partial — send only changed fields)
-      description: 'Partial update (PATCH, RFC 5789): send only the keys to change; a key that is not sent keeps its stored value; null clears a field whose schema allows null. Server-derived fields are not in this body (sending one is a 400, additionalProperties: false). Optional If-Match (ETag from the last read) answers 412 when the row changed since. This API has no PUT (api-detail 5.11).'
+      description: 'Partial update (PATCH, RFC 5789): send only the keys to change; a key that is not sent keeps its stored value; null clears a field whose schema allows null. Server-derived fields are not in this body (sending one is a 400, additionalProperties: false). Optional If-Match (ETag from the last read) answers 412 when the row changed since. This API has no PUT (api-detail 5.11). Official bond facts are read-only (DBC-28): client values for them are ignored. Entered data is fill-once (DBC-24): a filled field cannot be changed (409). quantity is whole units only (DBC-33).'
       tags:
       - portfolio
       - watchlist
@@ -891,14 +906,17 @@ paths:
                 fields (status, watchState via Move, creditDay AUTO) are not client-writable.
               properties:
                 company:
+                  description: 'Issuer company name (identity field; official value comes from the sync, DBC-28).'
                   type: string
                   maxLength: 120
                 name:
+                  description: 'Bond display name (identity field).'
                   type: string
                   maxLength: 120
                 amount:
                   $ref: ./shared-conventions.json#/$defs/Money
                 rating:
+                  description: 'Official rating — read-only (DBC-28): a sent value is ignored.'
                   type:
                   - string
                   - 'null'
@@ -908,12 +926,14 @@ paths:
                   - $ref: ./shared-conventions.json#/$defs/RatingAgency
                   - type: 'null'
                 couponPercent:
+                  description: 'Official coupon rate — read-only (DBC-28): a sent value is ignored.'
                   type:
                   - number
                   - 'null'
                   minimum: 0
                   maximum: 100
                 expectedYieldPercent:
+                  description: 'Owner''s expected yield in percent (fill-once user field, DBC-24).'
                   type:
                   - number
                   - 'null'
@@ -940,20 +960,27 @@ paths:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
                   - type: 'null'
                 secured:
+                  description: 'Secured flag — official fact, read-only (DBC-28): a sent value is ignored.'
                   type:
                   - boolean
                   - 'null'
                 qty:
+                  description: 'Quantity in whole units (DBC-33); a decimal answers 422.'
+                  x-data-class: personal-financial
                   type:
                   - number
                   - 'null'
                   exclusiveMinimum: 0
                 broker:
+                  description: 'Broker or lead source (fill-once user field, DBC-24).'
+                  x-data-class: personal-financial
                   type:
                   - string
                   - 'null'
                   maxLength: 60
                 sourceNote:
+                  description: 'Owner''s note on where the bond came from (fill-once user field, DBC-24).'
+                  x-data-class: user-text
                   type:
                   - string
                   - 'null'
@@ -963,6 +990,8 @@ paths:
               broker: sample
               payoutCycle: annual
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '409':
           $ref: '#/components/responses/Conflict'
         '413':
@@ -1093,6 +1122,7 @@ paths:
       operationId: deleteWatchBond
       summary: Remove a WATCHING bond via guarded 4-step flow (type-ISIN + hold-2s, FEAT-034..037); held bonds never
         deleted -> 409 (FEAT-037, SEC-16/Q-DELETE)
+      description: 'Only a WATCHING bond is removed; a held bond answers 409 conflict and is never deleted. Handled by WatchlistService.delete_watch_bond (backend/src/features/watchlist/). Checks: loopback nonce, schema check.'
       tags:
       - watchlist
       x-feature-ids:
@@ -1100,6 +1130,8 @@ paths:
       - FEAT-036
       - FEAT-037
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '204':
           description: Removed
         '404':
@@ -1163,9 +1195,12 @@ paths:
       operationId: getBondDetail
       summary: 'Holding detail: bond + facts + returns overview + rating audit + payout + receipts + mini-ledger
         (FEAT-101..105, PF-D2..D5, DB-D2..D4)'
+      description: 'One composite read for the holding detail screen. Handled by PortfolioService.get_bond_detail (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Detail payload
           content:
@@ -1302,6 +1337,7 @@ paths:
     get:
       operationId: getBondHistory
       summary: 'Change history for a bond position (View history on the locked watchlist/portfolio boards)'
+      description: 'Cursor-paged change log of one bond position (change_log rows shaped for the screen). Handled by PortfolioService.get_bond_history (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       - watchlist
@@ -1318,6 +1354,8 @@ paths:
         description: Page size (default 100).
         example: 1
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
@@ -1394,12 +1432,15 @@ paths:
     post:
       operationId: refreshBondFacts
       summary: Depository fetch for one ISIN — keep last-known on failure (FEAT-114 / PF-X1)
+      description: 'Manual fetch only (DBC-12). On failure the last-known facts stay and the call answers 502 fetchFailed. Handled by PortfolioService.refresh_bond_facts (backend/src/features/portfolio/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - portfolio
       x-feature-ids:
       - FEAT-103
       - FEAT-114
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Refresh result (stale+error retained on failure)
           content:
@@ -1513,6 +1554,7 @@ paths:
     post:
       operationId: setListingStatus
       summary: Update listing status (listed|unlisted|unknown)
+      description: 'Not called by the version 1 app: listing status is an official read-only fact from the depository sync (DBC-28) and no locked screen edits it. Kept unchanged for compatibility; whether to deprecate it is an open Developer decision (contracts/catalog.json open decisions). Handled by PortfolioService.set_listing_status (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - portfolio
       requestBody:
@@ -1530,6 +1572,8 @@ paths:
             example:
               listingStatus: listed
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -1650,9 +1694,12 @@ paths:
     post:
       operationId: removeInvalidBond
       summary: Remove an invalid candidate row (portfolio invalid remove)
+      description: 'Removes a candidate row the sync marked invalid; held rows answer 409. Handled by PortfolioService.remove_invalid_bond (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - portfolio
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '204':
           description: Removed
         '404':
@@ -1725,6 +1772,7 @@ paths:
     post:
       operationId: moveBond
       summary: Confirm move of a watch candidate to held (verified against depository sync)
+      description: 'Moves a watch candidate to held after the depository check. Above the company limit (DBC-04 limit + DBC-05 buffer) it answers 409 companyLimitExceeded; after the owner acknowledges, the app re-sends with limitOverride (DBC-06, DBC-07, DBC-08). Handled by WatchlistService.move_bond (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       requestBody:
@@ -1740,6 +1788,7 @@ paths:
                   const: holding
                   description: Move target state (const 'holding').
                 quantity:
+                  x-data-class: personal-financial
                   type: number
                   exclusiveMinimum: 0
                   description: Purchased quantity (WL-E1) — F-02 — whole units only; a decimal answers 422 (DBC-33).
@@ -1754,6 +1803,7 @@ paths:
                   description: Execution/purchase date YYYY-MM-DD (WL-E1). The Move form always sends it; null answers
                     422. null leaves the schema in the next MAJOR version (request bounds rule).
                 brokerRef:
+                  x-data-class: personal-financial
                   type: string
                   maxLength: 60
                   description: Broker reference (WL-E1/E4).
@@ -1790,6 +1840,8 @@ paths:
               goalId: null
               creditDay: 5
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -1970,10 +2022,13 @@ paths:
     get:
       operationId: getBondFacts
       summary: Read-only reference facts for an ISIN (bond_master cache)
+      description: 'Read-only reference facts from the local depository cache; no outside call. Handled by WatchlistService.get_bond_facts (backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       - portfolio
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Reference facts
           content:
@@ -2077,6 +2132,7 @@ paths:
     get:
       operationId: browseFacts
       summary: 'Paginated browse of the local NSDL depository bond-master facts (FEAT-029 Browse NSDL Depository List)'
+      description: 'Cursor-paged browse of the local depository cache; no outside call. Handled by WatchlistService.browse_facts (backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       parameters:
@@ -2100,6 +2156,8 @@ paths:
         description: Page size (default 100).
         example: 1
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -2182,6 +2240,7 @@ paths:
     get:
       operationId: lookupIsin
       summary: 12-digit ISIN lookup + fetch with four states (FEAT-009/010/012, WL-C2/C3)
+      description: 'Fetches identity facts for a 12-character ISIN and returns a preview; nothing is saved by this call. Handled by WatchlistService.lookup_isin (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       x-feature-ids:
@@ -2197,6 +2256,8 @@ paths:
         example: INE000A00001
         description: 12-character uppercase ISIN (business key; regex-enforced).
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Lookup result (found|checking|offline|notFound)
           content:
@@ -2315,6 +2376,7 @@ paths:
     post:
       operationId: applyLookup
       summary: Apply fetched identity onto the form — ISIN becomes locked chip (FEAT-012)
+      description: 'Applies the fetched identity to the form; the ISIN becomes a locked chip. Handled by WatchlistService.apply_lookup (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       requestBody:
@@ -2332,6 +2394,8 @@ paths:
             example:
               isin: INE000A00001
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -2471,9 +2535,12 @@ paths:
     get:
       operationId: getWatchMonths
       summary: Payout months calendar strip for the watchlist
+      description: 'Bounded list (at most 24 months). Handled by WatchlistService.get_watch_months (backend/src/features/watchlist/). Checks: loopback nonce, schema check.'
       tags:
       - watchlist
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Months strip
           content:
@@ -2550,9 +2617,12 @@ paths:
     post:
       operationId: refreshWatchlist
       summary: Refresh watch candidates against depository (cooldown honoured)
+      description: 'Manual refresh of watch candidates (DBC-12); the source cooldown answers 429 with Retry-After. Handled by WatchlistService.refresh_watchlist (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Refresh result
           content:
@@ -2656,9 +2726,12 @@ paths:
     get:
       operationId: getPayments
       summary: Payment ledger rows for a bond
+      description: 'Cursor-paged ledger rows of one bond. Handled by PortfolioService.get_payments (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
@@ -2766,6 +2839,7 @@ paths:
     post:
       operationId: createPayment
       summary: Log a payout — one row per (bond, month); double-tap posts exactly one (FEAT-118)
+      description: 'One row per bond and month: a second row for the same month answers 409; a replay with the same Idempotency-Key returns the first result. Handled by PortfolioService.create_payment (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - portfolio
       requestBody:
@@ -2830,6 +2904,8 @@ paths:
                   $ref: ./shared-conventions.json#/$defs/RemarksChip
                   description: PF-E7 REQUIRED remarks chip on a saved payment (never null on create).
                 note:
+                  description: 'Owner''s note for this payment (max 200).'
+                  x-data-class: user-text
                   type:
                   - string
                   - 'null'
@@ -2850,6 +2926,7 @@ paths:
                   - type: 'null'
                   description: PF-E9 exit reason chip.
                 exitRemark:
+                  x-data-class: user-text
                   type:
                   - string
                   - 'null'
@@ -2881,6 +2958,8 @@ paths:
               creditDate: "2027-01-05"
               remarksChip: onTime
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -2999,7 +3078,7 @@ paths:
     patch:
       operationId: updatePayment
       summary: Edit a ledger row (month unique per bond)
-      description: 'Partial update (PATCH, RFC 5789): send only the keys to change; a key that is not sent keeps its stored value; null clears a field whose schema allows null. Server-derived fields are not in this body (sending one is a 400, additionalProperties: false). Optional If-Match (ETag from the last read) answers 412 when the row changed since. This API has no PUT (api-detail 5.11).'
+      description: 'Partial update (PATCH, RFC 5789): send only the keys to change; a key that is not sent keeps its stored value; null clears a field whose schema allows null. Server-derived fields are not in this body (sending one is a 400, additionalProperties: false). Optional If-Match (ETag from the last read) answers 412 when the row changed since. This API has no PUT (api-detail 5.11). Entered data is fill-once (DBC-24): a filled field cannot be changed (409).'
       tags:
       - portfolio
       requestBody:
@@ -3024,6 +3103,7 @@ paths:
                   - $ref: ./shared-conventions.json#/$defs/PayoutType
                   - type: 'null'
                 cycleNumber:
+                  description: 'Payout cycle number this payment belongs to (1-based).'
                   type:
                   - integer
                   - 'null'
@@ -3057,6 +3137,8 @@ paths:
                   - $ref: ./shared-conventions.json#/$defs/RemarksChip
                   - type: 'null'
                 note:
+                  description: 'Owner''s note for this payment (fill-once, DBC-24).'
+                  x-data-class: user-text
                   type:
                   - string
                   - 'null'
@@ -3074,6 +3156,8 @@ paths:
                   - $ref: ./shared-conventions.json#/$defs/ExitReasonChip
                   - type: 'null'
                 exitRemark:
+                  description: 'Owner''s free-text exit remark (fill-once, DBC-24).'
+                  x-data-class: user-text
                   type:
                   - string
                   - 'null'
@@ -3083,6 +3167,8 @@ paths:
               remarksChip: onTime
               paymentType: interestAfterTds
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -3207,6 +3293,7 @@ paths:
       operationId: getCashflowMatrix
       summary: 'Cashflow Matrix for a calendar year: issuer/ISIN rows × month columns with cell states and TOTAL
         INFLOW row (PF-P1..P5, FEAT-095/096/098)'
+      description: 'One calendar year (12 months) for the Cashflow Matrix screen. Handled by PortfolioService.get_cashflow_matrix (backend/src/features/portfolio/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - portfolio
       parameters:
@@ -3219,6 +3306,8 @@ paths:
         description: Calendar year (CY selector, PF-P1); default = current year.
         example: '2026'
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Matrix payload
           content:
@@ -3297,6 +3386,7 @@ paths:
       operationId: getPayoutSchedule
       summary: 'Complete payout schedule for the View Complete Schedule link (DB-C5, FEAT-141): every scheduled/paid
         row across holdings, chronological'
+      description: 'Cursor-paged, chronological. Handled by PortfolioService.get_payout_schedule (backend/src/features/portfolio/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - portfolio
       - dashboard
@@ -3321,6 +3411,8 @@ paths:
         description: Page size (default 100).
         example: 1
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -3382,9 +3474,12 @@ paths:
     get:
       operationId: getGoals
       summary: List goals (status-priority order by default)
+      description: 'Cursor-paged with status counts. Handled by GoalsService.get_goals (backend/src/features/goals/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - goals
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -3423,15 +3518,19 @@ paths:
                     - archived
                     properties:
                       all:
+                        description: Goals in every state.
                         type: integer
                         minimum: 0
                       active:
+                        description: Goals still running.
                         type: integer
                         minimum: 0
                       achieved:
+                        description: Goals whose target is reached.
                         type: integer
                         minimum: 0
                       archived:
+                        description: Archived goals.
                         type: integer
                         minimum: 0
                     description: Lifecycle counts for the segmented-tab live counters (GL-02/GL-36).
@@ -3523,6 +3622,7 @@ paths:
     post:
       operationId: createGoal
       summary: Create goal — client sends dates; server derives totalMonths (GL-14) and targetAmount (GL-15, read-only)
+      description: 'Server derives totalMonths and targetAmount; a goal with the same name and dates answers 409. Handled by GoalsService.create_goal (backend/src/features/goals/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - goals
       requestBody:
@@ -3559,6 +3659,8 @@ paths:
               startDate: '2026-12-03'
               endDate: '2026-12-03'
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '409':
           $ref: '#/components/responses/Conflict'
         '413':
@@ -3662,9 +3764,12 @@ paths:
     get:
       operationId: getGoalDetail
       summary: 'Goal detail: month-wise derivation table + totals + linked bonds (GL-06, GL-19..GL-22, FEAT-053)'
+      description: 'One composite read for the goal detail screen. Handled by GoalsService.get_goal_detail (backend/src/features/goals/). Checks: loopback nonce, schema check.'
       tags:
       - goals
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Goal detail payload
           content:
@@ -3792,6 +3897,7 @@ paths:
                 server-side.
               properties:
                 name:
+                  description: 'Goal name (max 120).'
                   type: string
                   maxLength: 120
                 monthlyAmount:
@@ -3806,6 +3912,8 @@ paths:
                 amountMinor: 500000
                 currency: INR
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '409':
           $ref: '#/components/responses/Conflict'
         '413':
@@ -3924,10 +4032,13 @@ paths:
       operationId: archiveGoal
       summary: 'Archive goal (GL-23: portfolio and linked bonds NEVER affected). Hard-delete endpoint DEFERRED pending
         Q-DELETE decision.'
+      description: 'Archive only; the portfolio and linked bonds are never changed. Handled by GoalsService.archive_goal (backend/src/features/goals/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - goals
       x-open-question: Q-DELETE
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Archived
           content:
@@ -4004,9 +4115,12 @@ paths:
     get:
       operationId: getAlerts
       summary: 'Alerts feed ordered by severity: Danger > Mismatch > Reminder (AL-L2) with filter chips + counts'
+      description: 'Cursor-paged (at most 200 per page), ordered by severity. Handled by AlertsService.get_alerts (backend/src/features/alerts/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - alerts
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '429':
@@ -4140,9 +4254,12 @@ paths:
     get:
       operationId: getAlert
       summary: Advisory detail card (FEAT-181)
+      description: 'Read-only detail of one alert. Handled by AlertsService.get_alert (backend/src/features/alerts/). Checks: loopback nonce, schema check.'
       tags:
       - alerts
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Alert
           content:
@@ -4210,9 +4327,12 @@ paths:
     post:
       operationId: dismissAlert
       summary: Dismiss this alert card (FEAT-178)
+      description: 'Dismisses one alert card. Handled by AlertsService.dismiss_alert (backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - alerts
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '204':
           description: Dismissed
         '404':
@@ -4266,9 +4386,12 @@ paths:
     post:
       operationId: markAllAlertsRead
       summary: Mark all alerts read
+      description: 'Advances the read watermark; rows are kept. Handled by AlertsService.mark_all_alerts_read (backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - alerts
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '204':
           description: No content
         '500':
@@ -4309,9 +4432,12 @@ paths:
     post:
       operationId: clearAlerts
       summary: Clear feed via watermark — rows kept, cleared-through timestamp advances (legacy semantics)
+      description: 'Advances the cleared-through watermark; rows are kept. Handled by AlertsService.clear_alerts (backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - alerts
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '204':
           description: Cleared
         '500':
@@ -4352,6 +4478,7 @@ paths:
     get:
       operationId: searchEntities
       summary: Multi-entity local search; exact 12-digit ISIN enables direct fetch (SE-N1/N3)
+      description: 'Local search only; an exact 12-character ISIN may offer a direct fetch preview. Handled by SearchService.search_entities (backend/src/features/search/). Outside call: sync: Source gateways. Checks: loopback nonce, schema check, rate group.'
       tags:
       - search
       x-feature-ids:
@@ -4393,6 +4520,8 @@ paths:
         description: Result page size (default 100; max 100 — signed pagination convention, shared-conventions).
         example: 1
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '400':
           $ref: '#/components/responses/BadRequest'
         '200':
@@ -4529,9 +4658,12 @@ paths:
     get:
       operationId: getPrefs
       summary: App + alert prefs snapshot
+      description: 'Settings snapshot; driveConnected reports the Gmail API grant. Handled by SettingsService.get_prefs (backend/src/features/settings/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - settings
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '429':
           $ref: '#/components/responses/RateLimited'
         '200':
@@ -4623,6 +4755,7 @@ paths:
                   type: boolean
                   description: Hide amounts on app STARTUP (ST-P1 switch).
                 emailAddress:
+                  x-data-class: personal
                   type:
                   - string
                   - 'null'
@@ -4672,6 +4805,8 @@ paths:
               lockTimeout: fiveMinutes
               emailAddress: alerts@example.com
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -4770,6 +4905,7 @@ paths:
     post:
       operationId: autoFetchConsent
       summary: Auto-fetch consent — COMING SOON, controls disabled (ST-D2, FEAT-164)
+      description: 'COMING SOON (ST-D2, DBC-12): accepted but auto-fetch stays off. Handled by SettingsService.auto_fetch_consent (backend/src/features/settings/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - settings
       x-status: coming-soon
@@ -4791,6 +4927,8 @@ paths:
             example:
               consent: true
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -4873,10 +5011,13 @@ paths:
     post:
       operationId: autoFetchSync
       summary: Trigger auto-fetch cycle — COMING SOON (ST-D2)
+      description: 'COMING SOON (ST-D2, DBC-12): fetching is manual in version 1. Handled by SettingsService.auto_fetch_sync (backend/src/features/settings/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - settings
       x-status: coming-soon
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Sync result
           content:
@@ -4972,9 +5113,12 @@ paths:
     post:
       operationId: testEmailAlert
       summary: Send test alert email (only when emailAlert configured)
+      description: 'Sends one test message through the Gmail API with the owner''s send-only grant (ADR-BE-0007); no SMTP. Handled by SettingsService.test_email_alert (backend/src/features/settings/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - settings
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Send result
           content:
@@ -5048,9 +5192,12 @@ paths:
     get:
       operationId: getAbout
       summary: 'About payload: version + update modal data (FEAT-205/213)'
+      description: 'Version and update-modal data; no outside call. Handled by AboutService.get_about (backend/src/features/about/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - about
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '429':
           $ref: '#/components/responses/RateLimited'
         '200':
@@ -5116,6 +5263,7 @@ paths:
     post:
       operationId: dismissUpdate
       summary: Dismiss update modal — Later or Remind me tomorrow (FEAT-213, AB-U3)
+      description: 'Records Later or Remind me tomorrow for the update modal. Handled by AboutService.dismiss_update (backend/src/features/about/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - about
       requestBody:
@@ -5135,6 +5283,8 @@ paths:
               example:
                 mode: remindTomorrow
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -5184,9 +5334,12 @@ paths:
     get:
       operationId: checkUpdates
       summary: Check GitHub Releases for a newer version (IF-EXT-003; 24h cadence SEC-18)
+      description: 'Calls GitHub Releases at most once per 24 h (rate group); on failure About keeps the last result. Handled by AboutService.check_updates (backend/src/features/about/). Outside call: about: GitHub Releases gateway. Checks: loopback nonce, schema check, rate group.'
       tags:
       - about
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Update state
           content:
@@ -5296,9 +5449,12 @@ paths:
       operationId: getSyncState
       summary: 'Persisted sync state for the top-bar cluster at cold start: last-fetched label + failure red (AF-A3..A5,
         FEAT-219/220)'
+      description: 'Persisted state for the top-bar sync cluster; no outside call. Handled by SyncService.get_sync_state (backend/src/features/sync/). Checks: loopback nonce, schema check.'
       tags:
       - sync
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Current sync state
           content:
@@ -5349,6 +5505,7 @@ paths:
     post:
       operationId: triggerSync
       summary: Manual sync — spin until done/error; cooldown wait message; red until next success (FEAT-047/087/123/219/220)
+      description: 'Manual sync (DBC-12); cooldown answers 429 with Retry-After; on failure last-known data stays. Handled by SyncService.trigger_sync (backend/src/features/sync/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - sync
       x-feature-ids:
@@ -5358,6 +5515,8 @@ paths:
       - FEAT-219
       - FEAT-220
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Sync result
           content:
@@ -5421,10 +5580,13 @@ paths:
       operationId: startGmailConnect
       summary: Start Google Sign-In / Gmail connect — browser redirect (PKCE, SEC-15) (OAuth access token lifetime
         <=60 min + rotating refresh per SEC-15)
+      description: 'Browser redirect to Google Sign-In with PKCE; no nonce (a browser cannot send it). Handled by OauthService.start_gmail_connect (backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '302':
           description: Redirect to Google consent
         '500':
@@ -5446,6 +5608,7 @@ paths:
       operationId: oauthCallback
       summary: OAuth redirect callback — path FIXED (registered redirect URI). Exempt from nonce (browser redirect
         cannot attach it). (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
+      description: 'Registered redirect URI; checks state and PKCE; no nonce (browser redirect). Handled by OauthService.oauth_callback (backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []
@@ -5472,6 +5635,8 @@ paths:
         example: sample
         description: OAuth error code returned by the provider.
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '302':
           description: Redirect back into the app
         '400':
@@ -5505,9 +5670,12 @@ paths:
       operationId: disconnectGmail
       summary: Disconnect Gmail — revokes token at Google AND clears Keystore copy (SEC-15) (OAuth access token
         lifetime <=60 min + rotating refresh per SEC-15)
+      description: 'Revokes the grant at Google and deletes the stored token. Handled by OauthService.disconnect_gmail (backend/src/features/oauth/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - oauth
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '204':
           description: Disconnected
         '502':
@@ -5560,6 +5728,7 @@ paths:
     post:
       operationId: sendFeedback
       summary: Send feedback (email or github route; outbox holds on failure)
+      description: 'Accepted into the feedback outbox (202); the relay job sends it later. Handled by FeedbackService.send_feedback (backend/src/features/feedback/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - feedback
       requestBody:
@@ -5571,6 +5740,7 @@ paths:
               additionalProperties: false
               properties:
                 message:
+                  x-data-class: user-text
                   type: string
                   maxLength: 2000
                   description: Feedback message text (max 2000).
@@ -5587,6 +5757,8 @@ paths:
               message: sample
               route: email
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -5645,9 +5817,12 @@ paths:
     post:
       operationId: retryFeedback
       summary: Retry pending outbox feedback
+      description: 'Retries pending outbox rows now. Handled by FeedbackService.retry_feedback (backend/src/features/feedback/). Outside call: feedback: Feedback desk gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - feedback
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '204':
           description: Retried
         '502':
@@ -5709,6 +5884,8 @@ paths:
       - system
       x-infra: true
       responses:
+        default:
+          $ref: '#/components/responses/UnexpectedProblem'
         '200':
           description: Service alive
           content:
@@ -5925,6 +6102,12 @@ components:
             status: 502
             detail: The provider did not answer in time. Last-known data is kept; try again.
             correlationId: 01J8XK9Q2M
+    UnexpectedProblem:
+      description: Any error status not listed for this operation (safety net for generated clients). The body is always a Problem (shared-conventions Problem); clients branch on code, never on detail text. In version 1 the engine sends only the listed statuses.
+      content:
+        application/problem+json:
+          schema:
+            $ref: './shared-conventions.json#/$defs/Problem'
     InternalProblem:
       description: Unexpected error — safe problem shape only, no internals (SEC-09)
       content:

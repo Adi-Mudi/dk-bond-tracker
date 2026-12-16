@@ -40,7 +40,8 @@
     "null"
    ],
    "maxLength": 254,
-   "description": "Configured sending/recipient email address shown on the Email alert row; null until configured (ST-N1)."
+   "description": "Configured sending/recipient email address shown on the Email alert row; null until configured (ST-N1).",
+   "x-data-class": "personal"
   },
   "autoFetchLastSyncedAt": {
    "oneOf": [
@@ -99,7 +100,8 @@
      "properties": {
       "appVersion": {
        "type": "string",
-       "maxLength": 40
+       "maxLength": 40,
+       "description": "App version (VERSION+suffix)."
       },
       "platform": {
        "type": "string",
@@ -111,7 +113,8 @@
         "string",
         "null"
        ],
-       "maxLength": 20
+       "maxLength": 20,
+       "description": "Device locale as a BCP 47 tag; null when not known."
       }
      },
      "description": "Read-only System & Environment spec rows (ST-P4; offline-by-design badge is UI copy)."
@@ -119,7 +122,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "App and device facts shown on the Settings page and attached to feedback; null when not collected (privacy setting)."
   },
   "biometricLock": {
    "type": "boolean",
@@ -163,14 +167,15 @@
   },
   "driveConnected": {
    "type": "boolean",
-   "description": "Whether Google Drive backup is connected."
+   "description": "Whether the owner's Google account is connected with the Gmail API send-only grant (alert e-mail copies, feedback by e-mail; ADR-BE-0007). False after disconnectGmail or when the grant is lost (auth-detail 4.2). The name is historical: Google Drive backup is not part of version 1 (open decision in contracts/catalog.json)."
   },
   "watchlistAutoDeleteDays": {
    "type": "integer",
    "minimum": 0,
    "maximum": 90,
    "default": 3,
-   "description": "Auto-delete watching-only watchlist bonds after N days from created_at (default 3; 0 disables; holdings never auto-deleted). Storage is internal to the repository layer (retired DB design rebuilds from scratch — 2026-12-08; the API never exposes storage keys)."
+   "description": "COMING SOON — not used in version 1: there is no automatic Watchlist deletion; an entry stays until the owner removes it (DBC-11 supersedes WL-X7 / ST-X5). The value is stored and returned only. Planned meaning: delete watching-only bonds N days after created_at (0 disables; holdings never auto-deleted).",
+   "x-status": "coming-soon"
   }
  }
 }
