@@ -19,3 +19,8 @@ As batch 1 §2.
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 33). 5. Last line exactly: `TAG: CT-CHECKLIST-B8B <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B8B-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (commit `92c1e1ca`): AGY PASS-WITH-MINORS (5.6 Drive copy, 6.7 operation / drill, residual 6.10 lock file / SBOM); OpenCode FAIL (7.3 REAL alert copy marker that does not exist; 5.6 MINOR Gmail message id). Dispositions: `batch08b-stage-5.json` › round_1; new catalog handoff HO-CT-09. Diff: `git diff 92c1e1ca <round-2 commit> -- contracts/ docs/reviews/contract-design/batch08b-stage-5.json`.
+Re-check rows **S8-L2-5.6, S8-L2-6.7, S8-L2-6.10, S8-L3-7.3, S8-L3-7.12** and scan the whole of `contracts/third_party_contract.json` once more for any statement that contradicts the backend design. Run `python3 tools/versioning/check_versions.py --base origin/feat`. Read files with `git show <round-2 commit>:<path>`.
+Reply as in §3 (counts out of 5). Last line exactly: `TAG: CT-CHECKLIST-B8BR2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B8BR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.

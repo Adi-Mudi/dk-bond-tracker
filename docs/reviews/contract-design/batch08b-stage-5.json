@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch08b",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 8b: Stage 5 Third-party Contract (S8) groups 5–7",
- "version": "0.1.0-dev.1+vendor-terms-auth-reliability",
+ "version": "0.1.0-dev.2+round-1-minors-fixed",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -66,8 +66,8 @@
    "id": "S8-L2-5.6",
    "title": "VENDOR REFERENCES STORED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "vendor_references per row — adapted: Gmail message id and X-GitHub-Request-Id kept in log lines (7 days); no payment or customer ids exist; provenance per value set for sources (design/backend/integrations/integration-detail.json S8-L2-3.19)"
+   "note": "round 1",
+   "evidence": "vendor_references per row — adapted: vendor request id headers (x-goog-request-id, X-GitHub-Request-Id) kept in outbound_call log lines (7 days, vendorRequestId — integration-detail S8-L2-3.19); feedback Message-ID is ours, not a vendor id; no payment or customer ids exist; per-value provenance for sources (DS-06); Drive none in this version. Round 1: Gmail \"message id from the send answer\" and the Drive copy corrected"
   },
   {
    "id": "S8-L2-6.1",
@@ -115,8 +115,8 @@
    "id": "S8-L2-6.7",
    "title": "KEY ROTATION PROCEDURE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "no vendor keys to rotate; Google grant: refresh rotation, revoke procedure (revokeGoogle → oauth2.googleapis.com/revoke, pending-revoke retry D6-5); drill = runbook case 3 \"Google outage or lost grant\" walked before each release (integration-runbook.json, design/backend/integrations/integration-detail.json S8-L6-14.7)"
+   "note": "round 1",
+   "evidence": "no vendor keys to rotate; Google grant: refresh rotation, revoke procedure = disconnectGmail (POST /gmail/disconnect, OauthService.disconnect_gmail → oauth2.googleapis.com/revoke) with the pending-revoke retry (D6-5); drill: runbook case 3 \"Google outage or lost grant\" is walked before each release in the game day (design/backend/integrations/integration-detail.json S8-L6-14.7; the yearly dry-run of integration-runbook.json covers cases 1 and 2). Round 1: operation name and drill citation corrected"
   },
   {
    "id": "S8-L2-6.8",
@@ -137,7 +137,7 @@
    "title": "SDK PINNED AND SCANNED",
    "verdict": "partial",
    "note": "",
-   "evidence": "6_10_sdk_and_libraries: no vendor SDK; libraries pinned in the lock file; SEC-07 CI scan + SBOM not wired yet (TP3-P10, implementation start)"
+   "evidence": "6_10_sdk_and_libraries: no vendor SDK; libraries pinned in requirements*.txt today, backend/requirements.lock with hashes at implementation start; SEC-07 CI scan and a CycloneDX SBOM on every CI build (runtime-detail S10-L4-8.2) not wired yet (TP3-P10). Round 1: lock-file and SBOM wording aligned with the runtime design"
   },
   {
    "id": "S8-L2-6.11",
@@ -164,8 +164,8 @@
    "id": "S8-L3-7.3",
    "title": "IDEMPOTENCY KEY",
    "verdict": "pass",
-   "note": "",
-   "evidence": "7_12_unknown_outcome + design/backend/integrations/integration-detail.json S8-L2-3.5: Gmail has no idempotency key — dedupe store = the alert copy mark (at-most-once) and the feedback_outbox row under the sender lock; feedback Message-ID from the outbox row id makes a crash duplicate recognisable (CX-S4-4 window)"
+   "note": "round 1",
+   "evidence": "7_12_unknown_outcome + integration-detail S8-L2-3.5 / async-outline S6-L1-1.3: Gmail has no idempotency key. Dedupe stores: feedback — the feedback_outbox row under the sender lock, attempts committed before the send, Message-ID from the outbox row id (crash duplicate recognisable, CX-S4-4 window); alert copies — no store: no sent marker exists yet, so the copy is sent once and never retried (at-most-once) until DB-HO-02 adds alert.emailed_at. Round 1: the false \"copy marked before the send\" removed (its source integration-detail S8-L2-3.5 contradicts the rest of the design → HO-CT-09)"
   },
   {
    "id": "S8-L3-7.4",
@@ -258,5 +258,17 @@
    "note": "",
    "evidence": "7_16_sms: no SMS / OTP vendor"
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "92c1e1ca",
+  "agy": "TAG: CT-CHECKLIST-B8B PASS-WITH-MINORS — 31/33 (5.6 Drive vendor_references copied from Gmail; 6.7 revokeGoogle → disconnectGmail, drill citation) + residual 6.10 lock file / SBOM on every build",
+  "dispositions": [
+   "Drive row vendor_references rewritten",
+   "6.7 operation and drill corrected",
+   "6_10 + TP3-P10 aligned with runtime-detail S10-L2-4.1 / S10-L4-8.2",
+   "3_1_3_6_failure + 7_12_unknown_outcome: alert copy has no sent marker, never retried until DB-HO-02; HO-CT-09 to fix integration-detail S8-L2-3.5",
+   "Gmail / Drive vendor_references: request id header only; Message-ID is ours"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B8B-OC FAIL — 31/33 (7.3 REAL: alert copy \"marked before the send\" — no marker exists, at-most-once until DB-HO-02; 5.6 MINOR: Gmail message id not in the outbound_call schema)"
+ }
 }
