@@ -1,0 +1,206 @@
+{
+ "id": "contract-checklist-batch09b",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 9b: Stage 6 Component Contract (S9) groups 5–6",
+ "version": "0.1.0-dev.1+stage-6-groups-5-6",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S9 groups 5–6 (26 of 93)"
+ },
+ "counts": {
+  "pending": 6,
+  "pass": 6,
+  "partial": 14
+ },
+ "scope_rule": "As batch 9a: design/frontend/components_contract.json is locked front-end design and is not edited; gaps → hand-offs; \"pending\" = the rule is written and the per-component table is appended when the widget is coded (CMP-P2).",
+ "fixed_in_this_batch": [
+  "catalog hand-off HO-FE-06 raised"
+ ],
+ "rows": [
+  {
+   "id": "S9-L2-5.1",
+   "title": "PROP TABLE COMPLETE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_1_props_table_format: name | type | default | required | description, no blank cells; exemplar DKButton — rule written, per-component table pending-build (CMP-P2: tables are appended when each widget is coded)"
+  },
+  {
+   "id": "S9-L2-5.2",
+   "title": "PROP COUNT CAP",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_2_prop_cap ≤ 8 — rule written, per-component table pending-build (CMP-P2: tables are appended when each widget is coded)"
+  },
+  {
+   "id": "S9-L2-5.3",
+   "title": "REQUIRED ENFORCED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_3_compile_required: Dart required, flutter analyze fails the build — rule written, per-component table pending-build (CMP-P2: tables are appended when each widget is coded); CMP-P4"
+  },
+  {
+   "id": "S9-L2-5.4",
+   "title": "NO HIDDEN STATE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_4_state_source: parent page per component — rule written, per-component table pending-build (CMP-P2: tables are appended when each widget is coded)"
+  },
+  {
+   "id": "S9-L2-5.5",
+   "title": "EVENTS LISTED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_5_callbacks: name | payload shape (Dart signature) — rule written, per-component table pending-build (CMP-P2: tables are appended when each widget is coded)"
+  },
+  {
+   "id": "S9-L2-5.6",
+   "title": "ONE NAMING STYLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 2_6_naming: camelCase props, PascalCase types, snake_case files — one style (Effective Dart)"
+  },
+  {
+   "id": "S9-L2-5.7",
+   "title": "VARIANT ENUM",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no variant-enum rule in design/frontend/components_contract.json (HO-FE-02); docs/planning/component-inventory.html Variants column lists variants per component"
+  },
+  {
+   "id": "S9-L2-5.8",
+   "title": "CONTROLLED PAIR",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 1_3_state_rule says controlled via props / callbacks but no explicit \"value prop + change callback, no internal copy\" rule. HO-FE-06"
+  },
+  {
+   "id": "S9-L2-5.9",
+   "title": "NULLABILITY EXPLICIT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no nullability column in the props table format (2_1). HO-FE-06"
+  },
+  {
+   "id": "S9-L2-5.10",
+   "title": "VIEW MODEL, NOT DOMAIN OBJECT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no rule that components take display-ready view models, not API / DB objects (the contract DTOs in contracts/openapi.yaml must be mapped by the page). HO-FE-06"
+  },
+  {
+   "id": "S9-L2-5.11",
+   "title": "SLOTS TYPED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no rule for typed slots (any widget / icon only / text only). HO-FE-06"
+  },
+  {
+   "id": "S9-L2-5.12",
+   "title": "NO RAW HTML OR SCRIPT PROPS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no rule against raw HTML / markdown props — Flutter Text renders plain text by default, but the contract does not say so. HO-FE-06"
+  },
+  {
+   "id": "S9-L2-5.13",
+   "title": "IDENTITY KEY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no identity-key rule for list components (Flutter Key). HO-FE-06"
+  },
+  {
+   "id": "S9-L2-5.14",
+   "title": "UNITS AND FORMATS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no units / formats rule: money arrives as Money minor units (contracts/shared-conventions.json) and must be formatted by the page with en-IN locale before reaching a component — not written in design/frontend/components_contract.json. HO-FE-06"
+  },
+  {
+   "id": "S9-L3-6.1",
+   "title": "A11Y RULE MET",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 4_behavior_quality 3_1_a11y: global rules in app_essentials, per-component rows fill with each props table — rule written, per-component table pending-build (CMP-P2: tables are appended when each widget is coded)"
+  },
+  {
+   "id": "S9-L3-6.2",
+   "title": "TOKENS ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 3_2_tokens: tokens only, no hard-coded colour / spacing / font (themes.md, app_essentials M9)"
+  },
+  {
+   "id": "S9-L3-6.3",
+   "title": "EMPTY, LOADING, ERROR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 3_3_states → docs/planning/component-inventory.html States column (108 rows) + app_essentials state rules"
+  },
+  {
+   "id": "S9-L3-6.4",
+   "title": "NO DATA FETCHING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 3_4_no_fetch: data source is the page; config/scripts/check_flutter_imports.sh guards imports"
+  },
+  {
+   "id": "S9-L3-6.5",
+   "title": "BREAKING-CHANGE RULE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 3_5_breaking: rename / remove a prop = version bump + changelog (MAJOR wording: HO-FE-04)"
+  },
+  {
+   "id": "S9-L3-6.6",
+   "title": "DEPRECATION PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/frontend/components_contract.json 3_6_deprecation: old name kept one release with @Deprecated + migration note"
+  },
+  {
+   "id": "S9-L3-6.7",
+   "title": "STATE MATRIX",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no state matrix (default / hover / focus / pressed / disabled / selected / error) per interactive component — docs/planning/component-inventory.html States column lists data states. HO-FE-06"
+  },
+  {
+   "id": "S9-L3-6.8",
+   "title": "ERROR SHOWN, NOT SWALLOWED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no rule that error text arrives as a prop and is shown next to the field. HO-FE-06"
+  },
+  {
+   "id": "S9-L3-6.9",
+   "title": "ERROR FALLBACK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no error-fallback rule (ErrorWidget.builder) in design/frontend/components_contract.json. HO-FE-04"
+  },
+  {
+   "id": "S9-L3-6.10",
+   "title": "OVERFLOW AND LONG TEXT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no overflow / long-text rule (7+ digit amounts in Indian grouping are common in this app). HO-FE-06"
+  },
+  {
+   "id": "S9-L3-6.11",
+   "title": "RESPONSIVE RULE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "phone-only app at the 412dp reference viewport (AGENTS.md design standard) — a written rule per window size class (compact only; landscape / tablet behaviour) is missing. HO-FE-06"
+  },
+  {
+   "id": "S9-L3-6.12",
+   "title": "PERFORMANCE RULE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "no performance rule (const widgets, lazy lists — the Watchlist / Portfolio lists can be long). HO-FE-06"
+  }
+ ]
+}
