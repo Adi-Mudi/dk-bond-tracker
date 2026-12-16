@@ -18,3 +18,7 @@ As batch 1 §2.
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 31). 5. Last line exactly: `TAG: CT-CHECKLIST-B9A <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B9A-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (`284768a1`): AGY FAIL (3.1 re-walkthrough hand-off REAL; 4.6 themes path; 2.4 / 2.10 pointers; 4.1 and 4.2 → partial); OpenCode FAIL (4.3 → partial: stale paths in 1_6 / 1_7 / 1_9 without hand-off, REAL). Dispositions: record › round_1; HO-FE-01 lists all five stale paths, HO-FE-03 source, HO-FE-04 extended (controlled inputs, cap-by-ADR), new HO-FE-05 (re-walkthrough → lock). Note 4.2: you split (AGY partial, OpenCode pass) — kept partial because the checklist's "change only by ADR" is not written; say whether you accept.
+Re-check rows **S9-L1-2.4, 2.10, 3.1, S9-L2-4.1, 4.2, 4.3, 4.4, 4.6** and HO-FE-01…05 at the round-2 commit (`git diff 284768a1 <commit>`). Reply as in §3 (counts out of 8). Last line: `TAG: CT-CHECKLIST-B9AR2 <…>` (AGY) or `TAG: CT-CHECKLIST-B9AR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.

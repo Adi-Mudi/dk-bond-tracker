@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch09a",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 9a: Stage 6 Component Contract (S9) groups 1–4",
- "version": "0.1.0-dev.1+stage-6-groups-1-4",
+ "version": "0.1.0-dev.2+round-1-agy-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S9 groups 1–4 (31 of 93)"
  },
  "counts": {
-  "pass": 9,
-  "partial": 19,
+  "pass": 6,
+  "partial": 22,
   "pending": 3
  },
  "scope_rule": "The component contract design/frontend/components_contract.json belongs to the locked front-end design (Developer 2026-12-16: never edit frontend/confirmed/ or design/frontend/). This batch is read-only on it: gaps are not fixed here; they are recorded as hand-offs HO-FE-01…04 in contracts/catalog.json for the front-end owner, and the rows stay partial / pending until that owner closes them. A PASS-WITH-MINORS here means the verdicts and hand-offs are right, not that the rows are closed.",
@@ -87,8 +87,8 @@
    "id": "S9-L1-2.4",
    "title": "DOCS ROW",
    "verdict": "partial",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 2_level_2 1_4_row_links + 3_props_tables: one registry row \"(25 shared rows live in component-inventory.html)\" pending-build — no per-component row yet (CMP-P2)"
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 2_level_2 1_4_row_links + 3_props_tables: one registry row \"(25 shared rows live in component-inventory.html)\" pending-build — no per-component row yet (CMP-P2). HO-FE-03"
   },
   {
    "id": "S9-L1-2.5",
@@ -129,15 +129,15 @@
    "id": "S9-L1-2.10",
    "title": "NO DUPLICATES",
    "verdict": "partial",
-   "note": "",
-   "evidence": "CMP-P1 open: shared counts disagree (inventory 25 vs app_components 40 kit types vs 18 in E1–E22) — duplicates cannot be ruled out until reconciled"
+   "note": "round 1",
+   "evidence": "CMP-P1 open: shared counts disagree (inventory 25 vs app_components 40 kit types vs 18 in E1–E22) — duplicates cannot be ruled out until reconciled. HO-FE-03"
   },
   {
    "id": "S9-L1-3.1",
    "title": "PASS 1 WALKTHROUGH HELD",
    "verdict": "partial",
-   "note": "",
-   "evidence": "walkthrough held: design/frontend/components_contract.json status_of_enforcement first_review AGY-COMPONENT-CHECK R1 → R2 at a3256665 — but open findings CMP-P1…P4 ≠ 0"
+   "note": "round 1",
+   "evidence": "walkthrough held: design/frontend/components_contract.json status_of_enforcement first_review AGY-COMPONENT-CHECK R1 → R2 at a3256665 — but open findings CMP-P1…P4 ≠ 0. Re-walkthrough with a findings file and open findings = 0 → HO-FE-05"
   },
   {
    "id": "S9-L1-3.2",
@@ -163,30 +163,30 @@
   {
    "id": "S9-L2-4.1",
    "title": "STATE RULE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 1_3_state_rule: page owns state, no Riverpod / provider reads inside shared widgets; controlled inputs via props + callbacks (2_4_state_source, 2_5_callbacks)"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 1_3_state_rule: page owns state, no Riverpod / provider reads inside shared widgets; controlled inputs via props + callbacks (2_4_state_source, 2_5_callbacks) — but no explicit controlled-input rule (value prop + change callback). HO-FE-04"
   },
   {
    "id": "S9-L2-4.2",
    "title": "PROPS API LIMIT",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 1_4_props_api_limit = 8 (stricter than the checklist 9); 2_2_prop_cap split before merge. No ADR named for a change of the cap — note only"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 1_4_props_api_limit = 8, 2_2_prop_cap split before merge — the rule \"change only by ADR\" is not written and no ADR records the stricter cap 8. HO-FE-04"
   },
   {
    "id": "S9-L2-4.3",
    "title": "REQUIRED-PROP ENFORCEMENT",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 1_6_required_prop_enforcement: Dart required named parameters, flutter analyze fails the build (activates with widget code, CMP-P4)"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 1_6_required_prop_enforcement: Dart required named parameters, flutter analyze fails the build (activates with widget code, CMP-P4) — rule met, but its section says \"frontend/app skeleton today\" (frontend/app gone since #348). HO-FE-01"
   },
   {
    "id": "S9-L2-4.4",
    "title": "VISUAL TEST",
    "verdict": "partial",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 1_7_visual_test: one golden per shared component in one fixed state — the extension to key states, themes and text scale is not written. HO-FE-04"
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 1_7_visual_test: one golden per shared component in one fixed state — the extension to key states, themes and text scale is not written. HO-FE-04; its golden path frontend/app/test/goldens/ is stale (HO-FE-01)"
   },
   {
    "id": "S9-L2-4.5",
@@ -199,8 +199,8 @@
    "id": "S9-L2-4.6",
    "title": "THEMING",
    "verdict": "partial",
-   "note": "",
-   "evidence": "design/frontend/components_contract.json 1_9_theming: tokens only (themes.md, Nordic Mist) — the token source is not a DTCG-format file. HO-FE-04"
+   "note": "round 1",
+   "evidence": "design/frontend/components_contract.json 1_9_theming: tokens only (themes.md, Nordic Mist) — the token source is not a DTCG-format file. HO-FE-04; 1_9_theming also cites the pre-#348 path docs/design/foundations/themes.md (HO-FE-01)"
   },
   {
    "id": "S9-L2-4.7",
@@ -237,5 +237,17 @@
    "note": "",
    "evidence": "design/frontend/components_contract.json 1_10_output_line has components / state rule / docs — catalog, tokens and a11y target missing (and the old docs path). HO-FE-01 / HO-FE-04"
   }
- ]
+ ],
+ "round_1": {
+  "agy": "TAG: CT-CHECKLIST-B9A FAIL — 29/31 (3.1 no re-walkthrough hand-off REAL; 4.6 themes.md path; 2.4 / 2.10 hand-off pointers; 4.1 and 4.2 pass → partial)",
+  "dispositions": [
+   "HO-FE-05 re-walkthrough",
+   "HO-FE-01 + 1_9_theming path",
+   "HO-FE-03 source + pointers",
+   "4.1 / 4.2 partial, HO-FE-04 extended",
+   "HO-FE-01 now lists all five stale paths; 4.3 partial; 4.4 path noted",
+   "4.2: auditors split (AGY partial, OpenCode pass) — kept partial: the checklist wording \"change only by ADR\" is not written"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B9A-OC FAIL — 30/31 (4.3 partial: three stale paths 1_6 / 1_7 / 1_9 without a hand-off, REAL)"
+ }
 }

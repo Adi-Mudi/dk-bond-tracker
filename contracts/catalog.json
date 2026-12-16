@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.15+boundary-feature-tags",
+ "version": "0.1.0-dev.16+batch-9a-round-1-handoffs",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -619,10 +619,10 @@
   {
    "id": "HO-FE-01",
    "to": "front-end owner (design/frontend/components_contract.json — locked, not edited by the contract lane)",
-   "item": "components_contract.json 1_5_docs_home and 1_10_output_line give the old path docs/design/components_contract.json — the file is design/frontend/components_contract.json (folder restructure #348)",
+   "item": "components_contract.json gives pre-#348 paths: 1_5_docs_home and 1_10_output_line say docs/design/components_contract.json (now design/frontend/components_contract.json); 1_9_theming says docs/design/foundations/themes.md (now design/frontend/foundations/themes.md); 1_6_required_prop_enforcement says \"frontend/app skeleton today\" (the app is frontend/, lib/main.dart); 1_7_visual_test puts goldens under frontend/app/test/goldens/ (now frontend/test/goldens/) — five stale references in all",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L1-1.3, S9-L2-4.11)"
+   "source": "contract checklist batch 9a (S9-L1-1.3, S9-L2-4.11) + S9-L2-4.6 (batch 9a round 1) + S9-L2-4.3, 4.4 (batch 9a round 1, OpenCode)"
   },
   {
    "id": "HO-FE-02",
@@ -638,15 +638,15 @@
    "item": "Registry rows per shared component (after CMP-P1 reconciles 25 / 40 / 18): purpose, owning pages, planned file path, tier, owner, status draft / stable / deprecated, link to the Stitch screen / frontend/confirmed lock entry",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L1-2.2, 2.7, 2.8, 2.9, 2.10)"
+   "source": "contract checklist batch 9a (S9-L1-2.2, 2.4, 2.7, 2.8, 2.9, 2.10)"
   },
   {
    "id": "HO-FE-04",
    "to": "front-end owner (design/frontend/components_contract.json — locked, not edited by the contract lane)",
-   "item": "Level 2 decision gaps: goldens for key states / themes / 200% text; a11y target WCAG 2.2 AA + 48dp; DTCG token source; callbacks never navigate or open global dialogs; localisation rule (text via props / l10n, 200% scale; RTL not applicable for an English-only app — say so); props-driven loading / empty / error + error fallback; prop rename / removal = MAJOR; output line with catalog, tokens, a11y target",
+   "item": "Level 2 decision gaps: goldens for key states / themes / 200% text; a11y target WCAG 2.2 AA + 48dp; DTCG token source; callbacks never navigate or open global dialogs; localisation rule (text via props / l10n, 200% scale; RTL not applicable for an English-only app — say so); props-driven loading / empty / error + error fallback; prop rename / removal = MAJOR; output line with catalog, tokens, a11y target; controlled inputs: every interactive input takes a value prop + a change callback (S9-L2-4.1); props cap changes only by ADR — record an ADR for the stricter cap 8 or align to the checklist 9 (S9-L2-4.2)",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 9a (S9-L2-4.4…4.11)"
+   "source": "contract checklist batch 9a (S9-L2-4.1, 4.2, 4.4…4.11)"
   },
   {
    "id": "HO-CT-12",
@@ -655,6 +655,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "CR-API-05 audit (AGY finding 3)"
+  },
+  {
+   "id": "HO-FE-05",
+   "to": "front-end owner + design reviewer",
+   "item": "After HO-FE-01…03 close: hold the pass 1 walkthrough again over framework, tiers, composition rule and the component list (the 2026-12-04 AGY-COMPONENT-CHECK at a3256665 could not walk tiers or the composition rule — both absent), record every finding in a walkthrough findings file, reach open findings = 0, then lock pass 1 (contracts/locks/, S9-L1-3.2).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 9a round 1 (S9-L1-3.1)"
   }
  ],
  "files": {
