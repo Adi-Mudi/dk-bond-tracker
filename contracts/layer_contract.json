@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.0-dev.4+method-transactions-match-writes",
+ "version": "1.2.0-dev.5+method-contracts-cr-api-05",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -300,7 +300,7 @@
       "method": "create_bond",
       "door": "POST /bonds (createBond)",
       "inputs": [
-       "body inline object (isin, company, name, amount, watchState, rating)"
+       "body inline object (isin, company, name, amount, watchState, expectedYieldPercent)"
       ],
       "output": "201 bond",
       "errors_raised": [
@@ -485,7 +485,7 @@
       "door": "PATCH /bonds/{bondId} (updateBond)",
       "inputs": [
        "bondId (path)",
-       "body inline object (company, name, amount, rating, agency, couponPercent)"
+       "body inline object (company, name, amount, expectedYieldPercent, qty, broker)"
       ],
       "output": "200 bond",
       "errors_raised": [
@@ -871,7 +871,7 @@
       "method": "search_entities",
       "door": "GET /search (searchEntities)",
       "inputs": [
-       "query (query)",
+       "q (query)",
        "scope (query)",
        "CursorParam",
        "limit (query)"

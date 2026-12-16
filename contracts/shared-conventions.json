@@ -9,7 +9,7 @@
   "timestamps": "RFC 3339 UTC (date-time); dates as YYYY-MM-DD",
   "money": "integer minor units + ISO 4217 currency — never floating point",
   "ids": "opaque prefixed strings; never database row internals",
-  "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9)",
+  "versioning": "contract semver in openapi info.version — additive changes bump MINOR, breaking changes bump MAJOR + deprecation window (IR.7 / NFR.9). Exception before 1.0.0 (SemVer 2.0.0 §4, major version zero): while info.version is 0.y.z a breaking change is allowed with a changelog line and a catalog record, because no released code consumes the contract yet (CR-API-05); 1.0.0 is cut with the first release that ships implemented code, and from then on the MAJOR rule applies.",
   "error_shape": "one problem shape for the whole API (RFC 9457 style: type/title/status/detail/instance) — machine code + human message; no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source); problem responses use media type application/problem+json; correlationId is optional on Problem bodies only (style 1.6 — success paths carry no correlation header by decision, accepted audit note)",
   "pagination": "cursor + limit query params on list endpoints; default limit 100 (search included); alert feed max 200; response envelope {items, nextCursor} with items an ARRAY; cursor null = end",
   "idempotency_key": "Idempotency-Key header (UUID v4) REQUIRED on every POST/PATCH write — prevents duplicate submits (FEAT-118 class); same key + same body = idempotent replay; same key + DIFFERENT body = unprocessable (422-class) per the IETF Idempotency-Key draft — per-op 422 surfaces land with the JSON API wave (logged 2026-12-08).",
@@ -30,8 +30,9 @@
    "properties": {
     "amountMinor": {
      "type": "integer",
-     "description": "Whole number — amount in minor units (paise for INR). Never a float.",
-     "minimum": 0
+     "description": "Whole number — amount in minor units (paise for INR). Never a float. At most 2^53 − 1 so it stays exact in Dart and JavaScript (bound in the schema since CR-API-05).",
+     "minimum": 0,
+     "maximum": 9007199254740991
     },
     "currency": {
      "type": "string",
@@ -192,7 +193,7 @@
     "internalError",
     "companyLimitExceeded"
    ],
-   "description": "Machine error code. companyLimitExceeded (409, moveBond only): invested amount above the company maximum (DBC-05/06); the owner acknowledges, then may re-send with limitOverride (DBC-07). Clients must tolerate unknown codes. x-catalog lists every code once with its statuses, problem type URI, title, when it happens, whether a retry helps and what the client does (the seven codes of design/backend/errors-logs/errors-and-logs.json plus companyLimitExceeded, added by CR-API-04; hand-off HO-CT-01 asks the back-end design to add it there). Codes are never removed or given a new meaning without a MAJOR version.",
+   "description": "Machine error code. companyLimitExceeded (409, moveBond only): invested amount above the company maximum (DBC-05/06); the owner acknowledges it (DBC-06); moveBond accepts limitOverride (DBC-07) but the version 1 app has no override screen and never sends it (OD-1, CR-API-05). Clients must tolerate unknown codes. x-catalog lists every code once with its statuses, problem type URI, title, when it happens, whether a retry helps and what the client does (the seven codes of design/backend/errors-logs/errors-and-logs.json plus companyLimitExceeded, added by CR-API-04; hand-off HO-CT-01 asks the back-end design to add it there). Codes are never removed or given a new meaning without a MAJOR version.",
    "x-catalog": [
     {
      "code": "validationError",

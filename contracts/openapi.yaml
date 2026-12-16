@@ -2,10 +2,20 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.4.0-dev.5+email-format-oauth-get-exception
+  version: 0.4.0-dev.6+cr-api-05-od-bundle
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
+
+    - CR-API-05 (2026-12-17, OD-1…OD-4 decided PROVISIONAL under the Developer''s delegation — contracts/catalog.json open_decisions;
+    breaking changes allowed while the version is 0.y.z, SemVer 2.0.0 §4; no code consumes the contract yet): integer qty
+    / quantity (DBC-33); executionDate required and non-null (WL-E1); official bond facts removed from the createBond /
+    updateBond request bodies (DBC-28, EX-10 closed); searchEntities query parameter renamed q (OI-API-02); format email on
+    the PATCH /prefs emailAddress; RateLimit-Policy / RateLimit (IETF) replace X-RateLimit-*; setListingStatus deprecated
+    (OD-2); prefs.gmailConnected added and driveConnected now means the Drive backup grant (OD-3); moveBond text — the
+    version 1 app has no override screen and never sends limitOverride (OD-1, locked front end). Not taken: prefs.companyLimit
+    and bond.limitOverride (no screen in the locked front end), one page-size maximum (the per-list maxima stay: alert feed
+    200 by DM:31, search 100 by the signed pagination convention, other lists 1000).
 
     - Stage-0 frozen 2026-12-03 (stage_selection.json): Stage 1 YES.
 
@@ -59,7 +69,7 @@ info:
     - v0.3.0 (2026-12-14, CR-API-01, backend design Stage 2 — additive, oasdiff: no breaking changes): explicit
     jsonSchemaDialect; Location + ETag headers on the three 201s; ETag on item reads/writes and optional If-Match
     on the four PATCH operations (412 PreconditionFailed); 413 PayloadTooLarge, 415 UnsupportedMediaType and 422
-    Unprocessable on the 13 writes with a body; Retry-After + X-RateLimit-* headers on components.responses.RateLimited;
+    Unprocessable on the 13 writes with a body; Retry-After + RateLimit-Policy / RateLimit headers (IETF draft, CR-API-05; X-RateLimit-* until then) on components.responses.RateLimited;
     406 NotAcceptable defined; an example on every error response; x-feature-ids on updateBond and getBondHistory.
     Status policy (design/backend/api/api-detail.json 6.9): 400 = malformed or schema failure, 422 = well formed but
     breaks a rule or reuses an Idempotency-Key with a different body.
@@ -74,8 +84,8 @@ info:
     1 s, 2 s, 4 s + jitter). 409 and 412: read the item again, then the user decides. Never retry 400, 401, 404, 405,
     406, 413, 415, 422. 500: no automatic retry. 503 is not used.
 
-    - Request bounds (api-detail 6.14, checked by the service as 422 until the schemas carry them in the next MAJOR
-    version, because a new request bound is a breaking change under the changelog rules): qty and quantity are whole
+    - Request bounds (api-detail 6.14; carried by the schemas since CR-API-05, and the service still checks them as 422
+    as a second line): qty and quantity are whole
     numbers 1..10 000 000 (DBC-33); moveBond.executionDate must be a date, null answers 422 (WL-E1); cycleNumber 1..1200; goalId in a body at most 30 characters (type prefix +
     26-character ULID); Money.amountMinor at most 9 007 199 254 740 991 (2^53 - 1); body at most 64 KiB (413).
     Id path parameters are not a 422 case: an id that is too long, malformed, of the wrong type prefix or unknown is
@@ -290,21 +300,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -530,21 +535,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -618,24 +618,6 @@ paths:
                 watchState:
                   description: 'Initial watch state of the new entry (normally watching).'
                   $ref: ./shared-conventions.json#/$defs/WatchState
-                rating:
-                  type:
-                  - string
-                  - 'null'
-                  maxLength: 10
-                  description: 'Credit rating text (e.g. AAA). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                agency:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/RatingAgency
-                  - type: 'null'
-                  description: 'Rating agency enum (crisil|icra|care|acuite|indiaRatings|other). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                couponPercent:
-                  type:
-                  - number
-                  - 'null'
-                  minimum: 0
-                  maximum: 100
-                  description: 'Annual coupon percent (WL-C4 economics). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 expectedYieldPercent:
                   type:
                   - number
@@ -643,44 +625,14 @@ paths:
                   minimum: 0
                   maximum: 100
                   description: Expected yield percent (WL-C4 economics).
-                faceValue:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/Money
-                  - type: 'null'
-                  description: 'Face/par value (WL-C4 economics). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                payoutCycle:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/PayoutCycle
-                  - type: 'null'
-                  description: 'Payout frequency monthly|quarterly|annual (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                issuerType:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/IssuerType
-                  - type: 'null'
-                  description: 'Instrument type incl. nbfc (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                listingStatus:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/ListingStatus
-                  - type: 'null'
-                  description: 'Listing status (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                maturityDate:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/DateUtc
-                  - type: 'null'
-                  description: 'Maturity date (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                secured:
-                  type:
-                  - boolean
-                  - 'null'
-                  description: 'Secured flag (WL-C4). Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 qty:
                   x-data-class: personal-financial
                   type:
-                  - number
+                  - integer
                   - 'null'
-                  exclusiveMinimum: 0
-                  description: Purchased quantity (WL-D4/WL-E1) — whole units only; a decimal answers 422 (DBC-33).
-                    The schema type narrows to integer in the next MAJOR version (request bounds rule).
+                  minimum: 1
+                  maximum: 10000000
+                  description: Purchased quantity (WL-D4/WL-E1) — whole units (DBC-33; integer since CR-API-05).
                 broker:
                   x-data-class: personal-financial
                   type:
@@ -688,13 +640,6 @@ paths:
                   - 'null'
                   maxLength: 60
                   description: Broker/lead source (WL-C4; WL-D6 duplicate broker check).
-                creditDay:
-                  type:
-                  - integer
-                  - 'null'
-                  minimum: 1
-                  maximum: 31
-                  description: 'Interest credit day of month (1..31) — AUTO-derived from provider facts (WL-C8); null until a fetch supplies it. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
                 sourceNote:
                   x-data-class: user-text
                   type:
@@ -713,19 +658,9 @@ paths:
                 amountMinor: 0
                 currency: INR
               watchState: watching
-              couponPercent: 9.5
               expectedYieldPercent: 10.2
-              faceValue:
-                amountMinor: 100000
-                currency: INR
-              payoutCycle: annual
-              issuerType: ncd
-              listingStatus: listed
-              maturityDate: '2029-03-15'
-              secured: true
               qty: 10
               broker: sample
-              creditDay: null
       responses:
         default:
           $ref: '#/components/responses/UnexpectedProblem'
@@ -790,8 +725,8 @@ paths:
                 updatedAt: '2026-12-01T10:00:00Z'
                 fieldSources: null
         '400':
-          description: Invalid ISIN format (12 uppercase), missing required fields (isin/watchState), creditDay
-            outside 1..31, or non-nullable field with wrong type
+          description: Invalid ISIN format (12 uppercase), missing required fields (isin/watchState), an official
+            bond fact sent (not part of this body since CR-API-05, DBC-28), or non-nullable field with wrong type
           content:
             application/problem+json:
               schema:
@@ -970,24 +905,6 @@ paths:
                   description: 'Target Invested amount (fill-once user field, DBC-24).'
                   x-data-class: personal-financial
                   $ref: ./shared-conventions.json#/$defs/Money
-                rating:
-                  description: 'Official rating. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  type:
-                  - string
-                  - 'null'
-                  maxLength: 10
-                agency:
-                  description: 'Rating agency. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/RatingAgency
-                  - type: 'null'
-                couponPercent:
-                  description: 'Official coupon rate in percent. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  type:
-                  - number
-                  - 'null'
-                  minimum: 0
-                  maximum: 100
                 expectedYieldPercent:
                   description: 'Owner''s expected yield in percent (fill-once user field, DBC-24).'
                   type:
@@ -995,43 +912,14 @@ paths:
                   - 'null'
                   minimum: 0
                   maximum: 100
-                faceValue:
-                  description: 'Face value per unit. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/Money
-                  - type: 'null'
-                payoutCycle:
-                  description: 'Interest payout cycle. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/PayoutCycle
-                  - type: 'null'
-                issuerType:
-                  description: 'Issuer type. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/IssuerType
-                  - type: 'null'
-                listingStatus:
-                  description: 'Listing status. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/ListingStatus
-                  - type: 'null'
-                maturityDate:
-                  description: 'Maturity date. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/DateUtc
-                  - type: 'null'
-                secured:
-                  description: 'Secured flag. Official bond fact — read-only (DBC-28): it comes only from the depository / rating sync; a value sent here is ignored. Removal from this request body is planned for the next MAJOR (contracts/catalog.json EX-10, OD-1).'
-                  type:
-                  - boolean
-                  - 'null'
                 qty:
-                  description: 'Quantity in whole units (DBC-33); a decimal answers 422.'
+                  description: 'Quantity in whole units (DBC-33; integer since CR-API-05).'
                   x-data-class: personal-financial
                   type:
-                  - number
+                  - integer
                   - 'null'
-                  exclusiveMinimum: 0
+                  minimum: 1
+                  maximum: 10000000
                 broker:
                   description: 'Broker or lead source (fill-once user field, DBC-24).'
                   x-data-class: personal-financial
@@ -1049,7 +937,7 @@ paths:
               minProperties: 1
             example:
               broker: sample
-              payoutCycle: annual
+              sourceNote: Referred by a colleague
       responses:
         default:
           $ref: '#/components/responses/UnexpectedProblem'
@@ -1568,21 +1456,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '500':
@@ -1634,8 +1517,9 @@ paths:
       description: Bond identifier (opaque id).
     post:
       operationId: setListingStatus
-      summary: Update listing status (listed|unlisted|unknown)
-      description: 'Not called by the version 1 app: listing status is an official read-only fact from the depository sync (DBC-28) and no locked screen edits it. Kept unchanged for compatibility; whether to deprecate it is an open Developer decision (contracts/catalog.json open decisions). Handled by PortfolioService.set_listing_status (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      deprecated: true
+      summary: Update listing status (listed|unlisted|unknown) — deprecated
+      description: 'Deprecated (OD-2, CR-API-05): not called by the version 1 app — listing status is an official read-only fact from the depository sync (DBC-28) and no locked screen edits it. Removed in the first MAJOR after 1.0.0. Handled by PortfolioService.set_listing_status (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - portfolio
       requestBody:
@@ -1866,7 +1750,7 @@ paths:
     post:
       operationId: moveBond
       summary: Confirm move of a watch candidate to held (verified against depository sync)
-      description: 'Moves a watch candidate to held after the depository check. Above the company limit (DBC-04 limit + DBC-05 buffer) it answers 409 companyLimitExceeded; after the owner acknowledges, the app re-sends with limitOverride (DBC-06, DBC-07, DBC-08). Handled by WatchlistService.move_bond (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Moves a watch candidate to held after the depository check. Above the company limit (DBC-04 limit + DBC-05 buffer) it answers 409 companyLimitExceeded, which the app shows as an error the owner acknowledges (DBC-06). The version 1 app has no override screen (locked front-end design), so it never sends limitOverride; the optional field stays so the back end already supports DBC-07 / DBC-08 when a screen is designed (OD-1, CR-API-05). Handled by WatchlistService.move_bond (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       requestBody:
@@ -1883,19 +1767,16 @@ paths:
                   description: Move target state (const 'holding').
                 quantity:
                   x-data-class: personal-financial
-                  type: number
-                  exclusiveMinimum: 0
-                  description: Purchased quantity (WL-E1) — F-02 — whole units only; a decimal answers 422 (DBC-33).
-                    The schema type narrows to integer in the next MAJOR version (request bounds rule).
+                  type: integer
+                  minimum: 1
+                  maximum: 10000000
+                  description: Purchased quantity (WL-E1) — F-02 — whole units (DBC-33; integer since CR-API-05).
                 amount:
                   $ref: ./shared-conventions.json#/$defs/Money
                   description: Invested amount (WL-E1).
                 executionDate:
-                  oneOf:
-                  - $ref: ./shared-conventions.json#/$defs/DateUtc
-                  - type: 'null'
-                  description: Execution/purchase date YYYY-MM-DD (WL-E1). The Move form always sends it; null answers
-                    422. null leaves the schema in the next MAJOR version (request bounds rule).
+                  $ref: ./shared-conventions.json#/$defs/DateUtc
+                  description: Execution/purchase date YYYY-MM-DD (WL-E1); required and never null (CR-API-05).
                 brokerRef:
                   x-data-class: personal-financial
                   type: string
@@ -1903,7 +1784,8 @@ paths:
                   description: Broker reference (WL-E1/E4).
                 goalId:
                   type: [string, "null"]
-                  description: Optional goal attach (WL-E2).
+                  maxLength: 30
+                  description: Optional goal attach (WL-E2) — opaque goal id (gol_ + 26-character ULID, at most 30 characters); bounded since CR-API-05.
                 creditDay:
                   type: integer
                   minimum: 1
@@ -2042,21 +1924,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '401':
@@ -2177,21 +2054,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '500':
           description: Unexpected error — safe problem shape only, no internals (SEC-09)
           content:
@@ -2424,21 +2296,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '500':
@@ -2569,21 +2436,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '500':
@@ -2755,21 +2617,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '500':
@@ -2979,6 +2836,7 @@ paths:
                   - integer
                   - 'null'
                   minimum: 1
+                  maximum: 1200
                   description: Sheet cycle context Cycle #N (PF-E1, FEAT-105).
                 scheduledGross:
                   oneOf:
@@ -3230,6 +3088,7 @@ paths:
                   - integer
                   - 'null'
                   minimum: 1
+                  maximum: 1200
                 scheduledGross:
                   description: 'Scheduled gross payout for the month (fill-once, DBC-24).'
                   x-data-class: personal-financial
@@ -4714,13 +4573,13 @@ paths:
       - FEAT-200
       - FEAT-202
       parameters:
-      - name: query
+      - name: q
         in: query
         required: true
         schema:
           type: string
           maxLength: 200
-        description: Search string (max 200 chars).
+        description: Search string (max 200 chars; named q like the other list searches since CR-API-05).
         example: sample
       - name: scope
         in: query
@@ -4829,21 +4688,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '500':
@@ -4880,7 +4734,7 @@ paths:
     get:
       operationId: getPrefs
       summary: App + alert prefs snapshot
-      description: 'Settings snapshot; driveConnected reports the Gmail API grant. Handled by SettingsService.get_prefs (backend/src/features/settings/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Settings snapshot; gmailConnected reports the Gmail API grant, driveConnected the Drive backup grant (OD-3, CR-API-05). Handled by SettingsService.get_prefs (backend/src/features/settings/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - settings
       responses:
@@ -4915,6 +4769,7 @@ paths:
                   platform: android
                   locale: en-IN
                 watchlistAutoDeleteDays: 3
+                gmailConnected: false
                 driveConnected: false
           headers:
             ETag:
@@ -4973,7 +4828,7 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              description: Partial prefs update — only user-settable fields; driveConnected + autoFetchComingSoon
+              description: Partial prefs update — only user-settable fields; gmailConnected, driveConnected + autoFetchComingSoon
                 are server-managed and not client-writable.
               properties:
                 hideAmounts:
@@ -4988,7 +4843,8 @@ paths:
                   - string
                   - 'null'
                   maxLength: 254
-                  description: Sending/recipient email address for alerts (ST-N1; null clears).
+                  format: email
+                  description: Sending/recipient email address for alerts (ST-N1; null clears; format email since CR-API-05).
                 notificationRetentionDays:
                   type:
                   - integer
@@ -5075,9 +4931,10 @@ paths:
                   platform: android
                   locale: en-IN
                 watchlistAutoDeleteDays: 3
+                gmailConnected: false
                 driveConnected: false
         '400':
-          description: Body contains unknown fields, wrong types, or attempts to set server-managed fields (driveConnected/autoFetchComingSoon)
+          description: Body contains unknown fields, wrong types, or attempts to set server-managed fields (gmailConnected/driveConnected/autoFetchComingSoon)
           content:
             application/problem+json:
               schema:
@@ -5196,6 +5053,7 @@ paths:
                   platform: android
                   locale: en-IN
                 watchlistAutoDeleteDays: 3
+                gmailConnected: false
                 driveConnected: false
         '400':
           description: consent missing or not boolean
@@ -5288,21 +5146,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '500':
@@ -5644,21 +5497,16 @@ paths:
               schema:
                 type: integer
                 minimum: 0
-            X-RateLimit-Limit:
-              description: Requests permitted in the current cooldown window
+            RateLimit-Policy:
+              description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
               schema:
-                type: integer
-                minimum: 1
-            X-RateLimit-Remaining:
-              description: Requests remaining in the current window
+                type: string
+                maxLength: 200
+            RateLimit:
+              description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
               schema:
-                type: integer
-                minimum: 0
-            X-RateLimit-Reset:
-              description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-              schema:
-                type: integer
-                minimum: 0
+                type: string
+                maxLength: 200
         '502':
           $ref: '#/components/responses/UpstreamFailed'
         '500':
@@ -6357,21 +6205,16 @@ components:
           schema:
             type: integer
             minimum: 0
-        X-RateLimit-Limit:
-          description: Requests permitted in the current cooldown window
+        RateLimit-Policy:
+          description: 'IETF RateLimit header fields (draft-ietf-httpapi-ratelimit-headers): the quota policy of this rate group as a Structured Field list, e.g. "group";q=10;w=60 (quota q requests per window w seconds). Replaces X-RateLimit-Limit (CR-API-05).'
           schema:
-            type: integer
-            minimum: 1
-        X-RateLimit-Remaining:
-          description: Requests remaining in the current window
+            type: string
+            maxLength: 200
+        RateLimit:
+          description: 'IETF RateLimit header field: remaining quota r and seconds until reset t for the policy, e.g. "group";r=0;t=30 (t is a delta, never an epoch time, 5.15). Replaces X-RateLimit-Remaining / X-RateLimit-Reset (CR-API-05).'
           schema:
-            type: integer
-            minimum: 0
-        X-RateLimit-Reset:
-          description: Seconds until the window resets (a delta, as in the IETF RateLimit header draft — never an epoch time, 5.15)
-          schema:
-            type: integer
-            minimum: 0
+            type: string
+            maxLength: 200
       content:
         application/problem+json:
           schema:

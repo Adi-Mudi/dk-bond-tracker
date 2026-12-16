@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.11+od-decided-cr-api-05",
+ "version": "0.1.0-dev.12+cr-api-05-bounds",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -388,7 +388,7 @@
    "waiver": "qty / quantity integer, non-null executionDate and remaining request maxLength / maxItems are enforced by the service as 422 and written in the contract text; the schema change waits for the next MAJOR (OI-API-01)",
    "owner": "Developer",
    "expiry": "next MAJOR contract",
-   "status": "closed 2026-12-17 — CR-API-05: qty / quantity integer, executionDate non-null, moveBond.goalId bounded; every request-body string and array now has a bound"
+   "status": "closed 2026-12-17 — CR-API-05: qty / quantity integer 1..10,000,000, executionDate non-null, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30, Money.amountMinor ≤ 2^53 − 1; every request-body string, number and array now has a bound"
   },
   {
    "id": "EX-6",
@@ -438,7 +438,7 @@
    "rule": "Overview 10.17 / health metric 1 — lint warnings fixed or registered",
    "waiver": "Spectral oas3-unused-component × 2 (decided in batch 4): components.responses NotAcceptable (406) and MethodNotAllowed (405) are kept — the central error handler sends them for any route, and info.description says they apply to every operation without being repeated. UpstreamFailed is now referenced by the 9 operations whose 502 had the same text (the 3 with their own wording keep it inline).",
    "owner": "Developer",
-   "expiry": "next MAJOR (OD-1): declare 405 / 406 per operation or keep this waiver"
+   "expiry": "revisit at 1.0.0 (OD-1 shipped the breaking bundle in 0.4.0 without changing 405 / 406): declare them per operation or keep this waiver"
   },
   {
    "id": "EX-13",
