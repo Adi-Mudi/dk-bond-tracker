@@ -6,7 +6,7 @@ One row per public service method: inputs, output, errors raised, transaction, s
   contracts/openapi.yaml                          inputs, output, error statuses
   design/backend/data-access/service-notes.json   function ↔ operation, transaction
   design/backend/service-layer-plan.json          owned tables, gateway, engine jobs
-Usage: python3 -B docs/reviews/contract-design/gen_method_contracts.py   (writes into contracts/layer_contract.json)
+Usage: python3 -B docs/reviews/contract-design/gen_method_contracts.py [--check]   (writes into contracts/layer_contract.json; --check only compares, for CI)
 """
 import json, re
 from pathlib import Path
@@ -77,19 +77,52 @@ def output_of(op):
     return 'none'
 
 
+FETCH = 'fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)'
+# Per-operation writes (design/backend/api/api-detail.json S4-L5-7.1 "what commits together", DB CRUD matrix,
+# operation descriptions). change_log records POSITION actions only (saved / moved / fieldFilled / limitOverride /
+# paymentRecorded), so it appears only on those operations.
+WRITES = {
+    'createBond': 'issuer_company + bond_instrument + bond_position + watchlist_entry + change_log (saved), one unit of work',
+    'updateBond': 'bond_position (filled fields) + change_log (fieldFilled)',
+    'deleteWatchBond': 'deletes watchlist_entry + its bond_position (its change_log rows go with the position)',
+    'moveBond': 'holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService',
+    'removeInvalidBond': 'deletes the invalid candidate row (bond_position / watchlist_entry); a held row is refused (409)',
+    'setListingStatus': 'bond_instrument listing status through SyncService (not called by the version 1 app)',
+    'createPayment': 'monthly_payment + change_log (paymentRecorded)',
+    'updatePayment': 'monthly_payment (an early exit also deletes the later unrecorded schedule rows) + change_log (paymentRecorded)',
+    'createGoal': 'goal only (no change_log: goals are not position actions)',
+    'updateGoal': 'goal only', 'archiveGoal': 'goal only (archived flag)',
+    'dismissAlert': 'alert (dismissed)', 'markAllAlertsRead': 'alert read watermark (rows kept)', 'clearAlerts': 'alert cleared-through watermark (rows kept)',
+    'updatePrefs': 'app_settings (settings column group)', 'autoFetchConsent': 'nothing — COMING SOON, accepted, auto-fetch stays off',
+    'dismissUpdate': 'update_check (Later / Remind me tomorrow)',
+    'oauthCallback': 'app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)',
+    'disconnectGmail': 'app_settings Google connection columns cleared (token deleted)',
+    'sendFeedback': 'feedback_outbox row (202); the relay job sends it later',
+    'retryFeedback': 'feedback_outbox rows updated with the send result',
+    'checkUpdates': 'update_check (latest result, at most once per 24 h)',
+    'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)',
+}
+FETCHES = {'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync', 'applyLookup'}
+NO_SAVE = {'lookupIsin': 'nothing saved (preview only)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
+
+
 def side_effects(service, method, op):
+    oid = op['operationId']
     out = []
-    s = by_service[service]
-    writes = {t: v for t, v in (s.get('owns_tables') or {}).items() if any(c in v for c in 'CUD')}
-    if method != 'GET' and writes:
-        out.append('writes its own tables (' + ', '.join(f'{t} {v}' for t, v in writes.items()) + ') + change_log through the shared audit recorder, all inside the unit of work')
-    if method != 'GET' and s.get('writes_via_service'):
-        out.append('other tables only through their owning service (' + ', '.join(s['writes_via_service']) + ')')
-    if '502' in op['responses'] and s.get('gateway'):
-        out.append('outside call through ' + s['gateway'] + ' — before BEGIN or after COMMIT, never inside the transaction')
-    elif '502' in op['responses']:
-        out.append('outside fetch through the owning service\'s gateway (SyncService gateways) — outside the transaction')
-    return out or ['none (read only)' if method == 'GET' else 'none']
+    if oid in WRITES:
+        out.append('writes: ' + WRITES[oid])
+    elif oid in FETCHES:
+        out.append('writes: ' + FETCH)
+    elif oid in NO_SAVE:
+        out.append(NO_SAVE[oid])
+    m = re.search(r'Outside call: ([^.]+)\.', op.get('description', ''))
+    if m:
+        out.append('outside call: ' + m.group(1) + ' — before BEGIN or after COMMIT, never inside the transaction')
+    if oid == 'oauthCallback':
+        out.append('outside call: oauth: Google token endpoint (code + PKCE verifier exchange) — before BEGIN')
+    if oid == 'startGmailConnect':
+        out.append('browser redirect to Google Sign-In (PKCE verifier kept in memory); nothing written')
+    return out or (['none (read only)'] if method == 'GET' else ['none'])
 
 
 def auth_of(op):
@@ -130,10 +163,16 @@ doc = {
     'count': len(rows),
     'methods': rows,
 }
+import sys
 lc_path = ROOT / 'contracts/layer_contract.json'
 text = lc_path.read_text()
 lc = json.loads(text)
 sec = lc['sections'] if 'sections' in lc else lc
+if '--check' in sys.argv:
+    # CI drift check: the stored block must equal a fresh build from openapi.yaml and the back-end design
+    if sec['2_service_rules'].get('2_method_contracts') != doc:
+        sys.exit('2_method_contracts is stale: run python3 -B docs/reviews/contract-design/gen_method_contracts.py')
+    print(f'2_method_contracts current ({len(rows)} methods)'); sys.exit(0)
 sec['2_service_rules']['2_method_contracts'] = doc
 lc_path.write_text(json.dumps(lc, indent=1, ensure_ascii=False) + ('\n' if text.endswith('\n') else ''))
 print(f'{len(rows)} method contracts written')

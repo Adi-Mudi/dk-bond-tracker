@@ -1,13 +1,21 @@
 name: contract-lint
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, main, feat]
     paths:
       - 'contracts/**'
+      - 'design/backend/service-layer-plan.json'
+      - 'design/backend/data-access/service-notes.json'
+      - 'docs/reviews/contract-design/gen_method_contracts.py'
+      - '.github/workflows/contract-lint.yml'
   pull_request:
-    branches: [dev]
+    branches: [dev, feat]
     paths:
       - 'contracts/**'
+      - 'design/backend/service-layer-plan.json'
+      - 'design/backend/data-access/service-notes.json'
+      - 'docs/reviews/contract-design/gen_method_contracts.py'
+      - '.github/workflows/contract-lint.yml'
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -50,6 +58,8 @@ jobs:
       - name: Spectral lint (OAS ruleset)
         run: npx --yes @stoplight/spectral-cli lint contracts/openapi.yaml --ruleset contracts/.spectral.yaml
 
+      - name: Method contracts are current (layer_contract 2_method_contracts, contract checklist S5-L2-6.8)
+        run: python3 -B docs/reviews/contract-design/gen_method_contracts.py --check
       - name: Validate examples against schemas (CV.4 / F-CV-01)
         run: |
           python3 - <<'PY'

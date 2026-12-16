@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch05",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 5: Stage 2 Internal Layer Contract (S5)",
- "version": "0.1.0-dev.2+round-1-method-contracts-guard",
+ "version": "0.1.0-dev.3+round-2-side-effects-locked-record-reverted",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -52,8 +52,8 @@
    "id": "S5-L1-1.4",
    "title": "BOUNDARY GUARD",
    "verdict": "pass",
-   "note": "round 1",
-   "evidence": "import-linter 2.16, .importlinter.ini (18 contracts), CI job layer-guard (.github/workflows/ci.yml)"
+   "note": "round 2",
+   "evidence": "import-linter 2.16, .importlinter.ini (18 contracts), CI job layer-guard (.github/workflows/ci.yml); the round-1 edit of the locked record design/backend/layers/layers.json was reverted in round 2 (version check and lock check clean)"
   },
   {
    "id": "S5-L1-1.5",
@@ -346,8 +346,8 @@
    "id": "S5-L2-6.8",
    "title": "METHOD CONTRACT WRITTEN",
    "verdict": "pass",
-   "note": "round 1",
-   "evidence": "contracts/layer_contract.json 2_service_rules.2_method_contracts: 56 public service methods (49 API + 7 jobs), each with inputs, output, errors raised, transaction, side effects, auth — generated from openapi.yaml + service-notes.json + service-layer-plan.json (docs/reviews/contract-design/gen_method_contracts.py)"
+   "note": "round 2",
+   "evidence": "contracts/layer_contract.json 2_service_rules.2_method_contracts: 56 public service methods (49 API + 7 jobs), each with inputs, output, errors raised, transaction, side effects, auth — generated from openapi.yaml + service-notes.json + service-layer-plan.json (docs/reviews/contract-design/gen_method_contracts.py); round 2: side effects written per operation (api-detail S4-L5-7.1 commit families; change_log only for position actions; outside calls from each operation description; oauthCallback EX-13; testEmailAlert via OauthService); CI drift check gen_method_contracts.py --check in contract-lint"
   },
   {
    "id": "S5-L2-6.9",
@@ -713,5 +713,18 @@
    "9.9 citation",
    "residuals: layers.json status note, 4.5 / 5.4 / ci_enforcement superseded notes"
   ]
+ },
+ "round_2": {
+  "audited_commit": "3a9fce4b",
+  "agy": "TAG: CT-CHECKLIST-B5R2 FAIL — 4/6 (1.4 REAL: editing locked design/backend/layers/layers.json broke check_versions and check_locks; 6.8 minor: side effects service-wide / heuristic)",
+  "opencode": "TAG: CT-CHECKLIST-B5R2-OC PASS — 6/6 + residuals: __init__.py needed for grimp, regenerate 2_method_contracts on contract change",
+  "dispositions": [
+   "layers.json restored to its locked content (check_locks clean, check_versions 0 problems in both modes)",
+   "side effects per operation in gen_method_contracts.py",
+   "generator --check step in contract-lint",
+   "contract-lint now also runs on push / PR to feat (PRs go to feat; it ran on dev only) and on the generator's source files",
+   "layer_contract 4.9 package markers + ini header note"
+  ],
+  "process_fix": "before every commit run: check_versions.py (both modes) and design/backend/tools/check_locks.py --check"
  }
 }

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.0-dev.2+method-contracts-full-layer-guard",
+ "version": "1.2.0-dev.3+method-side-effects-per-operation",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -309,8 +309,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (watchlist_entry RUD) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (issuer_company, bond_instrument, bond_position, holding, monthly_payment, fetch_run, source_snapshot, change_log, instrument_change)"
+       "writes: issuer_company + bond_instrument + bond_position + watchlist_entry + change_log (saved), one unit of work"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -328,8 +327,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (watchlist_entry RUD) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (issuer_company, bond_instrument, bond_position, holding, monthly_payment, fetch_run, source_snapshot, change_log, instrument_change)"
+       "writes: deletes watchlist_entry + its bond_position (its change_log rows go with the position)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -350,9 +348,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (watchlist_entry RUD) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (issuer_company, bond_instrument, bond_position, holding, monthly_payment, fetch_run, source_snapshot, change_log, instrument_change)",
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "writes: holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -405,7 +402,8 @@
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "nothing saved (preview only)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -424,9 +422,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (watchlist_entry RUD) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (issuer_company, bond_instrument, bond_position, holding, monthly_payment, fetch_run, source_snapshot, change_log, instrument_change)",
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -460,9 +457,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (watchlist_entry RUD) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (issuer_company, bond_instrument, bond_position, holding, monthly_payment, fetch_run, source_snapshot, change_log, instrument_change)",
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -500,8 +496,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (bond_position CU, monthly_payment RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (bond_instrument, fetch_run, source_snapshot, change_log, instrument_change)"
+       "writes: bond_position (filled fields) + change_log (fieldFilled)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -555,9 +550,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (bond_position CU, monthly_payment RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (bond_instrument, fetch_run, source_snapshot, change_log, instrument_change)",
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -576,8 +570,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (bond_position CU, monthly_payment RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (bond_instrument, fetch_run, source_snapshot, change_log, instrument_change)"
+       "writes: bond_instrument listing status through SyncService (not called by the version 1 app)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -595,8 +588,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (bond_position CU, monthly_payment RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (bond_instrument, fetch_run, source_snapshot, change_log, instrument_change)"
+       "writes: deletes the invalid candidate row (bond_position / watchlist_entry); a held row is refused (409)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -634,8 +626,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (bond_position CU, monthly_payment RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (bond_instrument, fetch_run, source_snapshot, change_log, instrument_change)"
+       "writes: monthly_payment + change_log (paymentRecorded)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -656,8 +647,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (bond_position CU, monthly_payment RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "other tables only through their owning service (bond_instrument, fetch_run, source_snapshot, change_log, instrument_change)"
+       "writes: monthly_payment (an early exit also deletes the later unrecorded schedule rows) + change_log (paymentRecorded)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -730,7 +720,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (goal RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: goal only (no change_log: goals are not position actions)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -768,7 +758,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (goal RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: goal only"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -785,7 +775,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (goal RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: goal only (archived flag)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -838,7 +828,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (alert RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: alert (dismissed)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -855,7 +845,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (alert RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: alert read watermark (rows kept)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -872,7 +862,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (alert RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: alert cleared-through watermark (rows kept)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -892,7 +882,8 @@
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "nothing saved (local search; an exact ISIN may offer a fetch preview)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -927,7 +918,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (app_settings RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: app_settings (settings column group)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -944,7 +935,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (app_settings RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: nothing — COMING SOON, accepted, auto-fetch stays off"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -961,8 +952,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (app_settings RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -979,8 +970,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (app_settings RU) + change_log through the shared audit recorder, all inside the unit of work",
-       "outside fetch through the owning service's gateway (SyncService gateways) — outside the transaction"
+       "writes: nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)",
+       "outside call: oauth: Google gateway — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1014,7 +1005,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (update_check RU) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: update_check (Later / Remind me tomorrow)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1031,7 +1022,8 @@
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
-       "outside call through backend/src/features/about/gateway.py (GitHub Releases) — before BEGIN or after COMMIT, never inside the transaction"
+       "writes: update_check (latest result, at most once per 24 h)",
+       "outside call: about: GitHub Releases gateway — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1065,8 +1057,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (bond_instrument U, fetch_run CR, source_snapshot C, instrument_change C) + change_log through the shared audit recorder, all inside the unit of work",
-       "outside call through backend/src/features/sync/gateways/ (one per Data Source) — before BEGIN or after COMMIT, never inside the transaction"
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1083,7 +1075,7 @@
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
-       "none (read only)"
+       "browser redirect to Google Sign-In (PKCE verifier kept in memory); nothing written"
       ],
       "auth": "public on purpose (browser redirect, no nonce); state + PKCE checked by the service"
      },
@@ -1102,7 +1094,8 @@
       ],
       "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
       "side_effects": [
-       "none (read only)"
+       "writes: app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)",
+       "outside call: oauth: Google token endpoint (code + PKCE verifier exchange) — before BEGIN"
       ],
       "auth": "public on purpose (browser redirect, no nonce); state + PKCE checked by the service"
      },
@@ -1119,8 +1112,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (app_settings U) + change_log through the shared audit recorder, all inside the unit of work",
-       "outside call through backend/src/features/oauth/gateway.py (Google OAuth + Gmail) — before BEGIN or after COMMIT, never inside the transaction"
+       "writes: app_settings Google connection columns cleared (token deleted)",
+       "outside call: oauth: Google gateway — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1137,7 +1130,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (feedback_outbox C) + change_log through the shared audit recorder, all inside the unit of work"
+       "writes: feedback_outbox row (202); the relay job sends it later"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1154,8 +1147,8 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes its own tables (feedback_outbox C) + change_log through the shared audit recorder, all inside the unit of work",
-       "outside call through backend/src/features/feedback/gateway.py (Feedback desk) — before BEGIN or after COMMIT, never inside the transaction"
+       "writes: feedback_outbox rows updated with the send result",
+       "outside call: feedback: Feedback desk gateway — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1313,7 +1306,8 @@
    "4.8_correlation": "correlationId (Problem field, shared-conventions) is generated at the controller edge, passed through Service and Repository call signatures (optional context param), and included in every logged error and Problem response — never dropped. Workers create their own correlationId per job run.",
    "4.9_one_document": "THIS file is the one layer-contract document for the whole app; feature/wave detail is appended here just before that feature builds; no new contract file per feature (D4 intact).",
    "current_note": "2026-12-16 (CR-BE-01): layers live inside each feature folder: controller.py → service.py → (repository.py | gateway.py) → rules.py (pure domain + typing.Protocol ports); shared/ imports no feature; sqlite3 only in shared/db and repositories; flask only in controllers and shared/http. Guard = import-linter 2.16, root package backend, 18 contracts in .importlinter.ini (all six layers.json planned contracts + one independence contract per feature), CI job layer-guard in .github/workflows/ci.yml: skips while backend/src has no Python code, BLOCKING from the first code commit. Tested 2026-12-16 on a scratch skeleton: clean tree 18 kept; six planted violations all broken. Workers: the job door backend/src/features/maintenance/jobs.py calls services only (4.7). Trace: the request id (ULID) is the trace id; W3C traceparent not used (catalog EX-4).",
-   "4.5_current_note": "2026-12-16: superseded — the guard is blocking from the first backend/src commit (no continue-on-error, no INT-P2 flip)."
+   "4.5_current_note": "2026-12-16: superseded — the guard is blocking from the first backend/src commit (no continue-on-error, no INT-P2 flip).",
+   "4.9_package_markers": "Every package folder under backend/src (features/, shared/, each feature, gateways/) carries an __init__.py: the guard (grimp) does not scan namespace packages (contract checklist batch 5 round 2)."
   },
   "5_tests_rules": {
    "5.1_service_units": "Service unit tests exist and pass with HTTP AND database both mocked (Test Plan tier (a); repo mocked).",
@@ -1473,6 +1467,11 @@
    "date": "2026-12-16",
    "version": "1.2.0-dev.2+method-contracts-full-layer-guard",
    "note": "Batch 5 round 1 (AGY FAIL, OpenCode FAIL): 2_method_contracts — 56 public service methods with inputs, output, errors, transaction, side effects, auth (generated by docs/reviews/contract-design/gen_method_contracts.py); .importlinter.ini 18 contracts incl. sqlite3 rule, per-feature independence, gateways/ and jobs, root package fixed to backend; CI job layer-guard; 3.5 ownership corrected (15 + app_settings split + change_log audit), migration-plan cited; 4.5 / 5.4 / ci_enforcement superseded notes."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "1.2.0-dev.3+method-side-effects-per-operation",
+   "note": "Batch 5 round 2: method side effects per operation (api-detail 7.1 commit families, change_log only for position actions, outside calls from the operation text; oauthCallback EX-13, testEmailAlert via OauthService); generator --check in contract-lint; 4.9 package markers; design/backend/layers/layers.json edit reverted (locked record)."
   }
  ]
 }
