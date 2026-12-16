@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch04",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 4: Stage 1 External API (S4)",
- "version": "0.1.0-dev.1+stage-1-external-api-self-audit",
+ "version": "0.1.0-dev.2+batch-4-passed-both-auditors",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -13,10 +13,11 @@
  },
  "verdict_words": "as batch 1",
  "counts": {
-  "pass": 130,
-  "partial": 13,
+  "pass": 124,
+  "partial": 15,
+  "exception": 5,
   "pending": 6,
-  "n/a": 11
+  "n/a": 10
  },
  "fixed_in_this_batch": [
   "6.3/6.19 WWW-Authenticate: DKBT-Nonce on all 48 401s",
@@ -75,8 +76,8 @@
    "id": "S4-L1-1.7",
    "title": "REAL-TIME CHANNEL",
    "verdict": "pass",
-   "note": "",
-   "evidence": "none (stage_selection 1.14, no push streams) — contracts/api_style_selection.json (1.x outputs, FROZEN 2026-12-03) + design/backend/api/api-outline.json"
+   "note": "round 1",
+   "evidence": "none (stage_selection 1.13_real_time_need: no push streams)"
   },
   {
    "id": "S4-L1-1.8",
@@ -116,9 +117,9 @@
   {
    "id": "S4-L1-2.5",
    "title": "PATH STYLE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "lowercase kebab-case, plural collections, no verbs in base paths; recorded deviations: singular singletons /prefs, /about, /sync, /health and action sub-resources /watch/lookup, /gmail/connect (api_style_selection 1_path_style_note, api-outline S4-L1-2.2)"
   },
   {
    "id": "S4-L1-2.6",
@@ -145,8 +146,8 @@
    "id": "S4-L1-2.9",
    "title": "OWNER & CONSUMERS IN HEADER",
    "verdict": "pass",
-   "note": "",
-   "evidence": "info.contact + x-audience/consumers; catalog CT-1 provider and consumers — contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+   "note": "round 1",
+   "evidence": "info.contact (owner) + info.x-audience: private + info.x-consumers (added round 1); catalog CT-1"
   },
   {
    "id": "S4-L1-2.10",
@@ -179,9 +180,9 @@
   {
    "id": "S4-L1-2.14",
    "title": "METHOD SEMANTICS RIGHT",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/openapi.yaml: 41 paths / 50 operations, each with method, path, summary, description, unique operationId, tags, x-feature-ids; CI parse + Spectral (0 errors) in contract-lint.yml"
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "GET safe on 23 of 24; oauthCallback GET stores the Gmail grant by protocol (catalog EX-13, operation description); PATCH for partial update, POST for create and actions, DELETE idempotent"
   },
   {
    "id": "S4-L1-2.15",
@@ -341,8 +342,8 @@
    "id": "S4-L2-4.13",
    "title": "OUTPUT",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/api_style_selection.json 1.11 output line + design/backend/api/api-detail.json"
+   "note": "round 1",
+   "evidence": "api_style_selection 1_11_output_line_current_note: REST, auth LoopbackNonce, pagination cursor, errors RFC 9457 Problem, BFF none"
   },
   {
    "id": "S4-L2-5.1",
@@ -438,9 +439,9 @@
   {
    "id": "S4-L2-5.14",
    "title": "FORMATS DECLARED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/openapi.yaml + shared-conventions.json + schemas/*: 481 properties typed and described; required lists; examples 199 ok"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "date-time, date, uuid, uri declared; format: email on the prefs response (added round 1); on the PATCH /prefs request it is breaking → OD-1 bundle"
   },
   {
    "id": "S4-L2-5.15",
@@ -620,9 +621,9 @@
   {
    "id": "S4-L2-6.20",
    "title": "IDEMPOTENCY ERRORS",
-   "verdict": "pass",
-   "note": "fixed",
-   "evidence": "same key + other body = 422; same key still running: serialised writes, the second waits and gets the stored answer — no 409 (documented, fixed in this batch) — contracts/openapi.yaml: shared Problem (application/problem+json) on every error; ErrorCode x-catalog; api-detail 6.1 cause per status"
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "same key + other body = 422; in-progress key: the second request waits and gets the stored answer, no 409 (catalog EX-15, HO-CT-04)"
   },
   {
    "id": "S4-L2-6.21",
@@ -823,9 +824,9 @@
   {
    "id": "S4-L3-8.13",
    "title": "CONDITIONAL REQUESTS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "If-Match on writes; If-None-Match not used on purpose (no-store, loopback — no transfer to save) — components.responses.RateLimited (429 + Retry-After + X-RateLimit-*), CursorParam + limit; api-detail 6.4 / 6.6; info.description request bounds"
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "If-Match on the 4 PATCH; If-None-Match not used (catalog EX-14)"
   },
   {
    "id": "S4-L3-9.1",
@@ -844,9 +845,9 @@
   {
    "id": "S4-L3-9.3",
    "title": "DEPRECATION WINDOW",
-   "verdict": "n/a",
-   "note": "",
-   "evidence": "one APK — no old client to warn (EX-8); 12-month rule starts if a second client appears (OD-1 note) — contracts/changelog.json + CHANGELOG.md; contract-lint oasdiff step; info.version SemVer; catalog EX-8"
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "12-month minimum deprecation window written in contracts/changelog.json rules; Deprecation / Sunset headers not needed with one APK (catalog EX-8); the second-client trigger is in stage_selection revisit_triggers"
   },
   {
    "id": "S4-L3-9.4",
@@ -922,8 +923,8 @@
    "id": "S4-L4-10.1",
    "title": "REQUEST EXAMPLES",
    "verdict": "pass",
-   "note": "",
-   "evidence": "every request body has an example (CI example step) — contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+   "note": "round 1",
+   "evidence": "all 13 request bodies carry a media-type example (dismissUpdate example moved out of the schema in round 1)"
   },
   {
    "id": "S4-L4-10.2",
@@ -943,8 +944,8 @@
    "id": "S4-L4-10.4",
    "title": "EXAMPLES VALIDATE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/openapi.yaml examples (199 validated in CI); api-detail 4.6 (Prism), 7.3 (Schemathesis), 6.16 (runtime validation), 8.5 (Redocly docs)"
+   "note": "round 1",
+   "evidence": "CI example step now also validates components.responses: 212 ok, 0 failed (round 1)"
   },
   {
    "id": "S4-L4-10.5",
@@ -1054,9 +1055,9 @@
   {
    "id": "S4-L4-11.3",
    "title": "GET WITH SIDE EFFECTS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "checked absent across contracts/openapi.yaml"
+   "verdict": "exception",
+   "note": "round 1",
+   "evidence": "one GET with a side effect, on purpose: oauthCallback (catalog EX-13); every other GET is read-only"
   },
   {
    "id": "S4-L4-11.4",
@@ -1149,5 +1150,24 @@
    "note": "",
    "evidence": "batch 11"
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "b93aa430",
+  "agy": "TAG: CT-CHECKLIST-B4 PASS-WITH-MINORS — 154/160 (1.7, 2.5, 2.9, 9.3, 10.1, 10.4 minor)",
+  "opencode": "TAG: CT-CHECKLIST-B4-OC PASS-WITH-MINORS — 153/160 (2.14, 4.13, 5.14, 6.20, 9.3, 10.1, 11.3 minor) + residuals: CI misses component examples, register If-None-Match waiver, stale IF-P1 DEPENDENCY line",
+  "result": "all minors and residuals applied, no re-audit (AGENTS.md Q11); batch 4 closed",
+  "dispositions": [
+   "1.7 citation 1.13",
+   "2.5 partial with the recorded path-style deviations",
+   "2.9 info.x-audience + x-consumers added",
+   "2.14 / 11.3 EX-13 OAuth callback GET",
+   "4.13 output line completed as a current note",
+   "5.14 response email format added; request format → OD-1 (breaking)",
+   "6.20 EX-15",
+   "8.13 EX-14",
+   "9.3 exception EX-8, citations fixed",
+   "10.1 / 10.4 dismissUpdate example moved; CI validates component examples (212)",
+   "info.description IF-P1 marked closed"
+  ]
+ }
 }

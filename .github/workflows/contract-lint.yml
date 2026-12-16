@@ -103,6 +103,14 @@ jobs:
                               Draft202012Validator(inline(mt['schema'], CONTRACTS, root_file)).validate(mt['example']); ok += 1
                           except Exception as e:
                               fail += 1; print(f'FAIL {pt} {m}: {e}')
+          # shared response examples (components.responses), referenced by $ref from the operations (batch 4 audit)
+          for rn, r in (spec.get('components', {}).get('responses') or {}).items():
+              for mt in (r.get('content') or {}).values():
+                  if isinstance(mt, dict) and 'example' in mt and isinstance(mt.get('schema'), dict):
+                      try:
+                          Draft202012Validator(inline(mt['schema'], CONTRACTS, root_file)).validate(mt['example']); ok += 1
+                      except Exception as e:
+                          fail += 1; print(f'FAIL components.responses.{rn}: {e}')
           print(f'examples: {ok} ok, {fail} failed')
           assert fail == 0, 'stale/invalid examples'
           PY

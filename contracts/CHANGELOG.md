@@ -10,6 +10,8 @@ Contract checklist batch 1 (Overview), same version: every operation and field d
 
 Contract checklist batch 4 (Stage 1 External API), same version: every 401 declares WWW-Authenticate: DKBT-Nonce (RFC 9110 11.6.1); info.description records the transport and response headers (no HTTPS on loopback, no-store, nosniff, X-Frame-Options DENY, no CORS), the status codes not used on purpose (403, 428, 503, 426) and 414 / 431, and the in-flight Idempotency-Key rule (waits, then stored answer); the 9 identical 502 bodies now reference components.responses.UpstreamFailed. oasdiff: still no breaking changes.
 
+Batch 4 auditor minors: format: email on the prefs response (the request side waits for the MAJOR); info.x-audience / x-consumers; oauthCallback documents its protocol side effect (EX-13); the dismissUpdate example moved to the media type; IF-P1 marked closed in info.description; CI example step also validates shared response examples (212). oasdiff: still no breaking changes.
+
 ## 0.3.2 — 2026-12-15 (CR-API-03, additive)
 
 Backend design Stage 3 data access: 409 Conflict on removeInvalidBond (the position is held or moved). Fetch merges get no 409: a provider record the database refuses is skipped and logged. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.

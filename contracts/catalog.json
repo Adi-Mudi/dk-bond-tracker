@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.5+ex-12-decided-handoff-ho-ct-04",
+ "version": "0.1.0-dev.6+ex-13-ex-14-oauth-get-conditional",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -437,6 +437,27 @@
    "waiver": "Spectral oas3-unused-component × 2 (decided in batch 4): components.responses NotAcceptable (406) and MethodNotAllowed (405) are kept — the central error handler sends them for any route, and info.description says they apply to every operation without being repeated. UpstreamFailed is now referenced by the 9 operations whose 502 had the same text (the 3 with their own wording keep it inline).",
    "owner": "Developer",
    "expiry": "next MAJOR (OD-1): declare 405 / 406 per operation or keep this waiver"
+  },
+  {
+   "id": "EX-13",
+   "rule": "Stage 1 2.14 / 11.3 — no side effects on GET",
+   "waiver": "oauthCallback (GET /auth/google/callback) exchanges the single-use code and stores the Gmail grant: the OAuth protocol delivers the code by a browser GET (RFC 6749, RFC 8252). Guarded by state + PKCE; a forged, replayed or failed callback stores nothing (400). Written in the operation description.",
+   "owner": "Developer",
+   "expiry": "permanent while Gmail OAuth is used"
+  },
+  {
+   "id": "EX-14",
+   "rule": "Stage 1 8.13 — conditional requests (If-None-Match on reads, If-Match on every write)",
+   "waiver": "If-None-Match is not used: every response is Cache-Control: no-store over loopback, nothing to save (api_style_selection 1.9, confirmed by the Developer 2026-12-03). If-Match only on the 4 PATCH operations; DELETE and action POSTs are serialised by the single writer and checked in the service.",
+   "owner": "Developer",
+   "expiry": "re-open if the API leaves loopback"
+  },
+  {
+   "id": "EX-15",
+   "rule": "Stage 1 6.20 — same Idempotency-Key still processing → 409",
+   "waiver": "Not sent: writes are serialised (single writer), so a second request with the same key waits and gets the stored answer (info.description; HO-CT-04).",
+   "owner": "Developer",
+   "expiry": "re-open if writes stop being serialised"
   }
  ],
  "open_decisions": [
@@ -446,7 +467,8 @@
    "owner": "Developer",
    "also_in_bundle": [
     "one page-size maximum for every list (now 100 / 200 / 1000)",
-    "IETF RateLimit / RateLimit-Policy headers in place of X-RateLimit-* (adding both first is MINOR; removing X-RateLimit-* is MAJOR)"
+    "IETF RateLimit / RateLimit-Policy headers in place of X-RateLimit-* (adding both first is MINOR; removing X-RateLimit-* is MAJOR)",
+    "format: email on the PATCH /prefs request emailAddress (oasdiff: request format added = breaking); the response already declares it"
    ]
   },
   {
@@ -490,6 +512,11 @@
    "date": "2026-12-16",
    "version": "0.1.0-dev.5+ex-12-decided-handoff-ho-ct-04",
    "note": "Contract checklist batch 4 (Stage 1): EX-12 decided (UpstreamFailed referenced; 405/406 kept as global); HO-CT-04 (WWW-Authenticate, 414/431, in-flight Idempotency-Key); OD-1 gains one page-size maximum and IETF RateLimit headers."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.6+ex-13-ex-14-oauth-get-conditional",
+   "note": "Batch 4 auditor minors: EX-13 (OAuth callback GET side effect), EX-14 (If-None-Match / If-Match scope), EX-15 (in-flight Idempotency-Key); OD-1 gains the request email format."
   }
  ],
  "handoffs": [

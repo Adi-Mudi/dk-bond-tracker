@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.4.0-dev.4+www-authenticate-transport-headers
+  version: 0.4.0-dev.5+email-format-oauth-get-exception
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -32,8 +32,9 @@ info:
 
     - Error shape = shared-conventions Problem (single shape, no internals).
 
-    - Transport assumption: loopback HTTP (SEC-18). DEPENDENCY: IF-P1 / IF-SW-003 bridge decision (HTTP loopback
-    vs platform-channel) — if a non-HTTP bridge is chosen, Layer 1 transport + security scheme are re-opened (IR.7).
+    - Transport: loopback HTTP (SEC-18). The IF-P1 / IF-SW-003 bridge decision is closed (HTTP loopback, decided
+    2026-12-05, AGENTS.md IF-P1); Layer 1 transport + security scheme re-open only if a non-HTTP bridge is ever
+    chosen (IR.7).
 
     - Q-DELETE: hard-delete goal endpoint deferred; archive endpoint is the safe surface.
 
@@ -107,6 +108,9 @@ info:
   contact:
     name: DK Bond Tracker — PM/Developer (owner)
     x-role: 'API owner: PM (design) + Developer (approvals). Consumer: Flutter Android app.'
+  x-audience: private
+  x-consumers:
+  - Flutter Android app (bundled in the same APK; catalog.json CT-1)
 servers:
 - url: http://127.0.0.1:{port}
   variables:
@@ -5524,8 +5528,8 @@ paths:
                   - later
                   - remindTomorrow
                   description: 'Dismiss mode: Later closes until next check; Remind me tomorrow sets remindTomorrowAt (AB-U3).'
-              example:
-                mode: remindTomorrow
+            example:
+              mode: remindTomorrow
       responses:
         default:
           $ref: '#/components/responses/UnexpectedProblem'
@@ -5864,7 +5868,7 @@ paths:
       operationId: oauthCallback
       summary: OAuth redirect callback — path FIXED (registered redirect URI). Exempt from nonce (browser redirect
         cannot attach it). (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
-      description: 'Registered redirect URI; checks state and PKCE; no nonce (browser redirect). Handled by OauthService.oauth_callback (backend/src/features/oauth/). Checks: schema check.'
+      description: 'Registered redirect URI; checks state and PKCE; no nonce (browser redirect). GET with a side effect, on purpose (catalog EX-13): the OAuth protocol (RFC 6749 / RFC 8252) delivers the code by a browser GET, so a valid callback exchanges the single-use code and stores the Gmail grant; a forged, replayed or failed callback stores nothing (400). Handled by OauthService.oauth_callback (backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []
