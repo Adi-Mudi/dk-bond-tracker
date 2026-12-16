@@ -18,6 +18,8 @@ CR-API-05 (2026-12-17), same version — BREAKING, accepted before 1.0.0 (SemVer
 
 Migration (CR-API-05) — client (Flutter app, not yet built): send qty / quantity as whole numbers and executionDate always; never send official bond facts on createBond / updateBond; call searchEntities with q; read RateLimit-Policy / RateLimit; read prefs.gmailConnected for the Gmail state and prefs.driveConnected for Drive; do not call setListingStatus. Example — createBond body before: {"isin":"INE000A00001","watchState":"watching","qty":10.0,"couponPercent":9.5,"rating":"AA"} → after: {"isin":"INE000A00001","watchState":"watching","qty":10} (official facts come from the depository sync; sending them is now 400). Full examples: contracts/openapi.yaml. Back end: catalog HO-CT-10.
 
+Contract lock batch 11a, same version: x-data-class tags completed on the owner Money / yield fields (personal-financial) and goal.name (user-text); official facts (faceValue, couponPercent) stay untagged (class app). Lock records in contracts/locks/.
+
 ## 0.3.2 — 2026-12-15 (CR-API-03, additive)
 
 Backend design Stage 3 data access: 409 Conflict on removeInvalidBond (the position is held or moved). Fetch merges get no 409: a provider record the database refuses is skipped and logged. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.

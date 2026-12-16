@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch11a",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 11a: Contract Lock (S11) groups 1–2",
- "version": "0.1.0-dev.1+lock-groups-1-2",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -48,7 +48,7 @@
    "title": "STAGE 1–6 GATES",
    "verdict": "partial",
    "note": "",
-   "evidence": "Stage 1 gate 10.3 pass (batch04); Stage 2 gate 8.3 pass (batch05); Stages 3, 4 N/A with reason (batches 06, 07); Stage 5 gate 7.3 pass (batch08b) with open partials 3.1–3.3, 5.3, 6.2, 6.10, 9.14 (batch08c S8-L4-10.2); Stage 6 gate 8.3 pending — props tables at build, HO-FE-01…07 open (batch09c)"
+   "evidence": "Stage gates as recorded: Stage 1 S4-L4-12.1–12.3 pending (batch04); Stage 2 S5-L4-11.1–11.3 pending (batch05); Stage 3 S6-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch06); Stage 4 S7-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch07); Stage 5 S8-L4-10.1 pass, 10.2–10.3 pending (batch08c); Stage 6 S9-L4-10.1–10.2 partial, 10.3 pending (batch09c; HO-FE-01…07). No in-scope stage gate is passed yet: they wait on the Developer signature (and Stage 6 on the front-end owner)."
   },
   {
    "id": "S11-L1-1.5",
@@ -97,7 +97,7 @@
    "title": "VERSION PER ITEM",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/locks/contract-baseline.json items[].version: each file's own SemVer; schemas without their own field are versioned with openapi info.version (stated per item)"
+   "evidence": "contracts/locks/contract-baseline.json items[].version: files with their own version field carry it; shared-conventions and the 19 schema files carry the openapi info.version they ship with (\"0.4.0-dev.9+data-class-tags (via openapi info.version)\"); design/db/schema.sql carries db-baseline-1.1.0; ruleset / oasdiff files versioned with openapi info.version"
   },
   {
    "id": "S11-L1-2.3",
@@ -125,7 +125,7 @@
    "title": "DECISION RECORDS",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/locks/contract-baseline.json.decision_records: contracts/adr/ + design/backend/adr/ (ADR-BE-*); catalog contracts[].decision_records per contract"
+   "evidence": "contracts/locks/contract-baseline.json.decision_records: contracts/adr/ + design/backend/adr/ (ADR-BE-*); catalog contracts[].decision_records per contract ; docs/adr/0002-stage-locks.md (stage lock pattern) added to decision_records"
   },
   {
    "id": "S11-L1-2.7",
@@ -153,7 +153,7 @@
    "title": "DATA CLASSIFICATION TAGGED",
    "verdict": "pass",
    "note": "",
-   "evidence": "x-data-class on personal and financial fields (shared-conventions x-conventions data_classes; 29 tags in openapi.yaml, prefs.emailAddress personal, payment / goal / bond personal-financial, user-text on free text)"
+   "evidence": "x-data-class complete per the shared-conventions data_classes rule: 42 more tags added in round 1 — personal-financial on every owner Money / yield field (bond amount, maturity, interestPayout, payoutBlock.amount, expectedYieldPercent; goal targetAmount / savedAmount; payment scheduledGross / expectedNet / interest / principal / tds / liquidationProceeds; dashboard, goal-detail, portfolio-matrix, search-result money fields) and user-text on goal.name; official facts (faceValue, couponPercent of the bond master / lookup) stay class app; prefs.emailAddress personal"
   },
   {
    "id": "S11-L1-2.11",
@@ -176,5 +176,19 @@
    "note": "",
    "evidence": "baseline not signed: release tags are unsigned and no provenance is produced yet — HO-CT-16"
   }
- ]
+ ],
+ "round_1": {
+  "commits": [
+   "4c628b9d",
+   "62eaac93"
+  ],
+  "agy": "TAG: CT-CHECKLIST-B11A FAIL — 3 REAL, 1 MINOR (version form already fixed in 62eaac93)",
+  "opencode": "pending",
+  "dispositions": [
+   "1.4 evidence rewritten with the real gate ids and statuses",
+   "2.2 item versions: openapi info.version on schemas, db-baseline-1.1.0 on schema.sql",
+   "2.10 42 x-data-class tags added (openapi 0.4.0-dev.9+data-class-tags, changelog lines)",
+   "2.1 / 2.6 catalog files index lists contracts/locks/*, contract_design_draft.html noted as historical, docs/adr/0002 in decision_records"
+  ]
+ }
 }
