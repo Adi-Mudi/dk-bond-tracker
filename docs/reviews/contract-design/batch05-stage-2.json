@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch05",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 5: Stage 2 Internal Layer Contract (S5)",
- "version": "0.1.0-dev.3+round-2-side-effects-locked-record-reverted",
+ "version": "0.1.0-dev.4+round-3-transactions-match-writes",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -346,8 +346,8 @@
    "id": "S5-L2-6.8",
    "title": "METHOD CONTRACT WRITTEN",
    "verdict": "pass",
-   "note": "round 2",
-   "evidence": "contracts/layer_contract.json 2_service_rules.2_method_contracts: 56 public service methods (49 API + 7 jobs), each with inputs, output, errors raised, transaction, side effects, auth — generated from openapi.yaml + service-notes.json + service-layer-plan.json (docs/reviews/contract-design/gen_method_contracts.py); round 2: side effects written per operation (api-detail S4-L5-7.1 commit families; change_log only for position actions; outside calls from each operation description; oauthCallback EX-13; testEmailAlert via OauthService); CI drift check gen_method_contracts.py --check in contract-lint"
+   "note": "round 3",
+   "evidence": "contracts/layer_contract.json 2_service_rules.2_method_contracts: 56 public service methods (49 API + 7 jobs), each with inputs, output, errors raised, transaction, side effects, auth — generated from openapi.yaml + service-notes.json + service-layer-plan.json (docs/reviews/contract-design/gen_method_contracts.py); round 2: side effects written per operation (api-detail S4-L5-7.1 commit families; change_log only for position actions; outside calls from each operation description; oauthCallback EX-13; testEmailAlert via OauthService); CI drift check gen_method_contracts.py --check in contract-lint; round 3: transactions follow the writes (TX_OVERRIDE for oauthCallback, checkUpdates, testEmailAlert; autoFetchConsent writes app_settings R21); the generator stops on any write / transaction mismatch (0 left); HO-CT-06 for the missing update_check write query"
   },
   {
    "id": "S5-L2-6.9",
@@ -726,5 +726,16 @@
    "layer_contract 4.9 package markers + ini header note"
   ],
   "process_fix": "before every commit run: check_versions.py (both modes) and design/backend/tools/check_locks.py --check"
+ },
+ "round_3": {
+  "audited_commit": "cb44360a",
+  "agy": "TAG: CT-CHECKLIST-B5R3 PASS — 2/2",
+  "opencode": "TAG: CT-CHECKLIST-B5R3-OC FAIL — 1/2 (6.8 REAL: transaction vs side effects contradict on oauth_callback, auto_fetch_consent, test_email_alert, check_updates)",
+  "dispositions": [
+   "transaction overrides in the generator (the back-end service-notes record is locked; HO-CT-06 carries the fix to it)",
+   "autoFetchConsent side effect corrected to the app_settings consent write (R21)",
+   "consistency assertion: a writing method must have a write transaction and vice versa (OpenCode note on --check)",
+   "HO-CT-06: missing update_check write query"
+  ]
  }
 }

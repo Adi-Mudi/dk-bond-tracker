@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.0-dev.3+method-side-effects-per-operation",
+ "version": "1.2.0-dev.4+method-transactions-match-writes",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -935,7 +935,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes: nothing — COMING SOON, accepted, auto-fetch stays off"
+       "writes: app_settings consent answer (query R21 app_settings.update_versioned); auto-fetch itself stays off in version 1 (DBC-12, COMING SOON)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -968,9 +968,9 @@
       "errors_raised": [
        "UpstreamFailed → 502 fetchFailed"
       ],
-      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "transaction": "no write transaction: reads prefs (R20) in autocommit, then the outside call through OauthService",
       "side_effects": [
-       "writes: nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)",
+       "nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)",
        "outside call: oauth: Google gateway — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
@@ -1005,7 +1005,7 @@
       ],
       "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
       "side_effects": [
-       "writes: update_check (Later / Remind me tomorrow)"
+       "writes: update_check (Later / Remind me tomorrow) — the update query is missing in query-index-map (hand-off HO-CT-06)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },
@@ -1020,9 +1020,9 @@
       "errors_raised": [
        "UpstreamFailed → 502 fetchFailed"
       ],
-      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "transaction": "read (R22), then the outside call with no transaction open, then one `uow.write` storing the result (update query to be added, HO-CT-06)",
       "side_effects": [
-       "writes: update_check (latest result, at most once per 24 h)",
+       "writes: update_check (latest result, at most once per 24 h) — the update query is missing in query-index-map (hand-off HO-CT-06)",
        "outside call: about: GitHub Releases gateway — before BEGIN or after COMMIT, never inside the transaction"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
@@ -1092,7 +1092,7 @@
       "errors_raised": [
        "none (the service raises nothing; the edge answers 400, 500)"
       ],
-      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "transaction": "write: the token exchange runs first with no transaction open, then one `uow.write` stores the grant (R21; ROLLBACK on any error)",
       "side_effects": [
        "writes: app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)",
        "outside call: oauth: Google token endpoint (code + PKCE verifier exchange) — before BEGIN"
@@ -1472,6 +1472,11 @@
    "date": "2026-12-16",
    "version": "1.2.0-dev.3+method-side-effects-per-operation",
    "note": "Batch 5 round 2: method side effects per operation (api-detail 7.1 commit families, change_log only for position actions, outside calls from the operation text; oauthCallback EX-13, testEmailAlert via OauthService); generator --check in contract-lint; 4.9 package markers; design/backend/layers/layers.json edit reverted (locked record)."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "1.2.0-dev.4+method-transactions-match-writes",
+   "note": "Batch 5 round 3 (OpenCode): transaction now follows what each method writes (oauthCallback write, checkUpdates read + write after the call, testEmailAlert no write transaction); autoFetchConsent records the consent in app_settings (R21); the generator refuses any write / transaction mismatch; HO-CT-06 for the missing update_check write query."
   }
  ]
 }

@@ -93,17 +93,24 @@ WRITES = {
     'createGoal': 'goal only (no change_log: goals are not position actions)',
     'updateGoal': 'goal only', 'archiveGoal': 'goal only (archived flag)',
     'dismissAlert': 'alert (dismissed)', 'markAllAlertsRead': 'alert read watermark (rows kept)', 'clearAlerts': 'alert cleared-through watermark (rows kept)',
-    'updatePrefs': 'app_settings (settings column group)', 'autoFetchConsent': 'nothing — COMING SOON, accepted, auto-fetch stays off',
-    'dismissUpdate': 'update_check (Later / Remind me tomorrow)',
+    'updatePrefs': 'app_settings (settings column group)',
+    'autoFetchConsent': 'app_settings consent answer (query R21 app_settings.update_versioned); auto-fetch itself stays off in version 1 (DBC-12, COMING SOON)',
+    'dismissUpdate': 'update_check (Later / Remind me tomorrow) — the update query is missing in query-index-map (hand-off HO-CT-06)',
     'oauthCallback': 'app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)',
     'disconnectGmail': 'app_settings Google connection columns cleared (token deleted)',
     'sendFeedback': 'feedback_outbox row (202); the relay job sends it later',
     'retryFeedback': 'feedback_outbox rows updated with the send result',
-    'checkUpdates': 'update_check (latest result, at most once per 24 h)',
-    'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)',
+    'checkUpdates': 'update_check (latest result, at most once per 24 h) — the update query is missing in query-index-map (hand-off HO-CT-06)',
 }
 FETCHES = {'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync', 'applyLookup'}
-NO_SAVE = {'lookupIsin': 'nothing saved (preview only)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
+# service-notes.json derives the transaction from the HTTP verb; these four follow what the method really writes
+# (contract checklist batch 5 round 3, OpenCode): the back-end record is locked, so the correction lives here.
+TX_OVERRIDE = {
+    'oauthCallback': 'write: the token exchange runs first with no transaction open, then one `uow.write` stores the grant (R21; ROLLBACK on any error)',
+    'checkUpdates': 'read (R22), then the outside call with no transaction open, then one `uow.write` storing the result (update query to be added, HO-CT-06)',
+    'testEmailAlert': 'no write transaction: reads prefs (R20) in autocommit, then the outside call through OauthService',
+}
+NO_SAVE = {'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)', 'lookupIsin': 'nothing saved (preview only)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
 
 
 def side_effects(service, method, op):
@@ -144,7 +151,7 @@ for s in notes['services']:
                 'service': s['service'], 'method': fn, 'door': f'{m} {path} ({op_id})',
                 'inputs': inputs_of(op), 'output': output_of(op),
                 'errors_raised': errs or ['none (the service raises nothing; the edge answers ' + ', '.join(c for c in op['responses'] if c[0] in '45') + ')'],
-                'transaction': o.get('transaction', ''), 'side_effects': side_effects(s['service'], m, op),
+                'transaction': TX_OVERRIDE.get(op_id, o.get('transaction', '')), 'side_effects': side_effects(s['service'], m, op),
                 'auth': auth_of(op)})
 for j in plan.get('engine_jobs', []):
     fn = re.sub(r'[^a-z0-9]+', '_', j['job'].lower()).strip('_')
@@ -155,6 +162,18 @@ for j in plan.get('engine_jobs', []):
         'transaction': 'one unit of work per called service step; outside calls before BEGIN or after COMMIT',
         'side_effects': ['calls ' + ', '.join(j.get('calls', [])), j.get('does', '')],
         'auth': 'internal job door — no HTTP caller; runs inside the engine process'})
+
+# consistency: a method that writes must have a write transaction, and one that writes nothing must not open one
+bad = []
+for r in rows:
+    if r['service'] == 'MaintenanceService':
+        continue
+    writes = any(e.startswith('writes:') for e in r['side_effects'])
+    tx_write = 'uow.write' in r['transaction']
+    if writes != tx_write:
+        bad.append(f"{r['method']}: writes={writes} but transaction={r['transaction'][:40]!r}")
+if bad:
+    raise SystemExit('transaction / side-effect mismatch:\n  ' + '\n  '.join(bad))
 
 doc = {
     'generated_by': 'docs/reviews/contract-design/gen_method_contracts.py',

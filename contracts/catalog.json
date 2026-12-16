@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.7+layer-contract-feature-services",
+ "version": "0.1.0-dev.8+handoff-update-check-write-query",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -522,6 +522,11 @@
    "date": "2026-12-16",
    "version": "0.1.0-dev.7+layer-contract-feature-services",
    "note": "Batch 5: layer_contract 1.2.0-dev.1 (CR-BE-01 resolved); .importlinter.ini rewritten for backend.src; HO-CT-05 type checker."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.8+handoff-update-check-write-query",
+   "note": "HO-CT-06: update_check write query and two service-notes transactions (batch 5 round 3)."
   }
  ],
  "handoffs": [
@@ -553,6 +558,12 @@
    "id": "HO-CT-05",
    "to": "back-end design (design/backend/layers/layers-detail.json, runtime)",
    "item": "choose the static type checker for backend/src (strict mode, 0 errors, CI job) — layer_contract 5.7; proposed Pyright strict",
+   "status": "open"
+  },
+  {
+   "id": "HO-CT-06",
+   "to": "back-end design (design/backend/data-access/query-index-map.json, service-notes.json)",
+   "item": "(1) add the update_check write query (dismissUpdate, checkUpdates and the Update Check job store their result; only R22 SELECT exists); (2) service-notes transaction for oauthCallback is a write (R21) and for testEmailAlert there is no write — it is derived from the HTTP verb today. The contract's layer_contract 2_method_contracts already states the corrected values.",
    "status": "open"
   }
  ],
