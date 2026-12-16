@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch08c",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 8c: Stage 5 Third-party Contract (S8) groups 8–10",
- "version": "0.1.0-dev.1+webhooks-tests-errors-freeze",
+ "version": "0.1.0-dev.2+round-1-minors-fixed",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -28,21 +28,21 @@
    "title": "SIGNATURE VERIFIED",
    "verdict": "n/a",
    "note": "",
-   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24)"
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
   },
   {
    "id": "S8-L3-8.2",
    "title": "REPLAY AND DEDUPE",
    "verdict": "n/a",
    "note": "",
-   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24)"
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
   },
   {
    "id": "S8-L3-8.3",
    "title": "2XX WITHIN 5 S",
    "verdict": "n/a",
    "note": "",
-   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24)"
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
   },
   {
    "id": "S8-L3-8.4",
@@ -77,21 +77,21 @@
    "title": "WEBHOOK VERSION MATCHES SDK",
    "verdict": "n/a",
    "note": "",
-   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24)"
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
   },
   {
    "id": "S8-L3-8.9",
    "title": "MINIMAL EVENT SUBSCRIPTION",
    "verdict": "n/a",
    "note": "",
-   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24)"
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
   },
   {
    "id": "S8-L3-8.10",
    "title": "SECRET PER ENDPOINT",
    "verdict": "n/a",
    "note": "",
-   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24)"
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
   },
   {
    "id": "S8-L3-8.11",
@@ -104,22 +104,22 @@
    "id": "S8-L3-8.12",
    "title": "FAILURE-MODE TESTS PLANNED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "8_webhooks_tests_exit_2026_12 + design/backend/integrations/integration-detail.json S8-L2-3.15: timeout, 429, 5xx, block page, oversize, malformed bodies against a local stub server in CI"
+   "note": "round 1",
+   "evidence": "8_webhooks_tests_exit_2026_12: stub-server tests for timeout, connect failure, 429, breaker, block page, oversize / gzip bomb, redirect, missing timeouts (design/backend/integrations/integration-detail.json S8-L2-3.15); malformed / empty / blocked bodies through parser tests on the saved samples (S8-L5-10.5); 5xx injection planned in this contract and handed to S8-L2-3.15 (HO-CT-11). Round 1: the former citation claimed 5xx and malformed bodies were in 3.15"
   },
   {
    "id": "S8-L3-8.13",
    "title": "DATA RETURN AND DELETION ON EXIT",
    "verdict": "pass",
-   "note": "",
-   "evidence": "8_13_data_return_on_exit: vendors hold no data of ours except the owner's own Google account; disconnect revokes the grant"
+   "note": "round 1",
+   "evidence": "8_13_data_return_on_exit: vendors hold no data of ours except the owner's own Google account; disconnectGmail (POST /gmail/disconnect) revokes the grant. Round 1: operation name corrected (was revokeGoogle)"
   },
   {
    "id": "S8-L4-9.1",
    "title": "VENDOR MODEL LEAK",
    "verdict": "pass",
-   "note": "",
-   "evidence": "checked absent: gateways return rules.py records only (design/backend/integrations/integration-detail.json S8-L2-3.6); .importlinter.ini own-data / door-ban contracts stop vendor modules being imported outside gateways"
+   "note": "round 1",
+   "evidence": "checked absent: gateways return rules.py records only — raw HTML / JSON / library objects never leave the gateway (design/backend/integrations/integration-detail.json S8-L2-3.6); .importlinter.ini guards who may import a gateway (own-data: only its own feature; door-bans: never controllers or the job door). Where a vendor library may be imported is not linted yet — optional forbidden contract TP3-P11. Round 1: linter scope stated exactly"
   },
   {
    "id": "S8-L4-9.2",
@@ -133,7 +133,7 @@
    "title": "BLIND RETRY OF A WRITE",
    "verdict": "pass",
    "note": "",
-   "evidence": "checked absent: no payment or SMS; Gmail send is never retried inside the call; alert copies at-most-once, feedback under the sender lock (design/backend/integrations/integration-detail.json S8-L2-3.5)"
+   "evidence": "checked absent: no payment or SMS; Gmail send is never retried inside the call; alert copies at-most-once, feedback under the sender lock (design/backend/integrations/integration-detail.json S8-L2-3.2 one call per outbox attempt; S8-L2-3.5 guards)"
   },
   {
    "id": "S8-L4-9.4",
@@ -233,5 +233,17 @@
    "note": "",
    "evidence": "Developer re-signature of revision 1.0.2 (PROVISIONAL); security reviewer AGY audit = this batch loop"
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "c0415456",
+  "agy": "TAG: CT-CHECKLIST-B8C PASS-WITH-MINORS — 29/30 (8.13 revokeGoogle → disconnectGmail)",
+  "dispositions": [
+   "8_13 operation name corrected; no other revokeGoogle left in the contract",
+   "8.12 citations exact + HO-CT-11 (5xx injection into S8-L2-3.15)",
+   "9.1 linter scope stated + TP3-P11",
+   "webhook row count 18 / 5 / 1",
+   "9.3 citation S8-L2-3.2"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B8C-OC PASS-WITH-MINORS — 26/30 (8.13 operation name; 8.12 5xx / malformed not in S8-L2-3.15; 9.1 linter scope overstated; 8_webhooks \"all not applicable\" count)"
+ }
 }

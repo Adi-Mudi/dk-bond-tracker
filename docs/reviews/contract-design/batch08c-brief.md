@@ -19,3 +19,8 @@ As batch 1 §2.
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 30). 5. Last line exactly: `TAG: CT-CHECKLIST-B8C <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B8C-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (commit `c0415456`): AGY PASS-WITH-MINORS (8.13 operation name); OpenCode PASS-WITH-MINORS (8.13; 8.12 test-plan citations; 9.1 linter scope; webhook row count). Dispositions: `batch08c-stage-5.json` › round_1; new catalog handoff HO-CT-11, open item TP3-P11. Note: `contracts/catalog.json` in the round-2 commit also carries the CR-API-05 decisions (OD-1…OD-4, HO-CT-10) — those are audited in the next batch, ignore them here.
+Re-check rows **S8-L3-8.1–8.3, 8.8–8.10 (citation text), S8-L3-8.12, S8-L3-8.13, S8-L4-9.1, S8-L4-9.3** and `third_party_contract.json` sections `8_webhooks_tests_exit_2026_12`, `8_13_data_return_on_exit`. Run `python3 tools/versioning/check_versions.py --base origin/feat`. Read files with `git show <round-2 commit>:<path>`.
+Reply as in §3 (counts out of 10). Last line exactly: `TAG: CT-CHECKLIST-B8CR2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B8CR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.

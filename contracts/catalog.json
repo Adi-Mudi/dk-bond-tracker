@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.10+handoff-alert-copy-marker",
+ "version": "0.1.0-dev.11+od-decided-cr-api-05",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -387,7 +387,8 @@
    "rule": "Overview 5.2 / 8.3 — request-side schema bounds and type narrowing",
    "waiver": "qty / quantity integer, non-null executionDate and remaining request maxLength / maxItems are enforced by the service as 422 and written in the contract text; the schema change waits for the next MAJOR (OI-API-01)",
    "owner": "Developer",
-   "expiry": "next MAJOR contract"
+   "expiry": "next MAJOR contract",
+   "status": "closed 2026-12-17 — CR-API-05: qty / quantity integer, executionDate non-null, moveBond.goalId bounded; every request-body string and array now has a bound"
   },
   {
    "id": "EX-6",
@@ -422,7 +423,8 @@
    "rule": "Overview 5.3 — server-owned fields cannot be sent (readOnly / mass assignment)",
    "waiver": "createBond and updateBond request bodies still accept the official bond facts (rating, agency, couponPercent, faceValue, payoutCycle, issuerType, listingStatus, maturityDate, secured; createBond also creditDay). Each is described as read-only (DBC-28) and the service ignores the sent value, so nothing can be overwritten; removing them from the request is breaking and waits for the next MAJOR (OD-1).",
    "owner": "Developer",
-   "expiry": "next MAJOR contract"
+   "expiry": "next MAJOR contract",
+   "status": "closed 2026-12-17 — CR-API-05 removed the official facts from the createBond / updateBond request bodies"
   },
   {
    "id": "EX-11",
@@ -469,22 +471,30 @@
     "one page-size maximum for every list (now 100 / 200 / 1000)",
     "IETF RateLimit / RateLimit-Policy headers in place of X-RateLimit-* (adding both first is MINOR; removing X-RateLimit-* is MAJOR)",
     "format: email on the PATCH /prefs request emailAddress (oasdiff: request format added = breaking); the response already declares it"
-   ]
+   ],
+   "decision": "Breaking bundle shipped now inside 0.4.0 (SemVer 0.y.z, no code consumes the contract yet; the branch versioning rule allows one number per branch, so 1.0.0 is cut with the first release that ships implemented code): integer qty / quantity, executionDate non-null, official facts out of the createBond / updateBond bodies (EX-10 closed), searchEntities q, format email on the PATCH /prefs emailAddress, RateLimit-Policy / RateLimit replace X-RateLimit-*. Not taken: prefs.companyLimit / PATCH companyLimit and bond.limitOverride in responses (the locked front end has no company-limit field and no override dialog — version 1 uses the stored default Rs 1,00,000, moveBond keeps the optional limitOverride the app never sends); one page-size maximum (per-list maxima stay: alerts 200 DM:31, search 100 signed pagination convention, others 1000).",
+   "status": "decided PROVISIONAL 2026-12-17 (PM under the Developer's full-access delegation; final signature Stage 6.2)"
   },
   {
    "id": "OD-2",
    "item": "setListingStatus: unused by the version 1 app (DBC-28) — deprecate in the MAJOR or keep",
-   "owner": "Developer"
+   "owner": "Developer",
+   "decision": "setListingStatus deprecated (deprecated: true, CR-API-05); removed in the first MAJOR after 1.0.0. Listing status is an official fact from scraping only (DBC-28).",
+   "status": "decided PROVISIONAL 2026-12-17 (PM under the Developer's full-access delegation; final signature Stage 6.2)"
   },
   {
    "id": "OD-3",
    "item": "prefs.driveConnected name (it reports the Gmail grant) and Google Drive backup (not in version 1)",
-   "owner": "Developer"
+   "owner": "Developer",
+   "decision": "Google Drive backup IS in version 1 as the only backup path (DATED RULING 2026-12-08; the locked Settings design shows it); its connect / backup / restore operations land with the encryption spec SEC-P7. prefs.gmailConnected added for the Gmail grant (derived from the SecretStore); prefs.driveConnected now means the Drive drive.appdata grant (false until the Drive operations ship) — CR-API-05.",
+   "status": "decided PROVISIONAL 2026-12-17 (PM under the Developer's full-access delegation; final signature Stage 6.2)"
   },
   {
    "id": "OD-4",
    "item": "updateBond / updatePayment editing vs DBC-24 fill-once (which fields stay editable)",
-   "owner": "Developer"
+   "owner": "Developer",
+   "decision": "DBC-24 (Developer ruling 2026-12-09) stands and the contract already enforces it: updateBond / updatePayment accept still-empty user fields only, a change to a filled field answers 409 (CR-API-02). The Edit actions of the locked screens are the fill-once edits; no screen changes. Developer to confirm at sign-off that the locked Edit actions are meant as fill-once.",
+   "status": "decided PROVISIONAL 2026-12-17 (PM under the Developer's full-access delegation; final signature Stage 6.2)"
   }
  ],
  "changelog": [
@@ -589,6 +599,22 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "contract checklist batch 8b round 1 (OpenCode, S8-L3-7.3)"
+  },
+  {
+   "id": "HO-CT-10",
+   "to": "back-end design (api-detail, service-notes, errors-and-logs, layers-detail rate-limit middleware, auth-detail) via change request",
+   "item": "CR-API-05 contract changes the back end must follow: (1) createBond / updateBond bodies no longer carry the official facts — the schema check rejects them (400) instead of the service ignoring them; (2) qty / quantity are integers ≥ 1 and executionDate is required non-null at the schema level (the 422 service checks stay as defence); (3) searchEntities reads q; (4) rate-limited answers carry RateLimit-Policy / RateLimit instead of X-RateLimit-*; (5) setListingStatus is deprecated (Deprecation header); (6) prefs.gmailConnected is derived from the SecretStore grant and prefs.driveConnected reads app_settings.is_drive_connected (Drive grant, false until SEC-P7); (7) the version 1 app never sends limitOverride.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "CR-API-05 (OD-1…OD-4)"
+  },
+  {
+   "id": "HO-CT-11",
+   "to": "back-end design (design/backend/integrations/integration-detail.json S8-L2-3.15)",
+   "item": "Add 5xx injection to the stub-server resilience tests: 502 / 503 → retried then fallback, 500 → not retried (matching S8-L2-3.11). Contract checklist S8-L3-8.12 requires 5xx and malformed-response injection; malformed bodies are covered by the parser tests (S8-L5-10.5).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "contract checklist batch 8c round 1 (OpenCode, S8-L3-8.12)"
   }
  ],
  "files": {

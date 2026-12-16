@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-third-party-contract-v1",
  "kind": "third_party_contract",
  "title": "DK Bond Tracker — Third-Party Contract (Stage 5)",
- "version": "1.0.2-dev.7+webhooks-tests-exit",
+ "version": "1.0.2-dev.8+round-1-test-plan-sources",
  "status": "revision 1.0.2 in progress (contract-upgrade batch 8) — 1.0.x SIGNED 2026-12-13; revision approval PROVISIONAL",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -409,8 +409,8 @@
    "7_12_unknown_outcome": "Only Gmail send writes. A timeout on it is an unknown outcome: alert e-mail copies have no sent marker yet and are never retried (at-most-once until DB-HO-02 adds alert.emailed_at); feedback attempts are committed before the send and a retry after an unknown outcome is accepted within the CX-S4-4 duplicate window (the developer may get the same feedback twice, never lose it).",
    "7_13_reconciliation": "No payments, refunds or SMS exist. Pull-form reconciliation: the midnight job queues held and watched bonds whose facts are older than their source's cache_hours for the next sync; the merge records changes with provenance (integration-detail S8-L6-14.4).",
    "7_16_sms": "Not applicable: no SMS / OTP vendor (1_6_compliance_scope).",
-   "8_webhooks_tests_exit_2026_12": "Webhooks: none received or sent (1_9_webhooks; integration-detail S8-L3-4.1…4.24 all not applicable with reason). Tests: 3_6_wrapper_tests (planned in tests/ — unit tests on the pinned samples, no network; weekly flag-gated live check TP3-P4; the legacy suite was deleted 2026-12-15), failure-mode tests against a local stub server — timeout, connect failure, 429 + Retry-After, 5xx, breaker open / half-open, block page, oversize and gzip bomb, malformed body (integration-detail S8-L2-3.15). Exit: exit_plan per row + retirement steps (integration-outline S8-L1-1.11).",
-   "8_13_data_return_on_exit": "Public sources and GitHub hold no data of ours. Google: everything sent lives in the owner's own account (sent mail in their mailbox, backup file in their Drive appDataFolder); on exit the owner disconnects (revokeGoogle revokes the grant) and the app deletes its appDataFolder backup on request before revoking once backup ships (SEC-P7); no export from a vendor is needed."
+   "8_webhooks_tests_exit_2026_12": "Webhooks: none received or sent (1_9_webhooks; integration-detail S8-L3-4.1…4.24: 18 rows not applicable with reason, 5 \"no webhooks\" rows re-pointed to the engine's own mechanisms (4.10, 4.12–4.15), 4.23 applied in pull form). Tests: 3_6_wrapper_tests (planned in tests/ — unit tests on the pinned samples, no network; weekly flag-gated live check TP3-P4; the legacy suite was deleted 2026-12-15), failure-mode tests against a local stub server — read timeout, connect failure, 429 + Retry-After, breaker open / half-open, block page, oversize and gzip bomb, redirect off the allow-list, request without timeouts (integration-detail S8-L2-3.15); malformed, empty, not-found and blocked bodies through the parser tests on the saved samples (S8-L5-10.5); 5xx injection (502 / 503 retried then fallback, 500 not retried — S8-L2-3.11) is part of this contract's test plan and still to be added to S8-L2-3.15 (HO-CT-11). Exit: exit_plan per row + retirement steps (integration-outline S8-L1-1.11).",
+   "8_13_data_return_on_exit": "Public sources and GitHub hold no data of ours. Google: everything sent lives in the owner's own account (sent mail in their mailbox, backup file in their Drive appDataFolder); on exit the owner disconnects (disconnectGmail — POST /gmail/disconnect — revokes the grant) and the app deletes its appDataFolder backup on request before revoking once backup ships (SEC-P7); no export from a vendor is needed."
   },
   "3_provider_response_schemas": {
    "location": "contracts/schemas/provider/*.json (12 JSON fixtures type-inferred, additionalProperties:true)",
@@ -480,6 +480,12 @@
     "severity": "MAJOR",
     "owner": "Developer + backend lane",
     "phase": "implementation start"
+   },
+   {
+    "id": "TP3-P11",
+    "item": "Optional import-linter forbidden contract: vendor HTTP / parser libraries importable only by the shared outbound client and the gateway modules (today the linter guards who may import a gateway, not where a vendor library is imported)",
+    "severity": "MINOR",
+    "owner": "backend lane"
    }
   ]
  },
