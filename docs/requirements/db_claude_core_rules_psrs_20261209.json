@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.7.0-dev.1+front-end-alignment",
+ "version": "1.7.0-dev.2+contract-flags-status",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -140,7 +140,8 @@
      "then": "company limit shows Rs 1,00,000 and can be changed"
     }
    ],
-   "front_end_alignment": "2026-12-17 (PROVISIONAL, OD-1): the locked Settings design has no company-limit field, so in version 1 the limit is the stored default Rs 1,00,000 (app_settings) and is not editable; the editing field comes with a later screen. Database unchanged. Acceptance criterion \"can be changed\" moves to that later screen."
+   "front_end_alignment": "2026-12-17 (PROVISIONAL, OD-1): the locked Settings design has no company-limit field, so in version 1 the limit is the stored default Rs 1,00,000 (app_settings) and is not editable; the editing field comes with a later screen. Database unchanged. Acceptance criterion \"can be changed\" moves to that later screen.",
+   "phase_note": "RTM phase \"split\" (2026-12-17): back end MVP, no screen in the locked front end — see front_end_alignment"
   },
   {
    "id": "DBC-05",
@@ -189,7 +190,8 @@
      "then": "Move succeeds up to Rs 2,05,000 and a Change Log row is written"
     }
    ],
-   "front_end_alignment": "2026-12-17 (PROVISIONAL, OD-1): the locked Move design has no override dialog; the back end keeps the rule (moveBond limitOverride, CR-API-04; bond_position column and change-log row) but the version 1 app never sends an override, so in version 1 every company is held to limit + Rs 5,000. Database unchanged."
+   "front_end_alignment": "2026-12-17 (PROVISIONAL, OD-1): the locked Move design has no override dialog; the back end keeps the rule (moveBond limitOverride, CR-API-04; bond_position column and change-log row) but the version 1 app never sends an override, so in version 1 every company is held to limit + Rs 5,000. Database unchanged.",
+   "phase_note": "RTM phase \"split\" (2026-12-17): back end MVP, no screen in the locked front end — see front_end_alignment"
   },
   {
    "id": "DBC-08",
@@ -1542,5 +1544,23 @@
    "DB Schema v2.4.1 fixed number": "implementation note: the screen shows the real schema version (PRAGMA user_version); the design file is not edited",
    "Android Auto Backup exclusion": "implementation item (Android manifest, deployment design) — unchanged"
   }
+ },
+ "contract_flags_status_2026_12_17": {
+  "resolved_by_CR-API-05": [
+   "bond.qty / moveBond.quantity integer (DBC-33)",
+   "setListingStatus deprecated (DBC-28)",
+   "official facts removed from createBond / updateBond bodies — sending one is a 400 (DBC-28)",
+   "moveBond.executionDate non-null (WL-E1)"
+  ],
+  "already_resolved": [
+   "prefs.watchlistAutoDeleteDays marked coming-soon (x-status, DBC-11)"
+  ],
+  "resolved_by_front_end_alignment": [
+   "company limit field and override dialog — not in the locked front end; version 1 uses the stored default, no override (DBC-04 / DBC-07 front_end_alignment); moveBond keeps limitOverride since CR-API-04"
+  ],
+  "unchanged": [
+   "DBC-H4 same ISIN under another broker stays v1.1",
+   "bond.creditDay and bond.amount rules stand"
+  ]
  }
 }

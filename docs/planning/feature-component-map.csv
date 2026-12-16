@@ -101,7 +101,7 @@ FEAT-099,Current-month-first columns,Portfolio,F5,none — local UI (existing ba
 FEAT-100,Push-nav to Bond Detail,Portfolio,E1,contract: getBond,"bonds, payment_ledger, bond_master",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-101,Returns overview,Portfolio,F9,none — local UI (existing backend JSON API unchanged),"bonds, payment_ledger, bond_master",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-102,Rating audit,Portfolio,F10,none — local UI (existing backend JSON API unchanged),"bonds, payment_ledger, bond_master",—,n/a — local capability; no upstream feature blocker,1,Approved
-FEAT-103,Instrument facts + refresh,Portfolio,"F11, E8","contract: refreshBondFacts, setListingStatus, getBondFacts","bonds, payment_ledger, bond_master",—,n/a — local capability; no upstream feature blocker,1,Approved
+FEAT-103,Instrument facts + refresh,Portfolio,"F11, E8","contract: refreshBondFacts, setListingStatus (deprecated — not called by the version 1 app, OD-2), getBondFacts","bonds, payment_ledger, bond_master",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-104,Payments mini-ledger,Portfolio,F12,contract: getPayments,"bonds, payment_ledger",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-105,Sheet open + cycle context,Portfolio,"F13, F8",none — local UI (existing backend JSON API unchanged),"bonds, payment_ledger, bond_master",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-106,Amount input,Portfolio,"F14, E9",none — local UI (existing backend JSON API unchanged),"bonds, payment_ledger, bond_master",—,n/a — local capability; no upstream feature blocker,1,Approved
@@ -158,10 +158,10 @@ FEAT-156,Hide amounts on startup switch,Settings,"S1, E18",none — local UI,ale
 FEAT-157,Biometric authentication switch,Settings,"S1, E18",none — local UI,alert_prefs,FEAT-154,blocked by FEAT-154,4,Approved
 FEAT-158,App lock timeout (segmented),Settings,"S4, KIT33, E20",none — local UI,alert_prefs,FEAT-154,blocked by FEAT-154,4,Approved
 FEAT-159,System & Environment spec rows + offline badge,Settings,"S1, S9",none — local UI,alert_prefs,FEAT-154,blocked by FEAT-154,4,Approved
-FEAT-160,Email alert master switch (OFF default),Settings,"S6, E18, S9, E20","contract: updatePrefs, testEmailAlert",notifications,FEAT-155,blocked by FEAT-155,4,Approved
+FEAT-160,Email alert master switch (OFF default),Settings,"S6, E18, S9, E20","contract: updatePrefs, testEmailAlert, startGmailConnect, oauthCallback, disconnectGmail",notifications,FEAT-155,blocked by FEAT-155,4,Approved
 FEAT-161,Alert preference toggles (all default ON),Settings,"S1, E18",contract: updatePrefs,notifications,FEAT-160,blocked by FEAT-160,5,Approved
 FEAT-162,Notification history + local-only footer,Settings,"S1, S9",none — local UI,notifications,FEAT-161,blocked by FEAT-161,6,Approved
-FEAT-163,"Google Drive backup (connect flow, no local files)",Settings,"S8, E8","contract: startGmailConnect, oauthCallback, disconnectGmail",alert_prefs,FEAT-155,blocked by FEAT-155,4,Approved
+FEAT-163,"Google Drive backup (connect flow, no local files)",Settings,"S8, E8","contract: getPrefs (driveConnected, lastBackupAt) today; Drive connect / backup / restore operations are deferred behind the encryption spec SEC-P7 (DATED RULING 2026-12-08, OD-3) — Gmail connect is not this feature",alert_prefs,FEAT-155,blocked by FEAT-155,4,Approved
 FEAT-164,Auto-fetch COMING SOON (disabled controls),Settings,"S6, E20, S9, SET-AF","contract: autoFetchConsent, autoFetchSync",alert_prefs,FEAT-163,blocked by FEAT-163,5,Approved
 FEAT-165,Ledger snapshot status,Settings,"S1, S9",none — local UI,alert_prefs,FEAT-163,blocked by FEAT-163,5,Approved
 FEAT-166,Nordic Mist Light only (no theme picker),Settings,local state only,none — local UI,alert_prefs,—,n/a — local capability; no upstream feature blocker,1,Approved
@@ -184,22 +184,22 @@ FEAT-182,Detail actions (Open bond / Dismiss),Alerts,"D14, E8",contract: getAler
 FEAT-183,Nordic Mist Light only (no theme picker),Alerts,local state only,none — local UI (existing backend JSON API unchanged),notifications,—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-184,Rating Mismatch rename + upgrade=good/downgrade=danger,Alerts,local state only,none — local UI (existing backend JSON API unchanged),notifications,—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-185,No factory reset (zero destructive purge),Alerts,local state only,none — local UI (existing backend JSON API unchanged),notifications,—,n/a — local capability; no upstream feature blocker,1,Approved
-FEAT-186,Top bar (eye + sync + bell badge + avatar),Search,"E1, E15, E20, E22","contract: triggerSync, getAlerts (badge count)","bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
+FEAT-186,Top bar (eye + sync + bell badge + avatar),Search,"E1, E15, E20, E22","contract: getAlerts, triggerSync","bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-187,Bottom nav + content-mounted search (app-bar invariance),Search,"E2, E1",contract: searchEntities,"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-188,Search field with clear X + Cancel,Search,"Q1, E9, E15, E8",contract: searchEntities,"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
-FEAT-189,Scope pills with counts,Search,KIT19,contract: searchEntities (response sections),"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
+FEAT-189,Scope pills with counts,Search,KIT19,contract: searchEntities,"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-190,No-recent zero state + helper,Search,E12,none — local UI,"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-191,Discovery Capabilities list,Search,Q3,none — local UI,"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
-FEAT-192,Match status line (N matches + INDEXED),Search,"E20, Q-STATUS",contract: searchEntities (response sections),"bonds, bond_master, financial_goals (read)",FEAT-188,blocked by FEAT-188,2,Approved
-FEAT-193,Grouped sections with counts,Search,Q4,contract: searchEntities (response sections),"bonds, bond_master, financial_goals (read)","FEAT-188, FEAT-189","blocked by FEAT-188, FEAT-189",2,Approved
-FEAT-194,Portfolio result cards,Search,"Q5, E13, AA, Q-IDX",contract: searchEntities (response sections),"bonds, bond_master, financial_goals (read)",FEAT-193,blocked by FEAT-193,3,Approved
-FEAT-195,Watchlist candidate card,Search,"Q6, E13, E8, Q-YLD",contract: searchEntities (response sections),"bonds, bond_master, financial_goals (read)",FEAT-193,blocked by FEAT-193,3,Approved
-FEAT-196,Linked goals card (progress + masked yield),Search,"Q7, E14",contract: searchEntities (response sections),financial_goals (+ bonds read),FEAT-193,blocked by FEAT-193,3,Approved
-FEAT-197,Masked amounts by privacy toggle,Search,"Q5, E11",contract: getPrefs (hideAmounts) — masking is local UI,"bonds, bond_master, financial_goals (read)",FEAT-188,blocked by FEAT-188,2,Approved
+FEAT-192,Match status line (N matches + INDEXED),Search,"E20, Q-STATUS",contract: searchEntities,"bonds, bond_master, financial_goals (read)",FEAT-188,blocked by FEAT-188,2,Approved
+FEAT-193,Grouped sections with counts,Search,Q4,contract: searchEntities,"bonds, bond_master, financial_goals (read)","FEAT-188, FEAT-189","blocked by FEAT-188, FEAT-189",2,Approved
+FEAT-194,Portfolio result cards,Search,"Q5, E13, AA, Q-IDX",contract: searchEntities,"bonds, bond_master, financial_goals (read)",FEAT-193,blocked by FEAT-193,3,Approved
+FEAT-195,Watchlist candidate card,Search,"Q6, E13, E8, Q-YLD",contract: searchEntities,"bonds, bond_master, financial_goals (read)",FEAT-193,blocked by FEAT-193,3,Approved
+FEAT-196,Linked goals card (progress + masked yield),Search,"Q7, E14",contract: searchEntities,financial_goals (+ bonds read),FEAT-193,blocked by FEAT-193,3,Approved
+FEAT-197,Masked amounts by privacy toggle,Search,"Q5, E11",contract: getPrefs,"bonds, bond_master, financial_goals (read)",FEAT-188,blocked by FEAT-188,2,Approved
 FEAT-198,Exact ISIN Detected + Direct Fetch badges,Search,"E20, E13, Q-ISINBAN",contract: searchEntities,"bonds, bond_master, financial_goals (read)",FEAT-188,blocked by FEAT-188,2,Approved
-FEAT-199,ISIN result card,Search,"Q8, E13","contract: searchEntities (response sections), lookupIsin","bonds, bond_master, financial_goals (read)",FEAT-198,blocked by FEAT-198,3,Approved
+FEAT-199,ISIN result card,Search,"Q8, E13","contract: lookupIsin, searchEntities","bonds, bond_master, financial_goals (read)",FEAT-198,blocked by FEAT-198,3,Approved
 FEAT-200,Fetch from Depository & Add to Watchlist,Search,"Q8, E8",contract: searchEntities,"bonds, bond_master, financial_goals (read)","FEAT-198, FEAT-009","blocked by FEAT-198, FEAT-009",3,Approved
-FEAT-201,Zero-match block + Register New ISIN,Search,"Q9, E8",contract: searchEntities (response sections),"bonds, bond_master, financial_goals (read)",FEAT-188,blocked by FEAT-188,2,Approved
+FEAT-201,Zero-match block + Register New ISIN,Search,"Q9, E8",contract: searchEntities,"bonds, bond_master, financial_goals (read)",FEAT-188,blocked by FEAT-188,2,Approved
 FEAT-202,Local-index info callout,Search,E11,contract: searchEntities,"bonds, bond_master, financial_goals (read)",FEAT-201,blocked by FEAT-201,3,Approved
 FEAT-203,Nordic Mist Light only (no theme picker),Search,local state only,none — local UI,"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-204,No factory reset (zero destructive purge),Search,local state only,none — no purge operation exists (zero destructive purge),"bonds, bond_master, financial_goals (read)",—,n/a — local capability; no upstream feature blocker,1,Approved
@@ -208,7 +208,7 @@ FEAT-206,Bottom nav destination (About active),About,E2,none — local UI,none (
 FEAT-207,Identity block (name + version + tagline),About,B1,none — local UI,none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-208,Check for updates + Update status row,About,"E8, B4","contract: getAbout, checkUpdates",none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-209,Version header + Verified Stable pill,About,"B2, E13",none — local UI,none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved
-FEAT-210,Provenance hairline rows (notes/source/feedback/license),About,"S1, E15","contract: sendFeedback, retryFeedback",none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved
+FEAT-210,Provenance hairline rows (notes/source/feedback/license),About,"S1, E15","contract: startGmailConnect, oauthCallback, disconnectGmail, sendFeedback, retryFeedback",none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-211,Offline-by-design footer,About,E11,none — local UI,none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-212,Update modal trigger (only on newer version),About,local state only,contract: checkUpdates,none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved
 FEAT-213,Update modal content (version bump + release notes),About,"B5, E11, E15",contract: dismissUpdate,none (local state),—,n/a — local capability; no upstream feature blocker,1,Approved

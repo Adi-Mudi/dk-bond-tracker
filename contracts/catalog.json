@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.13+front-end-component-handoffs",
+ "version": "0.1.0-dev.14+cr-api-05-audit-fixes",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -265,7 +265,7 @@
    "trust_boundary": "yes — vendor",
    "data_class": "personal (e-mail address, message text)",
    "volume": "a few messages per day",
-   "failure_path": "502 to the app; alert copy skipped (alert stays in the app); feedback waits in the outbox; lost grant → driveConnected false",
+   "failure_path": "502 to the app; alert copy skipped (alert stays in the app); feedback waits in the outbox; lost grant → gmailConnected false",
    "latency_budget": "SEC-20 timeouts",
    "idempotency": "outbox row id prevents a double send",
    "consistency": "eventual (outbox)",
@@ -387,7 +387,7 @@
    "rule": "Overview 5.2 / 8.3 — request-side schema bounds and type narrowing",
    "waiver": "qty / quantity integer, non-null executionDate and remaining request maxLength / maxItems are enforced by the service as 422 and written in the contract text; the schema change waits for the next MAJOR (OI-API-01)",
    "owner": "Developer",
-   "expiry": "next MAJOR contract",
+   "expiry": "closed 2026-12-17 by CR-API-05 (no expiry)",
    "status": "closed 2026-12-17 — CR-API-05: qty / quantity integer 1..10,000,000, executionDate non-null, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30, Money.amountMinor ≤ 2^53 − 1; every request-body string, number and array now has a bound"
   },
   {
@@ -423,7 +423,7 @@
    "rule": "Overview 5.3 — server-owned fields cannot be sent (readOnly / mass assignment)",
    "waiver": "createBond and updateBond request bodies still accept the official bond facts (rating, agency, couponPercent, faceValue, payoutCycle, issuerType, listingStatus, maturityDate, secured; createBond also creditDay). Each is described as read-only (DBC-28) and the service ignores the sent value, so nothing can be overwritten; removing them from the request is breaking and waits for the next MAJOR (OD-1).",
    "owner": "Developer",
-   "expiry": "next MAJOR contract",
+   "expiry": "closed 2026-12-17 by CR-API-05 (no expiry)",
    "status": "closed 2026-12-17 — CR-API-05 removed the official facts from the createBond / updateBond request bodies"
   },
   {
@@ -603,7 +603,7 @@
   {
    "id": "HO-CT-10",
    "to": "back-end design (api-detail, service-notes, errors-and-logs, layers-detail rate-limit middleware, auth-detail) via change request",
-   "item": "CR-API-05 contract changes the back end must follow: (1) createBond / updateBond bodies no longer carry the official facts — the schema check rejects them (400) instead of the service ignoring them; (2) qty / quantity are integers ≥ 1 and executionDate is required non-null at the schema level (the 422 service checks stay as defence); (3) searchEntities reads q; (4) rate-limited answers carry RateLimit-Policy / RateLimit instead of X-RateLimit-*; (5) setListingStatus is deprecated (Deprecation header); (6) prefs.gmailConnected is derived from the SecretStore grant and prefs.driveConnected reads app_settings.is_drive_connected (Drive grant, false until SEC-P7); (7) the version 1 app never sends limitOverride.",
+   "item": "CR-API-05 contract changes the back end must follow: (1) createBond / updateBond bodies no longer carry the official facts — the schema check rejects them (400) instead of the service ignoring them; (2) qty / quantity are integers 1…10,000,000, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30 characters, Money.amountMinor ≤ 2^53 − 1 and executionDate is required non-null at the schema level (the 422 service checks stay as defence); PATCH /prefs emailAddress carries format: email (a malformed address is a 400 schema error); (3) searchEntities reads q; (4) rate-limited answers carry RateLimit-Policy / RateLimit instead of X-RateLimit-*; (5) setListingStatus is deprecated in the contract (deprecated: true); no Deprecation / Sunset header while app and engine ship together (EX-8); (6) prefs.gmailConnected is derived from the SecretStore grant and prefs.driveConnected reads app_settings.is_drive_connected (Drive grant, false until SEC-P7); (7) the version 1 app never sends limitOverride.",
    "status": "open",
    "raised": "2026-12-17",
    "source": "CR-API-05 (OD-1…OD-4)"
@@ -647,6 +647,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "contract checklist batch 9a (S9-L2-4.4…4.11)"
+  },
+  {
+   "id": "HO-CT-12",
+   "to": "Developer (CI: .github/workflows/contract-lint.yml)",
+   "item": "The oasdiff breaking-change step still fails on any breaking change. CR-API-05 ships breaking changes inside 0.4.0 (SemVer §4). Proposed rule: accept a breaking change while info.version is 0.y.z only when the latest changelog.json entry is marked breaking: true. The PM's edit to the workflow was refused by the session safety check — needs the Developer's approval or own edit before the branch lands, otherwise contract-lint fails.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "CR-API-05 audit (AGY finding 3)"
   }
  ],
  "files": {

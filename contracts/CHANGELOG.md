@@ -2,7 +2,7 @@
 
 Contract changes are recorded here per contract-lock.
 
-## 0.4.0 — 2026-12-16 (CR-API-04, additive)
+## 0.4.0 — 2026-12-16 (CR-API-04 additive; CR-API-05 2026-12-17 BREAKING, pre-1.0)
 
 Company limit on Move: optional limitOverride (the acknowledged override for that one company, DBC-07/08); 409 also covers the company maximum = limit + Rs 5,000 with the new error code companyLimitExceeded (DBC-05/06). SMTP wording replaced by the Gmail API (testEmailAlert, email-test-result, third-party Gmail row; ADR-BE-0007). Whole units (DBC-33) and the required Move date (WL-E1) written as 422 checks; createBond duplicate text follows DBC-01 (other broker = v1.1, DBC-H4). Held for the next MAJOR version (breaking): prefs.companyLimit and bond.limitOverride in responses, integer qty / quantity, non-null executionDate. oasdiff: no breaking changes (231 warnings = the new error code value, allowed). Approval PROVISIONAL (Developer's delegation), final sign-off pending.
 
@@ -12,6 +12,10 @@ Contract checklist batch 4 (Stage 1 External API), same version: every 401 decla
 
 Batch 4 auditor minors: format: email on the prefs response (the request side waits for the MAJOR); info.x-audience / x-consumers; oauthCallback documents its protocol side effect (EX-13); the dismissUpdate example moved to the media type; IF-P1 marked closed in info.description; CI example step also validates shared response examples (212). oasdiff: still no breaking changes.
 
+Contract checklist batch 8 (Stage 5 Third-party), same version: third_party_contract vendor rows point at the backend gateway modules and gain operations_used, criticality, fallback, legal_basis, sla_support, supplier_assessment, quota and vendor_references; Google auth aligned with the backend design (gmail.send only, no openid / ID token, Desktop-app client); contradictions with the backend removed (GitHub token, retry classes, Gmail guards, alert copy marker, legacy test claims); open items TP3-P7…P10, handoffs HO-CT-07…09.
+
+CR-API-05 (2026-12-17), same version — BREAKING, accepted before 1.0.0 (SemVer 2.0.0 §4; no code consumes the contract yet); OD-1…OD-4 decided PROVISIONAL: integer qty / quantity; executionDate required non-null; official bond facts removed from the createBond / updateBond request bodies; request bounds in the schemas (qty / quantity ≤ 10,000,000, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30 characters, Money.amountMinor ≤ 2^53 − 1); searchEntities query → q; format email on the PATCH /prefs emailAddress; RateLimit-Policy / RateLimit replace X-RateLimit-*; setListingStatus deprecated; prefs.gmailConnected added and driveConnected now means the Drive backup grant; the version 1 app sends no limitOverride (no override screen in the locked front end). The contract-lint oasdiff gate still treats any breaking change as a failure — its pre-1.0 rule needs the Developer's approval (recorded in contracts/catalog.json HO-CT-12).
+
 ## 0.3.2 — 2026-12-15 (CR-API-03, additive)
 
 Backend design Stage 3 data access: 409 Conflict on removeInvalidBond (the position is held or moved). Fetch merges get no 409: a provider record the database refuses is skipped and logged. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.
@@ -19,10 +23,6 @@ Backend design Stage 3 data access: 409 Conflict on removeInvalidBond (the posit
 ## 0.3.1 — 2026-12-15 (CR-API-02, additive)
 
 Backend design Stage 3 data access: 409 Conflict on updateBond (fill-once rule refused), createGoal and updateGoal (same name and dates exist). Stale If-Match stays 412; without If-Match a stale write cannot happen. A replayed sendFeedback returns 202 from the stored outbox row. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.
-
-Contract checklist batch 8 (Stage 5 Third-party), same version: third_party_contract vendor rows point at the backend gateway modules and gain operations_used, criticality, fallback, legal_basis, sla_support, supplier_assessment, quota and vendor_references; Google auth aligned with the backend design (gmail.send only, no openid / ID token, Desktop-app client); contradictions with the backend removed (GitHub token, retry classes, Gmail guards, alert copy marker, legacy test claims); open items TP3-P7…P10, handoffs HO-CT-07…09.
-
-CR-API-05 (2026-12-17), same version — BREAKING, accepted before 1.0.0 (SemVer 2.0.0 §4; no code consumes the contract yet); OD-1…OD-4 decided PROVISIONAL: integer qty / quantity; executionDate required non-null; official bond facts removed from the createBond / updateBond request bodies; request bounds in the schemas (qty / quantity ≤ 10,000,000, cycleNumber ≤ 1,200, moveBond.goalId ≤ 30 characters, Money.amountMinor ≤ 2^53 − 1); searchEntities query → q; format email on the PATCH /prefs emailAddress; RateLimit-Policy / RateLimit replace X-RateLimit-*; setListingStatus deprecated; prefs.gmailConnected added and driveConnected now means the Drive backup grant; the version 1 app sends no limitOverride (no override screen in the locked front end). The contract-lint oasdiff gate still treats any breaking change as a failure — its pre-1.0 rule needs the Developer's approval (see the readiness document).
 
 ## 0.3.0 — 2026-12-14 (CR-API-01, additive)
 
