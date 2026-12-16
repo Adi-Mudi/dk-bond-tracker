@@ -28,3 +28,6 @@ Last line exactly: `TAG: CT-CR-API-05-R2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or 
 ## 4. Round 3 — re-check of OpenCode's findings
 Round 2 (`b134a06d`): AGY `CT-CR-API-05-R2 PASS` (8/8 fixed); OpenCode full audit `CT-CR-API-05-OC FAIL` — 1 REAL (catalog boundaries A8 / A10 still tag Gmail connect FEAT-163) + 3 MINOR (changelog "held for the next MAJOR" / "removal in the MAJOR" not marked superseded; info.description "null answers 422" for executionDate; db-changes report version line). Also fixed: RTM changelog and plan text "DBC-01…48" → "DBC-01…44 + DBC-H1…H4".
 Re-check those items at the round-3 commit (`git diff b134a06d <commit>`). Last line: `TAG: CT-CR-API-05-R3 <…>` (AGY) or `TAG: CT-CR-API-05-OC-R2 <…>` (OpenCode). Deliver to **t29n** with `hc send`.
+
+## 5. Result — CLOSED 2026-12-17
+AGY: R1 FAIL (8) → R2 PASS → R3 PASS-WITH-MINORS (2, fixed in `d6b1fb27`) → R4 PASS. OpenCode: full audit FAIL (1 REAL + 3 MINOR) → R2 PASS (both residuals already fixed at `d6b1fb27`). Decisions OD-1…OD-4 agreed by both auditors (PROVISIONAL; Developer confirms at the final sign-off, OD-4 caveat: the locked Edit actions must mean fill-once). Open: HO-CT-12 (CI oasdiff pre-1.0 rule needs the Developer).
