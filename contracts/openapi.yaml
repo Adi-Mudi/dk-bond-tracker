@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.3.2+concurrency-conflict-responses
+  version: 0.4.0-dev.1+company-limit-override-gmail-api
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -75,7 +75,7 @@ info:
 
     - Request bounds (api-detail 6.14, checked by the service as 422 until the schemas carry them in the next MAJOR
     version, because a new request bound is a breaking change under the changelog rules): qty and quantity are whole
-    numbers 1..10 000 000 (DBC-33); cycleNumber 1..1200; goalId in a body at most 30 characters (type prefix +
+    numbers 1..10 000 000 (DBC-33); moveBond.executionDate must be a date, null answers 422 (WL-E1); cycleNumber 1..1200; goalId in a body at most 30 characters (type prefix +
     26-character ULID); Money.amountMinor at most 9 007 199 254 740 991 (2^53 - 1); body at most 64 KiB (413).
     Id path parameters are not a 422 case: an id that is too long, malformed, of the wrong type prefix or unknown is
     404 notFound, always with the same body (no resource enumeration, api-detail 6.17). If-Match longer than 64
@@ -536,7 +536,7 @@ paths:
       - FEAT-085
     post:
       operationId: createBond
-      summary: Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN + same broker -> 409 FEAT-011; WL-D6 allows the same ISIN under a different broker)
+      summary: Add a bond to the watchlist (ISIN + identity fields; duplicate ISIN + same broker -> 409 FEAT-011; one active ISIN per company, DBC-01; the same ISIN under a different broker is v1.1, DBC-H4)
       tags:
       - watchlist
       x-feature-ids:
@@ -629,7 +629,8 @@ paths:
                   - number
                   - 'null'
                   exclusiveMinimum: 0
-                  description: Purchased quantity (WL-D4/WL-E1).
+                  description: Purchased quantity (WL-D4/WL-E1) — whole units only; a decimal answers 422 (DBC-33).
+                    The schema type narrows to integer in the next MAJOR version (request bounds rule).
                 broker:
                   type:
                   - string
@@ -1741,7 +1742,8 @@ paths:
                 quantity:
                   type: number
                   exclusiveMinimum: 0
-                  description: Purchased quantity (WL-E1) — F-02.
+                  description: Purchased quantity (WL-E1) — F-02 — whole units only; a decimal answers 422 (DBC-33).
+                    The schema type narrows to integer in the next MAJOR version (request bounds rule).
                 amount:
                   $ref: ./shared-conventions.json#/$defs/Money
                   description: Invested amount (WL-E1).
@@ -1749,7 +1751,8 @@ paths:
                   oneOf:
                   - $ref: ./shared-conventions.json#/$defs/DateUtc
                   - type: 'null'
-                  description: Execution/purchase date YYYY-MM-DD (WL-E1).
+                  description: Execution/purchase date YYYY-MM-DD (WL-E1). The Move form always sends it; null answers
+                    422. null leaves the schema in the next MAJOR version (request bounds rule).
                 brokerRef:
                   type: string
                   maxLength: 60
@@ -1762,6 +1765,15 @@ paths:
                   minimum: 1
                   maximum: 31
                   description: Move-form credit day 1-31 (WL-C8).
+                limitOverride:
+                  oneOf:
+                  - $ref: ./shared-conventions.json#/$defs/Money
+                  - type: 'null'
+                  description: Acknowledged company-limit override for THIS company only (DBC-07). Sent only after the
+                    owner acknowledged a 409 companyLimitExceeded answer; the value is the new limit for this company
+                    (the Rs 5,000 buffer is still added, DBC-05). Stored on this position and logged in the change log
+                    ('limitOverride'). Never carries over to another company (DBC-08). Absent or null = the app-wide
+                    company limit applies (app settings, DBC-04).
               required:
               - target
               - quantity
@@ -1853,7 +1865,9 @@ paths:
                 detail: No item with this id exists.
                 correlationId: 01J8XK9Q2M
         '409':
-          description: Conflict — move transition invalid for current bond state (e.g. already holding)
+          description: Conflict — move transition invalid for current bond state (code conflict, e.g. already holding),
+            or the invested amount is above the company maximum = limit + Rs 5,000 (code companyLimitExceeded, DBC-05/06);
+            the app shows an error the owner must acknowledge, then may re-send with limitOverride (DBC-07)
           content:
             application/problem+json:
               schema:
@@ -4973,7 +4987,7 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
         '502':
-          description: Send failed upstream (SMTP/OAuth) — outbox holds the failure (IF-ASYNC-001)
+          description: Send failed upstream (Gmail API / OAuth) — outbox holds the failure (IF-ASYNC-001)
           content:
             application/problem+json:
               schema:
@@ -4985,7 +4999,7 @@ paths:
                 detail: An outside source did not answer; last-known data is kept. Retry later.
                 correlationId: 01J8XK9Q2M
         '400':
-          description: emailAlert disabled or SMTP not configured (no request body on this op)
+          description: emailAlert disabled or Gmail not connected (no request body on this op)
           content:
             application/problem+json:
               schema:
@@ -5855,7 +5869,7 @@ components:
             detail: No item with this id.
             correlationId: 01J8XK9Q2M
     Conflict:
-      description: Conflict — duplicate entry (same ISIN + same broker, FEAT-011; WL-D6 allows the same ISIN under a different broker) or held-bond delete refused (SEC-16/Q-DELETE)
+      description: Conflict — duplicate entry (same ISIN + same broker, FEAT-011; one active ISIN per company, DBC-01; the same ISIN under a different broker is v1.1, DBC-H4) or held-bond delete refused (SEC-16/Q-DELETE)
       content:
         application/problem+json:
           schema:

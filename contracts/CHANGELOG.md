@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.4.0 — 2026-12-16 (CR-API-04, additive)
+
+Company limit on Move: optional limitOverride (the acknowledged override for that one company, DBC-07/08); 409 also covers the company maximum = limit + Rs 5,000 with the new error code companyLimitExceeded (DBC-05/06). SMTP wording replaced by the Gmail API (testEmailAlert, email-test-result, third-party Gmail row; ADR-BE-0007). Whole units (DBC-33) and the required Move date (WL-E1) written as 422 checks; createBond duplicate text follows DBC-01 (other broker = v1.1, DBC-H4). Held for the next MAJOR version (breaking): prefs.companyLimit and bond.limitOverride in responses, integer qty / quantity, non-null executionDate. oasdiff: no breaking changes (231 warnings = the new error code value, allowed). Approval PROVISIONAL (Developer's delegation), final sign-off pending.
+
 ## 0.3.2 — 2026-12-15 (CR-API-03, additive)
 
 Backend design Stage 3 data access: 409 Conflict on removeInvalidBond (the position is held or moved). Fetch merges get no 409: a provider record the database refuses is skipped and logged. oasdiff: no breaking changes. Approval PROVISIONAL (Developer's delegation), final sign-off pending.

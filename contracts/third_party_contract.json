@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-third-party-contract-v1",
  "kind": "third_party_contract",
  "title": "DK Bond Tracker — Third-Party Contract (Stage 5)",
- "version": "1.0.1+provider-samples-path-moved",
+ "version": "1.0.2-dev.1+gmail-api-only",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -189,23 +189,23 @@
      "owner": "Developer"
     },
     {
-     "vendor": "Google Sign-In / Gmail + SMTP",
-     "domain": "https://developers.google.com/identity + SMTP vendor docs",
+     "vendor": "Google Sign-In / Gmail API",
+     "domain": "https://developers.google.com/identity + https://developers.google.com/gmail/api",
      "capability": "OAuth connect for Drive/mail + alert/feedback email (IF-EXT-004)",
      "wrapper": "legacy/src/gmail_oauth.py + mailer.py",
      "buy_vs_build": "Platform capability -> buy (identity + mail transport); our build = PKCE flow + outbox.",
-     "auth": "OAuth2 PKCE (access <=60min, rotating refresh, Keystore — SEC-15); SMTP auth via env secrets (SEC-19)",
-     "version_pin": "OAuth2 standard (no API version); SMTP = vendor docs; owner Developer",
-     "data_sent": "OAuth code/state/PKCE verifier; email subject/body to SMTP (feedback/alert text); user email address.",
+     "auth": "OAuth2 PKCE (access <=60min, rotating refresh, Keystore — SEC-15); Gmail API send with the same OAuth grant (send-only scope); no SMTP and no bundled mail secret (ADR-BE-0007, D6-2)",
+     "version_pin": "OAuth2 standard (no API version); Gmail API v1; owner Developer",
+     "data_sent": "OAuth code/state/PKCE verifier; email subject/body through the Gmail API (feedback/alert text); user email address.",
      "exit_plan": "Disconnect flow (revoke + Keystore wipe, SEC-15); product works fully with email OFF (default).",
-     "docs_access": "https://developers.google.com/identity + SMTP vendor docs — code-path verified; first pinned 2026-12-03 (contract creation)",
+     "docs_access": "https://developers.google.com/identity + https://developers.google.com/gmail/api — code-path verified; first pinned 2026-12-03 (contract creation)",
      "owner": "PM"
     }
    ],
    "1_4_wrapper_rule": "ONE wrapper module per vendor; vendor models/types never leak past the wrapper (boundary = module + normalize to canonical D8 records only). RECORDED EXCEPTION: shared RSS adapter (rss.py) serves RBI + SEBI + BSE notices — same protocol/format family; deviation from strict one-module-per-vendor, accepted. Drive wrapper pending SEC-P7.",
-   "1_7_sandbox_policy": "OAuth/SMTP vendors: sandbox/test credentials BEFORE production (Yes default) — Gmail/SMTP via test mailbox, Drive via test account, recorded test date before GA. Public feeds: offline fixtures (28) serve as the sandbox (no live calls in unit/CI — Test Plan TPL.5); GitHub public API is its own sandbox.",
+   "1_7_sandbox_policy": "OAuth / Gmail API vendors: sandbox/test credentials BEFORE production (Yes default) — Gmail API via test mailbox, Drive via test account, recorded test date before GA. Public feeds: offline fixtures (28) serve as the sandbox (no live calls in unit/CI — Test Plan TPL.5); GitHub public API is its own sandbox.",
    "1_9_webhooks": "N/A — zero vendor webhooks received (OAuth redirect is a user PKCE callback, not a vendor webhook).",
-   "1_11_output_line": "Vendors: 14 (11 market-data/regulatory feeds + Google Drive + GitHub Releases + Gmail/SMTP), auth: none(public GET/UA) + OAuth2 PKCE(Google) + SMTP env, wrapper: one module per vendor (bond_master/*, updater, gmail_oauth, mailer; RSS shared exception), exit: per-vendor fallback notes + local snapshot seed."
+   "1_11_output_line": "Vendors: 14 (11 market-data/regulatory feeds + Google Drive + GitHub Releases + Gmail API), auth: none(public GET/UA) + OAuth2 PKCE(Google, Gmail send scope), wrapper: one module per vendor (bond_master/*, updater, gmail_oauth, mailer; RSS shared exception), exit: per-vendor fallback notes + local snapshot seed."
   },
   "2_level_2": {
    "1_4_doc_urls": "Vendor docs/access dates: see vendor rows docs_access (live-verified 2026-11-25/26 for all 11 feeds — extracted from legacy wrapper docstrings; Google/GitHub = code-path verified). These dates ARE the contract-source access record (F-TP3-09).",
@@ -215,7 +215,7 @@
    "4_4_exit": "Exit plans per vendor: see vendor rows (1.2). Aggregate: local CC0 snapshot seed (46,715 ISINs) + bond_master last-known cache means feed loss degrades freshness, never data (F-TP3-07).",
    "4_5_drive_deferred": "Drive wrapper/fixtures/tests deferred behind SEC-P7 (F-TP3-15); numeric timeouts under L1S-P3; provider-schema conformance tests under TP-P5.",
    "2_5_token_refresh_failure": "Token refresh failure behavior (L2 2.5): when refresh fails (revoked/expired/network), the app (a) shows user message 'Google session expired — reconnect in Settings', (b) raises a local alert via the notifications feed, (c) retries ONCE with capped backoff, then requires re-auth via /gmail/connect (PKCE). Drive backup stays paused until reconnect; product fully works with Google disconnected (email OFF default). Token mechanics (60-min access, rotating refresh, Keystore wipe) one-source SEC-15 — this block records only the failure UX/retry window.",
-   "2_2_sandbox": "Sandbox before production (L2 2.2): FEEDS — 28 offline fixtures probed 2026-11-25/26 serve as sandbox (no live calls in unit/CI, TPL.5). GitHub — public API is its own sandbox. OAuth/SMTP (Gmail, Drive) — sandbox test credentials required BEFORE production keys; TEST DATE: PENDING (recorded as TP3-P6; must be recorded before GA). Drive wrapper itself pending SEC-P7 (TP3-P1)."
+   "2_2_sandbox": "Sandbox before production (L2 2.2): FEEDS — 28 offline fixtures probed 2026-11-25/26 serve as sandbox (no live calls in unit/CI, TPL.5). GitHub — public API is its own sandbox. OAuth / Gmail API (Gmail, Drive) — sandbox test credentials required BEFORE production keys; TEST DATE: PENDING (recorded as TP3-P6; must be recorded before GA). Drive wrapper itself pending SEC-P7 (TP3-P1)."
   },
   "3_provider_response_schemas": {
    "location": "contracts/schemas/provider/*.json (12 JSON fixtures type-inferred, additionalProperties:true)",
@@ -256,7 +256,7 @@
    },
    {
     "id": "TP3-P6",
-    "item": "OAuth/SMTP sandbox test date recorded before GA (L2 2.2)",
+    "item": "OAuth / Gmail API sandbox test date recorded before GA (L2 2.2)",
     "severity": "MAJOR",
     "owner": "Developer"
    }

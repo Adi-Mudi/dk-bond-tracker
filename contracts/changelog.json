@@ -93,6 +93,13 @@
    "author": "backend-design lane (CR-API-03; approval PROVISIONAL under the Developer's delegation of 2026-12-14, final sign-off pending)",
    "change": "Backend design Stage 3 data access (data-access-detail 4.1, audit finding B6AC-OC #1). Additive only: 409 Conflict on removeInvalidBond (held or moved position; DB B5/B6/B11). Description note: fetch merges have no 409 — a refused provider record is skipped and logged.",
    "breaking": false
+  },
+  {
+   "version": "0.4.0",
+   "date": "2026-12-16",
+   "author": "backend-design lane (CR-API-04; approval PROVISIONAL under the Developer's delegation of 2026-12-14, final sign-off pending)",
+   "change": "Contract revision CR-API-04 (developer order 2026-12-16 \"upgrade the contract first\"). Additive only: moveBond accepts an optional limitOverride (Money or null) — the acknowledged company-limit override for that one company (DBC-07, never carried over, DBC-08); moveBond 409 now also covers the company maximum = limit + Rs 5,000 (DBC-05/06) with the new error code companyLimitExceeded. Text only: SMTP replaced by the Gmail API in testEmailAlert, email-test-result and the third-party Gmail row (ADR-BE-0007, D6-2); whole units (DBC-33) and the non-null Move date (WL-E1) stated as 422 checks until the next MAJOR version; createBond duplicate text follows DBC-01 (the same ISIN under another broker is v1.1, DBC-H4). Held for the next MAJOR (breaking under the changelog rules): prefs.companyLimit (DBC-04) and bond.limitOverride in responses, integer qty / quantity and non-null executionDate in requests.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11)."
