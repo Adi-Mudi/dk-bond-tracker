@@ -1,1529 +1,1546 @@
 {
-  "id": "db_claude_core_rules_psrs_20261209",
-  "kind": "srs_rtm",
-  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
-  "version": "1.6",
-  "status": "approved",
-  "project": "dk-bond-tracker",
-  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
-  "derived_from": "Developer rulings in the db-claude design session 2026-12-09; L0 gate design/db/logical/L0_entry_gate.md; conceptual v0.2.2",
-  "merge_note": "Developer ruling 2026-12-10: everything stays in the db-claude worktree, kept separate. Merge into docs/requirements/dk_bond_tracker_global_prd_20261130.json (and the branch into the main line) ONLY after the WHOLE database design is complete (conceptual + logical + physical), and only on developer approval.",
-  "supersedes_items": [
-    {
-      "item": "auto_fetch_refresh_bug_psrs_20261116 — 12-hour auto-fetch",
-      "by": "DBC-12 (manual only) + DBC-H3"
-    },
-    {
-      "item": "Duplicate rule at ISIN level (WL-C4)",
-      "by": "DBC-01 (one active ISIN per company)"
-    },
-    {
-      "item": "WL-X7 silent watchlist auto-delete sweep",
-      "by": "DBC-11 (no automatic deletion in MVP) + DBC-H2 (approval-based, coming soon)"
-    },
-    {
-      "item": "ST-X5 Settings auto-delete row",
-      "by": "DBC-11 — row not shown in MVP; returns with DBC-H2"
-    },
-    {
-      "item": "AF-14 'continue typing manually' / ILF-05 'unpublished fields stay editable' (user-typed official facts)",
-      "by": "DBC-28 (official facts only from scraping, read-only); a failed fetch leaves them empty, never blocks Save (DBC-39)"
-    }
-  ],
-  "contract_flags": [
-    "bond.qty is a number in contract v0.2.9 — narrow to integer at the next contract revision (DBC-33).",
-    "prefs.watchlistAutoDeleteDays (signed contract v0.2.9) is unused in MVP under DBC-11 — contract owner to mark it coming-soon at the next contract revision (no breaking change).",
-    "setListingStatus is unused in MVP: listing status is an official read-only scraped fact (DBC-28) and no locked screen edits it (L5 C1).",
-    "Company limit: prefs has no companyLimit field (DBC-04) and moveBond has no override fields (DBC-06/07) — add with the front-end design (L5 C2).",
-    "createBond/updateBond accept official facts; the backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24) (L5 C3).",
-    "createBond summary allows the same ISIN under a different broker (WL-D6) — v1.1, parked as DBC-H4; MVP blocks via DBC-01 (L5 C4).",
-    "moveBond.quantity and createBond.qty are type number — narrow to integer with bond.qty (DBC-33) (L6).",
-    "bond.creditDay is required non-null: the backend returns holding credit day, else the official credit day, else the day of the maturity date (L6).",
-    "moveBond.executionDate allows null but the Move form always captures it (WL-E1); the backend rejects null — narrow to non-null at the next revision (L6).",
-    "bond.amount is non-null Money: an empty Target Invested is returned as zero Money (L6)."
-  ],
-  "front_end_design_needed": [
-    "DBC-04 Settings field: company limit",
-    "DBC-06/07 Move form: limit error + per-company override dialog",
-    "DBC-H2 expiry pop-up (coming soon)",
-    "Settings › Privacy › System & Environment: 'Storage Engine IndexedDB AES-256' is factually wrong (IndexedDB is a web-browser store). Correct text: 'Storage Engine SQLite · encrypted by Android (AES-256)' (P5).",
-    "Settings › Data & Backup › Ledger Snapshot Status: 'DB Schema v2.4.1' must show the real schema version (PRAGMA user_version / Liquibase changelog version, P6) instead of a fixed number (P5).",
-    "Android build (manifest): exclude bonds.db from Android Auto Backup (dataExtractionRules / fullBackupContent), because backup is Google Drive only through the app (DBC-42)."
-  ],
-  "phase_legend": {
-    "MVP": "ship first release",
-    "coming_soon": "planned, on hold",
-    "v1.1": "post-MVP"
+ "id": "db_claude_core_rules_psrs_20261209",
+ "kind": "srs_rtm",
+ "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
+ "version": "1.7.0-dev.1+front-end-alignment",
+ "status": "approved",
+ "project": "dk-bond-tracker",
+ "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
+ "derived_from": "Developer rulings in the db-claude design session 2026-12-09; L0 gate design/db/logical/L0_entry_gate.md; conceptual v0.2.2",
+ "merge_note": "Developer ruling 2026-12-10: everything stays in the db-claude worktree, kept separate. Merge into docs/requirements/dk_bond_tracker_global_prd_20261130.json (and the branch into the main line) ONLY after the WHOLE database design is complete (conceptual + logical + physical), and only on developer approval.",
+ "supersedes_items": [
+  {
+   "item": "auto_fetch_refresh_bug_psrs_20261116 — 12-hour auto-fetch",
+   "by": "DBC-12 (manual only) + DBC-H3"
   },
-  "totals": {
-    "requirements": 48,
-    "MVP": 44,
-    "on_hold": 4,
-    "proposed": 0
+  {
+   "item": "Duplicate rule at ISIN level (WL-C4)",
+   "by": "DBC-01 (one active ISIN per company)"
   },
-  "requirements": [
-    {
-      "id": "DBC-01",
-      "text": "Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a company has an active ISIN, entering any other ISIN of the same company into the Watchlist SHALL be blocked with an error.",
-      "category": "company_rule",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule",
-      "acceptance_criteria": [
-        {
-          "given": "company X has active ISIN A",
-          "when": "the user enters ISIN B of company X in the Watchlist",
-          "then": "save is blocked with the duplicate-company error naming ISIN A"
-        }
-      ]
-    },
-    {
-      "id": "DBC-02",
-      "text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watching-only entry is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
-      "category": "company_rule",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details)",
-      "acceptance_criteria": [
-        {
-          "given": "company X holds ISIN A with no final exit recorded",
-          "when": "the user enters ISIN B of company X",
-          "then": "save is blocked with the duplicate-company error naming ISIN A"
-        },
-        {
-          "given": "ISIN A of company X has a 'Maturity redemption' payment recorded",
-          "when": "the user enters ISIN B of company X",
-          "then": "save succeeds"
-        },
-        {
-          "given": "ISIN A of company X has an 'Early exit' recorded with exit date, proceeds and remarks",
-          "when": "the user enters ISIN B of company X",
-          "then": "save succeeds"
-        },
-        {
-          "given": "company X's only ISIN A was watching-only and the human removed it",
-          "when": "the user enters ISIN B of company X",
-          "then": "save succeeds"
-        }
-      ]
-    },
-    {
-      "id": "DBC-03",
-      "text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer.",
-      "category": "company_rule",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-10 (two mechanisms); AF-04 existing duplicate rule",
-      "acceptance_criteria": [
-        {
-          "given": "company X has active ISIN INE601U07238",
-          "when": "the user enters INE601U07246 (same code) or an ISIN whose fetched name is 'TATA CAPITAL LIMITED' vs stored 'Tata Capital Ltd'",
-          "then": "save is blocked with the existing duplicate-company error"
-        }
-      ]
-    },
-    {
-      "id": "DBC-04",
-      "text": "App Settings SHALL hold a default per-company investment limit, default Rs 1,00,000, editable by the user.",
-      "category": "company_limit",
-      "check_method": "ui_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 §3c L-1)",
-      "acceptance_criteria": [
-        {
-          "given": "fresh install",
-          "when": "Settings is opened",
-          "then": "company limit shows Rs 1,00,000 and can be changed"
-        }
-      ]
-    },
-    {
-      "id": "DBC-05",
-      "text": "A fixed buffer of Rs 5,000 (broker charges) SHALL be added to the limit: maximum per company = limit + Rs 5,000.",
-      "category": "company_limit",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L-2)",
-      "acceptance_criteria": [
-        {
-          "given": "limit Rs 1,00,000",
-          "when": "Move with invested amount Rs 1,05,000",
-          "then": "allowed; Rs 1,05,000.01 is blocked"
-        }
-      ]
-    },
-    {
-      "id": "DBC-06",
-      "text": "At Move, an invested amount above the company maximum SHALL be blocked with an error the user must acknowledge.",
-      "category": "company_limit",
-      "check_method": "ui_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L-3)",
-      "acceptance_criteria": [
-        {
-          "given": "limit Rs 1,00,000",
-          "when": "Move with Rs 1,50,000",
-          "then": "Move is blocked with an acknowledgeable error"
-        }
-      ]
-    },
-    {
-      "id": "DBC-07",
-      "text": "The user MAY raise the limit for that ONE company only (explicit acknowledged override). The override SHALL be stored on that company's Bond Position and logged in the Change Log.",
-      "category": "company_limit",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L-4)",
-      "acceptance_criteria": [
-        {
-          "given": "Move blocked for company A",
-          "when": "the user acknowledges an override to Rs 2,00,000",
-          "then": "Move succeeds up to Rs 2,05,000 and a Change Log row is written"
-        }
-      ]
-    },
-    {
-      "id": "DBC-08",
-      "text": "An override SHALL NEVER carry over: every other company is checked against the default limit again (protects against set-and-forget).",
-      "category": "company_limit",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L-5)",
-      "acceptance_criteria": [
-        {
-          "given": "company A overridden to Rs 2,00,000; default Rs 1,00,000",
-          "when": "Move company B with Rs 1,50,000",
-          "then": "blocked until the user overrides again for B"
-        }
-      ]
-    },
-    {
-      "id": "DBC-09",
-      "text": "There SHALL be no monthly or portfolio-wide investment limit in MVP.",
-      "category": "company_limit",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L-6)",
-      "acceptance_criteria": [
-        {
-          "given": "any month",
-          "when": "several companies are bought",
-          "then": "no monthly total check runs"
-        }
-      ]
-    },
-    {
-      "id": "DBC-10",
-      "text": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is blocked.",
-      "category": "position",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D2)",
-      "acceptance_criteria": [
-        {
-          "given": "ISIN A is held",
-          "when": "the user tries to buy ISIN A again",
-          "then": "the action is not offered / blocked"
-        }
-      ]
-    },
-    {
-      "id": "DBC-11",
-      "text": "There SHALL be NO automatic deletion of Watchlist entries in MVP: an entry stays until the human removes it. Supersedes WL-X7 (silent auto-delete sweep) and ST-X5 (auto-delete Settings row).",
-      "category": "watchlist",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09: automatic deletion needs human approval, otherwise keep; MVP builds nothing new",
-      "acceptance_criteria": [
-        {
-          "given": "a watching entry saved 10 days ago",
-          "when": "midnight passes",
-          "then": "the entry is still on the Watchlist"
-        }
-      ]
-    },
-    {
-      "id": "DBC-12",
-      "text": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh icon. No automatic or midnight re-fetch in MVP.",
-      "category": "fetch",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D5); contract prefs.autoFetchComingSoon = true (ST-D2)",
-      "acceptance_criteria": [
-        {
-          "given": "the app is idle overnight",
-          "when": "midnight passes",
-          "then": "no fetch runs"
-        }
-      ]
-    },
-    {
-      "id": "DBC-13",
-      "text": "Each fetch SHALL store the FULL raw result per website with a FIXED, constant field set every time (company name, ISIN, coupon rate, face value, maturity, payout cycle, rating, agency, listing status and all other fetched fields), so every source and every run has the same structure.",
-      "category": "raw_data",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09",
-      "acceptance_criteria": [
-        {
-          "given": "a fetch of ISIN A from 11 websites",
-          "when": "results are saved",
-          "then": "11 rows exist with the same column set; a field a site does not supply is empty, never a different shape"
-        }
-      ]
-    },
-    {
-      "id": "DBC-14",
-      "text": "Raw scraped data (per-source snapshots) SHALL be kept for ONE day only and cleared at midnight; no alert is raised for the clear. The small fetch-run log (time, outcome) is kept, so the last-synced time and the red failure state survive the clear (AF-A3..A5).",
-      "category": "raw_data",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D5); L6 audit fix 2026-12-10",
-      "acceptance_criteria": [
-        {
-          "given": "raw rows from today",
-          "when": "midnight passes",
-          "then": "raw rows are deleted silently"
-        }
-      ]
-    },
-    {
-      "id": "DBC-15",
-      "text": "The merged bond record (Bond Instrument), Issuer Company and Data Source SHALL be permanent — never cleared at midnight.",
-      "category": "raw_data",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09",
-      "acceptance_criteria": [
-        {
-          "given": "a tracked bond",
-          "when": "midnight clear runs",
-          "then": "its merged record is unchanged"
-        }
-      ]
-    },
-    {
-      "id": "DBC-16",
-      "text": "Monthly payment rows SHALL be generated at Move, one per payout cycle (month, cycle number, expected payment type), with no amount stored. When the user records a payment, the sheet shows the calculated suggestion (DBC-27); the user accepts it or types the bank-received amount, once (DBC-25).",
-      "category": "payment",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 D4); portfolio_psrs Payment Edit sheet",
-      "acceptance_criteria": [
-        {
-          "given": "a scheduled row with suggestion Rs 125.42",
-          "when": "the bank shows Rs 125.40",
-          "then": "the user enters 125.40 and it is stored exactly"
-        }
-      ]
-    },
-    {
-      "id": "DBC-17",
-      "text": "Money SHALL be stored as whole paise; typed amounts stored exactly (max 2 decimals); calculated amounts rounded once, half-up to the paisa; totals = sum of stored rows; displayed as Rs with 2 decimals and Indian grouping.",
-      "category": "money",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L0 §3d M-1..M-6); contract shared-conventions Money",
-      "acceptance_criteria": [
-        {
-          "given": "rows Rs 100.09 and Rs 200.05",
-          "when": "the total is shown",
-          "then": "Rs 300.14 exactly"
-        }
-      ]
-    },
-    {
-      "id": "DBC-18",
-      "text": "Percentages (coupon, yield) SHALL be stored exactly as percent x 10,000 (e.g. 9.125% = 91250).",
-      "category": "money",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "db-claude recommendation accepted 2026-12-09 (C1)",
-      "acceptance_criteria": [
-        {
-          "given": "coupon 9.125%",
-          "when": "stored",
-          "then": "value 91250; shown 9.125%"
-        }
-      ]
-    },
-    {
-      "id": "DBC-19",
-      "text": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; timestamps stored in UTC.",
-      "category": "conventions",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (C3)",
-      "acceptance_criteria": [
-        {
-          "given": "date 9 Dec 2026",
-          "when": "stored and shown",
-          "then": "stored 2026-12-09, shown 09-12-2026"
-        }
-      ]
-    },
-    {
-      "id": "DBC-20",
-      "text": "Value lists (status, payout type, payout cycle, etc.) SHALL use exactly the signed contract enums and the glossary terms in front end, back end and database.",
-      "category": "conventions",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (C5)",
-      "acceptance_criteria": [
-        {
-          "given": "a holding status",
-          "when": "stored",
-          "then": "it is one of the contract BondStatus values"
-        }
-      ]
-    },
-    {
-      "id": "DBC-21",
-      "text": "Database names SHALL follow the industry standard: lowercase snake_case, singular tables, id primary key, <table>_id foreign keys, is_/has_ booleans, suffixes _at (timestamp), _on (date), _minor (paise); percentage columns end in _percent (exact decimal, stored x 10,000 as a whole number in SQLite) — digit endings such as _e4 are not allowed by the project checker (rule B9).",
-      "category": "conventions",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (C7)",
-      "acceptance_criteria": [
-        {
-          "given": "a new column for purchase date",
-          "when": "named",
-          "then": "purchase_on"
-        }
-      ]
-    },
-    {
-      "id": "DBC-22",
-      "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). Held positions can never be removed.",
-      "category": "watchlist",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2)",
-      "acceptance_criteria": [
-        {
-          "given": "a watching entry with history log rows",
-          "when": "the user types the full ISIN and holds confirm 2 s",
-          "then": "the entry, its position and all its history rows are deleted; nothing about it remains in the database"
-        },
-        {
-          "given": "a holding",
-          "when": "the user looks for Remove",
-          "then": "no remove path exists"
-        }
-      ]
-    },
-    {
-      "id": "DBC-23",
-      "text": "Holdings SHALL be permanent; a holding ends only by maturity redemption or early exit.",
-      "category": "position",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (conceptual BR5)",
-      "acceptance_criteria": [
-        {
-          "given": "a holding",
-          "when": "the user looks for delete",
-          "then": "no delete path exists"
-        }
-      ]
-    },
-    {
-      "id": "DBC-24",
-      "text": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks; every fill writes a Change Log row.",
-      "category": "position",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (conceptual BR6)",
-      "acceptance_criteria": [
-        {
-          "given": "a holding with no goal",
-          "when": "the user assigns a goal",
-          "then": "the goal saves, locks, and a Change Log row exists"
-        }
-      ]
-    },
-    {
-      "id": "DBC-25",
-      "text": "A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1..E7): the bank amount received (exact, as typed), the payment type (auto-matched from the amount, user-changeable), the TDS amount (10% of the interest part only, never principal; rounded once to the paisa at confirm) and the principal part. Gross (= received + TDS) and interest (= gross - principal) SHALL be calculated by the backend, never stored.",
-      "category": "payment",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer lock 2026-12-09 (L3 F1); design/db/logical/L3_normalisation.md",
-      "acceptance_criteria": [
-        {
-          "given": "bank credit Rs 41,175.00, type Interest after TDS, TDS 10%",
-          "when": "the user confirms",
-          "then": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00"
-        }
-      ]
-    },
-    {
-      "id": "DBC-26",
-      "text": "The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown ON exactly when the recorded TDS amount is greater than zero.",
-      "category": "payment",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer lock 2026-12-09 (L3 F2); PF-E3",
-      "acceptance_criteria": [
-        {
-          "given": "a payment recorded with TDS Rs 0",
-          "when": "the Payment Edit sheet opens",
-          "then": "the toggle shows 0%"
-        }
-      ]
-    },
-    {
-      "id": "DBC-27",
-      "text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from OFFICIAL scraped facts (face value, coupon rate, interest frequency from NSDL) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
-      "category": "payment",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer lock 2026-12-09 (L3 F3); contract provider schema nsdl_corporate_bond_master (coupon_rate, face_value, interest_frequency, maturity_date)",
-      "acceptance_criteria": [
-        {
-          "given": "face value Rs 1,000, quantity 50, coupon 9.15%, monthly",
-          "when": "the Payment Edit sheet opens",
-          "then": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms"
-        }
-      ]
-    },
-    {
-      "id": "DBC-28",
-      "text": "Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, listing status) SHALL come only from web scraping and SHALL be read-only to the user; the app never invents or estimates them.",
-      "category": "fetch",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer ruling 2026-12-09 (L3 F3); conceptual BR8",
-      "acceptance_criteria": [
-        {
-          "given": "a fetched bond",
-          "when": "the user opens its details",
-          "then": "official facts are shown read-only with their source"
-        }
-      ]
-    },
-    {
-      "id": "DBC-29",
-      "text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
-      "category": "position",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4",
-      "acceptance_criteria": [
-        {
-          "given": "a holding whose last month's payment is not recorded after the credit day",
-          "when": "the portfolio opens",
-          "then": "status shows Delayed without any stored status being updated"
-        }
-      ]
-    },
-    {
-      "id": "DBC-30",
-      "text": "Alert severity SHALL be recorded when the alert is raised and never rewritten later (historical event).",
-      "category": "alerts",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer lock 2026-12-09 (L3 F5 withdrawn); AL-L3, AL-X2",
-      "acceptance_criteria": [
-        {
-          "given": "a rating downgrade alert raised as Danger",
-          "when": "the severity rule changes later",
-          "then": "the old alert still shows Danger"
-        }
-      ]
-    },
-    {
-      "id": "DBC-31",
-      "text": "Calculated values SHALL NOT be stored: goal target amount, total months, saved amount, health, pace text; bond tenure; payment gross and interest; TDS-applied flag; suggested payout; holding status. The backend calculates them; the API still returns them, so the signed contract does not change.",
-      "category": "conventions",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer lock 2026-12-09 (L2 + L3)",
-      "acceptance_criteria": [
-        {
-          "given": "any screen showing these values",
-          "when": "it loads",
-          "then": "values are calculated from stored facts"
-        }
-      ]
-    },
-    {
-      "id": "DBC-32",
-      "text": "A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has been fetched, even if it was only looked up and never saved — the industry 'security master' pattern: instrument reference data is kept independently of positions. The one-day raw data (DBC-14) still needs this parent record.",
-      "category": "fetch",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer 2026-12-09: follow the industry standard (security master / reference data management, DAMA-DMBOK2 ch. 10)",
-      "acceptance_criteria": [
-        {
-          "given": "ISIN looked up, not saved",
-          "when": "midnight passes",
-          "then": "raw rows are cleared; the bond record remains and is reused on the next lookup"
-        }
-      ]
-    },
-    {
-      "id": "DBC-33",
-      "text": "Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs are held and traded in whole units of face value in demat accounts). The contract field qty (number) is flagged for the contract owner to narrow to integer.",
-      "category": "position",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer 2026-12-09: follow the industry standard (depository holdings are whole units)",
-      "acceptance_criteria": [
-        {
-          "given": "a Move form",
-          "when": "quantity 2.5 is typed",
-          "then": "input is rejected: whole units only"
-        }
-      ]
-    },
-    {
-      "id": "DBC-34",
-      "text": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the websites, shown read-only as AUTO on the Add form and stored with the bond's official facts; (2) an OPTIONAL credit day typed in the Move form. The backend uses the Move-form value when entered, otherwise the official one.",
-      "category": "position",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C8; contract lookup.creditDay (auto, nullable) and moveBond.creditDay (optional); L5 G1",
-      "acceptance_criteria": [
-        {
-          "given": "the website publishes credit day 15 and the Move form credit day is left empty",
-          "when": "holding status is calculated",
-          "then": "credit day 15 is used"
-        },
-        {
-          "given": "the official credit day is 15 and the user typed 17 at Move",
-          "when": "holding status is calculated",
-          "then": "credit day 17 is used"
-        }
-      ]
-    },
-    {
-      "id": "DBC-35",
-      "text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each may be filled once later through Edit target (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
-      "category": "watchlist",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C11, WL-C12; contract createBond requires only isin + watchState; L5 G2 + G3",
-      "acceptance_criteria": [
-        {
-          "given": "a watch entry saved with Target Invested and Planned Quantity empty",
-          "when": "the user opens Edit target and fills both",
-          "then": "both are saved once and lock; value per unit is shown"
-        }
-      ]
-    },
-    {
-      "id": "DBC-36",
-      "text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the feed hides alerts raised before that time. Rows are removed only by the retention purge.",
-      "category": "alert",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); Contract clearAlerts ('rows kept, cleared-through timestamp advances'); L5 G4",
-      "acceptance_criteria": [
-        {
-          "given": "5 alerts in the feed",
-          "when": "the user taps Clear all",
-          "then": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown"
-        }
-      ]
-    },
-    {
-      "id": "DBC-37",
-      "text": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit has been RECORDED by the user. The schedule row created at Move with the expected type Maturity redemption does not count until it is recorded.",
-      "category": "company_rule",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); DBC-02, DBC-16; L5 R1",
-      "acceptance_criteria": [
-        {
-          "given": "a holding whose last schedule row has expected type Maturity redemption but is not recorded",
-          "when": "another ISIN of the same company is entered",
-          "then": "save is blocked"
-        }
-      ]
-    },
-    {
-      "id": "DBC-38",
-      "text": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit month SHALL be deleted in the same transaction, so they never show as Due or Danger. Recorded rows are never deleted.",
-      "category": "payment",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); PF-E4, PF-E9, DBC-16; L5 R2",
-      "acceptance_criteria": [
-        {
-          "given": "a monthly holding with rows Jan-Dec and Jan-Mar recorded",
-          "when": "an Early exit is recorded in April",
-          "then": "May-Dec unrecorded rows are deleted; Jan-Apr remain"
-        }
-      ]
-    },
-    {
-      "id": "DBC-39",
-      "text": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bond is saved with its ISIN and the user's entries; the company is identified by the issuer code inside the ISIN, and the company name and official facts are filled by a later successful fetch or the bundled CC0 snapshot. Broker is optional (contract).",
-      "category": "watchlist",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); AF-02, AF-03, AF-11, WL-X5; contract createBond requires only isin + watchState",
-      "acceptance_criteria": [
-        {
-          "given": "the device is offline",
-          "when": "the user enters ISIN INE601U07238, a target amount, and taps Save",
-          "then": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch"
-        }
-      ]
-    },
-    {
-      "id": "DBC-40",
-      "text": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount, TDS, principal, remarks chip) or an EARLY EXIT (exit date, liquidation proceeds, exit reason chip, exit remark) — never a mix (PF-E9).",
-      "category": "payment",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-E3, PF-E9, DBC-25",
-      "acceptance_criteria": [
-        {
-          "given": "the Payment Edit sheet in exit mode",
-          "when": "the user confirms",
-          "then": "only the exit fields are stored and the regular amount fields stay empty"
-        }
-      ]
-    },
-    {
-      "id": "DBC-41",
-      "text": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the bond at fetch merge so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
-      "category": "alert",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-D3, contract getBondDetail.ratingAudit, AL-D3",
-      "acceptance_criteria": [
-        {
-          "given": "NSDL says AAA and another source says AA",
-          "when": "the next day the bond detail opens",
-          "then": "the Rating Audit still shows the mismatch"
-        }
-      ]
-    },
-    {
-      "id": "DBC-42",
-      "text": "The database SHALL be one file, bonds.db, in the app's private internal storage (never shared storage, no storage permission). At rest it is protected by Android file-based encryption (AES-256, keys bound to the device's secure hardware). It SHALL be excluded from Android Auto Backup, because backup is Google Drive only, through the app (ST-D1).",
-      "category": "storage",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; WL-X2, PF-X2, ST-D1, ST-D3; Settings board 'master encryption keys never leave device secure hardware enclave'",
-      "acceptance_criteria": [
-        {
-          "given": "the app is installed",
-          "when": "another app or a USB file browser looks for bonds.db",
-          "then": "it is not reachable; the file exists only in the app's private storage"
-        }
-      ]
-    },
-    {
-      "id": "DBC-43",
-      "text": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHALL checkpoint the write-ahead log after a Remove and after the midnight purge, so removed data leaves no readable trace in the file.",
-      "category": "storage",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; DBC-22 (Remove leaves no trace); P5 test: without secure_delete a removed note stayed readable in the file",
-      "acceptance_criteria": [
-        {
-          "given": "a watching entry with a private source note",
-          "when": "the user Removes it",
-          "then": "the note's text no longer appears anywhere in bonds.db or its WAL file"
-        }
-      ]
-    },
-    {
-      "id": "DBC-44",
-      "text": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on the device before upload. A restore SHALL verify the hash, the app marker (application_id), the schema version (never newer than the app), integrity and links, then replace the database in one atomic step; any failure leaves the current data untouched.",
-      "category": "storage",
-      "check_method": "db_review",
-      "status": "accepted",
-      "phase": "MVP",
-      "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; ST-D1, ST-D3 ('All backups client-side encrypted', 'Hashing Engine SHA-256'), IR-04 (validate before writing, atomic)",
-      "acceptance_criteria": [
-        {
-          "given": "a backup file damaged in transit",
-          "when": "the user restores it",
-          "then": "the restore is refused ('hash mismatch') and the current data is unchanged"
-        }
-      ]
-    },
-    {
-      "id": "DBC-H1",
-      "text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
-      "category": "coming_soon",
-      "check_method": "db_review",
-      "status": "on_hold",
-      "phase": "coming_soon",
-      "source": "Developer ruling 2026-12-09 (L0 D2): heavy calculation logic",
-      "acceptance_criteria": [
-        {
-          "given": "ISIN A held",
-          "when": "the user buys more of ISIN A",
-          "then": "a second purchase is recorded within the company maximum"
-        }
-      ]
-    },
-    {
-      "id": "DBC-H2",
-      "text": "Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the app asks the user to delete (approve) or keep / reset the countdown; nothing is deleted without approval. Needs requirement detail and front-end design.",
-      "category": "coming_soon",
-      "check_method": "ui_review",
-      "status": "on_hold",
-      "phase": "coming_soon",
-      "source": "Developer ruling 2026-12-09 (L0 D3)",
-      "acceptance_criteria": [
-        {
-          "given": "an entry about to expire",
-          "when": "the app opens",
-          "then": "a pop-up offers reset or keep"
-        }
-      ]
-    },
-    {
-      "id": "DBC-H3",
-      "text": "Automatic fetch (scheduled refresh of tracked bonds).",
-      "category": "coming_soon",
-      "check_method": "db_review",
-      "status": "on_hold",
-      "phase": "coming_soon",
-      "source": "Contract prefs.autoFetchComingSoon (ST-D2); developer ruling 2026-12-09",
-      "acceptance_criteria": [
-        {
-          "given": "auto-fetch enabled",
-          "when": "the schedule fires",
-          "then": "tracked bonds are re-fetched"
-        }
-      ]
-    },
-    {
-      "id": "DBC-H4",
-      "text": "Multi-broker compare for the same ISIN (managed broker list).",
-      "category": "coming_soon",
-      "check_method": "ui_review",
-      "status": "on_hold",
-      "phase": "v1.1",
-      "source": "watchlist_psrs v1.1 compare card",
-      "acceptance_criteria": [
-        {
-          "given": "one ISIN at three brokers",
-          "when": "compared",
-          "then": "a compare card shows yields and Best Yield"
-        }
-      ]
-    }
-  ],
-  "test_cases": [
-    {
-      "id": "TC-DBC-01",
-      "title": "Only ONE ISIN per issuer company SHALL be active (watching or holding)",
-      "type": "db_review",
-      "steps": "Given company X has active ISIN A; when the user enters ISIN B of company X in the Watchlist.",
-      "expected": "save is blocked with the duplicate-company error naming ISIN A",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-02",
-      "title": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watc",
-      "type": "db_review",
-      "steps": "Given company X holds ISIN A with no final exit recorded; when the user enters ISIN B of company X.",
-      "expected": "save is blocked with the duplicate-company error naming ISIN A",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-03",
-      "title": "The same company SHALL be detected by TWO mechanisms, and EITHER one b",
-      "type": "db_review",
-      "steps": "Given company X has active ISIN INE601U07238; when the user enters INE601U07246 (same code) or an ISIN whose fetched name is 'TATA CAPITAL LIMITED' vs stored 'Tata Capital Ltd'.",
-      "expected": "save is blocked with the existing duplicate-company error",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-04",
-      "title": "App Settings SHALL hold a default per-company investment limit, defaul",
-      "type": "ui_review",
-      "steps": "Given fresh install; when Settings is opened.",
-      "expected": "company limit shows Rs 1,00,000 and can be changed",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-05",
-      "title": "A fixed buffer of Rs 5,000 (broker charges) SHALL be added to the limi",
-      "type": "db_review",
-      "steps": "Given limit Rs 1,00,000; when Move with invested amount Rs 1,05,000.",
-      "expected": "allowed; Rs 1,05,000.01 is blocked",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-06",
-      "title": "At Move, an invested amount above the company maximum SHALL be blocked",
-      "type": "ui_review",
-      "steps": "Given limit Rs 1,00,000; when Move with Rs 1,50,000.",
-      "expected": "Move is blocked with an acknowledgeable error",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-07",
-      "title": "The user MAY raise the limit for that ONE company only (explicit ackno",
-      "type": "db_review",
-      "steps": "Given Move blocked for company A; when the user acknowledges an override to Rs 2,00,000.",
-      "expected": "Move succeeds up to Rs 2,05,000 and a Change Log row is written",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-08",
-      "title": "An override SHALL NEVER carry over: every other company is checked aga",
-      "type": "db_review",
-      "steps": "Given company A overridden to Rs 2,00,000; default Rs 1,00,000; when Move company B with Rs 1,50,000.",
-      "expected": "blocked until the user overrides again for B",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-09",
-      "title": "There SHALL be no monthly or portfolio-wide investment limit in MVP.",
-      "type": "db_review",
-      "steps": "Given any month; when several companies are bought.",
-      "expected": "no monthly total check runs",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-10",
-      "title": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a",
-      "type": "db_review",
-      "steps": "Given ISIN A is held; when the user tries to buy ISIN A again.",
-      "expected": "the action is not offered / blocked",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-11",
-      "title": "There SHALL be NO automatic deletion of Watchlist entries in MVP: an e",
-      "type": "db_review",
-      "steps": "Given a watching entry saved 10 days ago; when midnight passes.",
-      "expected": "the entry is still on the Watchlist",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-12",
-      "title": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh",
-      "type": "db_review",
-      "steps": "Given the app is idle overnight; when midnight passes.",
-      "expected": "no fetch runs",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-13",
-      "title": "Each fetch SHALL store the FULL raw result per website with a FIXED, c",
-      "type": "db_review",
-      "steps": "Given a fetch of ISIN A from 11 websites; when results are saved.",
-      "expected": "11 rows exist with the same column set; a field a site does not supply is empty, never a different shape",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-14",
-      "title": "Raw scraped data SHALL be kept for ONE day only and cleared at midnigh",
-      "type": "db_review",
-      "steps": "Given raw rows from today; when midnight passes.",
-      "expected": "raw rows are deleted silently",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-15",
-      "title": "The merged bond record (Bond Instrument), Issuer Company and Data Sour",
-      "type": "db_review",
-      "steps": "Given a tracked bond; when midnight clear runs.",
-      "expected": "its merged record is unchanged",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-16",
-      "title": "Monthly payment rows SHALL be generated at Move, one per payout cycle ",
-      "type": "db_review",
-      "steps": "Given a scheduled row with suggestion Rs 125.42; when the bank shows Rs 125.40.",
-      "expected": "the user enters 125.40 and it is stored exactly",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-17",
-      "title": "Money SHALL be stored as whole paise; typed amounts stored exactly (ma",
-      "type": "db_review",
-      "steps": "Given rows Rs 100.09 and Rs 200.05; when the total is shown.",
-      "expected": "Rs 300.14 exactly",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-18",
-      "title": "Percentages (coupon, yield) SHALL be stored exactly as percent x 10,00",
-      "type": "db_review",
-      "steps": "Given coupon 9.125%; when stored.",
-      "expected": "value 91250; shown 9.125%",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-19",
-      "title": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; times",
-      "type": "db_review",
-      "steps": "Given date 9 Dec 2026; when stored and shown.",
-      "expected": "stored 2026-12-09, shown 09-12-2026",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-20",
-      "title": "Value lists (status, payout type, payout cycle, etc.) SHALL use exactl",
-      "type": "db_review",
-      "steps": "Given a holding status; when stored.",
-      "expected": "it is one of the contract BondStatus values",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-21",
-      "title": "Database names SHALL follow the industry standard: lowercase snake_cas",
-      "type": "db_review",
-      "steps": "Given a new column for purchase date; when named.",
-      "expected": "purchase_on",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-22",
-      "title": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove",
-      "type": "db_review",
-      "steps": "Given a watching entry with history log rows; when the user types the full ISIN and holds confirm 2 s.",
-      "expected": "the entry, its position and all its history rows are deleted; nothing about it remains in the database",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-23",
-      "title": "Holdings SHALL be permanent; a holding ends only by maturity redemptio",
-      "type": "db_review",
-      "steps": "Given a holding; when the user looks for delete.",
-      "expected": "no delete path exists",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-24",
-      "title": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be ",
-      "type": "db_review",
-      "steps": "Given a holding with no goal; when the user assigns a goal.",
-      "expected": "the goal saves, locks, and a Change Log row exists",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-25",
-      "title": "A monthly payment SHALL store only what the user CONFIRMS in the Payme",
-      "type": "db_review",
-      "steps": "Given bank credit Rs 41,175.00, type Interest after TDS, TDS 10%; when the user confirms.",
-      "expected": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-26",
-      "title": "The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown",
-      "type": "db_review",
-      "steps": "Given a payment recorded with TDS Rs 0; when the Payment Edit sheet opens.",
-      "expected": "the toggle shows 0%",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-27",
-      "title": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) S",
-      "type": "db_review",
-      "steps": "Given face value Rs 1,000, quantity 50, coupon 9.15%, monthly; when the Payment Edit sheet opens.",
-      "expected": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-28",
-      "title": "Official bond facts (face value, coupon rate, interest frequency, matu",
-      "type": "db_review",
-      "steps": "Given a fetched bond; when the user opens its details.",
-      "expected": "official facts are shown read-only with their source",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-29",
-      "title": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger)",
-      "type": "db_review",
-      "steps": "Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens.",
-      "expected": "status shows Delayed without any stored status being updated",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-30",
-      "title": "Alert severity SHALL be recorded when the alert is raised and never re",
-      "type": "db_review",
-      "steps": "Given a rating downgrade alert raised as Danger; when the severity rule changes later.",
-      "expected": "the old alert still shows Danger",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-31",
-      "title": "Calculated values SHALL NOT be stored: goal target amount, total month",
-      "type": "db_review",
-      "steps": "Given any screen showing these values; when it loads.",
-      "expected": "values are calculated from stored facts",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-32",
-      "title": "A merged bond record (Bond Instrument) SHALL be kept permanently for e",
-      "type": "db_review",
-      "steps": "Given ISIN looked up, not saved; when midnight passes.",
-      "expected": "raw rows are cleared; the bond record remains and is reused on the next lookup",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-33",
-      "title": "Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs",
-      "type": "db_review",
-      "steps": "Given a Move form; when quantity 2.5 is typed.",
-      "expected": "input is rejected: whole units only",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-H1",
-      "title": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, w",
-      "type": "db_review",
-      "steps": "Given ISIN A held; when the user buys more of ISIN A.",
-      "expected": "a second purchase is recorded within the company maximum",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-H2",
-      "title": "Automatic watchlist expiry WITH human approval: after N days (setting ",
-      "type": "ui_review",
-      "steps": "Given an entry about to expire; when the app opens.",
-      "expected": "a pop-up offers reset or keep",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-H3",
-      "title": "Automatic fetch (scheduled refresh of tracked bonds).",
-      "type": "db_review",
-      "steps": "Given auto-fetch enabled; when the schedule fires.",
-      "expected": "tracked bonds are re-fetched",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-H4",
-      "title": "Multi-broker compare for the same ISIN (managed broker list).",
-      "type": "ui_review",
-      "steps": "Given one ISIN at three brokers; when compared.",
-      "expected": "a compare card shows yields and Best Yield",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-34",
-      "title": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the w",
-      "type": "db_review",
-      "steps": "Given the website publishes credit day 15 and the Move form credit day is left empty; when holding status is calculated.",
-      "expected": "credit day 15 is used",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-35",
-      "title": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units)",
-      "type": "db_review",
-      "steps": "Given a watch entry saved with Target Invested and Planned Quantity empty; when the user opens Edit target and fills both.",
-      "expected": "both are saved once and lock; value per unit is shown",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-36",
-      "title": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings;",
-      "type": "db_review",
-      "steps": "Given 5 alerts in the feed; when the user taps Clear all.",
-      "expected": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-37",
-      "title": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit",
-      "type": "db_review",
-      "steps": "Given a holding whose last schedule row has expected type Maturity redemption but is not recorded; when another ISIN of the same company is entered.",
-      "expected": "save is blocked",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-38",
-      "title": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit mont",
-      "type": "db_review",
-      "steps": "Given a monthly holding with rows Jan-Dec and Jan-Mar recorded; when an Early exit is recorded in April.",
-      "expected": "May-Dec unrecorded rows are deleted; Jan-Apr remain",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-39",
-      "title": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bon",
-      "type": "db_review",
-      "steps": "Given the device is offline; when the user enters ISIN INE601U07238, a target amount, and taps Save.",
-      "expected": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-40",
-      "title": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount,",
-      "type": "db_review",
-      "steps": "Given the Payment Edit sheet in exit mode; when the user confirms.",
-      "expected": "only the exit fields are stored and the regular amount fields stay empty",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-41",
-      "title": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the",
-      "type": "db_review",
-      "steps": "Given NSDL says AAA and another source says AA; when the next day the bond detail opens.",
-      "expected": "the Rating Audit still shows the mismatch",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-42",
-      "title": "The database SHALL be one file, bonds.db, in the app's private internal storage (never sha",
-      "type": "db_review",
-      "steps": "Given the app is installed; when another app or a USB file browser looks for bonds.db.",
-      "expected": "it is not reachable; the file exists only in the app's private storage",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-43",
-      "title": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHAL",
-      "type": "db_review",
-      "steps": "Given a watching entry with a private source note; when the user Removes it.",
-      "expected": "the note's text no longer appears anywhere in bonds.db or its WAL file",
-      "status": "planned"
-    },
-    {
-      "id": "TC-DBC-44",
-      "title": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256",
-      "type": "db_review",
-      "steps": "Given a backup file damaged in transit; when the user restores it.",
-      "expected": "the restore is refused ('hash mismatch') and the current data is unchanged",
-      "status": "planned"
-    }
-  ],
-  "test_bindings": [
-    {
-      "requirement_id": "DBC-01",
-      "test_case_id": "TC-DBC-01",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-02",
-      "test_case_id": "TC-DBC-02",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-03",
-      "test_case_id": "TC-DBC-03",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-04",
-      "test_case_id": "TC-DBC-04",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-05",
-      "test_case_id": "TC-DBC-05",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-06",
-      "test_case_id": "TC-DBC-06",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-07",
-      "test_case_id": "TC-DBC-07",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-08",
-      "test_case_id": "TC-DBC-08",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-09",
-      "test_case_id": "TC-DBC-09",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-10",
-      "test_case_id": "TC-DBC-10",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-11",
-      "test_case_id": "TC-DBC-11",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-12",
-      "test_case_id": "TC-DBC-12",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-13",
-      "test_case_id": "TC-DBC-13",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-14",
-      "test_case_id": "TC-DBC-14",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-15",
-      "test_case_id": "TC-DBC-15",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-16",
-      "test_case_id": "TC-DBC-16",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-17",
-      "test_case_id": "TC-DBC-17",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-18",
-      "test_case_id": "TC-DBC-18",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-19",
-      "test_case_id": "TC-DBC-19",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-20",
-      "test_case_id": "TC-DBC-20",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-21",
-      "test_case_id": "TC-DBC-21",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-22",
-      "test_case_id": "TC-DBC-22",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-23",
-      "test_case_id": "TC-DBC-23",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-24",
-      "test_case_id": "TC-DBC-24",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-25",
-      "test_case_id": "TC-DBC-25",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-26",
-      "test_case_id": "TC-DBC-26",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-27",
-      "test_case_id": "TC-DBC-27",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-28",
-      "test_case_id": "TC-DBC-28",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-29",
-      "test_case_id": "TC-DBC-29",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-30",
-      "test_case_id": "TC-DBC-30",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-31",
-      "test_case_id": "TC-DBC-31",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-32",
-      "test_case_id": "TC-DBC-32",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-33",
-      "test_case_id": "TC-DBC-33",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-H1",
-      "test_case_id": "TC-DBC-H1",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-H2",
-      "test_case_id": "TC-DBC-H2",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-H3",
-      "test_case_id": "TC-DBC-H3",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-H4",
-      "test_case_id": "TC-DBC-H4",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-34",
-      "test_case_id": "TC-DBC-34",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-35",
-      "test_case_id": "TC-DBC-35",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-36",
-      "test_case_id": "TC-DBC-36",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-37",
-      "test_case_id": "TC-DBC-37",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-38",
-      "test_case_id": "TC-DBC-38",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-39",
-      "test_case_id": "TC-DBC-39",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-40",
-      "test_case_id": "TC-DBC-40",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-41",
-      "test_case_id": "TC-DBC-41",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-42",
-      "test_case_id": "TC-DBC-42",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-43",
-      "test_case_id": "TC-DBC-43",
-      "covers": "full"
-    },
-    {
-      "requirement_id": "DBC-44",
-      "test_case_id": "TC-DBC-44",
-      "covers": "full"
-    }
-  ],
-  "changelog": [
-    {
-      "date": "2026-12-10",
-      "note": "v1.6 APPROVED by the developer (data owner) as the database requirements baseline (checklist batch 1, S3-2.14/12.4). No requirement text changed."
-    },
-    {
-      "date": "2026-12-10",
-      "note": "v1.5: physical P5 — DBC-42 private bonds.db + Android encryption + no Auto Backup; DBC-43 physical no-trace delete (secure_delete + WAL checkpoint); DBC-44 verified, encrypted Drive backup/restore; 3 front-end/Android flags (IndexedDB text, schema version label, Auto Backup exclusion)."
-    },
-    {
-      "date": "2026-12-10",
-      "note": "merge_note updated: no merge until the whole database design (incl. physical) is complete; conceptual v0.2.3 + logical v0.5.0 frozen by tag."
-    },
-    {
-      "date": "2026-12-10",
-      "note": "v1.4: L6 dual-audit fixes — DBC-14 keeps the fetch-run log; DBC-39 save never blocked by a failed fetch (AF-02/WL-X5); DBC-40 two payment sets (regular / early exit); DBC-41 stored rating mismatch + one reminder per holding-month-type; 4 contract flags; AF-14/ILF-05 manual facts superseded by DBC-28."
-    },
-    {
-      "date": "2026-12-10",
-      "note": "v1.3: L5 validation (50/50 contract operations) — DBC-34 two-source credit day, DBC-35 target parameters optional + planned quantity, DBC-36 clear-all watermark, DBC-37 final exit counts only when recorded, DBC-38 early exit deletes later unrecorded schedule rows; contract flags L5 C1-C4; TC-DBC-02/22 refreshed."
-    },
-    {
-      "date": "2026-12-10",
-      "note": "v1.2: DBC-03 two-mechanism company detection (ISIN issuer code + normalised name). L4 decisions locked: DBC-02 — company freed only by human Remove of a watching entry or a recorded final exit (Maturity redemption / Early exit, PF-E4/PF-E9); DBC-22 — Remove deletes everything, no trace kept."
-    },
-    {
-      "date": "2026-12-09",
-      "note": "v1.1: DBC-25..31 added from logical L2/L3 developer locks (payment storage, TDS flag, suggested payout from official scraped facts, read-only official facts, computed holding status, alert severity snapshot, calculated-values rule); DBC-32/33 open questions."
-    },
-    {
-      "date": "2026-12-09",
-      "note": "v1.0 born from developer rulings in the db-claude session: company rule, company limit, manual fetch, raw data retention with fixed field set, payments, money, conventions, coming-soon register."
-    }
-  ],
-  "approval_record": {
-    "approved_by": "Adi-Mudi",
-    "role": "Developer / data owner",
-    "date": "2026-12-10",
-    "scope": "DBC-01..44 (MVP) + DBC-H1..H4 (on hold) as the database requirements baseline",
-    "evidence": "developer instruction in the db-claude session 2026-12-10 (checklist batch 1, question 1: record the approval)",
-    "baseline_record": "design/db/inputs/inputs_baseline.md §20"
+  {
+   "item": "WL-X7 silent watchlist auto-delete sweep",
+   "by": "DBC-11 (no automatic deletion in MVP) + DBC-H2 (approval-based, coming soon)"
+  },
+  {
+   "item": "ST-X5 Settings auto-delete row",
+   "by": "DBC-11 — row not shown in MVP; returns with DBC-H2"
+  },
+  {
+   "item": "AF-14 'continue typing manually' / ILF-05 'unpublished fields stay editable' (user-typed official facts)",
+   "by": "DBC-28 (official facts only from scraping, read-only); a failed fetch leaves them empty, never blocks Save (DBC-39)"
   }
+ ],
+ "contract_flags": [
+  "bond.qty is a number in contract v0.2.9 — narrow to integer at the next contract revision (DBC-33).",
+  "prefs.watchlistAutoDeleteDays (signed contract v0.2.9) is unused in MVP under DBC-11 — contract owner to mark it coming-soon at the next contract revision (no breaking change).",
+  "setListingStatus is unused in MVP: listing status is an official read-only scraped fact (DBC-28) and no locked screen edits it (L5 C1).",
+  "Company limit: prefs has no companyLimit field (DBC-04) and moveBond has no override fields (DBC-06/07) — add with the front-end design (L5 C2).",
+  "createBond/updateBond accept official facts; the backend ignores client values for official facts (DBC-28) and accepts only fill-once user fields (DBC-24) (L5 C3).",
+  "createBond summary allows the same ISIN under a different broker (WL-D6) — v1.1, parked as DBC-H4; MVP blocks via DBC-01 (L5 C4).",
+  "moveBond.quantity and createBond.qty are type number — narrow to integer with bond.qty (DBC-33) (L6).",
+  "bond.creditDay is required non-null: the backend returns holding credit day, else the official credit day, else the day of the maturity date (L6).",
+  "moveBond.executionDate allows null but the Move form always captures it (WL-E1); the backend rejects null — narrow to non-null at the next revision (L6).",
+  "bond.amount is non-null Money: an empty Target Invested is returned as zero Money (L6)."
+ ],
+ "front_end_design_needed": [
+  "DBC-04 Settings field: company limit",
+  "DBC-06/07 Move form: limit error + per-company override dialog",
+  "DBC-H2 expiry pop-up (coming soon)",
+  "Settings › Privacy › System & Environment: 'Storage Engine IndexedDB AES-256' is factually wrong (IndexedDB is a web-browser store). Correct text: 'Storage Engine SQLite · encrypted by Android (AES-256)' (P5).",
+  "Settings › Data & Backup › Ledger Snapshot Status: 'DB Schema v2.4.1' must show the real schema version (PRAGMA user_version / Liquibase changelog version, P6) instead of a fixed number (P5).",
+  "Android build (manifest): exclude bonds.db from Android Auto Backup (dataExtractionRules / fullBackupContent), because backup is Google Drive only through the app (DBC-42)."
+ ],
+ "phase_legend": {
+  "MVP": "ship first release",
+  "coming_soon": "planned, on hold",
+  "v1.1": "post-MVP"
+ },
+ "totals": {
+  "requirements": 48,
+  "MVP": 44,
+  "on_hold": 4,
+  "proposed": 0
+ },
+ "requirements": [
+  {
+   "id": "DBC-01",
+   "text": "Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a company has an active ISIN, entering any other ISIN of the same company into the Watchlist SHALL be blocked with an error.",
+   "category": "company_rule",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 D1); aligns isin_autofetch_psrs duplicate-company rule",
+   "acceptance_criteria": [
+    {
+     "given": "company X has active ISIN A",
+     "when": "the user enters ISIN B of company X in the Watchlist",
+     "then": "save is blocked with the duplicate-company error naming ISIN A"
+    }
+   ]
+  },
+  {
+   "id": "DBC-02",
+   "text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watching-only entry is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
+   "category": "company_rule",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details)",
+   "acceptance_criteria": [
+    {
+     "given": "company X holds ISIN A with no final exit recorded",
+     "when": "the user enters ISIN B of company X",
+     "then": "save is blocked with the duplicate-company error naming ISIN A"
+    },
+    {
+     "given": "ISIN A of company X has a 'Maturity redemption' payment recorded",
+     "when": "the user enters ISIN B of company X",
+     "then": "save succeeds"
+    },
+    {
+     "given": "ISIN A of company X has an 'Early exit' recorded with exit date, proceeds and remarks",
+     "when": "the user enters ISIN B of company X",
+     "then": "save succeeds"
+    },
+    {
+     "given": "company X's only ISIN A was watching-only and the human removed it",
+     "when": "the user enters ISIN B of company X",
+     "then": "save succeeds"
+    }
+   ]
+  },
+  {
+   "id": "DBC-03",
+   "text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer.",
+   "category": "company_rule",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-10 (two mechanisms); AF-04 existing duplicate rule",
+   "acceptance_criteria": [
+    {
+     "given": "company X has active ISIN INE601U07238",
+     "when": "the user enters INE601U07246 (same code) or an ISIN whose fetched name is 'TATA CAPITAL LIMITED' vs stored 'Tata Capital Ltd'",
+     "then": "save is blocked with the existing duplicate-company error"
+    }
+   ]
+  },
+  {
+   "id": "DBC-04",
+   "text": "App Settings SHALL hold a default per-company investment limit, default Rs 1,00,000, editable by the user.",
+   "category": "company_limit",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 §3c L-1)",
+   "acceptance_criteria": [
+    {
+     "given": "fresh install",
+     "when": "Settings is opened",
+     "then": "company limit shows Rs 1,00,000 and can be changed"
+    }
+   ],
+   "front_end_alignment": "2026-12-17 (PROVISIONAL, OD-1): the locked Settings design has no company-limit field, so in version 1 the limit is the stored default Rs 1,00,000 (app_settings) and is not editable; the editing field comes with a later screen. Database unchanged. Acceptance criterion \"can be changed\" moves to that later screen."
+  },
+  {
+   "id": "DBC-05",
+   "text": "A fixed buffer of Rs 5,000 (broker charges) SHALL be added to the limit: maximum per company = limit + Rs 5,000.",
+   "category": "company_limit",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L-2)",
+   "acceptance_criteria": [
+    {
+     "given": "limit Rs 1,00,000",
+     "when": "Move with invested amount Rs 1,05,000",
+     "then": "allowed; Rs 1,05,000.01 is blocked"
+    }
+   ]
+  },
+  {
+   "id": "DBC-06",
+   "text": "At Move, an invested amount above the company maximum SHALL be blocked with an error the user must acknowledge.",
+   "category": "company_limit",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L-3)",
+   "acceptance_criteria": [
+    {
+     "given": "limit Rs 1,00,000",
+     "when": "Move with Rs 1,50,000",
+     "then": "Move is blocked with an acknowledgeable error"
+    }
+   ]
+  },
+  {
+   "id": "DBC-07",
+   "text": "The user MAY raise the limit for that ONE company only (explicit acknowledged override). The override SHALL be stored on that company's Bond Position and logged in the Change Log.",
+   "category": "company_limit",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L-4)",
+   "acceptance_criteria": [
+    {
+     "given": "Move blocked for company A",
+     "when": "the user acknowledges an override to Rs 2,00,000",
+     "then": "Move succeeds up to Rs 2,05,000 and a Change Log row is written"
+    }
+   ],
+   "front_end_alignment": "2026-12-17 (PROVISIONAL, OD-1): the locked Move design has no override dialog; the back end keeps the rule (moveBond limitOverride, CR-API-04; bond_position column and change-log row) but the version 1 app never sends an override, so in version 1 every company is held to limit + Rs 5,000. Database unchanged."
+  },
+  {
+   "id": "DBC-08",
+   "text": "An override SHALL NEVER carry over: every other company is checked against the default limit again (protects against set-and-forget).",
+   "category": "company_limit",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L-5)",
+   "acceptance_criteria": [
+    {
+     "given": "company A overridden to Rs 2,00,000; default Rs 1,00,000",
+     "when": "Move company B with Rs 1,50,000",
+     "then": "blocked until the user overrides again for B"
+    }
+   ]
+  },
+  {
+   "id": "DBC-09",
+   "text": "There SHALL be no monthly or portfolio-wide investment limit in MVP.",
+   "category": "company_limit",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L-6)",
+   "acceptance_criteria": [
+    {
+     "given": "any month",
+     "when": "several companies are bought",
+     "then": "no monthly total check runs"
+    }
+   ]
+  },
+  {
+   "id": "DBC-10",
+   "text": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is blocked.",
+   "category": "position",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 D2)",
+   "acceptance_criteria": [
+    {
+     "given": "ISIN A is held",
+     "when": "the user tries to buy ISIN A again",
+     "then": "the action is not offered / blocked"
+    }
+   ]
+  },
+  {
+   "id": "DBC-11",
+   "text": "There SHALL be NO automatic deletion of Watchlist entries in MVP: an entry stays until the human removes it. Supersedes WL-X7 (silent auto-delete sweep) and ST-X5 (auto-delete Settings row).",
+   "category": "watchlist",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09: automatic deletion needs human approval, otherwise keep; MVP builds nothing new",
+   "acceptance_criteria": [
+    {
+     "given": "a watching entry saved 10 days ago",
+     "when": "midnight passes",
+     "then": "the entry is still on the Watchlist"
+    }
+   ]
+  },
+  {
+   "id": "DBC-12",
+   "text": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh icon. No automatic or midnight re-fetch in MVP.",
+   "category": "fetch",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 D5); contract prefs.autoFetchComingSoon = true (ST-D2)",
+   "acceptance_criteria": [
+    {
+     "given": "the app is idle overnight",
+     "when": "midnight passes",
+     "then": "no fetch runs"
+    }
+   ]
+  },
+  {
+   "id": "DBC-13",
+   "text": "Each fetch SHALL store the FULL raw result per website with a FIXED, constant field set every time (company name, ISIN, coupon rate, face value, maturity, payout cycle, rating, agency, listing status and all other fetched fields), so every source and every run has the same structure.",
+   "category": "raw_data",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09",
+   "acceptance_criteria": [
+    {
+     "given": "a fetch of ISIN A from 11 websites",
+     "when": "results are saved",
+     "then": "11 rows exist with the same column set; a field a site does not supply is empty, never a different shape"
+    }
+   ]
+  },
+  {
+   "id": "DBC-14",
+   "text": "Raw scraped data (per-source snapshots) SHALL be kept for ONE day only and cleared at midnight; no alert is raised for the clear. The small fetch-run log (time, outcome) is kept, so the last-synced time and the red failure state survive the clear (AF-A3..A5).",
+   "category": "raw_data",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 D5); L6 audit fix 2026-12-10",
+   "acceptance_criteria": [
+    {
+     "given": "raw rows from today",
+     "when": "midnight passes",
+     "then": "raw rows are deleted silently"
+    }
+   ]
+  },
+  {
+   "id": "DBC-15",
+   "text": "The merged bond record (Bond Instrument), Issuer Company and Data Source SHALL be permanent — never cleared at midnight.",
+   "category": "raw_data",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09",
+   "acceptance_criteria": [
+    {
+     "given": "a tracked bond",
+     "when": "midnight clear runs",
+     "then": "its merged record is unchanged"
+    }
+   ]
+  },
+  {
+   "id": "DBC-16",
+   "text": "Monthly payment rows SHALL be generated at Move, one per payout cycle (month, cycle number, expected payment type), with no amount stored. When the user records a payment, the sheet shows the calculated suggestion (DBC-27); the user accepts it or types the bank-received amount, once (DBC-25).",
+   "category": "payment",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 D4); portfolio_psrs Payment Edit sheet",
+   "acceptance_criteria": [
+    {
+     "given": "a scheduled row with suggestion Rs 125.42",
+     "when": "the bank shows Rs 125.40",
+     "then": "the user enters 125.40 and it is stored exactly"
+    }
+   ]
+  },
+  {
+   "id": "DBC-17",
+   "text": "Money SHALL be stored as whole paise; typed amounts stored exactly (max 2 decimals); calculated amounts rounded once, half-up to the paisa; totals = sum of stored rows; displayed as Rs with 2 decimals and Indian grouping.",
+   "category": "money",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L0 §3d M-1..M-6); contract shared-conventions Money",
+   "acceptance_criteria": [
+    {
+     "given": "rows Rs 100.09 and Rs 200.05",
+     "when": "the total is shown",
+     "then": "Rs 300.14 exactly"
+    }
+   ]
+  },
+  {
+   "id": "DBC-18",
+   "text": "Percentages (coupon, yield) SHALL be stored exactly as percent x 10,000 (e.g. 9.125% = 91250).",
+   "category": "money",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "db-claude recommendation accepted 2026-12-09 (C1)",
+   "acceptance_criteria": [
+    {
+     "given": "coupon 9.125%",
+     "when": "stored",
+     "then": "value 91250; shown 9.125%"
+    }
+   ]
+  },
+  {
+   "id": "DBC-19",
+   "text": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; timestamps stored in UTC.",
+   "category": "conventions",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (C3)",
+   "acceptance_criteria": [
+    {
+     "given": "date 9 Dec 2026",
+     "when": "stored and shown",
+     "then": "stored 2026-12-09, shown 09-12-2026"
+    }
+   ]
+  },
+  {
+   "id": "DBC-20",
+   "text": "Value lists (status, payout type, payout cycle, etc.) SHALL use exactly the signed contract enums and the glossary terms in front end, back end and database.",
+   "category": "conventions",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (C5)",
+   "acceptance_criteria": [
+    {
+     "given": "a holding status",
+     "when": "stored",
+     "then": "it is one of the contract BondStatus values"
+    }
+   ]
+  },
+  {
+   "id": "DBC-21",
+   "text": "Database names SHALL follow the industry standard: lowercase snake_case, singular tables, id primary key, <table>_id foreign keys, is_/has_ booleans, suffixes _at (timestamp), _on (date), _minor (paise); percentage columns end in _percent (exact decimal, stored x 10,000 as a whole number in SQLite) — digit endings such as _e4 are not allowed by the project checker (rule B9).",
+   "category": "conventions",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (C7)",
+   "acceptance_criteria": [
+    {
+     "given": "a new column for purchase date",
+     "when": "named",
+     "then": "purchase_on"
+    }
+   ]
+  },
+  {
+   "id": "DBC-22",
+   "text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). Held positions can never be removed.",
+   "category": "watchlist",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09; confirmed WL-F1..F4; no-trace confirmed 2026-12-10 (L4 decision 2)",
+   "acceptance_criteria": [
+    {
+     "given": "a watching entry with history log rows",
+     "when": "the user types the full ISIN and holds confirm 2 s",
+     "then": "the entry, its position and all its history rows are deleted; nothing about it remains in the database"
+    },
+    {
+     "given": "a holding",
+     "when": "the user looks for Remove",
+     "then": "no remove path exists"
+    }
+   ]
+  },
+  {
+   "id": "DBC-23",
+   "text": "Holdings SHALL be permanent; a holding ends only by maturity redemption or early exit.",
+   "category": "position",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (conceptual BR5)",
+   "acceptance_criteria": [
+    {
+     "given": "a holding",
+     "when": "the user looks for delete",
+     "then": "no delete path exists"
+    }
+   ]
+  },
+  {
+   "id": "DBC-24",
+   "text": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks; every fill writes a Change Log row.",
+   "category": "position",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (conceptual BR6)",
+   "acceptance_criteria": [
+    {
+     "given": "a holding with no goal",
+     "when": "the user assigns a goal",
+     "then": "the goal saves, locks, and a Change Log row exists"
+    }
+   ]
+  },
+  {
+   "id": "DBC-25",
+   "text": "A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1..E7): the bank amount received (exact, as typed), the payment type (auto-matched from the amount, user-changeable), the TDS amount (10% of the interest part only, never principal; rounded once to the paisa at confirm) and the principal part. Gross (= received + TDS) and interest (= gross - principal) SHALL be calculated by the backend, never stored.",
+   "category": "payment",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer lock 2026-12-09 (L3 F1); design/db/logical/L3_normalisation.md",
+   "acceptance_criteria": [
+    {
+     "given": "bank credit Rs 41,175.00, type Interest after TDS, TDS 10%",
+     "when": "the user confirms",
+     "then": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00"
+    }
+   ]
+  },
+  {
+   "id": "DBC-26",
+   "text": "The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown ON exactly when the recorded TDS amount is greater than zero.",
+   "category": "payment",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer lock 2026-12-09 (L3 F2); PF-E3",
+   "acceptance_criteria": [
+    {
+     "given": "a payment recorded with TDS Rs 0",
+     "when": "the Payment Edit sheet opens",
+     "then": "the toggle shows 0%"
+    }
+   ]
+  },
+  {
+   "id": "DBC-27",
+   "text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from OFFICIAL scraped facts (face value, coupon rate, interest frequency from NSDL) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
+   "category": "payment",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer lock 2026-12-09 (L3 F3); contract provider schema nsdl_corporate_bond_master (coupon_rate, face_value, interest_frequency, maturity_date)",
+   "acceptance_criteria": [
+    {
+     "given": "face value Rs 1,000, quantity 50, coupon 9.15%, monthly",
+     "when": "the Payment Edit sheet opens",
+     "then": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms"
+    }
+   ]
+  },
+  {
+   "id": "DBC-28",
+   "text": "Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, listing status) SHALL come only from web scraping and SHALL be read-only to the user; the app never invents or estimates them.",
+   "category": "fetch",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer ruling 2026-12-09 (L3 F3); conceptual BR8",
+   "acceptance_criteria": [
+    {
+     "given": "a fetched bond",
+     "when": "the user opens its details",
+     "then": "official facts are shown read-only with their source"
+    }
+   ]
+  },
+  {
+   "id": "DBC-29",
+   "text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
+   "category": "position",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4",
+   "acceptance_criteria": [
+    {
+     "given": "a holding whose last month's payment is not recorded after the credit day",
+     "when": "the portfolio opens",
+     "then": "status shows Delayed without any stored status being updated"
+    }
+   ]
+  },
+  {
+   "id": "DBC-30",
+   "text": "Alert severity SHALL be recorded when the alert is raised and never rewritten later (historical event).",
+   "category": "alerts",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer lock 2026-12-09 (L3 F5 withdrawn); AL-L3, AL-X2",
+   "acceptance_criteria": [
+    {
+     "given": "a rating downgrade alert raised as Danger",
+     "when": "the severity rule changes later",
+     "then": "the old alert still shows Danger"
+    }
+   ]
+  },
+  {
+   "id": "DBC-31",
+   "text": "Calculated values SHALL NOT be stored: goal target amount, total months, saved amount, health, pace text; bond tenure; payment gross and interest; TDS-applied flag; suggested payout; holding status. The backend calculates them; the API still returns them, so the signed contract does not change.",
+   "category": "conventions",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer lock 2026-12-09 (L2 + L3)",
+   "acceptance_criteria": [
+    {
+     "given": "any screen showing these values",
+     "when": "it loads",
+     "then": "values are calculated from stored facts"
+    }
+   ]
+  },
+  {
+   "id": "DBC-32",
+   "text": "A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has been fetched, even if it was only looked up and never saved — the industry 'security master' pattern: instrument reference data is kept independently of positions. The one-day raw data (DBC-14) still needs this parent record.",
+   "category": "fetch",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer 2026-12-09: follow the industry standard (security master / reference data management, DAMA-DMBOK2 ch. 10)",
+   "acceptance_criteria": [
+    {
+     "given": "ISIN looked up, not saved",
+     "when": "midnight passes",
+     "then": "raw rows are cleared; the bond record remains and is reused on the next lookup"
+    }
+   ]
+  },
+  {
+   "id": "DBC-33",
+   "text": "Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs are held and traded in whole units of face value in demat accounts). The contract field qty (number) is flagged for the contract owner to narrow to integer.",
+   "category": "position",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer 2026-12-09: follow the industry standard (depository holdings are whole units)",
+   "acceptance_criteria": [
+    {
+     "given": "a Move form",
+     "when": "quantity 2.5 is typed",
+     "then": "input is rejected: whole units only"
+    }
+   ]
+  },
+  {
+   "id": "DBC-34",
+   "text": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the websites, shown read-only as AUTO on the Add form and stored with the bond's official facts; (2) an OPTIONAL credit day typed in the Move form. The backend uses the Move-form value when entered, otherwise the official one.",
+   "category": "position",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C8; contract lookup.creditDay (auto, nullable) and moveBond.creditDay (optional); L5 G1",
+   "acceptance_criteria": [
+    {
+     "given": "the website publishes credit day 15 and the Move form credit day is left empty",
+     "when": "holding status is calculated",
+     "then": "credit day 15 is used"
+    },
+    {
+     "given": "the official credit day is 15 and the user typed 17 at Move",
+     "when": "holding status is calculated",
+     "then": "credit day 17 is used"
+    }
+   ]
+  },
+  {
+   "id": "DBC-35",
+   "text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each may be filled once later through Edit target (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
+   "category": "watchlist",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); WL-C11, WL-C12; contract createBond requires only isin + watchState; L5 G2 + G3",
+   "acceptance_criteria": [
+    {
+     "given": "a watch entry saved with Target Invested and Planned Quantity empty",
+     "when": "the user opens Edit target and fills both",
+     "then": "both are saved once and lock; value per unit is shown"
+    }
+   ]
+  },
+  {
+   "id": "DBC-36",
+   "text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the feed hides alerts raised before that time. Rows are removed only by the retention purge.",
+   "category": "alert",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); Contract clearAlerts ('rows kept, cleared-through timestamp advances'); L5 G4",
+   "acceptance_criteria": [
+    {
+     "given": "5 alerts in the feed",
+     "when": "the user taps Clear all",
+     "then": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown"
+    }
+   ]
+  },
+  {
+   "id": "DBC-37",
+   "text": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit has been RECORDED by the user. The schedule row created at Move with the expected type Maturity redemption does not count until it is recorded.",
+   "category": "company_rule",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); DBC-02, DBC-16; L5 R1",
+   "acceptance_criteria": [
+    {
+     "given": "a holding whose last schedule row has expected type Maturity redemption but is not recorded",
+     "when": "another ISIN of the same company is entered",
+     "then": "save is blocked"
+    }
+   ]
+  },
+  {
+   "id": "DBC-38",
+   "text": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit month SHALL be deleted in the same transaction, so they never show as Due or Danger. Recorded rows are never deleted.",
+   "category": "payment",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); PF-E4, PF-E9, DBC-16; L5 R2",
+   "acceptance_criteria": [
+    {
+     "given": "a monthly holding with rows Jan-Dec and Jan-Mar recorded",
+     "when": "an Early exit is recorded in April",
+     "then": "May-Dec unrecorded rows are deleted; Jan-Apr remain"
+    }
+   ]
+  },
+  {
+   "id": "DBC-39",
+   "text": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bond is saved with its ISIN and the user's entries; the company is identified by the issuer code inside the ISIN, and the company name and official facts are filled by a later successful fetch or the bundled CC0 snapshot. Broker is optional (contract).",
+   "category": "watchlist",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); AF-02, AF-03, AF-11, WL-X5; contract createBond requires only isin + watchState",
+   "acceptance_criteria": [
+    {
+     "given": "the device is offline",
+     "when": "the user enters ISIN INE601U07238, a target amount, and taps Save",
+     "then": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch"
+    }
+   ]
+  },
+  {
+   "id": "DBC-40",
+   "text": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount, TDS, principal, remarks chip) or an EARLY EXIT (exit date, liquidation proceeds, exit reason chip, exit remark) — never a mix (PF-E9).",
+   "category": "payment",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-E3, PF-E9, DBC-25",
+   "acceptance_criteria": [
+    {
+     "given": "the Payment Edit sheet in exit mode",
+     "when": "the user confirms",
+     "then": "only the exit fields are stored and the regular amount fields stay empty"
+    }
+   ]
+  },
+  {
+   "id": "DBC-41",
+   "text": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the bond at fetch merge so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
+   "category": "alert",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "L6 dual audit 2026-12-10 (design/db/logical/L6_audit/, L4 §8); PF-D3, contract getBondDetail.ratingAudit, AL-D3",
+   "acceptance_criteria": [
+    {
+     "given": "NSDL says AAA and another source says AA",
+     "when": "the next day the bond detail opens",
+     "then": "the Rating Audit still shows the mismatch"
+    }
+   ]
+  },
+  {
+   "id": "DBC-42",
+   "text": "The database SHALL be one file, bonds.db, in the app's private internal storage (never shared storage, no storage permission). At rest it is protected by Android file-based encryption (AES-256, keys bound to the device's secure hardware). It SHALL be excluded from Android Auto Backup, because backup is Google Drive only, through the app (ST-D1).",
+   "category": "storage",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; WL-X2, PF-X2, ST-D1, ST-D3; Settings board 'master encryption keys never leave device secure hardware enclave'",
+   "acceptance_criteria": [
+    {
+     "given": "the app is installed",
+     "when": "another app or a USB file browser looks for bonds.db",
+     "then": "it is not reachable; the file exists only in the app's private storage"
+    }
+   ]
+  },
+  {
+   "id": "DBC-43",
+   "text": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHALL checkpoint the write-ahead log after a Remove and after the midnight purge, so removed data leaves no readable trace in the file.",
+   "category": "storage",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; DBC-22 (Remove leaves no trace); P5 test: without secure_delete a removed note stayed readable in the file",
+   "acceptance_criteria": [
+    {
+     "given": "a watching entry with a private source note",
+     "when": "the user Removes it",
+     "then": "the note's text no longer appears anywhere in bonds.db or its WAL file"
+    }
+   ]
+  },
+  {
+   "id": "DBC-44",
+   "text": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on the device before upload. A restore SHALL verify the hash, the app marker (application_id), the schema version (never newer than the app), integrity and links, then replace the database in one atomic step; any failure leaves the current data untouched.",
+   "category": "storage",
+   "check_method": "db_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "source": "Physical P5 2026-12-10 (design/db/physical/P5_storage_security.md); locked Settings board text; ST-D1, ST-D3 ('All backups client-side encrypted', 'Hashing Engine SHA-256'), IR-04 (validate before writing, atomic)",
+   "acceptance_criteria": [
+    {
+     "given": "a backup file damaged in transit",
+     "when": "the user restores it",
+     "then": "the restore is refused ('hash mismatch') and the current data is unchanged"
+    }
+   ]
+  },
+  {
+   "id": "DBC-H1",
+   "text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
+   "category": "coming_soon",
+   "check_method": "db_review",
+   "status": "on_hold",
+   "phase": "coming_soon",
+   "source": "Developer ruling 2026-12-09 (L0 D2): heavy calculation logic",
+   "acceptance_criteria": [
+    {
+     "given": "ISIN A held",
+     "when": "the user buys more of ISIN A",
+     "then": "a second purchase is recorded within the company maximum"
+    }
+   ]
+  },
+  {
+   "id": "DBC-H2",
+   "text": "Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the app asks the user to delete (approve) or keep / reset the countdown; nothing is deleted without approval. Needs requirement detail and front-end design.",
+   "category": "coming_soon",
+   "check_method": "ui_review",
+   "status": "on_hold",
+   "phase": "coming_soon",
+   "source": "Developer ruling 2026-12-09 (L0 D3)",
+   "acceptance_criteria": [
+    {
+     "given": "an entry about to expire",
+     "when": "the app opens",
+     "then": "a pop-up offers reset or keep"
+    }
+   ]
+  },
+  {
+   "id": "DBC-H3",
+   "text": "Automatic fetch (scheduled refresh of tracked bonds).",
+   "category": "coming_soon",
+   "check_method": "db_review",
+   "status": "on_hold",
+   "phase": "coming_soon",
+   "source": "Contract prefs.autoFetchComingSoon (ST-D2); developer ruling 2026-12-09",
+   "acceptance_criteria": [
+    {
+     "given": "auto-fetch enabled",
+     "when": "the schedule fires",
+     "then": "tracked bonds are re-fetched"
+    }
+   ]
+  },
+  {
+   "id": "DBC-H4",
+   "text": "Multi-broker compare for the same ISIN (managed broker list).",
+   "category": "coming_soon",
+   "check_method": "ui_review",
+   "status": "on_hold",
+   "phase": "v1.1",
+   "source": "watchlist_psrs v1.1 compare card",
+   "acceptance_criteria": [
+    {
+     "given": "one ISIN at three brokers",
+     "when": "compared",
+     "then": "a compare card shows yields and Best Yield"
+    }
+   ]
+  }
+ ],
+ "test_cases": [
+  {
+   "id": "TC-DBC-01",
+   "title": "Only ONE ISIN per issuer company SHALL be active (watching or holding)",
+   "type": "db_review",
+   "steps": "Given company X has active ISIN A; when the user enters ISIN B of company X in the Watchlist.",
+   "expected": "save is blocked with the duplicate-company error naming ISIN A",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-02",
+   "title": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watc",
+   "type": "db_review",
+   "steps": "Given company X holds ISIN A with no final exit recorded; when the user enters ISIN B of company X.",
+   "expected": "save is blocked with the duplicate-company error naming ISIN A",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-03",
+   "title": "The same company SHALL be detected by TWO mechanisms, and EITHER one b",
+   "type": "db_review",
+   "steps": "Given company X has active ISIN INE601U07238; when the user enters INE601U07246 (same code) or an ISIN whose fetched name is 'TATA CAPITAL LIMITED' vs stored 'Tata Capital Ltd'.",
+   "expected": "save is blocked with the existing duplicate-company error",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-04",
+   "title": "App Settings SHALL hold a default per-company investment limit, defaul",
+   "type": "ui_review",
+   "steps": "Given fresh install; when Settings is opened.",
+   "expected": "company limit shows Rs 1,00,000 and can be changed",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-05",
+   "title": "A fixed buffer of Rs 5,000 (broker charges) SHALL be added to the limi",
+   "type": "db_review",
+   "steps": "Given limit Rs 1,00,000; when Move with invested amount Rs 1,05,000.",
+   "expected": "allowed; Rs 1,05,000.01 is blocked",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-06",
+   "title": "At Move, an invested amount above the company maximum SHALL be blocked",
+   "type": "ui_review",
+   "steps": "Given limit Rs 1,00,000; when Move with Rs 1,50,000.",
+   "expected": "Move is blocked with an acknowledgeable error",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-07",
+   "title": "The user MAY raise the limit for that ONE company only (explicit ackno",
+   "type": "db_review",
+   "steps": "Given Move blocked for company A; when the user acknowledges an override to Rs 2,00,000.",
+   "expected": "Move succeeds up to Rs 2,05,000 and a Change Log row is written",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-08",
+   "title": "An override SHALL NEVER carry over: every other company is checked aga",
+   "type": "db_review",
+   "steps": "Given company A overridden to Rs 2,00,000; default Rs 1,00,000; when Move company B with Rs 1,50,000.",
+   "expected": "blocked until the user overrides again for B",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-09",
+   "title": "There SHALL be no monthly or portfolio-wide investment limit in MVP.",
+   "type": "db_review",
+   "steps": "Given any month; when several companies are bought.",
+   "expected": "no monthly total check runs",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-10",
+   "title": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a",
+   "type": "db_review",
+   "steps": "Given ISIN A is held; when the user tries to buy ISIN A again.",
+   "expected": "the action is not offered / blocked",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-11",
+   "title": "There SHALL be NO automatic deletion of Watchlist entries in MVP: an e",
+   "type": "db_review",
+   "steps": "Given a watching entry saved 10 days ago; when midnight passes.",
+   "expected": "the entry is still on the Watchlist",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-12",
+   "title": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh",
+   "type": "db_review",
+   "steps": "Given the app is idle overnight; when midnight passes.",
+   "expected": "no fetch runs",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-13",
+   "title": "Each fetch SHALL store the FULL raw result per website with a FIXED, c",
+   "type": "db_review",
+   "steps": "Given a fetch of ISIN A from 11 websites; when results are saved.",
+   "expected": "11 rows exist with the same column set; a field a site does not supply is empty, never a different shape",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-14",
+   "title": "Raw scraped data SHALL be kept for ONE day only and cleared at midnigh",
+   "type": "db_review",
+   "steps": "Given raw rows from today; when midnight passes.",
+   "expected": "raw rows are deleted silently",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-15",
+   "title": "The merged bond record (Bond Instrument), Issuer Company and Data Sour",
+   "type": "db_review",
+   "steps": "Given a tracked bond; when midnight clear runs.",
+   "expected": "its merged record is unchanged",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-16",
+   "title": "Monthly payment rows SHALL be generated at Move, one per payout cycle ",
+   "type": "db_review",
+   "steps": "Given a scheduled row with suggestion Rs 125.42; when the bank shows Rs 125.40.",
+   "expected": "the user enters 125.40 and it is stored exactly",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-17",
+   "title": "Money SHALL be stored as whole paise; typed amounts stored exactly (ma",
+   "type": "db_review",
+   "steps": "Given rows Rs 100.09 and Rs 200.05; when the total is shown.",
+   "expected": "Rs 300.14 exactly",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-18",
+   "title": "Percentages (coupon, yield) SHALL be stored exactly as percent x 10,00",
+   "type": "db_review",
+   "steps": "Given coupon 9.125%; when stored.",
+   "expected": "value 91250; shown 9.125%",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-19",
+   "title": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; times",
+   "type": "db_review",
+   "steps": "Given date 9 Dec 2026; when stored and shown.",
+   "expected": "stored 2026-12-09, shown 09-12-2026",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-20",
+   "title": "Value lists (status, payout type, payout cycle, etc.) SHALL use exactl",
+   "type": "db_review",
+   "steps": "Given a holding status; when stored.",
+   "expected": "it is one of the contract BondStatus values",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-21",
+   "title": "Database names SHALL follow the industry standard: lowercase snake_cas",
+   "type": "db_review",
+   "steps": "Given a new column for purchase date; when named.",
+   "expected": "purchase_on",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-22",
+   "title": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove",
+   "type": "db_review",
+   "steps": "Given a watching entry with history log rows; when the user types the full ISIN and holds confirm 2 s.",
+   "expected": "the entry, its position and all its history rows are deleted; nothing about it remains in the database",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-23",
+   "title": "Holdings SHALL be permanent; a holding ends only by maturity redemptio",
+   "type": "db_review",
+   "steps": "Given a holding; when the user looks for delete.",
+   "expected": "no delete path exists",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-24",
+   "title": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be ",
+   "type": "db_review",
+   "steps": "Given a holding with no goal; when the user assigns a goal.",
+   "expected": "the goal saves, locks, and a Change Log row exists",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-25",
+   "title": "A monthly payment SHALL store only what the user CONFIRMS in the Payme",
+   "type": "db_review",
+   "steps": "Given bank credit Rs 41,175.00, type Interest after TDS, TDS 10%; when the user confirms.",
+   "expected": "stored: received 4117500 paise, TDS 457500 paise, principal 0; shown: gross Rs 45,750.00, interest Rs 45,750.00",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-26",
+   "title": "The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown",
+   "type": "db_review",
+   "steps": "Given a payment recorded with TDS Rs 0; when the Payment Edit sheet opens.",
+   "expected": "the toggle shows 0%",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-27",
+   "title": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) S",
+   "type": "db_review",
+   "steps": "Given face value Rs 1,000, quantity 50, coupon 9.15%, monthly; when the Payment Edit sheet opens.",
+   "expected": "hint shows Rs 381.25 gross per month; nothing is saved until the user confirms",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-28",
+   "title": "Official bond facts (face value, coupon rate, interest frequency, matu",
+   "type": "db_review",
+   "steps": "Given a fetched bond; when the user opens its details.",
+   "expected": "official facts are shown read-only with their source",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-29",
+   "title": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger)",
+   "type": "db_review",
+   "steps": "Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens.",
+   "expected": "status shows Delayed without any stored status being updated",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-30",
+   "title": "Alert severity SHALL be recorded when the alert is raised and never re",
+   "type": "db_review",
+   "steps": "Given a rating downgrade alert raised as Danger; when the severity rule changes later.",
+   "expected": "the old alert still shows Danger",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-31",
+   "title": "Calculated values SHALL NOT be stored: goal target amount, total month",
+   "type": "db_review",
+   "steps": "Given any screen showing these values; when it loads.",
+   "expected": "values are calculated from stored facts",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-32",
+   "title": "A merged bond record (Bond Instrument) SHALL be kept permanently for e",
+   "type": "db_review",
+   "steps": "Given ISIN looked up, not saved; when midnight passes.",
+   "expected": "raw rows are cleared; the bond record remains and is reused on the next lookup",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-33",
+   "title": "Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs",
+   "type": "db_review",
+   "steps": "Given a Move form; when quantity 2.5 is typed.",
+   "expected": "input is rejected: whole units only",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-H1",
+   "title": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, w",
+   "type": "db_review",
+   "steps": "Given ISIN A held; when the user buys more of ISIN A.",
+   "expected": "a second purchase is recorded within the company maximum",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-H2",
+   "title": "Automatic watchlist expiry WITH human approval: after N days (setting ",
+   "type": "ui_review",
+   "steps": "Given an entry about to expire; when the app opens.",
+   "expected": "a pop-up offers reset or keep",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-H3",
+   "title": "Automatic fetch (scheduled refresh of tracked bonds).",
+   "type": "db_review",
+   "steps": "Given auto-fetch enabled; when the schedule fires.",
+   "expected": "tracked bonds are re-fetched",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-H4",
+   "title": "Multi-broker compare for the same ISIN (managed broker list).",
+   "type": "ui_review",
+   "steps": "Given one ISIN at three brokers; when compared.",
+   "expected": "a compare card shows yields and Best Yield",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-34",
+   "title": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the w",
+   "type": "db_review",
+   "steps": "Given the website publishes credit day 15 and the Move form credit day is left empty; when holding status is calculated.",
+   "expected": "credit day 15 is used",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-35",
+   "title": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units)",
+   "type": "db_review",
+   "steps": "Given a watch entry saved with Target Invested and Planned Quantity empty; when the user opens Edit target and fills both.",
+   "expected": "both are saved once and lock; value per unit is shown",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-36",
+   "title": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings;",
+   "type": "db_review",
+   "steps": "Given 5 alerts in the feed; when the user taps Clear all.",
+   "expected": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-37",
+   "title": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit",
+   "type": "db_review",
+   "steps": "Given a holding whose last schedule row has expected type Maturity redemption but is not recorded; when another ISIN of the same company is entered.",
+   "expected": "save is blocked",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-38",
+   "title": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit mont",
+   "type": "db_review",
+   "steps": "Given a monthly holding with rows Jan-Dec and Jan-Mar recorded; when an Early exit is recorded in April.",
+   "expected": "May-Dec unrecorded rows are deleted; Jan-Apr remain",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-39",
+   "title": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bon",
+   "type": "db_review",
+   "steps": "Given the device is offline; when the user enters ISIN INE601U07238, a target amount, and taps Save.",
+   "expected": "the entry is saved; the one-company rule still checks issuer code 601U; facts appear after the next successful fetch",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-40",
+   "title": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount,",
+   "type": "db_review",
+   "steps": "Given the Payment Edit sheet in exit mode; when the user confirms.",
+   "expected": "only the exit fields are stored and the regular amount fields stay empty",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-41",
+   "title": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the",
+   "type": "db_review",
+   "steps": "Given NSDL says AAA and another source says AA; when the next day the bond detail opens.",
+   "expected": "the Rating Audit still shows the mismatch",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-42",
+   "title": "The database SHALL be one file, bonds.db, in the app's private internal storage (never sha",
+   "type": "db_review",
+   "steps": "Given the app is installed; when another app or a USB file browser looks for bonds.db.",
+   "expected": "it is not reachable; the file exists only in the app's private storage",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-43",
+   "title": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHAL",
+   "type": "db_review",
+   "steps": "Given a watching entry with a private source note; when the user Removes it.",
+   "expected": "the note's text no longer appears anywhere in bonds.db or its WAL file",
+   "status": "planned"
+  },
+  {
+   "id": "TC-DBC-44",
+   "title": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256",
+   "type": "db_review",
+   "steps": "Given a backup file damaged in transit; when the user restores it.",
+   "expected": "the restore is refused ('hash mismatch') and the current data is unchanged",
+   "status": "planned"
+  }
+ ],
+ "test_bindings": [
+  {
+   "requirement_id": "DBC-01",
+   "test_case_id": "TC-DBC-01",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-02",
+   "test_case_id": "TC-DBC-02",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-03",
+   "test_case_id": "TC-DBC-03",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-04",
+   "test_case_id": "TC-DBC-04",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-05",
+   "test_case_id": "TC-DBC-05",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-06",
+   "test_case_id": "TC-DBC-06",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-07",
+   "test_case_id": "TC-DBC-07",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-08",
+   "test_case_id": "TC-DBC-08",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-09",
+   "test_case_id": "TC-DBC-09",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-10",
+   "test_case_id": "TC-DBC-10",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-11",
+   "test_case_id": "TC-DBC-11",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-12",
+   "test_case_id": "TC-DBC-12",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-13",
+   "test_case_id": "TC-DBC-13",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-14",
+   "test_case_id": "TC-DBC-14",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-15",
+   "test_case_id": "TC-DBC-15",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-16",
+   "test_case_id": "TC-DBC-16",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-17",
+   "test_case_id": "TC-DBC-17",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-18",
+   "test_case_id": "TC-DBC-18",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-19",
+   "test_case_id": "TC-DBC-19",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-20",
+   "test_case_id": "TC-DBC-20",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-21",
+   "test_case_id": "TC-DBC-21",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-22",
+   "test_case_id": "TC-DBC-22",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-23",
+   "test_case_id": "TC-DBC-23",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-24",
+   "test_case_id": "TC-DBC-24",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-25",
+   "test_case_id": "TC-DBC-25",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-26",
+   "test_case_id": "TC-DBC-26",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-27",
+   "test_case_id": "TC-DBC-27",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-28",
+   "test_case_id": "TC-DBC-28",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-29",
+   "test_case_id": "TC-DBC-29",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-30",
+   "test_case_id": "TC-DBC-30",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-31",
+   "test_case_id": "TC-DBC-31",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-32",
+   "test_case_id": "TC-DBC-32",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-33",
+   "test_case_id": "TC-DBC-33",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-H1",
+   "test_case_id": "TC-DBC-H1",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-H2",
+   "test_case_id": "TC-DBC-H2",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-H3",
+   "test_case_id": "TC-DBC-H3",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-H4",
+   "test_case_id": "TC-DBC-H4",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-34",
+   "test_case_id": "TC-DBC-34",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-35",
+   "test_case_id": "TC-DBC-35",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-36",
+   "test_case_id": "TC-DBC-36",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-37",
+   "test_case_id": "TC-DBC-37",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-38",
+   "test_case_id": "TC-DBC-38",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-39",
+   "test_case_id": "TC-DBC-39",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-40",
+   "test_case_id": "TC-DBC-40",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-41",
+   "test_case_id": "TC-DBC-41",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-42",
+   "test_case_id": "TC-DBC-42",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-43",
+   "test_case_id": "TC-DBC-43",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "DBC-44",
+   "test_case_id": "TC-DBC-44",
+   "covers": "full"
+  }
+ ],
+ "changelog": [
+  {
+   "date": "2026-12-10",
+   "note": "v1.6 APPROVED by the developer (data owner) as the database requirements baseline (checklist batch 1, S3-2.14/12.4). No requirement text changed."
+  },
+  {
+   "date": "2026-12-10",
+   "note": "v1.5: physical P5 — DBC-42 private bonds.db + Android encryption + no Auto Backup; DBC-43 physical no-trace delete (secure_delete + WAL checkpoint); DBC-44 verified, encrypted Drive backup/restore; 3 front-end/Android flags (IndexedDB text, schema version label, Auto Backup exclusion)."
+  },
+  {
+   "date": "2026-12-10",
+   "note": "merge_note updated: no merge until the whole database design (incl. physical) is complete; conceptual v0.2.3 + logical v0.5.0 frozen by tag."
+  },
+  {
+   "date": "2026-12-10",
+   "note": "v1.4: L6 dual-audit fixes — DBC-14 keeps the fetch-run log; DBC-39 save never blocked by a failed fetch (AF-02/WL-X5); DBC-40 two payment sets (regular / early exit); DBC-41 stored rating mismatch + one reminder per holding-month-type; 4 contract flags; AF-14/ILF-05 manual facts superseded by DBC-28."
+  },
+  {
+   "date": "2026-12-10",
+   "note": "v1.3: L5 validation (50/50 contract operations) — DBC-34 two-source credit day, DBC-35 target parameters optional + planned quantity, DBC-36 clear-all watermark, DBC-37 final exit counts only when recorded, DBC-38 early exit deletes later unrecorded schedule rows; contract flags L5 C1-C4; TC-DBC-02/22 refreshed."
+  },
+  {
+   "date": "2026-12-10",
+   "note": "v1.2: DBC-03 two-mechanism company detection (ISIN issuer code + normalised name). L4 decisions locked: DBC-02 — company freed only by human Remove of a watching entry or a recorded final exit (Maturity redemption / Early exit, PF-E4/PF-E9); DBC-22 — Remove deletes everything, no trace kept."
+  },
+  {
+   "date": "2026-12-09",
+   "note": "v1.1: DBC-25..31 added from logical L2/L3 developer locks (payment storage, TDS flag, suggested payout from official scraped facts, read-only official facts, computed holding status, alert severity snapshot, calculated-values rule); DBC-32/33 open questions."
+  },
+  {
+   "date": "2026-12-09",
+   "note": "v1.0 born from developer rulings in the db-claude session: company rule, company limit, manual fetch, raw data retention with fixed field set, payments, money, conventions, coming-soon register."
+  },
+  {
+   "date": "2026-12-17",
+   "note": "contract-upgrade Stage 2 (PROVISIONAL, OD-1): front-end alignment notes on DBC-04 and DBC-07 and a resolution for every front_end_design_needed item; no schema change. Report: docs/reviews/db-changes/2026-12-17-front-end-alignment.md"
+  }
+ ],
+ "approval_record": {
+  "approved_by": "Adi-Mudi",
+  "role": "Developer / data owner",
+  "date": "2026-12-10",
+  "scope": "DBC-01..44 (MVP) + DBC-H1..H4 (on hold) as the database requirements baseline",
+  "evidence": "developer instruction in the db-claude session 2026-12-10 (checklist batch 1, question 1: record the approval)",
+  "baseline_record": "design/db/inputs/inputs_baseline.md §20"
+ },
+ "front_end_design_needed_resolution": {
+  "rule": "Developer 2026-12-17: the front-end design is locked and is never edited; the other documents follow it.",
+  "items": {
+   "DBC-04 Settings field: company limit": "not in the locked design → fixed default in version 1 (see DBC-04 front_end_alignment)",
+   "DBC-06/07 Move form: limit error + per-company override dialog": "the 409 companyLimitExceeded error is shown with the app's existing error pattern (DBC-06); the override dialog is not in the locked design → no override in version 1 (DBC-07 front_end_alignment)",
+   "DBC-H2 expiry pop-up (coming soon)": "on hold, unchanged",
+   "IndexedDB storage text": "implementation note: the Flutter screen shows the real value (\"SQLite · encrypted by Android (AES-256)\"); the design file is not edited",
+   "DB Schema v2.4.1 fixed number": "implementation note: the screen shows the real schema version (PRAGMA user_version); the design file is not edited",
+   "Android Auto Backup exclusion": "implementation item (Android manifest, deployment design) — unchanged"
+  }
+ }
 }

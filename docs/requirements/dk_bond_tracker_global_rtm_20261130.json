@@ -2,21 +2,23 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "v1.1",
+ "version": "1.2.0-dev.1+core-data-rules-added",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 256,
-  "areas": 11,
-  "requirements": 256,
-  "test_cases": 256,
-  "bindings": 256,
-  "covered_requirements": 256,
+  "rows": 304,
+  "areas": 12,
+  "requirements": 304,
+  "test_cases": 304,
+  "bindings": 304,
+  "covered_requirements": 304,
   "uncovered_requirements": 0,
-  "covered": 256,
-  "uncovered": 0
+  "covered": 304,
+  "uncovered": 0,
+  "superseded": 3,
+  "on_hold": 4
  },
  "rows": [
   {
@@ -237,7 +239,8 @@
    "covers": "full",
    "acceptance_count": 1,
    "phase": "MVP",
-   "status": "accepted"
+   "status": "superseded",
+   "superseded_by": "DBC-01 (one active ISIN per issuer company)"
   },
   {
    "requirement_id": "WL-C5",
@@ -2507,7 +2510,8 @@
    "covers": "full",
    "acceptance_count": 2,
    "phase": "MVP",
-   "status": "accepted"
+   "status": "superseded",
+   "superseded_by": "DBC-11 (no automatic deletion in MVP) + DBC-H2 (approval-based, coming soon)"
   },
   {
    "requirement_id": "ST-X5",
@@ -2517,7 +2521,8 @@
    "covers": "full",
    "acceptance_count": 1,
    "phase": "MVP",
-   "status": "accepted"
+   "status": "superseded",
+   "superseded_by": "DBC-11 — the row is not in the locked Settings design; returns with DBC-H2"
   },
   {
    "requirement_id": "DS-01",
@@ -2578,6 +2583,488 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-01",
+   "area": "Core data rules",
+   "requirement_text": "Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a company has an active ISIN, entering any other ISIN of the same company into the Watchlist SHALL be blocked with an error.",
+   "test_case_id": "TC-DBC-01",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-02",
+   "area": "Core data rules",
+   "requirement_text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watching-only entry is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
+   "test_case_id": "TC-DBC-02",
+   "covers": "full",
+   "acceptance_count": 4,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-03",
+   "area": "Core data rules",
+   "requirement_text": "The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with the existing duplicate-company error (AF-04 — no new screen): (1) PRIMARY — the NSDL issuer code inside the ISIN (characters 4-7, e.g. 601U in INE601U07238; ISO 6166 structure); (2) SECONDARY — the normalised company name (uppercase, punctuation and spaces removed, LIMITED/LTD/PRIVATE/PVT removed), which catches cases the code cannot, such as a renamed or merged issuer.",
+   "test_case_id": "TC-DBC-03",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-04",
+   "area": "Core data rules",
+   "requirement_text": "App Settings SHALL hold a default per-company investment limit, default Rs 1,00,000, editable by the user.",
+   "test_case_id": "TC-DBC-04",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "split",
+   "status": "accepted",
+   "note": "back end MVP (stored default Rs 1,00,000); the editing field is not in the locked Settings design — added when a screen is designed (OD-1, docs/reviews/db-changes/)"
+  },
+  {
+   "requirement_id": "DBC-05",
+   "area": "Core data rules",
+   "requirement_text": "A fixed buffer of Rs 5,000 (broker charges) SHALL be added to the limit: maximum per company = limit + Rs 5,000.",
+   "test_case_id": "TC-DBC-05",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-06",
+   "area": "Core data rules",
+   "requirement_text": "At Move, an invested amount above the company maximum SHALL be blocked with an error the user must acknowledge.",
+   "test_case_id": "TC-DBC-06",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-07",
+   "area": "Core data rules",
+   "requirement_text": "The user MAY raise the limit for that ONE company only (explicit acknowledged override). The override SHALL be stored on that company's Bond Position and logged in the Change Log.",
+   "test_case_id": "TC-DBC-07",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "split",
+   "status": "accepted",
+   "note": "back end MVP (moveBond limitOverride, CR-API-04); the override dialog is not in the locked Move design — the version 1 app never sends it (OD-1, docs/reviews/db-changes/)"
+  },
+  {
+   "requirement_id": "DBC-08",
+   "area": "Core data rules",
+   "requirement_text": "An override SHALL NEVER carry over: every other company is checked against the default limit again (protects against set-and-forget).",
+   "test_case_id": "TC-DBC-08",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-09",
+   "area": "Core data rules",
+   "requirement_text": "There SHALL be no monthly or portfolio-wide investment limit in MVP.",
+   "test_case_id": "TC-DBC-09",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-10",
+   "area": "Core data rules",
+   "requirement_text": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is blocked.",
+   "test_case_id": "TC-DBC-10",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-11",
+   "area": "Core data rules",
+   "requirement_text": "There SHALL be NO automatic deletion of Watchlist entries in MVP: an entry stays until the human removes it. Supersedes WL-X7 (silent auto-delete sweep) and ST-X5 (auto-delete Settings row).",
+   "test_case_id": "TC-DBC-11",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-12",
+   "area": "Core data rules",
+   "requirement_text": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh icon. No automatic or midnight re-fetch in MVP.",
+   "test_case_id": "TC-DBC-12",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-13",
+   "area": "Core data rules",
+   "requirement_text": "Each fetch SHALL store the FULL raw result per website with a FIXED, constant field set every time (company name, ISIN, coupon rate, face value, maturity, payout cycle, rating, agency, listing status and all other fetched fields), so every source and every run has the same structure.",
+   "test_case_id": "TC-DBC-13",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-14",
+   "area": "Core data rules",
+   "requirement_text": "Raw scraped data (per-source snapshots) SHALL be kept for ONE day only and cleared at midnight; no alert is raised for the clear. The small fetch-run log (time, outcome) is kept, so the last-synced time and the red failure state survive the clear (AF-A3..A5).",
+   "test_case_id": "TC-DBC-14",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-15",
+   "area": "Core data rules",
+   "requirement_text": "The merged bond record (Bond Instrument), Issuer Company and Data Source SHALL be permanent — never cleared at midnight.",
+   "test_case_id": "TC-DBC-15",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-16",
+   "area": "Core data rules",
+   "requirement_text": "Monthly payment rows SHALL be generated at Move, one per payout cycle (month, cycle number, expected payment type), with no amount stored. When the user records a payment, the sheet shows the calculated suggestion (DBC-27); the user accepts it or types the bank-received amount, once (DBC-25).",
+   "test_case_id": "TC-DBC-16",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-17",
+   "area": "Core data rules",
+   "requirement_text": "Money SHALL be stored as whole paise; typed amounts stored exactly (max 2 decimals); calculated amounts rounded once, half-up to the paisa; totals = sum of stored rows; displayed as Rs with 2 decimals and Indian grouping.",
+   "test_case_id": "TC-DBC-17",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-18",
+   "area": "Core data rules",
+   "requirement_text": "Percentages (coupon, yield) SHALL be stored exactly as percent x 10,000 (e.g. 9.125% = 91250).",
+   "test_case_id": "TC-DBC-18",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-19",
+   "area": "Core data rules",
+   "requirement_text": "Dates SHALL be stored as YYYY-MM-DD and displayed as DD-MM-YYYY; timestamps stored in UTC.",
+   "test_case_id": "TC-DBC-19",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-20",
+   "area": "Core data rules",
+   "requirement_text": "Value lists (status, payout type, payout cycle, etc.) SHALL use exactly the signed contract enums and the glossary terms in front end, back end and database.",
+   "test_case_id": "TC-DBC-20",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-21",
+   "area": "Core data rules",
+   "requirement_text": "Database names SHALL follow the industry standard: lowercase snake_case, singular tables, id primary key, <table>_id foreign keys, is_/has_ booleans, suffixes _at (timestamp), _on (date), _minor (paise); percentage columns end in _percent (exact decimal, stored x 10,000 as a whole number in SQLite) — digit endings such as _e4 are not allowed by the project checker (rule B9).",
+   "test_case_id": "TC-DBC-21",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-22",
+   "area": "Core data rules",
+   "requirement_text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). Held positions can never be removed.",
+   "test_case_id": "TC-DBC-22",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-23",
+   "area": "Core data rules",
+   "requirement_text": "Holdings SHALL be permanent; a holding ends only by maturity redemption or early exit.",
+   "test_case_id": "TC-DBC-23",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-24",
+   "area": "Core data rules",
+   "requirement_text": "Entered data SHALL never be edited; an empty field (e.g. goal) MAY be filled once and then locks; every fill writes a Change Log row.",
+   "test_case_id": "TC-DBC-24",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-25",
+   "area": "Core data rules",
+   "requirement_text": "A monthly payment SHALL store only what the user CONFIRMS in the Payment Edit sheet (PF-E1..E7): the bank amount received (exact, as typed), the payment type (auto-matched from the amount, user-changeable), the TDS amount (10% of the interest part only, never principal; rounded once to the paisa at confirm) and the principal part. Gross (= received + TDS) and interest (= gross - principal) SHALL be calculated by the backend, never stored.",
+   "test_case_id": "TC-DBC-25",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-26",
+   "area": "Core data rules",
+   "requirement_text": "The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown ON exactly when the recorded TDS amount is greater than zero.",
+   "test_case_id": "TC-DBC-26",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-27",
+   "area": "Core data rules",
+   "requirement_text": "The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated from OFFICIAL scraped facts (face value, coupon rate, interest frequency from NSDL) x the user's quantity. It is a hint only, never stored; it may differ by a few rupees from the bank credit (day-count), and the bank amount the user records is always the truth.",
+   "test_case_id": "TC-DBC-27",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-28",
+   "area": "Core data rules",
+   "requirement_text": "Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, listing status) SHALL come only from web scraping and SHALL be read-only to the user; the app never invents or estimates them.",
+   "test_case_id": "TC-DBC-28",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-29",
+   "area": "Core data rules",
+   "requirement_text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
+   "test_case_id": "TC-DBC-29",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-30",
+   "area": "Core data rules",
+   "requirement_text": "Alert severity SHALL be recorded when the alert is raised and never rewritten later (historical event).",
+   "test_case_id": "TC-DBC-30",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-31",
+   "area": "Core data rules",
+   "requirement_text": "Calculated values SHALL NOT be stored: goal target amount, total months, saved amount, health, pace text; bond tenure; payment gross and interest; TDS-applied flag; suggested payout; holding status. The backend calculates them; the API still returns them, so the signed contract does not change.",
+   "test_case_id": "TC-DBC-31",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-32",
+   "area": "Core data rules",
+   "requirement_text": "A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has been fetched, even if it was only looked up and never saved — the industry 'security master' pattern: instrument reference data is kept independently of positions. The one-day raw data (DBC-14) still needs this parent record.",
+   "test_case_id": "TC-DBC-32",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-33",
+   "area": "Core data rules",
+   "requirement_text": "Purchased quantity SHALL be a whole number of units (Indian bonds/NCDs are held and traded in whole units of face value in demat accounts). The contract field qty (number) is flagged for the contract owner to narrow to integer.",
+   "test_case_id": "TC-DBC-33",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-34",
+   "area": "Core data rules",
+   "requirement_text": "Interest credit day SHALL have two sources: (1) the OFFICIAL credit day scraped from the websites, shown read-only as AUTO on the Add form and stored with the bond's official facts; (2) an OPTIONAL credit day typed in the Move form. The backend uses the Move-form value when entered, otherwise the official one.",
+   "test_case_id": "TC-DBC-34",
+   "covers": "full",
+   "acceptance_count": 2,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-35",
+   "area": "Core data rules",
+   "requirement_text": "Watchlist Target Parameters SHALL store Target Invested and Planned Quantity (whole units). Both are optional and start empty; each may be filled once later through Edit target (DBC-24). Value per unit (Target Invested / Planned Quantity) is calculated, never stored.",
+   "test_case_id": "TC-DBC-35",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-36",
+   "area": "Core data rules",
+   "requirement_text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the feed hides alerts raised before that time. Rows are removed only by the retention purge.",
+   "test_case_id": "TC-DBC-36",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-37",
+   "area": "Core data rules",
+   "requirement_text": "A FINAL EXIT SHALL count only when a payment row of type Maturity redemption or Early exit has been RECORDED by the user. The schedule row created at Move with the expected type Maturity redemption does not count until it is recorded.",
+   "test_case_id": "TC-DBC-37",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-38",
+   "area": "Core data rules",
+   "requirement_text": "When an Early exit is recorded, the remaining UNRECORDED schedule rows after the exit month SHALL be deleted in the same transaction, so they never show as Due or Danger. Recorded rows are never deleted.",
+   "test_case_id": "TC-DBC-38",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-39",
+   "area": "Core data rules",
+   "requirement_text": "A failed or empty fetch (Offline / Not Found) SHALL NEVER block Save to Watchlist: the bond is saved with its ISIN and the user's entries; the company is identified by the issuer code inside the ISIN, and the company name and official facts are filled by a later successful fetch or the bundled CC0 snapshot. Broker is optional (contract).",
+   "test_case_id": "TC-DBC-39",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-40",
+   "area": "Core data rules",
+   "requirement_text": "A recorded payment SHALL be one of two complete sets: a REGULAR payment (received amount, TDS, principal, remarks chip) or an EARLY EXIT (exit date, liquidation proceeds, exit reason chip, exit remark) — never a mix (PF-E9).",
+   "test_case_id": "TC-DBC-40",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-41",
+   "area": "Core data rules",
+   "requirement_text": "When sources disagree on a bond's rating, the disagreeing rating SHALL be stored with the bond at fetch merge so the Rating Audit (\"AAA · provider shows AA\") survives the midnight raw-data clear. At most one payment / maturity reminder SHALL exist per holding, month and type.",
+   "test_case_id": "TC-DBC-41",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-42",
+   "area": "Core data rules",
+   "requirement_text": "The database SHALL be one file, bonds.db, in the app's private internal storage (never shared storage, no storage permission). At rest it is protected by Android file-based encryption (AES-256, keys bound to the device's secure hardware). It SHALL be excluded from Android Auto Backup, because backup is Google Drive only, through the app (ST-D1).",
+   "test_case_id": "TC-DBC-42",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-43",
+   "area": "Core data rules",
+   "requirement_text": "Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHALL checkpoint the write-ahead log after a Remove and after the midnight purge, so removed data leaves no readable trace in the file.",
+   "test_case_id": "TC-DBC-43",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-44",
+   "area": "Core data rules",
+   "requirement_text": "A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on the device before upload. A restore SHALL verify the hash, the app marker (application_id), the schema version (never newer than the app), integrity and links, then replace the database in one atomic step; any failure leaves the current data untouched.",
+   "test_case_id": "TC-DBC-44",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted"
+  },
+  {
+   "requirement_id": "DBC-H1",
+   "area": "Core data rules",
+   "requirement_text": "Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the running total.",
+   "test_case_id": "TC-DBC-H1",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "coming_soon",
+   "status": "on_hold"
+  },
+  {
+   "requirement_id": "DBC-H2",
+   "area": "Core data rules",
+   "requirement_text": "Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the app asks the user to delete (approve) or keep / reset the countdown; nothing is deleted without approval. Needs requirement detail and front-end design.",
+   "test_case_id": "TC-DBC-H2",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "coming_soon",
+   "status": "on_hold"
+  },
+  {
+   "requirement_id": "DBC-H3",
+   "area": "Core data rules",
+   "requirement_text": "Automatic fetch (scheduled refresh of tracked bonds).",
+   "test_case_id": "TC-DBC-H3",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "coming_soon",
+   "status": "on_hold"
+  },
+  {
+   "requirement_id": "DBC-H4",
+   "area": "Core data rules",
+   "requirement_text": "Multi-broker compare for the same ISIN (managed broker list).",
+   "test_case_id": "TC-DBC-H4",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "v1.1",
+   "status": "on_hold"
   }
  ],
  "changelog": [
@@ -2600,6 +3087,10 @@
   {
    "date": "2026-12-13",
    "note": "db-claude lane (CR-010): Data Sources group DS-01..DS-06 brought in unchanged from the wt-* PRD/RTM v1.1 update of 2026-12-09 so the database design is covered against all 256 requirements; nothing else changed (the wt-* WL-X6 RTM rewording was not taken: it differs from the PRD text)."
+  },
+  {
+   "date": "2026-12-17",
+   "note": "contract-upgrade Stage 2.1 (HO-CT-03): the 48 core data rules DBC-01…48 (db_claude_core_rules_psrs v1.6) added as area \"Core data rules\" with their TC-DBC test cases; WL-C4, WL-X7 and ST-X5 marked superseded (DBC-01, DBC-11 — the auto-delete row is not in the locked Settings design); DBC-04 and DBC-07 phase split (back end MVP, no screen in the locked front end — OD-1, docs/reviews/db-changes/)."
   }
  ]
 }
