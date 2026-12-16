@@ -1,0 +1,61 @@
+{
+ "id": "dk-bond-tracker-crypto-policy",
+ "title": "Cryptography and key policy",
+ "version": "1.0.0-dev.1+security-outputs-from-plan",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "source": "design/security/security-design.json (baseline Security Plan v1.1.0 + current_alignment_2026_12)",
+ "rule": "No homegrown crypto: platform and vetted libraries only.",
+ "items": [
+  {
+   "use": "bonds.db at rest",
+   "algorithm": "Android file-based encryption (AES-256, platform)",
+   "key": "device credential-bound platform key",
+   "owner": "Android",
+   "rotation": "platform"
+  },
+  {
+   "use": "Google tokens / app-lock state",
+   "algorithm": "Android Keystore-backed secure storage (AES-GCM, hardware-backed where available)",
+   "key": "Keystore key, non-exportable",
+   "owner": "app shell",
+   "rotation": "refresh-token rotation by Google replaces the stored value in one write"
+  },
+  {
+   "use": "loopback nonce",
+   "algorithm": "CSPRNG, ≥ 128 bits",
+   "key": "per engine run, memory only",
+   "owner": "engine",
+   "rotation": "every run"
+  },
+  {
+   "use": "OAuth PKCE",
+   "algorithm": "S256 code challenge, CSPRNG verifier",
+   "key": "per flow",
+   "owner": "engine",
+   "rotation": "per flow"
+  },
+  {
+   "use": "transport",
+   "algorithm": "TLS 1.2+ (platform defaults, no custom trust store)",
+   "key": "n/a",
+   "owner": "platform",
+   "rotation": "n/a"
+  },
+  {
+   "use": "release signing",
+   "algorithm": "Android APK signature scheme v2+ / Play app signing",
+   "key": "upload key in GitHub Actions secrets",
+   "owner": "Developer",
+   "rotation": "on exposure (incident runbook)"
+  },
+  {
+   "use": "Drive backup",
+   "algorithm": "to be fixed by SEC-P7 (cipher + Keystore key)",
+   "key": "Keystore",
+   "owner": "app shell",
+   "rotation": "SEC-P7"
+  }
+ ]
+}

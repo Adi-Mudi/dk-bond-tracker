@@ -1,0 +1,59 @@
+{
+ "id": "dk-bond-tracker-security-risks",
+ "title": "Security risk register, waivers and lock record",
+ "version": "1.0.0-dev.1+security-outputs-from-plan",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "source": "design/security/security-design.json (baseline Security Plan v1.1.0 + current_alignment_2026_12)",
+ "risks": [
+  {
+   "id": "R-01",
+   "risk": "supply-chain gates designed but not wired",
+   "owner": "Developer",
+   "treatment": "wire at implementation step 1 (TP3-P10, SEC-P1, SEC-P10)",
+   "status": "open"
+  },
+  {
+   "id": "R-02",
+   "risk": "Drive backup encryption not specified",
+   "owner": "Developer",
+   "treatment": "no Drive operation until SEC-P7 + SEC-P2",
+   "status": "held"
+  },
+  {
+   "id": "R-03",
+   "risk": "Desktop OAuth client secret handling unknown",
+   "owner": "backend lane",
+   "treatment": "TP3-P8 / HO-CT-08",
+   "status": "open"
+  },
+  {
+   "id": "R-04",
+   "risk": "outbound limit numbers are defaults",
+   "owner": "Developer",
+   "treatment": "sign SEC-20 numbers (TP3-P2)",
+   "status": "open"
+  },
+  {
+   "id": "R-05",
+   "risk": "no pen test yet",
+   "owner": "Developer",
+   "treatment": "SEC-P4 before Play submission",
+   "status": "planned"
+  }
+ ],
+ "waivers": [
+  {
+   "id": "W-01",
+   "control": "MASVS-RESILIENCE",
+   "reason": "AR-01",
+   "owner": "Developer",
+   "expiry": "revisit if enterprise features arrive"
+  }
+ ],
+ "lock_record": {
+  "status": "not locked",
+  "rule": "locked when the security checklist (07) batches pass both auditors and the Developer signs (Stage 6.2)"
+ }
+}

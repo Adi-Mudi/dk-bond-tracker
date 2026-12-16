@@ -1,0 +1,184 @@
+{
+ "id": "dk-bond-tracker-threat-model",
+ "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
+ "version": "1.0.0-dev.1+security-outputs-from-plan",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "source": "design/security/security-design.json (baseline Security Plan v1.1.0 + current_alignment_2026_12)",
+ "method": "OWASP four questions; STRIDE per element for security, LINDDUN for privacy, on the same data-flow diagram. Re-run on every new boundary or feature (baseline 3_assets_and_threat_model.method).",
+ "dfd_mermaid": "flowchart LR\n  owner((Owner)) -->|touch| shell[Flutter shell\\napp lock, FLAG_SECURE]\n  shell <-->|TB1 loopback HTTP + X-DKBT-Nonce| engine[Python engine 127.0.0.1:5000]\n  shell <-->|TB5 SecretStore| ks[(Android Keystore)]\n  engine <-->|TB2 repository layer| db[(bonds.db SQLite, FBE)]\n  engine -->|TB3 HTTPS allow-list| src[Market sources NSDL CDSL RBI ...]\n  engine -->|TB4 OAuth PKCE gmail.send| gmail[Gmail API]\n  engine -->|TB6 HTTPS GET| gh[GitHub Releases]\n  engine -.->|TB7 after SEC-P7| drive[Drive appDataFolder]\n  browser[System browser] -->|consent redirect 127.0.0.1 callback| engine",
+ "trust_boundaries": {
+  "TB1": "shell ↔ engine (loopback, per-run nonce)",
+  "TB2": "engine ↔ bonds.db (repository layer only)",
+  "TB3": "engine ↔ market sources (outbound allow-list, design/backend/integrations/integration-detail.json S8-L2-3.1)",
+  "TB4": "engine ↔ Gmail API",
+  "TB5": "shell ↔ Keystore",
+  "TB6": "engine ↔ GitHub Releases",
+  "TB7": "engine ↔ Google Drive (held until SEC-P7)",
+  "TB8": "system browser → OAuth callback route"
+ },
+ "stride": [
+  {
+   "id": "T-01",
+   "element": "device / bonds.db",
+   "stride": "I",
+   "threat": "lost or stolen phone reads the ledger",
+   "mitigation": "device lock + app lock SEC-02, FBE SEC-P9, hide amounts SEC-03, no export",
+   "status": "designed"
+  },
+  {
+   "id": "T-02",
+   "element": "TB1",
+   "stride": "S",
+   "threat": "another app on the phone calls the loopback engine",
+   "mitigation": "per-run CSPRNG nonce, 401 without it (design/backend/auth/auth-detail.json threat model)",
+   "status": "designed"
+  },
+  {
+   "id": "T-03",
+   "element": "TB1",
+   "stride": "S/T",
+   "threat": "web page reaches 127.0.0.1 by DNS rebinding",
+   "mitigation": "no nonce in the page, no CORS headers ever, Host check",
+   "status": "designed"
+  },
+  {
+   "id": "T-04",
+   "element": "TB8",
+   "stride": "S",
+   "threat": "login CSRF — crafted callback connects the attacker's Gmail",
+   "mitigation": "state must match an issued state, PKCE S256",
+   "status": "designed"
+  },
+  {
+   "id": "T-05",
+   "element": "TB5",
+   "stride": "I",
+   "threat": "tokens stolen from a backup or plain storage",
+   "mitigation": "Keystore only SEC-11, allowBackup=false SEC-13, never in SQLite or logs",
+   "status": "designed"
+  },
+  {
+   "id": "T-06",
+   "element": "TB3",
+   "stride": "T/I",
+   "threat": "spoofed, oversized or poisoned source response",
+   "mitigation": "TLS, allow-list, size / gzip caps, schema-validated parse, bond facts written only by the sync",
+   "status": "designed"
+  },
+  {
+   "id": "T-07",
+   "element": "TB3",
+   "stride": "T",
+   "threat": "redirect off the allow-list",
+   "mitigation": "redirects refused off the allow-list",
+   "status": "designed"
+  },
+  {
+   "id": "T-08",
+   "element": "TB6",
+   "stride": "T/R",
+   "threat": "malicious update offered",
+   "mitigation": "project release channel only, user confirms, APK signature check SEC-13",
+   "status": "designed"
+  },
+  {
+   "id": "T-09",
+   "element": "CI / supply chain",
+   "stride": "T",
+   "threat": "compromised dependency",
+   "mitigation": "requirements.lock with hashes, pip-audit / osv-scanner, SBOM, HIGH / CRITICAL block (SEC-07)",
+   "status": "designed, not wired (TP3-P10)"
+  },
+  {
+   "id": "T-10",
+   "element": "engine",
+   "stride": "D",
+   "threat": "source hammering / runaway jobs",
+   "mitigation": "rate limits, 429 + Retry-After, breaker, single job thread",
+   "status": "designed"
+  },
+  {
+   "id": "T-11",
+   "element": "engine",
+   "stride": "E",
+   "threat": "UI-bypass delete or write to derived fields",
+   "mitigation": "service-layer guards SEC-16, DB constraints, fill-once 409",
+   "status": "designed"
+  },
+  {
+   "id": "T-12",
+   "element": "shell",
+   "stride": "I",
+   "threat": "app-switcher screenshot leaks amounts",
+   "mitigation": "FLAG_SECURE SEC-12",
+   "status": "designed"
+  },
+  {
+   "id": "T-13",
+   "element": "TB7",
+   "stride": "T",
+   "threat": "tampered backup restored",
+   "mitigation": "encrypted backup SEC-P7 + restore validation SEC-P2; no Drive operation until then",
+   "status": "held"
+  },
+  {
+   "id": "T-14",
+   "element": "engine logs",
+   "stride": "I",
+   "threat": "personal data in logs",
+   "mitigation": "request id only, no amounts / ISINs / e-mail / tokens / message ids; scrub gate SEC-P3",
+   "status": "designed"
+  }
+ ],
+ "linddun": [
+  {
+   "id": "P-01",
+   "category": "Identifying",
+   "threat": "alert e-mail address identifies the owner",
+   "mitigation": "optional, stored only on the phone (app_settings.email_address), consent by entering it, deletable in Settings"
+  },
+  {
+   "id": "P-02",
+   "category": "Disclosure",
+   "threat": "feedback free text sent to the developer mailbox",
+   "mitigation": "sent only on the owner's explicit Send; outbox row deleted after delivery per retention-and-erasure.md"
+  },
+  {
+   "id": "P-03",
+   "category": "Detecting / Linking",
+   "threat": "source sites see which ISINs the phone looks up",
+   "mitigation": "ISIN-only queries, no account, no identifiers sent; accepted (public data lookup)"
+  },
+  {
+   "id": "P-04",
+   "category": "Non-compliance",
+   "threat": "no telemetry promise broken by a library",
+   "mitigation": "SEC-06 no analytics; dependency review in the supply-chain gate"
+  },
+  {
+   "id": "P-05",
+   "category": "Unawareness",
+   "threat": "owner unaware what leaves the phone",
+   "mitigation": "About / Settings copy names the three outbound flows (sources, Gmail, update check)"
+  }
+ ],
+ "accepted_risks": [
+  {
+   "id": "AR-01",
+   "risk": "rooted device",
+   "reason": "consumer app; no punitive detection; OS lock + app lock are the controls (baseline)"
+  },
+  {
+   "id": "AR-02",
+   "risk": "code inside the app process reads the nonce from memory",
+   "reason": "out of scope (ADR-BE-0006 consequences)"
+  },
+  {
+   "id": "AR-03",
+   "risk": "source sites learn looked-up ISINs",
+   "reason": "public market data, no identity attached (P-03)"
+  }
+ ]
+}
