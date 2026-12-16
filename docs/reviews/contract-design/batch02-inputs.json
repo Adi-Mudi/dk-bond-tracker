@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch02",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 2: Inputs (S2)",
- "version": "0.1.0-dev.1+batch-2-inputs-self-audit",
+ "version": "0.1.0-dev.2+batch-2-passed-minors-applied",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -13,8 +13,8 @@
  },
  "verdict_words": "as batch 1 (pass · partial · exception EX-n · n/a · deferred · pending); note 'fixed' = changed in this batch, 'stale' / 'branch' = gap named in evidence",
  "counts": {
-  "pass": 54,
-  "partial": 6,
+  "pass": 53,
+  "partial": 7,
   "pending": 1
  },
  "fixed_in_this_batch": 16,
@@ -240,14 +240,14 @@
    "id": "S2-L2-2.8",
    "title": "DATA CLASS ON ARROW",
    "verdict": "pass",
-   "note": "fixed",
+   "note": "fixed + round 1",
    "evidence": "contracts/catalog.json boundaries[].data_class"
   },
   {
    "id": "S2-L2-2.9",
    "title": "FEATURE COVERAGE",
    "verdict": "pass",
-   "note": "fixed",
+   "note": "fixed + round 1",
    "evidence": "contracts/catalog.json boundaries[].features: A1 carries the 63 FEAT ids of x-feature-ids (49/50 operations; getHealth is infrastructure), A2 all 226 approved features (feature-component-map.csv); every arrow names features"
   },
   {
@@ -304,7 +304,7 @@
    "title": "NO TBD",
    "verdict": "pass",
    "note": "",
-   "evidence": "design/backend/inputs/inputs.json assumptions A1…A6 with owner and date; pending P1…P4 closed or owned"
+   "evidence": "design/backend/inputs/inputs.json assumptions A1…A6 with owner and date; pending P1…P8 closed or owned"
   },
   {
    "id": "S2-L3-3.3",
@@ -332,7 +332,7 @@
    "title": "TRACEABILITY RECORDED",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/catalog.json boundaries[].features + design/backend/inputs/inputs.json register → checkpoints; stage_selection traces Level 1 answers to stages"
+   "evidence": "contracts/catalog.json boundaries[].features + design/backend/inputs/inputs.json register → checkpoints; stage_selection traces Level 1 answers to stages (inputs.json checkpoints[] use the back-end checklist ids, 06_back-end.json subtab 2 — not this checklist)"
   },
   {
    "id": "S2-L3-4.1",
@@ -381,7 +381,7 @@
    "title": "STALE INPUT",
    "verdict": "partial",
    "note": "stale",
-   "evidence": "present: front-end locked designs (2026-12-04), RTM v1.1 and feature-component-map (2026-12-02, still names a Google Drive API) predate the DB rules (2026-12-09); the backend register BE-IN-11 still cites contract 0.2.9. Hand-offs HO-CT-02 / HO-CT-03."
+   "evidence": "present: front-end locked designs (2026-12-04), RTM v1.1 (last edit 2026-12-13, DS rows only; WL-C4 / WL-X7 / ST-X5 still accepted) and feature-component-map (2026-12-02, still names a Google Drive API) predate the DB rules (2026-12-09); the backend register BE-IN-11 still cites contract 0.2.9. Hand-offs HO-CT-02 / HO-CT-03."
   },
   {
    "id": "S2-L3-4.8",
@@ -407,9 +407,9 @@
   {
    "id": "S2-L3-5.1",
    "title": "INPUTS COLLECTED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/backend/inputs/inputs.json register complete (20 inputs, 0 pending)"
+   "verdict": "partial",
+   "note": "1.8 / 1.17",
+   "evidence": "register complete (20 inputs with source, version, date; 0 pending) but two Group 1 inputs are partial: 1.8 screen data predates DBC-04/06/07 (HO-CT-02) and 1.17 journeys sit on branch flowchart"
   },
   {
    "id": "S2-L3-5.2",
@@ -446,5 +446,18 @@
    "note": "auditors",
    "evidence": "opens Stage 0 after both auditors; inputs signed PROVISIONAL"
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "fbea303e",
+  "agy": "TAG: CT-CHECKLIST-B2 PASS-WITH-MINORS — 58/61 (2.8, 2.9, 5.1 minor)",
+  "opencode": "TAG: CT-CHECKLIST-B2-OC PASS-WITH-MINORS — 60/61 (3.2 minor) + residual notes a–c",
+  "dispositions": [
+   "2.8: A3/A4/A6/A11 data class adds personal + user-text",
+   "2.9: A9 → FEAT-208/212, A10 → FEAT-163, A8 real ids",
+   "5.1: → partial (1.8, 1.17)",
+   "3.2: P1…P8",
+   "residual a: A10 in boundary_rules; b: RTM date in 4.7; c: 3.6 clarifies back-end checklist ids"
+  ],
+  "result": "batch 2 closed — both PASS-WITH-MINORS, every minor applied; no re-audit round (AGENTS.md Q11 audit-efficiency rule: minor findings only)"
+ }
 }

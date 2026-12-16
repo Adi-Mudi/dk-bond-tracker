@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.3+boundary-labels-clients",
+ "version": "0.1.0-dev.4+arrow-data-class-feature-ids",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -173,7 +173,7 @@
    "sync": "synchronous",
    "data": "validated request DTOs → result DTOs",
    "trust_boundary": "no (inside one process; the boundary was A1)",
-   "data_class": "personal-financial",
+   "data_class": "personal-financial (amounts, quantity, broker) + personal (e-mail address in app_settings) + user-text (notes, remarks, feedback)",
    "volume": "one call per A1 request",
    "failure_path": "AppError subclass → central handler → Problem (errors-and-logs error_flow)",
    "latency_budget": "inside the A1 budget",
@@ -191,7 +191,7 @@
    "sync": "synchronous",
    "data": "domain entities ↔ table rows (mapper strips prefixes, ms timestamps, row_version)",
    "trust_boundary": "no",
-   "data_class": "personal-financial",
+   "data_class": "personal-financial (amounts, quantity, broker) + personal (e-mail address in app_settings) + user-text (notes, remarks, feedback)",
    "volume": "1–15 statements per request; one transaction per write",
    "failure_path": "trigger RAISE / row_version mismatch → Conflict (409/412); busy past timeout → internalError",
    "latency_budget": "writes ≤ 300 ms p95 end to end",
@@ -227,7 +227,7 @@
    "sync": "synchronous",
    "data": "17 tables, 2 views (design/db/schema.sql)",
    "trust_boundary": "no (own app-private file; application_id check refuses a foreign file)",
-   "data_class": "personal-financial",
+   "data_class": "personal-financial (amounts, quantity, broker) + personal (e-mail address in app_settings) + user-text (notes, remarks, feedback)",
    "volume": "small: ≤ 500 bonds (NFR-CAP-001)",
    "failure_path": "busy → retry inside busy_timeout, then internalError; open failure → startup_failed",
    "latency_budget": "inside the A1 budget; a transaction over 250 ms is logged as slow_transaction (data-access-detail S5-L2-3.8)",
@@ -269,7 +269,7 @@
    "latency_budget": "SEC-20 timeouts",
    "idempotency": "outbox row id prevents a double send",
    "consistency": "eventual (outbox)",
-   "features": "email alerts, test e-mail, feedback by e-mail"
+   "features": "FEAT-160 (test e-mail), FEAT-163 (Gmail connect / disconnect), FEAT-210 (feedback) + alert e-mail copies (alertEmailCopy job)"
   },
   {
    "id": "A9",
@@ -287,7 +287,7 @@
    "latency_budget": "SEC-20 timeouts",
    "idempotency": "GET only",
    "consistency": "eventual",
-   "features": "FEAT-205, FEAT-213 (update modal)"
+   "features": "FEAT-208, FEAT-212 (checkUpdates); the updateCheck job feeds getAbout / dismissUpdate (FEAT-205, FEAT-213, FEAT-214) from stored results"
   },
   {
    "id": "A10",
@@ -305,7 +305,7 @@
    "latency_budget": "reads budget",
    "idempotency": "code is single-use",
    "consistency": "strong",
-   "features": "Gmail connect"
+   "features": "FEAT-163 (startGmailConnect sends the browser to Google; oauthCallback receives it)"
   },
   {
    "id": "A11",
@@ -317,7 +317,7 @@
    "sync": "asynchronous to the user, in-process",
    "data": "job_run rows, alerts, outbox rows",
    "trust_boundary": "no",
-   "data_class": "personal-financial",
+   "data_class": "personal-financial + personal (e-mail address for alert copies) + user-text (feedback outbox)",
    "volume": "a few runs per day; job_run claim prevents double runs",
    "failure_path": "retry per async-detail rules, else an alert; missed run caught up at next start",
    "latency_budget": "no user waits; each job has a timeout (async-detail)",
@@ -476,6 +476,11 @@
    "date": "2026-12-16",
    "version": "0.1.0-dev.3+boundary-labels-clients",
    "note": "Batch 2 (Inputs): every arrow A1…A11 labelled with initiator, sync/async + reason, data, trust boundary, data class, volume, failure path, latency budget, idempotency, consistency and features; clients section (1.9)."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.4+arrow-data-class-feature-ids",
+   "note": "Batch 2 auditor minors: A3/A4/A6/A11 data class adds personal + user-text; A8/A9/A10 feature ids corrected from x-feature-ids; A10 named in boundary_rules."
   }
  ],
  "handoffs": [
@@ -731,7 +736,7 @@
    }
   ]
  },
- "boundary_rules": "Every arrow = one contract (A1…A11). Automatic types: app→controller = Stage 1, controller/service/repository/gateway = Stage 2, page→component = Stage 6; decision types: Stage 3 no (one team, one repo), Stage 4 no (no broker / queue / webhook; jobs are in-process, A11), Stage 5 yes (A7–A9).",
+ "boundary_rules": "Every arrow = one contract (A1…A11). Automatic types: app→controller and browser→oauthCallback (A1, A10) = Stage 1, controller/service/repository/gateway = Stage 2, page→component = Stage 6; decision types: Stage 3 no (one team, one repo), Stage 4 no (no broker / queue / webhook; jobs are in-process, A11), Stage 5 yes (A7–A9).",
  "clients": [
   {
    "client": "Flutter Android app (the only client)",
