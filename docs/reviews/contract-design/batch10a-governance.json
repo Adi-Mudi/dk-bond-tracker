@@ -1,0 +1,151 @@
+{
+ "id": "contract-checklist-batch10a",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 10a: Governance & Evolution (S10) groups 1–2",
+ "version": "0.1.0-dev.1+governance-groups-1-2",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S10 groups 1–2 (18 of 48)"
+ },
+ "counts": {
+  "pass": 15,
+  "n/a": 1,
+  "partial": 2
+ },
+ "fixed_in_this_batch": [
+  "catalog governance block (model, style_guide, change_classes, breaking_list, review_sla, review_tiers, design_first, docs_build, discovery)",
+  "owner, docs and style_guide on every catalog contract entry",
+  "hand-off HO-CT-13 (docs build in CI)"
+ ],
+ "rows": [
+  {
+   "id": "S10-L1-1.1",
+   "title": "GOVERNANCE MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.model: central review, one owner, reason recorded (one team — no guild)"
+  },
+  {
+   "id": "S10-L1-1.2",
+   "title": "STYLE GUIDE ADOPTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.style_guide → shared-conventions x-conventions + api_style_selection, based on Zalando; listed with lint rules in design/backend/api/api-outline.json S4-L1-1.8; every catalog contract entry carries style_guide"
+  },
+  {
+   "id": "S10-L1-1.3",
+   "title": "RULES AS CODE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/.spectral.yaml: spectral:oas + 7 house rules (contracts/spectral/*.js) at severity error; the style_guide list in api-outline S4-L1-1.8 names the lint rule per style rule (\"review\" where not lintable)"
+  },
+  {
+   "id": "S10-L1-1.4",
+   "title": "SINGLE SOURCE OF TRUTH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "all contracts in git under contracts/ (CT-6 and CT-2D in design/ by Stage 0 decision, catalog.contracts); generated parts are regenerated, never edited: layer_contract 2_method_contracts (gen_method_contracts.py --check), design/db/schema.sql (db/tools/build_changelog.py)"
+  },
+  {
+   "id": "S10-L1-1.5",
+   "title": "CODE OWNERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "CODEOWNERS: /contracts/, /design/, /db/ @Adi-Mudi; each catalog contract entry has owner"
+  },
+  {
+   "id": "S10-L1-1.6",
+   "title": "CONTRACT CATALOG",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json contracts CT-0…CT-6 each with owner, audience, state (lifecycle), docs; boundaries A1–A11 cover the vendor and job boundaries"
+  },
+  {
+   "id": "S10-L1-1.7",
+   "title": "MACHINE-READABLE DISCOVERY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.discovery: no public / partner API — loopback only, one client"
+  },
+  {
+   "id": "S10-L1-1.8",
+   "title": "AUDIENCE LABEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "catalog contracts[].audience (private) for every contract; risk_tier per contract"
+  },
+  {
+   "id": "S10-L1-1.9",
+   "title": "DOCS PORTAL",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.docs_build: docs generated locally (Redoc / Swagger UI), never hand-written — but no build on every merge yet: HO-CT-13"
+  },
+  {
+   "id": "S10-L1-1.10",
+   "title": "NO SHADOW OR ZOMBIE APIS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one client, loopback only; legacy HTML routes retired (api-outline); spec-vs-runtime parity test + Schemathesis planned as health metric (catalog health_metrics, api-detail 8.5 / 8.6) — runs once code exists"
+  },
+  {
+   "id": "S10-L2-2.1",
+   "title": "CHANGE CLASSES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_classes: additive / behaviour / breaking with the rule for each"
+  },
+  {
+   "id": "S10-L2-2.2",
+   "title": "BREAKING RULES LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.breaking_list (7 kinds); oasdiff rules + contracts/oasdiff-levels.txt"
+  },
+  {
+   "id": "S10-L2-2.3",
+   "title": "AUTOMATED DIFF GATE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": ".github/workflows/contract-lint.yml runs oasdiff breaking --fail-on ERR on every PR — but the pre-1.0 path (SemVer §4, shared-conventions versioning) is not in the gate, so CR-API-05 fails CI until the Developer approves the rule (HO-CT-12)"
+  },
+  {
+   "id": "S10-L2-2.4",
+   "title": "LINT GATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-lint.yml Spectral step fails on errors; warnings registered (catalog health_metrics, EX-12)"
+  },
+  {
+   "id": "S10-L2-2.5",
+   "title": "REVIEW BY RISK TIER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.review_tiers + contracts[].risk_tier + reviewers"
+  },
+  {
+   "id": "S10-L2-2.6",
+   "title": "REVIEW SLA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.review_sla: auditors one working day, Developer two"
+  },
+  {
+   "id": "S10-L2-2.7",
+   "title": "DESIGN-FIRST ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.design_first; AGENTS.md pre-implementation sequence (contract before code); back-end hand-offs HO-CT-* wait for the contract revision"
+  },
+  {
+   "id": "S10-L2-2.8",
+   "title": "CONSUMER IMPACT CHECK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "catalog.clients: one consumer (the Flutter app, built by the Developer, who reviews every change as consumer view — catalog.reviewers)"
+  }
+ ]
+}
