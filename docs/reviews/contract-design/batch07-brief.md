@@ -19,3 +19,8 @@ As batch 1 §2.
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 102). 5. Last line exactly: `TAG: CT-CHECKLIST-B7 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B7-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (commit `d40fdb2a`): AGY FAIL (10.9 REAL, 10.8 / 10.14 MINOR); OpenCode FAIL (10.9 REAL, 10.8 MINOR). Dispositions: `batch07-stage-4.json` › round_1. Diff: `git diff d40fdb2a <round-2 commit> -- docs/reviews/contract-design/batch07-stage-4.json`.
+Re-check only rows **S7-L4-10.8, 10.9, 10.14**. Read files with `git show <round-2 commit>:<path>` (the working tree may hold the PM's uncommitted next-batch edits — ignore them).
+Reply as in §3 (counts out of 3). Last line exactly: `TAG: CT-CHECKLIST-B7R2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B7R2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.
