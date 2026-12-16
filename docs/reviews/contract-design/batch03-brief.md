@@ -20,3 +20,8 @@ As batch 1 §2.
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 48). 5. Last line exactly: `TAG: CT-CHECKLIST-B3 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B3-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (commit `d326e386`): AGY PASS-WITH-MINORS (1.3, 1.10, 2.6, 3.4 minor), OpenCode FAIL (2.3 REAL; 1.6, 2.1, 5.2 minor). All accepted; dispositions in `docs/reviews/contract-design/batch03-stage-0.json` › round_1. Diff: `git diff d326e386 -- contracts/stage_selection.json docs/reviews/contract-design/`.
+Re-check only these **8 rows**: S3-L1-1.3, 1.6, 1.10 · S3-L2-2.1, 2.3, 2.6, 3.4 · S3-L3-5.2. Main point: the Stage 3 reason now uses the checklist's four conditions (1.1, 1.2, 1.6, 1.7) and keeps 1.9 as the separate compliance clause.
+Reply as in §3 (counts out of 8). Last line exactly: `TAG: CT-CHECKLIST-B3R2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: CT-CHECKLIST-B3R2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.

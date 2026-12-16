@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch03",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 3: Stage 0 selection (S3)",
- "version": "0.1.0-dev.1+batch-3-stage-0-self-audit",
+ "version": "0.1.0-dev.2+round-1-stage-3-conditions-corrected",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -37,7 +37,7 @@
    "id": "S3-L1-1.3",
    "title": "WHO CALLS YOU",
    "verdict": "pass",
-   "note": "fixed",
+   "note": "fixed + round 1",
    "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.3_who_calls_you (Flutter app over loopback, OAuth redirect; no browser, public or vendor callers) + current_note: IF-P1 decided"
   },
   {
@@ -58,7 +58,7 @@
    "id": "S3-L1-1.6",
    "title": "OPERATIONAL MATURITY",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1",
    "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.6_operational_maturity: CI/CD Yes, monitoring/on-call No"
   },
   {
@@ -86,7 +86,7 @@
    "id": "S3-L1-1.10",
    "title": "EXISTING SYSTEM VS NEW BUILD",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1",
    "evidence": "contracts/stage_selection.json sections.1_level_1_parameters 1.10: brownfield engine (legacy retired), greenfield Flutter"
   },
   {
@@ -142,7 +142,7 @@
    "id": "S3-L2-2.1",
    "title": "STAGE 1 RULE",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1",
    "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_1_external_api: Yes (1.3 HTTP caller)"
   },
   {
@@ -156,8 +156,8 @@
    "id": "S3-L2-2.3",
    "title": "STAGE 3 RULE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_3_inter_service: No — all four conditions fail; 1.9 compliance No, so no forced review"
+   "note": "round 1",
+   "evidence": "contracts/stage_selection.json stage_3_inter_service: the checklist four are 1.1 No, 1.2 Yes, 1.6 mixed, 1.7 No → any No = skip; 1.9 No → no forced review (corrected in round 1)"
   },
   {
    "id": "S3-L2-2.4",
@@ -177,7 +177,7 @@
    "id": "S3-L2-2.6",
    "title": "STAGE 6 RULE",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1",
    "evidence": "contracts/stage_selection.json sections.2_level_2_stage_rules stage_6_component: Yes (1 real front end)"
   },
   {
@@ -247,7 +247,7 @@
    "id": "S3-L2-3.4",
    "title": "ONLY YES STAGES OPENED",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1",
    "evidence": "only Yes stages have contract files (openapi.yaml, layer_contract, third_party_contract, components_contract); no asyncapi.yaml, no inter-service file"
   },
   {
@@ -345,8 +345,8 @@
    "id": "S3-L3-5.2",
    "title": "ALL RULES AND RECORDS TICKED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "groups 2–4 ticked in this record"
+   "note": "round 1",
+   "evidence": "groups 2–3 in contracts/stage_selection.json (stage rules, output record) and group 4 in its 3_output_record.common_selection_errors_checked_absent; FZ-1 now 1.1-1.17"
   },
   {
    "id": "S3-L3-5.3",
@@ -355,5 +355,21 @@
    "note": "signature",
    "evidence": "stage list frozen and signed 2026-12-03; revision 1.1.0 (stage list unchanged) PROVISIONAL until the Developer re-signs; opens after both auditors"
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "d326e386",
+  "agy": "TAG: CT-CHECKLIST-B3 PASS-WITH-MINORS — 44/48 (1.3, 1.10, 2.6, 3.4 minor); confirms Stage 4 = No and the added revision",
+  "opencode": "TAG: CT-CHECKLIST-B3-OC FAIL — 44/48 (2.3 REAL; 1.6, 2.1, 5.2 minor); confirms Stage 4 = No and the added revision",
+  "dispositions": [
+   "2.3 REAL: Stage 3 reason rewritten with the checklist's four conditions; decision unchanged",
+   "1.3: browser calls the 2 OAuth redirects (CT-1, A10)",
+   "1.6: 7 workflows",
+   "1.10: backend/src, frontend/",
+   "2.1: IF-P1 closed",
+   "2.6: components_contract opened, script path",
+   "3.4: full list of opened files",
+   "5.2: group-4 checks recorded in the record, FZ-1 1.1-1.17",
+   "OC note: version_at_approval mismatch noted for re-signature"
+  ]
+ }
 }
