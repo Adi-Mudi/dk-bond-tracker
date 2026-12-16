@@ -17,7 +17,7 @@
   "null_vs_absent": "Success responses: every property is present (listed in required); an unknown value is null, never a missing key. Requests: an absent key means no change (PATCH, RFC 7396-style); null clears a field whose schema allows null. Problem bodies: optional members are omitted, never null (api-detail 5.6, 5.11).",
   "unknown_fields": "Requests are closed (additionalProperties: false): an unknown field answers 400 validationError. Clients ignore unknown response fields and unknown enum values (tolerant reader, api-detail 5.13).",
   "naming_exception": "Enum values and error codes are camelCase / lowercase, not UPPER_SNAKE (recorded exception EX-1 in contracts/catalog.json).",
-  "extensible_enums": "Response enums that may grow carry x-extensible-enum (same values as enum): clients must accept an unknown value with a neutral fallback; adding a value is MINOR with a changelog line (api-detail 5.13). Request enums are closed. Marked: ErrorCode, BondStatus, AlertSeverity, WatchState, SyncState, GoalHealth, GoalStatus, PayoutType, PayoutCycle, IssuerType, ListingStatus, RatingAgency, RemarksChip, ExitReasonChip."
+  "extensible_enums": "Response enums that may grow carry x-extensible-enum (same values as enum): clients must accept an unknown value with a neutral fallback; adding a value is MINOR with a changelog line (api-detail 5.13). In a request the same enum is closed: the engine accepts only the listed values (400 otherwise); the marker governs only what a client must tolerate in responses. Marked: ErrorCode, BondStatus, AlertSeverity, WatchState, SyncState, GoalHealth, GoalStatus, PayoutType, PayoutCycle, IssuerType, ListingStatus, RatingAgency, RemarksChip, ExitReasonChip."
  },
  "$defs": {
   "Money": {

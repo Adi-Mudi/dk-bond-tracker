@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.2+audit-round-1-exceptions-files",
+ "version": "0.1.0-dev.3+boundary-labels-clients",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -128,70 +128,202 @@
  ],
  "boundaries": [
   {
+   "id": "A1",
    "from": "Flutter app",
    "to": "engine HTTP API",
    "contract": "CT-1",
-   "transport": "HTTP loopback 127.0.0.1:5000 + X-DKBT-Nonce"
+   "transport": "HTTP loopback 127.0.0.1:{port} + X-DKBT-Nonce",
+   "initiator": "app (request / response)",
+   "sync": "synchronous — one user waits on one screen; long work is a user-started fetch with a spinner (ADR-BE-0004)",
+   "data": "Bond, BondDetail, Payment, Goal, Alert, Prefs, DashboardSummary, PortfolioMatrix, Lookup, SearchPage, SyncResult, About, Problem",
+   "trust_boundary": "yes — app → engine process: nonce, schema check, closed bodies, Idempotency-Key, rate group",
+   "data_class": "personal-financial (amounts, quantity, broker) + personal (e-mail address)",
+   "volume": "peak ≈ 10 requests/s for < 1 s on screen open; average < 1/min; reads 2–20 KB (largest ≈ 150 KB), write bodies < 2 KB, body limit 64 KiB",
+   "failure_path": "engine down / timeout → app shows Retry, never blocks; 502 fetchFailed keeps last-known data; 401 → re-read nonce; 409/412 → reload",
+   "latency_budget": "app→engine: reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, fetch p95 ≤ 15 s / p99 ≤ 30 s (D-BE0-1, D-BE0-6); app timeouts read 5 s, save 10 s, fetch 30 s",
+   "idempotency": "required: every POST / PATCH carries Idempotency-Key (25 operations; payments, bonds, moves, feedback)",
+   "consistency": "strong — one SQLite writer, read-your-writes in the same process",
+   "features": "63 FEAT ids via x-feature-ids on the 50 operations; screen-only features use A2"
   },
   {
+   "id": "A2",
    "from": "Flutter page",
    "to": "Flutter component",
    "contract": "CT-6",
-   "transport": "in-process props"
+   "transport": "in-process props",
+   "initiator": "page (props in, callbacks out)",
+   "sync": "synchronous (widget build)",
+   "data": "screen view models built from A1 responses",
+   "trust_boundary": "no",
+   "data_class": "personal-financial (rendered amounts; hidden when hideAmounts)",
+   "volume": "per frame; no network",
+   "failure_path": "component shows its empty / error / loading state (components_contract)",
+   "latency_budget": "UI: screen open p95 ≤ 2.0 s warm (NFR-PERF-001)",
+   "idempotency": "n/a",
+   "consistency": "strong (same isolate)",
+   "features": "all 226 approved features (docs/planning/feature-component-map.csv: 155 + 44 screen-only, 27 that also call A1)"
   },
   {
+   "id": "A3",
    "from": "engine controller",
    "to": "service",
    "contract": "CT-2L",
-   "transport": "in-process call (DTO)"
+   "transport": "in-process call (DTO)",
+   "initiator": "controller",
+   "sync": "synchronous",
+   "data": "validated request DTOs → result DTOs",
+   "trust_boundary": "no (inside one process; the boundary was A1)",
+   "data_class": "personal-financial",
+   "volume": "one call per A1 request",
+   "failure_path": "AppError subclass → central handler → Problem (errors-and-logs error_flow)",
+   "latency_budget": "inside the A1 budget",
+   "idempotency": "Idempotency-Key replay handled before the service",
+   "consistency": "strong",
+   "features": "as A1"
   },
   {
+   "id": "A4",
    "from": "service",
    "to": "repository",
    "contract": "CT-2L",
-   "transport": "in-process call"
+   "transport": "in-process call",
+   "initiator": "service",
+   "sync": "synchronous",
+   "data": "domain entities ↔ table rows (mapper strips prefixes, ms timestamps, row_version)",
+   "trust_boundary": "no",
+   "data_class": "personal-financial",
+   "volume": "1–15 statements per request; one transaction per write",
+   "failure_path": "trigger RAISE / row_version mismatch → Conflict (409/412); busy past timeout → internalError",
+   "latency_budget": "writes ≤ 300 ms p95 end to end",
+   "idempotency": "n/a (unit of work per request)",
+   "consistency": "strong (one transaction)",
+   "features": "as A1"
   },
   {
+   "id": "A5",
    "from": "service",
    "to": "gateway",
    "contract": "CT-2L",
-   "transport": "in-process call"
+   "transport": "in-process call",
+   "initiator": "service",
+   "sync": "synchronous inside a user fetch; jobs call it from MaintenanceService",
+   "data": "source requests → validated vendor records",
+   "trust_boundary": "no (the boundary is A7–A9)",
+   "data_class": "app (official bond facts) / personal (e-mail body to Gmail)",
+   "volume": "≤ 11 source calls per fetch",
+   "failure_path": "UpstreamUnavailable / Blocked / Changed → 502 fetchFailed; breaker open → fail fast",
+   "latency_budget": "fetch ≤ 15 s p95",
+   "idempotency": "n/a",
+   "consistency": "eventual — last-known data stays until a successful merge",
+   "features": "lookup, refresh, sync, e-mail, feedback, update check"
   },
   {
+   "id": "A6",
    "from": "repository",
    "to": "SQLite bonds.db",
    "contract": "CT-2D",
-   "transport": "sqlite3 (WAL)"
+   "transport": "sqlite3 (WAL)",
+   "initiator": "repository",
+   "sync": "synchronous",
+   "data": "17 tables, 2 views (design/db/schema.sql)",
+   "trust_boundary": "no (own app-private file; application_id check refuses a foreign file)",
+   "data_class": "personal-financial",
+   "volume": "small: ≤ 500 bonds (NFR-CAP-001)",
+   "failure_path": "busy → retry inside busy_timeout, then internalError; open failure → startup_failed",
+   "latency_budget": "inside the A1 budget; a transaction over 250 ms is logged as slow_transaction (data-access-detail S5-L2-3.8)",
+   "idempotency": "n/a",
+   "consistency": "strong (ACID, single writer)",
+   "features": "as A1"
   },
   {
+   "id": "A7",
    "from": "gateway",
-   "to": "depository / rating / exchange sites",
+   "to": "depository / rating / exchange / regulator sites (11 Data Sources)",
    "contract": "CT-5",
-   "transport": "HTTPS scrape / download"
+   "transport": "HTTPS scrape / download",
+   "initiator": "engine (user-started fetch only, DBC-12)",
+   "sync": "synchronous inside the fetch",
+   "data": "ISIN facts, ratings, notices (contracts/schemas/provider/, fixtures)",
+   "trust_boundary": "yes — internet: every page untrusted, validated before merge",
+   "data_class": "app (public bond facts; only the ISIN is sent)",
+   "volume": "≤ 11 pages per fetch, a few fetches per day; token bucket + robots.txt",
+   "failure_path": "timeout / 5xx / block → breaker with backoff (≤ 24 h), last-known data kept, 502 to the app, one fetchFailed alert per failed run",
+   "latency_budget": "per call by SEC-20 timeouts; whole fetch ≤ 15 s p95",
+   "idempotency": "GET only",
+   "consistency": "eventual",
+   "features": "ISIN lookup, refresh facts, watchlist refresh, sync (DS-01…06)"
   },
   {
+   "id": "A8",
    "from": "gateway",
    "to": "Google Sign-In + Gmail API",
    "contract": "CT-5",
-   "transport": "HTTPS OAuth 2.0 + PKCE, REST v1"
+   "transport": "HTTPS OAuth 2.0 + PKCE, Gmail REST v1",
+   "initiator": "engine (owner opted in)",
+   "sync": "synchronous for connect / test e-mail; alert copies and feedback from jobs",
+   "data": "send-only grant, e-mail message",
+   "trust_boundary": "yes — vendor",
+   "data_class": "personal (e-mail address, message text)",
+   "volume": "a few messages per day",
+   "failure_path": "502 to the app; alert copy skipped (alert stays in the app); feedback waits in the outbox; lost grant → driveConnected false",
+   "latency_budget": "SEC-20 timeouts",
+   "idempotency": "outbox row id prevents a double send",
+   "consistency": "eventual (outbox)",
+   "features": "email alerts, test e-mail, feedback by e-mail"
   },
   {
+   "id": "A9",
    "from": "gateway",
    "to": "GitHub Releases",
    "contract": "CT-5",
-   "transport": "HTTPS REST"
+   "transport": "HTTPS REST",
+   "initiator": "engine (updateCheck job, at most once per 24 h)",
+   "sync": "asynchronous to the user (job); checkUpdates is synchronous",
+   "data": "latest release tag + notes",
+   "trust_boundary": "yes — vendor",
+   "data_class": "app (no personal data sent)",
+   "volume": "≤ 1 call per day",
+   "failure_path": "skip until next day; About keeps the last result",
+   "latency_budget": "SEC-20 timeouts",
+   "idempotency": "GET only",
+   "consistency": "eventual",
+   "features": "FEAT-205, FEAT-213 (update modal)"
   },
   {
+   "id": "A10",
    "from": "browser",
    "to": "engine oauthCallback",
    "contract": "CT-1",
-   "transport": "HTTP redirect (no nonce, by design)"
+   "transport": "HTTP redirect (no nonce, by design)",
+   "initiator": "browser (redirect from Google)",
+   "sync": "synchronous",
+   "data": "OAuth code, state",
+   "trust_boundary": "yes — browser: state + PKCE verifier checked",
+   "data_class": "personal (grant)",
+   "volume": "once per connect",
+   "failure_path": "400 on bad state / PKCE; nothing stored",
+   "latency_budget": "reads budget",
+   "idempotency": "code is single-use",
+   "consistency": "strong",
+   "features": "Gmail connect"
   },
   {
+   "id": "A11",
    "from": "engine jobs (MaintenanceService)",
    "to": "services",
    "contract": "CT-2L",
-   "transport": "in-process (no AsyncAPI: Stage 4 = No)"
+   "transport": "in-process (no AsyncAPI: Stage 4 = No)",
+   "initiator": "engine scheduler (8 jobs: midnightJobRun, watchlistExpiry, alertRules, alertEmailCopy, autoFetchSync, updateCheck, feedbackOutboxRelay, firstStart)",
+   "sync": "asynchronous to the user, in-process",
+   "data": "job_run rows, alerts, outbox rows",
+   "trust_boundary": "no",
+   "data_class": "personal-financial",
+   "volume": "a few runs per day; job_run claim prevents double runs",
+   "failure_path": "retry per async-detail rules, else an alert; missed run caught up at next start",
+   "latency_budget": "no user waits; each job has a timeout (async-detail)",
+   "idempotency": "job_run claim per job and day",
+   "consistency": "eventual",
+   "features": "alerts, e-mail copies, feedback relay, update check (watchlistExpiry and autoFetchSync are off in version 1: DBC-11, DBC-12)"
   }
  ],
  "not_contracts": "Android OS storage, the app shell start channel (one-time file), and the mail client hand-off are platform behaviour, not contracts; they are described in design/backend/runtime/ and design/backend/auth/.",
@@ -339,6 +471,11 @@
    "date": "2026-12-16",
    "version": "0.1.0-dev.2+audit-round-1-exceptions-files",
    "note": "Batch 1 round 1 (AGY + OpenCode): EX-7 widened (port variable), EX-9…EX-12 added, OD-1 extended, handoff HO-CT-01, files index of every contracts/ file, .importlinter.ini path fixed."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "0.1.0-dev.3+boundary-labels-clients",
+   "note": "Batch 2 (Inputs): every arrow A1…A11 labelled with initiator, sync/async + reason, data, trust boundary, data class, volume, failure path, latency budget, idempotency, consistency and features; clients section (1.9)."
   }
  ],
  "handoffs": [
@@ -346,6 +483,18 @@
    "id": "HO-CT-01",
    "to": "back-end design (design/backend/errors-logs/errors-and-logs.json)",
    "item": "add error code companyLimitExceeded (409, moveBond, CR-API-04) to the codes table; the contract's ErrorCode x-catalog already has it",
+   "status": "open"
+  },
+  {
+   "id": "HO-CT-02",
+   "to": "front-end design (frontend/confirmed via Stitch, same screens)",
+   "item": "draw DBC-04 company limit field (Settings), DBC-06/07 Move limit error + override dialog, fix 'IndexedDB' storage text (Settings, Search) — db_claude_core_rules front_end_design_needed",
+   "status": "open"
+  },
+  {
+   "id": "HO-CT-03",
+   "to": "requirements (docs/requirements RTM) + planning (docs/planning/feature-component-map.csv)",
+   "item": "RTM: add the 48 DB rules, mark WL-C4 / WL-X7 / ST-X5 superseded (DBC-01, DBC-11); feature map: name the contract operationId per feature, drop or mark the Google Drive API line (OD-3)",
    "status": "open"
   }
  ],
@@ -581,5 +730,14 @@
     "contract": "CT-5"
    }
   ]
- }
+ },
+ "boundary_rules": "Every arrow = one contract (A1…A11). Automatic types: app→controller = Stage 1, controller/service/repository/gateway = Stage 2, page→component = Stage 6; decision types: Stage 3 no (one team, one repo), Stage 4 no (no broker / queue / webhook; jobs are in-process, A11), Stage 5 yes (A7–A9).",
+ "clients": [
+  {
+   "client": "Flutter Android app (the only client)",
+   "platform": "Android, minSdk 24 / Android 7.0 (NFR register legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json: confirm at first build)",
+   "update_policy": "app and engine ship in one APK; a new version is found by the updateCheck job (GitHub Releases) and installed by the owner; no server keeps old versions alive (EX-8)",
+   "other_clients": "none — no web, admin, partner, export or BI client; no script calls the API (loopback only)"
+  }
+ ]
 }
