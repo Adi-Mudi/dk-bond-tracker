@@ -20,3 +20,7 @@ As batch 1 §2.
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
 
 
+
+## 4. Round 2 — re-check of the round 1 findings
+Round 1 (`cd00aff5`): AGY FAIL (9.5 → partial, REAL; 7.5 evidence wrong); OpenCode FAIL (7.5 and 9.9 → pass, REAL: app_essentials M4 has the 200% rule). Dispositions: record › round_1. **Split on 7.5 / 9.9:** AGY kept them partial (contract lacks the rule), OpenCode passes them (locked essentials carry it, like the sibling rows 7.1 / 7.2 / 7.6 / 7.7 and 9.5 / 9.7 / 9.8). Set to **pass** for consistency; HO-FE-04 now asks only to carry M4 into the contract. Say whether you accept. 9.5 → partial (hard-coded visible text not banned).
+Re-check rows **S9-L3-7.5, S9-L4-9.5, 9.9** and HO-FE-01 / HO-FE-04 at the round-2 commit (`git diff cd00aff5 <commit>`). Counts out of 3. Last line: `TAG: CT-CHECKLIST-B9CR2 <…>` (AGY) or `TAG: CT-CHECKLIST-B9CR2-OC <…>` (OpenCode). Deliver to **t29n** with `hc send`.

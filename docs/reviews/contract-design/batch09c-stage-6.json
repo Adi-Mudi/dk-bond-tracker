@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch09c",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 9c: Stage 6 Component Contract (S9) groups 7–10",
- "version": "0.1.0-dev.1+stage-6-groups-7-10",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S9 groups 7–10 (36 of 93)"
  },
  "counts": {
-  "pass": 12,
-  "partial": 18,
+  "pass": 13,
+  "partial": 17,
   "n/a": 2,
   "pending": 4
  },
@@ -52,9 +52,9 @@
   {
    "id": "S9-L3-7.5",
    "title": "TEXT SCALING",
-   "verdict": "partial",
-   "note": "",
-   "evidence": "no 200% text-scale rule in design/frontend/components_contract.json or frontend/confirmed/essentials/app_essentials.html. HO-FE-04"
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "frontend/confirmed/essentials/app_essentials.html mandatory rule M4 \"Text-scale test at 200% — reflow, no clip / overlap (text styles, not fixed px)\" + Visual section \"200% system scale … nothing overlaps, truncates, or overflows at any scale\" — same source as 7.1 / 7.2 / 7.6 / 7.7; the component contract lacks its own pointer (HO-FE-04)"
   },
   {
    "id": "S9-L3-7.6",
@@ -192,9 +192,9 @@
   {
    "id": "S9-L4-9.5",
    "title": "HARD-CODED VALUES",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "prevented by tokens-only rule (design/frontend/components_contract.json 3_2_tokens; frontend/confirmed/essentials/app_essentials.html \"zero raw colours, font sizes, or spacing numbers\")"
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "colours, spacing and font sizes: prevented by the tokens-only rule (design/frontend/components_contract.json 3_2_tokens; frontend/confirmed/essentials/app_essentials.html \"zero raw colours, font sizes, or spacing numbers\") — but hard-coded visible text is not banned (text via props / l10n missing, S9-L2-4.8) and the token decision 4.6 is partial (DTCG source, stale themes path). HO-FE-04, HO-FE-01"
   },
   {
    "id": "S9-L4-9.6",
@@ -220,9 +220,9 @@
   {
    "id": "S9-L4-9.9",
    "title": "FIXED-SIZE TEXT",
-   "verdict": "partial",
-   "note": "",
-   "evidence": "not prevented: no 200% text-scale rule (HO-FE-04)"
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "prevented by frontend/confirmed/essentials/app_essentials.html M4 (200% text scale, text styles not fixed px) — same basis as 9.5 / 9.7 / 9.8; contract pointer missing (HO-FE-04)"
   },
   {
    "id": "S9-L4-9.10",
@@ -273,5 +273,14 @@
    "note": "",
    "evidence": "not signed: design/frontend/components_contract.json approval_record approver \"Developer (pending)\" (CMP-P3); no design-reviewer signature"
   }
- ]
+ ],
+ "round_1": {
+  "agy": "TAG: CT-CHECKLIST-B9C FAIL — 35/36 (9.5 pass → partial REAL; 7.5 evidence wrong: app_essentials has the 200% rule)",
+  "dispositions": [
+   "9.5 partial (HO-FE-04 text via props / l10n, HO-FE-01)",
+   "7.5 and 9.9 evidence: rule exists in app_essentials M4 / Essential 7; contract pointer missing (HO-FE-04)",
+   "auditors split on 7.5 / 9.9 (AGY partial, OpenCode pass) — set to pass for consistency with 7.1 / 7.2 / 7.6 / 7.7 and 9.5 / 9.7 / 9.8, which pass on the same locked essentials; HO-FE-04 now asks only to carry M4 into the contract"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B9C-OC FAIL — 34/36 (7.5 and 9.9 → pass: the 200% rule exists in app_essentials M4, REAL)"
+ }
 }
