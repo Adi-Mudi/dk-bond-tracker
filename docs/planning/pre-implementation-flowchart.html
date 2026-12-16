@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-implementation flowchart</title>
+<style>
+:root{
+ --bg:#0f1419;--card:#18202a;--line:#2a3542;--text:#e6edf3;--muted:#9aa7b4;
+ --done:#3fb950;--now:#58a6ff;--todo:#d29922;--you:#bc8cff;--impl:#f778ba;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+svg{width:100%;height:auto;display:block}
+.box{fill:var(--card);stroke-width:2}
+.t{fill:var(--text);font-size:15px;font-weight:700}
+.s{fill:var(--text);font-size:12.5px}
+.m{fill:var(--muted);font-size:12px}
+.tag{font-size:11px;font-weight:700}
+.flow{fill:none;stroke-width:2.6;stroke-dasharray:9 9;animation:run 1.1s linear infinite}
+.flow.dash{stroke-dasharray:4 8;stroke-width:2}
+@keyframes run{to{stroke-dashoffset:-18}}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 1100 900" role="img" aria-label="Pre-implementation sequence: stages 1 to 6 in order, then implementation; every batch runs the audit loop">
+<defs>
+ <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+ <marker id="aY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d29922"/></marker>
+ <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker>
+ <marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker>
+ <marker id="aK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f778ba"/></marker>
+</defs>
+
+<!-- title -->
+<text x="20" y="28" class="t" style="font-size:18px">Before implementation — recommended order</text>
+<text x="20" y="48" class="m">1 → 2 → 3 → 4 → 5 → 6 → implementation · one track at a time (AGENTS.md Q11) · source: tools/work-order.json</text>
+
+<!-- flows (all animate together) -->
+<path class="flow" stroke="#3fb950" marker-end="url(#aG)" d="M250,150 L288,150"/>
+<path class="flow" stroke="#bc8cff" marker-end="url(#aP)" d="M445,300 L445,268"/>
+<path class="flow" stroke="#58a6ff" marker-end="url(#aB)" d="M612,150 L648,150"/>
+<path class="flow" stroke="#d29922" marker-end="url(#aY)" d="M800,268 L800,300 L190,300 L190,352"/>
+<path class="flow" stroke="#d29922" marker-end="url(#aY)" d="M360,476 L383,476"/>
+<path class="flow" stroke="#d29922" marker-end="url(#aY)" d="M725,476 L748,476"/>
+<path class="flow" stroke="#d29922" marker-end="url(#aY)" d="M915,598 L915,630 L690,630 L690,650"/>
+<path class="flow dash" stroke="#3fb950" marker-end="url(#aG)" d="M135,268 L135,330 L40,330 L40,700 L298,700"/>
+<path class="flow" stroke="#f778ba" marker-end="url(#aK)" d="M812,700 L858,700"/>
+
+<!-- already done -->
+<rect class="box" x="20" y="72" width="230" height="196" rx="12" stroke="#3fb950"/>
+<text x="36" y="98" class="t">Already done</text>
+<text x="36" y="118" class="tag" fill="#3fb950">✔ NO RE-CHECK NEEDED</text>
+<text x="36" y="144" class="s">• Requirements (PRD) + RTM</text>
+<text x="36" y="164" class="s">• Database design — locked</text>
+<text x="36" y="184" class="s">• Back-end design — stages 1–9</text>
+<text x="36" y="204" class="s">• Contract batches 1–4 closed</text>
+<text x="36" y="232" class="m">signatures held until stage 6</text>
+
+<!-- stage 1 -->
+<rect class="box" x="290" y="72" width="322" height="196" rx="12" stroke="#58a6ff"/>
+<text x="306" y="98" class="t">1 · Finish contract design</text>
+<text x="306" y="118" class="tag pulse" fill="#bc8cff">● YOU ARE HERE — batch 5: fix → re-audit</text>
+<text x="306" y="142" class="s">1.1 Batch 4 External API ✔</text>
+<text x="306" y="161" class="s">1.2 Batch 5 Internal layers ◀ now</text>
+<text x="306" y="180" class="s">1.3 Batches 6+7 Stage 3/4 (N/A, one round)</text>
+<text x="306" y="199" class="s">1.4 Batch 8 Third-party (vendor fields)</text>
+<text x="306" y="218" class="s">1.5 Your decisions OD-1…OD-4</text>
+<text x="306" y="237" class="s">1.6 Batches 10+11 Governance + Lock</text>
+<text x="306" y="257" class="m">≈ 600 checkpoints left</text>
+
+<!-- decisions -->
+<rect class="box" x="330" y="300" width="230" height="44" rx="22" stroke="#bc8cff" transform="translate(0,-2)"/>
+<text x="445" y="319" class="s" text-anchor="middle">Developer: OD-1…OD-4</text>
+<text x="445" y="335" class="m" text-anchor="middle">needed before step 1.6 lock</text>
+
+<!-- stage 2 -->
+<rect class="box" x="650" y="72" width="430" height="196" rx="12" stroke="#d29922"/>
+<text x="666" y="98" class="t">2 · Bring documents back in step</text>
+<text x="666" y="118" class="tag" fill="#d29922">NEXT · about 1 day</text>
+<text x="666" y="144" class="s">2.1 RTM + 48 DB rules, 3 superseded items marked</text>
+<text x="666" y="164" class="s">2.2 Feature map → API operationIds, drop "Drive API"</text>
+<text x="666" y="184" class="s">2.3 Back-end hand-offs HO-CT-01, -04, -05</text>
+<text x="666" y="210" class="m">screen fixes (HO-CT-02) happen in step 3.1</text>
+<text x="666" y="250" class="m">then 3 → 4 → 5, one track at a time</text>
+
+<!-- stage 3 -->
+<rect class="box" x="20" y="354" width="340" height="244" rx="12" stroke="#d29922"/>
+<text x="36" y="380" class="t">3 · Complete the design tabs</text>
+<text x="36" y="400" class="tag" fill="#d29922">≈ 2,700 checkpoints (tailor N/A first)</text>
+<text x="36" y="426" class="s">3.1 Front end + contract batch 9 (650)</text>
+<text x="36" y="446" class="s">3.2 Overview + system architecture (302)</text>
+<text x="36" y="466" class="s">3.3 Security design (242)</text>
+<text x="36" y="486" class="s">3.4 Integration design (195)</text>
+<text x="36" y="506" class="s">3.5 Non-functional design (329)</text>
+<text x="36" y="526" class="s">3.6 Deployment design (299)</text>
+<text x="36" y="546" class="s">3.7 Observability design (698)</text>
+<text x="36" y="578" class="m">order = work-order Design tab order</text>
+
+<!-- stage 4 -->
+<rect class="box" x="385" y="354" width="340" height="244" rx="12" stroke="#d29922"/>
+<text x="401" y="380" class="t">4 · Requirements hand-off</text>
+<text x="401" y="400" class="tag" fill="#d29922">after stage 3</text>
+<text x="401" y="426" class="s">4.1 Test Plan (127)</text>
+<text x="401" y="446" class="s">4.2 Requirements audit (1,307)</text>
+<text x="401" y="466" class="s">     overview · documentation · NFR</text>
+<text x="401" y="486" class="s">     interface · constraints · security</text>
+<text x="401" y="506" class="s">     feature spec</text>
+<text x="401" y="526" class="s">4.3 Handoff checklist — exit 10.2 (76)</text>
+<text x="401" y="578" class="m">test CASES come later (Testing phase)</text>
+
+<!-- stage 5 -->
+<rect class="box" x="750" y="354" width="330" height="244" rx="12" stroke="#d29922"/>
+<text x="766" y="380" class="t">5 · Early-phase locks</text>
+<text x="766" y="400" class="tag" fill="#d29922">after stage 4 · mostly recording</text>
+<text x="766" y="426" class="s">5.1 Overview flow + app architecture (112)</text>
+<text x="766" y="446" class="s">5.2 Folder lock</text>
+<text x="766" y="466" class="s">5.3 Agents lock (507)</text>
+<text x="766" y="500" class="m">AGENTS.md, CI and folders already</text>
+<text x="766" y="518" class="m">exist — these steps record and lock them</text>
+
+<!-- stage 6 -->
+<rect class="box" x="300" y="652" width="512" height="96" rx="12" stroke="#d29922"/>
+<text x="316" y="678" class="t">6 · Design Gate + sign-off</text>
+<text x="316" y="700" class="s">6.1 Design Gate 13.3 (70) · 6.2 your final signatures</text>
+<text x="316" y="720" class="s">(DB, back end, contract, every lock) · release on feat</text>
+<text x="316" y="740" class="m">entry gates: Design Gate 13.3 + Requirements Handoff 10.2</text>
+
+<!-- implementation -->
+<rect class="box" x="860" y="652" width="220" height="96" rx="12" stroke="#f778ba"/>
+<text x="876" y="680" class="t" fill="#f778ba">Implementation</text>
+<text x="876" y="702" class="s">Iteration 0 once</text>
+<text x="876" y="722" class="s">then build per feature</text>
+<text x="876" y="740" class="m">work-order step 6</text>
+
+<!-- audit loop (every batch) -->
+<path class="flow" stroke="#bc8cff" marker-end="url(#aP)" d="M222,835 L252,835"/>
+<path class="flow" stroke="#bc8cff" marker-end="url(#aP)" d="M372,835 L402,835"/>
+<path class="flow" stroke="#bc8cff" marker-end="url(#aP)" d="M562,835 L592,835"/>
+<path class="flow" stroke="#bc8cff" marker-end="url(#aP)" d="M712,835 L742,835"/>
+<path class="flow" stroke="#bc8cff" marker-end="url(#aP)" d="M862,835 L892,835"/>
+<path class="flow" stroke="#bc8cff" marker-end="url(#aP)" d="M800,858 L800,882 L655,882 L655,860"/>
+<rect class="box" x="20" y="770" width="1060" height="122" rx="12" stroke="#bc8cff" fill="none" style="fill:none"/>
+<text x="36" y="794" class="t">Every batch — audit loop (AGENTS.md, Checklist Audit Loop 2026-12-16)</text>
+<text x="660" y="794" class="m">small batches: about 20–30 checkpoints</text>
+<rect class="box" x="36" y="812" width="186" height="46" rx="8" stroke="#58a6ff"/><text x="129" y="840" class="s" text-anchor="middle">1 Self-audit + fix</text>
+<rect class="box" x="254" y="812" width="118" height="46" rx="8" stroke="#58a6ff"/><text x="313" y="832" class="s" text-anchor="middle">2 AGY +</text><text x="313" y="849" class="s" text-anchor="middle">OpenCode</text>
+<rect class="box" x="404" y="812" width="158" height="46" rx="8" stroke="#d29922"/><text x="483" y="840" class="s" text-anchor="middle">3 Fix every finding</text>
+<rect class="box" x="594" y="812" width="118" height="46" rx="8" stroke="#58a6ff"/><text x="653" y="840" class="s" text-anchor="middle">4 Re-audit</text>
+<rect class="box" x="744" y="812" width="118" height="46" rx="8" stroke="#d29922"/><text x="803" y="840" class="s" text-anchor="middle">5 Fix again</text>
+<rect class="box" x="894" y="812" width="170" height="46" rx="8" stroke="#3fb950"/><text x="979" y="832" class="s" text-anchor="middle">both PASS →</text><text x="979" y="849" class="s" text-anchor="middle">next batch</text>
+<text x="815" y="880" class="m">repeat 4–5 until PASS</text>
+</svg>
+</main>
+</body>
+</html>

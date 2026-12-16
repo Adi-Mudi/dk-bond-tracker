@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch05",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 5: Stage 2 Internal Layer Contract (S5)",
- "version": "0.1.0-dev.1+stage-2-layer-contract-self-audit",
+ "version": "0.1.0-dev.2+round-1-method-contracts-guard",
  "date": "2026-12-16",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -52,8 +52,8 @@
    "id": "S5-L1-1.4",
    "title": "BOUNDARY GUARD",
    "verdict": "pass",
-   "note": "fixed",
-   "evidence": "import-linter, .importlinter.ini rewritten for backend.src (5 contracts), CI job layer-guard named — fixed in this batch (was the retired legacy layout) — contracts/internal_api_selection.json (Stage 2 decisions, frozen 2026-12-03) + contracts/layer_contract.json + design/backend/layers/layers.json"
+   "note": "round 1",
+   "evidence": "import-linter 2.16, .importlinter.ini (18 contracts), CI job layer-guard (.github/workflows/ci.yml)"
   },
   {
    "id": "S5-L1-1.5",
@@ -346,8 +346,8 @@
    "id": "S5-L2-6.8",
    "title": "METHOD CONTRACT WRITTEN",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/layer_contract.json 2_service_rules (+ 2_catalog_current: 12 feature services) + design/backend/layers/layers-detail.json"
+   "note": "round 1",
+   "evidence": "contracts/layer_contract.json 2_service_rules.2_method_contracts: 56 public service methods (49 API + 7 jobs), each with inputs, output, errors raised, transaction, side effects, auth — generated from openapi.yaml + service-notes.json + service-layer-plan.json (docs/reviews/contract-design/gen_method_contracts.py)"
   },
   {
    "id": "S5-L2-6.9",
@@ -423,8 +423,8 @@
    "id": "S5-L2-7.5",
    "title": "TABLES LISTED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "3.5_tables_inventory_current_note: schema.sql 17 tables, one owner each (17/17) — the old 6-table list was retired — contracts/layer_contract.json 3_repository_rules + design/backend/layers/layers-detail.json (named intent methods, parameterised SQL, no generic CRUD)"
+   "note": "round 1",
+   "evidence": "3.5_tables_inventory_current_note: schema.sql 17 tables; 15 single owners, app_settings column split (oauth / settings), change_log by shared audit; migrations design/db/migration-plan.md"
   },
   {
    "id": "S5-L2-7.6",
@@ -549,8 +549,8 @@
    "id": "S5-L3-9.4",
    "title": "GUARD ON EVERY BRANCH",
    "verdict": "pass",
-   "note": "",
-   "evidence": "layer-guard job defined to run on every branch once backend code lands — contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+   "note": "round 1",
+   "evidence": "CI job layer-guard in .github/workflows/ci.yml (runs on every PR; skips until backend/src has code, blocking from then); import-linter==2.16 in requirements-dev.txt"
   },
   {
    "id": "S5-L3-9.5",
@@ -570,8 +570,8 @@
    "id": "S5-L3-9.7",
    "title": "ARCHITECTURE TESTS",
    "verdict": "pass",
-   "note": "",
-   "evidence": "5 import-linter contracts written in .importlinter.ini — contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+   "note": "round 1",
+   "evidence": ".importlinter.ini: 18 contracts = the six layers.json planned contracts (feature layers incl. gateways/ and jobs, feature levels, independence per feature ×12, no web below controller, sqlite3 only in shared.db + repositories, shared imports no feature) + door bans; tested with lint-imports 2.16 on a scratch tree: clean 18 kept, six planted violations all broken; root package fixed to backend (backend.src is not top-level and made every run fail)"
   },
   {
    "id": "S5-L3-9.8",
@@ -584,8 +584,8 @@
    "id": "S5-L3-9.9",
    "title": "ROLLBACK TEST PLANNED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "contracts/layer_contract.json 5_tests_rules + design/backend/api/api-detail.json 7.3 (unit ~70 % / integration ~20 % / contract ~10 %)"
+   "note": "round 1",
+   "evidence": "rollback tests planned concretely in design/backend/data-access/data-access-detail.json S5-L2-3.4 (two rows written then raise → neither exists; trigger refusal → first insert gone; on_commit not run)"
   },
   {
    "id": "S5-L3-9.10",
@@ -699,5 +699,19 @@
    "note": "",
    "evidence": "Developer re-signature of revision 1.2.0 (PROVISIONAL)"
   }
- ]
+ ],
+ "round_1": {
+  "audited_commit": "be70e8f3",
+  "agy": "TAG: CT-CHECKLIST-B5 FAIL — 92/96 (9.7 REAL; 9.4, 7.5, 6.8 minor)",
+  "opencode": "TAG: CT-CHECKLIST-B5-OC FAIL — 94/96 (9.7 REAL sqlite3 contract; 6.8 REAL method contracts) + residuals: layers.json status stale, 4.5 / 5.4 wording, CI job, 9.9 citation",
+  "own_finding": "root_packages = backend.src is not a top-level package: lint-imports exits 1 before checking anything (grimp NotATopLevelModule) — fixed to backend; neither auditor ran against a backend/ tree",
+  "dispositions": [
+   "6.8 2_method_contracts (56 methods)",
+   "7.5 ownership wording + migration-plan",
+   "9.4 layer-guard job + import-linter pin",
+   "9.7 18 contracts, optional layers in brackets, direct-only forbidden checks, tested",
+   "9.9 citation",
+   "residuals: layers.json status note, 4.5 / 5.4 / ci_enforcement superseded notes"
+  ]
+ }
 }

@@ -32,7 +32,7 @@ li{margin:3px 0}
 <body>
 <main>
 <h1>Pre-implementation sequence</h1>
-<p class="meta">Version 1.0.0+first-plan · 2026-12-16 · followed from now on · source of the order: <code>tools/work-order.json</code> (map steps 1–5, Design tab order) · checklists: <code>tools/checklists/</code></p>
+<p class="meta">Version 1.1.0+one-track-audit-loop · 2026-12-16 · followed from now on · source of the order: <code>tools/work-order.json</code> (map steps 1–5, Design tab order) · checklists: <code>tools/checklists/</code></p>
 
 <div class="card">
 <b>Rule of the plan.</b> Implementation (work-order step 6) starts only when two gates are ticked: <b>Design Gate 13.3</b> (<code>tools/checklists/design/12_design-gate.json</code>) and <b>Requirements Handoff 10.2</b> (<code>tools/checklists/requirements/09_handoff-checklist.json</code>). Every stage below ends in a recorded audit (self-audit → fix → the same brief to AGY and OpenCode → close) and a lock record. Test cases are written in the Testing phase (step 7, <code>testing/04_test-design.json</code>), not before implementation; only the Test Plan is needed before it.
@@ -49,7 +49,7 @@ li{margin:3px 0}
 <tr><td>Overview, Folders, Agents</td><td>overview/01–02, agents/01–09</td><td><span class="s gap">no lock record</span> (work-order steps 1–3)</td></tr>
 </table></div>
 
-<h2>The sequence — 6 stages, 24 steps</h2>
+<h2>The sequence — 6 stages, 24 steps, one track at a time (AGENTS.md Q11)</h2>
 
 <div class="card"><b>Stage 1 · Finish the contract design</b> <span class="s now">now</span>
 <div class="wrap"><table>
@@ -84,7 +84,7 @@ li{margin:3px 0}
 <tr><td class="n">3.7</td><td>Observability design</td><td>design/11_observability</td><td>698</td><td>largest; much is N/A for an offline personal app — tailor first</td></tr>
 </table></div></div>
 
-<div class="card"><b>Stage 4 · Requirements hand-off</b> <span class="s todo">can run beside stage 3</span>
+<div class="card"><b>Stage 4 · Requirements hand-off</b> <span class="s todo">after stage 3</span>
 <div class="wrap"><table>
 <tr><th>#</th><th>Step</th><th>Checklist</th><th>Size</th><th>Notes</th></tr>
 <tr><td class="n">4.1</td><td>Test Plan</td><td>requirements/07_test-plan</td><td>127</td><td>the only test document needed before implementation</td></tr>
@@ -92,7 +92,7 @@ li{margin:3px 0}
 <tr><td class="n">4.3</td><td>Handoff checklist</td><td>requirements/09_handoff-checklist</td><td>76</td><td>exit 10.2 — one of the two entry gates</td></tr>
 </table></div></div>
 
-<div class="card"><b>Stage 5 · Early-phase locks</b> <span class="s todo">short</span>
+<div class="card"><b>Stage 5 · Early-phase locks</b> <span class="s todo">after stage 4</span>
 <div class="wrap"><table>
 <tr><th>#</th><th>Step</th><th>Checklist</th><th>Size</th></tr>
 <tr><td class="n">5.1</td><td>Overview — overall flow, app architecture</td><td>overview/01–02</td><td>112</td></tr>
@@ -111,9 +111,9 @@ li{margin:3px 0}
 
 <h2>How each audit runs (kept lean)</h2>
 <ul>
-<li>Self-audit every checkpoint first; tailor before auditing: mark N/A with a reason where the item cannot apply (one APK, loopback only, one user, no servers).</li>
-<li>One identical brief to AGY and OpenCode per batch; minor findings are applied and closed without a second round; real findings get one re-check round (AGENTS.md).</li>
-<li>Batch by subtab for large checklists; small checklists (under ~150 checkpoints) go as one batch.</li>
+<li>Small batches of about 20–30 checkpoints (one or two checklist groups); a whole tab only when an earlier decision makes it N/A.</li>
+<li>Per batch (AGENTS.md, Checklist Audit Loop, developer 2026-12-16): self-audit → fix → identical brief to AGY and OpenCode → fix every finding → re-audit → fix again → next batch only when both say PASS.</li>
+<li>Tailor before auditing: N/A with a reason where the item cannot apply (one APK, loopback only, one user, no servers).</li>
 <li>Records go in <code>docs/reviews/&lt;area&gt;/</code>; locks in the area's <code>locks/</code> folder; signatures stay PROVISIONAL until the Developer signs once at the end.</li>
 </ul>
 
