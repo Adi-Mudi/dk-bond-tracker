@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.14] - 2026-12-17 — 2.0.14+batch-2-environments-and-config-baseline
+
+### Changed
+
+- deployment: batch 2 (Environments and Config Baseline) closed by both auditors (829ede6)
+- deployment: batch 2 round 1 — health and About versions per the contract, signing key inventory (HO-DEP-03), build config (cc009f7)
+- deployment: environments and config baseline section (HO-DEP-01, HO-DEP-02) + checklist batch 2 (S2) self-audit (39b2f3f)
+
 ## [2.0.13] - 2026-12-17 — 2.0.13+batch-1-overview-closed-by-both
 
 ### Changed
