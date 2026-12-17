@@ -2,7 +2,7 @@
  "id": "integration-checklist-batch05",
  "kind": "checklist_audit_record",
  "title": "Integration design checklist — batch 5: Integration Lock (S5)",
- "version": "0.1.0-dev.1+lock-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,10 +11,10 @@
   "rows": "S5 (43 of 195)"
  },
  "counts": {
-  "pass": 35,
+  "pending": 5,
+  "pass": 31,
   "partial": 3,
-  "n/a": 4,
-  "pending": 1
+  "n/a": 4
  },
  "fixed_in_this_batch": [
   "integration-design.json lock_2026_12 — 0.6.0-dev.1",
@@ -24,16 +24,16 @@
   {
    "id": "S5-L1-1.1",
    "title": "ENTRY TICKS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "Webhooks & events batch 4 closed by both auditors; exit ticks signed PROVISIONAL (design/integration/lock-record.json signature)"
+   "verdict": "pending",
+   "note": "round 1 (AGY)",
+   "evidence": "Webhooks & events batch 4 closed by both auditors; its exit tick S4-L3-4.5 waits on the Developer (PROVISIONAL signature recorded in lock-record.json)"
   },
   {
    "id": "S5-L1-1.2",
    "title": "REGISTRY COMPLETE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › lock_2026_12.registry"
+   "note": "round 1 (AGY)",
+   "evidence": "design/integration/integration-design.json › lock_2026_12.registry: catalog complete; host allow-list S8-L2-3.17 is the control (TP3-P11 stated as open, not claimed)"
   },
   {
    "id": "S5-L1-1.3",
@@ -59,9 +59,9 @@
   {
    "id": "S5-L1-1.6",
    "title": "ALL SUBTAB GATES PASSED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "batches 1–4 closed by both auditors on the integration-design 0.x line; exit ticks signed PROVISIONAL"
+   "verdict": "pending",
+   "note": "round 1 (AGY)",
+   "evidence": "batches 1–4 closed by both auditors; their exit ticks wait on the Developer"
   },
   {
    "id": "S5-L1-1.7",
@@ -143,9 +143,9 @@
   {
    "id": "S5-L2-3.2",
    "title": "GO / NO-GO RECORDED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › lock_2026_12.decision.go_no_go (GO PROVISIONAL, dated)"
+   "verdict": "pending",
+   "note": "round 1 (AGY)",
+   "evidence": "design/integration/integration-design.json › lock_2026_12.decision.go_no_go: GO PROVISIONAL recorded and dated; Developer signature pending"
   },
   {
    "id": "S5-L2-3.3",
@@ -207,15 +207,15 @@
    "id": "S5-L3-4.4",
    "title": "PHYSICAL CONFIGURATION AUDIT",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › lock_2026_12.baseline.pca + design/integration/lock-record.json files with sha256"
+   "note": "round 1 (AGY)",
+   "evidence": "design/integration/integration-design.json › lock_2026_12.baseline.pca + lock-record.json files (README, catalog, 28 fixtures with sha256; scope stated)"
   },
   {
    "id": "S5-L3-4.5",
    "title": "TERMS MATCH THE GLOSSARY",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › lock_2026_12.baseline.glossary"
+   "note": "round 1 (AGY)",
+   "evidence": "design/integration/integration-design.json › lock_2026_12.baseline.glossary (4 draft terms approved PROVISIONAL, all 6 active)"
   },
   {
    "id": "S5-L3-5.1",
@@ -318,9 +318,20 @@
   {
    "id": "S5-L3-6.3",
    "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE INTEGRATION DESIGN IS LOCKED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "exit ticks: every group answered; locked PROVISIONAL (design/integration/lock-record.json)"
+   "verdict": "pending",
+   "note": "round 1 (AGY)",
+   "evidence": "exit tick: 1.4 / 1.7 / 1.9 partial, 4.2 pending, Developer signature pending — locked PROVISIONAL only"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "88c13271",
+  "agy": "TAG: INT-CHECKLIST-B5 FAIL — 3 REAL (1.1, 1.6, 6.3 signature-gated rows marked pass; 1.2 TP3-P11 claimed active), 3 MINOR (3.2 pending, 4.4 README missing, 4.5 draft glossary terms) + be-lock path",
+  "opencode": "pending",
+  "dispositions": [
+   "1.1, 1.6, 3.2, 6.3 → pending (same convention as security S6: rows needing the final signature stay pending; the PROVISIONAL signature is recorded)",
+   "1.2 registry rewritten (allow-list control; TP3-P11 open) — pass",
+   "4.4 README added, scope stated — pass",
+   "4.5 four glossary terms approved PROVISIONAL — pass"
+  ]
+ }
 }
