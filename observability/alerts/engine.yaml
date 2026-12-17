@@ -1,8 +1,9 @@
 # alerts/engine.yaml — DK Bond Tracker alert rules (as code, reviewed by PR like code). Rule format: alert, class, expr, source, for (minimum duration), dedupe, labels (severity, owner, service), annotations (summary, impact, runbook_url, dashboard), test.
 # Runbook files are written in batch 8 (observability/runbooks/).
 version: 0.1.0-dev.1+engine-alert-rules
-note: 'By design (built in Implementation). class page = shown to the owner in the app (notifications feed or the start-up error screen); class ticket = a WARNING log line the Developer reads at the next
-  debug pull or release check (errors-detail S9-L6-8.8). Not Prometheus rules: no Prometheus exists (ADR-OBS-0001); the engine evaluates them (daily, after metrics_summary).'
+note: 'By design (built in Implementation). class page = shown to the owner in the app (the start-up error screen); class ticket = a WARNING log line the Developer reads at the next USB pull or release
+  check (errors-detail S9-L6-8.8). Not Prometheus rules (ADR-OBS-0001). Each rule names its evaluator in "source": shell (at app start), engine-event (when the event is written), engine-daily (after metrics_summary),
+  developer (at the USB pull / summary check). "for" is the minimum duration or window; event-driven rules fire on the event itself and rely on dedupe.'
 groups:
 - name: engine
   rules:
@@ -15,7 +16,7 @@ groups:
     labels:
       severity: Sev1
       owner: Developer
-      service: shell
+      service: app-shell
     annotations:
       summary: The engine did not start.
       impact: The app cannot show or save data.
@@ -29,7 +30,7 @@ groups:
   - alert: DbOpenFailed
     class: page
     expr: db_open_failed at start (event catalog)
-    source: engine
+    source: engine-event
     for: immediate
     dedupe: once per start
     labels:
@@ -48,7 +49,7 @@ groups:
   - alert: ErrorBudgetBurn
     class: ticket
     expr: critical-path internalError burn rate > 2× the budget rate over BOTH 1 day and 7 days (errors-detail S9-L6-8.6)
-    source: engine
+    source: engine-daily
     for: 1 day and 7 days (both windows)
     dedupe: once a day
     labels:
@@ -64,7 +65,7 @@ groups:
   - alert: ErrorSpike
     class: ticket
     expr: 'any code: today''s count ≥ 5 and > 3× its 7-day daily average (S9-L6-8.2 kind spike)'
-    source: engine
+    source: engine-daily
     for: 1 day
     dedupe: once a day per code
     labels:
@@ -80,8 +81,8 @@ groups:
   - alert: NewErrorFingerprint
     class: ticket
     expr: a fingerprint not seen before (new_error_fingerprint, S9-L5-7.4)
-    source: engine
-    for: first occurrence
+    source: engine-event
+    for: event-driven (first occurrence)
     dedupe: once per fingerprint
     labels:
       severity: Sev3
@@ -95,9 +96,9 @@ groups:
     test: unit test with fixture metrics_summary / rows (backend/tests/observability)
   - alert: AuthAnomaly
     class: ticket
-    expr: 'auth_anomaly (auth-detail 7.10: repeated auth_failed)'
-    source: engine
-    for: rule window of auth-detail 7.10
+    expr: more than 20 auth_failed in 10 minutes, or ≥ 3 oauth_callback_rejected in 10 minutes → auth_anomaly once (auth-detail S7-L5-7.10)
+    source: engine-event
+    for: 10 minutes (counting window)
     dedupe: once a day
     labels:
       severity: Sev2
@@ -112,7 +113,7 @@ groups:
   - alert: LogDrops
     class: ticket
     expr: log.pipeline drops > 0 or log_write_failed (HO-OBS-02)
-    source: engine
+    source: engine-daily
     for: 1 day
     dedupe: once a day
     labels:
@@ -127,8 +128,8 @@ groups:
     test: unit test with fixture metrics_summary / rows (backend/tests/observability)
   - alert: MetricsSummaryMissing
     class: ticket
-    expr: no metrics_summary line for a day on which the app ran (shell_started present)
-    source: engine
+    expr: 'at the USB pull: a day with a non-debug shell_started line but no metrics_summary line in engine*.jsonl'
+    source: developer
     for: 1 day
     dedupe: once
     labels:

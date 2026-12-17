@@ -1,6 +1,6 @@
 # Source SLOs — DK Bond Tracker. OpenSLO v1 (openslo/v1; v2 is alpha and not used).
 # By design (built in Implementation): the queries read the local telemetry with jq — metrics_summary lines (engine) and shell lines (HO-OBS-04).
-# Key paths follow observability/telemetry-plan.json; the exact JSON layout of metrics_summary is fixed with shared/logging (HO-OBS-05).
+# Key paths follow observability/telemetry-plan.json; the exact JSON layout of metrics_summary is fixed with shared/logging (HO-OBS-05). Data source: the measured build is the Developer's own everyday device (errors-detail S9-L6-8.9) running a debuggable non-development build (buildType ≠ debug) — the only kind whose logs can be read over USB (S9-L5-7.13); see OD-OBS-1.
 # Owner: the Developer. Approved PROVISIONAL (owner = product, Developer = engineering and SRE). Review: quarterly (next 2027-03-31).
 # version: see the first document
 apiVersion: openslo/v1
@@ -36,12 +36,12 @@ spec:
           metricSource:
             type: metrics_summary
             spec:
-              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.lookups.answeredWithinDeadline) | add'
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from and .buildType != "debug")] | map(.vendor.lookups.answeredWithinDeadline) | add'
         total:
           metricSource:
             type: metrics_summary
             spec:
-              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.lookups.total) | add'
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from and .buildType != "debug")] | map(.vendor.lookups.total) | add'
   timeWindow:
   - duration: 28d
     isRolling: true
@@ -73,12 +73,12 @@ spec:
           metricSource:
             type: metrics_summary
             spec:
-              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.identity.succeeded) | add'
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from and .buildType != "debug")] | map(.vendor.identity.succeeded) | add'
         total:
           metricSource:
             type: metrics_summary
             spec:
-              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.identity.total) | add'
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from and .buildType != "debug")] | map(.vendor.identity.total) | add'
   timeWindow:
   - duration: 30d
     isRolling: true
@@ -98,7 +98,8 @@ metadata:
     dkbt/owner: Developer
     dkbt/review: quarterly — next 2027-03-31
 spec:
-  description: Share of feedback rows sent within 24 h of Gmail being connected.
+  description: Share of feedback rows that left the outbox (sent, or failed for good) during the window and were sent within 24 h of Gmail being connected — daily counters outbox.sentToday / failedToday
+    / sentWithin24h (HO-OBS-05 a).
   service: sources
   indicator:
     metadata:
@@ -110,12 +111,12 @@ spec:
           metricSource:
             type: metrics_summary
             spec:
-              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.outbox.sentWithin24h) | add'
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from and .buildType != "debug")] | map(.outbox.sentWithin24h) | add'
         total:
           metricSource:
             type: metrics_summary
             spec:
-              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.outbox.sent + .outbox.failed) | add'
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from and .buildType != "debug")] | map(.outbox.sentToday + .outbox.failedToday) | add'
   timeWindow:
   - duration: 28d
     isRolling: true

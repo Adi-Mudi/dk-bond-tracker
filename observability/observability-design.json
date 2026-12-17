@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.7.0-dev.1+slo-alerting-section",
+ "version": "0.7.0-dev.2+agy-batch-7-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -171,7 +171,7 @@
   {
    "id": "HO-OBS-05",
    "to": "back-end design owner (change request — errors-detail metrics_summary and S9-L6-8.3) + implementation",
-   "item": "(a) Fix the metrics_summary JSON layout (key paths used by observability/slo/*.yaml and dashboards/daily-summary.md) and add, per operation class (reads / writes), the count of requests under the SLO threshold (≤ 200 ms reads, ≤ 300 ms writes), plus vendor.lookups (total, answered within deadline), vendor.identity (total, succeeded) and outbox.sentWithin24h. (b) errors-detail S9-L6-8.3 says \"roll back (install the previous APK…)\": Android blocks a downgrade, so the way back is roll forward (NFR alignment A8, deployment roll-forward rule) — correct the wording. (c) Build the alert rules in observability/alerts/*.yaml with a unit test each.",
+   "item": "(a) Fix the metrics_summary JSON layout (key paths used by observability/slo/*.yaml and dashboards/daily-summary.md) and add, per operation class (reads / writes), the count of requests under the SLO threshold (≤ 200 ms reads, ≤ 300 ms writes), plus vendor.lookups (total, answered within deadline), vendor.identity (total, succeeded) and daily outbox counters sentToday, failedToday, sentWithin24h; buildType and appVersion on metrics_summary (with HO-OBS-03). (b) errors-detail S9-L6-8.3 says \"roll back (install the previous APK…)\": Android blocks a downgrade, so the way back is roll forward (NFR alignment A8, deployment roll-forward rule) — correct the wording. (c) Build the alert rules in observability/alerts/*.yaml with a unit test each.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -598,7 +598,7 @@
    "rum": "adapted: the gap is recorded in ADR-OBS-0001 — the only \"real user\" is the owner; field data is the shell log on that one phone.",
    "front_to_back": "by design (built in Implementation): adapted: the shell sends no traceparent; the engine makes the requestId and returns it as correlationId in every Problem; the shell writes that correlationId on its api_call_failed line, so the two files join on one id for failed calls; successful calls are only in the engine log (request_summary), joined by time (errors-detail S9-L2-4.4).",
    "session": "by design (built in Implementation): adapted: a session = one app process (app start to process end); no session.id — every shell line carries the process start time (startedAt) as the session key; no inactivity timeout (the app lock handles idle, SEC-02).",
-   "catalog": "by design (built in Implementation): shell events (fields in telemetry-plan.json feature \"app shell (HO-OBS-04)\", registered in semconv.json under logSchema 1): shell_started (startedAt, startKind (cold / warm), timeToFirstScreenMs, appVersion, buildNumber, androidSdk, deviceModel); engine_ready (startedAt, engineReadyMs); engine_start_failed (startedAt, attempt, reason); screen_view (startedAt, route); api_call_failed (startedAt, operationId, status, code, correlationId, durationMs); flutter_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); platform_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); previous_exit (startedAt, exitReason (crash, crash_native, anr, low_memory, user_stop …), exitTime, description (masked, capped), trace (ANR / tombstone, masked, capped)); slow_frames (startedAt, route, framesTotal, slowFrames, frozenFrames, worstFrameMs).",
+   "catalog": "by design (built in Implementation): shell events (fields in telemetry-plan.json feature \"app shell (HO-OBS-04)\", registered in semconv.json under logSchema 1): shell_started (startedAt, startKind (cold / warm), timeToFirstScreenMs, appVersion, buildNumber, buildType, androidSdk, deviceModel); engine_ready (startedAt, engineReadyMs); engine_start_failed (startedAt, attempt, reason); screen_view (startedAt, route); api_call_failed (startedAt, operationId, status, code, correlationId, durationMs); flutter_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); platform_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); previous_exit (startedAt, exitReason (crash, crash_native, anr, low_memory, user_stop …), exitTime, description (masked, capped), trace (ANR / tombstone, masked, capped)); slow_frames (startedAt, route, framesTotal, slowFrames, frozenFrames, worstFrameMs).",
    "consent": "adapted: no consent prompt is needed — telemetry never leaves the phone, holds no personal data and is used only to keep the app working (operational, not analytics); there is no product analytics at all.",
    "sampling": "no sampling: every shell event is written (a few lines a day).",
    "version_tags": "by design (built in Implementation): shell_started carries appVersion, buildNumber, Android version (SDK level) and device model; later lines in the same process carry startedAt to join to it (no repeated device fields).",
@@ -673,9 +673,9 @@
   "decisions": {
    "sli_per_journey": "8 SLIs as good / valid events: critical-path availability, read latency, write latency (engine); cold start, engine start (app shell); lookup within deadline, identity success, feedback sent (sources).",
    "sli_type": "request service (engine): availability + latency; pipelines (sources, outbox): freshness / coverage as \"answered within deadline\", identity success and feedback sent; storage durability is not an SLO but a hard requirement tested every release (NFR-REL-001 0 rows lost, REL-006) — a 100 % target belongs in a test, not a budget.",
-   "measurement": "engine SLIs at the server (metrics_summary, built from every request); start-up SLIs at the client (shell log); the trade-off: on loopback the server and client views differ by < 1 ms, so the server view loses nothing except failures before the engine answers — those are the client start-up SLIs.",
+   "measurement": "engine SLIs at the server (metrics_summary, built from every request); start-up SLIs at the client (shell log); the trade-off: on loopback the server and client views differ by < 1 ms, so the server view loses nothing except failures before the engine answers — those are the client start-up SLIs. Data source: the Developer's own everyday device (errors-detail S9-L6-8.9) running a debuggable non-development build, because only a debuggable build's logs can be read over USB (S9-L5-7.13); the owner's release build cannot be read without an export — OD-OBS-1.",
    "latency_threshold": "written as share under a threshold: 95 % of reads ≤ 200 ms, 95 % of writes ≤ 300 ms, 95 % of cold starts ≤ 3.5 s — needs a count of requests under the threshold in metrics_summary (HO-OBS-05).",
-   "targets": "from the NFR register and approved budgets: 99.9 % (S9-L6-8.5), 95 % (latency budget D-BE0-1, PERF-004), 99 % (runtime S10-L3-5.10; integration S8-L6-14.5), 95 % identity (S8-L6-14.5); none is 100 %.",
+   "targets": "from approved sources where they exist: 99.9 % critical-path availability (errors-detail S9-L6-8.5), 95 % reads ≤ 200 ms / writes ≤ 300 ms (latency budget D-BE0-1: p95), 99 % lookups within deadline, 95 % identity, 99 % feedback within 24 h (integration-detail S8-L6-14.5); adapted field targets (not NFR numbers, the NFR value is the device-pass gate): cold start 95 % within 3.5 s (PERF-004 is a max in the pass), engine start 99 % (S10-L3-5.10 one restart, REL-006 clean start tested 100 % in the pass). None is 100 %.",
    "window": "rolling 28 days (identity: rolling 30 days, \"per month\" in S8-L6-14.5); calendar quarter only for the review report.",
    "sla": "not applicable: no external SLA exists (one owner, no customer contract).",
    "dependency": "the lookup SLO counts a clear 502 within the deadline as good, so it is not stricter than vendors that offer no SLA; the identity SLO (95 %) sits below the two depositories' observed availability; engine SLOs depend only on the phone (OS, file, engine).",
@@ -704,15 +704,15 @@
    "reporting": "§6: every release (go / no-go pack) and every quarter (quarterly-review.md)."
   },
   "alerts": {
-   "two_classes": "page = shown to the owner in the app (notifications feed, start-up error screen); ticket = WARNING log line read at the next debug pull or release check; everything else is a summary-table line (errors-detail S9-L6-8.8).",
+   "two_classes": "by design (built in Implementation): page = shown to the owner in the app (start-up error screen, a fetchFailed row in the notifications feed); ticket = WARNING log line read at the next USB pull or release check; a lost Google grant is a setting state (not connected), not an alert (S8-L6-14.2); everything else is a summary-table line (errors-detail S9-L6-8.8).",
    "symptoms": "pages are user symptoms only: engine did not start, database cannot open, a refresh failed, facts stale or a source blocked; causes (pool waiting, memory, drops) are table lines or tickets.",
    "thresholds": "every threshold cites its source in the expr (S9-L6-8.2 / 8.6, S8-L6-14.2, NFR targets).",
-   "routing": "pages reach the owner at once in the app; tickets reach the Developer at the next debug pull / release check; one person owns both (S9-L6-8.7).",
+   "routing": "by design (built in Implementation): pages reach the owner at once in the app; tickets reach the Developer at the next USB pull / release check; one person owns both (S9-L6-8.7).",
    "fatigue": "each rule names its action in its runbook; a rule that fired twice without action is removed or turned into a table line at the quarterly review.",
    "burn_alerts": "ErrorBudgetBurn (1 d and 7 d, both > 2×) — adapted, no fast-burn page (low traffic, no pager).",
    "low_traffic": "long windows (1 d / 7 d) and a minimum count (≥ 5 for ErrorSpike), so one failed request does not alert.",
    "format": "every rule: alert, class, expr, source, for, dedupe, labels (severity, owner, service), annotations (summary, impact, runbook_url, dashboard), test.",
-   "min_duration": "every rule has \"for\" (immediate only for start / database failures that block the app).",
+   "min_duration": "every rule states \"for\": a minimum duration or counting window for rate rules (1 d / 7 d burn, 1 d spike, 10 minutes for AuthAnomaly, 24 h for blocked / breaker), and \"event-driven\" for rules that fire on a single event (start / database failure, failed run, new fingerprint) — those rely on dedupe (once per start / run / fingerprint) instead of a duration.",
    "message": "by design (built in Implementation): the in-app alert row shows title (summary) and body (impact and since when); the runbook link is for the Developer — the owner sees plain words.",
    "runbook_link": "every rule carries runbook_url; the runbook files are written in batch 8.",
    "grouping": "by design (built in Implementation): source problems outside a run are collected by the midnight job into one alert naming the sources; ticket rules fire at most once a day (S8-L6-14.2, S9-L6-8.8).",
@@ -720,8 +720,8 @@
    "no_data": "by design (built in Implementation): MetricsSummaryMissing: a day on which the app ran but wrote no metrics_summary; the summary shows NO DATA, never OK.",
    "watchdog": "partial: there is no separate alerting path to watch — alerts are written by the engine itself; if the engine cannot run, the start-up error screen is the alert; a silent failure of the midnight job is caught by MetricsSummaryMissing only at the next debug pull.",
    "tests": "planned: each rule gets a unit test fed with fixture metrics_summary lines or rows (backend/tests/observability), alongside the per-event logging tests (S9-L6-8.12).",
-   "security": "AuthAnomaly routes to the Developer as security reviewer (ticket), not to the owner's feed; AGY checks the security counts in each release review (S9-L6-8.13).",
-   "dependencies": "vendor problems page the owner only when they become user symptoms (24 h block, breaker open 24 h, stale facts, failed run); vendor blips are table lines (vendor.calls).",
+   "security": "by design (built in Implementation): AuthAnomaly routes to the Developer as security reviewer (ticket), not to the owner's feed; AGY checks the security counts in each release review (S9-L6-8.13).",
+   "dependencies": "vendor problems reach the owner only as user symptoms (24 h block, breaker open 24 h on an identity source, stale facts of a held bond, a failed run); vendor blips are table lines (vendor.calls); a lost Google grant shows as \"not connected\" in Settings.",
    "silences": "not applicable: no planned maintenance windows (the app runs on one phone); a release install is the owner's own action."
   },
   "dashboards": {
@@ -759,5 +759,14 @@
    "groups": "groups 2–6 answered.",
    "signed": "signed PROVISIONAL by the Developer (product owner and SRE / ops roles) — frozen at this version."
   }
- }
+ },
+ "open_decisions": [
+  {
+   "id": "OD-OBS-1",
+   "for": "Developer (final sign-off)",
+   "question": "Which build is measured for the SLOs? Only a debuggable build's logs can be read over USB (errors-detail S9-L5-7.13) and the app has no export (owner ruling). Default (errors-detail S9-L6-8.9 \"the Developer's own device\"): the Developer uses a debuggable non-development build (buildType staging) as the everyday app on their own device, and that build's logs are the SLO data; the owner's release build is not measured.",
+   "default": "staging build on the Developer's own device",
+   "raised": "2026-12-17"
+  }
+ ]
 }

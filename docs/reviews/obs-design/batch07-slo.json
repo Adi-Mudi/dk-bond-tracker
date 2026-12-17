@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch07",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 7: SLOs, Dashboards & Alerting (S7)",
- "version": "0.1.0-dev.1+slo-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S7 (75 of 698)"
  },
  "counts": {
-  "pass": 55,
-  "partial": 17,
+  "pass": 46,
+  "partial": 26,
   "n/a": 2,
   "pending": 1
  },
@@ -39,7 +39,7 @@
    "id": "S7-L1-1.3",
    "title": "MEASUREMENT POINT",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.measurement"
   },
   {
@@ -52,9 +52,9 @@
   {
    "id": "S7-L1-1.5",
    "title": "SLO TARGETS FROM NFR",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.targets"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.decisions.targets (two adapted field targets)"
   },
   {
    "id": "S7-L1-1.6",
@@ -137,15 +137,15 @@
    "id": "S7-L2-2.2",
    "title": "EXACT QUERIES",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › slo_alerting_2026_12.slo_document.queries"
   },
   {
    "id": "S7-L2-2.3",
    "title": "EXCLUSIONS LISTED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › slo_alerting_2026_12.slo_document.exclusions"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/slo/*.yaml exclusions vs queries (buildType filter needs HO-OBS-03 / 05; OD-OBS-1)"
   },
   {
    "id": "S7-L2-2.4",
@@ -171,9 +171,9 @@
   {
    "id": "S7-L2-3.1",
    "title": "BUDGET MATH",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › slo_alerting_2026_12.budget.math"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/error-budget-policy.md §1 (math fixed; volumes are estimates)"
   },
   {
    "id": "S7-L2-3.2",
@@ -213,8 +213,8 @@
   {
    "id": "S7-L3-4.1",
    "title": "TWO ALERT CLASSES",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.two_classes"
   },
   {
@@ -234,8 +234,8 @@
   {
    "id": "S7-L3-4.4",
    "title": "ROUTING WITH SEVERITY",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.routing"
   },
   {
@@ -269,9 +269,9 @@
   {
    "id": "S7-L3-4.9",
    "title": "MINIMUM DURATION",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.min_duration"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.min_duration (event-driven rules use dedupe)"
   },
   {
    "id": "S7-L3-4.10",
@@ -325,15 +325,15 @@
   {
    "id": "S7-L3-4.17",
    "title": "SECURITY ALERTS ROUTED",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.security"
   },
   {
    "id": "S7-L3-4.18",
    "title": "DEPENDENCY OUTAGES AS CONTEXT",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
    "evidence": "observability/observability-design.json › slo_alerting_2026_12.alerts.dependencies"
   },
   {
@@ -346,9 +346,9 @@
   {
    "id": "S7-L3-5.1",
    "title": "GOLDEN SIGNALS ON ONE PAGE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › slo_alerting_2026_12.dashboards.golden_one_page"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/dashboards/daily-summary.md (query fields need HO-OBS-03 / 05)"
   },
   {
    "id": "S7-L3-5.2",
@@ -546,5 +546,14 @@
    "note": "",
    "evidence": "observability/observability-design.json › slo_alerting_2026_12.gate.signed (PROVISIONAL)"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "1c88c4aa",
+  "agy": "TAG: OBS-CHECKLIST-B7 FAIL — 6 disagreements (1.5, 2.3, 3.1, 4.9, 4.18, 5.1) + query / exclusion mismatches, Gmail grant not an alert type, evaluator per rule, daily jq",
+  "opencode": "pending",
+  "dispositions": [
+   "targets: adapted field targets named; SLO queries filter buildType != debug, engine-start query rebuilt, feedback-sent uses daily outbox counters (HO-OBS-05); latency exclusions aligned; budget math fixed; min_duration semantics (event-driven vs windows), AuthAnomaly 10 min; GoogleGrantLost = state, not a page; evaluator per rule; daily-summary jq fixed; routing rows by design (4.1 / 4.4 / 4.17 partial)",
+   "new open decision OD-OBS-1: only a debuggable build's logs are readable over USB — which build is measured (default: staging build on the Developer's device, S9-L6-8.9); buildType added to shell_started"
+  ]
+ }
 }

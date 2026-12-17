@@ -1,6 +1,6 @@
 # Error budget policy — DK Bond Tracker
 
-Version 0.1.0-dev.1+first-budget-policy · 2026-12-17 · PROVISIONAL (signed by the Developer under delegation; final signature at the end)
+Version 0.1.0-dev.2+budget-math-fixed · 2026-12-17 · PROVISIONAL (signed by the Developer under delegation; final signature at the end)
 Owner and decider: the Developer (product owner, engineering lead and SRE / ops are the same person in this one-person project).
 Sources: errors-detail S9-L6-8.5 / 8.6 / 8.7 / 8.9 / 8.10, integration-detail S8-L6-14.5 / 14.9, `observability/slo/*.yaml`.
 
@@ -8,11 +8,11 @@ Sources: errors-detail S9-L6-8.5 / 8.6 / 8.7 / 8.9 / 8.10, integration-detail S8
 
 | SLO (file) | Target | Budget = (1 − target) × valid events | Example at today's volume |
 |---|---|---|---|
-| critical-path-availability (slo/engine.yaml) | 99.9 % | 0.1 % of critical-path requests | ≈ 200 requests a day × 28 = 5,600 → 5.6 failed requests (≈ 1 in 28 days); in time ≈ 40 minutes of 28 days |
+| critical-path-availability (slo/engine.yaml) | 99.9 % | 0.1 % of critical-path requests | ≈ 200 requests a day × 28 = 5,600 → 5–6 failed requests in 28 days; as time, 0.1 % of 28 days ≈ 40 minutes |
 | read-latency (slo/engine.yaml) | 95 % under 200 ms | 5 % of reads | ≈ 150 reads a day × 28 = 4,200 → 210 slow reads |
 | write-latency (slo/engine.yaml) | 95 % under 300 ms | 5 % of writes | ≈ 30 writes a day × 28 = 840 → 42 slow writes |
 | cold-start (slo/app-startup.yaml) | 95 % within 3.5 s | 5 % of cold starts | ≈ 3 a day × 28 = 84 → 4 slow starts |
-| engine-start (slo/app-startup.yaml) | 99 % | 1 % of app starts | ≈ 5 a day × 28 = 140 → 1 failed start |
+| engine-start (slo/app-startup.yaml) | 99 % | 1 % of app starts | ≈ 5 a day × 28 = 140 → 1–2 failed starts |
 | lookup-within-deadline (slo/sources.yaml) | 99 % | 1 % of lookups | volume set by use |
 | identity-success (slo/sources.yaml, 30 days) | 95 % | 5 % of identity lookups | volume set by use |
 | feedback-sent (slo/sources.yaml) | 99 % | 1 % of feedback rows | volume set by use |
