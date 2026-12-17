@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.42] - 2026-12-17 — 2.0.42+batch-7-patterns-and-behaviour-closed
+
+### Changed
+
+- front-end: batch 7 (patterns and behaviour) closed by both auditors; planning pages refreshed (c3ac9205)
+
 ## [2.0.41] - 2026-12-17 — 2.0.41+batch-6-components-closed-by-both
 
 ### Changed
