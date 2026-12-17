@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.0-dev.3+watchlist-menu-targets",
+ "version": "0.2.0-dev.4+part-3-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -98,6 +98,17 @@
    "status": "open"
   },
   {
+   "id": "FE-S-08",
+   "type": "screen",
+   "title": "The first seconds and the locked app are not drawn",
+   "page": "App start, app lock",
+   "point": "No screen shows what you see while the app starts (the engine needs a moment), or behind the fingerprint window when the app lock is on. The lock itself is Android's own window.",
+   "why": "It is the first thing you see every day, and a locked app must not show amounts behind the window.",
+   "suggestion": "one calm page for both: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08)",
+   "severity": "medium (missing screen)",
+   "status": "open"
+  },
+  {
    "id": "FE-D-01",
    "type": "document",
    "point": "No token file exists. The colours, type sizes and spacing are written in DESIGN.md §2–§4 but not exported as tokens.json, which the folder standard uses to generate the Flutter theme.",
@@ -133,7 +144,7 @@
   {
    "id": "FE-D-04",
    "type": "document",
-   "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171.",
+   "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171. app_essentials §2 also calls Add Bond a bottom sheet, while the Watchlist screen shows it as the ADD FORM tab.",
    "suggestion": "no screen changes: mark these lines as out of date; the confirmed screens win",
    "status": "decided",
    "title": "Older texts contradict the final screens",
@@ -145,11 +156,11 @@
   {
    "id": "FE-D-05",
    "type": "document",
-   "point": "The screen map and user flows are tables and prose, not diagrams.",
+   "point": "app_essentials.html §2 has a small page map of the five tabs, partly out of date (it lists CSV export and a Search icon in the top bar); the flows themselves are tables and prose.",
    "suggestion": "draw them as diagrams from navigation_flow.md, beside the locked files",
    "status": "decided",
-   "title": "No diagram of the screen flow",
-   "why": "The flow is written in tables only; a picture is easier to check.",
+   "title": "No complete diagram of the screen flow",
+   "why": "A complete, current picture is easier to check than tables.",
    "decision": "One YAML file is the source and the HTML view is made from it: docs/planning/app-navigation.yaml and app-navigation.html.",
    "decision_by": "Developer, 2026-12-17"
   },
@@ -201,6 +212,15 @@
    "decision_by": "Developer, 2026-12-17"
   },
   {
+   "id": "FE-D-10",
+   "type": "document",
+   "title": "Links that open the app from outside",
+   "point": "app_essentials.html §2 describes notification links and an external bond link (dkbond://bond/…). No requirement asks for them, and phone notifications are coming soon (OD-AR-1).",
+   "why": "A builder could add a link that opens the app from any web page, which then needs its own safety checks.",
+   "suggestion": "not in version 1: decide it together with the phone notifications",
+   "status": "open"
+  },
+  {
    "id": "FE-B-01",
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
@@ -221,6 +241,15 @@
    "why": "Without a name TalkBack only says \"button\".",
    "decision": "Go ahead. Spoken names are requirement AF-A12; following the phone text size up to 200 % is AF-A13; a text size option inside Settings is coming soon (ST-X7).",
    "decision_by": "Developer, 2026-12-17"
+  },
+  {
+   "id": "FE-B-03",
+   "type": "build",
+   "title": "Android can close the app in the background",
+   "point": "The design says each item remembers its screens and typed text is kept, but not what happens after Android itself closes the app to free memory. It also does not mention the new Android back preview.",
+   "why": "You could lose a half-filled form after taking a call.",
+   "suggestion": "restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
+   "status": "open"
   }
  ],
  "checked_and_not_a_problem": [

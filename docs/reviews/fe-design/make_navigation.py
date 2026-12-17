@@ -11,7 +11,7 @@ S = {s["id"]: (l, s) for l in d["lanes"] for s in l["screens"]}
 bad = []
 if len(S) != sum(len(l["screens"]) for l in d["lanes"]): bad.append("a screen id is used twice")
 for r in d["rules"]:
-    if r["req"] not in reqs: bad.append(f"unknown requirement {r['req']}")
+    if "src" not in r and r["req"] not in reqs: bad.append(f"unknown requirement {r['req']}")
 for i, (_, s) in S.items():
     for r in [s["req"]] + [o["req"] for o in s.get("opens", []) if "req" in o]:
         if r not in reqs: bad.append(f"{i}: unknown requirement {r}")
@@ -23,6 +23,13 @@ while todo:
     for o in S[todo.pop()][1].get("opens", []):
         if o.get("to") in S and o["to"] not in seen: seen.add(o["to"]); todo.append(o["to"])
 bad += [f"{i}: no way to reach it" for i in S if i not in seen]
+for f in d["flows"]:
+    for a, b in zip(f["path"], f["path"][1:]):
+        if a not in S or b not in [o.get("to") for o in S[a][1].get("opens", [])]: bad.append(f"flow '{f['task']}': no way from {a} to {b}")
+    if len(f["path"]) > 4: bad.append(f"flow '{f['task']}': more than three steps")
+    for k in ("end", "fail", "cancel", "offline"):
+        for q in __import__("re").findall(r"\b[A-Z]{2}-[A-Z]?\d+", f[k]):
+            if q not in reqs: bad.append(f"flow '{f['task']}': unknown requirement {q}")
 if bad: sys.exit("app-navigation.yaml:\n - " + "\n - ".join(bad))
 e = html.escape
 W, GAP, BX, HEAD = 268, 22, 30, 34            # lane width, gap, left gutter for the arrows, top
@@ -62,12 +69,14 @@ h1{{font-size:25px;margin:0 0 4px}}p{{color:var(--mute);margin:0 0 14px}}.wrap{{
 .lane{{fill:#e6ebf0}}.lane-t{{font-weight:700;font-size:17px;fill:var(--teal)}}.box{{fill:var(--card);stroke:var(--line)}}.box.page{{stroke:var(--teal);stroke-width:1.6}}.box.miss{{stroke:var(--amber);stroke-dasharray:5 4}}
 .name{{font-weight:650;font-size:13.5px;fill:var(--ink)}}.meta{{font-size:11px;fill:var(--mute)}}.warn{{fill:var(--amber)}}.go{{font-size:11.5px;fill:var(--ink)}}.go.far{{fill:var(--teal);font-weight:600}}
 .flow{{fill:none;stroke:var(--teal);stroke-width:1.5;stroke-dasharray:5 5;animation:m 1.1s linear infinite}}@keyframes m{{to{{stroke-dashoffset:-20}}}}@media (prefers-reduced-motion:reduce){{.flow{{animation:none}}}}
-ul{{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:12px 18px 12px 34px}}</style></head><body><main>
+h2{{font-size:19px;margin:26px 0 8px}}.tw{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;min-width:900px;background:var(--card);font-size:13.5px}}th,td{{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}}th{{background:#e6ebf0}}ul{{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:12px 18px 12px 34px}}</style></head><body><main>
 <h1>App navigation</h1><p>{len(S)} screens, sheets and dialogs under the five items of the bottom bar. Made from app-navigation.yaml; change that file, never this page.
 An arrow leads to the screen it opens; text in green opens a screen under another item.</p>
 <div class="wrap"><svg viewBox="0 0 {total} {height}" role="img" aria-label="Map of all screens and how they connect"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#28595b"/></marker></defs>
 {"".join(boxes)}{"".join(arrows)}</svg></div>
-<ul>{"".join(f'<li>{e(r["text"])} <small>({r["req"]})</small></li>' for r in d["rules"])}</ul></main></body></html>
+<h2>The main tasks, step by step</h2><div class="tw"><table><tr><th>Task</th><th>Steps</th><th>Ends with</th><th>If it fails</th><th>If you cancel</th><th>Offline</th></tr>
+{"".join("<tr><td><b>" + e(f["task"]) + "</b></td><td>" + " → ".join(e(S[i][1]["name"]) for i in f["path"]) + "</td>" + "".join(f"<td>{e(f[k])}</td>" for k in ("end", "fail", "cancel", "offline")) + "</tr>" for f in d["flows"])}</table></div>
+<h2>Rules for every screen</h2><ul>{"".join(f'<li>{e(r["text"])} <small>({e(r.get("req") or r["src"])})</small></li>' for r in d["rules"])}</ul></main></body></html>
 """
 if "--check" in sys.argv:
     ok = OUT.exists() and OUT.read_text(encoding="utf-8") == page; print("fresh" if ok else "stale"); sys.exit(0 if ok else 1)

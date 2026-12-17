@@ -3,13 +3,15 @@
 # which checks it against the requirements and writes docs/planning/app-navigation.html.
 # The locked screens in frontend/confirmed/ are the truth; this file only describes how they connect.
 id: app-navigation
-version: 1.1.0+search-add-and-menu-routes
+version: 1.2.0+main-flows-with-error-paths
 date: 2026-12-17
 rules:
   - {text: "The same frame on every page: app name, sync, eye, bell, avatar on top; five items below.", req: AF-A2}
   - {text: "Back returns to the screen before it, with filter, tab and scroll position kept.", req: PF-H6}
   - {text: "The + button opens Add Bond, and on Goals the Goal form. It is hidden in forms and inner screens.", req: WL-A5}
-  - {text: "A refresh or a save failure never opens another screen: a message with Retry appears in place.", req: GL-31}
+  - {text: "A refresh or a save failure never opens another screen: a message with Retry appears in place.", src: navigation_flow.md section 4 g}
+  - {text: "Every bottom-bar item remembers its own screens. Back on its first screen goes to Dashboard; Back on Dashboard closes the app.", src: app_essentials.html section 2}
+  - {text: "Typed text is kept when you leave a form with Back or Cancel.", req: WL-H6}
 # kind: page = full screen · tab = part of the page · sheet = slides up · dialog = small window
 lanes:
   - id: dashboard
@@ -41,8 +43,9 @@ lanes:
   - id: goals
     name: Goals
     screens:
-      - {id: goals, name: Goals · list, kind: page, req: GL-01, opens: [{to: goalform, by: + button or FORM tab}, {to: goal, by: Details}]}
+      - {id: goals, name: Goals · list, kind: page, req: GL-01, opens: [{to: goalform, by: + button or FORM tab}, {to: goal, by: Details}, {to: goalmenu, by: ⋮ menu}]}
       - {id: goalform, name: Goal form, kind: tab, req: GL-03, opens: [{to: goals, by: Save goal}]}
+      - {id: goalmenu, name: Goal menu, kind: sheet, req: GL-17, opens: [{to: goalform, by: Edit goal}, {to: goals, by: Archive goal}]}
       - {id: goal, name: Goal detail, kind: page, req: GL-06, opens: [{to: goalform, by: Edit, req: GL-27}, {to: bond, by: tap a linked bond, req: GL-22}]}
   - id: more
     name: More
@@ -57,3 +60,47 @@ lanes:
       - {id: backup, name: Data and Backup, kind: page, req: ST-D1}
       - {id: about, name: About, kind: page, req: AB-A2, opens: [{to: update, by: only when a newer version exists, req: AB-U1}]}
       - {id: update, name: Update available, kind: dialog, req: AB-U1}
+# The main tasks (fe-design-record.json, inputs.top_tasks). path = screen ids; every step must be a way that exists above.
+flows:
+  - task: See what is due or overdue
+    path: [dash, holding]
+    end: Holding Detail shows the next payout
+    fail: Dashboard keeps the last data and shows Retry in place
+    cancel: Back to Dashboard
+    offline: works, everything is on the phone
+  - task: Record a monthly payment
+    path: [port, payout, payedit]
+    end: the cell shows the saved amount
+    fail: the sheet stays open with your values and Retry; a second tap never saves twice (PF-E8)
+    cancel: Cancel closes the sheet, nothing is written (PF-E8)
+    offline: works
+  - task: Look up and add a bond
+    path: [watch, addbond, watch]
+    end: the bond is in the Watchlist
+    fail: "Not Found, or the company already has an active bond: nothing is saved (DBC-01)"
+    cancel: Back keeps the typed values (WL-H6)
+    offline: the lookup shows Offline; saving needs the official facts first
+  - task: Move a watched bond to the portfolio
+    path: [watch, move, port]
+    end: the bond is a holding
+    fail: above the company limit the move is blocked with a reason (DBC-06)
+    cancel: Back keeps the typed values (WL-H6)
+    offline: works
+  - task: See the month-by-month cashflow
+    path: [dash, returns, cashflow, schedule]
+    end: the complete payout schedule
+    fail: Retry in place
+    cancel: Back, one screen at a time
+    offline: works
+  - task: Check a rating change
+    path: [alerts, advisory, bond]
+    end: Bond Detail with the rating line
+    fail: if the sources fail, the last known rating stays and sync turns red (AF-A5)
+    cancel: Back to Alerts
+    offline: works with the last known rating
+  - task: See goal progress
+    path: [goals, goal]
+    end: the month table of the goal
+    fail: Retry in place (GL-31)
+    cancel: Back to the list, same position (GL-06)
+    offline: works
