@@ -103,7 +103,7 @@ def main():
         record = load(rec)
         have = {(p, s) for p, s, _ in entries(record)}
         notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
-        if not have and '"items"' not in json.dumps(record) and not rec.endswith("be-lock.json"):
+        if not have:
             notes.append("NO CHECKSUM")
         if previous:
             notes += [f"DROPPED {p}{' › ' + s if s else ''} (was in {previous})"
