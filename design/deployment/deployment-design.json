@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.4.0+versioncode-carry-safe",
+ "version": "0.5.0-dev.2+agy-batch-5-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -238,6 +238,20 @@
    "item": "Add a release PR template (.github): version, included PRs, known errors, deployment method, acceptance ticks with evidence links, device-pass results, Go / No-go with date; and a post-install release verification record (Issues & Gate) for the security controls re-checked on the installed build.",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-DEP-07",
+   "to": "back-end implementation (migration runner)",
+   "item": "Before applying a migration, the engine copies bonds.db (SQLite online backup) to a dated pre-migration file in app-private storage and keeps the last one; the restore offer uses it if the migration or the first start fails.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-DEP-08",
+   "to": "DB lane + back-end implementation (first v002 migration)",
+   "item": "Wire the v002+ migration rehearsal into CI or the release PR: run each new version on the heavy fixture and a 12-month copy, compare row counts and checksums before and after, record time and result (design/db/migration-plan.md).",
+   "status": "open",
+   "raised": "2026-12-17"
   }
  ],
  "build_pipeline_2026_12": {
@@ -247,7 +261,7 @@
    "outside": "outside contributors: none; GitHub's default \"require approval for first-time contributors\" applies to fork PRs; release secrets are not exposed to fork PRs.",
    "history": "force-push and history rewrite on feat / dev are not blocked until HO-DEP-02; every change is a PR commit with an author; merges are recorded.",
    "signed": "commits and tags are not signed today; release tags are created by the github-actions bot in release.yml — signed tags are planned (contract HO-CT-16 signed tags).",
-   "secret_scan": "designed: secret scanning on every push / PR (security SEC-P10, gitleaks-class) and GitHub push protection; not wired yet; a leaked secret is rotated (incident runbook), not just deleted. Pattern scan on 2026-12-17: 0 findings.",
+   "secret_scan": "partly wired: .github/workflows/db-migrate.yml runs a pattern secret scan (AWS keys, GitHub tokens, private keys, hard-coded secrets) over design/db, db, .github/workflows and src on database changes; a repository-wide secret scan on every push / PR (security SEC-P10, gitleaks-class) and GitHub push protection are designed, not wired; a leaked secret is rotated (incident runbook), not just deleted. Pattern scan of the whole repository on 2026-12-17: 0 findings.",
    "pipeline_as_code": "all pipelines are .github/workflows/*.yml in the repository, changed by PR and reviewed like code."
   },
   "dependencies": {
@@ -382,6 +396,65 @@
   "errors_avoided": {
    "cab_bottleneck": "no change board meeting: standard changes flow through CI and PR; normal changes wait only for the auditors (hours)",
    "emergency_unreviewed": "every emergency change has a 2-working-day review rule and an Issues & Gate record"
+  }
+ },
+ "rollout_2026_12": {
+  "note": "Deployment Strategy & Rollout (checklist 10 subtab 5), 2026-12-17 — PROVISIONAL. One user, one phone, a sideloaded APK: the rollout is one install by the owner. Server-fleet tactics (canary, blue-green, traffic shifting) do not exist; their purpose — limit the blast radius and watch before widening — is met by staging first, the owner's explicit install, the observation window and roll-forward.",
+  "strategy": {
+   "chosen": "big bang to one device, after staging: the APK is installed first as the staging app on the reference phone (synthetic data, device passes), then by the owner on their phone; recorded as ADR-DEP-0001 in design/deployment/adr/ (written with this batch).",
+   "flags": "build-time flags with owner and removal condition (design/backend/runtime/runtime-outline.json S10-L1-1.3): DRIVE_BACKUP (removed when SEC-P7 is decided), DEBUG_TOOLS (debug builds only, permanent by design, not debt); a stale flag is removed in the next release after its condition is met (design/backend/runtime/runtime-detail.json S10-L2-3.6 flag debt limit).",
+   "as_written": "the release follows the golden path and the strategy above exactly; there is no rollout shape to improvise.",
+   "itil": "ITIL approach: pull (the owner chooses when to install) with a big-bang cut-over on the one device.",
+   "automated": "build, sign, verify and publish run in the pipeline (Android release job, HO-SEC-06 (4) — not wired yet); the only manual step is the owner installing the APK, written in this design; only CI-built, signed APKs are published.",
+   "canary_metrics": "not applicable: no traffic to split; the staging install and the first-week observation (integration S8-L6-14.8) compare the new build's local metrics (errors, timings) with the previous release.",
+   "stages": "stages: staging phone → owner's phone; bake time: the device passes on staging before the owner is told to install; then the 7-day observation window.",
+   "canary_size": "not applicable: no canary population (one user).",
+   "error_budget": "adapted: no live error budget; any failed Must NFR or open SEV1 / SEV2 pauses feature releases and only fixes ship (change_control_2026_12.planning.schedule).",
+   "auto_canary": "not applicable: no canary.",
+   "flag_standard": "not applicable: no flag service — flags are build-time constants in config.py (no provider to change)."
+  },
+  "execution": {
+   "target_ready": "before the owner installs: the release notes state the needed Android level, free space and that a backup should be taken if the release migrates; there are no server-side config, secrets or dependencies to prepare.",
+   "order": "one release unit: the APK carries the database migrations, the engine and the shell together; at start the engine migrates the database before serving (runbooks: version check → upgrade → pragmas → checks), so the provider (schema) is always ready before its consumers.",
+   "one_at_a_time": "release.yml runs one release at a time (concurrency group); on the phone one install at a time.",
+   "immutable": "nothing is patched in place: every change is a new signed APK that replaces the old app.",
+   "logged": "every release = a tag, a GitHub Release and an Actions run (version, who, when); on the phone the installed version shows in About; no dashboards exist (local daily metrics carry the version).",
+   "capacity": "not applicable: no instances run side by side."
+  },
+  "android": {
+   "staged": "not applicable in v1: no Google Play distribution (sideloaded APK from GitHub Releases, overview_2026_12.scope_out); kept as the rule if Play is opened. Without Play: the owner is the whole audience and installs after staging; no forced update (pull).",
+   "aab": "not applicable in v1: no Google Play distribution (sideloaded APK from GitHub Releases, overview_2026_12.scope_out); kept as the rule if Play is opened. Today: a signed APK (sideload needs an APK); the upload / app-signing split of Play App Signing does not apply; the release key protection is in build_pipeline_2026_12.signing.",
+   "versioncode": "every app release has a higher versionCode (change_control_2026_12.planning.versioning, HO-DEP-05: MAJOR × 1,000,000 + MINOR × 1,000 + PATCH with the 1,000 guard); versionName = the release version.",
+   "tracks": "not applicable in v1: no Google Play distribution (sideloaded APK from GitHub Releases, overview_2026_12.scope_out); kept as the rule if Play is opened. The equivalent order: debug → staging (reference phone) → the owner's phone.",
+   "halt": "stated: there is no halt and no downgrade — once installed, the owner keeps the build; the fix is a new build with a higher versionCode (roll forward, DR-06).",
+   "vitals": "not applicable in v1: no Google Play distribution (sideloaded APK from GitHub Releases, overview_2026_12.scope_out); kept as the rule if Play is opened. The gate before the owner installs is the staging device pass (0 crashes in the 30-minute soak, NFR-REL-003).",
+   "in_app_update": "flexible only: the update check (GitHub Releases) shows a new version in About / the update modal; no immediate (forced) update and no server-enforced minimum version — there is no server; the engine and shell are always the same version inside one APK.",
+   "pre_launch": "not applicable in v1: no Google Play distribution (sideloaded APK from GitHub Releases, overview_2026_12.scope_out); kept as the rule if Play is opened.",
+   "managed_publishing": "not applicable: no backend change to time a release against and no store review to hold; the owner installs when ready.",
+   "target_api": "Play's target API rule (API 36 from 31 Aug 2026) is tracked even without Play: targetSdk is pinned with HO-NFR-01 and reviewed each year (HO-NFR-08).",
+   "critical_path": "critical fix path: an emergency patch release (change_control_2026_12.policy.types) + the update modal on next app open; no forced immediate update (no server to enforce a minimum version) — the owner is told directly (one user)."
+  },
+  "migrations": {
+   "tested_backup": "today: CI (db-migrate.yml) runs every migration on an empty database — Liquibase validate / update and the phone runner, compared by schema fingerprint. Designed for every v002+ version: a rehearsal on the heavy load (p3_workload.py / p8_measure.py) and on a copy of a 12-month database, time and result in the PR (design/db/migration-plan.md), plus the staging phone with synthetic data. Restore point: the release notes tell the owner to make a backup first; an automatic local copy of bonds.db before a migration is not designed yet — HO-DEP-07.",
+   "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/changelog/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); today 0 errors on an empty database in CI; the run on a populated / heavy copy is required for every v002+ (design/db/migration-plan.md) and is not wired yet (only v001 exists).",
+   "order": "adapted: there is no deploy window with old code running — the app and its migrations ship as one unit, the old engine stops before the new one starts, and the new engine migrates before serving; expand-contract across versions is still used for data that later releases depend on (DB lane rules), but no old code ever reads the new schema.",
+   "one_off": "deviation (recorded): migrations run inside engine start-up, before the port opens (design/backend/runtime/runtime-detail.json readiness), because a phone app has no separate admin process; the same release and config are used and the step is atomic per version.",
+   "big_tables": "not applicable at this size: the largest table is ≈ 30,000 rows at 10 years (design/db/physical/P8_measured_baseline.md); a migration is one transaction well under the start-up budget (≤ 10 s, NFR-REL-005).",
+   "verified": "after migrating, the engine runs quick_check and foreign_key_check before serving (design/db/operations/runbooks.md); CI compares the schema fingerprint of the two runners on an empty database. Row-count / checksum comparison before and after a migration on populated data is part of the v002+ rehearsal (design/db/migration-plan.md) — not wired yet (HO-DEP-08)."
+  },
+  "zero_downtime": {
+   "contracts": "adapted: the app and engine ship together, so no older app talks to a newer engine during a rollout; the contract still follows SemVer with the 12-month deprecation window (contracts/changelog.json rules), which governs any later separation.",
+   "health": "design/backend/runtime/runtime-detail.json S10-L3-5.1 liveness (engine thread alive) and S10-L3-5.2 readiness (getHealth) wired to the shell, which shows the start-up error and restarts the engine once.",
+   "green_before_traffic": "the shell sends no request until getHealth answers 200, and the port opens only after migrations (runtime-detail S10-L3-5.2, S10-L3-5.9 readiness false first).",
+   "draining": "design/backend/runtime/runtime-detail.json S10-L3-5.4 / 5.8: correctness never depends on a clean stop (atomic writes, job leases, outbox); an orderly stop finishes the open transaction.",
+   "flag_removal": "when DRIVE_BACKUP's condition is met its code paths are removed in the next release (one path again); stale flags are treated as bugs (S10-L2-3.6).",
+   "stateless": "adapted: one engine per phone; in-memory state is limited to what is safe to lose and listed (design/backend/runtime/runtime-outline.json S10-L1-1.5); user data lives in bonds.db.",
+   "startup": "designed targets: engine ready ≤ 2.0 s without a migration, ≤ 10 s with one (NFR-REL-005, runtime-detail S10-L3-5.3); cold-start timing is measured in the Iteration 0 spike (HO-NFR-03).",
+   "flag_changes": "flags are build-time constants: turning one on or off is a code change through change control (PR, review, release) — logged in git."
+  },
+  "errors_avoided": {
+   "big_bang_migration": "by rule: across versions the DB lane uses expand → backfill → contract (add new columns / tables first, fill them, drop the old ones only in a later version after the app no longer reads them — design/db/migration-plan.md \"Existing user data in v002+\"), each version is atomic, refuses newer or damaged files, and the owner is told to back up first. Designed, not yet exercised: the v002+ heavy-load and 12-month-copy rehearsal and the staging run (HO-DEP-08).",
+   "all_users_day_one": "the one user installs only after the staging pass; there is no larger audience to stage"
   }
  }
 }
