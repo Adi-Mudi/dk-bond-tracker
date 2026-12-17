@@ -3,7 +3,7 @@
  "kind": "pass1_lock_record",
  "subtab": "S5 Quality & risks",
  "pass": 1,
- "version": "0.1.0+quality-pass1-locked",
+ "version": "0.1.1-dev.1+released-form-checksums",
  "lock_version": "v0.1.0",
  "date": "2026-12-17",
  "records": [
@@ -14,7 +14,7 @@
   },
   {
    "record": "design/architecture/quality-scenarios.json",
-   "sha256": "1ecf66b2c1cea51364994a4cf7bad633d5467cbb1da1d7b3246161c82612f4f2",
+   "sha256": "d80a58246b793bdb384db2fcbad6261d1198f3388270dbf04040415566fda1c1",
    "commit": "2040f7b0"
   }
  ],
@@ -40,5 +40,15 @@
   "signed": "PROVISIONAL by PM (Claude) under the Developer's delegation; final at the end",
   "date": "2026-12-17"
  },
- "rule": "after this lock, a change to quality.pass1 or quality-scenarios.json needs a change request with its impact on pass 2 and a new lock record v0.2.0."
+ "rule": "after this lock, a change to quality.pass1 or quality-scenarios.json needs a change request with its impact on pass 2 and a new lock record v0.2.0.",
+ "checksum_notes": [
+  {
+   "date": "2026-12-17",
+   "paths": [
+    "design/architecture/quality-scenarios.json"
+   ],
+   "reason": "checksum re-taken on the released form of the file: release.py had removed \"-dev.N\" from the version line after signing; checked byte for byte that nothing else changed",
+   "rule": "tools/versioning/check_locks.py"
+  }
+ ]
 }

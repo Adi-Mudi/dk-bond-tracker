@@ -12,6 +12,7 @@ The zoomed-out map of the app: one Android app on the owner's phone, made of a F
 | `context-partners.json`, `container-edges.json` | outside systems; every connection with its protocol |
 | `adr/` | eight system-level decisions (MADR 4.0) |
 | `quality-scenarios.json`, `risk-register.json` | measurable quality goals; risks, non-risks and technical debt |
+| `lock-record.json` | the architecture lock: file checksums, exceptions, open items |
 | `locks/` | signed outline (pass 1) lock records |
 | `system-architecture-overview.html` | animated companion picture |
 
@@ -24,3 +25,7 @@ A solid line is a call that waits for its answer. A dashed line is work done in 
 ## How to check the model
 
 Run the Structurizr CLI (v2025.11.09 was used) on `workspace.dsl` and `dynamic-views.dsl` with `validate`, then `inspect -severity error,warning`. Both must finish with exit code 0 and no output.
+
+## Changing anything here
+
+Locked 2026-12-17 (PROVISIONAL until the Developer signs). A change needs a change request in `architecture-design.json` › `change_requests`, an impact check, approval, a new version and new checksums. `python3 -B tools/versioning/check_locks.py` reports any locked file that changed.

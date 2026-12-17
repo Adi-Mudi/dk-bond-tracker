@@ -3,7 +3,7 @@
  "kind": "pass1_lock_record",
  "subtab": "S3 Containers",
  "pass": 1,
- "version": "0.1.0-dev.1+containers-pass1-relocked",
+ "version": "0.1.0-dev.2+released-form-checksums",
  "lock_version": "v0.2.0",
  "date": "2026-12-17",
  "records": [
@@ -13,7 +13,7 @@
   },
   {
    "record": "design/architecture/container-edges.json",
-   "sha256": "f577e964dc4ee7ca2cbc74990735afc70da6e19e93b917d3c6ef48719e2761a6"
+   "sha256": "a3a05397ee8017a2c52584c612ad3e9ba7fbd77792e78de2b08fcf7b04068bef"
   },
   {
    "record": "design/architecture/workspace.dsl (container elements)",
@@ -39,5 +39,15 @@
  },
  "rule": "after this lock, a change to containers.pass1, container-edges.json or the container elements of workspace.dsl needs a change request with its impact on pass 2 and a new lock record v0.3.0.",
  "supersedes": "design/architecture/locks/containers-pass1-v0.1.0.json",
- "change_request": "CR-ARCH-03, CR-ARCH-04 (design/architecture/architecture-design.json › change_requests)"
+ "change_request": "CR-ARCH-03, CR-ARCH-04 (design/architecture/architecture-design.json › change_requests)",
+ "checksum_notes": [
+  {
+   "date": "2026-12-17",
+   "paths": [
+    "design/architecture/container-edges.json"
+   ],
+   "reason": "checksum re-taken on the released form of the file: release.py had removed \"-dev.N\" from the version line after signing; checked byte for byte that nothing else changed",
+   "rule": "tools/versioning/check_locks.py"
+  }
+ ]
 }

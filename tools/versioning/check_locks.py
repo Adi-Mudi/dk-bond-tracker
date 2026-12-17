@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Check every current lock record: does each locked file still have the content that was signed?
+
+Rule: a checksum is taken on the RELEASED FORM of a file. release.py removes "-dev.N" from the top-level
+version line when a change lands on feat, after the lock was signed; that edit changes no content, so it is
+removed here before hashing. Any other change is reported.
+
+A lock record that a newer record of the same name supersedes (…-v0.1.0.json, …-v0.2.0.json) is history and is skipped.
+
+Usage: python3 -B tools/versioning/check_locks.py              check (exit 1 when a locked file changed)
+       python3 -B tools/versioning/check_locks.py --hash FILE  print the released-form sha256 of FILE
+       python3 -B tools/versioning/check_locks.py --self-test
+"""
+import hashlib, json, re, subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_versions import read_version
+from release import set_version
+ROOT = Path(__file__).resolve().parents[2]
+HEX = re.compile(r"^[0-9a-f]{64}$")
+DEV = re.compile(r"-dev\.\d+\+")
+
+
+def released_form(text, path):
+    v = read_version(text, path) if path.endswith((".json", ".yaml", ".yml")) else None
+    return set_version(text, path, v, DEV.sub("+", v)) if v and DEV.search(v) else text
+
+
+def file_hash(path):
+    raw = (ROOT / path).read_bytes()
+    try:
+        raw = released_form(raw.decode("utf-8"), path).encode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    return hashlib.sha256(raw).hexdigest()
+
+
+def section_hash(path, section):
+    node = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    for key in section.split("."):
+        node = node[key]
+    return hashlib.sha256(json.dumps(node, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def entries(node):
+    """(path, section or None, sha256) for every checksum in a record, in the shapes the lock records use."""
+    if isinstance(node, dict):
+        name = str(node.get("path") or node.get("file") or node.get("record") or "")
+        if HEX.match(str(node.get("sha256_of_canonical_json", ""))):
+            m = re.match(r"(\S+) › ([\w.]+)", name)
+            yield (m.group(1), m.group(2), node["sha256_of_canonical_json"]) if m else (name, None, "unreadable record")
+        if HEX.match(str(node.get("sha256", ""))):
+            yield name.split(" ")[0], None, node["sha256"]
+        for k, v in node.items():
+            if isinstance(v, str) and HEX.match(v) and "/" in k:
+                yield k, None, v
+            else:
+                yield from entries(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from entries(v)
+
+
+def current_records():
+    names = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.json"],
+                           cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    found, newest = [], {}
+    for n in names:
+        if n.startswith("legacy/") or not (ROOT / n).exists():
+            continue
+        if "/locks/" not in n and not re.search(r"(^|/)(lock-record|be-lock|evidence-manifest)\.json$", n):
+            continue
+        m = re.match(r"(.*)-v(\d+)\.(\d+)\.(\d+)\.json$", n)
+        if not m:
+            found.append(n)
+        elif m.group(1) not in newest or tuple(map(int, m.groups()[1:])) > newest[m.group(1)][0]:
+            newest[m.group(1)] = (tuple(map(int, m.groups()[1:])), n)
+    return sorted(found + [n for _, n in newest.values()])
+
+
+def main():
+    bad = total = 0
+    records = current_records()
+    for rec in records:
+        for path, section, want in entries(json.loads((ROOT / rec).read_text(encoding="utf-8"))):
+            total += 1
+            try:
+                now = section_hash(path, section) if section else file_hash(path)
+            except (OSError, KeyError) as e:
+                now = f"missing ({type(e).__name__})"
+            if now != want:
+                bad += 1
+                print(f"CHANGED {path}{' › ' + section if section else ''}  (signed in {rec})")
+    print(f"lock-check: {len(records)} current lock record(s) · {total} checksum(s) · {bad} problem(s)")
+    return 1 if bad or not total else 0
+
+
+def self_test():
+    dev, rel = '{\n "version": "1.2.0-dev.3+a-b",\n "x": 1\n}', '{\n "version": "1.2.0+a-b",\n "x": 1\n}'
+    assert released_form(dev, "a.json") == rel == released_form(rel, "a.json")
+    assert released_form(dev.replace('"x": 1', '"x": 2'), "a.json") != rel
+    assert released_form("plain -dev.1+ text", "a.md") == "plain -dev.1+ text"
+    h = "a" * 64
+    assert list(entries({"records": [{"record": "d.json › c.pass1 (note)", "sha256_of_canonical_json": h},
+                                     {"record": "w.dsl (elements)", "sha256": h}], "files": {"x/y.json": h}})) == [
+        ("d.json", "c.pass1", h), ("w.dsl", None, h), ("x/y.json", None, h)]
+    print("self-test ok")
+    return 0
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        sys.exit(self_test())
+    if "--hash" in sys.argv:
+        print(file_hash(sys.argv[sys.argv.index("--hash") + 1])); sys.exit(0)
+    sys.exit(main())
