@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.1.0+agy-batch-1-fixes",
+ "version": "0.2.0-dev.1+context-pass1",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -438,5 +438,75 @@
  "gate": {
   "entry": "design phase open (sibling designs locked PROVISIONAL); stakeholder list written; Context next.",
   "exit": "groups 1–8 answered in this section; signed PROVISIONAL."
+ },
+ "context": {
+  "pass1": {
+   "note": "Context pass 1 (outline), 2026-12-17: system of interest, actors, external systems, landscape and boundary. Locked by design/architecture/locks/context-pass1-v0.1.0.json before pass 2.",
+   "system": {
+    "name": "DK Bond Tracker",
+    "purpose": "lets one individual investor track bond holdings, monthly payouts, goals and alerts privately on their own Android phone.",
+    "view": "workspace.dsl view \"Context\" (systemContext dkbt)"
+   },
+   "actors": [
+    {
+     "actor": "Owner",
+     "type": "person — the only user (no anonymous, member, admin or partner users exist)",
+     "needs": "record bonds and payments, see holdings, payouts, goals and alerts, look up bond facts, get alerts, send feedback",
+     "volume": "1 person, 1 phone; ≈ 300 engine requests a day, peak ≈ 10 requests / s for under 1 s when a screen opens; concurrency 1 (back-end inputs capacity)"
+    },
+    {
+     "actor": "Developer",
+     "type": "person — builds, signs and publishes releases; reads logs over USB; the same human as the owner, in a different role",
+     "needs": "publish releases, diagnose incidents",
+     "volume": "1 person; a release every few weeks; a log pull per incident"
+    },
+    {
+     "actor": "Scheduled jobs (time)",
+     "type": "scheduled actor inside the engine — midnight job, alert rules, update check (daily), feedback outbox relay (15 min), first start; they run only while the app runs (catch-up at next start)",
+     "needs": "run due work without the owner",
+     "volume": "a few runs a day"
+    }
+   ],
+   "externals": [
+    {
+     "system": "public bond data sources (11): NSDL, CDSL, BSE, NSE, CRISIL, ICRA, CARE, Acuite, India Ratings, RBI, SEBI",
+     "purpose": "bond facts: ISIN identity (NSDL, CDSL), listings (BSE, NSE), ratings (CRISIL, ICRA, CARE, Acuite, India Ratings), notices (RBI, SEBI)",
+     "criticality": "soft: a lookup or sync degrades (last good facts shown with their age; a clear 502 on a user lookup); identity sources NSDL + CDSL are the hardest — without them a new ISIN cannot be identified",
+     "sla": "none — public websites, no contract (integration outline 1.3)",
+     "owner_terms": "the publishing body of each site; public terms of use only; no support contact (integration catalog IF-EXT-001)",
+     "interface": "HTTPS GET of HTML / CSV / RSS / JSON pages; no authentication; formats per source; rate limits set by the app itself (per-host limits, timeouts, breaker — integration design)",
+     "failure": "timeout, block or layout change → breaker, last good facts, in-app alert after 24 h (integration-detail S8-L6-14.2)"
+    },
+    {
+     "system": "Google (OAuth 2.0 sign-in + Gmail API)",
+     "purpose": "optional: send alert copies and feedback mail from the owner's own Gmail (IF-EXT-004); Drive backup held (SEC-P7, IF-EXT-002)",
+     "criticality": "soft: mail waits in the outbox; nothing else depends on Google",
+     "sla": "Google's public service terms; no contract",
+     "owner_terms": "Google LLC; Google APIs Terms of Service; OAuth app verification as needed; support = Google public status / docs",
+     "interface": "HTTPS; OAuth 2.0 authorization code with PKCE in Custom Tabs, redirect to the loopback callback; Gmail API JSON; Google quotas (Gmail per-user send limits)",
+     "failure": "grant lost → Settings shows not connected; send failures retried by the outbox (5 attempts) then outbox_failed"
+    },
+    {
+     "system": "GitHub (Releases + repository)",
+     "purpose": "distribution of the signed APK (owner downloads, sideload) and the daily update check (IF-EXT-003); source and CI for the Developer",
+     "criticality": "soft for the app (the update check only informs); hard for the Developer's release path",
+     "sla": "GitHub terms; free tier",
+     "owner_terms": "GitHub, Inc.; GitHub Terms of Service; support via GitHub",
+     "interface": "HTTPS; GitHub REST API (latest release JSON), unauthenticated, 60 requests / hour per IP; APK download over HTTPS",
+     "failure": "update check fails silently and retries next day"
+    },
+    {
+     "system": "Android OS",
+     "purpose": "platform services: app sandbox, Keystore, biometric / PIN prompt (app lock), Custom Tabs browser, local notifications, ApplicationExitInfo",
+     "criticality": "hard (the platform the app runs on)",
+     "sla": "not applicable — the owner's phone",
+     "owner_terms": "Google (AOSP) and the phone maker; platform APIs",
+     "interface": "Android platform APIs from the Flutter shell (platform channels)",
+     "failure": "Keystore or biometric unavailable → app lock falls back to device credential; no Custom Tabs → sign-in cannot start (Google is optional)"
+    }
+   ],
+   "landscape": "not applicable: the app stands alone — no sibling systems, no company portfolio; the only neighbours are the outside systems above.",
+   "boundary": "the system edge is the app on the owner's phone (shell, engine, bonds.db, logs, secure storage) — the box \"DK Bond Tracker\" in the Context view; everything else (Android OS, public sources, Google, GitHub, the people) is environment. Drawn by workspace.dsl (systemContext view shows the system as one box)."
+  }
  }
 }
