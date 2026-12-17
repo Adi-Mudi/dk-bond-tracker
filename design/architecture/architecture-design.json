@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.2.0-dev.3+cr-arch-01-context",
+ "version": "0.2.0-dev.4+agy-batch-2-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -515,7 +515,7 @@
      "flow": "owner → app",
      "direction": "in",
      "data": "holdings, payments, goals, settings typed by the owner",
-     "class": "personal financial data (confidential)",
+     "class": "internal — the owner's own records (classification.csv: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
      "business": "record and read my bonds",
      "technical": "touch on the phone screen"
     },
@@ -523,7 +523,7 @@
      "flow": "app → owner",
      "direction": "out",
      "data": "screens, alerts, notifications",
-     "class": "personal financial data (confidential)",
+     "class": "internal (own records, alerts) + public (market facts: ratings, listings); contract x-data-class personal-financial / public",
      "business": "see holdings, payouts, alerts",
      "technical": "screen, Android local notifications"
     },
@@ -539,7 +539,7 @@
      "flow": "public sources → app",
      "direction": "in",
      "data": "bond facts: identity, listing, ratings, notices",
-     "class": "public",
+     "class": "public (market facts; source_snapshot)",
      "business": "bond facts with provenance",
      "technical": "HTTPS responses (HTML / CSV / RSS / JSON)"
     },
@@ -547,7 +547,7 @@
      "flow": "app → Google (OAuth)",
      "direction": "out",
      "data": "PKCE code verifier, authorization code, refresh token exchange",
-     "class": "secret (tokens)",
+     "class": "restricted (OAuth tokens, PKCE verifier — Keystore only, SEC-15)",
      "business": "connect my Gmail",
      "technical": "HTTPS, OAuth 2.0 + PKCE via Custom Tabs"
     },
@@ -555,7 +555,7 @@
      "flow": "Google → app",
      "direction": "in",
      "data": "access / refresh token, owner e-mail address",
-     "class": "secret (tokens) + personal (e-mail)",
+     "class": "restricted (tokens) + confidential (owner e-mail address)",
      "business": "stay connected",
      "technical": "HTTPS"
     },
@@ -563,7 +563,7 @@
      "flow": "app → Gmail API",
      "direction": "out",
      "data": "alert copy and feedback mail text, sent from and to the owner's address (feedback to the developer mailbox)",
-     "class": "personal (e-mail address, alert text; no amounts by rule — security design)",
+     "class": "confidential (e-mail address, alert text, feedback text — feedback_outbox)",
      "business": "get alerts by mail, send feedback",
      "technical": "HTTPS Gmail API"
     },
@@ -587,7 +587,7 @@
      "flow": "app ↔ Android OS",
      "direction": "both",
      "data": "biometric result, Keystore key use, exit reasons, notifications",
-     "class": "secret (key handles) / operational",
+     "class": "restricted (Keystore key use) + internal (biometric success / failure only, exit reasons)",
      "business": "app lock, token storage, crash reasons",
      "technical": "Android platform APIs"
     },
@@ -595,7 +595,7 @@
      "flow": "phone → Developer (USB)",
      "direction": "out",
      "data": "log files from a debuggable build (incident evidence)",
-     "class": "operational (no personal data by never_logged); bonds.db copy only in an incident with the owner's consent — personal",
+     "class": "internal (logs: no personal data by never_logged); in an incident a bonds.db copy is internal + confidential (app_settings.email_address, feedback_outbox)",
      "business": "diagnose an incident",
      "technical": "adb over USB"
     }
@@ -614,7 +614,7 @@
    "regulatory": "India DPDP Act 2023 — not applicable, personal-use exemption Sec. 3(c)(i) (security design regulation_check); GDPR not applicable (no EU data subjects in scope); accessibility WCAG 2.2 AA as a product target (front-end design); no sector licence (personal tracking, no advice or brokerage); in scope of any review: the Google and feedback mail flows (personal data).",
    "payments": "not applicable: the app takes, stores and transmits no card or payment data (it records bond payouts as numbers only).",
    "diagram": {
-    "labels": "every relationship in workspace.dsl carries a verb and a protocol (e.g. \"Fetches bond facts (GET only, timeouts, breaker)\" · HTTPS).",
+    "labels": "every relationship in workspace.dsl carries a verb and a protocol (e.g. \"Fetches bond facts (GET only, timeouts, breaker)\" · HTTPS; \"Checks the latest release once a day\" · HTTPS) — the three verb-less context edges were fixed by CR-ARCH-01 (pass 1 lock v0.2.0).",
     "no_internals": "the Context view is the systemContext view — the system is one box; containers appear only in the Container view.",
     "title_key": "view \"Context\" with description; workspace.dsl header carries the model version; the styles block is the key for every tag.",
     "generated": "the Context view is generated from workspace.dsl (the one model); the animated page is a companion picture.",
@@ -627,12 +627,13 @@
     "hidden_externals": "Gmail, GitHub update check and Android OS listed; there is no analytics or crash SDK (ADR-OBS-0001)",
     "no_data_classes": "every boundary flow has a class",
     "trust_by_network": "nonce on loopback; no trust by zone",
-    "detail_before_lock": "pass 2 committed after the pass 1 lock (git history: 9103313d pass 1, 070dffe5 lock, then pass 2)"
+    "detail_before_lock": "pass 2 committed after the pass 1 lock (9103313d pass 1, 070dffe5 lock v0.1.0, 731c97cc pass 2); the later pass 1 change went through CR-ARCH-01 with lock v0.2.0 (e02197de)."
    },
    "gate": {
     "entry": "overview gate passed (batch 1 closed by both auditors, release 2.0.30); inputs available.",
     "exit": "groups 1–7 answered; signed PROVISIONAL."
-   }
+   },
+   "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.csv; field-level x-data-class tags in the contract (0.4.0)."
   }
  },
  "change_requests": [

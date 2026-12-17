@@ -1,7 +1,7 @@
 {
  "id": "context-partners",
  "kind": "context_partner_register",
- "version": "0.1.0-dev.1+context-partners",
+ "version": "0.1.0-dev.2+classes-aligned",
  "date": "2026-12-17",
  "owner": "the Developer",
  "source": "design/architecture/architecture-design.json › context; design/integration/catalog.json (IF-EXT-001…004)",
@@ -39,7 +39,7 @@
    "criticality": "hard (the platform the app runs on)",
    "sla": "not applicable — the owner's phone",
    "owner_terms": "Google (AOSP) and the phone maker; platform APIs",
-   "interface": "Android platform APIs from the Flutter shell (platform channels)",
+   "interface": "Android platform APIs called by the Flutter shell through platform channels (MethodChannel messages and OS callbacks); authentication: none beyond the app sandbox identity and runtime permissions (notifications, biometric); rate limits: none (local OS calls).",
    "failure": "Keystore or biometric unavailable → app lock falls back to device credential; no Custom Tabs → sign-in cannot start (Google is optional)"
   }
  ],
@@ -68,7 +68,7 @@
    "flow": "owner → app",
    "direction": "in",
    "data": "holdings, payments, goals, settings typed by the owner",
-   "class": "personal financial data (confidential)",
+   "class": "internal — the owner's own records (classification.csv: holding, monthly_payment, goal, app_settings); contract x-data-class personal-financial / user-text; confidential for the optional e-mail address",
    "business": "record and read my bonds",
    "technical": "touch on the phone screen"
   },
@@ -76,7 +76,7 @@
    "flow": "app → owner",
    "direction": "out",
    "data": "screens, alerts, notifications",
-   "class": "personal financial data (confidential)",
+   "class": "internal (own records, alerts) + public (market facts: ratings, listings); contract x-data-class personal-financial / public",
    "business": "see holdings, payouts, alerts",
    "technical": "screen, Android local notifications"
   },
@@ -92,7 +92,7 @@
    "flow": "public sources → app",
    "direction": "in",
    "data": "bond facts: identity, listing, ratings, notices",
-   "class": "public",
+   "class": "public (market facts; source_snapshot)",
    "business": "bond facts with provenance",
    "technical": "HTTPS responses (HTML / CSV / RSS / JSON)"
   },
@@ -100,7 +100,7 @@
    "flow": "app → Google (OAuth)",
    "direction": "out",
    "data": "PKCE code verifier, authorization code, refresh token exchange",
-   "class": "secret (tokens)",
+   "class": "restricted (OAuth tokens, PKCE verifier — Keystore only, SEC-15)",
    "business": "connect my Gmail",
    "technical": "HTTPS, OAuth 2.0 + PKCE via Custom Tabs"
   },
@@ -108,7 +108,7 @@
    "flow": "Google → app",
    "direction": "in",
    "data": "access / refresh token, owner e-mail address",
-   "class": "secret (tokens) + personal (e-mail)",
+   "class": "restricted (tokens) + confidential (owner e-mail address)",
    "business": "stay connected",
    "technical": "HTTPS"
   },
@@ -116,7 +116,7 @@
    "flow": "app → Gmail API",
    "direction": "out",
    "data": "alert copy and feedback mail text, sent from and to the owner's address (feedback to the developer mailbox)",
-   "class": "personal (e-mail address, alert text; no amounts by rule — security design)",
+   "class": "confidential (e-mail address, alert text, feedback text — feedback_outbox)",
    "business": "get alerts by mail, send feedback",
    "technical": "HTTPS Gmail API"
   },
@@ -140,7 +140,7 @@
    "flow": "app ↔ Android OS",
    "direction": "both",
    "data": "biometric result, Keystore key use, exit reasons, notifications",
-   "class": "secret (key handles) / operational",
+   "class": "restricted (Keystore key use) + internal (biometric success / failure only, exit reasons)",
    "business": "app lock, token storage, crash reasons",
    "technical": "Android platform APIs"
   },
@@ -148,9 +148,10 @@
    "flow": "phone → Developer (USB)",
    "direction": "out",
    "data": "log files from a debuggable build (incident evidence)",
-   "class": "operational (no personal data by never_logged); bonds.db copy only in an incident with the owner's consent — personal",
+   "class": "internal (logs: no personal data by never_logged); in an incident a bonds.db copy is internal + confidential (app_settings.email_address, feedback_outbox)",
    "business": "diagnose an incident",
    "technical": "adb over USB"
   }
- ]
+ ],
+ "classes": "security design scheme (data_transport_2026_12.classification): public · internal · confidential · restricted; row-level source design/db/governance/classification.csv; field-level x-data-class tags in the contract (0.4.0)."
 }
