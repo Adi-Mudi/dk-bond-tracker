@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.17] - 2026-12-17 — 2.0.17+batch-5-deployment-strategy-and-rollout
+
+### Changed
+
+- deployment: batch 5 (Deployment Strategy and Rollout) closed by both auditors (8fdf24b)
+- deployment: batch 5 round 1 — migrations tested on empty databases only today (HO-DEP-08), expand-backfill-contract cited, ADR alternatives (8f0b1aa)
+- deployment: rollout section, ADR-DEP-0001 staging then install, pre-migration copy handoff (HO-DEP-07) + checklist batch 5 (S5) self-audit (2abdf3e)
+
 ## [2.0.16] - 2026-12-17 — 2.0.16+batch-4-change-control-and-release
 
 ### Changed
