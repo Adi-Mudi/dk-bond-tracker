@@ -2,7 +2,7 @@
   "id": "android_update_safety_psrs_20261114",
   "kind": "psrs",
   "title": "Android update safety: stable release signing, CI fingerprint guard and CSV import/restore - V-model spec suite",
-  "version": "v1.1",
+  "version": "1.1.1-dev.1+no-export-ruling-applied",
   "status": "draft",
   "project": "dk-bond-tracker",
   "source_discussion": "https://github.com/Adi-Mudi/dk-bond-tracker/discussions/259",
@@ -138,7 +138,7 @@
       "text": "The app SHALL provide a CSV import/restore route that accepts exactly the machine backup format emitted by /export.csv?scope=backup and SHALL cover every column that the backup export emits.",
       "category": "functional",
       "check_method": "integration",
-      "status": "accepted",
+      "status": "superseded",
       "acceptance_criteria": [
         {
           "given": "a backup export file from /export.csv?scope=backup",
@@ -150,14 +150,15 @@
           "when": "it is imported",
           "then": "the import is rejected with a named error that names the offending column"
         }
-      ]
+      ],
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "IR-02",
       "text": "Importing a backup CSV SHALL restore the ledger into the local SQLite database so that export, import into a fresh database and re-export round-trips to an equivalent ledger, and a repeated import SHALL be refused instead of duplicating rows.",
       "category": "functional",
       "check_method": "integration",
-      "status": "accepted",
+      "status": "superseded",
       "acceptance_criteria": [
         {
           "given": "a seeded database with bonds, payments and goals",
@@ -169,14 +170,15 @@
           "when": "the second import runs",
           "then": "it is refused with a clear already-restored or duplicate error and no rows are duplicated"
         }
-      ]
+      ],
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "IR-03",
       "text": "Import SHALL be an explicit, user-driven action in the Settings UI with clear feedback and SHALL never run silently or automatically.",
       "category": "functional",
       "check_method": "ui",
-      "status": "accepted",
+      "status": "superseded",
       "acceptance_criteria": [
         {
           "given": "the Settings page",
@@ -193,14 +195,15 @@
           "when": "it completes",
           "then": "the UI shows the named error and the ledger state is unchanged"
         }
-      ]
+      ],
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "IR-04",
       "text": "Import SHALL validate before writing and SHALL apply the restore atomically: a malformed file, wrong scope or constraint violation leaves the ledger unchanged.",
       "category": "functional",
       "check_method": "integration",
-      "status": "accepted",
+      "status": "superseded",
       "acceptance_criteria": [
         {
           "given": "a CSV containing one broken row (bad date or non-numeric amount)",
@@ -212,7 +215,8 @@
           "when": "the import runs",
           "then": "all rows are committed in a single transaction"
         }
-      ]
+      ],
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "DOC-01",
@@ -231,7 +235,8 @@
           "when": "they are scanned for caveat wording that normalises update data loss",
           "then": "no such wording remains"
         }
-      ]
+      ],
+      "amendment_2026_12_17": "the \"export … import\" steps of the migration flow are cancelled (no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1))"
     },
     {
       "id": "DOC-02",
@@ -321,32 +326,36 @@
       "area": "web",
       "statement": "The app SHALL provide a CSV import/restore route that accepts exactly the machine backup format emitted by /export.csv?scope=backup and SHALL cover every column that the backup export emits.",
       "priority": "must",
-      "status": "accepted",
-      "decision_id": "D-B"
+      "status": "superseded",
+      "decision_id": "D-B",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "IR-02",
       "area": "web",
       "statement": "Importing a backup CSV SHALL restore the ledger into the local SQLite database so that export, import into a fresh database and re-export round-trips to an equivalent ledger, and a repeated import SHALL be refused instead of duplicating rows.",
       "priority": "must",
-      "status": "accepted",
-      "decision_id": "D-B"
+      "status": "superseded",
+      "decision_id": "D-B",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "IR-03",
       "area": "web",
       "statement": "Import SHALL be an explicit, user-driven action in the Settings UI with clear feedback (success counts or the named error) and SHALL never run silently or automatically.",
       "priority": "must",
-      "status": "accepted",
-      "decision_id": "D-B"
+      "status": "superseded",
+      "decision_id": "D-B",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "IR-04",
       "area": "web",
       "statement": "Import SHALL validate before writing and SHALL apply the restore atomically: a malformed file, wrong scope or constraint violation leaves the ledger unchanged.",
       "priority": "must",
-      "status": "accepted",
-      "decision_id": "D-B"
+      "status": "superseded",
+      "decision_id": "D-B",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "DOC-01",
@@ -354,7 +363,8 @@
       "statement": "The release-note template SHALL state the signing model and the one-time migration flow (export, uninstall, install, import) and SHALL NOT present data-destroying updates as a caveat.",
       "priority": "must",
       "status": "accepted",
-      "decision_id": "D-D"
+      "decision_id": "D-D",
+      "amendment_2026_12_17": "the \"export … import\" steps of the migration flow are cancelled (no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1))"
     },
     {
       "id": "DOC-02",

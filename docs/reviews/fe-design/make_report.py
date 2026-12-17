@@ -25,7 +25,7 @@ def card(x):
     tags = "".join(f'<span class="tag {c}">{e(t)}</span>' for c, t in (
         ("mis", "misleading text" if x.get("kind") == "misleading" else ""), ("sev", x.get("severity", "")), ("page", x.get("page", ""))) if t)
     if x.get("decision"):
-        choice = f"<b>Your decision:</b> {e(x['decision'])}"
+        choice = f"<b>{dict(decided='Decided', waiting='Waiting', blocker='Blocker').get(x['status'], 'On hold')}:</b> {e(x['decision'])}"
     elif x["type"] == "build":
         choice = "No decision needed: the look stays the same."
     else:
@@ -40,6 +40,7 @@ def block(kind, title, lead):
 
 
 n = {k: sum(x["type"] == k for x in items) for k in ("screen", "document", "build")}
+open_ = [x["id"] for x in items if x["type"] != "build" and not x.get("decision")]
 mis = sum(x.get("kind") == "misleading" for x in items)
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -64,8 +65,8 @@ dl{{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0}}dt{{font
 This report only lists places where something does not match, is missing, or could mislead the person who builds the app.</div>
 <div class="tiles"><div><b>{n["screen"]}</b><span>about the screens</span></div><div><b>{n["document"]}</b><span>about the texts beside them, {mis} misleading</span></div>
 <div><b>{n["build"]}</b><span>only for the builder</span></div><div><b>{done} of 13</b><span>parts checked</span></div></div>
-<p class="lead">The report grows until all 13 parts are checked. You can read it at any time, but you only need to decide once, at the end.</p>
-{block("screen", "About the screens", "These would change something you see. Please decide on each one.")}
+<p class="lead">The report grows until all 13 parts are checked. <b>Still waiting for your answer: {", ".join(f'<a href="#{i}">{i}</a>' for i in open_)}.</b> FE-D-08 (app icon and name) blocks implementation until you lock it.</p>
+{block("screen", "About the screens", "These would change something you see. Nothing is changed without you.")}
 {block("document", "About the texts beside the screens", "The screens stay exactly as they are. These are missing, out-of-date or contradicting texts.")}
 {block("build", "Only for the builder", "The look does not change. These are rules for building it correctly.")}
 <h2>Looked at, and not a problem</h2><div class="box"><ul>{"".join(f"<li>{e(x)}</li>" for x in d["checked_and_not_a_problem"])}</ul></div>

@@ -8,7 +8,7 @@ import csv, json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parents[3]; D = ROOT / 'design/backend'
-VER = '2.0.2+schema-file-refs'
+VER = '2.0.3+contract-0-4-1-plans'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = json.loads((D / 'layers/layers.json').read_text())
 FEATURES = {f['feature']: f for f in L['features']}

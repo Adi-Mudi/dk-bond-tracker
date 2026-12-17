@@ -4,7 +4,7 @@ Contract changes are recorded here per contract-lock.
 
 ## 0.4.1 — 2026-12-17 (CR-API-06, wording only)
 
-CR-API-06 (2026-12-17, Developer answer to FE-D-09 "proceed your recommendation … update in the requirements and backend and all other documents"): wording only — an ISIN is 12 characters (letters and digits), not 12 digits: getBondFacts / lookupIsin and searchEntities summaries, search-page exactIsinDetected and exactIsinPreview descriptions, the NSDL row of the third-party contract. No path, field, type, bound or behaviour changed (the Isin pattern was already right); documents that name contract 0.4.0 stay valid.
+CR-API-06 (2026-12-17, Developer answer to FE-D-09 "proceed your recommendation … update in the requirements and backend and all other documents"): wording only — an ISIN is 12 characters (letters and digits), not 12 digits: lookupIsin and searchEntities summaries, search-page exactIsinDetected and exactIsinPreview descriptions, the NSDL row of the third-party contract. No path, field, type, bound or behaviour changed (the Isin pattern was already right); documents that name contract 0.4.0 stay valid.
 
 ## 0.4.0 — 2026-12-16 (CR-API-04 additive; CR-API-05 2026-12-17 BREAKING, pre-1.0)
 

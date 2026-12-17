@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "v1.2",
+ "version": "1.2.0-dev.2+front-end-decisions",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -2247,7 +2247,7 @@
   },
   {
    "id": "ST-A2",
-   "text": "Settings SHALL be reachable as a bottom-nav destination; every settings subscreen SHALL show a back bar (back arrow + title) and keep the bottom nav visible with Settings active.",
+   "text": "Settings SHALL be reachable from More; every settings subscreen SHALL show a back bar (back arrow + title) and keep the global bottom bar visible with More active (AF-A6).",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2255,13 +2255,13 @@
    "acceptance_criteria": [
     {
      "given": "any screen",
-     "when": "the user opens Settings from bottom nav",
-     "then": "Settings destination highlights in the 5-tab bar"
+     "when": "the user opens More, then Settings",
+     "then": "the bottom bar stays Dashboard/Portfolio/Watchlist/Goals/More with More active"
     },
     {
      "given": "any settings subscreen (Privacy and General / Notifications / Data and Backup)",
      "when": "it is opened",
-     "then": "top bar shows ← back + screen title; bottom nav stays visible with Settings active; FAB hidden"
+     "then": "a back bar shows ← back + screen title; the bottom bar stays visible with More active; FAB hidden"
     }
    ]
   },
@@ -3107,7 +3107,7 @@
   },
   {
    "id": "AB-A2",
-   "text": "About SHALL be a bottom-nav destination with About active; FAB hidden.",
+   "text": "About SHALL be reachable from More, with the global bottom bar visible and More active (AF-A6); FAB hidden.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3116,7 +3116,7 @@
     {
      "given": "any about screen",
      "when": "it renders",
-     "then": "bottom nav Dashboard/Portfolio/Watchlist/Goals/About with About active; FAB hidden"
+     "then": "bottom bar Dashboard/Portfolio/Watchlist/Goals/More with More active; FAB hidden"
     }
    ]
   },
@@ -5434,7 +5434,7 @@
    "title": "ST-A2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Settings destination highlights in the 5-tab bar | THEN: top bar shows ← back + screen title; bottom nav stays visible with Settings active; FAB hidden",
+   "expected": "the bottom bar stays Dashboard/Portfolio/Watchlist/Goals/More with More active | THEN: a back bar shows ← back + screen title; the bottom bar stays visible with More active; FAB hidden",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -5920,7 +5920,7 @@
    "title": "AB-A2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AB-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "bottom nav Dashboard/Portfolio/Watchlist/Goals/About with About active; FAB hidden",
+   "expected": "bottom bar Dashboard/Portfolio/Watchlist/Goals/More with More active; FAB hidden",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7911,7 +7911,7 @@
   },
   {
    "date": "2026-12-17",
-   "note": "developer decisions on the front-end gaps report (2026-12-17): the global top bar is the final layout on every page (AF-A2, DB-A1, GL-04, ST-A1); hidden amounts are hidden completely (SE-R6); export removed from the later scope (no-export ruling); ISIN is 12 characters, not digits; new AF-A12 screen reader names, AF-A13 phone font size up to 200 %; coming soon: ST-X7 text size option, ST-X8 more themes. The locked screens are unchanged."
+   "note": "developer decisions on the front-end gaps report (2026-12-17): the global top bar is the final layout on every page (AF-A2, DB-A1, GL-04, ST-A1) and the global bottom bar with More on Settings and About too (ST-A2, AB-A2); hidden amounts are hidden completely (SE-R6); export removed from the later scope (no-export ruling); ISIN is 12 characters, not digits; new AF-A12 screen reader names, AF-A13 phone font size up to 200 %; coming soon: ST-X7 text size option, ST-X8 more themes. The locked screens are unchanged."
   }
  ]
 }

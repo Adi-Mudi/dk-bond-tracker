@@ -9,11 +9,11 @@
   "baseline": {
     "evidence_manifest": {
       "path": "design/backend/output-gate/evidence-manifest.json",
-      "sha256": "be150d0a462ae5b9b1f0246e78d85f4fed36338782193dc86db22bddf38006b6",
-      "artifacts": 81
+      "sha256": "010d919e81839f9e5aa2b3de4f8fe2f9916c972b21291b3577c51d2a3e58c34b",
+      "artifacts": 82
     },
     "pass1_locks": {
-      "s3": "design/backend/locks/s3-layers-pass1-v0.4.0.json",
+      "s3": "design/backend/locks/s3-layers-pass1-v0.5.0.json",
       "s4": "design/backend/locks/s4-api-pass1-v0.1.0.json",
       "s5": "design/backend/locks/s5-data-access-pass1-v0.2.0.json",
       "s6": "design/backend/locks/s6-async-pass1-v0.1.0.json",
@@ -22,7 +22,7 @@
       "s9": "design/backend/locks/s9-errors-pass1-v0.1.0.json",
       "s10": "design/backend/locks/s10-runtime-pass1-v0.1.0.json"
     },
-    "contract": "contracts/openapi.yaml 0.3.2 (branch label 0.3.2-dev.1+concurrency-conflict-responses; the release on feat makes it 0.3.2+concurrency-conflict-responses)",
+    "contract": "contracts/openapi.yaml 0.4.1+isin-character-wording (BE-GO-12; the lock of 2026-12-15 was made at 0.3.2)",
     "database": "design/db baseline db-baseline-1.1.0 (DB lane)",
     "tag": "VERSION+be-baseline — created by the auto-release workflow when this baseline reaches feat; never created by hand (versioning rule)",
     "note": "current baseline = the newest decision's baseline_sha256; earlier ones stay in their decision entries"
@@ -435,6 +435,40 @@
       ],
       "baseline_sha256": "be150d0a462ae5b9b1f0246e78d85f4fed36338782193dc86db22bddf38006b6",
       "supersedes_baseline": "b363c45f4f405b12aa28d34bc66384d3342950a5d735d70414e1759d4bf47fb1",
+      "next_milestone": {
+        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+        "owner": "Developer",
+        "date": "build milestone 2027-01-31 (inputs P5)"
+      }
+    },
+    {
+      "id": "BE-GO-12",
+      "date": "2026-12-17",
+      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+      "outcome": "Conditional Go (unchanged)",
+      "rationale": "Developer decisions on the front-end gaps report. Coverage now covers all 308 requirements (it was generated at 256, contract 0.3.2) and takes the operations from the audited RTM; 0 gaps. Plans and service notes regenerated at contract 0.4.1 (CR-BE-L-04, CR-API-06 wording only). No owner, layer or endpoint changed.",
+      "conditions": [
+        {
+          "id": "Developer final signature",
+          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+          "owner": "Developer",
+          "due": "end of Stage 9"
+        },
+        {
+          "id": "Glossary approval",
+          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+          "owner": "Developer",
+          "due": "final sign-off"
+        },
+        {
+          "id": "DV-1 / DV-2",
+          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+          "owner": "Developer",
+          "due": "final sign-off"
+        }
+      ],
+      "baseline_sha256": "010d919e81839f9e5aa2b3de4f8fe2f9916c972b21291b3577c51d2a3e58c34b",
+      "supersedes_baseline": "be150d0a462ae5b9b1f0246e78d85f4fed36338782193dc86db22bddf38006b6",
       "next_milestone": {
         "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
         "owner": "Developer",

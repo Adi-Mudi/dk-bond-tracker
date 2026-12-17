@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.0-dev.1+batch-2-points",
+ "version": "0.2.0-dev.2+developer-decisions-recorded",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -23,13 +23,15 @@
    "point": "Search results: the amount is hidden as •••• but the real amount is printed next to it in small grey text, for example \"₹ •••• (5,00,000)\" (search_all_sections.html lines 373–374 and 396–397). Hide amounts would not hide anything there.",
    "suggestion": "remove the small number in brackets while amounts are hidden; nothing else on the page changes",
    "severity": "high (privacy)",
-   "status": "open",
+   "status": "decided",
    "title": "Search shows the amount it should hide",
    "page": "Search",
    "file": "frontend/confirmed/search/search_all_sections.html, lines 373–374 and 396–397",
    "why": "Anyone looking at your phone can read the amount although \"hide amounts\" is on.",
    "picture": "fe-s-02-search-amounts.png",
-   "caption": "The dots hide the amount; the small number beside them shows it."
+   "caption": "The dots hide the amount; the small number beside them shows it.",
+   "decision": "The number is only an illustration. In the app, a hidden amount is hidden completely. Requirement SE-R6 says so now.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-S-03",
@@ -37,13 +39,51 @@
    "point": "The Goals top bar shows sync, bell and profile, but no hide-amounts eye, although the page shows amounts. It says \"Goals\" where the other pages say \"DK Bond Tracker\", and its bell number uses another red (#E53E3E instead of #9C3B44).",
    "suggestion": "use the same top bar as the other pages; nothing else on Goals changes",
    "severity": "medium",
-   "status": "open",
+   "status": "decided",
    "title": "Goals has a different top bar: no eye icon, and the page name instead of the app name",
    "page": "Goals",
    "file": "frontend/confirmed/goals/goals_single_page_base.html, line 1040 on",
    "why": "You cannot hide your savings on this page. It also differs from your own rule AF-A1: the app name on the left, never the page name.",
    "picture": "fe-s-03-goals-top-bar.png",
-   "caption": "Top: Goals. Bottom: the other pages (here Search)."
+   "caption": "Top: Goals. Bottom: the other pages (here Search).",
+   "decision": "The global top bar is final for every page: app name, sync, eye, bell, profile. Goals is built with it. Requirements AF-A2, DB-A1, GL-04 and ST-A1 say so now.",
+   "decision_by": "Developer, 2026-12-17"
+  },
+  {
+   "id": "FE-S-04",
+   "type": "screen",
+   "title": "Settings and About have another last item in the bottom bar",
+   "page": "Settings, About",
+   "point": "On every other page the five items are Dashboard, Portfolio, Watchlist, Goals, More. On Settings the last item says \"Settings\", and on About it says \"About\".",
+   "why": "The last item would change its name and icon while you use the app, and \"More\" would disappear there.",
+   "suggestion": "use the same five items everywhere, with More highlighted",
+   "severity": "medium",
+   "file": "frontend/confirmed/settings/settings_all_sections.html and frontend/confirmed/about/about_all_sections.html",
+   "status": "decided",
+   "decision": "Covered by your answer that the global layout is the same for all pages: More everywhere. Requirements ST-A2 and AB-A2 say so now.",
+   "decision_by": "derived from the Developer answer on FE-S-03, 2026-12-17 — please confirm"
+  },
+  {
+   "id": "FE-S-05",
+   "type": "screen",
+   "title": "The menu behind \"More\" is not drawn",
+   "page": "More",
+   "point": "\"More\" opens a menu that leads to Alerts, Search, Settings and About (rule AF-A6), but no confirmed screen shows this menu.",
+   "why": "It is the only way to Search, Settings and About, so the builder would have to guess how it looks.",
+   "suggestion": "a simple list that slides up, with four rows in the same style as the Settings rows: Alerts, Search, Settings, About",
+   "severity": "high (missing screen)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-06",
+   "type": "screen",
+   "title": "\"Share prospectus\" in the Watchlist menu",
+   "page": "Watchlist",
+   "point": "The bond menu lists View history, Edit target, Share prospectus and Remove (rule WL-F2). You decided that nothing is exported or shared from the app.",
+   "why": "A prospectus is a public document and holds none of your data, but the word \"Share\" goes against the rule as you said it.",
+   "suggestion": "replace it with \"Open prospectus\", which only opens the public document in the browser",
+   "severity": "medium",
+   "status": "open"
   },
   {
    "id": "FE-D-01",
@@ -59,48 +99,58 @@
    "type": "document",
    "point": "app_structure.html describes frontend/app with a csv_export feature and the old ExportProvider. The locked folder standard uses frontend/lib with core and features, and export is forbidden (STITCH_LOCK_REGISTRY rule 2026-11-30).",
    "suggestion": "mark app_structure.html as replaced by tools/structure/structure.json",
-   "status": "open",
+   "status": "decided",
    "title": "Old folder plan that still mentions CSV export",
    "why": "Misleading: a builder could create the wrong folders, or an export you have forbidden.",
-   "kind": "misleading"
+   "kind": "misleading",
+   "decision": "Export stays forbidden. Checked again: old export, import and share rules found in 6 documents are cancelled (README, PRD, RTM and 3 older Android and layout requirement files).",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-03",
    "type": "document",
    "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/foundations/themes.md say four locked themes, three parked.",
    "suggestion": "one sentence decides it: version 1 ships Nordic Mist only; the others are kept for later or dropped",
-   "status": "open",
+   "status": "decided",
    "title": "One theme or four themes?",
    "why": "Misleading: two texts give opposite answers.",
-   "kind": "misleading"
+   "kind": "misleading",
+   "decision": "Version 1 has one theme, Nordic Mist Light. More themes are coming soon (ST-X8).",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-04",
    "type": "document",
    "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171.",
    "suggestion": "no screen changes: mark these lines as out of date; the confirmed screens win",
-   "status": "open",
+   "status": "decided",
    "title": "Older texts contradict the final screens",
    "why": "Misleading: a builder who reads the text and not the screen would build a sidebar, Export, or a blue button.",
-   "kind": "misleading"
+   "kind": "misleading",
+   "decision": "Cleared: the layout page is the standard for every page, the content differs, and the screens win over older texts.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-05",
    "type": "document",
    "point": "The screen map and user flows are tables and prose, not diagrams.",
    "suggestion": "draw them as diagrams from navigation_flow.md, beside the locked files",
-   "status": "open",
+   "status": "decided",
    "title": "No diagram of the screen flow",
-   "why": "The flow is written in tables only; a picture is easier to check."
+   "why": "The flow is written in tables only; a picture is easier to check.",
+   "decision": "One YAML file is the source and the HTML view is made from it: docs/planning/app-navigation.yaml and app-navigation.html.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-06",
    "type": "document",
    "point": "The locked front-end files have no checksum or tag of their own (also HO-AR-06).",
    "suggestion": "record their checksums at the end of this audit, without editing them",
-   "status": "open",
+   "status": "waiting",
    "title": "The locked files have no seal",
-   "why": "Nobody would notice an accidental change."
+   "why": "Nobody would notice an accidental change.",
+   "decision": "First the checks are finished, then the Developer seals the files.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-07",
@@ -117,40 +167,48 @@
    "type": "document",
    "point": "No logo or launcher icon is designed. The Android project still has the default Flutter icon, name \"app\" and description \"A new Flutter project\".",
    "suggestion": "you choose a simple icon (for example the \"DK\" mark from the top bar on the teal #28595B) before the first release",
-   "status": "open",
+   "status": "blocker",
    "title": "No app icon and no app name in the Android project",
-   "why": "The phone would show the default Flutter icon and the name \"app\"."
+   "why": "The phone would show the default Flutter icon and the name \"app\".",
+   "decision": "ON HOLD, and it blocks implementation: the app icon and the app name are discussed and locked after all checks are finished.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-09",
    "type": "document",
    "point": "The Search screen says \"12-digit ISIN\" (twice), and so do several requirements. An ISIN is 12 characters, letters and digits (for example INE306N07LG1).",
    "suggestion": "say \"12-character ISIN\" when the texts are built",
-   "status": "open",
+   "status": "decided",
    "title": "\"12-digit ISIN\" is not correct",
    "why": "An ISIN has letters too; someone could think only numbers are allowed.",
    "page": "Search",
    "file": "frontend/confirmed/search/search_all_sections.html",
    "picture": "fe-d-09-search-isin-text.png",
-   "caption": "Search, first open."
+   "caption": "Search, first open.",
+   "decision": "Say \"12-character ISIN\". Corrected in the requirements, contract, back end and database lists; the screen text is written correctly when the app is built.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-B-01",
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
    "suggestion": "keep the look and add an invisible 48 dp touch area (already decided: app_essentials locked decision 4); check it with a widget test",
-   "status": "open",
+   "status": "on hold",
    "title": "Small buttons need a larger touch area",
-   "why": "Small targets are easy to miss with a thumb."
+   "why": "Small targets are easy to miss with a thumb.",
+   "decision": "On hold.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-B-02",
    "type": "build",
    "point": "52 controls on the boards have no text name in the HTML (mostly icon buttons and form fields), and app_essentials leaves screen-reader labels, 200 % text size and reduced motion to the build.",
    "suggestion": "no visual change: give every control a label in Flutter (Semantics) and test with TalkBack at 200 % text",
-   "status": "open",
+   "status": "decided",
    "title": "Controls need a name for the screen reader",
-   "why": "Without a name TalkBack only says \"button\"."
+   "why": "Without a name TalkBack only says \"button\".",
+   "decision": "Go ahead. Spoken names are requirement AF-A12; following the phone text size up to 200 % is AF-A13; a text size option inside Settings is coming soon (ST-X7).",
+   "decision_by": "Developer, 2026-12-17"
   }
  ],
  "checked_and_not_a_problem": [
