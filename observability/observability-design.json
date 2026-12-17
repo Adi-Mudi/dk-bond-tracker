@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.6.0-dev.1+client-ux-section",
+ "version": "0.6.0-dev.2+agy-batch-6-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -164,7 +164,7 @@
   {
    "id": "HO-OBS-04",
    "to": "front-end implementation (Flutter shell) + front-end change request",
-   "item": "(a) Build the shell log: the event list in client_ux_2026_12.decisions.catalog written as JSON lines to files/logs/shell.jsonl with the engine's rotation (shared 7 days / 5 MB cap), masks and flood guard; FlutterError.onError, PlatformDispatcher.onError and ApplicationExitInfo read at start. No UI change. (b) Front-end change request (the design is locked, not edited here): show the correlationId as a short reference on the full error page and the crash-recovery screen (B7).",
+   "item": "(a) Build the shell log: the 9 events in telemetry-plan.json feature \"app shell\" as JSON lines to files/logs/shell.jsonl; FlutterError.onError, PlatformDispatcher.onError, ApplicationExitInfo read at start; Dart port of the engine masks over messages, stacks, exit descriptions and traces, with the field / stack caps (HO-OBS-02); Dart fingerprint rule (client_ux errors.grouping); flood guard 100 lines a minute → one line a minute with a count (errors-detail S9-L5-7.3). No UI change. (b) Front-end change request (the design is locked, not edited here): show the correlationId as a short reference on the full error page and the crash-recovery screen (B7). (c) Back-end change request (errors-detail S9-L5-7.2): engine log 4 files × 1 MB so that engine + shell (1 file × 1 MB) stay within the 5 MB of NFR-OBS-001.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -585,13 +585,13 @@
  "client_ux_2026_12": {
   "note": "Client & User Experience (checklist 11 subtab 6), 2026-12-17 — PROVISIONAL. The only client is the Flutter Android shell on the owner's phone; there is no web client (platform scope) and no Play distribution in v1 (sideloaded APK). Nothing leaves the phone (ADR-OBS-0001), so there is no crash service, RUM, ingest key or consent banner. The back-end design covers the engine only; this section designs the shell's own log (a small fixed event list in the same logs folder) — handed to the shell implementation as HO-OBS-04. The front-end design is locked and is not changed here.",
   "decisions": {
-   "signals": "Android only: crashes and ANRs (read at the next start from ApplicationExitInfo), cold start time, engine start time, slow / frozen frames on the scroll screens in test passes; web vitals not applicable (no web client — nfr-design scenarios.web).",
+   "signals": "Android only: crashes and ANRs (read at the next start from ApplicationExitInfo), cold start time, engine start time, slow / frozen frames on the scroll screens in test passes; web vitals not applicable (no web client — nfr-design performance_capacity_2026_12.client_vitals.web).",
    "crash_tool": "adapted (ADR-OBS-0001): no crash service (no Crashlytics, no Sentry) — the shell writes crash and ANR records to its own local log file; the Developer reads them over USB like the engine log.",
    "otel_sdk": "not applicable: no client SDK — evaluated and rejected in ADR-OBS-0001 (an SDK exists to export; nothing may be exported). No vendor SDK is used, so no vendor ADR is needed.",
    "rum": "adapted: the gap is recorded in ADR-OBS-0001 — the only \"real user\" is the owner; field data is the shell log on that one phone.",
-   "front_to_back": "adapted: the shell sends no traceparent; the engine makes the requestId and returns it as correlationId in every Problem; the shell writes that correlationId on its api_call_failed line, so both files join on one id (errors-detail S9-L2-4.4).",
-   "session": "adapted: a session = one app process (app start to process end); no session.id — the shell's lines carry the process start time (startedAt) as the session key; no inactivity timeout (the app lock handles idle, SEC-02).",
-   "catalog": "by design (built in Implementation): shell events: shell_started (cold / warm, ms to first screen), engine_ready (ms to getHealth 200), engine_start_failed (after the one automatic restart), screen_view (route name only, debug builds), api_call_failed (operationId, status, code, correlationId, durationMs), flutter_error (FlutterError.onError — type, fingerprint, stack), platform_error (PlatformDispatcher.onError), previous_exit (ApplicationExitInfo reason: crash, ANR, low memory, user stop; description; timestamp), slow_frames (debug / test passes).",
+   "front_to_back": "by design (built in Implementation): adapted: the shell sends no traceparent; the engine makes the requestId and returns it as correlationId in every Problem; the shell writes that correlationId on its api_call_failed line, so the two files join on one id for failed calls; successful calls are only in the engine log (request_summary), joined by time (errors-detail S9-L2-4.4).",
+   "session": "by design (built in Implementation): adapted: a session = one app process (app start to process end); no session.id — every shell line carries the process start time (startedAt) as the session key; no inactivity timeout (the app lock handles idle, SEC-02).",
+   "catalog": "by design (built in Implementation): shell events (fields in telemetry-plan.json feature \"app shell\", registered in semconv.json under logSchema 1): shell_started (startedAt, startKind (cold / warm), timeToFirstScreenMs, appVersion, buildNumber, androidSdk, deviceModel); engine_ready (startedAt, engineReadyMs); engine_start_failed (startedAt, attempt, reason); screen_view (startedAt, route); api_call_failed (startedAt, operationId, status, code, correlationId, durationMs); flutter_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); platform_error (startedAt, fatal, exceptionType, message (masked), fingerprint, stack (masked, capped), breadcrumbs); previous_exit (startedAt, exitReason (crash, crash_native, anr, low_memory, user_stop …), exitTime, description (masked, capped), trace (ANR / tombstone, masked, capped)); slow_frames (startedAt, route, framesTotal, slowFrames, frozenFrames, worstFrameMs).",
    "consent": "adapted: no consent prompt is needed — telemetry never leaves the phone, holds no personal data and is used only to keep the app working (operational, not analytics); there is no product analytics at all.",
    "sampling": "no sampling: every shell event is written (a few lines a day).",
    "version_tags": "by design (built in Implementation): shell_started carries appVersion, buildNumber, Android version (SDK level) and device model; later lines in the same process carry startedAt to join to it (no repeated device fields).",
@@ -605,16 +605,16 @@
    "anr": "by design (built in Implementation): ANR reasons read from ApplicationExitInfo (REASON_ANR, with its trace when Android supplies it) on the next start and written as previous_exit.",
    "network": "by design (built in Implementation): api_call_failed: operationId (the route template), HTTP status, error code, correlationId, durationMs — never the query string or body.",
    "breadcrumbs": "by design (built in Implementation): the shell keeps the last 10 route names (no values) in memory and writes them on flutter_error / platform_error; route names hold no personal data.",
-   "grouping": "by design (built in Implementation): flutter_error lines carry a fingerprint (exception type + top app frames, hashed) and appVersion is on shell_started, so a new fingerprint in a release is visible in the log (same rule as the engine, errors-detail S9-L5-7.4).",
+   "grouping": "by design (built in Implementation): flutter_error and platform_error lines carry a fingerprint = sha256[:12] of the exception type plus the top 3 app frames (package:file → function, no line numbers), the Dart form of the engine rule (errors-detail S9-L5-7.4: type + file:function); appVersion is on shell_started, so a new fingerprint in a release is visible.",
    "user_reference": "partial: the engine returns correlationId on every Problem, but the locked front-end design shows no reference on error screens (full error page: Try again / Go to dashboard; the crash-recovery screen is \"design needed B7\"). The Developer instead joins by time and api_call_failed. Showing the reference needs a front-end change request — HO-OBS-04 (b)."
   },
   "targets": {
    "web_vitals": "not applicable: no web client (platform scope).",
    "android_vitals": "the Android vitals lines (crash 1.09 %, ANR 0.47 %, 8 % per device) apply only to Play data (not used in v1); the local targets: 0 crashes in a 30-minute staging soak (NFR-REL-003) and 0 previous_exit crash / ANR records in the release device pass; one phone, so a per-device-model line is not applicable.",
-   "wake_locks": "the app holds no partial wake locks: jobs run only while the app is open (async HO-S4-01; no WorkManager or foreground service in v1), and telemetry does no network or background work.",
-   "frames": "NFR-CAP-003: scroll p99 frame stall ≤ 100 ms at max volume, measured in the L3 seeded-volume scroll pass (frame statistics); frozen frames (> 700 ms) = 0 in that pass.",
+   "wake_locks": "the app holds no partial wake locks: telemetry does no network or background work, and v1 runs jobs while the app is running and catches up due jobs at the next start (async HO-S4-01) — no WorkManager or foreground service is designed.",
+   "frames": "NFR-CAP-003: scroll p99 frame stall ≤ 100 ms at max volume, measured in the L3 seeded-volume scroll pass (frame statistics); frozen frames are reported in the pass (slow_frames) for information — no separate target.",
    "crash_free": "100 % crash-free sessions in the release device pass and the staging soak (NFR-REL-003); in the field, any previous_exit crash / ANR line is investigated.",
-   "startup": "cold start ≤ 3.5 s (NFR-PERF-004), warm screen ≤ 2.0 s (NFR-PERF-001), screen at max volume ≤ 3.0 s (NFR-CAP-001) — shell_started and engine_ready record the times.",
+   "startup": "targets from the NFR register, verified in the L3 device passes on the reference device (Flutter Android staging): cold open ≤ 3.5 s max (NFR-PERF-004), warm screen ≤ 2.0 s p95 (NFR-PERF-001), screen-open at max volume ≤ 3.0 s p95 (NFR-CAP-001); in normal use by design (built in Implementation): shell_started (time to first screen) and engine_ready record the start times — screen-open times are measured in the passes, not logged.",
    "field_over_lab": "adapted: the field is one phone; targets are judged on the device passes on the reference device (the owner's phone class, 20 runs, p95) plus the shell log in normal use — no emulator-only judgement.",
    "segments": "adapted: one owner and one phone — segments are app version (per release) and the reference device vs the older test device; country, network and device class segments are not applicable.",
    "web_diagnostics": "not applicable: no web client.",
@@ -622,15 +622,15 @@
   },
   "privacy": {
    "consent_gating": "adapted: nothing is sent, so nothing waits on consent; the legal basis for keeping crash lines is the owner's own legitimate interest in a working app (personal-use app, India; DPDP Act personal-use exemption noted in security design).",
-   "scrubbing": "shell lines are allow-listed fields only (route names, codes, ids, times, exception types); exception messages pass the same masks as the engine (errors-detail S9-L4-6.5) before they are written — and nothing leaves the device.",
+   "scrubbing": "by design (built in Implementation): shell lines are allow-listed fields only (route names, codes, ids, times, exception types); exception messages, stacks, exit descriptions and ANR / tombstone traces pass a Dart port of the engine masks (errors-detail S9-L4-6.2, 6.5) and the field / stack caps (HO-OBS-02) before they are written — and nothing leaves the device.",
    "ip_location": "no IP (loopback only) and no location is collected.",
    "opt_out": "not applicable: there is no analytics to switch off; the operational log is part of the app and holds no personal data.",
    "store_disclosure": "not applicable: no Play listing in v1; if the app is published, the Data safety form says \"no data collected or shared\" — true while ADR-OBS-0001 stands (deployment Play rules kept in view).",
    "ingest_keys": "not applicable: no ingest endpoint and no client key.",
    "symbols": "R8 mapping and native symbol files are kept per release with the build artefacts (HO-DEP-04), so a stack from a previous_exit or flutter_error line can be decoded by the Developer.",
    "source_maps": "not applicable: no web code.",
-   "offline_buffer": "not applicable: nothing is sent; lines are written straight to the local file (bounded by the same 7 days / 5 MB rule, shell file included in the cap).",
-   "battery_data": "no mobile data used by telemetry; writes are small and buffered by the logger."
+   "offline_buffer": "not applicable: nothing is sent; lines are written straight to the local file. Shell and engine share the 5 MB cap (NFR-OBS-001): engine 4 files × 1 MB + shell 1 file × 1 MB, 7 days — HO-OBS-04 (c).",
+   "battery_data": "by design (built in Implementation): no mobile data is used by telemetry; writes are small and buffered by the logger."
   },
   "synthetic": {
    "probes": "not applicable: no server or public endpoint exists to probe; the external sources are probed only by the app's own fetches (the source checks are covered by integration S8 contract tests in CI, not by monitoring).",
@@ -648,12 +648,12 @@
    "anr_ignored": "by design (built in Implementation): ANR read from ApplicationExitInfo at next start",
    "no_version": "by design (built in Implementation): appVersion on shell_started",
    "lab_only": "device passes on the reference device + field log",
-   "average": "p95 / p99 from 20-run passes",
+   "average": "p95 / max over the NFR device passes (PERF-001 warm p95, PERF-004 cold max, CAP-001 p95, CAP-003 p99)",
    "before_consent": "nothing is sent",
    "source_maps_public": "no web code",
    "network_unseen": "by design (built in Implementation): api_call_failed lines",
    "wake_locks": "no wake locks or background work",
-   "client_flood": "by design (built in Implementation): flood guard: any shell event above 100 lines a minute is written once a minute with a count (same rule as the engine)"
+   "client_flood": "by design (built in Implementation): flood guard: any shell event above 100 lines a minute is written once a minute with a count (errors-detail S9-L5-7.3, HO-OBS-04 a)"
   },
   "gate": {
    "level1": "1.1–1.12 decided (adapted or not applicable).",
