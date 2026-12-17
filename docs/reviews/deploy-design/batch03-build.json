@@ -2,7 +2,7 @@
  "id": "deploy-checklist-batch03",
  "kind": "checklist_audit_record",
  "title": "Deployment design checklist — batch 3: Build Pipeline & Artifact Integrity (S3)",
- "version": "0.1.0-dev.1+build-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,8 +12,8 @@
  },
  "counts": {
   "pending": 2,
-  "partial": 13,
-  "pass": 26,
+  "partial": 17,
+  "pass": 22,
   "n/a": 3
  },
  "fixed_in_this_batch": [
@@ -72,9 +72,9 @@
   {
    "id": "S3-L1-2.1",
    "title": "DEPENDENCIES DECLARED + PINNED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.dependencies.pinned"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.dependencies.pinned: pubspec.lock exists; requirements.lock and serious_python land at implementation start (TP3-P10)"
   },
   {
    "id": "S3-L1-2.2",
@@ -177,9 +177,9 @@
   {
    "id": "S3-L3-5.3",
    "title": "ARTIFACT REGISTRY",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.registry"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.registry: tag protection not active — HO-DEP-02"
   },
   {
    "id": "S3-L3-5.4",
@@ -198,9 +198,9 @@
   {
    "id": "S3-L3-5.6",
    "title": "MAPPING + SYMBOL FILES ARCHIVED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.mapping (with HO-SEC-05)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.artifact.mapping — HO-DEP-04"
   },
   {
    "id": "S3-L3-6.1",
@@ -234,8 +234,8 @@
    "id": "S3-L3-6.5",
    "title": "VERIFIED BEFORE DEPLOY",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.verify"
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.signing.verify (Android key check automatic; CI fingerprint check; SHA-256 manual)"
   },
   {
    "id": "S3-L3-6.6",
@@ -303,9 +303,9 @@
   {
    "id": "S3-L3-7.7",
    "title": "VULNERABILITY HANDLING READY FOR CRA",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.cra (conditional on EU placement)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › build_pipeline_2026_12.platform.cra: SBOM and published SLA not wired (TP3-P10, HO-SEC-06 (3)); applies only on EU placement"
   },
   {
    "id": "S3-L3-7.8",
@@ -328,5 +328,13 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "41c7f722",
+  "agy": "TAG: DEP-CHECKLIST-B3 FAIL — 1 REAL (2.1 lockfiles claimed present) + 3 MINOR → partial (5.3 tag protection, 5.6 mapping files, 7.7 CRA) + 6.5 wording",
+  "opencode": "pending",
+  "dispositions": [
+   "2.1 / 5.3 / 5.6 / 7.7 partial; HO-DEP-02 extended with tag protection; new HO-DEP-04; 6.5 reworded — all applied"
+  ]
+ }
 }
