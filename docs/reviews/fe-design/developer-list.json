@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.2+part-4-closed",
+ "version": "0.2.3-dev.1+part-10-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -173,7 +173,7 @@
    "type": "screen",
    "title": "Some words are technical or have two names",
    "page": "Search, Portfolio, Dashboard, Goals, Alerts, Settings",
-   "point": "16 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Getting new facts has four names (Sync, Fetch, Refresh, Feed); two are enough: Sync for your bonds, Fetch for one ISIN. Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
+   "point": "17 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Getting new facts has four names (Sync, Fetch, Refresh, Feed); two are enough: Sync for your bonds, Fetch for one ISIN. Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
    "why": "One word for one thing is easier to learn.",
    "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
    "severity": "low",
@@ -260,6 +260,19 @@
    "suggestion": "a tap on the \"auto\" label shows one line, for example \"NSDL, 17 Dec 2026\"; the look stays the same",
    "severity": "low",
    "status": "open"
+  },
+  {
+   "id": "FE-S-22",
+   "type": "screen",
+   "title": "The line \"Cell selected\" is hard to read",
+   "page": "Portfolio · Payment Edit",
+   "point": "All texts on all boards were measured. Only one real app text is too light: the white line \"Cell selected: Tata Capital · Dec 2026\" lies on the grey, dimmed page (contrast 2.45, needed 4.5). The other 15 are separators, board titles and the old red number on Goals.",
+   "why": "This line tells you for which bond and month you are typing the amount.",
+   "suggestion": "put the same line on a teal strip (#28595B) directly above the sheet",
+   "severity": "low",
+   "status": "open",
+   "picture": "fe-s-22-cell-selected.png",
+   "caption": "The white line above the sheet."
   },
   {
    "id": "FE-D-01",
@@ -454,9 +467,9 @@
    "id": "FE-B-07",
    "type": "build",
    "title": "Small behaviour rules the screen texts do not mention",
-   "point": "Three things are written nowhere: which keyboard opens for which field, how \"Undo\" works after dismissing an alert (the engine has no call to bring an alert back), and that short messages stay longer when the phone is set so. Three more are only in the quality targets (design/nfr, HO-NFR-07), not in the front-end texts: the phone turned sideways works with the same fluid layout, messages are read aloud, nothing flashes.",
+   "point": "Two things are written nowhere: how \"Undo\" works after dismissing an alert (the engine has no call to bring an alert back), and that short messages stay longer when the phone is set so. Four more are only in the quality targets (design/nfr), not in the front-end texts: the right keyboard for each field, the phone turned sideways, messages read aloud, nothing flashes.",
    "why": "The builder would decide alone.",
-   "suggestion": "number keyboard for amounts, capital letters for ISIN; the app sends \"dismiss\" only after the Undo time (5 seconds) is over; messages follow Android's own setting for longer display; the builder also gets the rules of HO-NFR-07",
+   "suggestion": "the app sends \"dismiss\" only after the Undo time (5 seconds) is over; messages follow Android's own setting for longer display; the builder also gets the rules of design/nfr, usability part",
    "status": "open"
   },
   {
@@ -481,7 +494,7 @@
  "checked_and_not_a_problem": [
   "The dark page background in watchlist_all_sections.html is the presentation board around the phone frames, not the app.",
   "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens.",
-  "All text colours measured against their backgrounds in the prepared values file are readable (lowest 5.6, needed 4.5). The few single texts on the boards that are too light are judged in part 10."
+  "All text colours measured against their backgrounds in the prepared values file are readable (lowest 5.6, needed 4.5). Of the 16 single texts on the boards that measured too light, 15 are separators, board titles or an old colour; one is FE-S-22."
  ],
  "parts_checked": 4,
  "parts_running": "5 to 9"
