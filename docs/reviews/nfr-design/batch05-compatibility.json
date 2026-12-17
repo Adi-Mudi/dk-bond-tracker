@@ -2,7 +2,7 @@
  "id": "nfr-checklist-batch05",
  "kind": "checklist_audit_record",
  "title": "Non-functional design checklist — batch 5: Compatibility, Flexibility & Maintainability (S5)",
- "version": "0.1.0-dev.1+compatibility-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,8 +12,8 @@
  },
  "counts": {
   "pending": 2,
-  "partial": 12,
-  "pass": 31,
+  "partial": 13,
+  "pass": 30,
   "n/a": 3
  },
  "fixed_in_this_batch": [
@@ -74,7 +74,7 @@
    "title": "DEVICE MATRIX",
    "verdict": "partial",
    "note": "",
-   "evidence": "design/nfr/nfr-design.json › compatibility_maintainability_2026_12.support_matrix.devices: Android 9+ vs minSdk 24 to reconcile, low-end floor not set — HO-NFR-01 / 04"
+   "evidence": "design/nfr/nfr-design.json › compatibility_maintainability_2026_12.support_matrix.devices: Android 9+ vs minSdk 24 to reconcile, low-end floor not set — HO-NFR-01 / 04; HO-NFR-01 now names both floors (API 24 vs API 28)"
   },
   {
    "id": "S5-L2-2.2",
@@ -289,9 +289,9 @@
   {
    "id": "S5-L4-6.3",
    "title": "DEPENDENCY FRESHNESS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/nfr/nfr-design.json › compatibility_maintainability_2026_12.upkeep.freshness"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/nfr/nfr-design.json › compatibility_maintainability_2026_12.upkeep.freshness: 30-day / 2-minor target + security SLA 7 / 30 / 90 days (HO-SEC-06 (3)); SLA not yet in SECURITY.md"
   },
   {
    "id": "S5-L4-6.4",
@@ -318,8 +318,8 @@
    "id": "S5-L4-6.7",
    "title": "CODE REVIEW RULE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/nfr/nfr-design.json › compatibility_maintainability_2026_12.upkeep.review"
+   "note": "round 1 (AGY)",
+   "evidence": "design/nfr/nfr-design.json › compatibility_maintainability_2026_12.upkeep.review (adapted for one developer; review against the coding standard before the Developer merges)"
   },
   {
    "id": "S5-L4-6.8",
@@ -356,5 +356,13 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "2c8bfe7a",
+  "agy": "TAG: NFR-CHECKLIST-B5 FAIL — 1 REAL (6.3 freshness 90 days contradicts the 7 / 30 / 90 security SLA and the 30-day rule) + 2 MINOR (2.1 HO-NFR-01 wording, 6.7 review adaptation)",
+  "opencode": "pending",
+  "dispositions": [
+   "6.3 partial with aligned targets; HO-NFR-01 names API 24 vs 28; 6.7 adapted review stated"
+  ]
+ }
 }

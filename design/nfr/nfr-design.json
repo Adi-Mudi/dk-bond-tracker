@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.5.0-dev.1+compatibility-maintainability-section",
+ "version": "0.5.0-dev.2+agy-batch-5-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -984,7 +984,7 @@
   {
    "id": "HO-NFR-01",
    "to": "app implementation (first build)",
-   "item": "Pin minSdk 24 (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2.",
+   "item": "Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — the Developer picks the floor (default: 28, the stricter); then pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -1533,11 +1533,11 @@
   "upkeep": {
    "modifiability": "a change touching ≤ 3 files: PR, CI ≤ 15 minutes (NFR-MNT-004), auditor review, merge — target ≤ 1 day from start to merged.",
    "reuse": "shared Flutter components from the locked component catalogue (design/frontend/components_contract.json); shared engine modules (shared/http, shared/ids, shared/paging).",
-   "freshness": "Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml); maximum age: a dependency is not left more than 2 minor versions behind or 90 days behind a security fix.",
+   "freshness": "Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Targets: regular updates merged at least every 30 days and no dependency more than 2 minor versions behind; security fixes by severity — critical ≤ 7 days, high ≤ 30 days, medium ≤ 90 days (design/security/security-design.json devsecops_2026_12.vulnerability.patch_sla, HO-SEC-06 (3)). The security SLA is not yet published in SECURITY.md (HO-SEC-06 open) and no dependency updates have run yet (no code).",
    "debt": "technical debt register: the open handoffs and risks (HO-*, R-*, IR-*) plus back-end TD items (design/backend/output-gate TD-n), reviewed with each release plan.",
    "maintenance_types": "each release reserves time for corrective (Issues & Gate defects), adaptive (Android / Play changes, HO-NFR-08), perfective (owner requests) and preventive (dependency and runtime upgrades) work; the quarterly NFR review checks the balance.",
    "eol": "end-of-support dates are not tracked yet: Python 3.13 (security fixes to 2029-10), Flutter / Dart stable channel, SQLite, Android minSdk / targetSdk — HO-NFR-08 adds a dated runtime list reviewed each quarter.",
-   "review": "every change is reviewed before merge: AGY and OpenCode audit design changes; code PRs get the review verdict and the Developer approves the merge into dev (AGENTS.md Q9).",
+   "review": "adapted for one developer: every change is reviewed before merge by someone other than its author — AGY and OpenCode audit every design change against the checklists, and every code PR gets the review verdict against the coding standard (code_quality.standard: ruff / dart format / Flutter lints, no comments in delivered source NFR-MNT-002) before the Developer approves the merge into dev (AGENTS.md Q9) and the landing on feat.",
    "knowledge": "single-person areas: everything (one developer) — mitigated by the design files, ADRs and runbooks in the repository and by the AI reviewers who read them; listed as accepted.",
    "delivery": "targets: deployment frequency — a release when a change is ready (no fixed cadence); change lead time ≤ 1 day for small changes; change failure rate: any release that loses data or fails a Must NFR = failure, target 0; failed-release recovery: a fix release or the previous APK reinstalled within 1 day. Measured from the GitHub release history."
   },
