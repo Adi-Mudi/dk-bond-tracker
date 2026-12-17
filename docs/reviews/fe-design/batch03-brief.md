@@ -18,3 +18,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 39). 5. Last line exactly: `TAG: FE-CHECKLIST-B3 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: FE-CHECKLIST-B3-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch03-ia-flows.json` › `round_1`. Check these changes and anything they could break: `state` on six screens, the NSDL list, the "takes too long" column, the goal menu under Goal detail, Add Bond as a sheet (the mismatch in FE-D-04 is withdrawn), FE-S-07 wording, the new points FE-S-09 and FE-S-10, and the n/a rows that depend on FE-D-10.

@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.0-dev.4+part-3-points",
+ "version": "0.2.0-dev.5+undrawn-screens-listed",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -90,9 +90,9 @@
    "type": "screen",
    "title": "Two items of the Watchlist menu lead nowhere yet",
    "page": "Watchlist",
-   "point": "The bond menu offers \"View history\" and \"Edit target\". Your design notes mark both as open: where do they lead? No screen is drawn for them. The back end already has the change history and the save for a target.",
+   "point": "The bond menu offers \"View history\" and \"Edit target\". Your design notes mark both as open: where do they lead? No screen is drawn for them. The back end already has the change history and the save for a target. The detail page of a watched bond, where this menu sits, is also drawn only as a header.",
    "why": "The builder would have to invent two screens.",
-   "suggestion": "\"Edit target\" opens the Add Bond form filled in with the saved values; \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows",
+   "suggestion": "\"Edit target\" opens the Add Bond form filled in with the saved values; \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
    "severity": "high (missing screens)",
    "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
    "status": "open"
@@ -106,6 +106,30 @@
    "why": "It is the first thing you see every day, and a locked app must not show amounts behind the window.",
    "suggestion": "one calm page for both: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08)",
    "severity": "medium (missing screen)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-09",
+   "type": "screen",
+   "title": "The complete payout schedule is not drawn",
+   "page": "Dashboard, Cashflow",
+   "point": "The link \"View Complete Schedule\" opens a page with all payouts (rule DB-C5), but the Dashboard board draws only its four windows and not this page.",
+   "why": "The builder would have to guess the page behind a visible link.",
+   "suggestion": "a long list by month that uses the same payout rows as the Cashflow page",
+   "severity": "medium (missing screen)",
+   "file": "frontend/confirmed/dashboard/dashboard_all_sections.html",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-10",
+   "type": "screen",
+   "title": "\"Browse NSDL Depository List\" is visible, but planned for later",
+   "page": "Watchlist",
+   "point": "The Watchlist shows the button \"Browse NSDL Depository List\". The rule behind it (WL-D8) belongs to a later version (v1.1), and no list is drawn.",
+   "why": "In version 1 you would see a button that does nothing.",
+   "suggestion": "keep the button with a \"COMING SOON\" label, as Settings already does for Auto-fetch",
+   "severity": "medium",
+   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, line 785",
    "status": "open"
   },
   {
@@ -144,7 +168,7 @@
   {
    "id": "FE-D-04",
    "type": "document",
-   "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171. app_essentials §2 also calls Add Bond a bottom sheet, while the Watchlist screen shows it as the ADD FORM tab.",
+   "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171.",
    "suggestion": "no screen changes: mark these lines as out of date; the confirmed screens win",
    "status": "decided",
    "title": "Older texts contradict the final screens",

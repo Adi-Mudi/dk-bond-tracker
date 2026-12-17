@@ -27,7 +27,7 @@ for f in d["flows"]:
     for a, b in zip(f["path"], f["path"][1:]):
         if a not in S or b not in [o.get("to") for o in S[a][1].get("opens", [])]: bad.append(f"flow '{f['task']}': no way from {a} to {b}")
     if len(f["path"]) > 4: bad.append(f"flow '{f['task']}': more than three steps")
-    for k in ("end", "fail", "cancel", "offline"):
+    for k in ("end", "fail", "slow", "cancel", "offline"):
         for q in __import__("re").findall(r"\b[A-Z]{2}-[A-Z]?\d+", f[k]):
             if q not in reqs: bad.append(f"flow '{f['task']}': unknown requirement {q}")
 if bad: sys.exit("app-navigation.yaml:\n - " + "\n - ".join(bad))
@@ -37,7 +37,7 @@ pos, boxes, arrows, height = {}, [], [], 0
 for li, l in enumerate(d["lanes"]):
     y = 70
     for s in l["screens"]:
-        out = s.get("opens", []); h = 50 + 17 * len(out) + (17 if s.get("also_from") or s.get("not_drawn") else 0)
+        out = s.get("opens", []); h = 50 + 17 * len(out) + (17 if s.get("also_from") or s.get("state") else 0)
         pos[s["id"]] = (li * (W + GAP) + BX, y, W - BX, h); y += h + 20
     height = max(height, y)
 for li, l in enumerate(d["lanes"]):
@@ -46,10 +46,10 @@ for li, l in enumerate(d["lanes"]):
     n = 0
     for s in l["screens"]:
         bx, by, bw, bh = pos[s["id"]]
-        t = [f'<rect class="box {s["kind"]}{" miss" if s.get("not_drawn") else ""}" x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="8"/>',
+        t = [f'<rect class="box {s["kind"]}{" miss" if s.get("state") else ""}" x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="8"/>',
              f'<text class="name" x="{bx + 12}" y="{by + 21}">{e(s["name"])}</text><text class="meta" x="{bx + 12}" y="{by + 38}">{s["kind"]} · {s["req"]}</text>']
         ty = by + 55
-        extra = "not drawn yet" if s.get("not_drawn") else ("also from the " + s["also_from"]) if s.get("also_from") else ""
+        extra = s["state"] if s.get("state") else ("also from the " + s["also_from"]) if s.get("also_from") else ""
         if extra: t.append(f'<text class="meta warn" x="{bx + 12}" y="{ty}">{e(extra)}</text>'); ty += 17
         for o in s.get("opens", []):
             tl, ts = S[o["to"]] if "to" in o else (None, {"name": o["outside"]}); far = tl is not l
@@ -74,8 +74,8 @@ h2{{font-size:19px;margin:26px 0 8px}}.tw{{overflow-x:auto}}table{{border-collap
 An arrow leads to the screen it opens; text in green opens a screen under another item.</p>
 <div class="wrap"><svg viewBox="0 0 {total} {height}" role="img" aria-label="Map of all screens and how they connect"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#28595b"/></marker></defs>
 {"".join(boxes)}{"".join(arrows)}</svg></div>
-<h2>The main tasks, step by step</h2><div class="tw"><table><tr><th>Task</th><th>Steps</th><th>Ends with</th><th>If it fails</th><th>If you cancel</th><th>Offline</th></tr>
-{"".join("<tr><td><b>" + e(f["task"]) + "</b></td><td>" + " → ".join(e(S[i][1]["name"]) for i in f["path"]) + "</td>" + "".join(f"<td>{e(f[k])}</td>" for k in ("end", "fail", "cancel", "offline")) + "</tr>" for f in d["flows"])}</table></div>
+<h2>The main tasks, step by step</h2><div class="tw"><table><tr><th>Task</th><th>Steps</th><th>Ends with</th><th>If it fails</th><th>If it takes too long</th><th>If you cancel</th><th>Offline</th></tr>
+{"".join("<tr><td><b>" + e(f["task"]) + "</b></td><td>" + " → ".join(e(S[i][1]["name"]) for i in f["path"]) + "</td>" + "".join(f"<td>{e(f[k])}</td>" for k in ("end", "fail", "slow", "cancel", "offline")) + "</tr>" for f in d["flows"])}</table></div>
 <h2>Rules for every screen</h2><ul>{"".join(f'<li>{e(r["text"])} <small>({e(r.get("req") or r["src"])})</small></li>' for r in d["rules"])}</ul></main></body></html>
 """
 if "--check" in sys.argv:
