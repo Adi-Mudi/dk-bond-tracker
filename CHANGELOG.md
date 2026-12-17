@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.12] - 2026-12-17 — 2.0.12+batch-7-closed-non-functional-checklist
+
+### Changed
+
+- nfr: batch 7 closed — non-functional checklist complete, locked with conditions (PROVISIONAL) (6a3bb7b)
+- nfr: batch 7 round 1 — evidence index covers all 34 targets, Sync term approved, abbreviations, register quality notes (eb6ae8f)
+- nfr: NFR lock section + lock record (PROVISIONAL), requirement quality check, checklist batch 7 (S7) self-audit (75d9509)
+
 ## [2.0.11] - 2026-12-17 — 2.0.11+batch-6-verification-and-enforcement-closed
 
 ### Changed
