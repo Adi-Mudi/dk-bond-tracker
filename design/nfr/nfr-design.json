@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.6.0+agy-batch-6-fixes",
+ "version": "0.7.0-dev.1+nfr-lock",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -816,6 +816,10 @@
   },
   "A6_backend_numbers": {
    "now": "the back-end design uses the same numbers: inputs.json quality_goals (PERF-001 2.0 s, CAP-001 3.0 s, PERF-004 3.5 s, REL-005 10 s, REL-007 5 min), errors-detail NFR-OBS-001 (7 days / 5 MB), DB inputs_baseline §7 latency targets. One source: this register."
+  },
+  "A7_requirement_quality": {
+   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until SEC-P7: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2).",
+   "resolution": "the approved register is not edited here; the split of FLX-002 and CAP-002 into singular records is proposed to the Developer at the final sign-off (HO-NFR-09)."
   }
  },
  "overview_2026_12": {
@@ -1035,6 +1039,13 @@
    "id": "HO-NFR-08",
    "to": "app implementation + Developer (first release build)",
    "item": "Store and runtime upkeep: confirm 64-bit and 16 KB page-size support of the native libraries (serious_python CPython, sqlite); add an Android behaviour-changes review step before each targetSdk raise; keep a dated end-of-support list (Python, Flutter / Dart, SQLite, Android levels) reviewed each quarter.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-09",
+   "to": "Developer (final sign-off)",
+   "item": "Approve splitting NFR-FLX-002 (signature check / in-place update without data loss) and NFR-CAP-002 (no corruption or deadlock / single-writer WAL design) into singular records in the next register version.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -1614,6 +1625,72 @@
   "errors_avoided": {
    "no_pass_lines": "every load, soak and usability run has its pass line written here or in the register before it runs",
    "warn_only": "budgets that exist fail the build (query budgets, tests); gates not yet wired are listed as partial, not as warnings"
+  }
+ },
+ "lock_2026_12": {
+  "note": "NFR Lock (checklist 09 subtab 7), 2026-12-17 — locked PROVISIONAL under the Developer's delegation; the Developer signs once at the end. Lock record: design/nfr/lock-record.json.",
+  "package": "this file (register + alignment A1–A7 + seven sections), the standards register (overview_2026_12.standards_register), the evidence index and open items (lock-record.json), trade-offs (overview_2026_12.priority_tradeoffs) and risks (lock-record.json risks) — sent to AGY and OpenCode as checklist batch 7.",
+  "roles": "decision maker: the Developer (authority to lock; PROVISIONAL signature by the PM under delegation); review leader and recorder: the PM (Claude); reviewers: AGY and OpenCode.",
+  "upstream": "the NFR register v1.0.6 approved 2026-12-05 (NFR-P4 signed); the legal list (overview_2026_12.legal_obligations); business goals = the ranked quality_goals in design/backend/inputs/inputs.json (approved with the back-end inputs).",
+  "downstream": "System Architecture (checklist 02), Database (design/db — inputs §7, §14, topology), Back end (design/backend — inputs quality_goals, latency_budget, runtime, async), Security (design/security), Integration (design/integration), Deployment (checklist 10), Observability (checklist 11), Test Plan (pre-implementation stage 4), the RTM.",
+  "targets": {
+   "numbers": "performance (PERF-001…004, latency budgets), reliability (REL-001…007), capacity (CAP-001…003) each carry a written number — performance_capacity_2026_12, reliability_2026_12.",
+   "tools": "per target: verification_2026_12.measurement.tools + percentiles + environment; open: the start-up / frame tool (NFR-P3) and the reference device (HO-NFR-04).",
+   "nine": "all nine ISO/IEC 25010 characteristics dispositioned (overview_2026_12.quality_model; safety NA with reason).",
+   "traced": "need → NFR → design traced (record rationale, back-end inputs, DB inputs); NFR → test by prefix routing (5_verification_matrix); the RTM has no NFR rows yet — HO-NFR-02.",
+   "feasible": "proven: DB query times (P8), WAL single writer; not proven: cold start ≤ 3.5 s with the embedded engine — HO-NFR-03.",
+   "quality": "current_alignment_2026_12.A7_requirement_quality (2 not singular, 1 inconsistency, 1 inactive — HO-NFR-09, HO-NFR-01).",
+   "priority_owner": "every record has Must / Should (NFR.12) and an owner per category (NFR.11): PM, W (implementer lane) or Developer.",
+   "conflicts": "overview_2026_12.priority_tradeoffs (privacy over telemetry, integrity over speed, freshness over battery, consistency over availability for writes)."
+  },
+  "evidence": {
+   "load_test": "verification_2026_12.load (api-detail S4-L5-7.11, pass line written; results stored in the release record).",
+   "ci_budgets": "defined: query-count / query-time budgets fail the build (S5-L3-5.6); the accessibility gate (HO-FE-07) and code-quality gate (R-01) are designed, not wired.",
+   "a11y_audit": "first audit = the release accessibility check (usability_accessibility_2026_12.evaluation.audit) at WCAG 2.2 AA on the first release candidate; gaps logged as Issues & Gate records.",
+   "reliability_drill": "kill-during-write, restart and local restore drill at the first release candidate against RTO 10 s / 5 min and RPO 0 committed writes (reliability_2026_12.readiness.drills); Drive restore when SEC-P7 opens.",
+   "matrix_smoke": "the five core journeys on the lowest supported Android level (API 24 or 28 per HO-NFR-01) on the reference device; no browser (no web).",
+   "evidence_index": "design/nfr/lock-record.json evidence_index (target → evidence).",
+   "monitoring": "production signals per target are designed in the back-end (local daily metrics, gap alerts) but Observability Design (checklist 11) is not done yet — each target's signal is confirmed there.",
+   "usability_test": "the NFR-UX-007 walkthrough by the owner on the first release candidate, recorded against 5 / 5 and the owner's yes / no.",
+   "code_quality": "static analysis and coverage run once on the walking skeleton (the first goals slice) and the values recorded as the baseline — planned (R-01, Test Plan)."
+  },
+  "baseline": {
+   "id": "NFR baseline = this file at its lock version + design/nfr/lock-record.json; read-only after the Developer's signature; tag = the release tag of the landing that carries the lock.",
+   "review": "independent review: AGY and OpenCode, batches 1–7 (2026-12-17), all findings closed per batch.",
+   "to_check": "the 27 \"To check\" register entries (Q1, Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q14, Q15, Q16, Q17, Q19, Q20, Q25, Q27, Q31, Q32, Q33, Q36, Q40, Q42, Q43, Q45, Q49, Q50, Q51) are ISO / IEC / IEEE standards whose primary texts are paid documents not available to the reviewers; each is flagged as secondary-sourced (checked against public summaries and the standards' own abstracts) — the row's permitted outcome; a buyer of the standard can confirm later.",
+   "open_items": "lock-record.json open_items: one list with owner, plan and due point.",
+   "config_audit": "the 34 approved records are in baseline_nfr_register (deep-equal to the approved v1.0.6); nothing unapproved is in the register — 2026-12 additions live in the alignment and sections, not in the register.",
+   "cross_tab": "numbers compared with Database (inputs §7, §14, topology), Back end (inputs, runtime, data-access, async), Security and Integration — all match (A6; batches 2–3 audits). Not yet comparable: System Architecture, Deployment, Observability (checklists 02, 10, 11 not done).",
+   "legal": "each duty maps to an NFR: Play target API / 64-bit / 16 KB → NFR-CMP-001 + HO-NFR-08; data protection (DPDP personal use) → NFR-SEC-001 (security design) + NFR-OBS-003; accessibility (voluntary WCAG 2.2 AA) → NFR-UX-001…006; APK signing → NFR-FLX-002.",
+   "cost": "implied cost: no infrastructure (no server, no paid service), tools free (pytest, ruff, Flutter tooling, GitHub Actions free tier), one reference phone (owned), test time ≈ 1 day per release for the device passes; budget owner: the Developer — approval PROVISIONAL with the signature.",
+   "glossary": "quality terms use docs/planning/glossary.csv where they are product terms (Data Source, Feedback Outbox, Sync …); standard quality terms (p95, RPO, RTO, SLO, WCAG) are standard vocabulary, expanded in the security abbreviations list."
+  },
+  "risk": {
+   "register": "lock-record.json risks NR-01…NR-06 with likelihood, impact and treatment.",
+   "waivers": "no target is waived at lock: unproven or unwired items are open items with due points, not waivers; any future waiver uses design/security/risks.json waiver_path with an expiry."
+  },
+  "decision": {
+   "subtab_gates": "batches 1–6 closed by both auditors; their exit ticks wait on the Developer.",
+   "accepted": "traded-off or unmet targets accepted by the Developer (PROVISIONAL): no off-device backup while SEC-P7 is held (REL-004), no satisfaction scale for one user, no field telemetry, no staged rollout for a direct APK.",
+   "signoff": "product owner, engineering and operations are all the Developer — one signature (PROVISIONAL now, final at the end).",
+   "communicated": "the baseline id and change rules are in this file and the lock record in the repository (the place every builder reads) and in the PR that lands the lock.",
+   "recorded": "lock-record.json decision: LOCKED WITH CONDITIONS — PROVISIONAL, 2026-12-17; conditions = open_items with owners and due points."
+  },
+  "handoff": {
+   "backlog": "each NFR becomes acceptance criteria on its features or a definition-of-done item when the Test Plan and backlog are written (pre-implementation stage 4) — HO-NFR-02.",
+   "rtm": "the RTM gets the 34 NFR rows linked to features, design tabs and tests — HO-NFR-02.",
+   "test_plan": "the master Test Plan (stage 4) includes every NFR test with level, environment and schedule (verification_2026_12) — HO-NFR-02."
+  },
+  "after": {
+   "changes": "a target change after lock = Issues & Gate record with impact analysis → Developer approval → new register version and a lock-record entry.",
+   "review_dates": "quarterly target review next 2027-02-28 (NFR.10); SLO report = per release record (no live service); accessibility re-audit yearly at the first release of the year.",
+   "relock": "a new platform (iOS, web), a new market or law (EU placement → EAA / CRA), a major architecture change (server, sync) or repeated misses of a Must NFR reopen the lock.",
+   "ccb": "change approver: the Developer; the PM drafts the impact analysis (cost, schedule, other targets); AGY and OpenCode review.",
+   "retrospective": "what helped: one register carried verbatim, alignment notes instead of edits, two auditors per batch; what slowed: the register lived only in legacy/, signature-gated rows needed a shared convention, claims about other files needed verification before dispatch — fed into the next lock (deployment, observability)."
+  },
+  "errors_avoided": {
+   "unowned": "every target has an owner per category and a verification; signals for the ones without a live signal are open items (observability)",
+   "waivers_forever": "no waiver is granted at lock; the waiver path requires an expiry"
   }
  }
 }

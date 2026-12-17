@@ -1,0 +1,208 @@
+{
+ "id": "nfr-lock-record",
+ "kind": "lock_record",
+ "title": "Non-functional design — lock record",
+ "version": "1.0.0-dev.1+nfr-lock-provisional",
+ "date": "2026-12-17",
+ "standard": "IEEE 828-2012 · IEEE 1028-2008 · ISO/IEC/IEEE 29148",
+ "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
+ "signature": {
+  "signed_by": "PM (Claude) — PROVISIONAL under the Developer's delegation (2026-12-17: \"you sign temporary, i will do in last\")",
+  "date": "2026-12-17",
+  "final": "pending — the Developer signs once at the end"
+ },
+ "audit": "checklist 09: 329 checkpoints in 7 batches, audited by AGY and OpenCode (docs/reviews/nfr-design/batch01…07)",
+ "baseline_tag": "pending — the release tag of the landing that carries this record",
+ "decision": {
+  "outcome": "locked with conditions",
+  "date": "2026-12-17",
+  "conditions": "the open_items below, each with owner and due point"
+ },
+ "evidence_index": [
+  {
+   "target": "PERF-001 / CAP-001 screen open",
+   "evidence": "L3 device pass report (release record)"
+  },
+  {
+   "target": "PERF-004 cold start",
+   "evidence": "start-up spike HO-NFR-03, then L3 cold-launch pass"
+  },
+  {
+   "target": "API latency budgets",
+   "evidence": "release load run (api-detail S4-L5-7.11) + CI query budget tests"
+  },
+  {
+   "target": "REL-001 / 005 / 006",
+   "evidence": "kill-during-write and restart tests (L2 CI + L3)"
+  },
+  {
+   "target": "REL-002 / 007",
+   "evidence": "restore test (test_p5_storage.py in CI + device drill)"
+  },
+  {
+   "target": "REL-003",
+   "evidence": "30-minute soak report"
+  },
+  {
+   "target": "CAP-002 / 003",
+   "evidence": "sync-while-scrolling soak, frame stall measurement"
+  },
+  {
+   "target": "UX-001…006",
+   "evidence": "release accessibility check (automated + contrast + TalkBack + 200 %)"
+  },
+  {
+   "target": "UX-007",
+   "evidence": "owner walkthrough in the Test Summary Report"
+  },
+  {
+   "target": "CMP-001 / 002, FLX-001 / 002",
+   "evidence": "install / update / migration smoke + signature check"
+  },
+  {
+   "target": "MNT-001…004, OBS-001 / 003",
+   "evidence": "CI runs (tests, layer guard, lint when wired), log inspection"
+  },
+  {
+   "target": "FS-001",
+   "evidence": "RTM pre-release review"
+  },
+  {
+   "target": "SEC-001",
+   "evidence": "design/security lock (risks.json lock_record)"
+  }
+ ],
+ "open_items": [
+  {
+   "id": "HO-NFR-01",
+   "owner": "Developer + app implementation",
+   "due": "first build"
+  },
+  {
+   "id": "HO-NFR-02",
+   "owner": "PM",
+   "due": "pre-implementation stage 4"
+  },
+  {
+   "id": "HO-NFR-03",
+   "owner": "implementation",
+   "due": "Iteration 0"
+  },
+  {
+   "id": "HO-NFR-04",
+   "owner": "PM + Developer",
+   "due": "before the first L3 pass"
+  },
+  {
+   "id": "HO-NFR-05",
+   "owner": "app implementation",
+   "due": "first release build"
+  },
+  {
+   "id": "HO-NFR-06",
+   "owner": "app implementation",
+   "due": "first release"
+  },
+  {
+   "id": "HO-NFR-07",
+   "owner": "app implementation",
+   "due": "first release"
+  },
+  {
+   "id": "HO-NFR-08",
+   "owner": "app implementation + Developer",
+   "due": "first release build"
+  },
+  {
+   "id": "HO-NFR-09",
+   "owner": "Developer",
+   "due": "final sign-off"
+  },
+  {
+   "id": "NFR-P2 / NFR-P3",
+   "owner": "Developer",
+   "due": "first build"
+  },
+  {
+   "id": "R-01 (CI quality gates)",
+   "owner": "Developer",
+   "due": "implementation step 1"
+  },
+  {
+   "id": "SEC-P7 (Drive cipher)",
+   "owner": "Developer",
+   "due": "before any Drive operation"
+  },
+  {
+   "id": "HO-FE-04 / HO-FE-07",
+   "owner": "front-end owner",
+   "due": "before component build"
+  },
+  {
+   "id": "Observability signals per target",
+   "owner": "PM",
+   "due": "checklist 11"
+  }
+ ],
+ "risks": [
+  {
+   "id": "NR-01",
+   "risk": "cold start over 3.5 s with the embedded Python engine",
+   "likelihood": 3,
+   "impact": 2,
+   "score": 6,
+   "treatment": "HO-NFR-03 spike at Iteration 0; start-up tactics HO-NFR-05"
+  },
+  {
+   "id": "NR-02",
+   "risk": "no off-device copy while Drive is held (phone loss loses all data)",
+   "likelihood": 1,
+   "impact": 4,
+   "score": 4,
+   "treatment": "decide SEC-P7; until then accepted by the Developer"
+  },
+  {
+   "id": "NR-03",
+   "risk": "targets measured on an unnamed device give incomparable results",
+   "likelihood": 3,
+   "impact": 2,
+   "score": 6,
+   "treatment": "HO-NFR-04"
+  },
+  {
+   "id": "NR-04",
+   "risk": "Play rejects the build (16 KB pages / target API)",
+   "likelihood": 2,
+   "impact": 3,
+   "score": 6,
+   "treatment": "HO-NFR-08, HO-NFR-01"
+  },
+  {
+   "id": "NR-05",
+   "risk": "CI gates not required on feat — a failing check can be merged",
+   "likelihood": 1,
+   "impact": 2,
+   "score": 2,
+   "treatment": "process rule (merge only green PRs); repository setting"
+  },
+  {
+   "id": "NR-06",
+   "risk": "quality decays unseen until lint / coverage gates are wired",
+   "likelihood": 2,
+   "impact": 2,
+   "score": 4,
+   "treatment": "R-01 at implementation step 1"
+  }
+ ],
+ "files": [
+  {
+   "path": "design/nfr/README.md",
+   "sha256": "c23bfe2324ff385762a7c00f92de83180446a39217b0a11879c4b0111a7986ca"
+  },
+  {
+   "path": "design/nfr/nfr-design.json",
+   "sha256": "not hashed — changes by change control; version at lock 0.7.0"
+  }
+ ],
+ "files_scope": "every file under design/nfr/ except this record itself"
+}
