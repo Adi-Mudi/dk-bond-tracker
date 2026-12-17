@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.1.0+agy-batch-1-fixes",
+ "version": "0.2.0-dev.2+agy-batch-2-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -147,5 +147,110 @@
    "status": "open",
    "raised": "2026-12-17"
   }
- ]
+ ],
+ "inputs_2026_12": {
+  "note": "Inputs (checklist 11 subtab 2), 2026-12-17 — PROVISIONAL. The register is observability/inputs.json (IN-01…IN-16, assumptions AS-01…03, conflicts CF-01…02); this section adds business inputs, current state, journeys and dependencies.",
+  "earlier_work": "register observability/inputs.json IN-01…IN-16 (have 13, partial 3: architecture map — checklist 02 pending, error catalog — HO-OBS-01, client platforms — HO-NFR-01).",
+  "business": {
+   "traffic": "one user: peak ≈ 10 requests / s for under 1 s on a screen open, < 1 request / min average, no seasonal spikes; month-end payment entry is the busiest day; low-traffic journeys: restore, update install, Gmail connect (design/backend/inputs/inputs.json capacity).",
+   "business_events": "counted from the database, not telemetry: positions saved, moves, payments recorded, goals created (change_log action codes); fetch runs (fetch_run); owner: the Developer.",
+   "sla": "no SLA to anyone (no customers); internal SLOs are the only targets.",
+   "severity": "reliability SEV1–3 (nfr reliability_2026_12.readiness.severity) + security SEV1–3 (security devsecops_2026_12.incident.severity), with acknowledge / restore times.",
+   "compliance": "no PCI, SOC 2 or sector rules apply; DPDP personal-use exemption (security regulation_check); audit trail = the append-only history tables, not logs.",
+   "consent": "no client telemetry leaves the phone, so no analytics / RUM / crash-report consent is needed; if crash reporting were ever added it would need the owner's opt-in (privacy by default).",
+   "residency": "all telemetry stays on the phone in India (app-private storage); a log file leaves only when the owner shares it.",
+   "support": "from a report the Developer needs: the reference (correlationId = requestId), the time, the app version (About) and the screen — enough to find the log lines.",
+   "stack": "engine: Python 3.13 (embedded via serious_python), Flask-style WSGI on loopback, stdlib logging + QueueHandler, sqlite3; app: Flutter / Dart on Android; no auto-instrumentation SDKs (ADR-OBS-0001).",
+   "consumers": "overview_2026_12.consumers (owner, Developer, product review, auditors)."
+  },
+  "current_state": {
+   "tools": "none running: no app code yet; the legacy app had file logs only (legacy/ is reference); CI history (GitHub Actions) is the only live signal today.",
+   "inventory": "no logs, metrics, dashboards or alerts exist yet; none feed an SLI today — the first release creates them.",
+   "maturity": "reactive / none (score 0 of 3) today; target proactive at the first release (management_2026_12.maturity).",
+   "incidents": "no production incidents (no release yet); the legacy app's known pain — the auto-fetch / refresh bug (docs/requirements/auto_fetch_refresh_bug_psrs_20261116.json) — is covered by sync-failure signals and gap alerts.",
+   "alerts": "no pages ever sent (no paging exists).",
+   "blind_spots": "from the legacy app: a silent sync failure (the owner noticed stale data first) — now covered by the sync strip, source_stale / source_blocked gap alerts and the fetch_run record."
+  },
+  "journeys": {
+   "ranked": [
+    {
+     "rank": 1,
+     "journey": "record a payment / save a holding (data integrity)",
+     "slo": "yes"
+    },
+    {
+     "rank": 2,
+     "journey": "open the dashboard (read)",
+     "slo": "yes"
+    },
+    {
+     "rank": 3,
+     "journey": "add a bond by ISIN lookup (fetch)",
+     "slo": "yes"
+    },
+    {
+     "rank": 4,
+     "journey": "app start-up",
+     "slo": "yes"
+    },
+    {
+     "rank": 5,
+     "journey": "set an alert / receive alerts",
+     "slo": "yes"
+    },
+    {
+     "rank": 6,
+     "journey": "restore from backup",
+     "slo": "no — low traffic, drilled per release"
+    }
+   ],
+   "population": "the one owner on their Android phone (all journeys).",
+   "boundary": "start = the owner's tap; success per SLO journey: (1) save a holding / payment — committed and shown; (2) open the dashboard — the screen shows the totals and next payouts from local data; (3) ISIN lookup — facts or a clear 502 within 30 s; (4) start-up — first screen with local data; (5) alerts — setting a rule is saved and shown; a triggered alert is visible on the next app open after the refresh that raised it, or within 5 min while the app is in the foreground (NFR-OBS-002); expected outcomes (validation message, unknown ISIN) count as success of the app.",
+   "max_time": "targets vs give-up points: save — app timeout 10 s (Retry); read / dashboard — 5 s (Retry); lookup — 30 s (Retry); start-up — target 3.5 s cold (NFR-PERF-004), ≤ 10 s with a migration (NFR-REL-005), and the shell gives up after 15 s of getHealth polling with the start-up error and Retry (runtime-detail S10-L3-5.3); alerts — visible on the next open or ≤ 5 min in the foreground (NFR-OBS-002).",
+   "correctness": "wrong = totals that do not match the ledger, a missed payout, a merged fact from a lower-priority source overriding a higher one; stale = held facts older than twice cache_hours (source_stale), last sync shown in the top bar.",
+   "exclusions": "not counted: CI test traffic, debug / staging builds (only release builds count), caller outcomes (validationError, notFound, conflict, companyLimitExceeded, rateLimited).",
+   "low_traffic": "restore, update install and Gmail connect are too rare for statistics — covered by per-release drills instead of an SLI.",
+   "client_steps": "all journeys start and end in the Flutter app (render, input, navigation); the engine does the work on loopback; client signals (screen time, crash) are part of each journey (batch 6)."
+  },
+  "dependencies": {
+   "hard_soft": "hard (the journey fails): the bonds.db file, the engine process, Android storage, the Android OS, and the Keystore (Gmail-backed parts only); soft (the journey degrades): the 11 sources (lookup falls back to last-known data), Gmail (alert copy / feedback wait), GitHub (update check skipped) — as in nfr reliability_2026_12.inputs.dependencies.",
+   "targets": "vendors have no SLA (integration outline S8-L1-1.3); hard dependencies are on the phone, so journey SLOs are not capped by any vendor; the lookup SLO (99 % facts-or-clear-502 within 30 s) is set so a failing vendor still counts as a met \"clear 502\".",
+   "fallback": "last-known data + 502 with Retry (sources), outbox (Gmail), skip and retry next day (GitHub) — integration S8-L2-3.8.",
+   "counted": "every failure counts inside the journey SLI it hurts: hard-dependency failures (a refused or damaged bonds.db, an engine that does not start, storage full, a Keystore error) are bad events of the save, read, start-up and alert journeys; soft source failures stay inside the lookup SLI (a fetch that neither returns facts nor a clear 502 within 30 s is bad); none is excluded."
+  },
+  "register_rules": {
+   "one": "observability/inputs.json",
+   "locked": "inputs come from locked baselines, all PROVISIONAL until the Developer signs except the DB baseline: contract (contract-baseline.json), back end (be-lock.json), DB (db-baseline-1.1.0), security, integration, NFR and deployment; architecture (checklist 02) is the one unlocked source — marked partial.",
+   "assumptions": "observability/inputs.json assumptions AS-01…03 with owner and confirm date.",
+   "conflicts": "observability/inputs.json conflicts CF-01 (resolved: contract wins) and CF-02 (open: HO-NFR-01)."
+  },
+  "quality": {
+   "traced": "each register entry names its source document.",
+   "measurable": "every target in IN-01 is a number with unit and window (NFR register).",
+   "mapped": "journeys → services: every journey crosses the Flutter app → loopback engine → repository → bonds.db; lookup also crosses the gateways → sources; alerts also the job runner → Gmail.",
+   "owners": "every service and journey: the Developer.",
+   "agreed": "targets agreed by product and engineering (both the Developer) in the NFR register.",
+   "workshop": "adapted: no workshop with separate roles (one person); the inputs were walked through by the auditors AGY and OpenCode in this batch.",
+   "gaps": "gaps recorded as open items: HO-OBS-01 (error catalog), HO-NFR-01 (Android floor), checklist 02 (architecture)."
+  },
+  "errors_avoided": {
+   "invented": "targets come from the NFR register, not made up here",
+   "no_journeys": "six journeys ranked, five with SLOs",
+   "mobile": "the Flutter app is in scope with client signals (batch 6)",
+   "retention": "logs ≤ 7 days / 5 MB (NFR-OBS-001); history tables permanent by owner ruling",
+   "budget": "money cost zero, storage bounded",
+   "sla_as_slo": "no SLA exists to copy",
+   "success": "each journey has a success boundary",
+   "dependencies": "source failures counted in the lookup SLI",
+   "drafts": "inputs from locked baselines (PROVISIONAL locks named)",
+   "engineers_only": "product targets are the owner's (the same person) and recorded in the NFR register",
+   "security": "security events come from the security design and errors-detail S9-L4-6.12",
+   "current_state": "current state reviewed: nothing exists yet, legacy blind spot noted"
+  },
+  "gate": {
+   "present": "groups 1–5 complete; gaps recorded with owners (3 partial inputs).",
+   "quality": "groups 6–8 ticked.",
+   "open": "Inputs complete → open Standards & Pipeline (when this batch closes and the Developer signs)."
+  }
+ }
 }
