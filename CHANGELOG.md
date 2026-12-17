@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.45] - 2026-12-17 — 2.0.45+batch-10-accessibility-closed-by-both
+
+### Changed
+
+- front-end: batch 10 (accessibility) closed by both auditors; planning pages refreshed (7b75cb5b)
+
 ## [2.0.44] - 2026-12-17 — 2.0.44+batch-9-architecture-and-data-closed
 
 ### Changed
