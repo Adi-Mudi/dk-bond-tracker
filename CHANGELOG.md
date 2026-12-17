@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.5] - 2026-12-17 — 2.0.5+batch-5-closed-integration-checklist-complete
+
+### Changed
+
+- integration: batch 5 closed — integration checklist complete, locked PROVISIONAL (3117e48)
+- integration: batch 5 round 1 — signature-gated rows pending, allow-list as the registry control, lock files scope, glossary terms (22f62dc)
+- integration: integration lock section + lock record (PROVISIONAL), checklist batch 5 (S5) self-audit (88c1327)
+
 ## [2.0.4] - 2026-12-17 — 2.0.4+batch-4-webhooks-and-events-closed
 
 ### Changed
