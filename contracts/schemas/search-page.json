@@ -25,6 +25,7 @@
    "description": "Matched entities page items (SE-R2 grouping via watchState/entityType)."
   },
   "nextCursor": {
+   "description": "Cursor for the next page; null = no more pages.",
    "$ref": "../shared-conventions.json#/$defs/Cursor"
   },
   "query": {
@@ -71,6 +72,7 @@
      ],
      "properties": {
       "isin": {
+       "description": "The exact ISIN that was typed.",
        "$ref": "../shared-conventions.json#/$defs/Isin"
       },
       "company": {
@@ -78,7 +80,8 @@
         "string",
         "null"
        ],
-       "maxLength": 120
+       "maxLength": 120,
+       "description": "Issuer company name from the cache; null when not known."
       },
       "couponPercent": {
        "type": [
@@ -86,9 +89,11 @@
         "null"
        ],
        "minimum": 0,
-       "maximum": 100
+       "maximum": 100,
+       "description": "Official coupon rate in percent; null when not known."
       },
       "payoutCycle": {
+       "description": "Official payout cycle; null when not known.",
        "oneOf": [
         {
          "$ref": "../shared-conventions.json#/$defs/PayoutCycle"
@@ -99,6 +104,7 @@
        ]
       },
       "issuerType": {
+       "description": "Issuer type; null when not known.",
        "oneOf": [
         {
          "$ref": "../shared-conventions.json#/$defs/IssuerType"
@@ -113,9 +119,11 @@
         "string",
         "null"
        ],
-       "maxLength": 10
+       "maxLength": 10,
+       "description": "Official rating; null when not known."
       },
       "agency": {
+       "description": "Rating agency; null when not known.",
        "oneOf": [
         {
          "$ref": "../shared-conventions.json#/$defs/RatingAgency"

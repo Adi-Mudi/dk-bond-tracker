@@ -48,6 +48,7 @@
    "description": "Opaque bond id (never a raw DB rowid)."
   },
   "isin": {
+   "description": "ISIN of the bond.",
    "$ref": "../shared-conventions.json#/$defs/Isin"
   },
   "series": {
@@ -106,7 +107,8 @@
          "type": "null"
         }
        ],
-       "description": "Payout amount where known."
+       "description": "Payout amount where known.",
+       "x-data-class": "personal-financial"
       }
      },
      "description": "Holding-card payout block (PF-H2/H3): label + status pill + date."
@@ -114,7 +116,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "Next or last payout shown on the card (label, date, amount); null when the bond has no schedule yet."
   },
   "company": {
    "type": "string",
@@ -128,21 +131,25 @@
   },
   "amount": {
    "$ref": "../shared-conventions.json#/$defs/Money",
-   "description": "Invested amount for this position (PF-H2 card INVESTED row) — wire format Money minor units; UI renders ₹ Indian grouping (WL-X4/PF-X4)."
+   "description": "Invested amount for this position (PF-H2 card INVESTED row) — wire format Money minor units; UI renders ₹ Indian grouping (WL-X4/PF-X4). An empty Target Invested is returned as zero Money, never null.",
+   "x-data-class": "personal-financial"
   },
   "watchState": {
+   "description": "Watching or held.",
    "$ref": "../shared-conventions.json#/$defs/WatchState"
   },
   "status": {
+   "description": "Bond status computed by the engine (Danger, On-going …).",
    "$ref": "../shared-conventions.json#/$defs/BondStatus"
   },
   "creditDay": {
    "type": "integer",
    "minimum": 1,
    "maximum": 31,
-   "description": "Interest credit day of month (1..31)."
+   "description": "Interest credit day of month (1..31). Never null: the engine returns the holding's credit day, else the official credit day, else the day of the maturity date."
   },
   "listingStatus": {
+   "description": "Official listing status — read-only (DBC-28).",
    "$ref": "../shared-conventions.json#/$defs/ListingStatus"
   },
   "createdAt": {
@@ -188,7 +195,8 @@
      "type": "null"
     }
    ],
-   "description": "Maturity amount as Money."
+   "description": "Maturity amount as Money.",
+   "x-data-class": "personal-financial"
   },
   "maturityDate": {
    "oneOf": [
@@ -247,7 +255,8 @@
    ],
    "minimum": 0,
    "maximum": 100,
-   "description": "Expected yield in percent (a rate, not Money)."
+   "description": "Expected yield in percent (a rate, not Money).",
+   "x-data-class": "personal-financial"
   },
   "payoutCycle": {
    "oneOf": [
@@ -284,7 +293,8 @@
     "null"
    ],
    "maxLength": 60,
-   "description": "Broker/lead source note (max 60 chars)."
+   "description": "Broker/lead source note (max 60 chars).",
+   "x-data-class": "personal-financial"
   },
   "purchaseDate": {
    "oneOf": [
@@ -310,7 +320,8 @@
     "null"
    ],
    "maxLength": 200,
-   "description": "Optional free-text source note (max 200)."
+   "description": "Optional free-text source note (max 200).",
+   "x-data-class": "user-text"
   },
   "qty": {
    "type": [
@@ -318,7 +329,8 @@
     "null"
    ],
    "exclusiveMinimum": 0,
-   "description": "Purchased quantity (WL-D4/WL-E1) — F-02 — whole units (DBC-33; integer since 0.3.0)."
+   "description": "Purchased quantity (WL-D4/WL-E1) — F-02 — whole units (DBC-33; integer since 0.3.0).",
+   "x-data-class": "personal-financial"
   },
   "brokerRef": {
    "type": [
@@ -326,7 +338,8 @@
     "null"
    ],
    "maxLength": 60,
-   "description": "Broker reference from Move form (WL-E1/E4) — F-02."
+   "description": "Broker reference from Move form (WL-E1/E4) — F-02.",
+   "x-data-class": "personal-financial"
   },
   "interestPayout": {
    "oneOf": [
@@ -337,7 +350,8 @@
      "type": "null"
     }
    ],
-   "description": "Total interest payout basis for schedule (F-03) — integer minor units."
+   "description": "Total interest payout basis for schedule (F-03) — integer minor units.",
+   "x-data-class": "personal-financial"
   },
   "updatedAt": {
    "$ref": "../shared-conventions.json#/$defs/DateTimeUtc",
@@ -380,7 +394,8 @@
      "enum": [
       "fetch",
       "user"
-     ]
+     ],
+     "description": "Provenance of the couponPercent value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
     "expectedYieldPercent": {
      "type": [
@@ -390,7 +405,8 @@
      "enum": [
       "fetch",
       "user"
-     ]
+     ],
+     "description": "Provenance of the expectedYieldPercent value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
     "faceValue": {
      "type": [
@@ -400,7 +416,8 @@
      "enum": [
       "fetch",
       "user"
-     ]
+     ],
+     "description": "Provenance of the faceValue value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
     "payoutCycle": {
      "type": [
@@ -410,7 +427,8 @@
      "enum": [
       "fetch",
       "user"
-     ]
+     ],
+     "description": "Provenance of the payoutCycle value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
     "qty": {
      "type": [
@@ -420,7 +438,8 @@
      "enum": [
       "fetch",
       "user"
-     ]
+     ],
+     "description": "Provenance of the qty value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
     "creditDay": {
      "type": [
@@ -430,7 +449,8 @@
      "enum": [
       "fetch",
       "user"
-     ]
+     ],
+     "description": "Provenance of the creditDay value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     },
     "rating": {
      "type": [
@@ -440,7 +460,8 @@
      "enum": [
       "fetch",
       "user"
-     ]
+     ],
+     "description": "Provenance of the rating value: fetch = official fact from the sync, user = entered by the owner, null = not known yet."
     }
    },
    "description": "Per-field auto-vs-user provenance chips for economics fields (WL-C6, FEAT-013/014): fetch = depository-fetched (auto), user = typed. Null = no provenance recorded."

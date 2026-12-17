@@ -53,6 +53,26 @@ EVERY audit checkpoint / brief the developer gives the PM MUST be sent to BOTH a
 
 Rules: identical brief; READ-ONLY; separate verdict tags (e.g. `TAG: …` vs `TAG: …-OC`); harvest both reports; combine findings for the developer. Do not run one auditor only. New checkpoints and re-audits after fixes follow the same dual-dispatch rule.
 
+## Checklist Audit Loop (developer ruling 2026-12-16 — STRICT, overrides the Q11 efficiency addendum for checklist audits)
+
+Every checklist audit runs in SMALL batches (about 20–30 checkpoints: one or two groups of a checklist tab; a whole tab only when it is N/A by an earlier decision). Per batch, in this order — never start the next batch before step 6:
+1. Self-audit every checkpoint of the batch (verdict + evidence in `docs/reviews/<area>/batchNN-*.json`).
+2. Fix every gap found.
+3. Send the identical brief to BOTH auditors (Dual-Auditor Dispatch Rule).
+4. Fix EVERY finding (REAL and MINOR).
+5. Re-audit with both auditors (only the changed rows).
+6. Fix again; repeat 5–6 until both verdicts are PASS. Then, and only then, the next batch.
+
+## Pre-implementation Sequence (developer ruling 2026-12-16 — followed in this order, one track at a time per Q11)
+
+Plan: `docs/planning/pre-implementation-sequence.html` · flowchart: `docs/planning/pre-implementation-flowchart.html` · order source: `tools/work-order.json`. Implementation starts only when Design Gate 13.3 and Requirements Handoff 10.2 are ticked.
+- [ ] 1 Contract design (`tools/checklists/design/04_contract.json`): 1.1 batch 4 External API · 1.2 batch 5 Internal layers · 1.3 batches 6–7 Stage 3/4 (N/A) · 1.4 batch 8 Third-party · 1.5 Developer decisions OD-1…OD-4 · 1.6 batches 10–11 Governance + Contract Lock 9.5
+- [ ] 2 Document sync: 2.1 RTM + DBC-01…48, superseded WL-C4 / WL-X7 / ST-X5 · 2.2 feature map → operationIds · 2.3 back-end hand-offs HO-CT-01 / 04 / 05
+- [ ] 3 Design tabs (`tools/checklists/design/`): 3.1 front end (03) + contract batch 9 · 3.2 overview + system architecture (01, 02) · 3.3 security (07) · 3.4 integration (08) · 3.5 non-functional (09) · 3.6 deployment (10) · 3.7 observability (11)
+- [ ] 4 Requirements hand-off (`tools/checklists/requirements/`): 4.1 test plan (07) · 4.2 requirements audit (01–06, 08) · 4.3 handoff checklist exit 10.2 (09)
+- [ ] 5 Early-phase locks: 5.1 overview (`tools/checklists/overview/`) · 5.2 folder lock · 5.3 agents lock (`tools/checklists/agents/`)
+- [ ] 6 Design Gate 13.3 (`tools/checklists/design/12_design-gate.json`) + Developer final signatures → implementation (work-order step 6)
+
 ## DrawDB MCP-Only Rule (developer ruling 2026-12-05 — STRICT, reaffirmed 2026-12-05)
 
 DrawDB design lives ONLY in the live DrawDB MCP (`http://127.0.0.1:3000`, canvas `http://127.0.0.1:5173`). Never hand-edit local DrawDB JSON in the repo as a design change. Fixed order: (1) apply the change in MCP (`import_diagram` / `add_*` / `update_*` / `delete_*`), (2) verify with `get_diagram` / `export_diagram`, (3) REMOVE the old local JSON snapshots under `design/db/erd/`, (4) REPLACE them with a fresh pure `export_diagram` payload (same content for live/backup/app-import/pure filenames), (5) commit the replaced files. Local files are replace-only snapshots of MCP — not an authoring surface. Schema SSOT: retired with the 2026-12-08 database clean; a new SSOT is chosen when the database design is rebuilt from scratch (candidate home `design/db/schema.sql`). Liquibase applies schema at step 8 only.
@@ -97,7 +117,7 @@ Q9. Merge-approval rule (user 2026-11-18, simplified 2026-11-22): ALL feature wo
 
 Q10. Staging-mode rule (user 2026-11-18; **Waydroid retired 2026-12-06**): staging/device tests run on the **official Flutter Android build** with the device/emulator screen **visible** so the developer can see exact issues directly — not headless. Headless remains only for quick endpoint checks the developer does not need to watch. On a staging failure: tester stops (never fixes code), the finding routes through Discussion -> Issue -> full sequence -> fix -> re-stage, and the developer approves the merge before anything lands on dev.
 
-Q11. Single-track audit-first working format (user 2026-11-27): at any time ONE thing works only — one page, one task, or one team — never parallel workstreams on different things. The loop for each track: work it to completion → independent auditor verifies (AGY/R rounds) → fix every finding → re-audit → only when the verdict is PASS move to the next thing. "Done" means an audit verdict of PASS, not "looks finished". Findings never carry over into the next track — they are fixed (or explicitly deferred by the developer) before starting the next item. Example flow: goals page → audit FAIL → fix → re-audit PASS → next page (settings). AUDIT EFFICIENCY ADDENDUM (user 2026-11-27, later same day): do NOT run repeated audit rounds — one audit round, fix the REAL findings, MINOR findings are accepted as-is; then move forward. Every design phase must designate at least ONE primary design (the base the implementation starts from) and then proceed to implementation instead of polishing via more audits.
+Q11. Single-track audit-first working format (user 2026-11-27): at any time ONE thing works only — one page, one task, or one team — never parallel workstreams on different things. The loop for each track: work it to completion → independent auditor verifies (AGY/R rounds) → fix every finding → re-audit → only when the verdict is PASS move to the next thing. "Done" means an audit verdict of PASS, not "looks finished". Findings never carry over into the next track — they are fixed (or explicitly deferred by the developer) before starting the next item. Example flow: goals page → audit FAIL → fix → re-audit PASS → next page (settings). AUDIT EFFICIENCY ADDENDUM (user 2026-11-27, later same day): do NOT run repeated audit rounds — one audit round, fix the REAL findings, MINOR findings are accepted as-is; then move forward. (Superseded for checklist audits by the Checklist Audit Loop, developer 2026-12-16: every finding is fixed and re-audited before the next batch.) Every design phase must designate at least ONE primary design (the base the implementation starts from) and then proceed to implementation instead of polishing via more audits.
 
 Q12. One-design-until-confirmed (user 2026-11-28): develop ONE design only (single theme/base) — do NOT fan out to multiple themes or other design tracks until the developer has confirmed that one design complete (every component, every state). Only after full confirmation do other themes/teams follow. Also: share artifacts for review only when the file actually exists and was verified — never announce a draft before it is on disk. Rationale: avoid wasted multi-theme work when the single design is still changing. NAMED BASE (user 2026-11-29): the single focused theme = Nordic Mist (light family ★, PRIMARY of the 4 locked themes) — implementation and reviews target Nordic Mist only; Harbor Navy / Warm Ledger / Deep Fjord stay parked until the developer confirms the Nordic Mist design complete.
 

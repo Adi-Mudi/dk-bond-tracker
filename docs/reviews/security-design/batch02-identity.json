@@ -1,0 +1,283 @@
+{
+ "id": "security-checklist-batch02",
+ "kind": "checklist_audit_record",
+ "title": "Security design checklist — batch 2: Identity & access (S2)",
+ "version": "0.1.0-dev.3+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/07_security.json",
+  "md5": "7fa3fc0cc7e1e93b855c6f62549286d6",
+  "rows": "S2 (35 of 242)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 18,
+  "n/a": 11,
+  "partial": 4
+ },
+ "fixed_in_this_batch": [
+  "security-design.json identity_access_2026_12 (principals, login, assurance levels, lockout, tokens and sessions, OAuth, sender constraint, roles and enforcement, privileged actions, SoD, machine identity, access review) — 1.2.0-dev.5"
+ ],
+ "rows": [
+  {
+   "id": "S2-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Overview batch 1 closed by both auditors (docs/reviews/security-design/batch01-overview.json); its exit tick 7.3 waits on the Developer signature; inputs present: design/backend/auth/ (locked), roles.json"
+  },
+  {
+   "id": "S2-L1-1.2",
+   "title": "LOGIN & MFA — HOW USERS PROVE WHO THEY ARE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.login_and_mfa: no accounts; device unlock + app lock; every operation marked open / protected in the contract (48 / 2)"
+  },
+  {
+   "id": "S2-L1-1.3",
+   "title": "PASSWORDS — SLOW SALTED HASHES ONLY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no passwords anywhere (design/security/security-design.json › identity_access_2026_12.login_and_mfa)"
+  },
+  {
+   "id": "S2-L1-1.4",
+   "title": "LOCKOUT & BRUTE FORCE — FAILURE HAS A COST",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.lockout: engine 401s logged as auth_failed, no 401 rate limit with reason (128-bit nonce, loopback); Android app-lock lockout used as is — app-side logging of app-lock failures deferred, so the \"logged as security events\" half is only met for the engine"
+  },
+  {
+   "id": "S2-L1-1.5",
+   "title": "NO ACCOUNT ENUMERATION",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no accounts, no login or reset responses to enumerate"
+  },
+  {
+   "id": "S2-L1-1.6",
+   "title": "ACCOUNT RECOVERY DESIGNED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no recovery flow; phone loss without Drive backup loses data — stated in design/security/security-design.json › identity_access_2026_12.machine_identity"
+  },
+  {
+   "id": "S2-L1-1.7",
+   "title": "ASSURANCE LEVELS RECORDED",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.assurance_levels: AAL2-equivalent only with the defaults (biometric ON, timeout not never); degraded postures (phone lock only; device-credential fallback = AAL1-equivalent) stated; IAL / FAL n/a with reasons"
+  },
+  {
+   "id": "S2-L1-1.8",
+   "title": "PASSKEYS SUPPORTED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no sign-in to offer passkeys for; the device unlock may itself be passkey-grade"
+  },
+  {
+   "id": "S2-L1-1.9",
+   "title": "PHISHING-RESISTANT MFA FOR ADMINS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no admin or privileged roles"
+  },
+  {
+   "id": "S2-L1-1.10",
+   "title": "BREACHED PASSWORD CHECK",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no passwords"
+  },
+  {
+   "id": "S2-L1-1.11",
+   "title": "SIGN-UP ABUSE CONTROLS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no sign-up"
+  },
+  {
+   "id": "S2-L1-2.1",
+   "title": "TOKENS & SESSIONS — TYPE, LIFETIME, REVOCATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.tokens_and_sessions: type, lifetime, refresh, revocation and storage for the nonce and both Google tokens"
+  },
+  {
+   "id": "S2-L1-2.2",
+   "title": "JWT / SESSION HARDENING",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.tokens_and_sessions: no JWT (n/a with reason); refresh token replaced whenever Google rotates it (engine cannot force rotation), invalid_grant = grant lost; storage stated. Partial: the locked auth-detail S7-L2-4.2 still clears is_drive_connected on grant loss, against OD-3 — HO-SEC-02 open"
+  },
+  {
+   "id": "S2-L1-2.3",
+   "title": "SESSION POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.session_policy (idle = lock timeout, absolute = one run, one client, logout-all = disconnect + restart)"
+  },
+  {
+   "id": "S2-L1-2.4",
+   "title": "COOKIE FLAGS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.cookies: no cookies"
+  },
+  {
+   "id": "S2-L1-2.5",
+   "title": "OAUTH FLOW CHOICE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.oauth: code + PKCE S256, system browser, exact redirect URI, no implicit / password grant"
+  },
+  {
+   "id": "S2-L1-2.6",
+   "title": "SENDER-CONSTRAINED TOKENS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.sender_constraint: bearer accepted with reason (no DPoP / mTLS offered; tokens never leave the phone; send-only scope)"
+  },
+  {
+   "id": "S2-L1-2.7",
+   "title": "MOBILE TOKEN STORAGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.google_refresh_token: Keystore-backed storage (SEC-11), never plain preferences or SQLite"
+  },
+  {
+   "id": "S2-L2-3.1",
+   "title": "OPEN OR PROTECTED — EVERY OPERATION IS MARKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/openapi.yaml global security LoopbackNonce; security: [] only on startGmailConnect and oauthCallback; the one role is the shell (design/security/security-design.json › identity_access_2026_12.login_and_mfa)"
+  },
+  {
+   "id": "S2-L2-3.2",
+   "title": "ROLES — THE FULL ROLE LIST AND PERMISSION MATRIX",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/roles.json role × permission matrix; one principal, no superuser (design/security/security-design.json › identity_access_2026_12.roles_and_enforcement)"
+  },
+  {
+   "id": "S2-L2-3.3",
+   "title": "ENFORCEMENT IN THE SERVICE LAYER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "designed: nonce guard before routing + service guards on every door (SEC-16, auth-outline S7-L1-2.3); not yet in code (backend/src empty) — same honest state as batch 1 S1-L3-6.2"
+  },
+  {
+   "id": "S2-L2-3.4",
+   "title": "PRIVILEGED ACCESS CONTROLS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.privileged_actions: re-auth before weakening the app lock; Google consent for Gmail; no standing admin rights; quarterly review of standing access = access_review (row 4.3)"
+  },
+  {
+   "id": "S2-L2-3.5",
+   "title": "DEFAULT DENY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.roles_and_enforcement: default deny — any route outside the 2-item public allow-list needs the nonce (auth-outline S7-L1-2.1)"
+  },
+  {
+   "id": "S2-L2-3.6",
+   "title": "ONE AUTHORIZATION MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.roles_and_enforcement: one model (nonce + service business guards), one place (shared/http guard + services)"
+  },
+  {
+   "id": "S2-L2-3.7",
+   "title": "SEGREGATION OF DUTIES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.segregation_of_duties: n/a in the app with reason; author ≠ approver and CI-only signing in delivery"
+  },
+  {
+   "id": "S2-L2-4.1",
+   "title": "SERVICE ACCOUNTS & API KEYS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.machine_identity: no app service accounts; CI release secrets owned by the Developer with a rotation trigger"
+  },
+  {
+   "id": "S2-L2-4.2",
+   "title": "SSO / FEDERATION STORY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no SSO / federation into the app; Google is only the authorization server for the optional Gmail scope (design/security/security-design.json › identity_access_2026_12.machine_identity)"
+  },
+  {
+   "id": "S2-L2-4.3",
+   "title": "ACCESS REVIEW CADENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.access_review: quarterly check of Google scopes, GitHub collaborators and Actions secrets"
+  },
+  {
+   "id": "S2-L2-4.4",
+   "title": "WORKLOAD IDENTITY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.machine_identity: GitHub OIDC is intended, not yet used (no workflow sets id-token: write); the release keystore is a long-lived secret by Android design"
+  },
+  {
+   "id": "S2-L2-4.5",
+   "title": "PROVISIONING STANDARD",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no user provisioning (one owner, no IdP)"
+  },
+  {
+   "id": "S2-L2-4.6",
+   "title": "BREAK-GLASS ACCOUNT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no admin access to break into; fallback is the device credential (design/security/security-design.json › identity_access_2026_12.machine_identity)"
+  },
+  {
+   "id": "S2-L2-5.1",
+   "title": "ERROR — JWT 'none' OR KEY CONFUSION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: no JWT is accepted or verified (design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.jwt)"
+  },
+  {
+   "id": "S2-L2-5.2",
+   "title": "ERROR — LONG-LIVED TOKENS WITHOUT REVOCATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: the nonce dies with the run; the Google grant is revocable (disconnectGmail)"
+  },
+  {
+   "id": "S2-L2-5.3",
+   "title": "ERROR — ROLE CHECK ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: single owner — every object belongs to the one owner; no cross-user objects exist (API1 BOLA n/a, batch 1 top_risks)"
+  },
+  {
+   "id": "S2-L2-5.4",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING IDENTITY & ACCESS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "b1bc2719",
+  "agy": "TAG: SEC-CHECKLIST-B2 FAIL — 1 REAL (2.2 GrantLost vs OD-3, rotation wording), 2 MINOR (1.7 AAL2 unconditional, 1.4 event logging) + 4.4 tense",
+  "opencode": "TAG: SEC-CHECKLIST-B2-OC PASS at a3d371c6 — 35/35, 0 findings (note on 3.4 applied)",
+  "dispositions": [
+   "security-design 1.2.0-dev.6: google_refresh_token (Google-side rotation, OD-3 override, HO-SEC-02), assurance_levels qualified, lockout logging stated, machine_identity tense",
+   "record: 1.4 partial, 2.2 partial, 1.7 pass"
+  ]
+ },
+ "round_2": {
+  "commit": "a3d371c6",
+  "agy": "TAG: SEC-CHECKLIST-B2R2 PASS — 4/4"
+ },
+ "result": "batch 2 CLOSED 2026-12-17 (both auditors PASS)"
+}

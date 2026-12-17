@@ -1,0 +1,1385 @@
+{
+ "id": "dk-bond-tracker-security-design",
+ "kind": "security_design",
+ "title": "DK Bond Tracker — Security design (current)",
+ "version": "1.2.0-dev.14+agy-batch-6-fixes",
+ "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
+ "date": "2026-12-17",
+ "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
+ "reviewer": "AGY + OpenCode (security checklist batches)",
+ "approver": "Developer (pending re-approval)",
+ "purpose": "The one security design home (pre-implementation Stage 3.3). The approved Security Plan v1.1.0 (doc version 1.0.3, Developer 2026-12-06) lived only under legacy/, which is frozen reference. This file carries that plan forward unchanged (baseline_security_plan, verbatim copy) and records every alignment made necessary by the later designs (current_alignment_2026_12). Where the two disagree, current_alignment_2026_12 wins and says which baseline text it replaces.",
+ "sources": {
+  "baseline": "legacy/pre-professional/docs/planning/dk_bond_tracker_security_plan_v1.json (v1.1.0, approved 2026-12-06 — read-only, left in place)",
+  "backend_auth": [
+   "design/backend/auth/auth-outline.json",
+   "design/backend/auth/auth-detail.json"
+  ],
+  "backend_integrations": [
+   "design/backend/integrations/integration-detail.json"
+  ],
+  "backend_runtime": [
+   "design/backend/runtime/runtime-detail.json"
+  ],
+  "db_governance": [
+   "design/db/governance/classification.csv",
+   "design/db/governance/retention-and-erasure.md",
+   "design/db/governance/control-map.md",
+   "design/db/operations/backup-and-restore.md"
+  ],
+  "contracts": [
+   "contracts/openapi.yaml",
+   "contracts/third_party_contract.json"
+  ]
+ },
+ "current_alignment_2026_12": {
+  "A1_scope": {
+   "replaces": "baseline 1_scope_and_context.in_scope",
+   "text": "In scope: the Flutter Android app shell (app lock, secure storage, Android manifest); the embedded Python 3.13 engine on 127.0.0.1 (contracts/openapi.yaml, 41 paths / 50 operations); the SQLite file bonds.db (design/db/schema.sql); outbound calls to the public market sources (NSDL, CDSL, RBI and the other contract vendors), the Gmail API (alert e-mails and feedback, scope gmail.send only — CR-API-04), GitHub Releases (update check, unauthenticated GET) and, once SEC-P7 lands, the Google Drive appDataFolder backup (OD-3, ruling 2026-12-08). The legacy code under legacy/ is not built or shipped (folder standard #348), so the legacy export / share modules are out of the product."
+  },
+  "A2_data_classification": {
+   "replaces": "baseline 1_scope_and_context.data_classification.pii (\"none collected\") and data_classification.per_table (old table names)",
+   "text": "Authority: design/db/governance/classification.csv (per table and column, current schema). Personal data exists: app_settings.email_address (the owner's own alert address, optional, consent by entering it) and feedback_outbox (free text may identify the owner) are confidential personal data; Google tokens and the app-lock secret are restricted and live only in the Android Keystore-backed secure storage (never in bonds.db). Market reference tables (issuer_company, bond_instrument, instrument_change, data_source) are public."
+  },
+  "A3_trust_boundaries": {
+   "adds_to": "baseline 3_assets_and_threat_model.trust_boundaries",
+   "text": "(a) Flutter shell ↔ engine over loopback HTTP: the per-run CSPRNG nonce in X-DKBT-Nonce (≥ 128 bits, never on disk — design/backend/auth/auth-outline.json); (b) engine ↔ Gmail API (OAuth 2.0 installed-app flow, PKCE, scope gmail.send only, no openid / ID token — design/backend/auth/auth-detail.json); (c) engine ↔ GitHub Releases (unauthenticated); (d) engine ↔ market sources (HTTPS scrape behind the outbound allow-list — design/backend/integrations/integration-detail.json S8-L2-3.1); (e) shell ↔ Android Keystore (SecretStore port)."
+  },
+  "A4_threat_model": {
+   "adds_to": "baseline 3_assets_and_threat_model.stride_findings_prioritized",
+   "text": "The auth-flow threat model (STRIDE per element, another app on the phone calling the loopback port, nonce theft, OAuth redirect interception) is in design/backend/auth/auth-detail.json (threat model for auth flows) and extends this plan; vendor-side threats (spoofed or oversized responses, redirect off the allow-list, block pages) are in design/backend/integrations/integration-detail.json. Re-run on every new boundary (baseline method)."
+  },
+  "A5_auth": {
+   "replaces": "baseline SEC-14 / SEC-15 \"Drive OAuth\" wording",
+   "text": "Engine access: loopback nonce (SEC-15). Google: one OAuth client of type Desktop app with loopback redirect http://127.0.0.1:5000/auth/google/callback, PKCE S256, scope gmail.send (drive.appdata added only with SEC-P7); refresh-token rotation replaces the stored value in one SecretStore write; disconnectGmail revokes at Google and clears the Keystore. Whether the Desktop client needs a client secret is open (TP3-P8 / HO-CT-08)."
+  },
+  "A6_storage_encryption": {
+   "replaces": "baseline SEC-17 \"open decision\"",
+   "text": "Decided (SEC-P9, 2026-12-06): Android file-based encryption + app lock for bonds.db in version 1; SQLCipher deferred unless a passphrase requirement appears. Android Auto Backup: allowBackup=false (SEC-13) also satisfies DBC-42 (bonds.db never leaves the phone through Android backup)."
+  },
+  "A7_backup": {
+   "replaces": "baseline SEC-04 wording \"UI copy says client-side encrypted\"",
+   "text": "Drive backup is in version 1 but its operations ship only with the encryption spec SEC-P7 (cipher + Keystore key) and the restore-validation test SEC-P2; until then prefs.driveConnected stays false and no backup operation exists in the contract (OD-3)."
+  },
+  "A8_outbound_limits": {
+   "replaces": "baseline SEC-20 generic text",
+   "text": "Numbers (timeouts, sizes, retries, breaker) are the defaults in design/backend/integrations/integration-detail.json S8-L2-3.1 / 3.11 / 3.12 and contracts/third_party_contract.json 3_1_3_6_failure; they stay defaults until this plan signs them (TP3-P2). Gmail send is one call per outbox attempt, never retried inside the call."
+  },
+  "A9_supply_chain": {
+   "replaces": "baseline SEC-07 / SEC-P1 / SEC-P10 \"pending\" text and the \"853 python tests\" counts",
+   "text": "Design fixed in design/backend/runtime/runtime-detail.json: requirements.lock with hashes (S10-L2-4.1), pip-audit + osv-scanner weekly (S10-L4-8.1) and a dependency audit on every PR that blocks HIGH / CRITICAL (design/backend/auth/auth-detail.json, CI security checks), CycloneDX SBOM on every CI build (S10-L4-8.2), secret scanning (SEC-P10). Not wired yet (TP3-P10) — wiring is implementation step 1 work. The legacy test suite was deleted 2026-12-15 (be-lock BE-LEGACY-TESTS); the new test plan lives in tests/ and the requirements test plan."
+  },
+  "A10_logging": {
+   "replaces": "baseline SEC-09 \"pending code review\"",
+   "text": "Log rules: design/backend/errors-logs/ (request id only; no amounts, ISINs, e-mail addresses, tokens or message ids in logs); log scrubbing stays a pre-release gate (SEC-P3)."
+  },
+  "A11_open_items_status": {
+   "text": "SEC-P1 / P10 → design done, wiring pending (TP3-P10); SEC-P2 / P7 → implementation, block Drive backup; SEC-P3 / P4 / P5 → pre-release; SEC-P6 → formal SEC rows in the RTM when implementation starts; SEC-P8 → resolved by the folder standard (legacy not built) — PROVISIONAL, Developer to confirm; SEC-P9 → decided (FBE)."
+  },
+  "A12_asvs_numbering": {
+   "replaces": "baseline maps_to chapter numbers (ASVS 4.x numbering, e.g. \"V5 input validation\", \"V7 error handling\", \"V9 communication\")",
+   "text": "Baseline ASVS level stays L2 (5.0); chapter references now use the ASVS 5.0 numbering in asvs-l2.csv (V1 Encoding … V17 WebRTC). Mobile profile: MASVS v2.1 at L2 without RESILIENCE (masvs-l2.csv, waiver W-01)."
+  },
+  "A13_baseline_wording": {
+   "replaces": "baseline SEC-03 \"by default\" and SEC-17 \"data/bonds.db\"",
+   "text": "SEC-03: hide amounts follows the owner's setting; it is OFF by default (ST-X4, contracts/schemas/prefs.json hideAmounts default false) and startupHideAmounts lets the owner start masked. SEC-17: the database file is bonds.db in the app's private internal storage (DBC-42), not data/bonds.db."
+  },
+  "A14_loopback_cleartext": {
+   "replaces": "baseline SEC-14 \"no cleartext traffic permitted (networkSecurityConfig enforce)\"",
+   "text": "All outbound traffic is TLS 1.2+ and cleartext is off by default (base-config cleartextTrafficPermitted=false); the one exception is the loopback engine — a domain-config permits cleartext only for 127.0.0.1 (and localhost while HO-SEC-04 decides) because the shell talks to the engine over http://127.0.0.1:5000 (auth-outline S7-L1-1.5, crypto exception in data_transport_2026_12)."
+  },
+  "A15_ledger_class_wording": {
+   "baseline": "SEC-01, SEC-12, 3_assets and the access matrix call the ledger and amounts \"confidential\"",
+   "now": "the ledger (holdings, payments, goals) is \"internal\" — the canonical class reconciled on 2026-12-06 (baseline data_classification note \"Canonical = internal\") and in classification.csv; read \"confidential amounts\" in SEC-01 / SEC-12 as \"internal, personal-financial amounts\". confidential = email_address and feedback text; restricted = tokens and the app-lock secret.",
+   "source": "security checklist batch 6 (AGY)"
+  }
+ },
+ "checklist": {
+  "file": "tools/checklists/design/07_security.json",
+  "records": "docs/reviews/security-design/ (one record per batch)"
+ },
+ "approval_record": {
+  "baseline": "approved 2026-12-06 (Developer) — version 1.0.3",
+  "this_version": "PROVISIONAL — PM under full-access delegation 2026-12-17; Developer re-approval at the final sign-off (Stage 6.2)"
+ },
+ "baseline_security_plan": {
+  "id": "dk-bond-tracker-security-plan-v1",
+  "kind": "security_plan",
+  "title": "DK Bond Tracker — Security Plan",
+  "version": "v1.1.0",
+  "status": "approved",
+  "project": "DK Bond Tracker",
+  "date": "2026-12-02",
+  "author": "PM",
+  "reviewer": "AGY CLI + OpenCode (GOVSEC dual audit 2026-12-06)",
+  "approver": "Developer (user rulings 2026-12-06)",
+  "standard_basis": [
+   "NIST SP 800-218 SSDF (Prepare/Protect/Produce/Respond)",
+   "NIST RMF system-security-plan idea: requirements + selected controls",
+   "ISO/IEC 27001:2022 Annex A.8.25-A.8.34 secure SDLC; A.8.27 vulnerability disclosure",
+   "OWASP ASVS 5.0 (app verification), OWASP SAMM (program maturity), OWASP Threat Modeling (four questions, STRIDE)",
+   "SOC 2 CC7/CC8; GDPR Art. 25 data protection by design",
+   "Project standards: docs/documentation_issues_and_gate_v1.json, DM.1-DM.23 boundaries, global PRD local-first constraints, Q12/Q13, RTM.1"
+  ],
+  "sections": {
+   "1_scope_and_context": {
+    "in_scope": [
+     "Flutter frontend (frontend/app — currently skeleton; all future UI code)",
+     "Depository fetch pipeline (NSDL/CDSL) and cached bond_master facts",
+     "Google Drive backup connect/restore flow",
+     "Android app package and its update-check flow (App Release)",
+     "Locked design assets and planning documents (integrity, not confidentiality)"
+    ],
+    "out_of_scope": [
+     "User's Google Drive account internals (user-owned; app only sees its app-data folder)",
+     "Depository upstream systems (external; app consumes cached facts only)",
+     "Export/share surfaces in the shipped Flutter UI — do not exist (no-export ruling). NOTE: legacy backend modules (src/export_csv.py, src/share.py) and a legacy android ExportProvider still sit on disk pending retirement — not reachable from the new UI; retire tracked as SEC-P8",
+     "developer documentation store (store/ SQLite projection) — planning artefact, never shipped inside the app bundle"
+    ],
+    "data_classification": {
+     "confidential": "bond holdings, payment amounts, goals, broker names, ISINs held locally — never leaves the device except (a) backup to the user's own Google Drive (UI copy says 'client-side encrypted' but the encryption spec — cipher + key derivation via Android Keystore — does NOT exist yet: see SEC-P7, must land before backup ships), (b) depository fetch requests (ISIN query only)",
+     "internal": "alert messages, preferences, recent searches (local)",
+     "public": "bond_master reference facts after fetch (already public market data)",
+     "pii": "none collected — no accounts, no email identity required beyond optional Google Sign-In for Drive"
+    },
+    "regulatory_posture": "Local-first consumer app: GDPR Art. 25 (data protection by design/default — data stays on device); no PCI scope (no payments processed); no telemetry/analytics exfiltration. Revisit if cloud features are added."
+   },
+   "2_roles_and_responsibilities": {
+    "owner": "PM — maintains this plan, drives issues through the Issues & Gate loop",
+    "approver": "Developer — approves releases, overrides, and status flips",
+    "auditor": "AGY CLI — read-only security-relevant gate checks",
+    "fleet": "Per AGENTS Q5/Q7: C captain, W worker, R reviewer, A auditor — ids/models in .fleet/config.json"
+   },
+   "3_assets_and_threat_model": {
+    "method": "OWASP four questions + STRIDE per element; refreshed whenever a new feature or boundary changes (tied to DM.19 boundary review). Abuse cases additionally refresh per new feature (SEC.12), not only on boundary change.",
+    "assets": [
+     {
+      "asset": "Local ledger database (bonds, payments, goals)",
+      "value": "confidential",
+      "owner": "app (owned)"
+     },
+     {
+      "asset": "Alerts + prefs",
+      "value": "internal",
+      "owner": "app (owned)"
+     },
+     {
+      "asset": "Google Drive backup snapshot",
+      "value": "confidential",
+      "owner": "Google Drive (external)"
+     },
+     {
+      "asset": "Depository cache (bond_master)",
+      "value": "public",
+      "owner": "app cache of external data"
+     },
+     {
+      "asset": "App binaries / build pipeline",
+      "value": "internal",
+      "owner": "repo + CI"
+     }
+    ],
+    "trust_boundaries": [
+     "device UI <-> on-device SQLite (repository layer only — UI never touches tables)",
+     "app <-> Google Drive API (OAuth, app-data folder only)",
+     "app <-> depository fetch (ISIN query out, facts in)",
+     "app <-> update channel (version check in, notes out)",
+     "app <-> OS keystore (tokens, lock secrets — SEC-11; never in SQLite or plain prefs)"
+    ],
+    "stride_findings_prioritized": [
+     {
+      "threat": "S/T — lost or stolen device reads the ledger",
+      "mitigation": "OS device lock + app biometric/app-lock timeout (settings); hide-amounts as shoulder-surf control; no app-level export to reduce payoff",
+      "status": "designed (settings board + ST-P* requirements)"
+     },
+     {
+      "threat": "T — tampered backup restored into app",
+      "mitigation": "backup written only via Drive app-data folder with user auth; restore validates schema before import (planned check)",
+      "status": "partial — restore-validation rule recorded here, implementation pending"
+     },
+     {
+      "threat": "I — depository facts spoofed/poisoned in cache",
+      "mitigation": "bond_master written only by fetch pipeline (DM invariant); source+fetch_at stamped for audit",
+      "status": "designed (DM BondMaster invariants)"
+     },
+     {
+      "threat": "S — secrets/credentials in repo or logs",
+      "mitigation": "no app secrets beyond OAuth client config; never commit keys (global rules); logs must not print amounts/ISINs at info level (rule — enforcement pending in code review)",
+      "status": "pending code review"
+     },
+     {
+      "threat": "R — update channel serves malicious build",
+      "mitigation": "update only from project release channel; modal only on newer version (AB-U1); user confirms Update now (no silent install)",
+      "status": "designed (update modal)"
+     },
+     {
+      "threat": "T — dependency/supply-chain compromise (SBOM gap)",
+      "mitigation": "pin dependencies; add SCA + SBOM to CI (pending); committed lock files required",
+      "status": "pending — pubspec.lock exists, Python lockfile + pinning + SCA = SEC-P1; merge-block on HIGH/CRITICAL (SEC.8)"
+     },
+     {
+      "threat": "D — destructive purge / data loss",
+      "mitigation": "ZERO DESTRUCTIVE PURGE ruling; no factory reset; archive-only goals lifecycle; guarded remove for watch candidates",
+      "status": "designed (PRD constraints + DM)"
+     },
+     {
+      "threat": "S/T — tokens/secrets in plain storage",
+      "mitigation": "Keystore/EncryptedSharedPreferences for OAuth tokens + lock state (SEC-11)",
+      "status": "pending implementation"
+     },
+     {
+      "threat": "S — app-switcher snapshots leak amounts",
+      "mitigation": "FLAG_SECURE on confidential screens (SEC-12)",
+      "status": "pending implementation"
+     },
+     {
+      "threat": "T — tampered APK / allowBackup restore attack",
+      "mitigation": "allowBackup=false + networkSecurityConfig + release signature check (SEC-13; legacy manifest already had allowBackup=false — must port to frontend/app)",
+      "status": "pending port to Flutter manifest"
+     },
+     {
+      "threat": "T — root/jailbreak device",
+      "mitigation": "EXPLICIT POSTURE: accepted risk for consumer app — no punitive detection; OS lock + app lock (SEC-02) are the controls; revisit if enterprise features arrive",
+      "status": "accepted risk (recorded)"
+     },
+     {
+      "threat": "I — cleartext/TLS-downgrade on fetch or Drive calls",
+      "mitigation": "TLS 1.2+ enforced, OAuth PKCE (SEC-14), networkSecurityConfig",
+      "status": "pending implementation"
+     }
+    ],
+    "domain_abuse_cases": [
+     {
+      "abuse": "Depository/rating refresh hammering or scraping via the app",
+      "mitigation": "rate limit per operation group + honor 429 + cooldown (SEC-18); fetch is user-triggered only",
+      "status": "designed (cooldown exists); SEC-18 makes it a requirement",
+      "asset_targeted": "depository availability",
+      "risk_area": "availability"
+     },
+     {
+      "abuse": "UI-bypass hard-delete of held bonds or Goals via direct service/API call, or tampering derived Goal.target_amount / BondMaster",
+      "mitigation": "service-layer guards refuse held-bond/goal deletes and reject writes to BondMaster/derived fields (SEC-16); ties Q-DELETE resolution",
+      "status": "pending SEC-16 + Q-DELETE",
+      "asset_targeted": "ledger DB",
+      "risk_area": "data integrity"
+     },
+     {
+      "abuse": "Double-submit / duplicate-ISIN / TDS-applied-to-principal payload abuse",
+      "mitigation": "UNIQUE (bond_id, month), ISIN unique+12-char validation, submit-lock, TDS-interest-only invariant enforced in service layer (DM)",
+      "status": "designed (DB constraints + DM)",
+      "asset_targeted": "ledger DB",
+      "risk_area": "data integrity"
+     },
+     {
+      "abuse": "Backup-restore of tampered content",
+      "mitigation": "schema-validate on restore (SEC-P2); Drive app-data folder + user OAuth only",
+      "status": "pending SEC-P2",
+      "asset_targeted": "N/A (no target — out of scope)",
+      "risk_area": "data integrity"
+     },
+     {
+      "abuse": "Credential stuffing / refund abuse",
+      "mitigation": "N/A — no login form, no payments (see not_applicable_local_first)",
+      "status": "N/A",
+      "asset_targeted": "N/A (no target — out of scope)",
+      "risk_area": "N/A"
+     }
+    ],
+    "abuse_case_rule": "New abuse cases are written and reviewed with EVERY new feature (added to this list at feature-issue time), and with the threat model refresh on boundary change."
+   },
+   "4_security_requirements": {
+    "source": "Derived per data class; mapped to OWASP ASVS 5.0 categories where applicable. Tracked as requirements candidates — formal PRD rows created only when implementation starts (per Issues & Gate).",
+    "requirements": [
+     {
+      "id": "SEC-01",
+      "text": "All confidential data rests on-device; the UI reads/writes only through the repository layer (no direct table access).",
+      "maps_to": "ASVS V1 architecture; DM local-first constraint"
+     },
+     {
+      "id": "SEC-02",
+      "text": "App lock (biometric or device credential) with configurable timeout gates app entry; failed auth shows a fallback message, never a silent bypass.",
+      "maps_to": "ASVS V6 authentication; FEAT-157/158"
+     },
+     {
+      "id": "SEC-03",
+      "text": "Hide-amounts masks all money displays by default; masking is display-only and never alters stored values.",
+      "maps_to": "ASVS V13.4 sensitive-data exposure; FEAT-197"
+     },
+     {
+      "id": "SEC-04",
+      "text": "Backup content is written only to the user's Drive app-data folder via OAuth; the app never exposes backup files as local export surfaces.",
+      "maps_to": "ASVS V6.2; GDPR Art. 25; no-export ruling"
+     },
+     {
+      "id": "SEC-05",
+      "text": "Depository and other external responses are schema-validated before cache/UI use. ALL database queries are parameterized — SQL string interpolation with user input is forbidden. When docs/contracts/ schemas exist, request bodies and user input validate against them before use (ASVS V5).",
+      "maps_to": "ASVS V5 input validation; DM BondMaster"
+     },
+     {
+      "id": "SEC-06",
+      "text": "No telemetry, no analytics exfiltration, no third-party trackers exist in the app.",
+      "maps_to": "GDPR Art. 25; local-first ruling"
+     },
+     {
+      "id": "SEC-07",
+      "text": "Dependencies must be pinned with a committed lock file (pubspec.lock committed; a pinned Python lock/requirements file committed — pending SEC-P1). CI SCA blocks the MERGE on any HIGH or CRITICAL known vulnerability (not only critical); release artifacts carry an SBOM.",
+      "maps_to": "NIST SSDF PW.4; ISO A.8.8"
+     },
+     {
+      "id": "SEC-08",
+      "text": "Build and release artifacts come only from this repository's CI; update checks compare against the project release channel only.",
+      "maps_to": "NIST SSDF PW.3; SLSA-inspired"
+     },
+     {
+      "id": "SEC-09",
+      "text": "Error responses never leak internals: no stack traces, no SQL text, no file paths, no ISINs or amounts in any response body. Diagnostic detail goes to logs only, and logs are scrubbed of secrets and personal amounts (ASVS V7; log-scrub rule pending code review, SEC-P3).",
+      "maps_to": "ASVS V7 error handling; earlier audit rule"
+     },
+     {
+      "id": "SEC-10",
+      "text": "Security-relevant defects found at any gate become Issues & Gate records (REAL severity) and block release until closed.",
+      "maps_to": "documentation_issues_and_gate_v1.json"
+     },
+     {
+      "id": "SEC-11",
+      "text": "OAuth/Drive tokens and lock secrets are stored in Android Keystore / EncryptedSharedPreferences (or flutter_secure_storage) — never in plain prefs or the SQLite file.",
+      "maps_to": "ASVS V6.2 credential storage; pending implementation decision"
+     },
+     {
+      "id": "SEC-12",
+      "text": "The app sets FLAG_SECURE (no app-switcher screenshots) on screens showing confidential amounts, or globally once implemented.",
+      "maps_to": "ASVS V13.13; Android hardening"
+     },
+     {
+      "id": "SEC-13",
+      "text": "Flutter AndroidManifest declares android:allowBackup=false and a networkSecurityConfig (as the legacy manifest already did), and in-app update installs verify the APK signature/checksum against scripts/check-release-signature.sh + DKBT_RELEASE_FINGERPRINT before applying.",
+      "maps_to": "Android manifest hardening; src/updater.py; android-release.yml"
+     },
+     {
+      "id": "SEC-14",
+      "text": "All backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
+      "maps_to": "ASVS V9 communication; GDPR security of processing"
+     },
+     {
+      "id": "SEC-15",
+      "text": "Drive OAuth: access token lifetime <= 60 minutes, refresh token rotating and revocable at Google on disconnect (also cleared from Keystore); localhost bridge nonce is CSPRNG-generated, single-use, per app-run; tokens stored per SEC-11; Flutter passes them to the Python backend only over loopback, never logged.",
+      "maps_to": "OAuth token lifecycle; ASVS V6; SEC-11"
+     },
+     {
+      "id": "SEC-16",
+      "text": "Action and lifecycle guards live in the src/ service/repository layer (not only UI): held-bond and Goal hard-deletes are refused (ties Q-DELETE), BondMaster and derived Goal.target_amount reject direct writes, and every write goes through the repository transaction path.",
+      "maps_to": "authorization at service layer; DM invariants; ASVS V1"
+     },
+     {
+      "id": "SEC-17",
+      "text": "SQLite at-rest encryption for data/bonds.db is an explicit open DECISION (SQLCipher or OS-level file-based encryption): until decided, the accepted posture is OS device encryption + app lock; decision recorded in SEC-P9 before enterprise exposure.",
+      "maps_to": "ASVS V6.5; data-at-rest"
+     },
+     {
+      "id": "SEC-18",
+      "text": "The Python controller validates all input at the boundary (src/validators.py) before any service call; external calls are rate-limited per operation group (depository: honor 429 + cooldown; update check: max once per 24h; backup: throttle); the local API binds loopback-only (127.0.0.1) with no CORS allow-list needed — if exposed later, a CORS allow-list is mandatory first.",
+      "maps_to": "ASVS V5/V13; controller validation; rate limiting"
+     },
+     {
+      "id": "SEC-19",
+      "text": "Secrets never live in code or git: .env.example lists variable NAMES with placeholders only (created at repo root); real values live in the environment — local gitignored .env, CI/release values in GitHub Actions Secrets only (DKBT_RELEASE_KEYSTORE_BASE64, DKBT_RELEASE_PASSWORD, DKBT_RELEASE_FINGERPRINT); CI runs a secrets scan that fails the build on a leaked value (SEC-P10).",
+      "maps_to": "NIST SSDF PW.1; GitHub secret scanning"
+     },
+     {
+      "id": "SEC-20",
+      "text": "Every external call (depository, Drive, update channel) sets explicit timeouts, bounds payload sizes, caps retries with backoff, validates responses before caching, and respects the upstream source terms of use (NSDL/CDSL/rating agencies).",
+      "maps_to": "untrusted-input rule; ASVS V12.8; terms compliance"
+     }
+    ],
+    "not_applicable_local_first": [
+     "Server login and password storage: N/A — no accounts, no server-side passwords, no password hashing (state this instead of omitting).",
+     "HTTP session cookies (HttpOnly/Secure/SameSite) and server-side logout invalidation: N/A — no server sessions exist; the only login is Google OAuth for Drive.",
+     "Multi-user RBAC: N/A — single local owner; roles beyond owner do not exist.",
+     "Credential stuffing and payment/refund abuse: N/A — no login form to stuff, no payments processed.",
+     "Password hashing (bcrypt/argon2): N/A — no user passwords exist; stored-credential hashing rules apply only if accounts are ever introduced (re-approve this plan then)."
+    ],
+    "operations_matrix": {
+     "open (no auth)": [
+      "Read local data while app unlocked (after SEC-02 gate) [role: local owner]",
+      "Depository fetch (ISIN query only) [role: local owner]",
+      "Update version check [role: local owner]"
+     ],
+     "protected (app-lock gate)": [
+      "Any view of confidential amounts (also see SEC-03 hide-amounts) [role: local owner]",
+      "Backup connect/restore, settings changes, Move/Archive/Remove flows, payment edits [role: local owner]"
+     ],
+     "oauth-protected": [
+      "Google Drive backup connect (Drive scope: app-data folder only, minimal scope enforced in SEC-15) [role: local owner via Google Sign-In]"
+     ],
+     "note": "Every future operation must be classified here before its feature issue is created (Issues & Gate pre-issue checks).",
+     "mark_source": "The open/protected mark comes from the contract (docs/contracts/ L1-L4 when that stage opens; until then THIS matrix is the mark of record). Every protected entry names the allowed role: 'local owner (single user)' — the only role that exists."
+    },
+    "freeze_before_first_feature": "This security plan is part of the build gate: it must be APPROVED (not draft) before the first feature issue is created. The per-feature readiness gate in docs/documentation_issues_and_gate_v1.json requires plan approval; security requirements are approved before development — not during it. New features that change a boundary re-open this plan for review (DM.19 alignment).",
+    "session_policy_once": "ONE session/lock policy every feature follows (SEC.10): identifier strength = CSPRNG, never sequential (loopback nonce); app-lock idle timeout = user-configurable (Immediate/1min/5min/Never per FEAT-158), absolute re-auth timeout = 12h maximum regardless of idle setting; logout invalidation = server-side where a server exists (N/A today — only Drive disconnect revokes, per SEC-15); cookie flags HttpOnly/Secure/SameSite = N/A (Android/Flutter build only, no web build — revisit if a web build appears)."
+   },
+   "5_secure_sdlc_gates": {
+    "framework": "NIST SSDF families mapped onto this project's existing gates",
+    "gates": [
+     {
+      "ssdf": "Prepare",
+      "project_gate": "This security plan + DM boundaries + threat model refreshed on boundary change (DM.19)"
+     },
+     {
+      "ssdf": "Protect",
+      "project_gate": "Q13 design channel; repository-layer writes; pinned deps (SEC-07 pending CI)"
+     },
+     {
+      "ssdf": "Produce",
+      "project_gate": "PR → CI (853 tests) → auditor verdict → developer-approved merge (Issues & Gate delivery gates)"
+     },
+     {
+      "ssdf": "Respond",
+      "project_gate": "RTM defect lineage (Defect column); vulnerability intake via GitHub Issues; patch with release-gate pass"
+     }
+    ]
+   },
+   "6_verification_and_testing_plan": {
+    "by_sdlc_phase": [
+     {
+      "phase": "Development",
+      "activity": "unit + journey tests (existing: 853 python tests); static analysis: ruff runs locally (cache present) but has NO config in pyproject/CI yet — wiring pending (SEC-P7)",
+      "frequency": "every commit"
+     },
+     {
+      "phase": "CI",
+      "activity": "full test suite + import-boundary checks (check_flutter_imports.sh) + (pending) SCA/CVE gate",
+      "frequency": "every PR"
+     },
+     {
+      "phase": "Staging",
+      "activity": "official Flutter Android device tests (Q10) — behavioural smoke on real device",
+      "frequency": "per release candidate"
+     },
+     {
+      "phase": "Pre-release",
+      "activity": "RTM pre-release review + pen-test/ASVS spot-check on critical flows (auth, backup, fetch) — pending scheduling",
+      "frequency": "per release"
+     }
+    ],
+    "entry_exit": "A phase's exit = its gate passes with evidence (Issues & Gate rule: evidence over claim)."
+   },
+   "7_release_gates": {
+    "required": [
+     "All RTM rows for shipping features: no false Verified (issue+test+build recorded)",
+     "SEC-01..SEC-20: each either implemented+verified or explicitly deferred with owner+date",
+     "Open REAL security issues: zero",
+     "CI green + auditor AGREE + developer approval (existing merge gate)"
+    ],
+    "override": "Developer-only, written reason recorded with the release record (Sonar override discipline)."
+   },
+   "8_post_release": {
+    "vulnerability_intake": "GitHub Issues labeled security → triaged as REAL/MINOR per Issues & Gate; criticals get a patch release through the same gates",
+    "disclosure": "ISO 29147-style: private reporting via repo security contact (to be configured); fix-then-publish notes in release_note_template",
+    "monitoring": "on-device: sync failure strip, backup-error state, update modal — user-visible health signals (no remote telemetry by design)",
+    "review_cadence": "this plan reviewed quarterly with the glossary sweep (next 2027-02-28) and on any boundary change"
+   },
+   "9_evidence_and_compliance": {
+    "evidence_per_release": [
+     "CI run URL + commit sha (RTM Build/Commit column)",
+     "auditor verdict reference",
+     "RTM pre-release review record",
+     "SBOM (pending)"
+    ],
+    "compliance_mapping": {
+     "GDPR": "Art. 25 — local-first, no telemetry, on-device data (SEC-01/06)",
+     "ISO27001": "A.8.25 secure SDLC (this plan + gates), A.8.8 vulnerabilities (SEC-07), A.8.27 disclosure (§8)",
+     "SOC2": "CC7 monitoring via user-visible health signals + issue lineage; CC8.1 change control via merge gates"
+    }
+   },
+   "10_third_party_and_training": {
+    "third_party": [
+     "Google Drive API (identity + backup) — user-consented OAuth only",
+     "Depository APIs (NSDL/CDSL) — ISIN query only",
+     "Flutter/Dart + Python dependency supply chain — NOT yet pinned (pubspec caret ranges, unpinned pip); pinning + SCA + SBOM pending (SEC-P1)"
+    ],
+    "training": "developer secure-dev baseline before implementation phase (secure coding for Flutter/Dart + Python); competency tracked — pending scheduling"
+   },
+   "11_document_control": {
+    "owner": "PM",
+    "version": "1.0.3",
+    "status": "approved",
+    "change_control": "Updated in place; ANY content change bumps the version and requires full re-approval by the Developer (ISO 27001 A.8.26 approval record above); scope changes additionally require re-review of out-of-scope items.",
+    "review_cadence": "quarterly + on boundary change",
+    "approved_at": "2026-12-06",
+    "approver": "Developer (user rulings 2026-12-06)"
+   }
+  },
+  "open_items": [
+   {
+    "id": "SEC-P1",
+    "item": "SCA/CVE gate + SBOM generation in CI (SEC-07)",
+    "owner": "Developer",
+    "severity": "MAJOR — supply chain visibility",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "CVE/SBOM gate in CI at implementation",
+    "phase": "implementation"
+   },
+   {
+    "id": "SEC-P2",
+    "item": "Restore-validation check for Drive backup import",
+    "owner": "Developer",
+    "severity": "MAJOR — tampered-backup path",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Drive restore validation test at implementation",
+    "phase": "implementation"
+   },
+   {
+    "id": "SEC-P3",
+    "item": "Log scrubbing rule (no amounts/ISINs/stack traces) enforced in code review",
+    "owner": "Developer",
+    "severity": "minor",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Log scrubbing required before store release",
+    "phase": "pre-release"
+   },
+   {
+    "id": "SEC-P4",
+    "item": "Pre-release pen-test/ASVS spot-check scheduling",
+    "owner": "Developer",
+    "severity": "minor",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Pen-test/ASVS spot-check before Play submission",
+    "phase": "pre-release"
+   },
+   {
+    "id": "SEC-P5",
+    "item": "Security contact configured for vulnerability disclosure",
+    "owner": "Developer",
+    "severity": "minor",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Security contact email before release",
+    "phase": "pre-release"
+   },
+   {
+    "id": "SEC-P6",
+    "item": "Formal PRD rows for SEC-01..20 when implementation starts (per Issues & Gate)",
+    "owner": "PM",
+    "severity": "process",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Formal SEC-01..20 PRD rows when implementation starts",
+    "phase": "implementation"
+   },
+   {
+    "id": "SEC-P7",
+    "item": "Backup encryption spec (cipher + key derivation via Android Keystore) AND ruff/CI static-analysis wiring",
+    "owner": "Developer",
+    "severity": "MAJOR — blocks backup shipping + matches UI 'client-side encrypted' copy",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Encrypt Drive backups; key in Android Keystore",
+    "phase": "implementation"
+   },
+   {
+    "id": "SEC-P8",
+    "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to frontend/app manifest",
+    "owner": "Developer",
+    "severity": "MAJOR — closes F-02/F-03 gaps",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Retire legacy export/share with new Flutter build",
+    "phase": "implementation"
+   },
+   {
+    "id": "SEC-P9",
+    "item": "SQLite at-rest encryption decision for data/bonds.db (SQLCipher vs OS file encryption)",
+    "owner": "Developer",
+    "severity": "MAJOR — decide before enterprise exposure",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Android OS file encryption (FBE) for v1; SQLCipher deferred unless passphrase requirement appears",
+    "phase": "design"
+   },
+   {
+    "id": "SEC-P10",
+    "item": "CI secret scanning wiring (SEC-19)",
+    "owner": "Developer",
+    "severity": "minor",
+    "status": "DECIDED-deferred-to-phase",
+    "decision": "Enable GitHub secret scanning",
+    "phase": "implementation"
+   }
+  ],
+  "notes": [
+   "This plan is the security layer of the existing gate system — security findings flow through Documentation-Issues-&-Gate with REAL/MINOR classes.",
+   "Constraints already enforced elsewhere and referenced, not duplicated: no-export, zero-destructive-purge, archive-only goals, single theme (Q12), Stitch-only design edits (Q13).",
+   "v1.0.0 generated 2026-12-02 from project docs + NIST/ISO/OWASP practice survey.",
+   "2026-12-06 GOVSEC fix batch"
+  ],
+  "asvs_baseline": "Baseline = OWASP ASVS 5.0, Level 2 — justified by on-device financial data (holdings, amounts) with no server-side user store; Level reviewed whenever data sensitivity changes.",
+  "approval_record": {
+   "standard": "ISO/IEC 27001:2022 A.8.26 — supplier security policy / documented approval",
+   "approver": "Developer (user rulings 2026-12-06)",
+   "approval_date": "2026-12-06",
+   "version_at_approval": "1.0.3",
+   "rule": "Security requirements are approved BEFORE development, not during it. Any content change bumps the version and requires re-approval (full re-approval, not only scope/SEC- changes).",
+   "status": "approved"
+  },
+  "approval_date": "2026-12-06",
+  "approval_note": "Q1 RECOMMEND ACCEPT 2026-12-06: SEC-P decisions recorded below; remaining SEC-P items are implementation/release tasks, not design blockers.",
+  "sec_p_decisions": {
+   "SEC-P9": {
+    "decision": "Android OS file encryption (FBE) for v1; SQLCipher deferred unless passphrase requirement appears",
+    "phase": "design"
+   },
+   "SEC-P7": {
+    "decision": "Encrypt Drive backups; key in Android Keystore",
+    "phase": "implementation"
+   },
+   "SEC-P2": {
+    "decision": "Drive restore validation test at implementation",
+    "phase": "implementation"
+   },
+   "SEC-P1": {
+    "decision": "CVE/SBOM gate in CI at implementation",
+    "phase": "implementation"
+   },
+   "SEC-P3": {
+    "decision": "Log scrubbing required before store release",
+    "phase": "pre-release"
+   },
+   "SEC-P4": {
+    "decision": "Pen-test/ASVS spot-check before Play submission",
+    "phase": "pre-release"
+   },
+   "SEC-P5": {
+    "decision": "Security contact email before release",
+    "phase": "pre-release"
+   },
+   "SEC-P6": {
+    "decision": "Formal SEC-01..20 PRD rows when implementation starts",
+    "phase": "implementation"
+   },
+   "SEC-P8": {
+    "decision": "Retire legacy export/share with new Flutter build",
+    "phase": "implementation"
+   },
+   "SEC-P10": {
+    "decision": "Enable GitHub secret scanning",
+    "phase": "implementation"
+   }
+  },
+  "data_classification": {
+   "taxonomy": [
+    "public",
+    "internal",
+    "confidential",
+    "restricted"
+   ],
+   "pi_phi_pci": {
+    "bonds": "internal",
+    "payment_ledger": "internal",
+    "financial_goals": "internal",
+    "notifications": "internal",
+    "alert_prefs": "internal",
+    "feedback_outbox": "confidential",
+    "bond_master": "public",
+    "app_meta": "internal",
+    "oauth_tokens_and_lock_secrets": "restricted",
+    "phi": "none",
+    "pci": "none",
+    "pii": "none collected"
+   },
+   "per_table": {
+    "bonds": "internal",
+    "payment_ledger": "internal",
+    "financial_goals": "internal",
+    "notifications": "internal",
+    "alert_prefs": "internal",
+    "feedback_outbox": "confidential",
+    "bond_master": "public",
+    "app_meta": "internal",
+    "oauth_tokens_and_lock_secrets": "restricted",
+    "phi": "none",
+    "pci": "none",
+    "pii": "none collected"
+   },
+   "source_of_truth": "this block — input_pack 10.3 and logical_schema personal_data must match",
+   "reconciled": "2026-12-06",
+   "note": "Prior conflict: security_plan said bonds=confidential; input_pack said internal. Canonical = internal (user financial facts, local-only, no PII identifiers). Restricted = OAuth/lock secrets in Keystore only."
+  },
+  "ropa": {
+   "controller": "single local user (device owner)",
+   "personal_data": "none collected (instrument data is not user PII)",
+   "purposes": [
+    "personal finance tracking",
+    "optional user-initiated Drive backup",
+    "optional user-submitted feedback"
+   ],
+   "legal_basis": "legitimate interest / contractual for local-first user-owned data; consent for Drive OAuth and feedback submit",
+   "categories": [
+    "bonds/positions (internal)",
+    "market reference (public)",
+    "optional feedback comment (confidential)"
+   ],
+   "recipients": [
+    "none as processor; user Google Drive (user-owned); public market feeds (read-only)"
+   ],
+   "retention": "GROWTH-001 operational; legal_minimums=NONE",
+   "transfers": "none cross-border by app; optional user Drive subject to Google terms",
+   "date": "2026-12-06"
+  },
+  "data_lineage": {
+   "critical_fields": [
+    {
+     "field": "bonds.amount_minor",
+     "path": "user entry / Move form → bonds → portfolio totals UI"
+    },
+    {
+     "field": "payment_ledger.amount_minor",
+     "path": "Payment Edit → payment_ledger → cashflow matrix / dashboard totals"
+    },
+    {
+     "field": "bonds.coupon_percent / expected_yield_percent",
+     "path": "bond_master fetch → bonds snapshot → watch/portfolio cards"
+    },
+    {
+     "field": "financial_goals.monthly_amount_minor",
+     "path": "goal form → financial_goals → goals list Saved ₹"
+    }
+   ],
+   "date": "2026-12-06"
+  },
+  "breach_response": {
+   "scope_tables": [
+    "bonds",
+    "payment_ledger",
+    "financial_goals",
+    "alert_prefs",
+    "feedback_outbox"
+   ],
+   "decider": "Developer (device owner)",
+   "authority_notice_72h": "N/A for pure local-first with no server-side personal data — documented exemption; if Drive backup compromised, user notified immediately and Drive file deleted; GDPR Art.33/34 reviewed at implementation if any processing role changes",
+   "person_notice": "n/a — no third-party data subjects; single user is the controller",
+   "trigger": "lost/stolen device with unencrypted DB (mitigated OS FBE), Drive account compromise, APK sideload malware",
+   "steps": [
+    "assess scope",
+    "rotate Drive OAuth if needed",
+    "advise user wipe/restore",
+    "log incident"
+   ],
+   "date": "2026-12-06"
+  },
+  "processors_art28": {
+   "google_drive": "user-consented OAuth; user-owned storage — not app processor for ledger data; no Art.28 DPA required (documented)",
+   "nsdl_cdsl_feeds": "public market data read-only; no personal data; not Art.28 processor",
+   "github_actions": "CI only for code; no production personal data (none collected)",
+   "classification_note": "no cloud processor handles personal data (PII none)",
+   "date": "2026-12-06"
+  },
+  "data_quality_ops": {
+   "characteristics": [
+    "accuracy",
+    "completeness",
+    "consistency",
+    "currentness"
+   ],
+   "rules": [
+    {
+     "rule": "ISIN length=12 uppercase",
+     "threshold": "100%",
+     "check": "schema CHECK + form validation"
+    },
+    {
+     "rule": "money >= 0 integer minor",
+     "threshold": "100%",
+     "check": "schema CHECK"
+    },
+    {
+     "rule": "one payout per bond-month",
+     "threshold": "100%",
+     "check": "UNIQUE(bond_id,month)"
+    },
+    {
+     "rule": "legacy REAL→minor non-negative",
+     "threshold": "100% after convert",
+     "check": "0002 expand + control totals"
+    }
+   ],
+   "quarantine": {
+    "rule": "rows failing CHECK on upgrade are quarantined into quarantine table or export file, never silently dropped",
+    "owner": "Developer",
+    "fix_by": "before contract step of expand-contract",
+    "path": "0002_template_legacy_upgrade.sql § quarantine"
+   },
+   "baseline_profile": {
+    "rule": "before Phase C upgrade, profile null rates, money ranges, ISIN format on existing bonds.db",
+    "owner": "PM+Developer",
+    "when": "step 8 pre-apply",
+    "stored": "apply audit record"
+   },
+   "scorecard": {
+    "schedule": "after first real upgrade load + quarterly if app continues",
+    "owner": "Developer",
+    "metrics": [
+     "null rate",
+     "orphan ledger",
+     "ISIN format fail",
+     "money checksum"
+    ]
+   },
+   "date": "2026-12-06"
+  },
+  "erasure_map": {
+   "artifacts": [
+    {
+     "store": "data/bonds.db",
+     "action": "delete file / pm clear",
+     "note": "primary ledger"
+    },
+    {
+     "store": "bonds.db-wal / -shm",
+     "action": "deleted with main file"
+    },
+    {
+     "store": "app logs ≤7d",
+     "action": "rotated out; SEC-P3 scrub amounts/ISINs"
+    },
+    {
+     "store": "Android Keystore tokens",
+     "action": "cleared on uninstall / app revoke"
+    },
+    {
+     "store": "bond_master cache",
+     "action": "in DB file — deleted with DB"
+    },
+    {
+     "store": "feedback_outbox",
+     "action": "in DB; user comment deleted with DB"
+    },
+    {
+     "store": "Google Drive backup",
+     "action": "USER deletes Drive file; see restore guard"
+    }
+   ],
+   "restore_guard": "After local erasure, do NOT auto-restore older Drive backup; user must consciously re-download; SEC-P2 validates restore only when user initiates",
+   "vacuum_after_purge": "After GROWTH-001 bulk DELETE, optional VACUUM when file >64MB to reclaim free pages (disposal hygiene)",
+   "legal_hold": "N/A — single-owner local app; no third-party legal hold process (documented)",
+   "restriction_flag": "N/A — single owner; no multi-tenant processing restriction (documented)",
+   "anonymisation": "N/A — no analytics copies; feedback redaction before send at implementation (SEC-P3)",
+   "consent_records": "Drive OAuth + auto-fetch toggles stored in alert_prefs/app; not a multi-user consent register (single user)",
+   "date": "2026-12-06"
+  },
+  "local_security_logging": {
+   "events": [
+    "failed app unlock",
+    "backup restore attempt",
+    "migration/apply failure",
+    "OAuth token refresh fail"
+   ],
+   "storage": "local log ≤7d / ≤5MB; scrub amounts/ISINs (SEC-P3)",
+   "tamper": "logs not hash-chained (single-user); DATABASECHANGELOG MD5SUM covers migrations; backup_restore_test covers file tamper",
+   "clock": "device UTC clock; no multi-node NTP cluster — OS time source; note: WL-X7 age uses same clock (acceptable single device)",
+   "date": "2026-12-06"
+  }
+ },
+ "changelog": [
+  {
+   "date": "2026-12-17",
+   "version": "1.2.0-dev.1",
+   "note": "Security Plan v1.1.0 brought out of legacy/ into design/security/ (verbatim baseline) with the alignment section A1–A11 for the later back-end, database and contract designs."
+  }
+ ],
+ "output_files": {
+  "threat_model": "threat-model.json",
+  "asvs": "asvs-l2.csv",
+  "masvs": "masvs-l2.csv",
+  "roles": "roles.json",
+  "crypto_policy": "crypto-policy.json",
+  "risks_and_lock": "risks.json"
+ },
+ "overview_2026_12": {
+  "note": "Security Design overview (checklist 07 subtab 1), added 2026-12-17 under the Developer's full-access delegation — PROVISIONAL. Wins over the baseline plan where they differ, like current_alignment_2026_12.",
+  "purpose": "This design decides how DK Bond Tracker protects the owner's bond ledger: identity and access, data and transport, application and API checks, the build pipeline and the threat model, then the security lock.",
+  "system_summary": "One person's Android app: a Flutter shell plus an embedded Python 3.13 engine on 127.0.0.1:5000 (nonce-guarded loopback API), one SQLite file bonds.db in app-private storage, outbound calls only to public market sources, the Gmail API (gmail.send), GitHub Releases and — later, behind SEC-P7 — Google Drive.",
+  "scope_out_reasons": {
+   "Google account and Drive internals": "owned and secured by Google; the app sees only its own grant (gmail.send, later drive.appdata)",
+   "market source systems": "external public websites; the app only reads public facts through the outbound allow-list",
+   "legacy/ folder": "reference only, never built or shipped (AGENTS.md); its export / share modules are unreachable (SEC-P8)",
+   "developer machines and the store/ planning database": "not shipped in the APK; covered by the repository rules, not this design",
+   "iOS / web / desktop builds": "not produced (Android only)"
+  },
+  "mobile_scope": "MASVS v2.1 L2 alongside ASVS 5.0 L2; MASVS-RESILIENCE (R) not taken — waiver W-01 in risks.json (personal app, no anti-tamper need; device lock + app lock + Keystore are the controls).",
+  "asset_owners": "baseline 3_assets_and_threat_model.assets + threat-model.json DFD elements: ledger (bonds, payments, goals), prefs and alerts, Google OAuth refresh token (Keystore), loopback nonce (memory), Drive backup snapshot (held), market cache (public), app binary and signing key (CI secret, SEC-19), availability of the app offline. Owner of every asset: the Developer (data owner and release owner); the signing key: the Developer via GitHub Actions secrets.",
+  "stakeholders": {
+   "engineering": "PM (Claude) writes the design; the back-end and front-end lanes build it",
+   "security": "AGY + OpenCode audit with the same brief; the Developer approves",
+   "operations": "the Developer (releases, signing key, GitHub settings)",
+   "privacy / DPO-legal": "the Developer as data owner (no DPO is required — see regulation_check)",
+   "management": "the Developer (product owner)"
+  },
+  "owner_and_approver": "Owner: the PM (Claude) keeps this design current (baseline 2_roles_and_responsibilities). Independent approver: the Developer — not the author. Independent reviewers: AGY and OpenCode.",
+  "policy_and_cia": {
+   "policy": "This file is the information-security policy for the project (no separate ISMS policy exists); repository rules in AGENTS.md apply.",
+   "confidentiality": "the ledger, tokens and e-mail address never leave the phone except the owner's own alert e-mails (Gmail) and, later, the encrypted Drive backup",
+   "integrity": "only the owner's app, holding the per-run nonce, can change the ledger; official bond facts come only from the depository sync; releases are signed",
+   "availability": "the app works fully offline; outside sources failing never block saving (DBC-39); local backup/restore protects against loss (Drive later)"
+  },
+  "soa_pointer": "No certified ISMS. Statement of Applicability = compliance_map below (applicable ISO/IEC 27001:2022 Annex A controls, each with the reason it applies here) + baseline 9_evidence_and_compliance. Not applicable: people controls (A.6 — no staff), physical controls (A.7 — no premises or servers) and organisational controls for suppliers, cloud services or multiple tenants beyond the Google / GitHub terms already in third_party_contract.json.",
+  "compliance_map": [
+   {
+    "area": "OWASP ASVS 5.0 L2",
+    "ref": "asvs-l2.csv V1…V17 (applicability per chapter)"
+   },
+   {
+    "area": "OWASP MASVS v2.1 L2",
+    "ref": "masvs-l2.csv (RESILIENCE waived, W-01)"
+   },
+   {
+    "area": "ISO/IEC 27001:2022 Annex A",
+    "ref": {
+     "A.5.12 classification": "every field classed (x-data-class; design/db/governance/classification.csv)",
+     "A.5.15 access control": "nonce + app lock; roles.json",
+     "A.5.24 incident management": "baseline breach_response runbook",
+     "A.5.34 privacy and PII": "LINDDUN pass P-01…05 in threat-model.json; data stays on the phone",
+     "A.5.35 independent review": "AGY + OpenCode audits of every design subtab",
+     "A.8.5 secure authentication": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
+     "A.8.8 vulnerabilities": "CVE gate + Dependabot (SEC-P1, SEC-07)",
+     "A.8.11 data masking": "hide amounts (SEC-03, ST-P1)",
+     "A.8.12 data leakage prevention": "no export / share (ST-X2), FLAG_SECURE on money screens, allowBackup=false (SEC-13)",
+     "A.8.13 backup": "Drive backup encrypted, held behind SEC-P7",
+     "A.8.15 logging": "no personal data in logs (SEC-09, A10_logging)",
+     "A.8.20 network security": "loopback bind + outbound host allow-list",
+     "A.8.24 cryptography": "crypto-policy.json",
+     "A.8.25–A.8.29 secure SDLC and testing": "baseline 5_secure_sdlc_gates, 6_verification_and_testing_plan"
+    }
+   },
+   {
+    "area": "India DPDP Act 2023",
+    "ref": "regulation_check — personal/domestic purpose exemption"
+   },
+   {
+    "area": "GDPR",
+    "ref": "regulation_check — not applicable; Art. 25 by-design principles followed voluntarily"
+   }
+  ],
+  "principles": {
+   "least privilege": "Google scope gmail.send only (drive.appdata only with SEC-P7); the engine reads and writes only bonds.db in app-private storage; Android permissions limited to INTERNET (needed even for the loopback socket) and USE_BIOMETRIC — the scaffold main manifest lacks both today (HO-SEC-04)",
+   "defense in depth": "device lock → app lock → loopback-only bind → per-run nonce → schema check → service rules → SQLite constraints",
+   "default-deny": "outbound allow-list of hosts; additionalProperties false on every request body; unknown routes 404",
+   "fail closed": "missing or wrong nonce = 401; a validation error rejects the whole request; a failed health check makes the engine unready",
+   "no homegrown crypto": "Android Keystore for secrets; Android file-based encryption for bonds.db in v1 (SEC-P9 — SQLCipher deferred); platform TLS; Python secrets module for the nonce; Google's OAuth endpoints with PKCE"
+  },
+  "regulation_check": {
+   "India DPDP Act 2023": "not applicable — personal data processed by an individual for a personal or domestic purpose is exempt (Sec. 3(c)(i)); the only data principal is the owner. The optional feedback e-mail to the developer mailbox carries only what the owner types (threat-model.json P-02).",
+   "GDPR": "not applicable — no EU establishment, no offering to EU residents; principles of Art. 25 followed voluntarily",
+   "PCI DSS": "not applicable — no card data",
+   "NIS2": "not applicable — not an essential / important entity",
+   "EU Cyber Resilience Act": "not applicable — not placed on the EU market as a commercial product; re-check if the APK is ever distributed commercially",
+   "SEBI / RBI rules": "not applicable — the app gives no advice and executes no trades; it reads public facts only"
+  },
+  "requirements_baseline": "Security requirements SEC-01…SEC-20 (baseline 4_security_requirements, approved plan v1.0.3 → v1.1.0) each carry maps_to (ASVS / control); A12 moves chapter numbers to ASVS 5.0. Formal SEC rows in the RTM are created at implementation start (SEC-P6).",
+  "top_risks": {
+   "OWASP Top 10 2025": {
+    "A01 Broken Access Control": "nonce on every engine call except the two public OAuth redirects (startGmailConnect, oauthCallback — EX-13, state + PKCE instead), loopback bind, server-side checks (SEC-15, SEC-16)",
+    "A02 Security Misconfiguration": "debug off in release, secure defaults, structure / CI checks",
+    "A03 Software Supply Chain Failures": "pinned, hashed dependencies + SBOM + CVE gate (SEC-P1) and secret scanning (SEC-P10) — designed, CI wiring pending at implementation start (TP3-P10, risks.json R-01)",
+    "A04 Cryptographic Failures": "crypto-policy.json; Keystore; TLS 1.2+",
+    "A05 Injection": "parameterised SQL (SEC-05), plain-text rendering of vendor text",
+    "A06 Insecure Design": "this design + threat model before code",
+    "A07 Authentication Failures": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
+    "A08 Software or Data Integrity Failures": "release APKs built and signed only by this repository's CI (SEC-08); in-app update installs verify the APK signature / checksum with scripts/check-release-signature.sh (SEC-13); the update check itself is a version compare against GitHub Releases over TLS (no signed payload); raw fetch results kept (DBC-13)",
+    "A09 Logging & Alerting Failures": "structured logs without personal data (SEC-09, A10_logging)",
+    "A10 Mishandling of Exceptional Conditions": "central error handler, safe Problem bodies, fail closed"
+   },
+   "OWASP API Top 10 2023": {
+    "API1 BOLA": "single user — no object ownership across users; nonce gates every call",
+    "API2 Broken Authentication": "nonce per run, never on disk",
+    "API3 BOPLA": "additionalProperties false; official facts rejected on write (CR-API-05)",
+    "API4 Unrestricted Resource Consumption": "rate groups, page maxima, 64 KiB body limit",
+    "API5 BFLA": "one role — n/a beyond the nonce",
+    "API6 Sensitive Business Flows": "Move limit check (DBC-05/06), idempotency keys",
+    "API7 SSRF": "outbound allow-list; no user-given URLs fetched",
+    "API8 Security Misconfiguration": "loopback bind, CORS off, security headers",
+    "API9 Improper Inventory": "contracts/catalog.json, parity test",
+    "API10 Unsafe Consumption of APIs": "vendor parsers validate provider schemas (contracts/schemas/provider/), timeouts, fallbacks"
+   }
+  },
+  "control_framework_map": "ISO/IEC 27001:2022 Annex A (listed in compliance_map) — mapped once here so audits reuse it.",
+  "secure_by_default": "shipped defaults: biometric app lock ON, hide amounts per the owner's setting, e-mail alerts OFF until Gmail is connected, auto-fetch OFF, debug OFF and no remote logging in release, least Google scope (ST-X4 defaults). MFA: n/a (no accounts; device credential + biometric is the second factor on the phone).",
+  "roles_and_review": {
+   "security_champion": "the PM (Claude) keeps this design current and re-runs it on every boundary change (baseline 3_assets_and_threat_model.method)",
+   "privacy_owner": "the Developer reviews every personal-data decision; DPIA not required (no high-risk processing, exempt purpose) — the LINDDUN pass in threat-model.json is the privacy review",
+   "independent_review": "AGY and OpenCode audit every subtab with the same brief before lock (docs/reviews/security-design/)",
+   "raci": {
+    "1 Security Design": "R PM · A Developer · C AGY, OpenCode · I back-end lane",
+    "2 Identity & access": "R PM · A Developer · C auditors, back-end auth (design/backend/auth/) · I front-end owner",
+    "3 Data & transport": "R PM · A Developer · C auditors, DB lane (design/db/) · I back-end lane",
+    "4 Application & API": "R PM · A Developer · C auditors, contract lane · I back-end lane",
+    "5 DevSecOps & threat model": "R PM · A Developer (CI owner) · C auditors · I all lanes",
+    "6 Security Lock": "R PM · A Developer · C auditors · I all lanes"
+   }
+  },
+  "read_order_and_evidence": "Read order: Overview → Identity → Data → Application → DevSecOps → Lock (checklist order). Evidence rule: every verdict in docs/reviews/security-design/ names a file, field or check — no slogans.",
+  "sections_per_subtab": {
+   "1 Security Design": "overview_2026_12",
+   "2 Identity & access": "identity_access_2026_12",
+   "3 Data & transport": "data_transport_2026_12",
+   "4 Application & API": "application_api_2026_12",
+   "5 DevSecOps & threat model": "devsecops_2026_12 + threat-model.json",
+   "6 Security Lock": "lock_2026_12 + risks.json"
+  }
+ },
+ "handoffs": [
+  {
+   "id": "HO-SEC-01",
+   "to": "back-end design (design/backend/auth/auth-detail.json) + contract (contracts/openapi.yaml info.description) via change request",
+   "item": "DNS-rebinding guard: the engine answers only when the Host header is 127.0.0.1:5000 or localhost:5000 (else 421 / 400 Problem), in addition to the nonce and no-CORS (threat-model.json T-03, asvs-l2.csv V4).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 1 (AGY)"
+  },
+  {
+   "id": "HO-SEC-02",
+   "to": "back-end design (design/backend/auth/auth-detail.json S7-L2-4.2 GrantLost, data-access R21 disconnect) via change request — part of the CR-API-05 follow-up HO-CT-10",
+   "item": "When the Gmail grant is lost (invalid_grant) or disconnected, clear the Gmail grant only (delete the SecretStore token; Prefs.gmailConnected becomes false). Do not write app_settings.is_drive_connected — since OD-3 it means the Drive backup grant (false until SEC-P7).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 2 (AGY)"
+  },
+  {
+   "id": "HO-SEC-03",
+   "to": "Developer (CI) + back-end runtime design",
+   "item": "Policy-as-code for transport: a CI check that fails on plain http:// in engine outbound code (other than the http://127.0.0.1 loopback base URL) and on a release network-security config that permits cleartext beyond 127.0.0.1 or trusts user CAs.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 3 (S3-L1-2.3)"
+  },
+  {
+   "id": "HO-SEC-04",
+   "to": "app build (frontend/android scaffold — not the locked front-end design) at implementation start",
+   "item": "Release manifest: add android.permission.INTERNET to src/main (today only debug / profile have it, so a release build cannot open the loopback socket) and android.permission.USE_BIOMETRIC; decide whether network_security_config keeps localhost or only 127.0.0.1; keep base-config cleartext off and no user CAs in release.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 3 (AGY)"
+  },
+  {
+   "id": "HO-SEC-05",
+   "to": "app build (frontend/android scaffold) at implementation start",
+   "item": "Release build hardening: a release signingConfig from the CI keystore (the scaffold signs release with the debug key), isMinifyEnabled + isShrinkResources (R8) with keep rules, confirm only the launcher activity is exported and the OAuth return is the only deep link.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 4 (S4-L2-5.5)"
+  },
+  {
+   "id": "HO-SEC-06",
+   "to": "Developer (CI / repository)",
+   "item": "(1) Pin third-party actions by commit hash and set least-privilege permissions per workflow / job; (2) add SLSA build provenance (GitHub artifact attestation) to release.yml; (3) SECURITY.md: add the patch SLA (critical 7 / high 30 / medium 90 days) and a stated support period per release. (4) Add the Android release job (build the APK once, sign with the release key from Actions secrets, verify with scripts/check-release-signature.sh, attach to the GitHub release) — release.yml today creates the release without an APK.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 5 (S5-L1-1.5, 1.7; S5-L3-6.1, 6.5)"
+  }
+ ],
+ "identity_access_2026_12": {
+  "note": "Identity & access (checklist 07 subtab 2), 2026-12-17 — PROVISIONAL. The detailed design lives in the locked back-end auth design (design/backend/auth/, ADR-BE-0006); this section states the security decisions and points there.",
+  "principals": "One human (the owner) and three credentials that never mix: (1) the app lock — Android biometric class 3 or device credential (SEC-02); (2) the loopback nonce — per engine run, CSPRNG ≥ 128 bits, memory only, sent in X-DKBT-Nonce (SEC-15); (3) the Google grant — OAuth 2.0 authorization code + PKCE S256, scope gmail.send (drive.appdata only with SEC-P7), refresh token in the Keystore (SEC-11). design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.10.",
+  "login_and_mfa": "No accounts, no passwords, no sign-up, no recovery flow: access = device unlock + app lock. MFA in the account sense does not exist; the device unlock plus the app lock (biometric or device credential, which Android binds to the owner) are the two gates. Every operation is marked open or protected in the contract (48 nonce-protected, 2 public OAuth redirects). design/backend/auth/auth-outline.json › checkpoints.S7-L1-1.2 / 1.3 / 1.4 / 1.10 / 1.11.",
+  "assurance_levels": "Plain equivalent of NIST SP 800-63-4: IAL n/a (no identity proofing — one self-asserted owner); FAL n/a for the engine (no federation into the app). App entry: AAL2-equivalent only with the shipped defaults — biometric app lock ON (class 3) and lockTimeout not \"never\" (possession of the unlocked phone + biometric). Degraded, by the owner's own choice: with biometricLock off or lockTimeout \"never\", entry rests on the phone's own lock alone; with the device-credential fallback (PIN / pattern / password) the app lock is a memorized secret — AAL1-equivalent. Weakening the app lock asks for the biometric / device credential first (SEC-02). Google's own sign-in governs the Gmail grant.",
+  "lockout": "App lock failures use Android's own BiometricPrompt / device-credential lockout as is (SEC-02); the shell does not log those attempts itself — Android keeps the lockout state, and an app-side security-event log of app-lock failures is deferred (no remote log exists to send it to; local-only log would add little). Engine: no login endpoint to brute force; a wrong or missing nonce is 401 on loopback only, the nonce is 128-bit random, so no rate limit is placed on 401s, and every 401 is logged as security event auth_failed (operationId, reason; never the header value) (design/backend/auth/auth-detail.json › checkpoints.S7-L4-6.1, 6.2, S7-L5-7.1).",
+  "tokens_and_sessions": {
+   "nonce": "type opaque random value; lifetime one engine run; rotation every run, no overlap; revocation = end the run (close the app); storage: memory in the shell and engine, never on disk or in a URL (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.1, 4.4, 4.6, 4.12)",
+   "google_access_token": "memory only, sent only to Google, never accepted by the engine",
+   "google_refresh_token": "Android Keystore-backed storage (SEC-11). Rotation is Google's choice — the engine cannot force it: whenever a token response carries a new refresh token, the stored one is replaced in one write. invalid_grant (revoked, expired or reused) = grant lost: the token is deleted from the SecretStore and the owner reconnects. Revoked at Google and deleted locally on disconnectGmail (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.2, 4.4, 4.18). Alignment override (OD-3, CR-API-05): a lost or revoked Gmail grant clears the Gmail grant (Prefs.gmailConnected, derived from the SecretStore) — it does NOT touch app_settings.is_drive_connected, which now means the Drive backup grant only; the locked auth-detail S7-L2-4.2 / R21 text still writes is_drive_connected — handoff HO-SEC-02.",
+   "session_policy": "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 / 5 / 15 min, ST-P3) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.11)",
+   "jwt": "no JWT or ID token is issued or verified (no openid scope) — algorithm pinning, aud / iss and JWKS rows are not applicable (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.9)",
+   "cookies": "none — the engine sets no cookies; the OAuth state is a single-use CSPRNG value held in engine memory"
+  },
+  "oauth": "Authorization code + PKCE S256 in the system browser (Custom Tabs, RFC 8252), never a WebView; exact redirect URI http://127.0.0.1:5000/auth/google/callback; single-use state; no implicit or password grant (design/backend/auth/auth-outline.json › checkpoints.S7-L1-1.8). Client secret question open (TP3-P8, HO-CT-08, risks.json R-03).",
+  "sender_constraint": "Bearer tokens accepted with reason: Google offers no DPoP / mTLS for this client, the tokens never leave the phone, the grant only sends e-mail (no money movement, no data export) (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.17).",
+  "roles_and_enforcement": "One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner.",
+  "privileged_actions": "Dangerous actions are the ones that weaken protection: turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02, auth-outline handoff); connecting Gmail requires Google's consent screen; deletes of held bonds and goals are refused by the services (SEC-16). No standing admin rights exist to review. (design/backend/auth/auth-detail.json › checkpoints.S7-L3-5.7)",
+  "segregation_of_duties": "not applicable inside the app (one person, no approve step); in the delivery process the author (PM) and the approver (the Developer) are different, and releases are signed only by CI (SEC-08).",
+  "machine_identity": "Service accounts / API keys: none in the app. CI uses GitHub Actions secrets for the release keystore (SEC-19), owner the Developer, rotation when a maintainer changes or the key is exposed; GitHub's OIDC workload identity is intended where an action supports it (not yet used: no workflow in .github/workflows/ sets id-token: write). The Google OAuth client id is public (PKCE). No SSO, SCIM, joiner-mover-leaver or break-glass account: one owner on one phone — if the app lock fails, Android's device credential is the fallback; if the phone is lost, the data is lost unless a Drive backup exists (SEC-P7).",
+  "access_review": "Quarterly with the contract audit cadence: the Developer checks the Google grant scopes (exactly gmail.send), GitHub repository collaborators and Actions secrets (design/backend/auth/auth-detail.json › checkpoints.S7-L5-7.4 release checklist)."
+ },
+ "data_transport_2026_12": {
+  "note": "Data & transport (checklist 07 subtab 3), 2026-12-17 — PROVISIONAL. Authorities: design/db/governance/classification.csv (per column), design/db/governance/retention-and-erasure.md (retention, ROPA, DPIA screening, breach), crypto-policy.json, A2 / A6 / A7 / A8 / A10.",
+  "classification": {
+   "scheme": "public (market facts) · internal (the owner's own financial records, settings, logs) · confidential (personal: email_address, feedback text) · restricted (OAuth tokens, app-lock secret — Keystore only). No regulated class (no card, health or government-id data).",
+   "inventory": "design/db/governance/classification.csv lists every table / column with its class and personal-data flag; personal data lives in app_settings.email_address, feedback_outbox and (restricted) the Keystore — nowhere else (no server).",
+   "owner": "the Developer classifies and approves every class change (data owner).",
+   "labeling": "labels travel with the data: x-data-class on every contract field (shared-conventions data_classes), the class column in classification.csv; no exports exist (ST-X2); issues and tickets never carry ledger data (feedback carries only what the owner types).",
+   "reclassification": "a new field, integration or output path triggers re-classification in the same change request (contract change_control impact_analysis → classification.csv row + x-data-class).",
+   "special_category": "none stored. The biometric app lock uses Android BiometricPrompt: templates stay in Android's secure hardware; the app receives only success / failure.",
+   "dpia": "screening done: not required — signed by the Developer (design/db/governance/retention-and-erasure.md \"DPIA trigger decision\", inputs_baseline §9 / §20)."
+  },
+  "crypto": {
+   "policy": "crypto-policy.json (approved algorithms, TLS floor 1.2, owners); owner of the policy: the Developer.",
+   "map_by_class": "public / internal / confidential at rest: Android file-based encryption of the app's private storage (AES-256, platform key bound to the device credential); restricted: Android Keystore-backed storage (AES-GCM, non-exportable key, hardware-backed where available); Drive backup: cipher to be fixed by SEC-P7 (candidate AES-256-GCM with a Keystore key) — crypto-policy.json \"to be fixed by SEC-P7\", risks.json R-02.",
+   "policy_as_code": "not yet: a CI check that fails on cleartext (http:// outside the loopback base URL in engine outbound code, cleartextTrafficPermitted beyond 127.0.0.1 in the manifest) is planned — HO-SEC-03.",
+   "annual_review": "yearly (with the first yearly supplier review TP3-P9): the Developer reviews crypto-policy.json against NIST SP 800-131A and the Android / Python platform defaults; deprecated items are logged in crypto-policy.json.",
+   "exceptions": "one: the shell ↔ engine hop is plain HTTP on 127.0.0.1 — it never leaves the phone, so TLS adds nothing (auth-outline S7-L1-1.5); compensating: loopback-only bind + nonce. Signed with this design; re-open if the API leaves loopback (EX-14).",
+   "in_use_scope": "out of scope: no TEE or memory encryption for data in use; the OS process sandbox protects memory. Secrets in use (nonce, access token) stay in memory only and die with the process.",
+   "libraries": "platform and vetted libraries only (Android Keystore / FBE, platform TLS via the Python ssl module and Flutter, Python secrets); algorithm choices live in crypto-policy.json and in one SecretStore port, so they change in one place.",
+   "post_quantum": "inventory in crypto-policy.json asymmetric_inventory: RSA / ECC inside platform TLS (outbound HTTPS) and Google OAuth, and the Developer's APK release-signing key (DKBT_RELEASE_KEYSTORE_BASE64, SEC-19; RSA or EC per the keystore). Migration to ML-KEM / ML-DSA follows the Android, Python ssl and Google platform updates and Android / Play app-signing support, on the NIST IR 8547 timeline; checked at the yearly review."
+  },
+  "transit": {
+   "https": "every outbound call is HTTPS (market sources, Gmail API, GitHub Releases, Google OAuth); the only plain-HTTP hop is shell ↔ engine on 127.0.0.1 (crypto.exceptions). No deployed server exists.",
+   "tls": "TLS 1.2 minimum, 1.3 preferred, platform cipher defaults (no custom suites); certificate validation always on.",
+   "east_west": "the one internal hop (shell ↔ engine) uses the per-run nonce as signed-identity substitute on loopback (no mTLS — one process pair on one phone).",
+   "certificates": "none of our own: no server, no TLS certificate to renew; outbound trust uses the platform CA store.",
+   "pinning": "not applicable with reason: outbound hosts are public websites and Google APIs that rotate certificates; Google advises against pinning its APIs; platform trust + no user-added CAs in release is the control.",
+   "hsts": "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1).",
+   "android_network_config": "Existing scaffold (inspected 2026-12-17): frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
+  },
+  "rest_and_keys": {
+   "secrets_in_git": "never: SEC-19 (.env.example names only; Actions secrets for CI); CI secret scan SEC-P10 designed, not wired (TP3-P10).",
+   "key_lifecycle": "Keystore keys: generated on the phone, non-exportable, used only through the SecretStore port, destroyed on uninstall / app data clear; Google refresh token: written on connect, replaced on Google rotation, revoked + deleted on disconnect; nonce: per run, memory; release key: GitHub Actions secret. Keys never sit with the data they protect (FBE keys in the platform, Keystore keys in secure hardware, not in bonds.db).",
+   "rotation": "nonce every run; Google tokens by Google; Keystore key on reinstall; release upload key on exposure or maintainer change (emergency triggers: suspected leak, lost phone → disconnect Gmail from another device at myaccount.google.com, device reset).",
+   "separation": "one key per purpose: FBE (database), Keystore key (tokens), backup key (SEC-P7, separate), release key (CI) — no shared app-wide key.",
+   "envelope": "platform envelope: FBE file keys are wrapped by keys bound to the device credential; Keystore keys live in TEE / StrongBox where available; no home-grown key store.",
+   "zeroization": "Keystore entries deleted on disconnect / uninstall; the nonce and access token die with the process. Limitation accepted: Python strings cannot be reliably wiped from memory before the process ends.",
+   "backup": "Drive backup is encrypted on the phone before upload (SEC-P7) and a restore drill proves the key works (SEC-P2) — both before any backup operation ships (A7).",
+   "field_encryption": "not required by class: no regulated fields; restricted secrets are already outside bonds.db (Keystore).",
+   "key_access": "one owner holds both data and keys on the phone; no person manages keys apart from the platform. Release key: only CI uses it; the Developer can rotate but never needs to read the ledger of any phone."
+  },
+  "inflow": {
+   "validation": "every request body validates against the contract (additionalProperties false, bounds) before use; all SQL is parameterised (SEC-05).",
+   "third_party": "every outbound call has a timeout, retries with backoff and a fallback (A8; integration-detail S8-L2-3.1 / 3.11 / 3.12); provider responses validate against contracts/schemas/provider/ before storing; vendor text is shown as plain text (no HTML rendering); source terms respected (third_party_contract.json).",
+   "dependencies": "pubspec.lock committed; Python requirements.lock with hashes designed (runtime-detail S10-L2-4.1); dependency audit blocks HIGH / CRITICAL on every PR — designed, not wired (TP3-P10).",
+   "ssrf": "outbound host allow-list (integration-detail S8-L2-3.17); no user-given URL is ever fetched; cloud metadata endpoints do not exist on a phone and are outside the allow-list.",
+   "ingest_caps": "request body ≤ 64 KiB, per-list page maxima, rate groups per operation (contracts/openapi.yaml info.description); no uploads."
+  },
+  "retention": {
+   "minimisation": "only what the features need: no name, phone number or account; the e-mail address only if the owner enables e-mail alerts; feedback only when the owner sends it (design/db/governance/retention-and-erasure.md ROPA).",
+   "periods_and_jobs": "design/db/governance/retention-and-erasure.md table: raw snapshots 1 day (midnight purge), alerts per notification_retention_days (midnight purge), feedback deleted after send, watchlist rows on Remove; holdings and payments permanent by owner ruling (DBC-23). Backups in scope: the owner's own Drive file, deleted by the owner.",
+   "erasure": "the owner is the only data subject and acts directly: Remove (no trace in bonds.db), clear the e-mail address, disconnect Gmail, uninstall / clear data (whole file; device reset = cryptographic erase). Copies outside bonds.db: older Drive backups still hold removed rows — the owner deletes the backup file, restore is never automatic and shows the backup date (retention-and-erasure.md \"Backups and erasure\"); sent feedback lives in the developer's e-mail / GitHub channel the owner chose — removed there on request to the developer (threat-model P-02). No request intake is needed for the local data — there is no controller other than the owner.",
+   "disposal": "cryptographic erase: FBE on device reset / uninstall; deleting the backup key makes the Drive ciphertext unreadable (SEC-P7); secure_delete + WAL checkpoint for purged rows (design/db/governance/retention-and-erasure.md).",
+   "legal_hold": "not applicable: no controller holds the owner's data; the owner's own tax records are kept permanently by ruling (DBC-23).",
+   "job_test": "the midnight purge job is covered by tests with counts (alerts / snapshots purged) — planned in the test plan; quarterly check in Maintenance.",
+   "pseudonymisation": "not used; the design treats no pseudonymised data as anonymous.",
+   "subject_requests": "the owner sees all data in the app directly; a 1-month controller response clock does not apply — the owner is the sole data subject and holds the device, so there is no request to another party (except sent feedback, P-02). Not offered, with reason: rectification of recorded holdings and payments (fill-once by design, DBC-23 / DBC-24 — a wrong record is removed and re-entered where the rules allow); portability (no export, ST-D1 owner ruling) — retention-and-erasure.md \"Rights not offered\"."
+  },
+  "leakage": {
+   "logs": "no amounts, ISINs, e-mail addresses, tokens or message ids in logs or error bodies (A10, SEC-09); no analytics; no support dumps.",
+   "dlp_layers": "endpoint: FLAG_SECURE on money screens (SEC-12), no export / share (ST-X2), allowBackup=false (SEC-13), clipboard not used for money values; network: outbound allow-list; e-mail: the alert e-mail body carries only the alert text the owner chose to receive. Cloud DLP not applicable (no cloud store).",
+   "egress_alerting": "not applicable: no bulk export or download path exists; the only copy-out is the owner's encrypted Drive backup (SEC-P7).",
+   "non_prod": "test fixtures are synthetic; a real bonds.db is never copied to development or CI (rule for the test plan).",
+   "client_side": "FLAG_SECURE (SEC-12), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
+   "breach": "baseline breach_response + design/db/governance/retention-and-erasure.md \"Breach response\": the owner decides; supervisory 72-hour notice not applicable (personal-use exemption, no controller); if the Drive backup is exposed, it is ciphertext — the owner deletes it and rotates by disconnecting."
+  }
+ },
+ "application_api_2026_12": {
+  "note": "Application & API (checklist 07 subtab 4), 2026-12-17 — PROVISIONAL. The contract is the source of truth (contracts/openapi.yaml 0.4.0, 41 paths / 50 operations); back-end homes: design/backend/api/, auth/, errors-logs/.",
+  "surface": {
+   "classification": "every operation carries its mark in the contract: global security LoopbackNonce on 48, security: [] on the 2 OAuth redirects (EX-13); one role (the shell). A feature adds its operation to the contract first (contract change_control design_first).",
+   "inventory": "contracts/openapi.yaml + contracts/catalog.json; shadow routes: the route-vs-spec parity test (design/backend/api/api-detail.json S4-L6-8.6) will fail CI on any engine route missing from the spec — it starts with the first backend code (no engine routes exist yet); per release and in the quarterly catalog-vs-route audit (catalog governance.audit_cadence) in Maintenance.",
+   "strictness": "request bodies are application/json only — anything else 415; additionalProperties false on every request schema (unknown fields 400); Accept mismatch 406.",
+   "versions": "one version in traffic (app and engine ship together, EX-8); deprecated operations are inventoried with deprecated: true (setListingStatus) and removed with their caller (catalog governance.deprecation / retirement)."
+  },
+  "input_output": {
+   "validation": "field by field in the contract schemas (type, bounds, format, enums, maxLength); shape checked at the controller, business rules (DBC-*) in the services (SEC-16, SEC-18).",
+   "injection": "SQL: parameterised queries only, no string-built SQL (SEC-05; data-access query map); no HTML / template rendering in the engine; the Flutter UI renders vendor and owner text as plain Text widgets, never as HTML or markdown.",
+   "uploads": "not applicable: no file upload operation exists.",
+   "output_encoding": "JSON responses only (application/json, application/problem+json); the UI is Flutter (no HTML, attribute, CSS or JavaScript sinks). No HTML is served at all: oauthCallback answers a 302 redirect back into the app (or 400 / 500 Problem) — contracts/openapi.yaml /auth/google/callback, auth-detail S7-L4-6.9.",
+   "dom_xss": "not applicable: no web front end, no WebView with untrusted content (OAuth runs in Custom Tabs).",
+   "downloads": "not applicable: no file download operation; the engine reads and writes only bonds.db and its log files in app-private storage, paths fixed in code (no caller-supplied path).",
+   "deserialization": "JSON parsed into typed models only (the layer DTOs of design/backend/layers/layers-detail.json); no pickle, unsafe YAML loads or native object deserialization of untrusted data; vendor HTML parsed with a safe parser into typed facts.",
+   "trusted_types": "not applicable: no web front end."
+  },
+  "authorization": {
+   "object": "one owner: every object belongs to the owner, so id swap cannot reach another user's data; ids are ULIDs (26 characters, 80 random bits — shared/ids, DB ADR-0002) and every lookup still checks existence and state (404 / 409).",
+   "function": "one role; dangerous functions are guarded by business rules in the services (held-bond and goal deletes refused, official facts read-only, Move limit) — SEC-16.",
+   "mass_assignment": "request schemas list only bindable fields; ids, timestamps, official facts and derived values are never accepted (CR-API-05: official facts in createBond / updateBond = 400).",
+   "tenant": "not applicable: single tenant (one owner, one phone).",
+   "fail_closed": "the nonce guard denies before routing; an exception inside a guard or service ends in 500 with a safe body — never a default allow.",
+   "field_level": "one caller sees all of the owner's fields; hide amounts is a display choice in the shell, never a security filter (SEC-03)."
+  },
+  "abuse": {
+   "rate_limits": "20 of 50 operations can answer 429 rateLimited with Retry-After and the RateLimit-Policy / RateLimit headers: the strict groups are the operations that reach outside the phone (provider fetch, Move's depository check) plus reads; justified exemptions — local CRUD writes (single writer, loopback, nonce) and the two OAuth redirects (Google rate-limits its own endpoints) — design/backend/api/api-detail.json S4-L4-6.6, auth-outline S7-L1-1.13. The group numbers are the defaults in SEC-18 / integration-detail, signed with this design (TP3-P2); contracts/openapi.yaml info.description defines the header syntax.",
+   "caps": "body ≤ 64 KiB (413), per-list page maxima (alerts 200, search 100, others 1000), no uploads.",
+   "business_limits": "one active ISIN per company (DBC-01…03), company limit on Move (DBC-05 / 06), one purchase per position (DBC-10), manual fetch only (DBC-12), feedback outbox one send per attempt; no sign-up or refund flows.",
+   "ssrf_ingest": "outbound host allow-list and ingest caps from data_transport_2026_12.inflow apply to every fetching operation (lookupIsin, refreshBondFacts, triggerSync, checkUpdates); no operation accepts a URL.",
+   "csrf": "not cookie-based: the nonce is a custom header a browser page cannot send cross-origin without CORS, and the engine sends no CORS headers; the two OAuth redirects are protected by single-use state + PKCE.",
+   "abuse_cases": "flows acting on many records are the sync (triggerSync) and midnight purge — engine-internal, rate-grouped, single-writer; Move enforces step order (watch → depository check → held). No money moves.",
+   "replay": "every POST / PATCH write takes an Idempotency-Key (same key + same body = first answer; same key + different body = 422); DELETE /bonds/{bondId} (deleteWatchBond) is idempotent by its HTTP meaning (repeating it removes nothing more) and needs no key; the nonce is per run.",
+   "bots": "not applicable: no sign-up, checkout or password reset."
+  },
+  "headers_errors": {
+   "cors": "none: the engine sends no CORS headers at all, so no origin is allowed (auth-outline).",
+   "security_headers": "every response: Cache-Control: no-store, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, set once in shared/http (auth-detail S7-L4-6.9); HSTS and CSP not applicable — no TLS origin and no HTML pages (oauthCallback answers 302).",
+   "error_hygiene": "Problem Details bodies with code and safe title only; stack traces, SQL, paths and hostnames go to the log, never the response (errors-and-logs error_shape).",
+   "csp": "not applicable: no HTML is served (oauthCallback answers a 302 back into the app — auth-detail S7-L4-6.9).",
+   "mobile_hardening": "release build: debuggable off (Flutter release), R8 code shrinking and obfuscation on, only the launcher activity exported, no deep links except the OAuth return path — the scaffold build.gradle.kts still signs release with the debug key and does not enable shrinking: handoff HO-SEC-05."
+  },
+  "integrity": {
+   "webhooks": "not applicable: no inbound webhooks (OAuth returns through a browser redirect, not a webhook).",
+   "idempotency": "every POST / PATCH write accepts Idempotency-Key (contracts/openapi.yaml info.description); deleteWatchBond is naturally idempotent.",
+   "pagination": "default and maximum page size per list in the contract; ids are ULIDs (stable, not sequential)."
+  },
+  "logging": {
+   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
+   "hygiene": "never logged: amounts, ISINs, nonce, tokens, e-mail addresses, bodies, feedback text, query values, OAuth code / state (errors-and-logs logs.never_logged); retention at most 7 days / 5 MB, rotating files (design/backend/errors-logs/errors-detail.json NFR-OBS-001).",
+   "denial_alerting": "not applicable as paging: no operator to page; a burst of auth_failed is counted (auth-detail 7.10) and shown in the local log — a repeated 401 after an engine restart is the expected case.",
+   "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — design/backend/auth/auth-detail.json S7-L3-5.8; evidence file named in the test plan (pre-implementation Stage 4).",
+   "vocabulary": "one scheme: snake_case event names grouped by area (auth_*, oauth_*, fetch_*, job_*) — errors-and-logs.",
+   "tamper": "logs stay on the phone in app-private storage (no off-host sink: no server, no telemetry — by design); Android app sandboxing is the access control; accepted risk: a rooted device can alter local logs."
+  },
+  "config": {
+   "floor": "no default credentials (no accounts), debug off in release, no admin interface, the engine binds 127.0.0.1 only; pipeline gates in DevSecOps (subtab 5)."
+  }
+ },
+ "devsecops_2026_12": {
+  "note": "DevSecOps & threat model (checklist 07 subtab 5), 2026-12-17 — PROVISIONAL. Pipeline design: design/backend/runtime/runtime-detail.json (S10-*), A9_supply_chain; threat model: threat-model.json; incident: design/backend/auth/incident-runbook.json + baseline breach_response; disclosure: SECURITY.md.",
+  "pipeline": {
+   "sast_and_sca": "designed: ruff + a security linter (bandit-class) for the engine, flutter analyze for the app, pip-audit + osv-scanner on every PR blocking HIGH / CRITICAL (A9, runtime-detail S10-L4-8.1). Not wired: ci.yml runs tests and the layer check only (TP3-P10, R-01).",
+   "pre_commit": "today: a commit-msg hook (user-level hooksPath); designed: a pre-commit secret scan (gitleaks-class) and ruff before push — not set up yet (SEC-P10).",
+   "build_once": "designed: one APK per release, built and signed in CI with the release key (SEC-08, SEC-19), checked by scripts/check-release-signature.sh and attached to the GitHub release — the same file is what the owner installs, no rebuild. Not wired: release.yml today only bumps versions, tags and creates the GitHub release; no workflow builds or signs an APK yet (HO-SEC-06). No staging environment exists.",
+   "provenance": "not yet: SLSA build provenance (GitHub artifact attestation, SLSA Build L2) planned with the release job — HO-SEC-06.",
+   "dependency_health": "active: Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Designed, not wired: the SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3, TP3-P10). Adoption rule (decided here): a new package is added only by change request that records its maintenance activity (release in the last 12 months), licence (on the allow-list) and OpenSSF Scorecard score (≥ 5 or a written reason).",
+   "pipeline_hardening": "partial: release.yml sets permissions; the other workflows use the default token, and actions are pinned by major tag (actions/checkout@v4 …), not by commit hash — HO-SEC-06."
+  },
+  "dynamic": {
+   "dast": "designed (adapted — no staging server): CI starts the engine on loopback 127.0.0.1:5000 with a test nonce and runs Schemathesis plus an OWASP ZAP API scan against contracts/openapi.yaml (auth-detail S7-L4-6.13, S7-L5-7.3; api-detail S4-L6-8.6) — added with the first backend code; plus the official Flutter device tests per release candidate.",
+   "external_check": "before 1.0.0 and after a major architecture change: an ASVS / MASVS spot-check of auth, backup and fetch by an outside reviewer (baseline 6_verification_and_testing_plan, Pre-release — \"pending scheduling\").",
+   "containers": "not applicable: nothing is containerised (one APK).",
+   "iac": "not applicable: no infrastructure — only GitHub workflows, which are reviewed in pull requests.",
+   "mobile_scan": "per release: MASTG-based checks of the release APK (MobSF-class static scan + manual MASTG tests for STORAGE, NETWORK, PLATFORM) — planned in the test plan."
+  },
+  "threat_model": {
+   "assets_entries": "threat-model.json: assets (ledger, tokens, nonce, backup, binary) and entry points per boundary TB1…TB8; per feature: each feature's entry points are its contract operations (x-feature-ids) — the feature's threat note is written when it builds (definition of done).",
+   "stride": "threat-model.json stride T-01…T-14 per element / boundary, each with a mitigation.",
+   "linddun": "threat-model.json linddun P-01…P-05 on the personal-data flows (e-mail address, feedback, backup).",
+   "attack_patterns": "threat-model.json attack_patterns: CAPEC and ATT&CK Mobile patterns marked applies / not applicable with the control.",
+   "abuse_cases": "system level: threat-model.json + application_api_2026_12.abuse; per feature that handles money, credentials or personal data (Move, payments, Gmail connect, feedback): one abuse case written next to its use case when the feature builds (baseline SEC.12).",
+   "definition_of_done": "a feature is not done until its threat note is updated for its entry points (baseline 3_assets_and_threat_model.method; contract change_control).",
+   "re_model_triggers": "new trust boundary, new personal-data path, new provider or new permission → threat-model refresh (baseline method \"refreshed whenever a new feature or boundary changes\").",
+   "review": "reviewed by AGY and OpenCode (outside the authoring PM) in this checklist; findings tracked in docs/reviews/security-design/ to closure."
+  },
+  "incident": {
+   "severity": "SEV1 data exposure or signing-key leak; SEV2 token or nonce exposure, exploitable vulnerability in a release; SEV3 vulnerability without known exploit. No paging — one owner / developer; the Developer acts on SEV1 the same day.",
+   "actions": "design/backend/auth/incident-runbook.json cases: token stolen (disconnect + revoke), nonce exposed (restart), release key or CI secret exposed (rotate, re-sign, publish fixed release), lost phone (revoke Google grant remotely).",
+   "post_mortem_rotation": "every security incident gets a blameless note in the Issues & Gate record (SEC-10). Rotation: immediately after any suspected leak; by credential — the nonce every run, Google tokens by Google, the APK signing / upload key and its Actions secrets on exposure or maintainer change (Android ties app identity to the signing key; key rotation / lineage only on exposure — same as identity_access_2026_12.machine_identity and crypto-policy.json); workflows use the short-lived per-run github.token; any future personal access token or operational API key rotates every 90 days.",
+   "comms": "the owner is the only user: the Developer informs users through the GitHub release notes and SECURITY.md advisories; no executives or customers.",
+   "regulatory_clocks": "GDPR 72 h: not applicable (batch 1 regulation_check); NIS2 24 h: not applicable; EU CRA 24 h early warning for actively exploited vulnerabilities: applies only if the APK is placed on the EU market commercially — re-check trigger in regulation_check; DPDP: personal-use exemption.",
+   "forensics": "local JSON logs with UTC timestamps (ts, ms), requestId, event; kept 7 days / 5 MB by design (NFR-OBS-001) — shorter than 12 months on purpose (on-device privacy); evidence owner: the Developer. Accepted gap: incidents older than 7 days cannot be replayed from logs."
+  },
+  "vulnerability": {
+   "patch_sla": "critical 7 days, high 30 days, medium 90 days, low next release — from report or disclosure; published in SECURITY.md (update pending — HO-SEC-06).",
+   "intake": "SECURITY.md: private GitHub security advisory or the repository owner; triage owner the Developer; coordinated disclosure (fix, release, then advisory).",
+   "prioritisation": "CVSS 4.0 plus EPSS and the CISA KEV list (pip-audit / osv-scanner output carries CVE ids).",
+   "vex": "not applicable at this scale: no customers consuming SBOMs; a not-affected decision is recorded in the dependency PR and the release notes.",
+   "support_period": "the latest release is supported (SECURITY.md); a stated support period per version is added with the patch SLA — HO-SEC-06."
+  },
+  "build_integrity": {
+   "sbom": "CycloneDX SBOM on every CI build, archived with the release (runtime-detail S10-L4-8.2) — designed, not wired (TP3-P10).",
+   "signing": "release APKs signed in CI with the release key (SEC-08 / SEC-19) and checked by scripts/check-release-signature.sh; branch protection and review on feat / main are GitHub settings (not verifiable from the repository).",
+   "scanner_owner": "the Developer owns triage of every scanner finding (Dependabot, pip-audit, osv-scanner); the PM files them as Issues & Gate records.",
+   "model_kept_current": "see threat_model.definition_of_done and re_model_triggers."
+  }
+ },
+ "lock_2026_12": {
+  "note": "Security Lock (checklist 07 subtab 6), 2026-12-17 — PROVISIONAL. The design is locked when the Developer signs; until then the lock record in risks.json says \"not locked\".",
+  "level1_decisions": "identity method (identity_access_2026_12.login_and_mfa: device credential + per-run nonce; OAuth PKCE for Gmail), roles matrix (roles.json + identity_access_2026_12.roles_and_enforcement), data classification (data_transport_2026_12.classification + design/db/governance/classification.csv), secrets storage (data_transport_2026_12.rest_and_keys: Keystore, no secrets in the APK) — reviewed by AGY and OpenCode in batches 1–3.",
+  "evidence_index": [
+   {
+    "artifact": "security design (all subtabs)",
+    "path": "design/security/security-design.json",
+    "owner": "PM (Claude) / Developer"
+   },
+   {
+    "artifact": "threat model (STRIDE, LINDDUN, attack patterns, accepted risks)",
+    "path": "design/security/threat-model.json",
+    "owner": "PM / Developer"
+   },
+   {
+    "artifact": "ASVS 5.0 L2 checklist",
+    "path": "design/security/asvs-l2.csv",
+    "owner": "PM"
+   },
+   {
+    "artifact": "MASVS v2.1 L2 checklist",
+    "path": "design/security/masvs-l2.csv",
+    "owner": "PM"
+   },
+   {
+    "artifact": "roles and permissions",
+    "path": "design/security/roles.json",
+    "owner": "PM"
+   },
+   {
+    "artifact": "crypto policy",
+    "path": "design/security/crypto-policy.json",
+    "owner": "PM / Developer"
+   },
+   {
+    "artifact": "risk register, waivers, lock record",
+    "path": "design/security/risks.json",
+    "owner": "Developer"
+   },
+   {
+    "artifact": "context and container diagrams",
+    "path": "design/backend/backend_design_overview.html + .drawio (C4)",
+    "owner": "PM"
+   },
+   {
+    "artifact": "ADRs",
+    "path": "design/backend/adr/, design/db/adr/, design/deployment/adr/",
+    "owner": "PM / Developer"
+   },
+   {
+    "artifact": "incident runbook",
+    "path": "design/backend/auth/incident-runbook.json",
+    "owner": "Developer"
+   },
+   {
+    "artifact": "audit records (this checklist)",
+    "path": "docs/reviews/security-design/batch01…batch06",
+    "owner": "PM; auditors AGY, OpenCode"
+   },
+   {
+    "artifact": "scan reports (SAST, SCA, secrets) and SBOM",
+    "path": "none yet — CI gates designed, not wired (R-01, TP3-P10); they become evidence at implementation step 1",
+    "owner": "Developer"
+   }
+  ],
+  "package": "present: diagrams, ADRs, threat model (signed PROVISIONAL), ASVS / MASVS sheets, risk register; missing: scan reports and SBOM (no code to scan yet) — R-01.",
+  "subtab_gates": "batches 1–5 closed by both auditors on security-design.json 1.2.0-dev line; exit ticks wait on the Developer signature (PROVISIONAL).",
+  "asvs": "asvs-l2.csv: 17 chapters V1–V17, each applicable with a design answer or n/a with reason.",
+  "other_locks": "contract (contracts/locks/contract-baseline.json, x-data-class tags, nonce scheme) and back end (design/backend/be-lock.json) use the same principals (owner, engine, job), secrets (nonce, Google grant in Keystore, release key) and data classes (classification.csv). Integration and deployment locks are not written yet — checked when those checklists run (08, 10).",
+  "pipeline_plan": {
+   "ci_gates": "SAST (ruff + bandit-class, flutter analyze), SCA (pip-audit + osv-scanner) blocking HIGH / CRITICAL — defined (devsecops_2026_12.pipeline), not wired (R-01). No open high-severity design finding: every T-xx has a mitigation or an accepted owner.",
+   "secrets": "repository scanned 2026-12-17 (pattern scan for cloud keys, GitHub tokens, private keys and hard-coded secrets, legacy/ excluded): 0 findings; gitleaks-class CI scan designed (SEC-P10). Rotation: devsecops_2026_12.incident.post_mortem_rotation.",
+   "sbom_signing": "CycloneDX SBOM per build (runtime-detail S10-L4-8.2) and CI APK signing + verify (SEC-08, scripts/check-release-signature.sh) — defined for every release; not wired (TP3-P10, HO-SEC-06 (4)).",
+   "dast": "devsecops_2026_12.dynamic.dast (CI loopback Schemathesis + ZAP) and external_check before 1.0.0."
+  },
+  "approver": "the Developer (product owner) — not the author (the PM, Claude, wrote the design; AGY and OpenCode reviewed it).",
+  "gate_decision": "recorded in risks.json lock_record: PASS PROVISIONAL 2026-12-17 on security-design.json 1.2.0-dev line, follow-ups HO-SEC-01…06, R-01…R-05 — Developer signature pending.",
+  "management_approval": "SoA scope (overview_2026_12.soa_pointer) and the Security Plan v1.1.0 policies were approved by the Developer on 2026-12-06; the 2026-12 additions need re-approval at the final signature.",
+  "design_review": "independent design review: AGY + OpenCode, batches 1–6 (2026-12-17); next review on any reopen trigger or 2027-12-17, whichever is first.",
+  "freeze": "version pin: security-design.json and the six companion files at their lock versions; after the signature they are read-only; change = Issues & Gate record → impact on contract / back end / DB → Developer re-approval → new version (same path as contract governance.change_control). Re-review triggers: new trust boundary, new personal-data path, new provider or permission.",
+  "audit_events": "money writes (save, move, field fill, limit override, payment) are recorded in change_log (who: actor user / job; what: action, field, old / new value; when: logged_at; result: only committed writes are recorded) inside bonds.db, separate from the request logs, append-only by triggers (B11); Gmail grant changes are recorded as oauth_* events only in the 7-day local log; no data export exists.",
+  "service_credentials": "no service-to-service credential exists: the per-run nonce is created fresh every engine start (never stored long-term); Google grants are user grants, expire and refresh under Google rules; CI uses the per-run github.token. Rotation test: the nonce changes on every restart (auth-detail test plan).",
+  "audit_trail_query": "change_log keeps actor (user / job), action, field, old / new value and logged_at for good (retention-and-erasure.md, DBC-23). Designed query today: per object only — getBondHistory / change_log.history_page by bond_position_id (uq_change_log_1, query-index-map.json). A query by actor or time window across positions is not designed yet: it is a local SQLite query on the device file, or a future addition through change control.",
+  "baseline_tag": "security-v1.0.0 after the Developer signs and the branch lands (same rule as contract baseline_tag).",
+  "configuration_audits": "functional: each decision traces to a requirement (SEC-xx / NFR) or threat (T-xx / P-xx) — checked per row by the auditors in batches 1–5; physical: the seven design/security files listed in evidence_index are present (2026-12-17).",
+  "reopen": "new trust boundary, new data class, new regulation (e.g. CRA market placement), a serious incident (SEV1 / SEV2) or a new ASVS / MASVS version reopens this design.",
+  "glossary": "domain terms for roles, scopes, data classes and threats use docs/planning/glossary.csv (Loopback nonce, Start channel, Data class, Accepted risk, Waiver …); standard security abbreviations are expanded once in lock_2026_12.abbreviations. The three new glossary rows are active with approval PROVISIONAL (same as the other 2026-12-17 rows) — final approval with the Developer signature.",
+  "abbreviations": {
+   "SAST": "static application security testing",
+   "SCA": "software composition analysis (dependency CVE scan)",
+   "DAST": "dynamic application security testing",
+   "SBOM": "software bill of materials",
+   "SLSA": "Supply-chain Levels for Software Artifacts",
+   "EPSS": "Exploit Prediction Scoring System",
+   "KEV": "CISA Known Exploited Vulnerabilities list",
+   "VEX": "Vulnerability Exploitability eXchange",
+   "CVSS": "Common Vulnerability Scoring System",
+   "FBE": "Android file-based encryption",
+   "CSPRNG": "cryptographically secure random number generator",
+   "PKCE": "Proof Key for Code Exchange (OAuth)",
+   "AAL": "authenticator assurance level (NIST SP 800-63B)",
+   "DPDP": "India Digital Personal Data Protection Act 2023",
+   "CRA": "EU Cyber Resilience Act",
+   "NIS2": "EU NIS2 Directive",
+   "SoA": "Statement of Applicability (ISO 27001)",
+   "RACI": "responsible, accountable, consulted, informed",
+   "BOLA / BOPLA / BFLA": "broken object / object-property / function level authorization (OWASP API Top 10)",
+   "STRIDE": "spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege",
+   "LINDDUN": "privacy threat categories",
+   "MASVS / MASTG": "OWASP Mobile Application Security Verification Standard / Testing Guide",
+   "ASVS": "OWASP Application Security Verification Standard"
+  }
+ }
+}

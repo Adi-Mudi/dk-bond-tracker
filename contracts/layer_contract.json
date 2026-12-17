@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.1.0+cr-api-error-rows-signed",
+ "version": "1.2.0-dev.5+method-contracts-cr-api-05",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -25,7 +25,8 @@
    "1.6_no_http_leak": "No HTTP-specific objects (request/response/flask types) leak into the service layer (enforced: services -x-> flask).",
    "1.7_one_to_one": "Every controller method maps to EXACTLY ONE service call.",
    "1.8_error_mapping": "Exception -> stable error-code mapping (see 6_exception_map).",
-   "legacy_debt": "F-L2-12 DEFERRED: legacy/src/views carry domain logic/DB/side effects (11/12 import legacy/src.db, 7/12 inline SQL, feedback/settings side effects) — INT-P2/INT-P3; rules bind the JSON API wave backend/src/."
+   "legacy_debt": "F-L2-12 DEFERRED: legacy/src/views carry domain logic/DB/side effects (11/12 import legacy/src.db, 7/12 inline SQL, feedback/settings side effects) — INT-P2/INT-P3; rules bind the JSON API wave backend/src/.",
+   "legacy_debt_current_note": "2026-12-16: legacy/ is retired (reference only); the new engine is written from scratch in backend/src/ and starts with this debt at zero — INT-P2 / INT-P3 are superseded."
   },
   "2_service_rules": {
    "2.1_business_rules": "Service holds the business rules — they live nowhere else (controllers, repos, workers all call services for domain decisions).",
@@ -85,7 +86,1200 @@
      "responsibility": "Release check + update state"
     }
    ],
-   "legacy_debt": "F-L2-12: 8/12 legacy service modules contain raw SQL (alerts/goals/ledger/notifications/phase4/prefs/status/bond_master) — ruled OUT for src/ wave; services call repositories only."
+   "legacy_debt": "F-L2-12: 8/12 legacy service modules contain raw SQL (alerts/goals/ledger/notifications/phase4/prefs/status/bond_master) — ruled OUT for src/ wave; services call repositories only.",
+   "2_catalog_current": {
+    "source": "design/backend/service-layer-plan.json 2.0.2+schema-file-refs (CR-BE-01, contract checklist batch 5)",
+    "rule": "one service per feature folder backend/src/features/<feature>/; a service calls only lower-level services (level 3 → 0, acyclic); it never imports another feature's repository or gateway",
+    "services": [
+     {
+      "service": "DashboardService",
+      "file": "backend/src/features/dashboard/service.py",
+      "level": 1,
+      "owns_tables": {},
+      "calls_services": [
+       "SyncService"
+      ],
+      "gateway": null
+     },
+     {
+      "service": "WatchlistService",
+      "file": "backend/src/features/watchlist/service.py",
+      "level": 2,
+      "owns_tables": {
+       "watchlist_entry": "RUD"
+      },
+      "calls_services": [
+       "SyncService",
+       "PortfolioService"
+      ],
+      "gateway": null
+     },
+     {
+      "service": "PortfolioService",
+      "file": "backend/src/features/portfolio/service.py",
+      "level": 1,
+      "owns_tables": {
+       "bond_position": "CU",
+       "holding": "R",
+       "monthly_payment": "RU"
+      },
+      "calls_services": [
+       "SyncService",
+       "GoalsService"
+      ],
+      "gateway": null
+     },
+     {
+      "service": "GoalsService",
+      "file": "backend/src/features/goals/service.py",
+      "level": 0,
+      "owns_tables": {
+       "goal": "RU"
+      },
+      "calls_services": [],
+      "gateway": null
+     },
+     {
+      "service": "AlertsService",
+      "file": "backend/src/features/alerts/service.py",
+      "level": 2,
+      "owns_tables": {
+       "alert": "RU"
+      },
+      "calls_services": [
+       "OauthService",
+       "PortfolioService"
+      ],
+      "gateway": null
+     },
+     {
+      "service": "SearchService",
+      "file": "backend/src/features/search/service.py",
+      "level": 3,
+      "owns_tables": {},
+      "calls_services": [
+       "WatchlistService",
+       "SyncService"
+      ],
+      "gateway": null
+     },
+     {
+      "service": "SettingsService",
+      "file": "backend/src/features/settings/service.py",
+      "level": 1,
+      "owns_tables": {
+       "app_settings": "RU"
+      },
+      "calls_services": [
+       "SyncService",
+       "OauthService"
+      ],
+      "gateway": null
+     },
+     {
+      "service": "AboutService",
+      "file": "backend/src/features/about/service.py",
+      "level": 1,
+      "owns_tables": {
+       "update_check": "RU"
+      },
+      "calls_services": [
+       "FeedbackService"
+      ],
+      "gateway": "backend/src/features/about/gateway.py (GitHub Releases)"
+     },
+     {
+      "service": "SyncService",
+      "file": "backend/src/features/sync/service.py",
+      "level": 0,
+      "owns_tables": {
+       "data_source": "via other features or jobs",
+       "issuer_company": "via other features or jobs",
+       "bond_instrument": "U",
+       "fetch_run": "CR",
+       "source_snapshot": "C",
+       "instrument_change": "C"
+      },
+      "calls_services": [],
+      "gateway": "backend/src/features/sync/gateways/ (one per Data Source)"
+     },
+     {
+      "service": "OauthService",
+      "file": "backend/src/features/oauth/service.py",
+      "level": 0,
+      "owns_tables": {
+       "app_settings": "U"
+      },
+      "calls_services": [],
+      "gateway": "backend/src/features/oauth/gateway.py (Google OAuth + Gmail)"
+     },
+     {
+      "service": "FeedbackService",
+      "file": "backend/src/features/feedback/service.py",
+      "level": 0,
+      "owns_tables": {
+       "feedback_outbox": "C"
+      },
+      "calls_services": [],
+      "gateway": "backend/src/features/feedback/gateway.py (Feedback desk)"
+     },
+     {
+      "service": "MaintenanceService",
+      "file": "backend/src/features/maintenance/service.py",
+      "level": 3,
+      "owns_tables": {
+       "job_run": "CRU"
+      },
+      "calls_services": [
+       "PortfolioService",
+       "SyncService",
+       "AlertsService",
+       "WatchlistService",
+       "FeedbackService",
+       "AboutService"
+      ],
+      "gateway": null
+     }
+    ],
+    "legacy_mapping": "the 2026-12-03 2_catalog above names legacy modules; they map to: bond_master→SyncService · ledger, status, maturity→PortfolioService · goals→GoalsService · alerts, notifications→AlertsService · engine→DashboardService · prefs, lock→SettingsService · mailer→OauthService (Gmail API) · updater→AboutService (design/backend/layers/layers.json contract_alignment)"
+   },
+   "legacy_debt_current_note": "2026-12-16: legacy/ is retired (reference only); the new engine is written from scratch in backend/src/ and starts with this debt at zero — INT-P2 / INT-P3 are superseded.",
+   "2_method_contracts": {
+    "generated_by": "docs/reviews/contract-design/gen_method_contracts.py",
+    "sources": [
+     "contracts/openapi.yaml",
+     "design/backend/data-access/service-notes.json",
+     "design/backend/service-layer-plan.json"
+    ],
+    "middleware_errors": "400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it",
+    "count": 56,
+    "methods": [
+     {
+      "service": "DashboardService",
+      "method": "get_dashboard",
+      "door": "GET / (getDashboard)",
+      "inputs": [
+       "fy (query)",
+       "month (query)"
+      ],
+      "output": "200 dashboard-summary",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "get_bonds",
+      "door": "GET /bonds (getBonds)",
+      "inputs": [
+       "view (query)",
+       "status (query)",
+       "group (query)",
+       "sort (query)",
+       "q (query)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 inline object (items, nextCursor, counts)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "create_bond",
+      "door": "POST /bonds (createBond)",
+      "inputs": [
+       "body inline object (isin, company, name, amount, watchState, expectedYieldPercent)"
+      ],
+      "output": "201 bond",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: issuer_company + bond_instrument + bond_position + watchlist_entry + change_log (saved), one unit of work"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "delete_watch_bond",
+      "door": "DELETE /bonds/{bondId} (deleteWatchBond)",
+      "inputs": [
+       "bondId (path)"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: deletes watchlist_entry + its bond_position (its change_log rows go with the position)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "move_bond",
+      "door": "POST /bonds/{bondId}/move (moveBond)",
+      "inputs": [
+       "bondId (path)",
+       "body inline object (target, quantity, amount, executionDate, brokerRef, goalId)"
+      ],
+      "output": "200 bond",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict / companyLimitExceeded",
+       "RuleViolated → 422 validationError",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: holding + monthly_payment × N (payout schedule) + bond_position + watchlist_entry.moved_at + change_log (moved; limitOverride when acknowledged), one commit; holding / monthly_payment / bond_position written through PortfolioService",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "get_bond_facts",
+      "door": "GET /facts/{isin} (getBondFacts)",
+      "inputs": [
+       "isin (path)"
+      ],
+      "output": "200 bond-master",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "browse_facts",
+      "door": "GET /facts (browseFacts)",
+      "inputs": [
+       "q (query)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 inline object (items, nextCursor, total)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "lookup_isin",
+      "door": "GET /watch/lookup (lookupIsin)",
+      "inputs": [
+       "isin (query)"
+      ],
+      "output": "200 lookup",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "nothing saved (preview only)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "apply_lookup",
+      "door": "POST /watch/lookup/applied (applyLookup)",
+      "inputs": [
+       "body inline object (isin)"
+      ],
+      "output": "200 lookup",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "RuleViolated → 422 validationError",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "get_watch_months",
+      "door": "GET /watch/months (getWatchMonths)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 inline object (months)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "WatchlistService",
+      "method": "refresh_watchlist",
+      "door": "POST /watch/refresh (refreshWatchlist)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 sync-result",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "get_bond",
+      "door": "GET /bonds/{bondId} (getBond)",
+      "inputs": [
+       "bondId (path)"
+      ],
+      "output": "200 bond",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "update_bond",
+      "door": "PATCH /bonds/{bondId} (updateBond)",
+      "inputs": [
+       "bondId (path)",
+       "body inline object (company, name, amount, expectedYieldPercent, qty, broker)"
+      ],
+      "output": "200 bond",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "Conflict (stale If-Match) → 412 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: bond_position (filled fields) + change_log (fieldFilled)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "get_bond_detail",
+      "door": "GET /bonds/{bondId}/detail (getBondDetail)",
+      "inputs": [
+       "bondId (path)"
+      ],
+      "output": "200 bond-detail",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "get_bond_history",
+      "door": "GET /bonds/{bondId}/history (getBondHistory)",
+      "inputs": [
+       "bondId (path)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 bond-history-page",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "refresh_bond_facts",
+      "door": "POST /bonds/{bondId}/refresh (refreshBondFacts)",
+      "inputs": [
+       "bondId (path)"
+      ],
+      "output": "200 sync-result",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "set_listing_status",
+      "door": "POST /bonds/{bondId}/listing-status (setListingStatus)",
+      "inputs": [
+       "bondId (path)",
+       "body inline object (listingStatus)"
+      ],
+      "output": "200 bond",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: bond_instrument listing status through SyncService (not called by the version 1 app)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "remove_invalid_bond",
+      "door": "POST /bonds/{bondId}/remove-invalid (removeInvalidBond)",
+      "inputs": [
+       "bondId (path)"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: deletes the invalid candidate row (bond_position / watchlist_entry); a held row is refused (409)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "get_payments",
+      "door": "GET /bonds/{bondId}/payments (getPayments)",
+      "inputs": [
+       "bondId (path)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 inline object (items, nextCursor)",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "create_payment",
+      "door": "POST /bonds/{bondId}/payments (createPayment)",
+      "inputs": [
+       "bondId (path)",
+       "body inline object (month, amount, paid, tdsApplied, paymentType, cycleNumber)"
+      ],
+      "output": "201 payment",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: monthly_payment + change_log (paymentRecorded)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "update_payment",
+      "door": "PATCH /payments/{paymentId} (updatePayment)",
+      "inputs": [
+       "paymentId (path)",
+       "body inline object (amount, paid, tdsApplied, paymentType, cycleNumber, scheduledGross)"
+      ],
+      "output": "200 payment",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "Conflict (stale If-Match) → 412 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: monthly_payment (an early exit also deletes the later unrecorded schedule rows) + change_log (paymentRecorded)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "get_cashflow_matrix",
+      "door": "GET /portfolio/cashflow (getCashflowMatrix)",
+      "inputs": [
+       "cy (query)"
+      ],
+      "output": "200 portfolio-matrix",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "PortfolioService",
+      "method": "get_payout_schedule",
+      "door": "GET /portfolio/schedule (getPayoutSchedule)",
+      "inputs": [
+       "cy (query)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 payout-schedule-page",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "GoalsService",
+      "method": "get_goals",
+      "door": "GET /goals (getGoals)",
+      "inputs": [
+       "sort (query)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 inline object (items, nextCursor, total, counts)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "GoalsService",
+      "method": "create_goal",
+      "door": "POST /goals (createGoal)",
+      "inputs": [
+       "body inline object (name, monthlyAmount, startDate, endDate)"
+      ],
+      "output": "201 goal",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: goal only (no change_log: goals are not position actions)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "GoalsService",
+      "method": "get_goal_detail",
+      "door": "GET /goals/{goalId} (getGoalDetail)",
+      "inputs": [
+       "goalId (path)"
+      ],
+      "output": "200 goal-detail",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "GoalsService",
+      "method": "update_goal",
+      "door": "PATCH /goals/{goalId} (updateGoal)",
+      "inputs": [
+       "goalId (path)",
+       "body inline object (name, monthlyAmount, startDate, endDate)"
+      ],
+      "output": "200 goal",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "Conflict (stale If-Match) → 412 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: goal only"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "GoalsService",
+      "method": "archive_goal",
+      "door": "POST /goals/{goalId}/archive (archiveGoal)",
+      "inputs": [
+       "goalId (path)"
+      ],
+      "output": "200 goal",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: goal only (archived flag)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AlertsService",
+      "method": "get_alerts",
+      "door": "GET /alerts (getAlerts)",
+      "inputs": [
+       "severity (query)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 inline object (items, nextCursor, counts)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AlertsService",
+      "method": "get_alert",
+      "door": "GET /alerts/{alertId} (getAlert)",
+      "inputs": [
+       "alertId (path)"
+      ],
+      "output": "200 alert",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AlertsService",
+      "method": "dismiss_alert",
+      "door": "POST /alerts/{alertId} (dismissAlert)",
+      "inputs": [
+       "alertId (path)"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "NotFound → 404 notFound"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: alert (dismissed)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AlertsService",
+      "method": "mark_all_alerts_read",
+      "door": "POST /alerts/read-all (markAllAlertsRead)",
+      "inputs": [
+       "none"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 500, 401)"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: alert read watermark (rows kept)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AlertsService",
+      "method": "clear_alerts",
+      "door": "POST /alerts/clear (clearAlerts)",
+      "inputs": [
+       "none"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 500, 401)"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: alert cleared-through watermark (rows kept)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SearchService",
+      "method": "search_entities",
+      "door": "GET /search (searchEntities)",
+      "inputs": [
+       "q (query)",
+       "scope (query)",
+       "CursorParam",
+       "limit (query)"
+      ],
+      "output": "200 search-page",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "nothing saved (local search; an exact ISIN may offer a fetch preview)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SettingsService",
+      "method": "get_prefs",
+      "door": "GET /prefs (getPrefs)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 prefs",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SettingsService",
+      "method": "update_prefs",
+      "door": "PATCH /prefs (updatePrefs)",
+      "inputs": [
+       "body inline object (hideAmounts, startupHideAmounts, emailAddress, notificationRetentionDays, biometricLock, lockTimeout)"
+      ],
+      "output": "200 prefs",
+      "errors_raised": [
+       "Conflict (stale If-Match) → 412 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings (settings column group)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SettingsService",
+      "method": "auto_fetch_consent",
+      "door": "POST /prefs/auto-fetch/consent (autoFetchConsent)",
+      "inputs": [
+       "body inline object (consent)"
+      ],
+      "output": "200 prefs",
+      "errors_raised": [
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings consent answer (query R21 app_settings.update_versioned); auto-fetch itself stays off in version 1 (DBC-12, COMING SOON)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SettingsService",
+      "method": "auto_fetch_sync",
+      "door": "POST /prefs/auto-fetch/sync (autoFetchSync)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 sync-result",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SettingsService",
+      "method": "test_email_alert",
+      "door": "POST /prefs/email/test (testEmailAlert)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 email-test-result",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "no write transaction: reads prefs (R20) in autocommit, then the outside call through OauthService",
+      "side_effects": [
+       "nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)",
+       "outside call: oauth: Google gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AboutService",
+      "method": "get_about",
+      "door": "GET /about (getAbout)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 about",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 429, 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AboutService",
+      "method": "dismiss_update",
+      "door": "POST /about/update/dismiss (dismissUpdate)",
+      "inputs": [
+       "body inline object (mode)"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: update_check (Later / Remind me tomorrow) — the update query is missing in query-index-map (hand-off HO-CT-06)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "AboutService",
+      "method": "check_updates",
+      "door": "GET /updates (checkUpdates)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 about",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "read (R22), then the outside call with no transaction open, then one `uow.write` storing the result (update query to be added, HO-CT-06)",
+      "side_effects": [
+       "writes: update_check (latest result, at most once per 24 h) — the update query is missing in query-index-map (hand-off HO-CT-06)",
+       "outside call: about: GitHub Releases gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SyncService",
+      "method": "get_sync_state",
+      "door": "GET /sync (getSyncState)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 sync-result",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 500, 401)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "none (read only)"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "SyncService",
+      "method": "trigger_sync",
+      "door": "POST /sync (triggerSync)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 sync-result",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: fetch merge through SyncService: fetch_run + source_snapshot + bond_instrument (U) + instrument_change, one short transaction after the network part (DB W4)",
+       "outside call: sync: Source gateways — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "OauthService",
+      "method": "start_gmail_connect",
+      "door": "GET /gmail/connect (startGmailConnect)",
+      "inputs": [
+       "none"
+      ],
+      "output": "302 (no body)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 500)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "browser redirect to Google Sign-In (PKCE verifier kept in memory); nothing written"
+      ],
+      "auth": "public on purpose (browser redirect, no nonce); state + PKCE checked by the service"
+     },
+     {
+      "service": "OauthService",
+      "method": "oauth_callback",
+      "door": "GET /auth/google/callback (oauthCallback)",
+      "inputs": [
+       "code (query)",
+       "state (query)",
+       "error (query)"
+      ],
+      "output": "302 (no body)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 400, 500)"
+      ],
+      "transaction": "write: the token exchange runs first with no transaction open, then one `uow.write` stores the grant (R21; ROLLBACK on any error)",
+      "side_effects": [
+       "writes: app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)",
+       "outside call: oauth: Google token endpoint (code + PKCE verifier exchange) — before BEGIN"
+      ],
+      "auth": "public on purpose (browser redirect, no nonce); state + PKCE checked by the service"
+     },
+     {
+      "service": "OauthService",
+      "method": "disconnect_gmail",
+      "door": "POST /gmail/disconnect (disconnectGmail)",
+      "inputs": [
+       "none"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings Google connection columns cleared (token deleted)",
+       "outside call: oauth: Google gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "FeedbackService",
+      "method": "send_feedback",
+      "door": "POST /feedback (sendFeedback)",
+      "inputs": [
+       "body inline object (message, route)"
+      ],
+      "output": "202 (no body)",
+      "errors_raised": [
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: feedback_outbox row (202); the relay job sends it later"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "FeedbackService",
+      "method": "retry_feedback",
+      "door": "POST /feedback/retry (retryFeedback)",
+      "inputs": [
+       "none"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: feedback_outbox rows updated with the send result",
+       "outside call: feedback: Feedback desk gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "MaintenanceService",
+      "method": "midnight_job_run",
+      "door": "job door backend/src/features/maintenance/jobs.py",
+      "inputs": [
+       "run date (injected clock)"
+      ],
+      "output": "job result recorded: job_run (job_type rawDataClear)",
+      "errors_raised": [
+       "none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run"
+      ],
+      "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
+      "side_effects": [
+       "calls PortfolioService (mark missed payment dates), SyncService (clear Source Snapshots older than one day), AlertsService (alert retention)",
+       "one Job Run row per date; incremental vacuum through the shared DB writer"
+      ],
+      "auth": "internal job door — no HTTP caller; runs inside the engine process"
+     },
+     {
+      "service": "MaintenanceService",
+      "method": "watchlist_expiry",
+      "door": "job door backend/src/features/maintenance/jobs.py",
+      "inputs": [
+       "run date (injected clock)"
+      ],
+      "output": "job result recorded: job_run (job_type watchlistExpiry)",
+      "errors_raised": [
+       "none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run"
+      ],
+      "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
+      "side_effects": [
+       "calls WatchlistService",
+       "removes watching-only entries after prefs.watchlistAutoDeleteDays (ST-X5)"
+      ],
+      "auth": "internal job door — no HTTP caller; runs inside the engine process"
+     },
+     {
+      "service": "MaintenanceService",
+      "method": "alert_rules",
+      "door": "job door backend/src/features/maintenance/jobs.py",
+      "inputs": [
+       "run date (injected clock)"
+      ],
+      "output": "job result recorded: — (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "errors_raised": [
+       "none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run"
+      ],
+      "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
+      "side_effects": [
+       "calls AlertsService",
+       "raise Danger, Mismatch and Reminder alerts after each Sync and at midnight"
+      ],
+      "auth": "internal job door — no HTTP caller; runs inside the engine process"
+     },
+     {
+      "service": "MaintenanceService",
+      "method": "sync_on_the_auto_fetch_setting",
+      "door": "job door backend/src/features/maintenance/jobs.py",
+      "inputs": [
+       "run date (injected clock)"
+      ],
+      "output": "job result recorded: — (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "errors_raised": [
+       "none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run"
+      ],
+      "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
+      "side_effects": [
+       "calls SyncService",
+       "never on app start (DS-05)"
+      ],
+      "auth": "internal job door — no HTTP caller; runs inside the engine process"
+     },
+     {
+      "service": "MaintenanceService",
+      "method": "update_check",
+      "door": "job door backend/src/features/maintenance/jobs.py",
+      "inputs": [
+       "run date (injected clock)"
+      ],
+      "output": "job result recorded: — (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "errors_raised": [
+       "none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run"
+      ],
+      "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
+      "side_effects": [
+       "calls AboutService",
+       "once a day"
+      ],
+      "auth": "internal job door — no HTTP caller; runs inside the engine process"
+     },
+     {
+      "service": "MaintenanceService",
+      "method": "feedback_outbox_retry",
+      "door": "job door backend/src/features/maintenance/jobs.py",
+      "inputs": [
+       "run date (injected clock)"
+      ],
+      "output": "job result recorded: — (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "errors_raised": [
+       "none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run"
+      ],
+      "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
+      "side_effects": [
+       "calls FeedbackService",
+       "retry with backoff"
+      ],
+      "auth": "internal job door — no HTTP caller; runs inside the engine process"
+     },
+     {
+      "service": "MaintenanceService",
+      "method": "first_start",
+      "door": "job door backend/src/features/maintenance/jobs.py",
+      "inputs": [
+       "run date (injected clock)"
+      ],
+      "output": "job result recorded: — (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)",
+      "errors_raised": [
+       "none to a client: a failure is logged (errors-and-logs job_logs) and the job retries on its next run"
+      ],
+      "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
+      "side_effects": [
+       "calls SyncService (seed the 11 Data Sources), SettingsService (default settings), AboutService (update_check row)",
+       "one-shot at first start"
+      ],
+      "auth": "internal job door — no HTTP caller; runs inside the engine process"
+     }
+    ]
+   }
   },
   "3_repository_rules": {
    "3.1_only_db_path": "Repository is the only module that talks to the database (import-linter layer db access owns sqlite3 (legacy/src.db today; backend/src repository in the JSON API wave)).",
@@ -95,7 +1289,11 @@
    "3.5_tables_inventory": "Tables + migrations (see 5_table_inventory); schema versioning via PRAGMA user_version — every migration bumps it, checked at startup.",
    "3.6_query_naming": "Query methods named by WHAT they fetch (findBondById, listPaymentsForBond) — never by SQL verbs (selectX, executeUpdate).",
    "3.7_single_data_path": "No second data path to the database outside repositories — workers included (worker rule Level-1 1.6: workers -> Service -> Repository).",
-   "legacy_debt": "F-L2-12: 31 legacy modules touch sqlite3/get_conn directly — INT-P2 debt for the JSON wave to close."
+   "legacy_debt": "F-L2-12: 31 legacy modules touch sqlite3/get_conn directly — INT-P2 debt for the JSON wave to close.",
+   "legacy_debt_current_note": "2026-12-16: legacy/ is retired (reference only); the new engine is written from scratch in backend/src/ and starts with this debt at zero — INT-P2 / INT-P3 are superseded.",
+   "3.5_tables_inventory_current_note": "2026-12-16: tables = design/db/schema.sql (17 tables, 2 views, db-baseline 1.1.0); migrations per design/db/migration-plan.md. Ownership (design/backend/layers/layers.json table_owner_rule): 15 tables have exactly one owning feature repository; app_settings is one singleton row split by column group (Google connection columns → oauth, all other columns → settings); change_log is written only by the shared audit recorder (backend/src/shared/audit, no feature owner). Corrected in round 1 (was \"17/17 one owner each\").",
+   "3.8_not_found_rule": "find_* repository methods return None (one record) or an empty list; the service method get_* raises NotFound (problem notFound, 404) when the record must exist. One rule for the whole code base (contract checklist S5-L2-6.10).",
+   "3.1_current_note": "2026-12-16: sqlite3 may be imported only by backend/src/shared/db and the feature repository.py files — enforced by .importlinter.ini contract sqlite-only-in-repositories (and door-bans for controllers and the job door)."
   },
   "4_boundaries": {
    "4.1_direction": "Dependency direction is down only: Controller -> Service -> Repository -> DB (.importlinter.ini layers).",
@@ -106,7 +1304,10 @@
    "4.6_dto_inventory": "Minimal internal DTOs between C<->S<->R (typed dataclasses/TypedDict at controller boundary per Level-1 1.4): BondCreateDTO, BondMoveDTO, ListingStatusDTO, PaymentCreateDTO, PaymentUpdateDTO, GoalCreateDTO, GoalUpdateDTO, PrefsPatchDTO, LookupApplyDTO, FeedbackDTO, SyncRequestDTO. Wire shapes remain openapi/schemas (single source); internal DTOs mirror only the fields each boundary needs — nothing more.",
    "4.7_workers": "Background workers follow Level-1 1.6: same three layers via Service — never direct get_conn (legacy app.py startup paths = INT-P3 debt).",
    "4.8_correlation": "correlationId (Problem field, shared-conventions) is generated at the controller edge, passed through Service and Repository call signatures (optional context param), and included in every logged error and Problem response — never dropped. Workers create their own correlationId per job run.",
-   "4.9_one_document": "THIS file is the one layer-contract document for the whole app; feature/wave detail is appended here just before that feature builds; no new contract file per feature (D4 intact)."
+   "4.9_one_document": "THIS file is the one layer-contract document for the whole app; feature/wave detail is appended here just before that feature builds; no new contract file per feature (D4 intact).",
+   "current_note": "2026-12-16 (CR-BE-01): layers live inside each feature folder: controller.py → service.py → (repository.py | gateway.py) → rules.py (pure domain + typing.Protocol ports); shared/ imports no feature; sqlite3 only in shared/db and repositories; flask only in controllers and shared/http. Guard = import-linter 2.16, root package backend, 18 contracts in .importlinter.ini (all six layers.json planned contracts + one independence contract per feature), CI job layer-guard in .github/workflows/ci.yml: skips while backend/src has no Python code, BLOCKING from the first code commit. Tested 2026-12-16 on a scratch skeleton: clean tree 18 kept; six planted violations all broken. Workers: the job door backend/src/features/maintenance/jobs.py calls services only (4.7). Trace: the request id (ULID) is the trace id; W3C traceparent not used (catalog EX-4).",
+   "4.5_current_note": "2026-12-16: superseded — the guard is blocking from the first backend/src commit (no continue-on-error, no INT-P2 flip).",
+   "4.9_package_markers": "Every package folder under backend/src (features/, shared/, each feature, gateways/) carries an __init__.py: the guard (grimp) does not scan namespace packages (contract checklist batch 5 round 2)."
   },
   "5_tests_rules": {
    "5.1_service_units": "Service unit tests exist and pass with HTTP AND database both mocked (Test Plan tier (a); repo mocked).",
@@ -115,7 +1316,10 @@
    "5.4_guard_green": "layer-guard job green for the current branch — activates fully at INT-P2 flip (continue-on-error today; see 4.5).",
    "5.5_no_cross_layer_tests": "No test reaches across layers to fake a shortcut: controller tests may seed via repository helpers, but assertions never open raw DB connections inside controller tests. Fixture pattern: test factories/repository setup helpers own seeding; direct SQL only inside repository-tier tests.",
    "5.6_coverage": "Coverage tooling: pytest-cov added (requirements-dev + CI coverage-report job). Gate: every service method has >=1 test — per-method coverage gate activates with the JSON API wave (F-L2-13/INT-P2); report is visible in CI from today.",
-   "legacy_debt": "F-L2-13 DEFERRED runtime: full mocked-repo suite, JSON controller suite, blocking guard, live method-coverage gate await src/ implementation. F-L2-12: 17 legacy tests mix controller+direct DB — pattern banned for new tests (5.5)."
+   "legacy_debt": "F-L2-13 DEFERRED runtime: full mocked-repo suite, JSON controller suite, blocking guard, live method-coverage gate await src/ implementation. F-L2-12: 17 legacy tests mix controller+direct DB — pattern banned for new tests (5.5).",
+   "legacy_debt_current_note": "2026-12-16: legacy/ is retired (reference only); the new engine is written from scratch in backend/src/ and starts with this debt at zero — INT-P2 / INT-P3 are superseded.",
+   "5.7_type_check": "Static type check in strict mode on backend/src with 0 errors, run in CI — tool to be chosen by the back-end design (hand-off HO-CT-05; proposed: Pyright strict).",
+   "5.4_current_note": "2026-12-16: superseded — layer-guard is green or the build fails, from the first backend/src commit."
   },
   "6_exception_map": {
    "rule": "Domain/AppError exceptions map to stable HTTP status + ErrorCode (Problem.code) — documented once here (F-L2-02); controllers translate, services raise.",
@@ -209,13 +1413,15 @@
     "id": "LC-P1",
     "item": "INT-P2 flip: layer-guard blocking + per-method coverage gate + root src/ activation (import-linter --config/PYTHONPATH verified at flip)",
     "severity": "MAJOR",
-    "owner": "PM + W"
+    "owner": "PM + W",
+    "status": "superseded 2026-12-16 — legacy retired; the guard is blocking from the first backend/src commit (layers.json enforcement)"
    },
    {
     "id": "LC-P2",
     "item": "INT-P3: route legacy startup get_conn paths through Service (JSON wave)",
     "severity": "MINOR",
-    "owner": "W"
+    "owner": "W",
+    "status": "superseded 2026-12-16 — legacy retired; the guard is blocking from the first backend/src commit (layers.json enforcement)"
    },
    {
     "id": "LC-P3",
@@ -223,6 +1429,13 @@
     "severity": "MAJOR",
     "owner": "Developer",
     "status": "closed 2026-12-13 — signed (approval_record)"
+   },
+   {
+    "id": "LC-P4",
+    "item": "type checker choice + CI job (HO-CT-05)",
+    "severity": "MINOR",
+    "owner": "back-end design",
+    "status": "open"
    }
   ],
   "5_table_inventory_retired_note": "RETIRED 2026-12-08 (developer order): the 6-table SQLite inventory above describes the RETIRED database design. The database is rebuilt from scratch (design/db/ design first, db/ Liquibase application at step 8). This inventory stays as historical reference only — the new schema SSOT replaces it when the database design is signed."
@@ -232,11 +1445,38 @@
   "approver": "Developer (Adi-Mudi)",
   "approval_date": "2026-12-13",
   "version_at_approval": "1.0.0",
-  "rule": "Signed Level-2 contract binds all new internal code; changes bump version + re-approve."
+  "rule": "Signed Level-2 contract binds all new internal code; changes bump version + re-approve.",
+  "revision_1_2_0": {
+   "status": "PROVISIONAL — recorded by Claude under the Developer's delegation of 2026-12-14; Developer re-signature pending",
+   "what": "current service catalog (12 feature services), backend/src layout, guard config, not-found rule, type-check rule; the signed 2026-12-13 text stays; round 1: per-method contracts (2_method_contracts, 56 methods), full guard config + CI job, table ownership wording"
+  }
  },
  "status_of_enforcement": {
   "human_loop": "active — JSON API wave code reviews check these rules + exception map",
   "ci_enforcement": "import-linter layer-guard (continue-on-error until LC-P1/INT-P2) + pytest-cov coverage-report job (report-only until per-method gate)",
-  "first_review": "AGY-L2-LAYER-CHECK R1 GAPS -> layer_contract + CI fixes -> R2 COVERS at 13bb268c (nits fixed)"
- }
+  "first_review": "AGY-L2-LAYER-CHECK R1 GAPS -> layer_contract + CI fixes -> R2 COVERS at 13bb268c (nits fixed)",
+  "ci_enforcement_current_note": "2026-12-16: import-linter layer-guard job in .github/workflows/ci.yml, blocking once backend/src has code (no continue-on-error); coverage gate per 5.6 lands with the first tests."
+ },
+ "changelog": [
+  {
+   "date": "2026-12-16",
+   "version": "1.2.0-dev.1+feature-services-backend-layout",
+   "note": "Contract checklist batch 5: CR-BE-01 resolved — 2_catalog_current with the 12 feature services; backend/src layout and guard notes; tables = schema.sql 17; not-found rule; type-check rule (HO-CT-05); LC-P1/LC-P2 superseded."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "1.2.0-dev.2+method-contracts-full-layer-guard",
+   "note": "Batch 5 round 1 (AGY FAIL, OpenCode FAIL): 2_method_contracts — 56 public service methods with inputs, output, errors, transaction, side effects, auth (generated by docs/reviews/contract-design/gen_method_contracts.py); .importlinter.ini 18 contracts incl. sqlite3 rule, per-feature independence, gateways/ and jobs, root package fixed to backend; CI job layer-guard; 3.5 ownership corrected (15 + app_settings split + change_log audit), migration-plan cited; 4.5 / 5.4 / ci_enforcement superseded notes."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "1.2.0-dev.3+method-side-effects-per-operation",
+   "note": "Batch 5 round 2: method side effects per operation (api-detail 7.1 commit families, change_log only for position actions, outside calls from the operation text; oauthCallback EX-13, testEmailAlert via OauthService); generator --check in contract-lint; 4.9 package markers; design/backend/layers/layers.json edit reverted (locked record)."
+  },
+  {
+   "date": "2026-12-16",
+   "version": "1.2.0-dev.4+method-transactions-match-writes",
+   "note": "Batch 5 round 3 (OpenCode): transaction now follows what each method writes (oauthCallback write, checkUpdates read + write after the call, testEmailAlert no write transaction); autoFetchConsent records the consent in app_settings (R21); the generator refuses any write / transaction mismatch; HO-CT-06 for the missing update_check write query."
+  }
+ ]
 }

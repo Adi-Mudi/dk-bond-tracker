@@ -1,6 +1,6 @@
 # Contract fixtures (Layer 4 — external boundary)
 
-Saved provider payloads for **offline contract tests** of IF-EXT-001..004 (depository/rating/exchange feeds, Drive, GitHub Releases, Gmail/SMTP).
+Saved provider payloads for **offline contract tests** of IF-EXT-001..004 (depository/rating/exchange feeds, Drive, GitHub Releases, Gmail API).
 
 - **Source of truth (one home):** `design/integration/fixtures/<provider>/` — 28 saved samples, one folder per provider (moved out of `legacy/tests/` on 2026-12-15, when the legacy tests were removed) (NSDL, BSE, NSE, CRISIL, ICRA, CARE, Acuite, India Ratings, RSS, CDSL, blocked-page, etc.), probed live 2026-11-25/26.
 - **This folder:** pointer only — fixtures are referenced, never copied (one-source rule, IR.2).

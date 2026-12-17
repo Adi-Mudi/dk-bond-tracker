@@ -1,0 +1,169 @@
+{
+ "id": "contract-checklist-batch10a",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 10a: Governance & Evolution (S10) groups 1–2",
+ "version": "0.1.0-dev.3+closed-both-pass",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S10 groups 1–2 (18 of 48)"
+ },
+ "counts": {
+  "pass": 13,
+  "partial": 3,
+  "n/a": 1,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "catalog governance block (model, style_guide, change_classes, breaking_list, review_sla, review_tiers, design_first, docs_build, discovery)",
+  "owner, docs and style_guide on every catalog contract entry",
+  "hand-off HO-CT-13 (docs build in CI)"
+ ],
+ "rows": [
+  {
+   "id": "S10-L1-1.1",
+   "title": "GOVERNANCE MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.model: central review, one owner, reason recorded (one team — no guild)"
+  },
+  {
+   "id": "S10-L1-1.2",
+   "title": "STYLE GUIDE ADOPTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.style_guide → shared-conventions x-conventions + api_style_selection, based on Zalando; listed with lint rules in design/backend/api/api-outline.json S4-L1-1.8; every catalog contract entry carries style_guide (the link lives in the catalog; the other contract files are locked or owned by other lanes and point to the catalog)"
+  },
+  {
+   "id": "S10-L1-1.3",
+   "title": "RULES AS CODE",
+   "verdict": "partial",
+   "note": "round 1",
+   "evidence": "contracts/.spectral.yaml: spectral:oas + 7 house rules at severity error — but the guide list (api-outline S4-L1-1.8 style_guide) disagrees in places: rule name house-path-kebab vs house-kebab-paths, plural nouns / DateUtc listed under rules that do not check them, stale \"extends spectral:oas only\" text, oas3-valid-media-example: off unmentioned. HO-CT-14 (api-outline is locked back-end design)"
+  },
+  {
+   "id": "S10-L1-1.4",
+   "title": "SINGLE SOURCE OF TRUTH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "all contracts in git under contracts/ (CT-6 and CT-2D in design/ by Stage 0 decision, catalog.contracts); generated parts are regenerated, never edited: layer_contract 2_method_contracts (gen_method_contracts.py --check), design/db/schema.sql (db/tools/build_changelog.py)"
+  },
+  {
+   "id": "S10-L1-1.5",
+   "title": "CODE OWNERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "CODEOWNERS: /contracts/, /design/, /db/ @Adi-Mudi; each catalog contract entry has owner"
+  },
+  {
+   "id": "S10-L1-1.6",
+   "title": "CONTRACT CATALOG",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json contracts CT-0…CT-6 each with owner, audience, state (lifecycle), docs; boundaries A1–A11 cover the vendor and job boundaries"
+  },
+  {
+   "id": "S10-L1-1.7",
+   "title": "MACHINE-READABLE DISCOVERY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.discovery: no public / partner API — loopback only, one client"
+  },
+  {
+   "id": "S10-L1-1.8",
+   "title": "AUDIENCE LABEL",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "catalog contracts[].audience: private on CT-0, CT-1, CT-2L, CT-2D, CT-6; partner (vendor terms) on CT-5; risk_tier per contract sets the stricter review for the high-risk ones"
+  },
+  {
+   "id": "S10-L1-1.9",
+   "title": "DOCS PORTAL",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.docs_build: docs generated locally (Redoc / Swagger UI), never hand-written — but no build on every merge yet: HO-CT-13"
+  },
+  {
+   "id": "S10-L1-1.10",
+   "title": "NO SHADOW OR ZOMBIE APIS",
+   "verdict": "pending",
+   "note": "round 1",
+   "evidence": "no running endpoint yet (backend/ has skeleton READMEs only); legacy HTML routes retired (api-outline); the route-vs-spec parity test + Schemathesis job is added with the walking skeleton (design/backend/api/api-detail.json S4-L6-8.6; catalog health_metrics)"
+  },
+  {
+   "id": "S10-L2-2.1",
+   "title": "CHANGE CLASSES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.change_classes: additive / behaviour / breaking with the rule for each"
+  },
+  {
+   "id": "S10-L2-2.2",
+   "title": "BREAKING RULES LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.breaking_list (7 kinds); oasdiff rules + contracts/oasdiff-levels.txt"
+  },
+  {
+   "id": "S10-L2-2.3",
+   "title": "AUTOMATED DIFF GATE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": ".github/workflows/contract-lint.yml runs oasdiff breaking --fail-on ERR on every PR — but the pre-1.0 path (SemVer §4, shared-conventions versioning) is not in the gate, so CR-API-05 fails CI until the Developer approves the rule (HO-CT-12)"
+  },
+  {
+   "id": "S10-L2-2.4",
+   "title": "LINT GATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-lint.yml Spectral step fails on errors; warnings registered (catalog health_metrics, EX-12)"
+  },
+  {
+   "id": "S10-L2-2.5",
+   "title": "REVIEW BY RISK TIER",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/catalog.json › governance.review_tiers + contracts[].risk_tier + reviewers; catalog reviewers.security_review aligned to design/security/ + design/backend/auth/"
+  },
+  {
+   "id": "S10-L2-2.6",
+   "title": "REVIEW SLA",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "contracts/catalog.json › governance.review_sla: auditors one working day, Developer two — PROVISIONAL (Developer confirms at the final sign-off)"
+  },
+  {
+   "id": "S10-L2-2.7",
+   "title": "DESIGN-FIRST ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json › governance.design_first; AGENTS.md pre-implementation sequence (contract before code); back-end hand-offs HO-CT-* wait for the contract revision"
+  },
+  {
+   "id": "S10-L2-2.8",
+   "title": "CONSUMER IMPACT CHECK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "catalog.clients: one consumer (the Flutter app, built by the Developer, who reviews every change as consumer view — catalog.reviewers)"
+  }
+ ],
+ "round_1": {
+  "agy": "TAG: CT-CHECKLIST-B10A FAIL — 16/18 (1.10 → pending REAL; 1.3 → partial; 1.8 evidence; 2.5 security_review path)",
+  "dispositions": [
+   "1.10 pending (S4-L6-8.6 walking skeleton)",
+   "1.3 partial + HO-CT-14",
+   "1.8 evidence corrected",
+   "2.5 catalog reviewers aligned; 2.6 PROVISIONAL; 1.2 link location stated",
+   "catalog governance.review_sla marked PROVISIONAL; review_tiers names design/security/ + design/backend/auth/; 1.10 cites S4-L6-8.6 only"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B10A-OC FAIL — 16/18 (1.3 partial, 1.10 pending — same as AGY; 1.8 evidence; 2.6 PROVISIONAL not in the catalog; 2.5 two homes)"
+ },
+ "round_2": {
+  "commit": "a6a996a9",
+  "agy": "TAG: CT-CHECKLIST-B10AR2 PASS — 6/6",
+  "opencode": "TAG: CT-CHECKLIST-B10AR2-OC PASS — 6/6 (note applied: HO-CT-14 source names both auditors)",
+  "result": "batch 10a CLOSED 2026-12-17"
+ }
+}

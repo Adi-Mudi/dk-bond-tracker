@@ -1,0 +1,184 @@
+{
+ "id": "dk-bond-tracker-integration-design",
+ "kind": "integration_design",
+ "title": "Integration design — DK Bond Tracker",
+ "version": "0.1.0-dev.2+agy-batch-1-fixes",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "rule": "This file is the integration tab home. It does not copy the back-end integration stage: it states the charter and points to the master files — contracts/third_party_contract.json (per-seam contract), design/backend/integrations/integration-outline.json (pass 1), design/backend/integrations/integration-detail.json (pass 2, S8-L2…L5), design/backend/integrations/integration-runbook.json, design/integration/catalog.json (index), design/integration/fixtures/.",
+ "overview_2026_12": {
+  "purpose": "The phone engine pulls public bond facts from 11 market / rating / regulator sites, checks GitHub Releases for app updates and — only if the owner opts in — sends mail through the owner's own Gmail grant; this design keeps every one of those seams safe when the other side is slow, wrong or down.",
+  "scope_in": "14 seams in design/integration/catalog.json: 11 public data sources (NSDL, CDSL, BSE, NSE, CRISIL, ICRA, CARE, Acuité, India Ratings, RBI, SEBI — IF-EXT-001), GitHub Releases (IF-EXT-003), Google OAuth + Gmail API (IF-EXT-004), Google Drive appDataFolder (IF-EXT-002, recorded, held by SEC-P7). Patterns: HTTPS request-reply pull, HTML / JSON parsing, OAuth redirect.",
+  "scope_out": "(1) the app-to-engine loopback API — internal, owned by contracts/openapi.yaml; (2) inbound webhooks, message brokers and event streams — none exist (pull only, ADR-BE-0007, third-party 1_9); (3) SMTP — rejected (D6-2); (4) GitHub Issues API for feedback — rejected, would need a bundled token (D6-1); (5) analytics / crash telemetry vendors — none by design (security overview).",
+  "boundary": "the engine starts every exchange (pull); the browser OAuth redirect is the only inbound call and it lands on the loopback callback. System of record: bonds.db for the owner's holdings and the merged facts (DS-03 merge with provenance DS-06); each source is the system of record only for its own published fact; Google for the grant; GitHub for release metadata (outline S8-L1-1.10).",
+  "stakeholders": "per seam in design/backend/integrations/integration-outline.json S8-L1-1.7 (split owners) and S8-L1-1.4 (escalation): users of the data = the owner; payer = nobody (all free / owner's own Google account); break owner = the Developer; agreement signer = none for public sources (site terms only), the owner's own Google / GitHub terms.",
+  "style": "remote procedure call (HTTPS request-reply) for 13 seams; file transfer for Drive backup (held). No shared database with any outside owner; no messaging.",
+  "data_class": "per seam in catalog.json data_class: sources and GitHub carry public data only; Google OAuth + Gmail carries confidential (e-mail address, mail text) and restricted (tokens); Drive would carry the whole encrypted bonds.db — internal ledger plus confidential rows (app_settings.email_address, feedback_outbox) — held. Both Google seams are marked for privacy review (done for Gmail in security batch 3, data_transport_2026_12; Drive re-reviewed when SEC-P7 is decided).",
+  "principles": [
+   "design for failure — every call has a timeout, a bounded retry and a breaker; last-known data is kept",
+   "contract first — the vendor row in third_party_contract.json and its fixtures exist before the wrapper",
+   "idempotency by default — writes into bonds.db use natural-key upserts (S8-L5-11.3); the only outbound write (mail) carries a dedupe key",
+   "bounded retries with jitter — never on 4xx or blocked pages (S8-L2-3.2, S8-L2-3.11)",
+   "no point-to-point database — vendors are reached only through one wrapper each (S8-L1-1.13)"
+  ],
+  "inventory_pointer": "design/integration/catalog.json (index) — master rows in contracts/third_party_contract.json 1_2_vendor_table; Foundations (batch 2) owns the inventory.",
+  "break_owner": "the Developer for every seam (catalog.json owner; outline S8-L1-1.4).",
+  "sync_async": "default: synchronous request-reply when the owner taps (ADR-BE-0004 user fetch is request-reply); asynchronous only for timed work (midnight job, auto-fetch, mail outbox) through the job door (ADR-BE-0005). Flip to async when the call is not needed for the answer on screen or can wait for a retry.",
+  "tiers": "outline S8-L1-1.5: tier 1 = confidential data crosses (Google OAuth + Gmail, Drive); tier 2 = a core feature or integrity depends on it (NSDL, CDSL, GitHub Releases); tier 3 = the rest. No tier 0: the app works offline on last-known data.",
+  "tier_controls": {
+   "tier 1": "contract test (fixtures or vendor spec), breaker, timeout, SLO, runbook case, exit plan, security review, drill in integration-runbook drill",
+   "tier 2": "contract test on fixtures, breaker, timeout, runbook case, exit plan (NSDL: CC0 ISIN seed); SLO shared with the sync feature",
+   "tier 3": "contract test on fixtures, breaker, timeout; may skip a per-source SLO and drill — the 11-source merge absorbs the loss of one"
+  },
+  "build_buy_skip": "contracts/third_party_contract.json 1_3_buy_vs_build_rule + vendor row buy_vs_build / exit_plan: consume every vendor; build only the wrapper + normalise + merge; cost zero; exit cost in ADR-BE-0007 (outline S8-L1-1.15).",
+  "output_files": {
+   "catalog": "design/integration/catalog.json",
+   "per_seam_spec": "contracts/third_party_contract.json vendor row (contract summary, failure behaviour = fallback, quota, sla_support) + integration-runbook case — one row per seam, kept in the contract instead of integrations/<provider> folders",
+   "machine_readable": "HTTP seams: vendor-published specs saved with version for Google (Gmail API v1, OAuth 2.0) and GitHub (REST API version header pinned); public sources have no published spec — the recorded fixtures are the contract (third_party 1_7 sandbox policy). No event or webhook seam, so no AsyncAPI file.",
+   "fixtures": "design/integration/fixtures/<provider>/ — 28 files (27 across the 11 source folders + 1 in common/, as integration-detail lists); Google and GitHub samples not recorded yet",
+   "adrs": "design/backend/adr/0007-integrations-wrappers-pull-gmail-api.json (provider choice, pull, exit), 0004 (sync), 0005 (job door / delivery)",
+   "lock_record": "written in batch 5 (Integration Lock) as design/integration/lock-record.json"
+  },
+  "standards_register": "design/integration/integration-design.json standards_register (below).",
+  "vocabulary": "anti-corruption layer (the per-vendor wrapper + normaliser, S8-L2-3.6), idempotent receiver (natural-key upsert), dead-letter channel (mail outbox rows that stop retrying), claim check (not used), message channel (not used — no broker).",
+  "contract_first": "the vendor rows and fixtures were approved before any wrapper exists (backend/src holds only READMEs); parser tests run against the fixtures (S8-L5-10.5).",
+  "common_shapes": "engine errors to the app: RFC 9457 problem details (contracts/openapi.yaml); vendor errors are classified, never passed through (S8-L5-7.6); times RFC 3339 UTC, money integer minor units + ISO 4217 (contracts/shared-conventions.json); CloudEvents not applicable — no events cross the boundary.",
+  "designed_for_failure": "each vendor row answers slow (timeout S8-L2-3.1), wrong (validation S8-L2-3.7, fill-rate S8-L5-11.2), down (fallback S8-L2-3.8, breaker S8-L2-3.3) and duplicated (natural-key upsert S8-L5-11.3, mail dedupe).",
+  "roles": {
+   "integration_owner": "the Developer — keeps catalog.json current (PM drafts)",
+   "security_reviewer": "AGY + OpenCode reviewed every seam carrying credentials or personal data (Google) in back-end stage S7 / S8 and security batches 2–3",
+   "privacy_reviewer": "no DPO (personal-use app, security overview regulation_check); the Developer as privacy lead reviewed the Google seam — no processor contract of ours, no cross-border transfer of our making (outline S8-L1-1.9, S8-L1-1.14)",
+   "vendor_management": "no paid provider: nothing to procure or renew; supplier assessment per vendor row supplier_assessment, checked yearly (outline S8-L1-1.8)",
+   "raci": "per seam in catalog.json raci"
+  },
+  "errors_avoided": {
+   "no_timeout": "S8-L2-3.1 + S8-L5-7.5: every request has a timeout and an end-to-end deadline (S8-L2-3.10)",
+   "retry_storm": "S8-L2-3.2 bounded retries with jitter + breaker S8-L2-3.3",
+   "shared_db": "none: no outside owner writes bonds.db",
+   "vendor_trusted": "S8-L2-3.16 + S8-L2-3.7: parsed into typed facts, validated, rendered as plain text",
+   "unsigned_webhooks": "no inbound webhooks exist (S8-L3-4.x marked not applicable with reason)",
+   "unlisted_seam": "egress allow-list S8-L2-3.17: only the catalog hosts are reachable from the gateway client",
+   "no_exit_plan": "exit_plan per vendor row + ADR-BE-0007 exit cost; Google grant revocable by disconnectGmail"
+  },
+  "read_order": "Overview → Foundations → Per integration → Webhooks & events → Lock; evidence rule: every tick names a fixture, contract test, metric or runbook file."
+ },
+ "standards_register": [
+  {
+   "standard": "Enterprise Integration Patterns (Hohpe & Woolf)",
+   "version": "2003"
+  },
+  {
+   "standard": "arc42",
+   "version": "8.2"
+  },
+  {
+   "standard": "ISO/IEC/IEEE 42010",
+   "version": "2022"
+  },
+  {
+   "standard": "ISO/IEC/IEEE 29148",
+   "version": "2018"
+  },
+  {
+   "standard": "ISO/IEC 27001",
+   "version": "2022"
+  },
+  {
+   "standard": "OWASP API Security Top 10",
+   "version": "2023"
+  },
+  {
+   "standard": "OpenAPI",
+   "version": "3.1"
+  },
+  {
+   "standard": "AsyncAPI",
+   "version": "3.0 (not used — no event seams)"
+  },
+  {
+   "standard": "RFC 9457 problem details",
+   "version": "2023"
+  },
+  {
+   "standard": "RFC 3339",
+   "version": "2002"
+  },
+  {
+   "standard": "ISO 4217",
+   "version": "2015"
+  },
+  {
+   "standard": "CloudEvents",
+   "version": "1.0 (not used)"
+  },
+  {
+   "standard": "Standard Webhooks",
+   "version": "1.0 (not used)"
+  },
+  {
+   "standard": "AWS Builders' Library / Release It!",
+   "version": "2nd ed."
+  },
+  {
+   "standard": "Google SRE book",
+   "version": "2016"
+  },
+  {
+   "standard": "MADR",
+   "version": "4.0"
+  },
+  {
+   "standard": "IEEE 1028",
+   "version": "2008"
+  },
+  {
+   "standard": "IEEE 828 / EIA-649C",
+   "version": "2012 / 2019"
+  },
+  {
+   "standard": "EU DORA Art. 28–30",
+   "version": "2022/2554 (reference only — not a financial entity)"
+  },
+  {
+   "standard": "NIST CSF",
+   "version": "2.0"
+  },
+  {
+   "standard": "GDPR",
+   "version": "2016/679 (reference — personal-use app, security regulation_check)"
+  },
+  {
+   "standard": "OWASP ASVS",
+   "version": "5.0"
+  },
+  {
+   "standard": "Pact consumer-driven contracts",
+   "version": "specification v4 (method; fixtures play this role)"
+  },
+  {
+   "standard": "FinOps Framework",
+   "version": "2024 (cost line in build_buy_skip — all vendors free)"
+  },
+  {
+   "standard": "TOGAF",
+   "version": "10th ed. (principles practice)"
+  },
+  {
+   "standard": "ISO/IEC 27036-2 / -3",
+   "version": "2022 / 2023 (supplier relationships — no paid supplier)"
+  },
+  {
+   "standard": "EU Data Act Ch. VI",
+   "version": "2023/2854 (switching — exit_plan per vendor)"
+  },
+  {
+   "standard": "OWASP Webhook Security Cheat Sheet",
+   "version": "current (not used — no inbound webhooks)"
+  },
+  {
+   "standard": "Google SRE production readiness review",
+   "version": "2016 (RACI per seam)"
+  }
+ ]
+}

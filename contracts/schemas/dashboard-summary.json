@@ -45,7 +45,8 @@
    "properties": {
     "outstanding": {
      "$ref": "../shared-conventions.json#/$defs/Money",
-     "description": "Outstanding principal across holdings (DB-O1 KPI 1)."
+     "description": "Outstanding principal across holdings (DB-O1 KPI 1).",
+     "x-data-class": "personal-financial"
     },
     "nextPayoutDate": {
      "oneOf": [
@@ -67,7 +68,8 @@
        "type": "null"
       }
      ],
-     "description": "Next scheduled payout amount (DB-O1 KPI 2 amount part)."
+     "description": "Next scheduled payout amount (DB-O1 KPI 2 amount part).",
+     "x-data-class": "personal-financial"
     }
    },
    "description": "Constant KPI pair — Outstanding + Next Payout (DB-O1)."
@@ -121,11 +123,13 @@
     },
     "upcoming": {
      "$ref": "../shared-conventions.json#/$defs/Money",
-     "description": "Upcoming payout amount (DB-O3)."
+     "description": "Upcoming payout amount (DB-O3).",
+     "x-data-class": "personal-financial"
     },
     "interestReceived": {
      "$ref": "../shared-conventions.json#/$defs/Money",
-     "description": "Interest received to date (DB-O3)."
+     "description": "Interest received to date (DB-O3).",
+     "x-data-class": "personal-financial"
     }
    },
    "description": "On-going summary bar: count + Upcoming amount + Interest received to date (DB-O3)."
@@ -160,6 +164,7 @@
       "description": "4-tier status pill (DB-O5); server orders by priority Danger > Maturing > On-going > Matured (DB-O6)."
      },
      "isin": {
+      "description": "ISIN of the holding.",
       "$ref": "../shared-conventions.json#/$defs/Isin"
      },
      "instrument": {
@@ -172,11 +177,13 @@
      },
      "invested": {
       "$ref": "../shared-conventions.json#/$defs/Money",
-      "description": "Invested amount row part 1 (DB-O4)."
+      "description": "Invested amount row part 1 (DB-O4).",
+      "x-data-class": "personal-financial"
      },
      "receivedTotal": {
       "$ref": "../shared-conventions.json#/$defs/Money",
-      "description": "Received amount row part 2 (DB-O4)."
+      "description": "Received amount row part 2 (DB-O4).",
+      "x-data-class": "personal-financial"
      },
      "lastPayoutDate": {
       "oneOf": [
@@ -212,11 +219,13 @@
      "properties": {
       "totalReceived": {
        "$ref": "../shared-conventions.json#/$defs/Money",
-       "description": "Ledger KPI 1 (DB-R2)."
+       "description": "Ledger KPI 1 (DB-R2).",
+       "x-data-class": "personal-financial"
       },
       "tdsDeducted": {
        "$ref": "../shared-conventions.json#/$defs/Money",
-       "description": "Ledger KPI 2 (DB-R2)."
+       "description": "Ledger KPI 2 (DB-R2).",
+       "x-data-class": "personal-financial"
       }
      },
      "description": "Ledger KPI pair — Total Received + TDS Deducted (DB-R2)."
@@ -240,11 +249,13 @@
        },
        "interestReceived": {
         "$ref": "../shared-conventions.json#/$defs/Money",
-        "description": "Interest received for the month (DB-R4)."
+        "description": "Interest received for the month (DB-R4).",
+        "x-data-class": "personal-financial"
        },
        "tds": {
         "$ref": "../shared-conventions.json#/$defs/Money",
-        "description": "TDS for the month (DB-R4)."
+        "description": "TDS for the month (DB-R4).",
+        "x-data-class": "personal-financial"
        },
        "chip": {
         "type": "string",
@@ -281,11 +292,13 @@
      "properties": {
       "monthlyRunRate": {
        "$ref": "../shared-conventions.json#/$defs/Money",
-       "description": "Cashflow Rhythm metric 1 (DB-C1)."
+       "description": "Cashflow Rhythm metric 1 (DB-C1).",
+       "x-data-class": "personal-financial"
       },
       "taxTds": {
        "$ref": "../shared-conventions.json#/$defs/Money",
-       "description": "Cashflow Rhythm Tax TDS metric (DB-C1)."
+       "description": "Cashflow Rhythm Tax TDS metric (DB-C1).",
+       "x-data-class": "personal-financial"
       }
      },
      "description": "Cashflow Rhythm card metrics (DB-C1)."
@@ -312,7 +325,8 @@
        "properties": {
         "month": {
          "type": "string",
-         "pattern": "^[0-9]{4}-[0-9]{2}$"
+         "pattern": "^[0-9]{4}-[0-9]{2}$",
+         "description": "Month this summary covers (YYYY-MM)."
         },
         "payoutCount": {
          "type": "integer",
@@ -321,11 +335,13 @@
         },
         "inflowTotal": {
          "$ref": "../shared-conventions.json#/$defs/Money",
-         "description": "Inflow total for the selected month (DB-C3)."
+         "description": "Inflow total for the selected month (DB-C3).",
+         "x-data-class": "personal-financial"
         },
         "tdsTotal": {
          "$ref": "../shared-conventions.json#/$defs/Money",
-         "description": "TDS total for the selected month (DB-C3)."
+         "description": "TDS total for the selected month (DB-C3).",
+         "x-data-class": "personal-financial"
         }
        },
        "description": "Summary row for the selected month (DB-C3)."
@@ -363,7 +379,8 @@
        },
        "amount": {
         "$ref": "../shared-conventions.json#/$defs/Money",
-        "description": "Payout amount (DB-C4)."
+        "description": "Payout amount (DB-C4).",
+        "x-data-class": "personal-financial"
        }
       }
      },

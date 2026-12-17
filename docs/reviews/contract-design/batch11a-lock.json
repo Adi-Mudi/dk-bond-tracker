@@ -1,0 +1,200 @@
+{
+ "id": "contract-checklist-batch11a",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 11a: Contract Lock (S11) groups 1–2",
+ "version": "0.1.0-dev.5+closed-both-pass",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S11 groups 1–2 (22 of 74)"
+ },
+ "counts": {
+  "pending": 6,
+  "partial": 7,
+  "pass": 8,
+  "n/a": 1
+ },
+ "fixed_in_this_batch": [
+  "contracts/locks/: baseline record (54 items with versions + SHA-256, tools, exceptions, open risks, signers), pass 1 locks s1 / s2 / s5, skip records s3 / s4, s6 blocked record, check_contract_lock.py",
+  "catalog EX-16 (pass 1 dating), HO-CT-16 (tool pinning, mock, generated-code plan, signed tags), governance.baseline"
+ ],
+ "scope_note": "The contract cannot be fully locked yet: the release tag is made only when the branch lands (AGENTS.md), Stage 6 waits on the front-end owner (HO-FE-05), CI items wait on the Developer (HO-CT-12 / 13 / 15 / 16) and every gate waits on the Developer signature. This batch records a PROVISIONAL baseline and says exactly what is missing.",
+ "rows": [
+  {
+   "id": "S11-L1-1.1",
+   "title": "OVERVIEW GATE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Overview batch 1 closed (both auditors PASS); its gate 11.3 is pending only on the Developer signature (batch01 S1-L4-11.3)"
+  },
+  {
+   "id": "S11-L1-1.2",
+   "title": "INPUTS GATE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Inputs batch 2 closed; gate 5.6 pending the Developer signature (batch02 S2-L3-5.6)"
+  },
+  {
+   "id": "S11-L1-1.3",
+   "title": "STAGE 0 GATE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Stage 0 batch 3 closed; stages in scope recorded (stage_selection 2.3_output_line: 1, 2, 5, 6; skipped 3, 4); gate 5.3 pending the signature (batch03 S3-L3-5.3)"
+  },
+  {
+   "id": "S11-L1-1.4",
+   "title": "STAGE 1–6 GATES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "Stage gates as recorded: Stage 1 S4-L4-12.1–12.3 pending (batch04); Stage 2 S5-L4-11.1–11.3 pending (batch05); Stage 3 S6-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch06); Stage 4 S7-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch07); Stage 5 S8-L4-10.1 pass, 10.2–10.3 pending (batch08c); Stage 6 S9-L4-10.1–10.2 partial, 10.3 pending (batch09c; HO-FE-01…07). No in-scope stage gate is passed yet: they wait on the Developer signature (and Stage 6 on the front-end owner). Note: the checklist row's own numbers \"(1: 10.3 · 2: 8.3 · …)\" do not point at gate rows in the frozen checklist (they hit ERROR EXAMPLES, WORKER RULE FOLLOWED, etc.); the Level 4 sign-off rows listed here are the real stage gates."
+  },
+  {
+   "id": "S11-L1-1.5",
+   "title": "GOVERNANCE GATE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Governance batches 10a / 10b closed; gate 7.4 pending the Developer signature with 1.3, 1.9, 2.3, 6.1, 6.7 partial (HO-CT-12 / 13 / 14) and 1.10, 6.4 pending (walking skeleton)"
+  },
+  {
+   "id": "S11-L1-1.6",
+   "title": "VERIFICATION PLAN READY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Contract verification scope and tools are designed: example validation + Spectral + oasdiff in contract-lint.yml; route-vs-spec parity test and Schemathesis with the walking skeleton (design/backend/api/api-detail.json S4-L6-8.x); catalog health_metrics"
+  },
+  {
+   "id": "S11-L1-1.7",
+   "title": "READINESS REVIEW HELD",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "the readiness review is this batch 11 audit (entry: batches 1–10 closed; exit: both auditors PASS + Developer signature) — recorded in batch11 records when it closes"
+  },
+  {
+   "id": "S11-L1-1.8",
+   "title": "OTHER DESIGN LOCKS ALIGNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "Front End lock passed (frontend/confirmed/STITCH_LOCK_REGISTRY.json; contract aligned to it in CR-API-05); Security design constraints reflected (design/security/ — nonce, Keystore, gmail.send, no export; PROVISIONAL); NFR design not written yet (design/nfr/ README only — pre-implementation Stage 3.5) so latency targets cannot be matched"
+  },
+  {
+   "id": "S11-L1-1.9",
+   "title": "ALL PASS 1 LOCKS SIGNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "contracts/locks/: s1, s2, s5 pass 1 locked (PROVISIONAL), s3, s4 skip records with the Stage 0 reason, s6 NOT locked (blocked by HO-FE-05); pass 1 dating via the 2026-12-03 signed selection records (EX-16)"
+  },
+  {
+   "id": "S11-L1-2.1",
+   "title": "CONFIGURATION ITEMS LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/locks/contract-baseline.json items: 54 configuration items — OpenAPI, shared conventions + error catalog, JSON Schemas, layer contract + .importlinter.ini, vendor contract, props document, schema.sql, Spectral ruleset + house functions, oasdiff rules, catalog, changelogs"
+  },
+  {
+   "id": "S11-L1-2.2",
+   "title": "VERSION PER ITEM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/locks/contract-baseline.json items[].version: files with their own version field carry it; shared-conventions and the 31 schema files (44 items in all, with the changelogs, ruleset and oasdiff files) carry the openapi info.version they ship with (\"0.4.0-dev.9+data-class-tags (via openapi info.version)\"); design/db/schema.sql carries db-baseline-1.1.0; ruleset / oasdiff files versioned with openapi info.version"
+  },
+  {
+   "id": "S11-L1-2.3",
+   "title": "BASELINE TAG",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "contracts/locks/contract-baseline.json.baseline_tag: tags are made only by release.yml when the branch lands on feat (AGENTS.md versioning rule 1) — that release tag becomes the baseline tag"
+  },
+  {
+   "id": "S11-L1-2.4",
+   "title": "CHECKSUMS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/locks/contract-baseline.json items[].sha256 + pass 1 lock records; contracts/locks/check_contract_lock.py --check verifies them (clean)"
+  },
+  {
+   "id": "S11-L1-2.5",
+   "title": "RENDERED DOCS ARCHIVED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "rendered docs are generated locally from the contract, not yet published / archived per baseline (HO-CT-13)"
+  },
+  {
+   "id": "S11-L1-2.6",
+   "title": "DECISION RECORDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/locks/contract-baseline.json.decision_records: contracts/adr/ + design/backend/adr/ (ADR-BE-*); catalog contracts[].decision_records on all 6 contracts (CT-0 added in round 2: its decision is the stage_selection record) ; docs/adr/0002-stage-locks.md (stage lock pattern) added to decision_records"
+  },
+  {
+   "id": "S11-L1-2.7",
+   "title": "ERROR CATALOG AND RULESET IN BASELINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "shared-conventions.json (ErrorCode x-catalog, Problem) and contracts/.spectral.yaml + contracts/spectral/*.js are baseline items with checksums"
+  },
+  {
+   "id": "S11-L1-2.8",
+   "title": "TOOL VERSIONS PINNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "contracts/locks/contract-baseline.json.tools: Spectral and oasdiff run at latest in CI (not pinned), no mock tool yet — HO-CT-16"
+  },
+  {
+   "id": "S11-L1-2.9",
+   "title": "REFERENCES BUNDLED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "every $ref in contracts/ is local (0 http(s) refs); the schemas are part of the baseline item list, so nothing points to a mutable remote file"
+  },
+  {
+   "id": "S11-L1-2.10",
+   "title": "DATA CLASSIFICATION TAGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "x-data-class complete per the shared-conventions data_classes rule: 43 more tags added in round 1 (42 personal-financial + 1 user-text) — personal-financial on every owner Money / yield field (bond amount, maturity, interestPayout, payoutBlock.amount, expectedYieldPercent; goal targetAmount / savedAmount; payment scheduledGross / expectedNet / interest / principal / tds / liquidationProceeds; dashboard, goal-detail, portfolio-matrix, search-result money fields) and user-text on goal.name; official facts (faceValue, couponPercent of the bond master / lookup) stay class app; prefs.emailAddress personal"
+  },
+  {
+   "id": "S11-L1-2.11",
+   "title": "LIMITS AND SLOS DECLARED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "rate limits (RateLimit-Policy per operation group) and payload limits (64 KiB, request bounds) are in openapi info.description and the schemas; per-operation latency targets are not stated and the NFR lock does not exist yet (Stage 3.5)"
+  },
+  {
+   "id": "S11-L1-2.12",
+   "title": "TERMS FOR EXTERNAL AUDIENCES",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no partner or public contract: the API is private (EX-6); CT-5 \"partner\" is the vendor terms we consume, not an API we publish"
+  },
+  {
+   "id": "S11-L1-2.13",
+   "title": "SIGNED BASELINE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "baseline not signed: release tags are unsigned and no provenance is produced yet — HO-CT-16"
+  }
+ ],
+ "round_1": {
+  "commits": [
+   "4c628b9d",
+   "62eaac93"
+  ],
+  "agy": "TAG: CT-CHECKLIST-B11A FAIL — 3 REAL, 1 MINOR (version form already fixed in 62eaac93)",
+  "opencode": "TAG: CT-CHECKLIST-B11A-OC PASS-WITH-MINORS at c7f77c8a — 22/22 agreed, 3 MINOR (counts 31 / 43, CT-0 decision_records) + note on the checklist gate numbers; all applied in round 2",
+  "dispositions": [
+   "1.4 evidence rewritten with the real gate ids and statuses",
+   "2.2 item versions: openapi info.version on schemas, db-baseline-1.1.0 on schema.sql",
+   "2.10 42 x-data-class tags added (openapi 0.4.0-dev.9+data-class-tags, changelog lines)",
+   "2.1 / 2.6 catalog files index lists contracts/locks/*, contract_design_draft.html noted as historical, docs/adr/0002 in decision_records"
+  ]
+ },
+ "round_2": {
+  "commit": "c7f77c8a",
+  "agy": "TAG: CT-CHECKLIST-B11AR2 PASS — 4/4 agreed, 0 findings",
+  "opencode": "TAG: CT-CHECKLIST-B11AR2-OC PASS — 4/4 at 03782fe8"
+ },
+ "result": "batch 11a CLOSED 2026-12-17 (both auditors PASS)"
+}

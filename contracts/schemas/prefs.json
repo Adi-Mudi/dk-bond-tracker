@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/prefs.json",
  "title": "Prefs",
- "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Drive not connected, watchlist auto-delete 3 days (watching only). Defaults (ST-X4): all alert toggles ON; hide amounts OFF; startup hide OFF; biometric ON; lockTimeout immediate; email alert OFF; auto-fetch OFF; Drive not connected; notification retention configurable (ST-N3).",
+ "description": "App + alert preferences (app prefs / alert_prefs). Factory defaults per locked settings design: alerts ON, hide amounts OFF, biometric ON, email OFF, auto-fetch OFF (COMING SOON), Gmail not connected, Drive not connected, watchlist auto-delete 3 days (watching only). Defaults (ST-X4): all alert toggles ON; hide amounts OFF; startup hide OFF; biometric ON; lockTimeout immediate; email alert OFF; auto-fetch OFF; Drive not connected; notification retention configurable (ST-N3).",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -16,6 +16,7 @@
   "emailAlert",
   "autoFetch",
   "autoFetchComingSoon",
+  "gmailConnected",
   "driveConnected",
   "watchlistAutoDeleteDays",
   "emailAddress",
@@ -40,7 +41,9 @@
     "null"
    ],
    "maxLength": 254,
-   "description": "Configured sending/recipient email address shown on the Email alert row; null until configured (ST-N1)."
+   "format": "email",
+   "description": "Configured sending/recipient email address shown on the Email alert row; null until configured (ST-N1).",
+   "x-data-class": "personal"
   },
   "autoFetchLastSyncedAt": {
    "oneOf": [
@@ -99,7 +102,8 @@
      "properties": {
       "appVersion": {
        "type": "string",
-       "maxLength": 40
+       "maxLength": 40,
+       "description": "App version (VERSION+suffix)."
       },
       "platform": {
        "type": "string",
@@ -111,7 +115,8 @@
         "string",
         "null"
        ],
-       "maxLength": 20
+       "maxLength": 20,
+       "description": "Device locale as a BCP 47 tag; null when not known."
       }
      },
      "description": "Read-only System & Environment spec rows (ST-P4; offline-by-design badge is UI copy)."
@@ -119,7 +124,8 @@
     {
      "type": "null"
     }
-   ]
+   ],
+   "description": "App and device facts shown on the Settings page and attached to feedback; null when not collected (privacy setting)."
   },
   "biometricLock": {
    "type": "boolean",
@@ -161,16 +167,21 @@
    "const": true,
    "description": "Feature flag: auto-fetch is COMING SOON (ST-D2)."
   },
+  "gmailConnected": {
+   "type": "boolean",
+   "description": "Whether the owner's Google account is connected with the Gmail API send-only grant (alert e-mail copies, feedback by e-mail; ADR-BE-0007). False after disconnectGmail or when the grant is lost (auth-detail 4.2). Derived from the stored grant (SecretStore), read-only (OD-3, CR-API-05)."
+  },
   "driveConnected": {
    "type": "boolean",
-   "description": "Whether Google Drive backup is connected."
+   "description": "Whether Google Drive backup is connected (drive.appdata grant, app_settings.is_drive_connected). Drive is the only backup path (DATED RULING 2026-12-08); its connect / backup / restore operations land with the encryption spec SEC-P7, so this is false until then. Until CR-API-05 this field reported the Gmail grant — that meaning moved to gmailConnected (OD-3). Read-only."
   },
   "watchlistAutoDeleteDays": {
    "type": "integer",
    "minimum": 0,
    "maximum": 90,
    "default": 3,
-   "description": "Auto-delete watching-only watchlist bonds after N days from created_at (default 3; 0 disables; holdings never auto-deleted). Storage is internal to the repository layer (retired DB design rebuilds from scratch — 2026-12-08; the API never exposes storage keys)."
+   "description": "COMING SOON — not used in version 1: there is no automatic Watchlist deletion; an entry stays until the owner removes it (DBC-11 supersedes WL-X7 / ST-X5). The value is stored and returned only. Planned meaning: delete watching-only bonds N days after created_at (0 disables; holdings never auto-deleted).",
+   "x-status": "coming-soon"
   }
  }
 }

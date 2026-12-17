@@ -1,0 +1,255 @@
+{
+ "id": "contract-checklist-batch08c",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 8c: Stage 5 Third-party Contract (S8) groups 8–10",
+ "version": "0.1.0-dev.3+closed-both-pass",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "subtab": 8,
+  "groups": "8–10",
+  "checkpoints": 30,
+  "md5": "aaa57c731042dba2999955a41bd68819"
+ },
+ "counts": {
+  "n/a": 8,
+  "pass": 19,
+  "partial": 1,
+  "pending": 2
+ },
+ "fixed_in_this_batch": [
+  "level-2: 8_webhooks_tests_exit_2026_12, 8_13_data_return_on_exit",
+  "3_6_wrapper_tests: false \"PASS today\" legacy suite and NSDL_LIVE runner replaced by the current state and the tests/ plan (OpenCode batch 8b round-2 scan)"
+ ],
+ "rows": [
+  {
+   "id": "S8-L3-8.1",
+   "title": "SIGNATURE VERIFIED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
+  },
+  {
+   "id": "S8-L3-8.2",
+   "title": "REPLAY AND DEDUPE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
+  },
+  {
+   "id": "S8-L3-8.3",
+   "title": "2XX WITHIN 5 S",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
+  },
+  {
+   "id": "S8-L3-8.4",
+   "title": "EXIT PLAN WRITTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "exit_plan per row + 4_4_exit; retirement trigger and steps (integration-outline S8-L1-1.11); exit cost ADR-BE-0007"
+  },
+  {
+   "id": "S8-L3-8.5",
+   "title": "WRAPPER TESTS PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "3_6_wrapper_tests (rewritten in this batch): planned in tests/ — parser unit tests with every vendor call mocked, on the 28 samples in design/integration/fixtures/ (every PR, no network), plus one scheduled flag-gated live check per source per week (TP3-P4, integration-detail S8-L4-5.2). The old text claimed a legacy suite that \"PASS today\"; that suite and its live runner were deleted 2026-12-15 (be-lock BE-LEGACY-TESTS) — found by OpenCode in batch 8b round 2"
+  },
+  {
+   "id": "S8-L3-8.6",
+   "title": "FETCH, DON'T TRUST",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24); the engine always fetches the current page from the source (S8-L3-4.22)"
+  },
+  {
+   "id": "S8-L3-8.7",
+   "title": "ORDER NOT ASSUMED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24); job ordering is the single job thread (Stage 2)"
+  },
+  {
+   "id": "S8-L3-8.8",
+   "title": "WEBHOOK VERSION MATCHES SDK",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
+  },
+  {
+   "id": "S8-L3-8.9",
+   "title": "MINIMAL EVENT SUBSCRIPTION",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
+  },
+  {
+   "id": "S8-L3-8.10",
+   "title": "SECRET PER ENDPOINT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "no webhooks exist — none received, none sent (third_party_contract 1_9_webhooks; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24: 18 not applicable, 5 re-pointed, 4.23 pull form)"
+  },
+  {
+   "id": "S8-L3-8.11",
+   "title": "FIXTURES AND DRIFT CHECK PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "28 recorded fixtures (design/integration/fixtures/), renewed in the PR that changes a parser; weekly drift check planned (TP3-P4, design/backend/integrations/integration-detail.json S8-L4-5.2, 5.8)"
+  },
+  {
+   "id": "S8-L3-8.12",
+   "title": "FAILURE-MODE TESTS PLANNED",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "8_webhooks_tests_exit_2026_12: stub-server tests for timeout, connect failure, 429, breaker, block page, oversize / gzip bomb, redirect, missing timeouts (design/backend/integrations/integration-detail.json S8-L2-3.15); malformed / empty / blocked bodies through parser tests on the saved samples (S8-L5-10.5); 5xx injection planned in this contract and handed to S8-L2-3.15 (HO-CT-11). Round 1: the former citation claimed 5xx and malformed bodies were in 3.15"
+  },
+  {
+   "id": "S8-L3-8.13",
+   "title": "DATA RETURN AND DELETION ON EXIT",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "8_13_data_return_on_exit: vendors hold no data of ours except the owner's own Google account; disconnectGmail (POST /gmail/disconnect) revokes the grant. Round 1: operation name corrected (was revokeGoogle)"
+  },
+  {
+   "id": "S8-L4-9.1",
+   "title": "VENDOR MODEL LEAK",
+   "verdict": "pass",
+   "note": "round 1",
+   "evidence": "checked absent: gateways return rules.py records only — raw HTML / JSON / library objects never leave the gateway (design/backend/integrations/integration-detail.json S8-L2-3.6); .importlinter.ini guards who may import a gateway (own-data: only its own feature; door-bans: never controllers or the job door). Where a vendor library may be imported is not linted yet — optional forbidden contract TP3-P11. Round 1: linter scope stated exactly"
+  },
+  {
+   "id": "S8-L4-9.2",
+   "title": "NO TIMEOUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: explicit timeouts on every call, a request without them is refused (design/backend/integrations/integration-detail.json S8-L2-3.1, S8-L6-14.12)"
+  },
+  {
+   "id": "S8-L4-9.3",
+   "title": "BLIND RETRY OF A WRITE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: no payment or SMS; Gmail send is never retried inside the call; alert copies at-most-once, feedback under the sender lock (design/backend/integrations/integration-detail.json S8-L2-3.2 one call per outbox attempt; S8-L2-3.5 guards)"
+  },
+  {
+   "id": "S8-L4-9.4",
+   "title": "SECRET KEY IN THE APP",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: no vendor secret exists; Desktop-app PKCE client id is public config (4_9; TP3-P8 confirms the installed-app client secret question)"
+  },
+  {
+   "id": "S8-L4-9.5",
+   "title": "TRUSTING WEBHOOK PAYLOAD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: no webhooks; nothing is granted from inbound vendor data"
+  },
+  {
+   "id": "S8-L4-9.6",
+   "title": "UNPINNED VERSION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: GitHub version header pinned, Gmail API v1, feeds fixture-pinned with a drift check; Sunset / Deprecation headers logged (design/backend/integrations/integration-detail.json S8-L4-5.1, 5.6)"
+  },
+  {
+   "id": "S8-L4-9.7",
+   "title": "BLIND TRUST OF VENDOR DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: vendor values validated before storage, parameterised SQL, plain-text rendering (design/backend/integrations/integration-detail.json S8-L2-3.7, 3.16)"
+  },
+  {
+   "id": "S8-L4-9.8",
+   "title": "NO RECONCILIATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: no orders or payments; pull-form reconciliation by the midnight job (7_13_reconciliation)"
+  },
+  {
+   "id": "S8-L4-9.9",
+   "title": "SMS PUMPING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: no SMS / OTP (1_6_compliance_scope)"
+  },
+  {
+   "id": "S8-L4-9.10",
+   "title": "RAW VENDOR ERROR TO USER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: vendor failures → 502 fetchFailed Problem, raw vendor text never shown (4_10_error_mapping)"
+  },
+  {
+   "id": "S8-L4-9.11",
+   "title": "CRITICAL VENDOR, NO FALLBACK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: app sign-in does not depend on any vendor (local loopback nonce + app lock); every vendor has a degrade or queue fallback (fallback per row)"
+  },
+  {
+   "id": "S8-L4-9.12",
+   "title": "IGNORED DEPRECATION NOTICE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: owner subscribed to status pages and changelogs; Sunset / Deprecation headers logged as vendor_deprecation (4_11_change_watch, design/backend/integrations/integration-detail.json S8-L4-5.6)"
+  },
+  {
+   "id": "S8-L4-9.13",
+   "title": "OVERSHARED PERSONAL DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "checked absent: data_sent per row is the minimum (ISIN / search term, browser headers; owner's own mail to Google)"
+  },
+  {
+   "id": "S8-L4-9.14",
+   "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "see S8-L1-3.3 — history: third_party_contract 1.0 predates the backend Stage 6 pass 1 lock; since the lock every change came by change request (CR-API-04, revision 1.0.2)"
+  },
+  {
+   "id": "S8-L4-10.1",
+   "title": "DECISION GROUPS ALL DECIDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "groups 1 and 4 all ticked (batch 8a: 1.1–1.7 and 4.1–4.12 pass); 1.1 = Yes"
+  },
+  {
+   "id": "S8-L4-10.2",
+   "title": "ALL GROUPS 2, 3 AND 5–9 TICKED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "open: 3.1–3.3 (contract-side lock, batch 11), 5.3 (TP3-P9), 6.2 (TP3-P6), 6.10 (TP3-P10), 9.14 (history)"
+  },
+  {
+   "id": "S8-L4-10.3",
+   "title": "APP OWNER AND SECURITY REVIEWER SIGNED THE SAME DOCUMENT",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Developer re-signature of revision 1.0.2 (PROVISIONAL); security reviewer AGY audit = this batch loop"
+  }
+ ],
+ "round_1": {
+  "audited_commit": "c0415456",
+  "agy": "TAG: CT-CHECKLIST-B8C PASS-WITH-MINORS — 29/30 (8.13 revokeGoogle → disconnectGmail)",
+  "dispositions": [
+   "8_13 operation name corrected; no other revokeGoogle left in the contract",
+   "8.12 citations exact + HO-CT-11 (5xx injection into S8-L2-3.15)",
+   "9.1 linter scope stated + TP3-P11",
+   "webhook row count 18 / 5 / 1",
+   "9.3 citation S8-L2-3.2"
+  ],
+  "opencode": "TAG: CT-CHECKLIST-B8C-OC PASS-WITH-MINORS — 26/30 (8.13 operation name; 8.12 5xx / malformed not in S8-L2-3.15; 9.1 linter scope overstated; 8_webhooks \"all not applicable\" count)"
+ },
+ "round_2": {
+  "commit": "98b24fa8",
+  "agy": "TAG: CT-CHECKLIST-B8CR2 PASS — 10/10",
+  "opencode": "TAG: CT-CHECKLIST-B8CR2-OC PASS — 10/10",
+  "result": "batch 8c CLOSED 2026-12-17"
+ }
+}

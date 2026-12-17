@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-implementation sequence</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3542;--text:#e6edf3;--muted:#9aa7b4;--done:#3fb950;--now:#58a6ff;--todo:#d29922;--gap:#f85149;--accent:#bc8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+p.meta{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.n{white-space:nowrap;font-weight:700;color:var(--accent)}
+.s{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.done{background:rgba(63,185,80,.15);color:var(--done)}
+.now{background:rgba(88,166,255,.15);color:var(--now)}
+.todo{background:rgba(210,153,34,.15);color:var(--todo)}
+.gap{background:rgba(248,81,73,.15);color:var(--gap)}
+code{background:#0b1016;padding:1px 5px;border-radius:4px;font-size:13px}
+ul{margin:6px 0 0 18px;padding:0}
+li{margin:3px 0}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Pre-implementation sequence</h1>
+<p class="meta">Version 1.1.0+one-track-audit-loop · 2026-12-16 · followed from now on · source of the order: <code>tools/work-order.json</code> (map steps 1–5, Design tab order) · checklists: <code>tools/checklists/</code></p>
+
+<div class="card">
+<b>Rule of the plan.</b> Implementation (work-order step 6) starts only when two gates are ticked: <b>Design Gate 13.3</b> (<code>tools/checklists/design/12_design-gate.json</code>) and <b>Requirements Handoff 10.2</b> (<code>tools/checklists/requirements/09_handoff-checklist.json</code>). Every stage below ends in a recorded audit (self-audit → fix → the same brief to AGY and OpenCode → close) and a lock record. Test cases are written in the Testing phase (step 7, <code>testing/04_test-design.json</code>), not before implementation; only the Test Plan is needed before it.
+</div>
+
+<h2>Where we are</h2>
+<div class="wrap"><table>
+<tr><th>Area</th><th>Checklist</th><th>State</th></tr>
+<tr><td>Database design</td><td>design/05_database (1222)</td><td><span class="s done">locked</span> db-baseline 1.1.0; CR-009…011 committed</td></tr>
+<tr><td>Back-end design</td><td>design/06_back-end (999)</td><td><span class="s done">done</span> stages 1–9 merged (PR #359); Developer signature held</td></tr>
+<tr><td>Contract design</td><td>design/04_contract (981)</td><td><span class="s now">in audit</span> batches 1–3 closed, batch 4 with the auditors</td></tr>
+<tr><td>Requirements (PRD, RTM, feature lists)</td><td>requirements/01–09 (1510)</td><td><span class="s todo">written, never audited</span> against the kit; RTM behind the 48 DB rules</td></tr>
+<tr><td>Front end, system architecture, security, integration, non-functional, deployment, observability, design gate</td><td>design/01–03, 07–12</td><td><span class="s gap">no audit record</span></td></tr>
+<tr><td>Overview, Folders, Agents</td><td>overview/01–02, agents/01–09</td><td><span class="s gap">no lock record</span> (work-order steps 1–3)</td></tr>
+</table></div>
+
+<h2>The sequence — 6 stages, 24 steps, one track at a time (AGENTS.md Q11)</h2>
+
+<div class="card"><b>Stage 1 · Finish the contract design</b> <span class="s now">now</span>
+<div class="wrap"><table>
+<tr><th>#</th><th>Step</th><th>Size</th><th>What it fixes / delivers</th></tr>
+<tr><td class="n">1.1</td><td>Batch 4 — Stage 1 External API</td><td>160</td><td>close round 1 (AGY minors + OpenCode findings)</td></tr>
+<tr><td class="n">1.2</td><td>Batch 5 — Stage 2 Internal layers</td><td>96</td><td>CR-BE-01: <code>layer_contract.json</code> still lists legacy modules → the 12 feature services</td></tr>
+<tr><td class="n">1.3</td><td>Batches 6 + 7 — Stage 3 and Stage 4 (one combined round)</td><td>194</td><td>the checklist itself says N/A when Stage 0 = No; one record, one short round</td></tr>
+<tr><td class="n">1.4</td><td>Batch 8 — Stage 5 Third-party</td><td>92</td><td>426 provider fields without descriptions; per-vendor quotas</td></tr>
+<tr><td class="n">1.5</td><td>Developer decisions OD-1…OD-4</td><td>4</td><td>must come before the lock: OD-1 decides whether contract 1.0.0 (breaking bundle) ships now</td></tr>
+<tr><td class="n">1.6</td><td>Batches 10 + 11 — Governance and Contract Lock</td><td>122</td><td>lock record in <code>contracts/locks/</code>, pass 1 locks, signed baseline (exit 9.5)</td></tr>
+</table></div>
+<p class="muted">Batch 9 (Stage 6 Component contract, 93) moves to step 3.1: the component contract is the front end's draft and is audited with it.</p></div>
+
+<div class="card"><b>Stage 2 · Bring the documents back in step</b> <span class="s todo">next</span>
+<div class="wrap"><table>
+<tr><th>#</th><th>Step</th><th>What</th></tr>
+<tr><td class="n">2.1</td><td>RTM</td><td>add the 48 DB rules DBC-01…44 + DBC-H1…H4; mark WL-C4, WL-X7, ST-X5 superseded (HO-CT-03)</td></tr>
+<tr><td class="n">2.2</td><td>Feature ↔ component map</td><td>each feature → its operationId; remove the "Google Drive API" line (HO-CT-03)</td></tr>
+<tr><td class="n">2.3</td><td>Back-end design hand-offs</td><td>HO-CT-01 (error code companyLimitExceeded), HO-CT-04 (WWW-Authenticate, 414/431, in-flight Idempotency-Key)</td></tr>
+</table></div>
+<p class="muted">Screen-design fixes (HO-CT-02) are done inside step 3.1.</p></div>
+
+<div class="card"><b>Stage 3 · Complete the design tabs</b> (work-order Design order) <span class="s todo">after stage 2</span>
+<div class="wrap"><table>
+<tr><th>#</th><th>Step</th><th>Checklist</th><th>Size</th><th>Notes</th></tr>
+<tr><td class="n">3.1</td><td>Front-end design + contract batch 9</td><td>design/03_front-end + 04 S9</td><td>557 + 93</td><td>decide the unmerged <code>front-design-upgrade</code> branch; company-limit field, override dialog, IndexedDB text (HO-CT-02); finish <code>components_contract.json</code> (CT-6)</td></tr>
+<tr><td class="n">3.2</td><td>Design overview + system architecture</td><td>design/01, 02</td><td>30 + 272</td><td>mostly confirmation: domain model, ERD, flowchart exist</td></tr>
+<tr><td class="n">3.3</td><td>Security design</td><td>design/07_security</td><td>242</td><td>bring the Security Plan (SEC-xx) out of <code>legacy/</code> into <code>design/security/</code></td></tr>
+<tr><td class="n">3.4</td><td>Integration design</td><td>design/08_integration</td><td>195</td><td>Gmail API, NSE/BSE/depository providers, OAuth</td></tr>
+<tr><td class="n">3.5</td><td>Non-functional design</td><td>design/09_non-functional</td><td>329</td><td>NFR register out of <code>legacy/</code> into <code>design/nfr/</code></td></tr>
+<tr><td class="n">3.6</td><td>Deployment design</td><td>design/10_deployment</td><td>299</td><td>one APK, release workflow, rollback</td></tr>
+<tr><td class="n">3.7</td><td>Observability design</td><td>design/11_observability</td><td>698</td><td>largest; much is N/A for an offline personal app — tailor first</td></tr>
+</table></div></div>
+
+<div class="card"><b>Stage 4 · Requirements hand-off</b> <span class="s todo">after stage 3</span>
+<div class="wrap"><table>
+<tr><th>#</th><th>Step</th><th>Checklist</th><th>Size</th><th>Notes</th></tr>
+<tr><td class="n">4.1</td><td>Test Plan</td><td>requirements/07_test-plan</td><td>127</td><td>the only test document needed before implementation</td></tr>
+<tr><td class="n">4.2</td><td>Requirements audit (overview, documentation, NFR, interface, constraints, security, feature spec)</td><td>requirements/01–06, 08</td><td>1307</td><td>documents exist; audit them, fix gaps</td></tr>
+<tr><td class="n">4.3</td><td>Handoff checklist</td><td>requirements/09_handoff-checklist</td><td>76</td><td>exit 10.2 — one of the two entry gates</td></tr>
+</table></div></div>
+
+<div class="card"><b>Stage 5 · Early-phase locks</b> <span class="s todo">after stage 4</span>
+<div class="wrap"><table>
+<tr><th>#</th><th>Step</th><th>Checklist</th><th>Size</th></tr>
+<tr><td class="n">5.1</td><td>Overview — overall flow, app architecture</td><td>overview/01–02</td><td>112</td></tr>
+<tr><td class="n">5.2</td><td>Folder lock</td><td>structure check + <code>docs/reviews/folder-lock/</code></td><td>—</td></tr>
+<tr><td class="n">5.3</td><td>Agents lock (rule files, permissions, reviewing AI output)</td><td>agents/01–09</td><td>507</td></tr>
+</table></div>
+<p class="muted">Work-order steps 1–3. The work is mostly already in place (AGENTS.md, CI, folder structure); these steps record and lock it.</p></div>
+
+<div class="card"><b>Stage 6 · Design Gate and sign-off</b> <span class="s todo">last</span>
+<div class="wrap"><table>
+<tr><th>#</th><th>Step</th><th>Checklist</th><th>Size</th></tr>
+<tr><td class="n">6.1</td><td>Design Gate</td><td>design/12_design-gate</td><td>70</td></tr>
+<tr><td class="n">6.2</td><td>Developer final signatures (DB, back end, contract, each lock) and release on feat</td><td>—</td><td>—</td></tr>
+</table></div>
+<p><b>Then implementation starts</b> — work-order step 6: Iteration 0 once (stack, foundation, branching, coding standards), then the build tabs per feature.</p></div>
+
+<h2>How each audit runs (kept lean)</h2>
+<ul>
+<li>Small batches of about 20–30 checkpoints (one or two checklist groups); a whole tab only when an earlier decision makes it N/A.</li>
+<li>Per batch (AGENTS.md, Checklist Audit Loop, developer 2026-12-16): self-audit → fix → identical brief to AGY and OpenCode → fix every finding → re-audit → fix again → next batch only when both say PASS.</li>
+<li>Tailor before auditing: N/A with a reason where the item cannot apply (one APK, loopback only, one user, no servers).</li>
+<li>Records go in <code>docs/reviews/&lt;area&gt;/</code>; locks in the area's <code>locks/</code> folder; signatures stay PROVISIONAL until the Developer signs once at the end.</li>
+</ul>
+
+<h2>Size</h2>
+<p>About 5,400 checkpoints remain before implementation: contract 597 · design tabs 2,692 · requirements 1,510 · overview and agents 619. Tailoring (N/A with reasons) is expected to remove a large share, chiefly in observability, deployment and the inter-service / async contract stages.</p>
+</main>
+</body>
+</html>

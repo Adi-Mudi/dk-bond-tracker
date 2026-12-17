@@ -1,0 +1,463 @@
+{
+ "id": "contract-checklist-batch02",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 2: Inputs (S2)",
+ "version": "0.1.0-dev.2+batch-2-passed-minors-applied",
+ "date": "2026-12-16",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "subtab": 2,
+  "checkpoints": 61,
+  "md5": "aaa57c731042dba2999955a41bd68819"
+ },
+ "verdict_words": "as batch 1 (pass · partial · exception EX-n · n/a · deferred · pending); note 'fixed' = changed in this batch, 'stale' / 'branch' = gap named in evidence",
+ "counts": {
+  "pass": 53,
+  "partial": 7,
+  "pending": 1
+ },
+ "fixed_in_this_batch": 16,
+ "rows": [
+  {
+   "id": "S2-L1-1.1",
+   "title": "FEATURE LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/planning/feature-inventory.html: 226 approved features FEAT-001…226 (FEAT-227…230 are proposals only); register design/backend/inputs/inputs.json BE-IN-05"
+  },
+  {
+   "id": "S2-L1-1.2",
+   "title": "ACTORS AND BOXES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json boundaries A1…A11 (boxes: Flutter app, page/component, controller, service, repository, gateway, SQLite, 11 Data Sources, Google, GitHub, browser, jobs); C4 views in design/backend/backend_design_overview.drawio"
+  },
+  {
+   "id": "S2-L1-1.3",
+   "title": "DATA ENTITIES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/dk_bond_tracker_domain_model_v1.json 1.1.0 (BE-IN-10); entities per arrow in catalog boundaries[].data"
+  },
+  {
+   "id": "S2-L1-1.4",
+   "title": "THIRD PARTIES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/third_party_contract.json (BE-IN-14): 11 Data Sources, Google Sign-In + Gmail API, GitHub Releases → Stage 5 (stage_selection). The Google Drive row is an open decision (OD-3)"
+  },
+  {
+   "id": "S2-L1-1.5",
+   "title": "ASYNC JOBS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "8 in-process jobs (design/backend/async/, catalog A11); no broker, queue or webhook → Stage 4 = No (stage_selection)"
+  },
+  {
+   "id": "S2-L1-1.6",
+   "title": "TEAM AND REPO SPLIT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one developer, one repo (stage_selection 1.1) → Stage 3 = No"
+  },
+  {
+   "id": "S2-L1-1.7",
+   "title": "TECH STACK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Flutter + embedded Python 3.13 / Flask (serious_python, ADR-BE-0008) + SQLite (DB ADRs); AGENTS.md IF-P1 transport decision"
+  },
+  {
+   "id": "S2-L1-1.8",
+   "title": "SCREEN DATA NEEDS",
+   "verdict": "partial",
+   "note": "stale",
+   "evidence": "screen data from frontend/confirmed/ (18 locked screens, BE-IN-18) and design/db/coverage field mapping; BUT the locked designs (last change 2026-12-04) predate the DB rules of 2026-12-09: the company limit field (DBC-04) and the Move limit error + override dialog (DBC-06/07) are not drawn (DBC front_end_design_needed). Hand-off HO-CT-02."
+  },
+  {
+   "id": "S2-L1-1.9",
+   "title": "CLIENT TYPES & VERSIONS",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json clients: only the Flutter Android app, minSdk 24 (confirm at first build), update policy (one APK, updateCheck)"
+  },
+  {
+   "id": "S2-L1-1.10",
+   "title": "INTERFACE REQUIREMENTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "AGENTS.md IF-P1 (HTTP loopback, OpenAPI REST, nonce); IF-EXT-001…004 in the third-party contract"
+  },
+  {
+   "id": "S2-L1-1.11",
+   "title": "SECURITY REQUIREMENTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Security Plan v1.1.0 (ASVS 5.0 L2, SEC-01…20, threat model; BE-IN-08 — its professional home copy is follow-up P4); one owner, no roles; data classes in shared-conventions"
+  },
+  {
+   "id": "S2-L1-1.12",
+   "title": "NFR NUMBERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "NFR register 1.0.6 (BE-IN-07); per-call latency D-BE0-1/D-BE0-6; design/backend/inputs/inputs.json capacity (peak ≈ 10 req/s, payload sizes), body limit 64 KiB; offline needs NFR-PERF-002"
+  },
+  {
+   "id": "S2-L1-1.13",
+   "title": "GLOSSARY TERMS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/planning/glossary.csv (BE-IN-06); contract names follow it (Sync, Watchlist, Move …)"
+  },
+  {
+   "id": "S2-L1-1.14",
+   "title": "COMPLIANCE & RESIDENCY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/db/inputs/inputs_baseline.md compliance: no PHI / PCI, one optional e-mail (owner's own), DPDP personal-use exemption, GDPR principles; data stays on the phone except the ISIN sent to public sites and e-mail via Gmail"
+  },
+  {
+   "id": "S2-L1-1.15",
+   "title": "EXISTING APIS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "brownfield: the legacy HTML routes are retired with the JSON API (api-outline S4-L1-1.10); no other existing API or consumer"
+  },
+  {
+   "id": "S2-L1-1.16",
+   "title": "DESIGN CONSTRAINTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "AGENTS.md constraints (HTTP loopback, Stitch design cycle, DrawDB MCP, VERSION+suffix); house style api_style_selection.json"
+  },
+  {
+   "id": "S2-L1-1.17",
+   "title": "USER JOURNEYS",
+   "verdict": "partial",
+   "note": "branch",
+   "evidence": "journeys listed: the 42 flows (30 user, 4 system, 8 jobs) with steps and contracts in design/architecture/system-architecture-overview.html on branch flowchart (commit 92231ec1, not yet in feat); one journey traced in design/backend/inputs/inputs.json consumer_flow"
+  },
+  {
+   "id": "S2-L1-1.18",
+   "title": "BUSINESS RULES & FAILURE CASES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "48 DB rules (DBC, BE-IN-04) + PRD rules; each refusal maps to an error type (shared-conventions ErrorCode x-catalog \"when\")"
+  },
+  {
+   "id": "S2-L1-1.19",
+   "title": "API AUDIENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json contracts[].audience"
+  },
+  {
+   "id": "S2-L1-1.20",
+   "title": "OFFLINE & SYNC NEEDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/inputs/inputs.json client_behaviour.offline: every read / entry flow works offline after first load (NFR-PERF-002); fetch answers 502 and keeps last-known data; one device, so no two-edit conflict (If-Match covers stale screens)"
+  },
+  {
+   "id": "S2-L1-1.21",
+   "title": "AUDIT & RETENTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "change_log table for every change (DBC-24); notificationRetentionDays; log retention in design/backend/errors-logs/errors-detail.json"
+  },
+  {
+   "id": "S2-L1-1.22",
+   "title": "LOCALISATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "English UI, INR only (Money.currency const INR), dates as UTC / full-date; device locale reported as BCP 47"
+  },
+  {
+   "id": "S2-L1-1.23",
+   "title": "USAGE TIERS & QUOTAS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no plans or tiers (one owner); rate groups SEC-18 protect outside sources (api-detail S4-L4-6.6)"
+  },
+  {
+   "id": "S2-L1-1.24",
+   "title": "ORGANISATION STANDARDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "reused: house API style (api_style_selection.json), DB id format ULID + prefixes (DB ADR-0002), error catalog (errors-and-logs.json)"
+  },
+  {
+   "id": "S2-L2-2.1",
+   "title": "EVERY ARROW = ONE CONTRACT",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries: 11 arrows, each = one contract (CT-n)"
+  },
+  {
+   "id": "S2-L2-2.2",
+   "title": "AUTOMATIC TYPES",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundary_rules: A1 Stage 1, A3–A6/A11 Stage 2, A2 Stage 6"
+  },
+  {
+   "id": "S2-L2-2.3",
+   "title": "DECISION TYPES",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundary_rules: Stage 3 no, Stage 4 no (A11 in-process), Stage 5 yes (A7–A9)"
+  },
+  {
+   "id": "S2-L2-2.4",
+   "title": "DIRECTION & INITIATOR",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].initiator"
+  },
+  {
+   "id": "S2-L2-2.5",
+   "title": "SYNC OR ASYNC PER ARROW",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].sync with reason"
+  },
+  {
+   "id": "S2-L2-2.6",
+   "title": "DATA ON EACH ARROW",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].data"
+  },
+  {
+   "id": "S2-L2-2.7",
+   "title": "TRUST BOUNDARY MARKED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].trust_boundary (A1, A7, A8, A9, A10 = yes, with the control)"
+  },
+  {
+   "id": "S2-L2-2.8",
+   "title": "DATA CLASS ON ARROW",
+   "verdict": "pass",
+   "note": "fixed + round 1",
+   "evidence": "contracts/catalog.json boundaries[].data_class"
+  },
+  {
+   "id": "S2-L2-2.9",
+   "title": "FEATURE COVERAGE",
+   "verdict": "pass",
+   "note": "fixed + round 1",
+   "evidence": "contracts/catalog.json boundaries[].features: A1 carries the 63 FEAT ids of x-feature-ids (49/50 operations; getHealth is infrastructure), A2 all 226 approved features (feature-component-map.csv); every arrow names features"
+  },
+  {
+   "id": "S2-L2-2.10",
+   "title": "VOLUME PER ARROW",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].volume (from design/backend/inputs/inputs.json capacity)"
+  },
+  {
+   "id": "S2-L2-2.11",
+   "title": "FAILURE PATH PER ARROW",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].failure_path"
+  },
+  {
+   "id": "S2-L2-2.12",
+   "title": "LATENCY BUDGET PER ARROW",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].latency_budget (D-BE0-1, D-BE0-6, NFR-PERF-001)"
+  },
+  {
+   "id": "S2-L2-2.13",
+   "title": "IDEMPOTENCY NEED FLAGGED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].idempotency (A1 Idempotency-Key on 25 writes; A8 outbox id; A11 job_run claim)"
+  },
+  {
+   "id": "S2-L2-2.14",
+   "title": "CONSISTENCY NEED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries[].consistency (strong inside the phone, eventual for vendors and jobs)"
+  },
+  {
+   "id": "S2-L2-2.15",
+   "title": "JOURNEY TRACED",
+   "verdict": "partial",
+   "note": "branch",
+   "evidence": "the 42 flows play as animated sequences arrow by arrow with the contract crossed at each step (system-architecture-overview.html, branch flowchart 92231ec1) — not yet merged into this branch"
+  },
+  {
+   "id": "S2-L3-3.1",
+   "title": "SOURCE & VERSION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/inputs/inputs.json register BE-IN-01…20: source, version, date for every input"
+  },
+  {
+   "id": "S2-L3-3.2",
+   "title": "NO TBD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/inputs/inputs.json assumptions A1…A6 with owner and date; pending P1…P8 closed or owned"
+  },
+  {
+   "id": "S2-L3-3.3",
+   "title": "CONFLICTS RESOLVED",
+   "verdict": "partial",
+   "note": "HO-CT-02/03",
+   "evidence": "conflicts are resolved in the approved DB rules (db_claude_core_rules v1.6 supersedes_items: WL-C4, WL-X7, ST-X5, 12-hour auto-fetch, user-typed facts) and in the contract; BUT the RTM v1.1 still lists WL-C4, WL-X7, ST-X5 as accepted and the front end / feature map are not updated. Hand-offs HO-CT-02 (front end), HO-CT-03 (RTM + feature map) in contracts/catalog.json"
+  },
+  {
+   "id": "S2-L3-3.4",
+   "title": "STAKEHOLDERS CONFIRMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Developer (front-end, back-end and security lead, product owner) approved the input gate 2026-12-13 (design/backend/inputs/inputs.json decisions D-BE0-5); contract inputs PROVISIONAL for this audit"
+  },
+  {
+   "id": "S2-L3-3.5",
+   "title": "INPUTS BASELINED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/backend/inputs/inputs.json is versioned (changelog); changes after the gate by CR (CR-API-NN, CX-*)"
+  },
+  {
+   "id": "S2-L3-3.6",
+   "title": "TRACEABILITY RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json boundaries[].features + design/backend/inputs/inputs.json register → checkpoints; stage_selection traces Level 1 answers to stages (inputs.json checkpoints[] use the back-end checklist ids, 06_back-end.json subtab 2 — not this checklist)"
+  },
+  {
+   "id": "S2-L3-4.1",
+   "title": "CONTRACT WITHOUT INPUT",
+   "verdict": "partial",
+   "note": "OD-2",
+   "evidence": "49/50 operations trace to features (getHealth = infrastructure); setListingStatus traces to a feature but no locked screen calls it in version 1 (DBC-28) — kept, decision OD-2"
+  },
+  {
+   "id": "S2-L3-4.2",
+   "title": "MISSING CONSUMER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: contracts/catalog.json clients — no admin, partner, worker or old app version"
+  },
+  {
+   "id": "S2-L3-4.3",
+   "title": "VENDOR LIMITS UNREAD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "vendor limits are captured in third_party_contract (robots.txt, rate-limit headers Retry-After / X-RateLimit-*) and design/backend/integrations/integration-detail.json (token bucket, breaker); per-vendor quotas (e.g. Gmail sending limits) are checked in batch 8 (Stage 5)"
+  },
+  {
+   "id": "S2-L3-4.4",
+   "title": "WORDS NOT NUMBERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: numbers everywhere (latency, volume, payload)"
+  },
+  {
+   "id": "S2-L3-4.5",
+   "title": "TABLES AS INPUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: resources shaped for screens (api-detail S4-L3-5.20)"
+  },
+  {
+   "id": "S2-L3-4.6",
+   "title": "HAPPY PATH ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: failure paths per arrow, error catalog, rate limits"
+  },
+  {
+   "id": "S2-L3-4.7",
+   "title": "STALE INPUT",
+   "verdict": "partial",
+   "note": "stale",
+   "evidence": "present: front-end locked designs (2026-12-04), RTM v1.1 (last edit 2026-12-13, DS rows only; WL-C4 / WL-X7 / ST-X5 still accepted) and feature-component-map (2026-12-02, still names a Google Drive API) predate the DB rules (2026-12-09); the backend register BE-IN-11 still cites contract 0.2.9. Hand-offs HO-CT-02 / HO-CT-03."
+  },
+  {
+   "id": "S2-L3-4.8",
+   "title": "HIDDEN CONSUMER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: loopback only, no export / BI / script consumer"
+  },
+  {
+   "id": "S2-L3-4.9",
+   "title": "OFFLINE IGNORED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: offline behaviour written (1.20)"
+  },
+  {
+   "id": "S2-L3-4.10",
+   "title": "VERBAL INPUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "absent: Developer rulings are written as DB rules with source and date (e.g. DBC-11 \"Developer ruling 2026-12-09\")"
+  },
+  {
+   "id": "S2-L3-5.1",
+   "title": "INPUTS COLLECTED",
+   "verdict": "partial",
+   "note": "1.8 / 1.17",
+   "evidence": "register complete (20 inputs with source, version, date; 0 pending) but two Group 1 inputs are partial: 1.8 screen data predates DBC-04/06/07 (HO-CT-02) and 1.17 journeys sit on branch flowchart"
+  },
+  {
+   "id": "S2-L3-5.2",
+   "title": "BOXES AND ARROWS DRAWN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "one diagram: C4 container view in design/backend/backend_design_overview.drawio (app, engine layers, SQLite, vendors) + the labelled arrow list in the catalog"
+  },
+  {
+   "id": "S2-L3-5.3",
+   "title": "EVERY ARROW LABELLED",
+   "verdict": "pass",
+   "note": "fixed",
+   "evidence": "contracts/catalog.json boundaries: stage, direction, data class, volume on every arrow"
+  },
+  {
+   "id": "S2-L3-5.4",
+   "title": "BOUNDARY INVENTORY READY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contracts/catalog.json boundaries is the input of Stage 0 (batch 3)"
+  },
+  {
+   "id": "S2-L3-5.5",
+   "title": "VERIFICATION PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "Implementation · Contract Verification planned: Schemathesis + route parity (api-detail S4-L6-8.5/8.6), Prism consumer check; test plan 1.0.5 (BE-IN-09)"
+  },
+  {
+   "id": "S2-L3-5.6",
+   "title": "GATE",
+   "verdict": "pending",
+   "note": "auditors",
+   "evidence": "opens Stage 0 after both auditors; inputs signed PROVISIONAL"
+  }
+ ],
+ "round_1": {
+  "audited_commit": "fbea303e",
+  "agy": "TAG: CT-CHECKLIST-B2 PASS-WITH-MINORS — 58/61 (2.8, 2.9, 5.1 minor)",
+  "opencode": "TAG: CT-CHECKLIST-B2-OC PASS-WITH-MINORS — 60/61 (3.2 minor) + residual notes a–c",
+  "dispositions": [
+   "2.8: A3/A4/A6/A11 data class adds personal + user-text",
+   "2.9: A9 → FEAT-208/212, A10 → FEAT-163, A8 real ids",
+   "5.1: → partial (1.8, 1.17)",
+   "3.2: P1…P8",
+   "residual a: A10 in boundary_rules; b: RTM date in 4.7; c: 3.6 clarifies back-end checklist ids"
+  ],
+  "result": "batch 2 closed — both PASS-WITH-MINORS, every minor applied; no re-audit round (AGENTS.md Q11 audit-efficiency rule: minor findings only)"
+ }
+}
