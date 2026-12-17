@@ -329,7 +329,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | The full data set (500 / 10,000 / 1,000 / 5,000) and the 10-year heavy set | `design/db/physical/` (P8) | speed and volume |
 | Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (DBC-17) | L1, L3 |
 
-All data is made up. The owner's real `bonds.db` never leaves the phone and is never used in a test. The data lives in git and is loaded again before every automated run.
+All test data is made up. The owner's real `bonds.db` is never used in an automated test. On the staging app only, a masked copy (amounts, names and ISINs replaced) may be restored for one check, and only with the Developer's written approval (deployment design, data); it is deleted afterwards. The data lives in git and is loaded again before every automated run.
 
 ### 11.2 Environments
 
