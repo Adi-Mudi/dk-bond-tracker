@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.46] - 2026-12-17 — 2.0.46+batch-11-performance-closed-by-both
+
+### Changed
+
+- front-end: batch 11 (performance) closed by both auditors; planning pages refreshed (c05af811)
+
 ## [2.0.45] - 2026-12-17 — 2.0.45+batch-10-accessibility-closed-by-both
 
 ### Changed
