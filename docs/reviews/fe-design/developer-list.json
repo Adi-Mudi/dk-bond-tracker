@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.2-dev.1+shared-list-corrected",
+ "version": "0.2.2-dev.2+part-7-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -92,10 +92,11 @@
    "page": "Watchlist",
    "point": "The bond menu offers \"View history\" and \"Edit target\". Your design notes mark both as open: where do they lead? No screen is drawn for them. The back end already has the change history and the save for a target. The detail page of a watched bond, where this menu sits, is also drawn only as a header.",
    "why": "The builder would have to invent two screens.",
-   "suggestion": "\"Edit target\" opens the Add Bond form filled in with the saved values; \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
+   "suggestion": "\"Edit target\" opens the Add Bond form with the saved values; filled fields are shown locked and only empty ones can be filled, because your rule DBC-24 says entered data is never changed. \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
    "severity": "high (missing screens)",
    "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
-   "status": "open"
+   "status": "open",
+   "correction": "2026-12-18: the first suggestion forgot rule DBC-24"
   },
   {
    "id": "FE-S-08",
@@ -177,6 +178,18 @@
    "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
    "severity": "low",
    "status": "open"
+  },
+  {
+   "id": "FE-S-15",
+   "type": "screen",
+   "title": "A typing mistake in a payment can never be corrected",
+   "page": "Portfolio · Payment Edit, Watchlist · Move to Portfolio",
+   "point": "Your rule DBC-24 says entered data is never changed, and the database and the engine enforce it: a saved payment and a confirmed move stay as they are. But app_essentials §14 calls both \"reversible\" and saves without a question, and the sheet is called \"Edit Payment\".",
+   "why": "Type ₹ 4,117 instead of ₹ 41,175 once, and the wrong amount stays in your totals for ever.",
+   "suggestion": "keep your rule and ask once before saving: \"Save ₹ 41,175 for Dec 2026? It cannot be changed later.\" with \"Save payment\" and \"Go back\"; the same before Move. Another way is to allow a correction that keeps the old value in the history, but that changes your rule and the locked database",
+   "severity": "high (your money data)",
+   "status": "open",
+   "file": "frontend/confirmed/essentials/app_essentials.html §14, Part 3; portfolio_all_sections.html, window 04"
   },
   {
    "id": "FE-D-01",
@@ -355,6 +368,15 @@
    "point": "For Watchlist (36 parts) and Goals (21 parts) the seven questions are answered for each part: data, actions, states, feedback, rules, connection, screen sizes. Dashboard, Portfolio, Settings, Alerts, Search and About have only the short inventory row.",
    "why": "The builder would have to guess what a part shows while loading or when empty.",
    "suggestion": "before a part is built, its seven answers and its list of inputs are written in the same form and checked; the parts of the prepared list first. Its description stands beside the code of the part; the contract file only lists the parts (the two texts disagree on this today)",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-07",
+   "type": "build",
+   "title": "Small behaviour rules that no text covers",
+   "point": "Six things are not written anywhere: turning the phone sideways, which keyboard opens for which field, reading short messages aloud, how long they stay, a limit for flashing, and how \"Undo\" works after dismissing an alert (the engine has no call to bring an alert back).",
+   "why": "The builder would decide alone.",
+   "suggestion": "sideways works: the same single column, centred, and nothing typed is lost; number keyboard for amounts, capital letters for ISIN; every short message is read by the screen reader and stays longer if the phone is set so; nothing flashes more than three times a second; the app sends \"dismiss\" only after the Undo time (5 seconds) is over",
    "status": "open"
   }
  ],
