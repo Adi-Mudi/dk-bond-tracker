@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.16] - 2026-12-17 — 2.0.16+batch-4-change-control-and-release
+
+### Changed
+
+- deployment: batch 4 (Change Control and Release Governance) closed; versionCode formula made carry-safe (e86deaa)
+- deployment: batch 4 round 2 — versioning wording matches HO-DEP-05 (b43dfca)
+- deployment: batch 4 round 1 — release PR process not yet in place (HO-DEP-06), emergency rule and risk scale fixed, freeze carve-out, build-number handoff (27a0f79)
+- deployment: change control and release governance section (HO-DEP-05) + checklist batch 4 (S4) self-audit (276a40e)
+
 ## [2.0.15] - 2026-12-17 — 2.0.15+batch-3-build-pipeline-and-artifact
 
 ### Changed
