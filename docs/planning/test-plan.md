@@ -328,7 +328,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
 | The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `design/db/physical/tools/p8_measure.py` | database speed |
 | The full data set of NFR-CAP-001 (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts) | **still to be made**: a generator in the same style is written with the first engine code, before the first speed test | speed and volume (9.1, 9.16) |
-| Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (DBC-17) | L1, L3 |
+| Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (the contract bounds, `minimum: 0` in `contracts/openapi.yaml`); amounts in whole paise with at most 2 decimals (DBC-17) | L1, L3 |
 
 All test data is made up. The owner's real data is never copied into a test (§2.3). The deployment design would allow a masked copy on the staging app with the owner's written approval (prod_copy); this plan does not use that. Using it would need a change request to §2.3 first. The data lives in git and is loaded again before every automated run.
 
@@ -342,7 +342,7 @@ All test data is made up. The owner's real data is never copied into a test (§2
 | Emulators | the oldest supported Android (HO-NFR-01) | the Developer |
 
 - The reference phone must be chosen before the first L5 run (HO-NFR-04). There is no queue: one person.
-- The Google test account and the test mailbox are used only by the debug and staging builds: debug and release have separate Google sign-in clients, and staging uses its own test account (deployment design, isolation). The sign-in is done by hand on the phone; its key then stays in that build's Keystore, never in git or CI. GitHub Actions secrets hold only the release signing key (not created yet, HO-DEP-03). How the desktop sign-in client keeps its secret is still open (R-03).
+- The Google test account and the test mailbox are used only by the debug and staging builds: debug and release have separate Google sign-in clients, and staging uses its own test account (deployment design, isolation). The sign-in is done by hand on the phone; its key then stays in that build's Keystore, never in git or CI. GitHub Actions secrets hold only the release signing key (not created yet, HO-DEP-03). **Open:** the test account and test mailbox are not set up yet; they are confirmed at the first Google sign-in build, with a recorded test date before version 1 (`contracts/third_party_contract.json` 1_7 sandbox policy; TP3-P8, HO-CT-08). How the desktop sign-in client keeps its secret is still open (R-03).
 - What is not available for testing is replaced: the sources by their saved pages, Gmail by a fake in CI and the test mailbox on the phone, GitHub by saved answers, the engine (for app tests) by the Dart fake built from the contract examples. The separate mock server is still open (HO-CT-16).
 - The speed environment is the real reference phone, so no scaling of results is needed.
 

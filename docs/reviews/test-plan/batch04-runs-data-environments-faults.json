@@ -1,7 +1,7 @@
 {
  "id": "test-plan-batch04",
  "title": "Test Plan checklist batch 4 — groups 11, 12, 13, 14, 15",
- "version": "0.1.2-dev.1+environments-made-honest",
+ "version": "0.1.2-dev.2+test-account-open-citation-fixed",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/07_test-plan.json",
  "audited_file": "docs/planning/test-plan.md (chapters 7–15) and docs/adr/0003-test-tools.md",
@@ -95,7 +95,7 @@
    "check": "Data includes empty, maximum length, multi-byte text, zero, negative and maximum values for every field type",
    "verdict": "pass",
    "where": "§11.1",
-   "note": "empty, longest, Indian characters, zero, highest, negative refused"
+   "note": "empty, longest, Indian characters, zero, highest; negative refused by the contract bounds (minimum: 0); paise rule DBC-17"
   },
   {
    "id": "12.6",
@@ -130,7 +130,7 @@
    "check": "Test accounts and sandbox keys exist only in test environments",
    "verdict": "partial",
    "where": "§11.2",
-   "note": "debug/release sign-in clients and a staging test account (isolation); keys in the build Keystore, never in git or CI; the staging build is not built yet (HO-DEP-01) and the desktop client secret is open (R-03)"
+   "note": "debug/release sign-in clients and a staging test account (isolation); keys in the build Keystore, never in git or CI; the staging build is not built yet (HO-DEP-01) and the desktop client secret is open (R-03); the test account and mailbox are not set up yet (TP3-P8, HO-CT-08, sandbox policy: test date before version 1)"
   },
   {
    "id": "13.5",
@@ -238,7 +238,9 @@
    "§11.1 NFR-CAP-001 set still to be made; P8 10-year set named",
    "§11.2 CI workflows today vs added with the first code (R-01); staging parity and HO-DEP-01; Google sign-in clients, Keystore, R-03; Dart fake and HO-CT-16",
    "§10 DRIVE_BACKUP, DEBUG_TOOLS, owner switches",
-   "13.4, 13.5, 13.6 partial"
-  ]
+   "13.4, 13.5, 13.6 partial",
+   "§11.2 test account and mailbox marked open (TP3-P8, HO-CT-08, sandbox policy); §11.1 negative amounts cite the contract minimum: 0"
+  ],
+  "opencode": "TAG: TP-CHECKLIST-B4-OC FAIL — 30 of 31; 13.4 Google test account shown as ready; 12.5 DBC-17 wrong citation"
  }
 }
