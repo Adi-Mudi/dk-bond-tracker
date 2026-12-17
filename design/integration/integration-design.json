@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.1.0+agy-batch-1-fixes",
+ "version": "0.2.0-dev.1+foundations-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -34,7 +34,7 @@
   "build_buy_skip": "contracts/third_party_contract.json 1_3_buy_vs_build_rule + vendor row buy_vs_build / exit_plan: consume every vendor; build only the wrapper + normalise + merge; cost zero; exit cost in ADR-BE-0007 (outline S8-L1-1.15).",
   "output_files": {
    "catalog": "design/integration/catalog.json",
-   "per_seam_spec": "contracts/third_party_contract.json vendor row (contract summary, failure behaviour = fallback, quota, sla_support) + integration-runbook case — one row per seam, kept in the contract instead of integrations/<provider> folders",
+   "per_seam_spec": "contracts/third_party_contract.json vendor row (contract summary, failure behaviour = fallback, quota, sla_support) + integration-runbook case — one row per seam, kept in the contract instead of integrations/<provider> folders Elements per seam: contract summary = vendor row capability / domain / operations_used; failure behaviour = fallback; quotas = quota; observability = design/backend/integrations/integration-detail.json S8-L6-14.1 per-vendor daily metrics (p95 latency, errors), S8-L6-14.2 gap alerts, S8-L6-14.5 SLO; runbook = design/backend/integrations/integration-runbook.json case per seam (11 sources → cases 1–2 source_blocked / source_drift; Google OAuth + Gmail → case 3; GitHub Releases → case 4; any vendor deprecation → case 5).",
    "machine_readable": "HTTP seams: vendor-published specs saved with version for Google (Gmail API v1, OAuth 2.0) and GitHub (REST API version header pinned); public sources have no published spec — the recorded fixtures are the contract (third_party 1_7 sandbox policy). No event or webhook seam, so no AsyncAPI file.",
    "fixtures": "design/integration/fixtures/<provider>/ — 28 files (27 across the 11 source folders + 1 in common/, as integration-detail lists); Google and GitHub samples not recorded yet",
    "adrs": "design/backend/adr/0007-integrations-wrappers-pull-gmail-api.json (provider choice, pull, exit), 0004 (sync), 0005 (job door / delivery)",
@@ -180,5 +180,54 @@
    "standard": "Google SRE production readiness review",
    "version": "2016 (RACI per seam)"
   }
- ]
+ ],
+ "foundations_2026_12": {
+  "note": "Foundations (checklist 08 subtab 2), 2026-12-17 — PROVISIONAL. Decided once for every seam; the masters are design/backend/integrations/integration-detail.json (S8-L2 calls, retries, transport, validation) and design/backend/integrations/integration-outline.json (S8-L1 inventory and supplier).",
+  "inventory": "design/integration/catalog.json — one row per provider: interface id, purpose, tier, owner; support contact and legal basis in the vendor row (sla_support, legal_basis). Interface ids IF-EXT-001…004 come from the frozen third-party contract (design/backend/inputs/inputs.json BE-IN-14); the repository has no separate docs/planning/interface-requirements file — the vendor table is that list.",
+  "auth_to_third_parties": "sources and GitHub: anonymous (no key). Google: the owner's own OAuth grant (authorization code + PKCE, public client, scope gmail.send), refresh token in the Android Keystore (SEC-11); rotation by Google (refresh-token rules), revoked at once by disconnectGmail on suspected leak (incident-runbook). No API key exists to rotate every 90 days (outline S8-L1-1.12). The Google client id is public configuration, one per build.",
+  "sandbox": "adapted: the public sources have no sandbox — recorded fixtures are the test double; CI and local tests never call a provider (stub server, design/backend/integrations/integration-detail.json S8-L2-3.15); the weekly live check is flag-gated and read-only (S8-L4-5.2). Google: a separate test Google account and a \"testing\" OAuth client; GitHub: read-only public API. Differences listed in S8-L4-5.3.",
+  "due_diligence": "no key or data feed is issued by any vendor: sources are public, GitHub anonymous; for Google the supplier check (ISO/IEC 27001, SOC 2 — outline S8-L1-1.8) was done before the Gmail design was approved (third-party contract signed 2026-12-12).",
+  "transitive": "second-order paths: phone network and DNS resolver; the Android system CA store; bot-protection / CDN layers in front of NSE and BSE (block pages — fixture common/blocked_page.html); Google Workspace infrastructure behind Gmail and OAuth; GitHub's platform behind Releases. Each ends in the same fallback (last-known data, feature off) — no second-order path reaches the owner's ledger.",
+  "contract_clauses": "no negotiated agreement exists: public sources are used under their site terms; Google and GitHub under the owner's own standard terms (no DPA of ours — outline S8-L1-1.14). Right-to-audit and breach-notification SLA are not obtainable from these vendors; Google and GitHub publish incident histories (status pages). SDK / library integrity: pinned in the lock file with hashes (SEC-07, TP3-P10 — not wired).",
+  "assurance": "no tier 0. Tier 1 (Google): ISO/IEC 27001 + SOC 2 reports checked yearly (outline S8-L1-1.8), subprocessor list public; GitHub (tier 2): trust center, same yearly check.",
+  "sub_processors": "only Google touches personal data, under the owner's own account; its published subprocessor list and notice process apply (outline S8-L1-1.9); no other fourth party receives our data.",
+  "data_location": "Google processes Gmail in its global data centres under the owner's Google terms; the app makes no transfer of its own (data leaves only to the owner's own account). GDPR transfer rules not applicable (personal-use app, security regulation_check); India DPDP — no restricted country notified. Sources and GitHub receive no personal data.",
+  "sdk_pinning": "no vendor SDK: the engine uses one HTTP client and parsers (no Google or GitHub SDK); versions pinned in the lock file with hashes and listed in the SBOM with licence check (S8-L4-5.5, SEC-07, runtime-detail S10-L4-8.2/8.3) — designed; requirements.txt today pins only flask==3.1.3 and the SBOM / licence gate is not wired (TP3-P10).",
+  "concentration": "Google backs two functions (Gmail alert copies + feedback delivery; Drive backup when SEC-P7 opens) — neither is critical: alerts stay in the app and feedback waits in the outbox; Drive is held. GitHub backs one (update check). NSDL + CDSL back bond identity — mitigated by the other 9 sources and the CC0 ISIN snapshot seed (exit_plan).",
+  "calls": {
+   "timeouts": "design/backend/integrations/integration-detail.json S8-L2-3.1: connect 5 s, read 10 s (30 s bulk catalogs, job only)",
+   "retries": "design/backend/integrations/integration-detail.json S8-L2-3.2 + 3.11: ≤ 3 attempts, 0.5 s × 2^(n−1) full jitter capped 4 s, only idempotent calls; Gmail send never retried in-call",
+   "idempotency": "design/backend/integrations/integration-detail.json S8-L2-3.5: the only outbound write is Gmail send — no vendor key exists, so at-most-once marking for alert copies and a sender lock + Message-ID from the outbox row id for feedback; inbound writes to bonds.db are natural-key upserts (S8-L5-11.3)",
+   "breaker": "design/backend/integrations/integration-detail.json S8-L2-3.3: per host; sources persisted next_retry_at with backoff ± 20 %, 24 h on a block; Google / GitHub open after 3 failures for 5 min. Fail-open per seam (S8-L2-3.8): serve last-known data / keep the outbox; nothing fails closed except a 502 to the user call",
+   "polish": "design/backend/integrations/integration-detail.json S8-L2-3.4 (Retry-After honoured, token bucket per source), 3.3 (per-host breakers), 3.9 (bulkhead: one pool per host). Retry budget: at most 3 attempts per call and one call in flight per host, so retries can never exceed 2 extra calls per user action",
+   "deadline": "design/backend/integrations/integration-detail.json S8-L2-3.10: RequestContext.deadline 30 s for a user fetch, each attempt = min(timeout, time left)",
+   "one_layer": "in-call retries happen only in the shared outbound client (S8-L2-3.2, ≤ 3 attempts). Services never retry a call. Later re-runs are separate, scheduled attempts, not nested loops: a failed job day is claimed again at its next trigger and a failed feedback send is retried by the outbox job on a later tick (async-detail S6; Gmail send itself has 1 attempt per tick) — and the breaker (next_retry_at) blocks any re-run while it is open, so attempts never multiply.",
+   "pools": "design/backend/integrations/integration-detail.json S8-L2-3.9: one pool per host, size 1 for sources, 2 for Google; keep-alive and DNS refresh per pool in the shared client"
+  },
+  "transport": {
+   "tls": "design/backend/integrations/integration-detail.json S8-L2-3.12: HTTPS only, TLS 1.2+, verification always on; mTLS not offered by any provider",
+   "payload": "design/backend/integrations/integration-detail.json S8-L2-3.13 (2 MB pages / JSON, 25 MB bulk catalogs, decompression guard) + 3.14 (≤ 5 pages); no queue between engine and vendors — the outbox drains one row at a time",
+   "egress": "design/backend/integrations/integration-detail.json S8-L2-3.17 (adapted: host allow-list in the shared client; redirects re-checked)",
+   "fallback": "design/backend/integrations/integration-detail.json S8-L2-3.8 + DS-03 merge order (11 sources in fixed order; last-known data)"
+  },
+  "validate": {
+   "schema": "design/backend/integrations/integration-detail.json S8-L2-3.7: JSON sources against contracts/schemas/provider/*.json, HTML / XML / XLSX against fixture expectations; a failing record is dropped and counted, not stored (fill-rate S8-L5-11.2)",
+   "untrusted": "design/backend/integrations/integration-detail.json S8-L2-3.16",
+   "quotas": "design/backend/integrations/integration-detail.json S8-L2-3.4 (minute_request_limit per source, DS-05) + contracts/third_party_contract.json vendor row quota (Gmail API per-user quota; GitHub 60 unauthenticated calls / hour vs one check a day)",
+   "quality": "no tier 0; expectations: user fetch answers within the 30 s deadline (ADR-BE-0004) with ≥ 1 source succeeding on a normal day; Gmail send within 10 s read timeout; GitHub check best effort once a day. Availability is not promised by any vendor (outline S8-L1-1.3).",
+   "minimization": "least scope gmail.send (outline S8-L1-1.12); ISIN only to sources (S8-L1-1.2); outbound_call logs carry no query values, bodies, tokens or e-mail (S8-L2-3.18); fixtures hold public pages only, never owner data (S8-L4-5.3); no DLQ payload leaves the phone",
+   "acl": "design/backend/integrations/integration-detail.json S8-L2-3.6: gateways return frozen dataclasses only; UTF-8, RFC 3339 UTC, money in minor units (contracts/shared-conventions.json)",
+   "tolerant_reader": "design/backend/integrations/integration-detail.json S8-L4-5.8: parsers read only the fields they need and ignore unknown fields / columns",
+   "charset_time": "design/backend/integrations/integration-detail.json S8-L5-7.4 (charset from Content-Type / meta, else UTF-8; NFC) + S8-L5-10.4 (Indian number grouping with explicit locale, rupees to integer paise, per-source date formats stored as ISO dates, fetched_at as UTC epoch — never a local time without zone)"
+  },
+  "support": {
+   "runbook": "design/backend/integrations/integration-runbook.json cases per vendor + vendor row sla_support (status page, contact)",
+   "status": "design/backend/integrations/integration-detail.json S8-L4-5.12: githubstatus.com, the Google Workspace status dashboard and the GitHub changelog subscribed by the Developer; sources have no status page"
+  },
+  "errors_avoided": {
+   "one_pool": "S8-L2-3.9 one pool per host",
+   "secrets_in_config": "no provider key exists; Google tokens in the Keystore; secrets scan 0 findings (security lock_2026_12.pipeline_plan.secrets)",
+   "retry_non_idempotent": "S8-L2-3.2: Gmail send is never retried in-call; feedback uses the outbox with attempts committed before the send"
+  }
+ }
 }

@@ -1,0 +1,289 @@
+{
+ "id": "integration-checklist-batch02",
+ "kind": "checklist_audit_record",
+ "title": "Integration design checklist — batch 2: Foundations (S2)",
+ "version": "0.1.0-dev.1+foundations-self-audit",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/08_integration.json",
+  "md5": "4c9c37ae11f2f7498ef8158bea1647a8",
+  "rows": "S2 (38 of 195)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 34,
+  "partial": 2
+ },
+ "fixed_in_this_batch": [
+  "integration-design.json foundations_2026_12 — 0.1.0-dev.3"
+ ],
+ "rows": [
+  {
+   "id": "S2-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Overview batch 1 closed by AGY (round 2 PASS); OpenCode pending; exit tick waits on the Developer"
+  },
+  {
+   "id": "S2-L1-1.2",
+   "title": "INVENTORY — EVERY EXTERNAL SYSTEM LISTED ONCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.inventory (catalog.json; ids from the frozen third-party contract — no separate interface-requirements file)"
+  },
+  {
+   "id": "S2-L1-1.3",
+   "title": "AUTH TO THIRD PARTIES — HOW YOU PROVE IDENTITY, HOW IT ROTATES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.auth_to_third_parties (no API key; owner grant in Keystore, revoke on leak; 90-day rotation n/a with reason)"
+  },
+  {
+   "id": "S2-L1-1.4",
+   "title": "SANDBOX VS PRODUCTION ENDPOINTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.sandbox (adapted: fixtures + stub server; no CI call to production)"
+  },
+  {
+   "id": "S2-L1-1.5",
+   "title": "DUE DILIGENCE BEFORE CREDENTIALS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.due_diligence"
+  },
+  {
+   "id": "S2-L1-1.6",
+   "title": "TRANSITIVE DEPENDENCIES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.transitive"
+  },
+  {
+   "id": "S2-L1-1.7",
+   "title": "SUPPLIER CONTRACT CLAUSES & PROVENANCE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.contract_clauses: no DPA / audit / breach SLA obtainable (standard terms); library integrity designed, not wired (TP3-P10)"
+  },
+  {
+   "id": "S2-L1-1.8",
+   "title": "SUPPLIER ASSURANCE EVIDENCE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.assurance (no tier 0; Google / GitHub yearly ISO 27001 + SOC 2 check)"
+  },
+  {
+   "id": "S2-L1-1.9",
+   "title": "SUB-PROCESSOR CHAIN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.sub_processors"
+  },
+  {
+   "id": "S2-L1-1.10",
+   "title": "DATA LOCATION + TRANSFER BASIS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.data_location"
+  },
+  {
+   "id": "S2-L1-1.11",
+   "title": "SDK AND CLIENT LIBRARIES PINNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.sdk_pinning: no SDK; lock file with hashes + SBOM licence check designed, not wired (TP3-P10)"
+  },
+  {
+   "id": "S2-L1-1.12",
+   "title": "CONCENTRATION RISK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.concentration"
+  },
+  {
+   "id": "S2-L2-2.1",
+   "title": "TIMEOUTS EVERYWHERE — NO CALL WITHOUT A DEADLINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.timeouts"
+  },
+  {
+   "id": "S2-L2-2.2",
+   "title": "RETRIES WITH BACKOFF — BOUNDED, JITTERED, ONLY WHERE SAFE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.retries"
+  },
+  {
+   "id": "S2-L2-2.3",
+   "title": "IDEMPOTENCY ON WRITES — RUNNING TWICE MUST NOT CORRUPT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.idempotency (adapted: Gmail has no key — at-most-once marking + Message-ID)"
+  },
+  {
+   "id": "S2-L2-2.4",
+   "title": "CIRCUIT BREAKER / DEGRADED MODE — WHAT HAPPENS WHEN IT KEEPS FAILING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.breaker (fail-open per seam)"
+  },
+  {
+   "id": "S2-L2-2.5",
+   "title": "RETRY POLISH + ISOLATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.polish"
+  },
+  {
+   "id": "S2-L2-2.6",
+   "title": "TIMEOUT BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.deadline"
+  },
+  {
+   "id": "S2-L2-2.7",
+   "title": "RETRIES AT ONE LAYER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.one_layer"
+  },
+  {
+   "id": "S2-L2-2.8",
+   "title": "CONNECTION POOLS SIZED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.pools"
+  },
+  {
+   "id": "S2-L2-3.1",
+   "title": "TRANSPORT ENCRYPTION & CERT VALIDATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.transport.tls"
+  },
+  {
+   "id": "S2-L2-3.2",
+   "title": "BOUNDED PAYLOAD SIZE & BACKPRESSURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.transport.payload"
+  },
+  {
+   "id": "S2-L2-3.3",
+   "title": "EGRESS ALLOW-LIST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.transport.egress (adapted, S8-L2-3.17)"
+  },
+  {
+   "id": "S2-L2-3.4",
+   "title": "FALLBACK ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.transport.fallback"
+  },
+  {
+   "id": "S2-L3-4.1",
+   "title": "PROVIDER RESPONSES VALIDATED — SCHEMA CHECK BEFORE USE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.schema"
+  },
+  {
+   "id": "S2-L3-4.2",
+   "title": "THIRD-PARTY DATA IS UNTRUSTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.untrusted"
+  },
+  {
+   "id": "S2-L3-4.3",
+   "title": "QUOTAS — THEIR LIMITS AND YOURS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.quotas"
+  },
+  {
+   "id": "S2-L3-4.4",
+   "title": "QUALITY AT THE SEAM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.quality (no tier 0; tier 1/2 expectations)"
+  },
+  {
+   "id": "S2-L3-4.5",
+   "title": "DATA MINIMIZATION & PII/SECRET REDACTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.minimization"
+  },
+  {
+   "id": "S2-L3-4.6",
+   "title": "ANTI-CORRUPTION LAYER & WIRE SEMANTICS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.acl"
+  },
+  {
+   "id": "S2-L3-4.7",
+   "title": "UNKNOWN FIELDS TOLERATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.tolerant_reader"
+  },
+  {
+   "id": "S2-L3-4.8",
+   "title": "CHARACTER SET AND TIME RULES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.charset_time"
+  },
+  {
+   "id": "S2-L3-5.1",
+   "title": "RUNBOOK PER PROVIDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.support.runbook"
+  },
+  {
+   "id": "S2-L3-5.2",
+   "title": "PROVIDER STATUS SUBSCRIPTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.support.status"
+  },
+  {
+   "id": "S2-L3-5.3",
+   "title": "ERROR — ONE POOL FOR ALL PROVIDERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › foundations_2026_12.errors_avoided.one_pool"
+  },
+  {
+   "id": "S2-L3-5.4",
+   "title": "ERROR — SECRETS IN CONFIG FILES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › foundations_2026_12.errors_avoided.secrets_in_config"
+  },
+  {
+   "id": "S2-L3-5.5",
+   "title": "ERROR — RETRIES ON NON-IDEMPOTENT CALLS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › foundations_2026_12.errors_avoided.retry_non_idempotent"
+  },
+  {
+   "id": "S2-L3-5.6",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING FOUNDATIONS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ]
+}
