@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.4-dev.3+speed-rules-aligned",
+ "version": "0.2.4-dev.4+old-links-listed",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -401,7 +401,7 @@
    "id": "FE-D-11",
    "type": "document",
    "title": "Three lists count the shared parts differently",
-   "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the setting rows are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt.",
+   "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the setting rows are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt. Its 40 rows also carry no status (approved, experimental, removed).",
    "why": "The builder would not know which list is right and could build the same part twice.",
    "suggestion": "say yes to the one prepared list: 35 shared parts, 10 of them built first (docs/reviews/fe-design/shared-components.proposed.json). Every old number has its place in it; no screen changes",
    "status": "open"
@@ -414,6 +414,16 @@
    "point": "app_essentials.html §1, §5, §11 and §12 speak of a server address https://api…, a login token that is renewed, limits of 5 seconds to connect and 15 to receive, an online crash service (Crashlytics, Sentry) that is silent in test versions, \"export\" settings, and PAN or birth date for CDSL. Your decided design is different: the engine runs inside the phone (127.0.0.1:5000) with a one-time key, the limits are 5 seconds for reading, 10 for saving and 30 for fetching, and errors are only written to a file on the phone, also in the test version.",
    "why": "A builder who follows this page would cut off every slow fetch after 15 seconds, or send error reports to a company outside.",
    "suggestion": "no screen changes: the later designs win (design/architecture, design/security, observability), and these parts of the page count as out of date",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-13",
+   "type": "document",
+   "kind": "misleading",
+   "title": "Helper files point to folders that no longer exist",
+   "point": "Files in the locked folder design/frontend (guidelines/overview.md, components_contract.json and others) still name docs/design/, frontend/app and app_structure.html. The folders were renamed on 2026-12-08. The change list design/frontend/CHANGELOG.md ends on 2026-12-04.",
+   "why": "Someone who follows these links finds nothing, or the old folder plan.",
+   "suggestion": "allow me to correct only these links and the change list when the folders are locked (step 5.2); no design text and no screen changes",
    "status": "open"
   },
   {
