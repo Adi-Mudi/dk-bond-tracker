@@ -2,7 +2,7 @@
  "id": "fe-checklist-batch09",
  "kind": "checklist_audit_record",
  "title": "Front-end design checklist — batch 9: Architecture & Data (S9)",
- "version": "0.1.0+architecture-self-audit",
+ "version": "0.1.1-dev.1+locked-designs-cited",
  "date": "2026-12-18",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -14,9 +14,9 @@
  "locked_files": "frontend/confirmed and design/frontend are read, never edited",
  "counts": {
   "pass": 37,
-  "partial": 12,
+  "partial": 13,
   "gap": 3,
-  "n/a": 8,
+  "n/a": 7,
   "pending": 1
  },
  "rows": [
@@ -73,7 +73,7 @@
    "id": "S9-L1-2.2",
    "title": "APP-WIDE STATE LISTED",
    "verdict": "pass",
-   "note": "one row still names \"export prefs\" (FE-D-02)",
+   "note": "one row still names \"export prefs\" (FE-D-12)",
    "evidence": "app_essentials.html §1 (table of 10 shared values)"
   },
   {
@@ -142,9 +142,9 @@
   {
    "id": "S9-L2-3.8",
    "title": "GENERATED CLIENT",
-   "verdict": "partial",
-   "note": "decided in the API design; no tool is named (FE-B-09)",
-   "evidence": "design/backend/api/api-detail.json (\"generated client code\")"
+   "verdict": "gap",
+   "note": "not decided: the API design only assumes generated code; proposed in FE-B-09",
+   "evidence": "contracts/catalog.json › HO-CT-16; FE-B-09"
   },
   {
    "id": "S9-L2-3.9",
@@ -156,8 +156,8 @@
   {
    "id": "S9-L2-3.10",
    "title": "ERROR PARSING",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "one error shape with codes exists; the messages are proposed (FE-B-05) and the rule for the one app error type is part of it",
    "evidence": "contracts/shared-conventions.json (Problem, ErrorCode); FE-B-05"
   },
   {
@@ -221,7 +221,7 @@
    "title": "WHAT NEVER GETS STORED AT ALL",
    "verdict": "pass",
    "note": "the PAN and birth date examples do not apply (FE-D-12)",
-   "evidence": "app_essentials.html §11 part 3; SEC-19"
+   "evidence": "app_essentials.html §11 part 3; SEC-15; design/security/security-design.json › identity_access_2026_12"
   },
   {
    "id": "S9-L3-5.4",
@@ -234,8 +234,8 @@
    "id": "S9-L3-5.5",
    "title": "SCREEN AND COPY PROTECTION",
    "verdict": "partial",
-   "note": "the rule exists (\"on screens with amounts, or everywhere\"); proposed: everywhere, it is simpler and safer",
-   "evidence": "SEC-12; app_essentials.html §11 part 5"
+   "note": "no copying of amounts and no amounts in logs: written; where screenshots are blocked is open (FE-S-23)",
+   "evidence": "SEC-12, SEC-09; design/security/security-design.json › data_transport_2026_12.leakage.client_side"
   },
   {
    "id": "S9-L3-5.6",
@@ -275,9 +275,9 @@
   {
    "id": "S9-L3-6.4",
    "title": "PINNING DECISION",
-   "verdict": "gap",
-   "note": "no decision written on certificate pinning; proposed: not used, because 11 public sites change their certificates; Android's own check stays. Goes to the security design",
-   "evidence": "—"
+   "verdict": "pass",
+   "note": "decided: not used, because the public sites and Google change their certificates",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.pinning"
   },
   {
    "id": "S9-L3-6.5",
@@ -289,9 +289,9 @@
   {
    "id": "S9-L3-6.6",
    "title": "RESILIENCE DECISION",
-   "verdict": "partial",
-   "note": "decided for root detection; not written for obfuscation and Play Integrity: proposed \"not used\", the source code is public and the app is not on Google Play",
-   "evidence": "design/security/risks.json (no root detection, accepted)"
+   "verdict": "pass",
+   "note": "decided: shrinking and obfuscation on, no root or tamper checks (waiver); Play Integrity needs the Play store",
+   "evidence": "design/security/security-design.json › mobile_hardening, mobile_scope; HO-SEC-05; design/security/risks.json W-01"
   },
   {
    "id": "S9-L3-7.1",
@@ -318,7 +318,7 @@
    "id": "S9-L3-7.4",
    "title": "USER CONTROL",
    "verdict": "partial",
-   "note": "the owner sees everything; export and \"delete all\" are forbidden by decision; uninstalling deletes all data: this sentence is missing in the Privacy statement (FE-S-19)",
+   "note": "the owner sees everything; export and \"delete all\" are forbidden by decision; that uninstalling deletes all data is now part of the Privacy page (FE-S-19)",
    "evidence": "ST-X3, SE-X2; WL-F3"
   },
   {
@@ -347,14 +347,14 @@
    "title": "CONTEXT PER REPORT",
    "verdict": "pass",
    "note": "",
-   "evidence": "observability/observability-design.json › client_ux_2026_12.errors.breadcrumbs, version_tags"
+   "evidence": "observability/observability-design.json › client_ux_2026_12.errors.breadcrumbs, .decisions.version_tags"
   },
   {
    "id": "S9-L4-8.5",
    "title": "ALERTS, TRIAGE, AND ENVIRONMENT",
-   "verdict": "n/a",
-   "note": "no team and no online service; the text in app_essentials.html §12 is out of date (FE-D-12)",
-   "evidence": "observability/observability-design.json › client_ux_2026_12 (ADR-OBS-0001)"
+   "verdict": "partial",
+   "note": "equal errors are grouped; which build is measured is an open question for the final signature (OD-OBS-1); no alarm service by decision",
+   "evidence": "observability/observability-design.json › client_ux_2026_12.errors.grouping; OD-OBS-1"
   },
   {
    "id": "S9-L4-8.6",
@@ -366,9 +366,9 @@
   {
    "id": "S9-L4-9.1",
    "title": "ENVIRONMENTS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/backend/inputs/inputs.json (dev, staging, prod)"
+   "verdict": "partial",
+   "note": "local, staging and production are designed; the Android project does not have them yet",
+   "evidence": "design/deployment/deployment-design.json › environments_2026_12; HO-DEP-01, HO-SEC-05"
   },
   {
    "id": "S9-L4-9.2",
@@ -389,7 +389,7 @@
    "title": "BACKGROUND WORK",
    "verdict": "pass",
    "note": "nothing runs in the background in version 1",
-   "evidence": "design/backend/async (jobs run while the app is open)"
+   "evidence": "design/backend/runtime/runtime-outline.json (D8-2); design/nfr (resources.mobile)"
   },
   {
    "id": "S9-L5-10.1",
@@ -444,8 +444,19 @@
    "id": "S9-L5-11.2",
    "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING ARCHITECTURE & DATA",
    "verdict": "pending",
-   "note": "FE-D-12, FE-S-08, the pinning decision and the final signature",
+   "note": "FE-D-12, FE-S-08, FE-S-23, FE-B-03, FE-B-05, FE-B-09, HO-CT-16, OD-OBS-1, HO-DEP-01 and the final signature",
    "evidence": "—"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "1b5c0b8b",
+  "agy": "TAG: FE-CHECKLIST-B9 FAIL — 55 of 61; 6 rows and 7 notes",
+  "dispositions": [
+   "6 rows corrected: pinning and hardening are decided in the security design, generated code is open (HO-CT-16)",
+   "FE-D-12 names §1 and the 5 + 15 second limits",
+   "FE-S-19: uninstalling deletes all data",
+   "new question FE-S-23 (screenshots)",
+   "citations corrected"
+  ]
+ }
 }
