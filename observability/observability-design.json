@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.4.0-dev.1+logs-events-section",
+ "version": "0.4.0-dev.2+agy-batch-4-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -54,7 +54,7 @@
   "dod": "a feature is done only when its catalog events, metric counters and SLI events exist and the logging tests pass (added to the definition of done with the NFR checks).",
   "contract": "the event catalog, field dictionary and metrics_summary keys are a versioned schema (logSchema, design/backend/errors-logs/errors-detail.json S9-L5-7.15); renames and removals follow change control.",
   "sample": "no sampling needed at one user's volume; volume is bounded by levels, the bounded log queue and rotation (7 days / 5 MB) — no signal is switched off for a whole component.",
-  "private": "never_logged list + redaction inside the logger + allow-listed fields + the CI PII scanner (design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.5, 6.15, S9-L5-7.14); telemetry stays on the phone (app-private storage); only the owner can export it.",
+  "private": "never_logged list + redaction inside the logger + allow-listed fields + the CI PII scanner (design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.5, 6.15, S9-L5-7.14); telemetry stays on the phone (app-private storage); no export exists — only the Developer can read it, from a debug build over USB (errors-detail S9-L5-7.13).",
   "cost": "cost is zero money (no backend); the cost line is phone storage (≤ 5 MB logs) and a few kB of daily summaries; each signal has an owner (the Developer)."
  },
  "output_files_2026_12": {
@@ -368,7 +368,7 @@
    "stack_inside": "stacks go to the log only; the Problem carries code, title and correlationId (design/backend/errors-logs/errors-detail.json S9-L4-6.11).",
    "reference": "the reference the owner sees (correlationId) is the requestId on the log lines (design/backend/errors-logs/errors-detail.json S9-L2-4.4).",
    "retries": "each retry is an outbound_call line with attempt; only the final failure raises the WARNING / ERROR event (design/backend/errors-logs/errors-detail.json outbound_call fields; integration S8-L2-3.18).",
-   "dead_letter": "a feedback row that fails 5 times logs outbox_failed with its row id and reason, and outbox_stale when it waits too long (event_catalog).",
+   "dead_letter": "a feedback row that fails 5 times logs outbox_failed with its outboxId, attempt and error code, and outbox_stale when it waits too long (event_catalog).",
    "flood_guard": "repeats are throttled: any event above 100 lines a minute is written once a minute with a count (design/backend/errors-logs/errors-detail.json S9-L5-7.3).",
    "client": "app error lines carry appVersion, Android version and device model class, never personal data — batch 6."
   },
@@ -392,7 +392,7 @@
    "attributes": "when (ts), where (engine, appVersion), source (127.0.0.1 — the app; the request has no remote address), actor (the owner / job — audit tables), action (event / operationId), object (ids), result (status / code).",
    "audit": "change_log and instrument_change: who (actor user / job), what (action, field, old / new), when (logged_at), object (position / instrument) — a separate stream (database), not the logs.",
    "audit_schema": "the audit tables have one fixed schema versioned with the database (PRAGMA user_version, Liquibase changelog).",
-   "tamper": "audit tables append-only by trigger (B11, design/backend/errors-logs/errors-detail.json S9-L5-7.11); log files in the app sandbox; read access to logs needs a debug build over USB; on a rooted phone logs can be altered (accepted risk AR-04).",
+   "tamper": "partly met: the audit tables are append-only by trigger for history that must stay (instrument_change always; change_log for positions — rows of an unheld watching entry are deleted only by the owner's Remove, DB ADR-0003; errors-detail S9-L5-7.11); security events live in the rotating log file, which is not write-once and can be altered on a rooted phone (AR-04); reading logs needs a debug build over USB, and such a read is written in the incident note by hand (chain of custody, S9-L5-7.13) — not logged automatically by the app.",
    "integrity": "audit = append-only database rows; logs are not hash-chained (accepted, AR-04, security design).",
    "failure_alert": "not designed: a failure to write a log line (disk full, I/O error) is not raised to the owner; drops are counted (log_dropped) — HO-OBS-02.",
    "time": "the phone's network time; UTC.",
@@ -426,14 +426,14 @@
     },
     {
      "stream": "audit (change_log, instrument_change)",
-     "retention": "permanent with the holding",
+     "retention": "instrument_change: permanent; change_log: permanent for holdings (DBC-23), while the rows of an unheld watching entry are deleted when the owner removes it (DB ADR-0003, errors-detail S9-L5-7.12)",
      "tier": "bonds.db",
      "basis": "DBC-23 owner ruling (tax records)",
      "owner": "Developer"
     },
     {
      "stream": "failed source pages (debug folder)",
-     "retention": "7 days, last 10",
+     "retention": "7 days, last 10 files, ≤ 512 KB each",
      "tier": "app-private folder",
      "basis": "integration S8-L5-12.5",
      "owner": "Developer"
@@ -449,19 +449,19 @@
    "audit_backup": "audit tables are inside bonds.db, so they are backed up with it — the Drive backup is HELD (SEC-P7), so today no off-device copy exists."
   },
   "errors_avoided": {
-   "string_only": "JSON fields, no free text",
-   "log_and_throw": "logged once at the central handler",
-   "tokens": "tokens and nonce in never_logged",
-   "debug_on": "release builds fixed at INFO",
-   "no_audit": "audit tables record every money write",
-   "deletable": "logs are deletable by the app (rotation) by design, but the audit trail is append-only in the database; tampering on a rooted phone is accepted (AR-04)",
-   "no_trace_id": "requestId on every request line",
-   "error_for_expected": "expected outcomes at INFO",
-   "stack_to_user": "Problem carries code, title, correlationId only",
-   "bodies": "no bodies logged",
-   "one_stream": "audit separated in the database; the rest share one stream with one retention by design",
-   "email_as_id": "no user id; e-mail never logged",
-   "flood": "throttled to one line a minute with a count"
+   "string_only": "by design (built in Implementation): JSON fields, no free text",
+   "log_and_throw": "by design (built in Implementation): logged once at the central handler",
+   "tokens": "by design (built in Implementation): tokens and nonce in never_logged",
+   "debug_on": "by design (built in Implementation): release builds fixed at INFO",
+   "no_audit": "by design (built in Implementation): the audit tables and their append-only triggers exist in db/changelog (v001); the engine writes that fill change_log on every money write are built in Implementation",
+   "deletable": "by design (built in Implementation): logs are deletable by the app (rotation) by design, but the audit trail is append-only in the database; tampering on a rooted phone is accepted (AR-04)",
+   "no_trace_id": "by design (built in Implementation): requestId on every request line",
+   "error_for_expected": "by design (built in Implementation): expected outcomes at INFO",
+   "stack_to_user": "by design (built in Implementation): Problem carries code, title, correlationId only",
+   "bodies": "by design (built in Implementation): no bodies logged",
+   "one_stream": "by design (built in Implementation): audit separated in the database; the rest share one stream with one retention by design",
+   "email_as_id": "by design (built in Implementation): no user id; e-mail never logged",
+   "flood": "by design (built in Implementation): throttled to one line a minute with a count"
   },
   "gate": {
    "level1": "1.1–1.12 decided.",
@@ -473,6 +473,10 @@
   {
    "date": "2026-12-17",
    "item": "\"the owner shares / exports log files on request\" (overview consumers, inputs AS-02 and business.residency, collector.yaml exporters) contradicted the back-end design: there is no export; the Developer reads logs from a debug build over USB (adb, jq on the JSON lines) and takes incident evidence with sha256 and chain of custody — the app has no export (owner ruling; design/backend/errors-logs/errors-detail.json S9-L5-7.1, 7.13). Corrected in this version; the audited batches 1–3 are not re-opened (wording only, no verdict depends on it)."
+  },
+  {
+   "date": "2026-12-17",
+   "item": "ADR-OBS-0001 (observability/adr/0001-local-telemetry-no-otel.json) says \"the Developer reads exported logs on request\"; read it as: there is no export — the Developer reads logs from a debug build over USB (errors-detail S9-L5-7.13). The ADR is a dated record and is not edited; this note is its correction."
   }
  ]
 }

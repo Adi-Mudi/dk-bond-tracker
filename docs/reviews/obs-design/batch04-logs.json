@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch04",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 4: Logs & Events (S4)",
- "version": "0.1.0-dev.1+logs-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S4 (70 of 698)"
  },
  "counts": {
-  "pass": 46,
-  "partial": 20,
+  "pass": 43,
+  "partial": 23,
   "n/a": 3,
   "pending": 1
  },
@@ -144,7 +144,7 @@
    "id": "S4-L2-2.6",
    "title": "DEAD-LETTER LOGGED",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/observability-design.json › logs_events_2026_12.error_logging.dead_letter"
   },
   {
@@ -283,9 +283,9 @@
   {
    "id": "S4-L3-4.6",
    "title": "TAMPER RESISTANCE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › logs_events_2026_12.security.tamper"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › logs_events_2026_12.security.tamper: audit append-only (with the Remove exception); security events in a rotating file (AR-04); log reads recorded by hand"
   },
   {
    "id": "S4-L3-4.7",
@@ -340,7 +340,7 @@
    "id": "S4-L3-5.1",
    "title": "RETENTION TABLE",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/observability-design.json › logs_events_2026_12.retention.table"
   },
   {
@@ -430,9 +430,9 @@
   {
    "id": "S4-L4-6.5",
    "title": "NO AUDIT TRAIL",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › logs_events_2026_12.errors_avoided.no_audit"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design: observability/observability-design.json › logs_events_2026_12.errors_avoided.no_audit (tables + triggers exist; engine writes built in Implementation)"
   },
   {
    "id": "S4-L4-6.6",
@@ -479,9 +479,9 @@
   {
    "id": "S4-L4-6.12",
    "title": "EMAIL AS USER ID",
-   "verdict": "pass",
+   "verdict": "partial",
    "note": "",
-   "evidence": "avoided: observability/observability-design.json › logs_events_2026_12.errors_avoided.email_as_id"
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › logs_events_2026_12.errors_avoided.email_as_id"
   },
   {
    "id": "S4-L4-6.13",
@@ -511,5 +511,13 @@
    "note": "",
    "evidence": "observability/observability-design.json › logs_events_2026_12.gate.signed (PROVISIONAL)"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "0c66f26d",
+  "agy": "TAG: OBS-CHECKLIST-B4 FAIL — 2 disagreements (4.6 tamper resistance, 6.5 audit trail not built) + 3 MINOR (2.6 outbox code, 5.1 retention detail, missed export phrases)",
+  "opencode": "pending",
+  "dispositions": [
+   "4.6 / 6.5 partial; errors_avoided all prefixed by design (6.12 aligned to partial); outbox_failed code; audit / failed-page retention detail; principles.private and ADR-OBS-0001 export wording corrected (ADR via corrections note)"
+  ]
+ }
 }
