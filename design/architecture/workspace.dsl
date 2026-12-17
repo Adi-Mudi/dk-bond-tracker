@@ -1,6 +1,6 @@
 /*
  * DK Bond Tracker — architecture model (Structurizr DSL), the one model every C4 view is drawn from.
- * version: 0.1.0-dev.2+staging-keystore-and-styles · 2026-12-17 · owner: the Developer · PROVISIONAL
+ * version: 0.1.0-dev.3+release-keystore-description · 2026-12-17 · owner: the Developer · PROVISIONAL
  * Sources: design/backend (Stage 1–10, ADR-BE-0001…0009), contracts/ (0.4.0), design/db (db-baseline-1.1.0),
  *          design/security, design/integration, design/deployment, observability/ (all locked PROVISIONAL).
  * Rendered images are generated from this file and never edited by hand.
@@ -49,7 +49,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
                     containerInstance dkbt.db
                     containerInstance dkbt.logs
                 }
-                deploymentNode "Android Keystore" "" "Hardware-backed" {
+                deploymentNode "Android Keystore" "Hardware-backed key store; holds the release build's Google token key." "Hardware-backed" {
                     containerInstance dkbt.secrets
                 }
             }
