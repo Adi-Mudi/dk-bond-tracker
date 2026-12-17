@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch11c",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 11c: Contract Lock (S11) groups 5–9",
- "version": "0.1.0-dev.1+lock-groups-5-9",
+ "version": "0.1.0-dev.3+round-1-both-minors",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -69,7 +69,7 @@
    "title": "DIFF AGAINST BASELINE IN CI",
    "verdict": "partial",
    "note": "",
-   "evidence": "contract-lint.yml runs oasdiff against the target branch on every PR touching contracts/ and fails on breaking changes; diff against the baseline TAG and the \"approved change request\" exception are not wired — HO-CT-12 (pre-1.0 rule) needs the Developer"
+   "evidence": "contract-lint.yml runs oasdiff on every PR touching contracts/ against the nearest reachable tag (git describe --tags) or else HEAD~1, and fails on breaking changes; a diff against the named baseline tag and the \"approved change request\" exception are not wired — HO-CT-12 (pre-1.0 rule) needs the Developer"
   },
   {
    "id": "S11-L3-6.3",
@@ -111,7 +111,7 @@
    "title": "RE-RUN STAGE GATE",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/catalog.json › governance.change_control.rerun_stage_gate: the changed stage gate re-run and a new lock record before the new version locks"
+   "evidence": "contracts/catalog.json › governance.change_control.rerun_stage_gate: the changed stage gate re-run and a new lock record before the new version locks (new lock record only when a hashed file changes)"
   },
   {
    "id": "S11-L4-7.5",
@@ -153,7 +153,7 @@
    "title": "DEFERRED CHANGES LOGGED",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/catalog.json › governance.change_control.deferred_log: rejected / deferred items kept with reason (CR-API-05 \"Not taken\" list, open_decisions)"
+   "evidence": "contracts/catalog.json › governance.change_control.deferred_log: rejected / deferred items noted with reason in the changelog change text (CR-API-05 \"Not taken\" list, open_decisions)"
   },
   {
    "id": "S11-L4-7.11",
@@ -237,7 +237,7 @@
    "title": "RISKS LEFT OUT",
    "verdict": "pass",
    "note": "",
-   "evidence": "contract-baseline.json open_risks + pending_changes name every known gap (HO-CT-*, HO-FE-*, OD-1…4, TP3-P*, CMP-P*, EX-*); the readiness document lists them for builders"
+   "evidence": "contract-baseline.json open_risks + pending_changes name every known gap (HO-CT-*, HO-FE-*, OD-1…4, TP3-P*, CMP-P*, EX-*, design/security/risks.json); the final implementation-readiness document (docs/planning/, written after the remaining design stages) will list them for builders"
   },
   {
    "id": "S11-L5-9.1",
@@ -274,5 +274,10 @@
    "note": "",
    "evidence": "contract design is not marked locked: PROVISIONAL baseline until 9.1–9.4 close; the database design already exists (db-baseline-1.1.0) and was checked against this contract (docs/reviews/db-changes/2026-12-17-front-end-alignment.md)"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "84f935d8",
+  "agy": "TAG: CT-CHECKLIST-B11C PASS-WITH-MINORS — 36/36, 3 MINOR (8.10 readiness-doc claim + security risks pointer; 7.4 lock-record condition; 7.10 changelog has no status field) — all applied",
+  "opencode": "TAG: CT-CHECKLIST-B11C-OC PASS-WITH-MINORS at 84f935d8 — 36/36, 4 MINOR (8.10, 7.4, 7.10 = AGY's three; 6.2 oasdiff base is the nearest tag or HEAD~1, not the target branch) — all applied"
+ }
 }

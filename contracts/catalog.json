@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.30+ho-ct-16-checksum-step",
+ "version": "0.1.0-dev.31+change-control-wording",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -1083,12 +1083,12 @@
    "impact_analysis": "each request lists affected consumers (catalog.clients — today the Flutter app), affected stages (S1…S6 lock records in contracts/locks/), tests (examples, Spectral, oasdiff, parity test, Schemathesis) and data (design/db tables and migrations; a DB change also gets its separate report in docs/reviews/db-changes/).",
    "approval_by_class": "additive: contract owner (the Developer) after both auditors pass; behaviour: owner + both auditors; breaking or security: owner (as architect) + both auditors + the security reviewer step (design/security/ and design/backend/auth/ checkpoints re-run).",
    "change_board": "the Developer (architect, owning lead and product owner — one person in this project) decides; the PM (Claude) prepares; AGY and OpenCode review; the security reviewer step is the security checklist re-run. Named here because one person holds several roles.",
-   "rerun_stage_gate": "the changed stage's gate (S1…S6 Level 4 sign-off rows) is re-run and a new pass 1 lock record v0.N+1.0 is written in contracts/locks/ before the new version is locked; contract-baseline.json gets the new checksums.",
+   "rerun_stage_gate": "the changed stage's gate (S1…S6 Level 4 sign-off rows) is re-run before the new version is locked; contract-baseline.json gets the new checksums, and a new lock record v0.N+1.0 is written in contracts/locks/ only when a file that record hashes changed (pass 1 records hash their whole files — e.g. s5 hashes all of third_party_contract.json).",
    "new_baseline_tag": "an approved change produces a new release tag through release.yml on landing (AGENTS.md versioning); old tags are kept, never moved or deleted (policy; tag-check.yml checks every tag's format), so every earlier baseline stays reachable.",
    "feature_loop_additions": "an additive item a feature needs (new optional field, new operation) goes through the same CR path just before that feature builds (design_first: contract merged and audited before code).",
    "emergency_change": "a production-breaking defect may be fixed first with approval by one named person — the Developer — recorded as CR-API-NN-E in contracts/changelog.json; the full review (both auditors, stage gate re-run, lock record) follows within 2 working days.",
    "linked_issue": "every CR names its GitHub issue, feature (FEAT-*), defect or incident; CR-API-04 / 05 name the Developer orders of 2026-12-16 / 17.",
-   "deferred_log": "rejected or deferred requests stay in contracts/changelog.json with status deferred / rejected and the reason (e.g. CR-API-05 \"Not taken: prefs.companyLimit, bond.limitOverride screen\") and in catalog open_decisions.",
+   "deferred_log": "rejected or deferred requests are noted as deferred / rejected, with the reason, in the change text of contracts/changelog.json (e.g. CR-API-05 \"Not taken: prefs.companyLimit, bond.limitOverride screen\") and in catalog open_decisions.",
    "reopen_criteria": "the design is reopened (new Stage 0 run, not a CR) when: a new API style or stage is needed (stage_selection revisit_triggers: a second service, a broker / queue, a public API), the API leaves loopback, app and engine ship separately (EX-8), or an architecture assumption breaks (one process, one SQLite file, one client).",
    "re_audit_cadence": "physical audit (python3 -B contracts/locks/check_contract_lock.py --check: files vs lock checksums, plus the release tag) on every release, owner the Developer, run in Maintenance · Contract Monitoring; functional audit with the quarterly audit_cadence."
   }
