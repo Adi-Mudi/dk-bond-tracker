@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.8] - 2026-12-17 — 2.0.8+batch-3-reliability-and-availability-closed
+
+### Changed
+
+- nfr: batch 3 (Reliability and Availability) closed by both auditors (0ad5ebf)
+- nfr: batch 3 round 1 — reliability severity levels, runbook path, restore drill wording, DBC ids (2951784)
+- nfr: reliability and availability section (BIA, FMEA, recovery, SLOs, HO-NFR-06) + checklist batch 3 (S3) self-audit (a767582)
+
 ## [2.0.7] - 2026-12-17 — 2.0.7+batch-2-performance-and-capacity-closed
 
 ### Changed
