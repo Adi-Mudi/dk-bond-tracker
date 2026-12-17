@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.0-dev.5+undrawn-screens-listed",
+ "version": "0.2.0-dev.6+part-4-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -68,7 +68,7 @@
    "type": "screen",
    "title": "The menu behind \"More\" is not drawn",
    "page": "More",
-   "point": "\"More\" opens a menu that leads to Alerts, Search, Settings and About (rule AF-A6), but no confirmed screen shows this menu.",
+   "point": "\"More\" opens a menu that leads to Alerts, Search, Settings and About (rule AF-A6). DESIGN.md §6 describes it as a sheet that slides up, but no confirmed screen shows it.",
    "why": "It is the only way to Search, Settings and About, so the builder would have to guess how it looks.",
    "suggestion": "a simple list that slides up, with four rows in the same style as the Settings rows: Alerts, Search, Settings, About",
    "severity": "high (missing screen)",
@@ -133,10 +133,23 @@
    "status": "open"
   },
   {
+   "id": "FE-S-11",
+   "type": "screen",
+   "title": "Many texts are very small",
+   "page": "all, most on Portfolio and Watchlist",
+   "point": "Measured on the boards: 63 of 100 texts are smaller than 12, and 11 of 100 are smaller than 10 (status labels, ISINs, helper texts, bottom bar). Some of these are only notes on the board, not app texts. Your own page app_essentials §3 and §7 calls this \"the risk spot\" and says: use one smallest size of 10, or lift to 12.",
+   "why": "Small grey text is hard to read on a phone, above all outside.",
+   "suggestion": "nothing smaller than 11 in the app: 8, 9 and 10 become 11, the rest stays. That is the smallest size Google uses in its own design rules, and Apple recommends the same minimum. Some rows get one or two dots higher",
+   "severity": "medium (easy to read)",
+   "status": "open",
+   "picture": "fe-s-11-small-text.png",
+   "caption": "Payment Edit on the Portfolio board, real size: the grey texts are 9 and 10."
+  },
+  {
    "id": "FE-D-01",
    "type": "document",
-   "point": "No token file exists. The colours, type sizes and spacing are written in DESIGN.md §2–§4 but not exported as tokens.json, which the folder standard uses to generate the Flutter theme.",
-   "suggestion": "generate design/frontend/tokens.json from DESIGN.md; the look does not change",
+   "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (96 values, all text colours readable).",
+   "suggestion": "say yes to the prepared file; the Flutter theme is then made from it. The look of the screens does not change, except the smallest texts (FE-S-11)",
    "status": "open",
    "title": "No file with the design values (tokens)",
    "why": "The builder would copy colours and sizes by hand and can make mistakes."
@@ -274,11 +287,21 @@
    "why": "You could lose a half-filled form after taking a call.",
    "suggestion": "restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
    "status": "open"
+  },
+  {
+   "id": "FE-B-04",
+   "type": "build",
+   "title": "A few places use their own icons, corners and shades",
+   "point": "The Goals page draws 11 icons of its own instead of the shared icon set (Material Symbols), and icons come in 16 different sizes. Some pages use slightly different greens, greys and corner sizes (4, 6, 7, 8, 10, 12).",
+   "why": "The pages would look almost, but not quite, the same.",
+   "suggestion": "the builder uses the shared icons in three sizes (16, 24, 32) and the values of the one file (FE-D-01)",
+   "status": "open"
   }
  ],
  "checked_and_not_a_problem": [
   "The dark page background in watchlist_all_sections.html is the presentation board around the phone frames, not the app.",
-  "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens."
+  "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens.",
+  "All text colours measured against their backgrounds in the prepared values file are readable (lowest 5.6, needed 4.5). The few single texts on the boards that are too light are judged in part 10."
  ],
  "parts_checked": 1,
  "parts_running": "2 (Inputs)"

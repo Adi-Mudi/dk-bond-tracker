@@ -1,0 +1,787 @@
+{
+ "$description": "PROPOSAL (FE-D-01), not in force until the Developer says yes. DK Bond Tracker, one theme: Nordic Mist Light. DTCG Format 2025.10. Values: DESIGN.md section 2 and 4, app_essentials sections 3 and 8; where texts disagree, the drawn screens decide (measure_styles.py). 1 px here = 1 dp, text = 1 sp. Place after approval: design/frontend/tokens.json; the Flutter theme is generated from it.",
+ "$extensions": {
+  "com.dkbondtracker": {
+   "version": "0.1.0-dev.1+nordic-mist-light-values",
+   "date": "2026-12-17",
+   "status": "proposal"
+  }
+ },
+ "palette": {
+  "$type": "color",
+  "$description": "Raw colours. Never used in a screen.",
+  "mist": {
+   "50": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.9725,
+      0.9804,
+      0.9882
+     ],
+     "hex": "#F8FAFC"
+    }
+   },
+   "100": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.9373,
+      0.949,
+      0.9608
+     ],
+     "hex": "#EFF2F5"
+    }
+   },
+   "200": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.8941,
+      0.9137,
+      0.9373
+     ],
+     "hex": "#E4E9EF"
+    }
+   },
+   "300": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.8118,
+      0.8431,
+      0.8863
+     ],
+     "hex": "#CFD7E2"
+    }
+   }
+  },
+  "slate": {
+   "600": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.3216,
+      0.3725,
+      0.4392
+     ],
+     "hex": "#525F70"
+    }
+   },
+   "900": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.0941,
+      0.1294,
+      0.1725
+     ],
+     "hex": "#18212C"
+    }
+   }
+  },
+  "teal": {
+   "700": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.1569,
+      0.349,
+      0.3569
+     ],
+     "hex": "#28595B"
+    }
+   }
+  },
+  "white": {
+   "0": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "hex": "#FFFFFF"
+    }
+   }
+  },
+  "red": {
+   "50": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.9882,
+      0.9098,
+      0.902
+     ],
+     "hex": "#FCE8E6"
+    }
+   },
+   "700": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.6118,
+      0.2314,
+      0.2667
+     ],
+     "hex": "#9C3B44"
+    }
+   }
+  },
+  "amber": {
+   "50": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.9961,
+      0.9529,
+      0.8392
+     ],
+     "hex": "#FEF3D6"
+    }
+   },
+   "200": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.9529,
+      0.8353,
+      0.549
+     ],
+     "hex": "#F3D58C"
+    }
+   },
+   "700": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.549,
+      0.3294,
+      0.0353
+     ],
+     "hex": "#8C5409"
+    }
+   }
+  },
+  "green": {
+   "50": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.902,
+      0.9569,
+      0.9176
+     ],
+     "hex": "#E6F4EA"
+    }
+   },
+   "700": {
+    "$value": {
+     "colorSpace": "srgb",
+     "components": [
+      0.1569,
+      0.3804,
+      0.3059
+     ],
+     "hex": "#28614E"
+    }
+   }
+  }
+ },
+ "color": {
+  "$type": "color",
+  "$description": "Roles. Screens use only these and the component tokens.",
+  "background": {
+   "$value": "{palette.mist.100}",
+   "$description": "page background"
+  },
+  "content": {
+   "$value": "{palette.mist.50}",
+   "$description": "content area inside the frame"
+  },
+  "surface": {
+   "$value": "{palette.white.0}",
+   "$description": "cards, bars, sheets"
+  },
+  "border": {
+   "$value": "{palette.mist.300}"
+  },
+  "divider": {
+   "$value": "{palette.mist.200}"
+  },
+  "text": {
+   "$value": "{palette.slate.900}"
+  },
+  "text-muted": {
+   "$value": "{palette.slate.600}"
+  },
+  "primary": {
+   "$value": "{palette.teal.700}",
+   "$description": "buttons, active items, + button, focus ring"
+  },
+  "on-primary": {
+   "$value": "{palette.white.0}"
+  },
+  "danger": {
+   "$value": "{palette.red.700}"
+  },
+  "danger-surface": {
+   "$value": "{palette.red.50}"
+  },
+  "due": {
+   "$value": "{palette.amber.700}",
+   "$description": "due, maturing"
+  },
+  "due-surface": {
+   "$value": "{palette.amber.50}"
+  },
+  "due-border": {
+   "$value": "{palette.amber.200}"
+  },
+  "paid": {
+   "$value": "{palette.green.700}",
+   "$description": "paid, on-going"
+  },
+  "paid-surface": {
+   "$value": "{palette.green.50}"
+  },
+  "scheduled": {
+   "$value": "{palette.teal.700}"
+  },
+  "scheduled-surface": {
+   "$value": "{palette.mist.200}"
+  },
+  "matured": {
+   "$value": "{palette.slate.600}"
+  },
+  "matured-surface": {
+   "$value": "{palette.mist.100}"
+  },
+  "scrim": {
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.0941,
+     0.1294,
+     0.1725
+    ],
+    "hex": "#18212C",
+    "alpha": 0.45
+   },
+   "$description": "behind sheets and dialogs"
+  }
+ },
+ "space": {
+  "$type": "dimension",
+  "1": {
+   "$value": {
+    "value": 4,
+    "unit": "px"
+   }
+  },
+  "2": {
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   }
+  },
+  "3": {
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   },
+   "$description": "drawn often inside cards (364 times)"
+  },
+  "4": {
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   },
+   "$description": "page margin"
+  },
+  "6": {
+   "$value": {
+    "value": 24,
+    "unit": "px"
+   },
+   "$description": "between sections"
+  },
+  "8": {
+   "$value": {
+    "value": 32,
+    "unit": "px"
+   }
+  }
+ },
+ "radius": {
+  "$type": "dimension",
+  "tag": {
+   "$value": {
+    "value": 4,
+    "unit": "px"
+   }
+  },
+  "control": {
+   "$value": {
+    "value": 8,
+    "unit": "px"
+   },
+   "$description": "buttons and fields, as drawn; DESIGN.md section 4 says 10, its section 9 says 8 was built"
+  },
+  "card": {
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   }
+  },
+  "dialog": {
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   }
+  },
+  "full": {
+   "$value": {
+    "value": 999,
+    "unit": "px"
+   },
+   "$description": "pills, round buttons"
+  }
+ },
+ "size": {
+  "$type": "dimension",
+  "touch": {
+   "$value": {
+    "value": 48,
+    "unit": "px"
+   },
+   "$description": "smallest touch area, also when drawn smaller"
+  },
+  "top-bar": {
+   "$value": {
+    "value": 56,
+    "unit": "px"
+   }
+  },
+  "fab": {
+   "$value": {
+    "value": 56,
+    "unit": "px"
+   }
+  },
+  "icon-inline": {
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   }
+  },
+  "icon": {
+   "$value": {
+    "value": 24,
+    "unit": "px"
+   }
+  },
+  "icon-large": {
+   "$value": {
+    "value": 32,
+    "unit": "px"
+   }
+  }
+ },
+ "font": {
+  "family": {
+   "$type": "fontFamily",
+   "text": {
+    "$value": [
+     "Inter",
+     "Roboto",
+     "sans-serif"
+    ]
+   },
+   "code": {
+    "$value": [
+     "JetBrains Mono",
+     "monospace"
+    ],
+    "$description": "ISIN, amounts and figures, as drawn"
+   }
+  }
+ },
+ "text": {
+  "$type": "typography",
+  "figure-large": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 24,
+     "unit": "px"
+    },
+    "fontWeight": 700,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.25
+   },
+   "$description": "headline amount"
+  },
+  "figure": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 20,
+     "unit": "px"
+    },
+    "fontWeight": 700,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.3
+   },
+   "$description": "amount on a card"
+  },
+  "title": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 18,
+     "unit": "px"
+    },
+    "fontWeight": 700,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.35
+   },
+   "$description": "page or sheet title"
+  },
+  "heading": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 16,
+     "unit": "px"
+    },
+    "fontWeight": 700,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.4
+   },
+   "$description": "section, app name"
+  },
+  "body": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 14,
+     "unit": "px"
+    },
+    "fontWeight": 400,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.45
+   },
+   "$description": "normal text"
+  },
+  "body-strong": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 14,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.45
+   },
+   "$description": "buttons, names"
+  },
+  "label": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 12,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.35
+   },
+   "$description": "chips, labels, tabs"
+  },
+  "caption": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 12,
+     "unit": "px"
+    },
+    "fontWeight": 400,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.4
+   },
+   "$description": "helper text"
+  },
+  "micro": {
+   "$value": {
+    "fontFamily": "{font.family.text}",
+    "fontSize": {
+     "value": 11,
+     "unit": "px"
+    },
+    "fontWeight": 600,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.3
+   },
+   "$description": "smallest size in the app: tags, bottom bar (FE-S-11)"
+  },
+  "code": {
+   "$value": {
+    "fontFamily": "{font.family.code}",
+    "fontSize": {
+     "value": 12,
+     "unit": "px"
+    },
+    "fontWeight": 500,
+    "letterSpacing": {
+     "value": 0,
+     "unit": "px"
+    },
+    "lineHeight": 1.4
+   },
+   "$description": "ISIN, figures in lists"
+  }
+ },
+ "shadow": {
+  "$type": "shadow",
+  "card": {
+   "$value": {
+    "color": {
+     "colorSpace": "srgb",
+     "components": [
+      0.0941,
+      0.1294,
+      0.1725
+     ],
+     "alpha": 0.06,
+     "hex": "#18212C"
+    },
+    "offsetX": {
+     "value": 0,
+     "unit": "px"
+    },
+    "offsetY": {
+     "value": 1,
+     "unit": "px"
+    },
+    "blur": {
+     "value": 2,
+     "unit": "px"
+    },
+    "spread": {
+     "value": 0,
+     "unit": "px"
+    }
+   }
+  },
+  "raised": {
+   "$value": {
+    "color": {
+     "colorSpace": "srgb",
+     "components": [
+      0.0941,
+      0.1294,
+      0.1725
+     ],
+     "alpha": 0.12,
+     "hex": "#18212C"
+    },
+    "offsetX": {
+     "value": 0,
+     "unit": "px"
+    },
+    "offsetY": {
+     "value": 8,
+     "unit": "px"
+    },
+    "blur": {
+     "value": 24,
+     "unit": "px"
+    },
+    "spread": {
+     "value": 0,
+     "unit": "px"
+    }
+   },
+   "$description": "+ button, sheet, dialog"
+  }
+ },
+ "motion": {
+  "duration": {
+   "$type": "duration",
+   "small": {
+    "$value": {
+     "value": 150,
+     "unit": "ms"
+    }
+   },
+   "overlay": {
+    "$value": {
+     "value": 300,
+     "unit": "ms"
+    }
+   },
+   "page": {
+    "$value": {
+     "value": 400,
+     "unit": "ms"
+    }
+   }
+  },
+  "easing": {
+   "standard": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.42,
+     0,
+     0.58,
+     1
+    ],
+    "$description": "easeInOut"
+   }
+  }
+ },
+ "state": {
+  "$type": "number",
+  "pressed-scale": {
+   "$value": 0.9,
+   "$description": "app_essentials section 8; DESIGN.md says 0.99"
+  },
+  "pressed-opacity": {
+   "$value": 0.62
+  },
+  "disabled-opacity": {
+   "$value": 0.4
+  }
+ },
+ "component": {
+  "button-primary": {
+   "background": {
+    "$type": "color",
+    "$value": "{color.primary}"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{color.on-primary}"
+   },
+   "radius": {
+    "$type": "dimension",
+    "$value": "{radius.control}"
+   },
+   "height": {
+    "$type": "dimension",
+    "$value": "{size.touch}"
+   },
+   "label": {
+    "$type": "typography",
+    "$value": "{text.body-strong}"
+   }
+  },
+  "button-secondary": {
+   "background": {
+    "$type": "color",
+    "$value": "{color.surface}"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "{color.text}"
+   },
+   "border": {
+    "$type": "color",
+    "$value": "{color.border}"
+   },
+   "radius": {
+    "$type": "dimension",
+    "$value": "{radius.control}"
+   }
+  },
+  "field": {
+   "background": {
+    "$type": "color",
+    "$value": "{color.surface}"
+   },
+   "border": {
+    "$type": "color",
+    "$value": "{color.border}"
+   },
+   "border-focus": {
+    "$type": "color",
+    "$value": "{color.primary}"
+   },
+   "radius": {
+    "$type": "dimension",
+    "$value": "{radius.control}"
+   },
+   "height": {
+    "$type": "dimension",
+    "$value": "{size.touch}"
+   }
+  },
+  "card": {
+   "background": {
+    "$type": "color",
+    "$value": "{color.surface}"
+   },
+   "border": {
+    "$type": "color",
+    "$value": "{color.border}"
+   },
+   "radius": {
+    "$type": "dimension",
+    "$value": "{radius.card}"
+   },
+   "padding": {
+    "$type": "dimension",
+    "$value": "{space.4}"
+   },
+   "shadow": {
+    "$type": "shadow",
+    "$value": "{shadow.card}"
+   }
+  },
+  "fab": {
+   "background": {
+    "$type": "color",
+    "$value": "{color.primary}"
+   },
+   "icon": {
+    "$type": "color",
+    "$value": "{color.on-primary}"
+   },
+   "size": {
+    "$type": "dimension",
+    "$value": "{size.fab}"
+   }
+  }
+ }
+}
