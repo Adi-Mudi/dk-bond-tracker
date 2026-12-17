@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.50] - 2026-12-17 — 2.0.50+test-plan-batch-3-closed-both
+
+### Changed
+
+- testing: Test Plan batch 3 closed (both auditors PASS); masked-copy rule aligned with deployment design; batch 4 brief (871271fb)
+- testing: Test Plan batch 3 round 1 — lock after background, lock screen with TalkBack, Google connection notice (c833f4ce)
+- testing: Test Plan batch 3 round 1 fixes — ZAP scan, app lock and Google connection tests, capacity targets (e482327e)
+
 ## [2.0.49] - 2026-12-17 — 2.0.49+test-plan-batch-2-closed-both
 
 ### Changed
