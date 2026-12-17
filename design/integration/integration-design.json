@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.3.0+agy-batch-2-r2",
+ "version": "0.4.0-dev.1+per-integration-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -246,6 +246,64 @@
    "item": "Add rule IT-1 to the field cleaners: zoned vendor timestamps (BSE \"… GMT\", SEBI pubDate \"… +0530\") converted to UTC as given, date-only SEBI pubDate kept as an ISO date; zone-less ones (RBI pubDate, SEBI lastBuildDate) = +05:30 → UTC epoch ms; parser tests on rbi_rss.xml, sebi_rss.xml, bse_notices.xml.",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-INT-02",
+   "to": "back-end implementation (gateway build)",
+   "item": "Write the per-seam data mapping table (provider field → internal column, type, unit, transform; unmapped fields named) next to each gateway, from S8-L5-10.2–10.4 and the fixtures.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-INT-03",
+   "to": "Developer (before the gateways are written)",
+   "item": "Record for each of the 11 sources: allowed use, caching and attribution from its terms of use and robots.txt (CDSL already recorded); a source whose terms forbid automated access is retired (outline S8-L1-1.11).",
+   "status": "open",
+   "raised": "2026-12-17"
   }
- ]
+ ],
+ "per_integration_2026_12": {
+  "note": "Per integration (checklist 08 subtab 3), 2026-12-17 — PROVISIONAL. One row per seam lives in contracts/third_party_contract.json 1_2_vendor_table (indexed by design/integration/catalog.json); the per-seam behaviour is in design/backend/integrations/integration-detail.json S8-L4 (versions), S8-L5 (fetch / parse per source), S8-L6 (observability). This section says where each checklist item is answered for every seam.",
+  "contract": {
+   "protocol": "per vendor row: operations_used (URL + verb), auth, data_sent; request headers S8-L5-7.2 (consistent browser headers per source; GitHub X-GitHub-Api-Version + Accept; Google Bearer token); expected statuses and their classes S8-L5-7.6 (ok, not_found, timeout, server_error, layout_changed, blocked); fetch method per source S8-L5-6.4.",
+   "fixtures": "11 sources: design/integration/fixtures/<provider>/ (28 files) + contracts/schemas/provider/*.json; Google and GitHub: no recorded samples yet — their tests use the stub server (S8-L2-3.15) with responses written from the vendor docs.",
+   "version_and_deprecation": "design/backend/integrations/integration-detail.json S8-L4-5.1 (GitHub X-GitHub-Api-Version 2022-11-28; Gmail API v1, OAuth 2.0; sources unversioned → fixture-pinned), S8-L4-5.4 changelog watch, S8-L4-5.6 Sunset / Deprecation headers logged as vendor_deprecation, S8-L4-5.12 status feeds; reminder = runbook case 5 (vendor deprecation).",
+   "error_contract": "contracts/third_party_contract.json 4_10_error_mapping + design/backend/integrations/integration-detail.json S8-L5-7.6: every vendor failure becomes an engine class and the shared RFC 9457 Problem (502 fetchFailed / upstreamFailed) with correlationId (the request ULID, errors-detail S9-L2-4.4); callers never see raw vendor errors.",
+   "contract_tests": "design/backend/integrations/integration-detail.json S8-L4-5.2: parser tests against the pinned fixtures on every PR (fail = build fails) + the weekly flag-gated live check (TP3-P3 / TP3-P4); planned — wired with the first gateway code.",
+   "breaking_change_policy": "design/backend/integrations/integration-detail.json S8-L4-5.11: info / review / migrate (within the EOL buffer) / urgent (source broken → switched off, fixed, fixtures renewed); we are the consumer, so the migration window is the vendor's (GitHub ≥ 24 months, S8-L4-5.1).",
+   "pagination": "design/backend/integrations/integration-detail.json S8-L2-3.14: ≤ 5 pages per query, stop on empty page / repeated first item / missing next link, de-duplicated by ISIN; GitHub: first page (latest release).",
+   "auth_flow": "sources and GitHub: anonymous. Google: authorization code + PKCE (S256), public client, scope gmail.send only; access token ≈ 1 h kept in memory, refresh token in the Keystore (SEC-11), refreshed on expiry (auth-detail S7-L2-4.2), revoked by disconnectGmail (S7-L2-4.4).",
+   "data_mapping": "field rules exist per source: selectors per field with fallbacks (S8-L5-10.2, 10.3), field cleaners and units (S8-L5-10.4: Indian grouping, rupees → integer paise *_minor, percentages → decimals, ISO dates), validation (S8-L5-11.1), merge order and provenance (DS-03, DS-06); a single per-seam table \"provider field → internal column, type, unit, transform, unmapped fields\" is not written yet — HO-INT-02.",
+   "limits": "per vendor row quota (sources: none published — our token bucket 30 / min / source, DS-05; Gmail per-user send quota; GitHub 60 unauthenticated calls / hour) + payload caps S8-L2-3.13 (2 MB, 25 MB bulk) + page cap S8-L2-3.14. Expected peak: a user lookup ≤ 11 source calls (+ ≤ 22 retries); the midnight sync ≤ 1 call per held / watched bond per source inside the 30 / min bucket; Gmail ≤ a few sends a day (local warning above 50, S8-L6-14.6); GitHub 1 call a day.",
+   "terms_of_use": "recorded so far: CDSL robots.txt allows (vendor row version_pin); retirement trigger \"terms forbid automated access\" (outline S8-L1-1.11); public facts are used for the owner's own records only, not redistributed, with the source shown on every fact (DS-06 provenance). Not yet recorded for the other 10 sources: allowed use, caching and attribution from each site's terms / robots.txt — HO-INT-03."
+  },
+  "failure": {
+   "downtime_mode": "design/backend/integrations/integration-detail.json S8-L2-3.8 per vendor: sources → last-known data shown with its fetched date (DS-06) and a 502 fetchFailed with Retry; Google → alert stays in the app, feedback waits in the outbox, connect / test e-mail 502; GitHub → check skipped, About keeps the last result.",
+   "dead_letter": "adapted (no queue): feedback_outbox rows that fail 5 times stay in state failed and are shown in the app with retryFeedback (async-detail S6-L3-6.2, 6.5); a source fetch failure is a source_snapshot row with fetch_outcome error and its reason (S8-L5-11.1) — nothing is silently dropped.",
+   "retry_after": "design/backend/integrations/integration-detail.json S8-L2-3.4: Retry-After honoured per host (wait if it fits the deadline, else next_retry_at), one call in flight per host.",
+   "uncertain_write": "the only outbound write is Gmail send. A timeout after send counts as an attempt (committed before the send) and the retry carries the same Message-ID from the outbox row id (S8-L2-3.5), so a duplicate is recognisable by the receiver; a true reconcile (reading Sent mail) would need a wider Gmail scope than gmail.send and is not done — the duplicate window is accepted (CX-S4-4).",
+   "runtime_and_drain": "sequences in the back-end design: user fetch (ADR-BE-0004, 30 s deadline), job door (ADR-BE-0005), OAuth connect (auth-detail). Drain adapted for Android: correctness never depends on a clean stop — one SQLite transaction per write, job leases taken over at the next start, the outbox resends (runtime-detail S10-L3-5.4, 5.8).",
+   "error_classes": "design/backend/integrations/integration-detail.json S8-L2-3.11 (retried: connect failure, read timeout, 429, 502–504; not retried: 400, 401, 403, 404, 410, 418, 500, block page, parse failure) + S8-L5-7.6 classes; unknown outcome = Gmail send timeout (uncertain_write).",
+   "timeouts": "design/backend/integrations/integration-detail.json S8-L2-3.1 per seam: connect 5 s, read 10 s (pages, JSON, GitHub, Google), 30 s for the two bulk catalogs; capped by the request deadline. Not yet from measured p99: they are the layers-detail defaults until the SEC-20 numbers are signed (TP3-P2, R-04); the weekly live check and the per-vendor p95 metric (S8-L6-14.1) give the data to set them.",
+   "compensation": "no business action spans two outbound calls that must both succeed: a lookup merges whatever sources answered; Move verifies a holding (read) then saves locally in one transaction; Gmail connect exchanges the code, then stores the tokens — if storing fails the owner connects again, which replaces the grant (auth-outline correction (d)), and disconnect revokes at Google.",
+   "reconciliation": "design/backend/integrations/integration-detail.json S8-L6-14.4: daily in pull form — the midnight job re-queues facts older than their source's cache_hours; the merge records changes with provenance; money is never received from a vendor, so no payment reconcile is needed."
+  },
+  "observability": {
+   "metrics": "design/backend/integrations/integration-detail.json S8-L6-14.1 (adapted: local, per vendor per day — calls, timeouts, retries, 429s, 4xx / 5xx, blocks, breaker state, fallbacks, p95 latency — in the daily summary log line; no dashboard server).",
+   "correlation": "outbound calls to vendors carry no trace header: the vendors do not take our trace context and the public sites would only get a fingerprint (api-detail S4-L5-7.7). The request id (ULID) joins our own log lines end to end, follows a queued job (async-detail S6-L4-9.3) and is logged with the vendor's request id when present (S8-L2-3.19).",
+   "webhooks": "not applicable — no inbound callbacks (subtab 4).",
+   "dlq_alert": "adapted: a failed feedback row is shown to the owner in the app at once (the owner is the operator); outbox failures appear in the daily summary (async-detail S6-L3-6.5); S8-L6-14.15 no silent integration failure.",
+   "slo": "design/backend/integrations/integration-detail.json S8-L6-14.5: lookup facts-or-502 within 30 s in 99 % (fetch p95 ≤ 15 s); NSDL + CDSL succeed on ≥ 95 % of lookups a month; feedback sent within 24 h of connecting Gmail in ≥ 99 %; other sources share the lookup target; GitHub best effort once a day.",
+   "burn_rate": "not applicable as paging: no on-call and no pager (one owner); the SLO is reviewed per release and quarterly (S8-L6-14.5) and gap alerts tell the owner in the app (S8-L6-14.2).",
+   "dlq_rate_and_lag": "partial: the outbox shows failed rows and the daily summary counts sends and failures, but no oldest-pending-age or inflow-rate signal is named; feedback is 202 with no polling (async-detail); Sunset / Deprecation headers are read (S8-L4-5.6).",
+   "alert_threshold": "design/backend/integrations/integration-detail.json S8-L6-14.2: source_drift (fills below the 7-day baseline, or > 3 404 / layout_changed a day), source_blocked (24 h block), source_stale (held facts older than twice cache_hours), lost Gmail grant.",
+   "request_id": "design/backend/integrations/integration-detail.json S8-L2-3.19 (vendor request ids, e.g. X-GitHub-Request-Id, in outbound_call lines; public sources return none).",
+   "cost_quota": "design/backend/integrations/integration-detail.json S8-L6-14.6 (no vendor costs money; per-source budgets; Gmail local warning above 50 sends a day)."
+  },
+  "errors_avoided": {
+   "default_timeouts": "design/backend/integrations/integration-detail.json S8-L6-14.12: the shared client refuses a request without explicit timeouts",
+   "raw_errors": "design/backend/integrations/integration-detail.json S8-L5-7.6 + third-party 4_10_error_mapping: vendor text never reaches the app",
+   "no_fixtures": "design/backend/integrations/integration-detail.json S8-L6-14.17 + fixtures for every source; Google / GitHub use the stub server, never the live API in CI"
+  }
+ }
 }
