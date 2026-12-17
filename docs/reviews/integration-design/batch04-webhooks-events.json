@@ -1,0 +1,296 @@
+{
+ "id": "integration-checklist-batch04",
+ "kind": "checklist_audit_record",
+ "title": "Integration design checklist — batch 4: Webhooks & events (S4)",
+ "version": "0.1.0-dev.3+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/08_integration.json",
+  "md5": "4c9c37ae11f2f7498ef8158bea1647a8",
+  "rows": "S4 (38 of 195)"
+ },
+ "counts": {
+  "pending": 2,
+  "n/a": 25,
+  "pass": 9,
+  "partial": 2
+ },
+ "fixed_in_this_batch": [
+  "integration-design.json webhooks_events_2026_12; HO-INT-03 extended to TDM opt-outs — 0.5.0-dev.1"
+ ],
+ "rows": [
+  {
+   "id": "S4-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Per integration batch 3 closed by both auditors (batch03-per-integration.json); exit tick waits on the Developer"
+  },
+  {
+   "id": "S4-L1-1.2",
+   "title": "SIGNATURE VERIFIED FIRST",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.3",
+   "title": "REPLAY PROTECTION",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.4",
+   "title": "ACK WITHIN 5 S, PROCESS ASYNC",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.5",
+   "title": "CONSTANT-TIME VERIFY + CLOCK SYNC",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.6",
+   "title": "WEBHOOK SECRET LIFECYCLE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.7",
+   "title": "ENDPOINT REGISTERED + TEST MODE FIRST",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.8",
+   "title": "INBOUND IS AT-LEAST-ONCE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.9",
+   "title": "HANDLER TIMEOUT EXPLICIT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.10",
+   "title": "INBOUND WEBHOOK FLOOD & PAYLOAD CAP",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.11",
+   "title": "RAW BODY VERIFIED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.12",
+   "title": "SECRET ROLLOVER WINDOW",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.13",
+   "title": "SOURCE CHECK",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L1-1.14",
+   "title": "FETCH, DON'T TRUST",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.inbound"
+  },
+  {
+   "id": "S4-L2-2.1",
+   "title": "EVENT SCHEMA VERSIONED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.2",
+   "title": "AT-LEAST-ONCE + CONSUMER IDEMPOTENCY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.3",
+   "title": "ORDERING GUARANTEES STATED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.4",
+   "title": "SCHEMA REGISTRY + COMPATIBILITY IN CI",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.5",
+   "title": "TRANSACTIONAL OUTBOX OR DOCUMENTED PUBLISH PATH",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — exception added, stays pass",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbox (transactional outbox for feedback; named exception: alert e-mail copy at-most-once after commit until DB-HO-02 — async-detail S6-L3-5.1)"
+  },
+  {
+   "id": "S4-L2-2.6",
+   "title": "CONSUMER DLQ MONITORED + REPLAY PATH",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.7",
+   "title": "DOMAIN VS INTEGRATION EVENTS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.8",
+   "title": "OUTBOUND WEBHOOK SSRF & DELIVERY GUARD",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.9",
+   "title": "OUTBOUND WEBHOOKS SIGNED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.10",
+   "title": "DELIVERY RETRY SCHEDULE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.11",
+   "title": "CLAIM CHECK FOR LARGE PAYLOADS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbound"
+  },
+  {
+   "id": "S4-L2-2.12",
+   "title": "NO PERSONAL DATA IN EVENTS BY DEFAULT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.personal_data_in_events"
+  },
+  {
+   "id": "S4-L3-3.1",
+   "title": "COMPLIANCE & THROTTLE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.collection.compliance_throttle: polite rate done; browser user agent (not identifiable) by choice; robots.txt only for CDSL — HO-INT-03"
+  },
+  {
+   "id": "S4-L3-3.2",
+   "title": "DEFENSIVE PARSING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.collection.defensive_parsing"
+  },
+  {
+   "id": "S4-L3-3.3",
+   "title": "QUARANTINE + RE-RUN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.collection.quarantine_rerun"
+  },
+  {
+   "id": "S4-L3-3.4",
+   "title": "COLLECTION ALLOW-LIST + RETENTION POINTER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.collection.allow_list_retention"
+  },
+  {
+   "id": "S4-L3-3.5",
+   "title": "TDM OPT-OUT RESPECTED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.collection.tdm_opt_out: not yet checked — HO-INT-03"
+  },
+  {
+   "id": "S4-L3-3.6",
+   "title": "PERSONAL DATA IN COLLECTED PAGES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.collection.personal_data (filtered at collection)"
+  },
+  {
+   "id": "S4-L3-3.7",
+   "title": "COLLECTION N/A RECORDED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.collection.collection_applies — web collection exists, so this \"N/A recorded\" row does not apply"
+  },
+  {
+   "id": "S4-L3-4.1",
+   "title": "ERROR — PARSE BEFORE VERIFY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.errors_avoided.parse_before_verify"
+  },
+  {
+   "id": "S4-L3-4.2",
+   "title": "ERROR — DUAL WRITE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › webhooks_events_2026_12.errors_avoided.dual_write (alert e-mail copy exception named)"
+  },
+  {
+   "id": "S4-L3-4.3",
+   "title": "ERROR — WEBHOOK TO INTERNAL URL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/integration/integration-design.json › webhooks_events_2026_12.errors_avoided.internal_url"
+  },
+  {
+   "id": "S4-L3-4.4",
+   "title": "ALL SUBTAB GROUPS ACCOUNTED FOR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.groups"
+  },
+  {
+   "id": "S4-L3-4.5",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING WEBHOOKS & EVENTS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "bbdf64fe",
+  "agy": "TAG: INT-CHECKLIST-B4 PASS-WITH-MINORS — 38/38 agreed; 1 MINOR (2.5 / 4.2 alert e-mail copy exception) — applied",
+  "opencode": "TAG: INT-CHECKLIST-B4-OC PASS at bbdf64fe — 38/38, 0 findings"
+ },
+ "result": "batch 4 CLOSED 2026-12-17 (both auditors PASS; AGY minor applied at ab8dc359)"
+}
