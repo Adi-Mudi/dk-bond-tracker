@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.7] - 2026-12-17 — 2.0.7+batch-2-performance-and-capacity-closed
+
+### Changed
+
+- nfr: batch 2 (Performance and Capacity) closed by both auditors (d0e396b)
+- nfr: batch 2 round 1 — limits register completed (26 rows), query and paging wording (74bffe5)
+- nfr: performance and capacity section, limits register (HO-NFR-04, HO-NFR-05) + checklist batch 2 (S2) self-audit (a444464)
+
 ## [2.0.6] - 2026-12-17 — 2.0.6+batch-1-overview-closed-by-both
 
 ### Changed
