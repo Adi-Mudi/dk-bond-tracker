@@ -2,7 +2,7 @@
 """Read-only facts about the locked screens, measured in a real browser (headless Chrome, 412 px wide).
 
 Reads frontend/confirmed/**, writes nothing there. Prints one JSON object per page: text contrast below WCAG AA,
-touch targets below 48 x 48 dp, controls without a name, placeholder copy, horizontal overflow, states found.
+touch targets drawn below 48 x 48 dp, controls without a name in the HTML, "lorem ipsum" copy, horizontal overflow, states found.
 Usage: python3 -B docs/reviews/fe-design/scan_screens.py [width] [file ...]
 """
 import json, re, subprocess, sys, tempfile, html
@@ -25,7 +25,10 @@ for(const e of document.querySelectorAll('button,a[href],input,select,textarea,[
  if(r.width<47.5||r.height<47.5){const z=k+' '+Math.round(r.width)+'x'+Math.round(r.height);(small[z]=small[z]||{n:0,eg:[]}).n++;if(small[z].eg.length<2)small[z].eg.push(n.slice(0,30))}
  const icon=e.querySelector('[class*=material]');if(!n||(icon&&!e.getAttribute('aria-label')&&n===icon.innerText.trim()))noname[k+':'+(n||'(empty)').slice(0,24)]=(noname[k+':'+(n||'(empty)').slice(0,24)]||0)+1}
 const o={lang:document.documentElement.lang,width:innerWidth,scroll:document.documentElement.scrollWidth,texts,targets,low,small,noname,fonts:[...new Set([...document.querySelectorAll('body *')].map(e=>getComputedStyle(e).fontSize))].sort((a,b)=>parseFloat(a)-parseFloat(b)),h:['h1','h2','h3'].map(t=>document.querySelectorAll(t).length)};
-const p=document.createElement('pre');p.id='scan-out';p.textContent=JSON.stringify(o);document.body.appendChild(p)},2500))</script>"""
+parent.postMessage(JSON.stringify(o),'*')},2500))</script>"""
+# Chrome windows cannot be narrower than 500 px, so the page runs inside a frame of the wanted width.
+FRAME = """<!doctype html><body style="margin:0"><iframe src="p.html" style="border:0;width:%dpx;height:900px"></iframe>
+<script>addEventListener('message',e=>{const p=document.createElement('pre');p.id='scan-out';p.textContent=e.data;document.body.appendChild(p)})</script>"""
 
 
 def scan(path, width):
@@ -33,8 +36,9 @@ def scan(path, width):
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "p.html"
         f.write_text(src.replace("</body>", JS + "</body>") if "</body>" in src else src + JS, encoding="utf-8")
-        out = subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", f"--user-data-dir={d}/u", f"--window-size={width},900",
-                              "--virtual-time-budget=9000", "--dump-dom", f.as_uri()], capture_output=True, text=True, timeout=90).stdout
+        (Path(d) / "frame.html").write_text(FRAME % width, encoding="utf-8")
+        out = subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", f"--user-data-dir={d}/u", "--window-size=1200,900",
+                              "--virtual-time-budget=9000", "--dump-dom", (Path(d) / "frame.html").as_uri()], capture_output=True, text=True, timeout=90).stdout
     m = re.search(r'<pre id="scan-out">(.*?)</pre>', out, re.S)
     r = json.loads(html.unescape(m.group(1))) if m else {"error": "no result"}
     r["lorem"] = len(re.findall(r"lorem ipsum", src, re.I))
@@ -45,7 +49,6 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     width = int(a.pop(0)) if a and a[0].isdigit() else 412
     files = [Path(x) for x in a] or sorted((ROOT / "frontend/confirmed").glob("*/*all_sections.html")) + [
-        ROOT / "frontend/confirmed" / x for x in ("dashboard/dashboard_mobile.html", "dashboard/dashboard_cashflow_tab.html",
-        "dashboard/dashboard_returns_mobile.html", "goals/goals_single_page_base.html", "app_frame/static_layout.html")]
+        ROOT / "frontend/confirmed" / x for x in ("goals/goals_single_page_base.html", "app_frame/static_layout.html")]  # the single dashboard files repeat windows of dashboard_all_sections
     for p in files:
         print(json.dumps({"page": p.name, **scan(p.resolve(), width)}, ensure_ascii=False))

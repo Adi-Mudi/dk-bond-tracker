@@ -2,7 +2,7 @@
  "id": "fe-checklist-batch01",
  "kind": "checklist_audit_record",
  "title": "Front-end design checklist — batch 1: Overview (S1)",
- "version": "0.1.0-dev.1+overview-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -13,8 +13,8 @@
  "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
  "locked_files": "frontend/confirmed and design/frontend are read, never edited",
  "counts": {
-  "pass": 20,
-  "partial": 15,
+  "pass": 17,
+  "partial": 18,
   "gap": 2,
   "pending": 1
  },
@@ -120,9 +120,9 @@
   {
    "id": "S1-L2-3.2",
    "title": "CONSISTENCY",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "frontend/confirmed/app_frame/app_frame_notes.md contract; DESIGN.md §2 roles"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "shared bar and colours on most pages; differences: Goals without the eye icon (FE-S-03), Search shows hidden amounts (FE-S-02), older texts contradict the screens (FE-D-04)"
   },
   {
    "id": "S1-L2-3.3",
@@ -134,9 +134,9 @@
   {
    "id": "S1-L2-3.4",
    "title": "ACCESSIBLE BY DEFAULT",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "frontend/confirmed/essentials/app_essentials.html §7; measured: docs/reviews/fe-design/scan_screens.py, 17 of 1,651 texts below AA (judged in batch 10)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "WCAG 2.2 AA is the written target (app_essentials §7); measured at 412 px: 16 of 1,515 texts below AA, judged in batch 10; names, 200 % text and reduced motion are left to the build (FE-B-01, FE-B-02)"
   },
   {
    "id": "S1-L2-3.5",
@@ -190,9 +190,9 @@
   {
    "id": "S1-L2-4.3",
    "title": "REVIEW CADENCE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "frontend/confirmed/INDEX.json changelog (32 entries with date and result)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "frontend/confirmed/INDEX.json changelog: 32 dated entries, 14 with a result; reviews cover page and frame locks, not inputs or information architecture"
   },
   {
    "id": "S1-L2-4.4",
@@ -276,7 +276,7 @@
    "title": "ENTRY TICKS",
    "verdict": "partial",
    "note": "",
-   "evidence": "requirements v1.1 exist but are not audited yet (step 4.2); contract and architecture are locked"
+   "evidence": "requirements v1.1 exist but are not audited yet (step 4.2); contract and architecture are locked provisionally"
   },
   {
    "id": "S1-L4-7.2",
@@ -285,5 +285,15 @@
    "note": "",
    "evidence": "final signature pending; gaps 2.2 and 2.4 open"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "db0b149a",
+  "agy": "TAG: FE-CHECKLIST-B1 FAIL — 3 disagreements (3.2 consistency, 3.4 accessibility, 4.3 review results) + notes",
+  "opencode": "pending",
+  "dispositions": [
+   "3 rows partial; each reported screen point checked on the rendered screen: 2 real (FE-S-02, FE-S-03), 2 not screen problems (noted in the list)",
+   "FE-D-04 widened; FE-D-07, FE-B-02 added; scan runs at a true 412 px and no longer counts dashboard windows twice",
+   "tools/structure/structure.json frontend/web and the 5 old docs/design references: kept for step 5.2 (folder lock)"
+  ]
+ }
 }

@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.1.0-dev.1+batch-1-points",
+ "version": "0.1.0-dev.2+search-and-goals-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -12,6 +12,22 @@
    "point": "Loading, offline and error states are not drawn on most pages (found by word search: Watchlist shows Checking, Offline, Not Found; Alerts and Search show an empty state). The written rules for them exist (app_essentials §14 and §15).",
    "suggestion": "decide after the page audit (batch 8): either build them from the written rules, or draw them",
    "severity": "to be confirmed in batch 8",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-02",
+   "type": "screen",
+   "point": "Search results: the amount is hidden as •••• but the real amount is printed next to it in small grey text, for example \"₹ •••• (5,00,000)\" (search_all_sections.html lines 373–374 and 396–397). Hide amounts would not hide anything there.",
+   "suggestion": "remove the small number in brackets while amounts are hidden; nothing else on the page changes",
+   "severity": "high (privacy)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-03",
+   "type": "screen",
+   "point": "Goals: the top bar has sync, bell and profile, but not the hide-amounts eye that the other pages have, and the page shows amounts (goals_single_page_base.html line 1040 on). The relock notes ask for the eye on every page.",
+   "suggestion": "add the same eye icon to the Goals top bar",
+   "severity": "medium",
    "status": "open"
   },
   {
@@ -38,8 +54,8 @@
   {
    "id": "FE-D-04",
    "type": "document",
-   "point": "navigation_flow.md still lists a desktop sidebar, Export, Share and Print pages. The web version was dropped and export is forbidden.",
-   "suggestion": "mark those parts as not in version 1",
+   "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171.",
+   "suggestion": "no screen changes: mark these lines as out of date; the confirmed screens win",
    "status": "open"
   },
   {
@@ -57,11 +73,29 @@
    "status": "open"
   },
   {
+   "id": "FE-D-07",
+   "type": "document",
+   "point": "The header of the locked Goals board still says \"BASE · AWAITING DEVELOPER CONFIRMATION\" although the page is locked since 2026-11-28.",
+   "suggestion": "correct the label on the board; it is not part of the app screen",
+   "status": "open"
+  },
+  {
    "id": "FE-B-01",
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
    "suggestion": "keep the look and add an invisible 48 dp touch area (already decided: app_essentials locked decision 4); check it with a widget test",
    "status": "open"
+  },
+  {
+   "id": "FE-B-02",
+   "type": "build",
+   "point": "52 controls on the boards have no text name in the HTML (mostly icon buttons and form fields), and app_essentials leaves screen-reader labels, 200 % text size and reduced motion to the build.",
+   "suggestion": "no visual change: give every control a label in Flutter (Semantics) and test with TalkBack at 200 % text",
+   "status": "open"
   }
+ ],
+ "checked_and_not_a_problem": [
+  "The dark page background in watchlist_all_sections.html is the presentation board around the phone frames, not the app.",
+  "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens."
  ]
 }
