@@ -1,0 +1,348 @@
+{
+ "id": "deploy-checklist-batch05",
+ "kind": "checklist_audit_record",
+ "title": "Deployment design checklist — batch 5: Deployment Strategy & Rollout (S5)",
+ "version": "0.1.0-dev.1+rollout-self-audit",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/10_deployment.json",
+  "md5": "7e0440ba4962e123682b237466be003b",
+  "rows": "S5 (46 of 299)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 27,
+  "partial": 5,
+  "n/a": 12
+ },
+ "fixed_in_this_batch": [
+  "deployment-design.json rollout_2026_12 + HO-DEP-07 — 0.5.0-dev.1",
+  "design/deployment/adr/0001-rollout-staging-then-install.json (new)",
+  "build_pipeline_2026_12.source.secret_scan corrected: db-migrate.yml already runs a partial pattern scan"
+ ],
+ "rows": [
+  {
+   "id": "S5-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Change control batch 4 closed by both auditors; exit tick waits on the Developer"
+  },
+  {
+   "id": "S5-L1-1.2",
+   "title": "DEPLOYMENT STRATEGY CHOSEN (ADR)",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.chosen + design/deployment/adr/0001-rollout-staging-then-install.json"
+  },
+  {
+   "id": "S5-L1-1.3",
+   "title": "FEATURE FLAGS LIFECYCLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.flags"
+  },
+  {
+   "id": "S5-L1-1.4",
+   "title": "STRATEGY EXECUTED AS WRITTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.as_written"
+  },
+  {
+   "id": "S5-L1-1.5",
+   "title": "ITIL APPROACH NAMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.itil"
+  },
+  {
+   "id": "S5-L1-1.6",
+   "title": "DEPLOYMENT AUTOMATED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.automated: release job not wired — HO-SEC-06 (4)"
+  },
+  {
+   "id": "S5-L1-1.7",
+   "title": "CANARY PROMOTE / ABORT ON METRICS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.canary_metrics"
+  },
+  {
+   "id": "S5-L1-1.8",
+   "title": "PROGRESSIVE STAGES + BAKE TIME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.stages (staging → owner, bake = device passes + 7 days)"
+  },
+  {
+   "id": "S5-L1-1.9",
+   "title": "CANARY SIZE + DURATION",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.canary_size"
+  },
+  {
+   "id": "S5-L1-1.10",
+   "title": "ERROR BUDGET GATES RELEASES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.error_budget (adapted)"
+  },
+  {
+   "id": "S5-L1-1.11",
+   "title": "AUTOMATED CANARY ANALYSIS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.auto_canary"
+  },
+  {
+   "id": "S5-L1-1.12",
+   "title": "FLAG STANDARD",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.strategy.flag_standard"
+  },
+  {
+   "id": "S5-L1-2.1",
+   "title": "TARGET ENVIRONMENT READY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.execution.target_ready"
+  },
+  {
+   "id": "S5-L1-2.2",
+   "title": "DEPLOY ORDER ACROSS COMPONENTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.execution.order"
+  },
+  {
+   "id": "S5-L1-2.3",
+   "title": "ONE DEPLOY AT A TIME PER ENVIRONMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.execution.one_at_a_time"
+  },
+  {
+   "id": "S5-L1-2.4",
+   "title": "IMMUTABLE DEPLOYMENTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.execution.immutable"
+  },
+  {
+   "id": "S5-L1-2.5",
+   "title": "DEPLOY EVENTS LOGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.execution.logged"
+  },
+  {
+   "id": "S5-L1-2.6",
+   "title": "CAPACITY DURING ROLLOUT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.execution.capacity"
+  },
+  {
+   "id": "S5-L2-3.1",
+   "title": "MOBILE STAGED ROLLOUT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.staged"
+  },
+  {
+   "id": "S5-L2-3.2",
+   "title": "APP BUNDLE + PLAY APP SIGNING",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.aab"
+  },
+  {
+   "id": "S5-L2-3.3",
+   "title": "VERSIONCODE ALWAYS INCREASES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.versioncode — HO-DEP-05"
+  },
+  {
+   "id": "S5-L2-3.4",
+   "title": "TESTING TRACKS IN ORDER",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.tracks"
+  },
+  {
+   "id": "S5-L2-3.5",
+   "title": "HALT IS NOT ROLLBACK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.halt"
+  },
+  {
+   "id": "S5-L2-3.6",
+   "title": "ANDROID VITALS GATE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.vitals"
+  },
+  {
+   "id": "S5-L2-3.7",
+   "title": "IN-APP UPDATES + MINIMUM VERSION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.in_app_update (flexible; no server minimum)"
+  },
+  {
+   "id": "S5-L2-3.8",
+   "title": "PRE-LAUNCH REPORT REVIEWED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.pre_launch"
+  },
+  {
+   "id": "S5-L2-3.9",
+   "title": "MANAGED PUBLISHING FOR TIMED RELEASES",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.managed_publishing"
+  },
+  {
+   "id": "S5-L2-3.10",
+   "title": "PLAY TARGET API LEVEL",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.target_api: not pinned yet — HO-NFR-01"
+  },
+  {
+   "id": "S5-L2-3.11",
+   "title": "CRITICAL UPDATE PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.android.critical_path (adapted: no forced update)"
+  },
+  {
+   "id": "S5-L3-4.1",
+   "title": "MIGRATIONS TESTED, BACKUP TAKEN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.migrations.tested_backup: automatic pre-migration copy not designed — HO-DEP-07"
+  },
+  {
+   "id": "S5-L3-4.2",
+   "title": "FORWARD MIGRATION IS REPEATABLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.migrations.repeatable"
+  },
+  {
+   "id": "S5-L3-4.3",
+   "title": "ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.migrations.order (adapted)"
+  },
+  {
+   "id": "S5-L3-4.4",
+   "title": "MIGRATIONS RUN AS ONE-OFF TASKS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.migrations.one_off: run at start-up — deviation recorded"
+  },
+  {
+   "id": "S5-L3-4.5",
+   "title": "MIGRATIONS ON BIG TABLES BATCHED + LOCK-SAFE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.migrations.big_tables"
+  },
+  {
+   "id": "S5-L3-4.6",
+   "title": "MIGRATED DATA VERIFIED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.migrations.verified"
+  },
+  {
+   "id": "S5-L3-5.1",
+   "title": "BACKWARD-COMPATIBLE CONTRACTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.contracts"
+  },
+  {
+   "id": "S5-L3-5.2",
+   "title": "HEALTH ENDPOINTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.health"
+  },
+  {
+   "id": "S5-L3-5.3",
+   "title": "HEALTH CHECKS GREEN BEFORE TRAFFIC",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.green_before_traffic"
+  },
+  {
+   "id": "S5-L3-5.4",
+   "title": "CONNECTION DRAINING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.draining"
+  },
+  {
+   "id": "S5-L3-5.5",
+   "title": "FEATURE FLAGS REMOVE CLEANLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.flag_removal"
+  },
+  {
+   "id": "S5-L3-5.6",
+   "title": "STATELESS PROCESSES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.stateless (adapted)"
+  },
+  {
+   "id": "S5-L3-5.7",
+   "title": "STARTUP ≤ 10 S",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.startup"
+  },
+  {
+   "id": "S5-L3-5.8",
+   "title": "FLAG CHANGES CONTROLLED + AUDITED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › rollout_2026_12.zero_downtime.flag_changes"
+  },
+  {
+   "id": "S5-L3-5.9",
+   "title": "ERROR — BIG-BANG MIGRATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/deployment/deployment-design.json › rollout_2026_12.errors_avoided.big_bang_migration"
+  },
+  {
+   "id": "S5-L3-5.10",
+   "title": "ERROR — 100% ROLLOUT ON DAY ONE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/deployment/deployment-design.json › rollout_2026_12.errors_avoided.all_users_day_one"
+  },
+  {
+   "id": "S5-L3-5.11",
+   "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ]
+}

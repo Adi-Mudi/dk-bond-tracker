@@ -1,0 +1,17 @@
+{
+ "id": "ADR-DEP-0001",
+ "title": "Rollout strategy: staging first, then one big-bang install by the owner",
+ "status": "accepted — PROVISIONAL (Developer signs at the end)",
+ "date": "2026-12-17",
+ "context": "One user on one Android phone, APK sideloaded from GitHub Releases; Android forbids downgrades; no server, no store.",
+ "decision": "Every app release is installed first as the staging app on the reference phone (device passes), then the owner installs it on their phone (pull). No canary, blue-green or percentage rollout.",
+ "consequences": [
+  "blast radius = one device, reduced by the staging pass",
+  "no rollback: a bad release is fixed by a patch release (roll forward)",
+  "migrations ship inside the APK and run at start, atomic per version"
+ ],
+ "alternatives": [
+  "Play staged rollout — rejected for v1 (no Play distribution)",
+  "keeping the previous APK for downgrade — impossible on Android without uninstall"
+ ]
+}
