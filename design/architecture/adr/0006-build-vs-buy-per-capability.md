@@ -42,7 +42,7 @@ Chosen option: "build domain logic; open source libraries; free platform service
 
 ### Confirmation
 
-the integration catalog lists every external with its cost (none) and status; the dependency scan and SBOM for open-source libraries are designed but not wired yet (security design, TP3-P10).
+design/integration/catalog.json lists every external with its status, and contracts/third_party_contract.json (vendor table, quota) records cost 0; the dependency scan and SBOM for open-source libraries are designed but not wired yet (security design, TP3-P10).
 
 ## Pros and Cons of the Options
 
