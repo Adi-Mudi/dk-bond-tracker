@@ -220,7 +220,7 @@ One tool per level, decided in `docs/adr/0003-test-tools.md`: pytest and flutter
 
 ### 7.4 A tool is trusted only after it failed once
 
-Before a tool's result counts, it runs once on a planted fault and must fail: a wrong TDS sum for pytest, a changed field for Schemathesis, a moved button for the golden files, a removed spoken name for the accessibility check. The run is written into the test report.
+Before a tool's result counts, it runs once on a planted fault and must fail: a wrong TDS sum for pytest (L1), a wrong ISIN check digit accepted for flutter_test (L1 Dart), a removed database trigger for pytest on SQLite (L3), a changed field for Schemathesis (L4), a moved button for the golden files (L2), a missing button on the Dashboard for integration_test (L5), a removed spoken name for the accessibility check, and a planted change that mutmut must report as surviving when its test is removed. The run is written into the test report.
 
 ### 7.5 Who checks high-risk work
 
@@ -256,7 +256,7 @@ Examples: the company limit Rs 1,00,000 + Rs 5,000 is tested at 1,05,000 and 1,0
 
 ### 8.4 Contract tests on both sides
 
-The engine is tested against `contracts/openapi.yaml` (L4). The app is tested against a fake engine that answers with the examples of the same contract. A second, separate consumer does not exist, so consumer contracts (Pact) are not used (S4-L5-7.12).
+The engine is tested against `contracts/openapi.yaml` (L4). The app is tested against a fake engine that answers with the examples of the same contract: in L1 and L2 a small Dart fake built from those examples; the separate mock server the app can be started against (Prism is suggested) is **not chosen yet** and stays open in HO-CT-16, for the Developer, together with pinning the contract tool versions. A second, separate consumer does not exist, so consumer contracts (Pact) are not used (S4-L5-7.12).
 
 ### 8.5 Test strength
 
@@ -279,7 +279,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | # | Type | What | Pass value | Level |
 |---|---|---|---|---|
 | 9.1 | Speed and volume | 3 × the one-user peak for 60 s with the full data set (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts); a soak of 30 minutes. A stress test is not done: one user cannot overload the app | reads p95 ≤ 200 ms, writes p95 ≤ 300 ms (back-end latency budget), dashboard open ≤ 2.0 s (NFR-PERF-001), start ≤ 3.5 s (NFR-PERF-004), engine ≤ 150 MB, 0 crashes | L3, L5 |
-| 9.2 | Security | ruff and pip-audit on every pull request; osv-scanner weekly; secret scan; nonce tests on every operation (missing or wrong key → 401); one test per core data rule; misuse cases from the threat model (T-01 to T-03); a static check of the release APK (MobSF-class) and hand checks for storage, network and platform | 0 high or critical findings | L1, L3, L4, L5 |
+| 9.2 | Security | ruff and a bandit-class static check of the engine, flutter analyze, pip-audit and osv-scanner on every pull request (blocking high findings) and weekly; secret scan; nonce tests on every operation (missing or wrong key → 401); one test per core data rule; misuse cases from the threat model (T-01 to T-03); a static check of the release APK (MobSF-class) and hand checks for storage, network and platform | 0 high or critical findings | L1, L3, L4, L5 |
 | 9.3 | Accessibility | automatic: touch area, spoken name, contrast in every widget test; by hand on the phone, following a written list of steps per journey: the five journeys (NFR-UX-007) with TalkBack, at 200 % text, and once with Switch Access and Voice Access (FE-B-11). No web app, so no web screen reader | 0 failures of WCAG 2.2 A or AA on the main journeys | L2, L5 |
 | 9.4 | Compatibility | the oldest supported Android (API 24 or 28, decided in HO-NFR-01) on an emulator with at most 4 GB of memory, the newest Android on the reference phone; 360 and 412 dp wide (NFR-CMP-001). No browsers: there is no web app | every journey works | L5 |
 | 9.5 | Language | English only, so no right-to-left layout; a pseudo-locale (every text 40 % longer, with accents) in the widget tests; 200 % text on every page (NFR-UX-003) | nothing cut off or overlapping | L2, L5 |

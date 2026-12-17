@@ -1,7 +1,7 @@
 {
  "id": "test-plan-batch02",
  "title": "Test Plan checklist batch 2 — groups 7, 8, 9",
- "version": "0.1.0-dev.1+details-self-audit",
+ "version": "0.1.0-dev.2+mock-server-open-noted",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/07_test-plan.json",
  "audited_file": "docs/planning/test-plan.md (chapters 7–15) and docs/adr/0003-test-tools.md",
@@ -100,9 +100,9 @@
   {
    "id": "9.5",
    "check": "The back end is tested against the contract; the front end is tested against the mock generated from it",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "§8.4",
-   "note": "engine against the contract (L4); app against a fake engine from the contract examples; Pact not used (S4-L5-7.12)"
+   "note": "engine against the contract (L4); app against a Dart fake from the contract examples; the separate mock server is open in HO-CT-16 (Developer); Pact not used (S4-L5-7.12)"
   },
   {
    "id": "9.6",
@@ -127,7 +127,19 @@
   }
  ],
  "counts": {
-  "pass": 17
+  "pass": 16,
+  "partial": 1
  },
- "result": "self-audit; waiting for AGY and OpenCode"
+ "result": "self-audit; waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "7e10f1ca",
+  "agy": "TAG: TP-CHECKLIST-B2 FAIL — 16 of 17; 9.5 mock server not chosen (HO-CT-16); ADR lists; planted faults per tool; code fences",
+  "dispositions": [
+   "9.5 partial; §8.4 and ADR-0003 name HO-CT-16 as open",
+   "ADR-0003 lists contract lint, security scans and the app-side fake",
+   "§7.4 one planted fault per tool",
+   "§9.2 scans aligned with the security design (every PR, blocking high, and weekly)",
+   "code-fence guard not added: the plan has no code fences; recorded as known limit"
+  ]
+ }
 }

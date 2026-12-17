@@ -21,3 +21,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 17). 5. Last line exactly: `TAG: TP-CHECKLIST-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: TP-CHECKLIST-B2-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch02-lock-tools-coverage.json` › `round_1` (OpenCode passed round 1; AGY found HO-CT-16). Check: §8.4 and ADR-0003 (mock server open in HO-CT-16, tool lists), §7.4 (one planted fault per tool), §9.2 (scans as in the security design), row 9.5 now partial, and that chapters 1–6 are still unchanged (check_locks 0 problems).
