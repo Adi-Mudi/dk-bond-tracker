@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.36] - 2026-12-17 — 2.0.36+batch-1-overview-closed-by-both
+
+### Changed
+
+- front-end: batch 1 (Overview) closed by both auditors; planning pages refreshed (fa10e88)
+- front-end: batch 1 round 1 — search and goals points for the Developer, wider document list, measurements at a true phone width (2c916c5)
+- front-end: read-only audit of the locked front-end design started — batch 1 (S1) self-audit, decision record, Developer list, screen measurements (db0b149)
+- planning: completed / pending / next panel on the flowchart; sequence and status pages brought up to date (41e4ae2)
+- planning: status corrected — the 557 front-end checks are locked but were never audited (5,237 of 5,894 audited) (088ab51)
+
 ## [2.0.35] - 2026-12-17 — 2.0.35+checksums-as-git-stores-files-damaged
 
 ### Fixed
