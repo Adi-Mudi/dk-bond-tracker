@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-17 — 2.0.3+batch-3-per-integration-closed
+
+### Changed
+
+- integration: batch 3 (Per integration) closed by both auditors (cead45d)
+- integration: batch 3 round 1 — error code name, compensation pointer, traceparent statement, auth and peak notes (2ec828d)
+- integration: per-integration section (HO-INT-02, HO-INT-03) + checklist batch 3 (S3) self-audit (227d8eb)
+
 ## [2.0.2] - 2026-12-17 — 2.0.2+batch-2-foundations-closed-by-both
 
 ### Changed
