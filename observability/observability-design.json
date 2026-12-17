@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "1.0.0-dev.1+observability-lock",
+ "version": "1.0.0-dev.2+agy-lock-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
@@ -972,8 +972,8 @@
    "physical": "the files listed in lock-record.json files[] with sha256 are exactly the files under observability/ except the record itself.",
    "traceability": "journey → SLI → SLO → alert → runbook → dashboard: lock-record.json traceability (7 rows).",
    "names": "checked by script at the lock: all telemetry-plan events and metrics are in semconv.json; all 49 back-end catalog events are in semconv.json; every alert rule's runbook and dashboard file exists; every event name in alert expressions and runbook queries is in semconv.json (log_write_failed registered at the lock); the SLO query sub-keys (reads.le200, vendor.lookups, outbox.sentToday …) are the metrics_summary layout requested by HO-OBS-05 (a).",
-   "standards": "every checkpoint row of the 9 batch records carries its checklist standard citation (O-register of checklist 11) and its evidence path.",
-   "glossary": "14 observability terms added to docs/planning/glossary.csv as active, approved PROVISIONAL at this lock; \"Alert rule\" and \"Incident severity\" named apart from the existing \"Alert\" (feed row) and \"Severity order\" terms."
+   "standards": "partial: the standards register O1–O32 is the references list of tools/checklists/design/11_observability.json, and each checkpoint there carries its standard citation by name; the batch records (docs/reviews/obs-design/batch01…10) carry the verdict and evidence path per checkpoint id, so a row's standard is found through its id in the checklist — there is no separate O-id column in the records.",
+   "glossary": "13 observability terms added to docs/planning/glossary.csv as active, approved PROVISIONAL at this lock; \"Alert rule\" and \"Incident severity\" named apart from the existing \"Alert\" (feed row) and \"Severity order\"; metrics_summary uses the existing term \"Metrics summary\" (no duplicate); \"Problem record\" has no alias, so it does not collide with \"Problem\" (the error body)."
   },
   "readiness": {
    "golden": "dashboards/daily-summary.md defined as code; going live is checked in Maintenance.",

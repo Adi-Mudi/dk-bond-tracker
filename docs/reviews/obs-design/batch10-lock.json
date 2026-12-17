@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch10",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 10: Observability Lock (S10)",
- "version": "0.1.0-dev.1+lock-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,15 +11,15 @@
   "rows": "S10 (64 of 698)"
  },
  "counts": {
-  "pass": 53,
-  "partial": 6,
+  "pass": 52,
+  "partial": 7,
   "pending": 5
  },
  "fixed_in_this_batch": [
   "observability-design.json lock_2026_12, status locked, OD-OBS-1 rewritten (staging is not debuggable), HO-OBS-07 — 1.0.0-dev.1",
   "new observability/lock-record.json (files with sha256, traceability, exceptions, open items, risks, signers)",
   "semconv.json + telemetry-plan.json: log_write_failed registered",
-  "docs/planning/glossary.csv: 14 observability terms"
+  "docs/planning/glossary.csv: 13 observability terms"
  ],
  "rows": [
   {
@@ -201,8 +201,8 @@
    "id": "S10-L2-3.3",
    "title": "TRACEABILITY CHAIN",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › lock_2026_12.audits.traceability"
+   "note": "round 1 (AGY) — security deep-dive added to daily-summary.md; kept pass after the fix",
+   "evidence": "observability/lock-record.json traceability (7 rows, all views exist)"
   },
   {
    "id": "S10-L2-3.4",
@@ -214,15 +214,15 @@
   {
    "id": "S10-L2-3.5",
    "title": "STANDARDS REGISTER APPLIED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › lock_2026_12.audits.standards"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › lock_2026_12.audits.standards (citations in the checklist by id; no O-id column in records)"
   },
   {
    "id": "S10-L2-3.6",
    "title": "TERMS MATCH THE GLOSSARY",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — duplicate term removed, alias collision removed; kept pass after the fix",
    "evidence": "observability/observability-design.json › lock_2026_12.audits.glossary"
   },
   {
@@ -470,5 +470,13 @@
    "note": "",
    "evidence": "observability/observability-design.json › lock_2026_12.note + observability-design.json status LOCKED WITH CONDITIONS — PROVISIONAL"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "0edbba6b",
+  "agy": "TAG: OBS-CHECKLIST-B10 FAIL — 3 disagreements (3.3 security view missing, 3.5 no O-id in records, 3.6 glossary collisions); physical audit 34/34 sha256 OK",
+  "opencode": "pending",
+  "dispositions": [
+   "3.3: security deep-dive added to daily-summary.md (kept pass after the fix); 3.5 partial with the true location of citations; 3.6: duplicate \"Daily metrics summary\" removed (existing \"Metrics summary\" used), alias \"problem\" removed from \"Problem record\" (kept pass after the fix); sha256 refreshed"
+  ]
+ }
 }
