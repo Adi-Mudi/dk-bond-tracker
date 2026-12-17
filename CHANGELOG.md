@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.27] - 2026-12-17 — 2.0.27+batch-8-response-readiness-closed
+
+### Changed
+
+- observability: batch 8 (Response Readiness) closed by both auditors (073ae63)
+- observability: batch 8 round 1 — runbook commands, release-check runbook link, incident note times (b5d0116)
+- observability: response readiness — 9 runbooks, incident / postmortem / problem templates + checklist batch 8 (S8) self-audit (8d360dc)
+
 ## [2.0.26] - 2026-12-17 — 2.0.26+batch-7-slos-dashboards-and-alerting
 
 ### Changed
