@@ -20,7 +20,8 @@ def screen():
     prd = json.loads(PRD.read_text())
     req = {r["id"]: r for r in prd["requirements"]}
     bound = {b["requirement_id"] for b in prd["test_bindings"]}
-    rows = [r for r in csv.DictReader(COV.open()) if r["kind"] == "requirement" and r["status"] in ("linked", "inferred")]
+    rows = [r for r in csv.DictReader(COV.open()) if r["kind"] == "requirement" and r["status"] in ("linked", "inferred")
+            and r["page_or_area"] != "Core data rules"]  # DBC rows live in db_claude_core_rules_psrs and are screened by the database coverage run (S4)
     items = []
     for r in rows:
         q = req[r["id"]]

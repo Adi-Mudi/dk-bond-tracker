@@ -15,6 +15,9 @@ FEATURES = {f['feature']: f for f in L['features']}
 PAGE = {'dashboard':'Dashboard','watchlist':'Watchlist','portfolio':'Portfolio','goals':'Goals','alerts':'Alerts','search':'Search','settings':'Settings','about':'About'}
 EXEMPT = {'/gmail/connect', '/auth/google/callback'}
 CROSS_CUTTING = {'FEAT-118': ('portfolio', 'Idempotency-Key middleware (no double-post) — shared/http; its table effect belongs to the owner feature only')}
+# FEAT-210 is also named on the three Gmail connection calls (they make feedback by e-mail possible); only the feedback calls write feedback_outbox.
+# FEAT-186 is the shared top bar: its sync button calls triggerSync, the bell and the eye have their own calls.
+NOT_OWN_TABLES = {('oauth', 'FEAT-210'), ('sync', 'FEAT-186')}
 snake = lambda s: re.sub(r'(?<!^)(?=[A-Z])', '_', s).lower()
 cls = lambda f: ''.join(w.capitalize() for w in f.split('_'))
 GATEWAY_FILE = {'sync': 'backend/src/features/sync/gateways/ (one per Data Source)', 'oauth': 'backend/src/features/oauth/gateway.py (Google OAuth + Gmail)',
@@ -69,6 +72,8 @@ def op_tables(tag, op):
     agg = collections.defaultdict(set)
     for fid in set(re.findall(r'FEAT-\d{3}', json.dumps(op) + OWN[op['operationId']])):
         if fid in CROSS_CUTTING and CROSS_CUTTING[fid][0] != tag:
+            continue
+        if (tag, fid) in NOT_OWN_TABLES:
             continue
         r = BYID.get(fid)
         if r:

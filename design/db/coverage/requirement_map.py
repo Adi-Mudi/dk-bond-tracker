@@ -1,6 +1,6 @@
 """Requirement → data map (HAND-MAINTAINED SOURCE for the Requirements Coverage run, checklist S4).
 
-Every requirement in scope (global PRD v1.1: 256 incl. DS-01..06 since CR-010 · DB requirements v1.6: 48) is mapped to the entities it creates (C),
+Every requirement in scope (global PRD v1.2: 260 incl. DS-01..06 since CR-010 and AF-A12, AF-A13, ST-X7, ST-X8 since CR-012 · DB requirements v1.6: 48) is mapped to the entities it creates (C),
 reads (R), updates (U) or deletes (D) — or given a recorded "no data" reason. The generator
 (design/db/tools/gen_coverage.py) expands every acceptance criterion to its own inventory row (S4-16.2).
 Entity codes: IC issuer_company · DS data_source · BI bond_instrument · ICH instrument_change · GO goal · BP bond_position ·
@@ -12,7 +12,7 @@ Spec syntax: "BI:R HO:CU" (entity:actions) or "-<CODE>" (no data, reason below).
 NO_DATA = {
  "UI": "presentation, layout or navigation only — nothing stored",
  "NOEXP": "a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored",
- "V11": "parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8) — no MVP data",
+ "V11": "parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data",
  "PERF": "non-functional response target — served by the P3 indexes; no element",
  "ASSUME": "scope assumption — no element",
  "FIXTURE": "design-review fixture (locked roster) — sample data, not a stored rule",
@@ -24,7 +24,7 @@ TOPBAR = "FR:R AL:R AS:R"
 FETCH = "FR:C SS:C BI:CU IC:CU ICH:C DS:R"
 PRD = {
  "AF-A1": "-UI", "AF-A2": "AL:R AS:RU", "AF-A3": "FR:R", "AF-A4": "FR:R", "AF-A5": "FR:R", "AF-A6": "-UI", "AF-A7": "-UI",
- "AF-A8": "-UI", "AF-A9": "-UI", "AF-A10": "-UI", "AF-A11": "-NOEXP",
+ "AF-A8": "-UI", "AF-A9": "-UI", "AF-A10": "-UI", "AF-A11": "-NOEXP", "AF-A12": "-UI", "AF-A13": "-UI",
  "WL-A1": TOPBAR, "WL-A2": "BP:R WE:R", "WL-A3": "WE:R AL:R", "WL-A4": "-UI", "WL-A5": "-UI",
  "WL-B1": "AL:R", "WL-B2": "AL:U",
  "WL-C1": "-UI", "WL-C2": FETCH, "WL-C3": "FR:R SS:R", "WL-C4": "BP:R WE:R HO:R BI:R IC:R", "WL-C5": "BI:R IC:R",
@@ -53,7 +53,7 @@ PRD = {
  "DB-X1": "-UI", "DB-X2": "-UI", "DB-X3": "-UI",
  "ST-A1": "AS:RU", "ST-A2": "-UI", "ST-O1": "AS:R", "ST-O2": "AS:R", "ST-O3": "AS:R", "ST-P1": "AS:U", "ST-P2": "AS:U", "ST-P3": "AS:U",
  "ST-P4": "AS:R", "ST-N1": "AS:U", "ST-N2": "AS:U", "ST-N3": "AS:R AL:D", "ST-D1": "AS:U", "ST-D2": "AS:R", "ST-D3": "AS:R",
- "ST-X1": "-UI", "ST-X2": "-NOEXP", "ST-X3": "-NOEXP", "ST-X4": "AS:R", "ST-X6": "-UI", "ST-X5": "AS:RU",
+ "ST-X1": "-UI", "ST-X2": "-NOEXP", "ST-X3": "-NOEXP", "ST-X4": "AS:R", "ST-X6": "-UI", "ST-X5": "AS:RU", "ST-X7": "-V11", "ST-X8": "-V11",
  "AL-A1": TOPBAR, "AL-A2": "-UI", "AL-F1": "AL:R", "AL-E1": "AL:R", "AL-L1": "AL:R", "AL-L2": "AL:R", "AL-L3": "AL:R", "AL-L4": "AL:R",
  "AL-L5": "AL:R", "AL-L6": "AL:R", "AL-D1": "-UI", "AL-D2": "AL:R", "AL-D3": "AL:U HO:R", "AL-X1": "-UI", "AL-X2": "AL:R", "AL-X3": "-NOEXP",
  "SE-A1": TOPBAR, "SE-A2": "-UI", "SE-F1": "-UI", "SE-F2": "BP:R HO:R GO:R", "SE-E1": "-NOREC", "SE-E2": "-UI",

@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "v1.1",
+ "version": "v1.2",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 256,
-  "acceptance_criteria": 277,
-  "test_cases": 256,
-  "bindings": 256,
+  "requirements": 260,
+  "acceptance_criteria": 281,
+  "test_cases": 260,
+  "bindings": 260,
   "prd_items": 19
  },
  "area_index": [
@@ -51,7 +51,11 @@
    "source_file": "docs/requirements/app_frame_psrs_20261130.json",
    "source_id": "app_frame_psrs_20261130",
    "requirements": "0..10",
-   "count": 11
+   "count": 11,
+   "added_2026_12_17": [
+    "AF-A12",
+    "AF-A13"
+   ]
   },
   {
    "area": "Watchlist",
@@ -79,7 +83,11 @@
    "source_file": "docs/requirements/settings_psrs_20261130.json",
    "source_id": "settings_psrs_20261130",
    "requirements": "131..149",
-   "count": 20
+   "count": 20,
+   "added_2026_12_17": [
+    "ST-X7",
+    "ST-X8"
+   ]
   },
   {
    "area": "Alerts",
@@ -147,7 +155,7 @@
   },
   {
    "id": "PRD-PF-2",
-   "text": "Post-MVP: cross-page portfolio aggregation, CSV export hooks, missed-payout alerts, multi-currency.",
+   "text": "Post-MVP: cross-page portfolio aggregation, missed-payout alerts, multi-currency.",
    "area": "Portfolio"
   },
   {
@@ -239,16 +247,16 @@
   },
   {
    "id": "AF-A2",
-   "text": "The top-bar action cluster order SHALL be Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge 2) → Avatar (DK).",
+   "text": "The top bar SHALL be the one global bar of the final layout (frontend/confirmed/app_frame) on every page: app name DK Bond Tracker on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "any screen",
-     "when": "top bar renders",
-     "then": "right cluster shows exactly that order — sync comes front; identical on every page"
+     "given": "any page, Goals included",
+     "when": "the top bar renders",
+     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page"
     }
    ]
   },
@@ -1714,7 +1722,7 @@
   },
   {
    "id": "PF-X6",
-   "text": "Assumption: single-user local MVP; cross-page portfolio aggregation, CSV export and missed-payout alerts are out of scope for this document.",
+   "text": "Assumption: single-user local MVP; cross-page portfolio aggregation and missed-payout alerts are out of scope for this document; CSV or any other export is forbidden (no-export ruling).",
    "category": "assumption",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1729,7 +1737,7 @@
   },
   {
    "id": "DB-A1",
-   "text": "The dashboard app shell SHALL show brand, sync, notifications with badge, and avatar on every dashboard screen.",
+   "text": "The dashboard app shell SHALL show the global top bar (AF-A2): app name, sync, eye-off, notifications with badge, and avatar on every dashboard screen.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1738,7 +1746,7 @@
     {
      "given": "any dashboard screen (windows 01-04)",
      "when": "it is opened",
-     "then": "top bar shows brand DK Bond Tracker, sync icon, bell with badge count 2, avatar DK — identical chrome on all 4 windows"
+     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page"
     }
    ]
   },
@@ -2219,7 +2227,7 @@
   },
   {
    "id": "ST-A1",
-   "text": "The top app bar SHALL carry a hide-amounts eye control (visibility_off) immediately left of the sync icon on every screen (drawn on the settings board; developer ruling: hide amounts lives in TWO places — top bar AND settings).",
+   "text": "The top app bar SHALL carry a hide-amounts eye control (visibility_off) directly after the sync icon on every page (order of AF-A2; developer ruling: hide amounts lives in TWO places — top bar AND settings).",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2228,12 +2236,12 @@
     {
      "given": "any screen with the standard top bar",
      "when": "it is rendered",
-     "then": "action cluster order is: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar; exactly ONE eye button per bar, no duplicates"
+     "then": "action cluster order is: sync → eye-off (Toggle Hide Amounts) → bell with badge → avatar; exactly ONE eye button per bar, no duplicates"
     },
     {
      "given": "the user taps the eye",
      "when": "amounts are toggled",
-     "then": "portfolio totals/payouts mask to dots (or unmask) in place; state matches the Hide amounts setting"
+     "then": "every amount masks to dots (or unmasks) in place; state matches the Hide amounts setting"
     }
    ]
   },
@@ -2868,13 +2876,13 @@
     {
      "given": "the user opens search with no history",
      "when": "the screen renders",
-     "then": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-digit ISIN codes (e.g. INE306N...), or mapped financial milestones"
+     "then": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-character ISIN codes (e.g. INE306N...), or mapped financial milestones"
     }
    ]
   },
   {
    "id": "SE-E2",
-   "text": "First open SHALL list Discovery Capabilities: 12-digit ISIN lookup, Depository Covenants, Financial Goals with subtitles.",
+   "text": "First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Depository Covenants, Financial Goals with subtitles.",
    "category": "first_open",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2883,7 +2891,7 @@
     {
      "given": "the user opens search",
      "when": "capabilities render",
-     "then": "three rows: 12# 12-digit ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools"
+     "then": "three rows: 12# 12-character ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools"
     }
    ]
   },
@@ -2964,22 +2972,22 @@
   },
   {
    "id": "SE-R6",
-   "text": "Amounts SHALL be masked by default per the privacy toggle (₹ ••••) with a visible footer explaining it.",
+   "text": "While amounts are hidden, every amount SHALL be hidden completely (₹ ••••): no part of the real number appears anywhere near it. A visible footer explains it.",
    "category": "results",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "privacy toggle is on (default)",
+     "given": "hide amounts is on",
      "when": "results render",
-     "then": "all money values show masked dots; footer reads Amounts masked by default per privacy toggle (••••)"
+     "then": "all money values show masked dots only and no real number beside them (the small number on the design board only illustrates the value behind the dots; developer 2026-12-17); footer reads Amounts masked by default per privacy toggle (••••)"
     }
    ]
   },
   {
    "id": "SE-N1",
-   "text": "When the query is an exact 12-digit ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
+   "text": "When the query is an exact 12-character ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
    "category": "no_result",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3329,16 +3337,16 @@
   },
   {
    "id": "GL-04",
-   "text": "The app bar SHALL show title plus sync/eye-off/bell/avatar in fixed order (shared E1; FEAT-218 sync-first — no theme control per Q12).",
+   "text": "The Goals screens SHALL use the global top bar (AF-A2) with the app name, sync, eye-off, bell and avatar; the page name is not shown in the bar (AF-A1) and there is no theme control (Q12).",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
    "phase": "MVP",
    "acceptance_criteria": [
     {
-     "given": "any goals screen",
+     "given": "any goals main screen",
      "when": "viewed",
-     "then": "exactly four controls present in fixed order Sync → eye-off → Bell → Avatar; zero theme/appearance control in the bar"
+     "then": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page; zero theme control in the bar"
     }
    ]
   },
@@ -4170,6 +4178,66 @@
      "then": "each value shows its source identifier, UTC as-of date, and fetch/user/default provenance chip without losing attribution when offline"
     }
    ]
+  },
+  {
+   "id": "AF-A12",
+   "text": "Every button, icon button, field and switch SHALL have a spoken name for the screen reader (TalkBack), and the reading order SHALL follow the screen from top to bottom. The look does not change.",
+   "category": "accessibility",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "TalkBack is on",
+     "when": "the user swipes through any page",
+     "then": "each control is announced with its name and state (for example \"Hide amounts, switch, off\"); no control is announced as only \"button\""
+    }
+   ]
+  },
+  {
+   "id": "AF-A13",
+   "text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function.",
+   "category": "accessibility",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "acceptance_criteria": [
+    {
+     "given": "the phone font size is set to its maximum (200 %)",
+     "when": "any page opens",
+     "then": "all text is larger, nothing overlaps or is cut off, every action is still reachable; rows may wrap or stack"
+    }
+   ]
+  },
+  {
+   "id": "ST-X7",
+   "text": "COMING SOON: Settings SHALL offer a Text size option for this app only — Follow phone (default), 100 %, 130 %, 160 %, 200 % — with a live preview. Not in version 1; it needs its own screen design by the Developer first.",
+   "category": "coming_soon",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "v1.1",
+   "acceptance_criteria": [
+    {
+     "given": "a later version with the designed option",
+     "when": "the user picks a size",
+     "then": "the text of the whole app changes at once and the choice is kept after a restart"
+    }
+   ]
+  },
+  {
+   "id": "ST-X8",
+   "text": "COMING SOON: additional themes. Version 1 ships one theme, Nordic Mist Light; the parked themes (Harbor Navy, Warm Ledger, Deep Fjord) may follow in a later version.",
+   "category": "coming_soon",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "v1.1",
+   "acceptance_criteria": [
+    {
+     "given": "version 1",
+     "when": "any page opens",
+     "then": "only Nordic Mist Light is used and no theme control is shown"
+    }
+   ]
   }
  ],
  "test_cases": [
@@ -4187,7 +4255,7 @@
    "title": "AF-A2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "right cluster shows exactly that order — sync comes front; identical on every page",
+   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -5078,7 +5146,7 @@
    "title": "DB-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "top bar shows brand DK Bond Tracker, sync icon, bell with badge count 2, avatar DK — identical chrome on all 4 windows",
+   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -5357,7 +5425,7 @@
    "title": "ST-A1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-A1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "action cluster order is: eye-off (Toggle Hide Amounts) → sync → bell with badge → avatar; exactly ONE eye button per bar, no duplicates | THEN: portfolio totals/payouts mask to dots (or unmask) in place; state matches the Hide amounts setting",
+   "expected": "action cluster order is: sync → eye-off (Toggle Hide Amounts) → bell with badge → avatar; exactly ONE eye button per bar, no duplicates | THEN: every amount masks to dots (or unmasks) in place; state matches the Hide amounts setting",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -5708,7 +5776,7 @@
    "title": "SE-E1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-digit ISIN codes (e.g. INE306N...), or mapped financial milestones",
+   "expected": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-character ISIN codes (e.g. INE306N...), or mapped financial milestones",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -5717,7 +5785,7 @@
    "title": "SE-E2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-E2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "three rows: 12# 12-digit ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools",
+   "expected": "three rows: 12# 12-character ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -5771,7 +5839,7 @@
    "title": "SE-R6 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-R6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all money values show masked dots; footer reads Amounts masked by default per privacy toggle (••••)",
+   "expected": "all money values show masked dots only and no real number beside them (the small number on the design board only illustrates the value behind the dots; developer 2026-12-17); footer reads Amounts masked by default per privacy toggle (••••)",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -5987,7 +6055,7 @@
    "title": "shell check (GL-04)",
    "type": "ui",
    "steps": "1. Prepare the state described by GL-04. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all four controls present in fixed order",
+   "expected": "the right cluster is Sync → eye-off → Bell → Avatar, with the app name DK Bond Tracker on the left — identical on every page; zero theme control in the bar",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6474,6 +6542,42 @@
    "type": "ui",
    "steps": "1. Fetch ISIN facts from multiple sources (including snapshot). 2. Inspect BondMaster/fieldSources and UI badges online and offline.",
    "expected": "Every fetched value displays source badge + UTC as-of date; fetch/user/default chips preserved offline.",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AF-A12",
+   "title": "AF-A12 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AF-A12. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "each control is announced with its name and state (for example \"Hide amounts, switch, off\"); no control is announced as only \"button\"",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-AF-A13",
+   "title": "AF-A13 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by AF-A13. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "all text is larger, nothing overlaps or is cut off, every action is still reachable; rows may wrap or stack",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-X7",
+   "title": "ST-X7 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-X7. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "the text of the whole app changes at once and the choice is kept after a restart",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-ST-X8",
+   "title": "ST-X8 check",
+   "type": "uat",
+   "steps": "1. Prepare the state described by ST-X8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
+   "expected": "only Nordic Mist Light is used and no theme control is shown",
    "level": "LOCAL",
    "status": "planned"
   }
@@ -7758,6 +7862,26 @@
    "requirement_id": "DS-06",
    "test_case_id": "TC-DS-06",
    "covers": "full"
+  },
+  {
+   "requirement_id": "AF-A12",
+   "test_case_id": "TC-AF-A12",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "AF-A13",
+   "test_case_id": "TC-AF-A13",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-X7",
+   "test_case_id": "TC-ST-X7",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "ST-X8",
+   "test_case_id": "TC-ST-X8",
+   "covers": "full"
   }
  ],
  "changelog": [
@@ -7784,6 +7908,10 @@
   {
    "date": "2026-12-13",
    "note": "db-claude lane (CR-011): the second ST-X2 (Nordic accent #28595B) renumbered ST-X6 with test case TC-ST-X6 and its binding, matching the RTM row ST-X6 (ids now unique: 256 requirements, 256 test cases); WL-X7 and ST-X5 carry superseded_by DBC-11 with a note."
+  },
+  {
+   "date": "2026-12-17",
+   "note": "developer decisions on the front-end gaps report (2026-12-17): the global top bar is the final layout on every page (AF-A2, DB-A1, GL-04, ST-A1); hidden amounts are hidden completely (SE-R6); export removed from the later scope (no-export ruling); ISIN is 12 characters, not digits; new AF-A12 screen reader names, AF-A13 phone font size up to 200 %; coming soon: ST-X7 text size option, ST-X8 more themes. The locked screens are unchanged."
   }
  ]
 }

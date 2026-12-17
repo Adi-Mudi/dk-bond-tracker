@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.2.0+all-ops-traced",
+ "version": "1.3.0-dev.1+front-end-decisions",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 304,
+  "rows": 308,
   "areas": 12,
-  "requirements": 304,
-  "test_cases": 304,
-  "bindings": 304,
-  "covered_requirements": 304,
+  "requirements": 308,
+  "test_cases": 308,
+  "bindings": 308,
+  "covered_requirements": 308,
   "uncovered_requirements": 0,
-  "covered": 304,
+  "covered": 308,
   "uncovered": 0,
   "superseded": 3,
   "on_hold": 4
@@ -35,7 +35,7 @@
   {
    "requirement_id": "AF-A2",
    "area": "App frame",
-   "requirement_text": "The top-bar action cluster order SHALL be Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge 2) → Avatar (DK).",
+   "requirement_text": "The top bar SHALL be the one global bar of the final layout (frontend/confirmed/app_frame) on every page: app name DK Bond Tracker on the left; Sync (status, FIRST) → eye-off (Toggle Hide Amounts) → Bell (badge) → Avatar (DK) on the right.",
    "test_case_id": "TC-AF-A2",
    "covers": "full",
    "acceptance_count": 1,
@@ -1278,7 +1278,7 @@
   {
    "requirement_id": "PF-X6",
    "area": "Portfolio",
-   "requirement_text": "Assumption: single-user local MVP; cross-page portfolio aggregation, CSV export and missed-payout alerts are out of scope for this document.",
+   "requirement_text": "Assumption: single-user local MVP; cross-page portfolio aggregation and missed-payout alerts are out of scope for this document; CSV or any other export is forbidden (no-export ruling).",
    "test_case_id": "TC-PF-X6",
    "covers": "full",
    "acceptance_count": 1,
@@ -1289,7 +1289,7 @@
   {
    "requirement_id": "DB-A1",
    "area": "Dashboard",
-   "requirement_text": "The dashboard app shell SHALL show brand, sync, notifications with badge, and avatar on every dashboard screen.",
+   "requirement_text": "The dashboard app shell SHALL show the global top bar (AF-A2): app name, sync, eye-off, notifications with badge, and avatar on every dashboard screen.",
    "test_case_id": "TC-DB-A1",
    "covers": "full",
    "acceptance_count": 1,
@@ -1672,7 +1672,7 @@
   {
    "requirement_id": "ST-A1",
    "area": "Settings",
-   "requirement_text": "The top app bar SHALL carry a hide-amounts eye control (visibility_off) immediately left of the sync icon on every screen (drawn on the settings board; developer ruling: hide amounts lives in TWO places — top bar AND settings).",
+   "requirement_text": "The top app bar SHALL carry a hide-amounts eye control (visibility_off) directly after the sync icon on every page (order of AF-A2; developer ruling: hide amounts lives in TWO places — top bar AND settings).",
    "test_case_id": "TC-ST-A1",
    "covers": "full",
    "acceptance_count": 2,
@@ -2177,7 +2177,7 @@
   {
    "requirement_id": "SE-E2",
    "area": "Search",
-   "requirement_text": "First open SHALL list Discovery Capabilities: 12-digit ISIN lookup, Depository Covenants, Financial Goals with subtitles.",
+   "requirement_text": "First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Depository Covenants, Financial Goals with subtitles.",
    "test_case_id": "TC-SE-E2",
    "covers": "full",
    "acceptance_count": 1,
@@ -2253,7 +2253,7 @@
   {
    "requirement_id": "SE-R6",
    "area": "Search",
-   "requirement_text": "Amounts SHALL be masked by default per the privacy toggle (₹ ••••) with a visible footer explaining it.",
+   "requirement_text": "While amounts are hidden, every amount SHALL be hidden completely (₹ ••••): no part of the real number appears anywhere near it. A visible footer explains it.",
    "test_case_id": "TC-SE-R6",
    "covers": "full",
    "acceptance_count": 1,
@@ -2266,7 +2266,7 @@
   {
    "requirement_id": "SE-N1",
    "area": "Search",
-   "requirement_text": "When the query is an exact 12-digit ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
+   "requirement_text": "When the query is an exact 12-character ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
    "test_case_id": "TC-SE-N1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2549,7 +2549,7 @@
   {
    "requirement_id": "GL-04",
    "area": "Goals",
-   "requirement_text": "The app bar SHALL show title plus sync/eye-off/bell/avatar in fixed order (shared E1).",
+   "requirement_text": "The Goals screens SHALL use the global top bar (AF-A2) with the app name, sync, eye-off, bell and avatar; the page name is not shown in the bar (AF-A1) and there is no theme control (Q12).",
    "test_case_id": "TC-GL-04",
    "covers": "full",
    "acceptance_count": 1,
@@ -3814,6 +3814,50 @@
    "phase": "v1.1",
    "status": "on_hold",
    "contract_items": "none — phase v1.1; no operation in this version"
+  },
+  {
+   "requirement_id": "AF-A12",
+   "area": "App frame",
+   "requirement_text": "Every button, icon button, field and switch SHALL have a spoken name for the screen reader (TalkBack), and the reading order SHALL follow the screen from top to bottom. The look does not change.",
+   "test_case_id": "TC-AF-A12",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — presentation only in version 1"
+  },
+  {
+   "requirement_id": "AF-A13",
+   "area": "App frame",
+   "requirement_text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function.",
+   "test_case_id": "TC-AF-A13",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — presentation only in version 1"
+  },
+  {
+   "requirement_id": "ST-X7",
+   "area": "Settings",
+   "requirement_text": "COMING SOON: Settings SHALL offer a Text size option for this app only — Follow phone (default), 100 %, 130 %, 160 %, 200 % — with a live preview. Not in version 1; it needs its own screen design by the Developer first.",
+   "test_case_id": "TC-ST-X7",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "v1.1",
+   "status": "accepted",
+   "contract_items": "none — presentation only in version 1; a saved text size needs a new prefs field by contract change when it is built"
+  },
+  {
+   "requirement_id": "ST-X8",
+   "area": "Settings",
+   "requirement_text": "COMING SOON: additional themes. Version 1 ships one theme, Nordic Mist Light; the parked themes (Harbor Navy, Warm Ledger, Deep Fjord) may follow in a later version.",
+   "test_case_id": "TC-ST-X8",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "v1.1",
+   "status": "accepted",
+   "contract_items": "none — presentation only in version 1"
   }
  ],
  "changelog": [
@@ -3840,6 +3884,10 @@
   {
    "date": "2026-12-17",
    "note": "contract-upgrade Stage 2.1 (HO-CT-03): the 48 core data rules DBC-01…44 + DBC-H1…H4 (db_claude_core_rules_psrs v1.6) added as area \"Core data rules\" with their TC-DBC test cases; WL-C4, WL-X7 and ST-X5 marked superseded (DBC-01, DBC-11 — the auto-delete row is not in the locked Settings design); DBC-04 and DBC-07 phase split (back end MVP, no screen in the locked front end — OD-1, docs/reviews/db-changes/)."
+  },
+  {
+   "date": "2026-12-17",
+   "note": "developer decisions on the front-end gaps report (2026-12-17): the global top bar is the final layout on every page (AF-A2, DB-A1, GL-04, ST-A1); hidden amounts are hidden completely (SE-R6); export removed from the later scope (no-export ruling); ISIN is 12 characters, not digits; new AF-A12 screen reader names, AF-A13 phone font size up to 200 %; coming soon: ST-X7 text size option, ST-X8 more themes. The locked screens are unchanged."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/coverage/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

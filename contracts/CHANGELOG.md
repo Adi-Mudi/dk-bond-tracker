@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.4.1 — 2026-12-17 (CR-API-06, wording only)
+
+CR-API-06 (2026-12-17, Developer answer to FE-D-09 "proceed your recommendation … update in the requirements and backend and all other documents"): wording only — an ISIN is 12 characters (letters and digits), not 12 digits: getBondFacts / lookupIsin and searchEntities summaries, search-page exactIsinDetected and exactIsinPreview descriptions, the NSDL row of the third-party contract. No path, field, type, bound or behaviour changed (the Isin pattern was already right); documents that name contract 0.4.0 stay valid.
+
 ## 0.4.0 — 2026-12-16 (CR-API-04 additive; CR-API-05 2026-12-17 BREAKING, pre-1.0)
 
 Company limit on Move: optional limitOverride (the acknowledged override for that one company, DBC-07/08); 409 also covers the company maximum = limit + Rs 5,000 with the new error code companyLimitExceeded (DBC-05/06). SMTP wording replaced by the Gmail API (testEmailAlert, email-test-result, third-party Gmail row; ADR-BE-0007). Whole units (DBC-33) and the required Move date (WL-E1) written as 422 checks; createBond duplicate text follows DBC-01 (other broker = v1.1, DBC-H4). Held for the next MAJOR version (breaking): prefs.companyLimit and bond.limitOverride in responses, integer qty / quantity, non-null executionDate. [Superseded 2026-12-17: integer qty / quantity and non-null executionDate shipped by CR-API-05 inside 0.4.0 (pre-1.0); prefs.companyLimit and bond.limitOverride in responses stay not taken (OD-1).] oasdiff: no breaking changes (231 warnings = the new error code value, allowed). Approval PROVISIONAL (Developer's delegation), final sign-off pending.
