@@ -2,7 +2,7 @@
  "id": "security-checklist-batch02",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 2: Identity & access (S2)",
- "version": "0.1.0-dev.2+round-1-agy",
+ "version": "0.1.0-dev.3+closed-both-auditors",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -172,7 +172,7 @@
    "title": "PRIVILEGED ACCESS CONTROLS",
    "verdict": "pass",
    "note": "",
-   "evidence": "design/security/security-design.json › identity_access_2026_12.privileged_actions: re-auth before weakening the app lock; Google consent for Gmail; no standing admin rights"
+   "evidence": "design/security/security-design.json › identity_access_2026_12.privileged_actions: re-auth before weakening the app lock; Google consent for Gmail; no standing admin rights; quarterly review of standing access = access_review (row 4.3)"
   },
   {
    "id": "S2-L2-3.5",
@@ -269,10 +269,15 @@
  "round_1": {
   "commit": "b1bc2719",
   "agy": "TAG: SEC-CHECKLIST-B2 FAIL — 1 REAL (2.2 GrantLost vs OD-3, rotation wording), 2 MINOR (1.7 AAL2 unconditional, 1.4 event logging) + 4.4 tense",
-  "opencode": "pending",
+  "opencode": "TAG: SEC-CHECKLIST-B2-OC PASS at a3d371c6 — 35/35, 0 findings (note on 3.4 applied)",
   "dispositions": [
    "security-design 1.2.0-dev.6: google_refresh_token (Google-side rotation, OD-3 override, HO-SEC-02), assurance_levels qualified, lockout logging stated, machine_identity tense",
    "record: 1.4 partial, 2.2 partial, 1.7 pass"
   ]
- }
+ },
+ "round_2": {
+  "commit": "a3d371c6",
+  "agy": "TAG: SEC-CHECKLIST-B2R2 PASS — 4/4"
+ },
+ "result": "batch 2 CLOSED 2026-12-17 (both auditors PASS)"
 }
