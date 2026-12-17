@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.5.0-dev.1+rollout-section",
+ "version": "0.5.0-dev.2+agy-batch-5-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -245,6 +245,13 @@
    "item": "Before applying a migration, the engine copies bonds.db (SQLite online backup) to a dated pre-migration file in app-private storage and keeps the last one; the restore offer uses it if the migration or the first start fails.",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-DEP-08",
+   "to": "DB lane + back-end implementation (first v002 migration)",
+   "item": "Wire the v002+ migration rehearsal into CI or the release PR: run each new version on the heavy fixture and a 12-month copy, compare row counts and checksums before and after, record time and result (design/db/migration-plan.md).",
+   "status": "open",
+   "raised": "2026-12-17"
   }
  ],
  "build_pipeline_2026_12": {
@@ -428,25 +435,25 @@
    "critical_path": "critical fix path: an emergency patch release (change_control_2026_12.policy.types) + the update modal on next app open; no forced immediate update (no server to enforce a minimum version) — the owner is told directly (one user)."
   },
   "migrations": {
-   "tested_backup": "every release that changes the schema runs its migration in CI on an empty database and on the heavy fixture (db-migrate.yml: Liquibase validate / update and the phone-runner comparison) and on the staging phone with production-shaped synthetic data; restore point: the release notes tell the owner to make a backup first. Not designed yet: an automatic local copy of bonds.db taken by the engine just before a migration — HO-DEP-07.",
-   "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/changelog/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); 0 errors on an empty database and on the heavy copy in CI.",
+   "tested_backup": "today: CI (db-migrate.yml) runs every migration on an empty database — Liquibase validate / update and the phone runner, compared by schema fingerprint. Designed for every v002+ version: a rehearsal on the heavy load (p3_workload.py / p8_measure.py) and on a copy of a 12-month database, time and result in the PR (design/db/migration-plan.md), plus the staging phone with synthetic data. Restore point: the release notes tell the owner to make a backup first; an automatic local copy of bonds.db before a migration is not designed yet — HO-DEP-07.",
+   "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/changelog/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); today 0 errors on an empty database in CI; the run on a populated / heavy copy is required for every v002+ (design/db/migration-plan.md) and is not wired yet (only v001 exists).",
    "order": "adapted: there is no deploy window with old code running — the app and its migrations ship as one unit, the old engine stops before the new one starts, and the new engine migrates before serving; expand-contract across versions is still used for data that later releases depend on (DB lane rules), but no old code ever reads the new schema.",
    "one_off": "deviation (recorded): migrations run inside engine start-up, before the port opens (design/backend/runtime/runtime-detail.json readiness), because a phone app has no separate admin process; the same release and config are used and the step is atomic per version.",
    "big_tables": "not applicable at this size: the largest table is ≈ 30,000 rows at 10 years (design/db/physical/P8_measured_baseline.md); a migration is one transaction well under the start-up budget (≤ 10 s, NFR-REL-005).",
-   "verified": "after migrating the engine runs quick_check and foreign_key_check (design/db/operations/runbooks.md); the CI migration test compares row counts before and after on the heavy fixture."
+   "verified": "after migrating, the engine runs quick_check and foreign_key_check before serving (design/db/operations/runbooks.md); CI compares the schema fingerprint of the two runners on an empty database. Row-count / checksum comparison before and after a migration on populated data is part of the v002+ rehearsal (design/db/migration-plan.md) — not wired yet (HO-DEP-08)."
   },
   "zero_downtime": {
-   "contracts": "not applicable across versions: the app and engine ship together, so no older app talks to a newer engine; the contract still follows SemVer and the deprecation window for the record.",
+   "contracts": "adapted: the app and engine ship together, so no older app talks to a newer engine during a rollout; the contract still follows SemVer with the 12-month deprecation window (contracts/changelog.json rules), which governs any later separation.",
    "health": "design/backend/runtime/runtime-detail.json S10-L3-5.1 liveness (engine thread alive) and S10-L3-5.2 readiness (getHealth) wired to the shell, which shows the start-up error and restarts the engine once.",
    "green_before_traffic": "the shell sends no request until getHealth answers 200, and the port opens only after migrations (runtime-detail S10-L3-5.2, S10-L3-5.9 readiness false first).",
    "draining": "design/backend/runtime/runtime-detail.json S10-L3-5.4 / 5.8: correctness never depends on a clean stop (atomic writes, job leases, outbox); an orderly stop finishes the open transaction.",
    "flag_removal": "when DRIVE_BACKUP's condition is met its code paths are removed in the next release (one path again); stale flags are treated as bugs (S10-L2-3.6).",
    "stateless": "adapted: one engine per phone; in-memory state is limited to what is safe to lose and listed (design/backend/runtime/runtime-outline.json S10-L1-1.5); user data lives in bonds.db.",
-   "startup": "engine ready ≤ 2.0 s without a migration, ≤ 10 s with one (NFR-REL-005, runtime-detail S10-L3-5.3).",
+   "startup": "designed targets: engine ready ≤ 2.0 s without a migration, ≤ 10 s with one (NFR-REL-005, runtime-detail S10-L3-5.3); cold-start timing is measured in the Iteration 0 spike (HO-NFR-03).",
    "flag_changes": "flags are build-time constants: turning one on or off is a code change through change control (PR, review, release) — logged in git."
   },
   "errors_avoided": {
-   "big_bang_migration": "the schema and code ship together by design (one release unit), but the migration is atomic per version, tested in CI on the heavy fixture and on staging, refuses newer or damaged files, and the owner is told to back up first — a failed migration leaves the old data untouched",
+   "big_bang_migration": "by rule: across versions the DB lane uses expand → backfill → contract (add new columns / tables first, fill them, drop the old ones only in a later version after the app no longer reads them — design/db/migration-plan.md \"Existing user data in v002+\"), each version is atomic, refuses newer or damaged files, and the owner is told to back up first. Designed, not yet exercised: the v002+ heavy-load and 12-month-copy rehearsal and the staging run (HO-DEP-08).",
    "all_users_day_one": "the one user installs only after the staging pass; there is no larger audience to stage"
   }
  }
