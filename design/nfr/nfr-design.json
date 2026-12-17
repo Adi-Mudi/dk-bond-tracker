@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.7.0-dev.1+nfr-lock",
+ "version": "0.7.0-dev.2+agy-batch-7-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -818,8 +818,8 @@
    "now": "the back-end design uses the same numbers: inputs.json quality_goals (PERF-001 2.0 s, CAP-001 3.0 s, PERF-004 3.5 s, REL-005 10 s, REL-007 5 min), errors-detail NFR-OBS-001 (7 days / 5 MB), DB inputs_baseline §7 latency targets. One source: this register."
   },
   "A7_requirement_quality": {
-   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until SEC-P7: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2).",
-   "resolution": "the approved register is not edited here; the split of FLX-002 and CAP-002 into singular records is proposed to the Developer at the final sign-off (HO-NFR-09)."
+   "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until SEC-P7: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold (\"Developer confirms AA vs AAA\") — the target in use is AA.",
+   "resolution": "the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA)."
   }
  },
  "overview_2026_12": {
@@ -1045,7 +1045,7 @@
   {
    "id": "HO-NFR-09",
    "to": "Developer (final sign-off)",
-   "item": "Approve splitting NFR-FLX-002 (signature check / in-place update without data loss) and NFR-CAP-002 (no corruption or deadlock / single-writer WAL design) into singular records in the next register version.",
+   "item": "At final sign-off, approve a register cleanup: split NFR-FLX-002, NFR-CAP-002 and NFR-MNT-003 into singular records; reword NFR-MNT-003 to the two-auditor gate (AGY + OpenCode); close NFR-UX-002's \"AA vs AAA\" choice as AA.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -1657,13 +1657,13 @@
   "baseline": {
    "id": "NFR baseline = this file at its lock version + design/nfr/lock-record.json; read-only after the Developer's signature; tag = the release tag of the landing that carries the lock.",
    "review": "independent review: AGY and OpenCode, batches 1–7 (2026-12-17), all findings closed per batch.",
-   "to_check": "the 27 \"To check\" register entries (Q1, Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q14, Q15, Q16, Q17, Q19, Q20, Q25, Q27, Q31, Q32, Q33, Q36, Q40, Q42, Q43, Q45, Q49, Q50, Q51) are ISO / IEC / IEEE standards whose primary texts are paid documents not available to the reviewers; each is flagged as secondary-sourced (checked against public summaries and the standards' own abstracts) — the row's permitted outcome; a buyer of the standard can confirm later.",
+   "to_check": "the 27 \"To check\" register entries (Q1, Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q14, Q15, Q16, Q17, Q19, Q20, Q25, Q27, Q31, Q32, Q33, Q36, Q40, Q42, Q43, Q45, Q49, Q50, Q51) are ISO / IEC / IEEE standards and ITIL 4 (Q10) whose primary texts are paid documents not available to the reviewers; each is flagged as secondary-sourced (checked against public summaries and the standards' own abstracts) — the row's permitted outcome; a buyer of the standard can confirm later.",
    "open_items": "lock-record.json open_items: one list with owner, plan and due point.",
    "config_audit": "the 34 approved records are in baseline_nfr_register (deep-equal to the approved v1.0.6); nothing unapproved is in the register — 2026-12 additions live in the alignment and sections, not in the register.",
    "cross_tab": "numbers compared with Database (inputs §7, §14, topology), Back end (inputs, runtime, data-access, async), Security and Integration — all match (A6; batches 2–3 audits). Not yet comparable: System Architecture, Deployment, Observability (checklists 02, 10, 11 not done).",
    "legal": "each duty maps to an NFR: Play target API / 64-bit / 16 KB → NFR-CMP-001 + HO-NFR-08; data protection (DPDP personal use) → NFR-SEC-001 (security design) + NFR-OBS-003; accessibility (voluntary WCAG 2.2 AA) → NFR-UX-001…006; APK signing → NFR-FLX-002.",
    "cost": "implied cost: no infrastructure (no server, no paid service), tools free (pytest, ruff, Flutter tooling, GitHub Actions free tier), one reference phone (owned), test time ≈ 1 day per release for the device passes; budget owner: the Developer — approval PROVISIONAL with the signature.",
-   "glossary": "quality terms use docs/planning/glossary.csv where they are product terms (Data Source, Feedback Outbox, Sync …); standard quality terms (p95, RPO, RTO, SLO, WCAG) are standard vocabulary, expanded in the security abbreviations list."
+   "glossary": "product terms used in the targets are glossary terms in docs/planning/glossary.csv, all active: Data Source, Source Snapshot, Feedback Outbox, Outbox relay, Gateway, Sync (Sync approved PROVISIONAL at this lock). Standard quality terms are expanded once here (abbreviations)."
   },
   "risk": {
    "register": "lock-record.json risks NR-01…NR-06 with likelihood, impact and treatment.",
@@ -1691,6 +1691,19 @@
   "errors_avoided": {
    "unowned": "every target has an owner per category and a verification; signals for the ones without a live signal are open items (observability)",
    "waivers_forever": "no waiver is granted at lock; the waiver path requires an expiry"
+  },
+  "abbreviations": {
+   "p50 / p95 / p99": "the value below which 50 / 95 / 99 % of measurements fall",
+   "RPO": "recovery point objective — the most data that may be lost",
+   "RTO": "recovery time objective — the longest time to restore service",
+   "MTD": "maximum tolerable downtime",
+   "MTBF / MTTR": "mean time between failures / mean time to restore",
+   "SLO / SLI / SLA": "service level objective / indicator / agreement",
+   "WCAG": "Web Content Accessibility Guidelines (W3C), used here at 2.2 level AA",
+   "ANR": "Application Not Responding (Android)",
+   "FMEA": "failure mode and effects analysis",
+   "SUS": "System Usability Scale",
+   "DORA": "DevOps Research and Assessment delivery metrics"
   }
  }
 }
