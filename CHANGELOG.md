@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.40] - 2026-12-17 — 2.0.40+batch-5-content-closed-by-both
+
+### Changed
+
+- front-end: batch 5 (content) closed by both auditors; planning pages refreshed (26695ab8)
+- front-end: batch 9 round 1 fixes — decisions of the locked designs cited, question about screenshots (FE-S-23) (00a20bb8)
+- front-end: batches 11 (performance) and 12 (governance) self-audit — speed rules for the pages (FE-B-10) (89285552)
+- front-end: batch 10 (accessibility) self-audit — contrast of all texts judged (FE-S-22), two rules found in the quality targets (8561fd59)
+
 ## [2.0.39] - 2026-12-17 — 2.0.39+batch-4-foundations-closed-by-both
 
 ### Changed
