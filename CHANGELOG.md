@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.13] - 2026-12-17 — 2.0.13+batch-1-overview-closed-by-both
+
+### Changed
+
+- deployment: batch 1 (overview) closed by both auditors (e3aa1ba)
+- deployment: deployment design overview + checklist batch 1 (S1) self-audit; NFR roll-forward correction (A8) (aed5c4b)
+
 ## [2.0.12] - 2026-12-17 — 2.0.12+batch-7-closed-non-functional-checklist
 
 ### Changed
