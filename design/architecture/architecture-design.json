@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.2.0-dev.2+context-pass2",
+ "version": "0.2.0-dev.3+cr-arch-01-context",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -501,7 +501,7 @@
      "criticality": "hard (the platform the app runs on)",
      "sla": "not applicable — the owner's phone",
      "owner_terms": "Google (AOSP) and the phone maker; platform APIs",
-     "interface": "Android platform APIs from the Flutter shell (platform channels)",
+     "interface": "Android platform APIs called by the Flutter shell through platform channels (MethodChannel messages and OS callbacks); authentication: none beyond the app sandbox identity and runtime permissions (notifications, biometric); rate limits: none (local OS calls).",
      "failure": "Keystore or biometric unavailable → app lock falls back to device credential; no Custom Tabs → sign-in cannot start (Google is optional)"
     }
    ],
@@ -634,5 +634,16 @@
     "exit": "groups 1–7 answered; signed PROVISIONAL."
    }
   }
- }
+ },
+ "change_requests": [
+  {
+   "id": "CR-ARCH-01",
+   "date": "2026-12-17",
+   "subtab": "S2 System context, pass 1",
+   "change": "(1) Android OS interface: authentication, format and rate limits stated; (2) workspace.dsl: verbs on three context edges (shell → Android OS, engine → Google, engine → GitHub).",
+   "reason": "AGY batch 2 round 1 (S2-L1-1.7, S2-L3-6.1)",
+   "impact_on_pass2": "context-partners.json partner row and diagram.labels claim updated; no other pass 2 content depends on the changed text.",
+   "new_lock": "design/architecture/locks/context-pass1-v0.2.0.json"
+  }
+ ]
 }

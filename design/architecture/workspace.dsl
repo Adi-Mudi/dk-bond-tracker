@@ -1,6 +1,6 @@
 /*
  * DK Bond Tracker — architecture model (Structurizr DSL), the one model every C4 view is drawn from.
- * version: 0.1.0-dev.3+release-keystore-description · 2026-12-17 · owner: the Developer · PROVISIONAL
+ * version: 0.1.0-dev.4+context-edge-verbs · 2026-12-17 · owner: the Developer · PROVISIONAL
  * Sources: design/backend (Stage 1–10, ADR-BE-0001…0009), contracts/ (0.4.0), design/db (db-baseline-1.1.0),
  *          design/security, design/integration, design/deployment, observability/ (all locked PROVISIONAL).
  * Rendered images are generated from this file and never edited by hand.
@@ -33,10 +33,10 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         dkbt.shell -> dkbt.logs "Writes shell log lines" "File append"
         dkbt.shell -> dkbt.secrets "Stores / reads the Google token for the engine" "Platform channel"
         dkbt.engine -> dkbt.shell "Asks for the Google token through the SecretStore bridge (first-build spike)" "SecretStore port, ADR-BE-0008"
-        dkbt.shell -> android "Biometric prompt, Custom Tabs, notifications, exit reasons" "Android APIs"
+        dkbt.shell -> android "Asks for the biometric prompt, opens Custom Tabs, posts notifications, reads exit reasons" "Android platform APIs"
         dkbt.engine -> sources "Fetches bond facts (GET only, timeouts, breaker)" "HTTPS"
-        dkbt.engine -> google "Token exchange, Gmail send (when connected)" "HTTPS, OAuth 2.0 + PKCE"
-        dkbt.engine -> github "Daily update check (latest release)" "HTTPS"
+        dkbt.engine -> google "Exchanges OAuth tokens and sends Gmail mail (when connected)" "HTTPS, OAuth 2.0 + PKCE"
+        dkbt.engine -> github "Checks the latest release once a day" "HTTPS"
         developer -> github "Pushes code, merges PRs, publishes releases" "git, HTTPS"
         developer -> dkbt.logs "Pulls logs from a debuggable build" "adb over USB"
         owner -> github "Downloads and installs the APK (sideload)" "HTTPS"
