@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.0-dev.7+field-edges-and-sources",
+ "version": "0.2.0-dev.8+part-5-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -157,6 +157,28 @@
    "status": "open"
   },
   {
+   "id": "FE-S-13",
+   "type": "screen",
+   "title": "Some texts say things that are not true in version 1",
+   "page": "Settings, About, Search, Add Bond",
+   "point": "14 texts. Examples: \"Storage Engine IndexedDB AES-256\" (the app uses SQLite), \"Depository Standard SEBI / RBI\" (looks like an official approval), \"data never leaves your device\" (email alerts and feedback do send data), \"All backups client-side encrypted\" (there is no backup yet), a 24-hour answer promise, and on Add Bond \"Add a different ISIN for the same company\", which your own rule DBC-01 blocks.",
+   "why": "In an app about money and privacy, a wrong promise is worse than no text.",
+   "suggestion": "use the corrected texts; only words change, no layout. The full list, old and new side by side: docs/reviews/fe-design/screen-texts.proposed.json, part \"not_true\"",
+   "severity": "high (wrong statements)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-14",
+   "type": "screen",
+   "title": "Some words are technical or have two names",
+   "page": "Search, Portfolio, Dashboard, Goals, Alerts, Settings",
+   "point": "15 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Updating has four names (Sync, Fetch, Refresh, Feed). Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
+   "why": "One word for one thing is easier to learn.",
+   "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
+   "severity": "low",
+   "status": "open"
+  },
+  {
    "id": "FE-D-01",
    "type": "document",
    "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (99 values, taken from the two texts and, where they disagree, from the boards; all text colours readable).",
@@ -306,6 +328,15 @@
    "point": "The Goals page draws 11 icons of its own instead of the shared icon set (Material Symbols), and icons come in 16 different sizes. Some pages use slightly different greens, greys corner sizes (4, 6, 7, 8, 10, 12) and gaps (6, 10, 14 beside the usual 4, 8, 12, 16).",
    "why": "The pages would look almost, but not quite, the same.",
    "suggestion": "the builder uses the shared icons in three sizes (16, 24, 32) and the values of the one file (FE-D-01)",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-05",
+   "type": "build",
+   "title": "One clear message for every error",
+   "point": "The rule exists (what happened, why, what to do next), but the messages were not written. They are now proposed for all 8 error codes of the engine and for \"offline\".",
+   "why": "Otherwise the builder writes \"Something went wrong\".",
+   "suggestion": "use the part \"error_messages\" of screen-texts.proposed.json; all texts go into one text file, never into the code",
    "status": "open"
   }
  ],

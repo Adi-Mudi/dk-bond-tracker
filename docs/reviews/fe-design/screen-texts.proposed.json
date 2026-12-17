@@ -1,0 +1,318 @@
+{
+ "id": "fe-screen-texts-proposed",
+ "kind": "screen_text_proposal",
+ "title": "Screen texts — proposal for the Developer (FE-S-13, FE-S-14)",
+ "version": "0.1.0-dev.1+texts-words-error-messages",
+ "date": "2026-12-18",
+ "status": "proposal; nothing is changed on the locked screens. After a yes the app is built with the right column.",
+ "style": "app_essentials.html section 9 is the writing guide (voice, buttons, errors, forms, formats). This file only adds what it asks for: the word list and one message per error code.",
+ "not_true": [
+  {
+   "screen": "Settings · Privacy & General",
+   "now": "Storage Engine: IndexedDB AES-256",
+   "proposed": "Storage: SQLite, encrypted by Android",
+   "why": "the app uses SQLite; the encryption is Android's own"
+  },
+  {
+   "screen": "Settings · Privacy & General",
+   "now": "master encryption keys never leave device secure hardware enclave",
+   "proposed": "Your data is stored only on this phone",
+   "why": "the app has no own master key for the data"
+  },
+  {
+   "screen": "Settings · Privacy & General",
+   "now": "Depository Standard: SEBI / RBI FY 26-27 · Not enabled (Planned …)",
+   "proposed": "remove this row",
+   "why": "there is no such standard in the app; it looks like an official approval"
+  },
+  {
+   "screen": "Settings · Notifications",
+   "now": "Local notifications only — turn on to also get alerts by email.",
+   "proposed": "Alerts appear inside the app. Turn this on to also get them by email.",
+   "why": "phone notifications are coming soon (OD-AR-1)"
+  },
+  {
+   "screen": "Settings · Notifications",
+   "now": "Flag CAS discrepancies between NSDL/CDSL.",
+   "proposed": "Tells you when NSDL and CDSL show different facts for a bond.",
+   "why": "the app does not read CAS statements"
+  },
+  {
+   "screen": "Settings · Data & Backup",
+   "now": "DB Schema v2.4.1 · Hashing Engine SHA-256 Ready · Records Ingested 0",
+   "proposed": "Database version: the real number; remove the other two rows until the backup works",
+   "why": "sample values; the backup is not in version 1 (SEC-P7)"
+  },
+  {
+   "screen": "Settings · Data & Backup",
+   "now": "Strict local-first ledger. All backups client-side encrypted.",
+   "proposed": "Your data is stored on this phone. Backup is coming soon.",
+   "why": "there is no backup yet"
+  },
+  {
+   "screen": "About",
+   "now": "Local-first fixed income ledger & CAS reconciliation.",
+   "proposed": "Your bonds, payouts and goals, stored on your phone.",
+   "why": "no CAS; plain words"
+  },
+  {
+   "screen": "About",
+   "now": "Offline by design — data never leaves your device.",
+   "proposed": "Your data stays on this phone, unless you turn on email alerts or send feedback.",
+   "why": "both send data out, by your own choice"
+  },
+  {
+   "screen": "About",
+   "now": "github.com/dk-bond-tracker",
+   "proposed": "github.com/Adi-Mudi/dk-bond-tracker",
+   "why": "the address on the screen does not exist under this project"
+  },
+  {
+   "screen": "About",
+   "now": "Feedback & Desk SLA · 24 banking hours",
+   "proposed": "Send feedback",
+   "why": "a promise of an answer within 24 hours that nobody can guarantee"
+  },
+  {
+   "screen": "About",
+   "now": "Version 1.0.4-dev · Verified Stable",
+   "proposed": "show \"Verified Stable\" only on a released version",
+   "why": "a version that ends in -dev is a test version"
+  },
+  {
+   "screen": "Search",
+   "now": "Search indexes local IndexedDB ledger, NSDL master database, and goal allocation pipelines simultaneously.",
+   "proposed": "Searches your bonds and goals on this phone.",
+   "why": "the search is local; NSDL is asked only for one exact ISIN"
+  },
+  {
+   "screen": "Watchlist · Add Bond",
+   "now": "Add a different ISIN for the same company, or move the existing entry to portfolio.",
+   "proposed": "Only one bond per company can be active. Finish or remove it first, or add a bond of another company.",
+   "why": "a second ISIN of the same company is blocked (DBC-01)"
+  }
+ ],
+ "unclear": [
+  {
+   "screen": "Portfolio · Payment Edit",
+   "now": "Confirm & Save",
+   "proposed": "Save payment",
+   "why": "your own rule in section 9"
+  },
+  {
+   "screen": "Portfolio, Payment Edit",
+   "now": "Remarks * · Amount you see in bank * · Exit Date *",
+   "proposed": "the same labels without the star; optional fields say (optional)",
+   "why": "your own rule in section 9"
+  },
+  {
+   "screen": "Portfolio · Bond Detail",
+   "now": "Refresh Depository Feeds",
+   "proposed": "Update bond facts",
+   "why": "plain words"
+  },
+  {
+   "screen": "Portfolio · Holdings",
+   "now": "Active Accruing",
+   "proposed": "On-going",
+   "why": "the status is called On-going everywhere else"
+  },
+  {
+   "screen": "Dashboard",
+   "now": "Recd · Interest recd",
+   "proposed": "Received",
+   "why": "no short forms"
+  },
+  {
+   "screen": "Dashboard",
+   "now": "₹ 32.8k beside ₹ 19.68L",
+   "proposed": "₹ 32,800 and ₹ 19.68 L",
+   "why": "k is not used in Indian amounts"
+  },
+  {
+   "screen": "Dashboard",
+   "now": "Tax TDS",
+   "proposed": "TDS",
+   "why": "one word for one thing"
+  },
+  {
+   "screen": "Goals",
+   "now": "₹11,88,600",
+   "proposed": "₹ 11,88,600",
+   "why": "your format has a space after ₹"
+  },
+  {
+   "screen": "Goals",
+   "now": "Month-wise Derivation",
+   "proposed": "Month by month",
+   "why": "plain words"
+  },
+  {
+   "screen": "Search",
+   "now": "Query corporate bonds, 12-digit ISIN codes … or mapped financial milestones.",
+   "proposed": "Search by bond name, company, ISIN (12 characters) or goal.",
+   "why": "plain words; 12 characters"
+  },
+  {
+   "screen": "Search",
+   "now": "Depository Covenants · View Covenants",
+   "proposed": "Bond facts · View bond",
+   "why": "there are no covenants in the app; the link opens the bond"
+  },
+  {
+   "screen": "Search",
+   "now": "INDEXED · DIRECT DEMAT · MONITORED · ALLOCATION",
+   "proposed": "remove these labels",
+   "why": "they do not tell the owner anything"
+  },
+  {
+   "screen": "Search",
+   "now": "No matches found in active ledger … in your local storage.",
+   "proposed": "Nothing found. No bond or goal matches your search.",
+   "why": "plain words"
+  },
+  {
+   "screen": "Alerts",
+   "now": "Alerts run locally; zero server telemetry.",
+   "proposed": "Alerts are made on this phone. Nothing is sent to anyone.",
+   "why": "plain words"
+  },
+  {
+   "screen": "Settings",
+   "now": "Vault & Data Management · Audit Log Retention",
+   "proposed": "Data and backup · Keep old alerts for",
+   "why": "plain words"
+  }
+ ],
+ "words": [
+  {
+   "use": "Watchlist",
+   "for": "bonds you only watch",
+   "not": "Watch candidates, Monitored"
+  },
+  {
+   "use": "Holding",
+   "for": "a bond you own",
+   "not": "Position, Held entry"
+  },
+  {
+   "use": "On-going · Maturing · Matured · Settled · Delayed · Danger",
+   "for": "the state of a holding (DBC-29)",
+   "not": "Active, Accruing, Redeemed"
+  },
+  {
+   "use": "Payout",
+   "for": "money the bond pays you",
+   "not": "Coupon, Cashflow line, ECS credit"
+  },
+  {
+   "use": "Due · Scheduled · Paid",
+   "for": "the state of one payout",
+   "not": "Sched, Recd"
+  },
+  {
+   "use": "TDS",
+   "for": "tax taken from the interest",
+   "not": "Tax TDS, Section 193"
+  },
+  {
+   "use": "Move to Portfolio",
+   "for": "a watched bond becomes a holding",
+   "not": "Convert, Execution"
+  },
+  {
+   "use": "Update",
+   "for": "get new facts from NSDL and the other sources",
+   "not": "Sync, Fetch, Refresh, Feed (the round icon in the top bar is Update)"
+  },
+  {
+   "use": "Remove",
+   "for": "delete a watched bond",
+   "not": "Purge, Delete"
+  },
+  {
+   "use": "Save",
+   "for": "keep what you typed",
+   "not": "Store, Confirm"
+  },
+  {
+   "use": "Goal · Saved so far",
+   "for": "a savings goal and what it earned",
+   "not": "Milestone, Mapped yield"
+  }
+ ],
+ "error_messages": [
+  {
+   "code": "validationError",
+   "when": "a typed value is not possible",
+   "message": "Please check the marked field. (The field says what is wrong, for example \"Enter a date after 18 Dec 2026\".)",
+   "button": "none, the field is marked"
+  },
+  {
+   "code": "conflict",
+   "when": "second active bond of a company",
+   "message": "This company already has an active bond (ISIN). Only one bond per company can be active. Finish or remove it first.",
+   "button": "Open that bond"
+  },
+  {
+   "code": "conflict",
+   "when": "the month is already recorded",
+   "message": "This month is already recorded for this bond. Open it to change the amount.",
+   "button": "Open payment"
+  },
+  {
+   "code": "conflict",
+   "when": "the record changed in the meantime",
+   "message": "This entry was changed in the meantime. Your text is kept. Look at the new values and save again.",
+   "button": "Show new values"
+  },
+  {
+   "code": "companyLimitExceeded",
+   "when": "too much money in one company",
+   "message": "This is above your limit for one company (₹ 1,00,000 plus ₹ 5,000). Enter a smaller amount.",
+   "button": "Change amount"
+  },
+  {
+   "code": "notFound",
+   "when": "the entry is gone",
+   "message": "This entry no longer exists. The list has been updated.",
+   "button": "Back to list"
+  },
+  {
+   "code": "rateLimited",
+   "when": "updated too often",
+   "message": "You updated a moment ago. Please try again in (time).",
+   "button": "none, the button comes back by itself"
+  },
+  {
+   "code": "fetchFailed",
+   "when": "a source does not answer",
+   "message": "The source did not answer. You see the last known facts from (date).",
+   "button": "Try again"
+  },
+  {
+   "code": "authRequired",
+   "when": "the engine was restarted",
+   "message": "not shown: the app connects again by itself; if that fails, as internalError",
+   "button": "none"
+  },
+  {
+   "code": "internalError",
+   "when": "a fault in the app",
+   "message": "Something in the app failed. Your data is safe and your text is kept. Try again; if it happens again, send feedback.",
+   "button": "Try again"
+  },
+  {
+   "code": "any other code",
+   "when": "a code the app does not know yet",
+   "message": "same as internalError",
+   "button": "Try again"
+  },
+  {
+   "code": "no connection",
+   "when": "the phone is offline",
+   "message": "You are offline. Your data is safe. New facts come when you are online again.",
+   "button": "Try again"
+  }
+ ]
+}
