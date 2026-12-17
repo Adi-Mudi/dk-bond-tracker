@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.1.0+agy-batch-1-r2",
+ "version": "0.2.0-dev.1+performance-capacity-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1001,6 +1001,168 @@
    "item": "Start-up spike: measure cold open (Flutter + embedded Python engine + bonds.db) on a mid-range phone against NFR-PERF-004 (≤ 3.5 s) and record the tool (NFR-P3).",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-04",
+   "to": "PM + Developer (before the first L3 pass)",
+   "item": "Name the reference device (a mid-range Android phone: RAM, Android version, 412 dp width) and a throttled 4G network profile for fetch timings; record them in the Test Plan.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-05",
+   "to": "app implementation",
+   "item": "Android start-up tactics and budgets: Baseline Profiles for the release build, lazy start-up work in the shell, an APK download-size budget and a whole-app memory budget.",
+   "status": "open",
+   "raised": "2026-12-17"
   }
- ]
+ ],
+ "performance_capacity_2026_12": {
+  "note": "Performance & Capacity (checklist 09 subtab 2), 2026-12-17 — PROVISIONAL. Targets come from baseline_nfr_register (NFR-PERF, NFR-CAP); per-call budgets were approved in the back-end design (design/backend/inputs/inputs.json latency_budget, D-BE0-1, D-BE0-6). Web-only rows are not applicable (Android app, no web pages).",
+  "inputs": {
+   "users_traffic": "one user (the owner) — DAU = MAU = 1; peak ≈ 10 requests / s for under 1 s when a screen opens (dashboard + sync state + alerts + list), average < 1 request / min, no sustained load; payloads 2–20 KB typical, ≈ 150 KB largest (500-bond list or 12-month matrix), writes < 2 KB (design/backend/inputs/inputs.json capacity; design/db/inputs/inputs_baseline.md §7 access-pattern matrix). Source: estimate from the access patterns, measured at build.",
+   "device_network": "\"the reference device\" is named in the register (NFR-PERF-001, PERF-004) and the back-end budgets but no model or class is fixed, and no network profile is set (most screens are offline reads; fetch is network-bound) — HO-NFR-04: fix a mid-range Android phone (RAM, Android version, 412 dp width as in NFR-CAP-001) and a throttled 4G profile for fetch timings.",
+   "geography": "one user in India; all reads are local (no network); outbound sources are Indian sites + Google + GitHub; no CDN or edge (no server).",
+   "third_party": "design/integration/integration-design.json foundations_2026_12 + per_integration_2026_12.contract.limits: source token bucket 30 / min, Gmail per-user quota, GitHub 60 / hour; fetch p95 ≤ 15 s sits inside them."
+  },
+  "response_time": {
+   "api": "per call on loopback (design/backend/inputs/inputs.json latency_budget, approved): reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s; measured over 20 runs at the NFR-CAP-001 volume.",
+   "screen": "NFR-PERF-001 warm screen open ≤ 2.0 s p95 (5 opens, reference device, offline); NFR-CAP-001 ≤ 3.0 s p95 at 500 bonds / 10,000 ledger rows.",
+   "cold_start": "NFR-PERF-004 cold open ≤ 3.5 s worst of 3; engine share ≤ 2.0 s to the first getHealth 200 without a migration (design/backend/runtime/runtime-detail.json S10-L3-5.3); restart after a kill ≤ 10 s (NFR-REL-005).",
+   "db_query": "every hot query is index-backed and measured: Q1–Q12 ≤ 12.6 ms (Q4 returns ledger is a full scan by design), database share of a screen ≤ 13 ms (design/db/physical/P8_measured_baseline.md, design/db/operations/topology.md); budget: a hot query ≤ 50 ms at the heavy 10-year load.",
+   "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.md §7 \"Throughput\").",
+   "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
+   "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 11 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
+   "async": "design/backend/async/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min, alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
+  },
+  "client_vitals": {
+   "web": "not applicable: no web pages (Core Web Vitals, TTFB and Lighthouse lab metrics are web metrics).",
+   "android": "Android vitals lines: cold 5 s, warm 2 s, hot 1.5 s are \"excessive\"; our targets sit below: cold ≤ 3.5 s (PERF-004), warm screen ≤ 2.0 s (PERF-001); hot start not set separately (warm covers it); frames: scroll p99 stall ≤ 100 ms at max volume (NFR-CAP-003); slow / frozen frames read from Android vitals once the app is in Play.",
+   "tactics": "designed: engine start-up kept short (no migration on a normal start, S10-L3-5.3), the shell polls getHealth and shows the first screen from local data, no network on the main thread (all calls async to the loopback engine). Not designed yet: Baseline Profiles for the Flutter / Android build and lazy start-up work in the shell — HO-NFR-05."
+  },
+  "tactics": {
+   "caching": "no application or HTTP cache by design: every GET answers Cache-Control: no-store (private data, fresh SQLite reads measured far inside 200 ms) (design/backend/data-access/data-access-detail.json S5-L4-7.6, 7.7); last-known source facts are kept in bonds.db (not a cache — the record of what the source said).",
+   "pagination": "every list is cursor-paged with a maximum page size (contract: 1000 default lists, alerts 200, search 100; 64 KiB request bodies) (design/backend/api/api-detail.json; security application_api_2026_12.input_output).",
+   "pools_n_plus_1": "design/backend/data-access/data-access-detail.json S5-L3-6.1 (4 request threads, small read pool + one writer), S5-L3-6.7 pool size by Little's Law, S5-L3-5.2 / S5-L5-8.7 no N+1 (fixed query count per list, query-counter test); HTTP pool one per host (integration S8-L2-3.9)."
+  },
+  "resources": {
+   "cpu_memory": "engine peak RSS ≤ 150 MB at the NFR-CAP-001 volume, memory_high warning above 300 MB in a day (design/backend/runtime/runtime-detail.json S10-L2-4.4); no CPU % target on a phone — the frame stall target (NFR-CAP-003) and screen times stand for it.",
+   "payload_network": "responses ≈ 150 KB largest, requests per screen ≤ 3 at once (api-detail chattiness), JSON only on loopback (no compression needed); outbound pages capped at 2 MB / 25 MB with gzip / br decoded (integration S8-L2-3.13).",
+   "mobile": "background work: no WorkManager job and no foreground service in v1 — jobs run while the app process is alive (ADR-BE-0008), so no wake locks; battery: no background polling. Not set yet: an APK download-size budget and a whole-app memory budget (engine 150 MB is set) — HO-NFR-05.",
+   "energy": "not applicable as a measured target: one user, short sessions, no server; battery behaviour covered by \"no background work\" above.",
+   "cost": "not applicable: no infrastructure cost (no server, no paid service; budget zero)."
+  },
+  "capacity": {
+   "concurrency": "one client and one engine writer; peak ≤ 3 concurrent loopback calls on a screen open + 1 job (NFR-CAP-002 single writer + WAL; design/backend/data-access/data-access-detail.json S5-L3-6.7).",
+   "data_growth": "max volume 500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows (NFR-CAP-001); 10-year heavy load measured: ≈ 11.6 MB file (design/db/operations/topology.md); no partitioning needed; alerts purged by retention (DBC-14 / notification_retention_days).",
+   "growth_trigger": "signal: a screen over 2.0 s p95 in the L3 pass, a hot query over 50 ms, or the file over 50 MB; response order: add an index → narrow the query → page smaller → (only with evidence) a cache — no replicas or splitting on one phone (design/db/operations/topology.md review every release).",
+   "peak": "peak factor: a screen open is a burst of ≤ 3 calls; no seasonal peak except month-end payment entry (still one user, a few writes).",
+   "plan": "design/db/operations/topology.md (current ≈ 0.6 MB data, forecast ≈ 11.6 MB at 10 years, review every release with p8_measure.py).",
+   "workload_model": "design/db/inputs/inputs_baseline.md §7 access-pattern matrix (Q1–Q12, W1–W3 with frequency, rows and latency) — the same model the L3 volume pass and P8 use.",
+   "storage_logs": "database ≈ 11.6 MB at 10 years; logs ≤ 5 MB × 5 files, 7 days (NFR-OBS-001); debug failure pages ≤ 10 files, 7 days; SQLITE_FULL runbook (design/db/operations/topology.md).",
+   "littles_law": "peak: ≈ 10 requests / s × p95 0.2 s ≈ 2 concurrent requests ≤ 4 request threads and the 3-call screen burst — the three numbers agree (design/backend/data-access/data-access-detail.json S5-L3-6.7).",
+   "limits_register": [
+    {
+     "limit": "request body",
+     "value": "64 KiB",
+     "where": "engine, every write",
+     "source": "contract / security"
+    },
+    {
+     "limit": "list page size",
+     "value": "1000 (alerts 200, search 100)",
+     "where": "list operations",
+     "source": "contract"
+    },
+    {
+     "limit": "outbound response",
+     "value": "2 MB pages / 25 MB bulk catalogs",
+     "where": "gateway client",
+     "source": "integration S8-L2-3.13"
+    },
+    {
+     "limit": "outbound pages per query",
+     "value": "5",
+     "where": "paged sources",
+     "source": "S8-L2-3.14"
+    },
+    {
+     "limit": "source request rate",
+     "value": "30 / min / source, 1 in flight per host",
+     "where": "gateway client",
+     "source": "DS-05, S8-L2-3.4"
+    },
+    {
+     "limit": "retries",
+     "value": "≤ 3 attempts per call",
+     "where": "gateway client",
+     "source": "S8-L2-3.2"
+    },
+    {
+     "limit": "app timeouts",
+     "value": "read 5 s / save 10 s / fetch 30 s",
+     "where": "shell → engine",
+     "source": "D-BE0-1"
+    },
+    {
+     "limit": "request deadline",
+     "value": "30 s user fetch",
+     "where": "engine",
+     "source": "ADR-BE-0004"
+    },
+    {
+     "limit": "job deadlines",
+     "value": "see response_time.async",
+     "where": "job runner",
+     "source": "design/backend/async/async-detail.json S6-L2-3.5"
+    },
+    {
+     "limit": "DB acquire timeout",
+     "value": "min(deadline, 2 s)",
+     "where": "repository pool",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.2"
+    },
+    {
+     "limit": "request threads",
+     "value": "4 (+1 job thread)",
+     "where": "engine",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.1"
+    },
+    {
+     "limit": "max data volume",
+     "value": "500 bonds / 10,000 ledger rows / 1,000 alerts / 5,000 cache rows",
+     "where": "tests and capacity",
+     "source": "NFR-CAP-001"
+    },
+    {
+     "limit": "engine memory",
+     "value": "≤ 150 MB peak (warn 300 MB)",
+     "where": "engine",
+     "source": "design/backend/runtime/runtime-detail.json S10-L2-4.4"
+    },
+    {
+     "limit": "logs",
+     "value": "7 days, 5 MB per file",
+     "where": "engine",
+     "source": "NFR-OBS-001"
+    },
+    {
+     "limit": "idempotency replay",
+     "value": "24 h",
+     "where": "engine",
+     "source": "api / data-access 7.5"
+    }
+   ]
+  },
+  "scale": {
+   "target": "scalability target: the NFR-CAP-001 volume (500 bonds / 10,000 ledger rows) with the same screen targets (≤ 3.0 s p95); users stay 1 — no horizontal scaling exists; cost stays zero.",
+   "rate_limits": "loopback rate groups answer 429 with Retry-After on 20 operations (security application_api_2026_12.abuse.rate_limits).",
+   "overload": "above capacity the engine refuses work cleanly: 429 for rate groups, DatabaseBusy after the 2 s acquire timeout (500 → app Retry), jobs past their deadline stop and roll back; the app stays usable on local data.",
+   "autoscaling": "not applicable: one process on one phone, no instances to scale."
+  },
+  "errors_avoided": {
+   "averages_only": "every target is a percentile (p95 / p99) or a worst case (max of n runs), never a mean",
+   "lab_only": "targets are checked on the reference device (L3 passes), not only on a desktop: P8 desktop timings are the database share only; field data from Android vitals once the app is on Play."
+  }
+ }
 }
