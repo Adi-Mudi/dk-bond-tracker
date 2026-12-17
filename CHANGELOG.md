@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.30] - 2026-12-17 — 2.0.30+batch-1-overview-closed-by-both
+
+### Changed
+
+- architecture: batch 1 (Overview) closed by both auditors (017c9f3)
+- architecture: batch 1 round 1 — release Keystore node description (18d899c)
+- architecture: batch 1 round 1 — RTM version, staging Keystore, node descriptions, styles, exact sibling versions (a0532b9)
+- architecture: architecture description overview + Structurizr model + checklist batch 1 (S1) self-audit (02de925)
+
 ## [2.0.29] - 2026-12-17 — 2.0.29+batch-10-observability-lock-closed
 
 ### Changed
