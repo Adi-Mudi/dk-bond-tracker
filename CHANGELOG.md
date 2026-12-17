@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.37] - 2026-12-17 — 2.0.37+front-end-audit-numbers-corrected
+
+### Changed
+
+- planning: front-end audit numbers corrected (1dcd2cb)
+- front-end: batch 2 (Inputs) closed by both auditors; last import and export rules cancelled; planning pages refreshed (513e00e)
+- front-end: batch 4 passed by AGY; batch 5 (content) self-audit — screen texts proposal with error messages, FE-S-13, FE-S-14, FE-B-05 (29d3f63)
+- front-end: batch 4 round 1 fixes — every proposed value has its source, edges of input fields checked (FE-S-12) (a7e0021)
+- front-end: batch 4 (foundations) self-audit — styles measured on the boards, proposed DTCG token file with checker, FE-S-11 and FE-B-04 (e92f6e9)
+- front-end: batch 3 round 1 fixes — undrawn screens marked on the map, slow path for every task, FE-S-09 and FE-S-10 (ea4e0a7)
+- front-end: batch 3 (IA and flows) self-audit — main task flows with error, cancel and offline paths on the navigation map; FE-S-08, FE-D-10, FE-B-03 (3d161cd)
+- front-end: batch 2 round 2 fixes — all routes on the navigation map, Watchlist menu targets (FE-S-07), search amounts fully hidden, verification trace regenerated (b8a61fc)
+- contract: third-party lock record carries the branch version form (627fd91)
+- front-end: developer decisions applied, all locks renewed (CR-API-06, CR-BE-L-04, CR-012), app navigation map, batch 2 round 1 fixes (ae0aa99)
+- requirements: developer decisions on the front-end gaps report — PRD 1.2, database coverage CR-012, contract wording CR-API-06 (locks still to be renewed, do not merge yet) (eb0f0f9)
+- front-end: separate front-end gaps report for the Developer (with pictures); batch 2 (Inputs) self-audit (b0a4c91)
+
 ## [2.0.36] - 2026-12-17 — 2.0.36+batch-1-overview-closed-by-both
 
 ### Changed
