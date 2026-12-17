@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-inputs",
  "kind": "inputs_register",
  "title": "Observability inputs register",
- "version": "0.1.0-dev.1+inputs-register",
+ "version": "0.1.0-dev.2+agy-batch-2-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -12,7 +12,7 @@
    "id": "IN-01",
    "name": "NFR targets (latency, availability, capacity, logs)",
    "source": "design/nfr/nfr-design.json baseline_nfr_register + reliability / performance sections",
-   "version": "NFR lock-record 1.0.x (LOCKED WITH CONDITIONS, PROVISIONAL)",
+   "version": "design/nfr/lock-record.json 1.0.1 (LOCKED WITH CONDITIONS, PROVISIONAL)",
    "owner": "Developer",
    "status": "have",
    "date": "2026-12-17"
@@ -48,7 +48,7 @@
    "id": "IN-05",
    "name": "error catalog",
    "source": "contracts/shared-conventions.json ErrorCode (8 codes) + Problem (RFC 9457); back-end catalog design/backend/errors-logs/errors-and-logs.json lists 7 (HO-OBS-01)",
-   "version": "contract baseline",
+   "version": "contracts/locks/contract-baseline.json (PROVISIONAL) + design/backend/be-lock.json (back-end catalog)",
    "owner": "Developer",
    "status": "partial",
    "date": "2026-12-17"
@@ -110,7 +110,7 @@
   {
    "id": "IN-12",
    "name": "third parties",
-   "source": "design/integration/catalog.json (14 seams, status pages, quotas; no webhooks)",
+   "source": "design/integration/catalog.json (14-seam index) + contracts/third_party_contract.json 1_2_vendor_table (status pages via sla_support, quotas) + design/integration/integration-design.json (no webhooks)",
    "version": "integration lock-record (PROVISIONAL)",
    "owner": "Developer",
    "status": "have",
@@ -147,7 +147,7 @@
    "id": "IN-16",
    "name": "budget",
    "source": "telemetry money cost = 0 (no backend); storage ≤ 5 MB logs on the phone",
-   "version": "NFR register",
+   "version": "design/nfr/lock-record.json 1.0.1 (PROVISIONAL)",
    "owner": "Developer",
    "status": "have",
    "date": "2026-12-17"

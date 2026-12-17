@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.2.0-dev.1+inputs-section",
+ "version": "0.2.0-dev.2+agy-batch-2-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -205,22 +205,22 @@
     }
    ],
    "population": "the one owner on their Android phone (all journeys).",
-   "boundary": "start = the owner's tap on the screen; success = the screen shows the saved / fetched data (or a clear message for expected outcomes) — for saves: committed and shown; for lookup: facts or a clear 502 within 30 s; for start-up: first screen with local data.",
-   "max_time": "save 10 s and read 5 s app timeouts, lookup 30 s, start-up 3.5 s cold — beyond these the owner gives up (app shows Retry).",
+   "boundary": "start = the owner's tap; success per SLO journey: (1) save a holding / payment — committed and shown; (2) open the dashboard — the screen shows the totals and next payouts from local data; (3) ISIN lookup — facts or a clear 502 within 30 s; (4) start-up — first screen with local data; (5) alerts — setting a rule is saved and shown; a triggered alert is visible on the next app open after the refresh that raised it, or within 5 min while the app is in the foreground (NFR-OBS-002); expected outcomes (validation message, unknown ISIN) count as success of the app.",
+   "max_time": "targets vs give-up points: save — app timeout 10 s (Retry); read / dashboard — 5 s (Retry); lookup — 30 s (Retry); start-up — target 3.5 s cold (NFR-PERF-004), ≤ 10 s with a migration (NFR-REL-005), and the shell gives up after 15 s of getHealth polling with the start-up error and Retry (runtime-detail S10-L3-5.3); alerts — visible on the next open or ≤ 5 min in the foreground (NFR-OBS-002).",
    "correctness": "wrong = totals that do not match the ledger, a missed payout, a merged fact from a lower-priority source overriding a higher one; stale = held facts older than twice cache_hours (source_stale), last sync shown in the top bar.",
    "exclusions": "not counted: CI test traffic, debug / staging builds (only release builds count), caller outcomes (validationError, notFound, conflict, companyLimitExceeded, rateLimited).",
    "low_traffic": "restore, update install and Gmail connect are too rare for statistics — covered by per-release drills instead of an SLI.",
    "client_steps": "all journeys start and end in the Flutter app (render, input, navigation); the engine does the work on loopback; client signals (screen time, crash) are part of each journey (batch 6)."
   },
   "dependencies": {
-   "hard_soft": "hard (journey fails): the bonds.db file, the engine process, Android storage; soft (journey degrades): the 11 sources (lookup falls back to last-known data), Gmail (alert copy / feedback wait), GitHub (update check skipped).",
+   "hard_soft": "hard (the journey fails): the bonds.db file, the engine process, Android storage, the Android OS, and the Keystore (Gmail-backed parts only); soft (the journey degrades): the 11 sources (lookup falls back to last-known data), Gmail (alert copy / feedback wait), GitHub (update check skipped) — as in nfr reliability_2026_12.inputs.dependencies.",
    "targets": "vendors have no SLA (integration outline S8-L1-1.3); hard dependencies are on the phone, so journey SLOs are not capped by any vendor; the lookup SLO (99 % facts-or-clear-502 within 30 s) is set so a failing vendor still counts as a met \"clear 502\".",
    "fallback": "last-known data + 502 with Retry (sources), outbox (Gmail), skip and retry next day (GitHub) — integration S8-L2-3.8.",
-   "counted": "source failures stay inside the lookup SLI (a fetch that neither returns facts nor a clear 502 within 30 s is bad); they are not excluded."
+   "counted": "every failure counts inside the journey SLI it hurts: hard-dependency failures (a refused or damaged bonds.db, an engine that does not start, storage full, a Keystore error) are bad events of the save, read, start-up and alert journeys; soft source failures stay inside the lookup SLI (a fetch that neither returns facts nor a clear 502 within 30 s is bad); none is excluded."
   },
   "register_rules": {
    "one": "observability/inputs.json",
-   "locked": "inputs come from locked baselines: contract, back end, DB, security, integration, NFR and deployment locks (the last four PROVISIONAL until the Developer signs); architecture (checklist 02) is the one unlocked source — marked partial.",
+   "locked": "inputs come from locked baselines, all PROVISIONAL until the Developer signs except the DB baseline: contract (contract-baseline.json), back end (be-lock.json), DB (db-baseline-1.1.0), security, integration, NFR and deployment; architecture (checklist 02) is the one unlocked source — marked partial.",
    "assumptions": "observability/inputs.json assumptions AS-01…03 with owner and confirm date.",
    "conflicts": "observability/inputs.json conflicts CF-01 (resolved: contract wins) and CF-02 (open: HO-NFR-01)."
   },

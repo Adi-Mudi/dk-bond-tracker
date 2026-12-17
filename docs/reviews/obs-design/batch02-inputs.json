@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch02",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 2: Inputs (S2)",
- "version": "0.1.0-dev.1+inputs-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -102,7 +102,7 @@
    "id": "S2-L1-1.12",
    "title": "THIRD PARTIES",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/inputs.json IN-12 (have)"
   },
   {
@@ -263,15 +263,15 @@
    "id": "S2-L2-4.3",
    "title": "START AND SUCCESS BOUNDARY",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › inputs_2026_12.journeys.boundary"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/observability-design.json › inputs_2026_12.journeys.boundary (all five SLO journeys)"
   },
   {
    "id": "S2-L2-4.4",
    "title": "MAX USEFUL TIME",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › inputs_2026_12.journeys.max_time"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/observability-design.json › inputs_2026_12.journeys.max_time (targets vs give-up points, incl. 15 s start-up Retry and alerts)"
   },
   {
    "id": "S2-L2-4.5",
@@ -326,8 +326,8 @@
    "id": "S2-L2-5.4",
    "title": "DEPENDENCY FAILURES COUNTED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › inputs_2026_12.dependencies.counted"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/observability-design.json › inputs_2026_12.dependencies.counted (hard and soft failures inside the SLIs)"
   },
   {
    "id": "S2-L3-6.1",
@@ -340,7 +340,7 @@
    "id": "S2-L3-6.2",
    "title": "LOCKED SOURCES",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/observability-design.json › inputs_2026_12.register_rules.locked: architecture (checklist 02) not locked"
   },
   {
@@ -511,5 +511,13 @@
    "note": "",
    "evidence": "observability/observability-design.json › inputs_2026_12.gate.open"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "ce2dbc7e",
+  "agy": "TAG: OBS-CHECKLIST-B2 FAIL — 3 disagreements (4.3 boundaries for dashboard and alerts, 4.4 start-up give-up point and alerts, 5.4 hard dependencies in the SLIs) + 2 MINOR",
+  "opencode": "pending",
+  "dispositions": [
+   "boundaries for all 5 journeys; max_time separates targets from give-up points; hard deps listed and counted — 4.3 / 4.4 / 5.4 kept pass after the fix; IN-12 sources, lock statuses"
+  ]
+ }
 }
