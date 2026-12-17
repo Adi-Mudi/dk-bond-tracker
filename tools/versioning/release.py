@@ -4,12 +4,13 @@
 Standards followed:
   * Semantic Versioning 2.0.0 — MAJOR.MINOR.PATCH; "+suffix" is SemVer build metadata (ignored for ordering).
   * Conventional Commits 1.0.0 — "feat: ..." -> MINOR, "fix: ..." -> PATCH, "feat!: ..." or a
-    "BREAKING CHANGE:" footer -> MAJOR; other types (docs, chore, ci, refactor, test, ...) make no release.
+    "BREAKING CHANGE:" footer -> MAJOR; other types (docs, chore, ci, refactor, test, ...) -> PATCH
+    (developer rule 2026-12-17: every merge into feat gets a VERSION+suffix tag).
   * Keep a Changelog 1.1.0 — CHANGELOG.md, newest first, Added / Changed / Fixed / Removed sections.
   * Annotated, never-reused tags. No leading "v" (one style, version first).
 
 Tag = VERSION+suffix only, e.g. 1.2.0+payment-exit-rule. The suffix names the main change: it is
-taken from the description of the most important commit (breaking > feat > fix).
+taken from the description of the most important commit (breaking > feat > fix > newest other).
 
 Document versions (developer rule 2026-12-15): a working branch writes MAJOR.MINOR.PATCH-dev.N+suffix
 in each versioned document it changes (SemVer pre-release; the number is raised once per branch, the
@@ -114,9 +115,7 @@ def plan(commits, current):
     if not commits:
         return None
     rank = lambda c: 3 if c[3] else {"feat": 2, "fix": 1}.get(c[1], 0)
-    top = max(rank(c) for c in commits)
-    if top == 0:
-        return None                                            # docs/chore/ci only: no release
+    top = max(rank(c) for c in commits)                        # 0 = docs/chore/ci only: PATCH (every merge is tagged)
     ma, mi, pa = current
     version = (ma + 1, 0, 0) if top == 3 else (ma, mi + 1, 0) if top == 2 else (ma, mi, pa + 1)
     main = next(c for c in commits if rank(c) == top)          # newest most important commit
@@ -127,7 +126,7 @@ def plan(commits, current):
                  f"Write a clearer commit description.")
     groups = {}
     for h, t, scope, brk, desc in commits:
-        sec = "Changed" if brk else SECTION.get(t)
+        sec = "Changed" if brk else SECTION.get(t, "Changed" if top == 0 else None)
         if sec:
             groups.setdefault(sec, []).append(f"- {'**BREAKING** ' if brk else ''}{f'{scope}: ' if scope else ''}{desc} ({h})")
     return f"{'.'.join(map(str, version))}+{suffix}", groups
@@ -244,7 +243,7 @@ def self_test():
     eq(plan(c, (1, 1, 0))[0], "1.2.0+add-payment-exit-rule", "minor bump + suffix from feat")
     eq(plan([c[0]], (1, 1, 0))[0], "1.1.1+correct-seed-priority-order", "patch bump")
     eq(plan([("d4", "feat", None, True, "remove legacy routes")], (1, 1, 0))[0], "2.0.0+remove-legacy-routes", "major bump")
-    eq(plan([c[2]], (1, 1, 0)), None, "docs only: no release")
+    eq(plan([c[2]], (1, 1, 0))[0].split("+")[0], "1.1.1", "docs only: patch release (every merge is tagged)")
     eq(next_free((1, 5, 0), (1, 4, 3)), (1, 5, 0), "finalize keeps a free number")
     eq(next_free((1, 5, 0), (1, 5, 0)), (1, 6, 0), "finalize: minor taken -> next minor")
     eq(next_free((1, 4, 4), (1, 4, 4)), (1, 4, 5), "finalize: patch taken -> next patch")
