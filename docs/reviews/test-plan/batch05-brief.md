@@ -23,4 +23,4 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
 
 ## Round 2
-Round 1 fixes are in `batch05-reports-gate-approval.json` › `round_1`. Check §14 (items 7, 9, 11 against the deployment design: acceptance, no_way_back, restore_drill, rollback_proven; security patch_sla), §15.3 (costs; R-05), rows 17.2, 17.3, 18.3 now partial, and that chapters 1–6 are unchanged (check_locks 0 problems).
+Round 1 fixes are in `batch05-reports-gate-approval.json` › `round_1`. Check §14 (items 7, 9 including the first-release case, 11 against the deployment design: acceptance, no_way_back, restore_drill, rollback_proven; security patch_sla), §15.3 (costs; R-05), rows 17.2, 17.3, 18.3 now partial, and that chapters 1–6 are unchanged (check_locks 0 problems).
