@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.2.0-dev.1+performance-capacity-section",
+ "version": "0.2.0-dev.2+agy-batch-2-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1029,7 +1029,7 @@
    "api": "per call on loopback (design/backend/inputs/inputs.json latency_budget, approved): reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s; measured over 20 runs at the NFR-CAP-001 volume.",
    "screen": "NFR-PERF-001 warm screen open ≤ 2.0 s p95 (5 opens, reference device, offline); NFR-CAP-001 ≤ 3.0 s p95 at 500 bonds / 10,000 ledger rows.",
    "cold_start": "NFR-PERF-004 cold open ≤ 3.5 s worst of 3; engine share ≤ 2.0 s to the first getHealth 200 without a migration (design/backend/runtime/runtime-detail.json S10-L3-5.3); restart after a kill ≤ 10 s (NFR-REL-005).",
-   "db_query": "every hot query is index-backed and measured: Q1–Q12 ≤ 12.6 ms (Q4 returns ledger is a full scan by design), database share of a screen ≤ 13 ms (design/db/physical/P8_measured_baseline.md, design/db/operations/topology.md); budget: a hot query ≤ 50 ms at the heavy 10-year load.",
+   "db_query": "every hot query is measured on the 10-year heavy load: Q1–Q12 ≤ 12.7 ms (Q4 returns ledger 12.626 ms is a full scan by design; Q12 scans watchlist_entry; Q11 shows a scan only on the goal-less fixture — the planner uses ix_bond_position_goal_id once goals exist) (design/db/physical/P8_measured_baseline.md); database share of a screen ≤ 13 ms (design/db/operations/topology.md); per-endpoint query-count and time budgets in design/backend/data-access/data-access-detail.json S5-L3-5.6 (getDashboard ≤ 8 queries / ≤ 40 ms …); a hot query over 50 ms is logged as slow.",
    "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.md §7 \"Throughput\").",
    "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
    "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 11 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
@@ -1042,7 +1042,7 @@
   },
   "tactics": {
    "caching": "no application or HTTP cache by design: every GET answers Cache-Control: no-store (private data, fresh SQLite reads measured far inside 200 ms) (design/backend/data-access/data-access-detail.json S5-L4-7.6, 7.7); last-known source facts are kept in bonds.db (not a cache — the record of what the source said).",
-   "pagination": "every list is cursor-paged with a maximum page size (contract: 1000 default lists, alerts 200, search 100; 64 KiB request bodies) (design/backend/api/api-detail.json; security application_api_2026_12.input_output).",
+   "pagination": "8 collection GETs are cursor-paged (limit 1–1000, default 100; getAlerts ≤ 200; searchEntities ≤ 100) (design/backend/api/api-detail.json S4-L3-5.2); unpaged nested lists are bounded by maxItems and the NFR-CAP-001 volume; request bodies ≤ 64 KiB.",
    "pools_n_plus_1": "design/backend/data-access/data-access-detail.json S5-L3-6.1 (4 request threads, small read pool + one writer), S5-L3-6.7 pool size by Little's Law, S5-L3-5.2 / S5-L5-8.7 no N+1 (fixed query count per list, query-counter test); HTTP pool one per host (integration S8-L2-3.9)."
   },
   "resources": {
@@ -1070,9 +1070,9 @@
     },
     {
      "limit": "list page size",
-     "value": "1000 (alerts 200, search 100)",
+     "value": "8 collection GETs: limit 1–1000, default 100; getAlerts ≤ 200; searchEntities ≤ 100",
      "where": "list operations",
-     "source": "contract"
+     "source": "contract; design/backend/api/api-detail.json S4-L3-5.2"
     },
     {
      "limit": "outbound response",
@@ -1112,7 +1112,7 @@
     },
     {
      "limit": "job deadlines",
-     "value": "see response_time.async",
+     "value": "midnight run 5 min; watchlist expiry 1 min; alert rules 1 min; alert e-mail copy 30 s; auto-fetch 30 s per source / 5 min per run; update check 30 s; feedback send 30 s per message; first start 1 min",
      "where": "job runner",
      "source": "design/backend/async/async-detail.json S6-L2-3.5"
     },
@@ -1151,8 +1151,75 @@
      "value": "24 h",
      "where": "engine",
      "source": "api / data-access 7.5"
+    },
+    {
+     "limit": "log queue",
+     "value": "10,000 records (bounded; when full, DEBUG / INFO dropped and counted)",
+     "where": "engine logging",
+     "source": "design/backend/errors-logs/errors-detail.json S9-L4-6.9"
+    },
+    {
+     "limit": "outbound redirects",
+     "value": "3 hops, each re-checked against the allow-list",
+     "where": "gateway client",
+     "source": "design/backend/integrations/integration-detail.json S8-L2-3.12"
+    },
+    {
+     "limit": "hosts in flight for a user lookup",
+     "value": "2 at once, 1 call per host",
+     "where": "gateway client",
+     "source": "design/backend/integrations/integration-detail.json S8-L2-3.4"
+    },
+    {
+     "limit": "feedback send attempts",
+     "value": "5 per row (15 min × 2^(n−1) ± 20 %)",
+     "where": "outbox job",
+     "source": "design/backend/async/async-detail.json S6-L3-6.2"
+    },
+    {
+     "limit": "debug failure pages",
+     "value": "10 files, ≤ 512 KB each, 7 days",
+     "where": "engine debug folder",
+     "source": "design/backend/integrations/integration-detail.json S8-L5-12.5"
+    },
+    {
+     "limit": "DB connections",
+     "value": "1 writer + 3 readers (4); migration runner own connection at start",
+     "where": "repository pool",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.1"
+    },
+    {
+     "limit": "SQLite busy_timeout",
+     "value": "min(remaining deadline, 5 s)",
+     "where": "every connection",
+     "source": "design/backend/data-access/data-access-detail.json"
+    },
+    {
+     "limit": "statement interrupt",
+     "value": "progress handler every 1,000 VM steps stops a statement past its deadline",
+     "where": "every connection",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-6.2"
+    },
+    {
+     "limit": "queries per hot endpoint",
+     "value": "getDashboard ≤ 8 / ≤ 40 ms; getBonds ≤ 3 / ≤ 10 ms; getCashflowMatrix ≤ 2 / ≤ 15 ms; getPayoutSchedule ≤ 2 / ≤ 5 ms; getAlerts ≤ 3 / ≤ 5 ms; getSyncState 1 / ≤ 1 ms; a write ≤ 12 statements / ≤ 30 ms",
+     "where": "repositories (query-counter test)",
+     "source": "design/backend/data-access/data-access-detail.json S5-L3-5.6"
+    },
+    {
+     "limit": "shell start-up poll",
+     "value": "getHealth every 200 ms for up to 15 s, then the start-up error with Retry",
+     "where": "Flutter shell",
+     "source": "design/backend/runtime/runtime-detail.json S10-L3-5.3"
+    },
+    {
+     "limit": "recursion depth",
+     "value": "none — no recursive code paths are designed (parsers and paging are iterative; paging capped at 5 pages)",
+     "where": "engine",
+     "source": "design/backend/integrations/integration-detail.json S8-L2-3.14"
     }
-   ]
+   ],
+   "limits_register_rule": "one row per limit the code enforces, each with value + unit, where it applies and its source (checklist S2-L4-6.9); 26 rows."
   },
   "scale": {
    "target": "scalability target: the NFR-CAP-001 volume (500 bonds / 10,000 ledger rows) with the same screen targets (≤ 3.0 s p95); users stay 1 — no horizontal scaling exists; cost stays zero.",

@@ -2,7 +2,7 @@
  "id": "nfr-checklist-batch02",
  "kind": "checklist_audit_record",
  "title": "Non-functional design checklist — batch 2: Performance & Capacity (S2)",
- "version": "0.1.0-dev.1+performance-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -80,8 +80,8 @@
    "id": "S2-L2-2.4",
    "title": "DATABASE QUERY BUDGET",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.db_query"
+   "note": "round 1 (AGY)",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.db_query (P8 ≤ 12.7 ms, per-endpoint budgets S5-L3-5.6)"
   },
   {
    "id": "S2-L2-2.5",
@@ -157,8 +157,8 @@
    "id": "S2-L2-4.2",
    "title": "PAGINATION + RESULT LIMITS",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.tactics.pagination"
+   "note": "round 1 (AGY)",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.tactics.pagination (default 100, max 1000)"
   },
   {
    "id": "S2-L2-4.3",
@@ -262,8 +262,8 @@
    "id": "S2-L4-6.9",
    "title": "LIMITS REGISTER WRITTEN",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.limits_register (15 rows)"
+   "note": "round 1 (AGY) — register completed, stays pass",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.limits_register (26 rows, each value + unit, where, source; recursion depth none)"
   },
   {
    "id": "S2-L4-7.1",
@@ -314,5 +314,13 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "a4444640",
+  "agy": "TAG: NFR-CHECKLIST-B2 PASS-WITH-MINORS — 1 disagreement (6.9 limits register incomplete) + 2 MINOR (2.4, 4.2)",
+  "opencode": "pending",
+  "dispositions": [
+   "limits register 15 → 26 rows (job deadlines inline, log queue, redirects, hosts in flight, feedback attempts, debug pages, DB connections, busy_timeout, statement interrupt, per-endpoint budgets, start-up poll, recursion none); 2.4 / 4.2 wording — all stay pass"
+  ]
+ }
 }
