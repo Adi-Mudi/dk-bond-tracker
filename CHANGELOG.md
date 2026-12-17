@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-17 — 2.0.1+every-merge-into-feat-gets
+
+### Fixed
+
+- versioning: every merge into feat gets a VERSION+suffix tag — docs, ci and chore landings raise PATCH (2668ec0)
+
 ## [2.0.0] - 2026-12-17 — 2.0.0+cr-api-05-od-1-od
 
 ### Changed
