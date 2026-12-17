@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.19] - 2026-12-17 — 2.0.19+batch-7-closed-deployment-checklist-complete
+
+### Changed
+
+- deployment: batch 7 closed — deployment checklist complete, locked with conditions (PROVISIONAL) (07f7110)
+- deployment: batch 7 round 1 — abbreviations and glossary terms, complete open-items list, upstream locks (4ba7168)
+- deployment: deployment lock section + lock record (PROVISIONAL, with conditions) + checklist batch 7 (S7) self-audit (ecbcd6f)
+
 ## [2.0.18] - 2026-12-17 — 2.0.18+batch-6-rollback-recovery-and-verification
 
 ### Changed
