@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.10+agy-batch-4-fixes",
+ "version": "1.2.0-dev.11+devsecops-section",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1012,7 +1012,7 @@
    "2 Identity & access": "identity_access_2026_12",
    "3 Data & transport": "data_transport_2026_12",
    "4 Application & API": "application_api_2026_12",
-   "5 DevSecOps & threat model": "A9, A10 + threat-model.json (section added in batch 5)",
+   "5 DevSecOps & threat model": "devsecops_2026_12 + threat-model.json",
    "6 Security Lock": "risks.json lock_record (section added in batch 6)"
   }
  },
@@ -1056,6 +1056,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 4 (S4-L2-5.5)"
+  },
+  {
+   "id": "HO-SEC-06",
+   "to": "Developer (CI / repository)",
+   "item": "(1) Pin third-party actions by commit hash and set least-privilege permissions per workflow / job; (2) add SLSA build provenance (GitHub artifact attestation) to release.yml; (3) SECURITY.md: add the patch SLA (critical 7 / high 30 / medium 90 days) and a stated support period per release.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 5 (S5-L1-1.5, 1.7; S5-L3-6.1, 6.5)"
   }
  ],
  "identity_access_2026_12": {
@@ -1151,7 +1159,7 @@
   "note": "Application & API (checklist 07 subtab 4), 2026-12-17 — PROVISIONAL. The contract is the source of truth (contracts/openapi.yaml 0.4.0, 41 paths / 50 operations); back-end homes: design/backend/api/, auth/, errors-logs/.",
   "surface": {
    "classification": "every operation carries its mark in the contract: global security LoopbackNonce on 48, security: [] on the 2 OAuth redirects (EX-13); one role (the shell). A feature adds its operation to the contract first (contract change_control design_first).",
-   "inventory": "contracts/openapi.yaml + contracts/catalog.json; no shadow routes: the route-vs-spec parity test fails CI on any engine route missing from the spec (design/backend/api/api-detail.json S4-L6-8.6), run per release in Maintenance.",
+   "inventory": "contracts/openapi.yaml + contracts/catalog.json; shadow routes: the route-vs-spec parity test (design/backend/api/api-detail.json S4-L6-8.6) will fail CI on any engine route missing from the spec — it starts with the first backend code (no engine routes exist yet); per release and in the quarterly catalog-vs-route audit (catalog governance.audit_cadence) in Maintenance.",
    "strictness": "request bodies are application/json only — anything else 415; additionalProperties false on every request schema (unknown fields 400); Accept mismatch 406.",
    "versions": "one version in traffic (app and engine ship together, EX-8); deprecated operations are inventoried with deprecated: true (setListingStatus) and removed with their caller (catalog governance.deprecation / retirement)."
   },
@@ -1205,6 +1213,55 @@
   },
   "config": {
    "floor": "no default credentials (no accounts), debug off in release, no admin interface, the engine binds 127.0.0.1 only; pipeline gates in DevSecOps (subtab 5)."
+  }
+ },
+ "devsecops_2026_12": {
+  "note": "DevSecOps & threat model (checklist 07 subtab 5), 2026-12-17 — PROVISIONAL. Pipeline design: design/backend/runtime/runtime-detail.json (S10-*), A9_supply_chain; threat model: threat-model.json; incident: design/backend/auth/incident-runbook.json + baseline breach_response; disclosure: SECURITY.md.",
+  "pipeline": {
+   "sast_and_sca": "designed: ruff + a security linter (bandit-class) for the engine, flutter analyze for the app, pip-audit + osv-scanner on every PR blocking HIGH / CRITICAL (A9, runtime-detail S10-L4-8.1). Not wired: ci.yml runs tests and the layer check only (TP3-P10, R-01).",
+   "pre_commit": "today: a commit-msg hook (user-level hooksPath); designed: a pre-commit secret scan (gitleaks-class) and ruff before push — not set up yet (SEC-P10).",
+   "build_once": "one signed APK per release built by release.yml and attached to the GitHub release; the same file is what the owner installs — no rebuild (SEC-08). No staging environment exists.",
+   "provenance": "not yet: SLSA build provenance (GitHub artifact attestation, SLSA Build L2) planned with the release job — HO-SEC-06.",
+   "dependency_health": "before adopting a new dependency: maintenance activity, licence and OpenSSF Scorecard checked in the change request (third_party_contract.json vendor rules); Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml).",
+   "pipeline_hardening": "partial: release.yml sets permissions; the other workflows use the default token, and actions are pinned by major tag (actions/checkout@v4 …), not by commit hash — HO-SEC-06."
+  },
+  "dynamic": {
+   "dast": "adapted: no staging server; per release candidate the engine runs on a device / emulator and Schemathesis drives the API from the contract (api-detail S4-L6-8.x) plus the official Flutter device tests (baseline 6_verification_and_testing_plan, Staging).",
+   "external_check": "before 1.0.0 and after a major architecture change: an ASVS / MASVS spot-check of auth, backup and fetch by an outside reviewer (baseline 6_verification_and_testing_plan, Pre-release — \"pending scheduling\").",
+   "containers": "not applicable: nothing is containerised (one APK).",
+   "iac": "not applicable: no infrastructure — only GitHub workflows, which are reviewed in pull requests.",
+   "mobile_scan": "per release: MASTG-based checks of the release APK (MobSF-class static scan + manual MASTG tests for STORAGE, NETWORK, PLATFORM) — planned in the test plan."
+  },
+  "threat_model": {
+   "assets_entries": "threat-model.json: assets (ledger, tokens, nonce, backup, binary) and entry points per boundary TB1…TB8; per feature: each feature's entry points are its contract operations (x-feature-ids) — the feature's threat note is written when it builds (definition of done).",
+   "stride": "threat-model.json stride T-01…T-14 per element / boundary, each with a mitigation.",
+   "linddun": "threat-model.json linddun P-01…P-05 on the personal-data flows (e-mail address, feedback, backup).",
+   "attack_patterns": "threat-model.json attack_patterns: CAPEC and ATT&CK Mobile patterns marked applies / not applicable with the control.",
+   "abuse_cases": "system level: threat-model.json + application_api_2026_12.abuse; per feature that handles money, credentials or personal data (Move, payments, Gmail connect, feedback): one abuse case written next to its use case when the feature builds (baseline SEC.12).",
+   "definition_of_done": "a feature is not done until its threat note is updated for its entry points (baseline 3_assets_and_threat_model.method; contract change_control).",
+   "re_model_triggers": "new trust boundary, new personal-data path, new provider or new permission → threat-model refresh (baseline method \"refreshed whenever a new feature or boundary changes\").",
+   "review": "reviewed by AGY and OpenCode (outside the authoring PM) in this checklist; findings tracked in docs/reviews/security-design/ to closure."
+  },
+  "incident": {
+   "severity": "SEV1 data exposure or signing-key leak; SEV2 token or nonce exposure, exploitable vulnerability in a release; SEV3 vulnerability without known exploit. No paging — one owner / developer; the Developer acts on SEV1 the same day.",
+   "actions": "design/backend/auth/incident-runbook.json cases: token stolen (disconnect + revoke), nonce exposed (restart), release key or CI secret exposed (rotate, re-sign, publish fixed release), lost phone (revoke Google grant remotely).",
+   "post_mortem_rotation": "every security incident gets a blameless note in the Issues & Gate record (SEC-10). Rotation: immediately after any suspected leak; scheduled rotation adapted — the nonce rotates every run, Google tokens by Google, the APK signing key is never rotated on a schedule (Android ties app identity to it; rotation only through key rotation / lineage on exposure); GitHub tokens and Actions secrets every 90 days.",
+   "comms": "the owner is the only user: the Developer informs users through the GitHub release notes and SECURITY.md advisories; no executives or customers.",
+   "regulatory_clocks": "GDPR 72 h: not applicable (batch 1 regulation_check); NIS2 24 h: not applicable; EU CRA 24 h early warning for actively exploited vulnerabilities: applies only if the APK is placed on the EU market commercially — re-check trigger in regulation_check; DPDP: personal-use exemption.",
+   "forensics": "local JSON logs with UTC timestamps (ts, ms), requestId, event; kept 7 days / 5 MB by design (NFR-OBS-001) — shorter than 12 months on purpose (on-device privacy); evidence owner: the Developer. Accepted gap: incidents older than 7 days cannot be replayed from logs."
+  },
+  "vulnerability": {
+   "patch_sla": "critical 7 days, high 30 days, medium 90 days, low next release — from report or disclosure; published in SECURITY.md (update pending — HO-SEC-06).",
+   "intake": "SECURITY.md: private GitHub security advisory or the repository owner; triage owner the Developer; coordinated disclosure (fix, release, then advisory).",
+   "prioritisation": "CVSS 4.0 plus EPSS and the CISA KEV list (pip-audit / osv-scanner output carries CVE ids).",
+   "vex": "not applicable at this scale: no customers consuming SBOMs; a not-affected decision is recorded in the dependency PR and the release notes.",
+   "support_period": "the latest release is supported (SECURITY.md); a stated support period per version is added with the patch SLA — HO-SEC-06."
+  },
+  "build_integrity": {
+   "sbom": "CycloneDX SBOM on every CI build, archived with the release (runtime-detail S10-L4-8.2) — designed, not wired (TP3-P10).",
+   "signing": "release APKs signed in CI with the release key (SEC-08 / SEC-19) and checked by scripts/check-release-signature.sh; branch protection and review on feat / main are GitHub settings (not verifiable from the repository).",
+   "scanner_owner": "the Developer owns triage of every scanner finding (Dependabot, pip-audit, osv-scanner); the PM files them as Issues & Gate records.",
+   "model_kept_current": "see threat_model.definition_of_done and re_model_triggers."
   }
  }
 }

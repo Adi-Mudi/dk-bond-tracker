@@ -2,7 +2,7 @@
  "id": "security-checklist-batch04",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 4: Application & API (S4)",
- "version": "0.1.0-dev.2+round-1-agy",
+ "version": "0.1.0-dev.3+round-1-opencode",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,9 +12,9 @@
  },
  "counts": {
   "pending": 2,
-  "pass": 31,
-  "n/a": 9,
-  "partial": 4
+  "pass": 30,
+  "partial": 5,
+  "n/a": 9
  },
  "fixed_in_this_batch": [
   "security-design.json application_api_2026_12 + HO-SEC-05 — 1.2.0-dev.9"
@@ -39,7 +39,7 @@
    "title": "ENDPOINT INVENTORY COMPLETE",
    "verdict": "pass",
    "note": "",
-   "evidence": "design/security/security-design.json › application_api_2026_12.surface.inventory (contract + catalog; parity test against shadow routes)"
+   "evidence": "design/security/security-design.json › application_api_2026_12.surface.inventory (contract + catalog are the source of truth; parity test against shadow routes starts with the first backend code — row 1.6)"
   },
   {
    "id": "S4-L1-1.4",
@@ -58,9 +58,9 @@
   {
    "id": "S4-L1-1.6",
    "title": "SHADOW ENDPOINT DISCOVERY",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › application_api_2026_12.surface.inventory: parity test in CI and per release"
+   "verdict": "partial",
+   "note": "round 1 (OpenCode)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.surface.inventory: parity test designed (api-detail S4-L6-8.6), not wired — runs with the first backend code; quarterly catalog-vs-route audit in Maintenance"
   },
   {
    "id": "S4-L1-2.1",
@@ -346,9 +346,14 @@
  "round_1": {
   "commit": "3331b586",
   "agy": "TAG: SEC-CHECKLIST-B4 FAIL — 1 REAL (2.4 static OAuth page claim; callback is a 302), 2 MINOR (5.2 / 5.4 same claim, 4.1 rate coverage) + 7.4 pointer, validation_rejected",
-  "opencode": "pending",
+  "opencode": "TAG: SEC-CHECKLIST-B4-OC FAIL at 6fc1f38a — 45/46; 1 REAL (1.6 parity test claimed as running; it starts with the first backend code) — applied: 1.6 partial; note: 7.6 tamper risk must be in risks.json before the lock",
   "dispositions": [
    "security-design 1.2.0-dev.10: no-HTML / 302 wording, rate_limits coverage + exemptions, authz_tests pointer, validation_rejected — rows stay pass with corrected evidence"
   ]
+ },
+ "round_2": {
+  "commit": "6fc1f38a",
+  "agy": "TAG: SEC-CHECKLIST-B4R2 PASS — 4/4",
+  "opencode": "pending re-check of 1.6"
  }
 }

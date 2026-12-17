@@ -1,7 +1,7 @@
 {
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
- "version": "1.0.0-dev.2+host-check-handoff-paths",
+ "version": "1.0.0-dev.3+attack-patterns",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
@@ -179,6 +179,68 @@
    "id": "AR-03",
    "risk": "source sites learn looked-up ISINs",
    "reason": "public market data, no identity attached (P-03)"
+  }
+ ],
+ "attack_patterns": [
+  {
+   "id": "CAPEC-62 Cross-Site Request Forgery",
+   "applies": "yes (TB1)",
+   "control": "custom nonce header, no CORS (T-02 / T-03)"
+  },
+  {
+   "id": "CAPEC-66 SQL Injection",
+   "applies": "yes",
+   "control": "parameterised SQL (SEC-05)"
+  },
+  {
+   "id": "CAPEC-63 Cross-Site Scripting",
+   "applies": "no",
+   "control": "no HTML served or rendered (oauthCallback is a 302; Flutter Text)"
+  },
+  {
+   "id": "CAPEC-664 Server Side Request Forgery",
+   "applies": "yes (TB3)",
+   "control": "outbound host allow-list, no user-given URLs"
+  },
+  {
+   "id": "CAPEC-94 Adversary in the Middle",
+   "applies": "yes (TB3, TB4, TB6)",
+   "control": "TLS 1.2+, platform CAs only, no user CAs in release (A14)"
+  },
+  {
+   "id": "CAPEC-593 Session Hijacking",
+   "applies": "yes (TB1)",
+   "control": "per-run nonce in memory only"
+  },
+  {
+   "id": "CAPEC-117 Interception / CAPEC-37 Retrieve Embedded Sensitive Data",
+   "applies": "yes (TB5)",
+   "control": "Keystore for tokens, FBE for bonds.db, no secrets in the APK (SEC-19)"
+  },
+  {
+   "id": "ATT&CK Mobile T1409 Stored Application Data",
+   "applies": "yes (lost / rooted device)",
+   "control": "FBE + app lock; accepted on rooted devices (AR-01)"
+  },
+  {
+   "id": "ATT&CK Mobile T1513 Screen Capture",
+   "applies": "yes",
+   "control": "FLAG_SECURE on money screens (SEC-12)"
+  },
+  {
+   "id": "ATT&CK Mobile T1474 Supply Chain Compromise",
+   "applies": "yes",
+   "control": "hashed locks, CVE gate, SBOM, Dependabot (A9 — CI wiring pending TP3-P10)"
+  },
+  {
+   "id": "ATT&CK Mobile T1630 Indicator Removal on Host",
+   "applies": "yes (rooted device)",
+   "control": "accepted — logs are local only (application_api_2026_12.logging.tamper)"
+  },
+  {
+   "id": "CAPEC-21 Exploitation of Trusted Identifiers (cloud)",
+   "applies": "no",
+   "control": "no server, no tenant identifiers"
   }
  ]
 }
