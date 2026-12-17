@@ -1,8 +1,8 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-17
 decision-makers: Adi-Mudi (Developer) — PROVISIONAL, recorded by PM (Claude) under the Developer's delegation
-consulted: AGY and OpenCode (advice through the architecture batch 4 audit; accepted only after both pass)
+consulted: AGY and OpenCode (advice through the architecture batch 4 audit — both PASS 2026-12-17)
 informed: front-end and back-end implementation
 id: ADR-AR-0001
 reversibility: one-way
