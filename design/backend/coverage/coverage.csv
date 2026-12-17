@@ -236,7 +236,7 @@ requirement,AF-A8,"Search and filter inputs SHALL live strictly inside the Dynam
 requirement,AF-A9,All interactive targets SHALL be ≥48×48px with ≥8px spacing; status is never color-only; contrast ≥4.5:1 on th,App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AF-A10,"The shell SHALL enforce the prohibited list: no navigation drawer, no duplicate tab bars, no second FAB style,",App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AF-A11,"The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain export/CSV surface",App frame,,no-backend,,,,a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored
-requirement,WL-A1,"The app shell SHALL show brand, sync, notifications with badge, and avatar on every screen.",Watchlist,alert:R app_settings:R fetch_run:R,inferred,browseFacts lookupIsin,watchlist_service,Source gateways,
+requirement,WL-A1,"The global top bar (AF-A2) SHALL be shown on every Watchlist screen: app name, sync, eye-off, bell with badge,",Watchlist,alert:R app_settings:R fetch_run:R,inferred,browseFacts lookupIsin,watchlist_service,Source gateways,
 requirement,WL-A2,Watchlist SHALL show sticky ADD FORM and LEDGER tabs with live counts.,Watchlist,bond_position:R watchlist_entry:R,inferred,getBonds,watchlist_service,,
 requirement,WL-A3,The stat strip SHALL show WATCHING and ALERTS counts above content.,Watchlist,alert:R watchlist_entry:R,inferred,getBonds getWatchMonths,watchlist_service,,
 requirement,WL-A4,Bottom navigation SHALL provide five tabs and mark Watchlist active.,Watchlist,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
@@ -289,7 +289,7 @@ requirement,WL-X3,"The Add Bond form and ledger SHALL respond within 1 second un
 requirement,WL-X4,Amounts SHALL use ₹ with Indian digit grouping; dates SHALL use DD Mon YYYY; ISINs 12-char uppercase.,Watchlist,bond_instrument:R holding:R,inferred,getBonds lookupIsin,watchlist_service,Source gateways,
 requirement,WL-X5,The page SHALL be local-first: all features except ISIN fetch work offline; Save SHALL never double-post.,Watchlist,bond_position:C,inferred,createBond,watchlist_service,,
 requirement,WL-X6,"Assumption: single-user local MVP; goals integration paused per Q14; multi-broker compare, NSDL browse, alerts",Watchlist,,no-backend,,,,scope assumption — no element
-requirement,PF-A1,"The app shell SHALL show brand, sync, notifications with badge, and avatar on every portfolio screen.",Portfolio,alert:R app_settings:R fetch_run:R,inferred,getPayoutSchedule,portfolio_service,,
+requirement,PF-A1,"The global top bar (AF-A2) SHALL be shown on every Portfolio screen: app name, sync, eye-off, bell with badge,",Portfolio,alert:R app_settings:R fetch_run:R,inferred,getPayoutSchedule,portfolio_service,,
 requirement,PF-A2,The HOLDINGS | PAYOUT DETAILS segmented control SHALL switch panes and show live counts (Holdings 14).,Portfolio,holding:R,inferred,getBondDetail,portfolio_service,,
 requirement,PF-A3,"The shell SHALL provide bottom navigation (Portfolio active), the FAB, and TOP/BOTTOM board scroll buttons.",Portfolio,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,PF-A4,Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown.,Portfolio,fetch_run:CR,inferred,getBond triggerSync,portfolio_service sync_service,Source gateways,
@@ -375,7 +375,7 @@ requirement,ST-X1,Settings SHALL use Nordic Mist Light only — no theme/appeara
 requirement,ST-X2,Settings SHALL NOT expose export-format or share controls of any kind (developer ruling: personal finance app ,Settings,,no-backend,,,,a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored
 requirement,ST-X3,Settings SHALL NOT offer factory reset / delete-all-data (developer ruling: personal tracker keeps only the ex,Settings,,no-backend,,,,a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored
 requirement,ST-X4,Settings defaults SHALL be documented: all alert toggles ON; hide amounts OFF; biometric ON; email alert OFF; ,Settings,app_settings:R,inferred,getPrefs,settings_service,,
-requirement,AL-A1,"The alerts top bar SHALL show brand, hide-amounts eye (next to sync), sync, notifications bell with badge, and",Alerts,alert:R app_settings:R fetch_run:R,inferred,getAlert getAlerts markAllAlertsRead,alerts_service,,
+requirement,AL-A1,"The global top bar (AF-A2) SHALL be shown on every Alerts screen: app name, sync, eye-off, bell with badge, an",Alerts,alert:R app_settings:R fetch_run:R,inferred,getAlert getAlerts markAllAlertsRead,alerts_service,,
 requirement,AL-A2,Alerts SHALL be a bottom-nav destination (More active); the advisory detail SHALL show a Back to Alerts sub-ba,Alerts,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AL-F1,"The alerts list and empty states SHALL show severity filter chips with live counts: ALL, DANGER, MISMATCH, PAY",Alerts,alert:R,linked,getAlerts,alerts_service,,
 requirement,AL-E1,"With zero alerts the screen SHALL show a quiet zero state: icon, headline No alerts, helper line.",Alerts,alert:R,inferred,getAlert,alerts_service,,
@@ -391,7 +391,7 @@ requirement,AL-D3,"The advisory detail SHALL offer two stacked actions: primary 
 requirement,AL-X1,Alerts SHALL use Nordic Mist Light only — no theme/appearance picker (Q12).,Alerts,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AL-X2,"Rating wording SHALL be Rating Mismatch (renamed from Rating Watch); rating UPGRADES are good (green), DOWNGRA",Alerts,alert:R,linked,getBondDetail,portfolio_service,,
 requirement,AL-X3,Alerts SHALL NOT offer factory reset / destructive purge (developer ruling).,Alerts,,no-backend,,,,a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored
-requirement,SE-A1,"The search screen top bar SHALL show brand, hide-amounts eye (next to sync), sync, bell with badge, and avatar",Search,alert:R app_settings:R fetch_run:R,inferred,searchEntities,search_service,Source gateways,
+requirement,SE-A1,"The global top bar (AF-A2) SHALL be shown on the Search screen: app name, sync, eye-off, bell with badge, and ",Search,alert:R app_settings:R fetch_run:R,inferred,searchEntities,search_service,Source gateways,
 requirement,SE-A2,Search SHALL mount in the dynamic content viewport preserving global app-bar invariance; bottom nav visible wi,Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,SE-F1,"The search field SHALL include magnifier icon, query input, clear (X) control, and a Cancel button (Apple HIG)",Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,SE-F2,"Scope pills SHALL filter results by entity with live counts: All, Portfolio, Watchlist, Goals — All active by ",Search,bond_position:R goal:R holding:R,linked,searchEntities,search_service,Source gateways,
@@ -410,7 +410,7 @@ requirement,SE-N4,"Zero local matches SHALL show a recovery block: headline, hel
 requirement,SE-N5,The no-result screen SHALL show a local-index info callout describing what search indexes.,Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,SE-X1,Search SHALL use Nordic Mist Light only — no theme/appearance picker (Q12).,Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,SE-X2,Search SHALL NOT offer factory reset / destructive purge (developer ruling).,Search,,no-backend,,,,a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored
-requirement,AB-A1,"The about screen top bar SHALL show brand, hide-amounts eye (next to sync), sync, bell with badge, and avatar.",About,alert:R app_settings:R fetch_run:R,inferred,getAbout,about_service,,
+requirement,AB-A1,"The global top bar (AF-A2) SHALL be shown on the About screen: app name, sync, eye-off, bell with badge, and a",About,alert:R app_settings:R fetch_run:R,inferred,getAbout,about_service,,
 requirement,AB-A2,"About SHALL be reachable from More, with the global bottom bar visible and More active (AF-A6); FAB hidden.",About,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AB-F1,"First open SHALL show an identity block: app name, version, and tagline.",About,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AB-F2,First open SHALL offer Check for updates with an Update status row (not checked by default).,About,update_check:RU,inferred,checkUpdates dismissUpdate,about_service,GitHub Releases gateway,
