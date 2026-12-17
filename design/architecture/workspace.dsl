@@ -1,6 +1,6 @@
 /*
  * DK Bond Tracker — architecture model (Structurizr DSL), the one model every C4 view is drawn from.
- * version: 0.2.0-dev.1+tool-validated-edge-styles · 2026-12-17 · owner: the Developer · PROVISIONAL
+ * version: 0.2.0-dev.2+tool-validated-edge-styles · 2026-12-17 · owner: the Developer · PROVISIONAL
  * Sources: design/backend (Stage 1–10, ADR-BE-0001…0009), contracts/ (0.4.0), design/db (db-baseline-1.1.0),
  *          design/security, design/integration, design/deployment, observability/ (all locked PROVISIONAL).
  * Rendered images are generated from this file and never edited by hand.
@@ -44,7 +44,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         dkbt.shell -> android "Asks for the biometric prompt, opens Custom Tabs, reads exit reasons" "Android platform APIs"
         dkbt.engine -> sources "Fetches bond facts (GET only, timeouts, breaker)" "HTTPS"
         dkbt.engine -> google "Exchanges OAuth tokens (when connected)" "HTTPS, OAuth 2.0 + PKCE"
-        dkbt.engine -> google "Sends Gmail mail through the outbox (when connected)" "HTTPS, Gmail API" "Async"
+        dkbt.engine -> google "Sends feedback from the outbox and alert copies from a job (when connected)" "HTTPS, Gmail API" "Async"
         dkbt.engine -> github "Checks the latest release once a day" "HTTPS" "Async"
         developer -> github "Pushes code, merges PRs, publishes releases" "git, HTTPS"
         developer -> dkbt.logs "Pulls logs from a debuggable build" "adb over USB"

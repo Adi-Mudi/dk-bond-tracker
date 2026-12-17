@@ -5,7 +5,9 @@ Rule: a checksum is taken on the RELEASED FORM of a file. release.py removes "-d
 version line when a change lands on feat, after the lock was signed; that edit changes no content, so it is
 removed here before hashing. Any other change is reported.
 
-A lock record that a newer record of the same name supersedes (…-v0.1.0.json, …-v0.2.0.json) is history and is skipped.
+A lock record that a newer record of the same name supersedes (…-v0.1.0.json, …-v0.2.0.json) is history and is skipped,
+but the newer record must still cover every file and section of the one before it. A record whose files_scope says
+"every file under <folder>" must list every file in that folder. A lock record without any checksum is reported.
 
 Usage: python3 -B tools/versioning/check_locks.py              check (exit 1 when a locked file changed)
        python3 -B tools/versioning/check_locks.py --hash FILE  print the released-form sha256 of FILE
@@ -64,7 +66,7 @@ def entries(node):
 def current_records():
     names = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.json"],
                            cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
-    found, newest = [], {}
+    found, versions = [], {}
     for n in names:
         if n.startswith("legacy/") or not (ROOT / n).exists():
             continue
@@ -73,16 +75,43 @@ def current_records():
         m = re.match(r"(.*)-v(\d+)\.(\d+)\.(\d+)\.json$", n)
         if not m:
             found.append(n)
-        elif m.group(1) not in newest or tuple(map(int, m.groups()[1:])) > newest[m.group(1)][0]:
-            newest[m.group(1)] = (tuple(map(int, m.groups()[1:])), n)
-    return sorted(found + [n for _, n in newest.values()])
+        else:
+            versions.setdefault(m.group(1), []).append((tuple(map(int, m.groups()[1:])), n))
+    chains = [[n for _, n in sorted(v)] for v in versions.values()]
+    return sorted([(n, None) for n in found] + [(c[-1], c[-2] if len(c) > 1 else None) for c in chains])
+
+
+def load(rec):
+    return json.loads((ROOT / rec).read_text(encoding="utf-8"))
+
+
+def unlisted(rec, record):
+    """Files in the record's declared scope that it does not list."""
+    m = re.match(r"every file under (\S+?)/? ", str(record.get("files_scope", "")) + " ")
+    if not m:
+        return []
+    inside = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", m.group(1)],
+                            cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    listed = {path for path, _, _ in entries(record)}
+    return [f for f in inside if f != rec and f not in listed and (ROOT / f).exists()]
 
 
 def main():
     bad = total = 0
     records = current_records()
-    for rec in records:
-        for path, section, want in entries(json.loads((ROOT / rec).read_text(encoding="utf-8"))):
+    for rec, previous in records:
+        record = load(rec)
+        have = {(p, s) for p, s, _ in entries(record)}
+        notes = [f"NOT LISTED {f}" for f in unlisted(rec, record)]
+        if not have and '"items"' not in json.dumps(record) and not rec.endswith("be-lock.json"):
+            notes.append("NO CHECKSUM")
+        if previous:
+            notes += [f"DROPPED {p}{' › ' + s if s else ''} (was in {previous})"
+                      for p, s, _ in entries(load(previous)) if (p, s) not in have]
+        for n in notes:
+            bad += 1
+            print(f"{n}  (record {rec})")
+        for path, section, want in entries(record):
             total += 1
             try:
                 now = section_hash(path, section) if section else file_hash(path)

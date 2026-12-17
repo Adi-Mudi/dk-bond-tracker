@@ -2,7 +2,7 @@
  "id": "arch-checklist-batch06",
  "kind": "checklist_audit_record",
  "title": "System architecture design checklist — batch 6: Architecture Lock (S6)",
- "version": "0.1.0-dev.1+architecture-lock-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -83,7 +83,7 @@
    "title": "OTHER LOCKS ALIGNED",
    "verdict": "partial",
    "note": "",
-   "evidence": "design/architecture/architecture-design.json › lock.alignment (conditions on 7 of 9 locks)"
+   "evidence": "design/architecture/architecture-design.json › lock.alignment (conditions on 6 of 9 locks)"
   },
   {
    "id": "S6-L1-1.10",
@@ -110,14 +110,14 @@
    "id": "S6-L1-2.2",
    "title": "PHYSICAL AUDIT",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — fixed; kept pass after the fix",
    "evidence": "design/architecture/lock-record.json files; tools/versioning/check_locks.py"
   },
   {
    "id": "S6-L1-2.3",
    "title": "VIEW CONSISTENCY",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — fixed; kept pass after the fix",
    "evidence": "design/architecture/architecture-design.json › lock.model_validation + view_consistency"
   },
   {
@@ -138,7 +138,7 @@
    "id": "S6-L1-2.6",
    "title": "TERMS MATCH THE GLOSSARY",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — fixed; kept pass after the fix",
    "evidence": "design/architecture/architecture-design.json › lock.glossary"
   },
   {
@@ -309,5 +309,15 @@
    "note": "",
    "evidence": "groups 1–5 answered; final signature pending"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "aa8e253e (repeated on 69e688f9)",
+  "agy": "TAG: ARCH-CHECKLIST-B6 FAIL — 3 disagreements (2.3 four outdated flows on the companion page, 2.6 broken glossary row, 2.2 three gaps in check_locks.py)",
+  "opencode": "pending",
+  "dispositions": [
+   "2.3: all 42 flows checked by script and by reading; the 4 named and 8 more outdated steps corrected; Gmail edge wording corrected",
+   "2.6: Alert row quoted; all rows have 5 columns",
+   "2.2: check_locks.py now reports unlisted files in scope, files dropped by a newer record and records without checksums; that exposed 3 locks without a checksum for their main document and security without any — added after proving in git that nothing was changed unseen"
+  ]
+ }
 }

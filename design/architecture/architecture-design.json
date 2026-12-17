@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.0-dev.3+pop-ups-coming-soon",
+ "version": "0.6.0-dev.4+all-flows-checked",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -821,7 +821,7 @@
     {
      "from": "Engine",
      "to": "Google",
-     "what": "sends Gmail mail through the outbox",
+     "what": "sends feedback from the outbox and alert copies from a job",
      "protocol": "HTTPS, Gmail API JSON",
      "sync": "async (feedback_outbox and alertEmailCopy job)",
      "style": "REST (Google APIs)"
@@ -989,6 +989,13 @@
    "id": "HO-AR-05",
    "to": "implementation (CI)",
    "item": "Run tools/versioning/check_locks.py (and --self-test) in CI so a changed locked file fails the PR.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-AR-06",
+   "to": "Design Gate (checklist 12)",
+   "item": "The front-end designs (frontend/confirmed, design/frontend) and the database design have no checksum record; they are protected by review and by the tag db-baseline-1.1.0 only. Record a checksum for both at the gate, without editing either.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -1796,7 +1803,7 @@
   ],
   "view_consistency": "all 8 views come from one model; every container of containers.pass1 is an element (the job door is an engine component); each context external has at least one container edge.",
   "standards": "all 272 checkpoints of checklist 02 carry a standard in their citation field (checked by script).",
-  "glossary": "10 terms added (active, PROVISIONAL); the ADR entry approved and reworded, the Alert entry corrected (HO-AR-01 closed); no new term or alias repeats an existing one.",
+  "glossary": "10 terms added (active, PROVISIONAL); the ADR entry approved and reworded, the Alert entry corrected (HO-AR-01 closed); no new term or alias repeats an existing one. Every row of the file parses into its 5 columns (checked by script).",
   "no_tbd": "no TBD, TODO or blank in the architecture files; \"—\" means not applicable.",
   "governance": {
    "post_lock_rule": "the files in lock-record.json are read-only: change request → impact assessment → approval → new version and new checksums.",
@@ -1818,6 +1825,7 @@
    "silent_changes": "check_locks.py reports any changed file",
    "no_deployment_view": "release and staging views exist"
   },
-  "decision": "locked with conditions. Reviewed revision: workspace.dsl 0.2.0, dynamic-views.dsl 0.2.0, containers and context re-locked today. Assumptions accepted: Android floor API 28, staging build becomes readable (OD-OBS-1), phone pop-ups come in a later release (OD-AR-1, decided by the Developer)."
+  "decision": "locked with conditions. Reviewed revision: workspace.dsl 0.2.0, dynamic-views.dsl 0.2.0, containers and context re-locked today. Assumptions accepted: Android floor API 28, staging build becomes readable (OD-OBS-1), phone pop-ups come in a later release (OD-AR-1, decided by the Developer).",
+  "companion_check": "system-architecture-overview.html: all 42 flows compared with contract 0.4.0 (operation, path, parameters, headers, status codes) and the database schema by script, then every remaining step read against the back-end design and the rulings; 12 outdated steps corrected after AGY round 1."
  }
 }
