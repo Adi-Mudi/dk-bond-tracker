@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-semconv",
  "kind": "telemetry_registry",
  "title": "Telemetry registry — fields, events, metric keys",
- "version": "0.1.0+types-units-metrics",
+ "version": "0.2.0-dev.1+metrics-aligned",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -929,6 +929,7 @@
    "name": "requests.total",
    "type": "counter",
    "unit": "count",
+   "max_values_per_day": "50 operations × 2 (total, critical-path) = 100",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
@@ -936,6 +937,7 @@
    "name": "requests.errors",
    "type": "counter",
    "unit": "count",
+   "max_values_per_day": "8 codes + 50 operations + 14 vendors + 1 critical-path = 73",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
@@ -943,6 +945,7 @@
    "name": "requests.duration",
    "type": "histogram (p50 / p95 per operationId)",
    "unit": "ms",
+   "max_values_per_day": "50 operations × 2 percentiles = 100",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
@@ -950,34 +953,31 @@
    "name": "internal_error.by_fingerprint",
    "type": "counter",
    "unit": "count",
+   "max_values_per_day": "capped: top 20 fingerprints per day + 1 \"other\" = 21 (HO-OBS-03)",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
   {
    "name": "security.events",
-   "type": "counter",
+   "type": "counter + flag",
    "unit": "count",
+   "max_values_per_day": "4",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
   {
-   "name": "jobs.queue",
-   "type": "gauge",
+   "name": "jobs.state",
+   "type": "gauge + counter",
    "unit": "count / s",
-   "stability": "stable (logSchema 1)",
-   "owner": "Developer"
-  },
-  {
-   "name": "jobs.runs",
-   "type": "counter",
-   "unit": "count",
+   "max_values_per_day": "≈ 8 job types × 4 = 32",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
   {
    "name": "outbox.state",
    "type": "gauge",
-   "unit": "count",
+   "unit": "count / s",
+   "max_values_per_day": "3",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
@@ -985,6 +985,7 @@
    "name": "vendor.calls",
    "type": "counter",
    "unit": "count",
+   "max_values_per_day": "14 vendors × 11 = 154",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
@@ -992,20 +993,23 @@
    "name": "vendor.latency",
    "type": "histogram (p95 per vendor)",
    "unit": "ms",
+   "max_values_per_day": "14",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
   {
    "name": "db.queries",
-   "type": "counter / histogram",
+   "type": "counter + max",
    "unit": "count / ms",
+   "max_values_per_day": "≈ 30 queries × 3 = 90",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
   {
    "name": "db.pool",
-   "type": "gauge",
+   "type": "gauge + percentile",
    "unit": "count / ms",
+   "max_values_per_day": "5",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
@@ -1013,6 +1017,7 @@
    "name": "db.transactions",
    "type": "counter",
    "unit": "count",
+   "max_values_per_day": "3",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
@@ -1020,20 +1025,31 @@
    "name": "process.memory",
    "type": "gauge",
    "unit": "MB",
+   "max_values_per_day": "1",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
   {
-   "name": "process.threads_fds",
-   "type": "gauge",
+   "name": "process.runtime",
+   "type": "gauge + counter",
    "unit": "count",
+   "max_values_per_day": "5",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   },
   {
    "name": "log.pipeline",
-   "type": "counter / gauge",
+   "type": "counter + gauge",
    "unit": "count / bytes",
+   "max_values_per_day": "10",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "summary.context",
+   "type": "attribute",
+   "unit": "—",
+   "max_values_per_day": "2",
    "stability": "stable (logSchema 1)",
    "owner": "Developer"
   }
