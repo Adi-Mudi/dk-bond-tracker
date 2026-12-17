@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.6.0-dev.1+recovery-section",
+ "version": "0.6.0-dev.2+agy-batch-6-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -116,7 +116,7 @@
     "treatment": "roll forward with a patch release within 1 day; data kept because the bad release must not destroy data (migration rules); backup before installing a release that migrates"
    }
   ],
-  "delivery_measures": "design/nfr/nfr-design.json compatibility_maintainability_2026_12.upkeep.delivery: deployment frequency on ready; change lead time ≤ 1 day for small changes; change failure rate target 0 (a release losing data or failing a Must NFR); failed-release recovery ≤ 1 day by a roll-forward release; release success rate = releases installed without a fix release / all releases, target ≥ 90 %. Measured from the GitHub Releases and Actions history.",
+  "delivery_measures": "design/nfr/nfr-design.json compatibility_maintainability_2026_12.upkeep.delivery: deployment frequency on ready; change lead time ≤ 1 day for small changes; change failure rate target 0 (a release losing data or failing a Must NFR); failed-release recovery ≤ 1 day by a roll-forward release; release success rate = releases installed without a fix release / all releases, target ≥ 90 %. Measured from the GitHub Releases and Actions history. Rework rate (DORA's fifth metric) = fix or roll-forward releases made to repair a previous release, as a share of all app releases in the quarter; tracked only to improve the process, never to rank anyone.",
   "release_review": "every failed or emergency release gets an Issues & Gate record with cause and actions, tracked to closure (security incident post_mortem_rotation).",
   "communication": "before: release notes in the GitHub Release (CHANGELOG entry); during: nothing to tell (no service outage); after: the in-app update check shows the new version (About / update modal); stakeholders = the owner.",
   "operator_readiness": "runbooks exist before the first release: design/db/operations/runbooks.md, design/backend/integrations/integration-runbook.json, design/backend/auth/incident-runbook.json; the operator (owner) installs and updates through the update modal and GitHub Releases — no extra training needed.",
@@ -467,7 +467,7 @@
    "fix_forward": "written: owner = the Developer; path = emergency change (change_control_2026_12.policy.types) → patch release with higher versionCode → owner installs; data repaired from the backup if needed.",
    "previous_kept": "the previous release's APK, tag and locks stay on GitHub Releases, so its code can be rebuilt with a higher versionCode as the fix release; the APK itself cannot be reinstalled over the newer one.",
    "data_safe": "within one version upgrade the old engine never runs again (no downgrade); across versions expand → backfill → contract keeps data readable by the code that still needs it (design/db/migration-plan.md); a newer database is refused by an older engine instead of being damaged.",
-   "config_infra": "config is code in the APK (rolled forward with the app); repository settings and workflows are reverted by commit; Actions secrets are replaced through the incident runbook; no infrastructure exists."
+   "config_infra": "config is code in the APK (rolled forward with the app); workflows are reverted by commit; repository settings (branch / tag protection, HO-DEP-02) are reverted in GitHub Settings; Actions secrets are replaced through the incident runbook; no infrastructure exists."
   },
   "decision": {
    "first": "restore service first: if the installed release breaks a tier-1 journey, the owner keeps using the app read-only where possible and the Developer ships a fix release within 1 day; investigation follows (Issues & Gate).",
@@ -522,11 +522,11 @@
   },
   "backup_dr": {
    "rpo": "local writes: RPO 0 by atomic commits (WAL); off-device: the encrypted Drive backup started by the owner from Settings (design/db/operations/backup-and-restore.md) — HELD behind SEC-P7, so today there is no off-device copy.",
-   "restore_test": "test_p5_storage.py restores a snapshot on every CI run; the device restore drill runs per release and at least every 90 days while releasing, timed against RTO 5 min (first run at the first app release).",
+   "restore_test": "test_p5_storage.py restores a snapshot on every db-migrate CI run (.github/workflows/db-migrate.yml, triggered by changes to db/, design/db/, tools/drawdb/); the device restore drill runs per release and at least every 90 days while releasing, timed against RTO 5 min (first run at the first app release).",
    "redundancy": "not applicable: no instances; availability is local (no failover target in the NFRs).",
    "secure_state": "after an incident the app is rebuilt from the baseline tag (locks + signed APK) and verified (signature, getHealth, integrity checks) before the owner uses it again.",
    "exercises": "restore and kill drills per release (≥ every 90 days); this plan is updated after each drill and each major change.",
-   "coverage": "bonds.db (the one data store) by the encrypted backup (held); config = code in git; the release keystore: two offline backups held by the Developer (HO-DEP-03); no uploaded files or infrastructure state exist.",
+   "coverage": "bonds.db (the one data store) by the encrypted backup (held); config = code in git; the release keystore: two offline backups held by the Developer (HO-DEP-03); no uploaded files or infrastructure state exist. Retention: Drive backup — the latest file, retention rule open with SEC-P7; pre-migration copy — the last one (HO-DEP-07); code and config — git history for the life of the product; keystore backups — for the life of the key.",
    "immutable_access": "not met: the Drive copy (when enabled) is deletable by the owner's Google account; the keystore backups are offline. A separate-credential immutable copy of the user data is not designed — accepted for a personal app (recorded).",
    "integrity": "each backup carries a SHA-256 checked on restore (design/db/operations/backup-and-restore.md); a 7-day integrity check of stored backups is not designed (backups are owner-started, not scheduled) — recorded gap.",
    "alternate_site": "backups: the owner's Google Drive (another location, when enabled); processing: any Android phone with the app installed — no second site needed for RTO.",
@@ -539,24 +539,24 @@
    "security": "controls stay in force during recovery: the restored file is checked (application id, schema version, SHA-256), the app lock and Keystore stay on; no temporary exception is planned."
   },
   "verification": {
-   "smoke": "smoke list after install: open the app (getHealth ok), open the Dashboard, add a watch bond by ISIN lookup, record one payment, check the version in About — the NFR-UX-007 core journeys.",
+   "smoke": "smoke list after install: open the app (getHealth ok), open the Dashboard, look up a bond by ISIN and add it, record one payment, check the version in About — it covers the key NFR-UX-007 journeys (read dashboard, ISIN lookup, add position, log payout) plus getHealth and About; set alert is checked in the release device pass.",
    "watch": "the owner watches the first 7 days (integration S8-L6-14.8 observation window: local metrics read daily) — adapted from a 30-minute error-rate watch, because there is no live traffic.",
    "prod_smoke": "the smoke list runs on the owner's phone right after install (and first on the staging phone).",
    "acceptance": "success measured against overview_2026_12.acceptance; a failed release is fixed forward (no reversal possible).",
    "results_record": "the transition result goes in the release verification record (HO-DEP-06) linked from the GitHub Release.",
-   "automated": "adapted: no synthetic monitoring service; at every start the engine runs its integrity checks and the shell its getHealth check, and the daily local metrics keep running — automated smoke on the device is part of the device test suite (Test Plan).",
+   "automated": "designed, not built yet (backend/src holds no code): at every start the engine will run its integrity checks and the shell its getHealth check, and the daily local metrics keep running — these act on the owner's phone after install. Separately, the Test Plan device suite (planned, pre-release on staging) automates the smoke list before the owner installs; no synthetic monitoring service exists.",
    "version_check": "after install the owner checks About shows the approved version (one instance); the engine refuses a schema it was not built for.",
    "slo_check": "the 7-day observation compares the release's local metrics and the NFR targets with the previous release; a drop counts as a failed release (fix forward)."
   },
   "handover": {
    "operations": "runbooks (design/db/operations/runbooks.md, integration-runbook, design/backend/auth/incident-runbook.json), local monitoring, on-call (the Developer) and the owner (same person) ready before the first release.",
    "early_life": "adapted: the Developer gives early-life support for the 7-day observation window (the checklist asks 14 days — the window is shorter because there is one user and every signal is local; extended to 14 days for a release that migrates data).",
-   "dora": "deployment frequency, change lead time, change fail rate, failed-release recovery time and release success rate defined in overview_2026_12.delivery_measures, measured from GitHub Releases and Actions.",
-   "closed": "the Developer closes the release (a line in the release verification record) once the observation window ends and acceptance is confirmed.",
+   "dora": "the five DORA measures — deployment frequency, change lead time, change fail rate, failed-deployment recovery time and rework rate — are defined in overview_2026_12.delivery_measures (plus release success rate), measured from GitHub Releases and Actions, and tracked to improve, not to rank people.",
+   "closed": "the Developer closes the release once the observation window ends and acceptance is confirmed — recorded as a line in the release verification record, which is not in place yet (HO-DEP-06).",
    "review": "every failed release or recovery gets a blameless review in Issues & Gate; actions feed this plan and the checklists."
   },
   "errors_avoided": {
-   "untested_backups": "partly: the backup / restore code path is tested in CI on every run (test_p5_storage.py) and drilled per release; the Drive backup itself is held, so no real off-device backup exists to go untested",
+   "untested_backups": "partly: the backup / restore code path is tested in CI on every db-migrate run (test_p5_storage.py) and drilled per release; the Drive backup itself is held, so no real off-device backup exists to go untested",
    "rollback_breaks_data": "avoided by construction: code is never rolled back (Android forbids downgrade) — only rolled forward, and an older engine refuses a newer database"
   }
  }

@@ -2,7 +2,7 @@
  "id": "deploy-checklist-batch06",
  "kind": "checklist_audit_record",
  "title": "Deployment design checklist — batch 6: Rollback, Recovery & Verification (S6)",
- "version": "0.1.0-dev.1+recovery-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,8 +12,8 @@
  },
  "counts": {
   "pending": 2,
-  "pass": 35,
-  "partial": 12,
+  "pass": 33,
+  "partial": 14,
   "n/a": 1
  },
  "fixed_in_this_batch": [
@@ -80,7 +80,7 @@
    "id": "S6-L1-1.9",
    "title": "CONFIG + INFRASTRUCTURE ROLLBACK",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "design/deployment/deployment-design.json › recovery_2026_12.rollback.config_infra"
   },
   {
@@ -171,7 +171,7 @@
    "id": "S6-L2-4.2",
    "title": "RESTORE TESTED",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.restore_test: CI restore today; device drill from the first release"
   },
   {
@@ -199,7 +199,7 @@
    "id": "S6-L2-4.6",
    "title": "BACKUP COVERAGE + RETENTION",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "design/deployment/deployment-design.json › recovery_2026_12.backup_dr.coverage: user-data backup held; keystore backups with HO-DEP-03"
   },
   {
@@ -262,7 +262,7 @@
    "id": "S6-L3-6.1",
    "title": "SMOKE LIST DEFINED",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.smoke"
   },
   {
@@ -296,9 +296,9 @@
   {
    "id": "S6-L3-6.6",
    "title": "AUTOMATED POST-DEPLOY CHECKS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.automated (adapted)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.verification.automated: in-app checks designed, not built; device suite planned"
   },
   {
    "id": "S6-L3-6.7",
@@ -332,15 +332,15 @@
    "id": "S6-L3-7.3",
    "title": "DORA METRICS DEFINED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.dora"
+   "note": "round 1 (AGY) — rework rate defined, stays pass",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.dora + overview_2026_12.delivery_measures (five DORA measures incl. rework rate; improve, not rank)"
   },
   {
    "id": "S6-L3-7.4",
    "title": "RELEASE CLOSED BY OWNER",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.closed"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › recovery_2026_12.handover.closed — record via HO-DEP-06"
   },
   {
    "id": "S6-L3-7.5",
@@ -353,7 +353,7 @@
    "id": "S6-L3-7.6",
    "title": "ERROR — UNTESTED BACKUPS",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "design/deployment/deployment-design.json › recovery_2026_12.errors_avoided.untested_backups: real off-device backup held"
   },
   {
@@ -370,5 +370,14 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "d1f77df4",
+  "agy": "TAG: DEP-CHECKLIST-B6 FAIL — 3 disagreements (7.3 rework rate missing, 6.6 in-app checks claimed active, 7.4 closure record unbuilt) + 4 MINOR",
+  "opencode": "pending",
+  "dispositions": [
+   "rework rate defined (7.3 stays pass); 6.6 / 7.4 partial",
+   "restore test runs on db-migrate CI only; backup retention per item; smoke list vs NFR-UX-007; settings revert in GitHub Settings"
+  ]
+ }
 }
