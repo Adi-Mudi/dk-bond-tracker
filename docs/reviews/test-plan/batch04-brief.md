@@ -21,3 +21,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 31). 5. Last line exactly: `TAG: TP-CHECKLIST-B4 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: TP-CHECKLIST-B4-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch04-runs-data-environments-faults.json` › `round_1`. Check §10 (switches), §11.1 (data rule kept as locked in §2.3; data sets) and §11.1 (negative amounts cite the contract) and §11.2 (CI today vs later, staging parity, Google keys and the open test account, fake engine), rows 13.4–13.6 now partial, and that chapters 1–6 are unchanged (check_locks 0 problems).

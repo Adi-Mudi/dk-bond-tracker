@@ -1,7 +1,7 @@
 {
  "id": "test-plan-batch04",
  "title": "Test Plan checklist batch 4 — groups 11, 12, 13, 14, 15",
- "version": "0.1.1+masked-copy-rule-aligned",
+ "version": "0.1.2-dev.3+both-auditors-passed",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/07_test-plan.json",
  "audited_file": "docs/planning/test-plan.md (chapters 7–15) and docs/adr/0003-test-tools.md",
@@ -39,7 +39,7 @@
    "check": "Features behind flags are tested with the flag on and off",
    "verdict": "pass",
    "where": "§10",
-   "note": "coming-soon switches have no \"on\" in version 1; both states once they do"
+   "note": "coming-soon switches stay off; DRIVE_BACKUP held and off; DEBUG_TOOLS off in release; owner switches on and off"
   },
   {
    "id": "11.6",
@@ -81,7 +81,7 @@
    "check": "Test data is synthetic or masked; 0 real personal records outside production",
    "verdict": "pass",
    "where": "§11.1",
-   "note": "made up for all automated tests; on staging a masked copy only with written approval and deleted afterwards (deployment design, data)"
+   "note": "made up for all tests; real data never copied (§2.3); the masked staging copy the deployment design allows is not used"
   },
   {
    "id": "12.4",
@@ -95,21 +95,21 @@
    "check": "Data includes empty, maximum length, multi-byte text, zero, negative and maximum values for every field type",
    "verdict": "pass",
    "where": "§11.1",
-   "note": "empty, longest, Indian characters, zero, highest, negative refused"
+   "note": "empty, longest, Indian characters, zero, highest; negative refused by the contract bounds (minimum: 0); paise rule DBC-17"
   },
   {
    "id": "12.6",
    "check": "Performance tests use data at the planned production volume for the first year",
    "verdict": "pass",
    "where": "§11.1, §9.1",
-   "note": "NFR-CAP-001 set and the 10-year P8 set (more than the first year)"
+   "note": "NFR-CAP-001 set (first-year planning volume) to be generated before the first speed test; 10-year P8 set measured"
   },
   {
    "id": "13.1",
    "check": "Which environment runs which tests: local for unit, staging (production-shaped) for integration and E2E, synthetic data only; environment parity is stated — a test green on the wrong environment proves nothing",
    "verdict": "pass",
    "where": "§11.2",
-   "note": "computer, CI, staging app on the phone, emulators"
+   "note": "computer, CI, staging app (parity: same release APK, synthetic data at full volume), emulators"
   },
   {
    "id": "13.2",
@@ -128,23 +128,23 @@
   {
    "id": "13.4",
    "check": "Test accounts and sandbox keys exist only in test environments",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "§11.2",
-   "note": "test account and mailbox only in staging; keys in GitHub secrets"
+   "note": "debug/release sign-in clients and a staging test account (isolation); keys in the build Keystore, never in git or CI; the staging build is not built yet (HO-DEP-01) and the desktop client secret is open (R-03); the test account and mailbox are not set up yet (TP3-P8, HO-CT-08, sandbox policy: test date before version 1)"
   },
   {
    "id": "13.5",
    "check": "Test environments are created from versioned definitions so they can be rebuilt the same way",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "§11.2",
-   "note": "workflow files and the emulator definition in git"
+   "note": "today's workflows are in git; the Flutter, Schemathesis, ZAP and emulator workflows are added with the first code (R-01)"
   },
   {
    "id": "13.6",
    "check": "Dependencies not available for testing are replaced by recorded or contract-generated virtual services, listed in the plan",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "§11.2",
-   "note": "saved pages, fake Gmail, saved GitHub answers"
+   "note": "saved pages, fake Gmail, saved GitHub answers, Dart fake engine; the separate mock server is open (HO-CT-16)"
   },
   {
    "id": "13.7",
@@ -225,9 +225,27 @@
   }
  ],
  "counts": {
-  "pass": 29,
+  "pass": 26,
   "n/a": 1,
-  "partial": 1
+  "partial": 4
  },
- "result": "self-audit; waiting for AGY and OpenCode"
+ "result": "batch 4 CLOSED 2026-12-18 (both auditors PASS)",
+ "round_1": {
+  "commit": "871271fb",
+  "agy": "TAG: TP-CHECKLIST-B4 FAIL — 28 of 31; 13.4 Google keys, 13.5 workflows not in git yet, 13.6 fake engine; prod_copy vs §2.3; NFR-CAP-001 set not generated; parity; DRIVE_BACKUP",
+  "dispositions": [
+   "§11.1 keeps the locked rule of §2.3 (never copied); the masked copy is not used",
+   "§11.1 NFR-CAP-001 set still to be made; P8 10-year set named",
+   "§11.2 CI workflows today vs added with the first code (R-01); staging parity and HO-DEP-01; Google sign-in clients, Keystore, R-03; Dart fake and HO-CT-16",
+   "§10 DRIVE_BACKUP, DEBUG_TOOLS, owner switches",
+   "13.4, 13.5, 13.6 partial",
+   "§11.2 test account and mailbox marked open (TP3-P8, HO-CT-08, sandbox policy); §11.1 negative amounts cite the contract minimum: 0"
+  ],
+  "opencode": "TAG: TP-CHECKLIST-B4-OC FAIL — 30 of 31; 13.4 Google test account shown as ready; 12.5 DBC-17 wrong citation"
+ },
+ "round_2": {
+  "commit": "001fa878",
+  "agy": "TAG: TP-CHECKLIST-B4R2 PASS — 31/31",
+  "opencode": "TAG: TP-CHECKLIST-B4R2-OC PASS — 31/31"
+ }
 }

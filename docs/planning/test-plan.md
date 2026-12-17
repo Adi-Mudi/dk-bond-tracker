@@ -312,7 +312,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 - **Regression set:** all automated tests. The whole set runs before every release.
 - **A test that fails and passes on the same build** is set aside with an owner and a fix date within 10 working days. It is never deleted to get green.
 - **Testing stops** when the build on `feat` is red, the check after install fails, the phone or CI is not available, or more than 3 critical faults are open. It starts again when the cause is gone.
-- **Coming-soon switches** have no "on" state in version 1: tests check that they stay off and cannot be turned on. When a switch gets a real "on", both states are tested.
+- **Coming-soon switches** have no "on" state in version 1: tests check that they stay off and cannot be turned on. The build flag `DRIVE_BACKUP` is held (SEC-P7) and is tested "off"; `DEBUG_TOOLS` must be off in the release build. The owner's switches (`emailAlert`, `disconnectGmail`) are tested on and off. When a switch gets a real "on", both states are tested.
 - **Same result every time:** tests use a fixed clock, fixed random numbers and no network.
 - **Store tracks:** not applicable; Google Play is not used in version 1 (the APK is a GitHub Release asset, installed by hand). The staging app (`.staging`) on the reference phone takes the place of the internal and closed tracks.
 - **After a release:** the owner uses the new version for 7 days; the local metrics and the log are read once at the end.
@@ -326,23 +326,24 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 | Reference data (the 11 sources) | `db/changelog`, `design/db/seed-data-plan.md` | every test with a database |
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
-| The full data set (500 / 10,000 / 1,000 / 5,000) and the 10-year heavy set | `design/db/physical/` (P8) | speed and volume |
-| Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (DBC-17) | L1, L3 |
+| The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `design/db/physical/tools/p8_measure.py` | database speed |
+| The full data set of NFR-CAP-001 (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts) | **still to be made**: a generator in the same style is written with the first engine code, before the first speed test | speed and volume (9.1, 9.16) |
+| Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (the contract bounds, `minimum: 0` in `contracts/openapi.yaml`); amounts in whole paise with at most 2 decimals (DBC-17) | L1, L3 |
 
-All test data is made up. The owner's real `bonds.db` is never used in an automated test. On the staging app only, a masked copy (amounts, names and ISINs replaced) may be restored for one check, and only with the Developer's written approval (deployment design, data); it is deleted afterwards. The data lives in git and is loaded again before every automated run.
+All test data is made up. The owner's real data is never copied into a test (§2.3). The deployment design would allow a masked copy on the staging app with the owner's written approval (prod_copy); this plan does not use that. Using it would need a change request to §2.3 first. The data lives in git and is loaded again before every automated run.
 
 ### 11.2 Environments
 
 | Environment | What runs there | Owner |
 |---|---|---|
 | Developer computer | L1, L3, L4 with the engine started locally | the Developer |
-| CI (GitHub Actions, Ubuntu) | L1 to L4, built from the workflow files in `.github/workflows/`; the emulator definition is kept in git too, so every environment can be rebuilt the same way | the Developer |
-| Staging app on the reference phone | L5, L6 | the Developer |
+| CI (GitHub Actions, Ubuntu) | L1 to L4. Today the workflows in `.github/workflows/` run the Python tests, the layer guard, contract lint, database migration and the version and structure checks. The Flutter tests, Schemathesis, the ZAP scan and the emulator definition are **added as workflow files with the first code** (R-01), so every environment can be rebuilt from git | the Developer |
+| Staging app on the reference phone | L5, L6. It is the same release-signed APK with made-up data at full volume; only the app id (`.staging`) and the label differ (deployment design, parity). **Not built yet** (HO-DEP-01) | the Developer |
 | Emulators | the oldest supported Android (HO-NFR-01) | the Developer |
 
 - The reference phone must be chosen before the first L5 run (HO-NFR-04). There is no queue: one person.
-- The Google test account and the test mailbox exist only in the staging build; their keys are in GitHub secrets, never in the code.
-- What is not available for testing is replaced: the sources by their saved pages, Gmail by a fake in CI and the test mailbox on the phone, GitHub by saved answers.
+- The Google test account and the test mailbox are used only by the debug and staging builds: debug and release have separate Google sign-in clients, and staging uses its own test account (deployment design, isolation). The sign-in is done by hand on the phone; its key then stays in that build's Keystore, never in git or CI. GitHub Actions secrets hold only the release signing key (not created yet, HO-DEP-03). **Open:** the test account and test mailbox are not set up yet; they are confirmed at the first Google sign-in build, with a recorded test date before version 1 (`contracts/third_party_contract.json` 1_7 sandbox policy; TP3-P8, HO-CT-08). How the desktop sign-in client keeps its secret is still open (R-03).
+- What is not available for testing is replaced: the sources by their saved pages, Gmail by a fake in CI and the test mailbox on the phone, GitHub by saved answers, the engine (for app tests) by the Dart fake built from the contract examples. The separate mock server is still open (HO-CT-16).
 - The speed environment is the real reference phone, so no scaling of results is needed.
 
 ## 12. Entry, roles and faults
@@ -401,7 +402,7 @@ Nothing reaches the owner's phone before all of these are true:
 4. 0 open critical or major faults.
 5. Every quality target met, or its gap accepted by the Developer in writing.
 6. 0 failures of WCAG 2.2 A or AA on the five main journeys.
-7. 0 open critical or high security findings.
+7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline by severity: 7, 30 or 90 days.
 8. Tests that fail now and then: not more than 2 % of all tests.
 9. Going back is not possible on Android (no downgrade), so "rollback" means: the next fixed version is built and its update tested (ARCH-R-09).
 10. The Developer signs the test report with the date. A release without this signature is not a release.
