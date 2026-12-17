@@ -2,7 +2,7 @@
  "id": "security-checklist-batch04",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 4: Application & API (S4)",
- "version": "0.1.0-dev.1+application-api-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -87,8 +87,8 @@
    "id": "S4-L1-2.4",
    "title": "OUTPUT ENCODING BY CONTEXT",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.output_encoding (JSON only; Flutter plain Text; static OAuth page)"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.input_output.output_encoding: JSON only; no HTML served — oauthCallback is a 302 (openapi, auth-detail S7-L4-6.9)"
   },
   {
    "id": "S4-L1-2.5",
@@ -164,8 +164,8 @@
    "id": "S4-L2-4.1",
    "title": "RATE LIMITS — PER OPERATION GROUP",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.rate_limits"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.abuse.rate_limits: 20 / 50 operations with 429; justified exemptions for local writes and OAuth (api-detail S4-L4-6.6, auth-outline S7-L1-1.13)"
   },
   {
    "id": "S4-L2-4.2",
@@ -227,8 +227,8 @@
    "id": "S4-L2-5.2",
    "title": "SECURITY HEADERS — CSP, HSTS, FRAME AND CONTENT-TYPE PROTECTIONS",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.security_headers (CSP / HSTS n/a with reason)"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.security_headers (CSP / HSTS n/a: no TLS origin, no HTML — oauthCallback 302)"
   },
   {
    "id": "S4-L2-5.3",
@@ -242,7 +242,7 @@
    "title": "CSP STRICT POLICY",
    "verdict": "n/a",
    "note": "",
-   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.csp"
+   "evidence": "design/security/security-design.json › application_api_2026_12.headers_errors.csp (no HTML served)"
   },
   {
    "id": "S4-L2-5.5",
@@ -298,7 +298,7 @@
    "title": "PER-ENDPOINT AUTHZ TEST PLANNED",
    "verdict": "partial",
    "note": "",
-   "evidence": "design/security/security-design.json › application_api_2026_12.logging.authz_tests: planned, evidence file named, but the test plan is not written yet (pre-implementation Stage 4)"
+   "evidence": "design/security/security-design.json › application_api_2026_12.logging.authz_tests: planned (auth-detail S7-L3-5.8), test plan not written yet (pre-implementation Stage 4)"
   },
   {
    "id": "S4-L3-7.5",
@@ -342,5 +342,13 @@
    "note": "",
    "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "3331b586",
+  "agy": "TAG: SEC-CHECKLIST-B4 FAIL — 1 REAL (2.4 static OAuth page claim; callback is a 302), 2 MINOR (5.2 / 5.4 same claim, 4.1 rate coverage) + 7.4 pointer, validation_rejected",
+  "opencode": "pending",
+  "dispositions": [
+   "security-design 1.2.0-dev.10: no-HTML / 302 wording, rate_limits coverage + exemptions, authz_tests pointer, validation_rejected — rows stay pass with corrected evidence"
+  ]
+ }
 }

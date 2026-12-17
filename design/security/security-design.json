@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.9+application-api-section",
+ "version": "1.2.0-dev.10+agy-batch-4-fixes",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1159,7 +1159,7 @@
    "validation": "field by field in the contract schemas (type, bounds, format, enums, maxLength); shape checked at the controller, business rules (DBC-*) in the services (SEC-16, SEC-18).",
    "injection": "SQL: parameterised queries only, no string-built SQL (SEC-05; data-access query map); no HTML / template rendering in the engine; the Flutter UI renders vendor and owner text as plain Text widgets, never as HTML or markdown.",
    "uploads": "not applicable: no file upload operation exists.",
-   "output_encoding": "JSON responses only (application/json, application/problem+json); the UI is Flutter (no HTML, attribute, CSS or JavaScript sinks). The OAuth callback returns a fixed static page with no reflected input.",
+   "output_encoding": "JSON responses only (application/json, application/problem+json); the UI is Flutter (no HTML, attribute, CSS or JavaScript sinks). No HTML is served at all: oauthCallback answers a 302 redirect back into the app (or 400 / 500 Problem) — contracts/openapi.yaml /auth/google/callback, auth-detail S7-L4-6.9.",
    "dom_xss": "not applicable: no web front end, no WebView with untrusted content (OAuth runs in Custom Tabs).",
    "downloads": "not applicable: no file download operation; the engine reads and writes only bonds.db and its log files in app-private storage, paths fixed in code (no caller-supplied path).",
    "deserialization": "JSON parsed into typed models only (the layer DTOs of design/backend/layers/layers-detail.json); no pickle, unsafe YAML loads or native object deserialization of untrusted data; vendor HTML parsed with a safe parser into typed facts.",
@@ -1174,7 +1174,7 @@
    "field_level": "one caller sees all of the owner's fields; hide amounts is a display choice in the shell, never a security filter (SEC-03)."
   },
   "abuse": {
-   "rate_limits": "rate groups per operation in the contract (RateLimit-Policy / RateLimit headers, 429 with Retry-After) — contracts/openapi.yaml info.description.",
+   "rate_limits": "20 of 50 operations can answer 429 rateLimited with Retry-After and the RateLimit-Policy / RateLimit headers: the strict groups are the operations that reach outside the phone (provider fetch, Move's depository check) plus reads; justified exemptions — local CRUD writes (single writer, loopback, nonce) and the two OAuth redirects (Google rate-limits its own endpoints) — design/backend/api/api-detail.json S4-L4-6.6, auth-outline S7-L1-1.13. The group numbers are the defaults in SEC-18 / integration-detail, signed with this design (TP3-P2); contracts/openapi.yaml info.description defines the header syntax.",
    "caps": "body ≤ 64 KiB (413), per-list page maxima (alerts 200, search 100, others 1000), no uploads.",
    "business_limits": "one active ISIN per company (DBC-01…03), company limit on Move (DBC-05 / 06), one purchase per position (DBC-10), manual fetch only (DBC-12), feedback outbox one send per attempt; no sign-up or refund flows.",
    "ssrf_ingest": "outbound host allow-list and ingest caps from data_transport_2026_12.inflow apply to every fetching operation (lookupIsin, refreshBondFacts, triggerSync, checkUpdates); no operation accepts a URL.",
@@ -1185,9 +1185,9 @@
   },
   "headers_errors": {
    "cors": "none: the engine sends no CORS headers at all, so no origin is allowed (auth-outline).",
-   "security_headers": "every response: Cache-Control: no-store, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, set once in shared/http (auth-detail S7-L4-6.9); HSTS and CSP not applicable — no TLS origin and no HTML pages (the OAuth callback page is static).",
+   "security_headers": "every response: Cache-Control: no-store, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, set once in shared/http (auth-detail S7-L4-6.9); HSTS and CSP not applicable — no TLS origin and no HTML pages (oauthCallback answers 302).",
    "error_hygiene": "Problem Details bodies with code and safe title only; stack traces, SQL, paths and hostnames go to the log, never the response (errors-and-logs error_shape).",
-   "csp": "not applicable: no HTML served except the static OAuth callback page.",
+   "csp": "not applicable: no HTML is served (oauthCallback answers a 302 back into the app — auth-detail S7-L4-6.9).",
    "mobile_hardening": "release build: debuggable off (Flutter release), R8 code shrinking and obfuscation on, only the launcher activity exported, no deep links except the OAuth return path — the scaffold build.gradle.kts still signs release with the debug key and does not enable shrinking: handoff HO-SEC-05."
   },
   "integrity": {
@@ -1196,10 +1196,10 @@
    "pagination": "default and maximum page size per list in the contract; ids are ULIDs (stable, not sequential)."
   },
   "logging": {
-   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (400 code), limit hits (409 companyLimitExceeded) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
+   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
    "hygiene": "never logged: amounts, ISINs, nonce, tokens, e-mail addresses, bodies, feedback text, query values, OAuth code / state (errors-and-logs logs.never_logged); retention at most 7 days / 5 MB, rotating files (design/backend/errors-logs/errors-detail.json NFR-OBS-001).",
    "denial_alerting": "not applicable as paging: no operator to page; a burst of auth_failed is counted (auth-detail 7.10) and shown in the local log — a repeated 401 after an engine restart is the expected case.",
-   "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — evidence in the test plan (pre-implementation Stage 4) and design/backend/output-gate/verification-trace.csv.",
+   "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — design/backend/auth/auth-detail.json S7-L3-5.8; evidence file named in the test plan (pre-implementation Stage 4).",
    "vocabulary": "one scheme: snake_case event names grouped by area (auth_*, oauth_*, fetch_*, job_*) — errors-and-logs.",
    "tamper": "logs stay on the phone in app-private storage (no off-host sink: no server, no telemetry — by design); Android app sandboxing is the access control; accepted risk: a rooted device can alter local logs."
   },
