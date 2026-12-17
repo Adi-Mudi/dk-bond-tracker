@@ -1,0 +1,331 @@
+{
+ "id": "nfr-checklist-batch02",
+ "kind": "checklist_audit_record",
+ "title": "Non-functional design checklist — batch 2: Performance & Capacity (S2)",
+ "version": "0.1.0-dev.3+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/09_non-functional.json",
+  "md5": "9ed59f50f60e478aeb5640625322e459",
+  "rows": "S2 (42 of 329)"
+ },
+ "counts": {
+  "pending": 2,
+  "pass": 31,
+  "partial": 3,
+  "n/a": 6
+ },
+ "fixed_in_this_batch": [
+  "nfr-design.json performance_capacity_2026_12 + HO-NFR-04, HO-NFR-05 — 0.2.0-dev.1"
+ ],
+ "rows": [
+  {
+   "id": "S2-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Overview batch 1 closed by both auditors; exit tick waits on the Developer"
+  },
+  {
+   "id": "S2-L1-1.2",
+   "title": "USER + TRAFFIC BASELINE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.inputs.users_traffic"
+  },
+  {
+   "id": "S2-L1-1.3",
+   "title": "TEST DEVICE + NETWORK PROFILE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.inputs.device_network: reference device and network profile not fixed — HO-NFR-04"
+  },
+  {
+   "id": "S2-L1-1.4",
+   "title": "GEOGRAPHIC DISTRIBUTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.inputs.geography"
+  },
+  {
+   "id": "S2-L1-1.5",
+   "title": "THIRD-PARTY LIMITS KNOWN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.inputs.third_party"
+  },
+  {
+   "id": "S2-L2-2.1",
+   "title": "API LATENCY BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.api"
+  },
+  {
+   "id": "S2-L2-2.2",
+   "title": "PAGE / SCREEN LOAD TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.screen"
+  },
+  {
+   "id": "S2-L2-2.3",
+   "title": "COLD START BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.cold_start"
+  },
+  {
+   "id": "S2-L2-2.4",
+   "title": "DATABASE QUERY BUDGET",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.db_query (P8 ≤ 12.7 ms, per-endpoint budgets S5-L3-5.6)"
+  },
+  {
+   "id": "S2-L2-2.5",
+   "title": "THROUGHPUT TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.throughput"
+  },
+  {
+   "id": "S2-L2-2.6",
+   "title": "TAIL LATENCY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.tail"
+  },
+  {
+   "id": "S2-L2-2.7",
+   "title": "END-TO-END TIME BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.end_to_end"
+  },
+  {
+   "id": "S2-L2-2.8",
+   "title": "ASYNC + BATCH TIME TARGETS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.response_time.async"
+  },
+  {
+   "id": "S2-L2-3.1",
+   "title": "CORE WEB VITALS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.client_vitals.web"
+  },
+  {
+   "id": "S2-L2-3.2",
+   "title": "TIME TO FIRST BYTE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.client_vitals.web"
+  },
+  {
+   "id": "S2-L2-3.3",
+   "title": "ANDROID STARTUP + RENDERING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.client_vitals.android"
+  },
+  {
+   "id": "S2-L2-3.4",
+   "title": "LAB PROXY METRICS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.client_vitals.web"
+  },
+  {
+   "id": "S2-L2-3.5",
+   "title": "ANDROID STARTUP TACTICS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.client_vitals.tactics: Baseline Profiles / lazy start-up not designed — HO-NFR-05"
+  },
+  {
+   "id": "S2-L2-4.1",
+   "title": "CACHING STRATEGY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.tactics.caching"
+  },
+  {
+   "id": "S2-L2-4.2",
+   "title": "PAGINATION + RESULT LIMITS",
+   "verdict": "pass",
+   "note": "round 1 (AGY)",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.tactics.pagination (default 100, max 1000)"
+  },
+  {
+   "id": "S2-L2-4.3",
+   "title": "CONNECTION POOLS + N+1 PREVENTION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.tactics.pools_n_plus_1"
+  },
+  {
+   "id": "S2-L3-5.1",
+   "title": "CPU + MEMORY HEADROOM",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.resources.cpu_memory"
+  },
+  {
+   "id": "S2-L3-5.2",
+   "title": "PAYLOAD + NETWORK BUDGETS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.resources.payload_network"
+  },
+  {
+   "id": "S2-L3-5.3",
+   "title": "MOBILE RESOURCE BUDGETS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.resources.mobile: APK size and whole-app memory budgets not set — HO-NFR-05"
+  },
+  {
+   "id": "S2-L3-5.4",
+   "title": "ENERGY + CARBON MEASURE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.resources.energy"
+  },
+  {
+   "id": "S2-L3-5.5",
+   "title": "COST PER UNIT OF WORK",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.resources.cost"
+  },
+  {
+   "id": "S2-L4-6.1",
+   "title": "CONCURRENCY TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.concurrency"
+  },
+  {
+   "id": "S2-L4-6.2",
+   "title": "ROW / DATA GROWTH LIMITS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.data_growth"
+  },
+  {
+   "id": "S2-L4-6.3",
+   "title": "GROWTH TRIGGER + RESPONSE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.growth_trigger"
+  },
+  {
+   "id": "S2-L4-6.4",
+   "title": "PEAK + SEASONAL DEMAND",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.peak"
+  },
+  {
+   "id": "S2-L4-6.5",
+   "title": "CAPACITY PLAN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.plan"
+  },
+  {
+   "id": "S2-L4-6.6",
+   "title": "WORKLOAD MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.workload_model"
+  },
+  {
+   "id": "S2-L4-6.7",
+   "title": "STORAGE + LOG GROWTH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.storage_logs"
+  },
+  {
+   "id": "S2-L4-6.8",
+   "title": "LITTLE’S LAW CHECK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.littles_law"
+  },
+  {
+   "id": "S2-L4-6.9",
+   "title": "LIMITS REGISTER WRITTEN",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — register completed, stays pass",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.capacity.limits_register (26 rows, each value + unit, where, source; recursion depth none)"
+  },
+  {
+   "id": "S2-L4-7.1",
+   "title": "SCALABILITY TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.scale.target"
+  },
+  {
+   "id": "S2-L4-7.2",
+   "title": "RATE LIMITS + QUOTAS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.scale.rate_limits"
+  },
+  {
+   "id": "S2-L4-7.3",
+   "title": "OVERLOAD BEHAVIOUR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.scale.overload"
+  },
+  {
+   "id": "S2-L4-7.4",
+   "title": "AUTOSCALING POLICY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/nfr/nfr-design.json › performance_capacity_2026_12.scale.autoscaling"
+  },
+  {
+   "id": "S2-L4-7.5",
+   "title": "ERROR — AVERAGES ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/nfr/nfr-design.json › performance_capacity_2026_12.errors_avoided.averages_only"
+  },
+  {
+   "id": "S2-L4-7.6",
+   "title": "ERROR — LAB NUMBERS ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/nfr/nfr-design.json › performance_capacity_2026_12.errors_avoided.lab_only"
+  },
+  {
+   "id": "S2-L4-7.7",
+   "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE LEAVING THIS SUBTAB",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick when this batch closes and the Developer signs"
+  }
+ ],
+ "round_1": {
+  "commit": "a4444640",
+  "agy": "TAG: NFR-CHECKLIST-B2 PASS-WITH-MINORS — 1 disagreement (6.9 limits register incomplete) + 2 MINOR (2.4, 4.2)",
+  "opencode": "TAG: NFR-CHECKLIST-B2-OC PASS at 74bffe52 — 42/42, 0 findings",
+  "dispositions": [
+   "limits register 15 → 26 rows (job deadlines inline, log queue, redirects, hosts in flight, feedback attempts, debug pages, DB connections, busy_timeout, statement interrupt, per-endpoint budgets, start-up poll, recursion none); 2.4 / 4.2 wording — all stay pass"
+  ]
+ },
+ "round_2": {
+  "commit": "74bffe52",
+  "agy": "TAG: NFR-CHECKLIST-B2R2 PASS — 3/3"
+ },
+ "result": "batch 2 CLOSED 2026-12-17 (both auditors PASS)"
+}
