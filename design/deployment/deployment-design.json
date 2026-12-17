@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.1.0+deployment-overview",
+ "version": "0.2.0-dev.2+agy-batch-2-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -128,6 +128,95 @@
    "deploy_equals_release": "features are gated by build flags and coming-soon states, not exposed by every deploy",
    "snowflake": "every step is a workflow or script in the repository; the only manual step — the owner installing the APK — is written down here",
    "no_way_back": "way back = roll forward (patch release) plus data recovery from the backup; downgrade is impossible on Android and stated — the roll-forward path is tested with each release (migration test)"
+  },
+  "risk_acceptance": "residual risk of DR-01…DR-06 after the treatments above is accepted by its owner, the Developer — PROVISIONAL under delegation, final with the signature (recorded again in the Deployment Lock)."
+ },
+ "environments_2026_12": {
+  "note": "Environments & Config Baseline (checklist 10 subtab 2), 2026-12-17 — PROVISIONAL. Mobile, local-first app: an \"environment\" is a build variant on a device, not a server. Config rules: design/backend/runtime/runtime-outline.json S10-L1-1.1…1.8 and design/backend/runtime/runtime-detail.json.",
+  "environments": {
+   "names": "Local = debug build (DKBT_BUILD=debug) on a developer phone or emulator, plus CI runners for automated tests; Staging = the release-signed build installed as a separate app (applicationId suffix .staging, label \"DKBT Staging\") on the reference test phone; Production = the release build on the owner's phone. Everything else (preview, sandbox) does not exist.",
+   "data": "Local: fixtures and the seeded synthetic data sets (design/db fixtures, NFR-CAP-001 max-volume set); Staging: the same synthetic sets, plus a restore of a masked copy only with written approval (below); Production: the owner's real data, which never leaves the phone except as the encrypted Drive backup (held). Recorded public source pages (fixtures) are public data.",
+   "who": "Local and Staging: the developer installs freely; Production: an update reaches the owner's phone only after the release acceptance criteria (overview_2026_12.acceptance) — approver the Developer.",
+   "isolation": "each build has its own applicationId and therefore its own app sandbox, files, database and Keystore entries; Staging cannot read Production data (Android app isolation); separate Google OAuth clients for debug / release (integration outline S8-L1-1.12) and a separate test Google account for Staging.",
+   "inventory": "components: the APK (shell + engine + migrations), bonds.db in app-private storage, Keystore entries, the Google OAuth clients (debug, release) in the Google Cloud console, the GitHub repository, Actions, Releases and secrets; no servers, buckets or domains. Owner: the Developer.",
+   "identifiable": "debug and staging builds show their name in the app label and launcher icon badge and a \"DEBUG / STAGING\" banner in the top bar; release shows none — designed here, built with HO-DEP-01.",
+   "android_mapping": "debug → Local; staging (release-signed, .staging suffix) → Staging; release → Production. Play testing tracks are not used in v1 (no Play); if the app goes to Play: internal / closed testing → Staging, production track → Production.",
+   "decommission": "an unused build is uninstalled from its device (Android deletes its sandbox and data); an unused OAuth client is deleted in the Google console; the inventory line is removed."
+  },
+  "data_access": {
+   "prod_copy": "copying the owner's real data to Staging needs the owner's written approval in an Issues & Gate record, uses a backup restore with amounts and broker references replaced (masked) before use, is logged, and the staging app is cleared after the test.",
+   "location": "all data on the owner's phone in India; the encrypted backup in the owner's own Google Drive (held); the repository and Actions on GitHub (no personal data); matches the residency note in design/db/governance/retention-and-erasure.md S9-2.3.",
+   "privileged": "production \"admin\" = the phone owner (device unlock + app lock); no remote admin access exists; GitHub and Google Cloud console access use the Developer's own accounts with 2-step verification; no shared accounts."
+  },
+  "platform": {
+   "where": "Android phones; the engine runs inside the app process via serious_python (ADR-BE-0008); a change of platform goes through an ADR.",
+   "tls": "not applicable for the app itself: no domain or server; the engine listens on 127.0.0.1 (no TLS on loopback, security A14); outbound HTTPS to the vendors uses their certificates and the Android trust store.",
+   "static_assets": "assets are packaged inside the APK (Flutter assets); no CDN; a new APK replaces them all, so stale files cannot be served.",
+   "iac": "not applicable: no infrastructure; the closest items — GitHub workflows and repository settings — are code in .github/ reviewed by PR (settings: HO-DEP-02).",
+   "backing_services": "the database is a file path from config (DKBT_DATA_DIR/bonds.db) and vendors are base URLs from the allow-list (design/backend/runtime/runtime-outline.json S10-L1-1.6); no cache, queue or mail server.",
+   "provider": "hosting provider = GitHub (repository, Actions, Releases) under GitHub's terms; shared responsibility: GitHub runs the runners and storage, the Developer owns workflow code, secrets and access; exit plan: the repository is plain git, builds can run locally with the same scripts, releases can move to another host.",
+   "capacity": "GitHub Actions free-tier minutes and storage are far above use (CI ≤ 15 min per PR, NFR-MNT-004); on the phone: storage forecast ≈ 11.6 MB database (design/db/operations/topology.md), SQLITE_FULL runbook.",
+   "policy_as_code": "not applicable: no infrastructure; workflow policies are checked by CI (version check, structure check) and pinned actions (HO-SEC-06).",
+   "preview": "not used: no server environments to create per branch; PR checks run in CI.",
+   "carbon": "not applicable: no hosting region chosen (no server)."
+  },
+  "network_runtime": {
+   "host_os": "not applicable: no containers, hosts or orchestrator — the engine is a library process inside the Android app (ADR-BE-0008).",
+   "orchestrator": "not applicable: no containers, hosts or orchestrator — the engine is a library process inside the Android app (ADR-BE-0008).",
+   "container": "not applicable: no containers, hosts or orchestrator — the engine is a library process inside the Android app (ADR-BE-0008).",
+   "segmentation": "adapted: the engine binds 127.0.0.1 only (no port reachable from the network), the database is a private file reachable only through the repository layer, and outbound calls go only to allow-listed hosts (integration S8-L2-3.17).",
+   "certs_keys": "inventory: the APK release signing key — not created yet (the scaffold signs release builds with the debug key, HO-SEC-05); when created it must be valid ≥ 25 years (Android requirement) and its creation and expiry dates are recorded here (HO-DEP-03); the Google OAuth client ids (no expiry); no TLS certificates of ours.",
+   "time": "one time source: the phone's network time (Android automatic time); logs use UTC; token expiry is checked against the same clock.",
+   "patching": "app dependencies: Dependabot weekly + security SLA 7 / 30 / 90 days (nfr compatibility_maintainability_2026_12.upkeep.freshness); runtime: CPython 3.13 inside security support to 2029-10 (design/backend/runtime/runtime-outline.json S10-L1-1.8); the phone OS is patched by its maker (outside our control, minSdk floor HO-NFR-01)."
+  },
+  "baseline": {
+   "per_env": "baseline = the release tag: pubspec.lock (Flutter / serious_python), requirements.lock with hashes (Python, design/backend/runtime/runtime-detail.json S10-L2-4.1), CPython 3.13, schema version (PRAGMA user_version), config.py constants, minSdk / targetSdk; debug and staging use the same locks with DKBT_BUILD different.",
+   "benchmark": "secure settings from a named benchmark: OWASP MASVS v2.1 L2 (design/security/masvs-l2.csv) for the app and the security design's Android settings (allowBackup=false, network security config, FLAG_SECURE); deviations recorded there (W-01 resilience waived). CIS benchmarks do not apply (no servers).",
+   "least_functionality": "release build: DEBUG_TOOLS off, ENGINE_LOG_LEVEL ignored, no debug endpoints (the contract has none), engine bound to 127.0.0.1, no exported components beyond the launcher (HO-SEC-04 manifest review), cleartext only to loopback.",
+   "previous": "the last known-good release stays available as a GitHub Release asset with its tag and locks; it can be rebuilt from the tag. It cannot be installed over a newer version (Android downgrade rule) — it is kept for rebuilds and comparison.",
+   "config_items": "configuration items with name, owner (the Developer) and location: config.py, pubspec.yaml / .lock, requirements.lock, build.gradle.kts, AndroidManifest.xml, network_security_config.xml, the db changelog, .github/workflows/*, Actions secret names (RELEASE_KEYSTORE, …), OAuth client ids.",
+   "authorized_software": "only packages in the hash-locked requirements.lock and pubspec.lock are packaged (pip --require-hashes, design/backend/runtime/runtime-detail.json S10-L2-4.1); nothing else is installed into the app."
+  },
+  "config_rules": {
+   "env_vars": "adapted: one code base for every build; per build the differences are build configuration only — DKBT_BUILD (release / debug) passed at start, and in Gradle the applicationId suffix (.staging), the app label / banner and the public Google OAuth client id (one per build, integration outline S8-L1-1.12); business logic never branches on the environment beyond the debug tools and log level (runtime-outline S10-L1-1.1).",
+   "secrets": "no secret in the APK or git (security SEC-19): the release keystore and passwords live in GitHub Actions secrets used only by the release job; on the phone Google tokens live in the Keystore; rotation: security devsecops_2026_12.incident.post_mortem_rotation.",
+   "parity": "Staging is the same release-signed APK (same code, same locks) on the reference phone with synthetic data at production volume (NFR-CAP-001); only the applicationId suffix and label differ.",
+   "controlled": "config values are code (config.py, gradle, manifest) changed only by PR, review and a new APK — nothing is edited on a device."
+  },
+  "drift": {
+   "detection": "adapted: an installed app cannot drift from its APK. At start the engine compares PRAGMA user_version with the schema version it was built for and refuses a newer or damaged database (design/db/operations/runbooks.md); only then does getHealth answer 200 with {status, version} — version = the contract info.version (contracts/openapi.yaml getHealth). CI rebuilds from the hash locks, so a lock drift fails the build.",
+   "audit": "baselines reviewed at every release and quarterly with the NFR review.",
+   "unauthorized": "an unapproved change can only arrive by a merge to feat; any such commit is reverted or raised as an Issues & Gate record within 1 day.",
+   "status_accounting": "per environment: About shows the installed APP_VERSION (one version for the APK, which bundles the shell and the engine — contracts/schemas/about.json) and getHealth reports the contract version (info.version); the baseline for that version is its release tag; the contract baseline and the lock records list the approved versions.",
+   "inventory_current": "the inventory changes only through PRs (components are code) — updated with each change; unknown components cannot appear on the phone (sandbox).",
+   "logged": "every config change is a git commit (who, what, when) and a CI run; GitHub keeps the history; no host logs exist to protect."
+  },
+  "errors_avoided": {
+   "config_in_images": "avoided: the same APK runs everywhere; the build type is the only switch",
+   "shared_credentials": "avoided: no shared admin login — the owner's device lock and the Developer's own GitHub / Google accounts with 2-step verification"
   }
- }
+ },
+ "handoffs": [
+  {
+   "id": "HO-DEP-01",
+   "to": "app implementation",
+   "item": "Add the staging build variant (release-signed, applicationIdSuffix \".staging\", label \"DKBT Staging\") and the DEBUG / STAGING banner + launcher badge; release shows none.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-DEP-02",
+   "to": "Developer (GitHub repository settings)",
+   "item": "Protect feat (and dev): require the CI checks to pass and a PR before merge; keep the settings change recorded in this design.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-DEP-03",
+   "to": "Developer (when the release keystore is created, HO-SEC-05)",
+   "item": "Create the release signing key with ≥ 25 years validity, record its creation and expiry dates and the offline backup locations in environments_2026_12.network_runtime.certs_keys.",
+   "status": "open",
+   "raised": "2026-12-17"
+  }
+ ]
 }
