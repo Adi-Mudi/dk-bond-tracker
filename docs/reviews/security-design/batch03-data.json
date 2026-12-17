@@ -2,7 +2,7 @@
  "id": "security-checklist-batch03",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 3: Data & transport (S3)",
- "version": "0.1.0-dev.1+data-transport-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,8 +12,8 @@
  },
  "counts": {
   "pending": 3,
-  "pass": 42,
-  "partial": 7,
+  "pass": 40,
+  "partial": 9,
   "n/a": 4
  },
  "fixed_in_this_batch": [
@@ -86,9 +86,9 @@
   {
    "id": "S3-L1-2.2",
    "title": "ENCRYPTION MAP BY CLASS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.map_by_class (FBE AES-256 platform key; Keystore AES-GCM; backup AES-256-GCM per SEC-P7)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.map_by_class: FBE and Keystore fixed; Drive backup cipher to be fixed by SEC-P7 (R-02)"
   },
   {
    "id": "S3-L1-2.3",
@@ -129,8 +129,8 @@
    "id": "S3-L1-2.8",
    "title": "POST-QUANTUM READINESS",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › data_transport_2026_12.crypto.post_quantum: inventory (platform TLS, OAuth, APK signing; no own long-term keys) and migration path via platform updates on the NIST IR 8547 timeline"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/crypto-policy.json asymmetric_inventory (TLS / OAuth + APK signing key) with NIST IR 8547 migration notes; design/security/security-design.json › data_transport_2026_12.crypto.post_quantum"
   },
   {
    "id": "S3-L2-3.1",
@@ -177,9 +177,9 @@
   {
    "id": "S3-L2-3.7",
    "title": "ANDROID NETWORK SECURITY CONFIG",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.android_network_config: cleartext off except 127.0.0.1, no user CAs in release (SEC-13 / SEC-18) — verified on the manifest at implementation"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.transit.android_network_config: the scaffold config already has cleartext off by default with a 127.0.0.1 / localhost exception and allowBackup=false; A14 aligns SEC-14; gaps — no INTERNET / USE_BIOMETRIC in the main manifest, localhost decision — HO-SEC-04"
   },
   {
    "id": "S3-L2-4.1",
@@ -304,8 +304,8 @@
    "id": "S3-L3-6.3",
    "title": "RIGHT-TO-ERASURE WORKFLOW",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.erasure: the owner acts directly (Remove, clear e-mail, disconnect, uninstall); no intake needed — no other controller"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.erasure: local erase paths + copies outside bonds.db (Drive backups, sent feedback P-02)"
   },
   {
    "id": "S3-L3-6.4",
@@ -339,8 +339,8 @@
    "id": "S3-L3-6.8",
    "title": "DATA SUBJECT REQUESTS",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.subject_requests: direct access and correction in the app; portability not offered with owner ruling"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › data_transport_2026_12.retention.subject_requests: direct access; 1-month clock n/a with reason; rectification exception DBC-23 / 24 and portability not offered, with reasons"
   },
   {
    "id": "S3-L3-7.1",
@@ -412,5 +412,15 @@
    "note": "",
    "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "00263bad",
+  "agy": "TAG: SEC-CHECKLIST-B3 FAIL — 1 REAL (3.7 existing manifests, localhost, INTERNET / USE_BIOMETRIC, SEC-14), 4 MINOR (2.2, 2.8, 6.3, 6.8)",
+  "opencode": "pending",
+  "dispositions": [
+   "security-design 1.2.0-dev.8: android_network_config from the real scaffold files, A14 loopback exception, HO-SEC-04, map_by_class backup cipher open, post_quantum, erasure copies, subject requests",
+   "crypto-policy 1.0.0-dev.2: asymmetric_inventory + annual review",
+   "record: 3.7 and 2.2 partial"
+  ]
+ }
 }

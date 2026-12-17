@@ -1,7 +1,7 @@
 {
  "id": "dk-bond-tracker-crypto-policy",
  "title": "Cryptography and key policy",
- "version": "1.0.0-dev.1+security-outputs-from-plan",
+ "version": "1.0.0-dev.2+asymmetric-inventory",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
@@ -57,5 +57,20 @@
    "owner": "app shell",
    "rotation": "SEC-P7"
   }
- ]
+ ],
+ "asymmetric_inventory": [
+  {
+   "where": "outbound TLS (market sources, Gmail API, GitHub Releases, Google OAuth)",
+   "algorithms": "RSA / ECDHE / ECDSA per the server and platform TLS stack",
+   "owner": "platform (Android, Python ssl)",
+   "pq_migration": "follows platform updates (hybrid ML-KEM key exchange as TLS stacks ship it)"
+  },
+  {
+   "where": "APK release signing",
+   "algorithms": "RSA or EC key in the release keystore (DKBT_RELEASE_KEYSTORE_BASE64, SEC-19); APK signature scheme v2+",
+   "owner": "Developer",
+   "pq_migration": "follows Android / Play app-signing support for post-quantum signatures (ML-DSA) on the NIST IR 8547 timeline"
+  }
+ ],
+ "annual_review": "yearly (with TP3-P9): the Developer reviews this file against NIST SP 800-131A and NIST IR 8547; deprecated items are logged here"
 }

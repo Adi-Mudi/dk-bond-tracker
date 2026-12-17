@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.7+data-transport-section",
+ "version": "1.2.0-dev.8+agy-batch-3-fixes",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -83,6 +83,10 @@
   "A13_baseline_wording": {
    "replaces": "baseline SEC-03 \"by default\" and SEC-17 \"data/bonds.db\"",
    "text": "SEC-03: hide amounts follows the owner's setting; it is OFF by default (ST-X4, contracts/schemas/prefs.json hideAmounts default false) and startupHideAmounts lets the owner start masked. SEC-17: the database file is bonds.db in the app's private internal storage (DBC-42), not data/bonds.db."
+  },
+  "A14_loopback_cleartext": {
+   "replaces": "baseline SEC-14 \"no cleartext traffic permitted (networkSecurityConfig enforce)\"",
+   "text": "All outbound traffic is TLS 1.2+ and cleartext is off by default (base-config cleartextTrafficPermitted=false); the one exception is the loopback engine — a domain-config permits cleartext only for 127.0.0.1 (and localhost while HO-SEC-04 decides) because the shell talks to the engine over http://127.0.0.1:5000 (auth-outline S7-L1-1.5, crypto exception in data_transport_2026_12)."
   }
  },
  "checklist": {
@@ -946,7 +950,7 @@
    }
   ],
   "principles": {
-   "least privilege": "Google scope gmail.send only (drive.appdata only with SEC-P7); the engine reads and writes only bonds.db in app-private storage; Android permissions limited to what the features need (INTERNET, biometric) — verified on the manifest at implementation (no app manifest exists yet)",
+   "least privilege": "Google scope gmail.send only (drive.appdata only with SEC-P7); the engine reads and writes only bonds.db in app-private storage; Android permissions limited to INTERNET (needed even for the loopback socket) and USE_BIOMETRIC — the scaffold main manifest lacks both today (HO-SEC-04)",
    "defense in depth": "device lock → app lock → loopback-only bind → per-run nonce → schema check → service rules → SQLite constraints",
    "default-deny": "outbound allow-list of hosts; additionalProperties false on every request body; unknown routes 404",
    "fail closed": "missing or wrong nonce = 401; a validation error rejects the whole request; a failed health check makes the engine unready",
@@ -1036,6 +1040,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 3 (S3-L1-2.3)"
+  },
+  {
+   "id": "HO-SEC-04",
+   "to": "app build (frontend/android scaffold — not the locked front-end design) at implementation start",
+   "item": "Release manifest: add android.permission.INTERNET to src/main (today only debug / profile have it, so a release build cannot open the loopback socket) and android.permission.USE_BIOMETRIC; decide whether network_security_config keeps localhost or only 127.0.0.1; keep base-config cleartext off and no user CAs in release.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 3 (AGY)"
   }
  ],
  "identity_access_2026_12": {
@@ -1073,13 +1085,13 @@
   },
   "crypto": {
    "policy": "crypto-policy.json (approved algorithms, TLS floor 1.2, owners); owner of the policy: the Developer.",
-   "map_by_class": "public / internal / confidential at rest: Android file-based encryption of the app's private storage (AES-256, platform key bound to the device credential); restricted: Android Keystore-backed storage (AES-GCM, non-exportable key, hardware-backed where available); Drive backup: AES-256-GCM with a Keystore key (spec SEC-P7, not yet written).",
+   "map_by_class": "public / internal / confidential at rest: Android file-based encryption of the app's private storage (AES-256, platform key bound to the device credential); restricted: Android Keystore-backed storage (AES-GCM, non-exportable key, hardware-backed where available); Drive backup: cipher to be fixed by SEC-P7 (candidate AES-256-GCM with a Keystore key) — crypto-policy.json \"to be fixed by SEC-P7\", risks.json R-02.",
    "policy_as_code": "not yet: a CI check that fails on cleartext (http:// outside the loopback base URL in engine outbound code, cleartextTrafficPermitted beyond 127.0.0.1 in the manifest) is planned — HO-SEC-03.",
    "annual_review": "yearly (with the first yearly supplier review TP3-P9): the Developer reviews crypto-policy.json against NIST SP 800-131A and the Android / Python platform defaults; deprecated items are logged in crypto-policy.json.",
    "exceptions": "one: the shell ↔ engine hop is plain HTTP on 127.0.0.1 — it never leaves the phone, so TLS adds nothing (auth-outline S7-L1-1.5); compensating: loopback-only bind + nonce. Signed with this design; re-open if the API leaves loopback (EX-14).",
    "in_use_scope": "out of scope: no TEE or memory encryption for data in use; the OS process sandbox protects memory. Secrets in use (nonce, access token) stay in memory only and die with the process.",
    "libraries": "platform and vetted libraries only (Android Keystore / FBE, platform TLS via the Python ssl module and Flutter, Python secrets); algorithm choices live in crypto-policy.json and in one SecretStore port, so they change in one place.",
-   "post_quantum": "inventory: RSA / ECC appear only inside platform TLS (outbound HTTPS), Google OAuth and APK signing (APK signature scheme v2+). The app holds no long-term asymmetric keys of its own, so migration to ML-KEM / ML-DSA follows the Android, Python ssl and Google platform updates on the NIST IR 8547 timeline; recorded in crypto-policy.json at the yearly review."
+   "post_quantum": "inventory in crypto-policy.json asymmetric_inventory: RSA / ECC inside platform TLS (outbound HTTPS) and Google OAuth, and the Developer's APK release-signing key (DKBT_RELEASE_KEYSTORE_BASE64, SEC-19; RSA or EC per the keystore). Migration to ML-KEM / ML-DSA follows the Android, Python ssl and Google platform updates and Android / Play app-signing support, on the NIST IR 8547 timeline; checked at the yearly review."
   },
   "transit": {
    "https": "every outbound call is HTTPS (market sources, Gmail API, GitHub Releases, Google OAuth); the only plain-HTTP hop is shell ↔ engine on 127.0.0.1 (crypto.exceptions). No deployed server exists.",
@@ -1088,7 +1100,7 @@
    "certificates": "none of our own: no server, no TLS certificate to renew; outbound trust uses the platform CA store.",
    "pinning": "not applicable with reason: outbound hosts are public websites and Google APIs that rotate certificates; Google advises against pinning its APIs; platform trust + no user-added CAs in release is the control.",
    "hsts": "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1).",
-   "android_network_config": "release manifest: networkSecurityConfig with cleartextTrafficPermitted=false globally and a domain-config allowing cleartext only for 127.0.0.1 (the engine); user-added CAs not trusted in release (SEC-13, SEC-18). Verified on the manifest at implementation (no app manifest yet)."
+   "android_network_config": "Existing scaffold (inspected 2026-12-17): frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
   },
   "rest_and_keys": {
    "secrets_in_git": "never: SEC-19 (.env.example names only; Actions secrets for CI); CI secret scan SEC-P10 designed, not wired (TP3-P10).",
@@ -1111,12 +1123,12 @@
   "retention": {
    "minimisation": "only what the features need: no name, phone number or account; the e-mail address only if the owner enables e-mail alerts; feedback only when the owner sends it (design/db/governance/retention-and-erasure.md ROPA).",
    "periods_and_jobs": "design/db/governance/retention-and-erasure.md table: raw snapshots 1 day (midnight purge), alerts per notification_retention_days (midnight purge), feedback deleted after send, watchlist rows on Remove; holdings and payments permanent by owner ruling (DBC-23). Backups in scope: the owner's own Drive file, deleted by the owner.",
-   "erasure": "the owner is the only data subject and acts directly: Remove (no trace), clear the e-mail address, disconnect Gmail, uninstall / clear data (whole file; device reset = cryptographic erase). No request intake is needed — there is no controller other than the owner.",
+   "erasure": "the owner is the only data subject and acts directly: Remove (no trace in bonds.db), clear the e-mail address, disconnect Gmail, uninstall / clear data (whole file; device reset = cryptographic erase). Copies outside bonds.db: older Drive backups still hold removed rows — the owner deletes the backup file, restore is never automatic and shows the backup date (retention-and-erasure.md \"Backups and erasure\"); sent feedback lives in the developer's e-mail / GitHub channel the owner chose — removed there on request to the developer (threat-model P-02). No request intake is needed for the local data — there is no controller other than the owner.",
    "disposal": "cryptographic erase: FBE on device reset / uninstall; deleting the backup key makes the Drive ciphertext unreadable (SEC-P7); secure_delete + WAL checkpoint for purged rows (design/db/governance/retention-and-erasure.md).",
    "legal_hold": "not applicable: no controller holds the owner's data; the owner's own tax records are kept permanently by ruling (DBC-23).",
    "job_test": "the midnight purge job is covered by tests with counts (alerts / snapshots purged) — planned in the test plan; quarterly check in Maintenance.",
    "pseudonymisation": "not used; the design treats no pseudonymised data as anonymous.",
-   "subject_requests": "the owner sees and corrects data in the app directly; portability not offered (no export, ST-D1 owner ruling, design/db/governance/retention-and-erasure.md \"Rights not offered\")."
+   "subject_requests": "the owner sees all data in the app directly; a 1-month controller response clock does not apply — the owner is the sole data subject and holds the device, so there is no request to another party (except sent feedback, P-02). Not offered, with reason: rectification of recorded holdings and payments (fill-once by design, DBC-23 / DBC-24 — a wrong record is removed and re-entered where the rules allow); portability (no export, ST-D1 owner ruling) — retention-and-erasure.md \"Rights not offered\"."
   },
   "leakage": {
    "logs": "no amounts, ISINs, e-mail addresses, tokens or message ids in logs or error bodies (A10, SEC-09); no analytics; no support dumps.",
