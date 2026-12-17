@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.2-dev.5+part-8-points",
+ "version": "0.2.2-dev.6+part-9-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -101,11 +101,11 @@
   {
    "id": "FE-S-08",
    "type": "screen",
-   "title": "The first seconds and the locked app are not drawn",
+   "title": "The first seconds, the locked app and a sudden fault are not drawn",
    "page": "App start, app lock",
-   "point": "No screen shows what you see while the app starts (the engine needs a moment), or behind the fingerprint window when the app lock is on. The lock itself is Android's own window.",
+   "point": "No screen shows what you see while the app starts (the engine needs a moment), or behind the fingerprint window when the app lock is on. The lock itself is Android's own window. Also missing is the page for \"the app cannot start\" or a sudden fault; app_essentials §12 marks it as \"design needed\".",
    "why": "It is the first thing you see every day, and a locked app must not show amounts behind the window.",
-   "suggestion": "one calm page for both: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08)",
+   "suggestion": "one calm page for all three: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08); for a fault it adds one sentence and \"Try again\"",
    "severity": "medium (missing screen)",
    "status": "open"
   },
@@ -383,6 +383,16 @@
    "status": "open"
   },
   {
+   "id": "FE-D-12",
+   "type": "document",
+   "kind": "misleading",
+   "title": "An older text describes an app with an internet server",
+   "point": "app_essentials.html §5, §11 and §12 speak of a server address https://api…, a login token that is renewed, one time limit of 15 seconds, an online crash service (Crashlytics, Sentry) and PAN or birth date for CDSL. Your decided design is different: the engine runs inside the phone (127.0.0.1:5000) with a one-time key, the limits are 5 seconds for reading, 10 for saving and 30 for fetching, and errors are only written to a file on the phone.",
+   "why": "A builder who follows this page would cut off every slow fetch after 15 seconds, or send error reports to a company outside.",
+   "suggestion": "no screen changes: the later designs win (design/architecture, design/security, observability), and these parts of the page count as out of date",
+   "status": "open"
+  },
+  {
    "id": "FE-B-01",
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
@@ -456,6 +466,15 @@
    "point": "Some texts inside the phones are notes for the review, not for the app: \"TAP ROW → opens BOND DETAIL\", \"BURIES HERE\", \"Step 1: Tap Details\", \"Search mounted in dynamic viewport …\", \"On save: matrix cell updates …\". The + button is drawn on forms and over the last rows (it covers \"Details\" on Goals and \"Confirm Move\"), although your rule AF-A7 hides it in forms. The date field on Move shows mm/dd/yyyy instead of your format.",
    "why": "A builder who copies the board would show these notes to you every day.",
    "suggestion": "leave the notes out; no + button on forms and inner pages; free space below the last row of a list; dates as 18 Dec 2026 (Goals keeps months only, such as Jan 2027, because it counts whole months); the keyboard and the bars never cover the field you are typing in",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-09",
+   "type": "build",
+   "title": "Rules for the inside of the app that are not written",
+   "point": "Written: pages never call the engine directly, one store for shared data (Riverpod), one place for calls (Dio). Not written: one state object per page, data that cannot be changed by accident, one place that hands out the parts (so tests can replace them), and data classes made from the API contract instead of by hand.",
+   "why": "Without these rules every page would be built a little differently.",
+   "suggestion": "one Riverpod state class per page; data classes that cannot be changed, made from contracts/openapi.yaml; all parts handed out by Riverpod; written into the folder standard (step 5.2) before the first page",
    "status": "open"
   }
  ],
