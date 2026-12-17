@@ -2,7 +2,7 @@
  "id": "integration-checklist-batch04",
  "kind": "checklist_audit_record",
  "title": "Integration design checklist — batch 4: Webhooks & events (S4)",
- "version": "0.1.0-dev.1+webhooks-events-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -150,8 +150,8 @@
    "id": "S4-L2-2.5",
    "title": "TRANSACTIONAL OUTBOX OR DOCUMENTED PUBLISH PATH",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbox (transactional outbox for feedback; no other publish path)"
+   "note": "round 1 (AGY) — exception added, stays pass",
+   "evidence": "design/integration/integration-design.json › webhooks_events_2026_12.outbox (transactional outbox for feedback; named exception: alert e-mail copy at-most-once after commit until DB-HO-02 — async-detail S6-L3-5.1)"
   },
   {
    "id": "S4-L2-2.6",
@@ -263,7 +263,7 @@
    "title": "ERROR — DUAL WRITE",
    "verdict": "pass",
    "note": "",
-   "evidence": "avoided: design/integration/integration-design.json › webhooks_events_2026_12.errors_avoided.dual_write"
+   "evidence": "avoided: design/integration/integration-design.json › webhooks_events_2026_12.errors_avoided.dual_write (alert e-mail copy exception named)"
   },
   {
    "id": "S4-L3-4.3",
@@ -286,5 +286,10 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "bbdf64fe",
+  "agy": "TAG: INT-CHECKLIST-B4 PASS-WITH-MINORS — 38/38 agreed; 1 MINOR (2.5 / 4.2 alert e-mail copy exception) — applied",
+  "opencode": "pending"
+ }
 }

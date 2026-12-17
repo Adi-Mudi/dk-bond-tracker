@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.5.0-dev.1+webhooks-events-section",
+ "version": "0.5.0-dev.2+agy-batch-4-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -310,7 +310,7 @@
   "note": "Webhooks & events (checklist 08 subtab 4), 2026-12-17 — PROVISIONAL. Inbound webhooks and outbound events do not exist; the collection rules apply to the 11 public sources (web collection).",
   "inbound": "not applicable: no inbound webhooks exist — no vendor sends events to the app and the loopback engine on a phone cannot be reached from the internet (contracts/third_party_contract.json 1_9_webhooks; integration-outline S8-L1-1.16 pull only; design/backend/integrations/integration-detail.json S8-L3-4.1…4.24 each marked n/a with this reason). The only inbound call is the browser OAuth redirect to the loopback callback, protected by single-use state + PKCE (auth-detail), not a webhook.",
   "outbound": "not applicable: the engine publishes no events and sends no webhooks to anyone (design/backend/integrations/integration-detail.json S8-L3-4.8). Internal work items (job queue, feedback_outbox) stay inside the one process and are not integration events.",
-  "outbox": "the only durable publish path is the feedback outbox: the feedback row is written in the same SQLite transaction as the request (transactional outbox), then the outbox job sends it through Gmail (async-detail S6-L3-6.2, state machine design/backend/integrations/integration-detail.json S8-L3-4.12: pending → sent / failed, same row id across retries). No dual write.",
+  "outbox": "the only durable publish path is the feedback outbox: the feedback row is written in the same SQLite transaction as the request (transactional outbox), then the outbox job sends it through Gmail (async-detail S6-L3-6.2, state machine design/backend/integrations/integration-detail.json S8-L3-4.12: pending → sent / failed, same row id across retries). No dual write. Named exception (async-detail S6-L3-5.1): the alert row is the durable record the app reads, but its optional e-mail copy is sent after commit at most once (CX-S3-1) — a crash between commit and send loses that copy — until DB-HO-02 adds alert.emailed_at, after which the alert row becomes its outbox.",
   "personal_data_in_events": "no events are published; the feedback mail carries the owner's own text, sent by the owner's choice to the developer mailbox (security data_transport_2026_12).",
   "collection": {
    "compliance_throttle": "polite rate: token bucket 30 calls / min / source, one call in flight per host, breaker on blocks (design/backend/integrations/integration-detail.json S8-L2-3.3, 3.4); collection only of public bond facts for the owner's own portfolio. User agent: a current mobile-Chrome header set per source (design/backend/integrations/integration-detail.json S8-L5-7.2), not an identifiable bot user agent — chosen because the sites serve browsers and the request is one owner's lookup, not a crawl. robots.txt recorded for CDSL only; the rest with HO-INT-03.",
@@ -323,7 +323,7 @@
   },
   "errors_avoided": {
    "parse_before_verify": "not applicable — no signatures to verify (no inbound webhooks)",
-   "dual_write": "avoided: feedback row written with the request in one transaction (outbox), sent after",
+   "dual_write": "avoided: feedback row written with the request in one transaction (outbox), sent after (exception: the alert e-mail copy, at-most-once after commit until DB-HO-02 — see outbox)",
    "internal_url": "avoided: no customer-supplied callback URL exists; outbound hosts come only from the allow-list (design/backend/integrations/integration-detail.json S8-L2-3.17)"
   },
   "groups": "inbound webhooks: n/a with reason; outbound events: n/a with reason (outbox described); collection rules: applied."
