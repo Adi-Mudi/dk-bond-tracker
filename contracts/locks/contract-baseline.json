@@ -2,7 +2,7 @@
  "id": "contract-baseline",
  "kind": "contract_baseline_record",
  "title": "Contract baseline — configuration items, versions, checksums",
- "version": "0.1.0+ho-ct-12-closed",
+ "version": "0.1.1-dev.1+released-form-checksums",
  "date": "2026-12-17",
  "standard": "IEEE 828-2012 · EIA-649C (configuration identification, status accounting)",
  "contract_version": "0.4.0-dev.9+data-class-tags",
@@ -11,7 +11,7 @@
   {
    "path": "contracts/openapi.yaml",
    "version": "0.4.0-dev.9+data-class-tags",
-   "sha256": "7dd63b6315db10f6b2a553d4174b2fdbd28d1f8cc141b47545d224ea477947bd",
+   "sha256": "c66e68e0785a6530766eacdc7dbcc81827ab2ad06fdbe7177e4913c882cf8836",
    "pending_changes": [
     "OD-1…OD-4 (decided PROVISIONAL — a Developer reversal would change the operations they shaped; OD-4 fill-once caveat)"
    ],
@@ -244,7 +244,7 @@
   {
    "path": "contracts/layer_contract.json",
    "version": "1.2.0-dev.5+method-contracts-cr-api-05",
-   "sha256": "359aa030788e6ca3e49188ff8a2c100c076620eed8f66b4a2364cfa14e4b7a7d",
+   "sha256": "9b5c22992d48c9bf93fbf42284812e6be22c6536d594da1bfd54f55363d140a3",
    "pending_changes": [
     "HO-CT-05 (layer_contract 5.7 names the static type checker once chosen)"
    ],
@@ -260,21 +260,21 @@
   {
    "path": "contracts/api_style_selection.json",
    "version": "1.1.0-dev.1+output-line-errors-bff",
-   "sha256": "0c4e1776973e22a34deb376e533f3fefaa1bf0cf2a5e0318071bce374e6bc322",
+   "sha256": "81af5bc4a9fd70c906a6f728f6f5e04fcd69489c14ab6419f0e180ea478a5c2c",
    "pending_changes": "none open",
    "history": "contracts/api_style_selection.json › changelog"
   },
   {
    "path": "contracts/stage_selection.json",
    "version": "1.1.0-dev.3+drive-decided-note",
-   "sha256": "7b5bd89901cda480e2364fea24e64249efebb56361479154e8cc394fccaef9a1",
+   "sha256": "334d129f8e1a260609493bb86576dd2caf3a9f63bdd992448d232041c785f965",
    "pending_changes": "none open",
    "history": "contracts/stage_selection.json › changelog"
   },
   {
    "path": "contracts/third_party_contract.json",
    "version": "1.0.2-dev.8+round-1-test-plan-sources",
-   "sha256": "7c75a02e5610f2bc3d499f7ab8ee60db21c3816751e96da7be051d92d145ec4c",
+   "sha256": "8abaaf986ae2d497c57cc39be8cb93f449e78ce56fb311791d2fee2c0c668d17",
    "pending_changes": [
     "TP3-P1…P4, TP3-P6…P11 (open vendor items; TP3-P5 closed)"
    ],
@@ -283,7 +283,7 @@
   {
    "path": "contracts/catalog.json",
    "version": "0.1.0-dev.32+ho-ct-12-closed",
-   "sha256": "94aa7d688fbd20b65121357cea60d677e995e3e537946d2f847850c28f2fb7ec",
+   "sha256": "9357956845a8b182e46c4ae123b218a3f2fc25edcb7b4a1e51731f9f16dbaad4",
    "pending_changes": [
     "OD-1…OD-4 (open_decisions text on confirmation)",
     "HO-CT-13 (governance.docs_build)",
@@ -429,5 +429,21 @@
   "front_end_lead": "same person — Stage 6 not locked (HO-FE-05)",
   "security_reviewer": "AGY + OpenCode audits; Developer approves (design/security/)"
  },
- "status": "PROVISIONAL baseline — Stage 1, 2, 5 pass 1 locked; Stage 3, 4 skipped; Stage 6 blocked; tag pending landing"
+ "status": "PROVISIONAL baseline — Stage 1, 2, 5 pass 1 locked; Stage 3, 4 skipped; Stage 6 blocked; tag pending landing",
+ "checksum_notes": [
+  {
+   "date": "2026-12-17",
+   "paths": [
+    "contracts/api_style_selection.json",
+    "contracts/catalog.json",
+    "contracts/layer_contract.json",
+    "contracts/openapi.yaml",
+    "contracts/stage_selection.json",
+    "contracts/third_party_contract.json"
+   ],
+   "reason": "checksum re-taken on the released form of the file: release.py had removed \"-dev.N\" from the version line after signing; checked byte for byte that nothing else changed",
+   "rule": "tools/versioning/check_locks.py",
+   "exception": "contracts/catalog.json has one real change after signing: HO-CT-12 closed (Developer-approved CI contract check, commit 0c2f444e) — status accounting, no API content"
+  }
+ ]
 }

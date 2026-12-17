@@ -2,11 +2,11 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.5.0+untested-limits-worded",
+ "version": "0.6.0-dev.4+all-flows-checked",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
- "status": "draft — PROVISIONAL (lock in batch 6)",
+ "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
  "rule": "One architecture description for the whole system (ISO/IEC/IEEE 42010:2022, arc42, C4). It links to the locked sibling designs and never copies them. Front-end design is locked and read-only; changes to locked designs go through change requests.",
  "overview": {
   "frame": {
@@ -26,7 +26,8 @@
    "tax computation, analytics, automatic fetch on app start (DS-05) and auto-fetch (coming soon, DBC-H3)",
    "Drive backup / restore until the SEC-P7 encryption spec",
    "Google Play distribution in v1",
-   "the inside design of each container — that lives in the sibling designs (C4 level 3 is linked, not drawn here)"
+   "the inside design of each container — that lives in the sibling designs (C4 level 3 is linked, not drawn here)",
+   "phone pop-up notifications — coming soon, a later release (OD-AR-1, Developer 2026-12-17)"
   ],
   "stakeholders": [
    {
@@ -60,7 +61,7 @@
     "reads": "all subtabs"
    }
   ],
-  "status": "version 0.1.0-dev.1+overview-section, 2026-12-17, draft — PROVISIONAL; owner and author: the Developer (written by PM (Claude) under delegation); lock in batch 6 (design/architecture/lock-record.json).",
+  "status": "locked with conditions 2026-12-17 (PROVISIONAL); version in the file header; owner the Developer, written by PM (Claude) under delegation; record design/architecture/lock-record.json.",
   "arc42_map": {
    "§1 introduction and goals": "overview (frame, quality goals)",
    "§2 constraints": "constraints",
@@ -411,7 +412,7 @@
   }
  ],
  "formats": {
-  "diagrams_as_code": "design/architecture/workspace.dsl (Structurizr DSL) is the one model; the existing animated page system-architecture-overview.html and design/backend/backend_design_overview.drawio are companion pictures that must agree with it.",
+  "diagrams_as_code": "design/architecture/workspace.dsl (Structurizr DSL) is the one model, dynamic-views.dsl extends it; both pass validate and inspect of the Structurizr CLI v2025.11.09 with no finding. system-architecture-overview.html is the animated companion, checked against the model and contract 0.4.0 at the lock; design/backend/backend_design_overview.drawio and .html are the back end's own pictures under the back-end lock.",
   "notation": "every element and deployment node in workspace.dsl has name, description and technology (type from the C4 keyword); every view has a title and scope; the key is the Structurizr styles block, with a style for every tag used.",
   "one_model": "each element is defined once in workspace.dsl and reused in the context, container and deployment views.",
   "adr_format": "MADR 4.0 in design/architecture/adr/ (system-level decisions, batch 4); the back-end ADRs stay in design/backend/adr/ and are linked.",
@@ -497,11 +498,11 @@
     },
     {
      "system": "Android OS",
-     "purpose": "platform services: app sandbox, Keystore, biometric / PIN prompt (app lock), Custom Tabs browser, local notifications, ApplicationExitInfo",
+     "purpose": "platform services: app sandbox, Keystore, biometric / PIN prompt (app lock), Custom Tabs browser, ApplicationExitInfo",
      "criticality": "hard (the platform the app runs on)",
      "sla": "not applicable — the owner's phone",
      "owner_terms": "Google (AOSP) and the phone maker; platform APIs",
-     "interface": "Android platform APIs called by the Flutter shell through platform channels (MethodChannel messages and OS callbacks); authentication: none beyond the app sandbox identity and runtime permissions (notifications, biometric); rate limits: none (local OS calls).",
+     "interface": "Android platform APIs called by the Flutter shell through platform channels (MethodChannel messages and OS callbacks); authentication: none beyond the app sandbox identity and the biometric permission; rate limits: none (local OS calls).",
      "failure": "Keystore or biometric unavailable → app lock falls back to device credential; no Custom Tabs → sign-in cannot start (Google is optional)"
     }
    ],
@@ -522,10 +523,10 @@
     {
      "flow": "app → owner",
      "direction": "out",
-     "data": "screens, alerts, notifications",
+     "data": "screens, in-app alert feed",
      "class": "internal (own records, alerts) + public (market facts: ratings, listings); contract x-data-class personal-financial / public",
      "business": "see holdings, payouts, alerts",
-     "technical": "screen, Android local notifications"
+     "technical": "screen"
     },
     {
      "flow": "app → public sources",
@@ -586,7 +587,7 @@
     {
      "flow": "app ↔ Android OS",
      "direction": "both",
-     "data": "biometric result, Keystore key use, exit reasons, notifications",
+     "data": "biometric result, Keystore key use, exit reasons",
      "class": "restricted (Keystore key use) + internal (biometric success / failure only, exit reasons)",
      "business": "app lock, token storage, crash reasons",
      "technical": "Android platform APIs"
@@ -659,10 +660,21 @@
    "id": "CR-ARCH-03",
    "date": "2026-12-17",
    "subtab": "S3 Containers (workspace.dsl, under pass 1 locks)",
-   "change": "add relationship styles (async dashed) and tag the async edges in workspace.dsl",
-   "reason": "AGY batch 3 S3-L2-5.5",
-   "impact_on_pass2": "title_legend can claim the drawn legend",
-   "status": "deferred to the architecture lock (batch 6), with new lock records for context and containers"
+   "change": "(1) solid sync and dashed async lines, async edges tagged; the engine → Google edge split into token exchange (sync) and Gmail mail (async); (2) model scope, README.md and the ADRs attached to the software system; every parallel edge shown in the context view; (3) dynamic views: reply steps carry the HTTP protocol, step numbers no longer doubled.",
+   "reason": "AGY batch 3 S3-L2-5.5, and the first run of the Structurizr CLI (validate, inspect, export), which showed all lines drawn dashed by default",
+   "impact_on_pass2": "containers.pass2 title_legend; formats; no other claim",
+   "status": "done 2026-12-17",
+   "new_lock": "locks/context-pass1-v0.4.0.json, locks/containers-pass1-v0.2.0.json"
+  },
+  {
+   "id": "CR-ARCH-04",
+   "date": "2026-12-17",
+   "subtab": "S2 context pass 1, S3 containers pass 1, dynamic views, companion page",
+   "change": "(1) no Android notification: alerts are the in-app feed; (2) watchlistExpiry and autoFetchSync marked off in version 1; (3) dynamic views follow contract 0.4.0: the lookup is GET /watch/lookup and saves nothing, createPayment has no If-Match, GET /bonds has no ETag; (4) system-architecture-overview.html: contract versions and 10 settled warnings updated.",
+   "reason": "lock check of the companion page against the model and contract 0.4.0 (batch 6)",
+   "impact_on_pass2": "context data flows, containers data lifecycle and runtime.async corrected with it",
+   "status": "done 2026-12-17",
+   "new_lock": "locks/context-pass1-v0.4.0.json, locks/containers-pass1-v0.2.0.json"
   }
  ],
  "containers": {
@@ -686,7 +698,7 @@
     {
      "name": "Job door (inside the engine)",
      "technology": "Python thread + in-process priority queue (ADR-BE-0005)",
-     "responsibility": "background jobs: midnightJobRun, watchlistExpiry, alertRules, alertEmailCopy, autoFetchSync (held), updateCheck, feedbackOutboxRelay, firstStart — one job thread, scheduler tick 60 s",
+     "responsibility": "background jobs: midnightJobRun, watchlistExpiry (off in version 1, DBC-11), alertRules, alertEmailCopy, autoFetchSync (off in version 1, DBC-12), updateCheck, feedbackOutboxRelay, firstStart — one job thread, scheduler tick 60 s",
      "address": "no address (in-process); durable work in feedback_outbox and job_run",
      "deployable": "no: a component of the engine process, not a separate container (see worker)"
     },
@@ -801,9 +813,17 @@
     {
      "from": "Engine",
      "to": "Google",
-     "what": "token exchange, Gmail send",
-     "protocol": "HTTPS, OAuth 2.0 + PKCE; Gmail API JSON",
-     "sync": "sync (send via outbox → async)",
+     "what": "exchanges OAuth tokens",
+     "protocol": "HTTPS, OAuth 2.0 + PKCE",
+     "sync": "sync",
+     "style": "REST (Google APIs)"
+    },
+    {
+     "from": "Engine",
+     "to": "Google",
+     "what": "sends feedback from the outbox and alert copies from a job",
+     "protocol": "HTTPS, Gmail API JSON",
+     "sync": "async (feedback_outbox and alertEmailCopy job)",
      "style": "REST (Google APIs)"
     },
     {
@@ -817,7 +837,7 @@
     {
      "from": "App shell",
      "to": "Android OS",
-     "what": "biometric prompt, Custom Tabs, notifications, exit reasons",
+     "what": "biometric prompt, Custom Tabs, exit reasons",
      "protocol": "Android platform APIs",
      "sync": "sync",
      "style": "platform API"
@@ -831,14 +851,14 @@
     "config_secrets": "start environment (set by the shell): DKBT_DATA_DIR (required), DKBT_PORT (default 5000), DKBT_BUILD (release | debug), ENGINE_LOG_LEVEL (ignored in release, fixed INFO); config.py flags and constants: DRIVE_BACKUP (false, held — SEC-P7), DEBUG_TOOLS (debug only), BIND_HOST (127.0.0.1, not configurable) — runtime-detail config_keys. Secrets: the per-start nonce (run/nonce file, deleted after the shell reads it) and the Google token in the Keystore through the SecretStore — never in config or the DB (ADR-BE-0006).",
     "components": "engine: component view = design/backend layers and feature folders (layers-detail, feature-folder-map.json, backend_design_overview.drawio); shell: screens and components = frontend/confirmed and design/frontend/components_contract.json (locked). Linked, not redrawn.",
     "code_view": "C4 level 4 is not maintained by hand; class / module diagrams are generated from the code on demand (e.g. pyreverse, dart doc) once it exists.",
-    "title_legend": "partial: the workspace.dsl Containers view is a container view of the software system \"DK Bond Tracker\" (the C4 container view names its system in its title) with the styles block as the element key; workspace.dsl defines no relationship styles, so sync and async edges are not drawn differently — the sync / async legend lives in container-edges.json. workspace.dsl is under the context and containers pass 1 locks; adding relationship styles is CR-ARCH-03, deferred to the architecture lock (batch 6) to avoid re-locking twice."
+    "title_legend": "the workspace.dsl Containers view names its system in its title (\"Container View: DK Bond Tracker\"); the styles block is the key: a solid line is a call that waits for its answer, a dashed line is background work through an in-process queue or the outbox. The same rule is in container-edges.json and README.md (CR-ARCH-03)."
    },
    "data": {
     "consistency": "strong: one engine writes one SQLite file in short transactions (WAL, NFR-CAP-002); no cross-container updates exist; the only outward write (feedback mail) uses an outbox table (feedback_outbox) written in the same transaction as the request — no distributed transactions.",
     "caching": "no application cache (ADR-BE-0009); bond facts are stored in bonds.db with cache_hours per source and shown with their age (stale tolerance = cache_hours; refreshed on user action or sync); HTTP caching: ETag on reads for concurrency, not for caching.",
     "tenancy": "single tenant: one owner, one device, one database; no other tenants exist.",
     "recovery": "bonds.db: RPO zero loss of committed writes on crash (REL-001); off-device RPO = the last Drive backup (held — SEC-P7, so none today); RTO restart ≤ 10 s (REL-005), full restore ≤ 5 min (REL-007, when backup exists); log folder: no recovery (7-day diagnostic data); Keystore: lost with the app — the owner reconnects Google (design/db/inputs/inputs_baseline.md §14).",
-    "lifecycle": "bonds.db: watchlist entries until the owner removes them or they expire (DBC-11 / DBC-22, watchlistExpiry) — their change_log rows go with them (DB ADR-0003); holdings, payments and their change_log permanent (DBC-23), erased only with the database file (uninstall), except an invalid bond removed through removeInvalidBond; alerts per the owner's notification_retention_days (1–365 days, or never when unset — app_settings, db/changelog/v001/010_tables.sql); source snapshots 1 day; feedback_outbox rows until sent (deleted on success) or failed and retried / removed by the owner; instrument_change permanent (design/db/governance/retention-and-erasure.md). Logs 7 days / 5 MB; Keystore token until disconnect or uninstall. Note: the glossary term \"Alert\" says \"90-day local retention\", which disagrees with the schema — HO-AR-01."
+    "lifecycle": "bonds.db: watchlist entries until the owner removes them (DBC-11 / DBC-22; automatic expiry is off in version 1) — their change_log rows go with them (DB ADR-0003); holdings, payments and their change_log permanent (DBC-23), erased only with the database file (uninstall), except an invalid bond removed through removeInvalidBond; alerts per the owner's notification_retention_days (1–365 days, or never when unset — app_settings, db/changelog/v001/010_tables.sql); source snapshots 1 day; feedback_outbox rows until sent (deleted on success) or failed and retried / removed by the owner; instrument_change permanent (design/db/governance/retention-and-erasure.md). Logs 7 days / 5 MB; Keystore token until disconnect or uninstall."
    },
    "runtime": {
     "third_party": [
@@ -864,7 +884,7 @@
       "container": "Engine (job)"
      }
     ],
-    "async": "no message broker: the job door (one in-process priority queue, scheduler tick 60 s) runs midnightJobRun (daily 00:00, 5 min), watchlistExpiry (daily, 1 min), alertRules (event, 1 min), alertEmailCopy (event, 30 s), autoFetchSync (held, per setting), updateCheck (daily, 30 s), feedbackOutboxRelay (every 15 min while pending, 30 s per message), firstStart (once, 1 min); durable work = feedback_outbox and job_run rows (async-catalog.json). Producers and consumers are named there.",
+    "async": "no message broker: the job door (one in-process priority queue, scheduler tick 60 s) runs midnightJobRun (daily 00:00, 5 min), watchlistExpiry (off in version 1, DBC-11), alertRules (event, 1 min), alertEmailCopy (event, 30 s), autoFetchSync (off in version 1, DBC-12), updateCheck (daily, 30 s), feedbackOutboxRelay (every 15 min while pending, 30 s per message), firstStart (once, 1 min); durable work = feedback_outbox and job_run rows (async-catalog.json). Producers and consumers are named there.",
     "identity": "owner → shell: device lock + app lock (biometric / PIN); shell → engine: per-start nonce header on every call (ADR-BE-0006); engine → Google: OAuth access token for the owner's account (audience Google APIs); engine → sources / GitHub: no identity (public). No mTLS (loopback only).",
     "journeys": "three core journeys drawn across containers: save a payment, open the portfolio, look up a bond — plus start-up (dynamic-views.dsl).",
     "dynamic": "design/architecture/dynamic-views.dsl (extends workspace.dsl): SaveOnePayment, OpenPortfolio, LookUpABond, AppStart — numbered calls in order.",
@@ -941,13 +961,13 @@
    "id": "HO-AR-01",
    "to": "glossary owner (docs/planning/glossary.csv)",
    "item": "The term \"Alert\" says \"90-day local retention\"; the schema keeps alerts per the owner's notification_retention_days (1–365 or never). Correct the glossary meaning.",
-   "status": "open",
+   "status": "closed 2026-12-17 — glossary meaning corrected",
    "raised": "2026-12-17"
   },
   {
    "id": "HO-AR-02",
    "to": "implementation (CI)",
-   "item": "Run design/architecture/adr/check_adrs.py in a CI job so an incomplete ADR fails the PR.",
+   "item": "Run design/architecture/adr/check_adrs.py and the Structurizr CLI (validate and inspect on both .dsl files) in a CI job, so a broken record or model fails the PR.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -955,6 +975,27 @@
    "id": "HO-AR-03",
    "to": "non-functional and database design owners (change requests)",
    "item": "(a) design/nfr/nfr-design.json reliability_2026_12.slo and design/db/operations/topology.md say no error budget exists; observability/error-budget-policy.md now defines one — align the wording. (b) nfr-design storage_logs says \"logs ≤ 5 MB × 5 files\"; the design is 5 MB in total (engine 4 MB + shell 1 MB, HO-OBS-04 c) — align.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-AR-04",
+   "to": "back-end design owner (change request)",
+   "item": "design/backend/inputs/inputs.json says a user lookup saves fetch_run, source_snapshot and bond_instrument in one transaction; contract 0.4.0 (lookupIsin, GET) and service-notes.json say the lookup saves nothing. Align inputs.json to the contract.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-AR-05",
+   "to": "implementation (CI)",
+   "item": "Run tools/versioning/check_locks.py (and --self-test) in CI so a changed locked file fails the PR.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-AR-06",
+   "to": "Design Gate (checklist 12)",
+   "item": "The front-end designs (frontend/confirmed, design/frontend) and the database design have no checksum record; they are protected by review and by the tag db-baseline-1.1.0 only. Record a checksum for both at the gate, without editing either.",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -1603,5 +1644,188 @@
     "exit": "groups 1–8 answered; signed PROVISIONAL."
    }
   }
+ },
+ "open_decisions": [
+  {
+   "id": "OD-AR-1",
+   "question": "Should version 1 show phone pop-up notifications? The locked Settings screen says \"Local notifications only\"; the contract and integration design use an in-app alert feed, and no pop-up is designed.",
+   "default": "no pop-ups in version 1; alerts stay in the in-app feed",
+   "owner": "Developer",
+   "status": "decided 2026-12-17 by the Developer",
+   "decision": "Coming soon: no phone pop-up notifications in version 1; alerts stay in the in-app feed. Pop-ups are planned for a later release and need their own design first (Android notification permission, a notification screen setting, and jobs that run while the app is closed — TD-4)."
+  }
+ ],
+ "lock": {
+  "note": "Architecture lock (checklist 02 subtab 6), 2026-12-17. Record: design/architecture/lock-record.json. PROVISIONAL until the Developer signs.",
+  "entry_criteria": [
+   "batches 1–5 closed by both auditors (releases 2.0.30 … 2.0.34)",
+   "all ADR-AR records accepted",
+   "four pass 1 lock records signed PROVISIONAL and matching their content (tools/versioning/check_locks.py)",
+   "both model files pass the Structurizr CLI",
+   "evidence pack complete (below)"
+  ],
+  "evidence_pack": {
+   "diagrams": "workspace.dsl (context, containers, release, staging), dynamic-views.dsl (4 flows)",
+   "decisions": "adr/0001…0008 + index in decisions.pass1",
+   "risks": "risk-register.json",
+   "trust_boundaries": "context.pass2.zones, quality.pass1.security_risks",
+   "data_flows": "context.pass2.data_flows, context-partners.json"
+  },
+  "model_validation": {
+   "tool": "Structurizr CLI v2025.11.09 (official release file, sha256 f5365a463fc44d539ed19bec00c48ba1e1ecda0ccfd1ba40d2e7472d264eb79a), installed by the Developer",
+   "date": "2026-12-17",
+   "results": {
+    "workspace.dsl": "validate exit 0, inspect exit 0 with no finding",
+    "dynamic-views.dsl": "validate exit 0, inspect exit 0 with no finding"
+   },
+   "negative_test": "a copy with an unknown element was refused with exit 1, so the tool does catch errors",
+   "export": "all 8 views exported and read line by line",
+   "found_and_fixed": "CR-ARCH-03 and CR-ARCH-04: defects that reading had missed in batches 1–3 (all lines dashed, wrong protocol on reply steps, a lookup drawn as a saving POST, If-Match and ETag on operations that have none, two jobs shown as running that are off in version 1, notifications that are not designed)."
+  },
+  "alignment": [
+   {
+    "lock": "Front end",
+    "agrees": "App shell container, screens; no change made there",
+    "condition": "HO-FE-01…07 and HO-OBS-04 (b) are requests to it"
+   },
+   {
+    "lock": "Contract 0.4.0",
+    "agrees": "shell → engine edge; every step of the 4 flows checked against its operation",
+    "condition": "—"
+   },
+   {
+    "lock": "Database db-baseline-1.1.0",
+    "agrees": "bonds.db container, one writer, retention rules",
+    "condition": "topology.md error-budget wording (HO-AR-03)"
+   },
+   {
+    "lock": "Back end",
+    "agrees": "engine container, job door, resilience numbers, context map",
+    "condition": "inputs.json lookup wording (HO-AR-04); HO-OBS-01, 03, 05"
+   },
+   {
+    "lock": "Security",
+    "agrees": "trust boundaries, data classes, accepted risks",
+    "condition": "HO-SEC-01 Host check; dependency scan not wired (R-01)"
+   },
+   {
+    "lock": "Integration",
+    "agrees": "partners IF-EXT-001…004",
+    "condition": "—"
+   },
+   {
+    "lock": "Deployment",
+    "agrees": "release and staging views, roll forward",
+    "condition": "OD-OBS-1 / HO-OBS-07 (staging build not debuggable)"
+   },
+   {
+    "lock": "Non-functional",
+    "agrees": "every target number",
+    "condition": "error-budget and log-size wording (HO-AR-03); Android floor (HO-NFR-01)"
+   },
+   {
+    "lock": "Observability",
+    "agrees": "log folder, SLO sources, no OpenTelemetry",
+    "condition": "—"
+   }
+  ],
+  "functional_audit": [
+   {
+    "input": "AR-IN-01 PRD + RTM",
+    "traced_to": "actors, scope, 3 journeys (dynamic views)"
+   },
+   {
+    "input": "AR-IN-02 NFR register",
+    "traced_to": "quality goals, QS-01…QS-11, quality targets"
+   },
+   {
+    "input": "AR-IN-03 security",
+    "traced_to": "zones, data classes, STRIDE table"
+   },
+   {
+    "input": "AR-IN-04 front end",
+    "traced_to": "App shell, ADR-AR-0002"
+   },
+   {
+    "input": "AR-IN-05 contract",
+    "traced_to": "shell → engine edge, dynamic views"
+   },
+   {
+    "input": "AR-IN-06 database",
+    "traced_to": "bonds.db, data owners, lifecycle"
+   },
+   {
+    "input": "AR-IN-07 back end",
+    "traced_to": "Engine, job door, resilience, ADR-AR-0003 / 0004"
+   },
+   {
+    "input": "AR-IN-08 integration, deployment, observability",
+    "traced_to": "partners, deployment views, log folder"
+   },
+   {
+    "input": "AR-IN-09 back-end inputs",
+    "traced_to": "quality goals, load, capacity"
+   },
+   {
+    "input": "AR-IN-10 Android floor",
+    "traced_to": "deployment views: default API 28, not decided (HO-NFR-01)"
+   },
+   {
+    "input": "constraints: no server, no export, Android only, cost 0, one developer",
+    "traced_to": "ADR-AR-0001, 0005, 0006, 0007"
+   }
+  ],
+  "traceability": [
+   {
+    "goal": "reliability",
+    "adrs": "ADR-AR-0003, ADR-BE-0005",
+    "scenarios": "QS-01, QS-02",
+    "fitness_function": "kill-during-write and clean-start tests (CI)"
+   },
+   {
+    "goal": "offline use",
+    "adrs": "ADR-AR-0001",
+    "scenarios": "QS-08",
+    "fitness_function": "airplane-mode device pass (by hand)"
+   },
+   {
+    "goal": "security and privacy",
+    "adrs": "ADR-AR-0001, ADR-BE-0006",
+    "scenarios": "QS-03, QS-04",
+    "fitness_function": "never-logged test, missing-nonce test (CI)"
+   },
+   {
+    "goal": "performance",
+    "adrs": "ADR-AR-0002, ADR-BE-0008, ADR-BE-0009",
+    "scenarios": "QS-05, QS-06, QS-07",
+    "fitness_function": "timed device passes (by hand)"
+   }
+  ],
+  "view_consistency": "all 8 views come from one model; every container of containers.pass1 is an element (the job door is an engine component); each context external has at least one container edge.",
+  "standards": "all 272 checkpoints of checklist 02 carry a standard in their citation field (checked by script).",
+  "glossary": "10 terms added (active, PROVISIONAL); the ADR entry approved and reworded, the Alert entry corrected (HO-AR-01 closed); no new term or alias repeats an existing one. Every row of the file parses into its 5 columns (checked by script).",
+  "no_tbd": "no TBD, TODO or blank in the architecture files; \"—\" means not applicable.",
+  "governance": {
+   "post_lock_rule": "the files in lock-record.json are read-only: change request → impact assessment → approval → new version and new checksums.",
+   "classes": "minor (label, wording, citation): the Developer; major (new container, new edge, style or ADR change): the Developer after both auditors pass.",
+   "waiver": "an exception is written as a row in lock-record.json exceptions with reason, approver (the Developer) and an end date or end condition.",
+   "contract": "what must be built: the containers, edges and data owners of this description, through contract 0.4.0, under ADR-AR-0001…0008. Compliance: layer-guard, structure-check, contract-lint and the planned fitness functions pass, and the release review finds no unapproved container, edge or outbound host.",
+   "compliance_review": "the Developer with both auditors, at every release and at the quarterly review (next 2027-03-17).",
+   "fitness_functions": "quality.pass2.fitness; today structure-check and contract-lint run, layer-guard starts with the first engine code, the quality tests are implementation work.",
+   "drift_check": "planned for later phases: at every release and every 30 days, imports, routes and outbound hosts of the code are compared with workspace.dsl and container-edges.json.",
+   "communicated": "the lock, its date and the change path are in design/architecture/README.md, the pull request of this batch and the flowchart page; the only builder is the Developer.",
+   "handoff": "the Developer walks the description and accepts it at the final signature.",
+   "reopen": "a new driver (second user or device, publication, a server), a failed spike (QS-06), a failed fitness function, or a major incident finding.",
+   "residual_risk": "a score up to 8 is accepted by the Developer as risk owner; 9 or more needs a written treatment with a due point and the Developer's decision as product owner. One person holds both roles."
+  },
+  "errors_avoided": {
+   "self_approval": "partly: one person owns and approves; two independent auditors reviewed every batch",
+   "proposed_adrs": "0 proposed; 8 accepted (PROVISIONAL)",
+   "untagged": "the release tag of this landing marks the set; checksums are in the record; the tag itself is not signed",
+   "silent_changes": "check_locks.py reports any changed file",
+   "no_deployment_view": "release and staging views exist"
+  },
+  "decision": "locked with conditions. Reviewed revision: workspace.dsl 0.2.0, dynamic-views.dsl 0.2.0, containers and context re-locked today. Assumptions accepted: Android floor API 28, staging build becomes readable (OD-OBS-1), phone pop-ups come in a later release (OD-AR-1, decided by the Developer).",
+  "companion_check": "system-architecture-overview.html: all 42 flows compared with contract 0.4.0 (operation, path, parameters, headers, status codes) and the database schema by script, then every remaining step read against the back-end design and the rulings; 12 outdated steps corrected after AGY round 1."
  }
 }

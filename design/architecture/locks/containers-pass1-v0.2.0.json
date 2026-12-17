@@ -1,0 +1,53 @@
+{
+ "id": "arch-containers-pass1-lock-v0.2.0",
+ "kind": "pass1_lock_record",
+ "subtab": "S3 Containers",
+ "pass": 1,
+ "version": "0.1.0-dev.3+gmail-edge-wording",
+ "lock_version": "v0.2.0",
+ "date": "2026-12-17",
+ "records": [
+  {
+   "record": "design/architecture/architecture-design.json › containers.pass1",
+   "sha256_of_canonical_json": "5d06b06d1247a5c3e8b3ed4d6319a9b69918d3fdd9f0dd74a59f3d28502049b9"
+  },
+  {
+   "record": "design/architecture/container-edges.json",
+   "sha256": "fb64de0d096620e22222aef00ed1faae41db991d30ebc116f4ee14150474f972"
+  },
+  {
+   "record": "design/architecture/workspace.dsl (container elements)",
+   "sha256": "2aaf389fd7ed665c4510bd2696c8586cd5b63c7c19bc2219e5893e76130a0281"
+  }
+ ],
+ "walkthrough": {
+  "held": "2026-12-17",
+  "by": "the Developer (PROVISIONAL, walked by PM (Claude))",
+  "findings": [
+   {
+    "id": "CON-P1-F3",
+    "finding": "one mixed Google edge split into a sync and an async edge; two jobs marked off in version 1",
+    "status": "closed"
+   }
+  ]
+ },
+ "approver": {
+  "name": "Adi-Mudi (Developer)",
+  "role": "architecture owner",
+  "signed": "PROVISIONAL by PM (Claude) under the Developer's delegation; final at the end",
+  "date": "2026-12-17"
+ },
+ "rule": "after this lock, a change to containers.pass1, container-edges.json or the container elements of workspace.dsl needs a change request with its impact on pass 2 and a new lock record v0.3.0.",
+ "supersedes": "design/architecture/locks/containers-pass1-v0.1.0.json",
+ "change_request": "CR-ARCH-03, CR-ARCH-04 (design/architecture/architecture-design.json › change_requests)",
+ "checksum_notes": [
+  {
+   "date": "2026-12-17",
+   "paths": [
+    "design/architecture/container-edges.json"
+   ],
+   "reason": "checksum re-taken on the released form of the file: release.py had removed \"-dev.N\" from the version line after signing; checked byte for byte that nothing else changed",
+   "rule": "tools/versioning/check_locks.py"
+  }
+ ]
+}

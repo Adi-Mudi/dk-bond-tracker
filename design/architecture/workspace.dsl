@@ -1,6 +1,6 @@
 /*
  * DK Bond Tracker — architecture model (Structurizr DSL), the one model every C4 view is drawn from.
- * version: 0.1.0-dev.4+context-edge-verbs · 2026-12-17 · owner: the Developer · PROVISIONAL
+ * version: 0.2.0-dev.2+tool-validated-edge-styles · 2026-12-17 · owner: the Developer · PROVISIONAL
  * Sources: design/backend (Stage 1–10, ADR-BE-0001…0009), contracts/ (0.4.0), design/db (db-baseline-1.1.0),
  *          design/security, design/integration, design/deployment, observability/ (all locked PROVISIONAL).
  * Rendered images are generated from this file and never edited by hand.
@@ -8,11 +8,19 @@
 workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one owner's bond holdings, payouts and goals." {
 
     !identifiers hierarchical
+    !impliedRelationships com.structurizr.model.CreateImpliedRelationshipsUnlessSameRelationshipExistsStrategy
+
+    configuration {
+        scope softwaresystem
+    }
 
     model {
         owner = person "Owner" "The only user: an individual investor in India who records bonds, payouts and goals. Also the Developer." "Person"
 
         dkbt = softwareSystem "DK Bond Tracker" "Android app: Flutter shell + embedded Python engine + SQLite, all on the owner's phone; no server." {
+            !docs README.md
+            !decisions adr madr
+
             shell = container "App shell" "Screens, app lock, engine starter, API client, SecretStore bridge, shell log." "Flutter / Dart" "Mobile"
             engine = container "Engine" "Local HTTP API on 127.0.0.1:5000 (contract 0.4.0): business rules, single DB writer, fetchers, jobs, logs." "Python 3.13 (serious_python)" "Engine"
             db = container "bonds.db" "Holdings, payouts, goals, alerts, bond facts cache, audit tables; forward-only migrations." "SQLite (WAL)" "Database"
@@ -20,7 +28,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
             secrets = container "Secure storage" "Google refresh token only; Android Keystore-backed; never in the DB or logs." "Android Keystore" "Store"
         }
 
-        android = softwareSystem "Android OS" "Keystore, biometric / PIN prompt, Custom Tabs browser, notifications, app sandbox, ApplicationExitInfo." "External"
+        android = softwareSystem "Android OS" "Keystore, biometric / PIN prompt, Custom Tabs browser, app sandbox, ApplicationExitInfo." "External"
         sources = softwareSystem "Public bond data sources" "11 public sources (NSDL, CDSL, exchanges, rating agencies, issuers): bond facts read by HTTPS GET; no SLA, no account." "External"
         google = softwareSystem "Google (OAuth + Gmail API)" "Optional: sign-in with PKCE; sends alert copies and feedback mail from the owner's Gmail." "External"
         github = softwareSystem "GitHub" "Source, CI, Releases (signed APK); the app's daily update check reads the latest release." "External"
@@ -29,14 +37,15 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         owner -> dkbt.shell "Unlocks, reads, records" "Touch"
         dkbt.shell -> dkbt.engine "Calls the API (nonce header, request id, ETag / If-Match)" "JSON over HTTP, loopback"
         dkbt.engine -> dkbt.db "Reads and writes (one writer, transactions)" "sqlite3"
-        dkbt.engine -> dkbt.logs "Writes log lines and the daily metrics summary" "File append"
-        dkbt.shell -> dkbt.logs "Writes shell log lines" "File append"
+        dkbt.engine -> dkbt.logs "Writes log lines and the daily metrics summary" "File append" "Async"
+        dkbt.shell -> dkbt.logs "Writes shell log lines" "File append" "Async"
         dkbt.shell -> dkbt.secrets "Stores / reads the Google token for the engine" "Platform channel"
         dkbt.engine -> dkbt.shell "Asks for the Google token through the SecretStore bridge (first-build spike)" "SecretStore port, ADR-BE-0008"
-        dkbt.shell -> android "Asks for the biometric prompt, opens Custom Tabs, posts notifications, reads exit reasons" "Android platform APIs"
+        dkbt.shell -> android "Asks for the biometric prompt, opens Custom Tabs, reads exit reasons" "Android platform APIs"
         dkbt.engine -> sources "Fetches bond facts (GET only, timeouts, breaker)" "HTTPS"
-        dkbt.engine -> google "Exchanges OAuth tokens and sends Gmail mail (when connected)" "HTTPS, OAuth 2.0 + PKCE"
-        dkbt.engine -> github "Checks the latest release once a day" "HTTPS"
+        dkbt.engine -> google "Exchanges OAuth tokens (when connected)" "HTTPS, OAuth 2.0 + PKCE"
+        dkbt.engine -> google "Sends feedback from the outbox and alert copies from a job (when connected)" "HTTPS, Gmail API" "Async"
+        dkbt.engine -> github "Checks the latest release once a day" "HTTPS" "Async"
         developer -> github "Pushes code, merges PRs, publishes releases" "git, HTTPS"
         developer -> dkbt.logs "Pulls logs from a debuggable build" "adb over USB"
         owner -> github "Downloads and installs the APK (sideload)" "HTTPS"
@@ -87,6 +96,12 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
             autoLayout lr
         }
         styles {
+            relationship "Relationship" {
+                style solid
+            }
+            relationship "Async" {
+                style dashed
+            }
             element "Person" {
                 shape Person
             }

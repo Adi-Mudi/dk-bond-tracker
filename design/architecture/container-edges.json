@@ -1,7 +1,7 @@
 {
  "id": "container-edges",
  "kind": "container_edge_register",
- "version": "0.1.0+container-edges",
+ "version": "0.2.0-dev.2+gmail-edge-wording",
  "date": "2026-12-17",
  "owner": "the Developer",
  "source": "design/architecture/architecture-design.json › containers.pass1.edges; design/architecture/workspace.dsl",
@@ -74,9 +74,17 @@
   {
    "from": "Engine",
    "to": "Google",
-   "what": "token exchange, Gmail send",
-   "protocol": "HTTPS, OAuth 2.0 + PKCE; Gmail API JSON",
-   "sync": "sync (send via outbox → async)",
+   "what": "exchanges OAuth tokens",
+   "protocol": "HTTPS, OAuth 2.0 + PKCE",
+   "sync": "sync",
+   "style": "REST (Google APIs)"
+  },
+  {
+   "from": "Engine",
+   "to": "Google",
+   "what": "sends feedback from the outbox and alert copies from a job",
+   "protocol": "HTTPS, Gmail API JSON",
+   "sync": "async (feedback_outbox and alertEmailCopy job)",
    "style": "REST (Google APIs)"
   },
   {
@@ -90,7 +98,7 @@
   {
    "from": "App shell",
    "to": "Android OS",
-   "what": "biometric prompt, Custom Tabs, notifications, exit reasons",
+   "what": "biometric prompt, Custom Tabs, exit reasons",
    "protocol": "Android platform APIs",
    "sync": "sync",
    "style": "platform API"

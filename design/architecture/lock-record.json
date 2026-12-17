@@ -1,0 +1,264 @@
+{
+ "id": "architecture-lock-record",
+ "kind": "lock_record",
+ "title": "System architecture — lock record",
+ "version": "1.0.0-dev.4+checksums-as-git-stores",
+ "date": "2026-12-17",
+ "standard": "IEEE 828-2012 · IEEE 1028-2008 · ISO/IEC/IEEE 42010:2022",
+ "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
+ "signature": {
+  "signed_by": "PM (Claude) — PROVISIONAL under the Developer's delegation",
+  "roles": [
+   "architect",
+   "back-end lead",
+   "front-end lead",
+   "security reviewer",
+   "operations lead",
+   "product owner"
+  ],
+  "role_holder": "the Developer (one-person project)",
+  "approver": "Adi-Mudi (Developer)",
+  "residual_risk_acceptor": "Adi-Mudi (Developer)",
+  "date": "2026-12-17",
+  "final": "pending — the Developer signs once at the end"
+ },
+ "audit": "checklist 02: 272 checkpoints in 6 batches, audited by AGY and OpenCode (docs/reviews/arch-design/batch01…06)",
+ "baseline_tag": "the release tag of the landing that carries this record",
+ "decision": {
+  "outcome": "PASS WITH CONDITIONS",
+  "date": "2026-12-17",
+  "revision": "locked with conditions. Reviewed revision: workspace.dsl 0.2.0, dynamic-views.dsl 0.2.0, containers and context re-locked today. Assumptions accepted: Android floor API 28, staging build becomes readable (OD-OBS-1), phone pop-ups come in a later release (OD-AR-1, decided by the Developer)."
+ },
+ "exceptions": [
+  {
+   "id": "EX-AR-01",
+   "exception": "Shell and engine are two containers but one deployable APK",
+   "reason": "one phone app (ADR-BE-0008)",
+   "end_condition": "reopen if they ship separately",
+   "approver": "Developer (PROVISIONAL)"
+  },
+  {
+   "id": "EX-AR-02",
+   "exception": "Background jobs run inside the engine, not in their own container",
+   "reason": "one process per app (ADR-BE-0005)",
+   "end_condition": "when jobs must run with the app closed",
+   "approver": "Developer (PROVISIONAL)"
+  },
+  {
+   "id": "EX-AR-03",
+   "exception": "One person is architect, approver and risk acceptor",
+   "reason": "one-person project (ADR-AR-0005)",
+   "end_condition": "when a second person joins",
+   "approver": "Developer (PROVISIONAL)"
+  },
+  {
+   "id": "EX-AR-04",
+   "exception": "Pass 1 and pass 2 of each subtab were done in one batch",
+   "reason": "most content was already locked in the sibling designs",
+   "end_condition": "ends with this lock",
+   "approver": "Developer (PROVISIONAL)"
+  },
+  {
+   "id": "EX-AR-05",
+   "exception": "The baseline tag is not cryptographically signed",
+   "reason": "release.yml has no signing key",
+   "end_condition": "HO-DEP-02 tag protection; signing decided with it",
+   "approver": "Developer (PROVISIONAL)"
+  }
+ ],
+ "open_items": [
+  {
+   "id": "SEC-P7",
+   "item": "Drive backup encryption; until then a lost phone loses everything (ARCH-R-01)",
+   "owner": "Developer",
+   "due": "before real data is entered in a release",
+   "blocks_lock": "no"
+  },
+  {
+   "id": "HO-NFR-01",
+   "item": "Android floor (default API 28)",
+   "owner": "Developer",
+   "due": "final sign-off",
+   "blocks_lock": "no"
+  },
+  {
+   "id": "OD-OBS-1",
+   "item": "which build the reliability targets are measured on",
+   "owner": "Developer",
+   "due": "final sign-off",
+   "blocks_lock": "no"
+  },
+  {
+   "id": "HO-AR-02",
+   "item": "CI job for the ADR check and the model check",
+   "owner": "implementation",
+   "due": "first CI change",
+   "blocks_lock": "no"
+  },
+  {
+   "id": "HO-AR-03",
+   "item": "error-budget and log-size wording in two older locks",
+   "owner": "Developer",
+   "due": "final sign-off",
+   "blocks_lock": "no"
+  },
+  {
+   "id": "HO-AR-04",
+   "item": "lookup wording in design/backend/inputs/inputs.json",
+   "owner": "Developer",
+   "due": "before the lookup feature is built",
+   "blocks_lock": "no"
+  },
+  {
+   "id": "HO-AR-05",
+   "item": "CI job for the lock check",
+   "owner": "implementation",
+   "due": "first CI change",
+   "blocks_lock": "no"
+  },
+  {
+   "id": "HO-AR-06",
+   "item": "checksum record for the front-end and database designs",
+   "owner": "Developer",
+   "due": "Design Gate (6.1)",
+   "blocks_lock": "no"
+  }
+ ],
+ "open_risks": "design/architecture/risk-register.json (14)",
+ "pass1_locks": [
+  "context v0.4.0",
+  "containers v0.2.0",
+  "decisions v0.1.0",
+  "quality v0.1.0"
+ ],
+ "checksum_rule": "released form of each file (tools/versioning/check_locks.py)",
+ "files_scope": "every file under design/architecture/ except this record",
+ "files": [
+  {
+   "path": "design/architecture/README.md",
+   "sha256": "a1c1e9ff7ac230b36062046d3257ff116f6fca9cc9c030d74b9220afc89075dc"
+  },
+  {
+   "path": "design/architecture/adr/0001-local-first-modular-monolith.md",
+   "sha256": "c437dd269609dc1944f522485d7c162491ba5f28c5de316d654aa0ac3e84e71a"
+  },
+  {
+   "path": "design/architecture/adr/0002-technology-stack.md",
+   "sha256": "2125a2d9e9af116cad53e9bd9c8861f7fe7d7ae9db3e228d70a267cda779b44d"
+  },
+  {
+   "path": "design/architecture/adr/0003-sync-and-async-split.md",
+   "sha256": "14e116f279879928b91a2c1188ec96f3decd05854747b3b13e3f2e2c45b56eca"
+  },
+  {
+   "path": "design/architecture/adr/0004-bounded-contexts-and-context-map.md",
+   "sha256": "8508755126f72c1fead55937d5dde8008f78bc3aa1d99eccf4626e389dca2eff"
+  },
+  {
+   "path": "design/architecture/adr/0005-single-owner-for-every-container.md",
+   "sha256": "894e246ac74c671206dbcd846cdb07f791e30177c64f7a176d112538349deebe"
+  },
+  {
+   "path": "design/architecture/adr/0006-build-vs-buy-per-capability.md",
+   "sha256": "6fddddee006d4f12fade8181a2a2065c3fc4aff889678c7fb45a31f884087d5c"
+  },
+  {
+   "path": "design/architecture/adr/0007-hosting-on-the-owners-phone.md",
+   "sha256": "b1eef935feec6d8b516454c25a59f819779c741c67b3ca2427b38efb6fee5789"
+  },
+  {
+   "path": "design/architecture/adr/0008-integration-style-pull-over-https.md",
+   "sha256": "f8c7debf7b224ac8a1401cfd57ff7cabc015655d989344e23672a2771ef11868"
+  },
+  {
+   "path": "design/architecture/adr/README.md",
+   "sha256": "f7159b8f615b8f03c87e2a8b8fa3854573b6e13a82d06d431e737c7d51319b21"
+  },
+  {
+   "path": "design/architecture/adr/check_adrs.py",
+   "sha256": "0d70a2a9ac43581eb1e6b6dfb43aca9b3820daf0af520094c67f5a93ea4029f0"
+  },
+  {
+   "path": "design/architecture/architecture-design.json",
+   "sha256": "d95c03c3e17e2995b82cbbf4b681816e999fc0fd49e15267b7cf40fe4cb39e81"
+  },
+  {
+   "path": "design/architecture/container-edges.json",
+   "sha256": "fb64de0d096620e22222aef00ed1faae41db991d30ebc116f4ee14150474f972"
+  },
+  {
+   "path": "design/architecture/context-partners.json",
+   "sha256": "0b59b8cecdcf3780214e146814bf10265b1c21689d9cac706d419e1c07ae60c6"
+  },
+  {
+   "path": "design/architecture/dk_bond_tracker_domain_model_v1.json",
+   "sha256": "437abf304f2a3a63bb7b0e723171a8c4def1eb0db32cd46d1a3fd11e5b2f683c"
+  },
+  {
+   "path": "design/architecture/dk_bond_tracker_domain_model_v1.puml",
+   "sha256": "f07e1cb90f1438959725251b6c709db8f9b355546ed442a383698b9fac70e7cc"
+  },
+  {
+   "path": "design/architecture/dk_bond_tracker_erd_v1.puml",
+   "sha256": "bb66fbc8b7c15a0bb392c2ea5591ab77030757eda7c506e6ee0b0724bdf9c1ea"
+  },
+  {
+   "path": "design/architecture/dynamic-views.dsl",
+   "sha256": "3b20177502c8a93d91e22be1ca8feb42e0d6b9b123452cada6c0b9dea87c929a"
+  },
+  {
+   "path": "design/architecture/locks/containers-pass1-v0.1.0.json",
+   "sha256": "044160c0949b507fdfd2b3c40d03c712f61d34f11acc3707405f5980faf70fed"
+  },
+  {
+   "path": "design/architecture/locks/containers-pass1-v0.2.0.json",
+   "sha256": "2cd7e9eec8b70ba664321e92d8451eb344a17ced60f0c510f6ca14102e704519"
+  },
+  {
+   "path": "design/architecture/locks/context-pass1-v0.1.0.json",
+   "sha256": "62fe8bebb1936cbec631f8f7c1c0d3c09a3d156c72d38571e2f812b9a6a25dcd"
+  },
+  {
+   "path": "design/architecture/locks/context-pass1-v0.2.0.json",
+   "sha256": "fcf5c9721f0e39d5874343bd837ba8a63ebbb27d55e979095a8660b97a6e71b3"
+  },
+  {
+   "path": "design/architecture/locks/context-pass1-v0.3.0.json",
+   "sha256": "642e803e6edb98d6c417688a92e571c20858b4df224be9320191bcb227915d98"
+  },
+  {
+   "path": "design/architecture/locks/context-pass1-v0.4.0.json",
+   "sha256": "dcf383c03149663c23c6f50bfa69ebe85fdbdd655ca8e1f8e051c3672bab9499"
+  },
+  {
+   "path": "design/architecture/locks/decisions-pass1-v0.1.0.json",
+   "sha256": "c6fd8e13f413f4c19e4d422a22536533db30d035282ebd559edf430208095258"
+  },
+  {
+   "path": "design/architecture/locks/quality-pass1-v0.1.0.json",
+   "sha256": "5c4a575f5d367ab1f38e4fa62177dfc547441e9e28e87851b43a1385b161e51a"
+  },
+  {
+   "path": "design/architecture/quality-scenarios.json",
+   "sha256": "d80a58246b793bdb384db2fcbad6261d1198f3388270dbf04040415566fda1c1"
+  },
+  {
+   "path": "design/architecture/risk-register.json",
+   "sha256": "83703a111b5febbff16ebf2d92e8e6d83858571529140ea97e397e73376c95a0"
+  },
+  {
+   "path": "design/architecture/system-architecture-overview.html",
+   "sha256": "61a182b81696ac300eeeaf00cc12bdf1827a2b4c39a12350561fbccdb5f37fef"
+  },
+  {
+   "path": "design/architecture/workspace.dsl",
+   "sha256": "2aaf389fd7ed665c4510bd2696c8586cd5b63c7c19bc2219e5893e76130a0281"
+  }
+ ],
+ "closed_items": [
+  {
+   "id": "OD-AR-1",
+   "result": "decided by the Developer 2026-12-17: phone pop-ups are coming soon, not in version 1"
+  }
+ ]
+}

@@ -1,0 +1,334 @@
+{
+ "id": "arch-checklist-batch06",
+ "kind": "checklist_audit_record",
+ "title": "System architecture design checklist — batch 6: Architecture Lock (S6)",
+ "version": "0.1.0-dev.5+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/02_system-architecture.json",
+  "md5": "56d1ed75709b1413092ff2354a95dc90",
+  "rows": "S6 (41 of 272)"
+ },
+ "counts": {
+  "pass": 30,
+  "partial": 7,
+  "pending": 4
+ },
+ "fixed_in_this_batch": [
+  "CR-ARCH-03 + CR-ARCH-04 (9e8d9bb6): first real tool run and flow-by-flow contract check; context lock v0.4.0, containers lock v0.2.0",
+  "lock checksums on the released form, tools/versioning/check_locks.py, 6 stale lock records refreshed (same commit as the lock record)",
+  "new design/architecture/lock-record.json; 10 glossary terms; HO-AR-04, HO-AR-05, OD-AR-1"
+ ],
+ "corrects_closed_batches": "batches 2, 3: statements on notifications, watchlist expiry, the lookup flow, If-Match and ETag were wrong and are corrected here; S3-L2-5.5 (legend) is now met",
+ "rows": [
+  {
+   "id": "S6-L1-1.1",
+   "title": "CONTEXT AND CONTAINER DIAGRAMS BOTH DRAWN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/workspace.dsl; design/architecture/architecture-design.json › lock.view_consistency"
+  },
+  {
+   "id": "S6-L1-1.2",
+   "title": "EVERY ADR WRITTEN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/adr/0001…0008"
+  },
+  {
+   "id": "S6-L1-1.3",
+   "title": "ALL ADRS ACCEPTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "status accepted in all 8 (PROVISIONAL); check_adrs.py"
+  },
+  {
+   "id": "S6-L1-1.4",
+   "title": "RISKS LISTED WITH OWNERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/risk-register.json + quality.pass1.spof"
+  },
+  {
+   "id": "S6-L1-1.5",
+   "title": "QUALITY SCENARIOS MEASURABLE AT GATE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/quality-scenarios.json"
+  },
+  {
+   "id": "S6-L1-1.6",
+   "title": "ZERO BLOCKING OPEN QUESTIONS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/lock-record.json open_items (owner + due; none blocks the lock)"
+  },
+  {
+   "id": "S6-L1-1.7",
+   "title": "DEPLOYMENT VIEW READY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "workspace.dsl Deployment-Release, Deployment-Staging"
+  },
+  {
+   "id": "S6-L1-1.8",
+   "title": "EVIDENCE PACK COMPLETE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.evidence_pack"
+  },
+  {
+   "id": "S6-L1-1.9",
+   "title": "OTHER LOCKS ALIGNED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.alignment (conditions on 6 of 9 locks)"
+  },
+  {
+   "id": "S6-L1-1.10",
+   "title": "NO TBD LEFT",
+   "verdict": "pass",
+   "note": "OpenCode — the one real TBD (domain model, recent search) replaced by the existing decision; kept pass after the fix",
+   "evidence": "design/architecture/architecture-design.json › lock.no_tbd"
+  },
+  {
+   "id": "S6-L1-1.11",
+   "title": "ALL PASS 1 LOCKS SIGNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/locks/ (4 subtabs, PROVISIONAL); check_locks.py 0 problems"
+  },
+  {
+   "id": "S6-L1-2.1",
+   "title": "FUNCTIONAL AUDIT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.functional_audit (Android floor not decided)"
+  },
+  {
+   "id": "S6-L1-2.2",
+   "title": "PHYSICAL AUDIT",
+   "verdict": "pass",
+   "note": "round 1 (AGY) and OpenCode — fixed; verified on a fresh clone; kept pass after the fix",
+   "evidence": "design/architecture/lock-record.json files; tools/versioning/check_locks.py"
+  },
+  {
+   "id": "S6-L1-2.3",
+   "title": "VIEW CONSISTENCY",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed; kept pass after the fix",
+   "evidence": "design/architecture/architecture-design.json › lock.model_validation + view_consistency"
+  },
+  {
+   "id": "S6-L1-2.4",
+   "title": "TRACEABILITY CHAIN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.traceability"
+  },
+  {
+   "id": "S6-L1-2.5",
+   "title": "STANDARDS CITED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.standards"
+  },
+  {
+   "id": "S6-L1-2.6",
+   "title": "TERMS MATCH THE GLOSSARY",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed; kept pass after the fix",
+   "evidence": "design/architecture/architecture-design.json › lock.glossary"
+  },
+  {
+   "id": "S6-L2-3.1",
+   "title": "ENTRY CRITERIA DEFINED — WHAT MUST BE TRUE BEFORE THIS GATE RUNS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.entry_criteria"
+  },
+  {
+   "id": "S6-L2-3.2",
+   "title": "DIAGRAM VERSION PINNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/lock-record.json files + decision.revision"
+  },
+  {
+   "id": "S6-L2-3.3",
+   "title": "SIGNED BASELINE TAG",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/architecture/lock-record.json baseline_tag: set by the landing release; tag not signed (EX-AR-05)"
+  },
+  {
+   "id": "S6-L2-3.4",
+   "title": "LOCK RECORD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/lock-record.json"
+  },
+  {
+   "id": "S6-L2-3.5",
+   "title": "NAMED ARCHITECTURE APPROVER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/lock-record.json signature.approver (one person, two independent auditors)"
+  },
+  {
+   "id": "S6-L2-3.6",
+   "title": "RESIDUAL-RISK ACCEPTOR NAMED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.residual_risk (same person as the approver)"
+  },
+  {
+   "id": "S6-L2-3.7",
+   "title": "GATE DECISION RECORDED — PASS/FAIL, DATE, REVISION REVIEWED, ASSUMPTIONS ACCEPTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/lock-record.json decision"
+  },
+  {
+   "id": "S6-L3-4.1",
+   "title": "POST-LOCK RULE STATED — ANY CHANGE = NEW VERSION + RE-APPROVAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.post_lock_rule"
+  },
+  {
+   "id": "S6-L3-4.2",
+   "title": "CHANGE CLASSES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.classes"
+  },
+  {
+   "id": "S6-L3-4.3",
+   "title": "WAIVER / DISPENSATION PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.waiver"
+  },
+  {
+   "id": "S6-L3-4.4",
+   "title": "ARCHITECTURE CONTRACT STATED — WHAT MUST BE BUILT + COMPLIANCE CRITERIA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.contract"
+  },
+  {
+   "id": "S6-L3-4.5",
+   "title": "COMPLIANCE REVIEW CADENCE SET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.compliance_review"
+  },
+  {
+   "id": "S6-L3-4.6",
+   "title": "FITNESS FUNCTIONS DEFINED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.fitness_functions (2 CI checks run today; quality tests with the code)"
+  },
+  {
+   "id": "S6-L3-4.7",
+   "title": "DRIFT CHECK PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.drift_check"
+  },
+  {
+   "id": "S6-L3-4.8",
+   "title": "FREEZE COMMUNICATED — ALL TEAMS KNOW LOCK DATE AND CHANGE PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.communicated"
+  },
+  {
+   "id": "S6-L3-4.9",
+   "title": "HANDOFF ACCEPTED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.handoff (at the final signature)"
+  },
+  {
+   "id": "S6-L3-4.10",
+   "title": "REOPEN CRITERIA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › lock.governance.reopen"
+  },
+  {
+   "id": "S6-L4-5.1",
+   "title": "AUTHOR APPROVES OWN WORK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "partly avoided: design/architecture/architecture-design.json › lock.errors_avoided.self_approval"
+  },
+  {
+   "id": "S6-L4-5.2",
+   "title": "PROPOSED ADRS AT LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › lock.errors_avoided.proposed_adrs"
+  },
+  {
+   "id": "S6-L4-5.3",
+   "title": "UNTAGGED BASELINE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "partly avoided: design/architecture/architecture-design.json › lock.errors_avoided.untagged"
+  },
+  {
+   "id": "S6-L4-5.4",
+   "title": "SILENT CHANGES AFTER LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › lock.errors_avoided.silent_changes"
+  },
+  {
+   "id": "S6-L4-5.5",
+   "title": "DEPLOYMENT VIEW MISSING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › lock.errors_avoided.no_deployment_view"
+  },
+  {
+   "id": "S6-L4-6.1",
+   "title": "SIGN-OFF",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/architecture/lock-record.json signature (PROVISIONAL)"
+  },
+  {
+   "id": "S6-L4-6.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE BUILD STARTS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "groups 1–5 answered; final signature pending"
+  }
+ ],
+ "round_1": {
+  "commit": "aa8e253e (repeated on 69e688f9)",
+  "agy": "TAG: ARCH-CHECKLIST-B6 FAIL — 3 disagreements (2.3 four outdated flows on the companion page, 2.6 broken glossary row, 2.2 three gaps in check_locks.py)",
+  "opencode": "TAG: ARCH-CHECKLIST-B6-OC FAIL at 671b1863 — 39/41; 2 REAL (TBD in the domain model, two security checksums valid only on the signing computer because of CRLF), 1 MINOR (a damaged checksum was skipped)",
+  "dispositions": [
+   "2.3: all 42 flows checked by script and by reading; the 4 named and 8 more outdated steps corrected; Gmail edge wording corrected",
+   "2.6: Alert row quoted; all rows have 5 columns",
+   "2.2: check_locks.py now reports unlisted files in scope, files dropped by a newer record and records without checksums; that exposed 3 locks without a checksum for their main document and security without any — added after proving in git that nothing was changed unseen",
+   "OpenCode: recent searches are not stored (decided, SE-E1) — domain model and glossary corrected; checksums use LF as git stores it, 2 CSV files converted, 4 integration fixtures re-hashed; BAD CHECKSUM is reported"
+  ]
+ },
+ "round_2": {
+  "commit": "3b38d309",
+  "agy": "TAG: ARCH-CHECKLIST-B6R2 PASS — 41/41; hardening note (two exemptions from NO CHECKSUM) applied",
+  "opencode": "TAG: ARCH-CHECKLIST-B6R2-OC PASS at 6b8c2d5d — 41/41; fresh-clone test repeated"
+ },
+ "round_3": {
+  "commit": "6b8c2d5d",
+  "agy": "TAG: ARCH-CHECKLIST-B6R3 PASS — 41/41; checked on a fresh clone too"
+ },
+ "result": "batch 6 CLOSED 2026-12-17 (both auditors PASS) — checklist 02 complete: 272 checkpoints in 6 batches"
+}

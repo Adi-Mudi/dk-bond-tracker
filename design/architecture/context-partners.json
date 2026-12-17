@@ -1,7 +1,7 @@
 {
  "id": "context-partners",
  "kind": "context_partner_register",
- "version": "0.1.0+volume-source",
+ "version": "0.2.0-dev.1+in-app-alerts-only",
  "date": "2026-12-17",
  "owner": "the Developer",
  "source": "design/architecture/architecture-design.json › context; design/integration/catalog.json (IF-EXT-001…004)",
@@ -35,11 +35,11 @@
   },
   {
    "partner": "Android OS",
-   "purpose": "platform services: app sandbox, Keystore, biometric / PIN prompt (app lock), Custom Tabs browser, local notifications, ApplicationExitInfo",
+   "purpose": "platform services: app sandbox, Keystore, biometric / PIN prompt (app lock), Custom Tabs browser, ApplicationExitInfo",
    "criticality": "hard (the platform the app runs on)",
    "sla": "not applicable — the owner's phone",
    "owner_terms": "Google (AOSP) and the phone maker; platform APIs",
-   "interface": "Android platform APIs called by the Flutter shell through platform channels (MethodChannel messages and OS callbacks); authentication: none beyond the app sandbox identity and runtime permissions (notifications, biometric); rate limits: none (local OS calls).",
+   "interface": "Android platform APIs called by the Flutter shell through platform channels (MethodChannel messages and OS callbacks); authentication: none beyond the app sandbox identity and the biometric permission; rate limits: none (local OS calls).",
    "failure": "Keystore or biometric unavailable → app lock falls back to device credential; no Custom Tabs → sign-in cannot start (Google is optional)"
   }
  ],
@@ -75,10 +75,10 @@
   {
    "flow": "app → owner",
    "direction": "out",
-   "data": "screens, alerts, notifications",
+   "data": "screens, in-app alert feed",
    "class": "internal (own records, alerts) + public (market facts: ratings, listings); contract x-data-class personal-financial / public",
    "business": "see holdings, payouts, alerts",
-   "technical": "screen, Android local notifications"
+   "technical": "screen"
   },
   {
    "flow": "app → public sources",
@@ -139,7 +139,7 @@
   {
    "flow": "app ↔ Android OS",
    "direction": "both",
-   "data": "biometric result, Keystore key use, exit reasons, notifications",
+   "data": "biometric result, Keystore key use, exit reasons",
    "class": "restricted (Keystore key use) + internal (biometric success / failure only, exit reasons)",
    "business": "app lock, token storage, crash reasons",
    "technical": "Android platform APIs"
