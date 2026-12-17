@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.4-dev.2+speed-rules-aligned",
+ "version": "0.2.4-dev.3+speed-rules-aligned",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -505,9 +505,9 @@
    "id": "FE-B-10",
    "type": "build",
    "title": "Speed rules for the pages",
-   "point": "The targets are set (a page opens within 2 seconds, the first start within 3.5 seconds), and the API design already says which calls each page makes when it opens (at most 3). Not written for the pages: which part must be visible first, that long lists build only the rows you see, that nothing is loaded in advance, and that the two fonts are stored inside the app (the boards load them from the internet). The essentials page also keeps all bonds in memory, which does not fit 500 bonds and paged lists.",
+   "point": "The targets are set (a page opens within 2 seconds, the first start within 3.5 seconds), and the API design already says which calls each page makes when it opens (at most 3). Not written for the pages: which part must be visible first, that long lists build only the rows you see, that nothing is loaded in advance, and that the two fonts are stored inside the app (the boards load them from the internet). The essentials page also keeps all bonds in memory, which does not fit 500 bonds and paged lists. The API design (S4-L5-7.17) also assumes that About and Search show no sync time; with the one global top bar they do, and the number on the bell is needed on every page.",
    "why": "The app must also work without internet and with 500 bonds.",
-   "suggestion": "first visible: the two number cards on Dashboard, the first card on the other lists; each page makes only the calls of the API design and loads nothing in advance; the shared memory holds the loaded pages, not everything; lists build rows on demand; Inter, JetBrains Mono and the icons are packed into the app, only the used signs",
+   "suggestion": "the sync time and the number on the bell are asked once and kept in the shared memory for all pages, so no page makes more than 3 calls; first visible: the two number cards on Dashboard, the first card on the other lists; each page makes only the calls of the API design and loads nothing in advance; the shared memory holds the loaded pages, not everything; lists build rows on demand; Inter, JetBrains Mono and the icons are packed into the app, only the used signs",
    "status": "open"
   },
   {
