@@ -1,0 +1,1041 @@
+{
+ "id": "dk-bond-tracker-semconv",
+ "kind": "telemetry_registry",
+ "title": "Telemetry registry — fields, events, metric keys",
+ "version": "0.1.0-dev.2+types-units-metrics",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "status": "draft — PROVISIONAL",
+ "namespace": "local lowerCamelCase field names (no app.* prefix needed: nothing leaves the phone or mixes with other services); OpenTelemetry meanings reused where they exist (ts ↔ timestamp, level ↔ SeverityText, severityNumber, requestId ↔ trace_id role).",
+ "conventions_version": "logSchema 1 (errors-detail S9-L5-7.15). The OpenTelemetry logs data model is used only as the reference meaning; the exact OpenTelemetry specification version is pinned when the first release is cut (no OTel library ships, so nothing in the build depends on it yet). Upgrade rule: a change of meaning or name goes through change control and bumps logSchema.",
+ "fields": [
+  {
+   "name": "ts",
+   "meaning": "Timestamp — RFC 3339 UTC, ms",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "level",
+   "meaning": "SeverityText",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "severityNumber",
+   "meaning": "SeverityNumber (6.16)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "1"
+  },
+  {
+   "name": "event",
+   "meaning": "EventName — fixed snake_case name from the catalog",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "service",
+   "meaning": "service.name ('engine')",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "appVersion",
+   "meaning": "service.version",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "buildType",
+   "meaning": "release | debug",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "requestId",
+   "meaning": "ULID per request (trace correlation)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "operationId",
+   "meaning": "contract operationId (route)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "layer",
+   "meaning": "controller | service | repository | gateway | job | middleware",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "feature",
+   "meaning": "feature folder name",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "durationMs",
+   "meaning": "integer",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "ms"
+  },
+  {
+   "name": "code",
+   "meaning": "registry code (errors only)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "jobId",
+   "meaning": "ULID",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "jobType",
+   "meaning": "job_type",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "attempt",
+   "meaning": "integer",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "count"
+  },
+  {
+   "name": "correlationId",
+   "meaning": "requestId of the request that started a job",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "outboxId",
+   "meaning": "ULID",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "excType",
+   "meaning": "exception class (errors)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "stack",
+   "meaning": "traceback text (errors)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "source",
+   "meaning": "data_source code",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "host",
+   "meaning": "allow-listed host",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "status",
+   "meaning": "HTTP status of an outbound call",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "1"
+  },
+  {
+   "name": "count",
+   "meaning": "integer for throttled repeats",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "ageHours",
+   "meaning": "integer hours",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "ageMinutes",
+   "meaning": "integer minutes",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "blocked",
+   "meaning": "integer",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "boolean",
+   "unit": "1"
+  },
+  {
+   "name": "breaker",
+   "meaning": "closed | open | half-open",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "countDebugInfo",
+   "meaning": "dropped DEBUG / INFO records",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "countWarnUp",
+   "meaning": "dropped WARNING+ records",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "counts",
+   "meaning": "object of integer counts per outcome",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "count"
+  },
+  {
+   "name": "fallbackUses",
+   "meaning": "integer",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "count"
+  },
+  {
+   "name": "field",
+   "meaning": "field name (no value)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "fromVersion",
+   "meaning": "schema version before a migration",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "header",
+   "meaning": "deprecation header name",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "itemsRejected",
+   "meaning": "integer",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "count"
+  },
+  {
+   "name": "itemsSaved",
+   "meaning": "integer",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "count"
+  },
+  {
+   "name": "overdueMs",
+   "meaning": "integer ms past the lease",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "ms"
+  },
+  {
+   "name": "pagesFetched",
+   "meaning": "integer",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "count"
+  },
+  {
+   "name": "pathTemplate",
+   "meaning": "URL path with ids replaced by {}",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "reason",
+   "meaning": "fixed reason word from the event's list",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "result",
+   "meaning": "ok | failed",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "retryAfter",
+   "meaning": "seconds",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "revoke",
+   "meaning": "ok | pending",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "rule",
+   "meaning": "validation rule id",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "schemaVersion",
+   "meaning": "database schema version at start",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "1"
+  },
+  {
+   "name": "selector",
+   "meaning": "selector id (not page text)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "statements",
+   "meaning": "statement count in a transaction",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "toVersion",
+   "meaning": "schema version after a migration",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "vendorRequestId",
+   "meaning": "vendor's request id header, if any",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "logSchema",
+   "meaning": "integer log schema version (7.15)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "1"
+  },
+  {
+   "name": "fingerprint",
+   "meaning": "12-hex group id for internal_error (7.4)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "fields",
+   "meaning": "list of failing field names — names only, never values",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "query",
+   "meaning": "named query id (never SQL text or parameters)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "bytes",
+   "meaning": "integer — log bytes written that day",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "burn1d",
+   "meaning": "internalError burn rate over 1 day, as a multiple of the budget rate (kind burn only)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "burn7d",
+   "meaning": "internalError burn rate over 7 days, as a multiple of the budget rate (kind burn only)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "kind",
+   "meaning": "burn | spike (error_spike rule that fired)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "rssMb",
+   "meaning": "integer MB",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "integer",
+   "unit": "MB"
+  },
+  {
+   "name": "item",
+   "meaning": "what was compared (user_version | seed)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "expected",
+   "meaning": "value the build expects (version number or checksum)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "found",
+   "meaning": "value found on the device",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "key",
+   "meaning": "config key name (never the value)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "buildCommit",
+   "meaning": "short git commit of the build",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "buildTime",
+   "meaning": "build time, RFC 3339 UTC",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  }
+ ],
+ "events": [
+  {
+   "name": "engine_started",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "engine_stopped",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "migration_applied",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "startup_failed",
+   "level": "CRITICAL",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "db_open_failed",
+   "level": "CRITICAL",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "request_summary",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "validation_rejected",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "internal_error",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "auth_failed",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "auth_anomaly",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "oauth_connect_started",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "oauth_connected",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "oauth_callback_rejected",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "oauth_disconnected",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "oauth_revoke_retried",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "oauth_grant_lost",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "db_busy",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "slow_query",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "slow_transaction",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "long_transaction",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "long_transaction_stuck",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "pool_waiting",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "db_connection_failed",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_started",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_finished",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_failed",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_timeout",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_missed",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_input_too_large",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "outbox_failed",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "outbox_stale",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "outbound_call",
+   "level": "INFO (WARNING on failure)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "fetch_summary",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "rate_limited",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "source_blocked",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "source_drift",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "vendor_deprecation",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "data_rejected",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "malicious_host_refused",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "log_dropped",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "metrics_summary",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_queue_slow",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "job_stuck",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "source_stale",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "log_volume_high",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "error_spike",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "new_error_fingerprint",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "memory_high",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  },
+  {
+   "name": "config_drift",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—"
+  }
+ ],
+ "metrics": [
+  {
+   "name": "requests.total",
+   "type": "counter",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "requests.errors",
+   "type": "counter",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "requests.duration",
+   "type": "histogram (p50 / p95 per operationId)",
+   "unit": "ms",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "internal_error.by_fingerprint",
+   "type": "counter",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "security.events",
+   "type": "counter",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "jobs.queue",
+   "type": "gauge",
+   "unit": "count / s",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "jobs.runs",
+   "type": "counter",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "outbox.state",
+   "type": "gauge",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "vendor.calls",
+   "type": "counter",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "vendor.latency",
+   "type": "histogram (p95 per vendor)",
+   "unit": "ms",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "db.queries",
+   "type": "counter / histogram",
+   "unit": "count / ms",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "db.pool",
+   "type": "gauge",
+   "unit": "count / ms",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "db.transactions",
+   "type": "counter",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "process.memory",
+   "type": "gauge",
+   "unit": "MB",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "process.threads_fds",
+   "type": "gauge",
+   "unit": "count",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  },
+  {
+   "name": "log.pipeline",
+   "type": "counter / gauge",
+   "unit": "count / bytes",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer"
+  }
+ ]
+}

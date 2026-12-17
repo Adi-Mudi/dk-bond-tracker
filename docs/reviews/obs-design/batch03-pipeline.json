@@ -1,0 +1,524 @@
+{
+ "id": "obs-checklist-batch03",
+ "kind": "checklist_audit_record",
+ "title": "Observability design checklist — batch 3: Telemetry Standards & Pipeline (S3)",
+ "version": "0.1.0-dev.3+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/11_observability.json",
+  "md5": "0e2ad91a76a1f58605ca47216fe1e80a",
+  "rows": "S3 (69 of 698)"
+ },
+ "counts": {
+  "partial": 10,
+  "pass": 42,
+  "n/a": 16,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "observability-design.json standards_pipeline_2026_12 — 0.3.0-dev.1",
+  "observability/telemetry-plan.json (new, 49 events)",
+  "observability/semconv.json (new, 65 fields, 49 events)",
+  "observability/collector.yaml (new — documents the in-process pipeline; no Collector)"
+ ],
+ "rows": [
+  {
+   "id": "S3-L1-1.1",
+   "title": "INSTRUMENTATION API",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.api: OTel API not used — deliberate deviation (ADR-OBS-0001)"
+  },
+  {
+   "id": "S3-L1-1.2",
+   "title": "AUTO PLUS MANUAL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.auto_manual"
+  },
+  {
+   "id": "S3-L1-1.3",
+   "title": "EXPORT PROTOCOL",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.export"
+  },
+  {
+   "id": "S3-L1-1.4",
+   "title": "COLLECTOR TOPOLOGY",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.collector"
+  },
+  {
+   "id": "S3-L1-1.5",
+   "title": "PROPAGATION",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.propagation: requestId instead of W3C traceparent — accepted deviation (ADR-OBS-0001)"
+  },
+  {
+   "id": "S3-L1-1.6",
+   "title": "BAGGAGE RULE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.baggage"
+  },
+  {
+   "id": "S3-L1-1.7",
+   "title": "RESOURCE ATTRIBUTES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.resource"
+  },
+  {
+   "id": "S3-L1-1.8",
+   "title": "TIME",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.time"
+  },
+  {
+   "id": "S3-L1-1.9",
+   "title": "SEMCONV VERSION PINNED",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.semconv_pinned: logSchema pinned; OTel version pinned at the first release"
+  },
+  {
+   "id": "S3-L1-1.10",
+   "title": "CUSTOM NAMESPACE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.namespace"
+  },
+  {
+   "id": "S3-L1-1.11",
+   "title": "SDK CONFIGURATION AS FILE",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.config_file: by design — config.py constants built in Implementation"
+  },
+  {
+   "id": "S3-L1-1.12",
+   "title": "STABLE COMPONENTS ONLY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.stable"
+  },
+  {
+   "id": "S3-L1-1.13",
+   "title": "INSTRUMENTATION LIBRARIES LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.libraries"
+  },
+  {
+   "id": "S3-L1-1.14",
+   "title": "OUTPUT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.output"
+  },
+  {
+   "id": "S3-L1-2.1",
+   "title": "INBOUND TRUST RULE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.context.inbound_trust"
+  },
+  {
+   "id": "S3-L1-2.2",
+   "title": "TRACESTATE LIMITS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.context.tracestate"
+  },
+  {
+   "id": "S3-L1-2.3",
+   "title": "TRUST-BOUNDARY STRIPPING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.context.stripping"
+  },
+  {
+   "id": "S3-L1-2.4",
+   "title": "MESSAGING PROPAGATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.context.messaging"
+  },
+  {
+   "id": "S3-L1-2.5",
+   "title": "CLIENT TO SERVER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.context.client_server"
+  },
+  {
+   "id": "S3-L1-2.6",
+   "title": "SCHEDULED JOBS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.context.jobs"
+  },
+  {
+   "id": "S3-L1-2.7",
+   "title": "PROXIES PASS HEADERS",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.context.proxies"
+  },
+  {
+   "id": "S3-L2-3.1",
+   "title": "EMIT LIST PER FEATURE",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/telemetry-plan.json (49 events with full attributes + 16 metric keys)"
+  },
+  {
+   "id": "S3-L2-3.2",
+   "title": "QUESTIONS FIRST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.questions"
+  },
+  {
+   "id": "S3-L2-3.3",
+   "title": "BUSINESS EVENTS NAMED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.business_events"
+  },
+  {
+   "id": "S3-L2-3.4",
+   "title": "ERRORS RECORDED ON SPANS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.errors_on_spans"
+  },
+  {
+   "id": "S3-L2-3.5",
+   "title": "CONTEXT ACROSS ASYNC",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.async_context"
+  },
+  {
+   "id": "S3-L2-3.6",
+   "title": "SIGNAL TABLE FORMAT",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/telemetry-plan.json (type column: log event / counter / gauge / histogram)"
+  },
+  {
+   "id": "S3-L2-3.7",
+   "title": "NAMES CHECKED AGAINST SEMCONV",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/semconv.json (fields and events with type, unit, stability, owner; metrics added)"
+  },
+  {
+   "id": "S3-L2-3.8",
+   "title": "SLI EVENTS MARKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.sli_marked"
+  },
+  {
+   "id": "S3-L2-3.9",
+   "title": "VOLUME ESTIMATE",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/telemetry-plan.json volume_estimate (≈ 100 KB / day, ≈ 0.7 MB / 7 days vs 5 MB)"
+  },
+  {
+   "id": "S3-L2-3.10",
+   "title": "DONE CRITERIA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.done"
+  },
+  {
+   "id": "S3-L2-3.11",
+   "title": "PLAN REVIEWED WITH SPEC",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.review_with_spec"
+  },
+  {
+   "id": "S3-L3-4.1",
+   "title": "PIPELINE STAGES",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — by-design wording",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.stages"
+  },
+  {
+   "id": "S3-L3-4.2",
+   "title": "PROCESSOR ORDER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.order"
+  },
+  {
+   "id": "S3-L3-4.3",
+   "title": "REDACTION IN PIPELINE",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — by-design wording",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.redaction"
+  },
+  {
+   "id": "S3-L3-4.4",
+   "title": "LIMITS AND RETRY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.limits"
+  },
+  {
+   "id": "S3-L3-4.5",
+   "title": "PERSISTENT QUEUE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.persistent_queue"
+  },
+  {
+   "id": "S3-L3-4.6",
+   "title": "TAIL SAMPLING PLACEMENT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.tail_sampling"
+  },
+  {
+   "id": "S3-L3-4.7",
+   "title": "COLLECTOR HA",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.collector_ha"
+  },
+  {
+   "id": "S3-L3-4.8",
+   "title": "TELEMETRY NEVER BREAKS THE APP",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — by-design wording",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.never_breaks"
+  },
+  {
+   "id": "S3-L3-4.9",
+   "title": "SELF-MONITORING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.self_monitoring"
+  },
+  {
+   "id": "S3-L3-4.10",
+   "title": "ENVIRONMENTS SEPARATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.environments"
+  },
+  {
+   "id": "S3-L3-4.11",
+   "title": "SECURE TRANSPORT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.transport"
+  },
+  {
+   "id": "S3-L3-4.12",
+   "title": "COLLECTOR HARDENING",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.hardening"
+  },
+  {
+   "id": "S3-L3-4.13",
+   "title": "MINIMAL DISTRIBUTION",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.minimal"
+  },
+  {
+   "id": "S3-L3-4.14",
+   "title": "CLIENT INGEST ENDPOINT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.client_ingest"
+  },
+  {
+   "id": "S3-L3-4.15",
+   "title": "FLEET MANAGEMENT",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.fleet"
+  },
+  {
+   "id": "S3-L3-5.1",
+   "title": "EXPORT RETRY RULE",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.retry"
+  },
+  {
+   "id": "S3-L3-5.2",
+   "title": "PARTIAL SUCCESS WATCHED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.partial_success"
+  },
+  {
+   "id": "S3-L3-5.3",
+   "title": "SDK ERRORS CONTAINED",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — by-design wording",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.sdk_errors"
+  },
+  {
+   "id": "S3-L3-5.4",
+   "title": "FLUSH ON SHUTDOWN",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — by-design wording",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.flush"
+  },
+  {
+   "id": "S3-L3-5.5",
+   "title": "DROP POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.drop_policy"
+  },
+  {
+   "id": "S3-L3-5.6",
+   "title": "LOSS BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.loss_budget"
+  },
+  {
+   "id": "S3-L4-6.1",
+   "title": "CUSTOM CORRELATION HEADER",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.custom_header: home-made id instead of traceparent — accepted deviation (ADR-OBS-0001)"
+  },
+  {
+   "id": "S3-L4-6.2",
+   "title": "VENDOR SDK IN CODE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.vendor_sdk"
+  },
+  {
+   "id": "S3-L4-6.3",
+   "title": "MISSING SERVICE.VERSION",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.service_version"
+  },
+  {
+   "id": "S3-L4-6.4",
+   "title": "BLOCKING EXPORT",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.blocking_export"
+  },
+  {
+   "id": "S3-L4-6.5",
+   "title": "PERSONAL DATA IN BAGGAGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.baggage"
+  },
+  {
+   "id": "S3-L4-6.6",
+   "title": "CLOCKS NOT SYNCED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.clocks"
+  },
+  {
+   "id": "S3-L4-6.7",
+   "title": "HEADER STRIPPED AT THE EDGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.header_stripped"
+  },
+  {
+   "id": "S3-L4-6.8",
+   "title": "JOBS WITHOUT CONTEXT",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.jobs_without_context"
+  },
+  {
+   "id": "S3-L4-6.9",
+   "title": "NO MEMORY LIMIT",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.no_memory_limit"
+  },
+  {
+   "id": "S3-L4-6.10",
+   "title": "SPLIT TRACES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.split_traces"
+  },
+  {
+   "id": "S3-L4-6.11",
+   "title": "DEPRECATED COMPONENTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.deprecated"
+  },
+  {
+   "id": "S3-L4-6.12",
+   "title": "COLLECTOR EXPOSED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.collector_exposed"
+  },
+  {
+   "id": "S3-L4-6.13",
+   "title": "SILENT DATA LOSS",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.silent_loss"
+  },
+  {
+   "id": "S3-L4-7.1",
+   "title": "LEVEL 1 ALL DECIDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.gate.level1"
+  },
+  {
+   "id": "S3-L4-7.2",
+   "title": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.gate.groups"
+  },
+  {
+   "id": "S3-L4-7.3",
+   "title": "SIGNED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.gate.signed (PROVISIONAL)"
+  }
+ ],
+ "round_1": {
+  "commit": "9b62d956",
+  "agy": "TAG: OBS-CHECKLIST-B3 FAIL — 12 disagreements: telemetry plan truncated / no metric rows / registry without type-unit (3.1, 3.6, 3.7), no volume numbers (3.9), propagation (1.5), version pin (1.9), config file (1.11), avoided rows in present tense (6.3, 6.4, 6.8, 6.9, 6.13) + present-tense pipeline wording",
+  "opencode": "TAG: OBS-CHECKLIST-B3-OC PASS at 4ea1294d — 69/69, 0 findings",
+  "dispositions": [
+   "telemetry plan: full attributes, 16 metric rows, volume estimate; registry: type / unit, metrics — 3.1 / 3.6 / 3.7 / 3.9 kept pass after the fix",
+   "1.5 / 1.9 / 1.11 / 6.3 / 6.4 / 6.8 / 6.9 / 6.13 partial; by-design wording in the pipeline and collector.yaml"
+  ]
+ },
+ "round_2": {
+  "commit": "4ea1294d",
+  "agy": "TAG: OBS-CHECKLIST-B3R2 PASS — all items"
+ },
+ "result": "batch 3 CLOSED 2026-12-17 (both auditors PASS)"
+}
