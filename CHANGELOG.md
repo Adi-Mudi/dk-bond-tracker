@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-17 — 2.0.0+cr-api-05-od-1-od
+
+### Changed
+
+- **BREAKING** contract: CR-API-05 — OD-1…OD-4 decided (PROVISIONAL), breaking bundle inside 0.4.0 (pre-1.0) (426f3de)
+
+### Fixed
+
+- versioning: release stages finalized files under ignored folders and ignores unfinalized -dev versions on feat (c044d46)
+- contract: lock record versions in branch form (62eaac9)
+- contract: CR-API-05 round 3 minors — superseded note placement, DB report RTM counter (d6b1fb2)
+- contract: CR-API-05 round 2 — catalog Gmail feature tags, superseded changelog promises, executionDate 400 text, DB report version line (7e9be97)
+- contract: CR-API-05 round 1 — descriptions say 400, Gmail ops off the Drive feature, breaking flag, changelog placement, HO-CT-10/12; batch 8c closed (b134a06)
+
 ## [1.1.1] - 2026-12-15 — 1.1.1+finalize-needs-exactly-one-top-level
 
 ### Changed
