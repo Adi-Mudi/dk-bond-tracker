@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.18] - 2026-12-17 — 2.0.18+batch-6-rollback-recovery-and-verification
+
+### Changed
+
+- deployment: batch 6 (Rollback, Recovery and Verification) closed by both auditors (e203940)
+- deployment: batch 6 round 1 — rework rate, in-app checks not built yet, closure record, restore-test trigger, backup retention (bceff8b)
+- deployment: rollback, recovery and verification section + checklist batch 6 (S6) self-audit (d1f77df)
+
 ## [2.0.17] - 2026-12-17 — 2.0.17+batch-5-deployment-strategy-and-rollout
 
 ### Changed
