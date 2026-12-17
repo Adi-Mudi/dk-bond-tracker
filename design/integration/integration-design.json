@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.1.0-dev.1+overview-charter",
+ "version": "0.1.0-dev.2+agy-batch-1-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -14,7 +14,7 @@
   "boundary": "the engine starts every exchange (pull); the browser OAuth redirect is the only inbound call and it lands on the loopback callback. System of record: bonds.db for the owner's holdings and the merged facts (DS-03 merge with provenance DS-06); each source is the system of record only for its own published fact; Google for the grant; GitHub for release metadata (outline S8-L1-1.10).",
   "stakeholders": "per seam in design/backend/integrations/integration-outline.json S8-L1-1.7 (split owners) and S8-L1-1.4 (escalation): users of the data = the owner; payer = nobody (all free / owner's own Google account); break owner = the Developer; agreement signer = none for public sources (site terms only), the owner's own Google / GitHub terms.",
   "style": "remote procedure call (HTTPS request-reply) for 13 seams; file transfer for Drive backup (held). No shared database with any outside owner; no messaging.",
-  "data_class": "per seam in catalog.json data_class: sources and GitHub carry public data only; Google OAuth + Gmail carries confidential (e-mail address, mail text) and restricted (tokens) — marked for privacy review (done in security batch 3, data_transport_2026_12); Drive would carry the internal ledger, encrypted (held).",
+  "data_class": "per seam in catalog.json data_class: sources and GitHub carry public data only; Google OAuth + Gmail carries confidential (e-mail address, mail text) and restricted (tokens); Drive would carry the whole encrypted bonds.db — internal ledger plus confidential rows (app_settings.email_address, feedback_outbox) — held. Both Google seams are marked for privacy review (done for Gmail in security batch 3, data_transport_2026_12; Drive re-reviewed when SEC-P7 is decided).",
   "principles": [
    "design for failure — every call has a timeout, a bounded retry and a breaker; last-known data is kept",
    "contract first — the vendor row in third_party_contract.json and its fixtures exist before the wrapper",
@@ -36,7 +36,7 @@
    "catalog": "design/integration/catalog.json",
    "per_seam_spec": "contracts/third_party_contract.json vendor row (contract summary, failure behaviour = fallback, quota, sla_support) + integration-runbook case — one row per seam, kept in the contract instead of integrations/<provider> folders",
    "machine_readable": "HTTP seams: vendor-published specs saved with version for Google (Gmail API v1, OAuth 2.0) and GitHub (REST API version header pinned); public sources have no published spec — the recorded fixtures are the contract (third_party 1_7 sandbox policy). No event or webhook seam, so no AsyncAPI file.",
-   "fixtures": "design/integration/fixtures/<provider>/ for the 11 sources (51 files); Google and GitHub samples not recorded yet",
+   "fixtures": "design/integration/fixtures/<provider>/ — 28 files (27 across the 11 source folders + 1 in common/, as integration-detail lists); Google and GitHub samples not recorded yet",
    "adrs": "design/backend/adr/0007-integrations-wrappers-pull-gmail-api.json (provider choice, pull, exit), 0004 (sync), 0005 (job door / delivery)",
    "lock_record": "written in batch 5 (Integration Lock) as design/integration/lock-record.json"
   },
@@ -143,6 +143,42 @@
   {
    "standard": "NIST CSF",
    "version": "2.0"
+  },
+  {
+   "standard": "GDPR",
+   "version": "2016/679 (reference — personal-use app, security regulation_check)"
+  },
+  {
+   "standard": "OWASP ASVS",
+   "version": "5.0"
+  },
+  {
+   "standard": "Pact consumer-driven contracts",
+   "version": "specification v4 (method; fixtures play this role)"
+  },
+  {
+   "standard": "FinOps Framework",
+   "version": "2024 (cost line in build_buy_skip — all vendors free)"
+  },
+  {
+   "standard": "TOGAF",
+   "version": "10th ed. (principles practice)"
+  },
+  {
+   "standard": "ISO/IEC 27036-2 / -3",
+   "version": "2022 / 2023 (supplier relationships — no paid supplier)"
+  },
+  {
+   "standard": "EU Data Act Ch. VI",
+   "version": "2023/2854 (switching — exit_plan per vendor)"
+  },
+  {
+   "standard": "OWASP Webhook Security Cheat Sheet",
+   "version": "current (not used — no inbound webhooks)"
+  },
+  {
+   "standard": "Google SRE production readiness review",
+   "version": "2016 (RACI per seam)"
   }
  ]
 }
