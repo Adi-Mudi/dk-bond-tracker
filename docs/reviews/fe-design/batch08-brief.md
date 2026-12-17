@@ -18,3 +18,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 30). 5. Last line exactly: `TAG: FE-CHECKLIST-B8 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: FE-CHECKLIST-B8-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch08-pages.json` › `round_1`. Check the ten corrected rows of `requirement-screen-check.json`, FE-S-19, FE-S-16, FE-B-08, the new ways on the map, and rows 1.4, 3.2, 8.1.
