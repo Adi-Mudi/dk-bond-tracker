@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.15] - 2026-12-17 — 2.0.15+batch-3-build-pipeline-and-artifact
+
+### Changed
+
+- deployment: batch 3 (Build Pipeline and Artifact Integrity) closed by both auditors (398f2db)
+- deployment: batch 3 round 1 — lockfiles not yet present, tag protection and mapping-file handoffs (HO-DEP-02, HO-DEP-04), CRA and verify wording (c1fa502)
+- deployment: build pipeline and artifact integrity section + checklist batch 3 (S3) self-audit (41c7f72)
+
 ## [2.0.14] - 2026-12-17 — 2.0.14+batch-2-environments-and-config-baseline
 
 ### Changed
