@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.4.0+adrs-accepted",
+ "version": "0.5.0-dev.1+quality-pass1",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -1104,6 +1104,209 @@
    "gate": {
     "entry": "containers gate passed (batch 3 closed by both auditors, release 2.0.32).",
     "exit": "groups 1–8 answered; signed PROVISIONAL."
+   }
+  }
+ },
+ "quality": {
+  "pass1": {
+   "note": "Quality & risks pass 1 (outline), 2026-12-17: chosen qualities, ranked scenarios (quality-scenarios.json), utility tree, single points of failure, architecture-level security risks. Locked by design/architecture/locks/quality-pass1-v0.1.0.json before pass 2.",
+   "qualities": {
+    "chosen": {
+     "reliability": "quality goals 1 and 4 (data never lost; offline use)",
+     "security": "quality goal 2",
+     "performance efficiency": "quality goal 3",
+     "maintainability": "one developer keeps 11 changing sources and two languages working"
+    },
+    "not_chosen": {
+     "functional suitability": "covered by the requirements traceability matrix",
+     "compatibility": "one platform; version targets stay in the NFR register",
+     "interaction capability": "owned by the locked front-end design and NFR-UX-001…007",
+     "flexibility": "one phone and one user; no scaling or porting goal",
+     "safety": "the app cannot cause physical harm"
+    },
+    "standard": "ISO/IEC 25010:2023 (nine characteristics; four chosen)"
+   },
+   "scenarios": "design/architecture/quality-scenarios.json — 11 six-part scenarios QS-01…QS-11.",
+   "utility_tree": [
+    {
+     "rank": 1,
+     "scenario": "QS-06",
+     "importance": "H",
+     "difficulty": "H"
+    },
+    {
+     "rank": 2,
+     "scenario": "QS-01",
+     "importance": "H",
+     "difficulty": "M"
+    },
+    {
+     "rank": 3,
+     "scenario": "QS-02",
+     "importance": "H",
+     "difficulty": "M"
+    },
+    {
+     "rank": 4,
+     "scenario": "QS-11",
+     "importance": "H",
+     "difficulty": "M"
+    },
+    {
+     "rank": 5,
+     "scenario": "QS-03",
+     "importance": "H",
+     "difficulty": "M"
+    },
+    {
+     "rank": 6,
+     "scenario": "QS-05",
+     "importance": "H",
+     "difficulty": "M"
+    },
+    {
+     "rank": 7,
+     "scenario": "QS-04",
+     "importance": "H",
+     "difficulty": "L"
+    },
+    {
+     "rank": 8,
+     "scenario": "QS-08",
+     "importance": "H",
+     "difficulty": "L"
+    },
+    {
+     "rank": 9,
+     "scenario": "QS-07",
+     "importance": "M",
+     "difficulty": "M"
+    },
+    {
+     "rank": 10,
+     "scenario": "QS-09",
+     "importance": "M",
+     "difficulty": "M"
+    },
+    {
+     "rank": 11,
+     "scenario": "QS-10",
+     "importance": "M",
+     "difficulty": "M"
+    }
+   ],
+   "spof": [
+    {
+     "component": "the owner's phone",
+     "effect": "lost or broken phone = all data lost: no off-device copy exists while Drive backup is held (SEC-P7)",
+     "plan": "ARCH-R-01"
+    },
+    {
+     "component": "bonds.db",
+     "effect": "one file; corruption stops the app",
+     "plan": "WAL, integrity check at start, pre-migration copy (HO-DEP-07), runbook db-open-failed"
+    },
+    {
+     "component": "engine process",
+     "effect": "one process; if it dies no data can be read or saved",
+     "plan": "the shell restarts it once, then shows the start-up error (S10-L3-5.10); committed data is safe"
+    },
+    {
+     "component": "release signing key",
+     "effect": "lost key = no update installs over the app",
+     "plan": "ARCH-R-07; offline copies in two places (DR-02)"
+    },
+    {
+     "component": "the Developer",
+     "effect": "one person holds all knowledge",
+     "plan": "ARCH-R-08; written designs, ADRs, runbooks"
+    },
+    {
+     "component": "NSDL and CDSL",
+     "effect": "both down = a new ISIN cannot be identified; existing data unaffected",
+     "plan": "ARCH-R-06; manual entry (add a bond by hand) stays possible"
+    },
+    {
+     "component": "GitHub",
+     "effect": "outage = no new release or update check; the installed app is unaffected",
+     "plan": "wait, or a local emergency build (DR-03)"
+    }
+   ],
+   "security_risks": {
+    "method": "STRIDE per trust boundary, from design/security/threat-model.json (TB1…TB8, T-01…T-14); treatments: mitigate, transfer, avoid, accept",
+    "per_boundary": [
+     {
+      "boundary": "TB1",
+      "flow": "shell ↔ engine (loopback)",
+      "stride": "S, T",
+      "threats": "T-02, T-03",
+      "treatment": "mitigate — per-run nonce, no CORS; Host check open (HO-SEC-01)"
+     },
+     {
+      "boundary": "TB2",
+      "flow": "engine ↔ bonds.db",
+      "stride": "I, E",
+      "threats": "T-01, T-11",
+      "treatment": "mitigate — app sandbox, device encryption, service guards and DB constraints; rooted phone accepted (AR-01)"
+     },
+     {
+      "boundary": "TB3",
+      "flow": "engine ↔ public sources",
+      "stride": "T, I",
+      "threats": "T-06, T-07",
+      "treatment": "mitigate — TLS, host allow-list, size caps, schema-checked parsing; looked-up ISINs visible to the source accepted (AR-03)"
+     },
+     {
+      "boundary": "TB4",
+      "flow": "engine ↔ Gmail API",
+      "stride": "I",
+      "threats": "T-05, P-01",
+      "treatment": "mitigate — OAuth + PKCE, owner's own account, optional; the e-mail address stays on the phone"
+     },
+     {
+      "boundary": "TB5",
+      "flow": "shell ↔ Keystore",
+      "stride": "I",
+      "threats": "T-05",
+      "treatment": "mitigate — token only in the Keystore, allowBackup = false"
+     },
+     {
+      "boundary": "TB6",
+      "flow": "engine ↔ GitHub Releases",
+      "stride": "T, R",
+      "threats": "T-08",
+      "treatment": "mitigate — own release channel, owner confirms, Android signature check"
+     },
+     {
+      "boundary": "TB7",
+      "flow": "engine ↔ Google Drive",
+      "stride": "T",
+      "threats": "T-13",
+      "treatment": "avoid — no Drive operation until SEC-P7 and SEC-P2"
+     },
+     {
+      "boundary": "TB8",
+      "flow": "browser → OAuth callback",
+      "stride": "S",
+      "threats": "T-04",
+      "treatment": "mitigate — state check, PKCE S256"
+     },
+     {
+      "boundary": "engine (no boundary)",
+      "flow": "jobs and outbound calls",
+      "stride": "D",
+      "threats": "T-10",
+      "treatment": "mitigate — rate limits, breaker, one job thread"
+     },
+     {
+      "boundary": "build pipeline",
+      "flow": "dependencies",
+      "stride": "T",
+      "threats": "T-09",
+      "treatment": "mitigate — hashes, scan, SBOM designed but not wired (R-01, ARCH-R-03)"
+     }
+    ],
+    "remaining": "T-12 (app-switcher screenshot) and T-14 (personal data in logs) are inside one container: mitigated by SEC-12 and the log allow-list (QS-03). Nothing is transferred."
    }
   }
  }
