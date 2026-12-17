@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.35] - 2026-12-17 — 2.0.35+checksums-as-git-stores-files-damaged
+
+### Fixed
+
+- locks: checksums as git stores files, damaged checksums reported; recent search decision replaces the last TBD (OpenCode batch 6) (6b8c2d5)
+- locks: every lock record must carry a checksum, no exemptions (AGY batch 6 note) (671b186)
+
 ## [2.0.34] - 2026-12-17 — 2.0.34+batch-5-quality-and-risks-closed
 
 ### Changed
