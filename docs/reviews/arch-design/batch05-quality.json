@@ -1,0 +1,332 @@
+{
+ "id": "arch-checklist-batch05",
+ "kind": "checklist_audit_record",
+ "title": "System architecture design checklist — batch 5: Quality & risks (S5)",
+ "version": "0.1.0-dev.1+quality-self-audit",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/02_system-architecture.json",
+  "md5": "56d1ed75709b1413092ff2354a95dc90",
+  "rows": "S5 (44 of 272)"
+ },
+ "counts": {
+  "pass": 35,
+  "partial": 8,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "quality.pass1 + quality-scenarios.json (2040f7b0) → locks/quality-pass1-v0.1.0.json (fdb3110c) → quality.pass2",
+  "new design/architecture/risk-register.json (14 risks, themes, non-risks, technical debt); HO-AR-03"
+ ],
+ "rows": [
+  {
+   "id": "S5-L1-1.1",
+   "title": "QUALITIES CHOSEN FROM ISO 25010 — ONLY WHAT THIS SYSTEM NEEDS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass1.qualities"
+  },
+  {
+   "id": "S5-L1-1.2",
+   "title": "TOP GOALS AS 6-PART SCENARIOS — SOURCE, STIMULUS, ARTIFACT, ENVIRONMENT, RESPONSE, MEASURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/quality-scenarios.json (11)"
+  },
+  {
+   "id": "S5-L1-1.3",
+   "title": "UTILITY TREE — TOP SCENARIOS RANKED IMPORTANCE × DIFFICULTY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass1.utility_tree"
+  },
+  {
+   "id": "S5-L1-2.1",
+   "title": "SINGLE POINTS OF FAILURE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass1.spof"
+  },
+  {
+   "id": "S5-L1-2.2",
+   "title": "ARCHITECTURE-LEVEL SECURITY RISKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass1.security_risks"
+  },
+  {
+   "id": "S5-L1-3.1",
+   "title": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/locks/quality-pass1-v0.1.0.json walkthrough (PROVISIONAL, one person)"
+  },
+  {
+   "id": "S5-L1-3.2",
+   "title": "PASS 1 LOCKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/locks/quality-pass1-v0.1.0.json"
+  },
+  {
+   "id": "S5-L1-3.3",
+   "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "git: 2040f7b0 pass 1 → fdb3110c lock → pass 2 after"
+  },
+  {
+   "id": "S5-L1-3.4",
+   "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "rule in the lock record; no pass 1 change after the lock"
+  },
+  {
+   "id": "S5-L2-4.1",
+   "title": "QUALITY TREE MAP — ATTRIBUTE → SCENARIO → DECISION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.tree"
+  },
+  {
+   "id": "S5-L2-4.2",
+   "title": "METRIC + METHOD + EVIDENCE ON EVERY CHOSEN QUALITY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.measurement (methods set; no result exists yet)"
+  },
+  {
+   "id": "S5-L2-4.3",
+   "title": "ADRs CITE QUALITY SCENARIOS — EACH MAJOR DECISION HELPS OR HARMS A NAMED SCENARIO",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.adr_trace (trace table; not in the ADR texts)"
+  },
+  {
+   "id": "S5-L2-4.4",
+   "title": "EVALUATION METHOD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.review.method"
+  },
+  {
+   "id": "S5-L2-5.1",
+   "title": "PERFORMANCE TARGET — HOW FAST IS FAST ENOUGH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.performance"
+  },
+  {
+   "id": "S5-L2-5.2",
+   "title": "AVAILABILITY TARGET — HOW MUCH UPTIME",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.availability (no uptime target; adapted)"
+  },
+  {
+   "id": "S5-L2-5.3",
+   "title": "SLI + PERCENTILE + ERROR BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.sli_budget"
+  },
+  {
+   "id": "S5-L2-5.4",
+   "title": "SCALING RULE — WHEN AND HOW IT GROWS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.scaling"
+  },
+  {
+   "id": "S5-L2-5.5",
+   "title": "CAPACITY LIMITS + RE-ARCHITECT TRIGGER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.capacity"
+  },
+  {
+   "id": "S5-L2-5.6",
+   "title": "RECOVERY TARGETS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.recovery (no off-device copy today, SEC-P7)"
+  },
+  {
+   "id": "S5-L2-5.7",
+   "title": "COST TARGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.cost"
+  },
+  {
+   "id": "S5-L2-5.8",
+   "title": "SUSTAINABILITY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.sustainability"
+  },
+  {
+   "id": "S5-L2-5.9",
+   "title": "OBSERVABLE BY DESIGN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.observable (no OpenTelemetry, ADR-OBS-0001)"
+  },
+  {
+   "id": "S5-L2-5.10",
+   "title": "PRIVACY BY DESIGN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.privacy"
+  },
+  {
+   "id": "S5-L2-5.11",
+   "title": "OPERABILITY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.targets.operability (feature flags need a release)"
+  },
+  {
+   "id": "S5-L3-6.1",
+   "title": "RISK REGISTER FIELDS — LIKELIHOOD, IMPACT, MITIGATION, OWNER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/risk-register.json risks (14)"
+  },
+  {
+   "id": "S5-L3-6.2",
+   "title": "RISK REGISTER COMPLETE — ID, DATE, SEVERITY, STATUS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/risk-register.json status + review"
+  },
+  {
+   "id": "S5-L3-6.3",
+   "title": "WELL-ARCHITECTED REVIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.review.well_architected"
+  },
+  {
+   "id": "S5-L3-6.4",
+   "title": "DEPENDENCY RISKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/risk-register.json ARCH-R-05, 06, 13 + non_risks"
+  },
+  {
+   "id": "S5-L3-6.5",
+   "title": "RISK TREATMENT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/risk-register.json treatment + reason"
+  },
+  {
+   "id": "S5-L3-6.6",
+   "title": "TRADE-OFFS RECORDED — WHICH QUALITY WAS SACRIFICED AND WHY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.review.trade_offs + sensitivity"
+  },
+  {
+   "id": "S5-L3-6.7",
+   "title": "RISK THEMES + NON-RISKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/risk-register.json themes + non_risks"
+  },
+  {
+   "id": "S5-L3-6.8",
+   "title": "TECHNICAL DEBT REGISTERED BESIDE RISKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/risk-register.json technical_debt"
+  },
+  {
+   "id": "S5-L4-7.1",
+   "title": "INSIDE EACH CONTAINER — STYLE NAMED HERE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.container_styles"
+  },
+  {
+   "id": "S5-L4-7.2",
+   "title": "QUALITY FITNESS FUNCTIONS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.fitness (four scenarios are timed by hand)"
+  },
+  {
+   "id": "S5-L4-7.3",
+   "title": "EVALUATION RECORD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.review.record"
+  },
+  {
+   "id": "S5-L5-8.1",
+   "title": "QUALITY WITHOUT NUMBERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › quality.pass2.errors_avoided.no_numbers"
+  },
+  {
+   "id": "S5-L5-8.2",
+   "title": "EVERY CHARACTERISTIC PICKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › quality.pass2.errors_avoided.all_picked"
+  },
+  {
+   "id": "S5-L5-8.3",
+   "title": "AVERAGE LATENCY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › quality.pass2.errors_avoided.averages"
+  },
+  {
+   "id": "S5-L5-8.4",
+   "title": "OWNERLESS RISKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › quality.pass2.errors_avoided.ownerless"
+  },
+  {
+   "id": "S5-L5-8.5",
+   "title": "COST IGNORED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › quality.pass2.errors_avoided.cost_ignored"
+  },
+  {
+   "id": "S5-L5-8.6",
+   "title": "EVALUATION SKIPPED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › quality.pass2.errors_avoided.evaluation_skipped"
+  },
+  {
+   "id": "S5-L5-8.7",
+   "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › quality.pass2.errors_avoided.detail_before_lock"
+  },
+  {
+   "id": "S5-L5-9.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.gate.entry"
+  },
+  {
+   "id": "S5-L5-9.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING QUALITY & RISKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › quality.pass2.gate.exit (PROVISIONAL)"
+  }
+ ]
+}

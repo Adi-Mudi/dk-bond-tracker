@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.5.0-dev.1+quality-pass1",
+ "version": "0.5.0-dev.2+quality-pass2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -950,6 +950,13 @@
    "item": "Run design/architecture/adr/check_adrs.py in a CI job so an incomplete ADR fails the PR.",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-AR-03",
+   "to": "non-functional and database design owners (change requests)",
+   "item": "(a) design/nfr/nfr-design.json reliability_2026_12.slo and design/db/operations/topology.md say no error budget exists; observability/error-budget-policy.md now defines one — align the wording. (b) nfr-design storage_logs says \"logs ≤ 5 MB × 5 files\"; the design is 5 MB in total (engine 4 MB + shell 1 MB, HO-OBS-04 c) — align.",
+   "status": "open",
+   "raised": "2026-12-17"
   }
  ],
  "decisions": {
@@ -1307,6 +1314,293 @@
      }
     ],
     "remaining": "T-12 (app-switcher screenshot) and T-14 (personal data in logs) are inside one container: mitigated by SEC-12 and the log allow-list (QS-03). Nothing is transferred."
+   }
+  },
+  "pass2": {
+   "note": "Quality & risks pass 2 (detail), written after the pass 1 lock (design/architecture/locks/quality-pass1-v0.1.0.json, commit fdb3110c). Risks: design/architecture/risk-register.json. No measurement exists yet: there is no app code.",
+   "tree": [
+    {
+     "attribute": "reliability",
+     "scenarios": [
+      "QS-01",
+      "QS-02",
+      "QS-08",
+      "QS-09",
+      "QS-11"
+     ],
+     "adrs": [
+      "ADR-AR-0001",
+      "ADR-AR-0003",
+      "ADR-AR-0007",
+      "ADR-AR-0008",
+      "ADR-BE-0005"
+     ]
+    },
+    {
+     "attribute": "security",
+     "scenarios": [
+      "QS-03",
+      "QS-04"
+     ],
+     "adrs": [
+      "ADR-AR-0001",
+      "ADR-BE-0006",
+      "ADR-OBS-0001"
+     ]
+    },
+    {
+     "attribute": "performance efficiency",
+     "scenarios": [
+      "QS-05",
+      "QS-06",
+      "QS-07"
+     ],
+     "adrs": [
+      "ADR-AR-0002",
+      "ADR-BE-0008",
+      "ADR-BE-0009"
+     ]
+    },
+    {
+     "attribute": "maintainability",
+     "scenarios": [
+      "QS-10"
+     ],
+     "adrs": [
+      "ADR-AR-0004",
+      "ADR-AR-0008",
+      "ADR-BE-0007"
+     ]
+    }
+   ],
+   "measurement": {
+    "reliability": "kill-during-write and clean-start integration tests (L2), warm restart 5 cycles, airplane-mode smoke run (L3); CI and reference phone; Test Summary Report",
+    "security": "missing-nonce attack tests and the never-logged test (L2), log inspection (L3); CI and reference phone; Test Summary Report",
+    "performance efficiency": "timed passes on the reference phone, 3 cold launches, seeded maximum-volume pass (L3); Test Summary Report",
+    "maintainability": "count of files changed in a source-parser fix PR, read at the release review; release record",
+    "status": "by design (built in Implementation): none of these results exists yet."
+   },
+   "adr_trace": [
+    {
+     "adr": "ADR-AR-0001",
+     "helps": [
+      "QS-03",
+      "QS-08"
+     ],
+     "harms": [
+      "off-device copy (ARCH-R-01)"
+     ]
+    },
+    {
+     "adr": "ADR-AR-0002",
+     "helps": [
+      "QS-10"
+     ],
+     "harms": [
+      "QS-06"
+     ]
+    },
+    {
+     "adr": "ADR-AR-0003",
+     "helps": [
+      "QS-01",
+      "QS-09"
+     ],
+     "harms": [
+      "timely alerts (ARCH-R-10)"
+     ]
+    },
+    {
+     "adr": "ADR-AR-0004",
+     "helps": [
+      "QS-10"
+     ],
+     "harms": []
+    },
+    {
+     "adr": "ADR-AR-0005",
+     "helps": [],
+     "harms": [
+      "knowledge in one person (ARCH-R-08)"
+     ]
+    },
+    {
+     "adr": "ADR-AR-0006",
+     "helps": [
+      "QS-03"
+     ],
+     "harms": [
+      "QS-10 (parser upkeep)"
+     ]
+    },
+    {
+     "adr": "ADR-AR-0007",
+     "helps": [
+      "QS-03"
+     ],
+     "harms": [
+      "QS-11 (no downgrade)"
+     ]
+    },
+    {
+     "adr": "ADR-AR-0008",
+     "helps": [
+      "QS-09",
+      "QS-10"
+     ],
+     "harms": []
+    }
+   ],
+   "adr_trace_note": "the trace lives here because accepted ADRs are not rewritten (decisions.pass2.process.supersede); a new ADR names its scenarios in its own text.",
+   "targets": {
+    "performance": "warm screen ≤ 2.0 s p95 (PERF-001); cold open ≤ 3.5 s worst run (PERF-004); screen at maximum volume ≤ 3.0 s p95 (CAP-001); engine reads p95 ≤ 200 ms, p99 ≤ 500 ms; writes p95 ≤ 300 ms, p99 ≤ 800 ms; fetch p95 ≤ 15 s, p99 ≤ 30 s (design/backend/inputs/inputs.json latency_budget, D-BE0-1 and D-BE0-6). Method: 20 runs per operation and timed device passes on the reference phone; evidence: Test Summary Report.",
+    "availability": "adapted: no server, so no uptime percentage. Available = the app starts and getHealth answers 200. Targets: 100 % clean start in the release test (REL-006); in use, 99 % of app starts reach engine ready over a rolling 28 days (observability/slo/app-startup.yaml, adapted field target). No external SLA, so no margin to state.",
+    "sli_budget": "8 SLOs in observability/slo/*.yaml, e.g. 99.9 % of critical-path requests without internalError over 28 days; budget = 1 − target (observability/error-budget-policy.md). The earlier non-functional and database designs say no error budget exists; this description follows the later observability lock — HO-AR-03.",
+    "scaling": "adapted: one user on one phone, nothing scales out. Trigger: a screen above 2.0 s p95, a hot query above 50 ms, or a database file above 50 MB. Order of moves: index → narrower query → smaller pages → cache only with evidence (design/nfr/nfr-design.json growth_trigger).",
+    "capacity": "tested limit: 500 bonds, 10,000 ledger rows, 1,000 alerts, 5,000 cache rows (CAP-001); forecast ≈ 11.6 MB after 10 heavy years; GitHub 60 requests per hour per IP (the app calls once a day); sources: own limit, 30 per minute by default and one call in flight per host. Re-architect signal: the moves above no longer meet CAP-001, or a second user or device is required (ADR-AR-0001 revisit).",
+    "recovery": "bonds.db: zero committed writes lost on a crash (REL-001); restart ≤ 10 s (REL-005); restore ≤ 5 min (REL-007). Strategy: backup and restore — held (SEC-P7), so today the off-device recovery point is unbounded: a lost phone loses everything (ARCH-R-01).",
+    "cost": "run cost 0 per month and 0 per user: no server, no paid API, GitHub free tier.",
+    "sustainability": "right-sizing: the owner's existing phone, no added hardware; idle: the engine lives only while the app is open, no background polling; region and gCO2e/kWh: not applicable, no hosting region is chosen (design/deployment › carbon).",
+    "observable": "adapted: engine and shell write JSON logs and a daily metrics summary, getHealth gives health and readiness; no OpenTelemetry and no spans (ADR-OBS-0001, EX-01, EX-02).",
+    "privacy": "data minimisation by structure: no account, no server, no analytics; personal data only in app_settings.email_address, feedback_outbox and the Keystore; logs carry ids, never amounts or ISINs. Pseudonymisation is not needed while data never leaves the phone.",
+    "operability": "liveness and readiness through getHealth, port opens only after migrations (S10-L3-5.2, 5.3), orderly stop about 3 s. Start settings (port, data folder, log level in debug) change without a rebuild; feature flags are constants in config.py, so changing one needs a new release."
+   },
+   "review": {
+    "method": "lightweight ATAM-style review: each ranked scenario is walked against the ADRs and the container design; repeated when an ADR-AR record changes, at each MAJOR release and at the quarterly review (next 2027-03-17).",
+    "well_architected": {
+     "operational excellence": "runbooks, alerts and release checks designed; ADR check and dependency scan not in CI → ARCH-R-03, HO-AR-02",
+     "security": "STRIDE per boundary done; supply chain not wired → ARCH-R-03",
+     "reliability": "no off-device copy → ARCH-R-01; migration safety → ARCH-R-04",
+     "performance": "cold start unproven → ARCH-R-02",
+     "cost": "0 per month; no finding",
+     "sustainability": "no server, no background work; no finding"
+    },
+    "trade_offs": [
+     {
+      "point": "no cloud copy (ADR-AR-0001)",
+      "gained": "privacy, cost 0",
+      "sacrificed": "recovery after losing the phone",
+      "accepted_loss": "all data if the phone is lost, until SEC-P7 is decided"
+     },
+     {
+      "point": "Python inside Flutter (ADR-AR-0002)",
+      "gained": "parsing and rules effort",
+      "sacrificed": "cold start time, APK size",
+      "accepted_loss": "up to 3.5 s cold start"
+     },
+     {
+      "point": "local logs only (ADR-OBS-0001)",
+      "gained": "privacy",
+      "sacrificed": "remote diagnosis",
+      "accepted_loss": "faults older than 7 days cannot be replayed"
+     },
+     {
+      "point": "jobs only while the app runs (ADR-AR-0003)",
+      "gained": "one process, battery",
+      "sacrificed": "timely alerts",
+      "accepted_loss": "alerts wait for the next start"
+     },
+     {
+      "point": "one write transaction per action",
+      "gained": "data integrity",
+      "sacrificed": "write throughput",
+      "accepted_loss": "none noticeable for one user"
+     }
+    ],
+    "sensitivity": [
+     {
+      "parameter": "engine import and start time",
+      "drives": "QS-06"
+     },
+     {
+      "parameter": "rows per screen query and its index",
+      "drives": "QS-05, QS-07"
+     },
+     {
+      "parameter": "per-call timeout inside the 30 s deadline",
+      "drives": "QS-09"
+     },
+     {
+      "parameter": "migration duration and size of bonds.db",
+      "drives": "QS-11, QS-06 after an update"
+     }
+    ],
+    "record": {
+     "date": "2026-12-17",
+     "by": "PM (Claude) for the Developer (PROVISIONAL); independent review by AGY and OpenCode in this batch",
+     "scenarios_checked": "QS-01…QS-11",
+     "result": "the design answers every scenario on paper. Two need early proof or a decision: QS-06 (spike) and recovery after losing the phone (SEC-P7).",
+     "risks": "risk-register.json (14)",
+     "non_risks": "risk-register.json › non_risks (4)",
+     "limit": "paper review; nothing has been executed"
+    }
+   },
+   "container_styles": [
+    {
+     "container": "Engine",
+     "style": "controller → service → repository / gateway in feature folders, closed layers (ADR-BE-0001…0003)",
+     "owner": "Developer"
+    },
+    {
+     "container": "App shell",
+     "style": "feature folders with data / domain / presentation over a shared core; the page owns state, shared components take props only (tools/structure/structure.json, design/frontend/components_contract.json)",
+     "owner": "Developer"
+    },
+    {
+     "container": "Job door (inside the engine)",
+     "style": "scheduler tick → in-process priority queue → one job thread calling the same services (ADR-BE-0005)",
+     "owner": "Developer"
+    }
+   ],
+   "fitness": [
+    {
+     "scenario": "QS-01, QS-02",
+     "check": "kill-during-write and clean-start tests",
+     "automated": "yes, planned in CI"
+    },
+    {
+     "scenario": "QS-03",
+     "check": "never-logged test on every event",
+     "automated": "yes, planned in CI"
+    },
+    {
+     "scenario": "QS-04",
+     "check": "request without the nonce gets 401",
+     "automated": "yes, planned in CI"
+    },
+    {
+     "scenario": "QS-05, QS-06, QS-07, QS-08",
+     "check": "device passes on the reference phone",
+     "automated": "no — timed by hand at each release"
+    },
+    {
+     "scenario": "QS-09",
+     "check": "gateway tests with timeouts and blocked responses",
+     "automated": "yes, planned in CI"
+    },
+    {
+     "scenario": "QS-10",
+     "check": "import rules (layer-guard) and wrapper fixtures",
+     "automated": "partly: layer-guard exists and starts with the first code"
+    },
+    {
+     "scenario": "QS-11",
+     "check": "migration rehearsal on heavy data (HO-DEP-08)",
+     "automated": "planned"
+    }
+   ],
+   "errors_avoided": {
+    "no_numbers": "every scenario has a number",
+    "all_picked": "4 of 9 characteristics chosen, with reasons for the rest",
+    "averages": "p95, p99 or worst run, never an average",
+    "ownerless": "every risk has the Developer as owner and a review date",
+    "cost_ignored": "run cost 0 stated and scored in every ADR",
+    "evaluation_skipped": "review record above, before the architecture lock",
+    "detail_before_lock": "git: 2040f7b0 pass 1, fdb3110c lock, then pass 2"
+   },
+   "gate": {
+    "entry": "decisions gate passed (batch 4 closed by both auditors, release 2.0.33).",
+    "exit": "groups 1–8 answered; signed PROVISIONAL."
    }
   }
  }
