@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.4.0+agy-batch-4-fixes",
+ "version": "0.5.0-dev.3+agy-batch-5-r2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -151,6 +151,13 @@
    "id": "HO-OBS-02",
    "to": "back-end implementation (shared/logging)",
    "item": "When a log line cannot be written (I/O error, storage full), count it and raise a WARNING-level in-app signal on the next start (log_write_failed); set the field and stack size caps in shared/logging.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-03",
+   "to": "back-end design owner (change request — errors-detail metrics_summary) + implementation",
+   "item": "Extend metrics_summary: add appVersion and buildType; cap internal_error fingerprints at the top 20 per day plus an \"other\" count; count dropped unknown labels and impossible durations under log. Keep p99 out of the daily line (checked from raw lines in release runs).",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -477,6 +484,95 @@
   {
    "date": "2026-12-17",
    "item": "ADR-OBS-0001 (observability/adr/0001-local-telemetry-no-otel.json) says \"the Developer reads exported logs on request\"; read it as: there is no export — the Developer reads logs from a debug build over USB (errors-detail S9-L5-7.13). The ADR is a dated record and is not edited; this note is its correction."
+  },
+  {
+   "date": "2026-12-17",
+   "item": "earlier sections said the version is on every metrics_summary line (overview correlated, standards_pipeline decisions.resource / errors_avoided.service_version); the back-end spec has appVersion only on engine_started — adding it to metrics_summary is HO-OBS-03. Until then a daily line is matched to its release by date."
   }
- ]
+ ],
+ "metrics_traces_2026_12": {
+  "note": "Metrics & Traces (checklist 11 subtab 5), 2026-12-17 — PROVISIONAL. Metrics = in-memory counters and fixed-bucket histograms in the engine, written once a day as the metrics_summary line (observability/telemetry-plan.json metric rows); traces = the requestId path plus per-dependency timing lines (outbound_call, slow_query, slow_transaction) — no spans, no sampler (ADR-OBS-0001). All by design: nothing is built yet.",
+  "metric_decisions": {
+   "naming": "metric keys inside metrics_summary use dotted feature names without a unit suffix (requests.duration, vendor.latency, process.memory …); each key's unit is in observability/semconv.json metrics and telemetry-plan.json — one namespace, nothing exported.",
+   "translation": "not applicable: no backend receives the names, so no name translation is needed (ADR-OBS-0001).",
+   "instruments": "observability/telemetry-plan.json metric rows: counter, gauge or histogram per key (16 keys).",
+   "histograms": "by design (built in Implementation): latency is recorded in fixed-bucket histograms per operation and per vendor (never averages); the daily line reports p50 / p95 read from the buckets (errors-detail metrics_summary).",
+   "exponential": "not used: fixed buckets are enough at one user's volume and keep the SLO thresholds exact (row 1.6).",
+   "buckets": "by design (built in Implementation): bucket boundaries in ms include every SLO / budget threshold exactly: 50, 100, 200 (read p95), 300 (write p95), 500 (read p99), 800 (write p99), 1000, 2000 (screen p95, NFR-PERF-001), 3000 (screen p95 at max volume, NFR-CAP-001), 3500 (cold start), 5000, 10000, 15000 (fetch p95), 30000 (fetch p99 / deadline). The daily line reports p50 / p95; the p99 budgets are checked from the raw request_summary / outbound_call lines in the release load run and device passes (20 runs per operation, inputs.json latency_budget), not from the daily line.",
+   "units": "every key carries its unit (ms, MB, count, bytes) in observability/telemetry-plan.json and observability/semconv.json; UCUM-style suffixes with the one rssMb exception (overview standards).",
+   "temporality": "a daily window: counters and histograms cover one day and reset after the daily line is written to the local log after the midnight job; an orderly shutdown writes the partial day early and the window restarts with the engine.",
+   "views": "not applicable: no SDK; the engine records only the keys listed in observability/telemetry-plan.json — nothing to drop or rename.",
+   "interval": "one interval: daily (after the midnight job), plus a partial line on orderly shutdown.",
+   "cardinality": "labels limited to operationId (50), error code (8), vendor (14), job type (≈ 8), named query (≈ 30), level (5) — never user ids, ISINs, amounts or free text. internal_error fingerprints are not a fixed list: the daily line keeps the top 20 fingerprints and counts the rest as \"other\" (HO-OBS-03).",
+   "budget": "maximum values per day, per metric key (telemetry-plan.json volume): requests.total 100, requests.errors 73, requests.duration 100, internal_error.by_fingerprint 21 (top 20 + other), security.events 4, jobs.state ≈ 32, outbox.state 3, vendor.calls 154, vendor.latency 14, db.queries ≈ 90, db.pool 5, db.transactions 3, process.memory 1, process.runtime 5, log.pipeline 10, summary.context 2 — ≈ 620 values in one daily line.",
+   "exemplars": "by design (built in Implementation): adapted: each daily histogram keeps the requestId of the slowest request per operation as its exemplar, so a slow day points to one request's log lines.",
+   "output": "Metrics: naming feature.key (unit in the registry) in metrics_summary, histograms fixed buckets incl. every SLO threshold, p50 / p95 in the daily line; Traces: no spans, no sampling — requestId path + per-dependency timing lines (ADR-OBS-0001)."
+  },
+  "sampling": {
+   "policy": "no sampling: every request, error and slow call is recorded (one user's volume is small — telemetry-plan volume_estimate).",
+   "parent_based": "not applicable (ADR-OBS-0001): no spans exist — no sampler.",
+   "probability": "not applicable (ADR-OBS-0001): no spans exist — no sampling, so nothing to scale back.",
+   "red_all": "by design (built in Implementation): RED per operation is computed from every request in-process (request_summary counts and durations feed the histograms).",
+   "tail": "not applicable (ADR-OBS-0001): no spans exist — everything is kept for 7 days.",
+   "span_limits": "not applicable (ADR-OBS-0001): no spans exist — field sizes are bounded in shared/logging instead (HO-OBS-02).",
+   "retention": "the timing lines (the \"trace\" data) live 7 days with the logs; metrics_summary lines also 7 days on the phone — the quarterly review copies the numbers it needs into the review record."
+  },
+  "service_metrics": {
+   "standard": "adapted: OpenTelemetry semantic-convention meanings reused for the custom keys (http request duration ↔ requests.duration, db operation duration ↔ db.queries) — no semconv instruments (no SDK).",
+   "red": "by design (built in Implementation): per operationId: requests.total, requests.errors (by code), requests.duration (histogram).",
+   "use": "by design (built in Implementation): memory (process.memory), threads and fds (process.runtime), DB pool (db.pool: active, idle, waiting, acquire p50 / p95), log queue (log.pipeline: depth, drops), job queue (jobs.state: depth, oldest age).",
+   "golden": "by design (built in Implementation): for the engine: latency (requests.duration), traffic (requests.total), errors (requests.errors), saturation (db.pool, jobs.state, log.pipeline, memory).",
+   "error_type_on_duration": "adapted: the duration histogram is per operationId only (errors-detail metrics_summary); error counts by code live in requests.errors for the same operationId, so error rate and latency are read side by side from one daily line.",
+   "saturation": "by design (built in Implementation): queue depth (jobs.state, log.pipeline), pool wait (db.pool acquire time), rate-limit rejections (requests.errors code rateLimited, vendor 429s).",
+   "dependencies": "by design (built in Implementation): DB per named query calls / total ms / max ms (db.queries) and pool active / idle / waiting / acquire p50 / p95 (db.pool), job queue oldest age (jobs.state), vendor latency p95 (vendor.latency); no cache exists.",
+   "resilience": "by design (built in Implementation): per vendor the integration S8-L6-14.1 metrics: retries, breaker state and open time, fallbacks and fallback selectors used, deprecation headers (vendor.calls).",
+   "business": "business counts come from the database (payments recorded, positions saved, moves) and are read at the quarterly review — not telemetry metrics (one user; no rates per minute matter).",
+   "jobs": "by design (built in Implementation): jobs.state per job type: queue depth, oldest age, last run, failures over 7 days (errors-detail metrics_summary); per-run duration is on job_finished lines.",
+   "runtime": "by design (built in Implementation): gc collections per generation, threads, fds, peak RSS (runtime-detail S10-L4-7.7); no event loop (threads).",
+   "sli_metric": "defined in batch 7 (OpenSLO files): each SLI names its metric key, filter and good / total rule; the sources are marked in observability/telemetry-plan.json (sli column)."
+  },
+  "traces": {
+   "root_edge": "by design (built in Implementation): adapted: the request middleware stamps requestId and the start time first for every request, so queueing inside the engine is part of the measured duration (no gateway in front).",
+   "per_layer": "by design (built in Implementation): adapted: no spans; on the critical journeys the per-layer time is visible from request_summary (total), slow_query / slow_transaction (repository) and outbound_call (gateway) lines carrying the same requestId.",
+   "outbound": "not applicable: outbound calls to vendors carry no trace header (api-detail S4-L5-7.7); messages are in-process (queued jobs carry the requestId).",
+   "span_naming": "not applicable (ADR-OBS-0001): no spans exist — operationId (a fixed contract name) is the low-cardinality name used instead.",
+   "route": "operationId is the route template equivalent; raw paths and query values are never logged (design/backend/errors-logs/errors-detail.json).",
+   "kind_status": "not applicable (ADR-OBS-0001): no spans exist — outcome and error code are on request_summary.",
+   "dependency_spans": "by design (built in Implementation): adapted: every vendor call is one outbound_call line (vendor, host, path template, status, durationMs, attempt) and slow database statements are slow_query lines — the CLIENT-span equivalent.",
+   "async_links": "by design (built in Implementation): adapted: a queued job carries the requestId of the request that queued it (async S6-L4-9.3).",
+   "batch_links": "by design (built in Implementation): adapted: a sync run (fetch_summary) carries its jobId; each per-source fetch logs outbound_call lines with the same jobId.",
+   "long_work": "by design (built in Implementation): long jobs log per-step lines (per source, per batch) under one jobId instead of one long record.",
+   "db_safe": "query text is never logged — slow_query carries the named query id and duration only (design/backend/errors-logs/errors-detail.json).",
+   "no_sensitive": "secret and auth values (nonce, tokens, Authorization) and url query values and bodies are never logged (never_logged, errors-detail S9-L4-6.2); only allow-listed header values such as the vendor request id and Retry-After appear (semconv.json).",
+   "root_attributes": "by design (built in Implementation): engine_started carries appVersion, buildType, schemaVersion, buildCommit and buildTime (errors-detail event_catalog); the daily metrics_summary does not carry the version yet — adding appVersion and buildType to it is HO-OBS-03; build flags (DRIVE_BACKUP, DEBUG_TOOLS) are config constants, not logged today; no tenant.",
+   "trace_to_logs": "one requestId: grep / jq the 7-day file on the debug build."
+  },
+  "errors": {
+   "failed_timed": "by design (built in Implementation): every request, including failed and timed-out ones, records its duration.",
+   "timeouts": "by design (built in Implementation): timeouts have their own outcome: deadline expiry maps to its own value in request_summary / outbound_call (timeout class, integration S8-L5-7.6), distinct from server errors.",
+   "cardinality_overflow": "by design (built in Implementation): labels come from fixed lists, except internal_error fingerprints, which are capped at the top 20 per day plus \"other\"; an unknown label is dropped and counted in log.pipeline (HO-OBS-03).",
+   "missing_data": "by design (built in Implementation): a missing metrics_summary for a day (engine not run, or crash) is shown as \"no data\" in the quarterly table, never as healthy.",
+   "resets": "adapted: counters are per-day values written once a day, so there are no running counter resets to handle; a crash mid-day loses that day's partial counts (written as missing).",
+   "clock_skew": "by design (built in Implementation): one clock (the phone); a negative or impossible duration is dropped and counted in log.pipeline (HO-OBS-03)."
+  },
+  "errors_avoided": {
+   "averages": "by design (built in Implementation): percentiles from histograms, never averages",
+   "user_id_label": "no user id exists; labels from fixed lists",
+   "ids_in_names": "operationId is fixed",
+   "broken_traces": "by design (built in Implementation): one process; requestId carried into queued jobs",
+   "head_sampling": "no sampling",
+   "no_units": "every key has a unit",
+   "averaged_percentiles": "one instance — percentiles from one histogram",
+   "raw_path": "operationId, never raw paths",
+   "metrics_from_samples": "by design (built in Implementation): RED from every request",
+   "buckets_miss_slo": "by design (built in Implementation): bucket boundaries include every threshold",
+   "no_dependency_timing": "by design (built in Implementation): outbound_call and slow_query lines",
+   "metric_sprawl": "16 metric keys, each tied to a question in the telemetry plan"
+  },
+  "gate": {
+   "level1": "1.1–1.14 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (SRE / ops and back-end lead roles) — frozen at this version."
+  }
+ }
 }

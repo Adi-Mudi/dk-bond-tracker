@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-telemetry-plan",
  "kind": "telemetry_plan",
  "title": "Telemetry plan — signals per feature",
- "version": "0.1.0+metrics-rows-volume",
+ "version": "0.2.0-dev.2+log-pipeline-labels",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -604,10 +604,10 @@
    "type": "counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count",
-   "attributes": "requests per operationId per day",
+   "attributes": "total and critical-path counts per operationId",
    "question": "is anything getting worse day by day?",
-   "sli": "save / read / lookup SLIs",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "sli": "save / read / lookup SLIs (total events)",
+   "volume": "1 line per day; max values: 50 operations × 2 (total, critical-path) = 100"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -616,10 +616,10 @@
    "type": "counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count",
-   "attributes": "error counts by code, by operationId, by dependency (vendor)",
+   "attributes": "error counts by code, by operationId and by dependency (vendor); internalError on the critical path",
    "question": "is anything getting worse day by day?",
-   "sli": "error budget / SLIs",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "sli": "SLI bad events, error budget",
+   "volume": "1 line per day; max values: 8 codes + 50 operations + 14 vendors + 1 critical-path = 73"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -628,10 +628,10 @@
    "type": "histogram (p50 / p95 per operationId)",
    "level": "INFO (inside metrics_summary)",
    "unit": "ms",
-   "attributes": "request durations per operationId",
+   "attributes": "duration percentiles per operationId (errors are counted in requests.errors, not split here)",
    "question": "is anything getting worse day by day?",
-   "sli": "latency SLOs",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "sli": "latency SLOs (p95)",
+   "volume": "1 line per day; max values: 50 operations × 2 percentiles = 100"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -640,46 +640,34 @@
    "type": "counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count",
-   "attributes": "internal_error counts by fingerprint",
+   "attributes": "internal_error counts per fingerprint (sha256[:12])",
    "question": "is anything getting worse day by day?",
    "sli": "new-error review",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: capped: top 20 fingerprints per day + 1 \"other\" = 21 (HO-OBS-03)"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
    "name": "security.events",
-   "type": "counter",
+   "type": "counter + flag",
    "level": "INFO (inside metrics_summary)",
    "unit": "count",
-   "attributes": "auth_failed, oauth_callback_rejected, malicious_host_refused counts + auth_anomaly flag",
+   "attributes": "auth_failed, oauth_callback_rejected, malicious_host_refused counts and the auth_anomaly flag",
    "question": "is anything getting worse day by day?",
    "sli": "security review",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 4"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
-   "name": "jobs.queue",
-   "type": "gauge",
+   "name": "jobs.state",
+   "type": "gauge + counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count / s",
-   "attributes": "per job type queue depth and oldest age",
+   "attributes": "per job type: queue depth, oldest age, last run, failures over 7 days",
    "question": "is anything getting worse day by day?",
-   "sli": "job health",
-   "volume": "1 value per key per day inside the metrics_summary line"
-  },
-  {
-   "feature": "daily metrics (metrics_summary keys)",
-   "signal": "metric",
-   "name": "jobs.runs",
-   "type": "counter",
-   "level": "INFO (inside metrics_summary)",
-   "unit": "count",
-   "attributes": "runs, failures, timeouts per job type",
-   "question": "is anything getting worse day by day?",
-   "sli": "alerts SLI (alert rules job)",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "sli": "alerts SLI (alert rules job), job health",
+   "volume": "1 line per day; max values: ≈ 8 job types × 4 = 32"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -687,11 +675,11 @@
    "name": "outbox.state",
    "type": "gauge",
    "level": "INFO (inside metrics_summary)",
-   "unit": "count",
-   "attributes": "pending / failed rows and oldest pending age",
+   "unit": "count / s",
+   "attributes": "pending, failed, oldest age",
    "question": "is anything getting worse day by day?",
    "sli": "feedback delivery",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 3"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -700,10 +688,10 @@
    "type": "counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count",
-   "attributes": "calls, timeouts, retries, 429s, 4xx / 5xx, blocks, fallbacks per vendor",
+   "attributes": "per vendor the integration S8-L6-14.1 metrics: calls, timeouts, retries, 429s, 4xx / 5xx, blocks, breaker state and open time, fallbacks used, fallback selectors used, deprecation headers seen",
    "question": "is anything getting worse day by day?",
    "sli": "lookup SLI, gap alerts",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 14 vendors × 11 = 154"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -712,34 +700,34 @@
    "type": "histogram (p95 per vendor)",
    "level": "INFO (inside metrics_summary)",
    "unit": "ms",
-   "attributes": "vendor call durations",
+   "attributes": "vendor call duration p95 (integration S8-L6-14.1)",
    "question": "is anything getting worse day by day?",
    "sli": "lookup SLI",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 14"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
    "name": "db.queries",
-   "type": "counter / histogram",
+   "type": "counter + max",
    "level": "INFO (inside metrics_summary)",
    "unit": "count / ms",
-   "attributes": "per named query count and time; slow queries",
+   "attributes": "per named query: calls, total ms, max ms",
    "question": "is anything getting worse day by day?",
    "sli": "read / save SLIs",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: ≈ 30 queries × 3 = 90"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
    "name": "db.pool",
-   "type": "gauge",
+   "type": "gauge + percentile",
    "level": "INFO (inside metrics_summary)",
    "unit": "count / ms",
-   "attributes": "active, idle, waiting connections and acquire time p50 / p95",
+   "attributes": "active, idle, waiting, acquire p50 / p95",
    "question": "is anything getting worse day by day?",
    "sli": "saturation (USE)",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 5"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -748,10 +736,10 @@
    "type": "counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count",
-   "attributes": "transactions, rollbacks, long transactions",
+   "attributes": "transaction counters (commits, rollbacks, long transactions)",
    "question": "is anything getting worse day by day?",
    "sli": "saturation",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 3"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -760,34 +748,46 @@
    "type": "gauge",
    "level": "INFO (inside metrics_summary)",
    "unit": "MB",
-   "attributes": "peak RSS (rssMb)",
+   "attributes": "peak RSS (VmHWM, rssMb)",
    "question": "is anything getting worse day by day?",
    "sli": "saturation (USE)",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 1"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
-   "name": "process.threads_fds",
-   "type": "gauge",
+   "name": "process.runtime",
+   "type": "gauge + counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count",
-   "attributes": "thread count, open file descriptors, gc collections",
+   "attributes": "thread count, open file descriptors, gc collections per generation (3)",
    "question": "is anything getting worse day by day?",
    "sli": "saturation",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 5"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
    "name": "log.pipeline",
-   "type": "counter / gauge",
+   "type": "counter + gauge",
    "level": "INFO (inside metrics_summary)",
    "unit": "count / bytes",
-   "attributes": "queue depth max, dropped records by level, bytes written, rotations",
+   "attributes": "lines per level (5), bytes, rotations, max queue depth, drops; dropped unknown labels and impossible durations (HO-OBS-03)",
    "question": "is anything getting worse day by day?",
    "sli": "self-monitoring",
-   "volume": "1 value per key per day inside the metrics_summary line"
+   "volume": "1 line per day; max values: 10"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "summary.context",
+   "type": "attribute",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "—",
+   "attributes": "appVersion and buildType of the engine that wrote the line (HO-OBS-03 — not in the back-end metrics_summary spec yet)",
+   "question": "is anything getting worse day by day?",
+   "sli": "release comparison",
+   "volume": "1 line per day; max values: 2"
   }
  ],
  "volume_estimate": {
@@ -821,5 +821,6 @@
   ],
   "total_per_day": "≈ 400 lines, ≈ 100 KB",
   "seven_days": "≈ 0.7 MB — under the 5 MB / 7-day cap (NFR-OBS-001) with about 7× headroom; a busy month-end day (≈ 3× normal) still fits"
- }
+ },
+ "metric_source": "errors-detail.json event_catalog metrics_summary (verbatim groups) + integration-detail S8-L6-14.1 for the vendor block; summary.context and the fingerprint cap / impossible-duration count are additions requested in HO-OBS-03."
 }
