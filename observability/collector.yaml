@@ -1,0 +1,22 @@
+# Local telemetry pipeline — DK Bond Tracker (no OpenTelemetry Collector: ADR-OBS-0001)
+# This file is the "collector configuration" the folder standard asks for. There is no Collector process:
+# telemetry is written and kept on the phone. It documents the in-process pipeline the engine builds
+# (design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.9, 6.15, S9-L5-7.2, 7.8).
+version: 0.1.0-dev.1+local-pipeline
+receivers: none                     # nothing is received from outside; the engine and app write their own lines
+pipeline:
+  - stage: emit
+    what: shared/logging log_event(event, **fields) — allow-listed fields per catalog event; unknown fields dropped
+  - stage: redact
+    what: redaction filter inside the logger, before any handler (never_logged keys and masks)
+  - stage: queue
+    what: logging.handlers.QueueHandler, bounded queue of 10000 records; request threads never wait on disk
+    overload: when full, DEBUG and INFO records are dropped first and counted (log_dropped); WARNING and above wait up to 50 ms
+  - stage: write
+    what: one QueueListener thread → RotatingFileHandler, 5 files x 1 MB, JSON lines, UTC
+    retention: at most 7 days and 5 MB (NFR-OBS-001); older files deleted at engine start and by the midnight job
+  - stage: summarise
+    what: in-memory counters and timings → one metrics_summary line per day (after the midnight job) and on orderly shutdown
+exporters: none                     # nothing leaves the phone; the owner may share a log file manually on request
+flush_on_shutdown: the QueueListener is stopped on orderly shutdown (atexit) so queued lines are written; a kill -9 loses only the queue
+self_monitoring: queue depth, dropped records by level, bytes written and rotations go into metrics_summary
