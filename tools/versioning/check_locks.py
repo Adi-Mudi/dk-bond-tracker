@@ -3,7 +3,8 @@
 
 Rule: a checksum is taken on the RELEASED FORM of a file. release.py removes "-dev.N" from the top-level
 version line when a change lands on feat, after the lock was signed; that edit changes no content, so it is
-removed here before hashing. Any other change is reported.
+removed here before hashing. Line endings are hashed as git stores them (LF), so a fresh checkout gives the same
+result as the computer that signed. Any other change is reported.
 
 A lock record that a newer record of the same name supersedes (…-v0.1.0.json, …-v0.2.0.json) is history and is skipped,
 but the newer record must still cover every file and section of the one before it. A record whose files_scope says
@@ -31,7 +32,7 @@ def released_form(text, path):
 def file_hash(path):
     raw = (ROOT / path).read_bytes()
     try:
-        raw = released_form(raw.decode("utf-8"), path).encode("utf-8")
+        raw = released_form(raw.decode("utf-8").replace("\r\n", "\n"), path).encode("utf-8")
     except UnicodeDecodeError:
         pass
     return hashlib.sha256(raw).hexdigest()
@@ -45,16 +46,18 @@ def section_hash(path, section):
 
 
 def entries(node):
-    """(path, section or None, sha256) for every checksum in a record, in the shapes the lock records use."""
+    """(path, section or None, sha256) for every checksum in a record, in the shapes the lock records use.
+
+    A damaged checksum is yielded too: it can never match, so it is reported instead of skipped."""
     if isinstance(node, dict):
         name = str(node.get("path") or node.get("file") or node.get("record") or "")
-        if HEX.match(str(node.get("sha256_of_canonical_json", ""))):
+        if "sha256_of_canonical_json" in node:
             m = re.match(r"(\S+) › ([\w.]+)", name)
-            yield (m.group(1), m.group(2), node["sha256_of_canonical_json"]) if m else (name, None, "unreadable record")
-        if HEX.match(str(node.get("sha256", ""))):
-            yield name.split(" ")[0], None, node["sha256"]
+            yield (m.group(1), m.group(2), str(node["sha256_of_canonical_json"])) if m else (name, None, "unreadable record")
+        if "sha256" in node:
+            yield name.split(" ")[0], None, str(node["sha256"])
         for k, v in node.items():
-            if isinstance(v, str) and HEX.match(v) and "/" in k:
+            if isinstance(v, str) and "/" in k and re.fullmatch(r"[0-9a-fA-F]{32,}", v):
                 yield k, None, v
             else:
                 yield from entries(v)
@@ -115,11 +118,11 @@ def main():
             total += 1
             try:
                 now = section_hash(path, section) if section else file_hash(path)
-            except (OSError, KeyError) as e:
+            except (OSError, KeyError, ValueError) as e:
                 now = f"missing ({type(e).__name__})"
             if now != want:
                 bad += 1
-                print(f"CHANGED {path}{' › ' + section if section else ''}  (signed in {rec})")
+                print(f"{'CHANGED' if HEX.match(want) else 'BAD CHECKSUM'} {path}{' › ' + section if section else ''}  (signed in {rec})")
     print(f"lock-check: {len(records)} current lock record(s) · {total} checksum(s) · {bad} problem(s)")
     return 1 if bad or not total else 0
 
@@ -133,6 +136,7 @@ def self_test():
     assert list(entries({"records": [{"record": "d.json › c.pass1 (note)", "sha256_of_canonical_json": h},
                                      {"record": "w.dsl (elements)", "sha256": h}], "files": {"x/y.json": h}})) == [
         ("d.json", "c.pass1", h), ("w.dsl", None, h), ("x/y.json", None, h)]
+    assert list(entries({"path": "a.md", "sha256": "12ab"})) == [("a.md", None, "12ab")]
     print("self-test ok")
     return 0
 

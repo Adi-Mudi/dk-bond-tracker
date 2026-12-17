@@ -2,7 +2,7 @@
  "id": "arch-checklist-batch06",
  "kind": "checklist_audit_record",
  "title": "System architecture design checklist — batch 6: Architecture Lock (S6)",
- "version": "0.1.0-dev.3+checker-exemptions-removed",
+ "version": "0.1.0-dev.4+fresh-clone-verified",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -89,7 +89,7 @@
    "id": "S6-L1-1.10",
    "title": "NO TBD LEFT",
    "verdict": "pass",
-   "note": "",
+   "note": "OpenCode — the one real TBD (domain model, recent search) replaced by the existing decision; kept pass after the fix",
    "evidence": "design/architecture/architecture-design.json › lock.no_tbd"
   },
   {
@@ -110,7 +110,7 @@
    "id": "S6-L1-2.2",
    "title": "PHYSICAL AUDIT",
    "verdict": "pass",
-   "note": "round 1 (AGY) — fixed; kept pass after the fix",
+   "note": "round 1 (AGY) and OpenCode — fixed; verified on a fresh clone; kept pass after the fix",
    "evidence": "design/architecture/lock-record.json files; tools/versioning/check_locks.py"
   },
   {
@@ -313,11 +313,12 @@
  "round_1": {
   "commit": "aa8e253e (repeated on 69e688f9)",
   "agy": "TAG: ARCH-CHECKLIST-B6 FAIL — 3 disagreements (2.3 four outdated flows on the companion page, 2.6 broken glossary row, 2.2 three gaps in check_locks.py)",
-  "opencode": "pending",
+  "opencode": "TAG: ARCH-CHECKLIST-B6-OC FAIL at 671b1863 — 39/41; 2 REAL (TBD in the domain model, two security checksums valid only on the signing computer because of CRLF), 1 MINOR (a damaged checksum was skipped)",
   "dispositions": [
    "2.3: all 42 flows checked by script and by reading; the 4 named and 8 more outdated steps corrected; Gmail edge wording corrected",
    "2.6: Alert row quoted; all rows have 5 columns",
-   "2.2: check_locks.py now reports unlisted files in scope, files dropped by a newer record and records without checksums; that exposed 3 locks without a checksum for their main document and security without any — added after proving in git that nothing was changed unseen"
+   "2.2: check_locks.py now reports unlisted files in scope, files dropped by a newer record and records without checksums; that exposed 3 locks without a checksum for their main document and security without any — added after proving in git that nothing was changed unseen",
+   "OpenCode: recent searches are not stored (decided, SE-E1) — domain model and glossary corrected; checksums use LF as git stores it, 2 CSV files converted, 4 integration fixtures re-hashed; BAD CHECKSUM is reported"
   ]
  },
  "round_2": {

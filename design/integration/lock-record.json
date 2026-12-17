@@ -2,7 +2,7 @@
  "id": "integration-lock-record",
  "kind": "lock_record",
  "title": "Integration design — lock record",
- "version": "1.0.1-dev.1+design-document-checksum",
+ "version": "1.0.1-dev.2+checksums-as-git-stores",
  "date": "2026-12-17",
  "standard": "IEEE 828-2012 · EIA-649C · IEEE 1028",
  "status": "LOCKED — PROVISIONAL",
@@ -144,7 +144,7 @@
   },
   {
    "path": "design/integration/fixtures/bse/bse_notices.xml",
-   "sha256": "9853ff86b49ad00ff672bd781d9602a824be5bc716281c7060842e56ed6f1fe2"
+   "sha256": "70bc76ac62004623a9eb172aa780796bfd705a8b489ac636f4a9745b36ff369b"
   },
   {
    "path": "design/integration/fixtures/care/care_pr_document.json",
@@ -164,11 +164,11 @@
   },
   {
    "path": "design/integration/fixtures/cdsl/cdsl_corpbond_database.html",
-   "sha256": "f3d1f104d8b4a9bc7bba8d0c99037d13ad3a3f0c7273dbe72b82dcdf8bc149ca"
+   "sha256": "dfa681ecada4726a000d4b81df3566d3398c5ab9a6e847411bcf582792555099"
   },
   {
    "path": "design/integration/fixtures/cdsl/cdsl_popup_isin.html",
-   "sha256": "e5722023c629b81ce02a1d1c9d6e475142ef618d06180b08d86b5718e81e2cd4"
+   "sha256": "7f2990dc1d588a3027012fcf2c5e3b918bb6225c0c193c8574c44b82d9c8ce9a"
   },
   {
    "path": "design/integration/fixtures/cdsl/cdsl_preference_shares.xlsx",
@@ -200,7 +200,7 @@
   },
   {
    "path": "design/integration/fixtures/icra/icra_rationales_p1.html",
-   "sha256": "a7f7faa474e77cdef63df820747f538a82b6de71be299e0f34910bbbec05bb82"
+   "sha256": "7b1b6d962be6b7d09fe909c047ba4dc9c19e74c24512850d8038bb7529ad5ebc"
   },
   {
    "path": "design/integration/fixtures/india-ratings/indiaratings_issuer_pr.json",
@@ -247,6 +247,17 @@
     "design/integration/integration-design.json"
    ],
    "reason": "the main design document had no checksum; added now. Checked in git: only the version line differs since the lock.",
+   "rule": "tools/versioning/check_locks.py"
+  },
+  {
+   "date": "2026-12-17",
+   "paths": [
+    "design/integration/fixtures/bse/bse_notices.xml",
+    "design/integration/fixtures/cdsl/cdsl_corpbond_database.html",
+    "design/integration/fixtures/cdsl/cdsl_popup_isin.html",
+    "design/integration/fixtures/icra/icra_rationales_p1.html"
+   ],
+   "reason": "checksum now taken with LF line endings, so every checkout gives the same result; the old checksum matched the same bytes with CRLF",
    "rule": "tools/versioning/check_locks.py"
   }
  ]
