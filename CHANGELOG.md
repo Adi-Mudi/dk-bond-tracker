@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.4] - 2026-12-17 — 2.0.4+batch-4-webhooks-and-events-closed
+
+### Changed
+
+- integration: batch 4 (Webhooks and events) closed by both auditors (9ef247c)
+- integration: batch 4 round 1 — alert e-mail copy named as the outbox exception (ab8dc35)
+- integration: webhooks and events section + checklist batch 4 (S4) self-audit (bbdf64f)
+
 ## [2.0.3] - 2026-12-17 — 2.0.3+batch-3-per-integration-closed
 
 ### Changed
