@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.4.0-dev.1+usability-accessibility-section",
+ "version": "0.4.0-dev.2+agy-batch-4-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1022,6 +1022,14 @@
    "item": "Flutter state restoration: unsaved form input and screen position survive Android killing the app in the background (RestorationMixin / restorationScopeId on the entry forms).",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-NFR-07",
+   "to": "app implementation (Flutter component and page layer) — the locked front-end design is not changed",
+   "item": "Accessibility rules the locked boards do not yet state: (1) a short accessibility note in About (target WCAG 2.2 AA, known gaps, contact = the feedback route); (2) reduced motion — animations follow MediaQuery.disableAnimations; (3) Semantics(header: true) on page titles and section headings, and a page-level focus / reading order note per page; (4) status changes announced — SemanticsService.announce / live regions on the sync strip, toasts and form errors; (5) a 320 dp-width reflow check in the device pass.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "NFR checklist batch 4 (S4-L2-2.4, 3.4, 4.1, 4.3, 5.2, S4-L4-10.1)"
   }
  ],
  "performance_capacity_2026_12": {
@@ -1398,7 +1406,7 @@
    "wcag": "WCAG 2.2 Level AA (NFR-UX-002 contrast ≥ 4.5:1 normal / ≥ 3:1 large text, 7:1 targeted for body text — DESIGN.md §5; focus visible; screen-reader labels NFR-UX-006).",
    "wcag22_additions": "target size: 48 dp hit area on every control (NFR-UX-001; 2.5.8 needs 24 px); focus not obscured: focus ring on all interactives (DESIGN.md §5), bottom bar / FAB must not cover the focused item — checked in the TalkBack pass; dragging: no drag-only action (swipe destroy is never one swipe — component_audit \"long-press destructive → confirm first\"); consistent help: About and Feedback sit in the same place on every page — the \"More\" sheet on compact widths and the sidebar Secondary group on regular widths (DESIGN.md §5 navigation); redundant entry: fill-once data is never asked twice (DBC-24); accessible authentication: no login (device unlock only).",
    "legal": "no accessibility law binds this app: EAA / EN 301 549 apply to the EU market (not placed there), India RPwD Act 2016 binds government services; WCAG 2.2 AA is adopted voluntarily (overview_2026_12.legal_obligations).",
-   "statement": "not required by law; a short accessibility note in About (level WCAG 2.2 AA target, known gaps, contact = the feedback route) is planned with the About page content — front-end content, HO-FE-04.",
+   "statement": "not required by law; a short accessibility note in About (level WCAG 2.2 AA target, known gaps, contact = the feedback route) is planned with the About page content — HO-NFR-07 (1).",
    "acr": "not applicable: no business or public-sector buyers.",
    "en301549": "not applicable: no EU market; tracked only if the app is ever placed on the EU market (reopen trigger)."
   },
@@ -1406,18 +1414,18 @@
    "android": "TalkBack labels on every interactive element (NFR-UX-006, component_audit \"Semantics announces action\"), 48 dp targets (NFR-UX-001), contrast (NFR-UX-002), text at 200 % font scale without clipping (NFR-UX-003).",
    "keyboard": "not a primary input on a phone; Flutter focus traversal gives a logical order for TalkBack and a hardware keyboard; focus ring visible on all interactives (DESIGN.md §5).",
    "at_matrix": "TalkBack on the reference Android device (HO-NFR-04) with Android font scale 100 % and 200 %; no browsers (no web).",
-   "motion_time": "no time limits on any task; no flashing content; reduced motion: animations follow the Android \"remove animations\" setting (Flutter MediaQuery.disableAnimations) — to be applied in the component layer (HO-FE-04)."
+   "motion_time": "no time limits on any task; no flashing content; reduced motion: animations follow the Android \"remove animations\" setting (Flutter MediaQuery.disableAnimations) — HO-NFR-07 (2)."
   },
   "content": {
-   "semantics": "Flutter Semantics instead of ARIA: headings marked (Semantics header: true) on page titles and section headings, lists as lists, the app title and language (en) set; native Material widgets first. Not yet written as a component rule — HO-FE-04.",
+   "semantics": "Flutter Semantics instead of ARIA: headings marked (Semantics header: true) on page titles and section headings, lists as lists, the app title and language (en) set; native Material widgets first. Not yet written as a component rule — HO-NFR-07 (3).",
    "text_alternatives": "meaningful icons have Semantics labels, decorative ones are excluded; no video or audio in the app (captions not applicable).",
-   "reflow": "fluid layouts at 360 / 768 / 1280 / 1920 breakpoints with no horizontal scroll at 360 (DESIGN.md §5) and at the 412 dp reference width (NFR-UX-004); the locked design does not restrict orientation, so landscape on a phone uses the same fluid breakpoints — the landscape phone case is checked in the device pass.",
+   "reflow": "fluid layouts at 360 / 768 / 1280 / 1920 breakpoints with no horizontal scroll at 360 (DESIGN.md §5) and at the 412 dp reference width (NFR-UX-004); the locked design does not restrict orientation (no screenOrientation in the manifest), so landscape uses the same fluid breakpoints. Not yet checked: 320 dp width — added to the device pass by HO-NFR-07 (5). Text spacing (WCAG 1.4.12): Android has no user text-spacing setting; text follows the system font scale (200 %, NFR-UX-003) and the design sets line height ≥ 1.45 (DESIGN.md typography), so the 1.4.12 overrides are covered by the font-scale pass.",
    "resize": "text in sp (Flutter logical font sizes follow the system scale); 200 % without loss (NFR-UX-003); fixed-height text boxes avoided (golden tests at 200 % — HO-FE-04).",
    "non_text": "status never shown by colour alone (DESIGN.md §5, app_frame notes); icons, borders and focus rings at 3:1 against their background — checked in the contrast audit with NFR-UX-002."
   },
   "interaction": {
    "forms": "every field has a visible label; input types set (number keypad for amounts, ISIN uppercase); validation errors named in text under the field with a fix hint (component_audit ⑤ rules; contract Problem messages are safe text).",
-   "status": "results, errors and loading changes are announced: Flutter SemanticsService.announce / live regions on the sync strip, toast and form errors — component rule in HO-FE-04.",
+   "status": "results, errors and loading changes are announced: Flutter SemanticsService.announce / live regions on the sync strip, toast and form errors — component rule — HO-NFR-07 (4).",
    "cognitive": "one main action per screen (FAB lower third), plain words, no memory tests (values shown, not recalled), predictable navigation — one pattern on every page (NFR-UX-005, app_frame).",
    "component_library": "shared components carry their accessibility by default: 48 dp hit area and Semantics in the component spec (component_audit rows), focus ring, contrast tokens; automated per-component checks (meetsGuideline tap target, label, contrast) — HO-FE-07."
   },
@@ -1451,7 +1459,7 @@
    "disabled_users": "not possible with one user who has no stated disability; mitigated by the TalkBack and 200 % passes done by the Developer — recorded as a gap."
   },
   "automation": {
-   "annotations": "the locked component specs carry accessibility notes (Semantics, 48 dp, focus) — component_audit; page-level focus order and heading notes are not in the boards yet — HO-FE-04.",
+   "annotations": "the locked component specs carry accessibility notes (Semantics, 48 dp, focus) — component_audit; page-level focus order and heading notes are not in the boards yet — HO-NFR-07 (3).",
    "ci": "planned: Flutter accessibility guideline tests per component (androidTapTargetGuideline, labeledTapTargetGuideline, textContrastGuideline) in the restored Flutter workflow — HO-FE-07; no Flutter CI job runs today.",
    "defects": "accessibility issues are logged as Issues & Gate records with severity; a blocker (a core journey cannot be completed with TalkBack or at 200 %) blocks the release (NFR.12 Must rows UX-001 / 002 / 004 / 005).",
    "report": "usability results recorded in the Test Summary Report in the ISO/IEC 25066 common-format headings: user, tasks, measures (5 / 5, yes / no), findings, actions."
