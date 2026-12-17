@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.3-dev.1+part-10-points",
+ "version": "0.2.3-dev.2+part-11-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -488,6 +488,15 @@
    "point": "Written: pages never call the engine directly, one store for shared data (Riverpod), one place for calls (Dio). Not written: one state object per page, data that cannot be changed by accident, one place that hands out the parts (so tests can replace them), and data classes made from the API contract instead of by hand.",
    "why": "Without these rules every page would be built a little differently.",
    "suggestion": "one Riverpod state class per page; data classes that cannot be changed, made from contracts/openapi.yaml; all parts handed out by Riverpod; written into the folder standard (step 5.2) before the first page",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-10",
+   "type": "build",
+   "title": "Speed rules for the pages",
+   "point": "The targets are set (a page opens within 2 seconds, the first start within 3.5 seconds). Not written for the pages: which part must be visible first, that each page loads only its own data, that long lists build only the rows you see, and that the two fonts are stored inside the app (the boards load them from the internet).",
+   "why": "The app must also work without internet and with 500 bonds.",
+   "suggestion": "first visible: the two number cards on Dashboard, the first card on the other lists; each page asks only for its own data; lists build rows on demand; Inter, JetBrains Mono and the icons are packed into the app, only the used signs",
    "status": "open"
   }
  ],

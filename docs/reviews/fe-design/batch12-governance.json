@@ -1,0 +1,226 @@
+{
+ "id": "fe-checklist-batch12",
+ "kind": "checklist_audit_record",
+ "title": "Front-end design checklist — batch 12: Governance & Handoff (S12)",
+ "version": "0.1.0-dev.1+governance-self-audit",
+ "date": "2026-12-18",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/03_front-end.json",
+  "md5": "7bca8ed4afbd6d4d7f46f2f476cee701",
+  "rows": "S12 (29 of 557)"
+ },
+ "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
+ "locked_files": "frontend/confirmed and design/frontend are read, never edited",
+ "counts": {
+  "pass": 10,
+  "partial": 15,
+  "n/a": 3,
+  "pending": 1
+ },
+ "rows": [
+  {
+   "id": "S12-L1-1.1",
+   "title": "ONE NAMED OWNER PER AREA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Governance (the Developer decides, the essentials page is the register)"
+  },
+  {
+   "id": "S12-L1-1.2",
+   "title": "WRITTEN PROPOSAL FOR NON-TRIVIAL CHANGES",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Governance (what, why, alternatives, migration; weighted by risk)"
+  },
+  {
+   "id": "S12-L1-1.3",
+   "title": "ONE SOURCE, NO RECONCILIATION",
+   "verdict": "partial",
+   "note": "the rule exists; today several texts disagree with the screens (FE-D-01, 04, 11, 12)",
+   "evidence": "app_essentials.html › Governance; design/frontend/guidelines/overview.md"
+  },
+  {
+   "id": "S12-L1-1.4",
+   "title": "LABEL EVERY ITEM'S STATUS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_essentials.html › Patterns and Elements (approved, experimental)"
+  },
+  {
+   "id": "S12-L1-1.5",
+   "title": "EXCEPTIONS ARE EXPLICIT, TEMPORARY, AND OWNED",
+   "verdict": "partial",
+   "note": "the rule is there; the exceptions found in this audit are listed in developer-list.json with an owner, without an end date",
+   "evidence": "app_essentials.html › Governance"
+  },
+  {
+   "id": "S12-L1-1.6",
+   "title": "DECISION LOG WITH RATIONALE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "*_design_notes.md; feedback_fix_log.md; docs/reviews/fe-design/decisions-2026-12-17.md"
+  },
+  {
+   "id": "S12-L1-1.7",
+   "title": "WATCH FOR DRIFT SIGNS",
+   "verdict": "pass",
+   "note": "the new checkers find drift without reading",
+   "evidence": "app_essentials.html › Governance; check_components.py, check_tokens.py, make_navigation.py"
+  },
+  {
+   "id": "S12-L1-1.8",
+   "title": "USAGE REVIEWED BEFORE ADDING MORE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "app_components.html (library rules)"
+  },
+  {
+   "id": "S12-L1-1.9",
+   "title": "DOCUMENTATION MATCHES THE COMPONENTS",
+   "verdict": "partial",
+   "note": "a rule; today app_components still names CSV export (FE-D-02) and app_essentials a server (FE-D-12)",
+   "evidence": "app_essentials.html › Governance"
+  },
+  {
+   "id": "S12-L1-1.10",
+   "title": "CONTRIBUTION MODEL",
+   "verdict": "n/a",
+   "note": "one developer",
+   "evidence": "—"
+  },
+  {
+   "id": "S12-L1-1.11",
+   "title": "DESIGN SYSTEM VERSIONED",
+   "verdict": "partial",
+   "note": "a change list exists, its last entry is of 2026-12-04; the values and parts get a version with the prepared files (FE-D-01, FE-D-11)",
+   "evidence": "design/frontend/CHANGELOG.md; STITCH_LOCK_REGISTRY.json"
+  },
+  {
+   "id": "S12-L1-1.12",
+   "title": "DESIGN FILE ORGANISED",
+   "verdict": "partial",
+   "note": "the design tool file was not opened in this audit; the registry names the valid boards",
+   "evidence": "STITCH_LOCK_REGISTRY.json (ids of every board)"
+  },
+  {
+   "id": "S12-L2-2.1",
+   "title": "SPECS COMPLETE",
+   "verdict": "partial",
+   "note": "missing answers are FE-B-06 and the undrawn screens",
+   "evidence": "docs/reviews/fe-design/batch06-components.json, batch08-pages.json"
+  },
+  {
+   "id": "S12-L2-2.2",
+   "title": "TOKENS EXPORTED",
+   "verdict": "partial",
+   "note": "prepared, not in force (FE-D-01)",
+   "evidence": "docs/reviews/fe-design/tokens.proposed.json"
+  },
+  {
+   "id": "S12-L2-2.3",
+   "title": "ASSETS EXPORTED",
+   "verdict": "partial",
+   "note": "icons come from a public set; the app icon is missing: it blocks implementation",
+   "evidence": "FE-D-08; FE-B-04"
+  },
+  {
+   "id": "S12-L2-2.4",
+   "title": "CODE LINKS",
+   "verdict": "n/a",
+   "note": "no tool for this between Stitch and Flutter",
+   "evidence": "—"
+  },
+  {
+   "id": "S12-L2-2.5",
+   "title": "FLOWS AND PROTOTYPE",
+   "verdict": "partial",
+   "note": "flows yes, no clickable prototype (batch 3)",
+   "evidence": "docs/planning/app-navigation.html"
+  },
+  {
+   "id": "S12-L2-2.6",
+   "title": "COPY DECK",
+   "verdict": "partial",
+   "note": "corrections and error messages are listed; the full list of texts with keys is written when the pages are built",
+   "evidence": "docs/reviews/fe-design/screen-texts.proposed.json"
+  },
+  {
+   "id": "S12-L2-2.7",
+   "title": "ANNOTATIONS",
+   "verdict": "partial",
+   "note": "behaviour is noted for two pages (FE-B-06)",
+   "evidence": "watchlist_component_designs.html, goals_component_designs.html"
+  },
+  {
+   "id": "S12-L2-2.8",
+   "title": "ANALYTICS SPEC",
+   "verdict": "n/a",
+   "note": "no tracking",
+   "evidence": "—"
+  },
+  {
+   "id": "S12-L2-3.1",
+   "title": "HANDOFF WALKTHROUGH",
+   "verdict": "partial",
+   "note": "the report is the walk-through for the Developer; the one with the builder follows in step 4.3 (handoff)",
+   "evidence": "docs/planning/front-end-gaps-report.html"
+  },
+  {
+   "id": "S12-L2-3.2",
+   "title": "QUESTIONS LOG",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/reviews/fe-design/developer-list.json, decisions-2026-12-17.md"
+  },
+  {
+   "id": "S12-L2-3.3",
+   "title": "DESIGN SUPPORT DURING BUILD",
+   "verdict": "pass",
+   "note": "the designer and the decision maker are the same person, available during the build",
+   "evidence": "—"
+  },
+  {
+   "id": "S12-L3-4.1",
+   "title": "NO OWNER",
+   "verdict": "pass",
+   "note": "error not present",
+   "evidence": "app_essentials.html › Governance"
+  },
+  {
+   "id": "S12-L3-4.2",
+   "title": "DOCS DRIFT",
+   "verdict": "partial",
+   "note": "present today: older texts beside newer screens; every place is listed",
+   "evidence": "FE-D-02, FE-D-03, FE-D-04, FE-D-12"
+  },
+  {
+   "id": "S12-L3-4.3",
+   "title": "FILE-DROP HANDOFF",
+   "verdict": "pass",
+   "note": "error not present",
+   "evidence": "docs/planning/front-end-gaps-report.html; app-navigation.html"
+  },
+  {
+   "id": "S12-L3-4.4",
+   "title": "UNVERSIONED CHANGES",
+   "verdict": "partial",
+   "note": "boards have a checksum; the texts and the folder as a whole have none (FE-D-06, sealed by the Developer at the end)",
+   "evidence": "STITCH_LOCK_REGISTRY.json"
+  },
+  {
+   "id": "S12-L3-5.1",
+   "title": "ENTRY TICKS",
+   "verdict": "partial",
+   "note": "batch 11 has open points",
+   "evidence": "docs/reviews/fe-design/batch11-performance.json"
+  },
+  {
+   "id": "S12-L3-5.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING GOVERNANCE & HANDOFF",
+   "verdict": "pending",
+   "note": "FE-D-01, FE-D-06, FE-D-08, FE-D-11, FE-D-12 and the final signature",
+   "evidence": "—"
+  }
+ ]
+}
