@@ -1,0 +1,18 @@
+{
+ "id": "ADR-OBS-0001",
+ "title": "Local telemetry only — no OpenTelemetry SDK, Collector or remote backend",
+ "status": "accepted — PROVISIONAL (Developer signs at the end)",
+ "date": "2026-12-17",
+ "context": "One user on one phone; privacy rule: no remote telemetry or crash reporting (security design, NFR-OBS-001 / 003); the engine is embedded CPython in the app; no server exists.",
+ "decision": "Telemetry stays on the phone: structured JSON log lines (event catalog, allow-listed fields, requestId), daily metrics_summary lines, health checks, and the database history tables. No OpenTelemetry API / SDK, no OTLP export, no Collector, no SaaS backend, no continuous profiling. Field meanings follow the OpenTelemetry logs data model (severityNumber, error type, UTC time) so a later move is a mapping.",
+ "consequences": [
+  "no live dashboards or paging — the owner is told in the app; the Developer reads exported logs on request",
+  "no distributed traces — the requestId is the trace",
+  "zero telemetry cost",
+  "a server, sync or Play publication would reopen this decision"
+ ],
+ "alternatives": [
+  "OpenTelemetry SDK + Collector to a SaaS backend — rejected: sends data off the phone, cost, privacy rule",
+  "Android vitals / Firebase Crashlytics — rejected for v1 (no Play, privacy); Play vitals considered if published"
+ ]
+}
