@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.4.0-dev.1+decisions-pass1",
+ "version": "0.4.0-dev.2+decisions-pass2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -423,7 +423,7 @@
   "owner": "the Developer is the accountable architect.",
   "forum": "adapted advice process: the Developer decides; AGY and OpenCode give advice on every batch before it is accepted (the audit loop); cadence: per batch now, per release later.",
   "conformance": "by design (built in Implementation): import-linter rules for the engine's closed layers and feature folders (layers design; the layer-guard CI job exists) and the structure-check job; dependency rules for the shell are set with the Flutter code.",
-  "radar": "adopt: Flutter, Dart, Python 3.13, serious_python, SQLite (WAL), Liquibase-style changelog, OpenAPI 3.1, GitHub Actions; trial: none; assess: SQLCipher (SEC-P9), Google Drive backup (SEC-P7); hold: OpenTelemetry SDK (ADR-OBS-0001), any server or cloud service.",
+  "radar": "adopt: Flutter, Dart, Python 3.13, serious_python, SQLite (WAL), Liquibase-style changelog, OpenAPI 3.1, GitHub Actions, Structurizr DSL (diagrams as code); trial: none; assess: SQLCipher (SEC-P9), Google Drive backup (SEC-P7); hold: OpenTelemetry SDK (ADR-OBS-0001), any server or cloud service.",
   "review": "per release (release checklist) and quarterly with the observability review; reviews run after implementation starts."
  },
  "errors_avoided": {
@@ -943,6 +943,13 @@
    "item": "The term \"Alert\" says \"90-day local retention\"; the schema keeps alerts per the owner's notification_retention_days (1–365 or never). Correct the glossary meaning.",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-AR-02",
+   "to": "implementation (CI)",
+   "item": "Run design/architecture/adr/check_adrs.py in a CI job so an incomplete ADR fails the PR.",
+   "status": "open",
+   "raised": "2026-12-17"
   }
  ],
  "decisions": {
@@ -1039,6 +1046,65 @@
     }
    ],
    "criteria": "weighted drivers used to choose: privacy / data stays on the phone (30 %), reliability of money data (25 %), effort for one developer (20 %), run cost — must be 0 (15 %), reversibility / exit cost (10 %)."
+  },
+  "pass2": {
+   "note": "Decisions pass 2 (detail), written after the pass 1 lock (design/architecture/locks/decisions-pass1-v0.1.0.json, commit fab6129e). Records: design/architecture/adr/0001…0008 (MADR 4.0, Markdown). Their status is proposed until both auditors pass this batch, then accepted (PROVISIONAL).",
+   "stack": {
+    "client framework — Flutter": "the front-end design is already designed and locked in Flutter for Android.",
+    "engine runtime — Python 3.13 in serious_python": "the engine design and the parsers for 11 public sources are planned in Python, whose HTML / CSV / RSS tooling is mature.",
+    "data store — SQLite": "the standard on-device store: one file, transactions, WAL, no server.",
+    "design toolchain — OpenAPI 3.1, Structurizr DSL, JSON / Markdown records in git": "text that can be linted, compared and reviewed in a PR."
+   },
+   "format": {
+    "one_per_decision": "8 system records in design/architecture/adr/; engine, telemetry and rollout decisions stay in their own folders and are linked from the index.",
+    "madr": "the 8 system records use the MADR 4.0 headings; the linked back-end, observability and deployment records carry the same fields in JSON (Born-JSON rule).",
+    "fields": "title, status, context, drivers, options, outcome, consequences (good and bad), confirmation, pros and cons, more information — checked by check_adrs.py.",
+    "status": "only proposed, accepted, rejected, deprecated, superseded (MADR) — enforced by check_adrs.py for the 8 system records.",
+    "numbering": "NNNN-noun-phrase.md; id ADR-AR-NNNN in the front matter.",
+    "drivers_first": "Decision Drivers come before Considered Options in every record.",
+    "date_makers": "front matter date and decision-makers (the Developer, PROVISIONAL).",
+    "links": "More Information links related ADRs and designs; links to requirements and quality scenarios are complete only after quality-scenarios.json exists (batch 5).",
+    "length": "423–720 words each; check_adrs.py fails above 1,200 words."
+   },
+   "quality": {
+    "alternatives": "3–4 options per record, each with why it lost.",
+    "scoring": "weighted matrix per record with the pass 1 criteria; scores are the author's judgement, not measurements.",
+    "cost": "run cost and build effort are stated per record; per-option effort is a relative score, not a day estimate.",
+    "reversibility": "one-way: 0001 style, 0002 stack, 0007 hosting; two-way: the other five. One-way records get both auditors' review before acceptance.",
+    "consequences": "gains and costs in every record (check_adrs.py requires both).",
+    "y_statement": "one sentence per record."
+   },
+   "process": {
+    "review": "advice process (governance.forum): AGY and OpenCode audit the records in batch 4 before they move from proposed to accepted.",
+    "before_build": "no app code exists, so every record is decided before the build; each has a Confirmation section.",
+    "principles_check": {
+     "ADR-AR-0001": "Local first, Simple over distributed",
+     "ADR-AR-0002": "Contract first, Local first",
+     "ADR-AR-0003": "Simple over distributed, One writer",
+     "ADR-AR-0004": "One writer, one source of truth",
+     "ADR-AR-0005": "Simple over distributed",
+     "ADR-AR-0006": "Local first",
+     "ADR-AR-0007": "Local first",
+     "ADR-AR-0008": "Local first, Fail safe with money data"
+    },
+    "supersede": "an accepted record is never rewritten or deleted; a reversal gets a new record and the old one is marked superseded with a link.",
+    "revisit": "every record has a \"Revisit when\" line.",
+    "tooling": "design/architecture/adr/check_adrs.py checks the 8 system records and runs by hand today; a CI step is HO-AR-02.",
+    "radar": "every technology in ADR-AR-0002 is in the adopt ring of governance.radar (Structurizr DSL added in this batch)."
+   },
+   "errors_avoided": {
+    "default": "every record has 3–4 options",
+    "after_the_fact": "style and stack were chosen earlier in the sibling designs and are recorded here late, but before any app code",
+    "edited": "supersede rule",
+    "essay": "word limit in check_adrs.py",
+    "one_sided": "good and bad consequences required",
+    "resume_driven": "choices scored against drivers; hold ring for tools not needed",
+    "detail_before_lock": "git: 09e6c3a3 pass 1, fab6129e lock, then pass 2"
+   },
+   "gate": {
+    "entry": "containers gate passed (batch 3 closed by both auditors, release 2.0.32).",
+    "exit": "groups 1–8 answered; signed PROVISIONAL."
+   }
   }
  }
 }
