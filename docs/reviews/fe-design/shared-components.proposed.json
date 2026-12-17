@@ -2,7 +2,7 @@
  "id": "fe-shared-components-proposed",
  "kind": "shared_component_list_proposal",
  "title": "Shared components — the one list (FE-D-11, closes CMP-P1)",
- "version": "0.1.0+three-lists-reconciled",
+ "version": "0.1.1-dev.1+page-use-corrected",
  "date": "2026-12-18",
  "status": "proposal; the three locked lists stay as they are until the Developer says yes",
  "sources": {
@@ -10,7 +10,7 @@
   "kit": "app_components.html › shared kit (1–40)",
   "inventory": "docs/planning/component-inventory.html (25 rows marked shared)"
  },
- "rule": "shared = drawn on two or more pages in version 1. Everything else stays in the folder of its page. first = built before the first page (at most 10).",
+ "rule": "shared = drawn on two or more pages in version 1, or asked for on two or more pages by a requirement (then the note says so). Everything else stays in the folder of its page. first = built before the first page (at most 10).",
  "shared": [
   {
    "name": "AppTopBar",
@@ -25,7 +25,8 @@
    ],
    "used_on": "every page",
    "variants": "root",
-   "first": true
+   "first": true,
+   "note": "built together with SyncStatus, CountBadge and InitialsAvatar, which sit inside it"
   },
   {
    "name": "BackBar",
@@ -288,12 +289,33 @@
    "inventory": [
     "W1",
     "D4",
-    "F3",
-    "S1"
+    "F3"
    ],
    "used_on": "every page",
    "variants": "plain, with a coloured edge, tappable",
    "first": true
+  },
+  {
+   "name": "SettingRow",
+   "element": [],
+   "kit": [],
+   "inventory": [
+    "S1",
+    "B3"
+   ],
+   "used_on": "Settings, About",
+   "variants": "label, value, arrow or outside link"
+  },
+  {
+   "name": "ActionStack",
+   "element": [],
+   "kit": [],
+   "inventory": [
+    "D14",
+    "A4"
+   ],
+   "used_on": "Dashboard (Holding Detail), Alerts (Advisory detail)",
+   "variants": "main action above a second one"
   },
   {
    "name": "StatCell",
@@ -365,7 +387,7 @@
    "inventory": [
     "E14"
    ],
-   "used_on": "Goals, Portfolio",
+   "used_on": "Goals, Portfolio, Search",
    "variants": "—"
   },
   {
@@ -390,7 +412,7 @@
     "KIT36",
     "B5"
    ],
-   "used_on": "Watchlist, About, Settings",
+   "used_on": "Watchlist, About",
    "variants": "—"
   },
   {
@@ -438,8 +460,9 @@
     "W14",
     "G11"
    ],
-   "used_on": "Watchlist, Goals, Portfolio",
-   "variants": "—"
+   "used_on": "Watchlist, Portfolio, Goals (long lists)",
+   "variants": "—",
+   "note": "asked for by WL-H3 and PF-A3, but not drawn inside a phone frame; the TOP button on the boards belongs to the board"
   },
   {
    "name": "ListSkeleton",
@@ -473,7 +496,7 @@
     "E16"
    ],
    "kit": [],
-   "why": "no checkbox is drawn on any screen"
+   "why": "only on Watchlist (Add Bond, \"Secured\"); stays in the Watchlist folder"
   },
   {
    "element": [
