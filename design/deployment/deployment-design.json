@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.4.0-dev.2+agy-batch-4-fixes",
+ "version": "0.4.0-dev.3+agy-batch-4-r2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -358,7 +358,7 @@
    "schedule": "no calendar of fixed slots (one user, on-ready releases); freeze: while an open SEV1 / SEV2 exists, no normal or feature app release ships — only the emergency or fix release that resolves it (roll forward, DR-06); optional freeze on request: the owner may ask for no release during their month-end payment entry. One release job at a time (release.yml concurrency), so releases cannot clash.",
    "push_pull": "pull: the owner chooses to install; the in-app update check (GitHub Releases) shows the new version in About / the update modal; no forced update.",
    "communicated": "release notes (CHANGELOG + GitHub Release body) before the owner installs; the owner is also support and operations.",
-   "versioning": "one scheme: release tag MAJOR.MINOR.PATCH+suffix (AGENTS.md, release.py); the APK versionName = MAJOR.MINOR.PATCH of the app release, versionCode = MAJOR × 10000 + MINOR × 100 + PATCH (always increasing) — set in pubspec version (x.y.z+code) by the release job (HO-DEP-05); repository-only tags (docs) do not produce an APK.",
+   "versioning": "one scheme: release tag MAJOR.MINOR.PATCH+suffix (AGENTS.md, release.py); the APK versionName = MAJOR.MINOR.PATCH of the app release, versionCode = MAJOR × 10000 + MINOR × 100 + PATCH (always increasing) — passed to the build as --build-name / --build-number by the release job, without editing the tagged pubspec.yaml (HO-DEP-05); repository-only tags (docs) do not produce an APK.",
    "release_unit": "one release unit: the APK carries the shell, the engine and the database migrations together (they must match — the engine refuses another schema); design and docs ship alone as repository tags; there is no separate web or server.",
    "known_errors": "known errors and workarounds of a release are listed in its release notes (\"Known issues\") and in the Issues & Gate records."
   },
