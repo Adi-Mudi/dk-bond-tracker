@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.49] - 2026-12-17 — 2.0.49+test-plan-batch-2-closed-both
+
+### Changed
+
+- testing: Test Plan batch 2 closed (both auditors PASS); batch 3 brief (f94555a8)
+- testing: Test Plan batch 2 round 1 fixes — mock server open (HO-CT-16), planted fault per tool, scans aligned (215a54d4)
+- testing: Test Plan details (chapters 7-15): tools, coverage, test types, data, faults, release gate; ADR-0003 test tools (7e10f1ca)
+
 ## [2.0.48] - 2026-12-17 — 2.0.48+test-plan-outline-locked-pass-1
 
 ### Changed
