@@ -2,7 +2,7 @@
  "id": "security-checklist-batch01",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 1: Security Design overview (S1)",
- "version": "0.1.0-dev.1+overview-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S1 (39 of 242)"
  },
  "counts": {
-  "pass": 34,
-  "partial": 3,
+  "pass": 31,
+  "partial": 6,
   "pending": 2
  },
  "fixed_in_this_batch": [
@@ -94,8 +94,8 @@
    "id": "S1-L1-2.4",
    "title": "RISK TREATMENT + SOA POINTER",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › overview_2026_12.soa_pointer (no certified ISMS; applicable Annex A controls listed with reason, rest not applicable)"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › overview_2026_12.soa_pointer (not-applicable scope limited to people / physical / multi-tenant controls) + compliance_map Annex A ids each with its reason (A.5.12, 5.15, 5.24, 5.34, 5.35, 8.5, 8.8, 8.11, 8.12, 8.13, 8.15, 8.20, 8.24, 8.25–8.29)"
   },
   {
    "id": "S1-L1-2.5",
@@ -115,8 +115,8 @@
    "id": "S1-L1-2.7",
    "title": "REGULATION CHECK",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › overview_2026_12.regulation_check: DPDP, GDPR, PCI, NIS2, CRA, SEBI/RBI — each with reason"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › overview_2026_12.regulation_check: DPDP Sec. 3(c)(i) personal / domestic exemption (feedback e-mail P-02), GDPR, PCI, NIS2, CRA (re-check trigger), SEBI / RBI"
   },
   {
    "id": "S1-L1-2.8",
@@ -128,23 +128,23 @@
   {
    "id": "S1-L2-3.1",
    "title": "SECURITY DESIGN FILE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json — one home; overview, A1…A12 alignment, baseline sections per concern (identity A5, data A6/A7, application SEC-05/16/18, pipeline A9); not literally one section per subtab — the batch records map each subtab to its sections"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json is the one home; overview_2026_12.sections_per_subtab maps each subtab to its section — subtab 1 has its own section, subtabs 2–6 get theirs in batches 2–6; baseline SEC-03 / SEC-17 wording aligned in A13_baseline_wording"
   },
   {
    "id": "S1-L2-3.2",
    "title": "THREAT MODEL FILE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/threat-model.json (DFD mermaid source, STRIDE T-01…14, LINDDUN P-01…05, accepted risks AR-01…03)"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/threat-model.json 1.0.0-dev.2: DFD + STRIDE + LINDDUN + AR; T-03 Host check now an open handoff (HO-SEC-01) instead of a claimed control; P-02 path qualified"
   },
   {
    "id": "S1-L2-3.3",
    "title": "ASVS CHECKLIST FILE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/asvs-l2.csv: V1…V17 with applicability, status, evidence, verification — chapter level; requirement-level rows at implementation (SEC-P6)"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/asvs-l2.csv V1…V17; V4 evidence matches openapi info.description (Host check pending HO-SEC-01); V14 path qualified"
   },
   {
    "id": "S1-L2-3.4",
@@ -178,8 +178,8 @@
    "id": "S1-L2-4.2",
    "title": "TOP RISKS CHECKED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › overview_2026_12.top_risks: OWASP Top 10 2025 A01…A10 and API Top 10 2023 API1…API10, each with its control"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › overview_2026_12.top_risks — A08 cites SEC-08 (CI-only builds) + SEC-13 (APK signature check with scripts/check-release-signature.sh), update check = version compare over TLS; A03 marks the CVE / SBOM / secret-scan CI wiring as pending (TP3-P10, R-01)"
   },
   {
    "id": "S1-L2-4.3",
@@ -240,9 +240,9 @@
   {
    "id": "S1-L3-6.2",
    "title": "ERROR — UI-ONLY ACCESS CONTROL",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: every engine call needs the nonce and passes server-side checks (contracts/openapi.yaml security, SEC-15); the UI hides nothing the engine would accept without them"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "designed: every engine call needs the nonce and passes server-side checks (SEC-15, SEC-16 in the service layer). Not yet true in code (backend/src has no code). Accepted without a v1 screen: setListingStatus (deprecated, OD-2 — the service must refuse writes to official facts, DBC-28), moveBond.limitOverride (OD-1 — server checks the limit), PATCH /prefs autoFetch + POST /prefs/auto-fetch/sync (ST-D2 coming soon) — these stay guarded by the same server checks, so a hidden control never means an unguarded call"
   },
   {
    "id": "S1-L3-6.3",
@@ -254,9 +254,9 @@
   {
    "id": "S1-L3-6.4",
    "title": "ERROR — SECRETS IN THE REPO",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: SEC-19 (signing key in Actions secrets), SEC-11 (tokens in Keystore), secret scan gate planned (SEC-P1); no secrets in contracts or design files"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "designed: SEC-19 (no secrets in code; .env.example names only; Actions secrets), SEC-11 (tokens in Keystore); secret scanning is SEC-P10 — not yet wired in ci.yml (db-migrate.yml scans only db paths; TP3-P10); risks.json R-03 (OAuth client secret, TP3-P8) open; no secrets in contracts or design files"
   },
   {
    "id": "S1-L3-6.5",
@@ -293,5 +293,16 @@
    "note": "",
    "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "abd2cce0",
+  "agy": "TAG: SEC-CHECKLIST-B1 FAIL — 2 REAL (4.2 A08 / A03 claims; 6.2 UI-only claim), 6 MINOR (2.4, 2.7, 3.1, 3.2, 3.3, 6.4)",
+  "opencode": "pending",
+  "dispositions": [
+   "security-design 1.2.0-dev.4: top_risks A03 / A08 corrected, SoA scoped + per-control reasons, DPDP Sec. 3(c)(i), sections_per_subtab, A13 baseline wording (SEC-03, SEC-17), HO-SEC-01 Host check handoff",
+   "threat-model 1.0.0-dev.2: T-03, P-02 path",
+   "asvs-l2.csv V4, V14",
+   "record: 6.2 and 6.4 partial, 3.1 partial"
+  ]
+ }
 }

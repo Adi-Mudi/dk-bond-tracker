@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.3+overview-section",
+ "version": "1.2.0-dev.4+agy-batch-1-fixes",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -79,6 +79,10 @@
   "A12_asvs_numbering": {
    "replaces": "baseline maps_to chapter numbers (ASVS 4.x numbering, e.g. \"V5 input validation\", \"V7 error handling\", \"V9 communication\")",
    "text": "Baseline ASVS level stays L2 (5.0); chapter references now use the ASVS 5.0 numbering in asvs-l2.csv (V1 Encoding … V17 WebRTC). Mobile profile: MASVS v2.1 at L2 without RESILIENCE (masvs-l2.csv, waiver W-01)."
+  },
+  "A13_baseline_wording": {
+   "replaces": "baseline SEC-03 \"by default\" and SEC-17 \"data/bonds.db\"",
+   "text": "SEC-03: hide amounts follows the owner's setting; it is OFF by default (ST-X4, contracts/schemas/prefs.json hideAmounts default false) and startupHideAmounts lets the owner start masked. SEC-17: the database file is bonds.db in the app's private internal storage (DBC-42), not data/bonds.db."
   }
  },
  "checklist": {
@@ -888,7 +892,7 @@
    "iOS / web / desktop builds": "not produced (Android only)"
   },
   "mobile_scope": "MASVS v2.1 L2 alongside ASVS 5.0 L2; MASVS-RESILIENCE (R) not taken — waiver W-01 in risks.json (personal app, no anti-tamper need; device lock + app lock + Keystore are the controls).",
-  "asset_owners": "baseline 3_assets_and_threat_model.assets + threat-model.json data_assets: ledger (bonds, payments, goals), prefs and alerts, Google OAuth refresh token (Keystore), loopback nonce (memory), Drive backup snapshot (held), market cache (public), app binary and signing key (CI secret, SEC-19), availability of the app offline. Owner of every asset: the Developer (data owner and release owner); the signing key: the Developer via GitHub Actions secrets.",
+  "asset_owners": "baseline 3_assets_and_threat_model.assets + threat-model.json DFD elements: ledger (bonds, payments, goals), prefs and alerts, Google OAuth refresh token (Keystore), loopback nonce (memory), Drive backup snapshot (held), market cache (public), app binary and signing key (CI secret, SEC-19), availability of the app offline. Owner of every asset: the Developer (data owner and release owner); the signing key: the Developer via GitHub Actions secrets.",
   "stakeholders": {
    "engineering": "PM (Claude) writes the design; the back-end and front-end lanes build it",
    "security": "AGY + OpenCode audit with the same brief; the Developer approves",
@@ -903,7 +907,7 @@
    "integrity": "only the owner's app, holding the per-run nonce, can change the ledger; official bond facts come only from the depository sync; releases are signed",
    "availability": "the app works fully offline; outside sources failing never block saving (DBC-39); local backup/restore protects against loss (Drive later)"
   },
-  "soa_pointer": "No certified ISMS. Statement of Applicability = baseline 9_evidence_and_compliance.compliance_mapping (ISO 27001:2022 A.8.25 secure SDLC, A.8.8 vulnerabilities, A.8.27 disclosure) + the control map in control_framework_map below; controls not listed are not applicable to a single-user offline app (no staff, no premises, no servers).",
+  "soa_pointer": "No certified ISMS. Statement of Applicability = compliance_map below (applicable ISO/IEC 27001:2022 Annex A controls, each with the reason it applies here) + baseline 9_evidence_and_compliance. Not applicable: people controls (A.6 — no staff), physical controls (A.7 — no premises or servers) and organisational controls for suppliers, cloud services or multiple tenants beyond the Google / GitHub terms already in third_party_contract.json.",
   "compliance_map": [
    {
     "area": "OWASP ASVS 5.0 L2",
@@ -915,7 +919,22 @@
    },
    {
     "area": "ISO/IEC 27001:2022 Annex A",
-    "ref": "A.5.12 classification, A.5.15 access control, A.8.5 secure authentication, A.8.24 cryptography, A.8.25–A.8.29 secure SDLC and testing, A.8.8 vulnerabilities, A.8.15 logging, A.8.13 backup"
+    "ref": {
+     "A.5.12 classification": "every field classed (x-data-class; design/db/governance/classification.csv)",
+     "A.5.15 access control": "nonce + app lock; roles.json",
+     "A.5.24 incident management": "baseline breach_response runbook",
+     "A.5.34 privacy and PII": "LINDDUN pass P-01…05 in threat-model.json; data stays on the phone",
+     "A.5.35 independent review": "AGY + OpenCode audits of every design subtab",
+     "A.8.5 secure authentication": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
+     "A.8.8 vulnerabilities": "CVE gate + Dependabot (SEC-P1, SEC-07)",
+     "A.8.11 data masking": "hide amounts (SEC-03, ST-P1)",
+     "A.8.12 data leakage prevention": "no export / share (ST-X2), FLAG_SECURE on money screens, allowBackup=false (SEC-13)",
+     "A.8.13 backup": "Drive backup encrypted, held behind SEC-P7",
+     "A.8.15 logging": "no personal data in logs (SEC-09, A10_logging)",
+     "A.8.20 network security": "loopback bind + outbound host allow-list",
+     "A.8.24 cryptography": "crypto-policy.json",
+     "A.8.25–A.8.29 secure SDLC and testing": "baseline 5_secure_sdlc_gates, 6_verification_and_testing_plan"
+    }
    },
    {
     "area": "India DPDP Act 2023",
@@ -934,7 +953,7 @@
    "no homegrown crypto": "Android Keystore for secrets; Android file-based encryption for bonds.db in v1 (SEC-P9 — SQLCipher deferred); platform TLS; Python secrets module for the nonce; Google's OAuth endpoints with PKCE"
   },
   "regulation_check": {
-   "India DPDP Act 2023": "not applicable — personal data processed by an individual for a personal or domestic purpose is exempt (Sec. 3(c)(ii)); no data principal other than the owner",
+   "India DPDP Act 2023": "not applicable — personal data processed by an individual for a personal or domestic purpose is exempt (Sec. 3(c)(i)); the only data principal is the owner. The optional feedback e-mail to the developer mailbox carries only what the owner types (threat-model.json P-02).",
    "GDPR": "not applicable — no EU establishment, no offering to EU residents; principles of Art. 25 followed voluntarily",
    "PCI DSS": "not applicable — no card data",
    "NIS2": "not applicable — not an essential / important entity",
@@ -946,12 +965,12 @@
    "OWASP Top 10 2025": {
     "A01 Broken Access Control": "nonce on every engine call, loopback bind, server-side checks (SEC-15)",
     "A02 Security Misconfiguration": "debug off in release, secure defaults, structure / CI checks",
-    "A03 Software Supply Chain Failures": "pinned, hashed deps + SBOM + Dependabot (SEC-P1 / P10, TP3-P10)",
+    "A03 Software Supply Chain Failures": "pinned, hashed dependencies + SBOM + CVE gate (SEC-P1) and secret scanning (SEC-P10) — designed, CI wiring pending at implementation start (TP3-P10, risks.json R-01)",
     "A04 Cryptographic Failures": "crypto-policy.json; Keystore; TLS 1.2+",
     "A05 Injection": "parameterised SQL (SEC-05), plain-text rendering of vendor text",
     "A06 Insecure Design": "this design + threat model before code",
     "A07 Authentication Failures": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
-    "A08 Software or Data Integrity Failures": "signed releases (SEC-19), update check by signature, raw fetch results kept (DBC-13)",
+    "A08 Software or Data Integrity Failures": "release APKs built and signed only by this repository's CI (SEC-08); in-app update installs verify the APK signature / checksum with scripts/check-release-signature.sh (SEC-13); the update check itself is a version compare against GitHub Releases over TLS (no signed payload); raw fetch results kept (DBC-13)",
     "A09 Logging & Alerting Failures": "structured logs without personal data (SEC-09, A10_logging)",
     "A10 Mishandling of Exceptional Conditions": "central error handler, safe Problem bodies, fail closed"
    },
@@ -983,6 +1002,24 @@
     "6 Security Lock": "R PM · A Developer · C auditors · I all lanes"
    }
   },
-  "read_order_and_evidence": "Read order: Overview → Identity → Data → Application → DevSecOps → Lock (checklist order). Evidence rule: every verdict in docs/reviews/security-design/ names a file, field or check — no slogans."
- }
+  "read_order_and_evidence": "Read order: Overview → Identity → Data → Application → DevSecOps → Lock (checklist order). Evidence rule: every verdict in docs/reviews/security-design/ names a file, field or check — no slogans.",
+  "sections_per_subtab": {
+   "1 Security Design": "overview_2026_12",
+   "2 Identity & access": "current_alignment_2026_12.A5_auth + roles.json (subtab section added in batch 2)",
+   "3 Data & transport": "A2, A6, A7 + crypto-policy.json (section added in batch 3)",
+   "4 Application & API": "SEC-05 / 16 / 18 + contracts/openapi.yaml (section added in batch 4)",
+   "5 DevSecOps & threat model": "A9, A10 + threat-model.json (section added in batch 5)",
+   "6 Security Lock": "risks.json lock_record (section added in batch 6)"
+  }
+ },
+ "handoffs": [
+  {
+   "id": "HO-SEC-01",
+   "to": "back-end design (design/backend/auth/auth-detail.json) + contract (contracts/openapi.yaml info.description) via change request",
+   "item": "DNS-rebinding guard: the engine answers only when the Host header is 127.0.0.1:5000 or localhost:5000 (else 421 / 400 Problem), in addition to the nonce and no-CORS (threat-model.json T-03, asvs-l2.csv V4).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 1 (AGY)"
+  }
+ ]
 }

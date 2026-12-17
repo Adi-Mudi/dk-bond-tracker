@@ -1,7 +1,7 @@
 {
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
- "version": "1.0.0-dev.1+security-outputs-from-plan",
+ "version": "1.0.0-dev.2+host-check-handoff-paths",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
@@ -40,8 +40,8 @@
    "element": "TB1",
    "stride": "S/T",
    "threat": "web page reaches 127.0.0.1 by DNS rebinding",
-   "mitigation": "no nonce in the page, no CORS headers ever, Host check",
-   "status": "designed"
+   "mitigation": "no nonce in the page, no CORS headers ever; Host-header check (127.0.0.1 / localhost only) to be added to the back-end auth design and contract — HO-SEC-01 (security-design.json handoffs)",
+   "status": "designed (Host check: handoff HO-SEC-01 open)"
   },
   {
    "id": "T-04",
@@ -143,7 +143,7 @@
    "id": "P-02",
    "category": "Disclosure",
    "threat": "feedback free text sent to the developer mailbox",
-   "mitigation": "sent only on the owner's explicit Send; outbox row deleted after delivery per retention-and-erasure.md"
+   "mitigation": "sent only on the owner's explicit Send; outbox row deleted after delivery per design/db/governance/retention-and-erasure.md"
   },
   {
    "id": "P-03",
