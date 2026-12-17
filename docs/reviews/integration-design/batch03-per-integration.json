@@ -2,7 +2,7 @@
  "id": "integration-checklist-batch03",
  "kind": "checklist_audit_record",
  "title": "Integration design checklist — batch 3: Per integration (S3)",
- "version": "0.1.0-dev.1+per-integration-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -52,7 +52,7 @@
    "id": "S3-L1-1.5",
    "title": "ERROR CONTRACT",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — fixed, stays pass",
    "evidence": "design/integration/integration-design.json › per_integration_2026_12.contract.error_contract"
   },
   {
@@ -157,7 +157,7 @@
    "id": "S3-L2-2.8",
    "title": "COMPENSATION FOR MULTI-STEP WORK",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — fixed, stays pass",
    "evidence": "design/integration/integration-design.json › per_integration_2026_12.failure.compensation"
   },
   {
@@ -206,8 +206,8 @@
    "id": "S3-L3-3.6",
    "title": "W3C TRACEPARENT ACROSS SYNC & ASYNC",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.correlation (request id across request and queued job, async-detail S6-L4-9.3; one process — no traceparent)"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "design/integration/integration-design.json › per_integration_2026_12.observability.correlation (one process: request id plays the trace id; no traceparent in the contract — async-detail S6-L4-9.3, api-detail S4-L5-7.7)"
   },
   {
    "id": "S3-L3-3.7",
@@ -272,5 +272,13 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "227d8eba",
+  "agy": "TAG: INT-CHECKLIST-B3 PASS-WITH-MINORS — 3 MINOR (1.5 error code name, 2.8 pointer, 3.6 traceparent statement) + 2 pointer notes (1.9, 1.11)",
+  "opencode": "pending",
+  "dispositions": [
+   "integration-design 0.4.0-dev.2: all five applied; rows stay pass"
+  ]
+ }
 }
