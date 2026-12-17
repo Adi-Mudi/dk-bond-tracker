@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.2.0-dev.3+contract-items",
+ "version": "1.2.0-dev.4+all-ops-traced",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -327,7 +327,8 @@
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
-    "lookupIsin"
+    "lookupIsin",
+    "setListingStatus (deprecated — not called by the version 1 app; listing status comes from lookupIsin / sync, OD-2)"
    ]
   },
   {
@@ -676,7 +677,9 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "none — presentation/layout only (design/backend/coverage/coverage.csv: no-backend)"
+   "contract_items": [
+    "removeInvalidBond"
+   ]
   },
   {
    "requirement_id": "WL-H3",
@@ -1792,7 +1795,10 @@
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
-    "updatePrefs"
+    "updatePrefs",
+    "startGmailConnect",
+    "oauthCallback",
+    "disconnectGmail"
    ]
   },
   {
@@ -1917,7 +1923,8 @@
    "status": "accepted",
    "contract_items": [
     "getAlert",
-    "getAlerts"
+    "getAlerts",
+    "markAllAlertsRead"
    ]
   },
   {
@@ -2417,7 +2424,8 @@
    "status": "accepted",
    "contract_items": [
     "checkUpdates",
-    "sendFeedback"
+    "sendFeedback",
+    "retryFeedback"
    ]
   },
   {
@@ -3666,7 +3674,11 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "engine / database rule X-MIDNIGHT — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
+   "contract_items": [
+    "clearAlerts",
+    "getAlerts",
+    "rules X-MIDNIGHT"
+   ]
   },
   {
    "requirement_id": "DBC-37",
