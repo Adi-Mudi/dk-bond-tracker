@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.23] - 2026-12-17 — 2.0.23+batch-4-logs-and-events-closed
+
+### Changed
+
+- observability: batch 4 (Logs and Events) closed by both auditors (634b51a)
+- observability: batch 4 round 1 — tamper resistance and audit trail partial, retention detail, remaining export wording (815c949)
+- observability: logs and events section (HO-OBS-02), no-export correction + checklist batch 4 (S4) self-audit (0c66f26)
+
 ## [2.0.22] - 2026-12-17 — 2.0.22+batch-3-telemetry-standards-and-pipeline
 
 ### Changed
