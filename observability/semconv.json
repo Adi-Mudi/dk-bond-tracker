@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-semconv",
  "kind": "telemetry_registry",
  "title": "Telemetry registry — fields, events, metric keys",
- "version": "0.2.0+metrics-aligned",
+ "version": "0.3.0-dev.1+shell-events",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -528,6 +528,166 @@
    "owner": "Developer",
    "type": "string",
    "unit": "—"
+  },
+  {
+   "name": "startedAt",
+   "meaning": "process start time (RFC 3339 UTC) — the shell session key (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "startKind",
+   "meaning": "cold / warm (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "timeToFirstScreenMs",
+   "meaning": "start to first frame of the first screen (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "ms"
+  },
+  {
+   "name": "buildNumber",
+   "meaning": "Android versionCode (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "—"
+  },
+  {
+   "name": "androidSdk",
+   "meaning": "Android SDK level (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "—"
+  },
+  {
+   "name": "deviceModel",
+   "meaning": "Build.MODEL (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "engineReadyMs",
+   "meaning": "start to first getHealth 200 (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "ms"
+  },
+  {
+   "name": "route",
+   "meaning": "route name (no values) (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "fatal",
+   "meaning": "true when the error ended the process (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "boolean",
+   "unit": "—"
+  },
+  {
+   "name": "exceptionType",
+   "meaning": "exception runtime type (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "message",
+   "meaning": "masked, capped exception message (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "breadcrumbs",
+   "meaning": "last 10 route names (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string[]",
+   "unit": "—"
+  },
+  {
+   "name": "exitReason",
+   "meaning": "ApplicationExitInfo reason (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "exitTime",
+   "meaning": "RFC 3339 UTC (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "description",
+   "meaning": "masked, capped exit description (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "trace",
+   "meaning": "masked, capped ANR / tombstone trace (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "framesTotal",
+   "meaning": "frames drawn (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "{frame}"
+  },
+  {
+   "name": "slowFrames",
+   "meaning": "frames over 16 ms (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "{frame}"
+  },
+  {
+   "name": "frozenFrames",
+   "meaning": "frames over 700 ms (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "{frame}"
+  },
+  {
+   "name": "worstFrameMs",
+   "meaning": "worst frame (app shell, HO-OBS-04)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "int",
+   "unit": "ms"
   }
  ],
  "events": [
@@ -922,6 +1082,87 @@
    "owner": "Developer",
    "type": "log event",
    "unit": "—"
+  },
+  {
+   "name": "shell_started",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "engine_ready",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "engine_start_failed",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "screen_view",
+   "level": "DEBUG",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "api_call_failed",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "flutter_error",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "platform_error",
+   "level": "ERROR",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "previous_exit",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "slow_frames",
+   "level": "INFO",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "app shell (HO-OBS-04)"
   }
  ],
  "metrics": [
