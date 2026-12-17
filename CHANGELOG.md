@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.33] - 2026-12-17 — 2.0.33+batch-4-architecture-decisions-closed
+
+### Changed
+
+- architecture: batch 4 (Architecture decisions) closed by both auditors; ADRs accepted; flowchart status refreshed (b02feb4)
+- architecture: batch 4 round 1 — vendor cost source in ADR 0006, ADR word range (5f2862a)
+- architecture: decisions pass 2 — 8 system ADRs (MADR 4.0), ADR format check + checklist batch 4 (S4) self-audit (41565a0)
+- architecture: decisions pass 1 lock record v0.1.0 (PROVISIONAL) (fab6129)
+- architecture: decisions pass 1 — write threshold, mandatory decisions, index and criteria (09e6c3a)
+
 ## [2.0.32] - 2026-12-17 — 2.0.32+batch-3-containers-closed-by-both
 
 ### Changed
