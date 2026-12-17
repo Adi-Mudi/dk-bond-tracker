@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.7.0+outbox-counter-values",
+ "version": "0.8.0-dev.1+response-readiness-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -768,5 +768,88 @@
    "default": "staging build on the Developer's own device",
    "raised": "2026-12-17"
   }
- ]
+ ],
+ "response_2026_12": {
+  "note": "Response Readiness (checklist 11 subtab 8), 2026-12-17 — PROVISIONAL. One-person project: the Developer is owner, on-call, incident commander and only responder (errors-detail S9-L6-8.7, accepted limit). Files: observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression); observability/templates/runbook-template.md, incident-note.md, postmortem.md, problem-record.md. The back-end runbooks stay where they are (design/backend/auth/incident-runbook.json, design/backend/integrations/integration-runbook.json) and are linked. Drills and reviews are planned here and run in Maintenance.",
+  "decisions": {
+   "definition": "incident = an unplanned break the owner notices or could notice (app cannot open, data at risk, a feature broken, a secret exposed, a source down > 3 days); problem = the cause of one or more incidents (problem-record.md, opened on a repeat); service request = an owner's wish or question (new feature, how-to) — GitHub issue, never an incident.",
+   "on_call": "adapted: no rotation, shifts, handover or pay — the Developer is the only responder; pages reach the owner in the app and tickets reach the Developer at the next USB pull or release check; the page cap is the alert noise policy (once a day per rule, errors-detail S9-L6-8.8).",
+   "primary_secondary": "not applicable: one person, no secondary and no escalation timer (accepted limit, S9-L6-8.7).",
+   "page_load": "adapted: target at most 2 owner-visible pages a week; more than that triggers an alerting review at the next release check.",
+   "readiness": "adapted: before the first release the Developer dry-runs the runbooks (drill plan) and checks USB access to the debug-capable build (adb, run-as) on the measured device (OD-OBS-1).",
+   "handoff": "not applicable: no shifts.",
+   "roles": "adapted: the Developer holds all three roles (commander, communications, scribe); the incident note (templates/incident-note.md) is the scribe's record.",
+   "command_handoff": "not applicable: one person.",
+   "severity": "Sev0 committed data lost or corrupted, or a secret leaked — same day; Sev1 the app cannot open or the engine cannot serve — within 1 day; Sev2 one feature broken or a source down > 3 days — next release; Sev3 cosmetic or a single failure — backlog (errors-detail S9-L6-8.7). Update times: Sev0 / Sev1 — the incident note updated at each step; Sev2 / Sev3 — at the fix.",
+   "declaration": "the Developer declares; criteria = the severity list; the owner may report anything and the Developer classifies it.",
+   "tooling": "adapted: one incident note file per incident (templates/incident-note.md) kept with the release record (Issues & Gate record, SEC-10); the timeline is written by hand from the log lines (the log itself is the automatic timeline); no chat channel.",
+   "communication": "adapted: no status page and no other stakeholders — the owner is the only user and is the Developer; the status lines in the incident note are the update.",
+   "support_intake": "not applicable: no support staff; the owner reports through the in-app feedback mail (when Gmail is connected) or directly to the Developer.",
+   "regulatory": "the Developer decides; India DPDP Act 2023 — personal-use exemption (security design regulation_check: Sec. 3(c)(i)); GDPR not applicable; if the app is ever published or holds another person's data, the 72-hour breach rule is re-checked (security design re-check trigger).",
+   "output": "On-call: the Developer alone (no rotation; pages in the app, tickets at the USB pull), roles: Developer = commander, communications and scribe, severities: Sev0–Sev3 (errors-detail S9-L6-8.7)."
+  },
+  "runbooks": {
+   "per_alert": "observability/runbooks/ (9 runbooks: engine-start-failed, db-open-failed, errors-spiking, auth-anomaly, telemetry-gap, source-down, source-layout-changed, google-grant-lost, release-regression) — one per rule in observability/alerts/*.yaml; written before the first release.",
+   "template": "observability/templates/runbook-template.md: meaning, user impact, mitigate first, confirm, fix, escalate / declare, links.",
+   "format": "markdown in the repository with fixed headings, owner, version and \"last tested\" (not yet — dry run before the first release).",
+   "mitigate_first": "every runbook starts with \"Mitigate first\" (switch off, retry, do not uninstall, do not promote) before the checks.",
+   "rollback": "adapted: the way back is roll forward — every runbook links the deployment roll-forward rule; there is no one-command rollback because Android blocks a downgrade (NFR A8).",
+   "kill_switches": "named where they exist: auto-fetch toggle and disconnect Google (Settings), DRIVE_BACKUP held (runtime flags); no other remote switch exists (no server).",
+   "escalation": "adapted: no one to wake; each runbook says when to declare and who decides (the Developer).",
+   "diagnosis": "each runbook names its jq log query and links the daily health view; there is no trace search (no spans, ADR-OBS-0001).",
+   "access": "adapted: access = USB + a debug-capable build on the measured device (OD-OBS-1); no break-glass account exists; each evidence pull is recorded in the incident note with sha256 (S9-L5-7.13).",
+   "vendors": "adapted: the public sources and Google offer no support contract or contract number (integration outline 1.3); source-down.md points to integration-runbook case 1 and to checking the source in a browser.",
+   "two_person": "adapted: one person — data-changing steps are made safe instead: never uninstall or clear data, take the pre-migration copy (HO-DEP-07) first, keep evidence before restarting; AGY / OpenCode review the postmortem.",
+   "safe_steps": "runbook steps are read-only (USB pull, jq) or owner-safe app actions; the repeated step (pull + jq) is one copy-paste command in each runbook.",
+   "security": "auth-anomaly.md and google-grant-lost.md route into design/backend/auth/incident-runbook.json (NIST SP 800-61, ISO 27001 A.5.26) with evidence preserved first."
+  },
+  "communication": {
+   "templates": "investigating / identified / monitoring / resolved lines in templates/incident-note.md.",
+   "cadence": "adapted: one person informs themself; Sev0 / Sev1 — the note updated at each step; Sev2 / Sev3 — at the fix.",
+   "stakeholders": "not applicable: no leadership, support, legal or privacy staff — the owner is the only stakeholder.",
+   "plain_language": "status lines in plain words, no internals, times in IST (UTC+05:30).",
+   "security_need_to_know": "security incidents: evidence pulled first with sha256 and chain of custody; the incident note is kept out of public places (not a public GitHub issue)."
+  },
+  "resilience": {
+   "ack_timeout": "not applicable: no pager and no second responder.",
+   "backup_channel": "adapted: owner-visible problems show in two places — the start-up error screen or notifications feed in the app, and the Settings state for Google; tickets have no second channel (they wait for the USB pull).",
+   "out_of_band": "the incident note, runbooks and design live in the repository on GitHub and the Developer's computer — independent of the phone and the app.",
+   "runbooks_reachable": "runbooks are markdown in the repository: readable on GitHub or the local clone when the app is down.",
+   "rotation": "not applicable: one person."
+  },
+  "learning": {
+   "efficacy_review": "planned for Maintenance: at each quarterly review — did each alert fire, was it acted on, did it catch a real problem (quarterly-review.md).",
+   "noise": "a rule that fired twice without action is removed or turned into a table line at that review (slo_alerting alerts.fatigue).",
+   "triggers": "postmortem when: Sev0–Sev2, any data loss, any manual data repair, one incident using > 20 % of a 28-day budget, or a detection missed (found by the owner, not an alert) — error-budget-policy.md §3.",
+   "template": "observability/templates/postmortem.md (blameless).",
+   "content": "summary, impact, timeline, detection, root causes and contributing factors, what went well / badly, action items.",
+   "review": "reviewed by AGY / OpenCode at the next release review and kept with the release record.",
+   "actions": "every action has owner (the Developer) and due date; an open item past its date blocks the next feature release.",
+   "problems": "templates/problem-record.md — opened when the same fingerprint or alert causes a second incident within 90 days.",
+   "drills": "planned for Maintenance: before the first release and then yearly, on a debug build — force each critical alert (engine start failure, db open failure, internal_error spike, auth anomaly, source down), follow its runbook, record the time; joined with the integration and incident runbook drills.",
+   "tabletop": "planned yearly: one Sev0 scenario (bonds.db corrupt after an update) and one security scenario (Google token stolen) walked through on paper.",
+   "detect_restore": "time to detect = alert or report time − start time; time to restore = resolved time − start time — both in every incident note.",
+   "dora": "failed deployment recovery time and change failure rate from the release record (deployment design DORA measures: rework rate, releases needing a fix).",
+   "metrics": "per quarter: incidents by severity, time to detect, time to restore and repeat rate, counted from the incident notes; there is no acknowledgement step (no pager)."
+  },
+  "errors_avoided": {
+   "hero": "one person by design — mitigated by written runbooks and templates (accepted limit S9-L6-8.7)",
+   "no_commander": "the Developer is the commander",
+   "stale_runbook": "runbooks name only things that exist (phone, USB, jq); \"last tested\" date in each",
+   "blame": "blameless postmortem template",
+   "whole_team": "one named responder",
+   "root_cause_first": "mitigate first in every runbook",
+   "no_criteria": "Sev0–Sev3 criteria written",
+   "silent_status": "the owner sees owner-impact alerts in the app",
+   "actions_never_done": "open actions block the next feature release",
+   "same_platform": "runbooks and notes are off the phone",
+   "one_channel": "two in-app places; tickets wait for the pull",
+   "security_as_outage": "evidence pulled before any restart (auth-anomaly.md)"
+  },
+  "gate": {
+   "level1": "1.1–1.15 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (SRE / ops and service owner roles) — frozen at this version."
+  }
+ }
 }
