@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.6.0-dev.1+verification-section",
+ "version": "0.6.0-dev.2+agy-batch-6-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1549,9 +1549,9 @@
  "verification_2026_12": {
   "note": "Verification & Enforcement (checklist 09 subtab 6), 2026-12-17 — PROVISIONAL. Routing per NFR in baseline_nfr_register 5_verification_matrix (Test Plan levels L1 unit / L2 integration / L3 device / L4 owner UAT); the Test Plan itself is written at pre-implementation stage 4 (HO-NFR-02).",
   "plan": {
-   "evaluation": "per characteristic (what, how, when, who, tool): performance — screen / start-up timings on the reference device, L3 per release candidate, the Developer, Flutter timeline / adb (tool open, NFR-P3); reliability — kill-during-write, restore, soak, L2 every build + L3 per release, CI + Developer; usability / accessibility — owner walkthrough + TalkBack + 200 % + contrast audit, L3 / L4 per release, the Developer; compatibility — install / update smoke on the matrix, L3 per release; maintainability — L1 suite, lint, layer guard, every commit, CI; security — design/security verification (its own gates); functional suitability — RTM review before release (TP.9).",
+   "evaluation": "per characteristic (what, how, when, who, tool): performance — screen / start-up timings on the reference device, L3 per release candidate, the Developer, Flutter timeline / adb (tool open, NFR-P3); reliability — kill-during-write, restore, soak, L2 every build + L3 per release, CI + Developer; usability / accessibility — owner walkthrough + TalkBack + 200 % + contrast audit, L3 / L4 per release, the Developer; compatibility — install / update smoke on the matrix, L3 per release; maintainability — L1 suite and layer guard on every commit in CI (layer guard wired; ruff / flutter analyze lint planned, R-01); security — design/security verification (its own gates); functional suitability — RTM review before release (TP.9).",
    "matrix": "baseline_nfr_register 5_verification_matrix maps every NFR prefix to its check and level; the per-record evidence (test report, CI job, inspection record) is listed per NFR when the RTM rows are added (HO-NFR-02).",
-   "pass_fail": "every threshold is fixed in the register before any test (signed NFR-P4 pack 2026-12-05; NFR.12 Must = exit gate)."
+   "pass_fail": "every threshold is written in the register before any test: 12 records signed in the NFR-P4 pack (2026-12-05), the other 22 carry draft-family status and are confirmed at the final sign-off; the minSdk floor is reconciled through HO-NFR-01; NFR.12 Must = exit gate."
   },
   "rigour": {
    "method": "verification method per NFR = the register's verification field (inspection, analysis, demonstration or test), chosen before the build.",
@@ -1571,7 +1571,7 @@
   "load": {
    "scenario": "design/backend/api/api-detail.json S4-L5-7.11: the release run drives 3× the one-user peak — 9 reads / s for 60 s plus a write every 2 s — on the reference phone with the NFR-CAP-001 data set, recording p95 / p99 per operation; there is no login journey.",
    "pass_line": "error rate 0 % for local operations, p95 / p99 within the approved budgets (reads 200 / 500 ms, writes 300 / 800 ms), no DatabaseBusy, engine RSS ≤ 150 MB — written here before any run.",
-   "schedule": "the full run before each release and after any architecture change; a smoke performance check in CI is not possible on a phone runner — CI runs the query-counter and query-time budget tests on the heavy fixture instead (data-access-detail S5-L3-5.6).",
+   "schedule": "the full run before each release and after any architecture change; a phone smoke run is not possible on CI runners — instead the query-counter and query-time budget tests on the heavy fixture (data-access-detail S5-L3-5.6) run on every PR and push in CI once the engine code lands (row 6.1).",
    "types": "load (3× peak), soak (NFR-REL-003 30 min; NFR-CAP-002 sync-while-scrolling), volume / scalability (NFR-CAP-001 500 bonds / 10k rows); stress and spike tests are not chosen: one user cannot create a spike beyond a screen burst.",
    "data": "the NFR-CAP-001 maximum data set and the 10-year heavy fixture (design/db/physical/P8_measured_baseline.md) — never an empty database.",
    "bottlenecks": "each report names the limiting resource (database time, render, engine CPU) and the fix or the accepted limit.",
@@ -1582,7 +1582,7 @@
    "reliability": "kill-during-write, restart, restore and source-loss results recorded against RTO (≤ 10 s, ≤ 5 min) and the SLOs (reliability_2026_12.readiness.drills).",
    "a11y_usability": "the release accessibility check and the NFR-UX-007 walkthrough are stored in the Test Summary Report and linked to their NFR ids (usability_accessibility_2026_12.automation.report).",
    "compatibility": "install / update / uninstall smoke on the reference device and one older Android version from the matrix; the Play pre-launch report once the app is on Play.",
-   "maintainability": "L1 results, lint and layer-guard results on every build; coverage reported per layer once the Test Plan sets targets.",
+   "maintainability": "L1 results and layer-guard results on every build (wired); lint results once ruff / flutter analyze are wired (R-01); coverage reported per layer once the Test Plan sets targets.",
    "android_perf": "start-up and frame jank measured on the real reference device (Macrobenchmark or the Flutter timeline — NFR-P3); the Baseline Profile benefit is checked with HO-NFR-05.",
    "l10n": "not applicable: English only (en-IN formats are covered by the formatter tests)."
   },
