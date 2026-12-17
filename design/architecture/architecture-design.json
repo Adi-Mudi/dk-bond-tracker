@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.6.0-dev.2+architecture-lock",
+ "version": "0.6.0-dev.3+pop-ups-coming-soon",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -26,7 +26,8 @@
    "tax computation, analytics, automatic fetch on app start (DS-05) and auto-fetch (coming soon, DBC-H3)",
    "Drive backup / restore until the SEC-P7 encryption spec",
    "Google Play distribution in v1",
-   "the inside design of each container — that lives in the sibling designs (C4 level 3 is linked, not drawn here)"
+   "the inside design of each container — that lives in the sibling designs (C4 level 3 is linked, not drawn here)",
+   "phone pop-up notifications — coming soon, a later release (OD-AR-1, Developer 2026-12-17)"
   ],
   "stakeholders": [
    {
@@ -1643,7 +1644,8 @@
    "question": "Should version 1 show phone pop-up notifications? The locked Settings screen says \"Local notifications only\"; the contract and integration design use an in-app alert feed, and no pop-up is designed.",
    "default": "no pop-ups in version 1; alerts stay in the in-app feed",
    "owner": "Developer",
-   "due": "final sign-off"
+   "status": "decided 2026-12-17 by the Developer",
+   "decision": "Coming soon: no phone pop-up notifications in version 1; alerts stay in the in-app feed. Pop-ups are planned for a later release and need their own design first (Android notification permission, a notification screen setting, and jobs that run while the app is closed — TD-4)."
   }
  ],
  "lock": {
@@ -1816,6 +1818,6 @@
    "silent_changes": "check_locks.py reports any changed file",
    "no_deployment_view": "release and staging views exist"
   },
-  "decision": "locked with conditions. Reviewed revision: workspace.dsl 0.2.0, dynamic-views.dsl 0.2.0, containers and context re-locked today. Assumptions accepted: Android floor API 28, staging build becomes readable (OD-OBS-1), no pop-up notifications (OD-AR-1)."
+  "decision": "locked with conditions. Reviewed revision: workspace.dsl 0.2.0, dynamic-views.dsl 0.2.0, containers and context re-locked today. Assumptions accepted: Android floor API 28, staging build becomes readable (OD-OBS-1), phone pop-ups come in a later release (OD-AR-1, decided by the Developer)."
  }
 }
