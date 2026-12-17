@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.6.0+agy-batch-6-fixes",
+ "version": "0.7.0-dev.3+relock-standards-trigger",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -558,6 +558,81 @@
   "errors_avoided": {
    "untested_backups": "partly: the backup / restore code path is tested in CI on every db-migrate run (test_p5_storage.py) and drilled per release; the Drive backup itself is held, so no real off-device backup exists to go untested",
    "rollback_breaks_data": "avoided by construction: code is never rolled back (Android forbids downgrade) — only rolled forward, and an older engine refuses a newer database"
+  }
+ },
+ "lock_2026_12": {
+  "note": "Deployment Lock (checklist 10 subtab 7), 2026-12-17 — locked WITH CONDITIONS, PROVISIONAL under the Developer's delegation; the Developer signs once at the end. No app has been built yet, so every \"proven / live\" item is a condition with an owner, not a pass. Lock record: design/deployment/lock-record.json.",
+  "readiness": {
+   "environments": "Local and Production exist as build variants; Staging (the .staging variant + banner) is designed, not built — HO-DEP-01; data rules and deploy permissions are written (environments_2026_12).",
+   "rollback_proven": "no rollback exists to prove (Android downgrade rule); the roll-forward path and the restore are proven only when the first app release runs them on staging — condition.",
+   "config_secrets": "config is code; the release keystore secrets in Actions are not created yet (HO-DEP-03, HO-SEC-05 / 06); nothing hardcoded (pattern scan 0 findings).",
+   "strategy": "ADR-DEP-0001 recorded (staging, then owner install); no store rollout percentages (no store in v1).",
+   "baseline": "baseline per environment = the release tag + locks (environments_2026_12.baseline); no app release tag exists yet — the first app release sets it.",
+   "access": "designed: only the release job publishes, keystore only in its secrets; not enforced yet (HO-DEP-02, HO-DEP-03, HO-SEC-06 (4)).",
+   "monitoring": "on-device logs and daily metrics are designed (errors-logs, integration S8-L6) but not built (no engine code); the Observability design (checklist 11) is not done — condition.",
+   "oncall_runbooks": "on-call = the Developer; runbooks exist (design/db/operations/runbooks.md, integration-runbook.json, incident-runbook.json) but none was followed once by someone other than the author — condition (first release drill).",
+   "upstream_locks": "locked (PROVISIONAL): Contract (contracts/locks/contract-baseline.json), Security (design/security/risks.json lock_record), Integration (design/integration/lock-record.json), Non-functional (design/nfr/lock-record.json), Database (db-baseline-1.1.0), Back end (design/backend/be-lock.json). Not yet: Observability (checklist 11) and System Architecture (checklist 02) — condition."
+  },
+  "evidence": {
+   "signed_e2e": "planned: the first app release builds one APK, signs it, verifies the signature (and provenance once HO-SEC-06 (2) lands) and installs it on staging before the owner — the end-to-end check, at the first app release.",
+   "restore_drill": "planned before the first release: local restore drill on staging timed against RTO 5 min / RPO 0 (recovery_2026_12.backup_dr.restore_test); Drive restore when SEC-P7 opens.",
+   "subtab_gates": "batches 1–6 closed by both auditors; their exit ticks wait on the Developer.",
+   "evidence_index": "design/deployment/lock-record.json evidence_index.",
+   "rehearsal": "planned: a full dress rehearsal on staging with the exact production procedure (release job, migration, install, smoke, observation) at the first app release.",
+   "internal_track": "not applicable: no Play internal track (no store in v1); the equivalent — the first signed APK through staging — is the signed_e2e item above.",
+   "tabletop": "scheduled with the first app release: the Developer walks one disruption scenario (failed migration → restore) end to end; gaps fed back into recovery_2026_12.",
+   "security_staging": "planned: the release security checks on the staging build — MASVS-based checks (security dynamic.mobile_scan), manifest review (HO-SEC-04), Schemathesis + ZAP against the engine (with the first engine code), external check before 1.0.0 (security external_check).",
+   "prr": "production readiness review = this lock + the release Go / No-go (change_control_2026_12.readiness.go_no_go); open items tracked in lock-record.json open_items."
+  },
+  "baseline": {
+   "id": "deployment baseline = this file at its lock version + design/deployment/lock-record.json + design/deployment/adr/; read-only after the Developer signs; git tag = the release tag of the landing that carries this lock.",
+   "audit": "functional: every checklist row has its evidence (records batch01…07, both auditors); physical: the files listed in lock-record.json exist and their sha256 match (checked 2026-12-17).",
+   "traced": "availability / RTO / RPO → recovery_2026_12 + NFR-REL-*; security → build_pipeline_2026_12 + design/security; store → change_control readiness.store (n/a in v1) + HO-NFR-08; untraced: none.",
+   "to_check": "the 8 \"To check\" register entries (S2 ISO/IEC 20000-1, S3 ITIL 4, S4 ISO/IEC 27001, S7 NIST SP 800-218, S8 SLSA v1.2, S10 ISO 22301, S11 DORA, S21 IEEE 1028 / ISO 20246 / 29148) are flagged as secondary-sourced: the ISO / IEC / IEEE / ITIL texts are paid documents; NIST SSDF, SLSA and DORA are public and were read through their public summaries, not re-verified clause by clause here — the row's permitted outcome.",
+   "glossary": "product and release terms use docs/planning/glossary.csv: App Release (now active), Staging and Roll forward (added, approved PROVISIONAL at this lock), Sync, Data Source; abbreviations are expanded once in lock_2026_12.abbreviations; standard words (deploy, release, versionCode) keep their usual meaning."
+  },
+  "review": {
+   "independent": "AGY and OpenCode reviewed every batch against the checklist; batches 1–6 closed with all findings recorded in docs/reviews/deploy-design/; batch 7 (this lock) closes after its re-check.",
+   "poam": "lock-record.json open_items: every open weakness with owner, plan and due point (HO-DEP-01…08, HO-SEC-05 / 06, HO-NFR-01 / 08, SEC-P7, R-01)."
+  },
+  "decision": {
+   "go": "Go decision by the Developer (not the implementer), PROVISIONAL now under delegation — final with the signature.",
+   "risks": "residual risks DR-01…DR-06 (overview_2026_12.risks) and the accepted gaps (no immutable user-data copy, one key holder, self-approval) accepted by the Developer — PROVISIONAL.",
+   "waiver": "design/security/risks.json waiver_path (request in Issues & Gate, Developer approves, expiry date).",
+   "basis": "the Go records its basis: lock-record.json evidence_index, the audit records, the accepted risks and the open items.",
+   "signoff": "product owner, operations and security are all the Developer — one signature, PROVISIONAL now.",
+   "communicated": "the lock, its baseline and the change rules are in this file and the lock record (where every builder reads) and in the PR that lands the lock."
+  },
+  "after": {
+   "changes": "after lock every change goes through change_control_2026_12 and updates the baseline (new version + lock-record entry).",
+   "review_dates": "baseline audit: every release and quarterly; production access review: every 90 days; DR exercise: per release and at least every 90 days while releasing; this design: yearly (next 2027-12-17).",
+   "measurement": "the first app release captures the first values of the five DORA measures and the release success rate in its release record, as the comparison baseline.",
+   "monitoring": "after lock: dependency vulnerabilities (Dependabot weekly + pip-audit / osv-scanner when wired), access (90-day review), backups (backup age shown, restore drills), signing key (offline backups, key life), drift (CI lock rebuilds) — reviewed by the Developer.",
+   "relock": "a new platform or distribution (Play, iOS, a server), a new provider in the release path (CI, artifact host, signing service), a new environment, a new release type, a major incident (SEV1), a store policy change that binds the app, a lost signing key, or a revision of the S1–S21 standards this checklist cites (checked at the yearly review) reopens the lock."
+  },
+  "errors_avoided": {
+   "no_drills": "drills have a date: the first app release (restore, kill, roll-forward, tabletop) and then every release / 90 days",
+   "untagged": "the lock is tagged with the release tag of its landing on feat, recorded in lock-record.json baseline_tag"
+  },
+  "abbreviations": {
+   "ADR": "architecture decision record",
+   "AAB": "Android App Bundle (Play format; not used in v1)",
+   "BIA": "business impact analysis",
+   "CAB": "change advisory board",
+   "CRA": "EU Cyber Resilience Act",
+   "DORA": "DevOps Research and Assessment delivery metrics (not the EU DORA regulation unless named so)",
+   "HSM / KMS": "hardware security module / key management service",
+   "MTD": "maximum tolerable downtime",
+   "NTIA": "US National Telecommunications and Information Administration (SBOM minimum elements)",
+   "OIDC": "OpenID Connect (short-lived workload identity)",
+   "PRR": "production readiness review",
+   "purl": "package URL — a unique component id in an SBOM",
+   "RACI": "responsible, accountable, consulted, informed",
+   "RFC": "request for change",
+   "RPO / RTO": "recovery point / time objective",
+   "SBOM": "software bill of materials",
+   "SLSA": "Supply-chain Levels for Software Artifacts",
+   "WORM": "write once, read many (immutable storage)"
   }
  }
 }

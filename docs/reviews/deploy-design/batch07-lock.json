@@ -1,0 +1,318 @@
+{
+ "id": "deploy-checklist-batch07",
+ "kind": "checklist_audit_record",
+ "title": "Deployment design checklist — batch 7: Deployment Lock (S7)",
+ "version": "0.1.0-dev.3+closed-both-auditors",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/10_deployment.json",
+  "md5": "7e0440ba4962e123682b237466be003b",
+  "rows": "S7 (40 of 299)"
+ },
+ "counts": {
+  "pending": 6,
+  "partial": 8,
+  "pass": 25,
+  "n/a": 1
+ },
+ "fixed_in_this_batch": [
+  "deployment-design.json lock_2026_12 — 0.7.0-dev.1",
+  "design/deployment/lock-record.json (new, LOCKED WITH CONDITIONS — PROVISIONAL)"
+ ],
+ "rows": [
+  {
+   "id": "S7-L1-1.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "Recovery batch 6 closed by both auditors (batch06-recovery.json); exit tick waits on the Developer"
+  },
+  {
+   "id": "S7-L1-1.2",
+   "title": "ALL THREE ENVIRONMENTS READY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.environments: staging not built — HO-DEP-01"
+  },
+  {
+   "id": "S7-L1-1.3",
+   "title": "ROLLBACK PROVEN, NOT JUST WRITTEN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.rollback_proven: first app release"
+  },
+  {
+   "id": "S7-L1-1.4",
+   "title": "CONFIG AND SECRETS WIRED PER ENVIRONMENT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.config_secrets: keystore secrets not created — HO-DEP-03"
+  },
+  {
+   "id": "S7-L1-1.5",
+   "title": "STRATEGY + MOBILE ROLLOUT PLAN RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.strategy (ADR-DEP-0001)"
+  },
+  {
+   "id": "S7-L1-1.6",
+   "title": "BASELINE RECORDED PER ENVIRONMENT",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.baseline: first app release tag"
+  },
+  {
+   "id": "S7-L1-1.7",
+   "title": "PRODUCTION ACCESS LOCKED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.access: not enforced — HO-DEP-02"
+  },
+  {
+   "id": "S7-L1-1.8",
+   "title": "MONITORING + ALERTS LIVE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.monitoring: not built; checklist 11 not done"
+  },
+  {
+   "id": "S7-L1-1.9",
+   "title": "ON-CALL + RUNBOOKS IN PLACE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.oncall_runbooks: not yet followed by someone else"
+  },
+  {
+   "id": "S7-L1-1.10",
+   "title": "UPSTREAM DESIGN LOCKS PASSED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.readiness.upstream_locks: six locked PROVISIONAL; observability and system architecture not yet"
+  },
+  {
+   "id": "S7-L1-2.1",
+   "title": "SIGNED ARTIFACT END-TO-END CHECK PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.signed_e2e (planned)"
+  },
+  {
+   "id": "S7-L1-2.2",
+   "title": "RESTORE DRILL PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.restore_drill (planned)"
+  },
+  {
+   "id": "S7-L1-2.3",
+   "title": "ALL SUBTAB EXIT GATES PASSED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.subtab_gates: exit ticks wait on the Developer"
+  },
+  {
+   "id": "S7-L1-2.4",
+   "title": "EVIDENCE INDEX",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/lock-record.json evidence_index"
+  },
+  {
+   "id": "S7-L1-2.5",
+   "title": "PRODUCTION REHEARSAL PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.rehearsal (planned)"
+  },
+  {
+   "id": "S7-L1-2.6",
+   "title": "FIRST BUILD THROUGH INTERNAL TRACK PLANNED",
+   "verdict": "n/a",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.internal_track"
+  },
+  {
+   "id": "S7-L1-2.7",
+   "title": "DR TABLETOP EXERCISE SCHEDULED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.tabletop (scheduled with the first release)"
+  },
+  {
+   "id": "S7-L1-2.8",
+   "title": "SECURITY ASSESSMENT ON STAGING PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.security_staging (planned)"
+  },
+  {
+   "id": "S7-L1-2.9",
+   "title": "PRODUCTION READINESS REVIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.evidence.prr"
+  },
+  {
+   "id": "S7-L2-3.1",
+   "title": "DESIGN BASELINE IDENTIFIED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.baseline.id: tag after landing; read-only after the Developer signs"
+  },
+  {
+   "id": "S7-L2-3.2",
+   "title": "BASELINE AUDIT BEFORE LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.baseline.audit"
+  },
+  {
+   "id": "S7-L2-3.3",
+   "title": "REQUIREMENTS TRACED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.baseline.traced"
+  },
+  {
+   "id": "S7-L2-3.4",
+   "title": "“TO CHECK” CLAUSES RESOLVED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.baseline.to_check (8 entries flagged secondary-sourced)"
+  },
+  {
+   "id": "S7-L2-3.5",
+   "title": "TERMS MATCH THE GLOSSARY",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — abbreviations + glossary terms added, stays pass",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.baseline.glossary + abbreviations; glossary.csv App Release active, Staging and Roll forward added (PROVISIONAL)"
+  },
+  {
+   "id": "S7-L2-4.1",
+   "title": "INDEPENDENT DESIGN REVIEW",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — wording",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.review.independent"
+  },
+  {
+   "id": "S7-L2-4.2",
+   "title": "PLAN OF ACTION + MILESTONES",
+   "verdict": "pass",
+   "note": "round 1 (AGY) — open items rebuilt, stays pass",
+   "evidence": "design/deployment/lock-record.json open_items (21 items, each owner, plan, due point) + accepted (8)"
+  },
+  {
+   "id": "S7-L3-5.1",
+   "title": "GO / NO-GO BY A NAMED AUTHORITY",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.decision.go: PROVISIONAL; final pending"
+  },
+  {
+   "id": "S7-L3-5.2",
+   "title": "RESIDUAL RISKS ACCEPTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.decision.risks (accepted PROVISIONAL)"
+  },
+  {
+   "id": "S7-L3-5.3",
+   "title": "WAIVER PATH",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.decision.waiver"
+  },
+  {
+   "id": "S7-L3-5.4",
+   "title": "AUTHORISATION BASIS RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.decision.basis"
+  },
+  {
+   "id": "S7-L3-5.5",
+   "title": "STAKEHOLDER SIGN-OFF",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.decision.signoff: PROVISIONAL; final pending"
+  },
+  {
+   "id": "S7-L3-5.6",
+   "title": "LOCK COMMUNICATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.decision.communicated"
+  },
+  {
+   "id": "S7-L3-6.1",
+   "title": "CHANGES AFTER LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.after.changes"
+  },
+  {
+   "id": "S7-L3-6.2",
+   "title": "REVIEW DATES SCHEDULED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.after.review_dates"
+  },
+  {
+   "id": "S7-L3-6.3",
+   "title": "MEASUREMENT BASELINE PLANNED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.after.measurement (planned at first release)"
+  },
+  {
+   "id": "S7-L3-6.4",
+   "title": "CONTINUOUS MONITORING STRATEGY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.after.monitoring"
+  },
+  {
+   "id": "S7-L3-6.5",
+   "title": "RE-LOCK TRIGGERS",
+   "verdict": "pass",
+   "note": "round 1 (OpenCode) — trigger added at close, stays pass",
+   "evidence": "design/deployment/deployment-design.json › lock_2026_12.after.relock (incl. provider and standards revision)"
+  },
+  {
+   "id": "S7-L3-6.6",
+   "title": "ERROR — LOCK WITHOUT DRILLS SCHEDULED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/deployment/deployment-design.json › lock_2026_12.errors_avoided.no_drills"
+  },
+  {
+   "id": "S7-L3-6.7",
+   "title": "ERROR — BASELINE NOT TAGGED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/deployment/deployment-design.json › lock_2026_12.errors_avoided.untagged"
+  },
+  {
+   "id": "S7-L3-6.8",
+   "title": "EXIT GATE — EVERY ITEM ABOVE PRESENT BEFORE THE FIRST PRODUCTION RELEASE",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "exit tick: partials above, Developer signature pending — locked PROVISIONAL only"
+  }
+ ],
+ "round_1": {
+  "commit": "ecbcd6f0",
+  "agy": "TAG: DEP-CHECKLIST-B7 FAIL — 2 REAL (3.5 abbreviations / glossary terms, 4.2 open items incomplete) + 2 MINOR (4.1 wording, 1.10 upstream locks list)",
+  "opencode": "TAG: DEP-CHECKLIST-B7-OC PASS-WITH-MINORS at 4ba71680 — 39/40; 1 MINOR (6.5 relock missing provider + standards revision) — applied at close",
+  "dispositions": [
+   "abbreviations + 3 glossary terms; open_items rebuilt with owner / plan / due and the batch 1–6 items; accepted list completed; 3.5 / 4.2 kept pass after fixes"
+  ]
+ },
+ "round_2": {
+  "commit": "4ba71680",
+  "agy": "TAG: DEP-CHECKLIST-B7R2 PASS — 4/4"
+ },
+ "result": "batch 7 CLOSED 2026-12-17 (both auditors PASS) — deployment checklist 10 complete: 299 checkpoints, 7 batches; locked WITH CONDITIONS, PROVISIONAL"
+}

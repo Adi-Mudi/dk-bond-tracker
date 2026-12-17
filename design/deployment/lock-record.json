@@ -1,0 +1,220 @@
+{
+ "id": "deployment-lock-record",
+ "kind": "lock_record",
+ "title": "Deployment design — lock record",
+ "version": "1.0.0-dev.2+open-items-complete",
+ "date": "2026-12-17",
+ "standard": "IEEE 828-2012 · IEEE 1028-2008 · NIST SP 800-53 CM-2 / CA-5",
+ "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
+ "signature": {
+  "signed_by": "PM (Claude) — PROVISIONAL under the Developer's delegation (2026-12-17: \"you sign temporary, i will do in last\")",
+  "date": "2026-12-17",
+  "final": "pending — the Developer signs once at the end"
+ },
+ "audit": "checklist 10: 299 checkpoints in 7 batches, audited by AGY and OpenCode (docs/reviews/deploy-design/batch01…07)",
+ "baseline_tag": "pending — the release tag of the landing that carries this record",
+ "decision": {
+  "outcome": "locked with conditions",
+  "date": "2026-12-17",
+  "conditions": "no app release before the open items marked \"before first release\" are closed"
+ },
+ "evidence_index": [
+  {
+   "item": "deployment design (all sections)",
+   "path": "design/deployment/deployment-design.json"
+  },
+  {
+   "item": "rollout decision",
+   "path": "design/deployment/adr/0001-rollout-staging-then-install.json"
+  },
+  {
+   "item": "pipeline definitions",
+   "path": ".github/workflows/ (ci, contract-lint, db-migrate, release, structure-check, tag-check, version-check)"
+  },
+  {
+   "item": "release tooling",
+   "path": "tools/versioning/release.py, check_versions.py; scripts/check-release-signature.sh"
+  },
+  {
+   "item": "pipeline runs",
+   "path": "GitHub Actions history (every PR into feat, releases 2.0.x)"
+  },
+  {
+   "item": "migration rules and runbooks",
+   "path": "design/db/migration-plan.md, design/db/operations/"
+  },
+  {
+   "item": "recovery analysis",
+   "path": "design/nfr/nfr-design.json reliability_2026_12"
+  },
+  {
+   "item": "security pipeline",
+   "path": "design/security/security-design.json devsecops_2026_12"
+  },
+  {
+   "item": "audit records",
+   "path": "docs/reviews/deploy-design/batch01…07"
+  },
+  {
+   "item": "drill results",
+   "path": "none yet — first app release"
+  }
+ ],
+ "open_items": [
+  {
+   "id": "HO-DEP-01",
+   "owner": "app implementation",
+   "plan": "add the .staging build variant + DEBUG / STAGING banner and badge",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-DEP-02",
+   "owner": "Developer",
+   "plan": "protect feat / dev (PR + checks required, no force-push / delete) and refs/tags/*",
+   "due": "implementation start"
+  },
+  {
+   "id": "HO-DEP-03",
+   "owner": "Developer",
+   "plan": "create the release key (≥ 25 years), record dates and offline backups",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-DEP-04",
+   "owner": "Developer",
+   "plan": "attach R8 mapping + native symbols to each GitHub Release",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-DEP-05",
+   "owner": "Developer",
+   "plan": "release job sets --build-name / --build-number from the tag with the 1,000 guard",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-DEP-06",
+   "owner": "PM + Developer",
+   "plan": "release PR template + post-install verification record",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-DEP-07",
+   "owner": "back-end implementation",
+   "plan": "pre-migration copy of bonds.db, restore offer uses it",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-DEP-08",
+   "owner": "DB lane + back-end implementation",
+   "plan": "v002+ migration rehearsal on heavy fixture + 12-month copy with counts / checksums",
+   "due": "first v002 migration"
+  },
+  {
+   "id": "HO-SEC-05",
+   "owner": "Developer",
+   "plan": "release signingConfig, R8 shrink / obfuscation, manifest checks",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-SEC-06",
+   "owner": "Developer",
+   "plan": "pin actions by SHA + least-privilege permissions, provenance attestation, SECURITY.md SLA + support period, Android release job",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-SEC-04",
+   "owner": "Developer + app implementation",
+   "plan": "release manifest permissions review (INTERNET, USE_BIOMETRIC) and localhost decision",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-NFR-01",
+   "owner": "Developer + app implementation",
+   "plan": "pick the minSdk floor (24 vs 28), pin minSdk / targetSdk",
+   "due": "first build"
+  },
+  {
+   "id": "HO-NFR-03",
+   "owner": "implementation",
+   "plan": "cold-start spike on the reference phone",
+   "due": "Iteration 0"
+  },
+  {
+   "id": "HO-NFR-08",
+   "owner": "app implementation + Developer",
+   "plan": "64-bit / 16 KB native libs, behaviour-change review step, end-of-support list",
+   "due": "first release build"
+  },
+  {
+   "id": "HO-CT-16",
+   "owner": "Developer",
+   "plan": "signed tags / commits and pinned contract tools",
+   "due": "implementation start"
+  },
+  {
+   "id": "SEC-P10",
+   "owner": "Developer",
+   "plan": "repository-wide secret scan on every push / PR + push protection",
+   "due": "implementation step 1"
+  },
+  {
+   "id": "TP3-P10 / R-01",
+   "owner": "Developer",
+   "plan": "lock files with hashes, SBOM + licence check, SAST / SCA gates in CI (also the CRA readiness)",
+   "due": "implementation step 1"
+  },
+  {
+   "id": "SEC-P7",
+   "owner": "Developer",
+   "plan": "decide the Drive backup cipher; then enable backup, restore drills, retention",
+   "due": "before any Drive operation"
+  },
+  {
+   "id": "backup integrity check",
+   "owner": "Developer",
+   "plan": "decide whether a scheduled integrity check of stored backups is needed once Drive backup exists (recovery 4.8)",
+   "due": "with SEC-P7"
+  },
+  {
+   "id": "Observability + System Architecture locks",
+   "owner": "PM",
+   "plan": "run checklists 11 and 02",
+   "due": "next checklists"
+  },
+  {
+   "id": "first app release drills",
+   "owner": "Developer",
+   "plan": "signed end-to-end on staging, restore drill, roll-forward rehearsal, tabletop, security checks, first DORA values",
+   "due": "first app release"
+  }
+ ],
+ "accepted": [
+  "DR-01…DR-06 residual risk",
+  "no immutable / separate-credential copy of user data",
+  "one signing-key holder",
+  "self-approval of releases (one-person team)",
+  "no second human approver for high-risk changes (S4-L1-2.8)",
+  "no rollback — roll forward only",
+  "builds not byte-for-byte reproducible (S3-L3-6.8)",
+  "migrations run inside engine start-up, not as a separate one-off process (S5-L3-4.4)"
+ ],
+ "files": [
+  {
+   "path": "design/deployment/README.md",
+   "sha256": "1a3351ea712d78796ebb7924720eaaf6c33e943b6534bfeb4255da7b849a8a27"
+  },
+  {
+   "path": "design/deployment/adr/README.md",
+   "sha256": "cfdddb53cf471deec37b897c499f78ea2cdfc75eb2289b168093c12d35a9edff"
+  },
+  {
+   "path": "design/deployment/adr/0001-rollout-staging-then-install.json",
+   "sha256": "dc9d3d96e024d53fbdd429576b0da568e6cd7f3bd4bbb902d7c5f6a5e3c892cd"
+  },
+  {
+   "path": "design/deployment/deployment-design.json",
+   "sha256": "not hashed — changes by change control; version at lock 0.7.0"
+  }
+ ],
+ "files_scope": "every file under design/deployment/ except this record itself"
+}
