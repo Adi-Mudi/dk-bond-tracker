@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-semconv",
  "kind": "telemetry_registry",
  "title": "Telemetry registry — fields, events, metric keys",
- "version": "0.5.0+deprecation-rule",
+ "version": "0.6.0-dev.1+log-write-failed-event",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -688,6 +688,22 @@
    "owner": "Developer",
    "type": "int",
    "unit": "ms"
+  },
+  {
+   "name": "file",
+   "meaning": "log file name (no path values) (HO-OBS-02)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
+  },
+  {
+   "name": "errno",
+   "meaning": "OS error name (e.g. ENOSPC) (HO-OBS-02)",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "string",
+   "unit": "—"
   }
  ],
  "events": [
@@ -1163,6 +1179,15 @@
    "type": "log event",
    "unit": "—",
    "source": "app shell (HO-OBS-04)"
+  },
+  {
+   "name": "log_write_failed",
+   "level": "WARNING",
+   "stability": "stable (logSchema 1)",
+   "owner": "Developer",
+   "type": "log event",
+   "unit": "—",
+   "source": "engine (HO-OBS-02)"
   }
  ],
  "metrics": [

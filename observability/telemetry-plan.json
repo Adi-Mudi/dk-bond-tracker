@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-telemetry-plan",
  "kind": "telemetry_plan",
  "title": "Telemetry plan — signals per feature",
- "version": "0.4.0+outbox-counter-values",
+ "version": "0.5.0-dev.1+log-write-failed-event",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -896,6 +896,18 @@
    "question": "was scrolling smooth (debug and test passes)?",
    "sli": "NFR-CAP-003 pass",
    "volume": "a few lines a day (debug: screen_view per screen)"
+  },
+  {
+   "feature": "logging pipeline",
+   "signal": "log event",
+   "name": "log_write_failed",
+   "type": "event",
+   "level": "WARNING",
+   "unit": "count",
+   "attributes": "file, errno, count (written on the next start when a write failed — HO-OBS-02)",
+   "question": "were log lines lost because the file could not be written?",
+   "sli": "—",
+   "volume": "rare"
   }
  ],
  "volume_estimate": {
