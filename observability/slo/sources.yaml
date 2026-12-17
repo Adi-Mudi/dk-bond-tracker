@@ -1,0 +1,125 @@
+# Source SLOs — DK Bond Tracker. OpenSLO v1 (openslo/v1; v2 is alpha and not used).
+# By design (built in Implementation): the queries read the local telemetry with jq — metrics_summary lines (engine) and shell lines (HO-OBS-04).
+# Key paths follow observability/telemetry-plan.json; the exact JSON layout of metrics_summary is fixed with shared/logging (HO-OBS-05).
+# Owner: the Developer. Approved PROVISIONAL (owner = product, Developer = engineering and SRE). Review: quarterly (next 2027-03-31).
+# version: see the first document
+apiVersion: openslo/v1
+kind: Service
+metadata:
+  name: sources
+  displayName: Public data sources and Google services reached by the engine
+  labels:
+    version: 0.1.0-dev.1+openslo-first-slos
+spec:
+  description: Public data sources and Google services reached by the engine
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: lookup-within-deadline
+  displayName: Lookups answered within 30 s
+  annotations:
+    dkbt/rationale: integration-detail S8-L6-14.5; vendors offer no SLA, so a clear 502 counts as good (the SLO is not stricter than its dependencies).
+    dkbt/exclusions: lookups cancelled by the owner.
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of user lookups that returned facts or a clear 502 within the 30 s deadline.
+  service: sources
+  indicator:
+    metadata:
+      name: lookup-within-deadline-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.lookups.answeredWithinDeadline) | add'
+        total:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.lookups.total) | add'
+  timeWindow:
+  - duration: 28d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Lookups answered within 30 s
+    target: 0.99
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: identity-success
+  displayName: Identity lookups succeed
+  annotations:
+    dkbt/rationale: integration-detail S8-L6-14.5 (≥ 95 % per month).
+    dkbt/exclusions: ISINs the depositories do not know (notFound).
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of lookups where NSDL + CDSL together returned the identity facts.
+  service: sources
+  indicator:
+    metadata:
+      name: identity-success-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.identity.succeeded) | add'
+        total:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.vendor.identity.total) | add'
+  timeWindow:
+  - duration: 30d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Identity lookups succeed
+    target: 0.95
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: feedback-sent
+  displayName: Feedback sent within 24 h
+  annotations:
+    dkbt/rationale: integration-detail S8-L6-14.5.
+    dkbt/exclusions: time while Gmail is not connected.
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of feedback rows sent within 24 h of Gmail being connected.
+  service: sources
+  indicator:
+    metadata:
+      name: feedback-sent-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.outbox.sentWithin24h) | add'
+        total:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.outbox.sent + .outbox.failed) | add'
+  timeWindow:
+  - duration: 28d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Feedback sent within 24 h
+    target: 0.99

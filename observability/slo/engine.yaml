@@ -1,0 +1,128 @@
+# Engine SLOs — DK Bond Tracker. OpenSLO v1 (openslo/v1; v2 is alpha and not used).
+# By design (built in Implementation): the queries read the local telemetry with jq — metrics_summary lines (engine) and shell lines (HO-OBS-04).
+# Key paths follow observability/telemetry-plan.json; the exact JSON layout of metrics_summary is fixed with shared/logging (HO-OBS-05).
+# Owner: the Developer. Approved PROVISIONAL (owner = product, Developer = engineering and SRE). Review: quarterly (next 2027-03-31).
+# version: see the first document
+apiVersion: openslo/v1
+kind: Service
+metadata:
+  name: engine
+  displayName: Python engine on 127.0.0.1:5000 — request service
+  labels:
+    version: 0.1.0-dev.1+openslo-first-slos
+spec:
+  description: Python engine on 127.0.0.1:5000 — request service
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: critical-path-availability
+  displayName: Critical-path requests without internalError
+  annotations:
+    dkbt/rationale: errors-detail S9-L6-8.5 (internalError ≤ 0.1 % of critical-path requests over 28 days); never 100 %.
+    dkbt/exclusions: debug builds (buildType=debug) and the CI / device-pass runs are excluded — only the release build on the owner's phone counts; there is no synthetic traffic; expected outcomes (validationError,
+      notFound, conflict, rateLimited, authRequired) are not errors (errors_2026_12.definition).
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of critical-path requests (portfolio, payments, bond read / write) that did not end in internalError.
+  service: engine
+  indicator:
+    metadata:
+      name: critical-path-availability-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.requests.total.criticalPath - .requests.errors.criticalPathInternalError) | add'
+        total:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.requests.total.criticalPath) | add'
+  timeWindow:
+  - duration: 28d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Critical-path requests without internalError
+    target: 0.999
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: read-latency
+  displayName: Reads under 200 ms
+  annotations:
+    dkbt/rationale: 'inputs.json latency_budget reads p95 ≤ 200 ms (D-BE0-1): 95 % of reads under 200 ms. p99 ≤ 500 ms is checked in the release device pass (raw lines).'
+    dkbt/exclusions: debug builds (buildType=debug) and the CI / device-pass runs are excluded — only the release build on the owner's phone counts; there is no synthetic traffic; expected outcomes (validationError,
+      notFound, conflict, rateLimited, authRequired) are not errors (errors_2026_12.definition).
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of read requests that finished within 200 ms (latency as a threshold).
+  service: engine
+  indicator:
+    metadata:
+      name: read-latency-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.requests.duration.reads.le200) | add'
+        total:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.requests.duration.reads.count) | add'
+  timeWindow:
+  - duration: 28d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Reads under 200 ms
+    target: 0.95
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: write-latency
+  displayName: Writes under 300 ms
+  annotations:
+    dkbt/rationale: inputs.json latency_budget writes p95 ≤ 300 ms (D-BE0-1). p99 ≤ 800 ms checked in the release device pass.
+    dkbt/exclusions: debug builds (buildType=debug) and the CI / device-pass runs are excluded — only the release build on the owner's phone counts; there is no synthetic traffic; expected outcomes (validationError,
+      notFound, conflict, rateLimited, authRequired) are not errors (errors_2026_12.definition).
+    dkbt/owner: Developer
+    dkbt/review: quarterly — next 2027-03-31
+spec:
+  description: Share of write requests that finished within 300 ms.
+  service: engine
+  indicator:
+    metadata:
+      name: write-latency-sli
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.requests.duration.writes.le300) | add'
+        total:
+          metricSource:
+            type: metrics_summary
+            spec:
+              query: jq -s '[.[] | select(.event=="metrics_summary" and .ts >= $from)] | map(.requests.duration.writes.count) | add'
+  timeWindow:
+  - duration: 28d
+    isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+  - displayName: Writes under 300 ms
+    target: 0.95

@@ -1,0 +1,143 @@
+# alerts/engine.yaml — DK Bond Tracker alert rules (as code, reviewed by PR like code). Rule format: alert, class, expr, source, for (minimum duration), dedupe, labels (severity, owner, service), annotations (summary, impact, runbook_url, dashboard), test.
+# Runbook files are written in batch 8 (observability/runbooks/).
+version: 0.1.0-dev.1+engine-alert-rules
+note: 'By design (built in Implementation). class page = shown to the owner in the app (notifications feed or the start-up error screen); class ticket = a WARNING log line the Developer reads at the next
+  debug pull or release check (errors-detail S9-L6-8.8). Not Prometheus rules: no Prometheus exists (ADR-OBS-0001); the engine evaluates them (daily, after metrics_summary).'
+groups:
+- name: engine
+  rules:
+  - alert: EngineStartFailed
+    class: page
+    expr: engine_start_failed after the one automatic restart (runtime S10-L3-5.10)
+    source: shell
+    for: immediate (after the restart)
+    dedupe: once per app start
+    labels:
+      severity: Sev1
+      owner: Developer
+      service: shell
+    annotations:
+      summary: The engine did not start.
+      impact: The app cannot show or save data.
+      runbook_url: observability/runbooks/engine-start-failed.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    inhibits:
+    - ErrorBudgetBurn
+    - ErrorSpike
+    - MetricsSummaryMissing
+  - alert: DbOpenFailed
+    class: page
+    expr: db_open_failed at start (event catalog)
+    source: engine
+    for: immediate
+    dedupe: once per start
+    labels:
+      severity: Sev1
+      owner: Developer
+      service: engine
+    annotations:
+      summary: The database could not be opened.
+      impact: No data can be read or saved; committed data must not be touched.
+      runbook_url: observability/runbooks/db-open-failed.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    inhibits:
+    - ErrorBudgetBurn
+    - ErrorSpike
+  - alert: ErrorBudgetBurn
+    class: ticket
+    expr: critical-path internalError burn rate > 2× the budget rate over BOTH 1 day and 7 days (errors-detail S9-L6-8.6)
+    source: engine
+    for: 1 day and 7 days (both windows)
+    dedupe: once a day
+    labels:
+      severity: Sev2
+      owner: Developer
+      service: engine
+    annotations:
+      summary: Critical-path errors are spending the 0.1 % budget too fast.
+      impact: Saves or reads fail for the owner more often than allowed.
+      runbook_url: observability/runbooks/errors-spiking.md
+      dashboard: observability/dashboards/quarterly-review.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: ErrorSpike
+    class: ticket
+    expr: 'any code: today''s count ≥ 5 and > 3× its 7-day daily average (S9-L6-8.2 kind spike)'
+    source: engine
+    for: 1 day
+    dedupe: once a day per code
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: An error code is spiking.
+      impact: 'A hint: one feature may be failing.'
+      runbook_url: observability/runbooks/errors-spiking.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: NewErrorFingerprint
+    class: ticket
+    expr: a fingerprint not seen before (new_error_fingerprint, S9-L5-7.4)
+    source: engine
+    for: first occurrence
+    dedupe: once per fingerprint
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: A new kind of internal error appeared.
+      impact: A new bug, likely from the last release.
+      runbook_url: observability/runbooks/errors-spiking.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: AuthAnomaly
+    class: ticket
+    expr: 'auth_anomaly (auth-detail 7.10: repeated auth_failed)'
+    source: engine
+    for: rule window of auth-detail 7.10
+    dedupe: once a day
+    labels:
+      severity: Sev2
+      owner: Developer
+      service: engine
+    annotations:
+      summary: Repeated failed engine authentication.
+      impact: Another app on the phone may be probing the engine.
+      runbook_url: observability/runbooks/auth-anomaly.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: LogDrops
+    class: ticket
+    expr: log.pipeline drops > 0 or log_write_failed (HO-OBS-02)
+    source: engine
+    for: 1 day
+    dedupe: once a day
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: Log lines were dropped or could not be written.
+      impact: Evidence for an incident may be missing.
+      runbook_url: observability/runbooks/telemetry-gap.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: MetricsSummaryMissing
+    class: ticket
+    expr: no metrics_summary line for a day on which the app ran (shell_started present)
+    source: engine
+    for: 1 day
+    dedupe: once
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: The daily summary is missing.
+      impact: Health for that day is unknown — shown as "no data", never healthy.
+      runbook_url: observability/runbooks/telemetry-gap.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
