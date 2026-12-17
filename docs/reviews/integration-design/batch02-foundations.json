@@ -2,7 +2,7 @@
  "id": "integration-checklist-batch02",
  "kind": "checklist_audit_record",
  "title": "Integration design checklist — batch 2: Foundations (S2)",
- "version": "0.1.0+foundations-self-audit",
+ "version": "0.2.0-dev.1+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,8 +12,8 @@
  },
  "counts": {
   "pending": 2,
-  "pass": 34,
-  "partial": 2
+  "pass": 32,
+  "partial": 4
  },
  "fixed_in_this_batch": [
   "integration-design.json foundations_2026_12 — 0.1.0-dev.3"
@@ -24,7 +24,7 @@
    "title": "ENTRY TICKS",
    "verdict": "pending",
    "note": "",
-   "evidence": "Overview batch 1 closed by AGY (round 2 PASS); OpenCode pending; exit tick waits on the Developer"
+   "evidence": "Overview batch 1 closed by both auditors (batch01-overview.json); exit tick waits on the Developer signature"
   },
   {
    "id": "S2-L1-1.2",
@@ -38,7 +38,7 @@
    "title": "AUTH TO THIRD PARTIES — HOW YOU PROVE IDENTITY, HOW IT ROTATES",
    "verdict": "pass",
    "note": "",
-   "evidence": "design/integration/integration-design.json › foundations_2026_12.auth_to_third_parties (no API key; owner grant in Keystore, revoke on leak; 90-day rotation n/a with reason)"
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.auth_to_third_parties (no API key; owner grant in Keystore, revoke on leak; 90-day rotation n/a with reason); open: Desktop OAuth client secret (R-03, TP3-P8)"
   },
   {
    "id": "S2-L1-1.4",
@@ -86,8 +86,8 @@
    "id": "S2-L1-1.10",
    "title": "DATA LOCATION + TRANSFER BASIS",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › foundations_2026_12.data_location"
+   "note": "round 1 (AGY)",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.data_location: Gmail, feedback to the developer mailbox, Drive backup region (S9-2.3, encrypted), bonds.db on the phone"
   },
   {
    "id": "S2-L1-1.11",
@@ -134,9 +134,9 @@
   {
    "id": "S2-L2-2.5",
    "title": "RETRY POLISH + ISOLATION",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.polish"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.polish: Retry-After, per-host breakers, bulkhead; retry cap per source call (≤ 22 retries per user action worst case) — no traffic-percentage budget (adapted)"
   },
   {
    "id": "S2-L2-2.6",
@@ -150,7 +150,7 @@
    "title": "RETRIES AT ONE LAYER",
    "verdict": "pass",
    "note": "",
-   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.one_layer"
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.calls.one_layer; async-detail S6-L3-6.2, S6-L3-6.11"
   },
   {
    "id": "S2-L2-2.8",
@@ -239,9 +239,9 @@
   {
    "id": "S2-L3-4.8",
    "title": "CHARACTER SET AND TIME RULES",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.charset_time"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/integration/integration-design.json › foundations_2026_12.validate.charset_time: rule IT-1 (zone-less RBI / SEBI pubDate = +05:30 → UTC) decided here; not yet in S8-L5-10.4 — HO-INT-01"
   },
   {
    "id": "S2-L3-5.1",
@@ -285,5 +285,14 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "535c19cb",
+  "agy": "TAG: INT-CHECKLIST-B2 FAIL — 1 REAL (2.5 retry budget \"2 extra calls per user action\" wrong), 2 MINOR (4.8 IST timestamps, 1.10 Drive / feedback location) + 3 notes",
+  "opencode": "pending",
+  "dispositions": [
+   "integration-design 0.3.0-dev.1: polish, charset_time + IT-1 + HO-INT-01, data_location, notes",
+   "2.5 and 4.8 partial; 1.10 pass with fixes"
+  ]
+ }
 }
