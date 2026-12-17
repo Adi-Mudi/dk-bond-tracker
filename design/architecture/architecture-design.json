@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.1.0-dev.1+overview-section",
+ "version": "0.1.0-dev.2+agy-batch-1-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -109,7 +109,7 @@
   ]
  },
  "inputs": {
-  "requirements": "Global PRD v1.1 and RTM v1.1 (docs/requirements/dk_bond_tracker_global_prd_20261130.json, …_rtm_20261130.json; last changed by CR-010 / CR-011) and the page PSRS consolidated into them; feature inventory docs/planning/feature-inventory.html.",
+  "requirements": "Global PRD v1.1 (docs/requirements/dk_bond_tracker_global_prd_20261130.json; last changed by CR-010 / CR-011) and Global RTM 1.2.0+all-ops-traced (docs/requirements/dk_bond_tracker_global_rtm_20261130.json) with the page PSRS consolidated into the PRD; feature inventory docs/planning/feature-inventory.html.",
   "nfr": "design/nfr/nfr-design.json (lock 1.0.1, LOCKED WITH CONDITIONS — PROVISIONAL): performance (PERF-001 warm ≤ 2.0 s p95, PERF-004 cold ≤ 3.5 s), capacity (CAP-001 ≤ 3.0 s p95 at 500 bonds / 10k ledger rows), reliability (REL-001 0 rows lost, REL-005 restart ≤ 10 s, REL-007 restore ≤ 5 min), offline (PERF-002 100 %), privacy (OBS-003 0 sensitive values in logs); cost 0 (no paid service).",
   "constraints": "legal: India, DPDP Act personal-use exemption (security regulation_check); platform: Android only, Flutter + embedded Python (serious_python, ADR-BE-0008), SQLite on the device; budget: 0 money per month; timeline: back-end working code by 2027-01-31 (D-BE0-3); skills: one developer (Flutter, Python, SQL); mandated: no server, no data export, sideload from GitHub Releases.",
   "security": "design/security/security-design.json 1.2.0 (draft — PROVISIONAL), threat-model.json, risks.json, asvs-l2.csv, masvs-l2.csv; data classes tagged in the contract (0.4.0 data-class tags).",
@@ -128,27 +128,27 @@
    },
    {
     "design": "Back end",
-    "version": "design/backend/be-lock.json (locked 2026-12-15) + ADR-BE-0001…0009"
+    "version": "design/backend/be-lock.json (lock date 2026-12-15, decision BE-GO-1 Conditional Go) + ADR-BE-0001…0009"
    },
    {
     "design": "Security",
-    "version": "design/security/security-design.json 1.2.0"
+    "version": "design/security/security-design.json 1.2.0+agy-batch-6-fixes"
    },
    {
     "design": "Integration",
-    "version": "design/integration/lock-record.json 1.0.0"
+    "version": "design/integration/lock-record.json 1.0.0+files-scope-readme"
    },
    {
     "design": "Non-functional",
-    "version": "design/nfr/lock-record.json 1.0.1"
+    "version": "design/nfr/lock-record.json 1.0.1+change-a8-roll-forward"
    },
    {
     "design": "Deployment",
-    "version": "design/deployment/lock-record.json 1.0.0"
+    "version": "design/deployment/lock-record.json 1.0.0+open-items-complete"
    },
    {
     "design": "Observability",
-    "version": "observability/lock-record.json 1.0.0"
+    "version": "observability/lock-record.json 1.0.0+agy-lock-fixes"
    }
   ],
   "landscape": "greenfield implementation with a legacy prototype kept as reference only (legacy/, never edited or reused as code); reused: the locked front-end designs (frontend/confirmed), the Android scaffold (frontend/android), the DB changelog v001 (db/changelog), the repository tooling (tools/, .github/workflows). Technical debt carried: none in code; open handoffs listed in each sibling lock.",
@@ -159,8 +159,8 @@
    {
     "id": "AR-IN-01",
     "input": "Global PRD + RTM",
-    "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json, …_rtm_20261130.json",
-    "version": "v1.1",
+    "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json, docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+    "version": "PRD v1.1 · RTM 1.2.0+all-ops-traced",
     "owner": "Developer",
     "status": "received"
    },
@@ -412,7 +412,7 @@
  ],
  "formats": {
   "diagrams_as_code": "design/architecture/workspace.dsl (Structurizr DSL) is the one model; the existing animated page system-architecture-overview.html and design/backend/backend_design_overview.drawio are companion pictures that must agree with it.",
-  "notation": "every element in workspace.dsl has name, type, technology and description; every view has a title and scope; the key is the Structurizr styles block.",
+  "notation": "every element and deployment node in workspace.dsl has name, description and technology (type from the C4 keyword); every view has a title and scope; the key is the Structurizr styles block, with a style for every tag used.",
   "one_model": "each element is defined once in workspace.dsl and reused in the context, container and deployment views.",
   "adr_format": "MADR 4.0 in design/architecture/adr/ (system-level decisions, batch 4); the back-end ADRs stay in design/backend/adr/ and are linked.",
   "file_set": "design/architecture/: architecture-design.json (overview and all sections), workspace.dsl, context-partners.json (batch 2), container-edges.json (batch 3), adr/ (batch 4), quality-scenarios.json and risk-register.json (batch 5), lock-record.json (batch 6), locks/ (pass 1 lock records).",

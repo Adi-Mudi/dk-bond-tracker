@@ -1,6 +1,6 @@
 /*
  * DK Bond Tracker — architecture model (Structurizr DSL), the one model every C4 view is drawn from.
- * version: 0.1.0-dev.1+first-c4-model · 2026-12-17 · owner: the Developer · PROVISIONAL
+ * version: 0.1.0-dev.2+staging-keystore-and-styles · 2026-12-17 · owner: the Developer · PROVISIONAL
  * Sources: design/backend (Stage 1–10, ADR-BE-0001…0009), contracts/ (0.4.0), design/db (db-baseline-1.1.0),
  *          design/security, design/integration, design/deployment, observability/ (all locked PROVISIONAL).
  * Rendered images are generated from this file and never edited by hand.
@@ -32,6 +32,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         dkbt.engine -> dkbt.logs "Writes log lines and the daily metrics summary" "File append"
         dkbt.shell -> dkbt.logs "Writes shell log lines" "File append"
         dkbt.shell -> dkbt.secrets "Stores / reads the Google token for the engine" "Platform channel"
+        dkbt.engine -> dkbt.shell "Asks for the Google token through the SecretStore bridge (first-build spike)" "SecretStore port, ADR-BE-0008"
         dkbt.shell -> android "Biometric prompt, Custom Tabs, notifications, exit reasons" "Android APIs"
         dkbt.engine -> sources "Fetches bond facts (GET only, timeouts, breaker)" "HTTPS"
         dkbt.engine -> google "Token exchange, Gmail send (when connected)" "HTTPS, OAuth 2.0 + PKCE"
@@ -42,7 +43,7 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
 
         deploymentEnvironment "Release" {
             deploymentNode "Owner's Android phone" "Android 9+ (API 28+, default floor pending HO-NFR-01), arm64" "Android" {
-                deploymentNode "App sandbox (applicationId, release build)" "" "Android app process" {
+                deploymentNode "App sandbox (applicationId, release build)" "The release app's private process and files: shell, engine, bonds.db and logs; no other app can read them." "Android app process" {
                     containerInstance dkbt.shell
                     containerInstance dkbt.engine
                     containerInstance dkbt.db
@@ -55,11 +56,14 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
         }
         deploymentEnvironment "Staging" {
             deploymentNode "Reference test phone" "Android, .staging applicationId" "Android" {
-                deploymentNode "App sandbox (.staging)" "" "Android app process" {
+                deploymentNode "App sandbox (.staging)" "The staging app's own process, files, database and logs, separate from release (own applicationId)." "Android app process" {
                     containerInstance dkbt.shell
                     containerInstance dkbt.engine
                     containerInstance dkbt.db
                     containerInstance dkbt.logs
+                }
+                deploymentNode "Android Keystore (staging entries)" "The staging build's own Keystore entries (deployment environments.isolation)." "Hardware-backed" {
+                    containerInstance dkbt.secrets
                 }
             }
         }
@@ -95,6 +99,17 @@ workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one
             }
             element "Mobile" {
                 shape MobileDevicePortrait
+            }
+            element "Engine" {
+                shape Hexagon
+            }
+            element "Files" {
+                shape Folder
+            }
+            element "Store" {
+                shape Cylinder
+                background #5a6b7d
+                color #ffffff
             }
         }
     }
