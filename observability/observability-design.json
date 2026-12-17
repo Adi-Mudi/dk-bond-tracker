@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.7.0-dev.2+agy-batch-7-fixes",
+ "version": "0.7.0-dev.3+outbox-counter-values",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -518,7 +518,7 @@
    "views": "not applicable: no SDK; the engine records only the keys listed in observability/telemetry-plan.json — nothing to drop or rename.",
    "interval": "one interval: daily (after the midnight job), plus a partial line on orderly shutdown.",
    "cardinality": "labels limited to operationId (50), error code (8), vendor (14), job type (≈ 8), named query (≈ 30), level (5) — never user ids, ISINs, amounts or free text. internal_error fingerprints are not a fixed list: the daily line keeps the top 20 fingerprints and counts the rest as \"other\" (HO-OBS-03).",
-   "budget": "maximum values per day, per metric key (telemetry-plan.json volume): requests.total 100, requests.errors 73, requests.duration 100, internal_error.by_fingerprint 21 (top 20 + other), security.events 4, jobs.state ≈ 32, outbox.state 3, vendor.calls 154, vendor.latency 14, db.queries ≈ 90, db.pool 5, db.transactions 3, process.memory 1, process.runtime 5, log.pipeline 10, summary.context 2 — ≈ 620 values in one daily line.",
+   "budget": "maximum values per day, per metric key (telemetry-plan.json volume): requests.total 100, requests.errors 73, requests.duration 100, internal_error.by_fingerprint 21 (top 20 + other), security.events 4, jobs.state ≈ 32, outbox.state 6 (3 gauges + 3 daily counters, HO-OBS-05), vendor.calls 154, vendor.latency 14, db.queries ≈ 90, db.pool 5, db.transactions 3, process.memory 1, process.runtime 5, log.pipeline 10, summary.context 2 — ≈ 620 values (621 with the outbox counters) in one daily line.",
    "exemplars": "by design (built in Implementation): adapted: each daily histogram keeps the requestId of the slowest request per operation as its exemplar, so a slow day points to one request's log lines.",
    "output": "Metrics: naming feature.key (unit in the registry) in metrics_summary, histograms fixed buckets incl. every SLO threshold, p50 / p95 in the daily line; Traces: no spans, no sampling — requestId path + per-dependency timing lines (ADR-OBS-0001)."
   },

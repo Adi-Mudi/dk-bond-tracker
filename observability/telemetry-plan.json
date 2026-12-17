@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-telemetry-plan",
  "kind": "telemetry_plan",
  "title": "Telemetry plan — signals per feature",
- "version": "0.4.0-dev.1+slo-counters",
+ "version": "0.4.0-dev.2+outbox-counter-values",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -673,13 +673,13 @@
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
    "name": "outbox.state",
-   "type": "gauge",
+   "type": "gauge + counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count / s",
    "attributes": "pending, failed, oldest age; daily counters sentToday, failedToday, sentWithin24h (HO-OBS-05)",
    "question": "is anything getting worse day by day?",
    "sli": "feedback delivery",
-   "volume": "1 line per day; max values: 3"
+   "volume": "1 line per day; max values: 6"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
