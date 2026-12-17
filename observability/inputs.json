@@ -1,0 +1,188 @@
+{
+ "id": "dk-bond-tracker-observability-inputs",
+ "kind": "inputs_register",
+ "title": "Observability inputs register",
+ "version": "0.1.0-dev.1+inputs-register",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "status": "draft — PROVISIONAL",
+ "rule": "every input with id, source, version, owner, status (have / partial / missing); inputs are taken from locked baselines (PROVISIONAL locks count until the Developer signs); assumptions and conflicts below.",
+ "inputs": [
+  {
+   "id": "IN-01",
+   "name": "NFR targets (latency, availability, capacity, logs)",
+   "source": "design/nfr/nfr-design.json baseline_nfr_register + reliability / performance sections",
+   "version": "NFR lock-record 1.0.x (LOCKED WITH CONDITIONS, PROVISIONAL)",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-02",
+   "name": "critical journeys",
+   "source": "design/nfr/nfr-design.json NFR-UX-007 (five core journeys) + overview scenarios QS-1…6",
+   "version": "NFR lock",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-03",
+   "name": "architecture map",
+   "source": "design/backend/backend_design_overview.html + .drawio (C4), runtime-outline; System Architecture checklist 02 not audited yet",
+   "version": "be-lock.json",
+   "owner": "Developer",
+   "status": "partial",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-04",
+   "name": "contract baseline (operations)",
+   "source": "contracts/openapi.yaml (41 paths / 50 operations)",
+   "version": "contracts/locks/contract-baseline.json",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-05",
+   "name": "error catalog",
+   "source": "contracts/shared-conventions.json ErrorCode (8 codes) + Problem (RFC 9457); back-end catalog design/backend/errors-logs/errors-and-logs.json lists 7 (HO-OBS-01)",
+   "version": "contract baseline",
+   "owner": "Developer",
+   "status": "partial",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-06",
+   "name": "async and scheduled work",
+   "source": "design/backend/async/async-detail.json (job types, deadlines S6-L2-3.5, schedules), runtime-outline",
+   "version": "be-lock.json",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-07",
+   "name": "deployment model",
+   "source": "design/deployment/deployment-design.json (environments, release strategy, ADR-DEP-0001)",
+   "version": "deployment lock-record (PROVISIONAL)",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-08",
+   "name": "security and audit events",
+   "source": "design/security/security-design.json + errors-detail S9-L4-6.12 / 6.13 (security event vocabulary)",
+   "version": "security lock_record (PROVISIONAL)",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-09",
+   "name": "data classification",
+   "source": "design/db/governance/classification.csv + contract x-data-class tags",
+   "version": "db-baseline-1.1.0",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-10",
+   "name": "retention and legal",
+   "source": "design/db/governance/retention-and-erasure.md + NFR-OBS-001 (logs ≤ 7 days / 5 MB)",
+   "version": "db baseline, NFR lock",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-11",
+   "name": "client platforms",
+   "source": "Android 9+ (PSRS) vs minSdk 24 (NFR-CMP-001) — open, HO-NFR-01; no web; release lag = the owner installs when ready",
+   "version": "NFR lock",
+   "owner": "Developer",
+   "status": "partial",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-12",
+   "name": "third parties",
+   "source": "design/integration/catalog.json (14 seams, status pages, quotas; no webhooks)",
+   "version": "integration lock-record (PROVISIONAL)",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-13",
+   "name": "failure modes and risks",
+   "source": "design/nfr/nfr-design.json reliability_2026_12.inputs.fmea + deployment risks DR-01…06",
+   "version": "NFR / deployment locks",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-14",
+   "name": "tenancy model",
+   "source": "single user, single tenant (design/db/adr/0004-no-tenancy.md)",
+   "version": "db baseline",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-15",
+   "name": "on-call model",
+   "source": "one person (the Developer), no rota, no 24×7 — owner alerted in the app",
+   "version": "security / NFR readiness",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  },
+  {
+   "id": "IN-16",
+   "name": "budget",
+   "source": "telemetry money cost = 0 (no backend); storage ≤ 5 MB logs on the phone",
+   "version": "NFR register",
+   "owner": "Developer",
+   "status": "have",
+   "date": "2026-12-17"
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "AS-01",
+   "assumption": "metrics are aggregated daily on the phone; no per-minute series is needed for one user",
+   "owner": "Developer",
+   "confirm_by": "first app release review"
+  },
+  {
+   "id": "AS-02",
+   "assumption": "the owner shares log files with the Developer on request (manual export) — no automatic upload",
+   "owner": "Developer",
+   "confirm_by": "batch 3 (pipeline)"
+  },
+  {
+   "id": "AS-03",
+   "assumption": "Play vitals are not available in v1 (no Play)",
+   "owner": "Developer",
+   "confirm_by": "if the app is published"
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "CF-01",
+   "conflict": "error catalog: contract has 8 codes, back-end catalog 7",
+   "resolution": "the contract wins (it is the published source); back-end catalog updated by change request HO-OBS-01"
+  },
+  {
+   "id": "CF-02",
+   "conflict": "minimum Android level: PSRS Android 9+ vs NFR-CMP-001 API 24",
+   "resolution": "open — the Developer picks the floor (HO-NFR-01); observability covers both"
+  }
+ ]
+}
