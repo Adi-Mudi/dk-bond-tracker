@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.2.0-dev.4+agy-batch-2-fixes",
+ "version": "0.2.0-dev.5+cr-arch-02-volume-source",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -452,7 +452,7 @@
      "actor": "Owner",
      "type": "person — the only user (no anonymous, member, admin or partner users exist)",
      "needs": "record bonds and payments, see holdings, payouts, goals and alerts, look up bond facts, get alerts, send feedback",
-     "volume": "1 person, 1 phone; ≈ 300 engine requests a day, peak ≈ 10 requests / s for under 1 s when a screen opens; concurrency 1 (back-end inputs capacity)"
+     "volume": "1 person, 1 phone; ≈ 300 engine requests a day (observability/telemetry-plan.json volume_estimate); peak ≈ 10 requests / s for under 1 s when a screen opens, average < 1 request / min, concurrency 1 (design/backend/inputs/inputs.json capacity)"
     },
     {
      "actor": "Developer",
@@ -645,6 +645,15 @@
    "reason": "AGY batch 2 round 1 (S2-L1-1.7, S2-L3-6.1)",
    "impact_on_pass2": "context-partners.json partner row and diagram.labels claim updated; no other pass 2 content depends on the changed text.",
    "new_lock": "design/architecture/locks/context-pass1-v0.2.0.json"
+  },
+  {
+   "id": "CR-ARCH-02",
+   "date": "2026-12-17",
+   "subtab": "S2 System context, pass 1",
+   "change": "owner actor volume: the daily request figure is attributed to the telemetry plan volume estimate; peak, average and concurrency stay with the back-end inputs capacity.",
+   "reason": "OpenCode batch 2 MINOR (S2-L1-1.3 source attribution)",
+   "impact_on_pass2": "none (context-partners.json actors row copied again).",
+   "new_lock": "design/architecture/locks/context-pass1-v0.3.0.json"
   }
  ]
 }
