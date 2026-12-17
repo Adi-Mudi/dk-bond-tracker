@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.44] - 2026-12-17 — 2.0.44+batch-9-architecture-and-data-closed
+
+### Changed
+
+- front-end: batch 9 (architecture and data) closed by both auditors; planning pages refreshed (992a55ca)
+
 ## [2.0.43] - 2026-12-17 — 2.0.43+batch-8-pages-closed-by-both
 
 ### Changed
