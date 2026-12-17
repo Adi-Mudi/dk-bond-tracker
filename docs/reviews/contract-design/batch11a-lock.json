@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch11a",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 11a: Contract Lock (S11) groups 1–2",
- "version": "0.1.0-dev.3+round-2-agy-pass",
+ "version": "0.1.0-dev.4+opencode-minors",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -48,7 +48,7 @@
    "title": "STAGE 1–6 GATES",
    "verdict": "partial",
    "note": "",
-   "evidence": "Stage gates as recorded: Stage 1 S4-L4-12.1–12.3 pending (batch04); Stage 2 S5-L4-11.1–11.3 pending (batch05); Stage 3 S6-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch06); Stage 4 S7-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch07); Stage 5 S8-L4-10.1 pass, 10.2–10.3 pending (batch08c); Stage 6 S9-L4-10.1–10.2 partial, 10.3 pending (batch09c; HO-FE-01…07). No in-scope stage gate is passed yet: they wait on the Developer signature (and Stage 6 on the front-end owner)."
+   "evidence": "Stage gates as recorded: Stage 1 S4-L4-12.1–12.3 pending (batch04); Stage 2 S5-L4-11.1–11.3 pending (batch05); Stage 3 S6-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch06); Stage 4 S7-L4-11.1 pass, 11.2–11.3 n/a — not in scope (batch07); Stage 5 S8-L4-10.1 pass, 10.2–10.3 pending (batch08c); Stage 6 S9-L4-10.1–10.2 partial, 10.3 pending (batch09c; HO-FE-01…07). No in-scope stage gate is passed yet: they wait on the Developer signature (and Stage 6 on the front-end owner). Note: the checklist row's own numbers \"(1: 10.3 · 2: 8.3 · …)\" do not point at gate rows in the frozen checklist (they hit ERROR EXAMPLES, WORKER RULE FOLLOWED, etc.); the Level 4 sign-off rows listed here are the real stage gates."
   },
   {
    "id": "S11-L1-1.5",
@@ -97,7 +97,7 @@
    "title": "VERSION PER ITEM",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/locks/contract-baseline.json items[].version: files with their own version field carry it; shared-conventions and the 19 schema files carry the openapi info.version they ship with (\"0.4.0-dev.9+data-class-tags (via openapi info.version)\"); design/db/schema.sql carries db-baseline-1.1.0; ruleset / oasdiff files versioned with openapi info.version"
+   "evidence": "contracts/locks/contract-baseline.json items[].version: files with their own version field carry it; shared-conventions and the 31 schema files (44 items in all, with the changelogs, ruleset and oasdiff files) carry the openapi info.version they ship with (\"0.4.0-dev.9+data-class-tags (via openapi info.version)\"); design/db/schema.sql carries db-baseline-1.1.0; ruleset / oasdiff files versioned with openapi info.version"
   },
   {
    "id": "S11-L1-2.3",
@@ -125,7 +125,7 @@
    "title": "DECISION RECORDS",
    "verdict": "pass",
    "note": "",
-   "evidence": "contracts/locks/contract-baseline.json.decision_records: contracts/adr/ + design/backend/adr/ (ADR-BE-*); catalog contracts[].decision_records per contract ; docs/adr/0002-stage-locks.md (stage lock pattern) added to decision_records"
+   "evidence": "contracts/locks/contract-baseline.json.decision_records: contracts/adr/ + design/backend/adr/ (ADR-BE-*); catalog contracts[].decision_records on all 6 contracts (CT-0 added in round 2: its decision is the stage_selection record) ; docs/adr/0002-stage-locks.md (stage lock pattern) added to decision_records"
   },
   {
    "id": "S11-L1-2.7",
@@ -153,7 +153,7 @@
    "title": "DATA CLASSIFICATION TAGGED",
    "verdict": "pass",
    "note": "",
-   "evidence": "x-data-class complete per the shared-conventions data_classes rule: 42 more tags added in round 1 — personal-financial on every owner Money / yield field (bond amount, maturity, interestPayout, payoutBlock.amount, expectedYieldPercent; goal targetAmount / savedAmount; payment scheduledGross / expectedNet / interest / principal / tds / liquidationProceeds; dashboard, goal-detail, portfolio-matrix, search-result money fields) and user-text on goal.name; official facts (faceValue, couponPercent of the bond master / lookup) stay class app; prefs.emailAddress personal"
+   "evidence": "x-data-class complete per the shared-conventions data_classes rule: 43 more tags added in round 1 (42 personal-financial + 1 user-text) — personal-financial on every owner Money / yield field (bond amount, maturity, interestPayout, payoutBlock.amount, expectedYieldPercent; goal targetAmount / savedAmount; payment scheduledGross / expectedNet / interest / principal / tds / liquidationProceeds; dashboard, goal-detail, portfolio-matrix, search-result money fields) and user-text on goal.name; official facts (faceValue, couponPercent of the bond master / lookup) stay class app; prefs.emailAddress personal"
   },
   {
    "id": "S11-L1-2.11",
@@ -183,7 +183,7 @@
    "62eaac93"
   ],
   "agy": "TAG: CT-CHECKLIST-B11A FAIL — 3 REAL, 1 MINOR (version form already fixed in 62eaac93)",
-  "opencode": "pending",
+  "opencode": "TAG: CT-CHECKLIST-B11A-OC PASS-WITH-MINORS at c7f77c8a — 22/22 agreed, 3 MINOR (counts 31 / 43, CT-0 decision_records) + note on the checklist gate numbers; all applied in round 2",
   "dispositions": [
    "1.4 evidence rewritten with the real gate ids and statuses",
    "2.2 item versions: openapi info.version on schemas, db-baseline-1.1.0 on schema.sql",
@@ -194,6 +194,6 @@
  "round_2": {
   "commit": "c7f77c8a",
   "agy": "TAG: CT-CHECKLIST-B11AR2 PASS — 4/4 agreed, 0 findings",
-  "opencode": "pending (round 1 at c7f77c8a)"
+  "opencode": "pending re-check of the 3 MINORs"
  }
 }
