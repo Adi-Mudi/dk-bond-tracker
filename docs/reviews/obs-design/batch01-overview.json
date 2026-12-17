@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch01",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 1: Observability Design overview (S1)",
- "version": "0.1.0-dev.1+overview-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S1 (90 of 698)"
  },
  "counts": {
-  "pass": 76,
-  "partial": 10,
+  "pass": 65,
+  "partial": 21,
   "n/a": 2,
   "pending": 2
  },
@@ -25,7 +25,7 @@
    "id": "S1-L1-1.1",
    "title": "WHAT OBSERVABILITY MEANS",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/observability-design.json › overview_2026_12.meaning"
   },
   {
@@ -73,15 +73,15 @@
   {
    "id": "S1-L1-1.8",
    "title": "SIGNALS CORRELATED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › overview_2026_12.correlated"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › overview_2026_12.correlated (requestId joins reports, lines, jobs; metrics by operation / code / version; code not built)"
   },
   {
    "id": "S1-L1-1.9",
    "title": "TELEMETRY CONSUMERS",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/observability-design.json › overview_2026_12.consumers"
   },
   {
@@ -193,7 +193,7 @@
    "id": "S1-L2-3.4",
    "title": "VERSIONED",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/observability-design.json › output_files_2026_12.versioned"
   },
   {
@@ -319,7 +319,7 @@
    "id": "S1-L2-4.11",
    "title": "METRIC FORMAT",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — wording fixed",
    "evidence": "observability/observability-design.json › standards_2026_12.metric_format"
   },
   {
@@ -360,9 +360,9 @@
   {
    "id": "S1-L3-5.3",
    "title": "ERROR.TYPE ATTRIBUTE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › errors_2026_12.error_type"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › errors_2026_12.error_type (8 codes; catalog sync HO-OBS-01)"
   },
   {
    "id": "S1-L3-5.4",
@@ -374,16 +374,16 @@
   {
    "id": "S1-L3-5.5",
    "title": "CALLER VS SERVER ERRORS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › errors_2026_12.caller_vs_server"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › errors_2026_12.caller_vs_server (companyLimitExceeded classified)"
   },
   {
    "id": "S1-L3-5.6",
    "title": "CONTRACT ERROR CODES REUSED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › errors_2026_12.contract_codes"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › errors_2026_12.contract_codes (8 codes; catalog sync HO-OBS-01)"
   },
   {
    "id": "S1-L3-5.7",
@@ -507,16 +507,16 @@
   {
    "id": "S1-L4-8.1",
    "title": "LOGS ONLY",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.logs_only"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.logs_only"
   },
   {
    "id": "S1-L4-8.2",
    "title": "NO CORRELATION",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.no_correlation"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.no_correlation"
   },
   {
    "id": "S1-L4-8.3",
@@ -542,9 +542,9 @@
   {
    "id": "S1-L4-8.6",
    "title": "PII IN TELEMETRY",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.pii"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.pii"
   },
   {
    "id": "S1-L4-8.7",
@@ -584,9 +584,9 @@
   {
    "id": "S1-L4-8.12",
    "title": "200 MEANS SUCCESS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.status_200"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.status_200"
   },
   {
    "id": "S1-L4-8.13",
@@ -598,23 +598,23 @@
   {
    "id": "S1-L4-8.14",
    "title": "SAME EXCEPTION LOGGED EVERYWHERE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.logged_everywhere"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.logged_everywhere"
   },
   {
    "id": "S1-L4-8.15",
    "title": "HIGH-CARDINALITY ERROR.TYPE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.high_card_error_type"
+   "note": "round 1 (AGY)",
+   "evidence": "avoided by rule: observability/observability-design.json › errors_avoided.high_card_error_type (8 contract codes)"
   },
   {
    "id": "S1-L4-8.16",
    "title": "SWALLOWED ERRORS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.swallowed"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.swallowed"
   },
   {
    "id": "S1-L4-8.17",
@@ -626,9 +626,9 @@
   {
    "id": "S1-L4-8.18",
    "title": "BACKGROUND WORK INVISIBLE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided: observability/observability-design.json › errors_avoided.background_invisible"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › errors_avoided.background_invisible"
   },
   {
    "id": "S1-L4-9.1",
@@ -651,5 +651,15 @@
    "note": "",
    "evidence": "gate: overview complete when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "b5215519",
+  "agy": "TAG: OBS-CHECKLIST-B1 FAIL — 12 disagreements: 7 vs 8 error codes (companyLimitExceeded), metrics_summary claimed to carry requestId, avoided-error rows stated as built + 4 MINOR",
+  "opencode": "pending",
+  "dispositions": [
+   "8 contract codes everywhere; HO-OBS-01 to sync the back-end catalog (locked → change request)",
+   "correlation reworded; avoided rows marked \"by design (built in Implementation)\" and partial; 8.15 kept pass (a rule, not code)",
+   "wording: request id on request / error lines, auditors consumer, ADR versioning, rssMb"
+  ]
+ }
 }
