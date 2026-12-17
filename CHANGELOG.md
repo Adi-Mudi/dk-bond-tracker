@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.6] - 2026-12-17 — 2.0.6+batch-1-overview-closed-by-both
+
+### Changed
+
+- nfr: batch 1 (overview) closed by both auditors (5fd6fd6)
+- nfr: batch 1 round 2 — Q1–Q54 register located in the checklist references (dc1e374)
+- nfr: batch 1 round 1 — constraints overlap stated, subtab mapping, threshold wording, standards register (200474a)
+- nfr: NFR design home with the approved register carried verbatim, overview + checklist batch 1 (S1) self-audit (a0f0371)
+
 ## [2.0.5] - 2026-12-17 — 2.0.5+batch-5-closed-integration-checklist-complete
 
 ### Changed
