@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.21] - 2026-12-17 — 2.0.21+batch-2-inputs-closed-by-both
+
+### Changed
+
+- observability: batch 2 (Inputs) closed by both auditors (c327bea)
+- observability: batch 2 round 1 — success boundaries for all journeys, give-up points, hard dependencies in SLIs, input sources (34543e9)
+- observability: inputs register and inputs section + checklist batch 2 (S2) self-audit (ce2dbc7)
+
 ## [2.0.20] - 2026-12-17 — 2.0.20+batch-1-overview-closed-by-both
 
 ### Changed
