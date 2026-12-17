@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.2.0+cr-arch-02-volume-source",
+ "version": "0.3.0-dev.1+containers-pass1",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -655,5 +655,165 @@
    "impact_on_pass2": "none (context-partners.json actors row copied again).",
    "new_lock": "design/architecture/locks/context-pass1-v0.3.0.json"
   }
- ]
+ ],
+ "containers": {
+  "pass1": {
+   "note": "Containers pass 1 (outline), 2026-12-17: container list, data owners, edge list. The same containers are the C4 container elements of design/architecture/workspace.dsl (no change to that file). Locked by design/architecture/locks/containers-pass1-v0.1.0.json before pass 2.",
+   "containers": [
+    {
+     "name": "App shell",
+     "technology": "Flutter / Dart",
+     "responsibility": "screens (8 features + app frame), app lock, engine starter, API client, SecretStore bridge, shell log",
+     "address": "in the APK; UI process",
+     "deployable": "partly: ships with the engine in one APK (see deploy_unit)"
+    },
+    {
+     "name": "Engine",
+     "technology": "Python 3.13 in serious_python (ADR-BE-0008)",
+     "responsibility": "local API (contract 0.4.0): business rules, single DB writer, gateways to sources / Google / GitHub, job door, logging",
+     "address": "http://127.0.0.1:5000 (loopback only)",
+     "deployable": "partly: ships in the same APK"
+    },
+    {
+     "name": "Job door (inside the engine)",
+     "technology": "Python thread + in-process priority queue (ADR-BE-0005)",
+     "responsibility": "background jobs: midnightJobRun, watchlistExpiry, alertRules, alertEmailCopy, autoFetchSync (held), updateCheck, feedbackOutboxRelay, firstStart — one job thread, scheduler tick 60 s",
+     "address": "no address (in-process); durable work in feedback_outbox and job_run",
+     "deployable": "no: a component of the engine process, not a separate container (see worker)"
+    },
+    {
+     "name": "bonds.db",
+     "technology": "SQLite 3 (WAL), Liquibase-style changelog db/changelog",
+     "responsibility": "all owner data, bond facts cache, audit tables, job and outbox state",
+     "address": "files/bonds.db (+ -wal, -shm) in the app sandbox",
+     "deployable": "created and migrated by the engine (forward-only)"
+    },
+    {
+     "name": "Log folder",
+     "technology": "JSON-lines files",
+     "responsibility": "engine.jsonl (4 × 1 MB) + shell.jsonl (1 MB), 7 days",
+     "address": "files/logs/ in the app sandbox",
+     "deployable": "written by engine and shell"
+    },
+    {
+     "name": "Secure storage",
+     "technology": "Android Keystore-backed secure storage",
+     "responsibility": "Google refresh token only (restricted)",
+     "address": "Android Keystore entries of the applicationId",
+     "deployable": "platform-managed"
+    }
+   ],
+   "deploy_unit": "the shell and the engine are separate runtimes (Dart VM and CPython) with a network edge (loopback HTTP) and separate technology, so they are drawn as two containers; they are not independently deployable — both ship in one signed APK and are installed together (ADR-BE-0008). bonds.db, the log folder and the Keystore entries are data stores created on the device. The job door is a thread inside the engine, so it is listed as an engine component, not a container.",
+   "worker": "background jobs run on the engine's job door: one job thread, separate from the request threads, never in the request path; resource limits: one job at a time, per-job timeouts (async-catalog: 30 s … 5 min); not a separate container — one process per app (ADR-BE-0005, 0008).",
+   "data_owners": [
+    {
+     "data": "all owner data, bond facts, audit, job and outbox state (bonds.db)",
+     "owner": "Engine — only the engine opens SQLite; inside it, one owning feature per table (ADR-BE-0002)"
+    },
+    {
+     "data": "log lines",
+     "owner": "each writer owns its own file: engine.jsonl (engine), shell.jsonl (shell)"
+    },
+    {
+     "data": "Google refresh token",
+     "owner": "App shell (secure storage); the engine reads it only through the SecretStore port, in memory"
+    },
+    {
+     "data": "UI state (current screen, form drafts)",
+     "owner": "App shell (memory only)"
+    }
+   ],
+   "shared_store": "no shared database: only the engine writes or reads bonds.db; the shell never opens it.",
+   "edges": [
+    {
+     "from": "App shell",
+     "to": "Engine",
+     "what": "calls the API (50 operations) with nonce header, request id, ETag / If-Match, Idempotency-Key on writes",
+     "protocol": "HTTP/1.1 JSON over loopback 127.0.0.1:5000",
+     "sync": "sync request-reply",
+     "style": "REST-style JSON (OpenAPI 3.1) — one client, CRUD-shaped resources, ETag concurrency (contracts/api_style_selection.json)"
+    },
+    {
+     "from": "Engine",
+     "to": "bonds.db",
+     "what": "reads and writes through repositories, one writer, short transactions",
+     "protocol": "sqlite3 (in-process library)",
+     "sync": "sync",
+     "style": "SQL via repositories (ADR-BE-0002)"
+    },
+    {
+     "from": "Engine",
+     "to": "Log folder",
+     "what": "appends log lines and the daily metrics summary",
+     "protocol": "file append (QueueListener)",
+     "sync": "async in-process (bounded queue)",
+     "style": "—"
+    },
+    {
+     "from": "App shell",
+     "to": "Log folder",
+     "what": "appends shell log lines",
+     "protocol": "file append",
+     "sync": "async in-process",
+     "style": "—"
+    },
+    {
+     "from": "App shell",
+     "to": "Secure storage",
+     "what": "stores / reads the Google token",
+     "protocol": "Android platform channel",
+     "sync": "sync",
+     "style": "platform API"
+    },
+    {
+     "from": "Engine",
+     "to": "App shell",
+     "what": "asks for the Google token through the SecretStore bridge (first-build spike)",
+     "protocol": "SecretStore port over the platform bridge (ADR-BE-0008)",
+     "sync": "sync",
+     "style": "port call"
+    },
+    {
+     "from": "Job door",
+     "to": "Engine services",
+     "what": "runs due jobs through the same service functions as HTTP",
+     "protocol": "in-process function call (priority queue)",
+     "sync": "async (queued)",
+     "style": "in-process"
+    },
+    {
+     "from": "Engine",
+     "to": "Public sources",
+     "what": "fetches bond facts (GET only, timeouts, breaker)",
+     "protocol": "HTTPS",
+     "sync": "sync request-reply with a 30 s deadline (ADR-BE-0004)",
+     "style": "REST / page GET — the sources decide"
+    },
+    {
+     "from": "Engine",
+     "to": "Google",
+     "what": "token exchange, Gmail send",
+     "protocol": "HTTPS, OAuth 2.0 + PKCE; Gmail API JSON",
+     "sync": "sync (send via outbox → async)",
+     "style": "REST (Google APIs)"
+    },
+    {
+     "from": "Engine",
+     "to": "GitHub",
+     "what": "checks the latest release once a day",
+     "protocol": "HTTPS REST",
+     "sync": "async job (updateCheck)",
+     "style": "REST (GitHub API)"
+    },
+    {
+     "from": "App shell",
+     "to": "Android OS",
+     "what": "biometric prompt, Custom Tabs, notifications, exit reasons",
+     "protocol": "Android platform APIs",
+     "sync": "sync",
+     "style": "platform API"
+    }
+   ]
+  }
+ }
 }
