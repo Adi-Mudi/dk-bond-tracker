@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.31] - 2026-12-17 — 2.0.31+batch-2-system-context-closed
+
+### Changed
+
+- architecture: batch 2 (System context) closed by both auditors; flowchart status refreshed (84ec088)
+- architecture: CR-ARCH-02 — owner volume source attribution + context pass 1 lock v0.3.0 (68ac0ee)
+- architecture: batch 2 round 1 — boundary flows on the security data classes (a55515d)
+- architecture: CR-ARCH-01 — context pass 1 change (Android interface, edge verbs) + pass 1 lock v0.2.0 (e02197d)
+- architecture: context pass 2 — boundary data flows, zones, environments, residency + context-partners + checklist batch 2 (S2) self-audit (731c97c)
+- architecture: context pass 1 lock record v0.1.0 (PROVISIONAL) (070dffe)
+- architecture: context pass 1 — system, actors, external systems, landscape, boundary (9103313)
+
 ## [2.0.30] - 2026-12-17 — 2.0.30+batch-1-overview-closed-by-both
 
 ### Changed
