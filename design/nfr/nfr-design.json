@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.3.0-dev.1+reliability-section",
+ "version": "0.3.0-dev.2+agy-batch-3-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1066,7 +1066,7 @@
    "peak": "peak factor: a screen open is a burst of ≤ 3 calls; no seasonal peak except month-end payment entry (still one user, a few writes).",
    "plan": "design/db/operations/topology.md (current ≈ 0.6 MB data, forecast ≈ 11.6 MB at 10 years, review every release with p8_measure.py).",
    "workload_model": "design/db/inputs/inputs_baseline.md §7 access-pattern matrix (Q1–Q12, W1–W3 with frequency, rows and latency) — the same model the L3 volume pass and P8 use.",
-   "storage_logs": "database ≈ 11.6 MB at 10 years; logs ≤ 5 MB × 5 files, 7 days (NFR-OBS-001); debug failure pages ≤ 10 files, 7 days; SQLITE_FULL runbook (design/db/operations/topology.md).",
+   "storage_logs": "database ≈ 11.6 MB at 10 years; logs ≤ 5 MB × 5 files, 7 days (NFR-OBS-001); debug failure pages ≤ 10 files, 7 days; SQLITE_FULL runbook (design/db/operations/runbooks.md).",
    "littles_law": "peak: ≈ 10 requests / s × p95 0.2 s ≈ 2 concurrent requests ≤ 4 request threads and the 3-call screen burst — the three numbers agree (design/backend/data-access/data-access-detail.json S5-L3-6.7).",
    "limits_register": [
     {
@@ -1307,7 +1307,7 @@
      "failure": "phone storage full",
      "effect": "writes refused",
      "detection": "SQLITE_FULL",
-     "mitigation": "clear error, SQLITE_FULL runbook (design/db/operations/topology.md)",
+     "mitigation": "clear error, the transaction rolls back whole; SQLITE_FULL runbook (design/db/operations/runbooks.md \"Disk full\")",
      "severity": "M",
      "likelihood": "L"
     },
@@ -1337,7 +1337,7 @@
   },
   "recovery": {
    "backup": "what: the whole bonds.db as a consistent SQLite online-backup snapshot, encrypted on the phone, SHA-256 stored (design/db/operations/backup-and-restore.md); where: the owner's Google Drive appDataFolder (off-device); how often: the owner starts it from Settings (no schedule in MVP); kept: the latest file. Status: HELD — no Drive operation until SEC-P7 decides the cipher, so v1 has no off-device backup until then.",
-   "restore_test": "test_p5_storage.py restores a snapshot and verifies it on every CI run (design/db/physical/tests); a 90-day restore drill on a real phone is planned in the Test Plan once Drive backup exists.",
+   "restore_test": "now: test_p5_storage.py restores a snapshot and verifies it on every CI run, and the local-file restore drill on the device runs with each release and at least every 90 days while releasing (readiness.drills); Drive restore joins the drill when Drive backup is enabled (SEC-P7). Stays partial until the Test Plan schedules it and the first device drill has run.",
    "pitr": "not provided by design: recovery is to the last full backup; no WAL replay or delayed copy (the WAL is checkpointed after Remove and the midnight purge, DBC-43, so removed data cannot come back) — design/db/operations/backup-and-restore.md recovery window.",
    "dr": "strategy: backup and restore (the only one that fits one phone) — new phone → install → restore from Drive; HELD with Drive.",
    "durability": "on the phone: one copy in app-private storage on flash with file-based encryption (no replication); off-device: one encrypted Drive copy (held). Durability target: no committed write lost while the phone works (NFR-REL-001); phone loss is covered only once Drive backup exists."
@@ -1360,7 +1360,7 @@
   },
   "client": {
    "process_death": "saved data survives (every save is committed); unsaved form input and screen position after Android kills the app in the background are not designed yet (Flutter state restoration) — HO-NFR-06.",
-   "offline_sync": "not applicable as sync: there is no server copy — every write goes to the one local file, so there are no offline queues or edit conflicts; fetched facts merge by the DS-03 order with provenance, never overwriting the owner's own entries (fill-once, DBC-23/24)."
+   "offline_sync": "not applicable as sync: there is no server copy — every write goes to the one local file, so there are no offline queues or edit conflicts; entered data is never overwritten (fill-once, DBC-24 / B7), and fetched official facts merge by the DS-03 order with provenance under DBC-28 / B10."
   },
   "slo": {
    "objective": "SLOs on what the owner feels, measured on the device per release (no rolling server window): 100 % clean starts after abnormal exit (REL-006); warm screen open ≤ 2.0 s p95 (PERF-001); user lookup returns facts or a clear 502 within 30 s in 99 % of attempts (integration S8-L6-14.5).",
@@ -1373,8 +1373,8 @@
   },
   "readiness": {
    "drills": "every release: kill-during-write and restart tests (REL-001/005/006), restore test (REL-002/007, local file now; Drive when enabled), source loss via the stub server and runbook cases 1–3 on a debug build (integration S8-L6-14.7) — at least once per release and no less than every 90 days while releasing.",
-   "severity": "design/security/security-design.json devsecops_2026_12.incident.severity (SEV1 data exposure / loss — same day; SEV2 — next release; SEV3 — tracked); on-call: the Developer (one person).",
-   "runbooks": "top failure modes from the FMEA: corrupt file / failed start → topology fail-fast + restore; storage full → SQLITE_FULL runbook (design/db/operations/topology.md); sources → integration-runbook cases 1–2; Gmail → case 3; GitHub → case 4; phone loss → Drive restore (held).",
+   "severity": "reliability incidents (defined here): SEV1 — data lost or corrupted, or the app cannot start: acknowledge the same day, restore within 1 day (MTD); SEV2 — a tier-1 flow broken or wrong totals: acknowledge within 2 days, fix in the next release; SEV3 — a tier-2 / 3 feature degraded (fetch, alerts e-mail, update check): tracked, fixed in a planned release. Security incidents use design/security/security-design.json devsecops_2026_12.incident.severity (SEV1 data exposure or signing-key leak — same day). On-call: the Developer (one person).",
+   "runbooks": "top failure modes from the FMEA: corrupt file / failed start → topology fail-fast + restore; storage full → SQLITE_FULL runbook (design/db/operations/runbooks.md); sources → integration-runbook cases 1–2; Gmail → case 3; GitHub → case 4; phone loss → Drive restore (held).",
    "postmortems": "every SEV1 / SEV2 gets a blameless note in the Issues & Gate record with root cause and tracked actions (security devsecops_2026_12.incident.post_mortem_rotation).",
    "outage_comms": "the app itself shows what is down (sync failure strip, backup error, update modal, start-up error); release notes and SECURITY.md advisories for anything wider; sender: the Developer.",
    "review_cadence": "targets reviewed quarterly with the register (NFR.10, next 2027-02-28) and at every release against the measured L3 values; changes by change control.",
