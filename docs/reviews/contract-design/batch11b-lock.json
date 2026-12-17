@@ -1,0 +1,138 @@
+{
+ "id": "contract-checklist-batch11b",
+ "kind": "checklist_audit_record",
+ "title": "Contract design checklist — batch 11b: Contract Lock (S11) groups 3–4",
+ "version": "0.1.0-dev.1+lock-groups-3-4",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/04_contract.json",
+  "md5": "aaa57c731042dba2999955a41bd68819",
+  "rows": "S11 groups 3–4 (16 of 74)"
+ },
+ "counts": {
+  "pass": 7,
+  "partial": 8,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "RTM contract_items on all 304 rows (1.2.0-dev.3+contract-items)",
+  "contract-baseline status accounting (pending_changes, history per item; 0.1.0-dev.4)",
+  "glossary: 4 contract terms added",
+  "catalog EX-9 reviewed at lock (0.1.0-dev.28)"
+ ],
+ "rows": [
+  {
+   "id": "S11-L2-3.1",
+   "title": "FUNCTIONAL AUDIT (FCA)",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json rows[].contract_items: all 304 requirements carry their contract items — 180 link to operations (from design/backend/coverage/coverage.csv and design/db/coverage/business-rules.csv), 86 are presentation-only, 38 are engine / DB rules, deferred or coming-soon rows with a stated reason; every one of the 50 operations is traced to a requirement or feature except getHealth (x-infra: engine liveness)"
+  },
+  {
+   "id": "S11-L2-3.2",
+   "title": "PHYSICAL AUDIT (PCA)",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "check_contract_lock.py --check: every item exists with a matching SHA-256 (clean); the tagged version does not exist yet (baseline tag on landing, 11a S11-L1-2.3)"
+  },
+  {
+   "id": "S11-L2-3.3",
+   "title": "LINT AND DIFF PASS",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "Spectral 0 errors / 2 registered warnings (EX-12); oasdiff vs origin/feat: 32 breaking findings, all from CR-API-05 — approved PROVISIONAL (OD-1…4, changelog 0.4.0 breaking: true); the CI gate does not yet accept pre-1.0 breaking changes, so contract-lint fails until the Developer decides HO-CT-12"
+  },
+  {
+   "id": "S11-L2-3.4",
+   "title": "EXAMPLES AND MOCKS WORK",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "examples validate (contract-lint example step: 200 ok, 0 failed); no mock server chosen or run yet (HO-CT-16)"
+  },
+  {
+   "id": "S11-L2-3.5",
+   "title": "SECURITY REVIEW DONE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/security/threat-model.json covers every outside boundary (Gmail OAuth + send, Google Drive, NSDL / CDSL depository sources, GitHub feedback, loopback API + nonce) with STRIDE T-01…14, LINDDUN P-01…05; findings registered in design/security/risks.json and accepted risks AR-01…03 — all PROVISIONAL: the security design needs the Developer's re-approval and its own checklist audit (pre-implementation Stage 3)"
+  },
+  {
+   "id": "S11-L2-3.6",
+   "title": "NO OPEN TBD",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "no TBD / TODO in any baseline item (grep over openapi.yaml, schemas, shared-conventions, layer / third-party contracts, schema.sql, components_contract); every operation and every schema property has a description (0 empty)"
+  },
+  {
+   "id": "S11-L2-3.7",
+   "title": "GENERATED CODE REPRODUCIBLE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "the one generator in use (gen_method_contracts.py --check) reproduces its output exactly (56 methods current); no client / type generation is decided yet (HO-CT-16 generated-code plan)"
+  },
+  {
+   "id": "S11-L2-3.8",
+   "title": "EXCEPTIONS CARRIED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-baseline.json exceptions → catalog EX-1…EX-16: every open exception has an expiry or re-open trigger; EX-5 / EX-10 closed; EX-9 (due at this lock) reviewed and kept to 1.0.0"
+  },
+  {
+   "id": "S11-L2-3.9",
+   "title": "TERMS MATCH THE GLOSSARY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "docs/planning/glossary.csv: the contract terms are in the glossary (4 missing ones added in this batch — Company limit, Watch state, Held, Idempotency key — status active PROVISIONAL); but 136 of 165 terms are still status draft, and the checklist asks for approved terms before lock — Developer approval needed"
+  },
+  {
+   "id": "S11-L2-4.1",
+   "title": "RTM UPDATED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "RTM 1.2.0-dev.3+contract-items: traceability_note + contract_items on all 304 rows"
+  },
+  {
+   "id": "S11-L2-4.2",
+   "title": "DESIGN CONSISTENCY",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "Front End lock: contract aligned in CR-API-05 (no fields the locked screens cannot send or show); Database: no schema change needed (docs/reviews/db-changes/2026-12-17-front-end-alignment.md); Back End: the locked back-end design still describes 0.3.x in places — HO-CT-10 (complete CR-API-05 change list) and HO-CT-11 are open for the back-end owner"
+  },
+  {
+   "id": "S11-L2-4.3",
+   "title": "CONSUMERS NOTIFIED",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "one consumer: the Flutter app (same developer). Notice = contracts/CHANGELOG.md 0.4.0 + catalog; it is given the baseline version when the tag exists (on landing)"
+  },
+  {
+   "id": "S11-L2-4.4",
+   "title": "GENERATED CODE PLAN",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "only layer method contracts are generated today (docs/reviews/contract-design/gen_method_contracts.py from layer_contract.json); the client / server / types plan is HO-CT-16"
+  },
+  {
+   "id": "S11-L2-4.5",
+   "title": "DRIFT MONITOR READY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "catalog health_metrics \"spec-vs-runtime drift\" (route-vs-spec parity test + Schemathesis, api-detail S4-L6-8.x) tracked in Maintenance · Contract Monitoring"
+  },
+  {
+   "id": "S11-L2-4.6",
+   "title": "OPEN RISKS RECORDED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-baseline.json open_risks → catalog handoffs (HO-CT-*, HO-FE-*, each with owner and status) and open_decisions; third_party_contract 4_open_items (TP3-P*); components_contract CMP-P1…P4; design/security/risks.json"
+  },
+  {
+   "id": "S11-L2-4.7",
+   "title": "STATUS ACCOUNTING REPORT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "contract-baseline.json is the one report: per item path, baselined version, sha256, pending_changes (open handoffs naming the file, matched by name) and history (its changelog home); status_accounting field states the method"
+  }
+ ]
+}
