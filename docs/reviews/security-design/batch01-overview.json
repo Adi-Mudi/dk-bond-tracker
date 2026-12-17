@@ -2,7 +2,7 @@
  "id": "security-checklist-batch01",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 1: Security Design overview (S1)",
- "version": "0.1.0-dev.2+round-1-agy",
+ "version": "0.1.0-dev.3+closed-both-auditors",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -242,7 +242,7 @@
    "title": "ERROR — UI-ONLY ACCESS CONTROL",
    "verdict": "partial",
    "note": "round 1 (AGY)",
-   "evidence": "designed: every engine call needs the nonce and passes server-side checks (SEC-15, SEC-16 in the service layer). Not yet true in code (backend/src has no code). Accepted without a v1 screen: setListingStatus (deprecated, OD-2 — the service must refuse writes to official facts, DBC-28), moveBond.limitOverride (OD-1 — server checks the limit), PATCH /prefs autoFetch + POST /prefs/auto-fetch/sync (ST-D2 coming soon) — these stay guarded by the same server checks, so a hidden control never means an unguarded call"
+   "evidence": "designed: every engine call except the two public OAuth redirects (startGmailConnect, oauthCallback — state + PKCE, EX-13) needs the nonce and passes server-side checks (SEC-15, SEC-16 in the service layer). Not yet true in code (backend/src has no code). Accepted without a v1 screen: setListingStatus (deprecated, OD-2 — the service must refuse writes to official facts, DBC-28), moveBond.limitOverride (OD-1 — server checks the limit), PATCH /prefs autoFetch + POST /prefs/auto-fetch/sync (ST-D2 coming soon) — these stay guarded by the same server checks, so a hidden control never means an unguarded call"
   },
   {
    "id": "S1-L3-6.3",
@@ -297,12 +297,17 @@
  "round_1": {
   "commit": "abd2cce0",
   "agy": "TAG: SEC-CHECKLIST-B1 FAIL — 2 REAL (4.2 A08 / A03 claims; 6.2 UI-only claim), 6 MINOR (2.4, 2.7, 3.1, 3.2, 3.3, 6.4)",
-  "opencode": "pending",
+  "opencode": "TAG: SEC-CHECKLIST-B1-OC PASS-WITH-MINORS at 5dd85f92 — 39/39, 1 MINOR (6.2 / A01 \"every engine call\" needs the OAuth exception) — applied",
   "dispositions": [
    "security-design 1.2.0-dev.4: top_risks A03 / A08 corrected, SoA scoped + per-control reasons, DPDP Sec. 3(c)(i), sections_per_subtab, A13 baseline wording (SEC-03, SEC-17), HO-SEC-01 Host check handoff",
    "threat-model 1.0.0-dev.2: T-03, P-02 path",
    "asvs-l2.csv V4, V14",
    "record: 6.2 and 6.4 partial, 3.1 partial"
   ]
- }
+ },
+ "round_2": {
+  "commit": "5dd85f92",
+  "agy": "TAG: SEC-CHECKLIST-B1R2 PASS — 8/8"
+ },
+ "result": "batch 1 CLOSED 2026-12-17 (AGY PASS, OpenCode PASS-WITH-MINORS; minor applied, re-checked in batch 2)"
 }
