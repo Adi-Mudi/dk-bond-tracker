@@ -17,3 +17,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 27). 5. Last line exactly: `TAG: TP-CHECKLIST-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: TP-CHECKLIST-B1-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch01-outline.json` › `round_1`. Check the changed parts of `docs/planning/test-plan.md`: §1 (291 of 308), §2.1 and §2.2 (lists), §3.1 (levels), §4.2 to §4.4 (new risks, scores, depth of security areas), §5 and §5.2, and anything they could break. After both auditors pass, pass 1 is locked and pass 2 is written.

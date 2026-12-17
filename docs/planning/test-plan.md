@@ -16,7 +16,7 @@ This is the one test plan of the product. There is no separate company test poli
 | Input | Where | State |
 |---|---|---|
 | Requirements and acceptance criteria | `docs/requirements/` PRD 1.2.1 (260 requirements, 281 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
-| Traceability | RTM 1.3.1 (308 rows, one test case each) | in use |
+| Traceability | RTM 1.3.1: 308 rows, one test case each. **291 belong to version 1** (287 fully, 4 in part), 10 to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
@@ -30,7 +30,7 @@ This is the one test plan of the product. There is no separate company test poli
 | Test item | Baseline | What is tested |
 |---|---|---|
 | Android app (Flutter shell) | screens in `frontend/confirmed/`, map in `app-navigation.yaml` | every page, sheet and dialog of version 1, app lock, hidden amounts, offline use |
-| Engine (Python, inside the app) | `design/backend/`, contract 0.4.1 | all 50 operations, business rules, jobs, errors |
+| Engine (Python, inside the app) | `design/backend/`, contract 0.4.1 | all 50 operations, business rules, jobs, errors; the two automatic-fetch operations only as "coming soon" (they answer, but nothing is fetched) |
 | Database (SQLite `bonds.db`) | physical model v0.9.0, migrations in `db/changelog/` | rules, triggers, migrations, recovery after a crash |
 | Outside connections | `design/integration/` (11 bond sources, Gmail, GitHub releases) | reading saved sample pages, timeouts, failures, blocked sources |
 | Release package (APK) | `design/deployment/` | fresh install, update over an older version, signature, permissions |
@@ -41,7 +41,10 @@ This is the one test plan of the product. There is no separate company test poli
 |---|---|
 | Web app, iOS, tablets, foldables | not part of version 1 (phone only) |
 | Google Play tracks and store checks | the app is installed directly, not through Play |
-| Phone notifications, automatic fetch, broker comparison, NSDL list, text size option, more themes | later versions |
+| Later versions: WL-B1, WL-B2 (rating card), WL-C9 (default history), WL-D6, WL-D7 (broker comparison), WL-D8 (NSDL list), WL-E2, WL-E3 (link to goal), ST-X7 (text size option), ST-X8 (themes), phone notifications (OD-AR-1) | not in version 1. **WL-E2 and WL-E3 move into scope if the Developer says yes to FE-S-18** |
+| Later parts of WL-C13, WL-C14, DBC-04, DBC-07 (broker names to tap, source note, editable limit, limit exception) | only their version 1 part is tested |
+| On hold: DBC-H1 to DBC-H4 (with real automatic fetch) | no design yet |
+| Replaced: WL-C4, WL-X7, ST-X5 | the newer rules DBC-01 and DBC-11 are tested instead |
 | Google Drive backup and restore | part of version 1, but its encryption is not designed yet (SEC-P7); its tests are added before it ships |
 | Other languages and right-to-left text | English (India) only |
 | Sessions with several users | one owner, one phone |
@@ -79,13 +82,14 @@ The objectives are checked at the release gate (pass 2).
 
 | Characteristic | Targets | Test type | Level |
 |---|---|---|---|
-| Functional suitability | 308 requirements | function tests | L1 to L6 |
+| Functional suitability | 291 requirements of version 1, NFR-FS-001 | function tests; review of the traceability list before each release | L1 to L6, review |
 | Performance efficiency | NFR-PERF, NFR-CAP | speed, volume, long run | L3, L5 |
 | Compatibility | NFR-CMP-001 (oldest Android version), NFR-CMP-002 (update keeps the data) | install and update on the oldest and the newest supported Android | L5 |
 | Interaction capability | NFR-UX, AF-A9, AF-A12, AF-A13 | accessibility, owner walk-through | L2, L5, L6 |
 | Reliability | NFR-REL | crash during save, restart, outage of a source | L3, L5 |
-| Security | SEC-01 to SEC-20, NFR-SEC-001 | scans, access tests, misuse cases | L1, L3, L4, L5 |
-| Maintainability | NFR-MNT, NFR-OBS | layer rules, static checks, coverage, log checks | L1, L3 |
+| Security | SEC-01 to SEC-20, NFR-SEC-001 | scans, access tests, misuse cases, hidden amounts and lock on every page | L1 to L5 |
+| Maintainability | NFR-MNT | layer rules, static checks, coverage | L1, L2 |
+| Analysability (part of maintainability) | NFR-OBS | reading the log file of the phone, time until an alert appears | L3, L5 |
 | Flexibility | NFR-FLX-001 (migrations), NFR-FLX-002 (updates) | migration from every older version, signed update | L3, L5 |
 | Safety | no harm to persons possible; money data is covered by reliability | not applicable | — |
 
@@ -110,28 +114,32 @@ Impact 5 = money data lost or wrong for ever · 4 = app unusable or data seen by
 |---|---|---|---|---|---|---|
 | TR-01 | A wrong amount, tax or total is saved or shown, and cannot be corrected later | 3 | 5 | **15 high** | DBC-17, DBC-24 to DBC-27, FE-S-15 | payments, totals, TDS, goals |
 | TR-02 | Data is lost or damaged by a crash, a full disk or a migration | 2 | 5 | 10 medium, **treated as high** | ARCH-R-04, NFR-REL-001 | every save, migrations, start |
-| TR-03 | An update cannot be installed, or installs without the data | 2 | 5 | 10 medium, **treated as high** | ARCH-R-07, ARCH-R-09, NFR-CMP-002 | release package |
+| TR-03 | An update cannot be installed, or installs without the data | 2 | 4 | 8 medium, **treated as high** | ARCH-R-07, ARCH-R-09, NFR-CMP-002 | release package |
 | TR-04 | Amounts are visible although hidden, or in logs, previews or mails | 3 | 4 | 12 medium | SEC-03, SEC-09, SEC-12, SE-R6 | all pages, logs |
 | TR-05 | The engine does not start, or starts too slowly | 3 | 4 | 12 medium | ARCH-R-02, NFR-PERF-004 | app start |
 | TR-06 | A rule is broken: two active bonds of one company, a limit exceeded, a holding deleted | 2 | 4 | 8 medium | DBC-01 to DBC-08, DBC-22, DBC-23 | Add Bond, Move, Remove |
-| TR-07 | Wrong facts are taken from a source page that changed | 4 | 3 | 12 medium | ARCH-R-05, DS-03, DS-06 | lookup, sync |
+| TR-07 | Wrong facts are taken from a source page that changed (ARCH-R-05 scores the missing page, 8; this row the wrong value) | 4 | 3 | 12 medium | ARCH-R-05, DS-03, DS-06 | lookup, sync |
 | TR-08 | A missed payment or a lower rating is not shown | 2 | 4 | 8 medium | DBC-29, DBC-30, ARCH-R-10 | alerts, status |
-| TR-09 | Another app on the phone uses the engine | 1 | 4 | 4 low | SEC-15, AR-02 | engine access |
+| TR-09 | Another app or a web page on the phone uses the engine | 1 | 4 | 4 low, **treated as medium** | T-02, T-03, HO-SEC-01, SEC-15 | engine access |
 | TR-10 | Pages become slow with 500 bonds and 10,000 payments | 2 | 3 | 6 low | NFR-CAP-001, NFR-CAP-003 | lists, totals |
 | TR-11 | The app cannot be used with a screen reader or with large text | 3 | 3 | 9 medium | AF-A12, AF-A13 | all pages |
 | TR-12 | A package from outside brings harmful code | 3 | 4 | 12 medium | ARCH-R-03, SEC-07 | build |
+| TR-13 | The app lock can be passed, or the owner is locked out | 2 | 4 | 8 medium | SEC-02, T-01 | app lock, return to the app |
+| TR-14 | The Google connection leaks its key, or stays broken without notice | 2 | 4 | 8 medium | SEC-11, SEC-14, SEC-15, HO-SEC-02 | email alerts, feedback, connect and disconnect |
+| TR-15 | The phone is lost and no second copy exists | 2 | 5 | 10 medium | ARCH-R-01, SEC-P7 | backup: cannot be tested before it is designed; open until then |
 
-TR-02 and TR-03 are treated as high although their score is 10: their result cannot be undone.
+TR-02 and TR-03 are treated as high although their score is lower: their result cannot be undone. Where a risk also stands in `design/architecture/risk-register.json`, the score is the same; a different score is explained in the row.
 
 ### 4.3 Project risks (what may stop testing)
 
 | ID | Risk | L | I | Score | What is done |
 |---|---|---|---|---|---|
-| TP-01 | One person builds, tests and approves | 5 | 3 | **15 high** | AGY and OpenCode check high-risk results; the Developer signs |
+| TP-01 | One person builds, tests and approves (ARCH-R-08) | 2 | 4 | 8 medium, **treated as high** | AGY and OpenCode check high-risk results; the Developer signs |
 | TP-02 | The reference phone is not chosen | 3 | 3 | 9 medium | choose it before the first engine test on a phone (HO-NFR-04) |
 | TP-03 | Screens are missing or not decided when their tests are written | 3 | 3 | 9 medium | close the front-end gaps report before the build |
 | TP-04 | The measured build cannot be read | 3 | 2 | 6 low | decide OD-OBS-1 at the final signature |
 | TP-05 | Saved sample pages get old and tests pass against yesterday's website | 4 | 2 | 8 medium | a manual check of the live sources before each release |
+| TP-06 | A test follows an outdated line, because locked designs still have open change requests (ARCH-R-11) | 3 | 3 | 9 medium | the readiness document lists every open request; it is closed before the feature is built |
 
 Owner of every risk: the Developer.
 
@@ -143,19 +151,19 @@ Owner of every risk: the Developer.
 | Medium | every criterion, boundary values, at least two failure cases |
 | Low | every criterion, one failure case |
 
-An area without a risk row gets the depth "low". The risks are reviewed at the planning of every iteration and after every critical defect.
+An area without a risk row gets the depth "low", **except security (app lock, keys, engine access, hidden amounts): never below medium**. The risks are reviewed at the planning of every iteration and after every critical defect.
 
 ## 5. Test levels
 
-Each level has one purpose and one tool.
+Each level has one purpose. It has one tool; only L1 has two, because the product has two programming languages.
 
 | Level | Purpose | Tool | Test basis | Expected result comes from |
 |---|---|---|---|---|
-| L1 Unit | one rule or calculation in the engine | pytest | core data rules, service design | worked examples in the rules |
+| L1 Unit | one rule or calculation, in the engine or in the app code behind the pages (reading answers, error types, ISIN format, page state) | pytest for Python, flutter_test for Dart: one tool per language | core data rules, service design, contract | worked examples in the rules |
 | L2 Widget | one part of a page in each of its states | flutter_test (with pictures) | screens, shared component list | confirmed screens, AF and page criteria |
 | L3 Integration | engine with a real SQLite file and saved sample pages | pytest with a temporary database | database design, integration design | database rules, checked sample results |
 | L4 Contract | every operation against the contract | Schemathesis | `contracts/openapi.yaml` | schemas and status codes of the contract |
-| L5 Device | whole app on the phone: main journeys, speed, update, crash, accessibility | integration_test | acceptance criteria, quality targets | criteria and numbers of the targets |
+| L5 Device | whole app on the phone: main journeys, speed, update, crash, accessibility | integration_test; a written hand check where no tool can do it (TalkBack, 200 % text, update of the installed app, reading the log) | acceptance criteria, quality targets | criteria and numbers of the targets |
 | L6 Owner acceptance | the owner uses the staging app and decides | written walk-through | the five main journeys (NFR-UX-007) | the owner: yes or no |
 
 The quality design names four levels (L1 unit, L2 integration, L3 device, L4 owner). They map to this table as follows: its L1 = L1 and L2 here, its L2 = L3 and L4, its L3 = L5, its L4 = L6.
@@ -170,7 +178,7 @@ The quality design names four levels (L1 unit, L2 integration, L3 device, L4 own
 | When | What | Time limit |
 |---|---|---|
 | every commit and pull request | L1, L2, fast part of L3, contract check, static checks | 10 minutes |
-| every merge to `feat` | all of L1 to L4 | 15 minutes (the limit of the quality design) |
+| every merge to `feat` | all of L1 to L4 | 15 minutes (NFR-MNT-004 sets 15 minutes also for pull requests; 10 is our own, stricter limit) |
 | once a week | dependency scan, long random tests of L4 | 2 hours |
 | before every release | everything, plus L5 on the phone and L6 | no limit |
 
