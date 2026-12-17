@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.2.0+agy-batch-2-fixes",
+ "version": "0.3.0-dev.2+agy-batch-3-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -207,7 +207,7 @@
   {
    "id": "HO-DEP-02",
    "to": "Developer (GitHub repository settings)",
-   "item": "Protect feat (and dev): require the CI checks to pass and a PR before merge; keep the settings change recorded in this design.",
+   "item": "Protect feat (and dev): require a PR and the CI checks to pass before merge, block force-push and deletion; add tag protection for refs/tags/* (no force-push or deletion of release tags); keep the settings change recorded in this design.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -217,6 +217,74 @@
    "item": "Create the release signing key with ≥ 25 years validity, record its creation and expiry dates and the offline backup locations in environments_2026_12.network_runtime.certs_keys.",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-DEP-04",
+   "to": "Developer (release job, with HO-SEC-06 (4))",
+   "item": "Attach the R8 mapping file and native debug symbols to each GitHub Release next to the APK.",
+   "status": "open",
+   "raised": "2026-12-17"
   }
- ]
+ ],
+ "build_pipeline_2026_12": {
+  "note": "Build Pipeline & Artifact Integrity (checklist 10 subtab 3), 2026-12-17 — PROVISIONAL. Pipeline security is designed in design/security/security-design.json › devsecops_2026_12 (pipeline, build_integrity) and design/backend/runtime/runtime-detail.json S10-L2-4.1 / S10-L4-8.1–8.3; this section shapes them into the build path. Today CI runs tests, layer guard, contract lint, migration check, version / tag / structure checks; the Android release job and the scanners are designed, not wired.",
+  "source": {
+   "protected": "feat / dev are not protected branches today: reviews happen by PR and auditors, enforced by process — HO-DEP-02 (required PR + checks); repository write access = the Developer only (single maintainer).",
+   "outside": "outside contributors: none; GitHub's default \"require approval for first-time contributors\" applies to fork PRs; release secrets are not exposed to fork PRs.",
+   "history": "force-push and history rewrite on feat / dev are not blocked until HO-DEP-02; every change is a PR commit with an author; merges are recorded.",
+   "signed": "commits and tags are not signed today; release tags are created by the github-actions bot in release.yml — signed tags are planned (contract HO-CT-16 signed tags).",
+   "secret_scan": "designed: secret scanning on every push / PR (security SEC-P10, gitleaks-class) and GitHub push protection; not wired yet; a leaked secret is rotated (incident runbook), not just deleted. Pattern scan on 2026-12-17: 0 findings.",
+   "pipeline_as_code": "all pipelines are .github/workflows/*.yml in the repository, changed by PR and reviewed like code."
+  },
+  "dependencies": {
+   "pinned": "designed: Python requirements.lock with hashes (pip-compile --generate-hashes, installed with --require-hashes — runtime-detail S10-L2-4.1); Dart / Flutter pubspec.lock; CPython 3.13 via the serious_python version pinned in pubspec.lock. Today: frontend/pubspec.lock exists for the scaffold; backend/requirements.lock and the serious_python dependency are added at implementation start (TP3-P10, ADR-BE-0008). No hidden system packages in the APK.",
+   "sources": "PyPI and pub.dev only (no other registries); a new dependency is vetted before first use: maintenance, licence, OpenSSF Scorecard (security devsecops_2026_12.pipeline.dependency_health).",
+   "base_images": "not applicable: no container images; the CI runner image is GitHub's ubuntu-latest (provider-managed).",
+   "licences": "designed: SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3); not wired (TP3-P10)."
+  },
+  "stages": {
+   "defined": "build path for an app release: checkout → Python tests (pytest) + layer guard + contract lint + migration check → (designed) SAST + SCA + secret scan → Flutter analyze + tests → build the release APK once → sign → verify signature → SBOM → attach to the GitHub Release → staging install on the reference phone (device passes) → acceptance (overview_2026_12.acceptance). Built and tested once; no rebuild for production.",
+   "fail_stops": "every CI job fails the workflow on error (no continue-on-error anywhere — verified); no stage is skipped by hand; an exception needs a waiver with approver and expiry (security risks.json waiver_path).",
+   "security_testing": "designed, not wired: SAST (ruff security rules, flutter analyze), SCA (pip-audit, osv-scanner — design/backend/runtime/runtime-detail.json S10-L4-8.1), DAST (Schemathesis + ZAP on loopback with the first engine code) — R-01.",
+   "image_scan": "not applicable: no images; the APK is scanned by the MASVS release checks (security dynamic.mobile_scan) — planned.",
+   "acceptance": "deployment-design.json overview_2026_12.acceptance."
+  },
+  "security_gates": {
+   "thresholds": "CRITICAL / HIGH findings fail the build unless a time-limited waiver with reason and expiry exists (design/backend/runtime/runtime-detail.json S10-L4-8.1).",
+   "tracked": "every finding becomes an Issues & Gate record with owner and deadline by severity (7 / 30 / 90 days — security vulnerability.patch_sla).",
+   "build_settings": "Python: no debug in release (DKBT_BUILD=release), ruff with warnings as errors; Dart / Flutter: flutter analyze with the Flutter lints as errors, release mode (AOT, asserts off); Gradle: release buildType — set in HO-SEC-05.",
+   "android_release": "required: debuggable false (release buildType default), R8 shrinking and obfuscation on with keep rules, targetSdk at Play's current level — not in the scaffold yet (release signs with the debug key, no minify): HO-SEC-05, HO-NFR-01."
+  },
+  "artifact": {
+   "built_once": "the APK built and signed in the release job is the exact file attached to the GitHub Release and installed on staging and then on the owner's phone; no production rebuild (security SEC-08).",
+   "build_release_run": "build = the APK; release = APK + tag + notes (VERSION+suffix, never edited — a new tag for any change); run = the installed app with its on-device config. Tags are not reused (check_tag enforces the VERSION+suffix form; git refuses an existing tag name).",
+   "registry": "GitHub Releases: versioned by tag, served over HTTPS, write access = the Developer and the release job token; tags are not overwritten by the release job: release.py creates the tag with plain git tag -a (no -f), which fails if the name exists, and the next version is always higher than the last tag — GitHub tag protection (refs/tags/* — no force-push or deletion) is not active yet — part of HO-DEP-02.",
+   "stale": "adapted: no images; old APKs stay as release assets for traceability; only the latest release is supported (SECURITY.md) and the update check points to the latest.",
+   "traceable": "the APK carries versionName = the release VERSION and versionCode increasing; the release notes and tag point to the commit; the build ID = the Actions run id, recorded in the release body (release job, HO-SEC-06 (4)).",
+   "mapping": "planned: the R8 mapping file and native debug symbols are attached to each GitHub Release next to the APK (release assets, not public symbols for any store), so a crash stack can be read — HO-DEP-04; not wired (no release job yet)."
+  },
+  "signing": {
+   "signed_hashed": "every APK is signed (APK signature scheme v2+) and its SHA-256 published in the release notes; verified by scripts/check-release-signature.sh.",
+   "keys": "adapted: no KMS / HSM (no cloud); the release keystore lives encrypted in GitHub Actions secrets, exposed only to the release job, with two offline backups held by the Developer; one key holder (one-person team) — the two-holder rule is not possible and is recorded as an accepted risk; recovery and rotation through the incident runbook.",
+   "provenance": "planned: GitHub artifact attestation (SLSA Build L2 provenance signed by the build platform) in the release job — HO-SEC-06 (2).",
+   "sbom": "CycloneDX SBOM per build, archived with the release (design/backend/runtime/runtime-detail.json S10-L4-8.2) — designed, not wired (TP3-P10).",
+   "verify": "Android checks the APK signing key itself on every update (a different key is rejected); CI runs scripts/check-release-signature.sh against the expected release fingerprint before publishing; the SHA-256 in the release notes is a manual check the owner can do on the downloaded asset (the in-app update check carries no hash — contracts/schemas/about.json); provenance verification (gh attestation verify) once attestation exists (HO-SEC-06 (2)).",
+   "archived": "GitHub Releases keep every APK with its tag, notes, hashes and (when wired) SBOM and provenance; the repository history is the archive of the sources.",
+   "sbom_format": "CycloneDX JSON with the NTIA minimum elements (supplier, component, version, unique id (purl), dependency links, author, timestamp).",
+   "reproducible": "inputs declared by the locks; byte-for-byte reproducible APKs are not targeted (Flutter / Gradle builds embed timestamps and paths) — the gap is recorded; the same tag rebuilds the same dependency set."
+  },
+  "platform": {
+   "environment": "GitHub-hosted runners: fresh, isolated, short-lived VMs per job; the release job token has contents: write only (release.yml permissions) — least privilege for other workflows is HO-SEC-06 (1).",
+   "monitored": "Actions run logs and the repository audit log are kept by GitHub (90 days for logs); no automatic tamper alerts beyond GitHub's own security alerts — the Developer reviews failed and unexpected runs.",
+   "short_lived": "the workflow token (github.token) is per run and short-lived; the only long-lived secrets are the release keystore and its passwords (not a cloud credential).",
+   "pinned_steps": "actions are pinned by major tag today (actions/checkout@v4 …), not by commit SHA — HO-SEC-06 (1).",
+   "keyless": "not applicable: the pipeline reaches no cloud account or registry other than GitHub itself (github.token); OIDC federation is not needed.",
+   "pinned_digest": "same as pinned_steps — commit-SHA pinning in HO-SEC-06 (1); no base images.",
+   "cra": "EU CRA applies only if the APK is placed on the EU market commercially (security regulation_check — reopen trigger). The SBOM per release (TP3-P10) and the vulnerability process with the published patch SLA (HO-SEC-06 (3)) are designed, not wired — they would meet Annex I part II once wired."
+  },
+  "errors_avoided": {
+   "rebuild": "avoided by design: one build, promoted unchanged (built_once)",
+   "unsigned": "avoided by design: Android refuses unsigned APKs and a different key on update; the published hash is checked; provenance check added with HO-SEC-06 (2)"
+  }
+ }
 }
