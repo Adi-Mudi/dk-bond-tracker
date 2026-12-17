@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · **pass 1, outline** (scope, objectives, risks, test levels). Pass 2 (details) starts only after the outline is locked |
-| Status | draft, not approved |
+| Version | 0.1.0 · **pass 1, outline**: chapters 1 to 6, locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.1.0.json`). Pass 2 (details) follows from chapter 7 on |
+| Status | outline locked, provisional; details not written yet |
 | Date | 2026-12-18 |
 | Owner (QA lead) | the Developer |
 | Approval | open: QA lead, product owner and tech lead are the same person; recorded PROVISIONAL, final signature at step 6.2 |
