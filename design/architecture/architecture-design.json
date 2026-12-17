@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.3.0-dev.1+containers-pass1",
+ "version": "0.3.0-dev.2+containers-pass2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -814,6 +814,117 @@
      "style": "platform API"
     }
    ]
+  },
+  "pass2": {
+   "note": "Containers pass 2 (detail), written after the pass 1 lock (design/architecture/locks/containers-pass1-v0.1.0.json, commit 6b0ef625). Inner design: design/backend (engine), frontend/confirmed + design/frontend (shell, locked).",
+   "containers": {
+    "stateless": "adapted: the engine keeps no session state — every request carries the nonce, request id and ETag; state lives in bonds.db; it is one process per app (no scale-out), so \"stateless\" serves restart safety (REL-005 / 006), not load balancing.",
+    "config_secrets": "config from build constants and a small set of environment keys read at start (runtime-detail config_keys: ENGINE_LOG_LEVEL, DRIVE_BACKUP, DEBUG_TOOLS, BIND_HOST; DKBT_DATA_DIR set by the shell); secrets: the per-start nonce (run/nonce file, deleted after the shell reads it) and the Google token in the Keystore through the SecretStore — never in config or the DB (ADR-BE-0006).",
+    "components": "engine: component view = design/backend layers and feature folders (layers-detail, feature-folder-map.json, backend_design_overview.drawio); shell: screens and components = frontend/confirmed and design/frontend/components_contract.json (locked). Linked, not redrawn.",
+    "code_view": "C4 level 4 is not maintained by hand; class / module diagrams are generated from the code on demand (e.g. pyreverse, dart doc) once it exists.",
+    "title_legend": "workspace.dsl view \"Containers\" (title, scope \"DK Bond Tracker\") with the styles block as key; edge style legend in container-edges.json (sync solid, async dashed)."
+   },
+   "data": {
+    "consistency": "strong: one engine writes one SQLite file in short transactions (WAL, NFR-CAP-002); no cross-container updates exist; the only outward write (feedback mail) uses an outbox table (feedback_outbox) written in the same transaction as the request — no distributed transactions.",
+    "caching": "no application cache (ADR-BE-0009); bond facts are stored in bonds.db with cache_hours per source and shown with their age (stale tolerance = cache_hours; refreshed on user action or sync); HTTP caching: ETag on reads for concurrency, not for caching.",
+    "tenancy": "single tenant: one owner, one device, one database; no other tenants exist.",
+    "recovery": "bonds.db: RPO zero loss of committed writes on crash (REL-001); off-device RPO = the last Drive backup (held — SEC-P7, so none today); RTO restart ≤ 10 s (REL-005), full restore ≤ 5 min (REL-007, when backup exists); log folder: no recovery (7-day diagnostic data); Keystore: lost with the app — the owner reconnects Google (design/db/inputs/inputs_baseline.md §14).",
+    "lifecycle": "bonds.db: owner data kept until the owner removes it (watchlist entry, holding) or uninstalls; source snapshots 1 day; alerts 90 days; audit tables permanent with the holding (design/db/governance/retention-and-erasure.md); logs 7 days / 5 MB; Keystore token until disconnect or uninstall."
+   },
+   "runtime": {
+    "third_party": [
+     {
+      "provider": "public sources (11)",
+      "protocol": "HTTPS GET",
+      "timeout": "per-call SEC-20 timeouts inside the 30 s request deadline (ADR-BE-0004)",
+      "retry": "transient errors only (timeout, connection, 5xx, 429) with backoff, Retry-After obeyed, never 401 / 404",
+      "container": "Engine (gateways)"
+     },
+     {
+      "provider": "Google OAuth + Gmail API",
+      "protocol": "HTTPS REST, OAuth 2.0 + PKCE",
+      "timeout": "30 s per message (feedbackOutboxRelay)",
+      "retry": "outbox: 5 attempts, then outbox_failed; owner can retry",
+      "container": "Engine"
+     },
+     {
+      "provider": "GitHub REST",
+      "protocol": "HTTPS",
+      "timeout": "30 s (updateCheck)",
+      "retry": "next day",
+      "container": "Engine (job)"
+     }
+    ],
+    "async": "no message broker: the job door (one in-process priority queue, scheduler tick 60 s) runs midnightJobRun (daily 00:00, 5 min), watchlistExpiry (daily, 1 min), alertRules (event, 1 min), alertEmailCopy (event, 30 s), autoFetchSync (held, per setting), updateCheck (daily, 30 s), feedbackOutboxRelay (every 15 min while pending, 30 s per message), firstStart (once, 1 min); durable work = feedback_outbox and job_run rows (async-catalog.json). Producers and consumers are named there.",
+    "identity": "owner → shell: device lock + app lock (biometric / PIN); shell → engine: per-start nonce header on every call (ADR-BE-0006); engine → Google: OAuth access token for the owner's account (audience Google APIs); engine → sources / GitHub: no identity (public). No mTLS (loopback only).",
+    "journeys": "three core journeys drawn across containers: save a payment, open the portfolio, look up a bond — plus start-up (dynamic-views.dsl).",
+    "dynamic": "design/architecture/dynamic-views.dsl (extends workspace.dsl): SaveOnePayment, OpenPortfolio, LookUpABond, AppStart — numbered calls in order.",
+    "evidence": "every solid edge has its source: shell → engine = contracts/ (OpenAPI 0.4.0) + api-route-plan.json; engine → bonds.db = db/changelog + data-access design; engine → sources / Google / GitHub = integration catalog IF-EXT-001…004 + gateway wrappers; shell ↔ Keystore = SEC-15; fan-in: the engine has one caller (the shell) plus its job door; fan-out: bonds.db, log folder, 11 sources, Google, GitHub; the shell fans out to the engine, Keystore and Android."
+   },
+   "network": {
+    "allow_list": "default deny: the engine binds 127.0.0.1:5000 only (BIND_HOST, never 0.0.0.0) and refuses calls without the nonce; outbound only to the allow-listed source, Google and GitHub hosts (integration host allow-list, SSRF guard — malicious_host_refused); the shell calls only the engine and platform APIs; no inbound internet connection exists. Owner: the Developer.",
+    "no_deploy_artifacts": "the Containers view has no firewalls, gateways or load balancers (none exist); deployment nodes appear only in the deployment views.",
+    "deployment": "workspace.dsl deployment views \"Release\" (owner's phone) and \"Staging\" (reference test phone); CI is described in design/deployment (GitHub Actions) — no runtime containers there.",
+    "crosscutting": {
+     "auth": "nonce on loopback, OAuth + PKCE for Google (ADR-BE-0006)",
+     "logging": "JSON lines, requestId in the trace-id role, no W3C traceparent (one process; ADR-OBS-0001)",
+     "errors": "RFC 9457 Problem with code and correlationId on every engine error (contract shared Problem schema)",
+     "caching": "none (ADR-BE-0009)",
+     "secrets_config": "Keystore + nonce file; config keys (runtime-detail)",
+     "i18n": "English UI, Indian number and date formats (front-end design); no translation in v1",
+     "logs_export": "none — the Developer reads logs over USB (errors-detail S9-L5-7.13); the overview page was corrected to show this."
+    },
+    "in_git": "workspace.dsl and dynamic-views.dsl are text in design/architecture/, beside the code repository, reviewed in PRs."
+   },
+   "resilience": {
+    "failure_paths": "start-up (AppStart: engine fails → one automatic restart, then the start-up error with Retry — runtime S10-L3-5.10), shutdown (orderly stop ≈ 3 s: drain, one batch, log flush — S10-L3-5.4), dependency down (sources: breaker, last good facts, 502 on a user lookup), timeout (deadline 30 s), backlog (job queue one at a time; outbox pending), all in the back-end runtime and async designs.",
+    "per_container": [
+     {
+      "container": "App shell",
+      "slow_or_down": "Android ANR / crash → recorded at next start (previous_exit); the engine keeps its data"
+     },
+     {
+      "container": "Engine",
+      "slow_or_down": "shell timeouts (read 5 s, save 10 s, fetch 30 s) show Retry; engine death → shell restarts it once, then the start-up error; committed data safe (WAL)"
+     },
+     {
+      "container": "bonds.db",
+      "slow_or_down": "busy → db_busy retry inside the transaction budget; cannot open → db_open_failed, Sev1, runbook"
+     },
+     {
+      "container": "Log folder",
+      "slow_or_down": "full → queue drops DEBUG / INFO first and counts; never blocks a request more than 50 ms"
+     },
+     {
+      "container": "Secure storage",
+      "slow_or_down": "unavailable → Google features off (not connected); app lock falls back to device credential"
+     }
+    ],
+    "timeouts": "end-to-end: app timeouts read 5 s / save 10 s / fetch 30 s; inside a fetch each gateway call uses min(remaining deadline, its SEC-20 timeout), so every outbound call is shorter than its caller (ADR-BE-0004).",
+    "retry": "only idempotent work is retried: GETs to sources (transient errors, backoff, Retry-After); writes from the shell only with the same Idempotency-Key, up to 3 times with backoff 1 s / 2 s / 4 s plus jitter, never 4xx; the outbox retries 5 times; retry budget = the request deadline (api-detail client_behaviour).",
+    "breakers": "one circuit breaker per source, opens after repeated failures, fails fast until next_retry_at; fallback = last good facts with their age and fallback sources (layers-detail, integration design).",
+    "bulkheads": "request threads and the one job thread are separate; network work runs before, never inside, the short write transaction; one call in flight per host (DS-05); the log writer has its own thread and bounded queue.",
+    "degradation": "first off under failure: source refresh (last good facts shown), Google mail (outbox waits), update check; never off: local reads and saves.",
+    "idempotency": "Idempotency-Key (UUID v4) required on every POST / PATCH; same key + same body replays, different body refused; jobs idempotent by job_run claims; outbox sends de-duplicated.",
+    "dead_letter": "feedback_outbox: a row that fails 5 times goes to state failed (the dead letter), logs outbox_failed and outbox_stale, and the owner can retry it (retryFeedback) — the replay path.",
+    "load_shedding": "bounded queues (job queue, log queue 10,000); rate groups answer 429 rateLimited with cooldown (SEC-18); one user cannot overload the engine in practice.",
+    "compensation": "multi-step flows are ordered so none needs compensation: outside call first, then one local transaction, or the reverse with a safe failure (async-detail S6-L3-7.1 / data-access outline 1.3).",
+    "error_format": "RFC 9457 Problem on every engine error, with code, title, status and correlationId; stacks only in the log (errors-detail S9-L4-6.11)."
+   },
+   "errors_avoided": {
+    "distributed_monolith": "accepted shape: shell and engine are one deployable by design (one APK) — not a distributed system",
+    "shared_db": "only the engine touches bonds.db",
+    "chatty": "one hop shell → engine; the engine calls sources only on lookup / sync",
+    "retry_storms": "retries only at the shell (writes, same key) and at the gateway (GETs) within one deadline",
+    "no_timeouts": "every hop has a timeout",
+    "hidden_async": "every job and the outbox named (async-catalog, this section)",
+    "library_as_container": "the job door is listed as an engine component, not a container",
+    "detail_before_lock": "pass 1 54ccf363 → lock 6b0ef625 → pass 2 after"
+   },
+   "gate": {
+    "entry": "context gate passed (batch 2 closed by both auditors, release 2.0.31).",
+    "exit": "groups 1–10 answered; signed PROVISIONAL."
+   }
   }
  }
 }

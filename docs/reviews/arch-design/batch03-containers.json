@@ -1,0 +1,410 @@
+{
+ "id": "arch-checklist-batch03",
+ "kind": "checklist_audit_record",
+ "title": "System architecture design checklist — batch 3: Containers (S3)",
+ "version": "0.1.0-dev.1+containers-self-audit",
+ "date": "2026-12-17",
+ "author": "PM (Claude) — self-audit before the auditors",
+ "checklist": {
+  "file": "tools/checklists/design/02_system-architecture.json",
+  "md5": "56d1ed75709b1413092ff2354a95dc90",
+  "rows": "S3 (55 of 272)"
+ },
+ "counts": {
+  "pass": 49,
+  "partial": 5,
+  "pending": 1
+ },
+ "fixed_in_this_batch": [
+  "containers.pass1 (54ccf363) → locks/containers-pass1-v0.1.0.json (6b0ef625) → containers.pass2",
+  "new design/architecture/container-edges.json, design/architecture/dynamic-views.dsl (workspace extends workspace.dsl)",
+  "design/architecture/system-architecture-overview.html: \"share log\" flow replaced by the USB log pull (no export, S9-L5-7.13)"
+ ],
+ "rows": [
+  {
+   "id": "S3-L1-1.1",
+   "title": "EVERY CONTAINER LISTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass1.containers"
+  },
+  {
+   "id": "S3-L1-1.2",
+   "title": "RESPONSIBILITY + TECHNOLOGY STAMP ON EVERY CONTAINER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass1.containers (technology + responsibility) + workspace.dsl"
+  },
+  {
+   "id": "S3-L1-1.3",
+   "title": "DEPLOY-UNIT TEST — EVERY BOX INDEPENDENTLY DEPLOYABLE",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass1.deploy_unit (shell + engine ship in one APK)"
+  },
+  {
+   "id": "S3-L1-1.4",
+   "title": "BACKGROUND WORKER CONTAINER DEFINED",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass1.worker (job thread inside the engine, not its own container)"
+  },
+  {
+   "id": "S3-L1-2.1",
+   "title": "DATA OWNERSHIP — WHO OWNS WHICH DATA",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass1.data_owners"
+  },
+  {
+   "id": "S3-L1-2.2",
+   "title": "ONE OWNER PER DATA STORE — SHARED DB NEEDS AN ADR",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass1.shared_store"
+  },
+  {
+   "id": "S3-L1-3.1",
+   "title": "EVERY EDGE LABELED — PROTOCOL + SYNC SOLID / ASYNC DASHED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/container-edges.json (protocol + sync / async per edge, legend)"
+  },
+  {
+   "id": "S3-L1-3.2",
+   "title": "API STYLE PER EDGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass1.edges.style"
+  },
+  {
+   "id": "S3-L1-4.1",
+   "title": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/locks/containers-pass1-v0.1.0.json walkthrough (PROVISIONAL)"
+  },
+  {
+   "id": "S3-L1-4.2",
+   "title": "PASS 1 LOCKED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/locks/containers-pass1-v0.1.0.json"
+  },
+  {
+   "id": "S3-L1-4.3",
+   "title": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "git: pass 1 54ccf363 → lock 6b0ef625 → pass 2 after"
+  },
+  {
+   "id": "S3-L1-4.4",
+   "title": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "rule in the lock record; no pass 1 change after the lock"
+  },
+  {
+   "id": "S3-L2-5.1",
+   "title": "STATELESS SERVICES",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.containers.stateless (adapted)"
+  },
+  {
+   "id": "S3-L2-5.2",
+   "title": "CONFIG AND SECRETS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.containers.config_secrets"
+  },
+  {
+   "id": "S3-L2-5.3",
+   "title": "COMPONENT VIEW POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.containers.components"
+  },
+  {
+   "id": "S3-L2-5.4",
+   "title": "C4 L4 CODE POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.containers.code_view"
+  },
+  {
+   "id": "S3-L2-5.5",
+   "title": "DIAGRAM TITLE + LEGEND",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.containers.title_legend"
+  },
+  {
+   "id": "S3-L2-6.1",
+   "title": "CONSISTENCY MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.data.consistency"
+  },
+  {
+   "id": "S3-L2-6.2",
+   "title": "CACHING STRATEGY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.data.caching"
+  },
+  {
+   "id": "S3-L2-6.3",
+   "title": "TENANCY MODEL",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.data.tenancy"
+  },
+  {
+   "id": "S3-L2-6.4",
+   "title": "RECOVERY TARGETS PER STORE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.data.recovery"
+  },
+  {
+   "id": "S3-L2-6.5",
+   "title": "DATA LIFECYCLE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.data.lifecycle"
+  },
+  {
+   "id": "S3-L3-7.1",
+   "title": "THIRD-PARTY CALLS + PROTOCOLS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.runtime.third_party"
+  },
+  {
+   "id": "S3-L3-7.2",
+   "title": "QUEUES & CRON BETWEEN CONTAINERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.runtime.async"
+  },
+  {
+   "id": "S3-L3-7.3",
+   "title": "IDENTITY PROPAGATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.runtime.identity"
+  },
+  {
+   "id": "S3-L3-7.4",
+   "title": "TOP USER JOURNEYS DRAWN",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.runtime.journeys"
+  },
+  {
+   "id": "S3-L3-7.5",
+   "title": "DYNAMIC VIEWS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/dynamic-views.dsl (4 dynamic views, by design)"
+  },
+  {
+   "id": "S3-L3-7.6",
+   "title": "EVIDENCE PER EDGE + FAN-IN / FAN-OUT NOTED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.runtime.evidence"
+  },
+  {
+   "id": "S3-L3-8.1",
+   "title": "NETWORK RULES — WHAT MAY CALL WHAT",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.network.allow_list"
+  },
+  {
+   "id": "S3-L3-8.2",
+   "title": "NO DEPLOYMENT ARTIFACTS ON THIS VIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.network.no_deploy_artifacts"
+  },
+  {
+   "id": "S3-L3-8.3",
+   "title": "DEPLOYMENT VIEW",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.network.deployment"
+  },
+  {
+   "id": "S3-L3-8.4",
+   "title": "CROSSCUTTING CONCEPTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.network.crosscutting"
+  },
+  {
+   "id": "S3-L3-8.5",
+   "title": "IN GIT NEXT TO CODE — TEXT FORMAT, VISIBLE IN PRs",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.network.in_git"
+  },
+  {
+   "id": "S3-L4-9.1",
+   "title": "FAILURE PATHS DESCRIBED",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.failure_paths (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.2",
+   "title": "FAILURE MODE PER CONTAINER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.per_container (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.3",
+   "title": "TIMEOUT BUDGET",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.timeouts (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.4",
+   "title": "RETRY POLICY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.retry (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.5",
+   "title": "CIRCUIT BREAKERS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.breakers (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.6",
+   "title": "BULKHEADS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.bulkheads (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.7",
+   "title": "GRACEFUL DEGRADATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.degradation (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.8",
+   "title": "IDEMPOTENCY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.idempotency (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.9",
+   "title": "DEAD-LETTER AND REPLAY",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.dead_letter (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.10",
+   "title": "LOAD SHEDDING",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.load_shedding (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.11",
+   "title": "PARTIAL-FAILURE COMPENSATION",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.compensation (by design, back-end design)"
+  },
+  {
+   "id": "S3-L4-9.12",
+   "title": "ONE ERROR FORMAT AT THE EDGE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.resilience.error_format (by design, back-end design)"
+  },
+  {
+   "id": "S3-L5-10.1",
+   "title": "DISTRIBUTED MONOLITH",
+   "verdict": "partial",
+   "note": "",
+   "evidence": "partly avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.distributed_monolith (one deployable by design)"
+  },
+  {
+   "id": "S3-L5-10.2",
+   "title": "SHARED DATABASE",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.shared_db"
+  },
+  {
+   "id": "S3-L5-10.3",
+   "title": "CHATTY SYNC CHAINS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.chatty"
+  },
+  {
+   "id": "S3-L5-10.4",
+   "title": "RETRY STORMS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.retry_storms"
+  },
+  {
+   "id": "S3-L5-10.5",
+   "title": "NO TIMEOUTS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.no_timeouts"
+  },
+  {
+   "id": "S3-L5-10.6",
+   "title": "HIDDEN ASYNC",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.hidden_async"
+  },
+  {
+   "id": "S3-L5-10.7",
+   "title": "LIBRARY AS CONTAINER",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.library_as_container"
+  },
+  {
+   "id": "S3-L5-10.8",
+   "title": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "avoided: design/architecture/architecture-design.json › containers.pass2.errors_avoided.detail_before_lock"
+  },
+  {
+   "id": "S3-L5-11.1",
+   "title": "ENTRY TICKS",
+   "verdict": "pass",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.gate.entry"
+  },
+  {
+   "id": "S3-L5-11.2",
+   "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING CONTAINERS",
+   "verdict": "pending",
+   "note": "",
+   "evidence": "design/architecture/architecture-design.json › containers.pass2.gate.exit (PROVISIONAL)"
+  }
+ ]
+}
