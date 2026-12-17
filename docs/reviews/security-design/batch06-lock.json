@@ -2,7 +2,7 @@
  "id": "security-checklist-batch06",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 6: Security Lock (S6)",
- "version": "0.1.0-dev.1+lock-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,9 +11,9 @@
   "rows": "S6 (31 of 242)"
  },
  "counts": {
-  "pending": 6,
-  "pass": 20,
-  "partial": 4,
+  "pending": 7,
+  "pass": 18,
+  "partial": 5,
   "n/a": 1
  },
  "fixed_in_this_batch": [
@@ -40,9 +40,9 @@
   {
    "id": "S6-L1-1.3",
    "title": "THREAT MODEL SIGNED, ACCEPTED RISKS NAMED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/risks.json accepted_risks AR-01…AR-05 (owner, score, review date) + threat-model.json accepted_risks; signature PROVISIONAL"
+   "verdict": "pending",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/risks.json accepted_risks AR-01…AR-05 (owner, score, treatment, review date); threat model not yet signed (PROVISIONAL) — waits on the Developer"
   },
   {
    "id": "S6-L1-1.4",
@@ -147,7 +147,7 @@
    "title": "RISK REGISTER LINKED",
    "verdict": "pass",
    "note": "",
-   "evidence": "design/security/risks.json risks R-01…R-05 + accepted_risks AR-01…AR-05: owner, score, treatment, review date"
+   "evidence": "design/security/risks.json risks R-01…R-05 + accepted_risks AR-01…AR-05: owner, score, treatment, review date; R-03 owner Developer; R-02 / R-05 carry a backstop date"
   },
   {
    "id": "S6-L3-5.1",
@@ -187,9 +187,9 @@
   {
    "id": "S6-L3-6.4",
    "title": "AUDIT TRAIL QUERYABLE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › lock_2026_12.audit_trail_query (object, time, actor; kept permanently)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › lock_2026_12.audit_trail_query: fields kept for good; designed query is per object only (getBondHistory); actor / time-window query not designed"
   },
   {
    "id": "S6-L3-6.5",
@@ -216,8 +216,8 @@
    "id": "S6-L3-6.8",
    "title": "TERMS MATCH THE GLOSSARY",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › lock_2026_12.glossary; docs/planning/glossary.csv now carries Data class, Accepted risk, Waiver (approved PROVISIONAL)"
+   "note": "round 1 (AGY)",
+   "evidence": "docs/planning/glossary.csv Data class (both schemes and their mapping), Waiver alias removed; design/security/security-design.json › lock_2026_12.abbreviations; A15 ledger class wording (\"confidential\" in SEC-01 / SEC-12 reads as internal)"
   },
   {
    "id": "S6-L3-7.1",
@@ -240,5 +240,15 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "cbabec77",
+  "agy": "TAG: SEC-CHECKLIST-B6 PASS-WITH-MINORS — 3 MINOR (1.3 → pending, 6.4 → partial, 6.8 glossary) + 4.3 note",
+  "opencode": "pending",
+  "dispositions": [
+   "1.3 pending; 6.4 partial with honest query scope",
+   "glossary Data class both schemes, Waiver alias dropped; abbreviations block; A15 ledger class wording — 6.8 stays pass with fixes",
+   "risks.json 1.0.0-dev.3: R-03 owner, R-02 / R-05 backstop dates"
+  ]
+ }
 }

@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.13+security-lock-section",
+ "version": "1.2.0-dev.14+agy-batch-6-fixes",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -87,6 +87,11 @@
   "A14_loopback_cleartext": {
    "replaces": "baseline SEC-14 \"no cleartext traffic permitted (networkSecurityConfig enforce)\"",
    "text": "All outbound traffic is TLS 1.2+ and cleartext is off by default (base-config cleartextTrafficPermitted=false); the one exception is the loopback engine — a domain-config permits cleartext only for 127.0.0.1 (and localhost while HO-SEC-04 decides) because the shell talks to the engine over http://127.0.0.1:5000 (auth-outline S7-L1-1.5, crypto exception in data_transport_2026_12)."
+  },
+  "A15_ledger_class_wording": {
+   "baseline": "SEC-01, SEC-12, 3_assets and the access matrix call the ledger and amounts \"confidential\"",
+   "now": "the ledger (holdings, payments, goals) is \"internal\" — the canonical class reconciled on 2026-12-06 (baseline data_classification note \"Canonical = internal\") and in classification.csv; read \"confidential amounts\" in SEC-01 / SEC-12 as \"internal, personal-financial amounts\". confidential = email_address and feedback text; restricted = tokens and the app-lock secret.",
+   "source": "security checklist batch 6 (AGY)"
   }
  },
  "checklist": {
@@ -1346,10 +1351,35 @@
   "freeze": "version pin: security-design.json and the six companion files at their lock versions; after the signature they are read-only; change = Issues & Gate record → impact on contract / back end / DB → Developer re-approval → new version (same path as contract governance.change_control). Re-review triggers: new trust boundary, new personal-data path, new provider or permission.",
   "audit_events": "money writes (save, move, field fill, limit override, payment) are recorded in change_log (who: actor user / job; what: action, field, old / new value; when: logged_at; result: only committed writes are recorded) inside bonds.db, separate from the request logs, append-only by triggers (B11); Gmail grant changes are recorded as oauth_* events only in the 7-day local log; no data export exists.",
   "service_credentials": "no service-to-service credential exists: the per-run nonce is created fresh every engine start (never stored long-term); Google grants are user grants, expire and refresh under Google rules; CI uses the per-run github.token. Rotation test: the nonce changes on every restart (auth-detail test plan).",
-  "audit_trail_query": "change_log by object (bond_position_id, indexed in uq_change_log_1), time window (logged_at) and actor (user / job); kept permanently with the holding (retention-and-erasure.md, DBC-23).",
+  "audit_trail_query": "change_log keeps actor (user / job), action, field, old / new value and logged_at for good (retention-and-erasure.md, DBC-23). Designed query today: per object only — getBondHistory / change_log.history_page by bond_position_id (uq_change_log_1, query-index-map.json). A query by actor or time window across positions is not designed yet: it is a local SQLite query on the device file, or a future addition through change control.",
   "baseline_tag": "security-v1.0.0 after the Developer signs and the branch lands (same rule as contract baseline_tag).",
   "configuration_audits": "functional: each decision traces to a requirement (SEC-xx / NFR) or threat (T-xx / P-xx) — checked per row by the auditors in batches 1–5; physical: the seven design/security files listed in evidence_index are present (2026-12-17).",
   "reopen": "new trust boundary, new data class, new regulation (e.g. CRA market placement), a serious incident (SEV1 / SEV2) or a new ASVS / MASVS version reopens this design.",
-  "glossary": "roles, scopes, data classes and threat names use docs/planning/glossary.csv terms (Loopback nonce, Start channel, Data class, Accepted risk, Waiver …); the three new terms were added 2026-12-17 as approved PROVISIONAL under the Developer's delegation — final approval with the signature."
+  "glossary": "domain terms for roles, scopes, data classes and threats use docs/planning/glossary.csv (Loopback nonce, Start channel, Data class, Accepted risk, Waiver …); standard security abbreviations are expanded once in lock_2026_12.abbreviations. The three new glossary rows are active with approval PROVISIONAL (same as the other 2026-12-17 rows) — final approval with the Developer signature.",
+  "abbreviations": {
+   "SAST": "static application security testing",
+   "SCA": "software composition analysis (dependency CVE scan)",
+   "DAST": "dynamic application security testing",
+   "SBOM": "software bill of materials",
+   "SLSA": "Supply-chain Levels for Software Artifacts",
+   "EPSS": "Exploit Prediction Scoring System",
+   "KEV": "CISA Known Exploited Vulnerabilities list",
+   "VEX": "Vulnerability Exploitability eXchange",
+   "CVSS": "Common Vulnerability Scoring System",
+   "FBE": "Android file-based encryption",
+   "CSPRNG": "cryptographically secure random number generator",
+   "PKCE": "Proof Key for Code Exchange (OAuth)",
+   "AAL": "authenticator assurance level (NIST SP 800-63B)",
+   "DPDP": "India Digital Personal Data Protection Act 2023",
+   "CRA": "EU Cyber Resilience Act",
+   "NIS2": "EU NIS2 Directive",
+   "SoA": "Statement of Applicability (ISO 27001)",
+   "RACI": "responsible, accountable, consulted, informed",
+   "BOLA / BOPLA / BFLA": "broken object / object-property / function level authorization (OWASP API Top 10)",
+   "STRIDE": "spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege",
+   "LINDDUN": "privacy threat categories",
+   "MASVS / MASTG": "OWASP Mobile Application Security Verification Standard / Testing Guide",
+   "ASVS": "OWASP Application Security Verification Standard"
+  }
  }
 }
