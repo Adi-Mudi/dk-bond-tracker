@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.34] - 2026-12-17 — 2.0.34+batch-5-quality-and-risks-closed
+
+### Changed
+
+- architecture: batch 5 (Quality and risks) closed by both auditors; flowchart status refreshed (ecdcf18)
+- architecture: batch 5 round 1 — target limits not called tested, cache evidence limited to desktop queries (9438162)
+- architecture: quality pass 2 — targets, risk register, trade-offs, evaluation record + checklist batch 5 (S5) self-audit (f71bfd1)
+- architecture: quality pass 1 lock record v0.1.0 (PROVISIONAL) (fdb3110)
+- architecture: quality pass 1 — chosen qualities, 11 scenarios, utility tree, single points of failure, STRIDE per boundary (2040f7b)
+
 ## [2.0.33] - 2026-12-17 — 2.0.33+batch-4-architecture-decisions-closed
 
 ### Changed
