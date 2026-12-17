@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.2.0-dev.1+context-pass1",
+ "version": "0.2.0-dev.2+context-pass2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -507,6 +507,132 @@
    ],
    "landscape": "not applicable: the app stands alone — no sibling systems, no company portfolio; the only neighbours are the outside systems above.",
    "boundary": "the system edge is the app on the owner's phone (shell, engine, bonds.db, logs, secure storage) — the box \"DK Bond Tracker\" in the Context view; everything else (Android OS, public sources, Google, GitHub, the people) is environment. Drawn by workspace.dsl (systemContext view shows the system as one box)."
+  },
+  "pass2": {
+   "note": "Context pass 2 (detail), written after the pass 1 lock (design/architecture/locks/context-pass1-v0.1.0.json, commit 070dffe5). Partner detail: design/architecture/context-partners.json.",
+   "data_flows": [
+    {
+     "flow": "owner → app",
+     "direction": "in",
+     "data": "holdings, payments, goals, settings typed by the owner",
+     "class": "personal financial data (confidential)",
+     "business": "record and read my bonds",
+     "technical": "touch on the phone screen"
+    },
+    {
+     "flow": "app → owner",
+     "direction": "out",
+     "data": "screens, alerts, notifications",
+     "class": "personal financial data (confidential)",
+     "business": "see holdings, payouts, alerts",
+     "technical": "screen, Android local notifications"
+    },
+    {
+     "flow": "app → public sources",
+     "direction": "out",
+     "data": "ISIN and page requests",
+     "class": "public",
+     "business": "look up a bond",
+     "technical": "HTTPS GET"
+    },
+    {
+     "flow": "public sources → app",
+     "direction": "in",
+     "data": "bond facts: identity, listing, ratings, notices",
+     "class": "public",
+     "business": "bond facts with provenance",
+     "technical": "HTTPS responses (HTML / CSV / RSS / JSON)"
+    },
+    {
+     "flow": "app → Google (OAuth)",
+     "direction": "out",
+     "data": "PKCE code verifier, authorization code, refresh token exchange",
+     "class": "secret (tokens)",
+     "business": "connect my Gmail",
+     "technical": "HTTPS, OAuth 2.0 + PKCE via Custom Tabs"
+    },
+    {
+     "flow": "Google → app",
+     "direction": "in",
+     "data": "access / refresh token, owner e-mail address",
+     "class": "secret (tokens) + personal (e-mail)",
+     "business": "stay connected",
+     "technical": "HTTPS"
+    },
+    {
+     "flow": "app → Gmail API",
+     "direction": "out",
+     "data": "alert copy and feedback mail text, sent from and to the owner's address (feedback to the developer mailbox)",
+     "class": "personal (e-mail address, alert text; no amounts by rule — security design)",
+     "business": "get alerts by mail, send feedback",
+     "technical": "HTTPS Gmail API"
+    },
+    {
+     "flow": "app → GitHub",
+     "direction": "out",
+     "data": "request for the latest release",
+     "class": "public",
+     "business": "is there an update?",
+     "technical": "HTTPS REST"
+    },
+    {
+     "flow": "GitHub → owner",
+     "direction": "in",
+     "data": "signed APK, release notes",
+     "class": "public",
+     "business": "install an update",
+     "technical": "HTTPS download, sideload"
+    },
+    {
+     "flow": "app ↔ Android OS",
+     "direction": "both",
+     "data": "biometric result, Keystore key use, exit reasons, notifications",
+     "class": "secret (key handles) / operational",
+     "business": "app lock, token storage, crash reasons",
+     "technical": "Android platform APIs"
+    },
+    {
+     "flow": "phone → Developer (USB)",
+     "direction": "out",
+     "data": "log files from a debuggable build (incident evidence)",
+     "class": "operational (no personal data by never_logged); bonds.db copy only in an incident with the owner's consent — personal",
+     "business": "diagnose an incident",
+     "technical": "adb over USB"
+    }
+   ],
+   "business_vs_technical": "each flow above states the business meaning (business column) and the channel / protocol (technical column) — arc42 §3 business and technical context in one table.",
+   "zones": {
+    "model": "adapted three zones on one phone: (1) untrusted — the internet (public sources, Google, GitHub) and every other app on the phone; (2) application — the app sandbox: shell and engine processes; (3) data — bonds.db, the log folder and the Keystore inside the sandbox. Doors: internet → engine only through the gateway wrappers (HTTPS, allow-listed hosts, timeouts, response size caps — integration design); other apps → engine only via loopback 127.0.0.1:5000 with the nonce; shell ↔ engine only through the contract; data zone only through the engine's repositories (SQLite) and the shell's SecretStore (Keystore).",
+    "no_trust_by_zone": "every engine call carries the per-start nonce, even on loopback (ADR-BE-0006); the engine trusts no input from the shell without validation (contract schemas); responses from public sources are parsed as untrusted data; nothing is trusted because it is on the same phone."
+   },
+   "environments": {
+    "list": "local (Developer's computer and emulators: debug builds, synthetic data), CI (GitHub Actions: tests, contract lint, migrations on empty databases), staging (reference test phone, .staging applicationId, release-signed, synthetic data), production (the owner's phone, release build, real data).",
+    "data": "real owner data only in production; staging and local use synthetic data; CI uses fixtures.",
+    "deploy": "only the Developer: CI builds and signs; the owner installs the APK on their phone (sideload); production access = the phone itself, protected by the device lock and the app lock."
+   },
+   "residency": "all owner data lives on the owner's phone in India; Gmail mail is stored by Google in the owner's own account (Google's regions); public-source requests carry no personal data; GitHub holds only the public release.",
+   "regulatory": "India DPDP Act 2023 — not applicable, personal-use exemption Sec. 3(c)(i) (security design regulation_check); GDPR not applicable (no EU data subjects in scope); accessibility WCAG 2.2 AA as a product target (front-end design); no sector licence (personal tracking, no advice or brokerage); in scope of any review: the Google and feedback mail flows (personal data).",
+   "payments": "not applicable: the app takes, stores and transmits no card or payment data (it records bond payouts as numbers only).",
+   "diagram": {
+    "labels": "every relationship in workspace.dsl carries a verb and a protocol (e.g. \"Fetches bond facts (GET only, timeouts, breaker)\" · HTTPS).",
+    "no_internals": "the Context view is the systemContext view — the system is one box; containers appear only in the Container view.",
+    "title_key": "view \"Context\" with description; workspace.dsl header carries the model version; the styles block is the key for every tag.",
+    "generated": "the Context view is generated from workspace.dsl (the one model); the animated page is a companion picture.",
+    "concerns": "owner → privacy, correctness (data flows, zones); Developer → every item; security reviewer → zones, data classes, environments; implementers → externals and interfaces (stakeholder table, overview.stakeholders)."
+   },
+   "errors_avoided": {
+    "internals": "one box on the context view",
+    "unlabelled": "verb + protocol on every relationship",
+    "missing_actors": "scheduled jobs and the Developer are actors",
+    "hidden_externals": "Gmail, GitHub update check and Android OS listed; there is no analytics or crash SDK (ADR-OBS-0001)",
+    "no_data_classes": "every boundary flow has a class",
+    "trust_by_network": "nonce on loopback; no trust by zone",
+    "detail_before_lock": "pass 2 committed after the pass 1 lock (git history: 9103313d pass 1, 070dffe5 lock, then pass 2)"
+   },
+   "gate": {
+    "entry": "overview gate passed (batch 1 closed by both auditors, release 2.0.30); inputs available.",
+    "exit": "groups 1–7 answered; signed PROVISIONAL."
+   }
   }
  }
 }
