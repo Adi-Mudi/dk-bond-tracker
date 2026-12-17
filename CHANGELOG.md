@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.39] - 2026-12-17 — 2.0.39+batch-4-foundations-closed-by-both
+
+### Changed
+
+- front-end: batch 4 (foundations) closed by both auditors; batch 8 passed by AGY; planning pages refreshed (fcf67685)
+- front-end: batch 9 (architecture and data) self-audit — older server texts (FE-D-12), inner rules (FE-B-09); two batch 5 rows corrected (1b5c0b8b)
+- front-end: batch 8 round 1 fixes — ten comparison rows, Google Drive, Holdings search and Edit goal routes (7e98723d)
+- front-end: batch 7 passed by AGY; batch 8 (pages) self-audit — all 260 requirements compared with the screens, FE-S-16 to FE-S-21, FE-B-08; global top bar in the last five requirements (badbf941)
+- front-end: batch 6 passed by AGY; batch 7 round 1 fixes — the quality targets already cover three of the behaviour rules (0e50cd5f)
+- front-end: batch 7 (patterns and behaviour) self-audit — a saved payment cannot be corrected (FE-S-15), missing behaviour rules (FE-B-07) (8758b9e5)
+- front-end: batch 5 passed by AGY; batch 6 round 1 fixes — page use of the shared parts corrected, setting row and action stack added (c568a0b9)
+
 ## [2.0.38] - 2026-12-17 — 2.0.38+batch-3-ia-and-flows-closed
 
 ### Changed
