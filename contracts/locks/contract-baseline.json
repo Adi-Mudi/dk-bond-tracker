@@ -2,7 +2,7 @@
  "id": "contract-baseline",
  "kind": "contract_baseline_record",
  "title": "Contract baseline — configuration items, versions, checksums",
- "version": "0.1.0-dev.5+explicit-pending-map",
+ "version": "0.1.0-dev.6+content-only-pending-rule",
  "date": "2026-12-17",
  "standard": "IEEE 828-2012 · EIA-649C (configuration identification, status accounting)",
  "contract_version": "0.4.0-dev.9+data-class-tags",
@@ -13,8 +13,7 @@
    "version": "0.4.0-dev.9+data-class-tags",
    "sha256": "7dd63b6315db10f6b2a553d4174b2fdbd28d1f8cc141b47545d224ea477947bd",
    "pending_changes": [
-    "OD-1…OD-4 (decided PROVISIONAL — Developer confirmation; OD-4 fill-once caveat)",
-    "HO-CT-16 (mock server / generated-code plan read this file)"
+    "OD-1…OD-4 (decided PROVISIONAL — a Developer reversal would change the operations they shaped; OD-4 fill-once caveat)"
    ],
    "history": "contracts/CHANGELOG.md + contracts/changelog.json"
   },
@@ -284,8 +283,9 @@
    "version": "0.1.0-dev.28+ex9-reviewed",
    "sha256": "b19eff2432fdb49d4340fdc5b2ea4f88d04e4be84f9b9504ce41a30f54211faa",
    "pending_changes": [
-    "OD-1…OD-4 (Developer confirmation)",
-    "HO-CT-12, HO-CT-13, HO-CT-15, HO-CT-16 (handoff status and governance.gate_proof update when done)",
+    "OD-1…OD-4 (open_decisions text on confirmation)",
+    "HO-CT-13 (governance.docs_build)",
+    "HO-CT-15 (governance.gate_proof)",
     "EX-16 (closes at the Developer signature)"
    ],
    "history": "contracts/catalog.json › changelog"
@@ -294,18 +294,14 @@
    "path": "contracts/changelog.json",
    "version": "0.4.0-dev.9+data-class-tags (via openapi info.version)",
    "sha256": "4caad1e72fddb51b928d2f8fc9752f3ac384caa30b52b41df4ab40e08772e153",
-   "pending_changes": [
-    "HO-CT-12 (CI rule note for pre-1.0 breaking changes)"
-   ],
+   "pending_changes": "none open",
    "history": "contracts/CHANGELOG.md + contracts/changelog.json"
   },
   {
    "path": "contracts/CHANGELOG.md",
    "version": "0.4.0-dev.9+data-class-tags (via openapi info.version)",
    "sha256": "4fcad092203ea9072e2fefe3df3a8b8894aae63e81865187952b9743e2f6ed6b",
-   "pending_changes": [
-    "HO-CT-12 (CI rule note for pre-1.0 breaking changes)"
-   ],
+   "pending_changes": "none open",
    "history": "contracts/CHANGELOG.md + contracts/changelog.json"
   },
   {
@@ -369,7 +365,7 @@
    "version": "0.4.0-dev.9+data-class-tags (via openapi info.version)",
    "sha256": "baee7b3a0e82c9738af6bde6160b87567b8d4b5b81d8447da1a413e33dfdb8f3",
    "pending_changes": [
-    "HO-CT-12 (pre-1.0 breaking-change rule)"
+    "HO-CT-12 (the pre-1.0 breaking-change rule may be written as entries here)"
    ],
    "history": "contracts/CHANGELOG.md + contracts/changelog.json"
   },
@@ -378,7 +374,7 @@
    "version": "0.4.0-dev.9+data-class-tags (via openapi info.version)",
    "sha256": "ff97094ea53c56fbbe9e1d6823c9fe8759ef4e1f0ab8e8d9d1107e96e596fefe",
    "pending_changes": [
-    "HO-CT-12 (pre-1.0 breaking-change rule)"
+    "HO-CT-12 (the pre-1.0 rule may change the levels here)"
    ],
    "history": "contracts/CHANGELOG.md + contracts/changelog.json"
   },
@@ -407,7 +403,7 @@
    "history": "design/frontend/CHANGELOG.md"
   }
  ],
- "status_accounting": "Status accounting (S11-L2-4.7): each item shows its baselined version, sha256, pending_changes (open handoffs from contracts/catalog.json naming the file or its contract) and history (where its change log lives). This record is the one report. pending_changes lists only open items that would change that file itself (explicit map, not name matching). Back-end handoffs HO-CT-01, 04…11, 14 change the back-end design, not a contract file, so they are listed in catalog handoffs and open_risks, not here.",
+ "status_accounting": "Status accounting (S11-L2-4.7): each item shows its baselined version, sha256, pending_changes (open handoffs from contracts/catalog.json naming the file or its contract) and history (where its change log lives). This record is the one report. Rule: pending_changes lists only open items that would change the CONTENT of that file (explicit map, not name matching). Flipping a handoff status in catalog.handoffs is status accounting itself and is not counted; tools that only read a file (mock server, generators — HO-CT-16) are not counted; CI-only changes (HO-CT-12 workflow, HO-CT-16 pins) are not counted except where they may edit the oasdiff rule files. Back-end handoffs HO-CT-01, 04…11, 14 change the back-end design, not a contract file, so they are listed in catalog handoffs and open_risks, not here.",
  "tools": {
   "spectral": "npx @stoplight/spectral-cli (contract-lint.yml — not pinned, HO-CT-16)",
   "oasdiff": "go install github.com/oasdiff/oasdiff@latest (not pinned, HO-CT-16)",

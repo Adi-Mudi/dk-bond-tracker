@@ -2,7 +2,7 @@
  "id": "contract-checklist-batch11b",
  "kind": "checklist_audit_record",
  "title": "Contract design checklist — batch 11b: Contract Lock (S11) groups 3–4",
- "version": "0.1.0-dev.3+round-2-agy-pass",
+ "version": "0.1.0-dev.4+opencode-round-1",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -55,7 +55,7 @@
    "title": "SECURITY REVIEW DONE",
    "verdict": "partial",
    "note": "",
-   "evidence": "design/security/threat-model.json covers every outside boundary (Gmail OAuth + send, Google Drive, NSDL / CDSL depository sources, GitHub feedback, loopback API + nonce) with STRIDE T-01…14, LINDDUN P-01…05; findings registered in design/security/risks.json and accepted risks AR-01…03 — all PROVISIONAL: the security design needs the Developer's re-approval and its own checklist audit (pre-implementation Stage 3)"
+   "evidence": "design/security/threat-model.json covers every outside boundary (Gmail OAuth + send, Google Drive, NSDL / CDSL depository sources, GitHub Releases (update check, TB6); feedback goes through Gmail (TB4), loopback API + nonce) with STRIDE T-01…14, LINDDUN P-01…05; findings registered in design/security/risks.json and accepted risks AR-01…03 — all PROVISIONAL: the security design needs the Developer's re-approval and its own checklist audit (pre-implementation Stage 3)"
   },
   {
    "id": "S11-L2-3.6",
@@ -90,7 +90,7 @@
    "title": "RTM UPDATED",
    "verdict": "pass",
    "note": "",
-   "evidence": "RTM 1.2.0-dev.4+all-ops-traced: traceability_note + contract_items on all 304 rows; 49 of 50 operations appear (getHealth = infrastructure)"
+   "evidence": "RTM 1.2.0-dev.4+all-ops-traced: document-level traceability_note + row field contract_items on all 304 rows; 49 of 50 operations appear (getHealth = infrastructure)"
   },
   {
    "id": "S11-L2-4.2",
@@ -132,22 +132,25 @@
    "title": "STATUS ACCOUNTING REPORT",
    "verdict": "pass",
    "note": "",
-   "evidence": "contract-baseline.json is the one report: per item path, baselined version, sha256, pending_changes and history (its changelog home). Round 1: pending_changes is now an explicit map — only open items that would change that file itself (openapi: OD-1…4 confirmation, HO-CT-16; catalog: OD-1…4, HO-CT-12/13/15/16, EX-16; changelogs and oasdiff files: HO-CT-12; third_party_contract: open TP3 items; components_contract: HO-FE-01…07, CMP-P1…P4); back-end handoffs change the back-end design, not a contract file, and are listed in catalog handoffs / open_risks"
+   "evidence": "contract-baseline.json is the one report: per item path, baselined version, sha256, pending_changes and history (its changelog home). pending_changes follows one stated rule (status_accounting): only open items that would change the file's content — openapi: OD-1…4; catalog: OD-1…4, HO-CT-13 (docs_build), HO-CT-15 (gate_proof), EX-16; oasdiff rule files: HO-CT-12; third_party_contract: open TP3 items; components_contract: HO-FE-01…07, CMP-P1…P4. Handoff status flips, read-only tools (HO-CT-16) and CI-only changes are not counted; back-end handoffs change the back-end design and stay in catalog handoffs / open_risks"
   }
  ],
  "round_1": {
   "commit": "50031792",
   "agy": "TAG: CT-CHECKLIST-B11B FAIL — 2 REAL (3.1 / 4.1 8 operations untraced in the RTM; 4.7 pending_changes over / under-matched), 2 MINOR (4.1 shared, 3.4 example count)",
-  "opencode": "pending",
+  "opencode": "TAG: CT-CHECKLIST-B11B-OC FAIL at ea834914 — 1 REAL (4.7 pending_changes rule not applied consistently), 1 MINOR (3.5 TB6 label); notes on 4.1 wording and 4.6 owners",
   "dispositions": [
    "RTM: 6 rows completed so 49 of 50 operations are traced (1.2.0-dev.4)",
    "baseline pending_changes rebuilt as an explicit map (0.1.0-dev.5)",
-   "3.4 count 212"
+   "3.4 count 212",
+   "4.7 one content-only rule stated and applied (openapi drops HO-CT-16; catalog keeps HO-CT-13/15 + OD + EX-16; changelogs none) — baseline 0.1.0-dev.6",
+   "3.5 label: GitHub Releases (TB6), feedback via Gmail (TB4)",
+   "4.1 wording (document-level traceability_note)"
   ]
  },
  "round_2": {
   "commit": "ea834914",
   "agy": "TAG: CT-CHECKLIST-B11BR2 PASS — 4/4 agreed, 0 findings",
-  "opencode": "pending (round 1 at ea834914)"
+  "opencode": "pending re-check"
  }
 }
