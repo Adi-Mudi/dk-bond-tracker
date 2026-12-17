@@ -2,7 +2,7 @@
  "id": "deployment-lock-record",
  "kind": "lock_record",
  "title": "Deployment design — lock record",
- "version": "1.0.0-dev.1+deployment-lock-provisional",
+ "version": "1.0.0-dev.2+open-items-complete",
  "date": "2026-12-17",
  "standard": "IEEE 828-2012 · IEEE 1028-2008 · NIST SP 800-53 CM-2 / CA-5",
  "status": "LOCKED WITH CONDITIONS — PROVISIONAL",
@@ -63,72 +63,128 @@
  "open_items": [
   {
    "id": "HO-DEP-01",
-   "owner": "see the handoff",
+   "owner": "app implementation",
+   "plan": "add the .staging build variant + DEBUG / STAGING banner and badge",
    "due": "before the first app release"
   },
   {
    "id": "HO-DEP-02",
-   "owner": "see the handoff",
-   "due": "implementation start / first v002 / as stated"
+   "owner": "Developer",
+   "plan": "protect feat / dev (PR + checks required, no force-push / delete) and refs/tags/*",
+   "due": "implementation start"
   },
   {
    "id": "HO-DEP-03",
-   "owner": "see the handoff",
+   "owner": "Developer",
+   "plan": "create the release key (≥ 25 years), record dates and offline backups",
    "due": "before the first app release"
   },
   {
    "id": "HO-DEP-04",
-   "owner": "see the handoff",
-   "due": "implementation start / first v002 / as stated"
+   "owner": "Developer",
+   "plan": "attach R8 mapping + native symbols to each GitHub Release",
+   "due": "before the first app release"
   },
   {
    "id": "HO-DEP-05",
-   "owner": "see the handoff",
+   "owner": "Developer",
+   "plan": "release job sets --build-name / --build-number from the tag with the 1,000 guard",
    "due": "before the first app release"
   },
   {
    "id": "HO-DEP-06",
-   "owner": "see the handoff",
+   "owner": "PM + Developer",
+   "plan": "release PR template + post-install verification record",
    "due": "before the first app release"
   },
   {
    "id": "HO-DEP-07",
-   "owner": "see the handoff",
+   "owner": "back-end implementation",
+   "plan": "pre-migration copy of bonds.db, restore offer uses it",
    "due": "before the first app release"
   },
   {
    "id": "HO-DEP-08",
-   "owner": "see the handoff",
-   "due": "implementation start / first v002 / as stated"
+   "owner": "DB lane + back-end implementation",
+   "plan": "v002+ migration rehearsal on heavy fixture + 12-month copy with counts / checksums",
+   "due": "first v002 migration"
   },
   {
-   "id": "HO-SEC-05 / HO-SEC-06",
+   "id": "HO-SEC-05",
    "owner": "Developer",
+   "plan": "release signingConfig, R8 shrink / obfuscation, manifest checks",
    "due": "before the first app release"
   },
   {
-   "id": "HO-NFR-01 / HO-NFR-08",
+   "id": "HO-SEC-06",
+   "owner": "Developer",
+   "plan": "pin actions by SHA + least-privilege permissions, provenance attestation, SECURITY.md SLA + support period, Android release job",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-SEC-04",
    "owner": "Developer + app implementation",
+   "plan": "release manifest permissions review (INTERNET, USE_BIOMETRIC) and localhost decision",
+   "due": "before the first app release"
+  },
+  {
+   "id": "HO-NFR-01",
+   "owner": "Developer + app implementation",
+   "plan": "pick the minSdk floor (24 vs 28), pin minSdk / targetSdk",
    "due": "first build"
   },
   {
-   "id": "SEC-P7 (Drive cipher)",
-   "owner": "Developer",
-   "due": "before any Drive operation"
+   "id": "HO-NFR-03",
+   "owner": "implementation",
+   "plan": "cold-start spike on the reference phone",
+   "due": "Iteration 0"
   },
   {
-   "id": "R-01 (CI security gates)",
+   "id": "HO-NFR-08",
+   "owner": "app implementation + Developer",
+   "plan": "64-bit / 16 KB native libs, behaviour-change review step, end-of-support list",
+   "due": "first release build"
+  },
+  {
+   "id": "HO-CT-16",
    "owner": "Developer",
+   "plan": "signed tags / commits and pinned contract tools",
+   "due": "implementation start"
+  },
+  {
+   "id": "SEC-P10",
+   "owner": "Developer",
+   "plan": "repository-wide secret scan on every push / PR + push protection",
    "due": "implementation step 1"
   },
   {
-   "id": "Observability lock (checklist 11)",
-   "owner": "PM",
-   "due": "next checklist"
+   "id": "TP3-P10 / R-01",
+   "owner": "Developer",
+   "plan": "lock files with hashes, SBOM + licence check, SAST / SCA gates in CI (also the CRA readiness)",
+   "due": "implementation step 1"
   },
   {
-   "id": "first app release drills (restore, roll-forward, tabletop, signed end-to-end)",
+   "id": "SEC-P7",
    "owner": "Developer",
+   "plan": "decide the Drive backup cipher; then enable backup, restore drills, retention",
+   "due": "before any Drive operation"
+  },
+  {
+   "id": "backup integrity check",
+   "owner": "Developer",
+   "plan": "decide whether a scheduled integrity check of stored backups is needed once Drive backup exists (recovery 4.8)",
+   "due": "with SEC-P7"
+  },
+  {
+   "id": "Observability + System Architecture locks",
+   "owner": "PM",
+   "plan": "run checklists 11 and 02",
+   "due": "next checklists"
+  },
+  {
+   "id": "first app release drills",
+   "owner": "Developer",
+   "plan": "signed end-to-end on staging, restore drill, roll-forward rehearsal, tabletop, security checks, first DORA values",
    "due": "first app release"
   }
  ],
@@ -137,7 +193,10 @@
   "no immutable / separate-credential copy of user data",
   "one signing-key holder",
   "self-approval of releases (one-person team)",
-  "no rollback — roll forward only"
+  "no second human approver for high-risk changes (S4-L1-2.8)",
+  "no rollback — roll forward only",
+  "builds not byte-for-byte reproducible (S3-L3-6.8)",
+  "migrations run inside engine start-up, not as a separate one-off process (S5-L3-4.4)"
  ],
  "files": [
   {
