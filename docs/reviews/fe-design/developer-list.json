@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.0-dev.6+part-4-points",
+ "version": "0.2.0-dev.7+field-edges-and-sources",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -146,10 +146,21 @@
    "caption": "Payment Edit on the Portfolio board, real size: the grey texts are 9 and 10."
   },
   {
+   "id": "FE-S-12",
+   "type": "screen",
+   "title": "The edge of the input fields is very light",
+   "page": "Add Bond, Move, Payment Edit, Goal form, Search",
+   "point": "The fields are white on white with a thin light line (#CFD7E2). Its contrast is 1.45; the accessibility rule you follow (WCAG 2.2 AA) asks for 3 so that you can see where a field begins.",
+   "why": "In bright light the fields can look like plain text.",
+   "suggestion": "a slightly darker line for input fields only (#7A8696); cards and dividers keep the light line",
+   "severity": "low",
+   "status": "open"
+  },
+  {
    "id": "FE-D-01",
    "type": "document",
-   "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (96 values, all text colours readable).",
-   "suggestion": "say yes to the prepared file; the Flutter theme is then made from it. The look of the screens does not change, except the smallest texts (FE-S-11)",
+   "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (99 values, taken from the two texts and, where they disagree, from the boards; all text colours readable).",
+   "suggestion": "say yes to the prepared file; the Flutter theme is then made from it. It follows the boards: only the smallest texts (FE-S-11) and the edge of the input fields (FE-S-12) would differ, and only if you agree; the odd single values of FE-B-04 move to the nearest shared value",
    "status": "open",
    "title": "No file with the design values (tokens)",
    "why": "The builder would copy colours and sizes by hand and can make mistakes."
@@ -292,7 +303,7 @@
    "id": "FE-B-04",
    "type": "build",
    "title": "A few places use their own icons, corners and shades",
-   "point": "The Goals page draws 11 icons of its own instead of the shared icon set (Material Symbols), and icons come in 16 different sizes. Some pages use slightly different greens, greys and corner sizes (4, 6, 7, 8, 10, 12).",
+   "point": "The Goals page draws 11 icons of its own instead of the shared icon set (Material Symbols), and icons come in 16 different sizes. Some pages use slightly different greens, greys corner sizes (4, 6, 7, 8, 10, 12) and gaps (6, 10, 14 beside the usual 4, 8, 12, 16).",
    "why": "The pages would look almost, but not quite, the same.",
    "suggestion": "the builder uses the shared icons in three sizes (16, 24, 32) and the values of the one file (FE-D-01)",
    "status": "open"

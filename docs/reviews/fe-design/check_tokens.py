@@ -44,9 +44,13 @@ for name, (t, v) in flat.items():
     if t in ("dimension",) and rv.get("unit") not in ("px", "rem"): bad.append(f"{name}: unit")
 PAIRS = [("text", b) for b in ("background", "content", "surface")] + [("text-muted", b) for b in ("background", "content", "surface")] + [("on-primary", "primary"), ("primary", "surface"), ("primary", "background")] + [
     (s, s + "-surface") for s in ("danger", "due", "paid", "scheduled", "matured")] + [("danger", "surface"), ("due", "surface"), ("paid", "surface")]
+UI = [("border-field", "surface"), ("border-field", "content"), ("primary", "surface"), ("primary", "background")]  # 3:1, WCAG 1.4.11; card borders are decoration
 low = []
 for f, b in PAIRS:
     a, c = sorted((lum(get("color." + x)[1]) for x in (f, b)), reverse=True); r = (a + .05) / (c + .05); low.append((r, f, b))
     if r < 4.5: bad.append(f"contrast {f} on {b}: {r:.2f}")
-print("\n".join(bad) or f"tokens: {len(flat)} values, all aliases resolve, {len(PAIRS)} text pairs, lowest contrast {min(low)[0]:.2f} ({min(low)[1]} on {min(low)[2]})")
+for f, b in UI:
+    a, c = sorted((lum(get("color." + x)[1]) for x in (f, b)), reverse=True)
+    if (a + .05) / (c + .05) < 3: bad.append(f"contrast {f} on {b}: {(a + .05) / (c + .05):.2f}, needs 3")
+print("\n".join(bad) or f"tokens: {len(flat)} values, all aliases resolve, {len(PAIRS)} text pairs and {len(UI)} edges, lowest contrast {min(low)[0]:.2f} ({min(low)[1]} on {min(low)[2]})")
 sys.exit(1 if bad else 0)

@@ -2,7 +2,7 @@
  "id": "fe-checklist-batch04",
  "kind": "checklist_audit_record",
  "title": "Front-end design checklist — batch 4: Foundations (S4)",
- "version": "0.1.0-dev.1+foundations-self-audit",
+ "version": "0.1.0-dev.2+token-sources-corrected",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -13,8 +13,8 @@
  "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
  "locked_files": "frontend/confirmed and design/frontend are read, never edited",
  "counts": {
-  "partial": 15,
-  "pass": 20,
+  "partial": 18,
+  "pass": 17,
   "n/a": 7,
   "gap": 2,
   "pending": 1
@@ -79,8 +79,8 @@
   {
    "id": "S4-L2-2.1",
    "title": "COLOURS",
-   "verdict": "pass",
-   "note": "the old error colour #F87171 in app_essentials is out of date (FE-D-04); the screens use #9C3B44",
+   "verdict": "partial",
+   "note": "the roles are defined, but app_essentials has other values (#F87171, #55606E, #F59E0B) and the boards a few extra shades (FE-B-04); no \"secondary\" by design (single accent); light values only, by decision",
    "evidence": "frontend/confirmed/dashboard/DESIGN.md §2"
   },
   {
@@ -100,8 +100,8 @@
   {
    "id": "S4-L2-2.4",
    "title": "CONTRAST PAIRS CHECKED",
-   "verdict": "pass",
-   "note": "16 single texts on the boards are below 4.5 and are judged in batch 10",
+   "verdict": "partial",
+   "note": "text pairs pass; the edge of input fields has 1.45 instead of 3 (FE-S-12); 16 single texts on the boards are below 4.5 and are judged in batch 10",
    "evidence": "docs/reviews/fe-design/check_tokens.py (17 text pairs, lowest 5.61)"
   },
   {
@@ -143,7 +143,7 @@
    "id": "S4-L2-2.10",
    "title": "LIGHT AND DARK MODE",
    "verdict": "n/a",
-   "note": "light only by decision; the app stays light when the phone is dark",
+   "note": "light only by the Developer's decision (Q12), more themes coming soon (ST-X8); the app stays light when the phone is dark",
    "evidence": "frontend/confirmed/dashboard/DESIGN.md §1 (Q12)"
   },
   {
@@ -177,8 +177,8 @@
   {
    "id": "S4-L2-3.5",
    "title": "COMPONENT STYLES",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "defined, but the two texts differ (button corner, press effect, card padding) and chips, tabs, switches and dialogs are not in the prepared file yet (batch 6)",
    "evidence": "frontend/confirmed/dashboard/DESIGN.md §4; E1–E22 in app_essentials"
   },
   {
@@ -335,5 +335,16 @@
    "note": "FE-D-01, FE-D-08, FE-S-11 and the final signature",
    "evidence": "—"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "e92f6e9c",
+  "agy": "TAG: FE-CHECKLIST-B4 FAIL — 42 of 45; 2.1, 2.4, 3.5 and the sources of the token proposal",
+  "dispositions": [
+   "3 rows partial",
+   "line heights, weights, tracking, card padding and the raised shadow re-taken from the boards (measure_styles.py extended); field height removed",
+   "the only two values not drawn anywhere are named in the file and are Developer points: text 11 (FE-S-11), field edge (FE-S-12)",
+   "edge contrast (WCAG 1.4.11) added to check_tokens.py",
+   "the 26 / 28 px sizes belong to the board title and to an icon, not to app text"
+  ]
+ }
 }
