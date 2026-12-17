@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.2-dev.2+part-7-points",
+ "version": "0.2.2-dev.3+quality-targets-named",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -338,9 +338,9 @@
    "id": "FE-B-03",
    "type": "build",
    "title": "Android can close the app in the background",
-   "point": "The design says each item remembers its screens and typed text is kept, but not what happens after Android itself closes the app to free memory. It also does not mention the new Android back preview.",
+   "point": "The design says each item remembers its screens and typed text is kept, but not what happens after Android itself closes the app to free memory. The quality targets ask for it (HO-NFR-06: typed text and position survive). The new Android back preview is mentioned nowhere.",
    "why": "You could lose a half-filled form after taking a call.",
-   "suggestion": "restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
+   "suggestion": "build HO-NFR-06: restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
    "status": "open"
   },
   {
@@ -373,10 +373,10 @@
   {
    "id": "FE-B-07",
    "type": "build",
-   "title": "Small behaviour rules that no text covers",
-   "point": "Six things are not written anywhere: turning the phone sideways, which keyboard opens for which field, reading short messages aloud, how long they stay, a limit for flashing, and how \"Undo\" works after dismissing an alert (the engine has no call to bring an alert back).",
+   "title": "Small behaviour rules the screen texts do not mention",
+   "point": "Three things are written nowhere: which keyboard opens for which field, how \"Undo\" works after dismissing an alert (the engine has no call to bring an alert back), and that short messages stay longer when the phone is set so. Three more are only in the quality targets (design/nfr, HO-NFR-07), not in the front-end texts: the phone turned sideways works with the same fluid layout, messages are read aloud, nothing flashes.",
    "why": "The builder would decide alone.",
-   "suggestion": "sideways works: the same single column, centred, and nothing typed is lost; number keyboard for amounts, capital letters for ISIN; every short message is read by the screen reader and stays longer if the phone is set so; nothing flashes more than three times a second; the app sends \"dismiss\" only after the Undo time (5 seconds) is over",
+   "suggestion": "number keyboard for amounts, capital letters for ISIN; the app sends \"dismiss\" only after the Undo time (5 seconds) is over; messages follow Android's own setting for longer display; the builder also gets the rules of HO-NFR-07",
    "status": "open"
   }
  ],

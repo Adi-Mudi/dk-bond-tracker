@@ -2,7 +2,7 @@
  "id": "fe-checklist-batch07",
  "kind": "checklist_audit_record",
  "title": "Front-end design checklist — batch 7: Patterns & Interaction (S7)",
- "version": "0.1.0-dev.1+patterns-self-audit",
+ "version": "0.1.0-dev.2+quality-targets-named",
  "date": "2026-12-18",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -15,8 +15,8 @@
  "counts": {
   "pass": 46,
   "n/a": 8,
-  "gap": 3,
-  "partial": 13,
+  "partial": 15,
+  "gap": 1,
   "pending": 1
  },
  "rows": [
@@ -51,16 +51,16 @@
   {
    "id": "S7-L1-1.5",
    "title": "ORIENTATION NOT LOCKED",
-   "verdict": "gap",
-   "note": "nothing says what happens when the phone is turned; proposed in FE-B-07",
-   "evidence": "—"
+   "verdict": "partial",
+   "note": "sideways is allowed and uses the same fluid layout; the front-end texts do not say it and no board shows it (FE-B-07)",
+   "evidence": "design/nfr/nfr-design.json › presentation.reflow; AndroidManifest.xml (no lock)"
   },
   {
    "id": "S7-L1-1.6",
    "title": "RESIZE KEEPS STATE",
    "verdict": "partial",
-   "note": "typed values are kept; turning the phone and split screen are not mentioned (FE-B-03, FE-B-07)",
-   "evidence": "WL-H6, PF-H6"
+   "note": "typed values are kept, also after Android closes the app; split screen is not mentioned",
+   "evidence": "WL-H6, PF-H6; HO-NFR-06"
   },
   {
    "id": "S7-L1-1.7",
@@ -352,16 +352,16 @@
   {
    "id": "S7-L3-5.6",
    "title": "SIGNIFICANT COMPLETIONS",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "the rule exists, but its only example is the cancelled CSV export; the important endings of version 1 are Move to Portfolio and an early exit, not designed yet (FE-S-15 asks before, a clear message follows)",
    "evidence": "app_essentials.html §14"
   },
   {
    "id": "S7-L3-5.7",
    "title": "STATUS MESSAGES ANNOUNCED",
-   "verdict": "gap",
-   "note": "not written that short messages are read aloud; proposed in FE-B-07",
-   "evidence": "—"
+   "verdict": "partial",
+   "note": "asked for in the quality targets, built with the first messages (FE-B-07)",
+   "evidence": "design/nfr/nfr-design.json › HO-NFR-07 (4)"
   },
   {
    "id": "S7-L3-5.8",
@@ -410,7 +410,7 @@
    "title": "RULE — REDUCED MOTION",
    "verdict": "pass",
    "note": "",
-   "evidence": "app_essentials.html §8 (reduced motion)"
+   "evidence": "app_essentials.html §8 (reduced motion); HO-NFR-07 (2)"
   },
   {
    "id": "S7-L3-6.7",
@@ -457,9 +457,9 @@
   {
    "id": "S7-L3-6.13",
    "title": "NO FLASHING",
-   "verdict": "partial",
-   "note": "one short flash is safe; the limit of three per second is not written (FE-B-07)",
-   "evidence": "app_essentials.html §8 (short flash when a number changes)"
+   "verdict": "pass",
+   "note": "the short colour change of a number (app_essentials §8) happens once",
+   "evidence": "design/nfr/nfr-design.json (\"no flashing content\")"
   },
   {
    "id": "S7-L4-7.1",
@@ -517,5 +517,14 @@
    "note": "FE-S-15 and the final signature",
    "evidence": "—"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "8758b9e5",
+  "agy": "TAG: FE-CHECKLIST-B7 FAIL — 68 of 71; 1.5, 5.6, 5.7 and the wording of FE-B-07; FE-S-15 and FE-S-07 confirmed",
+  "dispositions": [
+   "3 rows partial",
+   "FE-B-07 and FE-B-03 name the quality targets HO-NFR-06 and HO-NFR-07",
+   "6.13 pass: \"no flashing content\" is written"
+  ]
+ }
 }
