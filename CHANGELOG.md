@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.38] - 2026-12-17 — 2.0.38+batch-3-ia-and-flows-closed
+
+### Changed
+
+- front-end: batch 3 (IA and flows) closed by both auditors; planning pages refreshed (85f8a620)
+- front-end: batch 5 fixes (texts and one message per error) and batch 6 (components) self-audit — one shared component list with checker (acbf6be7)
+
 ## [2.0.37] - 2026-12-17 — 2.0.37+front-end-audit-numbers-corrected
 
 ### Changed
