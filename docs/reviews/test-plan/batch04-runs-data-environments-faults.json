@@ -1,0 +1,233 @@
+{
+ "id": "test-plan-batch04",
+ "title": "Test Plan checklist batch 4 — groups 11, 12, 13, 14, 15",
+ "version": "0.1.0-dev.1+details-self-audit",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/07_test-plan.json",
+ "audited_file": "docs/planning/test-plan.md (chapters 7–15) and docs/adr/0003-test-tools.md",
+ "rows": [
+  {
+   "id": "11.1",
+   "check": "The split is written down with time limits (Example: commit suite ≤ 10 min, nightly suite ≤ 2 h), so a slow suite never blocks a one-line change",
+   "verdict": "pass",
+   "where": "§10",
+   "note": "10 min per PR, 15 min per merge, 2 h weekly"
+  },
+  {
+   "id": "11.2",
+   "check": "Which tests form the regression set, and that the full set runs before every release",
+   "verdict": "pass",
+   "where": "§10",
+   "note": "all automated tests; full set before every release"
+  },
+  {
+   "id": "11.3",
+   "check": "A test that fails and passes on the same commit is quarantined with an owner and a fix date (Example: ≤ 10 working days); it is never deleted to go green",
+   "verdict": "pass",
+   "where": "§10",
+   "note": "set aside, owner, ≤ 10 working days"
+  },
+  {
+   "id": "11.4",
+   "check": "Testing stops when a written condition is met (Example: smoke set fails, environment down, more than 3 critical defects open) and resumes when it is cleared",
+   "verdict": "pass",
+   "where": "§10",
+   "note": "red feat build, failed check after install, no phone or CI, > 3 critical"
+  },
+  {
+   "id": "11.5",
+   "check": "Features behind flags are tested with the flag on and off",
+   "verdict": "pass",
+   "where": "§10",
+   "note": "coming-soon switches have no \"on\" in version 1; both states once they do"
+  },
+  {
+   "id": "11.6",
+   "check": "Tests control time, randomness and network so the same commit gives the same result",
+   "verdict": "pass",
+   "where": "§10",
+   "note": "fixed clock, fixed random numbers, no network"
+  },
+  {
+   "id": "11.7",
+   "check": "Android releases go through internal and closed testing tracks before production; new personal developer accounts meet Play's closed-test rule (Example: ≥ 12 testers for ≥ 14 days); the pre-launch report has 0 crashes",
+   "verdict": "n/a",
+   "where": "§10",
+   "note": "no Google Play in version 1 (deployment design); the staging app takes the place of the tracks"
+  },
+  {
+   "id": "11.8",
+   "check": "After each production release, synthetic checks of the main journeys and staged-rollout health are watched for a written period",
+   "verdict": "pass",
+   "where": "§10",
+   "note": "no server for synthetic checks; 7 days of owner use, then log and metrics read"
+  },
+  {
+   "id": "12.1",
+   "check": "Fixtures and seed data are defined once; external websites are never called in tests",
+   "verdict": "pass",
+   "where": "§11.1",
+   "note": "fixtures once; no live website"
+  },
+  {
+   "id": "12.2",
+   "check": "No test depends on a live website; if the product collects data from websites, collection tests run against saved sample pages",
+   "verdict": "pass",
+   "where": "§11.1",
+   "note": "saved pages in design/integration/fixtures"
+  },
+  {
+   "id": "12.3",
+   "check": "Test data is synthetic or masked; 0 real personal records outside production",
+   "verdict": "pass",
+   "where": "§11.1",
+   "note": "all made up; the owner's bonds.db never used"
+  },
+  {
+   "id": "12.4",
+   "check": "Seed data lives in version control and is reloaded before each automated run",
+   "verdict": "pass",
+   "where": "§11.1",
+   "note": "in git, reloaded before each run"
+  },
+  {
+   "id": "12.5",
+   "check": "Data includes empty, maximum length, multi-byte text, zero, negative and maximum values for every field type",
+   "verdict": "pass",
+   "where": "§11.1",
+   "note": "empty, longest, Indian characters, zero, highest, negative refused"
+  },
+  {
+   "id": "12.6",
+   "check": "Performance tests use data at the planned production volume for the first year",
+   "verdict": "pass",
+   "where": "§11.1, §9.1",
+   "note": "NFR-CAP-001 set and the 10-year P8 set (more than the first year)"
+  },
+  {
+   "id": "13.1",
+   "check": "Which environment runs which tests: local for unit, staging (production-shaped) for integration and E2E, synthetic data only; environment parity is stated — a test green on the wrong environment proves nothing",
+   "verdict": "pass",
+   "where": "§11.2",
+   "note": "computer, CI, staging app on the phone, emulators"
+  },
+  {
+   "id": "13.2",
+   "check": "Each shared test environment has an owner and a booking or queue rule",
+   "verdict": "pass",
+   "where": "§11.2",
+   "note": "owner named; no queue, one person"
+  },
+  {
+   "id": "13.3",
+   "check": "Real devices or a device service for the matrix are named and available before the first release candidate",
+   "verdict": "partial",
+   "where": "§11.2",
+   "note": "the reference phone is not chosen yet (HO-NFR-04, TP-02); must be before the first L5 run"
+  },
+  {
+   "id": "13.4",
+   "check": "Test accounts and sandbox keys exist only in test environments",
+   "verdict": "pass",
+   "where": "§11.2",
+   "note": "test account and mailbox only in staging; keys in GitHub secrets"
+  },
+  {
+   "id": "13.5",
+   "check": "Test environments are created from versioned definitions so they can be rebuilt the same way",
+   "verdict": "pass",
+   "where": "§11.2",
+   "note": "workflow files and the emulator definition in git"
+  },
+  {
+   "id": "13.6",
+   "check": "Dependencies not available for testing are replaced by recorded or contract-generated virtual services, listed in the plan",
+   "verdict": "pass",
+   "where": "§11.2",
+   "note": "saved pages, fake Gmail, saved GitHub answers"
+  },
+  {
+   "id": "13.7",
+   "check": "The performance environment's size relative to production is written, and results are scaled by that ratio",
+   "verdict": "pass",
+   "where": "§11.2",
+   "note": "the real reference phone: ratio 1, no scaling"
+  },
+  {
+   "id": "14.1",
+   "check": "Before testing a feature: spec approved, acceptance criteria written, build deployed to the test environment; no entry criteria means testing vague, half-built software",
+   "verdict": "pass",
+   "where": "§12.1",
+   "note": "requirements with criteria, screens decided, build installed"
+  },
+  {
+   "id": "14.2",
+   "check": "Spec approved + acceptance criteria written + build in the test environment; a feature missing any of the three goes back to the owner instead of being \"tested anyway\"",
+   "verdict": "pass",
+   "where": "§12.1",
+   "note": "missing any → goes back"
+  },
+  {
+   "id": "14.3",
+   "check": "Who writes tests, who runs them, who approves the exit gate; in teams of ≤ 3 people one person may hold two roles — but each role is named; nobody approves their own exit criteria silently",
+   "verdict": "pass",
+   "where": "§12.2",
+   "note": "roles named; the author never approves the gate"
+  },
+  {
+   "id": "14.4",
+   "check": "Skills needed for each test type are listed with any training or hiring needed",
+   "verdict": "pass",
+   "where": "§12.2",
+   "note": "pytest, Flutter tests, TalkBack, Schemathesis; no hiring"
+  },
+  {
+   "id": "15.1",
+   "check": "Severity levels (critical, major, minor, cosmetic), which severities block release, where defects are tracked, and the fix deadline for criticals; a defect with no severity is not triaged",
+   "verdict": "pass",
+   "where": "§12.3",
+   "note": "four levels, blockers, GitHub issues, flow"
+  },
+  {
+   "id": "15.2",
+   "check": "Critical and major block release; minor and cosmetic ship with a ticket and a date; severity is set when the defect is opened, not argued about at release time",
+   "verdict": "pass",
+   "where": "§12.3",
+   "note": "critical and major block; severity fixed when opened"
+  },
+  {
+   "id": "15.3",
+   "check": "Each severity has a written definition and fix deadline (Example: critical — fix starts within 1 working day; major — fixed before release)",
+   "verdict": "pass",
+   "where": "§12.3",
+   "note": "definition and deadline per level"
+  },
+  {
+   "id": "15.4",
+   "check": "Defects carry both severity (impact) and priority (fix order)",
+   "verdict": "pass",
+   "where": "§12.3",
+   "note": "severity and P1–P3 apart"
+  },
+  {
+   "id": "15.5",
+   "check": "Defects record steps, expected and actual result, build, environment, severity, priority and evidence",
+   "verdict": "pass",
+   "where": "§12.3",
+   "note": "steps, expected, actual, build, phone, severity, priority, evidence"
+  },
+  {
+   "id": "15.6",
+   "check": "A fixed defect is re-tested on the build that contains the fix before it is closed",
+   "verdict": "pass",
+   "where": "§12.3",
+   "note": "retested on the build with the fix"
+  }
+ ],
+ "counts": {
+  "pass": 29,
+  "n/a": 1,
+  "partial": 1
+ },
+ "result": "self-audit; audited after batch 3 closes"
+}

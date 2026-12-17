@@ -1,0 +1,33 @@
+# ADR-0003: One test tool per level
+
+- Status: accepted, PROVISIONAL (final signature of the Developer at step 6.2)
+- Date: 2026-12-18
+- Deciders: PM (Claude) under the Developer's delegation; audited by AGY and OpenCode
+- Context file: `docs/planning/test-plan.md` §5 and §7
+
+## Context
+
+The Test Plan names six test levels. The checklist asks for one tool per level, chosen once. The back-end design already uses pytest markers (unit, integration, web) and Schemathesis (`design/backend/api/api-detail.json` S4-L5-7.3, 7.10). The app is built with Flutter. Nothing may call a live website in a test.
+
+## Decision
+
+| Level | Tool | Why this one |
+|---|---|---|
+| L1 Unit, Python | pytest with pytest-socket (no network) | already the back-end choice; markers exist |
+| L1 Unit, Dart | flutter_test | comes with Flutter, no extra package |
+| L2 Widget | flutter_test with golden files | same tool; pictures in `frontend/test/goldens/` |
+| L3 Integration | pytest with a temporary SQLite file | the database rules are tested on real SQLite |
+| L4 Contract | Schemathesis | generates requests from `contracts/openapi.yaml` |
+| L5 Device | integration_test (Flutter), plus written hand checks | runs on the real phone |
+| L6 Owner acceptance | a written walk-through | the owner decides |
+| Test strength | mutmut on the service layer | finds tests that assert too little |
+| Static checks | ruff, import-linter, flutter analyze | already named in the back-end and quality designs |
+| Contract lint | Spectral, oasdiff | already in `contract-lint.yml` (contract design) |
+| Security scans | pip-audit, osv-scanner, a bandit-class static check, a gitleaks-class secret scan | named in the security and runtime designs |
+| App against the contract | a Dart fake from the contract examples (L1, L2) | no extra tool. The separate mock server (Prism suggested) is **open: HO-CT-16**, for the Developer |
+
+## Consequences
+
+- One tool per level, one per language at L1. A new tool needs a new decision record; choosing the mock server (HO-CT-16) is the first one expected.
+- Every tool must fail once on a planted fault before its results count (Test Plan §7.4).
+- Exact versions are pinned in the lock files when the code starts (SEC-07).

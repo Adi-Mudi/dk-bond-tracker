@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Version | 0.1.0 · **pass 1, outline**: chapters 1 to 6, locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.1.0.json`). Pass 2 (details) follows from chapter 7 on |
-| Status | outline locked, provisional; details not written yet |
+| Status | outline locked, provisional; details (chapters 7 to 15) written, in audit |
 | Date | 2026-12-18 |
 | Owner (QA lead) | the Developer |
-| Approval | open: QA lead, product owner and tech lead are the same person; recorded PROVISIONAL, final signature at step 6.2 |
+| Approval | open: QA lead, product owner and tech lead are the same person. Outline 0.1.0 recorded PROVISIONAL on 2026-12-18; the whole plan gets its approval date and version here, final signature at step 6.2 |
 | Standard | ISO/IEC/IEEE 29119-3 test plan, 29119-2 process, ISTQB levels |
 
 This is the one test plan of the product. There is no separate company test policy, so this plan also sets the test policy and the test strategy. The older plan in `legacy/` belongs to the retired app and is reference only.
@@ -189,3 +189,244 @@ A slow test never blocks a small change; it moves to a later row.
 Understand the context (2) → find and score the risks (4) → choose how deep to test (4.4) → choose levels and tools (5) → staffing and schedule (pass 2) → write the plan → check by AGY and OpenCode → approval by the Developer → publish on `feat`.
 
 Pass 2 adds: coverage targets, test types, data, environments, defects, reports, release gate, estimates and schedule.
+
+
+# Pass 2 — details
+
+Chapters 7 to 15 were written after the outline was locked on 2026-12-18.
+
+## 7. Tools and test split
+
+### 7.1 Tools
+
+One tool per level, decided in `docs/adr/0003-test-tools.md`: pytest and flutter_test (L1), flutter_test with golden files (L2), pytest with a temporary SQLite file (L3), Schemathesis (L4), integration_test with written hand checks (L5), a written walk-through (L6).
+
+### 7.2 How many tests per level
+
+| Level | Share of all tests | From |
+|---|---|---|
+| L1 Unit | at least 70 % | `design/backend/api/api-detail.json` S4-L5-7.3 |
+| L2 Widget and L3 Integration | about 20 % | same |
+| L4 Contract and L5 Device | at most 10 % | same |
+
+### 7.3 Static checks count as tests
+
+| Check | Pass rule |
+|---|---|
+| Code review | every pull request is read once before it is merged; high-risk areas also by AGY or OpenCode |
+| ruff, flutter analyze | 0 errors, 0 warnings |
+| import-linter and layer guard | 0 forbidden imports between layers or features |
+| Contract lint (Spectral, oasdiff) | 0 errors; no breaking change without a changelog line |
+
+### 7.4 A tool is trusted only after it failed once
+
+Before a tool's result counts, it runs once on a planted fault and must fail: a wrong TDS sum for pytest (L1), a wrong ISIN check digit accepted for flutter_test (L1 Dart), a removed database trigger for pytest on SQLite (L3), a changed field for Schemathesis (L4), a moved button for the golden files (L2), a missing button on the Dashboard for integration_test (L5), a removed spoken name for the accessibility check, and a planted change that mutmut must report as surviving when its test is removed. The run is written into the test report.
+
+### 7.5 Who checks high-risk work
+
+Every test of a high-risk area (TR-01, TR-02, TR-03, TP-01) is read by AGY or OpenCode before its feature is closed. The writer of a test never closes its review.
+
+## 8. Coverage and how tests are designed
+
+### 8.1 Coverage per layer
+
+| Layer | Target | Kind |
+|---|---|---|
+| Engine services and rules (`rules.py`) | at least 90 % | branches |
+| Engine repositories and controllers | at least 80 % | branches |
+| Engine gateways | at least 80 % | lines, on the saved sample pages |
+| App code behind the pages (Dart: state, data, rules) | at least 85 % | lines |
+| App parts (widgets) | at least 70 % | lines |
+
+One number for the whole product is never used.
+
+### 8.2 Every acceptance criterion has a test
+
+Each criterion of version 1 has at least one test that names it (for example `TC-PF-E8`). The traceability list shows which test, which run and which build.
+
+### 8.3 How test cases are chosen
+
+| Risk | Techniques |
+|---|---|
+| High | boundary values, decision tables, state changes, misuse cases, error guessing, a written exploratory session |
+| Medium | equivalence classes, boundary values, two failure cases |
+| Low | equivalence classes, one failure case |
+
+Examples: the company limit Rs 1,00,000 + Rs 5,000 is tested at 1,05,000 and 1,05,000.01 (DBC-05); TDS at 0 % and 10 % on an interest payment, and a principal payment that TDS never reduces (PF-E3); the holding status as states and their changes: On-going, Maturing, Matured, Delayed, Settled and Danger, calculated when read and never stored (DBC-29).
+
+### 8.4 Contract tests on both sides
+
+The engine is tested against `contracts/openapi.yaml` (L4). The app is tested against a fake engine that answers with the examples of the same contract: in L1 and L2 a small Dart fake built from those examples; the separate mock server the app can be started against (Prism is suggested) is **not chosen yet** and stays open in HO-CT-16, for the Developer, together with pinning the contract tool versions. A second, separate consumer does not exist, so consumer contracts (Pact) are not used (S4-L5-7.12).
+
+### 8.5 Test strength
+
+mutmut runs on the engine services before each release. At least 70 % of the planted changes must make a test fail. A test without an assertion fails the review.
+
+### 8.6 Generated requests
+
+Schemathesis sends 100 generated requests per operation on every merge to `feat`, and 1,000 per operation once a week.
+
+### 8.7 Every fixed fault gets its own test
+
+A fix is complete only with a test that fails without the fix and passes with it.
+
+### 8.8 Test cases record
+
+ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to P3, from the risk), level. The PRD test cases already have the first and the last ones; the rest is added when a feature is planned.
+
+## 9. Test types beyond functions
+
+| # | Type | What | Pass value | Level |
+|---|---|---|---|---|
+| 9.1 | Speed and volume | 3 × the one-user peak for 60 s with the full data set (500 bonds, 10,000 payments, 1,000 alerts, 5,000 cached facts); a soak of 30 minutes. A stress test is not done: one user cannot overload the app | reads p95 ≤ 200 ms, writes p95 ≤ 300 ms (back-end latency budget), dashboard open ≤ 2.0 s (NFR-PERF-001), start ≤ 3.5 s (NFR-PERF-004), engine ≤ 150 MB, 0 crashes | L3, L5 |
+| 9.2 | Security | ruff and a bandit-class static check of the engine, flutter analyze, pip-audit and osv-scanner on every pull request (blocking high findings) and weekly; secret scan; nonce tests on every operation (missing or wrong key → 401); one test per core data rule; misuse cases from the threat model (T-01 to T-03); a static check of the release APK (MobSF-class) and hand checks for storage, network and platform | 0 high or critical findings | L1, L3, L4, L5 |
+| 9.3 | Accessibility | automatic: touch area, spoken name, contrast in every widget test; by hand on the phone, following a written list of steps per journey: the five journeys (NFR-UX-007) with TalkBack, at 200 % text, and once with Switch Access and Voice Access (FE-B-11). No web app, so no web screen reader | 0 failures of WCAG 2.2 A or AA on the main journeys | L2, L5 |
+| 9.4 | Compatibility | the oldest supported Android (API 24 or 28, decided in HO-NFR-01) on an emulator with at most 4 GB of memory, the newest Android on the reference phone; 360 and 412 dp wide (NFR-CMP-001). No browsers: there is no web app | every journey works | L5 |
+| 9.5 | Language | English only, so no right-to-left layout; a pseudo-locale (every text 40 % longer, with accents) in the widget tests; 200 % text on every page (NFR-UX-003) | nothing cut off or overlapping | L2, L5 |
+| 9.6 | Install, update, migration | fresh install; update from every released version still in use (at first: none) with data; migration of the database from every older version | no data lost, signature checked | L3, L5 |
+| 9.7 | Network and interruptions | offline, slow network (the throttled 4G profile of HO-NFR-04), a call during a save, turning the phone, the app in the background, Android closing the app, a permission refused (the Google sign-in cancelled, notifications refused once they exist) | typed text kept (HO-NFR-06), no double save, a message with Retry | L5 |
+| 9.8 | Recovery | the app killed during a save, repeated; restart; a source down | no saved data lost, the database starts cleanly every time (NFR-REL-006), usable again in ≤ 10 s (NFR-REL-005). Backup and restore, with their recovery point and time: added with SEC-P7. No failover: one phone, no server | L3, L5 |
+| 9.9 | Usability | the owner does the five main journeys without help (NFR-UX-007). Five or more users are not possible: one owner | 5 of 5 journeys; the owner says yes | L6 |
+| 9.10 | Exploratory | a 30-minute session with a written goal for every high-risk area, before each release; notes kept | findings recorded | L5 |
+| 9.11 | Pictures | golden files of the shared parts and the main pages, compared on every pull request | no change that was not intended | L2 |
+| 9.12 | Check after install | after installing a new version: the app starts, the five main pages open, one payment can be entered on test data | all pass | L5 |
+| 9.13 | Faults on purpose | a source answers slowly, a source is down, the engine is stopped | the last data stays, a message with Retry, the engine restarts once; the matching local alert and log line appear (9.14) | L3, L5 |
+| 9.14 | Log lines, metrics, alerts | every new operation writes its log line and its local metric; every alert rule fires on a planted fault; no amounts, ISINs, e-mail addresses or keys in any line (NFR-OBS-003). No traces: one process on one phone | 0 forbidden values; every rule fired once | L3, L5 |
+| 9.15 | Privacy | email alerts and the Google connection only after the owner turns them on, and off again; hidden amounts on every page; screenshots blocked as decided (FE-S-23). Data export and account deletion do not exist | as decided | L5 |
+| 9.16 | Phone resources | start time, memory (engine ≤ 150 MB), battery over the 30-minute soak, app size and whole-app memory (budgets still to be set, HO-NFR-05), frames while scrolling | the numbers of the quality design; a missing budget is recorded, not invented | L5 |
+| 9.17 | Web speed | not applicable: no web pages | — | — |
+| 9.18 | Help tools tested | TalkBack, 200 % text, Switch Access, Voice Access | as 9.3 | L5 |
+| 9.19 | Usability score | no score for one person; the target is 5 of 5 journeys and the owner's yes | as 9.9 | L6 |
+| 9.20 | Outside services | each source on its saved pages, including its errors and blocking; Gmail with a test mailbox; GitHub releases with saved answers; a live check of every source by hand before a release | every failure case answered as designed | L3, L5 |
+| 9.21 | AI features | not applicable: the app has no AI feature | — | — |
+
+## 10. What runs when
+
+| When | What | Time limit |
+|---|---|---|
+| every pull request | L1, L2, the fast part of L3, static checks, contract lint | 10 minutes |
+| every merge to `feat` | all automated tests, 100 generated requests per operation | 15 minutes |
+| once a week | dependency scan, 1,000 generated requests per operation, mutmut | 2 hours |
+| before every release | everything, plus L5 on the phone, L6, exploratory sessions | no limit |
+
+- **Regression set:** all automated tests. The whole set runs before every release.
+- **A test that fails and passes on the same build** is set aside with an owner and a fix date within 10 working days. It is never deleted to get green.
+- **Testing stops** when the build on `feat` is red, the check after install fails, the phone or CI is not available, or more than 3 critical faults are open. It starts again when the cause is gone.
+- **Coming-soon switches** have no "on" state in version 1: tests check that they stay off and cannot be turned on. When a switch gets a real "on", both states are tested.
+- **Same result every time:** tests use a fixed clock, fixed random numbers and no network.
+- **Store tracks:** not applicable; Google Play is not used in version 1 (the APK is a GitHub Release asset, installed by hand). The staging app (`.staging`) on the reference phone takes the place of the internal and closed tracks.
+- **After a release:** the owner uses the new version for 7 days; the local metrics and the log are read once at the end.
+
+## 11. Test data and environments
+
+### 11.1 Test data
+
+| Data | Where | Use |
+|---|---|---|
+| Reference data (the 11 sources) | `db/changelog`, `design/db/seed-data-plan.md` | every test with a database |
+| Rows made by each test | the test itself | L1, L3 |
+| Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
+| The full data set (500 / 10,000 / 1,000 / 5,000) and the 10-year heavy set | `design/db/physical/` (P8) | speed and volume |
+| Boundary values | per field: empty, longest, Indian and other characters, zero, the highest allowed value; negative amounts must be refused (DBC-17) | L1, L3 |
+
+All data is made up. The owner's real `bonds.db` never leaves the phone and is never used in a test. The data lives in git and is loaded again before every automated run.
+
+### 11.2 Environments
+
+| Environment | What runs there | Owner |
+|---|---|---|
+| Developer computer | L1, L3, L4 with the engine started locally | the Developer |
+| CI (GitHub Actions, Ubuntu) | L1 to L4, built from the workflow files in `.github/workflows/`; the emulator definition is kept in git too, so every environment can be rebuilt the same way | the Developer |
+| Staging app on the reference phone | L5, L6 | the Developer |
+| Emulators | the oldest supported Android (HO-NFR-01) | the Developer |
+
+- The reference phone must be chosen before the first L5 run (HO-NFR-04). There is no queue: one person.
+- The Google test account and the test mailbox exist only in the staging build; their keys are in GitHub secrets, never in the code.
+- What is not available for testing is replaced: the sources by their saved pages, Gmail by a fake in CI and the test mailbox on the phone, GitHub by saved answers.
+- The speed environment is the real reference phone, so no scaling of results is needed.
+
+## 12. Entry, roles and faults
+
+### 12.1 Before a feature is tested
+
+The feature has approved requirements with numbered criteria, its screens are decided (no open point in the front-end report), and a build is installed. A feature without all three goes back; it is not "tested anyway".
+
+### 12.2 Roles
+
+| Role | Who |
+|---|---|
+| Writes tests | the builder (Claude), from the criteria |
+| Runs tests | CI; on the phone, the Developer |
+| Reviews high-risk tests | AGY and OpenCode |
+| Approves the release gate | the Developer, with date |
+
+One person holds several roles; each role is named and nobody approves their own gate silently. Skills needed: pytest, Flutter tests, TalkBack and Schemathesis. No hiring; the builder learns what is missing.
+
+### 12.3 Faults
+
+| Severity | Meaning | Release | Deadline |
+|---|---|---|---|
+| Critical | money data wrong or lost, app unusable, data visible to others | blocks | work starts within 1 working day |
+| Major | a function fails without a way around | blocks | fixed before the release |
+| Minor | a function fails, a way around exists | may ship with a ticket and a date | next release |
+| Cosmetic | look or wording | may ship with a ticket | when convenient |
+
+- The severity is set when the fault is opened and not argued about at release time. The priority (P1 to P3, order of fixing) is set apart from it.
+- Faults are GitHub issues with: steps, expected and actual result, build, phone, severity, priority and a picture or log line.
+- A fixed fault is tested again on the build that contains the fix before it is closed.
+
+## 13. Results and reports
+
+| What | When | Who reads it |
+|---|---|---|
+| Results of every run | on every pull request | the Developer |
+| Updated traceability rows (test, run, build) | when a feature is closed | the Developer, the auditors |
+| Fault records | when found | the Developer |
+| One-page test report: what was tested, coverage against the list, faults by severity, known gaps, signature | with every release | the Developer |
+
+- **Status:** the results of every pull request go to the Developer at once; a short status (progress, blockers, new risks) is written into the planning pages after every closed feature and with every release.
+- **Numbers kept per release:** share of passed tests, share of criteria with a passed test, open faults by severity, faults found after release, share of tests that fail now and then.
+- **When a number misses the plan**, the action is written down: more tests, less scope or a later date.
+- **Test code, data and this plan** are in git and tagged with the build they tested.
+- **After each release:** old results are kept with the release, the phone is set back to test data, and lessons go into the next plan review.
+- **Tests written by AI** (all of them, here) are marked in the commit, and each assertion is checked against its requirement by the reviewer.
+
+## 14. Release gate
+
+Nothing reaches the owner's phone before all of these are true:
+
+1. 100 % of the acceptance criteria of version 1 executed, all passed.
+2. All automated tests green on the release build.
+3. Every database migration tested on the staging app with data.
+4. 0 open critical or major faults.
+5. Every quality target met, or its gap accepted by the Developer in writing.
+6. 0 failures of WCAG 2.2 A or AA on the five main journeys.
+7. 0 open critical or high security findings.
+8. Tests that fail now and then: not more than 2 % of all tests.
+9. Going back is not possible on Android (no downgrade), so "rollback" means: the next fixed version is built and its update tested (ARCH-R-09).
+10. The Developer signs the test report with the date. A release without this signature is not a release.
+
+## 15. Estimates, schedule and approval
+
+### 15.1 Effort
+
+Testing takes about 40 % of the building time of each feature; high-risk features 60 %. The number is checked after the first three features and adjusted.
+
+### 15.2 Schedule
+
+| Milestone | Tests |
+|---|---|
+| Iteration 0 (empty app, engine start) | tool check with planted faults (§7.4), start time on the reference phone (HO-NFR-03) |
+| Every feature | its criteria at L1 to L4, its pages at L2 |
+| Every release candidate | L5 on the phone, exploratory sessions, the release gate |
+| Version 1 | L6 owner acceptance, then the release |
+
+### 15.3 Budget
+
+The reference phone, if a new one is needed. All tools are free.
+
+### 15.4 Approval and changes
+
+- The plan is approved by the QA lead, product owner and tech lead; here one person, the Developer (PROVISIONAL until step 6.2).
+- The approved plan becomes part of the requirements baseline at the handoff (step 4.3).
+- The plan is reviewed before every release, and when scope, risks or quality targets change. Expected changes: FE-S-18, the reference phone (HO-NFR-04), OD-OBS-1 and SEC-P7 (backup tests).
