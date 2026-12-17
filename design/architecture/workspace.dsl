@@ -1,0 +1,101 @@
+/*
+ * DK Bond Tracker — architecture model (Structurizr DSL), the one model every C4 view is drawn from.
+ * version: 0.1.0-dev.1+first-c4-model · 2026-12-17 · owner: the Developer · PROVISIONAL
+ * Sources: design/backend (Stage 1–10, ADR-BE-0001…0009), contracts/ (0.4.0), design/db (db-baseline-1.1.0),
+ *          design/security, design/integration, design/deployment, observability/ (all locked PROVISIONAL).
+ * Rendered images are generated from this file and never edited by hand.
+ */
+workspace "DK Bond Tracker" "A personal, local-first Android app that tracks one owner's bond holdings, payouts and goals." {
+
+    !identifiers hierarchical
+
+    model {
+        owner = person "Owner" "The only user: an individual investor in India who records bonds, payouts and goals. Also the Developer." "Person"
+
+        dkbt = softwareSystem "DK Bond Tracker" "Android app: Flutter shell + embedded Python engine + SQLite, all on the owner's phone; no server." {
+            shell = container "App shell" "Screens, app lock, engine starter, API client, SecretStore bridge, shell log." "Flutter / Dart" "Mobile"
+            engine = container "Engine" "Local HTTP API on 127.0.0.1:5000 (contract 0.4.0): business rules, single DB writer, fetchers, jobs, logs." "Python 3.13 (serious_python)" "Engine"
+            db = container "bonds.db" "Holdings, payouts, goals, alerts, bond facts cache, audit tables; forward-only migrations." "SQLite (WAL)" "Database"
+            logs = container "Log folder" "files/logs/: engine.jsonl (4 × 1 MB) + shell.jsonl (1 MB), 7 days; read only over USB from a debuggable build." "JSON lines" "Files"
+            secrets = container "Secure storage" "Google refresh token only; Android Keystore-backed; never in the DB or logs." "Android Keystore" "Store"
+        }
+
+        android = softwareSystem "Android OS" "Keystore, biometric / PIN prompt, Custom Tabs browser, notifications, app sandbox, ApplicationExitInfo." "External"
+        sources = softwareSystem "Public bond data sources" "11 public sources (NSDL, CDSL, exchanges, rating agencies, issuers): bond facts read by HTTPS GET; no SLA, no account." "External"
+        google = softwareSystem "Google (OAuth + Gmail API)" "Optional: sign-in with PKCE; sends alert copies and feedback mail from the owner's Gmail." "External"
+        github = softwareSystem "GitHub" "Source, CI, Releases (signed APK); the app's daily update check reads the latest release." "External"
+        developer = person "Developer" "Builds, signs and releases the APK; reads logs over USB; the same person as the owner." "Person"
+
+        owner -> dkbt.shell "Unlocks, reads, records" "Touch"
+        dkbt.shell -> dkbt.engine "Calls the API (nonce header, request id, ETag / If-Match)" "JSON over HTTP, loopback"
+        dkbt.engine -> dkbt.db "Reads and writes (one writer, transactions)" "sqlite3"
+        dkbt.engine -> dkbt.logs "Writes log lines and the daily metrics summary" "File append"
+        dkbt.shell -> dkbt.logs "Writes shell log lines" "File append"
+        dkbt.shell -> dkbt.secrets "Stores / reads the Google token for the engine" "Platform channel"
+        dkbt.shell -> android "Biometric prompt, Custom Tabs, notifications, exit reasons" "Android APIs"
+        dkbt.engine -> sources "Fetches bond facts (GET only, timeouts, breaker)" "HTTPS"
+        dkbt.engine -> google "Token exchange, Gmail send (when connected)" "HTTPS, OAuth 2.0 + PKCE"
+        dkbt.engine -> github "Daily update check (latest release)" "HTTPS"
+        developer -> github "Pushes code, merges PRs, publishes releases" "git, HTTPS"
+        developer -> dkbt.logs "Pulls logs from a debuggable build" "adb over USB"
+        owner -> github "Downloads and installs the APK (sideload)" "HTTPS"
+
+        deploymentEnvironment "Release" {
+            deploymentNode "Owner's Android phone" "Android 9+ (API 28+, default floor pending HO-NFR-01), arm64" "Android" {
+                deploymentNode "App sandbox (applicationId, release build)" "" "Android app process" {
+                    containerInstance dkbt.shell
+                    containerInstance dkbt.engine
+                    containerInstance dkbt.db
+                    containerInstance dkbt.logs
+                }
+                deploymentNode "Android Keystore" "" "Hardware-backed" {
+                    containerInstance dkbt.secrets
+                }
+            }
+        }
+        deploymentEnvironment "Staging" {
+            deploymentNode "Reference test phone" "Android, .staging applicationId" "Android" {
+                deploymentNode "App sandbox (.staging)" "" "Android app process" {
+                    containerInstance dkbt.shell
+                    containerInstance dkbt.engine
+                    containerInstance dkbt.db
+                    containerInstance dkbt.logs
+                }
+            }
+        }
+    }
+
+    views {
+        systemContext dkbt "Context" "System context: the owner, the app and the outside systems it reaches." {
+            include *
+            autoLayout lr
+        }
+        container dkbt "Containers" "Containers inside the app on the phone, and what they talk to." {
+            include *
+            autoLayout lr
+        }
+        deployment dkbt "Release" "Deployment-Release" "The release build on the owner's phone." {
+            include *
+            autoLayout lr
+        }
+        deployment dkbt "Staging" "Deployment-Staging" "The staging build on the reference test phone." {
+            include *
+            autoLayout lr
+        }
+        styles {
+            element "Person" {
+                shape Person
+            }
+            element "External" {
+                background #8a8a8a
+                color #ffffff
+            }
+            element "Database" {
+                shape Cylinder
+            }
+            element "Mobile" {
+                shape MobileDevicePortrait
+            }
+        }
+    }
+}
