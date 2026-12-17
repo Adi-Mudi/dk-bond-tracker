@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.32] - 2026-12-17 — 2.0.32+batch-3-containers-closed-by-both
+
+### Changed
+
+- architecture: batch 3 (Containers) closed by both auditors; flowchart status refreshed (61187a7)
+- architecture: batch 3 round 1 — data lifecycle from the schema, config keys, retry citations, fan-in / fan-out, legend partial (CR-ARCH-03) (9a4e592)
+- architecture: containers pass 2 — data, runtime, network, resilience; dynamic views; overview page without log sharing + checklist batch 3 (S3) self-audit (536c7c5)
+- architecture: containers pass 1 lock record v0.1.0 (PROVISIONAL) (6b0ef62)
+- architecture: containers pass 1 — container list, data owners, edges (container-edges.json) (54ccf36)
+
 ## [2.0.31] - 2026-12-17 — 2.0.31+batch-2-system-context-closed
 
 ### Changed
