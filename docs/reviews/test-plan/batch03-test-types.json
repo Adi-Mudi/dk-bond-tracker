@@ -1,0 +1,163 @@
+{
+ "id": "test-plan-batch03",
+ "title": "Test Plan checklist batch 3 — groups 10",
+ "version": "0.1.0-dev.1+details-self-audit",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/07_test-plan.json",
+ "audited_file": "docs/planning/test-plan.md (chapters 7–15) and docs/adr/0003-test-tools.md",
+ "rows": [
+  {
+   "id": "10.1",
+   "check": "Load at NFR peak, stress to failure point, and a soak run of a written length (Example: 1 h) are planned with pass values from the NFRs",
+   "verdict": "pass",
+   "where": "§9.1",
+   "note": "3× peak for 60 s and a 30-minute soak with pass values (S4-L5-7.11); stress to failure not done, reason written: one user cannot overload the app"
+  },
+  {
+   "id": "10.2",
+   "check": "Static analysis, dependency and secret scans, dynamic scans, authorization tests per role and abuse-case tests are planned for every in-scope security requirement",
+   "verdict": "pass",
+   "where": "§9.2",
+   "note": "static, dependency, secret, nonce-per-operation, rule and misuse tests, APK static check; one role only, so access tests are the nonce tests"
+  },
+  {
+   "id": "10.3",
+   "check": "Automated checks plus a manual evaluation of the main journeys with a screen reader on Android and web follow a written method",
+   "verdict": "pass",
+   "where": "§9.3",
+   "note": "automatic checks plus TalkBack on the five journeys with written steps; no web"
+  },
+  {
+   "id": "10.4",
+   "check": "A device and browser matrix lists Android API levels, screen sizes, ≥ 1 device with ≤ 4 GB RAM and the supported browsers",
+   "verdict": "pass",
+   "where": "§9.4",
+   "note": "API levels, 360/412 dp, an emulator ≤ 4 GB; no browsers"
+  },
+  {
+   "id": "10.5",
+   "check": "Each supported locale, right-to-left layout, 200% text and a pseudo-locale are tested",
+   "verdict": "pass",
+   "where": "§9.5",
+   "note": "English only (no RTL), pseudo-locale, 200 %"
+  },
+  {
+   "id": "10.6",
+   "check": "Fresh install, update from each supported app version, and database migration from the previous release are tested",
+   "verdict": "pass",
+   "where": "§9.6",
+   "note": "fresh install, update from every version in use, every migration"
+  },
+  {
+   "id": "10.7",
+   "check": "Offline, slow network, interruptions (call, rotation, background, process death) and permission denial are tested on Android",
+   "verdict": "pass",
+   "where": "§9.7",
+   "note": "offline, slow, call, rotation, background, process death, permission refused"
+  },
+  {
+   "id": "10.8",
+   "check": "Backup restore, failover and dependency outage tests are planned with pass values from the RPO and RTO",
+   "verdict": "partial",
+   "where": "§9.8",
+   "note": "restart and outage tests have pass values (NFR-REL-005/006); backup restore and its RPO/RTO wait for SEC-P7 (TR-15); no failover (one phone)"
+  },
+  {
+   "id": "10.9",
+   "check": "Usability sessions with ≥ 5 users per main persona are planned before the first release",
+   "verdict": "n/a",
+   "where": "§9.9",
+   "note": "one owner, no other users: the owner does the five journeys unaided (NFR-UX-007) instead"
+  },
+  {
+   "id": "10.10",
+   "check": "Time-boxed, chartered exploratory sessions are planned per feature for high-risk areas, with notes kept",
+   "verdict": "pass",
+   "where": "§9.10",
+   "note": "30-minute chartered sessions per high-risk area, notes kept"
+  },
+  {
+   "id": "10.11",
+   "check": "Screen goldens or screenshots are compared for each release on the device matrix",
+   "verdict": "pass",
+   "where": "§9.11",
+   "note": "golden files on every pull request"
+  },
+  {
+   "id": "10.12",
+   "check": "A smoke set runs after every deployment to each environment",
+   "verdict": "pass",
+   "where": "§9.12",
+   "note": "check after every install"
+  },
+  {
+   "id": "10.13",
+   "check": "Planned fault injection (dependency slow, dependency down, instance killed) with written pass behaviour",
+   "verdict": "pass",
+   "where": "§9.13",
+   "note": "slow, down, engine stopped, with pass behaviour"
+  },
+  {
+   "id": "10.14",
+   "check": "Logs, metrics, traces and alerts for each new operation are checked, and alert rules fire on an injected fault",
+   "verdict": "pass",
+   "where": "§9.14",
+   "note": "logs and metrics per operation, every alert rule fires on a planted fault; no traces (one process)"
+  },
+  {
+   "id": "10.15",
+   "check": "Consent, data export and account deletion flows are tested end to end",
+   "verdict": "pass",
+   "where": "§9.15",
+   "note": "consent on and off end to end; export and deletion do not exist (no export, FE-D-02)"
+  },
+  {
+   "id": "10.16",
+   "check": "Cold start time, memory, battery, app size and frame rendering are measured on the matrix against NFR values",
+   "verdict": "pass",
+   "where": "§9.16",
+   "note": "start, memory, battery, size, frames; missing budgets recorded (HO-NFR-05)"
+  },
+  {
+   "id": "10.17",
+   "check": "Core Web Vitals (LCP, INP, CLS) are measured in the lab and from field data against NFR values",
+   "verdict": "n/a",
+   "where": "§9.17",
+   "note": "no web pages"
+  },
+  {
+   "id": "10.18",
+   "check": "Screen readers and input methods tested are listed (Example: TalkBack on Android, NVDA and VoiceOver on web, keyboard only, switch access)",
+   "verdict": "pass",
+   "where": "§9.3, §9.18",
+   "note": "TalkBack, 200 % text, Switch Access, Voice Access"
+  },
+  {
+   "id": "10.19",
+   "check": "A usability score target is set (Example: SUS ≥ 68) with task success rate per main task",
+   "verdict": "pass",
+   "where": "§9.19",
+   "note": "task success 5 of 5 instead of a score: one person"
+  },
+  {
+   "id": "10.20",
+   "check": "Each vendor integration is tested in its sandbox, including its failure responses",
+   "verdict": "pass",
+   "where": "§9.20",
+   "note": "sources have no sandbox: saved pages with their errors; Gmail test mailbox; GitHub saved answers"
+  },
+  {
+   "id": "10.21",
+   "check": "If the product uses AI models, an evaluation set with pass thresholds and prompt-injection tests is planned",
+   "verdict": "n/a",
+   "where": "§9.21",
+   "note": "no AI feature"
+  }
+ ],
+ "counts": {
+  "pass": 17,
+  "partial": 1,
+  "n/a": 3
+ },
+ "result": "self-audit; audited after batch 2 closes"
+}

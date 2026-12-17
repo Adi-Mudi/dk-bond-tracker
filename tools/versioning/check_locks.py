@@ -11,7 +11,7 @@ but the newer record must still cover every file and section of the one before i
 "every file under <folder>" must list every file in that folder. A lock record without any checksum is reported.
 
 A part of a Markdown file is locked with {"path": FILE, "from": "## 1. First", "to": "## 6. Last", "sha256_of_text": HASH}:
-the text from the first heading to the end of the last chapter (both included); later chapters may be added freely.
+the text from the first heading to the end of the last chapter (both included; a chapter ends at the next "# " or "## " heading); later chapters may be added freely.
 
 Usage: python3 -B tools/versioning/check_locks.py              check (exit 1 when a locked file changed)
        python3 -B tools/versioning/check_locks.py --hash FILE  print the released-form sha256 of FILE
@@ -57,7 +57,7 @@ def text_hash(path, first, last):
     a, b = lines.index(first), lines.index(last)
     if a > b:
         raise ValueError("order")
-    end = next((i for i in range(b + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    end = next((i for i in range(b + 1, len(lines)) if re.match(r"#{1,2} ", lines[i])), len(lines))
     return hashlib.sha256("\n".join(lines[a:end]).rstrip().encode("utf-8")).hexdigest()
 
 
@@ -164,6 +164,8 @@ def self_test():
         f.write_text("# T\n\n## 1. A\none\n\n## 2. B\ntwo\n", encoding="utf-8")
         locked = text_hash(rel_path, "## 1. A", "## 2. B")
         f.write_text("# New head\n\n## 1. A\none\n\n## 2. B\ntwo\n\n## 3. C\nthree\n", encoding="utf-8")
+        assert text_hash(rel_path, "## 1. A", "## 2. B") == locked
+        f.write_text("# T\n\n## 1. A\none\n\n## 2. B\ntwo\n\n# Part 2\n\n## 3. C\n", encoding="utf-8")
         assert text_hash(rel_path, "## 1. A", "## 2. B") == locked
         f.write_text("# T\n\n## 1. A\none!\n\n## 2. B\ntwo\n", encoding="utf-8")
         assert text_hash(rel_path, "## 1. A", "## 2. B") != locked
