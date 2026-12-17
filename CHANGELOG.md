@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.29] - 2026-12-17 — 2.0.29+batch-10-observability-lock-closed
+
+### Changed
+
+- observability: batch 10 (Observability Lock) closed by both auditors — observability design locked PROVISIONAL (4697d21)
+- observability: batch 10 round 1 — security deep-dive, glossary collisions removed, standards audit wording (fa6b9a5)
+- observability: observability lock record (PROVISIONAL), glossary terms, OD-OBS-1 rewritten + checklist batch 10 (S10) self-audit (0edbba6)
+
 ## [2.0.28] - 2026-12-17 — 2.0.28+batch-9-platform-cost-and-governance
 
 ### Changed
