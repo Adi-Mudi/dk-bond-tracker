@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.48] - 2026-12-17 — 2.0.48+test-plan-outline-locked-pass-1
+
+### Changed
+
+- testing: Test Plan outline locked (pass 1, provisional); lock checker can lock chapters of a Markdown file (edc8b139)
+- testing: Test Plan outline round 1 fixes — version 1 scope listed, app lock and Google connection risks, levels aligned (c9e06968)
+- testing: Test Plan pass 1 (outline) — scope, objectives, risks and six test levels; batch 1 self-audit (a9d4edc6)
+
 ## [2.0.47] - 2026-12-17 — 2.0.47+batch-12-governance-closed-by-both
 
 ### Changed
