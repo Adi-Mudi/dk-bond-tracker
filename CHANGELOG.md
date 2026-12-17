@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.25] - 2026-12-17 — 2.0.25+batch-6-client-and-user-experience
+
+### Changed
+
+- observability: batch 6 (Client and User Experience) closed by both auditors (e4d532c)
+- observability: batch 6 round 2 — catalog feature name (980f6ad)
+- observability: batch 6 round 1 — shell events registered, cap split, masks over stacks, by-design rows (dca3e08)
+- observability: client and UX section (shell log, HO-OBS-04) + checklist batch 6 (S6) self-audit (976d45f)
+
 ## [2.0.24] - 2026-12-17 — 2.0.24+batch-5-metrics-and-traces-closed
 
 ### Changed
