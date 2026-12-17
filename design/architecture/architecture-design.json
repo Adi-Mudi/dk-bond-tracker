@@ -2,7 +2,7 @@
  "id": "system-architecture-design",
  "kind": "architecture_description",
  "title": "DK Bond Tracker — system architecture description",
- "version": "0.3.0+agy-batch-3-fixes",
+ "version": "0.4.0-dev.1+decisions-pass1",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "owner": "the Developer (Adi-Mudi) — architecture owner",
@@ -944,5 +944,101 @@
    "status": "open",
    "raised": "2026-12-17"
   }
- ]
+ ],
+ "decisions": {
+  "pass1": {
+   "note": "Decisions pass 1 (outline), 2026-12-17: write threshold, mandatory decision list, decision index with criteria. Locked by design/architecture/locks/decisions-pass1-v0.1.0.json before the ADR files (pass 2) are written.",
+   "threshold": "an ADR is written when a choice is hard to reverse, spans more than one container, or sets a constraint for others: stack, data store, auth, sync / async, boundaries, hosting, integration style. A change revertible in one day inside one container gets no ADR (a PR note is enough).",
+   "mandatory": {
+    "style": "ADR-AR-0001",
+    "stack": "ADR-AR-0002",
+    "sync_async": "ADR-AR-0003",
+    "boundaries": "ADR-AR-0004",
+    "ownership": "ADR-AR-0005",
+    "build_vs_buy": "ADR-AR-0006",
+    "hosting": "ADR-AR-0007",
+    "integration_style": "ADR-AR-0008"
+   },
+   "index": [
+    {
+     "id": "ADR-AR-0001",
+     "file": "design/architecture/adr/0001-local-first-modular-monolith.md",
+     "decides": "architecture style",
+     "topic": "style",
+     "reversibility": "one-way"
+    },
+    {
+     "id": "ADR-AR-0002",
+     "file": "design/architecture/adr/0002-technology-stack.md",
+     "decides": "client framework, engine runtime, data store, contract and diagram toolchain",
+     "topic": "stack",
+     "reversibility": "one-way"
+    },
+    {
+     "id": "ADR-AR-0003",
+     "file": "design/architecture/adr/0003-sync-and-async-split.md",
+     "decides": "which flows answer at once and which run on the job door",
+     "topic": "sync / async",
+     "reversibility": "two-way"
+    },
+    {
+     "id": "ADR-AR-0004",
+     "file": "design/architecture/adr/0004-bounded-contexts-and-context-map.md",
+     "decides": "feature contexts and how they relate",
+     "topic": "boundaries",
+     "reversibility": "two-way"
+    },
+    {
+     "id": "ADR-AR-0005",
+     "file": "design/architecture/adr/0005-single-owner-for-every-container.md",
+     "decides": "who owns each container and context",
+     "topic": "ownership",
+     "reversibility": "two-way"
+    },
+    {
+     "id": "ADR-AR-0006",
+     "file": "design/architecture/adr/0006-build-vs-buy-per-capability.md",
+     "decides": "build, buy, SaaS or open source per capability",
+     "topic": "build vs buy",
+     "reversibility": "two-way"
+    },
+    {
+     "id": "ADR-AR-0007",
+     "file": "design/architecture/adr/0007-hosting-on-the-owners-phone.md",
+     "decides": "where the system runs and how it is distributed",
+     "topic": "hosting",
+     "reversibility": "one-way"
+    },
+    {
+     "id": "ADR-AR-0008",
+     "file": "design/architecture/adr/0008-integration-style-pull-over-https.md",
+     "decides": "sync APIs or events per integration",
+     "topic": "integration style",
+     "reversibility": "two-way"
+    },
+    {
+     "id": "ADR-BE-0001…0009",
+     "file": "design/backend/adr/*.json",
+     "decides": "engine-internal decisions (layers, feature folders, closed layers, fetch request-reply, job door, nonce + PKCE, integration wrappers, serious_python embedding, no application cache)",
+     "topic": "linked (back-end)",
+     "reversibility": "per ADR"
+    },
+    {
+     "id": "ADR-OBS-0001",
+     "file": "observability/adr/0001-local-telemetry-no-otel.json",
+     "decides": "local telemetry, no OpenTelemetry export",
+     "topic": "linked (observability)",
+     "reversibility": "two-way"
+    },
+    {
+     "id": "DEP ADR-0001",
+     "file": "design/deployment/adr/0001-rollout-staging-then-install.json",
+     "decides": "staging then install, roll forward",
+     "topic": "linked (deployment)",
+     "reversibility": "two-way"
+    }
+   ],
+   "criteria": "weighted drivers used to choose: privacy / data stays on the phone (30 %), reliability of money data (25 %), effort for one developer (20 %), run cost — must be 0 (15 %), reversibility / exit cost (10 %)."
+  }
+ }
 }
