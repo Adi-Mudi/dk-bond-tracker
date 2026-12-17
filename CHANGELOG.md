@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.51] - 2026-12-17 — 2.0.51+test-plan-batch-4-closed-both
+
+### Changed
+
+- testing: Test Plan batch 4 closed (both auditors PASS); release gate security waiver; batch 5 brief (c0f97ee5)
+- testing: Test Plan batch 4 round 1 — Google test account open, negative amounts cite the contract (001fa878)
+- testing: Test Plan batch 4 round 1 fixes — environments as they are today, data rule as locked, switches (c672a1cd)
+
 ## [2.0.50] - 2026-12-17 — 2.0.50+test-plan-batch-3-closed-both
 
 ### Changed
