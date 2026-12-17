@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.5+identity-access-section",
+ "version": "1.2.0-dev.6+agy-batch-2-fixes",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1020,18 +1020,26 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 1 (AGY)"
+  },
+  {
+   "id": "HO-SEC-02",
+   "to": "back-end design (design/backend/auth/auth-detail.json S7-L2-4.2 GrantLost, data-access R21 disconnect) via change request — part of the CR-API-05 follow-up HO-CT-10",
+   "item": "When the Gmail grant is lost (invalid_grant) or disconnected, clear the Gmail grant only (delete the SecretStore token; Prefs.gmailConnected becomes false). Do not write app_settings.is_drive_connected — since OD-3 it means the Drive backup grant (false until SEC-P7).",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 2 (AGY)"
   }
  ],
  "identity_access_2026_12": {
   "note": "Identity & access (checklist 07 subtab 2), 2026-12-17 — PROVISIONAL. The detailed design lives in the locked back-end auth design (design/backend/auth/, ADR-BE-0006); this section states the security decisions and points there.",
   "principals": "One human (the owner) and three credentials that never mix: (1) the app lock — Android biometric class 3 or device credential (SEC-02); (2) the loopback nonce — per engine run, CSPRNG ≥ 128 bits, memory only, sent in X-DKBT-Nonce (SEC-15); (3) the Google grant — OAuth 2.0 authorization code + PKCE S256, scope gmail.send (drive.appdata only with SEC-P7), refresh token in the Keystore (SEC-11). design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.10.",
   "login_and_mfa": "No accounts, no passwords, no sign-up, no recovery flow: access = device unlock + app lock. MFA in the account sense does not exist; the device unlock plus the app lock (biometric or device credential, which Android binds to the owner) are the two gates. Every operation is marked open or protected in the contract (48 nonce-protected, 2 public OAuth redirects). design/backend/auth/auth-outline.json › checkpoints.S7-L1-1.2 / 1.3 / 1.4 / 1.10 / 1.11.",
-  "assurance_levels": "Plain equivalent of NIST SP 800-63-4: IAL n/a (no identity proofing — one self-asserted owner); AAL2-equivalent for app entry (possession of the unlocked phone + biometric or device credential); FAL n/a for the engine (no federation into the app). Google's own sign-in governs the Gmail grant.",
-  "lockout": "App lock failures use Android's own BiometricPrompt / device-credential lockout as is (SEC-02); the engine has no login endpoint to brute force — a wrong nonce is 401 on loopback only, and the nonce is 128-bit random. design/backend/auth/auth-detail.json › checkpoints.S7-L4-6.2.",
+  "assurance_levels": "Plain equivalent of NIST SP 800-63-4: IAL n/a (no identity proofing — one self-asserted owner); FAL n/a for the engine (no federation into the app). App entry: AAL2-equivalent only with the shipped defaults — biometric app lock ON (class 3) and lockTimeout not \"never\" (possession of the unlocked phone + biometric). Degraded, by the owner's own choice: with biometricLock off or lockTimeout \"never\", entry rests on the phone's own lock alone; with the device-credential fallback (PIN / pattern / password) the app lock is a memorized secret — AAL1-equivalent. Weakening the app lock asks for the biometric / device credential first (SEC-02). Google's own sign-in governs the Gmail grant.",
+  "lockout": "App lock failures use Android's own BiometricPrompt / device-credential lockout as is (SEC-02); the shell does not log those attempts itself — Android keeps the lockout state, and an app-side security-event log of app-lock failures is deferred (no remote log exists to send it to; local-only log would add little). Engine: no login endpoint to brute force; a wrong or missing nonce is 401 on loopback only, the nonce is 128-bit random, so no rate limit is placed on 401s, and every 401 is logged as security event auth_failed (operationId, reason; never the header value) (design/backend/auth/auth-detail.json › checkpoints.S7-L4-6.1, 6.2, S7-L5-7.1).",
   "tokens_and_sessions": {
    "nonce": "type opaque random value; lifetime one engine run; rotation every run, no overlap; revocation = end the run (close the app); storage: memory in the shell and engine, never on disk or in a URL (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.1, 4.4, 4.6, 4.12)",
    "google_access_token": "memory only, sent only to Google, never accepted by the engine",
-   "google_refresh_token": "Android Keystore-backed storage (SEC-11); replaced in one write whenever Google rotates it; revoked at Google and deleted locally on disconnectGmail (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.2, 4.4, 4.18)",
+   "google_refresh_token": "Android Keystore-backed storage (SEC-11). Rotation is Google's choice — the engine cannot force it: whenever a token response carries a new refresh token, the stored one is replaced in one write. invalid_grant (revoked, expired or reused) = grant lost: the token is deleted from the SecretStore and the owner reconnects. Revoked at Google and deleted locally on disconnectGmail (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.2, 4.4, 4.18). Alignment override (OD-3, CR-API-05): a lost or revoked Gmail grant clears the Gmail grant (Prefs.gmailConnected, derived from the SecretStore) — it does NOT touch app_settings.is_drive_connected, which now means the Drive backup grant only; the locked auth-detail S7-L2-4.2 / R21 text still writes is_drive_connected — handoff HO-SEC-02.",
    "session_policy": "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 / 5 / 15 min, ST-P3) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.11)",
    "jwt": "no JWT or ID token is issued or verified (no openid scope) — algorithm pinning, aud / iss and JWKS rows are not applicable (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.9)",
    "cookies": "none — the engine sets no cookies; the OAuth state is a single-use CSPRNG value held in engine memory"
@@ -1041,7 +1049,7 @@
   "roles_and_enforcement": "One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner.",
   "privileged_actions": "Dangerous actions are the ones that weaken protection: turning the app lock off or lengthening lock_timeout asks for the biometric / device credential first (SEC-02, auth-outline handoff); connecting Gmail requires Google's consent screen; deletes of held bonds and goals are refused by the services (SEC-16). No standing admin rights exist to review. (design/backend/auth/auth-detail.json › checkpoints.S7-L3-5.7)",
   "segregation_of_duties": "not applicable inside the app (one person, no approve step); in the delivery process the author (PM) and the approver (the Developer) are different, and releases are signed only by CI (SEC-08).",
-  "machine_identity": "Service accounts / API keys: none in the app. CI uses GitHub Actions secrets for the release keystore (SEC-19), owner the Developer, rotation when a maintainer changes or the key is exposed; GitHub's OIDC workload identity is used where an action supports it. The Google OAuth client id is public (PKCE). No SSO, SCIM, joiner-mover-leaver or break-glass account: one owner on one phone — if the app lock fails, Android's device credential is the fallback; if the phone is lost, the data is lost unless a Drive backup exists (SEC-P7).",
+  "machine_identity": "Service accounts / API keys: none in the app. CI uses GitHub Actions secrets for the release keystore (SEC-19), owner the Developer, rotation when a maintainer changes or the key is exposed; GitHub's OIDC workload identity is intended where an action supports it (not yet used: no workflow in .github/workflows/ sets id-token: write). The Google OAuth client id is public (PKCE). No SSO, SCIM, joiner-mover-leaver or break-glass account: one owner on one phone — if the app lock fails, Android's device credential is the fallback; if the phone is lost, the data is lost unless a Drive backup exists (SEC-P7).",
   "access_review": "Quarterly with the contract audit cadence: the Developer checks the Google grant scopes (exactly gmail.send), GitHub repository collaborators and Actions secrets (design/backend/auth/auth-detail.json › checkpoints.S7-L5-7.4 release checklist)."
  }
 }

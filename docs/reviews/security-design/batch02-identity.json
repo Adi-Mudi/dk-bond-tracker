@@ -2,7 +2,7 @@
  "id": "security-checklist-batch02",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 2: Identity & access (S2)",
- "version": "0.1.0-dev.1+identity-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,9 +12,9 @@
  },
  "counts": {
   "pending": 2,
-  "pass": 20,
+  "pass": 18,
   "n/a": 11,
-  "partial": 2
+  "partial": 4
  },
  "fixed_in_this_batch": [
   "security-design.json identity_access_2026_12 (principals, login, assurance levels, lockout, tokens and sessions, OAuth, sender constraint, roles and enforcement, privileged actions, SoD, machine identity, access review) — 1.2.0-dev.5"
@@ -44,9 +44,9 @@
   {
    "id": "S2-L1-1.4",
    "title": "LOCKOUT & BRUTE FORCE — FAILURE HAS A COST",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › identity_access_2026_12.lockout: Android app-lock lockout; no login endpoint; 128-bit nonce on loopback"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.lockout: engine 401s logged as auth_failed, no 401 rate limit with reason (128-bit nonce, loopback); Android app-lock lockout used as is — app-side logging of app-lock failures deferred, so the \"logged as security events\" half is only met for the engine"
   },
   {
    "id": "S2-L1-1.5",
@@ -66,8 +66,8 @@
    "id": "S2-L1-1.7",
    "title": "ASSURANCE LEVELS RECORDED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › identity_access_2026_12.assurance_levels (IAL n/a, AAL2-equivalent, FAL n/a, with reasons)"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.assurance_levels: AAL2-equivalent only with the defaults (biometric ON, timeout not never); degraded postures (phone lock only; device-credential fallback = AAL1-equivalent) stated; IAL / FAL n/a with reasons"
   },
   {
    "id": "S2-L1-1.8",
@@ -107,9 +107,9 @@
   {
    "id": "S2-L1-2.2",
    "title": "JWT / SESSION HARDENING",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.jwt (no JWT — n/a with reason) + google_refresh_token rotation (replace on every new refresh token; Google detects reuse) + storage stated"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › identity_access_2026_12.tokens_and_sessions: no JWT (n/a with reason); refresh token replaced whenever Google rotates it (engine cannot force rotation), invalid_grant = grant lost; storage stated. Partial: the locked auth-detail S7-L2-4.2 still clears is_drive_connected on grant loss, against OD-3 — HO-SEC-02 open"
   },
   {
    "id": "S2-L1-2.3",
@@ -221,7 +221,7 @@
    "title": "WORKLOAD IDENTITY",
    "verdict": "partial",
    "note": "",
-   "evidence": "design/security/security-design.json › identity_access_2026_12.machine_identity: GitHub OIDC \"where an action supports it\" — no action uses it yet; the release keystore is a long-lived secret by Android design"
+   "evidence": "design/security/security-design.json › identity_access_2026_12.machine_identity: GitHub OIDC is intended, not yet used (no workflow sets id-token: write); the release keystore is a long-lived secret by Android design"
   },
   {
    "id": "S2-L2-4.5",
@@ -265,5 +265,14 @@
    "note": "",
    "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "b1bc2719",
+  "agy": "TAG: SEC-CHECKLIST-B2 FAIL — 1 REAL (2.2 GrantLost vs OD-3, rotation wording), 2 MINOR (1.7 AAL2 unconditional, 1.4 event logging) + 4.4 tense",
+  "opencode": "pending",
+  "dispositions": [
+   "security-design 1.2.0-dev.6: google_refresh_token (Google-side rotation, OD-3 override, HO-SEC-02), assurance_levels qualified, lockout logging stated, machine_identity tense",
+   "record: 1.4 partial, 2.2 partial, 1.7 pass"
+  ]
+ }
 }
