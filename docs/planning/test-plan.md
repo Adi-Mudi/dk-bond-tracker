@@ -402,7 +402,7 @@ Nothing reaches the owner's phone before all of these are true:
 4. 0 open critical or major faults.
 5. Every quality target met, or its gap accepted by the Developer in writing.
 6. 0 failures of WCAG 2.2 A or AA on the five main journeys.
-7. 0 open critical or high security findings.
+7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline by severity: 7, 30 or 90 days.
 8. Tests that fail now and then: not more than 2 % of all tests.
 9. Going back is not possible on Android (no downgrade), so "rollback" means: the next fixed version is built and its update tested (ARCH-R-09).
 10. The Developer signs the test report with the date. A release without this signature is not a release.
