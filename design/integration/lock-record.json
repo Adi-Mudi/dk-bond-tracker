@@ -1,0 +1,238 @@
+{
+ "id": "integration-lock-record",
+ "kind": "lock_record",
+ "title": "Integration design — lock record",
+ "version": "1.0.0-dev.1+integration-lock-provisional",
+ "date": "2026-12-17",
+ "standard": "IEEE 828-2012 · EIA-649C · IEEE 1028",
+ "status": "LOCKED — PROVISIONAL",
+ "signature": {
+  "signed_by": "PM (Claude) — PROVISIONAL under the Developer's delegation (2026-12-17: \"you sign temporary, i will do in last\")",
+  "date": "2026-12-17",
+  "final": "pending — the Developer signs once at the end"
+ },
+ "audit": "checklist 08: 195 checkpoints in 5 batches, audited by AGY and OpenCode (docs/reviews/integration-design/batch01…05)",
+ "baseline_tag": "pending — the release tag of the landing that carries this record",
+ "evidence_index": [
+  {
+   "item": "inventory",
+   "path": "design/integration/catalog.json"
+  },
+  {
+   "item": "contracts (per seam)",
+   "path": "contracts/third_party_contract.json"
+  },
+  {
+   "item": "design and lock sections",
+   "path": "design/integration/integration-design.json"
+  },
+  {
+   "item": "fixtures",
+   "path": "design/integration/fixtures/ + contracts/schemas/provider/"
+  },
+  {
+   "item": "back-end integration design",
+   "path": "design/backend/integrations/integration-outline.json, design/backend/integrations/integration-detail.json"
+  },
+  {
+   "item": "runbook",
+   "path": "design/backend/integrations/integration-runbook.json"
+  },
+  {
+   "item": "alerts and SLO",
+   "path": "design/backend/integrations/integration-detail.json S8-L6-14.2, 14.5"
+  },
+  {
+   "item": "CI results",
+   "path": "none yet — parser and resilience tests are planned with the first gateway code (S8-L4-5.2, S8-L2-3.15)"
+  },
+  {
+   "item": "dashboards",
+   "path": "none — local daily summary (S8-L6-14.1)"
+  },
+  {
+   "item": "threat model",
+   "path": "design/security/threat-model.json"
+  }
+ ],
+ "risks": [
+  {
+   "id": "IR-01",
+   "risk": "public sources change or block without notice",
+   "likelihood": 4,
+   "impact": 2,
+   "score": 8,
+   "treatment": "11-source merge, last-known data, drift / block alerts, runbook cases 1–2",
+   "acceptor": "Developer"
+  },
+  {
+   "id": "IR-02",
+   "risk": "terms of use / TDM opt-out not yet read for 10 sources",
+   "likelihood": 2,
+   "impact": 3,
+   "score": 6,
+   "treatment": "HO-INT-03 before the gateways are written",
+   "acceptor": "Developer"
+  },
+  {
+   "id": "IR-03",
+   "risk": "timeouts and limits are defaults, not measured",
+   "likelihood": 3,
+   "impact": 2,
+   "score": 6,
+   "treatment": "TP3-P2 / R-04; set from the weekly live check and p95 metrics",
+   "acceptor": "Developer"
+  },
+  {
+   "id": "IR-04",
+   "risk": "rare duplicate feedback e-mail (no reconcile within gmail.send)",
+   "likelihood": 1,
+   "impact": 1,
+   "score": 1,
+   "treatment": "accepted (CX-S4-4); Message-ID from the outbox row id",
+   "acceptor": "Developer"
+  },
+  {
+   "id": "IR-05",
+   "risk": "alert e-mail copy lost on a crash between commit and send",
+   "likelihood": 1,
+   "impact": 1,
+   "score": 1,
+   "treatment": "until DB-HO-02 adds alert.emailed_at; the alert itself is kept",
+   "acceptor": "Developer"
+  }
+ ],
+ "open_follow_ups": [
+  "HO-INT-01",
+  "HO-INT-02",
+  "HO-INT-03",
+  "HO-CT-07",
+  "HO-CT-08",
+  "TP3-P2",
+  "TP3-P3",
+  "TP3-P4",
+  "DB-HO-02"
+ ],
+ "files": [
+  {
+   "path": "design/integration/catalog.json",
+   "sha256": "999701c19994e1e2623c26dbff5f911ac822876652e9e504d4aa92f119b259f0"
+  },
+  {
+   "path": "design/integration/integration-design.json",
+   "sha256": "not hashed — the design keeps changing by change control; its version at lock is 0.6.0"
+  },
+  {
+   "path": "design/integration/fixtures/acuite/acuite_company_details.html",
+   "sha256": "a52dd0a4319b1341db67ca866aa17c7084973ea84ed381989d2dc3f477d65325"
+  },
+  {
+   "path": "design/integration/fixtures/acuite/acuite_liveratings.html",
+   "sha256": "f4a4c2848cb28c95309a1392b0af85a01f547cace271e170308e0317956770f4"
+  },
+  {
+   "path": "design/integration/fixtures/acuite/acuite_sitemap_sample.xml",
+   "sha256": "705cc071cf0e1014cb9ce6aeed948f9e616ba0d60100b3ef8ef83cf5acc6eed8"
+  },
+  {
+   "path": "design/integration/fixtures/bse/bse_list_of_scrip_debt.json.bz2",
+   "sha256": "475b1dd83ea6f8e57e8c2ab9096680a90f25f1c736b28204660e7dec4b97f94d"
+  },
+  {
+   "path": "design/integration/fixtures/bse/bse_notices.xml",
+   "sha256": "9853ff86b49ad00ff672bd781d9602a824be5bc716281c7060842e56ed6f1fe2"
+  },
+  {
+   "path": "design/integration/fixtures/care/care_pr_document.json",
+   "sha256": "0f94b1e3f0d3263d43a162ac66f836619fa705d650b6c7e39a8fa2924dfbfdfb"
+  },
+  {
+   "path": "design/integration/fixtures/care/care_printrating.json",
+   "sha256": "6f97e3ac49724a176218b59f22bb68981ae6b87b390ea63dc72feae75921e25b"
+  },
+  {
+   "path": "design/integration/fixtures/care/care_rrd_data.json",
+   "sha256": "4d40c3b0dc38d0676d1f1403d9a8dd279e25dade98e131f29f9300a7f2ae0e2d"
+  },
+  {
+   "path": "design/integration/fixtures/care/care_searchlist.json",
+   "sha256": "a56580e4803412dced53ab04993a23def9b880c57a6d6756ab6121f54bbc00d3"
+  },
+  {
+   "path": "design/integration/fixtures/cdsl/cdsl_corpbond_database.html",
+   "sha256": "f3d1f104d8b4a9bc7bba8d0c99037d13ad3a3f0c7273dbe72b82dcdf8bc149ca"
+  },
+  {
+   "path": "design/integration/fixtures/cdsl/cdsl_popup_isin.html",
+   "sha256": "e5722023c629b81ce02a1d1c9d6e475142ef618d06180b08d86b5718e81e2cd4"
+  },
+  {
+   "path": "design/integration/fixtures/cdsl/cdsl_preference_shares.xlsx",
+   "sha256": "c1c2aabe2df322e8714a1cfbde976fcbf714e8cbe434aebdb72393878eadf805"
+  },
+  {
+   "path": "design/integration/fixtures/cdsl/cdsl_securitised_debt.xlsx",
+   "sha256": "3c211c6128e62d7cd0af9b9f724cebff4575fe89948ee2e070973c3969103904"
+  },
+  {
+   "path": "design/integration/fixtures/common/blocked_page.html",
+   "sha256": "ff41c87c8724b835c2765de09c18a3f05ae5ff7765cec362c6a30f3655c32ff6"
+  },
+  {
+   "path": "design/integration/fixtures/crisil/crisil_dr_by_isin.json",
+   "sha256": "e278f48e7282512f8c994b98910f8036e61d3e10ca9a113e7ecd374c98d2998b"
+  },
+  {
+   "path": "design/integration/fixtures/crisil/crisil_rr_listing.json",
+   "sha256": "6be1425979f7a77c7a94ca865d78c2b46f9446103fa68a9023b274302fb43f7b"
+  },
+  {
+   "path": "design/integration/fixtures/icra/icra_rating_details.html",
+   "sha256": "e9f121e17723f42479844dfab21ca5bb627c8898540666ee14771c6fb8144dd5"
+  },
+  {
+   "path": "design/integration/fixtures/icra/icra_rationale_report.html",
+   "sha256": "1fbf18efd13a9cf9c5324ca59566c529961bed9332c497f149baae382cf06781"
+  },
+  {
+   "path": "design/integration/fixtures/icra/icra_rationales_p1.html",
+   "sha256": "a7f7faa474e77cdef63df820747f538a82b6de71be299e0f34910bbbec05bb82"
+  },
+  {
+   "path": "design/integration/fixtures/india-ratings/indiaratings_issuer_pr.json",
+   "sha256": "48720eb9f97994107fe74e8417410a34cb6402d47fea6bdc30debd18bee3f370"
+  },
+  {
+   "path": "design/integration/fixtures/india-ratings/indiaratings_pr_data.json",
+   "sha256": "2636d64a02424c94144b8f690a803dba21d6013c664188d23158960954444fc7"
+  },
+  {
+   "path": "design/integration/fixtures/india-ratings/indiaratings_search.json",
+   "sha256": "29ad66dde25e3b13d1bd45652c76d687b2d9adb66dfd2d3ad7f3f8d7d5276b76"
+  },
+  {
+   "path": "design/integration/fixtures/nsdl/nsdl_corporate_bond_master.json",
+   "sha256": "e154dcab15f989bb70ca31d0479e7779c1b0f4ab4885f40c7ee73ecf3efcc621"
+  },
+  {
+   "path": "design/integration/fixtures/nsdl/nsdl_expected.json",
+   "sha256": "07499cb19457543d3b246a379d5946e9ad229fa10eda56593bd0cfa0e6983460"
+  },
+  {
+   "path": "design/integration/fixtures/nsdl/nsdl_web_api_ine002z08143.json",
+   "sha256": "8e080c77809e50f87b2d265a99b4e6be505f87f62b62e1fdb73c462bebe5e80c"
+  },
+  {
+   "path": "design/integration/fixtures/nse/nse_wdm_wdmlist.csv.bz2",
+   "sha256": "9184c991e93298270e5759ba624b1cb8c7d24335d94cc1823a95a9b5a48dab2f"
+  },
+  {
+   "path": "design/integration/fixtures/rbi/rbi_rss.xml",
+   "sha256": "f7aaada3b2c097b5374a20067b2aaae58ad256ae7fed20b452909ddfc1bb626f"
+  },
+  {
+   "path": "design/integration/fixtures/sebi/sebi_rss.xml",
+   "sha256": "81aa6019d6a99aaa04d79721c4cf5fa94dfd609790f434bb3c489b3d7e64de6e"
+  }
+ ]
+}
