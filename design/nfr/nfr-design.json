@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.5.0+agy-batch-5-fixes",
+ "version": "0.6.0-dev.1+verification-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1544,6 +1544,76 @@
   "errors_avoided": {
    "unbounded_matrix": "the matrix has a floor (minSdk 24 / Android 9+), no web, phones only in the test matrix, and a 6-month review",
    "unmeasured": "maintainability numbers: CI ≤ 15 min (MNT-004), 0 failed tests (MNT-001), static analysis 0 errors, change lead time ≤ 1 day"
+  }
+ },
+ "verification_2026_12": {
+  "note": "Verification & Enforcement (checklist 09 subtab 6), 2026-12-17 — PROVISIONAL. Routing per NFR in baseline_nfr_register 5_verification_matrix (Test Plan levels L1 unit / L2 integration / L3 device / L4 owner UAT); the Test Plan itself is written at pre-implementation stage 4 (HO-NFR-02).",
+  "plan": {
+   "evaluation": "per characteristic (what, how, when, who, tool): performance — screen / start-up timings on the reference device, L3 per release candidate, the Developer, Flutter timeline / adb (tool open, NFR-P3); reliability — kill-during-write, restore, soak, L2 every build + L3 per release, CI + Developer; usability / accessibility — owner walkthrough + TalkBack + 200 % + contrast audit, L3 / L4 per release, the Developer; compatibility — install / update smoke on the matrix, L3 per release; maintainability — L1 suite, lint, layer guard, every commit, CI; security — design/security verification (its own gates); functional suitability — RTM review before release (TP.9).",
+   "matrix": "baseline_nfr_register 5_verification_matrix maps every NFR prefix to its check and level; the per-record evidence (test report, CI job, inspection record) is listed per NFR when the RTM rows are added (HO-NFR-02).",
+   "pass_fail": "every threshold is fixed in the register before any test (signed NFR-P4 pack 2026-12-05; NFR.12 Must = exit gate)."
+  },
+  "rigour": {
+   "method": "verification method per NFR = the register's verification field (inspection, analysis, demonstration or test), chosen before the build.",
+   "risk": "order follows overview_2026_12.quality_risks: data integrity (REL-001/006) first, then privacy (OBS-003), cold start (PERF-004), update safety (CMP-002, FLX-001), offline (PERF-002), accessibility.",
+   "integrity_levels": "integrity levels by consequence: level 3 — ledger writes, migrations, restore, signature check (data loss or a wrong tax record): automated tests at L1 + L2 and an L3 device pass, reviewed by both auditors; level 2 — screens, fetch, alerts: L1 / L2 + release pass; level 1 — cosmetic: design review.",
+   "environment_data": "test environment = debug / staging builds on the reference device and CI runners; data = the seeded synthetic max-volume set (NFR-CAP-001) and recorded public fixtures — never the owner's real ledger.",
+   "independence": "the builder (back-end / app implementation) does not sign its own critical checks: level-3 results are reviewed by AGY and OpenCode, and the Developer accepts the release."
+  },
+  "measurement": {
+   "tools": "performance — Flutter DevTools timeline / Android Macrobenchmark for start-up and frames (tool choice NFR-P3), engine request timings in the local metrics; reliability — pytest kill / restore tests; accessibility — Flutter accessibility guideline tests + manual TalkBack + a contrast checker; maintainability — pytest, ruff, flutter analyze, import-linter; no APM or uptime pings (no server).",
+   "percentiles": "p95 and p99 recorded per operation (latency budget), p95 for screens (PERF-001), worst-of-n for cold start and restart — never a mean.",
+   "environment": "every result names the build, device, Android version, data set and network (reference device and profile from HO-NFR-04).",
+   "field": "not applicable as real-user monitoring: no telemetry by design (privacy); field data comes only from the Play console Android vitals (crash / ANR / start-up) once published — lab passes on the reference device are the release evidence.",
+   "repeatable": "warm-up 1 run discarded, then 5 opens (PERF-001), 3 cold starts (PERF-004), 5 kill restarts (REL-005), 20 runs per API operation (latency budget); allowed variance between releases ±10 % before a result is called a regression.",
+   "as_defined": "each result is computed exactly as its register metric says (unit, percentile, window, measuring point) — the evaluation report quotes the metric text next to the number."
+  },
+  "load": {
+   "scenario": "design/backend/api/api-detail.json S4-L5-7.11: the release run drives 3× the one-user peak — 9 reads / s for 60 s plus a write every 2 s — on the reference phone with the NFR-CAP-001 data set, recording p95 / p99 per operation; there is no login journey.",
+   "pass_line": "error rate 0 % for local operations, p95 / p99 within the approved budgets (reads 200 / 500 ms, writes 300 / 800 ms), no DatabaseBusy, engine RSS ≤ 150 MB — written here before any run.",
+   "schedule": "the full run before each release and after any architecture change; a smoke performance check in CI is not possible on a phone runner — CI runs the query-counter and query-time budget tests on the heavy fixture instead (data-access-detail S5-L3-5.6).",
+   "types": "load (3× peak), soak (NFR-REL-003 30 min; NFR-CAP-002 sync-while-scrolling), volume / scalability (NFR-CAP-001 500 bonds / 10k rows); stress and spike tests are not chosen: one user cannot create a spike beyond a screen burst.",
+   "data": "the NFR-CAP-001 maximum data set and the 10-year heavy fixture (design/db/physical/P8_measured_baseline.md) — never an empty database.",
+   "bottlenecks": "each report names the limiting resource (database time, render, engine CPU) and the fix or the accepted limit.",
+   "model": "closed model: one user; request mix and think time from the access-pattern matrix (design/db/inputs/inputs_baseline.md §7) and inputs.json capacity.",
+   "baseline": "each run is compared with the last accepted run on the same device and data set (P8 baseline for database timings); a change beyond ±10 % is explained in the report."
+  },
+  "other": {
+   "reliability": "kill-during-write, restart, restore and source-loss results recorded against RTO (≤ 10 s, ≤ 5 min) and the SLOs (reliability_2026_12.readiness.drills).",
+   "a11y_usability": "the release accessibility check and the NFR-UX-007 walkthrough are stored in the Test Summary Report and linked to their NFR ids (usability_accessibility_2026_12.automation.report).",
+   "compatibility": "install / update / uninstall smoke on the reference device and one older Android version from the matrix; the Play pre-launch report once the app is on Play.",
+   "maintainability": "L1 results, lint and layer-guard results on every build; coverage reported per layer once the Test Plan sets targets.",
+   "android_perf": "start-up and frame jank measured on the real reference device (Macrobenchmark or the Flutter timeline — NFR-P3); the Baseline Profile benefit is checked with HO-NFR-05.",
+   "l10n": "not applicable: English only (en-IN formats are covered by the formatter tests)."
+  },
+  "ci": {
+   "perf_budget": "designed: the query-counter and query-time budget tests (data-access S5-L3-5.6) fail the build; no bundle or route budget yet (APK size budget HO-NFR-05).",
+   "a11y_gate": "planned: Flutter accessibility guideline tests per component in the restored Flutter workflow — HO-FE-07; no Flutter CI job today.",
+   "asset_budget": "not applicable as JavaScript / route budgets (no web); the APK size budget is HO-NFR-05.",
+   "quality_gate": "designed: ruff / flutter analyze 0 errors and coverage not dropping block the merge — not wired yet (R-01).",
+   "exceptions": "a budget may be exceeded only through a waiver in design/security/risks.json waiver_path style: named approver (the Developer) and an expiry date, listed in the release record.",
+   "no_bypass": "today the CI checks run on every PR but feat is not a protected branch, so the checks are not required checks — a merge with a failing check is possible; the rule is enforced by process (the PM merges only green PRs). Making them required checks is a repository setting.",
+   "flaky": "a flaky check is quarantined with an owner and a fix date in an Issues & Gate record, never ignored.",
+   "dod": "a feature is not done until its NFR checks pass (performance, accessibility, compatibility rows that apply) — added to the definition of done with the threat note (security devsecops_2026_12.threat_model.definition_of_done)."
+  },
+  "release": {
+   "evidence": "before each release the verification matrix is reviewed: every Must NFR has current evidence or an approved waiver (NFR.12).",
+   "report": "Test Summary Report per release: results, deviations, decisions and residual risks (ISO/IEC/IEEE 29119-3).",
+   "rollout": "adapted: the app is installed by its one owner (APK from GitHub Releases), so there is no staged rollout; the 7-day observation window after install (integration S8-L6-14.8) is the watch, and the previous APK is kept for rollback. If the app goes to Play, a staged rollout (≤ 10 %) is used."
+  },
+  "production": {
+   "quarterly": "register NFR.10: quarterly review (next 2027-02-28) — still achievable, still ambitious, reality check against the measured values; changes with a dated note.",
+   "drift": "one table per quarter: target vs the last measured value for each NFR (the review record).",
+   "service_report": "adapted: the stakeholder is the owner; the quarterly review record and the release Test Summary Report are the service level report.",
+   "regression": "each release run is compared with the previous accepted run (±10 %); a worse value is flagged in the report — not automated across releases yet.",
+   "breaches": "every missed target becomes an Issues & Gate record with owner and priority.",
+   "continuous": "adapted: no live telemetry; the owner sees in-app signals (sync failures, backup age, update) and the local daily metrics; Android vitals once on Play.",
+   "retention": "evidence kept in the repository with the release (test reports, review records, CI logs linked) for the life of the product.",
+   "audit": "every 12 months an independent review of NFRs, evidence and gates by the AI reviewers (AGY, OpenCode) — not the builder."
+  },
+  "errors_avoided": {
+   "no_pass_lines": "every load, soak and usability run has its pass line written here or in the register before it runs",
+   "warn_only": "budgets that exist fail the build (query budgets, tests); gates not yet wired are listed as partial, not as warnings"
   }
  }
 }
