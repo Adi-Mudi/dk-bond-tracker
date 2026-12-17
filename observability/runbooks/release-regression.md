@@ -1,10 +1,10 @@
 # Runbook: A staging build missed a device target
 
 Owner: the Developer · Version: 0.1.0-dev.1+first-runbook · Last tested: not yet (dry run before the first release — drill plan, observability-design response_2026_12.learning.drills)
-Alert: `DevicePassBreach (and BudgetSpentFreeze)` (alerts/release-checks.yaml) · Class: ticket (release check) · Severity: Sev2
+Alert: `DevicePassBreach`, `BudgetSpentFreeze` (alerts/release-checks.yaml) · Class: ticket (release check) · Severity: Sev2
 
 ## Meaning
-The device pass missed an NFR target (PERF-001 / 004, CAP-001 / 003, REL-003) or showed a crash / ANR, or the error budget is spent.
+The device pass missed an NFR target (PERF-001 / 004, CAP-001 / 003, REL-003) or showed a crash / ANR, or the error budget is spent (BudgetSpentFreeze — then only fixes ship, error-budget-policy.md §2).
 
 ## User impact
 Promoting the build would make the app slower or less stable than approved.
@@ -14,7 +14,7 @@ Promoting the build would make the app slower or less stable than approved.
 
 ## Confirm (checks)
 1. The device-pass record: which target, how far off.
-2. `jq 'select(.event=="previous_exit")' shell*.jsonl` from the staging device.
+2. Pull the staging device's logs over USB (`adb exec-out run-as <applicationId> tar c files/logs`) and run `jq 'select(.event=="previous_exit")' shell*.jsonl`.
 3. Compare with the previous release in `observability/dashboards/quarterly-review.md`.
 
 ## Fix

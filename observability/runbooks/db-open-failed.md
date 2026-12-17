@@ -15,8 +15,8 @@ No data can be read or saved. Committed data must not be touched.
 3. If it still fails: stop using the app until the Developer has a copy of the files.
 
 ## Confirm (checks)
-1. pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note — include files/bonds.db, -wal and -shm, each with sha256.
-2. `jq 'select(.event=="db_open_failed")' engine*.jsonl` — reason (locked, corrupt, schema newer than the app, disk full).
+1. pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note — here use `adb exec-out run-as <applicationId> tar c files/logs files/bonds.db files/bonds.db-wal files/bonds.db-shm` so the database files come too, each with sha256.
+2. `jq 'select(.event=="db_open_failed")' engine*.jsonl` — excType (and the masked message) tells the cause: locked, corrupt, schema newer than the app, disk full.
 3. On the copy: `sqlite3 bonds.db "PRAGMA integrity_check; PRAGMA user_version;"`.
 
 ## Fix

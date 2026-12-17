@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch08",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 8: Response Readiness (S8)",
- "version": "0.1.0-dev.1+response-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S8 (66 of 698)"
  },
  "counts": {
-  "pass": 43,
-  "partial": 15,
+  "pass": 42,
+  "partial": 16,
   "n/a": 7,
   "pending": 1
  },
@@ -130,7 +130,7 @@
    "id": "S8-L2-2.1",
    "title": "RUNBOOK PER ALERT",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › response_2026_12.runbooks.per_alert"
   },
   {
@@ -165,7 +165,7 @@
    "id": "S8-L2-2.6",
    "title": "KILL SWITCHES LISTED",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › response_2026_12.runbooks.kill_switches"
   },
   {
@@ -179,7 +179,7 @@
    "id": "S8-L2-2.8",
    "title": "DIAGNOSIS LINKS",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › response_2026_12.runbooks.diagnosis"
   },
   {
@@ -207,7 +207,7 @@
    "id": "S8-L2-2.12",
    "title": "SAFE STEPS, AUTOMATED WHERE REPEATABLE",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › response_2026_12.runbooks.safe_steps"
   },
   {
@@ -361,7 +361,7 @@
    "id": "S8-L3-5.11",
    "title": "DETECTION AND RECOVERY MEASURES",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › response_2026_12.learning.detect_restore"
   },
   {
@@ -375,7 +375,7 @@
    "id": "S8-L3-5.13",
    "title": "INCIDENT METRICS",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › response_2026_12.learning.metrics"
   },
   {
@@ -430,9 +430,9 @@
   {
    "id": "S8-L4-6.8",
    "title": "SILENT STATUS PAGE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided by rule: observability/observability-design.json › response_2026_12.errors_avoided.silent_status"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › response_2026_12.errors_avoided.silent_status"
   },
   {
    "id": "S8-L4-6.9",
@@ -483,5 +483,13 @@
    "note": "",
    "evidence": "observability/observability-design.json › response_2026_12.gate.signed (PROVISIONAL)"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "8d360dca",
+  "agy": "TAG: OBS-CHECKLIST-B8 FAIL — 1 disagreement (6.8 by design) + runbook commands (db_open_failed has excType not reason; tar needs bonds.db*; status null / 0 on timeouts), BudgetSpentFreeze runbook link, incident note times, wording",
+  "opencode": "pending",
+  "dispositions": [
+   "6.8 partial by design; db-open-failed tar + excType; source-down timeouts; BudgetSpentFreeze → release-regression.md; incident note start / detect / restore times; pull command in every log runbook; Google wording; DRIVE_BACKUP note"
+  ]
+ }
 }

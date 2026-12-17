@@ -10,7 +10,7 @@ Critical-path internalError is spending the 0.1 % budget too fast (1 d and 7 d >
 Saves or reads fail for the owner more often than allowed.
 
 ## Mitigate first
-1. Turn the failing feature off where a switch exists: auto-fetch toggle (Settings), disconnect Gmail (Settings).
+1. Turn the failing feature off where a switch exists: auto-fetch toggle (Settings), disconnect Google (Settings).
 2. If the errors started with a release: ship the fix as the next release (roll forward); while the budget is spent only fixes ship (error-budget-policy.md §2).
 
 ## Confirm (checks)

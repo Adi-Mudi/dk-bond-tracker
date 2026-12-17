@@ -15,7 +15,7 @@ Bond facts are getting old; new bonds may not be identified.
 
 ## Confirm (checks)
 1. pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note.
-2. `jq 'select(.event=="outbound_call" and .status>=400) | [.source, .host, .status, .attempt, .breaker] | @tsv' engine*.jsonl | sort | uniq -c` — which source, which status.
+2. `jq 'select(.event=="outbound_call" and (.status == null or .status == 0 or .status >= 400)) | [.source, .host, .status, .attempt, .breaker] | @tsv' engine*.jsonl | sort | uniq -c` — which source, which status (null / 0 = timeout or no connection).
 3. Open the source in a browser on the phone: is it down for everyone?
 
 ## Fix

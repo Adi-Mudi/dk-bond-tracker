@@ -13,8 +13,9 @@ Feedback mail (and backup, when enabled) waits until the owner reconnects.
 1. Settings → connect Google again.
 
 ## Confirm (checks)
-1. `jq 'select(.event=="oauth_grant_lost" or .event=="outbox_stale")' engine*.jsonl` — when; how much feedback is waiting.
-2. myaccount.google.com → Security → third-party access: was the app revoked on purpose?
+1. Pull the logs from the debug-capable build over USB (`adb exec-out run-as <applicationId> tar c files/logs`, errors-detail S9-L5-7.13) and record the file list with sha256 in the incident note.
+2. `jq 'select(.event=="oauth_grant_lost" or .event=="outbox_stale")' engine*.jsonl` — when; how much feedback is waiting.
+3. myaccount.google.com → Security → third-party access: was the app revoked on purpose?
 
 ## Fix
 Nothing to fix if the owner revoked it; if not, follow `design/backend/integrations/integration-runbook.json` case 3 (Google outage or lost grant), and the incident runbook if theft is suspected.

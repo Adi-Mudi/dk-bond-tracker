@@ -4,6 +4,9 @@ Version: 0.1.0-dev.1+first-incident-note · one file per incident, kept with the
 
 - Severity: Sev0 / Sev1 / Sev2 / Sev3 (observability-design response_2026_12.decisions.severity) · declared by: the Developer · at: <time, IST (UTC+05:30)>
 - Status: investigating / identified / monitoring / resolved
+- Started at (best estimate, IST): <time>
+- Detected at: <time> — time to detect = detected − started
+- Resolved at: <time> — time to restore = resolved − started
 - Alert or report that started it: <alert name / owner noticed>
 - Mitigation taken first: <what, when>
 - Evidence: <file list with sha256, date, device, taken by — chain of custody, errors-detail S9-L5-7.13>
