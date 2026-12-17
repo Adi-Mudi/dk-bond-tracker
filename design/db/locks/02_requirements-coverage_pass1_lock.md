@@ -9,7 +9,7 @@
 
 | File | SHA-256 |
 |---|---|
-| `design/db/coverage/requirement-extraction.csv` | `d08aa09e7d478974600ca34715da3996d9bdb4b5ce6d268f6268beb3a2e36a07` |
+| `design/db/coverage/requirement-extraction.csv` | `25527fd0c00a808ee44dbe4885336bb1d7b74cdfcec028a11866ecb9092498fb` |
 | `design/db/coverage/data-requirements-inventory.csv` | `b0a76e37f2b52612491a2723279677e1b2c4f2d5a07dbdc6522ebd76ad341d26` |
 | `design/db/coverage/entities.csv` | `c7ede6bbd12f29f7a4cfc2b0bf4118bdab47a2c307b89307bb80c0e36b83b953` |
 | `design/db/coverage/crud-matrix.csv` | `2907b460d17d29abe76cd7b025a7cf510f8dec1a06e0dae79c0a46ece86977cf` |

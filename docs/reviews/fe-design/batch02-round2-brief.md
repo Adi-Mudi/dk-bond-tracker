@@ -10,3 +10,7 @@ READ-ONLY. Never move HEAD in the main folder; work in a clone under /tmp if you
 4. New points FE-S-04, FE-S-05, FE-S-06: true, fair and clearly worded? (Is the menu behind "More" really drawn nowhere?)
 
 Reply: audited commit; disagreed rows; findings table (id, REAL / MINOR, what, evidence, fix); counts; last line TAG … PASS / PASS-WITH-MINORS / FAIL.
+
+## Round 3 (after AGY's round 2)
+Fixed: s5 lock version form; `verification-trace.csv` regenerated; navigation routes added (+ on Dashboard and Portfolio, five ways out of Search, Read Advisory, Watched bond, the full Watchlist menu); numbers in row 1.2. New: FE-S-07 (View history and Edit target have no screen; the locked notes mark them open); SE-R3 and SE-R5 no longer show an amount beside the dots (they contradicted SE-R6).
+Check only these changes and anything they could break.

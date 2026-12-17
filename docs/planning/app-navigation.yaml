@@ -3,7 +3,7 @@
 # which checks it against the requirements and writes docs/planning/app-navigation.html.
 # The locked screens in frontend/confirmed/ are the truth; this file only describes how they connect.
 id: app-navigation
-version: 1.0.0+screen-map-from-locked-screens
+version: 1.1.0+search-add-and-menu-routes
 date: 2026-12-17
 rules:
   - {text: "The same frame on every page: app name, sync, eye, bell, avatar on top; five items below.", req: AF-A2}
@@ -15,7 +15,7 @@ lanes:
   - id: dashboard
     name: Dashboard
     screens:
-      - {id: dash, name: Dashboard, kind: page, req: DB-A2, opens: [{to: returns, by: Returns History tab}, {to: holding, by: tap a holding card}]}
+      - {id: dash, name: Dashboard, kind: page, req: DB-A2, opens: [{to: returns, by: Returns History tab}, {to: holding, by: tap a holding card}, {to: addbond, by: + button, req: WL-A5}]}
       - {id: holding, name: Holding Detail, kind: page, req: DB-O7, opens: [{to: returns, by: View Returns History}, {to: dash, by: Back to Dashboard}]}
       - {id: returns, name: Returns History · Ledger, kind: tab, req: DB-R1, opens: [{to: cashflow, by: Cashflow tab}]}
       - {id: cashflow, name: Returns History · Cashflow, kind: tab, req: DB-C2, opens: [{to: schedule, by: View Complete Schedule}]}
@@ -23,17 +23,20 @@ lanes:
   - id: portfolio
     name: Portfolio
     screens:
-      - {id: port, name: Portfolio · Holdings, kind: page, req: PF-A2, opens: [{to: payout, by: Payout Details tab}, {to: bond, by: tap a holding}]}
+      - {id: port, name: Portfolio · Holdings, kind: page, req: PF-A2, opens: [{to: payout, by: Payout Details tab}, {to: bond, by: tap a holding}, {to: addbond, by: + button, req: WL-A5}]}
       - {id: bond, name: Bond Detail, kind: page, req: PF-D1}
       - {id: payout, name: Payout Details, kind: tab, req: PF-A2, opens: [{to: payedit, by: tap a cell}]}
       - {id: payedit, name: Payment Edit, kind: sheet, req: PF-E1, opens: [{to: payout, by: Save or Cancel}]}
   - id: watchlist
     name: Watchlist
     screens:
-      - {id: watch, name: Watchlist · Ledger, kind: page, req: WL-G1, opens: [{to: addbond, by: + button or ADD FORM tab}, {to: move, by: Move to Portfolio}, {to: wmenu, by: "Details, then ⋮"}]}
+      - {id: watch, name: Watchlist · Ledger, kind: page, req: WL-G1, opens: [{to: addbond, by: + button or ADD FORM tab}, {to: move, by: Move to Portfolio}, {to: wdetail, by: Details, req: WL-D5}, {to: advisory, by: Read Advisory, req: WL-B2}]}
       - {id: addbond, name: Add Bond form, kind: tab, req: WL-C1, opens: [{to: watch, by: Save}]}
       - {id: move, name: Move to Portfolio, kind: page, req: WL-E1, opens: [{to: goals, by: Update goals (and back), req: WL-E3}, {to: port, by: Confirm Move, req: WL-E4}]}
-      - {id: wmenu, name: Bond menu, kind: sheet, req: WL-F2, opens: [{to: remove, by: Remove}]}
+      - {id: wdetail, name: Watched bond, kind: page, req: WL-D5, opens: [{to: wmenu, by: ⋮ menu}]}
+      - {id: wmenu, name: Bond menu, kind: sheet, req: WL-F2, opens: [{to: history, by: View history}, {to: edittarget, by: Edit target}, {outside: the browser, by: prospectus (FE-S-06)}, {to: remove, by: Remove}]}
+      - {id: history, name: Change history, kind: page, req: WL-F2, not_drawn: true}
+      - {id: edittarget, name: Edit target, kind: page, req: WL-F2, not_drawn: true}
       - {id: remove, name: Remove, kind: dialog, req: WL-F3, opens: [{to: watch, by: type the ISIN and hold 2 seconds}]}
   - id: goals
     name: Goals
@@ -47,7 +50,7 @@ lanes:
       - {id: moremenu, name: More menu, kind: sheet, req: AF-A6, not_drawn: true, opens: [{to: alerts, by: Alerts}, {to: search, by: Search}, {to: settings, by: Settings}, {to: about, by: About}]}
       - {id: alerts, name: Alerts, kind: page, req: AL-A2, also_from: bell in the top bar, opens: [{to: advisory, by: tap an alert}]}
       - {id: advisory, name: Advisory detail, kind: page, req: AL-D1, opens: [{to: bond, by: Open bond, req: AL-D3}, {to: alerts, by: Back or Dismiss}]}
-      - {id: search, name: Search, kind: page, req: SE-A2, opens: [{to: watch, by: Fetch and Add, req: SE-N3}]}
+      - {id: search, name: Search, kind: page, req: SE-A2, opens: [{to: bond, by: tap a holding, req: SE-R3}, {to: wdetail, by: View Covenants, req: SE-R4}, {to: goal, by: tap a goal, req: SE-R5}, {to: watch, by: Fetch and Add, req: SE-N3}, {to: addbond, by: Register New ISIN, req: SE-N4}]}
       - {id: settings, name: Settings, kind: page, req: ST-O1, opens: [{to: privacy, by: Privacy row}, {to: notif, by: Notifications row}, {to: backup, by: Backup row}]}
       - {id: privacy, name: Privacy and General, kind: page, req: ST-P1}
       - {id: notif, name: Notifications, kind: page, req: ST-N1}

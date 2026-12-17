@@ -22,4 +22,4 @@
 - All lock records renewed, PROVISIONAL; no file in frontend/ or design/frontend/ changed.
 
 ## Still open for the Developer
-FE-S-01 (after part 8), FE-S-05 (menu behind More), FE-S-06 (Share prospectus), FE-D-01 (token file), FE-D-07 (label on the Goals board), FE-D-08 (blocker: app icon and name).
+FE-S-01 (after part 8), FE-S-05 (menu behind More), FE-S-06 (Share prospectus), FE-S-07 (View history and Edit target lead nowhere), FE-D-01 (token file), FE-D-07 (label on the Goals board), FE-D-08 (blocker: app icon and name).

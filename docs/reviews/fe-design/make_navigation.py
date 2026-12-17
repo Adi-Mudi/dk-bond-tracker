@@ -16,12 +16,12 @@ for i, (_, s) in S.items():
     for r in [s["req"]] + [o["req"] for o in s.get("opens", []) if "req" in o]:
         if r not in reqs: bad.append(f"{i}: unknown requirement {r}")
     for o in s.get("opens", []):
-        if o["to"] not in S: bad.append(f"{i}: opens unknown screen {o['to']}")
+        if "outside" not in o and o.get("to") not in S: bad.append(f"{i}: opens unknown screen {o.get('to')}")
 first = {l["screens"][0]["id"] for l in d["lanes"]}
 seen, todo = set(first), list(first)
 while todo:
     for o in S[todo.pop()][1].get("opens", []):
-        if o["to"] in S and o["to"] not in seen: seen.add(o["to"]); todo.append(o["to"])
+        if o.get("to") in S and o["to"] not in seen: seen.add(o["to"]); todo.append(o["to"])
 bad += [f"{i}: no way to reach it" for i in S if i not in seen]
 if bad: sys.exit("app-navigation.yaml:\n - " + "\n - ".join(bad))
 e = html.escape
@@ -42,10 +42,10 @@ for li, l in enumerate(d["lanes"]):
         t = [f'<rect class="box {s["kind"]}{" miss" if s.get("not_drawn") else ""}" x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="8"/>',
              f'<text class="name" x="{bx + 12}" y="{by + 21}">{e(s["name"])}</text><text class="meta" x="{bx + 12}" y="{by + 38}">{s["kind"]} · {s["req"]}</text>']
         ty = by + 55
-        extra = "menu not drawn yet" if s.get("not_drawn") else ("also from the " + s["also_from"]) if s.get("also_from") else ""
+        extra = "not drawn yet" if s.get("not_drawn") else ("also from the " + s["also_from"]) if s.get("also_from") else ""
         if extra: t.append(f'<text class="meta warn" x="{bx + 12}" y="{ty}">{e(extra)}</text>'); ty += 17
         for o in s.get("opens", []):
-            tl, ts = S[o["to"]]; far = tl is not l
+            tl, ts = S[o["to"]] if "to" in o else (None, {"name": o["outside"]}); far = tl is not l
             t.append(f'<text class="go{" far" if far else ""}" x="{bx + 12}" y="{ty}">→ {e(o["by"])}{e(": " + ts["name"]) if far else ""}</text>')
             if not far:
                 _, y2, _, _ = pos[o["to"]]; y1 = ty - 4; y2 += 18; off = 8 + 5 * (n % 4); n += 1
