@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-telemetry-plan",
  "kind": "telemetry_plan",
  "title": "Telemetry plan — signals per feature",
- "version": "0.3.0+shell-events",
+ "version": "0.4.0-dev.2+outbox-counter-values",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -673,13 +673,13 @@
    "feature": "daily metrics (metrics_summary keys)",
    "signal": "metric",
    "name": "outbox.state",
-   "type": "gauge",
+   "type": "gauge + counter",
    "level": "INFO (inside metrics_summary)",
    "unit": "count / s",
-   "attributes": "pending, failed, oldest age",
+   "attributes": "pending, failed, oldest age; daily counters sentToday, failedToday, sentWithin24h (HO-OBS-05)",
    "question": "is anything getting worse day by day?",
    "sli": "feedback delivery",
-   "volume": "1 line per day; max values: 3"
+   "volume": "1 line per day; max values: 6"
   },
   {
    "feature": "daily metrics (metrics_summary keys)",
@@ -784,7 +784,7 @@
    "type": "attribute",
    "level": "INFO (inside metrics_summary)",
    "unit": "—",
-   "attributes": "appVersion and buildType of the engine that wrote the line (HO-OBS-03 — not in the back-end metrics_summary spec yet)",
+   "attributes": "appVersion and buildType of the engine that wrote the line (HO-OBS-03 / HO-OBS-05 — not in the back-end metrics_summary spec yet)",
    "question": "is anything getting worse day by day?",
    "sli": "release comparison",
    "volume": "1 line per day; max values: 2"
@@ -796,7 +796,7 @@
    "type": "event",
    "level": "INFO",
    "unit": "ms where a …Ms field exists, else count",
-   "attributes": "startedAt, startKind (cold / warm), timeToFirstScreenMs, appVersion, buildNumber, androidSdk, deviceModel",
+   "attributes": "startedAt, startKind (cold / warm), timeToFirstScreenMs, appVersion, buildNumber, buildType, androidSdk, deviceModel",
    "question": "did the app start, which build, on which phone, how fast?",
    "sli": "start-up (PERF-004 field view)",
    "volume": "a few lines a day (debug: screen_view per screen)"

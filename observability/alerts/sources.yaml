@@ -1,0 +1,111 @@
+# alerts/sources.yaml — DK Bond Tracker alert rules (as code, reviewed by PR like code). Rule format: alert, class, expr, source, for (minimum duration), dedupe, labels (severity, owner, service), annotations (summary, impact, runbook_url, dashboard), test.
+# Runbook files are written in batch 8 (observability/runbooks/).
+version: 0.1.0-dev.1+source-alert-rules
+note: 'By design (built in Implementation). The in-app source alerts of integration-detail S8-L6-14.2: page = an alert_type fetchFailed row in the notifications feed (the schema''s only integration type);
+  class state = shown as a setting state, not an alert — a lost Google grant is not an alert type (integration-detail S8-L6-14.2: it shows as not connected, auth-detail S7-L2-4.2). Problems outside a run
+  are collected by the midnight job into one alert naming the affected sources (grouping).'
+groups:
+- name: sources
+  rules:
+  - alert: FetchRunFailed
+    class: page
+    expr: a fetch run failed (one alert per failed run — data-access-detail 3.5)
+    source: engine-event
+    for: event-driven (end of the failed run)
+    dedupe: one per failed run
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: A data refresh failed.
+      impact: Some bond facts were not refreshed.
+      runbook_url: observability/runbooks/source-down.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: SourceBlocked
+    class: page
+    expr: a source blocked for 24 h (S8-L6-14.2)
+    source: engine-daily (midnight job)
+    for: 24 h
+    dedupe: in the midnight alert
+    labels:
+      severity: Sev2
+      owner: Developer
+      service: engine
+    annotations:
+      summary: A data source is blocking the app.
+      impact: Facts from that source are getting old.
+      runbook_url: observability/runbooks/source-down.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    inhibits:
+    - SourceDrift
+    - SourceStale
+  - alert: BreakerOpenIdentity
+    class: page
+    expr: breaker open > 24 h on NSDL or CDSL
+    source: engine-daily (midnight job)
+    for: 24 h
+    dedupe: in the midnight alert
+    labels:
+      severity: Sev2
+      owner: Developer
+      service: engine
+    annotations:
+      summary: An identity source has been unreachable for a day.
+      impact: New bonds cannot be identified.
+      runbook_url: observability/runbooks/source-down.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+    inhibits:
+    - SourceBlocked
+    - SourceStale
+  - alert: SourceDrift
+    class: page
+    expr: a source's fills or items below its 7-day baseline, or 404 / layout_changed > 3 in a day on a stable path
+    source: engine-daily (midnight job)
+    for: 1 day
+    dedupe: in the midnight alert
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: A source page may have changed.
+      impact: Some facts may be missing or wrong.
+      runbook_url: observability/runbooks/source-layout-changed.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: SourceStale
+    class: page
+    expr: a held bond's facts older than twice their cache_hours
+    source: engine-daily (midnight job)
+    for: at the midnight check
+    dedupe: in the midnight alert
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: Facts for a held bond are out of date.
+      impact: Ratings or payment data shown may be old.
+      runbook_url: observability/runbooks/source-down.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
+  - alert: GoogleGrantLost
+    class: state
+    expr: invalid_grant → GrantLost; app_settings.is_drive_connected = 0 (auth-detail S7-L2-4.2); oauth_grant_lost logged
+    source: engine-event
+    for: event-driven
+    dedupe: once until reconnected
+    labels:
+      severity: Sev3
+      owner: Developer
+      service: engine
+    annotations:
+      summary: Google access was lost — shown as not connected in Settings, not as a feed alert.
+      impact: Feedback and backup wait until the owner reconnects.
+      runbook_url: observability/runbooks/google-grant-lost.md
+      dashboard: observability/dashboards/daily-summary.md
+    test: unit test with fixture metrics_summary / rows (backend/tests/observability)
