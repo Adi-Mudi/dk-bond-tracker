@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.22] - 2026-12-17 — 2.0.22+batch-3-telemetry-standards-and-pipeline
+
+### Changed
+
+- observability: batch 3 (Telemetry Standards and Pipeline) closed by both auditors (079b45c)
+- observability: batch 3 round 1 — metric rows and volume estimate, registry types and units, by-design wording, propagation and config partial (4ea1294)
+- observability: telemetry plan, registry, local pipeline (collector.yaml) + checklist batch 3 (S3) self-audit (9b62d95)
+
 ## [2.0.21] - 2026-12-17 — 2.0.21+batch-2-inputs-closed-by-both
 
 ### Changed
