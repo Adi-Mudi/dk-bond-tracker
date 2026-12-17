@@ -214,7 +214,8 @@ def finalize(before):
         if not m:
             continue
         prev = read_version(git("show", f"{before}:{path}", check=False) or None, path) if before else None
-        prev_num = number(prev) if prev else None
+        # a -dev.N version on feat was never finalized (e.g. an earlier release run failed): it holds no number
+        prev_num = number(prev) if prev and not DEV.match(prev) else None
         final = next_free(tuple(map(int, m.groups()[:3])), prev_num)
         new = f"{'.'.join(map(str, final))}+{m.group(5)}"
         open(path, "w", encoding="utf-8").write(set_version(text, path, v, new))
@@ -284,7 +285,7 @@ def main():
         finalized = finalize(before)
         for path, old, new in finalized:
             print(f"finalized {path}: {old} -> {new}")
-            git("add", path)
+            git("add", "-u", "--", path)  # -u: these are tracked; plain add exits 1 for files under an ignored folder (docs/)
     tag, current = last_version()
     commits = commits_since(tag)
     pl = plan(commits, current)
