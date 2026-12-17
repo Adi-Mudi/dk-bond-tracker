@@ -1,0 +1,67 @@
+{
+ "id": "fe-developer-list",
+ "kind": "developer_decision_list",
+ "title": "Front-end audit — points for the Developer",
+ "version": "0.1.0-dev.1+batch-1-points",
+ "date": "2026-12-17",
+ "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
+ "items": [
+  {
+   "id": "FE-S-01",
+   "type": "screen",
+   "point": "Loading, offline and error states are not drawn on most pages (found by word search: Watchlist shows Checking, Offline, Not Found; Alerts and Search show an empty state). The written rules for them exist (app_essentials §14 and §15).",
+   "suggestion": "decide after the page audit (batch 8): either build them from the written rules, or draw them",
+   "severity": "to be confirmed in batch 8",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-01",
+   "type": "document",
+   "point": "No token file exists. The colours, type sizes and spacing are written in DESIGN.md §2–§4 but not exported as tokens.json, which the folder standard uses to generate the Flutter theme.",
+   "suggestion": "generate design/frontend/tokens.json from DESIGN.md; the look does not change",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-02",
+   "type": "document",
+   "point": "app_structure.html describes frontend/app with a csv_export feature and the old ExportProvider. The locked folder standard uses frontend/lib with core and features, and export is forbidden (STITCH_LOCK_REGISTRY rule 2026-11-30).",
+   "suggestion": "mark app_structure.html as replaced by tools/structure/structure.json",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-03",
+   "type": "document",
+   "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/foundations/themes.md say four locked themes, three parked.",
+   "suggestion": "one sentence decides it: version 1 ships Nordic Mist only; the others are kept for later or dropped",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-04",
+   "type": "document",
+   "point": "navigation_flow.md still lists a desktop sidebar, Export, Share and Print pages. The web version was dropped and export is forbidden.",
+   "suggestion": "mark those parts as not in version 1",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-05",
+   "type": "document",
+   "point": "The screen map and user flows are tables and prose, not diagrams.",
+   "suggestion": "draw them as diagrams from navigation_flow.md, beside the locked files",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-06",
+   "type": "document",
+   "point": "The locked front-end files have no checksum or tag of their own (also HO-AR-06).",
+   "suggestion": "record their checksums at the end of this audit, without editing them",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-01",
+   "type": "build",
+   "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
+   "suggestion": "keep the look and add an invisible 48 dp touch area (already decided: app_essentials locked decision 4); check it with a widget test",
+   "status": "open"
+  }
+ ]
+}
