@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.28] - 2026-12-17 — 2.0.28+batch-9-platform-cost-and-governance
+
+### Changed
+
+- observability: batch 9 (Platform, Cost and Governance) closed by both auditors (085850e)
+- observability: batch 9 round 1 — by-design cost and capacity rows, no read audit, log bytes views, deprecation rule (2100557)
+- observability: platform, cost and governance section (HO-OBS-06) + checklist batch 9 (S9) self-audit (185f91f)
+
 ## [2.0.27] - 2026-12-17 — 2.0.27+batch-8-response-readiness-closed
 
 ### Changed
