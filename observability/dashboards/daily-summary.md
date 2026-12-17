@@ -1,6 +1,6 @@
 # Daily summary view — the one "is it healthy?" page
 
-Version 0.1.0-dev.2+daily-view-query-fixed · 2026-12-17 · owner: the Developer · by design (built in Implementation)
+Version 0.1.0-dev.3+log-bytes-column · 2026-12-17 · owner: the Developer · by design (built in Implementation)
 
 There is no dashboard service (ADR-OBS-0001). The primary health view is this table, built from the 7-day local log taken from a debug build over USB (errors-detail S9-L5-7.13, S9-L6-8.1). One canonical page; the other views below are deep-dives that link from it.
 
@@ -12,16 +12,16 @@ jq -s '[.[] | select(.event=="metrics_summary" and .buildType != "debug")] | sor
 jq -r '.[] | [.ts[0:10], .appVersion, .requests.total.all,
   .requests.errors.criticalPathInternalError, .requests.total.criticalPath,
   .requests.duration.reads.p95, .requests.duration.writes.p95,
-  .db.pool.waiting, ([.jobs.state[].oldestAgeS] | max), .process.memory.rssMb, .log.pipeline.drops] | @tsv' summary.json
+  .db.pool.waiting, ([.jobs.state[].oldestAgeS] | max), .process.memory.rssMb, .log.pipeline.drops, .log.pipeline.bytes] | @tsv' summary.json
 # Status per row: BREACH when criticalPathInternalError / criticalPath > 0.001, read p95 > 200 or write p95 > 300; days with no line = NO DATA
 ```
 appVersion and buildType on metrics_summary are HO-OBS-03; jobs.state is per job type, so the oldest age is the maximum over types. Key paths follow `observability/telemetry-plan.json`; the exact layout is fixed with shared/logging (HO-OBS-05).
 
 ## Layout (golden signals, one row per day, target in the header, status as text — never colour alone)
 
-| Day | Traffic: requests | Errors: internalError (critical path) — target ≤ 0.1 % | Latency: read p95 — target ≤ 200 ms | Latency: write p95 — target ≤ 300 ms | Saturation: pool waiting / job oldest age / RSS MB | Log drops | Release | Status |
+| Day | Traffic: requests | Errors: internalError (critical path) — target ≤ 0.1 % | Latency: read p95 — target ≤ 200 ms | Latency: write p95 — target ≤ 300 ms | Saturation: pool waiting / job oldest age / RSS MB | Log drops / bytes | Release | Status |
 |---|---|---|---|---|---|---|---|---|
-| (date) | n | n (x %) | ms | ms | n / s / MB | n | appVersion (HO-OBS-03; until then by date from GitHub Releases) | OK / BREACH / NO DATA |
+| (date) | n | n (x %) | ms | ms | n / s / MB | n / bytes | appVersion (HO-OBS-03; until then by date from GitHub Releases) | OK / BREACH / NO DATA |
 
 A day without a metrics_summary line shows **NO DATA**, never OK.
 
