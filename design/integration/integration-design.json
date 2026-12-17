@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.3.0-dev.1+agy-batch-2-fixes",
+ "version": "0.3.0-dev.2+agy-batch-2-r2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -218,7 +218,7 @@
    "minimization": "least scope gmail.send (outline S8-L1-1.12); ISIN only to sources (S8-L1-1.2); outbound_call logs carry no query values, bodies, tokens or e-mail (S8-L2-3.18); fixtures hold public pages only, never owner data (S8-L4-5.3); no DLQ payload leaves the phone",
    "acl": "design/backend/integrations/integration-detail.json S8-L2-3.6: gateways return frozen dataclasses only; UTF-8, RFC 3339 UTC, money in minor units (contracts/shared-conventions.json)",
    "tolerant_reader": "design/backend/integrations/integration-detail.json S8-L4-5.8: parsers read only the fields they need and ignore unknown fields / columns",
-   "charset_time": "design/backend/integrations/integration-detail.json S8-L5-7.4 (charset from Content-Type / meta, else UTF-8; NFC) + S8-L5-10.4 (Indian number grouping, rupees to integer paise, per-source date formats stored as ISO dates, fetched_at as UTC epoch ms). Vendor timestamps (decided here, IT-1): a timestamp with a zone (BSE notices \"… GMT\") is converted to UTC as given; a timestamp without a zone (RBI and SEBI RSS pubDate \"Thu, 26 Nov 2026 19:25:00\" — fixtures rbi_rss.xml, sebi_rss.xml) is read as India time (+05:30) and converted to UTC epoch ms on entry; API output stays RFC 3339 UTC. Not yet in S8-L5-10.4 — handoff HO-INT-01."
+   "charset_time": "design/backend/integrations/integration-detail.json S8-L5-7.4 (charset from Content-Type / meta, else UTF-8; NFC) + S8-L5-10.4 (Indian number grouping, rupees to integer paise, per-source date formats stored as ISO dates, fetched_at as UTC epoch ms). Vendor timestamps (decided here, IT-1) — formats seen in the fixtures: BSE notices pubDate \"Thu, 26 Nov 2026 16:37:16 GMT\" (zoned); SEBI RSS pubDate \"26 Nov 2026 22:00:05 +0530\" and date-only \"26 Nov, 2026 +0530\" (zoned; a date-only value is kept as an ISO date); RBI RSS pubDate \"Thu, 26 Nov 2026 19:25:00\" and SEBI lastBuildDate \"26 Nov 2026 22:00:04\" (no zone). Rule: a zoned timestamp is converted to UTC as given; a zone-less one is read as India time (+05:30) and converted to UTC epoch ms on entry; API output stays RFC 3339 UTC. Not yet in S8-L5-10.4 — handoff HO-INT-01."
   },
   "support": {
    "runbook": "design/backend/integrations/integration-runbook.json cases per vendor + vendor row sla_support (status page, contact)",
@@ -234,7 +234,7 @@
   {
    "id": "IT-1",
    "decision": "Vendor timestamps without a zone are India time (+05:30) and are converted to UTC on entry; timestamps with a zone are converted as given.",
-   "reason": "RBI and SEBI RSS pubDate carry no zone (fixtures); BSE notices carry GMT.",
+   "reason": "RBI RSS pubDate and SEBI lastBuildDate carry no zone; SEBI pubDate carries +0530 (sometimes date only); BSE notices carry GMT (fixtures).",
    "date": "2026-12-17",
    "approval": "PROVISIONAL under the Developer's delegation"
   }
@@ -243,7 +243,7 @@
   {
    "id": "HO-INT-01",
    "to": "back-end implementation (integration-detail S8-L5-10.4)",
-   "item": "Add rule IT-1 to the field cleaners: zone-less vendor timestamps (RBI / SEBI RSS pubDate) = +05:30 → UTC epoch ms; zoned ones converted as given; parser test on rbi_rss.xml / sebi_rss.xml / bse_notices.xml.",
+   "item": "Add rule IT-1 to the field cleaners: zoned vendor timestamps (BSE \"… GMT\", SEBI pubDate \"… +0530\") converted to UTC as given, date-only SEBI pubDate kept as an ISO date; zone-less ones (RBI pubDate, SEBI lastBuildDate) = +05:30 → UTC epoch ms; parser tests on rbi_rss.xml, sebi_rss.xml, bse_notices.xml.",
    "status": "open",
    "raised": "2026-12-17"
   }
