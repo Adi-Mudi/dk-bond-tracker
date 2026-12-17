@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.11] - 2026-12-17 — 2.0.11+batch-6-verification-and-enforcement-closed
+
+### Changed
+
+- nfr: batch 6 (Verification and Enforcement) closed by both auditors (6394289)
+- nfr: batch 6 round 1 — lint not yet wired, register status counts, CI budget schedule (d580e69)
+- nfr: verification and enforcement section + checklist batch 6 (S6) self-audit (0342fd9)
+
 ## [2.0.10] - 2026-12-17 — 2.0.10+batch-5-compatibility-flexibility-and-maintainability
 
 ### Changed
