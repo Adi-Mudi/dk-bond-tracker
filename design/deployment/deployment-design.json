@@ -1,0 +1,133 @@
+{
+ "id": "dk-bond-tracker-deployment-design",
+ "kind": "deployment_design",
+ "title": "Deployment design — DK Bond Tracker",
+ "version": "0.1.0-dev.1+deployment-overview",
+ "date": "2026-12-17",
+ "author": "PM (Claude)",
+ "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "rule": "One home for how builds reach the owner's phone. It does not copy the masters: AGENTS.md (versioning and branch rules), .github/workflows/ (release.yml, ci.yml, contract-lint.yml, db-migrate.yml, version-check.yml, tag-check.yml, structure-check.yml), tools/versioning/release.py, design/backend/runtime/runtime-outline.json and design/backend/runtime/runtime-detail.json (config, flags, start, shutdown), design/db/operations/ (migrations, backup, runbooks), design/security/ (signing, supply chain).",
+ "overview_2026_12": {
+  "scope_in": "One Android APK — the Flutter shell with the embedded Python 3.13 engine (serious_python) and the SQLite schema migrations it runs at start — built and signed in CI and published as a GitHub Release asset; the owner installs it on their phone (sideload). Environments: debug builds on developer devices and emulators, CI runners (tests, contract, layer and migration checks), the release build on the owner's phone. Also in scope: the repository release process on feat (release.yml: VERSION+suffix tag, CHANGELOG, GitHub Release) that versions every design and code change.",
+  "scope_out": "(1) servers, containers, cloud hosting and infrastructure-as-code — none exist (local-first app); (2) a web front end — dropped by platform scope; (3) Google Play distribution — not used in v1 (revisited if the app is published; Play rules are kept in view: HO-NFR-08); (4) Google Drive backup operations — held behind SEC-P7; (5) iOS — not planned.",
+  "deploy_vs_release": "deploy = the owner installs a new APK (the code reaches the phone); release = a feature becomes usable. They are separated by build-time feature flags (runtime-outline S10-L1-1.3: DRIVE_BACKUP held off until SEC-P7, DEBUG_TOOLS debug-only) and by the \"coming soon\" states of the locked design for v1.1 features; a repository release on feat (a tag) is not a deployment to the phone.",
+  "transition_constraints": "no server and no remote update channel: an update reaches the phone only when the owner installs it; Android refuses a lower versionCode over a newer one without uninstalling (which deletes the app data), so there is no downgrade; the database migrates forward at start (≤ 10 s, NFR-REL-005) and an older engine refuses a newer database; signing: every update must be signed with the same release key, or Android rejects it; data stays on the phone in India (no residency issue); Play review time does not apply in v1.",
+  "inputs": [
+   "design/nfr/nfr-design.json (RTO / RPO, REL-005 / 007, FLX-001 / 002, CMP-002)",
+   "design/security/ (signing SEC-08 / SEC-19, supply chain devsecops_2026_12, HO-SEC-05 / 06)",
+   "design/db/operations/ (migration at start, backup and restore, runbooks)",
+   "design/backend/runtime/ (config, flags, start-up, shutdown, ADR-BE-0008)",
+   "observability signals: local logs and daily metrics (errors-logs, integration S8-L6) — checklist 11 not done yet"
+  ],
+  "acceptance": "a release may reach the owner only when: all CI checks are green; every Must NFR has current evidence (NFR.12, nfr verification_2026_12.release.evidence); no open critical or high defect (Issues & Gate); the release load run, the device passes (start-up, kill / restore, accessibility, install / update) and the migration test on a copy of real-shaped data pass; the APK signature is verified (scripts/check-release-signature.sh). Agreed by the Developer (PROVISIONAL).",
+  "enabling_systems": [
+   {
+    "system": "CI / CD",
+    "name": "GitHub Actions (.github/workflows/)",
+    "owner": "Developer"
+   },
+   {
+    "system": "artifact registry",
+    "name": "GitHub Releases (APK asset + notes + tag)",
+    "owner": "Developer"
+   },
+   {
+    "system": "secrets manager",
+    "name": "GitHub Actions encrypted secrets (release keystore, passwords) — scoped to the release job (HO-SEC-06); on the phone: Android Keystore",
+    "owner": "Developer"
+   },
+   {
+    "system": "infrastructure as code",
+    "name": "not applicable — no infrastructure",
+    "owner": "—"
+   },
+   {
+    "system": "monitoring",
+    "name": "on-device logs and daily metrics only (no remote monitoring by design); GitHub Actions run history for the pipeline",
+    "owner": "Developer"
+   },
+   {
+    "system": "source control",
+    "name": "GitHub repository Adi-Mudi/dk-bond-tracker (branches feat / dev / main)",
+    "owner": "Developer"
+   }
+  ],
+  "release_types": "from Conventional Commits (release.py): MAJOR — breaking contract or data change (also a new database baseline); MINOR — a feature; PATCH — a fix, and (since 2026-12-17) every docs / ci / chore landing; emergency — a PATCH that skips nothing (same gates, same day, Issues & Gate SEV1). Cadence: on ready, no fixed calendar; an APK is built for a release that changes the app (code or migrations), not for docs-only tags.",
+  "cm_contingency_policy": "configuration management: everything is in git; versions follow AGENTS.md (VERSION+suffix, -dev.N on branches, finalized on feat); baselines are the lock records (contracts/locks/contract-baseline.json, design/backend/be-lock.json, design/security/risks.json lock_record, design/integration/lock-record.json, design/nfr/lock-record.json, the DB baseline tag db-baseline-1.1.0); change = PR + CI + auditor review + Developer approval. Contingency: a bad release is fixed forward by a patch release; data recovery from the backup (local restore now, Drive when SEC-P7 opens); a lost signing key → design/backend/auth/incident-runbook.json case \"release-signing key or CI secret exposed\". Owner: the Developer; review: yearly and on any platform change (next 2027-12-17).",
+  "cm_plan": {
+   "items": "source code, the contract and its locks, design files, database changelog, workflows, tools, the release keystore (outside git, in Actions secrets), the APK artifacts (GitHub Releases)",
+   "baselines": "the lock records above + the release tags on feat",
+   "roles": "change authority, release manager, deployer, operator = the Developer; PM drafts; AGY + OpenCode review",
+   "tools": "git + GitHub, GitHub Actions, release.py, check_versions.py, check_contract_lock.py",
+   "change_process": "branch contract-upgrade → PR into feat → CI (tests, layer guard, contract lint, version check, structure check) → merge → release.yml tags and publishes"
+  },
+  "cm_plan_control": "this plan is a versioned file in git, changed only by PR and approved with the deployment lock (PROVISIONAL); feat is not a protected branch yet, so an unreviewed push is technically possible — the rule is enforced by process (PRs only, green checks) and stated as a gap.",
+  "roles": {
+   "change_authority": "the Developer",
+   "release_manager": "the Developer",
+   "deployer": "the Developer (runs the release, installs the APK)",
+   "operator": "the Developer (the owner of the phone)",
+   "drafting": "PM (Claude)",
+   "reviewers": "AGY, OpenCode",
+   "raci": {
+    "R": "PM drafts, CI builds",
+    "A": "Developer",
+    "C": "AGY, OpenCode",
+    "I": "the owner (same person) through release notes"
+   }
+  },
+  "segregation": "one-person team: the author of a design or code change is the PM / implementer, not the approver (the Developer); compensating controls: two independent AI reviewers on every batch / PR, CI gates on every PR, the release key only in Actions secrets used by the release job, and every release recorded (tag, notes, CI run). Production deploy rights = the phone owner, who is also the approver — accepted and recorded.",
+  "standards_register": "tools/checklists/design/10_deployment.json subtabs[0].references S1–S21 apply; each audit row names its standard; the 8 entries with a \"To check\" clause (S2, S3, S4, S7, S8, S10, S11, S21) are resolved before the Deployment Lock (batch 7).",
+  "risks": [
+   {
+    "id": "DR-01",
+    "risk": "a migration fails on the owner's data",
+    "owner": "Developer",
+    "treatment": "atomic per-version migration with rollback, migration test on real-shaped data before release, restore offer on refusal (db runbooks)"
+   },
+   {
+    "id": "DR-02",
+    "risk": "release signing key lost",
+    "owner": "Developer",
+    "treatment": "keystore backed up offline in two places; without it no update can install over the app (Android signature rule) — key rotation / lineage only with the key (HO-SEC-05)"
+   },
+   {
+    "id": "DR-03",
+    "risk": "GitHub (Actions / Releases) outage",
+    "owner": "Developer",
+    "treatment": "wait — releases are not urgent; an emergency build can be made locally with the same script and signature check"
+   },
+   {
+    "id": "DR-04",
+    "risk": "store rejection (if Play is used later)",
+    "owner": "Developer",
+    "treatment": "HO-NFR-08 (64-bit, 16 KB, target API)"
+   },
+   {
+    "id": "DR-05",
+    "risk": "release secret leaked from CI",
+    "owner": "Developer",
+    "treatment": "secrets scoped to the release job, pinned actions (HO-SEC-06), incident runbook rotation"
+   },
+   {
+    "id": "DR-06",
+    "risk": "a bad release cannot be rolled back (Android blocks downgrade)",
+    "owner": "Developer",
+    "treatment": "roll forward with a patch release within 1 day; data kept because the bad release must not destroy data (migration rules); backup before installing a release that migrates"
+   }
+  ],
+  "delivery_measures": "design/nfr/nfr-design.json compatibility_maintainability_2026_12.upkeep.delivery: deployment frequency on ready; change lead time ≤ 1 day for small changes; change failure rate target 0 (a release losing data or failing a Must NFR); failed-release recovery ≤ 1 day by a roll-forward release; release success rate = releases installed without a fix release / all releases, target ≥ 90 %. Measured from the GitHub Releases and Actions history.",
+  "release_review": "every failed or emergency release gets an Issues & Gate record with cause and actions, tracked to closure (security incident post_mortem_rotation).",
+  "communication": "before: release notes in the GitHub Release (CHANGELOG entry); during: nothing to tell (no service outage); after: the in-app update check shows the new version (About / update modal); stakeholders = the owner.",
+  "operator_readiness": "runbooks exist before the first release: design/db/operations/runbooks.md, design/backend/integrations/integration-runbook.json, design/backend/auth/incident-runbook.json; the operator (owner) installs and updates through the update modal and GitHub Releases — no extra training needed.",
+  "review_cadence": "this design is reviewed yearly (next 2027-12-17) and on any platform change (Play publication, a server, iOS); version history = git history + the version line.",
+  "model": "push pipeline: GitHub Actions builds, signs and publishes; the owner pulls the APK by installing it. GitOps does not apply (no cluster or declarative runtime state).",
+  "golden_path": "commit on contract-upgrade → PR into feat → CI green → merge → release.yml tags VERSION+suffix and publishes the GitHub Release → (app releases) the Android release job builds the APK once, signs it with the release key, verifies the signature and attaches it → the owner installs it. The Android release job is not wired yet (HO-SEC-06 (4)); deviations are recorded in the release notes.",
+  "read_order": "Overview → Environments → Build → Change → Rollout → Recovery → Lock; every tick names a file, a pipeline run, a change record or a drill result.",
+  "errors_avoided": {
+   "deploy_equals_release": "features are gated by build flags and coming-soon states, not exposed by every deploy",
+   "snowflake": "every step is a workflow or script in the repository; the only manual step — the owner installing the APK — is written down here",
+   "no_way_back": "way back = roll forward (patch release) plus data recovery from the backup; downgrade is impossible on Android and stated — the roll-forward path is tested with each release (migration test)"
+  }
+ }
+}

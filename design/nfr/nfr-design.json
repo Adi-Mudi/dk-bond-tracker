@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.7.0+agy-batch-7-fixes",
+ "version": "0.8.0-dev.1+rollback-roll-forward",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -820,6 +820,11 @@
   "A7_requirement_quality": {
    "check": "ISO/IEC/IEEE 29148 quality check of the 34 records (2026-12-17): all have one metric, one threshold, conditions and a verification (verifiable, unambiguous). Not singular: NFR-FLX-002 (signature check + in-place update without data loss — two requirements) and NFR-CAP-002 (behaviour + the SQLite design that meets it). Inconsistent: NFR-CMP-001 (API 24) vs the Android PSRS (API 28) — HO-NFR-01. Inactive until SEC-P7: NFR-REL-004 and the Drive half of REL-002 / REL-007 (A2). Also: NFR-MNT-003 is compound (one living home + an AGY gate) and names AGY only, while the audit rule now uses two auditors (AGY + OpenCode); NFR-UX-002 keeps an open choice inside its threshold (\"Developer confirms AA vs AAA\") — the target in use is AA.",
    "resolution": "the approved register is not edited here; HO-NFR-09 proposes to the Developer at final sign-off: split FLX-002, CAP-002 and MNT-003 into singular records, update MNT-003 to the two-auditor rule, and close the AA / AAA choice in UX-002 (AA)."
+  },
+  "A8_rollback_correction": {
+   "date": "2026-12-17",
+   "change": "after lock, by change control (minor wording; no target changed): \"previous APK reinstalled / kept for rollback\" corrected to roll-forward in verification_2026_12.release.rollout and compatibility_maintainability_2026_12.upkeep.delivery — Android blocks APK downgrade without uninstall. Found while drafting the deployment design.",
+   "approval": "PROVISIONAL under the Developer's delegation; recorded in design/nfr/lock-record.json changes"
   }
  },
  "overview_2026_12": {
@@ -1550,7 +1555,7 @@
    "eol": "end-of-support dates are not tracked yet: Python 3.13 (security fixes to 2029-10), Flutter / Dart stable channel, SQLite, Android minSdk / targetSdk — HO-NFR-08 adds a dated runtime list reviewed each quarter.",
    "review": "adapted for one developer: every change is reviewed before merge by someone other than its author — AGY and OpenCode audit every design change against the checklists, and every code PR gets the review verdict against the coding standard (code_quality.standard: ruff / dart format / Flutter lints, no comments in delivered source NFR-MNT-002) before the Developer approves the merge into dev (AGENTS.md Q9) and the landing on feat.",
    "knowledge": "single-person areas: everything (one developer) — mitigated by the design files, ADRs and runbooks in the repository and by the AI reviewers who read them; listed as accepted.",
-   "delivery": "targets: deployment frequency — a release when a change is ready (no fixed cadence); change lead time ≤ 1 day for small changes; change failure rate: any release that loses data or fails a Must NFR = failure, target 0; failed-release recovery: a fix release or the previous APK reinstalled within 1 day. Measured from the GitHub release history."
+   "delivery": "targets: deployment frequency — a release when a change is ready (no fixed cadence); change lead time ≤ 1 day for small changes; change failure rate: any release that loses data or fails a Must NFR = failure, target 0; failed-release recovery: a fix (roll-forward) release within 1 day — the previous APK cannot be reinstalled over a newer one without deleting the app data. Measured from the GitHub release history."
   },
   "errors_avoided": {
    "unbounded_matrix": "the matrix has a floor (minSdk 24 / Android 9+), no web, phones only in the test matrix, and a 6-month review",
@@ -1610,7 +1615,7 @@
   "release": {
    "evidence": "before each release the verification matrix is reviewed: every Must NFR has current evidence or an approved waiver (NFR.12).",
    "report": "Test Summary Report per release: results, deviations, decisions and residual risks (ISO/IEC/IEEE 29119-3).",
-   "rollout": "adapted: the app is installed by its one owner (APK from GitHub Releases), so there is no staged rollout; the 7-day observation window after install (integration S8-L6-14.8) is the watch, and the previous APK is kept for rollback. If the app goes to Play, a staged rollout (≤ 10 %) is used."
+   "rollout": "adapted: the app is installed by its one owner (APK from GitHub Releases), so there is no staged rollout; the 7-day observation window after install (integration S8-L6-14.8) is the watch. Way back = roll forward: Android refuses to install a lower versionCode over a newer one without uninstalling (which deletes the app data), and an older engine refuses a newer database, so a bad release is fixed by a new patch release (design/deployment/deployment-design.json). If the app goes to Play, a staged rollout (≤ 10 %) with halt is used."
   },
   "production": {
    "quarterly": "register NFR.10: quarterly review (next 2027-02-28) — still achievable, still ambitious, reality check against the measured values; changes with a dated note.",
