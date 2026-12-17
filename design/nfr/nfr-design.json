@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.4.0+agy-batch-4-fixes",
+ "version": "0.5.0-dev.2+agy-batch-5-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -984,7 +984,7 @@
   {
    "id": "HO-NFR-01",
    "to": "app implementation (first build)",
-   "item": "Pin minSdk 24 (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2.",
+   "item": "Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — the Developer picks the floor (default: 28, the stricter); then pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -1030,6 +1030,13 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "NFR checklist batch 4 (S4-L2-2.4, 3.4, 4.1, 4.3, 5.2, S4-L4-10.1)"
+  },
+  {
+   "id": "HO-NFR-08",
+   "to": "app implementation + Developer (first release build)",
+   "item": "Store and runtime upkeep: confirm 64-bit and 16 KB page-size support of the native libraries (serious_python CPython, sqlite); add an Android behaviour-changes review step before each targetSdk raise; keep a dated end-of-support list (Python, Flutter / Dart, SQLite, Android levels) reviewed each quarter.",
+   "status": "open",
+   "raised": "2026-12-17"
   }
  ],
  "performance_capacity_2026_12": {
@@ -1467,6 +1474,76 @@
   "errors_avoided": {
    "automated_only": "automated checks are only one of four parts of the release check (audit above); TalkBack and 200 % passes are manual",
    "overlay": "no accessibility overlay widget is used; accessibility is built into the components"
+  }
+ },
+ "compatibility_maintainability_2026_12": {
+  "note": "Compatibility, Flexibility & Maintainability (checklist 09 subtab 5), 2026-12-17 — PROVISIONAL. Targets: baseline_nfr_register NFR-CMP-*, NFR-FLX-*, NFR-MNT-*; structure and tooling from the back-end design (layer contract, runtime) and AGENTS.md. Web-only rows are not applicable.",
+  "inputs": {
+   "usage_data": "no analytics (privacy) and one user: the support matrix is set from the product scope and the Android PSRS (Android 9+), not from usage data.",
+   "store_policy": "Google Play rules that bind the release: target API level within Play's yearly requirement, 64-bit native code (arm64-v8a) and 16 KB memory-page support for native libraries (apps targeting Android 15+). The engine ships native code (CPython via serious_python, SQLite) — 64-bit and 16 KB support must be confirmed at the first release build — HO-NFR-08.",
+   "integrations_formats": "design/integration/catalog.json (14 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (held). Owner: the Developer.",
+   "change_scenarios": [
+    "a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13)",
+    "a source retired: is_enabled off + gateway removed (≈ ½ day; outline S8-L1-1.11)",
+    "Drive backup enabled after SEC-P7: flag DRIVE_BACKUP cleared, contract MINOR (≈ 1 week)",
+    "10× data (5,000 bonds): index and paging review against P8 (≈ 2 days; capacity growth_trigger)",
+    "a second platform (iOS): Flutter shell reuse, engine embedding re-done (weeks; not planned)",
+    "new contract MAJOR (OD-1 bundle): version 1.0.0 with deprecation window (contract governance)"
+   ],
+   "lifetime": "the product is maintained while the owner uses it; only the latest release is supported (SECURITY.md) — a stated per-version period is HO-SEC-06.",
+   "ownership": "the Developer maintains everything (app, engine, database) with the PM (Claude) drafting changes and AGY / OpenCode reviewing; skills match the stack (Flutter / Dart, Python, SQLite); upkeep budget: zero money, time only."
+  },
+  "support_matrix": {
+   "devices": "Android phones, Android 9+ (Android PSRS) with minSdk 24 per NFR-CMP-001 (Android 7.0) — the two disagree: the build pins the higher of the two (HO-NFR-01); floor device = the mid-range reference phone (HO-NFR-04); low-end floor (RAM) not set yet.",
+   "browsers": "not applicable: no web build.",
+   "api_levels": "minSdk 24 (NFR-CMP-001) and targetSdk at Play's current requirement — not pinned in the scaffold yet (flutter.minSdkVersion / targetSdkVersion) — HO-NFR-01.",
+   "screens": "phones portrait and landscape; the locked layout is fluid to tablet widths (DESIGN.md §5 breakpoints) — tablets and foldables are not in the v1 test matrix (usability_accessibility_2026_12.presentation.layout).",
+   "review": "the matrix is reviewed every 6 months and at each targetSdk raise (with the quarterly NFR review, NFR.10); an Android version is dropped only with a release note.",
+   "web_baseline": "not applicable: no web build.",
+   "behaviour_changes": "each Android release's behaviour changes (permissions, background limits, edge-to-edge, foreground services) are read before targetSdk is raised — a step in the release checklist (HO-NFR-08).",
+   "page_size": "not confirmed: the native libraries (CPython from serious_python, sqlite) must be built with 16 KB page alignment for Play — HO-NFR-08.",
+   "resizability": "Android 16 ignores orientation and resizability locks on large screens; the app sets no lock and the layout is fluid (DESIGN.md §5), so it resizes."
+  },
+  "interop": {
+   "standards": "UTF-8, JSON (RFC 8259) with OpenAPI 3.1.1, RFC 3339 / ISO 8601 UTC timestamps, ISO 4217 money in minor units, RFC 9457 problem details, OAuth 2.0 authorization code + PKCE (Google) — contracts/shared-conventions.json.",
+   "backward": "API: SemVer with breaking changes only in a MAJOR and a 12-month deprecation window (contracts/changelog.json rules; pre-1.0 exception for 0.y.z, HO-CT-12); stored data: forward-only Liquibase-style migrations, every row preserved across updates (NFR-CMP-002, NFR-FLX-001), a newer backup is refused by an older app.",
+   "coexistence": "one app sandbox: no background services or wake locks in v1, app-private storage only, no global settings changed, the engine binds 127.0.0.1 only; uninstall removes everything (backup in Drive stays — owner's choice).",
+   "old_versions": "the engine ships inside the same APK as the shell, so app and engine are always the same version — no old client talks to a newer server; the update check tells the owner about a new release (About / update modal); no forced update.",
+   "contract_tests": "shell ↔ engine: the OpenAPI contract with Spectral, oasdiff and Schemathesis against the engine in CI (contract-lint; api-detail S4-L6-8.6 with the first engine code); engine ↔ vendors: fixture parser tests (integration S8-L4-5.2).",
+   "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is held (SEC-P7); the owner is the only data subject and holds the file on the phone — stated as a gap, revisited if the owner asks."
+  },
+  "flexibility": {
+   "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
+   "i18n": "Unicode throughout (UTF-8, NFC), dates and money formatted by one shared formatter (INR, Indian grouping, en-IN); all UI text through Flutter l10n resources (HO-FE-04 localisation rule); English only, RTL not applicable for an English-only app (HO-FE-04 says so).",
+   "installability": "install, update over the old version (data kept, NFR-CMP-002) and uninstall pass on the reference device in the release pass; update path: a signed APK from GitHub Releases (NFR-FLX-002); install size budget HO-NFR-05.",
+   "replaceability": "vendors sit behind one gateway module each (integration S8-L1-1.13), the engine behind the HTTP contract, the database behind the repository layer; hardest to replace: serious_python (the embedding, ADR-BE-0008) and SQLite.",
+   "localisation": "not applicable now: English only; the l10n resource rule keeps a new language a resource change (no translation workflow until a second language is wanted).",
+   "portability": "the app runs the same in debug and release builds; no cloud host to move; provider-specific services: Google (Gmail, Drive held) and GitHub Releases, each with an exit plan (integration lock_2026_12.decision.exit).",
+   "flags": "design/backend/runtime/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: hold Drive until SEC-P7, removed in the release after the decision), DEBUG_TOOLS (debug builds only, permanent by design)."
+  },
+  "code_quality": {
+   "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 18 import-linter contracts in .importlinter.ini forbid upward and cross-feature imports and cycles.",
+   "measures": "static analysis planned: ruff (with the bandit-class security rules) for Python and flutter analyze for Dart, zero errors to merge; ISO/IEC 5055 categories are covered by those rule sets — designed, not wired (R-01, TP3-P10).",
+   "testability": "layers are testable in isolation (services take repositories and gateways by interface; stub HTTP server; heavy fixture database); coverage targets per layer are set in the Test Plan (not written yet — pre-implementation stage 4).",
+   "analysability": "structured JSON logs with requestId (errors-logs), ADRs, the design files in the repository; target: a new reader finds the failing layer from one log line plus the error code within 30 minutes.",
+   "standard": "Python: PEP 8 via ruff format + ruff check; Dart: the Flutter lints package + dart format; \"no comments in delivered source\" (NFR-MNT-002); checked in CI once code exists (R-01).",
+   "fitness": "the layer guard job (ci.yml layer-guard: import-linter on 18 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint.",
+   "docs_as_code": "README per folder, runbooks, ADRs and design files live in the repository and change in the same pull request (AGENTS.md rules; structure-check)."
+  },
+  "upkeep": {
+   "modifiability": "a change touching ≤ 3 files: PR, CI ≤ 15 minutes (NFR-MNT-004), auditor review, merge — target ≤ 1 day from start to merged.",
+   "reuse": "shared Flutter components from the locked component catalogue (design/frontend/components_contract.json); shared engine modules (shared/http, shared/ids, shared/paging).",
+   "freshness": "Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Targets: regular updates merged at least every 30 days and no dependency more than 2 minor versions behind; security fixes by severity — critical ≤ 7 days, high ≤ 30 days, medium ≤ 90 days (design/security/security-design.json devsecops_2026_12.vulnerability.patch_sla, HO-SEC-06 (3)). The security SLA is not yet published in SECURITY.md (HO-SEC-06 open) and no dependency updates have run yet (no code).",
+   "debt": "technical debt register: the open handoffs and risks (HO-*, R-*, IR-*) plus back-end TD items (design/backend/output-gate TD-n), reviewed with each release plan.",
+   "maintenance_types": "each release reserves time for corrective (Issues & Gate defects), adaptive (Android / Play changes, HO-NFR-08), perfective (owner requests) and preventive (dependency and runtime upgrades) work; the quarterly NFR review checks the balance.",
+   "eol": "end-of-support dates are not tracked yet: Python 3.13 (security fixes to 2029-10), Flutter / Dart stable channel, SQLite, Android minSdk / targetSdk — HO-NFR-08 adds a dated runtime list reviewed each quarter.",
+   "review": "adapted for one developer: every change is reviewed before merge by someone other than its author — AGY and OpenCode audit every design change against the checklists, and every code PR gets the review verdict against the coding standard (code_quality.standard: ruff / dart format / Flutter lints, no comments in delivered source NFR-MNT-002) before the Developer approves the merge into dev (AGENTS.md Q9) and the landing on feat.",
+   "knowledge": "single-person areas: everything (one developer) — mitigated by the design files, ADRs and runbooks in the repository and by the AI reviewers who read them; listed as accepted.",
+   "delivery": "targets: deployment frequency — a release when a change is ready (no fixed cadence); change lead time ≤ 1 day for small changes; change failure rate: any release that loses data or fails a Must NFR = failure, target 0; failed-release recovery: a fix release or the previous APK reinstalled within 1 day. Measured from the GitHub release history."
+  },
+  "errors_avoided": {
+   "unbounded_matrix": "the matrix has a floor (minSdk 24 / Android 9+), no web, phones only in the test matrix, and a 6-month review",
+   "unmeasured": "maintainability numbers: CI ≤ 15 min (MNT-004), 0 failed tests (MNT-001), static analysis 0 errors, change lead time ≤ 1 day"
   }
  }
 }
