@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.8.0+agy-batch-8-fixes",
+ "version": "0.9.0-dev.1+platform-governance-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -172,6 +172,13 @@
    "id": "HO-OBS-05",
    "to": "back-end design owner (change request — errors-detail metrics_summary and S9-L6-8.3) + implementation",
    "item": "(a) Fix the metrics_summary JSON layout (key paths used by observability/slo/*.yaml and dashboards/daily-summary.md) and add, per operation class (reads / writes), the count of requests under the SLO threshold (≤ 200 ms reads, ≤ 300 ms writes), plus vendor.lookups (total, answered within deadline), vendor.identity (total, succeeded) and daily outbox counters sentToday, failedToday, sentWithin24h; buildType and appVersion on metrics_summary (with HO-OBS-03). (b) errors-detail S9-L6-8.3 says \"roll back (install the previous APK…)\": Android blocks a downgrade, so the way back is roll forward (NFR alignment A8, deployment roll-forward rule) — correct the wording. (c) Build the alert rules in observability/alerts/*.yaml with a unit test each.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-06",
+   "to": "implementation (CI + backend/tests)",
+   "item": "(a) A CI check that loads observability/semconv.json and fails when an event or field in design/backend/errors-logs/errors-detail.json event_catalog / field_dictionary or observability/telemetry-plan.json is missing from it, or a removed entry was not first marked deprecated. (b) In the per-event logging tests (errors-detail S9-L6-8.12), validate every emitted line against semconv.json (live check).",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -850,6 +857,87 @@
    "level1": "1.1–1.15 decided (adapted or not applicable).",
    "groups": "groups 2–6 answered.",
    "signed": "signed PROVISIONAL by the Developer (SRE / ops and service owner roles) — frozen at this version."
+  }
+ },
+ "platform_governance_2026_12": {
+  "note": "Platform, Cost & Governance (checklist 11 subtab 9), 2026-12-17 — PROVISIONAL. The \"platform\" is the phone's app-private log folder plus jq on the Developer's computer; there is no backend, vendor, bill or account (ADR-OBS-0001). Governance of the schema (semconv.json) is the part that matters here.",
+  "decisions": {
+   "backend": "per signal: logs and metrics_summary — JSON-lines files in the app sandbox (files/logs/), queried with jq on the Developer's computer after a USB pull; audit — the database tables; reason: no data may leave the phone (ADR-OBS-0001).",
+   "build_vs_buy": "decided in ADR-OBS-0001: SaaS and self-hosted stacks (OpenTelemetry Collector + a backend) compared on privacy, cost, operating load and residency; both rejected — any export breaks the owner's no-data-leaves-the-phone rule; cost 0 and no operating load for the local files.",
+   "otlp": "not applicable: no store receives OTLP (ADR-OBS-0001).",
+   "query_languages": "jq over JSON lines (logs, metrics_summary, shell lines) and SQL (sqlite3) over the audit tables; the SLO queries and the dashboard recipes are written in jq (observability/slo, dashboards).",
+   "exit": "adapted: the data is open JSON lines with a registry (semconv.json), so any future backend can read it; adopting OpenTelemetry later means mapping the registry names (the conventions were reused for meaning) — no vendor to leave.",
+   "exit_plan": "not applicable: no vendor, contract or switching charge.",
+   "due_diligence": "not applicable: no SaaS vendor.",
+   "region": "on the owner's phone in India; nothing is stored elsewhere (residency met by not moving data).",
+   "prod_separate": "each build type has its own app sandbox by applicationId (debug, staging, release — deployment design), so their logs never mix; the SLO queries also filter buildType != debug.",
+   "access": "adapted: no SSO or roles — the Android sandbox allows only the app; the Developer reads logs from a debuggable build over USB (S9-L5-7.5, OD-OBS-1).",
+   "budget": "money ceiling 0 per month for every signal (owner: the Developer); the real budgets are space and battery: ≤ 5 MB / 7 days of logs (NFR-OBS-001), engine 4 MB + shell 1 MB (HO-OBS-04 c).",
+   "output": "Backend: local JSON-lines files in the app sandbox + jq (no export, ADR-OBS-0001), region: the owner's phone (India), budget: money 0 / month; space ≤ 5 MB, 7 days."
+  },
+  "cost": {
+   "drivers": "no money drivers; the drivers of space are lines per day and line size (telemetry-plan volume_estimate).",
+   "volume": "≈ 400 lines / ≈ 100 KB a day engine, a few shell lines a day, 1 metrics_summary line with ≈ 620 values a day; ≈ 0.7 MB over 7 days (telemetry-plan.json volume_estimate).",
+   "tiers": "one tier: 7 days hot on the phone; no warm or cold tier (NFR-OBS-001); incident evidence copied off with sha256 is kept with the incident note.",
+   "sampling": "not applicable: no traces and no sampling — every line is kept within the 7-day cap.",
+   "cardinality": "by design (built in Implementation): labels from fixed lists, fingerprints capped at top 20 + other, unknown labels dropped and counted (metrics_traces errors.cardinality_overflow, HO-OBS-03).",
+   "volume_controls": "by design (built in Implementation): one service, release builds fixed at INFO (DEBUG only in debug builds), flood guard 100 lines a minute → one line with a count (errors-detail S9-L5-7.3), bounded queue drops DEBUG / INFO first.",
+   "logs_to_metrics": "already done: counts that are only counted are in metrics_summary, not lines (e.g. per-request counts; request_summary stays one line per request for debugging at ≈ 200 a day, far below 1,000 a minute).",
+   "allocation": "not applicable: no spend to allocate; one team.",
+   "unit_cost": "unit cost: 0 money; space ≈ 250 bytes per request (telemetry-plan) against the 5 MB cap — tracked in the quarterly review (log bytes per day in metrics_summary log.pipeline).",
+   "focus": "not applicable: no billing data.",
+   "budget_alerts": "by design (built in Implementation): space instead of money: log.pipeline bytes and rotations are in the daily line; LogDrops (alerts/engine.yaml) fires when the cap forces drops.",
+   "commitments": "not applicable: no contracts."
+  },
+  "access": {
+   "roles": "adapted matrix: owner — no view of logs (no in-app log viewer); Developer — viewer / editor / admin / security / auditor of everything, through a debuggable build over USB; auditors (AGY, OpenCode) — read the repository (design, alert rules, SLOs) only, never device logs.",
+   "sso_mfa": "adapted: no telemetry accounts exist; the repository (where rules and dashboards live) is on GitHub with the Developer's account (2FA required by GitHub for code contributors); the phone is protected by the device lock.",
+   "sensitive_views": "audit tables and security events are on the phone only; reading them needs the device unlocked, USB debugging on and a debuggable build; each pull is recorded in the incident note (S9-L5-7.13).",
+   "keys": "not applicable: no ingest or query keys.",
+   "at_rest": "Android file-based encryption covers files/logs/ and bonds.db (S9-L5-7.5); SQLCipher deferred (SEC-P9).",
+   "platform_audit": "changes to alert rules, SLOs, dashboards, retention and the registry are git commits reviewed by PR (git history is the audit log).",
+   "access_review": "adapted: one person; at each quarterly review the Developer checks which devices have USB debugging enabled and which debuggable builds are installed, and removes old ones."
+  },
+  "reliability": {
+   "redundancy": "not applicable: no Collector or gateway; the writer is in-process.",
+   "watchdog": "partial: no independent watchdog exists — the alert path is the app itself; MetricsSummaryMissing (at the USB pull) and the start-up error screen are the only self-checks (slo_alerting alerts.watchdog).",
+   "loss_budget": "written in standards_pipeline (loss budget): DEBUG / INFO best effort with counted drops, WARNING / ERROR no loss except a process kill, audit zero loss; watched by log.pipeline drops in the daily line.",
+   "platform_slos": "not applicable: no telemetry platform to run; alert delivery is in-process (same moment as the event).",
+   "failure_domain": "shared on purpose: the log lives on the phone it observes; the start-up error screen covers the case where the engine cannot run, and a lost phone loses only 7 days of logs (data backup is a separate design, SEC-P7) — accepted.",
+   "degraded": "when the engine is down the shell still writes its own log (HO-OBS-04) and shows the start-up error; when storage is full the queue drops DEBUG / INFO first and counts the drops.",
+   "restorable": "every rule, SLO, dashboard recipe, runbook and the registry are files in the repository — nothing to restore from a backend.",
+   "capacity": "capacity = the 5 MB cap: ≈ 0.7 MB used for 7 days at today's volume (≈ 14 %); reviewed quarterly from log.pipeline bytes."
+  },
+  "governance": {
+   "schema_versioned": "semconv.json is versioned (version line, check_versions.py) and changes by PR; a rename or removal goes through change control and is listed in the PR (logSchema bumped on a breaking change).",
+   "registry_ci": "by design (built in Implementation): a CI check compares semconv.json with the back-end event catalog and telemetry-plan.json on every change (HO-OBS-06).",
+   "live_check": "by design (built in Implementation): the per-event logging tests (errors-detail S9-L6-8.12) assert each emitted line against semconv.json (HO-OBS-06).",
+   "semconv_upgrade": "adapted: no OpenTelemetry semantic-conventions dependency; the registry pins logSchema 1 and records the OTel reference version at the first release; a change of meaning bumps logSchema and lists affected SLO queries, alerts and dashboards in the PR.",
+   "deprecation": "a field or metric is first marked deprecated in semconv.json with its replacement, kept for one release, then removed; the PR lists the affected SLO, alert and dashboard files.",
+   "owner_label": "owner Developer on every registry entry, alert rule (labels.owner), SLO (dkbt/owner) and dashboard file.",
+   "platform_product": "not applicable: no platform team and no service teams.",
+   "cadence": "quarterly (next 2027-03-31): standards, space budget, SLOs, alerts, dashboards.",
+   "maturity": "current: level 1 by design (structured local logs, daily metrics, runbooks; nothing built yet); target at first release: level 2 — every planned event emitted and tested, SLOs computed from real data, alerts firing in the app; no plan to go beyond local telemetry (ADR-OBS-0001).",
+   "ai": "not applicable: the app uses no AI model."
+  },
+  "errors_avoided": {
+   "surprise_bill": "no bill exists",
+   "tool_sprawl": "one format and one tool (jq)",
+   "everyone_admin": "only the Developer with a debuggable build can read logs",
+   "no_watchdog": "partly: MetricsSummaryMissing and the start-up screen only",
+   "retention_forever": "7 days / 5 MB",
+   "no_exit": "open JSON lines + registry",
+   "shared_fate": "accepted: on the phone by design",
+   "query_key_in_client": "no keys exist",
+   "prod_test_mixed": "one sandbox per build type; SLO queries filter debug",
+   "silent_drift": "registry versioned; CI check planned (HO-OBS-06)",
+   "cost_without_owner": "no cost; the space budget has an owner",
+   "access_never_reviewed": "quarterly device / build check"
+  },
+  "gate": {
+   "level1": "1.1–1.12 decided (adapted or not applicable).",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (observability owner and product owner roles) — frozen at this version."
   }
  }
 }
