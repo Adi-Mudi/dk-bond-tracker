@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.0+part-2-closed",
+ "version": "0.2.1-dev.3+part-3-closed",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -160,8 +160,8 @@
    "id": "FE-S-13",
    "type": "screen",
    "title": "Some texts say things that are not true in version 1",
-   "page": "Settings, About, Search, Add Bond",
-   "point": "14 texts. Examples: \"Storage Engine IndexedDB AES-256\" (the app uses SQLite), \"Depository Standard SEBI / RBI\" (looks like an official approval), \"data never leaves your device\" (email alerts and feedback do send data), \"All backups client-side encrypted\" (there is no backup yet), a 24-hour answer promise, and on Add Bond \"Add a different ISIN for the same company\", which your own rule DBC-01 blocks.",
+   "page": "Settings, About, Search, Watchlist",
+   "point": "17 texts. Examples: \"Storage Engine IndexedDB AES-256\" (the app uses SQLite), \"Depository Standard SEBI / RBI\" (looks like an official approval), \"data never leaves your device\" (email alerts, Google Drive and feedback do send data), \"Same ISIN at different brokers is allowed\" (a later version), a 24-hour answer promise, and on Add Bond \"Add a different ISIN for the same company\", which your own rule DBC-01 blocks. The sentence about encrypted backups may appear only when the backup encryption is finished (SEC-P7).",
    "why": "In an app about money and privacy, a wrong promise is worse than no text.",
    "suggestion": "use the corrected texts; only words change, no layout. The full list, old and new side by side: docs/reviews/fe-design/screen-texts.proposed.json, part \"not_true\"",
    "severity": "high (wrong statements)",
@@ -172,7 +172,7 @@
    "type": "screen",
    "title": "Some words are technical or have two names",
    "page": "Search, Portfolio, Dashboard, Goals, Alerts, Settings",
-   "point": "15 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Updating has four names (Sync, Fetch, Refresh, Feed). Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
+   "point": "15 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Getting new facts has four names (Sync, Fetch, Refresh, Feed); two are enough: Sync for your bonds, Fetch for one ISIN. Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
    "why": "One word for one thing is easier to learn.",
    "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
    "severity": "low",
@@ -181,7 +181,7 @@
   {
    "id": "FE-D-01",
    "type": "document",
-   "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (99 values, taken from the two texts and, where they disagree, from the boards; all text colours readable).",
+   "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99, 0.94 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (99 values, taken from the two texts and, where they disagree, from the boards; all text colours readable).",
    "suggestion": "say yes to the prepared file; the Flutter theme is then made from it. It follows the boards: only the smallest texts (FE-S-11) and the edge of the input fields (FE-S-12) would differ, and only if you agree; the odd single values of FE-B-04 move to the nearest shared value",
    "status": "open",
    "title": "No file with the design values (tokens)",
@@ -291,6 +291,15 @@
    "status": "open"
   },
   {
+   "id": "FE-D-11",
+   "type": "document",
+   "title": "Three lists count the shared parts differently",
+   "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the \"to top\" button are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt.",
+   "why": "The builder would not know which list is right and could build the same part twice.",
+   "suggestion": "say yes to the one prepared list: 33 shared parts, 10 of them built first (docs/reviews/fe-design/shared-components.proposed.json). Every old number has its place in it; no screen changes",
+   "status": "open"
+  },
+  {
    "id": "FE-B-01",
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
@@ -334,9 +343,18 @@
    "id": "FE-B-05",
    "type": "build",
    "title": "One clear message for every error",
-   "point": "The rule exists (what happened, why, what to do next), but the messages were not written. They are now proposed for all 8 error codes of the engine and for \"offline\".",
+   "point": "The rule exists (what happened, why, what to do next), but the messages were not written. They are now proposed: 20 situations, all 8 error codes of the engine and \"offline\".",
    "why": "Otherwise the builder writes \"Something went wrong\".",
-   "suggestion": "use the part \"error_messages\" of screen-texts.proposed.json; all texts go into one text file, never into the code",
+   "suggestion": "use the part \"error_messages\" of screen-texts.proposed.json; all texts go into one text file, never into the code; whole sentences with named places, and an own text for one and for many (\"1 payout\", \"2 payouts\")",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-06",
+   "type": "build",
+   "title": "Only Watchlist and Goals describe every part in detail",
+   "point": "For Watchlist (36 parts) and Goals (21 parts) the seven questions are answered for each part: data, actions, states, feedback, rules, connection, screen sizes. Dashboard, Portfolio, Settings, Alerts, Search and About have only the short inventory row.",
+   "why": "The builder would have to guess what a part shows while loading or when empty.",
+   "suggestion": "before a part is built, its seven answers and its list of inputs are written in the same form and checked; the parts of the prepared list first",
    "status": "open"
   }
  ],
@@ -345,6 +363,6 @@
   "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens.",
   "All text colours measured against their backgrounds in the prepared values file are readable (lowest 5.6, needed 4.5). The few single texts on the boards that are too light are judged in part 10."
  ],
- "parts_checked": 2,
- "parts_running": "3, 4 and 5"
+ "parts_checked": 3,
+ "parts_running": "4, 5 and 6"
 }

@@ -2,10 +2,10 @@
  "id": "fe-screen-texts-proposed",
  "kind": "screen_text_proposal",
  "title": "Screen texts — proposal for the Developer (FE-S-13, FE-S-14)",
- "version": "0.1.0+texts-words-error-messages",
+ "version": "0.1.1-dev.2+conflict-and-backup-texts-corrected",
  "date": "2026-12-18",
  "status": "proposal; nothing is changed on the locked screens. After a yes the app is built with the right column.",
- "style": "app_essentials.html section 9 is the writing guide (voice, buttons, errors, forms, formats). This file only adds what it asks for: the word list and one message per error code.",
+ "style": "app_essentials.html section 9 is the writing guide (voice, buttons, errors, forms, formats). This file only adds what it asks for: the word list and one message per error code. Values in a message are named places such as {date}; a message is always one whole sentence, never joined from pieces, and counts have their own singular and plural text.",
  "not_true": [
   {
    "screen": "Settings · Privacy & General",
@@ -40,14 +40,14 @@
   {
    "screen": "Settings · Data & Backup",
    "now": "DB Schema v2.4.1 · Hashing Engine SHA-256 Ready · Records Ingested 0",
-   "proposed": "Database version: the real number; remove the other two rows until the backup works",
-   "why": "sample values; the backup is not in version 1 (SEC-P7)"
+   "proposed": "show the real database version and the real number of entries; the sample values never appear",
+   "why": "sample values on the board"
   },
   {
    "screen": "Settings · Data & Backup",
    "now": "Strict local-first ledger. All backups client-side encrypted.",
-   "proposed": "Your data is stored on this phone. Backup is coming soon.",
-   "why": "there is no backup yet"
+   "proposed": "Your data is stored on this phone. Backups are encrypted on the phone before they go to your Google Drive.",
+   "why": "Google Drive backup is part of version 1 (OD-3), but its encryption is not designed yet (SEC-P7). The sentence may appear only together with the finished backup; until then the row says \"Not connected\""
   },
   {
    "screen": "About",
@@ -58,8 +58,8 @@
   {
    "screen": "About",
    "now": "Offline by design — data never leaves your device.",
-   "proposed": "Your data stays on this phone, unless you turn on email alerts or send feedback.",
-   "why": "both send data out, by your own choice"
+   "proposed": "Your data stays on this phone, unless you connect Google Drive, turn on email alerts or send feedback.",
+   "why": "all three send data out, by your own choice"
   },
   {
    "screen": "About",
@@ -90,6 +90,24 @@
    "now": "Add a different ISIN for the same company, or move the existing entry to portfolio.",
    "proposed": "Only one bond per company can be active. Finish or remove it first, or add a bond of another company.",
    "why": "a second ISIN of the same company is blocked (DBC-01)"
+  },
+  {
+   "screen": "Watchlist · Ledger",
+   "now": "Same ISIN at different brokers is allowed — compare yields, then choose.",
+   "proposed": "hide this card in version 1",
+   "why": "the comparison belongs to a later version (WL-D6, DBC-H4); today one company can have only one active bond (DBC-01)"
+  },
+  {
+   "screen": "Settings · Data & Backup",
+   "now": "Periodic headless sync against NSDL/CDSL CAS will activate in a subsequent release.",
+   "proposed": "Automatic sync with NSDL and CDSL is coming soon.",
+   "why": "the app does not read CAS statements"
+  },
+  {
+   "screen": "Search",
+   "now": "12-digit ISIN lookup: Instant NSDL/CDSL fetch & depository master sync",
+   "proposed": "Look up an ISIN (12 characters): gets the facts of this bond from NSDL and CDSL",
+   "why": "an ISIN has letters too, and the search never copies the whole depository list"
   }
  ],
  "unclear": [
@@ -108,7 +126,7 @@
   {
    "screen": "Portfolio · Bond Detail",
    "now": "Refresh Depository Feeds",
-   "proposed": "Update bond facts",
+   "proposed": "Sync this bond",
    "why": "plain words"
   },
   {
@@ -136,10 +154,10 @@
    "why": "one word for one thing"
   },
   {
-   "screen": "Goals",
+   "screen": "Goals; Portfolio · Payment Edit",
    "now": "₹11,88,600",
    "proposed": "₹ 11,88,600",
-   "why": "your format has a space after ₹"
+   "why": "your format has a space after ₹; Payment Edit has ₹41,175 and others the same way"
   },
   {
    "screen": "Goals",
@@ -172,7 +190,7 @@
    "why": "plain words"
   },
   {
-   "screen": "Alerts",
+   "screen": "Settings · Notifications",
    "now": "Alerts run locally; zero server telemetry.",
    "proposed": "Alerts are made on this phone. Nothing is sent to anyone.",
    "why": "plain words"
@@ -203,10 +221,10 @@
   {
    "use": "Payout",
    "for": "money the bond pays you",
-   "not": "Coupon, Cashflow line, ECS credit"
+   "not": "Cashflow line, ECS credit (\"Coupon\" is only the interest rate, in percent)"
   },
   {
-   "use": "Due · Scheduled · Paid",
+   "use": "Due · Scheduled · Current · Paid",
    "for": "the state of one payout",
    "not": "Sched, Recd"
   },
@@ -221,9 +239,9 @@
    "not": "Convert, Execution"
   },
   {
-   "use": "Update",
-   "for": "get new facts from NSDL and the other sources",
-   "not": "Sync, Fetch, Refresh, Feed (the round icon in the top bar is Update)"
+   "use": "Sync",
+   "for": "get new facts for your bonds (the round icon in the top bar; same word as in the glossary)",
+   "not": "Refresh, Feed, Update (\"Update\" is only for a new app version)"
   },
   {
    "use": "Remove",
@@ -239,6 +257,11 @@
    "use": "Goal · Saved so far",
    "for": "a savings goal and what it earned",
    "not": "Milestone, Mapped yield"
+  },
+  {
+   "use": "Fetch",
+   "for": "look up one ISIN on Add Bond and Search",
+   "not": "Query"
   }
  ],
  "error_messages": [
@@ -257,8 +280,32 @@
   {
    "code": "conflict",
    "when": "the month is already recorded",
-   "message": "This month is already recorded for this bond. Open it to change the amount.",
+   "message": "This month is already recorded for this bond. Recorded entries cannot be changed.",
    "button": "Open payment"
+  },
+  {
+   "code": "conflict",
+   "when": "a field that can be filled only once (goal, broker, target)",
+   "message": "This field is already filled and cannot be changed any more (a rule of the app, so that your history stays true).",
+   "button": "OK, the old value stays"
+  },
+  {
+   "code": "conflict",
+   "when": "removing a bond you own",
+   "message": "You own this bond, so it cannot be removed here. It ends with its maturity or an early exit.",
+   "button": "Open bond"
+  },
+  {
+   "code": "conflict",
+   "when": "moving a bond that was already moved",
+   "message": "This bond is already in your portfolio.",
+   "button": "Open bond"
+  },
+  {
+   "code": "conflict",
+   "when": "a goal with the same name and the same dates",
+   "message": "You already have this goal, with the same name and dates. Change the name or a date.",
+   "button": "Change goal"
   },
   {
    "code": "conflict",
@@ -280,14 +327,38 @@
   },
   {
    "code": "rateLimited",
-   "when": "updated too often",
-   "message": "You updated a moment ago. Please try again in (time).",
+   "when": "synced too often",
+   "message": "You synced a moment ago. Please try again in {time}.",
    "button": "none, the button comes back by itself"
   },
   {
    "code": "fetchFailed",
-   "when": "a source does not answer",
-   "message": "The source did not answer. You see the last known facts from (date).",
+   "when": "a bond source does not answer",
+   "message": "The source did not answer. You see the last known facts from {date}.",
+   "button": "Try again"
+  },
+  {
+   "code": "fetchFailed",
+   "when": "a test email or an email alert is not sent",
+   "message": "The email could not be sent. Your alert is still here in the app. Check the Google connection in Settings.",
+   "button": "Try again"
+  },
+  {
+   "code": "fetchFailed",
+   "when": "feedback is not sent",
+   "message": "Your feedback is saved and will be sent later.",
+   "button": "Try now"
+  },
+  {
+   "code": "fetchFailed",
+   "when": "Google does not confirm the disconnection",
+   "message": "Google is disconnected on this phone, but Google has not confirmed it yet.",
+   "button": "Try again"
+  },
+  {
+   "code": "fetchFailed",
+   "when": "the check for a new app version fails",
+   "message": "Could not check for a new version. Your app works as before.",
    "button": "Try again"
   },
   {
