@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.47] - 2026-12-17 — 2.0.47+batch-12-governance-closed-by-both
+
+### Changed
+
+- front-end: batch 12 (governance) closed by both auditors — 12 of 13 parts closed; planning pages refreshed (e3096073)
+
 ## [2.0.46] - 2026-12-17 — 2.0.46+batch-11-performance-closed-by-both
 
 ### Changed
