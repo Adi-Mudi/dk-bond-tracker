@@ -1,6 +1,6 @@
 # Quarterly review view — SLOs, error budgets and releases
 
-Version 0.1.0-dev.1+first-quarterly-view · 2026-12-17 · owner: the Developer · audience: the owner (status) and the Developer (SLO review)
+Version 0.1.0-dev.2+space-table-added · 2026-12-17 · owner: the Developer · audience: the owner (status) and the Developer (SLO review)
 
 Built each quarter from the daily summary (daily-summary.md), the shell log (HO-OBS-04) and the GitHub Releases list; kept with the quarterly review record. Next review 2027-03-31.
 
@@ -20,6 +20,11 @@ Built each quarter from the daily summary (daily-summary.md), the shell log (HO-
 ## Releases in the quarter (deploy markers)
 
 | Release (tag) | Installed on | Crash / ANR records (previous_exit) | New error fingerprints | Device-pass result | Rolled forward by |
+|---|---|---|---|---|---|
+
+## Space (log budget 5 MB / 7 days: engine 4 MB + shell 1 MB)
+
+| Month | Engine log bytes / day (log.pipeline bytes, average and max) | Rotations | Drops | Shell file size at the pull | Share of the cap |
 |---|---|---|---|---|---|
 
 ## Owner's status line

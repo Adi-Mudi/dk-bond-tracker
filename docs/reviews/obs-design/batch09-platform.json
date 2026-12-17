@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch09",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 9: Platform, Cost & Governance (S9)",
- "version": "0.1.0-dev.1+platform-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,9 +11,9 @@
   "rows": "S9 (64 of 698)"
  },
  "counts": {
-  "pass": 34,
+  "pass": 29,
   "n/a": 12,
-  "partial": 17,
+  "partial": 22,
   "pending": 1
  },
  "fixed_in_this_batch": [
@@ -149,8 +149,8 @@
   {
    "id": "S9-L2-2.7",
    "title": "LOGS TO METRICS",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.cost.logs_to_metrics"
   },
   {
@@ -163,8 +163,8 @@
   {
    "id": "S9-L2-2.9",
    "title": "UNIT COST",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.cost.unit_cost"
   },
   {
@@ -205,9 +205,9 @@
   {
    "id": "S9-L2-3.3",
    "title": "SENSITIVE VIEWS RESTRICTED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › platform_governance_2026_12.access.sensitive_views"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › platform_governance_2026_12.access.sensitive_views (no automatic read audit)"
   },
   {
    "id": "S9-L2-3.4",
@@ -254,8 +254,8 @@
   {
    "id": "S9-L3-4.3",
    "title": "TELEMETRY LOSS BUDGET",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.reliability.loss_budget"
   },
   {
@@ -289,8 +289,8 @@
   {
    "id": "S9-L3-4.8",
    "title": "CAPACITY PLAN",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.reliability.capacity"
   },
   {
@@ -304,14 +304,14 @@
    "id": "S9-L3-5.2",
    "title": "REGISTRY CHECK IN CI",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.governance.registry_ci"
   },
   {
    "id": "S9-L3-5.3",
    "title": "LIVE CHECK PLANNED",
    "verdict": "partial",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.governance.live_check"
   },
   {
@@ -325,7 +325,7 @@
    "id": "S9-L3-5.5",
    "title": "DEPRECATION NOTICE",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — content fixed",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.governance.deprecation"
   },
   {
@@ -468,5 +468,13 @@
    "note": "",
    "evidence": "observability/observability-design.json › platform_governance_2026_12.gate.signed (PROVISIONAL)"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "185f91f5",
+  "agy": "TAG: OBS-CHECKLIST-B9 FAIL — 5 disagreements (2.7, 2.9, 3.3, 4.3, 4.8) + deprecation shape, shell live check",
+  "opencode": "pending",
+  "dispositions": [
+   "2.7 / 2.9 / 4.3 / 4.8 by design → partial (request_summary ≈ 300 a day; 250 bytes per line; loss budget cites pipeline_errors.drop_policy / flush; capacity scope engine 4 + shell 1 MB, debug pages separate); 3.3 partial (no automatic read audit, S9-L5-7.5); log bytes in daily-summary and quarterly-review; semconv.json deprecation_rule; HO-OBS-06 (b) covers shell tests"
+  ]
+ }
 }

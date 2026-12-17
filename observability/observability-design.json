@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.9.0-dev.1+platform-governance-section",
+ "version": "0.9.0-dev.2+agy-batch-9-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -178,7 +178,7 @@
   {
    "id": "HO-OBS-06",
    "to": "implementation (CI + backend/tests)",
-   "item": "(a) A CI check that loads observability/semconv.json and fails when an event or field in design/backend/errors-logs/errors-detail.json event_catalog / field_dictionary or observability/telemetry-plan.json is missing from it, or a removed entry was not first marked deprecated. (b) In the per-event logging tests (errors-detail S9-L6-8.12), validate every emitted line against semconv.json (live check).",
+   "item": "(a) A CI check that loads observability/semconv.json and fails when an event or field in design/backend/errors-logs/errors-detail.json event_catalog / field_dictionary or observability/telemetry-plan.json is missing from it, or a removed entry was not first marked deprecated. (b) In the per-event logging tests of the engine (errors-detail S9-L6-8.12) and of the Flutter shell (HO-OBS-04), validate every emitted line against semconv.json (live check).",
    "status": "open",
    "raised": "2026-12-17"
   }
@@ -882,9 +882,9 @@
    "sampling": "not applicable: no traces and no sampling — every line is kept within the 7-day cap.",
    "cardinality": "by design (built in Implementation): labels from fixed lists, fingerprints capped at top 20 + other, unknown labels dropped and counted (metrics_traces errors.cardinality_overflow, HO-OBS-03).",
    "volume_controls": "by design (built in Implementation): one service, release builds fixed at INFO (DEBUG only in debug builds), flood guard 100 lines a minute → one line with a count (errors-detail S9-L5-7.3), bounded queue drops DEBUG / INFO first.",
-   "logs_to_metrics": "already done: counts that are only counted are in metrics_summary, not lines (e.g. per-request counts; request_summary stays one line per request for debugging at ≈ 200 a day, far below 1,000 a minute).",
+   "logs_to_metrics": "by design (built in Implementation): counts that are only counted go into metrics_summary instead of stored lines; request_summary stays one line per request for debugging at ≈ 300 a day (telemetry-plan volume_estimate), far below 1,000 a minute.",
    "allocation": "not applicable: no spend to allocate; one team.",
-   "unit_cost": "unit cost: 0 money; space ≈ 250 bytes per request (telemetry-plan) against the 5 MB cap — tracked in the quarterly review (log bytes per day in metrics_summary log.pipeline).",
+   "unit_cost": "by design (built in Implementation): unit cost: 0 money; space ≈ 250 bytes per line, ≈ 100 KB a day (telemetry-plan volume_estimate), against the 5 MB cap — log bytes per day (log.pipeline bytes in metrics_summary) are a column of the daily summary and a row of the quarterly review.",
    "focus": "not applicable: no billing data.",
    "budget_alerts": "by design (built in Implementation): space instead of money: log.pipeline bytes and rotations are in the daily line; LogDrops (alerts/engine.yaml) fires when the cap forces drops.",
    "commitments": "not applicable: no contracts."
@@ -892,7 +892,7 @@
   "access": {
    "roles": "adapted matrix: owner — no view of logs (no in-app log viewer); Developer — viewer / editor / admin / security / auditor of everything, through a debuggable build over USB; auditors (AGY, OpenCode) — read the repository (design, alert rules, SLOs) only, never device logs.",
    "sso_mfa": "adapted: no telemetry accounts exist; the repository (where rules and dashboards live) is on GitHub with the Developer's account (2FA required by GitHub for code contributors); the phone is protected by the device lock.",
-   "sensitive_views": "audit tables and security events are on the phone only; reading them needs the device unlocked, USB debugging on and a debuggable build; each pull is recorded in the incident note (S9-L5-7.13).",
+   "sensitive_views": "audit tables and security events are on the phone only; reading them needs the device unlocked, USB debugging on and a debuggable build. There is no automatic read audit (\"who queried\" has no subject — errors-detail S9-L5-7.5); only incident pulls are recorded by hand in the incident note with sha256 (S9-L5-7.13) — routine summary pulls are not recorded.",
    "keys": "not applicable: no ingest or query keys.",
    "at_rest": "Android file-based encryption covers files/logs/ and bonds.db (S9-L5-7.5); SQLCipher deferred (SEC-P9).",
    "platform_audit": "changes to alert rules, SLOs, dashboards, retention and the registry are git commits reviewed by PR (git history is the audit log).",
@@ -901,19 +901,19 @@
   "reliability": {
    "redundancy": "not applicable: no Collector or gateway; the writer is in-process.",
    "watchdog": "partial: no independent watchdog exists — the alert path is the app itself; MetricsSummaryMissing (at the USB pull) and the start-up error screen are the only self-checks (slo_alerting alerts.watchdog).",
-   "loss_budget": "written in standards_pipeline (loss budget): DEBUG / INFO best effort with counted drops, WARNING / ERROR no loss except a process kill, audit zero loss; watched by log.pipeline drops in the daily line.",
+   "loss_budget": "written in standards_pipeline_2026_12.pipeline_errors.loss_budget (with drop_policy and flush): DEBUG / INFO best effort with counted drops, WARNING / ERROR no loss except a process kill, audit zero loss; by design (built in Implementation): watched by log.pipeline drops in the daily line (LogDrops alert).",
    "platform_slos": "not applicable: no telemetry platform to run; alert delivery is in-process (same moment as the event).",
    "failure_domain": "shared on purpose: the log lives on the phone it observes; the start-up error screen covers the case where the engine cannot run, and a lost phone loses only 7 days of logs (data backup is a separate design, SEC-P7) — accepted.",
    "degraded": "when the engine is down the shell still writes its own log (HO-OBS-04) and shows the start-up error; when storage is full the queue drops DEBUG / INFO first and counts the drops.",
    "restorable": "every rule, SLO, dashboard recipe, runbook and the registry are files in the repository — nothing to restore from a backend.",
-   "capacity": "capacity = the 5 MB cap: ≈ 0.7 MB used for 7 days at today's volume (≈ 14 %); reviewed quarterly from log.pipeline bytes."
+   "capacity": "by design (built in Implementation): capacity = the 5 MB cap (engine 4 MB + shell 1 MB, HO-OBS-04 c; the debug failed-pages folder has its own cap, ≤ 10 files × 512 KB, debug builds only): ≈ 0.7 MB used for 7 days at today's estimate (≈ 14 %); reviewed quarterly from log.pipeline bytes (quarterly-review.md) — log.pipeline counts the engine file; the shell file size is read from the pulled folder (ls -l)."
   },
   "governance": {
    "schema_versioned": "semconv.json is versioned (version line, check_versions.py) and changes by PR; a rename or removal goes through change control and is listed in the PR (logSchema bumped on a breaking change).",
    "registry_ci": "by design (built in Implementation): a CI check compares semconv.json with the back-end event catalog and telemetry-plan.json on every change (HO-OBS-06).",
    "live_check": "by design (built in Implementation): the per-event logging tests (errors-detail S9-L6-8.12) assert each emitted line against semconv.json (HO-OBS-06).",
    "semconv_upgrade": "adapted: no OpenTelemetry semantic-conventions dependency; the registry pins logSchema 1 and records the OTel reference version at the first release; a change of meaning bumps logSchema and lists affected SLO queries, alerts and dashboards in the PR.",
-   "deprecation": "a field or metric is first marked deprecated in semconv.json with its replacement, kept for one release, then removed; the PR lists the affected SLO, alert and dashboard files.",
+   "deprecation": "a field, event or metric is first marked stability \"deprecated\" in semconv.json with a \"replacedBy\" entry, kept for one release, then removed; the PR lists the affected SLO, alert and dashboard files (shape defined in semconv.json deprecation_rule).",
    "owner_label": "owner Developer on every registry entry, alert rule (labels.owner), SLO (dkbt/owner) and dashboard file.",
    "platform_product": "not applicable: no platform team and no service teams.",
    "cadence": "quarterly (next 2027-03-31): standards, space budget, SLOs, alerts, dashboards.",
