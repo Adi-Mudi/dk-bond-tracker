@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-17 — 2.0.2+batch-2-foundations-closed-by-both
+
+### Changed
+
+- integration: batch 2 (Foundations) closed by both auditors (1b30626)
+- integration: batch 2 round 2 — exact RBI / SEBI / BSE timestamp formats in rule IT-1 (856de72)
+- integration: batch 2 round 1 — retry cap per source call, India-time vendor timestamps (IT-1, HO-INT-01), data location (c7792eb)
+
 ## [2.0.1] - 2026-12-17 — 2.0.1+every-merge-into-feat-gets
 
 ### Fixed
