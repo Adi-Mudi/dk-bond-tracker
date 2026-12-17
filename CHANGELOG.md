@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.9] - 2026-12-17 — 2.0.9+batch-4-usability-and-accessibility-closed
+
+### Changed
+
+- nfr: batch 4 (Usability and Accessibility) closed by both auditors (faccc8d)
+- nfr: batch 4 round 1 — accessibility gaps tracked in HO-NFR-07, reflow 320 dp and text spacing (4e704c1)
+- nfr: usability and accessibility section (front-end design read, not edited) + checklist batch 4 (S4) self-audit (26256f0)
+
 ## [2.0.8] - 2026-12-17 — 2.0.8+batch-3-reliability-and-availability-closed
 
 ### Changed
