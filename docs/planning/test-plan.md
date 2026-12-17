@@ -402,10 +402,11 @@ Nothing reaches the owner's phone before all of these are true:
 4. 0 open critical or major faults.
 5. Every quality target met, or its gap accepted by the Developer in writing.
 6. 0 failures of WCAG 2.2 A or AA on the five main journeys.
-7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline by severity: 7, 30 or 90 days.
+7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline: critical 7 days, high 30 days, medium 90 days, low by the next release (security design, patch_sla).
 8. Tests that fail now and then: not more than 2 % of all tests.
-9. Going back is not possible on Android (no downgrade), so "rollback" means: the next fixed version is built and its update tested (ARCH-R-09).
+9. The way back is tested before the release: the new APK is installed as an update over the previous release on the staging app with data and the migration passes (the roll-forward path), and the local restore drill passes within 5 minutes with no data lost (deployment design, restore_drill; Drive restore waits for SEC-P7). Going back to an older APK is impossible on Android, so a bad release that has shipped is fixed by a new version (ARCH-R-09). Until the first release has run both on staging, this item is an open condition (deployment design, rollback_proven; HO-DEP-01).
 10. The Developer signs the test report with the date. A release without this signature is not a release.
+11. Every criterion of the deployment design's release acceptance is ticked with its evidence link in the release pull request (HO-DEP-06).
 
 ## 15. Estimates, schedule and approval
 
@@ -424,7 +425,7 @@ Testing takes about 40 % of the building time of each feature; high-risk feature
 
 ### 15.3 Budget
 
-The reference phone, if a new one is needed. All tools are free.
+The budget is zero: no paid service (quality design). Costs: the reference phone, if a new one is needed. Free: all test tools, GitHub Actions and Releases, the Google test account and test mailbox. **Open:** the outside ASVS / MASVS spot check before 1.0.0 (R-05, SEC-P4): its cost is not known; a free reviewer or a budget is decided before 1.0.0.
 
 ### 15.4 Approval and changes
 
