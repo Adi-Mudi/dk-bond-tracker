@@ -18,3 +18,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 36). 5. Last line exactly: `TAG: FE-CHECKLIST-B11 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: FE-CHECKLIST-B11-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch11-performance.json` › `round_1`. Check rows 1.4, 2.1, 2.2, 2.6, 2.7, 3.5, 4.2, 5.2 and points FE-B-09 and FE-B-10. Also new: S4-L5-7.17 assumes no sync time on About and Search, but the decided global top bar (FE-S-16) shows it and the bell number everywhere; is the solution in FE-B-10 (asked once, shared) right?

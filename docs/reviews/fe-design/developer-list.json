@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.3+part-5-closed",
+ "version": "0.2.4-dev.5+part-6-closed",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -235,7 +235,7 @@
    "page": "Settings, About, Portfolio, Dashboard, Goals",
    "point": "Not drawn behind them: email alert switched on (address, connect Google, test mail), Connect Google Drive and the page after it (last backup, restore), Privacy statement, Release notes, Feedback, License, Edit goal, the Filter button on Returns History, and the filter, search and sort buttons on Holdings. What a tap on the \"DK\" circle does is written nowhere.",
    "why": "Small pages, but each one would be a guess.",
-   "suggestion": "simple pages in the style of Settings: text pages for Privacy, Release notes and License (Privacy also says that uninstalling the app deletes all data); a form with one text field for Feedback; three rows for email alerts; the backup page is drawn when its encryption is designed (SEC-P7); Edit goal is the goal form filled in; a slide-up list for filter and sort; the search button opens Search; the DK circle opens Settings",
+   "suggestion": "simple pages in the style of Settings: text pages for Privacy, Release notes and License (Privacy also says that uninstalling the app deletes all data); a form with one text field for Feedback; a short accessibility note on About (HO-NFR-07); three rows for email alerts; the backup page is drawn when its encryption is designed (SEC-P7); Edit goal is the goal form filled in; a slide-up list for filter and sort; the search button opens Search; the DK circle opens Settings",
    "severity": "medium (missing small screens)",
    "status": "open"
   },
@@ -401,7 +401,7 @@
    "id": "FE-D-11",
    "type": "document",
    "title": "Three lists count the shared parts differently",
-   "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the setting rows are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt.",
+   "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the setting rows are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt. Its 40 rows also carry no status (approved, experimental, removed).",
    "why": "The builder would not know which list is right and could build the same part twice.",
    "suggestion": "say yes to the one prepared list: 35 shared parts, 10 of them built first (docs/reviews/fe-design/shared-components.proposed.json). Every old number has its place in it; no screen changes",
    "status": "open"
@@ -414,6 +414,16 @@
    "point": "app_essentials.html §1, §5, §11 and §12 speak of a server address https://api…, a login token that is renewed, limits of 5 seconds to connect and 15 to receive, an online crash service (Crashlytics, Sentry) that is silent in test versions, \"export\" settings, and PAN or birth date for CDSL. Your decided design is different: the engine runs inside the phone (127.0.0.1:5000) with a one-time key, the limits are 5 seconds for reading, 10 for saving and 30 for fetching, and errors are only written to a file on the phone, also in the test version.",
    "why": "A builder who follows this page would cut off every slow fetch after 15 seconds, or send error reports to a company outside.",
    "suggestion": "no screen changes: the later designs win (design/architecture, design/security, observability), and these parts of the page count as out of date",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-13",
+   "type": "document",
+   "kind": "misleading",
+   "title": "Helper files point to folders that no longer exist",
+   "point": "Files in the locked folder design/frontend (guidelines/overview.md, components_contract.json and others) still name docs/design/, frontend/app and app_structure.html. The folders were renamed on 2026-12-08. The change list design/frontend/CHANGELOG.md ends on 2026-12-04.",
+   "why": "Someone who follows these links finds nothing, or the old folder plan.",
+   "suggestion": "allow me to correct only these links and the change list when the folders are locked (step 5.2); no design text and no screen changes",
    "status": "open"
   },
   {
@@ -498,16 +508,25 @@
    "title": "Rules for the inside of the app that are not written",
    "point": "Written: pages never call the engine directly, one store for shared data (Riverpod), one place for calls (Dio). Not written: one state object per page, data that cannot be changed by accident, one place that hands out the parts (so tests can replace them), and how the data classes follow the API contract (open since the contract design, HO-CT-16).",
    "why": "Without these rules every page would be built a little differently.",
-   "suggestion": "one Riverpod state class per page; data classes that cannot be changed, made from contracts/openapi.yaml; all parts handed out by Riverpod; written into the folder standard (step 5.2) before the first page",
+   "suggestion": "one Riverpod state class per page; data classes that cannot be changed, made from contracts/openapi.yaml; all parts handed out by Riverpod; timers, streams and listeners stop when their page closes; written into the folder standard (step 5.2) before the first page",
    "status": "open"
   },
   {
    "id": "FE-B-10",
    "type": "build",
    "title": "Speed rules for the pages",
-   "point": "The targets are set (a page opens within 2 seconds, the first start within 3.5 seconds). Not written for the pages: which part must be visible first, that each page loads only its own data, that long lists build only the rows you see, and that the two fonts are stored inside the app (the boards load them from the internet).",
+   "point": "The targets are set (a page opens within 2 seconds, the first start within 3.5 seconds), and the API design already says which calls each page makes when it opens (at most 3). Not written for the pages: which part must be visible first, that long lists build only the rows you see, that nothing is loaded in advance, and that the two fonts are stored inside the app (the boards load them from the internet). The essentials page also keeps all bonds in memory, which does not fit 500 bonds and paged lists. The API design (S4-L5-7.17) also assumes that About and Search show no sync time; with the one global top bar they do, and the number on the bell is needed on every page.",
    "why": "The app must also work without internet and with 500 bonds.",
-   "suggestion": "first visible: the two number cards on Dashboard, the first card on the other lists; each page asks only for its own data; lists build rows on demand; Inter, JetBrains Mono and the icons are packed into the app, only the used signs",
+   "suggestion": "the sync time and the number on the bell are asked once and kept in the shared memory for all pages, so no page makes more than 3 calls; first visible: the two number cards on Dashboard, the first card on the other lists; each page makes only the calls of the API design and loads nothing in advance; the shared memory holds the loaded pages, not everything; lists build rows on demand; Inter, JetBrains Mono and the icons are packed into the app, only the used signs",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-11",
+   "type": "build",
+   "title": "Help tools beside the screen reader",
+   "point": "Your decision on FE-B-02 covers the screen reader and large text. Four things are not written: use by voice or by an outside button (Voice Access, Switch Access), another way for \"type the ISIN and hold 2 seconds\", that the spoken name contains the written text of a button, and stronger colours when the phone is set to high contrast.",
+   "why": "Someone who cannot hold a button for 2 seconds could never remove a bond.",
+   "suggestion": "the look stays the same; when a help tool is on, Remove asks a second time instead of the 2-second hold (the ISIN is still typed); the spoken name starts with the written text; with high contrast the light lines become darker; tested once with each tool",
    "status": "open"
   }
  ],
@@ -516,6 +535,6 @@
   "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens.",
   "All text colours measured against their backgrounds in the prepared values file are readable (lowest 5.6, needed 4.5). Of the 16 single texts on the boards that measured too light, 15 are separators, board titles or an old colour; one is FE-S-22."
  ],
- "parts_checked": 5,
- "parts_running": "6 to 12"
+ "parts_checked": 6,
+ "parts_running": "7 to 12"
 }

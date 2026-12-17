@@ -2,7 +2,7 @@
  "id": "fe-checklist-batch10",
  "kind": "checklist_audit_record",
  "title": "Front-end design checklist — batch 10: Accessibility & Inclusion (S10)",
- "version": "0.1.0+accessibility-self-audit",
+ "version": "0.1.1-dev.2+agy-passed",
  "date": "2026-12-18",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -13,9 +13,9 @@
  "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
  "locked_files": "frontend/confirmed and design/frontend are read, never edited",
  "counts": {
-  "pass": 19,
-  "n/a": 6,
-  "partial": 14,
+  "pass": 18,
+  "n/a": 5,
+  "partial": 16,
   "pending": 1
  },
  "rows": [
@@ -142,8 +142,8 @@
    "id": "S10-L2-3.4",
    "title": "FOCUS ORDER",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/nfr/nfr-design.json › usability_accessibility_2026_12.platform.keyboard"
+   "note": "Flutter gives the order from top to bottom; a note per page is still asked for",
+   "evidence": "design/nfr/nfr-design.json › usability_accessibility_2026_12.platform.keyboard; HO-NFR-07 (3)"
   },
   {
    "id": "S10-L2-3.5",
@@ -156,14 +156,14 @@
    "id": "S10-L2-3.6",
    "title": "LABEL IN NAME",
    "verdict": "partial",
-   "note": "written for icons; for buttons with text the rule \"say what is written\" is missing: the spoken names of FE-B-02 follow it",
+   "note": "written for icons; for buttons with text the rule is proposed in FE-B-11",
    "evidence": "app_essentials.html §7"
   },
   {
    "id": "S10-L2-3.7",
    "title": "SWITCH AND VOICE ACCESS",
    "verdict": "partial",
-   "note": "covered for TalkBack; Switch Access and Voice Access are not named, and \"hold 2 seconds\" needs a way for them (FE-B-02)",
+   "note": "covered for TalkBack; Voice Access, Switch Access and another way for \"hold 2 seconds\" are proposed in FE-B-11",
    "evidence": "app_essentials.html › Mandatory Bar M5, M6"
   },
   {
@@ -178,7 +178,7 @@
    "title": "PREDICTABLE",
    "verdict": "pass",
    "note": "nothing opens by itself except the update window, once, when a new version exists",
-   "evidence": "component_audit.html ②, ⑤; design/nfr/nfr-design.json › usability_accessibility_2026_12.interaction.cognitive"
+   "evidence": "design/nfr/nfr-design.json › usability_accessibility_2026_12.interaction.cognitive; app_essentials.html §6 (checks when leaving a field only show a message)"
   },
   {
    "id": "S10-L3-4.3",
@@ -191,21 +191,21 @@
    "id": "S10-L3-4.4",
    "title": "ERRORS IDENTIFIED AND SUGGESTED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "app_essentials.html §6, §9; screen-texts.proposed.json"
+   "note": "the rule; the exact messages are proposed (FE-B-05)",
+   "evidence": "app_essentials.html §6, §9"
   },
   {
    "id": "S10-L3-4.5",
    "title": "NAME, ROLE, VALUE",
    "verdict": "partial",
-   "note": "names yes; role, state and value per part are written when it is built (FE-B-06)",
+   "note": "names yes; role, state and value belong to the description of each part (FE-B-06)",
    "evidence": "AF-A12; app_essentials.html › Mandatory Bar M5"
   },
   {
    "id": "S10-L3-4.6",
    "title": "RESPECTS USER SETTINGS",
    "verdict": "partial",
-   "note": "text size and reduced motion are written; bold text, higher contrast and inverted colours are not: Flutter passes bold text on, the other two are done by Android itself",
+   "note": "text size and reduced motion are written; Flutter passes bold text on and Android inverts colours itself; stronger colours at high contrast must be built (FE-B-11)",
    "evidence": "AF-A13; app_essentials.html › Mandatory Bar M10"
   },
   {
@@ -232,15 +232,15 @@
   {
    "id": "S10-L3-5.4",
    "title": "DISABLED USERS IN TESTS",
-   "verdict": "n/a",
-   "note": "one user, the owner",
-   "evidence": "design/nfr/nfr-design.json › usability_accessibility_2026_12.inputs.user_groups"
+   "verdict": "partial",
+   "note": "recorded there as a gap: the only user takes the test with the screen reader and large text",
+   "evidence": "design/nfr/nfr-design.json › usability_accessibility_2026_12.evaluation.disabled_users"
   },
   {
    "id": "S10-L3-6.1",
    "title": "ACCESSIBILITY STATEMENT",
-   "verdict": "pass",
-   "note": "a short note on About; add it to the text pages of FE-S-19",
+   "verdict": "partial",
+   "note": "planned, the text is not written: a short note on About, now part of FE-S-19",
    "evidence": "design/nfr/nfr-design.json › usability_accessibility_2026_12.conformance.statement; HO-NFR-07 (1)"
   },
   {
@@ -296,8 +296,22 @@
    "id": "S10-L4-8.2",
    "title": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE LEAVING ACCESSIBILITY & INCLUSION",
    "verdict": "pending",
-   "note": "FE-S-12, FE-S-22 and the final signature",
+   "note": "FE-S-12, FE-S-19, FE-S-22, FE-B-11 and the final signature",
    "evidence": "—"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "8561fd59",
+  "agy": "TAG: FE-CHECKLIST-B10 FAIL — 38 of 40; 5.4, 6.1, help tools without a point, citations; the 16 low-contrast texts confirmed",
+  "dispositions": [
+   "2 rows partial",
+   "new build point FE-B-11",
+   "accessibility note added to FE-S-19",
+   "high contrast corrected"
+  ]
+ },
+ "round_2": {
+  "commit": "ca7890cc",
+  "agy": "TAG: FE-CHECKLIST-B10R2 PASS — 40/40"
+ }
 }
