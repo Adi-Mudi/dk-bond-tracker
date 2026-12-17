@@ -23,10 +23,48 @@ svg{width:100%;height:auto;display:block}
 @keyframes run{to{stroke-dashoffset:-18}}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:4px 0 22px}
+.sum section{background:var(--card);border:2px solid var(--c);border-radius:12px;padding:12px 16px}
+.sum h2{margin:0 0 2px;font-size:16px;color:var(--c)}
+.sum p{margin:0 0 8px;color:var(--muted);font-size:13px}
+.sum ul,.sum ol{margin:0;padding-left:18px}
+.sum li{margin:3px 0}
+h1{font-size:20px;margin:4px 0 2px}
+.lead{color:var(--muted);margin:0 0 14px}
+@media (max-width:820px){.sum{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
+<h1>Where we are</h1>
+<p class="lead">2026-12-17 · release 2.0.35 · 5,275 of 5,894 design checks audited (89%) · running now: 3.1 front-end audit, batch 2 of 13</p>
+<div class="sum">
+<section style="--c:var(--done)"><h2>✔ Completed</h2><p>Sign-offs are provisional until 6.2</p><ul>
+<li>Before stage 1: requirements written; database and back end audited and locked</li>
+<li>Stage 1: contract design (981 checks)</li>
+<li>Stage 2: documents back in step</li>
+<li>3.2 System architecture (272)</li>
+<li>3.3 Security (242)</li>
+<li>3.4 Integration (195)</li>
+<li>3.5 Non-functional (329)</li>
+<li>3.6 Deployment (299)</li>
+<li>3.7 Observability (698)</li></ul></section>
+<section style="--c:var(--todo)"><h2>○ Pending</h2><p>2,748 checks, plus the folder lock</p><ul>
+<li>3.1 Front-end audit, read-only (519 of 557 left)</li>
+<li>3.2 Design overview (30)</li>
+<li>4.1 Test Plan (127)</li>
+<li>4.2 Requirements audit (1,307)</li>
+<li>4.3 Requirements handoff (76)</li>
+<li>5.1 Overview flow and app architecture (112)</li>
+<li>5.2 Folder lock</li>
+<li>5.3 Agents lock (507)</li>
+<li>6.1 Design Gate (70)</li>
+<li>6.2 The Developer's one final signature</li></ul></section>
+<section style="--c:var(--now)"><h2>▶ Next</h2><p>In this order</p><ol>
+<li>3.1 Front-end audit: the locked screens are only read, never edited. A gap in a screen goes on a list for the Developer. Approved by the Developer; batch 1 of 13 closed, batch 2 running.</li>
+<li>3.2 Design overview, which finishes stage 3</li>
+<li>Stage 4, starting with the Test Plan</li></ol></section>
+</div>
 <svg viewBox="0 0 1100 900" role="img" aria-label="Pre-implementation sequence: stages 1 to 6 in order, then implementation; every batch runs the audit loop">
 <defs>
  <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
@@ -38,7 +76,7 @@ svg{width:100%;height:auto;display:block}
 
 <!-- title -->
 <text x="20" y="28" class="t" style="font-size:18px">Before implementation — recommended order</text>
-<text x="20" y="48" class="m">status 2026-12-17 (evening) · ✔ done · ◀ now · ○ to do · 5,794 of 5,894 design checkpoints done (98%) · each closed batch: PR → feat → fast-forward</text>
+<text x="20" y="48" class="m">status 2026-12-17 (evening) · ✔ done · ◀ now · ○ to do · each closed batch: PR → feat → fast-forward</text>
 
 <!-- flows (all animate together) -->
 <path class="flow" stroke="#3fb950" marker-end="url(#aG)" d="M250,150 L288,150"/>
@@ -54,11 +92,11 @@ svg{width:100%;height:auto;display:block}
 <!-- already done -->
 <rect class="box" x="20" y="72" width="230" height="196" rx="12" stroke="#3fb950"/>
 <text x="36" y="98" class="t">Already done</text>
-<text x="36" y="118" class="tag" fill="#3fb950">✔ NO RE-CHECK NEEDED</text>
-<text x="36" y="144" class="s">• Requirements (PRD) + RTM</text>
+<text x="36" y="118" class="tag" fill="#3fb950">✔ WRITTEN OR LOCKED</text>
+<text x="36" y="144" class="s">• Requirements (audit: 4.2)</text>
 <text x="36" y="164" class="s">• Database design — locked</text>
 <text x="36" y="184" class="s">• Back-end design — stages 1–9</text>
-<text x="36" y="204" class="s">• Front-end design — locked</text>
+<text x="36" y="204" class="s">• Front end — locked (audit: 3.1)</text>
 <text x="36" y="232" class="m">signatures PROVISIONAL until 6.2</text>
 
 <!-- stage 1 -->
@@ -91,15 +129,15 @@ svg{width:100%;height:auto;display:block}
 <!-- stage 3 -->
 <rect class="box" x="20" y="354" width="340" height="244" rx="12" stroke="#58a6ff"/>
 <text x="36" y="380" class="t">3 · Complete the design tabs</text>
-<text x="36" y="400" class="tag pulse" fill="#bc8cff">● YOU ARE HERE — 3.2 design overview (architecture ✔ locked)</text>
-<text x="36" y="426" class="s">3.1 Front end (locked) + contract batch 9 ✔</text>
-<text x="36" y="446" class="s">3.2 Overview + system architecture (302) ◀ now 272/302</text>
+<text x="36" y="400" class="tag pulse" fill="#bc8cff">● YOU ARE HERE — 3.1, then end of 3.2</text>
+<text x="36" y="426" class="s">3.1 Front end (557) ◀ now, batch 2 of 13</text>
+<text x="36" y="446" class="s">3.2 Overview + architecture (302) ◀ 272 done</text>
 <text x="36" y="466" class="s">3.3 Security design (242) ✔ locked</text>
 <text x="36" y="486" class="s">3.4 Integration design (195) ✔ locked</text>
 <text x="36" y="506" class="s">3.5 Non-functional design (329) ✔ locked</text>
 <text x="36" y="526" class="s">3.6 Deployment design (299) ✔ locked</text>
 <text x="36" y="546" class="s">3.7 Observability design (698) ✔ locked</text>
-<text x="36" y="578" class="m">30 checkpoints left in stage 3 · 1 batch</text>
+<text x="36" y="578" class="m">549 checkpoints left in stage 3 (519 front end + 30)</text>
 
 <!-- stage 4 -->
 <rect class="box" x="385" y="354" width="340" height="244" rx="12" stroke="#d29922"/>
