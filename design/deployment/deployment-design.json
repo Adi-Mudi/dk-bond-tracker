@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.0-dev.2+agy-batch-7-fixes",
+ "version": "0.7.0-dev.3+relock-standards-trigger",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -608,7 +608,7 @@
    "review_dates": "baseline audit: every release and quarterly; production access review: every 90 days; DR exercise: per release and at least every 90 days while releasing; this design: yearly (next 2027-12-17).",
    "measurement": "the first app release captures the first values of the five DORA measures and the release success rate in its release record, as the comparison baseline.",
    "monitoring": "after lock: dependency vulnerabilities (Dependabot weekly + pip-audit / osv-scanner when wired), access (90-day review), backups (backup age shown, restore drills), signing key (offline backups, key life), drift (CI lock rebuilds) — reviewed by the Developer.",
-   "relock": "a new platform or distribution (Play, iOS, a server), a new environment, a new release type, a major incident (SEV1), a store policy change that binds the app, or a lost signing key reopens the lock."
+   "relock": "a new platform or distribution (Play, iOS, a server), a new provider in the release path (CI, artifact host, signing service), a new environment, a new release type, a major incident (SEV1), a store policy change that binds the app, a lost signing key, or a revision of the S1–S21 standards this checklist cites (checked at the yearly review) reopens the lock."
   },
   "errors_avoided": {
    "no_drills": "drills have a date: the first app release (restore, kill, roll-forward, tabletop) and then every release / 90 days",
