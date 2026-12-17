@@ -70,7 +70,7 @@ This report only lists places where something does not match, is missing, or cou
 {block("document", "About the texts beside the screens", "The screens stay exactly as they are. These are missing, out-of-date or contradicting texts.")}
 {block("build", "Only for the builder", "The look does not change. These are rules for building it correctly.")}
 <h2>Looked at, and not a problem</h2><div class="box"><ul>{"".join(f"<li>{e(x)}</li>" for x in d["checked_and_not_a_problem"])}</ul></div>
-<h2>What has been checked</h2><div class="box"><ul>{"".join(f"<li>{i}. {p}: {'checked' if i <= done else 'being checked now' if i <= done + 3 else 'still to do'}</li>" for i, p in enumerate(PARTS, 1))}</ul></div>
+<h2>What has been checked</h2><div class="box"><ul>{"".join(f"<li>{i}. {p}: {'checked' if i <= done else 'being checked now' if i <= done + 5 else 'still to do'}</li>" for i, p in enumerate(PARTS, 1))}</ul></div>
 </main></body></html>
 """
 out = ROOT / "docs/planning/front-end-gaps-report.html"

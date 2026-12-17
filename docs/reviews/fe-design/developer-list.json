@@ -2,19 +2,19 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.1+part-3-closed",
+ "version": "0.2.2-dev.7+part-4-closed",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
   {
    "id": "FE-S-01",
    "type": "screen",
-   "point": "Loading, offline and error states are not drawn on most pages (found by word search: Watchlist shows Checking, Offline, Not Found; Alerts and Search show an empty state). The written rules for them exist (app_essentials §14 and §15).",
-   "suggestion": "decide after the page audit (batch 8): either build them from the written rules, or draw them",
-   "severity": "to be confirmed when the pages are checked (part 8)",
+   "point": "Checked page by page. Drawn: the empty Watchlist, Alerts without alerts, Search at first open and without a result, the first open of About, and the sync states in the global frame. Not drawn: Dashboard and Portfolio without any bond, Goals without a goal and without linked bonds (your rules GL-05 and GL-32), grey loading shapes on every list (WL-H1, GL-12), and the red strip with Try again (WL-H2, GL-31).",
+   "suggestion": "build them from your written rules (app_essentials §14 and §15) with the prepared texts: grey shapes of the cards while loading, the Watchlist empty page as the pattern for the other empty pages, one red strip for errors",
+   "severity": "medium (missing states)",
    "status": "open",
-   "title": "Loading, offline and error states are not drawn on most pages",
-   "page": "Dashboard, Portfolio, Goals, Settings, About, Search, Alerts",
+   "title": "Loading, empty and error states are not drawn on every page",
+   "page": "Dashboard, Portfolio, Goals; loading on every page",
    "why": "If nothing is drawn, the builder has to guess what you see while data loads or when a save fails."
   },
   {
@@ -92,19 +92,20 @@
    "page": "Watchlist",
    "point": "The bond menu offers \"View history\" and \"Edit target\". Your design notes mark both as open: where do they lead? No screen is drawn for them. The back end already has the change history and the save for a target. The detail page of a watched bond, where this menu sits, is also drawn only as a header.",
    "why": "The builder would have to invent two screens.",
-   "suggestion": "\"Edit target\" opens the Add Bond form filled in with the saved values; \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
+   "suggestion": "\"Edit target\" opens the Add Bond form with the saved values; filled fields are shown locked and only empty ones can be filled, because your rule DBC-24 says entered data is never changed. \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
    "severity": "high (missing screens)",
    "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
-   "status": "open"
+   "status": "open",
+   "correction": "2026-12-18: the first suggestion forgot rule DBC-24"
   },
   {
    "id": "FE-S-08",
    "type": "screen",
-   "title": "The first seconds and the locked app are not drawn",
+   "title": "The first seconds, the locked app and a sudden fault are not drawn",
    "page": "App start, app lock",
-   "point": "No screen shows what you see while the app starts (the engine needs a moment), or behind the fingerprint window when the app lock is on. The lock itself is Android's own window.",
+   "point": "No screen shows what you see while the app starts (the engine needs a moment), or behind the fingerprint window when the app lock is on. The lock itself is Android's own window. Also missing is the page for \"the app cannot start\" or a sudden fault; app_essentials §12 marks it as \"design needed\".",
    "why": "It is the first thing you see every day, and a locked app must not show amounts behind the window.",
-   "suggestion": "one calm page for both: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08)",
+   "suggestion": "one calm page for all three: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08); for a fault it adds one sentence and \"Try again\"",
    "severity": "medium (missing screen)",
    "status": "open"
   },
@@ -160,8 +161,8 @@
    "id": "FE-S-13",
    "type": "screen",
    "title": "Some texts say things that are not true in version 1",
-   "page": "Settings, About, Search, Watchlist",
-   "point": "17 texts. Examples: \"Storage Engine IndexedDB AES-256\" (the app uses SQLite), \"Depository Standard SEBI / RBI\" (looks like an official approval), \"data never leaves your device\" (email alerts, Google Drive and feedback do send data), \"Same ISIN at different brokers is allowed\" (a later version), a 24-hour answer promise, and on Add Bond \"Add a different ISIN for the same company\", which your own rule DBC-01 blocks. The sentence about encrypted backups may appear only when the backup encryption is finished (SEC-P7).",
+   "page": "Settings, About, Search, Watchlist, Dashboard",
+   "point": "18 texts. Examples: \"Storage Engine IndexedDB AES-256\" (the app uses SQLite), \"Depository Standard SEBI / RBI\" (looks like an official approval), \"data never leaves your device\" (email alerts, Google Drive and feedback do send data), \"Same ISIN at different brokers is allowed\" (a later version), a 24-hour answer promise, and on Add Bond \"Add a different ISIN for the same company\", which your own rule DBC-01 blocks. The sentence about encrypted backups may appear only when the backup encryption is finished (SEC-P7).",
    "why": "In an app about money and privacy, a wrong promise is worse than no text.",
    "suggestion": "use the corrected texts; only words change, no layout. The full list, old and new side by side: docs/reviews/fe-design/screen-texts.proposed.json, part \"not_true\"",
    "severity": "high (wrong statements)",
@@ -172,9 +173,91 @@
    "type": "screen",
    "title": "Some words are technical or have two names",
    "page": "Search, Portfolio, Dashboard, Goals, Alerts, Settings",
-   "point": "15 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Getting new facts has four names (Sync, Fetch, Refresh, Feed); two are enough: Sync for your bonds, Fetch for one ISIN. Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
+   "point": "16 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Getting new facts has four names (Sync, Fetch, Refresh, Feed); two are enough: Sync for your bonds, Fetch for one ISIN. Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
    "why": "One word for one thing is easier to learn.",
    "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
+   "severity": "low",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-15",
+   "type": "screen",
+   "title": "A typing mistake in a payment can never be corrected",
+   "page": "Portfolio · Payment Edit, Watchlist · Move to Portfolio",
+   "point": "Your rule DBC-24 says entered data is never changed, and the database and the engine enforce it: a saved payment and a confirmed move stay as they are. But app_essentials §14 calls both \"reversible\" and saves without a question, and the sheet is called \"Edit Payment\".",
+   "why": "Type ₹ 4,117 instead of ₹ 41,175 once, and the wrong amount stays in your totals for ever.",
+   "suggestion": "keep your rule and ask once before saving: \"Save ₹ 41,175 for Dec 2026? It cannot be changed later.\" with \"Save payment\" and \"Go back\"; the same before Move. Another way is to allow a correction that keeps the old value in the history, but that changes your rule and the locked database",
+   "severity": "high (your money data)",
+   "status": "open",
+   "file": "frontend/confirmed/essentials/app_essentials.html §14, Part 3; portfolio_all_sections.html, window 04"
+  },
+  {
+   "id": "FE-S-16",
+   "type": "screen",
+   "title": "Inner pages show two kinds of top bar, and the sync time is missing",
+   "page": "Holding Detail, New Goal, Goal detail, Settings pages",
+   "point": "Portfolio and Alerts keep the global bar and put \"back\" in a second row below it. Holding Detail, the Goal pages and the three Settings pages put the page name into the top bar instead; the Goal pages also have no bottom bar. And the time of the last sync (\"2h ago\"), which your global frame shows beside the round icon, is on no page. The bell on About shows a dot instead of the number.",
+   "why": "You confirmed one global layout for all pages. Without the time you cannot see how old the facts are.",
+   "suggestion": "the global bar with the sync time on every page, and \"back\" with the page name in a second row below it, as on Alerts; bottom bar everywhere",
+   "severity": "medium",
+   "status": "decided",
+   "decision": "Covered by your answer that the global layout is the same for all pages.",
+   "decision_by": "derived from the Developer answer on FE-S-03, 2026-12-17 — please confirm"
+  },
+  {
+   "id": "FE-S-17",
+   "type": "screen",
+   "title": "Parts of a later version are drawn on Watchlist as if they work",
+   "page": "Watchlist",
+   "point": "The red rating alert card, the card that compares brokers, and the suggested broker names belong to a later version (WL-B1, WL-D6, WL-C13), but only \"Default History\" says COMING SOON. The example cards also show several running bonds of one company; your rule DBC-01 allows one.",
+   "why": "The builder would build them now, or you would see buttons that do nothing.",
+   "suggestion": "leave the two cards and the broker names out of version 1; alerts are on the Alerts page anyway",
+   "severity": "medium",
+   "status": "open",
+   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02"
+  },
+  {
+   "id": "FE-S-18",
+   "type": "screen",
+   "title": "Goals would stay empty in version 1",
+   "page": "Goals, Move to Portfolio",
+   "point": "Goals belongs to version 1 and takes every number from linked bonds (GL-22, GL-24). But linking a bond to a goal (WL-E2, WL-E3) is marked for a later version. The link is drawn on the Move page, and the engine accepts it there (moveBond, goalId). After the move there is no way at all to add a goal, although your rule DBC-24 says an empty goal may be filled once later.",
+   "why": "Every goal would show ₹ 0 saved and \"missed\" months for ever.",
+   "suggestion": "take \"Link to goal\" on the Move page into version 1; nothing new has to be drawn. For bonds you already own, allow the goal to be filled once on Bond Detail: one small new row there and one new field in the engine call updateBond",
+   "severity": "high (a page without data)",
+   "status": "open",
+   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, window 03"
+  },
+  {
+   "id": "FE-S-19",
+   "type": "screen",
+   "title": "Some rows and buttons lead to something that is not drawn",
+   "page": "Settings, About, Portfolio, Dashboard, Goals",
+   "point": "Not drawn behind them: email alert switched on (address, connect Google, test mail), Connect Google Drive and the page after it (last backup, restore), Privacy statement, Release notes, Feedback, License, Edit goal, the Filter button on Returns History, and the filter, search and sort buttons on Holdings. What a tap on the \"DK\" circle does is written nowhere.",
+   "why": "Small pages, but each one would be a guess.",
+   "suggestion": "simple pages in the style of Settings: text pages for Privacy, Release notes and License; a form with one text field for Feedback; three rows for email alerts; the backup page is drawn when its encryption is designed (SEC-P7); Edit goal is the goal form filled in; a slide-up list for filter and sort; the search button opens Search; the DK circle opens Settings",
+   "severity": "medium (missing small screens)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-20",
+   "type": "screen",
+   "title": "Two names for the same state of a bond",
+   "page": "Portfolio, Dashboard, Watchlist",
+   "point": "Dashboard and Watchlist say Danger, Maturing, On-going, Matured. The Holdings list says Delayed and Settled instead of Danger and Matured. Nothing explains a difference between them, and the engine knows all six.",
+   "why": "The same bond would be \"Danger\" on one page and \"Delayed\" on the next.",
+   "suggestion": "four names on every page: Danger, Maturing, On-going, Matured; \"Missed payout\" and \"Last payout\" stay as the text beside the date",
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-21",
+   "type": "screen",
+   "title": "Source and date of the facts are not shown",
+   "page": "Add Bond, Bond Detail",
+   "point": "Your rule DS-06 says every fetched fact shows where it comes from and from which day. The boards show only a small \"auto\" label.",
+   "why": "When two sources differ, you want to see which one the app believed.",
+   "suggestion": "a tap on the \"auto\" label shows one line, for example \"NSDL, 17 Dec 2026\"; the look stays the same",
    "severity": "low",
    "status": "open"
   },
@@ -258,8 +341,8 @@
   {
    "id": "FE-D-08",
    "type": "document",
-   "point": "No logo or launcher icon is designed. The Android project still has the default Flutter icon, name \"app\" and description \"A new Flutter project\".",
-   "suggestion": "you choose a simple icon (for example the \"DK\" mark from the top bar on the teal #28595B) before the first release",
+   "point": "No icon file for the phone exists. The Android project still has the default Flutter icon, name \"app\" and description \"A new Flutter project\". Your About page already shows a mark: white \"DK\" on a teal square with round corners; an older text (UI-16) names a \"Shield Yield\" logo instead.",
+   "suggestion": "use the DK mark of your About page as the app icon and \"DK Bond Tracker\" as the name; you decide when we discuss it",
    "status": "blocker",
    "title": "No app icon and no app name in the Android project",
    "why": "The phone would show the default Flutter icon and the name \"app\".",
@@ -294,9 +377,19 @@
    "id": "FE-D-11",
    "type": "document",
    "title": "Three lists count the shared parts differently",
-   "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the \"to top\" button are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt.",
+   "point": "The parts used on several pages (buttons, cards, tabs …) are counted three times: 22 in app_essentials, 40 in app_components, 25 in the inventory. Filter chips, the back bar and the setting rows are drawn on several pages but in no list as shared. The list app_components still names a CSV receipt.",
    "why": "The builder would not know which list is right and could build the same part twice.",
-   "suggestion": "say yes to the one prepared list: 33 shared parts, 10 of them built first (docs/reviews/fe-design/shared-components.proposed.json). Every old number has its place in it; no screen changes",
+   "suggestion": "say yes to the one prepared list: 35 shared parts, 10 of them built first (docs/reviews/fe-design/shared-components.proposed.json). Every old number has its place in it; no screen changes",
+   "status": "open"
+  },
+  {
+   "id": "FE-D-12",
+   "type": "document",
+   "kind": "misleading",
+   "title": "An older text describes an app with an internet server",
+   "point": "app_essentials.html §5, §11 and §12 speak of a server address https://api…, a login token that is renewed, one time limit of 15 seconds, an online crash service (Crashlytics, Sentry) and PAN or birth date for CDSL. Your decided design is different: the engine runs inside the phone (127.0.0.1:5000) with a one-time key, the limits are 5 seconds for reading, 10 for saving and 30 for fetching, and errors are only written to a file on the phone.",
+   "why": "A builder who follows this page would cut off every slow fetch after 15 seconds, or send error reports to a company outside.",
+   "suggestion": "no screen changes: the later designs win (design/architecture, design/security, observability), and these parts of the page count as out of date",
    "status": "open"
   },
   {
@@ -325,9 +418,9 @@
    "id": "FE-B-03",
    "type": "build",
    "title": "Android can close the app in the background",
-   "point": "The design says each item remembers its screens and typed text is kept, but not what happens after Android itself closes the app to free memory. It also does not mention the new Android back preview.",
+   "point": "The design says each item remembers its screens and typed text is kept, but not what happens after Android itself closes the app to free memory. The quality targets ask for it (HO-NFR-06: typed text and position survive). The new Android back preview is mentioned nowhere.",
    "why": "You could lose a half-filled form after taking a call.",
-   "suggestion": "restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
+   "suggestion": "build HO-NFR-06: restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
    "status": "open"
   },
   {
@@ -354,7 +447,34 @@
    "title": "Only Watchlist and Goals describe every part in detail",
    "point": "For Watchlist (36 parts) and Goals (21 parts) the seven questions are answered for each part: data, actions, states, feedback, rules, connection, screen sizes. Dashboard, Portfolio, Settings, Alerts, Search and About have only the short inventory row.",
    "why": "The builder would have to guess what a part shows while loading or when empty.",
-   "suggestion": "before a part is built, its seven answers and its list of inputs are written in the same form and checked; the parts of the prepared list first",
+   "suggestion": "before a part is built, its seven answers and its list of inputs are written in the same form and checked; the parts of the prepared list first. Its description stands beside the code of the part; the contract file only lists the parts (the two texts disagree on this today)",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-07",
+   "type": "build",
+   "title": "Small behaviour rules the screen texts do not mention",
+   "point": "Three things are written nowhere: which keyboard opens for which field, how \"Undo\" works after dismissing an alert (the engine has no call to bring an alert back), and that short messages stay longer when the phone is set so. Three more are only in the quality targets (design/nfr, HO-NFR-07), not in the front-end texts: the phone turned sideways works with the same fluid layout, messages are read aloud, nothing flashes.",
+   "why": "The builder would decide alone.",
+   "suggestion": "number keyboard for amounts, capital letters for ISIN; the app sends \"dismiss\" only after the Undo time (5 seconds) is over; messages follow Android's own setting for longer display; the builder also gets the rules of HO-NFR-07",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-08",
+   "type": "build",
+   "title": "Notes on the boards and the + button",
+   "point": "Some texts inside the phones are notes for the review, not for the app: \"TAP ROW → opens BOND DETAIL\", \"BURIES HERE\", \"Step 1: Tap Details\", \"Search mounted in dynamic viewport …\", \"On save: matrix cell updates …\". The + button is drawn on forms and over the last rows (it covers \"Details\" on Goals and \"Confirm Move\"), although your rule AF-A7 hides it in forms. The date field on Move shows mm/dd/yyyy instead of your format.",
+   "why": "A builder who copies the board would show these notes to you every day.",
+   "suggestion": "leave the notes out; no + button on forms and inner pages; free space below the last row of a list; dates as 18 Dec 2026 (Goals keeps months only, such as Jan 2027, because it counts whole months); the keyboard and the bars never cover the field you are typing in",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-09",
+   "type": "build",
+   "title": "Rules for the inside of the app that are not written",
+   "point": "Written: pages never call the engine directly, one store for shared data (Riverpod), one place for calls (Dio). Not written: one state object per page, data that cannot be changed by accident, one place that hands out the parts (so tests can replace them), and data classes made from the API contract instead of by hand.",
+   "why": "Without these rules every page would be built a little differently.",
+   "suggestion": "one Riverpod state class per page; data classes that cannot be changed, made from contracts/openapi.yaml; all parts handed out by Riverpod; written into the folder standard (step 5.2) before the first page",
    "status": "open"
   }
  ],
@@ -363,6 +483,6 @@
   "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens.",
   "All text colours measured against their backgrounds in the prepared values file are readable (lowest 5.6, needed 4.5). The few single texts on the boards that are too light are judged in part 10."
  ],
- "parts_checked": 3,
- "parts_running": "4, 5 and 6"
+ "parts_checked": 4,
+ "parts_running": "5 to 9"
 }

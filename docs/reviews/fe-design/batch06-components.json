@@ -2,7 +2,7 @@
  "id": "fe-checklist-batch06",
  "kind": "checklist_audit_record",
  "title": "Front-end design checklist — batch 6: Components (S6)",
- "version": "0.1.0+components-self-audit",
+ "version": "0.1.1-dev.2+agy-passed",
  "date": "2026-12-18",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -13,8 +13,8 @@
  "verdicts": "pass · partial · gap (missing) · n/a · pending (final signature)",
  "locked_files": "frontend/confirmed and design/frontend are read, never edited",
  "counts": {
-  "partial": 27,
-  "pass": 38,
+  "partial": 29,
+  "pass": 36,
   "gap": 1,
   "n/a": 1,
   "pending": 1
@@ -207,7 +207,7 @@
    "title": "OWN PACKAGE AT SCALE",
    "verdict": "partial",
    "note": "the rule asks for an own package from 30 parts; proposed exception: one app and one developer, the folder is enough",
-   "evidence": "docs/reviews/fe-design/shared-components.proposed.json (33 shared parts)"
+   "evidence": "docs/reviews/fe-design/shared-components.proposed.json (35 shared parts)"
   },
   {
    "id": "S6-L2-7.1",
@@ -247,9 +247,9 @@
   {
    "id": "S6-L2-8.3",
    "title": "DOCUMENTATION CLOSE TO THE COMPONENT",
-   "verdict": "pass",
-   "note": "a rule for code that does not exist yet",
-   "evidence": "design/frontend/components_contract.json 1_5, 1_6"
+   "verdict": "partial",
+   "note": "the contract puts all descriptions in one file and names an old path (docs/design/), app_components asks for them beside the part; proposed: beside the code (FE-B-06)",
+   "evidence": "design/frontend/components_contract.json 1_5; app_components.html (library rules)"
   },
   {
    "id": "S6-L2-8.4",
@@ -387,8 +387,8 @@
   {
    "id": "S6-L3-12.1",
    "title": "ACTIONS — WHAT CAN THE USER DO HERE?",
-   "verdict": "pass",
-   "note": "",
+   "verdict": "partial",
+   "note": "as 11.1 (FE-B-06); the inner scrolling of the cashflow table and the goal table is not described there",
    "evidence": "component_audit.html ②"
   },
   {
@@ -451,7 +451,7 @@
    "id": "S6-L4-17.1",
    "title": "FORTY BUTTONS",
    "verdict": "partial",
-   "note": "filter chips, back bar and \"to top\" button are described once per page (FE-D-11)",
+   "note": "filter chips, back bar and setting rows are described once per page (FE-D-11)",
    "evidence": "docs/reviews/fe-design/shared-components.proposed.json"
   },
   {
@@ -496,5 +496,19 @@
    "note": "FE-D-11, the approval of components_contract.json (CMP-P3) and the final signature",
    "evidence": "—"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "acbf6be7",
+  "agy": "TAG: FE-CHECKLIST-B6 FAIL — 66 of 68; 8.3, 12.1 and the page use of five parts",
+  "dispositions": [
+   "2 rows partial",
+   "checkbox, dialog, progress rail corrected; setting row and action stack added; \"to top\" marked as required but not drawn",
+   "FE-D-11 reworded",
+   "AppTopBar names the parts inside it"
+  ]
+ },
+ "round_2": {
+  "commit": "c568a0b9",
+  "agy": "TAG: FE-CHECKLIST-B6R2 PASS — 68/68"
+ }
 }
