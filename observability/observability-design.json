@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.3.0+agy-batch-3-fixes",
+ "version": "0.4.0-dev.1+logs-events-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -31,7 +31,7 @@
    },
    {
     "who": "the Developer (developer, on-call, support, security)",
-    "view": "the 7-day local log files and metrics_summary lines (exported by the owner on request), CI results, GitHub Actions history"
+    "view": "the 7-day local log files and metrics_summary lines — the Developer reads logs from a debug build over USB (adb, jq on the JSON lines) and takes incident evidence with sha256 and chain of custody — the app has no export (owner ruling; design/backend/errors-logs/errors-detail.json S9-L5-7.1, 7.13); CI results, GitHub Actions history"
    },
    {
     "who": "product",
@@ -146,6 +146,13 @@
    "item": "Add companyLimitExceeded (409, moveBond, CR-API-04 / 05) to design/backend/errors-logs/errors-and-logs.json codes, so the error catalog matches contracts/shared-conventions.json ErrorCode (8 codes).",
    "status": "open",
    "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-02",
+   "to": "back-end implementation (shared/logging)",
+   "item": "When a log line cannot be written (I/O error, storage full), count it and raise a WARNING-level in-app signal on the next start (log_write_failed); set the field and stack size caps in shared/logging.",
+   "status": "open",
+   "raised": "2026-12-17"
   }
  ],
  "inputs_2026_12": {
@@ -158,7 +165,7 @@
    "severity": "reliability SEV1–3 (nfr reliability_2026_12.readiness.severity) + security SEV1–3 (security devsecops_2026_12.incident.severity), with acknowledge / restore times.",
    "compliance": "no PCI, SOC 2 or sector rules apply; DPDP personal-use exemption (security regulation_check); audit trail = the append-only history tables, not logs.",
    "consent": "no client telemetry leaves the phone, so no analytics / RUM / crash-report consent is needed; if crash reporting were ever added it would need the owner's opt-in (privacy by default).",
-   "residency": "all telemetry stays on the phone in India (app-private storage); a log file leaves only when the owner shares it.",
+   "residency": "all telemetry stays on the phone in India (app-private storage); a log file leaves the phone only as incident evidence taken by the Developer over USB from a debug build (chain of custody, design/backend/errors-logs/errors-detail.json S9-L5-7.13).",
    "support": "from a report the Developer needs: the reference (correlationId = requestId), the time, the app version (About) and the screen — enough to find the log lines.",
    "stack": "engine: Python 3.13 (embedded via serious_python), Flask-style WSGI on loopback, stdlib logging + QueueHandler, sqlite3; app: Flutter / Dart on Android; no auto-instrumentation SDKs (ADR-OBS-0001).",
    "consumers": "overview_2026_12.consumers (owner, Developer, product review, auditors)."
@@ -338,5 +345,134 @@
    "groups": "groups 2–6 answered.",
    "signed": "signed PROVISIONAL by the Developer (SRE / ops and back-end lead roles) — then frozen at this version; any later change = new version + re-run."
   }
- }
+ },
+ "logs_events_2026_12": {
+  "note": "Logs & Events (checklist 11 subtab 4), 2026-12-17 — PROVISIONAL. The back-end design already specifies the engine's logging in detail (design/backend/errors-logs/errors-detail.json S9-L3…L5, field_dictionary, event_catalog); this section maps the checklist onto it and adds the client and retention tables. Nothing is built yet: every mechanism is by design.",
+  "decisions": {
+   "format": "JSON lines, one object per line: ts, level, severityNumber, event, requestId (trace-id role), logSchema, appVersion (static, on engine_started), then the event's allow-listed fields; no span_id (no spans) — design/backend/errors-logs/errors-detail.json field_dictionary, S9-L4-6.6, 6.15.",
+   "levels": "ERROR failed, WARNING degraded but handled, INFO lifecycle / significant action, DEBUG debug builds only — errors-and-logs.json logs.levels; design/backend/errors-logs/errors-detail.json S9-L4-6.17.",
+   "severity_map": "DEBUG → 5, INFO → 9, WARNING → 13, ERROR → 17, CRITICAL → 21 (OpenTelemetry SeverityNumber; design/backend/errors-logs/errors-detail.json S9-L4-6.16) and RFC 5424 levels (errors-outline S9-L1-1.7).",
+   "schema": "ts (timestamp), level / severityNumber (severity), event (EventName role), requestId (trace_id role), static context (resource role), code (error.type role); no personal fields exist to pseudonymise — design/backend/errors-logs/errors-detail.json field_dictionary.",
+   "event_name": "every line carries event from the fixed catalog (49 names); security events map to OWASP vocabulary names (design/backend/errors-logs/errors-detail.json S9-L4-6.12).",
+   "timestamps": "adapted: one timestamp (ts, UTC, ms) — the writer and the event are the same process on the same clock, so event time and observed time are equal; no receive step exists.",
+   "library": "by design (built in Implementation): one library per language — Python stdlib logging through shared/logging log_event (engine), a Dart logger in the app (batch 6); no OpenTelemetry appender (ADR-OBS-0001).",
+   "streams": "audit = database tables (change_log, instrument_change, append-only — design/backend/errors-logs/errors-detail.json S9-L5-7.11), separate from the logs; application, access (request_summary) and security events share one local log file, tagged by event name — one retention (7 days) and one access rule (app sandbox) fit all three on a one-user phone.",
+   "retention_pii": "logs 7 days / 5 MB (NFR-OBS-001); metrics_summary lines live in the same files (7 days); audit tables permanent with the holding (DBC-23); hard rule: no passwords (none exist), tokens, nonce, amounts, ISINs, e-mail or bodies in any line (never_logged, design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.5).",
+   "output": "deviation (ADR-OBS-0001): logs go to local files inside the app sandbox (files/logs/engine.jsonl + rotations, design/backend/errors-logs/errors-detail.json S9-L5-7.1) — there is no stdout collector on a phone and nothing may leave it.",
+   "wide_events": "request_summary is the per-request summary event (operationId, status, code, durationMs); a wider event is not needed at one user's volume.",
+   "output_line": "Logs: format JSON lines (logSchema 1), levels DEBUG / INFO / WARNING / ERROR / CRITICAL (DEBUG debug builds only), retention 7 days / 5 MB, audit stream = append-only database tables."
+  },
+  "error_logging": {
+   "content": "by design (built in Implementation): an internal_error line keeps the exception type, its message (through the masks), the stack (traceback) and the fingerprint, with the code and requestId (design/backend/errors-logs/errors-detail.json S9-L4-6.14, S9-L5-7.4).",
+   "level_by_impact": "validationError, notFound, conflict, rateLimited → INFO; authRequired → WARNING; fetchFailed → WARNING; internalError → ERROR (design/backend/errors-logs/errors-detail.json S9-L3-5.7); companyLimitExceeded follows conflict (INFO) once the back-end catalog adds it (HO-OBS-01).",
+   "stack_inside": "stacks go to the log only; the Problem carries code, title and correlationId (design/backend/errors-logs/errors-detail.json S9-L4-6.11).",
+   "reference": "the reference the owner sees (correlationId) is the requestId on the log lines (design/backend/errors-logs/errors-detail.json S9-L2-4.4).",
+   "retries": "each retry is an outbound_call line with attempt; only the final failure raises the WARNING / ERROR event (design/backend/errors-logs/errors-detail.json outbound_call fields; integration S8-L2-3.18).",
+   "dead_letter": "a feedback row that fails 5 times logs outbox_failed with its row id and reason, and outbox_stale when it waits too long (event_catalog).",
+   "flood_guard": "repeats are throttled: any event above 100 lines a minute is written once a minute with a count (design/backend/errors-logs/errors-detail.json S9-L5-7.3).",
+   "client": "app error lines carry appVersion, Android version and device model class, never personal data — batch 6."
+  },
+  "content": {
+   "structured": "every line is one JSON object (design/backend/errors-logs/errors-detail.json S9-L4-6.8).",
+   "trace_in_every_line": "requestId on every line written while serving a request (contextvars, design/backend/errors-logs/errors-detail.json S9-L4-6.1); job lines carry the jobId.",
+   "context_fields": "adapted: service (engine) and appVersion / buildType are static context set once at start-up on the formatter (design/backend/errors-logs/errors-detail.json S9-L4-6.7), operationId names the route; no tenant (one user).",
+   "no_secrets": "never_logged + redaction at source (design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.5).",
+   "one_id_chain": "given one requestId, the request's lines and its queued job's lines can be found in the same file (one process).",
+   "no_pii": "ULIDs only; no personal data (design/backend/errors-logs/errors-detail.json S9-L4-6.10).",
+   "pseudonymous": "no user id exists (one owner, no accounts); the e-mail address is in never_logged (design/backend/errors-logs/errors-detail.json S9-L4-6.18).",
+   "no_bodies": "request and response bodies are never logged; only listed fields (design/backend/errors-logs/errors-detail.json S9-L4-6.15).",
+   "once": "logged once where handled (central handler, design/backend/errors-logs/errors-detail.json S9-L3-5.5, 5.6).",
+   "templates": "the event name is the constant; values are fields — no string-built messages (design/backend/errors-logs/errors-detail.json S9-L4-6.15).",
+   "size_limits": "by design (built in Implementation): no free text: fields are bounded by their type (ids, codes, counts); masked exception messages and stacks are capped — exact caps set with shared/logging (open in the back-end design).",
+   "runtime_level": "adapted: a release build is fixed at INFO with no switch; a debug build can raise one feature to DEBUG for 30 minutes (design/backend/errors-logs/errors-detail.json S9-L4-6.17)."
+  },
+  "security": {
+   "vocabulary": "design/backend/errors-logs/errors-detail.json S9-L4-6.12 (OWASP vocabulary per event).",
+   "what": "design/backend/errors-logs/errors-detail.json S9-L4-6.13 (login / failure, session end, validation failures, high-risk actions in the audit tables, admin actions none).",
+   "attributes": "when (ts), where (engine, appVersion), source (127.0.0.1 — the app; the request has no remote address), actor (the owner / job — audit tables), action (event / operationId), object (ids), result (status / code).",
+   "audit": "change_log and instrument_change: who (actor user / job), what (action, field, old / new), when (logged_at), object (position / instrument) — a separate stream (database), not the logs.",
+   "audit_schema": "the audit tables have one fixed schema versioned with the database (PRAGMA user_version, Liquibase changelog).",
+   "tamper": "audit tables append-only by trigger (B11, design/backend/errors-logs/errors-detail.json S9-L5-7.11); log files in the app sandbox; read access to logs needs a debug build over USB; on a rooted phone logs can be altered (accepted risk AR-04).",
+   "integrity": "audit = append-only database rows; logs are not hash-chained (accepted, AR-04, security design).",
+   "failure_alert": "not designed: a failure to write a log line (disk full, I/O error) is not raised to the owner; drops are counted (log_dropped) — HO-OBS-02.",
+   "time": "the phone's network time; UTC.",
+   "access": "least privilege by the Android sandbox: no other app can read the files; the Developer reads them only from a debug build over USB (design/backend/errors-logs/errors-detail.json S9-L5-7.5).",
+   "siem": "not applicable: no SIEM; security events stay in the local log and are read during an incident (security incident runbook).",
+   "detection": "named rules: auth_anomaly (repeated auth_failed — brute force on the nonce), oauth_grant_lost, malicious_host_refused (SSRF / redirect attempt), new_error_fingerprint, error_spike, config_drift — each in the event catalog.",
+   "injection": "one json.dumps object per line: newlines and control characters in values are escaped (design/backend/errors-logs/errors-detail.json S9-L4-6.8; CWE-117)."
+  },
+  "retention": {
+   "table": [
+    {
+     "stream": "application / access / security log (files/logs/engine.jsonl)",
+     "retention": "7 days and 5 MB",
+     "tier": "one local file set",
+     "basis": "NFR-OBS-001 (privacy, phone storage)",
+     "owner": "Developer"
+    },
+    {
+     "stream": "metrics_summary (same files)",
+     "retention": "7 days",
+     "tier": "same",
+     "basis": "NFR-OBS-001",
+     "owner": "Developer"
+    },
+    {
+     "stream": "debug log (debug builds only)",
+     "retention": "7 days in the debug sandbox",
+     "tier": "same",
+     "basis": "debug only",
+     "owner": "Developer"
+    },
+    {
+     "stream": "audit (change_log, instrument_change)",
+     "retention": "permanent with the holding",
+     "tier": "bonds.db",
+     "basis": "DBC-23 owner ruling (tax records)",
+     "owner": "Developer"
+    },
+    {
+     "stream": "failed source pages (debug folder)",
+     "retention": "7 days, last 10",
+     "tier": "app-private folder",
+     "basis": "integration S8-L5-12.5",
+     "owner": "Developer"
+    }
+   ],
+   "per_class": "see table: debug, application, security and audit each have a written retention.",
+   "tiers": "not applicable: one local tier; all 7 days are searchable at once with jq on the debug build.",
+   "erasure": "logs hold no personal data and expire in 7 days; owner data is erased by the app's own removal flows (design/backend/errors-logs/errors-detail.json S9-L5-7.12).",
+   "legal_hold": "not applicable for a personal app; if ever needed, incident evidence is copied out with chain of custody before the 7 days pass (design/backend/errors-logs/errors-detail.json S9-L5-7.13).",
+   "deletion": "by design (built in Implementation): rotation and the start-up / midnight cleanup delete expired files; each cleanup counts the files removed in metrics_summary.",
+   "residency": "logs stay on the phone in India.",
+   "volume": "≈ 100 KB / day, ≈ 0.7 MB / 7 days, money cost 0 (telemetry-plan.json volume_estimate).",
+   "audit_backup": "audit tables are inside bonds.db, so they are backed up with it — the Drive backup is HELD (SEC-P7), so today no off-device copy exists."
+  },
+  "errors_avoided": {
+   "string_only": "JSON fields, no free text",
+   "log_and_throw": "logged once at the central handler",
+   "tokens": "tokens and nonce in never_logged",
+   "debug_on": "release builds fixed at INFO",
+   "no_audit": "audit tables record every money write",
+   "deletable": "logs are deletable by the app (rotation) by design, but the audit trail is append-only in the database; tampering on a rooted phone is accepted (AR-04)",
+   "no_trace_id": "requestId on every request line",
+   "error_for_expected": "expected outcomes at INFO",
+   "stack_to_user": "Problem carries code, title, correlationId only",
+   "bodies": "no bodies logged",
+   "one_stream": "audit separated in the database; the rest share one stream with one retention by design",
+   "email_as_id": "no user id; e-mail never logged",
+   "flood": "throttled to one line a minute with a count"
+  },
+  "gate": {
+   "level1": "1.1–1.12 decided.",
+   "groups": "groups 2–6 answered.",
+   "signed": "signed PROVISIONAL by the Developer (back-end lead and security reviewer roles) — frozen at this version."
+  }
+ },
+ "corrections_2026_12": [
+  {
+   "date": "2026-12-17",
+   "item": "\"the owner shares / exports log files on request\" (overview consumers, inputs AS-02 and business.residency, collector.yaml exporters) contradicted the back-end design: there is no export; the Developer reads logs from a debug build over USB (adb, jq on the JSON lines) and takes incident evidence with sha256 and chain of custody — the app has no export (owner ruling; design/backend/errors-logs/errors-detail.json S9-L5-7.1, 7.13). Corrected in this version; the audited batches 1–3 are not re-opened (wording only, no verdict depends on it)."
+  }
+ ]
 }
