@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.0-dev.28+ex9-reviewed",
+ "version": "0.1.0-dev.30+ho-ct-16-checksum-step",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -754,10 +754,10 @@
   {
    "id": "HO-CT-16",
    "to": "Developer (CI / tooling)",
-   "item": "Pin the contract tool versions in contract-lint.yml (Spectral CLI and oasdiff are installed at latest today); choose and pin a mock server (e.g. Prism) so the app can start from the contract; record the generated-code plan (which clients / types are generated from openapi.yaml, if any); decide whether release tags are signed (git tag -s / Sigstore) so the baseline origin can be proven.",
+   "item": "Pin the contract tool versions in contract-lint.yml (Spectral CLI and oasdiff are installed at latest today); choose and pin a mock server (e.g. Prism) so the app can start from the contract; record the generated-code plan (which clients / types are generated from openapi.yaml, if any); decide whether release tags are signed (git tag -s / Sigstore) so the baseline origin can be proven. Add contracts/locks/check_contract_lock.py --check as a contract-lint step so a silent edit of a locked file fails CI (contract checklist S11-L3-6.3).",
    "status": "open",
    "raised": "2026-12-17",
-   "source": "contract checklist batch 11a (S11-L1-2.8, 2.13; S11-L2-3.4, 3.7, 4.4, 5.3)"
+   "source": "contract checklist batch 11a (S11-L1-2.8, 2.13; S11-L2-3.4, 3.7, 4.4, 5.3); batch 11c (S11-L3-6.3)"
   }
  ],
  "files": {
@@ -1076,6 +1076,21 @@
   "ruleset_versioning": "contracts/.spectral.yaml and contracts/spectral/ are versioned in git with the contract; a rule change is a contract change (changelog line) and is never applied retroactively without the changelog entry.",
   "audit_cadence": "quarterly (Maintenance), owner the Developer: catalog vs the engine route table (the parity test, api-detail S4-L6-8.6) and vs the vendor list in third_party_contract.",
   "gate_proof": "open: a test PR showing Spectral and oasdiff block a bad change is not recorded yet — HO-CT-15. CR-API-05 itself is a live case: oasdiff reports 32 breaking items against feat (contracts/changelog.json 0.4.0).",
-  "baseline": "contracts/locks/contract-baseline.json (items, versions, checksums, tools, exceptions, open risks, signers) + pass 1 lock records contracts/locks/s1…s6; verified by contracts/locks/check_contract_lock.py --check"
+  "baseline": "contracts/locks/contract-baseline.json (items, versions, checksums, tools, exceptions, open risks, signers) + pass 1 lock records contracts/locks/s1…s6; verified by contracts/locks/check_contract_lock.py --check",
+  "change_control": {
+   "standard": "IEEE 828-2012 change control · EIA-649C · ITIL 4 Change Enablement",
+   "request": "After the contract lock every change starts as a change request CR-API-NN recorded in contracts/changelog.json (and the brief docs/reviews/contract-design/cr-api-NN-brief.md) naming: items (files and operations), reason, class (governance.change_classes: additive / behaviour / breaking; security if it touches auth, personal data or a vendor), linked issue, and impact. Examples: CR-API-04, CR-API-05.",
+   "impact_analysis": "each request lists affected consumers (catalog.clients — today the Flutter app), affected stages (S1…S6 lock records in contracts/locks/), tests (examples, Spectral, oasdiff, parity test, Schemathesis) and data (design/db tables and migrations; a DB change also gets its separate report in docs/reviews/db-changes/).",
+   "approval_by_class": "additive: contract owner (the Developer) after both auditors pass; behaviour: owner + both auditors; breaking or security: owner (as architect) + both auditors + the security reviewer step (design/security/ and design/backend/auth/ checkpoints re-run).",
+   "change_board": "the Developer (architect, owning lead and product owner — one person in this project) decides; the PM (Claude) prepares; AGY and OpenCode review; the security reviewer step is the security checklist re-run. Named here because one person holds several roles.",
+   "rerun_stage_gate": "the changed stage's gate (S1…S6 Level 4 sign-off rows) is re-run and a new pass 1 lock record v0.N+1.0 is written in contracts/locks/ before the new version is locked; contract-baseline.json gets the new checksums.",
+   "new_baseline_tag": "an approved change produces a new release tag through release.yml on landing (AGENTS.md versioning); old tags are kept, never moved or deleted (policy; tag-check.yml checks every tag's format), so every earlier baseline stays reachable.",
+   "feature_loop_additions": "an additive item a feature needs (new optional field, new operation) goes through the same CR path just before that feature builds (design_first: contract merged and audited before code).",
+   "emergency_change": "a production-breaking defect may be fixed first with approval by one named person — the Developer — recorded as CR-API-NN-E in contracts/changelog.json; the full review (both auditors, stage gate re-run, lock record) follows within 2 working days.",
+   "linked_issue": "every CR names its GitHub issue, feature (FEAT-*), defect or incident; CR-API-04 / 05 name the Developer orders of 2026-12-16 / 17.",
+   "deferred_log": "rejected or deferred requests stay in contracts/changelog.json with status deferred / rejected and the reason (e.g. CR-API-05 \"Not taken: prefs.companyLimit, bond.limitOverride screen\") and in catalog open_decisions.",
+   "reopen_criteria": "the design is reopened (new Stage 0 run, not a CR) when: a new API style or stage is needed (stage_selection revisit_triggers: a second service, a broker / queue, a public API), the API leaves loopback, app and engine ship separately (EX-8), or an architecture assumption breaks (one process, one SQLite file, one client).",
+   "re_audit_cadence": "physical audit (python3 -B contracts/locks/check_contract_lock.py --check: files vs lock checksums, plus the release tag) on every release, owner the Developer, run in Maintenance · Contract Monitoring; functional audit with the quarterly audit_cadence."
+  }
  }
 }

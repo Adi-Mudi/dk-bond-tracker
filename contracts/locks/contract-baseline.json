@@ -2,7 +2,7 @@
  "id": "contract-baseline",
  "kind": "contract_baseline_record",
  "title": "Contract baseline — configuration items, versions, checksums",
- "version": "0.1.0-dev.6+content-only-pending-rule",
+ "version": "0.1.0-dev.7+importlinter-layer-pending",
  "date": "2026-12-17",
  "standard": "IEEE 828-2012 · EIA-649C (configuration identification, status accounting)",
  "contract_version": "0.4.0-dev.9+data-class-tags",
@@ -245,7 +245,9 @@
    "path": "contracts/layer_contract.json",
    "version": "1.2.0-dev.5+method-contracts-cr-api-05",
    "sha256": "359aa030788e6ca3e49188ff8a2c100c076620eed8f66b4a2364cfa14e4b7a7d",
-   "pending_changes": "none open",
+   "pending_changes": [
+    "HO-CT-05 (layer_contract 5.7 names the static type checker once chosen)"
+   ],
    "history": "contracts/layer_contract.json › changelog"
   },
   {
@@ -280,8 +282,8 @@
   },
   {
    "path": "contracts/catalog.json",
-   "version": "0.1.0-dev.28+ex9-reviewed",
-   "sha256": "b19eff2432fdb49d4340fdc5b2ea4f88d04e4be84f9b9504ce41a30f54211faa",
+   "version": "0.1.0-dev.30+ho-ct-16-checksum-step",
+   "sha256": "6c125a8756799ac1d8e5976c2070028e0f7e86a2f16391a7337e41a698083539",
    "pending_changes": [
     "OD-1…OD-4 (open_decisions text on confirmation)",
     "HO-CT-13 (governance.docs_build)",
@@ -382,7 +384,9 @@
    "path": ".importlinter.ini",
    "version": "versioned in git with the contract",
    "sha256": "df102f110eed4afae9a21ffa9a2c2bb04b0c4a5bc8de80a12adf65a49a7112e0",
-   "pending_changes": "none open",
+   "pending_changes": [
+    "TP3-P11 (optional forbidden contract for vendor HTTP / parser libraries, if adopted)"
+   ],
    "history": "contracts/layer_contract.json › changelog + git log"
   },
   {
@@ -403,7 +407,7 @@
    "history": "design/frontend/CHANGELOG.md"
   }
  ],
- "status_accounting": "Status accounting (S11-L2-4.7): each item shows its baselined version, sha256, pending_changes (open handoffs from contracts/catalog.json naming the file or its contract) and history (where its change log lives). This record is the one report. Rule: pending_changes lists only open items that would change the CONTENT of that file (explicit map, not name matching). Flipping a handoff status in catalog.handoffs is status accounting itself and is not counted; tools that only read a file (mock server, generators — HO-CT-16) are not counted; CI-only changes (HO-CT-12 workflow, HO-CT-16 pins) are not counted except where they may edit the oasdiff rule files. Back-end handoffs HO-CT-01, 04…11, 14 change the back-end design, not a contract file, so they are listed in catalog handoffs and open_risks, not here.",
+ "status_accounting": "Status accounting (S11-L2-4.7): each item shows its baselined version, sha256, pending_changes (open handoffs from contracts/catalog.json naming the file or its contract) and history (where its change log lives). This record is the one report. Rule: pending_changes lists only open items that would change the CONTENT of that file (explicit map, not name matching). Flipping a handoff status in catalog.handoffs is status accounting itself and is not counted; tools that only read a file (mock server, generators — HO-CT-16) are not counted; CI-only changes (HO-CT-12 workflow, HO-CT-16 pins) are not counted except where they may edit the oasdiff rule files. Back-end handoffs HO-CT-01, 04, 06…11, 14 change the back-end design, not a contract file (HO-CT-05 also fills layer_contract 5.7, so it is listed there), so they are listed in catalog handoffs and open_risks, not here.",
  "tools": {
   "spectral": "npx @stoplight/spectral-cli (contract-lint.yml — not pinned, HO-CT-16)",
   "oasdiff": "go install github.com/oasdiff/oasdiff@latest (not pinned, HO-CT-16)",
