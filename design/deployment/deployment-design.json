@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.5.0+agy-batch-5-fixes",
+ "version": "0.6.0-dev.1+recovery-section",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -455,6 +455,109 @@
   "errors_avoided": {
    "big_bang_migration": "by rule: across versions the DB lane uses expand → backfill → contract (add new columns / tables first, fill them, drop the old ones only in a later version after the app no longer reads them — design/db/migration-plan.md \"Existing user data in v002+\"), each version is atomic, refuses newer or damaged files, and the owner is told to back up first. Designed, not yet exercised: the v002+ heavy-load and 12-month-copy rehearsal and the staging run (HO-DEP-08).",
    "all_users_day_one": "the one user installs only after the staging pass; there is no larger audience to stage"
+  }
+ },
+ "recovery_2026_12": {
+  "note": "Rollback, Recovery & Verification (checklist 10 subtab 6), 2026-12-17 — PROVISIONAL. Recovery targets and analysis live in design/nfr/nfr-design.json reliability_2026_12 (BIA, RPO / RTO, FMEA, backup — Drive HELD behind SEC-P7); this section adds the release-specific way back and the post-release checks. Key fact: Android blocks an APK downgrade without uninstall, so the way back from a bad release is roll forward.",
+  "rollback": {
+   "method": "per strategy (ADR-DEP-0001): no redeploy of the previous APK (Android refuses a lower versionCode without uninstall, which deletes the data); the way back = a fix (roll-forward) release built from the last good code with a higher versionCode; for data: restore from the backup (local now, Drive when SEC-P7 opens).",
+   "script": "migrations are forward-only; a reverse script does not exist by design (design/db/migration-plan.md \"forward-only\"); the restore point instead is the pre-migration copy (HO-DEP-07) or the owner's backup taken before the update (release notes).",
+   "trigger": "roll forward (fix release) is triggered by: a failed start after the update (getHealth not 200 within 15 s twice), any data-integrity check failing (quick_check / foreign_key_check), a crash in a tier-1 journey, or a Must NFR failing in the 7-day observation; decision within 1 day (failed-release recovery target).",
+   "rehearsed": "per release type the fix-forward path is the normal release path (rehearsed by every release on staging); the restore path is rehearsed on staging at each release that migrates (restore drill, design/nfr/nfr-design.json reliability_2026_12.readiness.drills) — first timed run at the first app release.",
+   "fix_forward": "written: owner = the Developer; path = emergency change (change_control_2026_12.policy.types) → patch release with higher versionCode → owner installs; data repaired from the backup if needed.",
+   "previous_kept": "the previous release's APK, tag and locks stay on GitHub Releases, so its code can be rebuilt with a higher versionCode as the fix release; the APK itself cannot be reinstalled over the newer one.",
+   "data_safe": "within one version upgrade the old engine never runs again (no downgrade); across versions expand → backfill → contract keeps data readable by the code that still needs it (design/db/migration-plan.md); a newer database is refused by an older engine instead of being damaged.",
+   "config_infra": "config is code in the APK (rolled forward with the app); repository settings and workflows are reverted by commit; Actions secrets are replaced through the incident runbook; no infrastructure exists."
+  },
+  "decision": {
+   "first": "restore service first: if the installed release breaks a tier-1 journey, the owner keeps using the app read-only where possible and the Developer ships a fix release within 1 day; investigation follows (Issues & Gate).",
+   "automatic": "adapted: there is nothing to roll back automatically on a phone; automatic stops exist instead — the engine refuses a damaged or newer database and stops with the restore offer, the shell restarts the engine once and then shows the start-up error (runtime-detail S10-L3-5.10); CI stops a release on any failed check before it is published.",
+   "flag_first": "for flagged features the first lever is the build flag (off in the fix release); there are no runtime flags to flip without a release (no server).",
+   "recorded": "every fix-forward release and every restore is an Issues & Gate record with time, reason and who decided, linked from the GitHub Release."
+  },
+  "business": {
+   "bia": "design/nfr/nfr-design.json reliability_2026_12.inputs.bia (impact over time; tiers) — MTD 1 day for the app, signed PROVISIONAL with the Developer.",
+   "rto_rpo": "design/nfr/nfr-design.json reliability_2026_12.availability.rpo_rto: RPO 0 committed writes on a crash, off-device RPO = last Drive backup (unbounded while held); RTO restart ≤ 10 s, restore ≤ 5 min — all shorter than the 1-day MTD.",
+   "plan": "contingency plan = this section + design/nfr/nfr-design.json reliability_2026_12.readiness (severity, runbooks) + design/backend/auth/incident-runbook.json + design/db/operations/runbooks.md; roles: the Developer (incident lead, communications, scribe — one person), contacts: vendor contacts in the integration vendor rows; order of recovery below.",
+   "scenarios": [
+    {
+     "scenario": "phone lost / reset",
+     "rating": "H impact, L likelihood",
+     "answer": "reinstall + Drive restore (held) — today unrecoverable (NR-02, AR accepted)"
+    },
+    {
+     "scenario": "data corruption / failed migration",
+     "rating": "H / L",
+     "answer": "refusal at start + restore offer (HO-DEP-07 copy, owner backup)"
+    },
+    {
+     "scenario": "release signing key lost",
+     "rating": "H / L",
+     "answer": "offline key backups; without the key no update can install (DR-02)"
+    },
+    {
+     "scenario": "signing key or CI secret compromised",
+     "rating": "H / L",
+     "answer": "incident runbook case — rotate, re-sign, publish fixed release"
+    },
+    {
+     "scenario": "GitHub outage",
+     "rating": "L / M",
+     "answer": "wait; local build with the same script if urgent (DR-03)"
+    },
+    {
+     "scenario": "vendor outage (sources, Gmail)",
+     "rating": "M / H",
+     "answer": "last-known data, outbox (integration design)"
+    },
+    {
+     "scenario": "ransomware on the developer machine",
+     "rating": "M / L",
+     "answer": "code in GitHub, keystore backups offline; the app data is on the phone, not the developer machine"
+    }
+   ],
+   "strategy": "backup and restore for the one data store (bonds.db): the only strategy that fits one phone; standby / active-active not applicable.",
+   "activation": "the Developer declares a disaster (SEV1) and tells the owner (same person) — release notes / SECURITY.md advisory if anything wider.",
+   "major_incident": "major incident = SEV1 (design/nfr/nfr-design.json reliability_2026_12.readiness.severity); roles incident lead, communications and scribe are all the Developer; escalation to vendors through their published contacts."
+  },
+  "backup_dr": {
+   "rpo": "local writes: RPO 0 by atomic commits (WAL); off-device: the encrypted Drive backup started by the owner from Settings (design/db/operations/backup-and-restore.md) — HELD behind SEC-P7, so today there is no off-device copy.",
+   "restore_test": "test_p5_storage.py restores a snapshot on every CI run; the device restore drill runs per release and at least every 90 days while releasing, timed against RTO 5 min (first run at the first app release).",
+   "redundancy": "not applicable: no instances; availability is local (no failover target in the NFRs).",
+   "secure_state": "after an incident the app is rebuilt from the baseline tag (locks + signed APK) and verified (signature, getHealth, integrity checks) before the owner uses it again.",
+   "exercises": "restore and kill drills per release (≥ every 90 days); this plan is updated after each drill and each major change.",
+   "coverage": "bonds.db (the one data store) by the encrypted backup (held); config = code in git; the release keystore: two offline backups held by the Developer (HO-DEP-03); no uploaded files or infrastructure state exist.",
+   "immutable_access": "not met: the Drive copy (when enabled) is deletable by the owner's Google account; the keystore backups are offline. A separate-credential immutable copy of the user data is not designed — accepted for a personal app (recorded).",
+   "integrity": "each backup carries a SHA-256 checked on restore (design/db/operations/backup-and-restore.md); a 7-day integrity check of stored backups is not designed (backups are owner-started, not scheduled) — recorded gap.",
+   "alternate_site": "backups: the owner's Google Drive (another location, when enabled); processing: any Android phone with the app installed — no second site needed for RTO.",
+   "dependency_recovery": "outside dependencies recover on their own (sources, Gmail, GitHub — no SLA); the app keeps working on local data; Google identity: reconnect Gmail (incident runbook); no DNS or payment provider.",
+   "immutable_copy": "not met: no immutable or offline copy of the user data (3-2-1-1-0) — accepted for a personal app; the keystore has offline copies.",
+   "order": "recovery order: 1 install the app (latest release), 2 restore bonds.db from the backup, 3 start and pass the integrity checks, 4 reconnect Gmail (optional), 5 run a manual sync."
+  },
+  "people": {
+   "training": "the Developer is the only recovery role; the runbooks are the training; refreshed every 12 months with this plan's review.",
+   "security": "controls stay in force during recovery: the restored file is checked (application id, schema version, SHA-256), the app lock and Keystore stay on; no temporary exception is planned."
+  },
+  "verification": {
+   "smoke": "smoke list after install: open the app (getHealth ok), open the Dashboard, add a watch bond by ISIN lookup, record one payment, check the version in About — the NFR-UX-007 core journeys.",
+   "watch": "the owner watches the first 7 days (integration S8-L6-14.8 observation window: local metrics read daily) — adapted from a 30-minute error-rate watch, because there is no live traffic.",
+   "prod_smoke": "the smoke list runs on the owner's phone right after install (and first on the staging phone).",
+   "acceptance": "success measured against overview_2026_12.acceptance; a failed release is fixed forward (no reversal possible).",
+   "results_record": "the transition result goes in the release verification record (HO-DEP-06) linked from the GitHub Release.",
+   "automated": "adapted: no synthetic monitoring service; at every start the engine runs its integrity checks and the shell its getHealth check, and the daily local metrics keep running — automated smoke on the device is part of the device test suite (Test Plan).",
+   "version_check": "after install the owner checks About shows the approved version (one instance); the engine refuses a schema it was not built for.",
+   "slo_check": "the 7-day observation compares the release's local metrics and the NFR targets with the previous release; a drop counts as a failed release (fix forward)."
+  },
+  "handover": {
+   "operations": "runbooks (design/db/operations/runbooks.md, integration-runbook, design/backend/auth/incident-runbook.json), local monitoring, on-call (the Developer) and the owner (same person) ready before the first release.",
+   "early_life": "adapted: the Developer gives early-life support for the 7-day observation window (the checklist asks 14 days — the window is shorter because there is one user and every signal is local; extended to 14 days for a release that migrates data).",
+   "dora": "deployment frequency, change lead time, change fail rate, failed-release recovery time and release success rate defined in overview_2026_12.delivery_measures, measured from GitHub Releases and Actions.",
+   "closed": "the Developer closes the release (a line in the release verification record) once the observation window ends and acceptance is confirmed.",
+   "review": "every failed release or recovery gets a blameless review in Issues & Gate; actions feed this plan and the checklists."
+  },
+  "errors_avoided": {
+   "untested_backups": "partly: the backup / restore code path is tested in CI on every run (test_p5_storage.py) and drilled per release; the Drive backup itself is held, so no real off-device backup exists to go untested",
+   "rollback_breaks_data": "avoided by construction: code is never rolled back (Android forbids downgrade) — only rolled forward, and an older engine refuses a newer database"
   }
  }
 }
