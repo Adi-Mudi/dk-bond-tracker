@@ -2,7 +2,7 @@
   "id": "isin_autofetch_psrs_20261112",
   "kind": "psrs",
   "title": "ISIN autofetch, payout cycle, TDS, liquidity and payment verification - V-model spec suite",
-  "version": "v1.2",
+  "version": "1.2.1-dev.1+no-export-ruling-applied",
   "status": "draft",
   "project": "dk-bond-tracker",
   "source_discussion": "https://github.com/Adi-Mudi/dk-bond-tracker/discussions/194",
@@ -469,7 +469,7 @@
       "text": "A provider statement from the broker platform SHALL be importable and checked against the ledger the same way, because no provider publishes an API for interest credits.",
       "category": "functional",
       "check_method": "integration",
-      "status": "accepted",
+      "status": "superseded",
       "acceptance_criteria": [
         {
           "given": "a CSV statement listing three interest credits",
@@ -486,7 +486,8 @@
           "when": "the import is attempted",
           "then": "it is rejected with a named error and the ledger is untouched"
         }
-      ]
+      ],
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1); payments are typed in by the owner (PF-E2)"
     },
     {
       "id": "PV-05",
@@ -1044,8 +1045,9 @@
       "area": "payment-verification",
       "statement": "The system SHALL accept a provider statement (CSV or JSON) exported from the broker platform, match its interest credits against the ledger rows, and report the same verification outcomes, with no automatic API integration because no provider offers one.",
       "priority": "must",
-      "status": "accepted",
-      "decision_id": "D13"
+      "status": "superseded",
+      "decision_id": "D13",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1); payments are typed in by the owner (PF-E2)"
     },
     {
       "id": "PV-05",
@@ -1371,7 +1373,8 @@
       "steps": "1. Import a CSV statement with three credits. 2. Import a statement with a credit for a month with no row. 3. Import an unknown format.",
       "expected": "Each credit is matched and reported; the unmatched credit is reported as missing; the unknown format is rejected with a named error and the ledger is untouched",
       "level": "LOCAL",
-      "status": "planned"
+      "status": "superseded",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1); payments are typed in by the owner (PF-E2)"
     },
     {
       "id": "TC-PV-05",

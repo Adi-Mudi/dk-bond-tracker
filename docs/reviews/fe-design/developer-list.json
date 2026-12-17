@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.1.0+search-and-goals-points",
+ "version": "0.2.0-dev.9+part-2-closed",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -11,8 +11,11 @@
    "type": "screen",
    "point": "Loading, offline and error states are not drawn on most pages (found by word search: Watchlist shows Checking, Offline, Not Found; Alerts and Search show an empty state). The written rules for them exist (app_essentials §14 and §15).",
    "suggestion": "decide after the page audit (batch 8): either build them from the written rules, or draw them",
-   "severity": "to be confirmed in batch 8",
-   "status": "open"
+   "severity": "to be confirmed when the pages are checked (part 8)",
+   "status": "open",
+   "title": "Loading, offline and error states are not drawn on most pages",
+   "page": "Dashboard, Portfolio, Goals, Settings, About, Search, Alerts",
+   "why": "If nothing is drawn, the builder has to guess what you see while data loads or when a save fails."
   },
   {
    "id": "FE-S-02",
@@ -20,63 +23,271 @@
    "point": "Search results: the amount is hidden as •••• but the real amount is printed next to it in small grey text, for example \"₹ •••• (5,00,000)\" (search_all_sections.html lines 373–374 and 396–397). Hide amounts would not hide anything there.",
    "suggestion": "remove the small number in brackets while amounts are hidden; nothing else on the page changes",
    "severity": "high (privacy)",
-   "status": "open"
+   "status": "decided",
+   "title": "Search shows the amount it should hide",
+   "page": "Search",
+   "file": "frontend/confirmed/search/search_all_sections.html, lines 373–374 and 396–397",
+   "why": "Anyone looking at your phone can read the amount although \"hide amounts\" is on.",
+   "picture": "fe-s-02-search-amounts.png",
+   "caption": "The dots hide the amount; the small number beside them shows it.",
+   "decision": "The number is only an illustration. In the app, a hidden amount is hidden completely. Requirement SE-R6 says so now.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-S-03",
    "type": "screen",
-   "point": "Goals: the top bar has sync, bell and profile, but not the hide-amounts eye that the other pages have, and the page shows amounts (goals_single_page_base.html line 1040 on). The relock notes ask for the eye on every page.",
-   "suggestion": "add the same eye icon to the Goals top bar",
+   "point": "The Goals top bar shows sync, bell and profile, but no hide-amounts eye, although the page shows amounts. It says \"Goals\" where the other pages say \"DK Bond Tracker\", and its bell number uses another red (#E53E3E instead of #9C3B44).",
+   "suggestion": "use the same top bar as the other pages; nothing else on Goals changes",
    "severity": "medium",
+   "status": "decided",
+   "title": "Goals has a different top bar: no eye icon, and the page name instead of the app name",
+   "page": "Goals",
+   "file": "frontend/confirmed/goals/goals_single_page_base.html, line 1040 on",
+   "why": "You cannot hide your savings on this page. It also differs from your own rule AF-A1: the app name on the left, never the page name.",
+   "picture": "fe-s-03-goals-top-bar.png",
+   "caption": "Top: Goals. Bottom: the other pages (here Search).",
+   "decision": "The global top bar is final for every page: app name, sync, eye, bell, profile. Goals is built with it. Requirements AF-A2, DB-A1, GL-04 and ST-A1 say so now.",
+   "decision_by": "Developer, 2026-12-17"
+  },
+  {
+   "id": "FE-S-04",
+   "type": "screen",
+   "title": "Settings and About have another last item in the bottom bar",
+   "page": "Settings, About",
+   "point": "On every other page the five items are Dashboard, Portfolio, Watchlist, Goals, More. On Settings the last item says \"Settings\", and on About it says \"About\".",
+   "why": "The last item would change its name and icon while you use the app, and \"More\" would disappear there.",
+   "suggestion": "use the same five items everywhere, with More highlighted",
+   "severity": "medium",
+   "file": "frontend/confirmed/settings/settings_all_sections.html and frontend/confirmed/about/about_all_sections.html",
+   "status": "decided",
+   "decision": "Covered by your answer that the global layout is the same for all pages: More everywhere. Requirements ST-A2 and AB-A2 say so now.",
+   "decision_by": "derived from the Developer answer on FE-S-03, 2026-12-17 — please confirm"
+  },
+  {
+   "id": "FE-S-05",
+   "type": "screen",
+   "title": "The menu behind \"More\" is not drawn",
+   "page": "More",
+   "point": "\"More\" opens a menu that leads to Alerts, Search, Settings and About (rule AF-A6). DESIGN.md §6 describes it as a sheet that slides up, but no confirmed screen shows it.",
+   "why": "It is the only way to Search, Settings and About, so the builder would have to guess how it looks.",
+   "suggestion": "a simple list that slides up, with four rows in the same style as the Settings rows: Alerts, Search, Settings, About",
+   "severity": "high (missing screen)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-06",
+   "type": "screen",
+   "title": "\"Share prospectus\" in the Watchlist menu",
+   "page": "Watchlist",
+   "point": "The bond menu lists View history, Edit target, Share prospectus and Remove (rule WL-F2). You decided that nothing is exported or shared from the app.",
+   "why": "A prospectus is a public document and holds none of your data, but the word \"Share\" goes against the rule as you said it.",
+   "suggestion": "replace it with \"Open prospectus\", which only opens the public document in the browser",
+   "severity": "medium",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-07",
+   "type": "screen",
+   "title": "Two items of the Watchlist menu lead nowhere yet",
+   "page": "Watchlist",
+   "point": "The bond menu offers \"View history\" and \"Edit target\". Your design notes mark both as open: where do they lead? No screen is drawn for them. The back end already has the change history and the save for a target. The detail page of a watched bond, where this menu sits, is also drawn only as a header.",
+   "why": "The builder would have to invent two screens.",
+   "suggestion": "\"Edit target\" opens the Add Bond form filled in with the saved values; \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
+   "severity": "high (missing screens)",
+   "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-08",
+   "type": "screen",
+   "title": "The first seconds and the locked app are not drawn",
+   "page": "App start, app lock",
+   "point": "No screen shows what you see while the app starts (the engine needs a moment), or behind the fingerprint window when the app lock is on. The lock itself is Android's own window.",
+   "why": "It is the first thing you see every day, and a locked app must not show amounts behind the window.",
+   "suggestion": "one calm page for both: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08)",
+   "severity": "medium (missing screen)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-09",
+   "type": "screen",
+   "title": "The complete payout schedule is not drawn",
+   "page": "Dashboard, Cashflow",
+   "point": "The link \"View Complete Schedule\" opens a page with all payouts (rule DB-C5), but the Dashboard board draws only its four windows and not this page.",
+   "why": "The builder would have to guess the page behind a visible link.",
+   "suggestion": "a long list by month that uses the same payout rows as the Cashflow page",
+   "severity": "medium (missing screen)",
+   "file": "frontend/confirmed/dashboard/dashboard_all_sections.html",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-10",
+   "type": "screen",
+   "title": "\"Browse NSDL Depository List\" is visible, but planned for later",
+   "page": "Watchlist",
+   "point": "The Watchlist shows the button \"Browse NSDL Depository List\". The rule behind it (WL-D8) belongs to a later version (v1.1), and no list is drawn.",
+   "why": "In version 1 you would see a button that does nothing.",
+   "suggestion": "keep the button with a \"COMING SOON\" label, as Settings already does for Auto-fetch",
+   "severity": "medium",
+   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, line 785",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-11",
+   "type": "screen",
+   "title": "Many texts are very small",
+   "page": "all, most on Portfolio and Watchlist",
+   "point": "Measured on the boards: 63 of 100 texts are smaller than 12, and 11 of 100 are smaller than 10 (status labels, ISINs, helper texts, bottom bar). Some of these are only notes on the board, not app texts. Your own page app_essentials §3 and §7 calls this \"the risk spot\" and says: use one smallest size of 10, or lift to 12.",
+   "why": "Small grey text is hard to read on a phone, above all outside.",
+   "suggestion": "nothing smaller than 11 in the app: 8, 9 and 10 become 11, the rest stays. That is the smallest size Google uses in its own design rules, and Apple recommends the same minimum. Some rows get one or two dots higher",
+   "severity": "medium (easy to read)",
+   "status": "open",
+   "picture": "fe-s-11-small-text.png",
+   "caption": "Payment Edit on the Portfolio board, real size: the grey texts are 9 and 10."
+  },
+  {
+   "id": "FE-S-12",
+   "type": "screen",
+   "title": "The edge of the input fields is very light",
+   "page": "Add Bond, Move, Payment Edit, Goal form, Search",
+   "point": "The fields are white on white with a thin light line (#CFD7E2). Its contrast is 1.45; the accessibility rule you follow (WCAG 2.2 AA) asks for 3 so that you can see where a field begins.",
+   "why": "In bright light the fields can look like plain text.",
+   "suggestion": "a slightly darker line for input fields only (#7A8696); cards and dividers keep the light line",
+   "severity": "low",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-13",
+   "type": "screen",
+   "title": "Some texts say things that are not true in version 1",
+   "page": "Settings, About, Search, Add Bond",
+   "point": "14 texts. Examples: \"Storage Engine IndexedDB AES-256\" (the app uses SQLite), \"Depository Standard SEBI / RBI\" (looks like an official approval), \"data never leaves your device\" (email alerts and feedback do send data), \"All backups client-side encrypted\" (there is no backup yet), a 24-hour answer promise, and on Add Bond \"Add a different ISIN for the same company\", which your own rule DBC-01 blocks.",
+   "why": "In an app about money and privacy, a wrong promise is worse than no text.",
+   "suggestion": "use the corrected texts; only words change, no layout. The full list, old and new side by side: docs/reviews/fe-design/screen-texts.proposed.json, part \"not_true\"",
+   "severity": "high (wrong statements)",
+   "status": "open"
+  },
+  {
+   "id": "FE-S-14",
+   "type": "screen",
+   "title": "Some words are technical or have two names",
+   "page": "Search, Portfolio, Dashboard, Goals, Alerts, Settings",
+   "point": "15 texts. Examples: \"INDEXED\", \"Depository Covenants\", \"Refresh Depository Feeds\", \"Recd\". Updating has four names (Sync, Fetch, Refresh, Feed). Your own writing rules already ask for \"Save payment\" instead of \"Confirm & Save\" and no star on required fields.",
+   "why": "One word for one thing is easier to learn.",
+   "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
+   "severity": "low",
    "status": "open"
   },
   {
    "id": "FE-D-01",
    "type": "document",
-   "point": "No token file exists. The colours, type sizes and spacing are written in DESIGN.md §2–§4 but not exported as tokens.json, which the folder standard uses to generate the Flutter theme.",
-   "suggestion": "generate design/frontend/tokens.json from DESIGN.md; the look does not change",
-   "status": "open"
+   "point": "The colours, text sizes and spacing are written in two texts (DESIGN.md and app_essentials.html), which disagree in places: normal text 15 or 14, button corners 10 or 8, error colour #9C3B44 or #F87171, press effect 0.99 or 0.9. The drawn screens were measured: the colours follow DESIGN.md, the button corners are 8. A ready file is prepared: docs/reviews/fe-design/tokens.proposed.json (99 values, taken from the two texts and, where they disagree, from the boards; all text colours readable).",
+   "suggestion": "say yes to the prepared file; the Flutter theme is then made from it. It follows the boards: only the smallest texts (FE-S-11) and the edge of the input fields (FE-S-12) would differ, and only if you agree; the odd single values of FE-B-04 move to the nearest shared value",
+   "status": "open",
+   "title": "No file with the design values (tokens)",
+   "why": "The builder would copy colours and sizes by hand and can make mistakes."
   },
   {
    "id": "FE-D-02",
    "type": "document",
    "point": "app_structure.html describes frontend/app with a csv_export feature and the old ExportProvider. The locked folder standard uses frontend/lib with core and features, and export is forbidden (STITCH_LOCK_REGISTRY rule 2026-11-30).",
    "suggestion": "mark app_structure.html as replaced by tools/structure/structure.json",
-   "status": "open"
+   "status": "decided",
+   "title": "Old folder plan that still mentions CSV export",
+   "why": "Misleading: a builder could create the wrong folders, or an export you have forbidden.",
+   "kind": "misleading",
+   "decision": "Export stays forbidden. Checked again: old export, import and share rules found in 6 documents are cancelled (README, PRD, RTM and 3 older Android and layout requirement files).",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-03",
    "type": "document",
    "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/foundations/themes.md say four locked themes, three parked.",
    "suggestion": "one sentence decides it: version 1 ships Nordic Mist only; the others are kept for later or dropped",
-   "status": "open"
+   "status": "decided",
+   "title": "One theme or four themes?",
+   "why": "Misleading: two texts give opposite answers.",
+   "kind": "misleading",
+   "decision": "Version 1 has one theme, Nordic Mist Light. More themes are coming soon (ST-X8).",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-04",
    "type": "document",
    "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171.",
    "suggestion": "no screen changes: mark these lines as out of date; the confirmed screens win",
-   "status": "open"
+   "status": "decided",
+   "title": "Older texts contradict the final screens",
+   "why": "Misleading: a builder who reads the text and not the screen would build a sidebar, Export, or a blue button.",
+   "kind": "misleading",
+   "decision": "Cleared: the layout page is the standard for every page, the content differs, and the screens win over older texts.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-05",
    "type": "document",
-   "point": "The screen map and user flows are tables and prose, not diagrams.",
+   "point": "app_essentials.html §2 has a small page map of the five tabs, partly out of date (it lists CSV export and a Search icon in the top bar); the flows themselves are tables and prose.",
    "suggestion": "draw them as diagrams from navigation_flow.md, beside the locked files",
-   "status": "open"
+   "status": "decided",
+   "title": "No complete diagram of the screen flow",
+   "why": "A complete, current picture is easier to check than tables.",
+   "decision": "One YAML file is the source and the HTML view is made from it: docs/planning/app-navigation.yaml and app-navigation.html.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-06",
    "type": "document",
    "point": "The locked front-end files have no checksum or tag of their own (also HO-AR-06).",
    "suggestion": "record their checksums at the end of this audit, without editing them",
-   "status": "open"
+   "status": "waiting",
+   "title": "The locked files have no seal",
+   "why": "Nobody would notice an accidental change.",
+   "decision": "First the checks are finished, then the Developer seals the files.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-D-07",
    "type": "document",
    "point": "The header of the locked Goals board still says \"BASE · AWAITING DEVELOPER CONFIRMATION\" although the page is locked since 2026-11-28.",
    "suggestion": "correct the label on the board; it is not part of the app screen",
+   "status": "open",
+   "title": "Goals board still says \"awaiting confirmation\"",
+   "why": "Misleading: it looks as if you have not approved the page.",
+   "kind": "misleading"
+  },
+  {
+   "id": "FE-D-08",
+   "type": "document",
+   "point": "No logo or launcher icon is designed. The Android project still has the default Flutter icon, name \"app\" and description \"A new Flutter project\".",
+   "suggestion": "you choose a simple icon (for example the \"DK\" mark from the top bar on the teal #28595B) before the first release",
+   "status": "blocker",
+   "title": "No app icon and no app name in the Android project",
+   "why": "The phone would show the default Flutter icon and the name \"app\".",
+   "decision": "ON HOLD, and it blocks implementation: the app icon and the app name are discussed and locked after all checks are finished.",
+   "decision_by": "Developer, 2026-12-17"
+  },
+  {
+   "id": "FE-D-09",
+   "type": "document",
+   "point": "The Search screen says \"12-digit ISIN\" (twice), and so do several requirements. An ISIN is 12 characters, letters and digits (for example INE306N07LG1).",
+   "suggestion": "say \"12-character ISIN\" when the texts are built",
+   "status": "decided",
+   "title": "\"12-digit ISIN\" is not correct",
+   "why": "An ISIN has letters too; someone could think only numbers are allowed.",
+   "page": "Search",
+   "file": "frontend/confirmed/search/search_all_sections.html",
+   "picture": "fe-d-09-search-isin-text.png",
+   "caption": "Search, first open.",
+   "decision": "Say \"12-character ISIN\". Corrected in the requirements, contract, back end and database lists; the screen text is written correctly when the app is built.",
+   "decision_by": "Developer, 2026-12-17"
+  },
+  {
+   "id": "FE-D-10",
+   "type": "document",
+   "title": "Links that open the app from outside",
+   "point": "app_essentials.html §2 describes notification links and an external bond link (dkbond://bond/…). No requirement asks for them, and phone notifications are coming soon (OD-AR-1).",
+   "why": "A builder could add a link that opens the app from any web page, which then needs its own safety checks.",
+   "suggestion": "not in version 1: decide it together with the phone notifications",
    "status": "open"
   },
   {
@@ -84,18 +295,56 @@
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
    "suggestion": "keep the look and add an invisible 48 dp touch area (already decided: app_essentials locked decision 4); check it with a widget test",
-   "status": "open"
+   "status": "on hold",
+   "title": "Small buttons need a larger touch area",
+   "why": "Small targets are easy to miss with a thumb.",
+   "decision": "On hold.",
+   "decision_by": "Developer, 2026-12-17"
   },
   {
    "id": "FE-B-02",
    "type": "build",
    "point": "52 controls on the boards have no text name in the HTML (mostly icon buttons and form fields), and app_essentials leaves screen-reader labels, 200 % text size and reduced motion to the build.",
    "suggestion": "no visual change: give every control a label in Flutter (Semantics) and test with TalkBack at 200 % text",
+   "status": "decided",
+   "title": "Controls need a name for the screen reader",
+   "why": "Without a name TalkBack only says \"button\".",
+   "decision": "Go ahead. Spoken names are requirement AF-A12; following the phone text size up to 200 % is AF-A13; a text size option inside Settings is coming soon (ST-X7).",
+   "decision_by": "Developer, 2026-12-17"
+  },
+  {
+   "id": "FE-B-03",
+   "type": "build",
+   "title": "Android can close the app in the background",
+   "point": "The design says each item remembers its screens and typed text is kept, but not what happens after Android itself closes the app to free memory. It also does not mention the new Android back preview.",
+   "why": "You could lose a half-filled form after taking a call.",
+   "suggestion": "restore the last screen, the scroll position and the typed text (never the amounts while the app is locked), and support the Android back preview; test both on the phone",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-04",
+   "type": "build",
+   "title": "A few places use their own icons, corners and shades",
+   "point": "The Goals page draws 11 icons of its own instead of the shared icon set (Material Symbols), and icons come in 16 different sizes. Some pages use slightly different greens, greys corner sizes (4, 6, 7, 8, 10, 12) and gaps (6, 10, 14 beside the usual 4, 8, 12, 16).",
+   "why": "The pages would look almost, but not quite, the same.",
+   "suggestion": "the builder uses the shared icons in three sizes (16, 24, 32) and the values of the one file (FE-D-01)",
+   "status": "open"
+  },
+  {
+   "id": "FE-B-05",
+   "type": "build",
+   "title": "One clear message for every error",
+   "point": "The rule exists (what happened, why, what to do next), but the messages were not written. They are now proposed for all 8 error codes of the engine and for \"offline\".",
+   "why": "Otherwise the builder writes \"Something went wrong\".",
+   "suggestion": "use the part \"error_messages\" of screen-texts.proposed.json; all texts go into one text file, never into the code",
    "status": "open"
   }
  ],
  "checked_and_not_a_problem": [
   "The dark page background in watchlist_all_sections.html is the presentation board around the phone frames, not the app.",
-  "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens."
- ]
+  "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens.",
+  "All text colours measured against their backgrounds in the prepared values file are readable (lowest 5.6, needed 4.5). The few single texts on the boards that are too light are judged in part 10."
+ ],
+ "parts_checked": 2,
+ "parts_running": "3, 4 and 5"
 }

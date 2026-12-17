@@ -2,7 +2,7 @@
  "id": "fe-design-record",
  "kind": "design_record",
  "title": "Front-end design — decisions that had no written home",
- "version": "0.1.0+package-count",
+ "version": "0.2.0-dev.2+inputs-corrected-round-1",
  "date": "2026-12-17",
  "author": "PM (Claude), PROVISIONAL",
  "rule": "The front-end design (frontend/confirmed, design/frontend) is locked and is not edited. This file sits beside it and only writes down what is already true or already decided.",
@@ -31,5 +31,127 @@
    "own rule": "WCAG 2.2 AA, 48 dp touch area, privacy mask, no export",
    "guidance": "Material 3, HIG, research references of each page"
   }
+ },
+ "inputs": {
+  "note": "Batch 2. Only facts that already exist in the project; nothing here is a new product decision. Where something was never researched it says so.",
+  "persona": {
+   "who": "The owner: one private investor in India who holds corporate bonds and checks payouts, ratings and goals on their own Android phone. Also the Developer.",
+   "evidence": "the owner's own rulings in every *_design_notes.md (2026-11-23 … 30); no interviews, no analytics (none are collected)",
+   "count": "one; 2–5 personas do not apply to a one-user app"
+  },
+  "top_tasks": [
+   "see what is due or overdue",
+   "record a monthly payment",
+   "look up and add a bond by ISIN",
+   "move a watched bond to the portfolio",
+   "see the month-by-month cashflow",
+   "check a rating change",
+   "see goal progress"
+  ],
+  "top_tasks_basis": "the key flows of navigation_flow.md §4, the priority order in DESIGN.md (overdue first) and the Portfolio notes; frequency was not measured",
+  "accessibility_needs": "no disability need of the owner is recorded; WCAG 2.2 AA is kept as the floor for every screen",
+  "roles": "one role: the owner. No accounts, no permissions between users; the app lock guards the whole app (SEC-02).",
+  "environment": "own phone, one hand, short sessions, sometimes in public (reason for hide amounts and the app lock). Outdoor light was not studied.",
+  "connectivity": "offline first: every read and entry works in airplane mode (NFR-PERF-002); the network is needed only for lookup, sync, mail and the update check, over any connection, with 5 s connect and 15 s receive limits (app_essentials locked decision 8; the engine design has the binding numbers).",
+  "devices": "phone only, compact width; one owner, one phone.",
+  "extra_surfaces": "home-screen widgets, Wear OS, Android Auto, TV: out of scope for version 1. Phone pop-up notifications: coming soon (OD-AR-1).",
+  "platform_versions": "The NFR says minSdk 24 (NFR-CMP-001) and the Android requirements say API 28: minimum Android: default API 28, decided by the Developer at the final signature (HO-NFR-01). Target API: the current Flutter default; the Google Play target rule applies only if the app is published there; each raise gets a review step (HO-NFR-08).",
+  "locales": "English, India: ₹ only, Indian digit grouping (5,00,000), day-month-year dates, clock follows the phone. No right-to-left, no translation in version 1.",
+  "volumes": "500 bonds, 10,000 ledger rows, 1,000 alerts, 5,000 cached bond records (NFR-CAP-001); lists are paged.",
+  "success_measures": "5 of 5 core journeys done on the first try without help: add a position, look up an ISIN, set an alert, log a payout, read the dashboard (NFR-UX-007); warm screens within 2.0 s (NFR-PERF-001). Conversion and retention do not apply.",
+  "brand": "name \"DK Bond Tracker\"; colour, type and tone are set in DESIGN.md and app_essentials §9. No logo or launcher icon design exists (FE-D-08).",
+  "licences": {
+   "Inter": "SIL Open Font License 1.1",
+   "JetBrains Mono": "SIL Open Font License 1.1",
+   "Material Symbols": "Apache License 2.0",
+   "Stitch": "design tool of the Developer's own Google account; the exported HTML is in the repository"
+  },
+  "legal": "India, personal use: DPDP Act exempt, GDPR does not apply (security design regulation_check). The EU Accessibility Act and US Section 508 do not apply either: a private app for one user, not sold and not for a public body (own assessment, not in that check).",
+  "store": "not on Google Play in version 1; Data safety, account deletion and permission texts are needed only if that changes.",
+  "technology": "Flutter and Dart, one Python engine behind a local API (ADR-AR-0002); Riverpod holds app state (app_essentials §1); app_essentials §2 names go_router for navigation; the locked folder standard only reserves core/router.",
+  "team": "one developer; working engine by 2027-01-31 (D-BE0-3); the front end has no date of its own.",
+  "existing_product": "the legacy web app was captured and reviewed before the redesign (research notes, legacy/pre-professional/evidence); there were no analytics or support records.",
+  "register": [
+   {
+    "id": "FE-IN-01",
+    "input": "PRD, RTM and the 10 requirement files it was made from (260 requirements, 281 acceptance criteria)",
+    "source": "docs/requirements/",
+    "version": "PRD 1.2.0, RTM 1.3.0",
+    "status": "in use, draft, not audited yet (step 4.2)",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-02",
+    "input": "Feature and component inventory",
+    "source": "docs/planning/feature-inventory.html, component-inventory.html",
+    "version": "226 features and 4 proposed (FEAT-227…230); 108 component rows",
+    "status": "in use",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-03",
+    "input": "Non-functional targets",
+    "source": "design/nfr/nfr-design.json",
+    "version": "lock 1.0.2",
+    "status": "locked provisionally",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-04",
+    "input": "Security and privacy rules",
+    "source": "design/security/",
+    "version": "1.2.0",
+    "status": "locked provisionally",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-05",
+    "input": "API contract",
+    "source": "contracts/openapi.yaml",
+    "version": "0.4.1",
+    "status": "locked provisionally; drawn after the screens, then aligned to them",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-06",
+    "input": "Glossary",
+    "source": "docs/planning/glossary.csv",
+    "version": "no version line; the Git history is its version",
+    "status": "in use",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-07",
+    "input": "Design research",
+    "source": "frontend/confirmed/dashboard/research_references.md and the portfolio, watchlist notes",
+    "version": "2026-11-23 … 25",
+    "status": "in use",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-08",
+    "input": "Test Plan",
+    "source": "—",
+    "version": "—",
+    "status": "missing: step 4.1",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-09",
+    "input": "Minimum Android version",
+    "source": "HO-NFR-01",
+    "version": "default API 28",
+    "status": "open: Developer, final signature",
+    "owner": "Developer"
+   },
+   {
+    "id": "FE-IN-10",
+    "input": "Logo and launcher icon",
+    "source": "—",
+    "version": "—",
+    "status": "missing: FE-D-08",
+    "owner": "Developer"
+   }
+  ]
  }
 }

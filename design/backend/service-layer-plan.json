@@ -2,12 +2,12 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.0.2+schema-file-refs",
+  "version": "2.0.3+contract-0-4-1-plans",
   "status": "draft",
   "stage": 1,
   "generated_by": "design/backend/tools/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.3.2",
+    "contracts/openapi.yaml v0.4.1",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
     "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
@@ -193,7 +193,12 @@
       "owns_tables": {},
       "reads_by_projection": [
         "bond_instrument",
-        "data_source"
+        "bond_position",
+        "data_source",
+        "goal",
+        "holding",
+        "issuer_company",
+        "monthly_payment"
       ],
       "writes_via_service": {
         "issuer_company": "SyncService (CU)",

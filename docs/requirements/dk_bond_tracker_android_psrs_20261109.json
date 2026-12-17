@@ -2,7 +2,7 @@
   "id": "dk_bond_tracker_android_psrs_20261109",
   "kind": "psrs",
   "title": "DK Bond Tracker Android — V-model spec suite (prd_items + requirements + test_cases + test_bindings)",
-  "version": "v1.0",
+  "version": "1.0.1-dev.2+no-export-ruling-applied",
   "status": "draft",
   "project": "01_excel_dashboard",
   "source_discussion": "https://github.com/Adi-Mudi/dk-bond-tracker/discussions/106",
@@ -70,7 +70,7 @@
       "text": "The system SHALL export/share the database file and CSV files through the Android share sheet (Storage Access Framework / ACTION_SEND), replacing manual file copy, without storage permissions (M3/M4).",
       "category": "functional",
       "check_method": "integration",
-      "status": "implemented",
+      "status": "superseded",
       "acceptance_criteria": [
         {
           "given": "a populated database and the share/export action",
@@ -82,7 +82,8 @@
           "when": "opened on a second device or with the web tool",
           "then": "it is a valid single-file SQLite/CSV matching the source"
         }
-      ]
+      ],
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "AND-05",
@@ -186,8 +187,9 @@
       "area": "export",
       "statement": "The system SHALL export/share the database file and CSV files through the Android share sheet (Storage Access Framework / ACTION_SEND), replacing manual file copy, without storage permissions (M3/M4).",
       "priority": "must",
-      "status": "planned",
-      "decision_id": "D2"
+      "status": "superseded",
+      "decision_id": "D2",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "AND-05",
@@ -258,7 +260,8 @@
       "steps": "1. Launch app on Android 13. 2. Capture logcat for ERR_CLEARTEXT. 3. Assert dashboard HTML loaded.",
       "expected": "No cleartext errors; dashboard renders; INTERNET + local-cleartext config present",
       "level": "REMOTE",
-      "status": "passed"
+      "status": "superseded",
+      "superseded_by": "no-export ruling (2026-11-30, confirmed by the Developer 2026-12-17): nothing is exported, imported or shared as a file; the only planned backup is the owner's Google Drive (ST-D1)"
     },
     {
       "id": "TC-AND-05",

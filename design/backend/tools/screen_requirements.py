@@ -20,7 +20,8 @@ def screen():
     prd = json.loads(PRD.read_text())
     req = {r["id"]: r for r in prd["requirements"]}
     bound = {b["requirement_id"] for b in prd["test_bindings"]}
-    rows = [r for r in csv.DictReader(COV.open()) if r["kind"] == "requirement" and r["status"] in ("linked", "inferred")]
+    rows = [r for r in csv.DictReader(COV.open()) if r["kind"] == "requirement" and r["status"] in ("linked", "inferred")
+            and r["page_or_area"] != "Core data rules"]  # DBC rows live in db_claude_core_rules_psrs and are screened by the database coverage run (S4)
     items = []
     for r in rows:
         q = req[r["id"]]
@@ -54,8 +55,8 @@ def screen():
         "title": "Backend Stage 0 — ISO/IEC/IEEE 29148 screen of the PRD requirements the backend uses",
         "generated_by": "design/backend/tools/screen_requirements.py (do not edit by hand)",
         "standard": "ISO/IEC/IEEE 29148:2018 §5.2.5 (individual) and §5.2.6 (set)",
-        "inputs": {"prd": str(PRD.relative_to(ROOT)), "prd_version": prd.get("version"), "coverage": str(COV.relative_to(ROOT)),
-                   "prd_md5": hashlib.md5(PRD.read_bytes()).hexdigest()},
+        "inputs": {"prd": str(PRD.relative_to(ROOT)), "prd_version": re.sub(r"-dev\.\d+", "", prd.get("version")), "coverage": str(COV.relative_to(ROOT)),
+                   "prd_md5": hashlib.md5(re.sub(rb"-dev\.\d+\+", b"+", PRD.read_bytes(), count=1)).hexdigest()},
         "scope": "requirements with coverage status linked or inferred (used by the backend); no-backend and deferred rows are front-end or held",
         "method": {
             "singular": "exactly one SHALL",

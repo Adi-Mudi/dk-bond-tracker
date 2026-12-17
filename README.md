@@ -28,8 +28,8 @@
 - **Android only.** The web app has been dropped (2026-11-24); the frontend is being rebuilt in Flutter for Android from the confirmed designs in `frontend/confirmed/`. One core of logic behind a JSON API.
 - **Design lock import rule.** Every locked design ships a complete package from Stitch into `frontend/confirmed/<page>/`: section HTMLs + review board + manifest CSV + navigation flow + design notes + research references + Stitch source JSONs + INDEX entry — nothing is ever locked with a missing piece.
 - **One mobile layout standard.** Every page is designed at 412dp with the same locked app frame (`frontend/confirmed/app_frame/`) — one row, one column, consistent chrome, sticky section tabs — so no page ever looks like a different app.
-- **Exports and sharing.** CSV export, a share page, and a monthly print view.
-- **Privacy toggle** in the header masks money amounts on screen, in the browser only.
+- **No export.** Nothing can be exported or shared from the app; the only planned backup is the owner's own Google Drive, once its encryption is decided.
+- **Privacy toggle** (the eye) in the top bar hides every amount on screen completely.
 
 ## Why this exists
 

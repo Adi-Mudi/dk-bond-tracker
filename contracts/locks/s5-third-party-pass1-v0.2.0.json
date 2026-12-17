@@ -1,0 +1,37 @@
+{
+ "id": "contract-lock-s5-third-party",
+ "kind": "pass1_lock_record",
+ "standard": "IEEE 828-2012 baselines · EIA-649C",
+ "checkpoint": "contract checklist S11-L1-1.9 (pass 1 lock per stage)",
+ "stage": 5,
+ "title": "Stage 5 Third-party — pass 1 (vendor list, buy decisions, wrapper rule, criticality)",
+ "pass": 1,
+ "version": "0.2.0-dev.1+isin-character-wording",
+ "records": [
+  {
+   "path": "contracts/third_party_contract.json",
+   "sha256": "9b0f7f2820903a1aaf45034f747995b442731d5aac07b239536ef1d83d785601"
+  }
+ ],
+ "pass1_basis": "Level 1 sections of third_party_contract (vendor rows, 1_3…1_11) audited in contract batch 8a (both auditors PASS); back-end pass 1 lock design/backend/locks/s8-integrations-pass1-v0.1.0.json (EX-16). The file also holds level 2 — the checksum covers the whole file, so any change needs a change request.",
+ "approver": {
+  "name": "Adi-Mudi",
+  "role": "Developer / product owner",
+  "date": "2026-12-17",
+  "status": "PROVISIONAL — recorded by Claude under the Developer's full-access delegation of 2026-12-17; final Developer sign-off pending (Stage 6.2)"
+ },
+ "rules": [
+  "After the lock, a change to a locked record needs a change request naming items, reason, class and impact (catalog governance.change_classes) and a new lock record v0.N+1.0 (S4-L1-3.4 pattern).",
+  "The checksums are verified by contracts/locks/check_contract_lock.py --check."
+ ],
+ "hashed_on": "2026-12-17 (released form)",
+ "supersedes": "contracts/locks/s5-third-party-pass1-v0.1.0.json (PROVISIONAL)",
+ "change_request": {
+  "id": "CR-API-06",
+  "record": "contracts/changelog.json › 0.4.1",
+  "items": "capability text of the NSDL row",
+  "reason": "an ISIN has 12 characters, not 12 digits (Developer, FE-D-09)",
+  "class": "wording only",
+  "impact": "none"
+ }
+}
