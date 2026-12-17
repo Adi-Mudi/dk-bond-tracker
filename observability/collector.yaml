@@ -2,7 +2,7 @@
 # This file is the "collector configuration" the folder standard asks for. There is no Collector process:
 # telemetry is written and kept on the phone. It documents, by design (built in Implementation), the in-process pipeline the engine will build
 # (design/backend/errors-logs/errors-detail.json S9-L4-6.2, 6.9, 6.15, S9-L5-7.2, 7.8).
-version: 0.1.0-dev.2+by-design-wording
+version: 0.2.0-dev.1+usb-evidence
 receivers: none                     # nothing is received from outside; the engine and app write their own lines
 pipeline:
   - stage: emit
@@ -17,6 +17,6 @@ pipeline:
     retention: at most 7 days and 5 MB (NFR-OBS-001); older files deleted at engine start and by the midnight job
   - stage: summarise
     what: in-memory counters and timings → one metrics_summary line per day (after the midnight job) and on orderly shutdown
-exporters: none                     # nothing leaves the phone; the owner may share a log file manually on request
+exporters: none                     # nothing leaves the phone; incident evidence is taken by the Developer from a debug build over USB (errors-detail S9-L5-7.13)
 flush_on_shutdown: the QueueListener is stopped on orderly shutdown (atexit) so queued lines are written; a kill -9 loses only the queue
 self_monitoring: queue depth, dropped records by level, bytes written and rotations go into metrics_summary
