@@ -2,7 +2,7 @@
  "id": "deploy-checklist-batch02",
  "kind": "checklist_audit_record",
  "title": "Deployment design checklist — batch 2: Environments & Config Baseline (S2)",
- "version": "0.1.0-dev.1+environments-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,8 +12,8 @@
  },
  "counts": {
   "pending": 2,
-  "pass": 35,
-  "partial": 4,
+  "pass": 34,
+  "partial": 5,
   "n/a": 7
  },
  "fixed_in_this_batch": [
@@ -205,9 +205,9 @@
   {
    "id": "S2-L2-4.5",
    "title": "CERTIFICATE + KEY INVENTORY",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › environments_2026_12.network_runtime.certs_keys"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › environments_2026_12.network_runtime.certs_keys: release key not created yet — HO-DEP-03 / HO-SEC-05"
   },
   {
    "id": "S2-L2-4.6",
@@ -269,8 +269,8 @@
    "id": "S2-L3-6.1",
    "title": "CONFIG IN ENVIRONMENT VARIABLES",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › environments_2026_12.config_rules.env_vars"
+   "note": "round 1 (AGY)",
+   "evidence": "design/deployment/deployment-design.json › environments_2026_12.config_rules.env_vars (DKBT_BUILD + Gradle build config)"
   },
   {
    "id": "S2-L3-6.2",
@@ -297,8 +297,8 @@
    "id": "S2-L3-7.1",
    "title": "DRIFT DETECTION",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › environments_2026_12.drift.detection (adapted)"
+   "note": "round 1 (AGY) — getHealth wording fixed to the contract, stays pass",
+   "evidence": "design/deployment/deployment-design.json › environments_2026_12.drift.detection (schema check at start; getHealth {status, version})"
   },
   {
    "id": "S2-L3-7.2",
@@ -318,8 +318,8 @@
    "id": "S2-L3-7.4",
    "title": "CONFIGURATION STATUS ACCOUNTING",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/deployment/deployment-design.json › environments_2026_12.drift.status_accounting"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "design/deployment/deployment-design.json › environments_2026_12.drift.status_accounting (About APP_VERSION; getHealth contract version)"
   },
   {
    "id": "S2-L3-7.5",
@@ -356,5 +356,13 @@
    "note": "",
    "evidence": "exit tick when this batch closes and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "39b2f3fd",
+  "agy": "TAG: DEP-CHECKLIST-B2 FAIL — 1 REAL (7.1 claimed getHealth reports the schema version; it reports {status, version}) + 2 MINOR (7.4 About versions, 4.5 key inventory) + 6.1 note",
+  "opencode": "pending",
+  "dispositions": [
+   "7.1 / 7.4 / 6.1 reworded to the contract, stay pass; 4.5 partial with HO-DEP-03"
+  ]
+ }
 }

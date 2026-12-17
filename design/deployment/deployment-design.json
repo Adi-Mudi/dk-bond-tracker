@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.2.0-dev.1+environments-section",
+ "version": "0.2.0-dev.2+agy-batch-2-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -165,7 +165,7 @@
    "orchestrator": "not applicable: no containers, hosts or orchestrator — the engine is a library process inside the Android app (ADR-BE-0008).",
    "container": "not applicable: no containers, hosts or orchestrator — the engine is a library process inside the Android app (ADR-BE-0008).",
    "segmentation": "adapted: the engine binds 127.0.0.1 only (no port reachable from the network), the database is a private file reachable only through the repository layer, and outbound calls go only to allow-listed hosts (integration S8-L2-3.17).",
-   "certs_keys": "inventory: the APK release signing key (validity set at creation, ≥ 25 years as Android requires; no expiry alert needed within the product life — recorded with its creation date in HO-SEC-05), the Google OAuth client ids (no expiry), no TLS certificates of ours.",
+   "certs_keys": "inventory: the APK release signing key — not created yet (the scaffold signs release builds with the debug key, HO-SEC-05); when created it must be valid ≥ 25 years (Android requirement) and its creation and expiry dates are recorded here (HO-DEP-03); the Google OAuth client ids (no expiry); no TLS certificates of ours.",
    "time": "one time source: the phone's network time (Android automatic time); logs use UTC; token expiry is checked against the same clock.",
    "patching": "app dependencies: Dependabot weekly + security SLA 7 / 30 / 90 days (nfr compatibility_maintainability_2026_12.upkeep.freshness); runtime: CPython 3.13 inside security support to 2029-10 (design/backend/runtime/runtime-outline.json S10-L1-1.8); the phone OS is patched by its maker (outside our control, minSdk floor HO-NFR-01)."
   },
@@ -178,16 +178,16 @@
    "authorized_software": "only packages in the hash-locked requirements.lock and pubspec.lock are packaged (pip --require-hashes, design/backend/runtime/runtime-detail.json S10-L2-4.1); nothing else is installed into the app."
   },
   "config_rules": {
-   "env_vars": "adapted: one APK for every device; the only per-build difference is DKBT_BUILD (release / debug) passed at start, never branched on in business logic beyond the debug tools and log level (design/backend/runtime/runtime-outline.json S10-L1-1.1).",
+   "env_vars": "adapted: one code base for every build; per build the differences are build configuration only — DKBT_BUILD (release / debug) passed at start, and in Gradle the applicationId suffix (.staging), the app label / banner and the public Google OAuth client id (one per build, integration outline S8-L1-1.12); business logic never branches on the environment beyond the debug tools and log level (runtime-outline S10-L1-1.1).",
    "secrets": "no secret in the APK or git (security SEC-19): the release keystore and passwords live in GitHub Actions secrets used only by the release job; on the phone Google tokens live in the Keystore; rotation: security devsecops_2026_12.incident.post_mortem_rotation.",
    "parity": "Staging is the same release-signed APK (same code, same locks) on the reference phone with synthetic data at production volume (NFR-CAP-001); only the applicationId suffix and label differ.",
    "controlled": "config values are code (config.py, gradle, manifest) changed only by PR, review and a new APK — nothing is edited on a device."
   },
   "drift": {
-   "detection": "adapted: an installed app cannot drift from its APK; the engine reports its version and schema version (getHealth) and refuses a database whose schema version is not the expected one; CI rebuilds from the locks, so a lock drift fails the build.",
+   "detection": "adapted: an installed app cannot drift from its APK. At start the engine compares PRAGMA user_version with the schema version it was built for and refuses a newer or damaged database (design/db/operations/runbooks.md); only then does getHealth answer 200 with {status, version} — version = the contract info.version (contracts/openapi.yaml getHealth). CI rebuilds from the hash locks, so a lock drift fails the build.",
    "audit": "baselines reviewed at every release and quarterly with the NFR review.",
    "unauthorized": "an unapproved change can only arrive by a merge to feat; any such commit is reverted or raised as an Issues & Gate record within 1 day.",
-   "status_accounting": "per environment: the installed version is shown in About (app + engine + contract version, getHealth); the baseline is the release tag; the contract baseline and lock records list the approved versions.",
+   "status_accounting": "per environment: About shows the installed APP_VERSION (one version for the APK, which bundles the shell and the engine — contracts/schemas/about.json) and getHealth reports the contract version (info.version); the baseline for that version is its release tag; the contract baseline and the lock records list the approved versions.",
    "inventory_current": "the inventory changes only through PRs (components are code) — updated with each change; unknown components cannot appear on the phone (sandbox).",
    "logged": "every config change is a git commit (who, what, when) and a CI run; GitHub keeps the history; no host logs exist to protect."
   },
@@ -208,6 +208,13 @@
    "id": "HO-DEP-02",
    "to": "Developer (GitHub repository settings)",
    "item": "Protect feat (and dev): require the CI checks to pass and a PR before merge; keep the settings change recorded in this design.",
+   "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-DEP-03",
+   "to": "Developer (when the release keystore is created, HO-SEC-05)",
+   "item": "Create the release signing key with ≥ 25 years validity, record its creation and expiry dates and the offline backup locations in environments_2026_12.network_runtime.certs_keys.",
    "status": "open",
    "raised": "2026-12-17"
   }
