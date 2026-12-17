@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.1.0+search-and-goals-points",
+ "version": "0.2.0-dev.1+batch-2-points",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -11,8 +11,11 @@
    "type": "screen",
    "point": "Loading, offline and error states are not drawn on most pages (found by word search: Watchlist shows Checking, Offline, Not Found; Alerts and Search show an empty state). The written rules for them exist (app_essentials §14 and §15).",
    "suggestion": "decide after the page audit (batch 8): either build them from the written rules, or draw them",
-   "severity": "to be confirmed in batch 8",
-   "status": "open"
+   "severity": "to be confirmed when the pages are checked (part 8)",
+   "status": "open",
+   "title": "Loading, offline and error states are not drawn on most pages",
+   "page": "Dashboard, Portfolio, Goals, Settings, About, Search, Alerts",
+   "why": "If nothing is drawn, the builder has to guess what you see while data loads or when a save fails."
   },
   {
    "id": "FE-S-02",
@@ -20,82 +23,140 @@
    "point": "Search results: the amount is hidden as •••• but the real amount is printed next to it in small grey text, for example \"₹ •••• (5,00,000)\" (search_all_sections.html lines 373–374 and 396–397). Hide amounts would not hide anything there.",
    "suggestion": "remove the small number in brackets while amounts are hidden; nothing else on the page changes",
    "severity": "high (privacy)",
-   "status": "open"
+   "status": "open",
+   "title": "Search shows the amount it should hide",
+   "page": "Search",
+   "file": "frontend/confirmed/search/search_all_sections.html, lines 373–374 and 396–397",
+   "why": "Anyone looking at your phone can read the amount although \"hide amounts\" is on.",
+   "picture": "fe-s-02-search-amounts.png",
+   "caption": "The dots hide the amount; the small number beside them shows it."
   },
   {
    "id": "FE-S-03",
    "type": "screen",
-   "point": "Goals: the top bar has sync, bell and profile, but not the hide-amounts eye that the other pages have, and the page shows amounts (goals_single_page_base.html line 1040 on). The relock notes ask for the eye on every page.",
-   "suggestion": "add the same eye icon to the Goals top bar",
+   "point": "The Goals top bar shows sync, bell and profile, but no hide-amounts eye, although the page shows amounts. It says \"Goals\" where the other pages say \"DK Bond Tracker\", and its bell number uses another red (#E53E3E instead of #9C3B44).",
+   "suggestion": "use the same top bar as the other pages; nothing else on Goals changes",
    "severity": "medium",
-   "status": "open"
+   "status": "open",
+   "title": "Goals has a different top bar: no eye icon, and the page name instead of the app name",
+   "page": "Goals",
+   "file": "frontend/confirmed/goals/goals_single_page_base.html, line 1040 on",
+   "why": "You cannot hide your savings on this page. It also differs from your own rule AF-A1: the app name on the left, never the page name.",
+   "picture": "fe-s-03-goals-top-bar.png",
+   "caption": "Top: Goals. Bottom: the other pages (here Search)."
   },
   {
    "id": "FE-D-01",
    "type": "document",
    "point": "No token file exists. The colours, type sizes and spacing are written in DESIGN.md §2–§4 but not exported as tokens.json, which the folder standard uses to generate the Flutter theme.",
    "suggestion": "generate design/frontend/tokens.json from DESIGN.md; the look does not change",
-   "status": "open"
+   "status": "open",
+   "title": "No file with the design values (tokens)",
+   "why": "The builder would copy colours and sizes by hand and can make mistakes."
   },
   {
    "id": "FE-D-02",
    "type": "document",
    "point": "app_structure.html describes frontend/app with a csv_export feature and the old ExportProvider. The locked folder standard uses frontend/lib with core and features, and export is forbidden (STITCH_LOCK_REGISTRY rule 2026-11-30).",
    "suggestion": "mark app_structure.html as replaced by tools/structure/structure.json",
-   "status": "open"
+   "status": "open",
+   "title": "Old folder plan that still mentions CSV export",
+   "why": "Misleading: a builder could create the wrong folders, or an export you have forbidden.",
+   "kind": "misleading"
   },
   {
    "id": "FE-D-03",
    "type": "document",
    "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/foundations/themes.md say four locked themes, three parked.",
    "suggestion": "one sentence decides it: version 1 ships Nordic Mist only; the others are kept for later or dropped",
-   "status": "open"
+   "status": "open",
+   "title": "One theme or four themes?",
+   "why": "Misleading: two texts give opposite answers.",
+   "kind": "misleading"
   },
   {
    "id": "FE-D-04",
    "type": "document",
    "point": "Several older texts beside the screens contradict the final screens. navigation_flow.md: desktop sidebar, Export, Share, Print. DESIGN.md §5–§7: top bar without the eye icon, \"help\", a 240px sidebar, a WebView app. portfolio_navigation_flow.md: old blue create button #2456E6. app_essentials §2–§3: Export in More, a theme button in the top bar, old error colour #F87171.",
    "suggestion": "no screen changes: mark these lines as out of date; the confirmed screens win",
-   "status": "open"
+   "status": "open",
+   "title": "Older texts contradict the final screens",
+   "why": "Misleading: a builder who reads the text and not the screen would build a sidebar, Export, or a blue button.",
+   "kind": "misleading"
   },
   {
    "id": "FE-D-05",
    "type": "document",
    "point": "The screen map and user flows are tables and prose, not diagrams.",
    "suggestion": "draw them as diagrams from navigation_flow.md, beside the locked files",
-   "status": "open"
+   "status": "open",
+   "title": "No diagram of the screen flow",
+   "why": "The flow is written in tables only; a picture is easier to check."
   },
   {
    "id": "FE-D-06",
    "type": "document",
    "point": "The locked front-end files have no checksum or tag of their own (also HO-AR-06).",
    "suggestion": "record their checksums at the end of this audit, without editing them",
-   "status": "open"
+   "status": "open",
+   "title": "The locked files have no seal",
+   "why": "Nobody would notice an accidental change."
   },
   {
    "id": "FE-D-07",
    "type": "document",
    "point": "The header of the locked Goals board still says \"BASE · AWAITING DEVELOPER CONFIRMATION\" although the page is locked since 2026-11-28.",
    "suggestion": "correct the label on the board; it is not part of the app screen",
-   "status": "open"
+   "status": "open",
+   "title": "Goals board still says \"awaiting confirmation\"",
+   "why": "Misleading: it looks as if you have not approved the page.",
+   "kind": "misleading"
+  },
+  {
+   "id": "FE-D-08",
+   "type": "document",
+   "point": "No logo or launcher icon is designed. The Android project still has the default Flutter icon, name \"app\" and description \"A new Flutter project\".",
+   "suggestion": "you choose a simple icon (for example the \"DK\" mark from the top bar on the teal #28595B) before the first release",
+   "status": "open",
+   "title": "No app icon and no app name in the Android project",
+   "why": "The phone would show the default Flutter icon and the name \"app\"."
+  },
+  {
+   "id": "FE-D-09",
+   "type": "document",
+   "point": "The Search screen says \"12-digit ISIN\" (twice), and so do several requirements. An ISIN is 12 characters, letters and digits (for example INE306N07LG1).",
+   "suggestion": "say \"12-character ISIN\" when the texts are built",
+   "status": "open",
+   "title": "\"12-digit ISIN\" is not correct",
+   "why": "An ISIN has letters too; someone could think only numbers are allowed.",
+   "page": "Search",
+   "file": "frontend/confirmed/search/search_all_sections.html",
+   "picture": "fe-d-09-search-isin-text.png",
+   "caption": "Search, first open."
   },
   {
    "id": "FE-B-01",
    "type": "build",
    "point": "Most buttons are drawn smaller than 48 x 48 dp (for example the top-bar icons at 32 x 32).",
    "suggestion": "keep the look and add an invisible 48 dp touch area (already decided: app_essentials locked decision 4); check it with a widget test",
-   "status": "open"
+   "status": "open",
+   "title": "Small buttons need a larger touch area",
+   "why": "Small targets are easy to miss with a thumb."
   },
   {
    "id": "FE-B-02",
    "type": "build",
    "point": "52 controls on the boards have no text name in the HTML (mostly icon buttons and form fields), and app_essentials leaves screen-reader labels, 200 % text size and reduced motion to the build.",
    "suggestion": "no visual change: give every control a label in Flutter (Semantics) and test with TalkBack at 200 % text",
-   "status": "open"
+   "status": "open",
+   "title": "Controls need a name for the screen reader",
+   "why": "Without a name TalkBack only says \"button\"."
   }
  ],
  "checked_and_not_a_problem": [
   "The dark page background in watchlist_all_sections.html is the presentation board around the phone frames, not the app.",
   "The old colours #2456E6 and #F87171 appear only in older texts, not on the confirmed screens."
- ]
+ ],
+ "parts_checked": 1,
+ "parts_running": "2 (Inputs)"
 }
