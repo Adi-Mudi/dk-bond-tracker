@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.8+agy-batch-3-fixes",
+ "version": "1.2.0-dev.9+application-api-section",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1011,7 +1011,7 @@
    "1 Security Design": "overview_2026_12",
    "2 Identity & access": "identity_access_2026_12",
    "3 Data & transport": "data_transport_2026_12",
-   "4 Application & API": "SEC-05 / 16 / 18 + contracts/openapi.yaml (section added in batch 4)",
+   "4 Application & API": "application_api_2026_12",
    "5 DevSecOps & threat model": "A9, A10 + threat-model.json (section added in batch 5)",
    "6 Security Lock": "risks.json lock_record (section added in batch 6)"
   }
@@ -1048,6 +1048,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 3 (AGY)"
+  },
+  {
+   "id": "HO-SEC-05",
+   "to": "app build (frontend/android scaffold) at implementation start",
+   "item": "Release build hardening: a release signingConfig from the CI keystore (the scaffold signs release with the debug key), isMinifyEnabled + isShrinkResources (R8) with keep rules, confirm only the launcher activity is exported and the OAuth return is the only deep link.",
+   "status": "open",
+   "raised": "2026-12-17",
+   "source": "security checklist batch 4 (S4-L2-5.5)"
   }
  ],
  "identity_access_2026_12": {
@@ -1137,6 +1145,66 @@
    "non_prod": "test fixtures are synthetic; a real bonds.db is never copied to development or CI (rule for the test plan).",
    "client_side": "FLAG_SECURE (SEC-12), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
    "breach": "baseline breach_response + design/db/governance/retention-and-erasure.md \"Breach response\": the owner decides; supervisory 72-hour notice not applicable (personal-use exemption, no controller); if the Drive backup is exposed, it is ciphertext — the owner deletes it and rotates by disconnecting."
+  }
+ },
+ "application_api_2026_12": {
+  "note": "Application & API (checklist 07 subtab 4), 2026-12-17 — PROVISIONAL. The contract is the source of truth (contracts/openapi.yaml 0.4.0, 41 paths / 50 operations); back-end homes: design/backend/api/, auth/, errors-logs/.",
+  "surface": {
+   "classification": "every operation carries its mark in the contract: global security LoopbackNonce on 48, security: [] on the 2 OAuth redirects (EX-13); one role (the shell). A feature adds its operation to the contract first (contract change_control design_first).",
+   "inventory": "contracts/openapi.yaml + contracts/catalog.json; no shadow routes: the route-vs-spec parity test fails CI on any engine route missing from the spec (design/backend/api/api-detail.json S4-L6-8.6), run per release in Maintenance.",
+   "strictness": "request bodies are application/json only — anything else 415; additionalProperties false on every request schema (unknown fields 400); Accept mismatch 406.",
+   "versions": "one version in traffic (app and engine ship together, EX-8); deprecated operations are inventoried with deprecated: true (setListingStatus) and removed with their caller (catalog governance.deprecation / retirement)."
+  },
+  "input_output": {
+   "validation": "field by field in the contract schemas (type, bounds, format, enums, maxLength); shape checked at the controller, business rules (DBC-*) in the services (SEC-16, SEC-18).",
+   "injection": "SQL: parameterised queries only, no string-built SQL (SEC-05; data-access query map); no HTML / template rendering in the engine; the Flutter UI renders vendor and owner text as plain Text widgets, never as HTML or markdown.",
+   "uploads": "not applicable: no file upload operation exists.",
+   "output_encoding": "JSON responses only (application/json, application/problem+json); the UI is Flutter (no HTML, attribute, CSS or JavaScript sinks). The OAuth callback returns a fixed static page with no reflected input.",
+   "dom_xss": "not applicable: no web front end, no WebView with untrusted content (OAuth runs in Custom Tabs).",
+   "downloads": "not applicable: no file download operation; the engine reads and writes only bonds.db and its log files in app-private storage, paths fixed in code (no caller-supplied path).",
+   "deserialization": "JSON parsed into typed models only (the layer DTOs of design/backend/layers/layers-detail.json); no pickle, unsafe YAML loads or native object deserialization of untrusted data; vendor HTML parsed with a safe parser into typed facts.",
+   "trusted_types": "not applicable: no web front end."
+  },
+  "authorization": {
+   "object": "one owner: every object belongs to the owner, so id swap cannot reach another user's data; ids are ULIDs (26 characters, 80 random bits — shared/ids, DB ADR-0002) and every lookup still checks existence and state (404 / 409).",
+   "function": "one role; dangerous functions are guarded by business rules in the services (held-bond and goal deletes refused, official facts read-only, Move limit) — SEC-16.",
+   "mass_assignment": "request schemas list only bindable fields; ids, timestamps, official facts and derived values are never accepted (CR-API-05: official facts in createBond / updateBond = 400).",
+   "tenant": "not applicable: single tenant (one owner, one phone).",
+   "fail_closed": "the nonce guard denies before routing; an exception inside a guard or service ends in 500 with a safe body — never a default allow.",
+   "field_level": "one caller sees all of the owner's fields; hide amounts is a display choice in the shell, never a security filter (SEC-03)."
+  },
+  "abuse": {
+   "rate_limits": "rate groups per operation in the contract (RateLimit-Policy / RateLimit headers, 429 with Retry-After) — contracts/openapi.yaml info.description.",
+   "caps": "body ≤ 64 KiB (413), per-list page maxima (alerts 200, search 100, others 1000), no uploads.",
+   "business_limits": "one active ISIN per company (DBC-01…03), company limit on Move (DBC-05 / 06), one purchase per position (DBC-10), manual fetch only (DBC-12), feedback outbox one send per attempt; no sign-up or refund flows.",
+   "ssrf_ingest": "outbound host allow-list and ingest caps from data_transport_2026_12.inflow apply to every fetching operation (lookupIsin, refreshBondFacts, triggerSync, checkUpdates); no operation accepts a URL.",
+   "csrf": "not cookie-based: the nonce is a custom header a browser page cannot send cross-origin without CORS, and the engine sends no CORS headers; the two OAuth redirects are protected by single-use state + PKCE.",
+   "abuse_cases": "flows acting on many records are the sync (triggerSync) and midnight purge — engine-internal, rate-grouped, single-writer; Move enforces step order (watch → depository check → held). No money moves.",
+   "replay": "every POST / PATCH write takes an Idempotency-Key (same key + same body = first answer; same key + different body = 422); DELETE /bonds/{bondId} (deleteWatchBond) is idempotent by its HTTP meaning (repeating it removes nothing more) and needs no key; the nonce is per run.",
+   "bots": "not applicable: no sign-up, checkout or password reset."
+  },
+  "headers_errors": {
+   "cors": "none: the engine sends no CORS headers at all, so no origin is allowed (auth-outline).",
+   "security_headers": "every response: Cache-Control: no-store, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, set once in shared/http (auth-detail S7-L4-6.9); HSTS and CSP not applicable — no TLS origin and no HTML pages (the OAuth callback page is static).",
+   "error_hygiene": "Problem Details bodies with code and safe title only; stack traces, SQL, paths and hostnames go to the log, never the response (errors-and-logs error_shape).",
+   "csp": "not applicable: no HTML served except the static OAuth callback page.",
+   "mobile_hardening": "release build: debuggable off (Flutter release), R8 code shrinking and obfuscation on, only the launcher activity exported, no deep links except the OAuth return path — the scaffold build.gradle.kts still signs release with the debug key and does not enable shrinking: handoff HO-SEC-05."
+  },
+  "integrity": {
+   "webhooks": "not applicable: no inbound webhooks (OAuth returns through a browser redirect, not a webhook).",
+   "idempotency": "every POST / PATCH write accepts Idempotency-Key (contracts/openapi.yaml info.description); deleteWatchBond is naturally idempotent.",
+   "pagination": "default and maximum page size per list in the contract; ids are ULIDs (stable, not sequential)."
+  },
+  "logging": {
+   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (400 code), limit hits (409 companyLimitExceeded) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
+   "hygiene": "never logged: amounts, ISINs, nonce, tokens, e-mail addresses, bodies, feedback text, query values, OAuth code / state (errors-and-logs logs.never_logged); retention at most 7 days / 5 MB, rotating files (design/backend/errors-logs/errors-detail.json NFR-OBS-001).",
+   "denial_alerting": "not applicable as paging: no operator to page; a burst of auth_failed is counted (auth-detail 7.10) and shown in the local log — a repeated 401 after an engine restart is the expected case.",
+   "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — evidence in the test plan (pre-implementation Stage 4) and design/backend/output-gate/verification-trace.csv.",
+   "vocabulary": "one scheme: snake_case event names grouped by area (auth_*, oauth_*, fetch_*, job_*) — errors-and-logs.",
+   "tamper": "logs stay on the phone in app-private storage (no off-host sink: no server, no telemetry — by design); Android app sandboxing is the access control; accepted risk: a rooted device can alter local logs."
+  },
+  "config": {
+   "floor": "no default credentials (no accounts), debug off in release, no admin interface, the engine binds 127.0.0.1 only; pipeline gates in DevSecOps (subtab 5)."
   }
  }
 }

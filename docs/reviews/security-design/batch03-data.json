@@ -2,7 +2,7 @@
  "id": "security-checklist-batch03",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 3: Data & transport (S3)",
- "version": "0.1.0-dev.2+round-1-agy",
+ "version": "0.1.0-dev.3+closed-both-auditors",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -249,7 +249,7 @@
    "title": "KEY ACCESS SEPARATED",
    "verdict": "pass",
    "note": "",
-   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.key_access: one owner, platform-managed keys; CI-only release key"
+   "evidence": "design/security/security-design.json › data_transport_2026_12.rest_and_keys.key_access: one owner, platform-managed keys; CI-only release key; key use logged: OAuth grant issue / revoke events oauth_* (auth-detail S7-L5-7.1), release-key use in GitHub Actions run logs; phone keys platform-managed"
   },
   {
    "id": "S3-L3-5.1",
@@ -416,11 +416,16 @@
  "round_1": {
   "commit": "00263bad",
   "agy": "TAG: SEC-CHECKLIST-B3 FAIL — 1 REAL (3.7 existing manifests, localhost, INTERNET / USE_BIOMETRIC, SEC-14), 4 MINOR (2.2, 2.8, 6.3, 6.8)",
-  "opencode": "pending",
+  "opencode": "TAG: SEC-CHECKLIST-B3-OC PASS at 8be72ba6 — 56/56, 0 findings (note on 4.10 applied)",
   "dispositions": [
    "security-design 1.2.0-dev.8: android_network_config from the real scaffold files, A14 loopback exception, HO-SEC-04, map_by_class backup cipher open, post_quantum, erasure copies, subject requests",
    "crypto-policy 1.0.0-dev.2: asymmetric_inventory + annual review",
    "record: 3.7 and 2.2 partial"
   ]
- }
+ },
+ "round_2": {
+  "commit": "8be72ba6",
+  "agy": "TAG: SEC-CHECKLIST-B3R2 PASS — 5/5"
+ },
+ "result": "batch 3 CLOSED 2026-12-17 (both auditors PASS)"
 }
