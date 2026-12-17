@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.26] - 2026-12-17 — 2.0.26+batch-7-slos-dashboards-and-alerting
+
+### Changed
+
+- observability: batch 7 (SLOs, Dashboards and Alerting) closed by both auditors (ebe54dd)
+- observability: batch 7 round 2 — outbox.state counters in plan, registry and budget (d1e4bcb)
+- observability: batch 7 round 1 — SLO queries and exclusions, adapted targets named, alert evaluators, grant state, budget math, OD-OBS-1 (f464cbc)
+- observability: SLOs (OpenSLO v1), alert rules, error budget policy, summary views + checklist batch 7 (S7) self-audit (1c88c4a)
+
 ## [2.0.25] - 2026-12-17 — 2.0.25+batch-6-client-and-user-experience
 
 ### Changed
