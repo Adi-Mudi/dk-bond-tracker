@@ -2,7 +2,7 @@
  "id": "security-checklist-batch05",
  "kind": "checklist_audit_record",
  "title": "Security design checklist — batch 5: DevSecOps & threat model (S5)",
- "version": "0.1.0-dev.1+devsecops-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -12,9 +12,9 @@
  },
  "counts": {
   "pending": 3,
-  "partial": 11,
-  "pass": 18,
-  "n/a": 3
+  "partial": 14,
+  "n/a": 3,
+  "pass": 15
  },
  "fixed_in_this_batch": [
   "security-design.json devsecops_2026_12 + HO-SEC-06 — 1.2.0-dev.11",
@@ -45,9 +45,9 @@
   {
    "id": "S5-L1-1.4",
    "title": "BUILT ONCE, SAME ARTIFACT PROMOTED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.build_once: one CI-signed APK, no rebuild (SEC-08); no staging"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.build_once: designed; release.yml builds / signs no APK yet — HO-SEC-06 (4)"
   },
   {
    "id": "S5-L1-1.5",
@@ -59,9 +59,9 @@
   {
    "id": "S5-L1-1.6",
    "title": "DEPENDENCY HEALTH",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health (maintenance, licence, Scorecard in the CR; Dependabot weekly)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health: Dependabot active; adoption rule (maintenance, licence, Scorecard ≥ 5) decided; SBOM licence check (runtime-detail S10-L4-8.3) not wired"
   },
   {
    "id": "S5-L1-1.7",
@@ -73,9 +73,9 @@
   {
    "id": "S5-L1-2.1",
    "title": "DAST ON STAGING — PLANNED FOR EVERY RELEASE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › devsecops_2026_12.dynamic.dast (adapted: Schemathesis against the engine on device per release candidate)"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.dynamic.dast: CI loopback Schemathesis + OWASP ZAP (auth-detail S7-L4-6.13, S7-L5-7.3) — added with the first backend code"
   },
   {
    "id": "S5-L1-2.2",
@@ -130,8 +130,8 @@
    "id": "S5-L2-3.4",
    "title": "ATTACK PATTERNS",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/threat-model.json attack_patterns (CAPEC + ATT&CK Mobile, applies / n/a, control) — added in this batch"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/threat-model.json 1.0.0-dev.4 attack_patterns: CAPEC-21 now applies at TB1 with its controls"
   },
   {
    "id": "S5-L2-3.5",
@@ -172,8 +172,8 @@
    "id": "S5-L3-5.2",
    "title": "POST-MORTEM + ROTATION CADENCE DEFINED",
    "verdict": "pass",
-   "note": "",
-   "evidence": "design/security/security-design.json › devsecops_2026_12.incident.post_mortem_rotation (blameless note; rotation on leak; 90-day rotation adapted per credential with reasons)"
+   "note": "round 1 (AGY)",
+   "evidence": "design/security/security-design.json › devsecops_2026_12.incident.post_mortem_rotation: per-credential rotation reconciled with machine_identity and crypto-policy (signing key on exposure; github.token per run; future PATs 90 days)"
   },
   {
    "id": "S5-L3-5.3",
@@ -243,7 +243,7 @@
    "title": "ARTIFACT SIGNING + BRANCH PROTECTION",
    "verdict": "partial",
    "note": "",
-   "evidence": "design/security/security-design.json › devsecops_2026_12.build_integrity.signing: CI signing designed (SEC-08 / 19), the scaffold still signs with the debug key (HO-SEC-05); branch protection not verifiable from the repository"
+   "evidence": "design/security/security-design.json › devsecops_2026_12.build_integrity.signing: CI signing designed (SEC-08 / 19), the scaffold still signs with the debug key (HO-SEC-05); branch protection not verifiable from the repository; release.yml has no APK build / signing job yet (HO-SEC-06 (4))"
   },
   {
    "id": "S5-L3-7.3",
@@ -266,5 +266,15 @@
    "note": "",
    "evidence": "exit tick when this batch closes with both auditors and the Developer signs"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "4e8986a3",
+  "agy": "TAG: SEC-CHECKLIST-B5 FAIL — 1 REAL (1.4 release.yml builds no APK), 4 MINOR (1.6, 2.1, 3.4, 5.2)",
+  "opencode": "pending",
+  "dispositions": [
+   "security-design 1.2.0-dev.12: build_once, dependency_health, dast, post_mortem_rotation; HO-SEC-06 (4) Android release job",
+   "threat-model 1.0.0-dev.4: CAPEC-21 applies",
+   "record: 1.4, 1.6, 2.1 partial"
+  ]
+ }
 }

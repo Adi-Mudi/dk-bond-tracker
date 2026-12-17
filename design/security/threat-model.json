@@ -1,7 +1,7 @@
 {
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
- "version": "1.0.0-dev.3+attack-patterns",
+ "version": "1.0.0-dev.4+capec-21-applies",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
@@ -238,9 +238,9 @@
    "control": "accepted — logs are local only (application_api_2026_12.logging.tamper)"
   },
   {
-   "id": "CAPEC-21 Exploitation of Trusted Identifiers (cloud)",
-   "applies": "no",
-   "control": "no server, no tenant identifiers"
+   "id": "CAPEC-21 Exploitation of Trusted Identifiers",
+   "applies": "yes (TB1)",
+   "control": "CSPRNG per-run X-DKBT-Nonce (never on disk or in URLs), ULID object ids with existence / state checks, Host-header check HO-SEC-01"
   }
  ]
 }
