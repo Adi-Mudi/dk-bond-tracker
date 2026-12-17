@@ -1,7 +1,7 @@
 {
  "id": "test-plan-batch03",
  "title": "Test Plan checklist batch 3 — groups 10",
- "version": "0.1.0+sent-to-auditors",
+ "version": "0.1.1-dev.3+both-auditors-passed",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/07_test-plan.json",
  "audited_file": "docs/planning/test-plan.md (chapters 7–15) and docs/adr/0003-test-tools.md",
@@ -18,7 +18,7 @@
    "check": "Static analysis, dependency and secret scans, dynamic scans, authorization tests per role and abuse-case tests are planned for every in-scope security requirement",
    "verdict": "pass",
    "where": "§9.2",
-   "note": "static, dependency, secret, nonce-per-operation, rule and misuse tests, APK static check; one role only, so access tests are the nonce tests"
+   "note": "static, dependency, secret and dynamic (ZAP on loopback) scans; nonce per operation; rule and misuse tests; app lock (SEC-02) and Google connection (SEC-14/15) tests; APK static check; outside spot check before 1.0.0. One role only, so access tests are the nonce tests. Was partial in round 1 (AGY)"
   },
   {
    "id": "10.3",
@@ -159,5 +159,22 @@
   "partial": 1,
   "n/a": 3
  },
- "result": "self-audit; waiting for AGY and OpenCode"
+ "result": "batch 3 CLOSED 2026-12-18 (both auditors PASS)",
+ "round_1": {
+  "commit": "f94555a8",
+  "agy": "TAG: TP-CHECKLIST-B3 FAIL — 20 of 21; 10.2 no ZAP, app lock, Google tests; NFR-CAP-001/002/003, p99; OD-OBS-1; exploratory per feature; goldens on widths; erasure",
+  "dispositions": [
+   "§9.2 ZAP dynamic scan, app lock and Google connection tests, outside spot check",
+   "§9.1 p99, NFR-CAP-001, NFR-CAP-002",
+   "§9.16 NFR-CAP-003; §9.14 OD-OBS-1 open",
+   "§9.10 per high-risk feature and per release; §9.11 widths, 200 % and phone screenshots; §9.15 erasure checks",
+   "§9.2 lock after background and force-stop, lock screen with TalkBack, connect/disconnect and broken-connection notice; §9.20 Google sign-in and Gmail with refused, expired, revoked grant"
+  ],
+  "opencode": "TAG: TP-CHECKLIST-B3-OC FAIL — 19 of 21; NFR-CAP-001 value, ZAP, app lock, Google connection (same as AGY) plus lock after background / force-stop, lock screen with TalkBack, broken-connection notice, Google in 9.20"
+ },
+ "round_2": {
+  "commit": "c833f4ce",
+  "agy": "TAG: TP-CHECKLIST-B3R2 PASS — 21/21",
+  "opencode": "TAG: TP-CHECKLIST-B3R2-OC PASS — 21/21"
+ }
 }

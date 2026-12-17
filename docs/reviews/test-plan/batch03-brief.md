@@ -21,3 +21,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 21). 5. Last line exactly: `TAG: TP-CHECKLIST-B3 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: TP-CHECKLIST-B3-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch03-test-types.json` › `round_1`. Check the changed rows of chapter 9: 9.1, 9.2, 9.10, 9.11, 9.14, 9.15, 9.16, 9.20 against the security design (dast, SEC-02, SEC-14, SEC-15, erasure, external_check), NFR-CAP-001 to 003, the latency budget and OD-OBS-1; and that chapters 1–6 are unchanged (check_locks 0 problems).
