@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.20] - 2026-12-17 — 2.0.20+batch-1-overview-closed-by-both
+
+### Changed
+
+- observability: batch 1 (overview) closed by both auditors (029fb25)
+- observability: batch 1 round 1 — 8 contract error codes (HO-OBS-01), correlation scope, avoided errors marked by design (73b7ce9)
+- observability: observability design overview, ADR-OBS-0001 local telemetry + checklist batch 1 (S1) self-audit (b521551)
+
 ## [2.0.19] - 2026-12-17 — 2.0.19+batch-7-closed-deployment-checklist-complete
 
 ### Changed
