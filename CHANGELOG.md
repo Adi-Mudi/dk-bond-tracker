@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.10] - 2026-12-17 — 2.0.10+batch-5-compatibility-flexibility-and-maintainability
+
+### Changed
+
+- nfr: batch 5 (Compatibility, Flexibility and Maintainability) closed by both auditors (910c149)
+- nfr: batch 5 round 1 — dependency freshness aligned with the security patch SLA, minSdk floors, adapted review rule (e749359)
+- nfr: compatibility, flexibility and maintainability section (HO-NFR-08) + checklist batch 5 (S5) self-audit (2c8bfe7)
+
 ## [2.0.9] - 2026-12-17 — 2.0.9+batch-4-usability-and-accessibility-closed
 
 ### Changed
