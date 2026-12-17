@@ -10,8 +10,12 @@ A lock record that a newer record of the same name supersedes (…-v0.1.0.json, 
 but the newer record must still cover every file and section of the one before it. A record whose files_scope says
 "every file under <folder>" must list every file in that folder. A lock record without any checksum is reported.
 
+A part of a Markdown file is locked with {"path": FILE, "from": "## 1. First", "to": "## 6. Last", "sha256_of_text": HASH}:
+the text from the first heading to the end of the last chapter (both included); later chapters may be added freely.
+
 Usage: python3 -B tools/versioning/check_locks.py              check (exit 1 when a locked file changed)
        python3 -B tools/versioning/check_locks.py --hash FILE  print the released-form sha256 of FILE
+       python3 -B tools/versioning/check_locks.py --hash-text FILE "## 1. First" "## 6. Last"
        python3 -B tools/versioning/check_locks.py --self-test
 """
 import hashlib, json, re, subprocess, sys
@@ -45,6 +49,18 @@ def section_hash(path, section):
     return hashlib.sha256(json.dumps(node, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def text_hash(path, first, last):
+    """sha256 of the chapters first … last of a Markdown file; each heading must exist exactly once."""
+    lines = (ROOT / path).read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    if lines.count(first) != 1 or lines.count(last) != 1:
+        raise KeyError("heading")
+    a, b = lines.index(first), lines.index(last)
+    if a > b:
+        raise ValueError("order")
+    end = next((i for i in range(b + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    return hashlib.sha256("\n".join(lines[a:end]).rstrip().encode("utf-8")).hexdigest()
+
+
 def entries(node):
     """(path, section or None, sha256) for every checksum in a record, in the shapes the lock records use.
 
@@ -54,6 +70,8 @@ def entries(node):
         if "sha256_of_canonical_json" in node:
             m = re.match(r"(\S+) › ([\w.]+)", name)
             yield (m.group(1), m.group(2), str(node["sha256_of_canonical_json"])) if m else (name, None, "unreadable record")
+        if "sha256_of_text" in node:
+            yield name, f"{node.get('from')} … {node.get('to')}", str(node["sha256_of_text"])
         if "sha256" in node:
             yield name.split(" ")[0], None, str(node["sha256"])
         for k, v in node.items():
@@ -117,7 +135,8 @@ def main():
         for path, section, want in entries(record):
             total += 1
             try:
-                now = section_hash(path, section) if section else file_hash(path)
+                now = (text_hash(path, *section.split(" … ")) if section and section.startswith("## ")
+                       else section_hash(path, section) if section else file_hash(path))
             except (OSError, KeyError, ValueError) as e:
                 now = f"missing ({type(e).__name__})"
             if now != want:
@@ -137,6 +156,17 @@ def self_test():
                                      {"record": "w.dsl (elements)", "sha256": h}], "files": {"x/y.json": h}})) == [
         ("d.json", "c.pass1", h), ("w.dsl", None, h), ("x/y.json", None, h)]
     assert list(entries({"path": "a.md", "sha256": "12ab"})) == [("a.md", None, "12ab")]
+    assert list(entries({"path": "p.md", "from": "## 1. A", "to": "## 2. B", "sha256_of_text": h})) == [("p.md", "## 1. A … ## 2. B", h)]
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=ROOT / "tools") as d:
+        f = Path(d) / "t.md"
+        rel_path = str(f.relative_to(ROOT))
+        f.write_text("# T\n\n## 1. A\none\n\n## 2. B\ntwo\n", encoding="utf-8")
+        locked = text_hash(rel_path, "## 1. A", "## 2. B")
+        f.write_text("# New head\n\n## 1. A\none\n\n## 2. B\ntwo\n\n## 3. C\nthree\n", encoding="utf-8")
+        assert text_hash(rel_path, "## 1. A", "## 2. B") == locked
+        f.write_text("# T\n\n## 1. A\none!\n\n## 2. B\ntwo\n", encoding="utf-8")
+        assert text_hash(rel_path, "## 1. A", "## 2. B") != locked
     print("self-test ok")
     return 0
 
@@ -144,6 +174,8 @@ def self_test():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(self_test())
+    if "--hash-text" in sys.argv:
+        print(text_hash(*sys.argv[sys.argv.index("--hash-text") + 1:][:3])); sys.exit(0)
     if "--hash" in sys.argv:
         print(file_hash(sys.argv[sys.argv.index("--hash") + 1])); sys.exit(0)
     sys.exit(main())
