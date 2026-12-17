@@ -1,7 +1,7 @@
 {
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
- "version": "1.0.0-dev.4+capec-21-applies",
+ "version": "1.0.0-dev.5+accepted-risks-owned",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
@@ -167,18 +167,38 @@
  "accepted_risks": [
   {
    "id": "AR-01",
-   "risk": "rooted device",
-   "reason": "consumer app; no punitive detection; OS lock + app lock are the controls (baseline)"
+   "risk": "rooted / compromised device",
+   "owner": "Developer",
+   "review_date": "2027-12-17",
+   "register": "design/security/risks.json accepted_risks"
   },
   {
    "id": "AR-02",
    "risk": "code inside the app process reads the nonce from memory",
-   "reason": "out of scope (ADR-BE-0006 consequences)"
+   "owner": "Developer",
+   "review_date": "2027-12-17",
+   "register": "design/security/risks.json accepted_risks"
   },
   {
    "id": "AR-03",
    "risk": "source sites learn looked-up ISINs",
-   "reason": "public market data, no identity attached (P-03)"
+   "owner": "Developer",
+   "review_date": "2027-12-17",
+   "register": "design/security/risks.json accepted_risks"
+  },
+  {
+   "id": "AR-04",
+   "risk": "local logs can be altered on a rooted device (no off-host, append-only log sink)",
+   "owner": "Developer",
+   "review_date": "2027-12-17",
+   "register": "design/security/risks.json accepted_risks"
+  },
+  {
+   "id": "AR-05",
+   "risk": "incidents older than 7 days cannot be replayed from logs (7-day / 5 MB log window, NFR-OBS-001)",
+   "owner": "Developer",
+   "review_date": "2027-12-17",
+   "register": "design/security/risks.json accepted_risks"
   }
  ],
  "attack_patterns": [

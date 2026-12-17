@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0-dev.12+agy-batch-5-fixes",
+ "version": "1.2.0-dev.13+security-lock-section",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1013,7 +1013,7 @@
    "3 Data & transport": "data_transport_2026_12",
    "4 Application & API": "application_api_2026_12",
    "5 DevSecOps & threat model": "devsecops_2026_12 + threat-model.json",
-   "6 Security Lock": "risks.json lock_record (section added in batch 6)"
+   "6 Security Lock": "lock_2026_12 + risks.json"
   }
  },
  "handoffs": [
@@ -1263,5 +1263,93 @@
    "scanner_owner": "the Developer owns triage of every scanner finding (Dependabot, pip-audit, osv-scanner); the PM files them as Issues & Gate records.",
    "model_kept_current": "see threat_model.definition_of_done and re_model_triggers."
   }
+ },
+ "lock_2026_12": {
+  "note": "Security Lock (checklist 07 subtab 6), 2026-12-17 — PROVISIONAL. The design is locked when the Developer signs; until then the lock record in risks.json says \"not locked\".",
+  "level1_decisions": "identity method (identity_access_2026_12.login_and_mfa: device credential + per-run nonce; OAuth PKCE for Gmail), roles matrix (roles.json + identity_access_2026_12.roles_and_enforcement), data classification (data_transport_2026_12.classification + design/db/governance/classification.csv), secrets storage (data_transport_2026_12.rest_and_keys: Keystore, no secrets in the APK) — reviewed by AGY and OpenCode in batches 1–3.",
+  "evidence_index": [
+   {
+    "artifact": "security design (all subtabs)",
+    "path": "design/security/security-design.json",
+    "owner": "PM (Claude) / Developer"
+   },
+   {
+    "artifact": "threat model (STRIDE, LINDDUN, attack patterns, accepted risks)",
+    "path": "design/security/threat-model.json",
+    "owner": "PM / Developer"
+   },
+   {
+    "artifact": "ASVS 5.0 L2 checklist",
+    "path": "design/security/asvs-l2.csv",
+    "owner": "PM"
+   },
+   {
+    "artifact": "MASVS v2.1 L2 checklist",
+    "path": "design/security/masvs-l2.csv",
+    "owner": "PM"
+   },
+   {
+    "artifact": "roles and permissions",
+    "path": "design/security/roles.json",
+    "owner": "PM"
+   },
+   {
+    "artifact": "crypto policy",
+    "path": "design/security/crypto-policy.json",
+    "owner": "PM / Developer"
+   },
+   {
+    "artifact": "risk register, waivers, lock record",
+    "path": "design/security/risks.json",
+    "owner": "Developer"
+   },
+   {
+    "artifact": "context and container diagrams",
+    "path": "design/backend/backend_design_overview.html + .drawio (C4)",
+    "owner": "PM"
+   },
+   {
+    "artifact": "ADRs",
+    "path": "design/backend/adr/, design/db/adr/, design/deployment/adr/",
+    "owner": "PM / Developer"
+   },
+   {
+    "artifact": "incident runbook",
+    "path": "design/backend/auth/incident-runbook.json",
+    "owner": "Developer"
+   },
+   {
+    "artifact": "audit records (this checklist)",
+    "path": "docs/reviews/security-design/batch01…batch06",
+    "owner": "PM; auditors AGY, OpenCode"
+   },
+   {
+    "artifact": "scan reports (SAST, SCA, secrets) and SBOM",
+    "path": "none yet — CI gates designed, not wired (R-01, TP3-P10); they become evidence at implementation step 1",
+    "owner": "Developer"
+   }
+  ],
+  "package": "present: diagrams, ADRs, threat model (signed PROVISIONAL), ASVS / MASVS sheets, risk register; missing: scan reports and SBOM (no code to scan yet) — R-01.",
+  "subtab_gates": "batches 1–5 closed by both auditors on security-design.json 1.2.0-dev line; exit ticks wait on the Developer signature (PROVISIONAL).",
+  "asvs": "asvs-l2.csv: 17 chapters V1–V17, each applicable with a design answer or n/a with reason.",
+  "other_locks": "contract (contracts/locks/contract-baseline.json, x-data-class tags, nonce scheme) and back end (design/backend/be-lock.json) use the same principals (owner, engine, job), secrets (nonce, Google grant in Keystore, release key) and data classes (classification.csv). Integration and deployment locks are not written yet — checked when those checklists run (08, 10).",
+  "pipeline_plan": {
+   "ci_gates": "SAST (ruff + bandit-class, flutter analyze), SCA (pip-audit + osv-scanner) blocking HIGH / CRITICAL — defined (devsecops_2026_12.pipeline), not wired (R-01). No open high-severity design finding: every T-xx has a mitigation or an accepted owner.",
+   "secrets": "repository scanned 2026-12-17 (pattern scan for cloud keys, GitHub tokens, private keys and hard-coded secrets, legacy/ excluded): 0 findings; gitleaks-class CI scan designed (SEC-P10). Rotation: devsecops_2026_12.incident.post_mortem_rotation.",
+   "sbom_signing": "CycloneDX SBOM per build (runtime-detail S10-L4-8.2) and CI APK signing + verify (SEC-08, scripts/check-release-signature.sh) — defined for every release; not wired (TP3-P10, HO-SEC-06 (4)).",
+   "dast": "devsecops_2026_12.dynamic.dast (CI loopback Schemathesis + ZAP) and external_check before 1.0.0."
+  },
+  "approver": "the Developer (product owner) — not the author (the PM, Claude, wrote the design; AGY and OpenCode reviewed it).",
+  "gate_decision": "recorded in risks.json lock_record: PASS PROVISIONAL 2026-12-17 on security-design.json 1.2.0-dev line, follow-ups HO-SEC-01…06, R-01…R-05 — Developer signature pending.",
+  "management_approval": "SoA scope (overview_2026_12.soa_pointer) and the Security Plan v1.1.0 policies were approved by the Developer on 2026-12-06; the 2026-12 additions need re-approval at the final signature.",
+  "design_review": "independent design review: AGY + OpenCode, batches 1–6 (2026-12-17); next review on any reopen trigger or 2027-12-17, whichever is first.",
+  "freeze": "version pin: security-design.json and the six companion files at their lock versions; after the signature they are read-only; change = Issues & Gate record → impact on contract / back end / DB → Developer re-approval → new version (same path as contract governance.change_control). Re-review triggers: new trust boundary, new personal-data path, new provider or permission.",
+  "audit_events": "money writes (save, move, field fill, limit override, payment) are recorded in change_log (who: actor user / job; what: action, field, old / new value; when: logged_at; result: only committed writes are recorded) inside bonds.db, separate from the request logs, append-only by triggers (B11); Gmail grant changes are recorded as oauth_* events only in the 7-day local log; no data export exists.",
+  "service_credentials": "no service-to-service credential exists: the per-run nonce is created fresh every engine start (never stored long-term); Google grants are user grants, expire and refresh under Google rules; CI uses the per-run github.token. Rotation test: the nonce changes on every restart (auth-detail test plan).",
+  "audit_trail_query": "change_log by object (bond_position_id, indexed in uq_change_log_1), time window (logged_at) and actor (user / job); kept permanently with the holding (retention-and-erasure.md, DBC-23).",
+  "baseline_tag": "security-v1.0.0 after the Developer signs and the branch lands (same rule as contract baseline_tag).",
+  "configuration_audits": "functional: each decision traces to a requirement (SEC-xx / NFR) or threat (T-xx / P-xx) — checked per row by the auditors in batches 1–5; physical: the seven design/security files listed in evidence_index are present (2026-12-17).",
+  "reopen": "new trust boundary, new data class, new regulation (e.g. CRA market placement), a serious incident (SEV1 / SEV2) or a new ASVS / MASVS version reopens this design.",
+  "glossary": "roles, scopes, data classes and threat names use docs/planning/glossary.csv terms (Loopback nonce, Start channel, Data class, Accepted risk, Waiver …); the three new terms were added 2026-12-17 as approved PROVISIONAL under the Developer's delegation — final approval with the signature."
  }
 }

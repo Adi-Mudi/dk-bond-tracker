@@ -1,7 +1,7 @@
 {
  "id": "dk-bond-tracker-security-risks",
  "title": "Security risk register, waivers and lock record",
- "version": "1.0.0-dev.1+security-outputs-from-plan",
+ "version": "1.0.0-dev.2+accepted-risks-threshold",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
@@ -12,35 +12,45 @@
    "risk": "supply-chain gates designed but not wired",
    "owner": "Developer",
    "treatment": "wire at implementation step 1 (TP3-P10, SEC-P1, SEC-P10)",
-   "status": "open"
+   "status": "open",
+   "score": "3x4=12",
+   "review_date": "2027-03-17"
   },
   {
    "id": "R-02",
    "risk": "Drive backup encryption not specified",
    "owner": "Developer",
    "treatment": "no Drive operation until SEC-P7 + SEC-P2",
-   "status": "held"
+   "status": "held",
+   "score": "2x4=8",
+   "review_date": "at SEC-P7 decision"
   },
   {
    "id": "R-03",
    "risk": "Desktop OAuth client secret handling unknown",
    "owner": "backend lane",
    "treatment": "TP3-P8 / HO-CT-08",
-   "status": "open"
+   "status": "open",
+   "score": "2x3=6",
+   "review_date": "2027-03-17"
   },
   {
    "id": "R-04",
    "risk": "outbound limit numbers are defaults",
    "owner": "Developer",
    "treatment": "sign SEC-20 numbers (TP3-P2)",
-   "status": "open"
+   "status": "open",
+   "score": "2x2=4",
+   "review_date": "2027-03-17"
   },
   {
    "id": "R-05",
    "risk": "no pen test yet",
    "owner": "Developer",
    "treatment": "SEC-P4 before Play submission",
-   "status": "planned"
+   "status": "planned",
+   "score": "2x4=8",
+   "review_date": "before 1.0.0 / Play submission"
   }
  ],
  "waivers": [
@@ -49,11 +59,64 @@
    "control": "MASVS-RESILIENCE",
    "reason": "AR-01",
    "owner": "Developer",
-   "expiry": "revisit if enterprise features arrive"
+   "expiry": "2027-12-17 or earlier if enterprise features arrive"
   }
  ],
  "lock_record": {
   "status": "not locked",
   "rule": "locked when the security checklist (07) batches pass both auditors and the Developer signs (Stage 6.2)"
+ },
+ "scoring": "likelihood (1 rare … 5 almost certain) × impact (1 minor … 5 severe); one owner app — impact is to the owner's data or device",
+ "accepted_risks": [
+  {
+   "id": "AR-01",
+   "risk": "rooted / compromised device",
+   "owner": "Developer",
+   "score": "2x4=8",
+   "treatment": "accept — OS lock + app lock + Keystore; no root detection (W-01)",
+   "review_date": "2027-12-17"
+  },
+  {
+   "id": "AR-02",
+   "risk": "code inside the app process reads the nonce from memory",
+   "owner": "Developer",
+   "score": "1x4=4",
+   "treatment": "accept — out of scope (ADR-BE-0006 consequences)",
+   "review_date": "2027-12-17"
+  },
+  {
+   "id": "AR-03",
+   "risk": "source sites learn looked-up ISINs",
+   "owner": "Developer",
+   "score": "3x1=3",
+   "treatment": "accept — public market data, no identity attached (P-03)",
+   "review_date": "2027-12-17"
+  },
+  {
+   "id": "AR-04",
+   "risk": "local logs can be altered on a rooted device (no off-host, append-only log sink)",
+   "owner": "Developer",
+   "score": "2x2=4",
+   "treatment": "accept — no server and no telemetry by design; app sandbox is the access control; the money audit trail is change_log in bonds.db, guarded by append-only triggers (B11) (security-design application_api_2026_12.logging.tamper)",
+   "review_date": "2027-12-17"
+  },
+  {
+   "id": "AR-05",
+   "risk": "incidents older than 7 days cannot be replayed from logs (7-day / 5 MB log window, NFR-OBS-001)",
+   "owner": "Developer",
+   "score": "2x2=4",
+   "treatment": "accept — on-device privacy; money history stays in change_log for good (security-design devsecops_2026_12.incident.forensics)",
+   "review_date": "2027-12-17"
+  }
+ ],
+ "residual_threshold": {
+  "rule": "score ≤ 8: the Developer (risk owner) accepts; score ≥ 9: needs a written treatment plan with a date, accepted by the Developer as product owner and recorded here — no score ≥ 9 risk may be accepted without one",
+  "current": "R-01 (12) is the only score ≥ 9: treated, not accepted — wired at implementation step 1"
+ },
+ "waiver_path": {
+  "request": "an Issues & Gate record (SEC-10) naming the control, the reason, the compensating control and an expiry",
+  "approver": "the Developer (product owner); the PM drafts, AGY / OpenCode review",
+  "expiry": "every waiver carries an expiry date or a named event; expired waivers re-open as risks",
+  "register": "waivers[] below"
  }
 }
