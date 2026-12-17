@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.24] - 2026-12-17 — 2.0.24+batch-5-metrics-and-traces-closed
+
+### Changed
+
+- observability: batch 5 (Metrics and Traces) closed by both auditors (48cc05b)
+- observability: batch 5 round 2 — renamed keys in service metrics, dropped-label count in log.pipeline (eef7f65)
+- observability: batch 5 round 1 — metric keys aligned to metrics_summary, per-key budget, buckets, by-design traces, HO-OBS-03 (c9e5e42)
+- observability: metrics and traces section + checklist batch 5 (S5) self-audit (8b79028)
+
 ## [2.0.23] - 2026-12-17 — 2.0.23+batch-4-logs-and-events-closed
 
 ### Changed
