@@ -2,10 +2,10 @@
  "id": "dk-bond-tracker-observability-design",
  "kind": "observability_design",
  "title": "Observability design — DK Bond Tracker",
- "version": "0.9.0+agy-batch-9-fixes",
+ "version": "1.0.0-dev.2+agy-lock-fixes",
  "date": "2026-12-17",
  "author": "PM (Claude)",
- "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
+ "status": "LOCKED WITH CONDITIONS — PROVISIONAL (2026-12-17)",
  "rule": "One home for what the app says about itself. Masters it builds on: design/backend/errors-logs/errors-and-logs.json (error catalog, log format, fields, never_logged, levels), design/backend/errors-logs/errors-detail.json / design/backend/errors-logs/errors-outline.json (S9), design/backend/integrations/integration-detail.json S8-L6 (vendor metrics, gap alerts, SLO), design/backend/async (job metrics), design/backend/runtime (runtime metrics, health), design/nfr/nfr-design.json (SLO targets, OBS-001…003). Output files live in observability/ (slo/, alerts/, dashboards/, runbooks/, adr/, collector.yaml) and are written batch by batch.",
  "overview_2026_12": {
   "meaning": "the owner (and the Developer investigating) can explain what the app did from what it records, without adding code: structured local logs with a request id on every request and error line (and a job run id on job lines; lifecycle events such as engine_started carry the version), daily metrics summaries, startup health, and the database's own history tables.",
@@ -180,6 +180,13 @@
    "to": "implementation (CI + backend/tests)",
    "item": "(a) A CI check that loads observability/semconv.json and fails when an event or field in design/backend/errors-logs/errors-detail.json event_catalog / field_dictionary or observability/telemetry-plan.json is missing from it, or a removed entry was not first marked deprecated. (b) In the per-event logging tests of the engine (errors-detail S9-L6-8.12) and of the Flutter shell (HO-OBS-04), validate every emitted line against semconv.json (live check).",
    "status": "open",
+   "raised": "2026-12-17"
+  },
+  {
+   "id": "HO-OBS-07",
+   "to": "deployment design owner (change request) — only if OD-OBS-1 (a) is chosen",
+   "item": "Set debuggable true on the .staging variant only (HO-DEP-01), keep release non-debuggable; record that staging logs are readable over USB for SLO measurement.",
+   "status": "open (waits for OD-OBS-1)",
    "raised": "2026-12-17"
   }
  ],
@@ -771,8 +778,8 @@
   {
    "id": "OD-OBS-1",
    "for": "Developer (final sign-off)",
-   "question": "Which build is measured for the SLOs? Only a debuggable build's logs can be read over USB (errors-detail S9-L5-7.13) and the app has no export (owner ruling). Default (errors-detail S9-L6-8.9 \"the Developer's own device\"): the Developer uses a debuggable non-development build (buildType staging) as the everyday app on their own device, and that build's logs are the SLO data; the owner's release build is not measured.",
-   "default": "staging build on the Developer's own device",
+   "question": "Which build is measured for the SLOs? Only a debuggable build's logs can be read over USB (errors-detail S9-L5-7.13) and the app has no export (owner ruling). The deployment design (locked) defines Staging as the release-signed build with debuggable false, and the release build is never debuggable — so today no build that the SLO queries count (buildType ≠ debug) can be read. Options: (a) make only the .staging variant debuggable and use it as the Developer's everyday app on their own device (errors-detail S9-L6-8.9 \"the Developer's own device\") — needs a deployment change request (HO-DEP-01 variant settings); (b) measure a debug build on the Developer's device and drop the debug exclusion from the SLO queries (less realistic performance); (c) add an owner-started export — against the owner ruling (no export surfaces).",
+   "default": "recommended (a): debuggable .staging variant on the Developer's own device, by deployment change request; release stays non-debuggable",
    "raised": "2026-12-17"
   }
  ],
@@ -938,6 +945,71 @@
    "level1": "1.1–1.12 decided (adapted or not applicable).",
    "groups": "groups 2–6 answered.",
    "signed": "signed PROVISIONAL by the Developer (observability owner and product owner roles) — frozen at this version."
+  }
+ },
+ "lock_2026_12": {
+  "note": "Observability lock (checklist 11 subtab 10), 2026-12-17 — LOCKED WITH CONDITIONS, PROVISIONAL (signed by PM (Claude) under the Developer's delegation; the Developer signs once at the end). Record: observability/lock-record.json.",
+  "gates": {
+   "batches": "subtab gates 1–9 closed by both auditors (docs/reviews/obs-design/batch01…09, each \"CLOSED 2026-12-17 (both auditors PASS)\"); each gate's \"signed\" row stays pending for the final signature.",
+   "other_locks": "aligned with conditions: contract error codes — 8 incl. companyLimitExceeded, missing from the back-end catalog (HO-OBS-01); back-end events — all 49 catalog events in semconv.json, extensions requested by change request (HO-OBS-02 / 03 / 05); NFR targets — SLOs and budgets cite NFR-PERF-001 / 004, CAP-001 / 003, REL-003 / 005 / 006, OBS-001 / 002 / 003 (adapted field targets named); deployment — roll-forward rule applied everywhere, staging debuggability conflict recorded (OD-OBS-1, HO-OBS-07); security — AR-04, SEC-P7, SEC-P9, regulation_check cited.",
+   "no_tbd": "no TBD, TODO or blank in any design or YAML file (grep); the templates hold <placeholders> by purpose and the quarterly-review tables are empty by purpose (filled each quarter)."
+  },
+  "baseline": {
+   "inputs": "observability/inputs.json (IN-01…16 with source versions).",
+   "plan_registry": "observability/telemetry-plan.json and semconv.json, versioned; registry = semconv.json (fields, events, metrics, deprecation_rule).",
+   "slo": "observability/slo/engine.yaml, app-startup.yaml, sources.yaml — 8 SLOs, every critical journey covered (traceability table).",
+   "budget_policy": "observability/error-budget-policy.md (signed PROVISIONAL).",
+   "alerts_runbooks": "observability/alerts/*.yaml (16 rules) and observability/runbooks/*.md (9) — every rule has exactly one runbook.",
+   "dashboards": "observability/dashboards/daily-summary.md (primary + service + dependency views), quarterly-review.md (SLO view) — as code.",
+   "pipeline": "observability/collector.yaml (in-process pipeline, redaction order, drop policy; no sampling).",
+   "response": "response_2026_12 (severity matrix, one-person on-call model), observability/templates/ (incident note with status templates, postmortem, problem record, runbook template).",
+   "platform": "ADR-OBS-0001 (backend, sampling, exit), retention table (logs_events_2026_12.retention), role matrix (platform_governance_2026_12.access.roles).",
+   "signed_tag": "partial: file checksums (sha256) are in the lock record; the repository's release tags are made by release.yml and are not GPG-signed — signing tags is not set up (deployment open item HO-DEP-02 tag protection).",
+   "tag": "the release tag of the landing that carries this record (release.yml) marks the locked set."
+  },
+  "audits": {
+   "functional": "every input traced: journeys → SLOs (traceability table), NFR targets → SLOs / release checks, security events → AuthAnomaly / runbooks, retention rules → retention table; IN-01…16 each used in a section (batch 2).",
+   "physical": "the files listed in lock-record.json files[] with sha256 are exactly the files under observability/ except the record itself.",
+   "traceability": "journey → SLI → SLO → alert → runbook → dashboard: lock-record.json traceability (7 rows).",
+   "names": "checked by script at the lock: all telemetry-plan events and metrics are in semconv.json; all 49 back-end catalog events are in semconv.json; every alert rule's runbook and dashboard file exists; every event name in alert expressions and runbook queries is in semconv.json (log_write_failed registered at the lock); the SLO query sub-keys (reads.le200, vendor.lookups, outbox.sentToday …) are the metrics_summary layout requested by HO-OBS-05 (a).",
+   "standards": "partial: the standards register O1–O32 is the references list of tools/checklists/design/11_observability.json, and each checkpoint there carries its standard citation by name; the batch records (docs/reviews/obs-design/batch01…10) carry the verdict and evidence path per checkpoint id, so a row's standard is found through its id in the checklist — there is no separate O-id column in the records.",
+   "glossary": "13 observability terms added to docs/planning/glossary.csv as active, approved PROVISIONAL at this lock; \"Alert rule\" and \"Incident severity\" named apart from the existing \"Alert\" (feed row) and \"Severity order\"; metrics_summary uses the existing term \"Metrics summary\" (no duplicate); \"Problem record\" has no alias, so it does not collide with \"Problem\" (the error body)."
+  },
+  "readiness": {
+   "golden": "dashboards/daily-summary.md defined as code; going live is checked in Maintenance.",
+   "journeys": "every critical journey has planned structured logs (request_summary, fetch_summary, shell lines) and the requestId path (no spans by design, ADR-OBS-0001).",
+   "page_runbooks": "every page / ticket rule has a runbook with mitigation, escalation and the roll-forward link.",
+   "alert_tests": "a unit test is planned per rule (test field in each rule; HO-OBS-05 c).",
+   "drills": "planned in response_2026_12.learning.drills (before the first release, then yearly).",
+   "security_review": "logging, redaction, access and retention reviewed by AGY (security reviewer) across batches 3, 4, 6 and 9.",
+   "privacy_review": "adapted: the Developer as privacy lead approved the data inventory (no personal data in any signal; never_logged); no DPIA — DPDP personal-use exemption, GDPR not applicable (security design regulation_check).",
+   "on_call": "adapted: one responder, no rotation (EX-05); readiness = runbook dry run before the first release.",
+   "cost": "pending: money 0; space budget 5 MB / 7 days — approval by the budget owner (the Developer) at the final signature.",
+   "risks": "lock-record.json open_risks.",
+   "exceptions": "lock-record.json exceptions (EX-01…08) with reason, approver and review / expiry."
+  },
+  "handoff": {
+   "implementation": "the emit list per feature is telemetry-plan.json (feature column) — each back-end feature spec and the shell build read their rows; HO-OBS-02 … 06.",
+   "maintenance": "Monitor Setup / Monitoring receive dashboards/, alerts/, runbooks/, slo/, error-budget-policy.md and the drill plan.",
+   "security": "the security stream (auth_failed, auth_anomaly, oauth_callback_rejected, malicious_host_refused, oauth_grant_lost) and detection rules go with the security design (incident-runbook.json).",
+   "accepted": "pending: the receiving roles are the Developer — acceptance is part of the final signature.",
+   "change_control": "after the lock a change is a change request: new version of the file(s), re-run of the affected subtab gate, a new release tag.",
+   "classes": "minor (a threshold, a column, a runbook step) — Developer, recorded in the PR; major (a new SLO, a new backend, a logSchema break, a new alert class) — Developer plus both auditors' review before merge.",
+   "rerun": "a changed subtab re-runs its own batch audit before the new tag.",
+   "emergency": "an alert rule may be changed during an incident; the change is recorded in the incident note and brought back to the repository within 2 days.",
+   "drift": "planned for Maintenance: at each release, the alert rules and SLO keys built into the app are compared with observability/alerts and slo (the built code is generated from or tested against these files — HO-OBS-05 c, HO-OBS-06).",
+   "reopen": "a new critical journey, a server or publication (ADR-OBS-0001 trigger), a major incident finding, a logSchema break."
+  },
+  "errors_avoided": {
+   "open_gates": "all 9 gates closed by both auditors before this lock",
+   "untagged": "release tag + sha256 list",
+   "no_owner": "owner Developer on every rule",
+   "no_handoff": "handoff section with files per receiver",
+   "engineering_only": "product, security, privacy and budget roles listed as signers (PROVISIONAL now, final at the end)",
+   "no_traceability": "traceability table",
+   "exceptions_no_expiry": "each exception has a review / expiry",
+   "before_input_locks": "contract, back-end, NFR, security and deployment are locked; their pending changes are change requests listed as open items",
+   "baseline_not_deployed": "nothing is deployed yet; drift check planned"
   }
  }
 }

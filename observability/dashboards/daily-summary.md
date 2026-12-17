@@ -1,6 +1,6 @@
 # Daily summary view — the one "is it healthy?" page
 
-Version 0.1.0-dev.3+log-bytes-column · 2026-12-17 · owner: the Developer · by design (built in Implementation)
+Version 0.1.0-dev.4+security-deep-dive · 2026-12-17 · owner: the Developer · by design (built in Implementation)
 
 There is no dashboard service (ADR-OBS-0001). The primary health view is this table, built from the 7-day local log taken from a debug build over USB (errors-detail S9-L5-7.13, S9-L6-8.1). One canonical page; the other views below are deep-dives that link from it.
 
@@ -25,10 +25,11 @@ appVersion and buildType on metrics_summary are HO-OBS-03; jobs.state is per job
 
 A day without a metrics_summary line shows **NO DATA**, never OK.
 
-## Deep-dives (hierarchy: overview → service → dependency → debug)
+## Deep-dives (hierarchy: overview → service → dependency → security → debug)
 
 1. **Service:** per operationId — requests, errors by code, p50 / p95 (`.requests.*` by operationId).
 2. **Dependency:** per vendor — calls, timeouts, retries, 429s, breaker state, latency p95 (`.vendor.*`); per named query — calls, total ms, max ms (`.db.queries`).
-3. **Debug:** raw lines of one request — `jq 'select(.requestId=="<id>")' engine*.jsonl shell*.jsonl` (the shell joins on correlationId for failed calls).
+3. **Security:** per day — auth_failed, oauth_callback_rejected, malicious_host_refused counts and the auth_anomaly flag (`.security.events`, errors-detail S9-L6-8.13): `jq -r '.[] | [.ts[0:10], .security.events.authFailed, .security.events.oauthCallbackRejected, .security.events.maliciousHostRefused, .security.events.authAnomaly] | @tsv' summary.json`; any non-zero value is read with auth-anomaly.md.
+4. **Debug:** raw lines of one request — `jq 'select(.requestId=="<id>")' engine*.jsonl shell*.jsonl` (the shell joins on correlationId for failed calls).
 
 Units: ms for time, MB for memory, counts for the rest — the same in every view. Variables: the jq takes the date range and the build type (release / debug) as arguments; one service and one environment, so no other variables.
