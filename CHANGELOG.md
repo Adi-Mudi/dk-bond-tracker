@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.41] - 2026-12-17 — 2.0.41+batch-6-components-closed-by-both
+
+### Changed
+
+- front-end: batch 6 (components) closed by both auditors; planning pages refreshed (bb0058f2)
+- front-end: batch 12 (governance) passed by AGY — batches 1 to 12 all passed by AGY (c2d2c74b)
+- front-end: batch 11 (performance) passed by AGY (3ff9e6a6)
+- front-end: batch 10 (accessibility) passed by AGY (b4177c4e)
+- front-end: batch 9 (architecture and data) passed by AGY (06860a36)
+- front-end: batch 12 round 1 fixes — old links in the helper files listed (FE-D-13) (6818ee2a)
+- front-end: the global top bar and the calls per page (FE-B-10) (d33f3528)
+- front-end: batch 11 round 1 fixes — speed rules aligned with the API design (99ecd046)
+- front-end: batch 10 round 1 fixes — help tools beside the screen reader (FE-B-11), accessibility note (ca7890cc)
+
 ## [2.0.40] - 2026-12-17 — 2.0.40+batch-5-content-closed-by-both
 
 ### Changed
