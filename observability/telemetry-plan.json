@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-telemetry-plan",
  "kind": "telemetry_plan",
  "title": "Telemetry plan — signals per feature",
- "version": "0.1.0-dev.1+telemetry-plan",
+ "version": "0.1.0-dev.2+metrics-rows-volume",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL",
@@ -19,7 +19,7 @@
    "attributes": "appVersion, buildType, schemaVersion, buildCommit, buildTime",
    "question": "did the app start, with which version and schema, and how long did it take?",
    "sli": "start-up SLI (startup duration)",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "lifecycle",
@@ -31,7 +31,7 @@
    "attributes": "durationMs",
    "question": "did the app start, with which version and schema, and how long did it take?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "lifecycle",
@@ -43,7 +43,7 @@
    "attributes": "fromVersion, toVersion, durationMs",
    "question": "did the app start, with which version and schema, and how long did it take?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "lifecycle",
@@ -55,7 +55,7 @@
    "attributes": "key (config key name, never its value), excType, stack",
    "question": "did the app start, with which version and schema, and how long did it take?",
    "sli": "start-up SLI bad event",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "lifecycle",
@@ -67,7 +67,7 @@
    "attributes": "excType",
    "question": "did the app start, with which version and schema, and how long did it take?",
    "sli": "start-up / save SLI bad event",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "lifecycle",
@@ -79,7 +79,7 @@
    "attributes": "item (user_version | seed), expected, found",
    "question": "did the app start, with which version and schema, and how long did it take?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "lifecycle",
@@ -91,7 +91,7 @@
    "attributes": "rssMb (peak RSS of the day over 300 MB, runtime-detail 4.4)",
    "question": "did the app start, with which version and schema, and how long did it take?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "requests",
@@ -103,7 +103,7 @@
    "attributes": "operationId, status, code, durationMs",
    "question": "which operation failed, with which code, how slow?",
    "sli": "save / read / lookup SLIs (outcome + durationMs per operationId)",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "requests",
@@ -115,7 +115,7 @@
    "attributes": "operationId, fields (names only)",
    "question": "which operation failed, with which code, how slow?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "requests",
@@ -127,7 +127,7 @@
    "attributes": "operationId, excType, stack, fingerprint",
    "question": "which operation failed, with which code, how slow?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "requests",
@@ -139,7 +139,7 @@
    "attributes": "kind (burn | spike), code, count, burn1d, burn7d",
    "question": "which operation failed, with which code, how slow?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "requests",
@@ -151,7 +151,7 @@
    "attributes": "fingerprint, excType, operationId",
    "question": "which operation failed, with which code, how slow?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -163,7 +163,7 @@
    "attributes": "operationId, reason (missing | malformed | wrong)",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -175,7 +175,7 @@
    "attributes": "count",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -187,7 +187,7 @@
    "attributes": "",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -199,7 +199,7 @@
    "attributes": "",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -211,7 +211,7 @@
    "attributes": "reason (state | pkce | provider)",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -223,7 +223,7 @@
    "attributes": "revoke (ok | pending)",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -235,7 +235,7 @@
    "attributes": "result",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -247,7 +247,7 @@
    "attributes": "",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "security / auth",
@@ -259,7 +259,7 @@
    "attributes": "host",
    "question": "was the nonce wrong, was a Gmail grant changed or lost, was a bad host refused?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "data access",
@@ -271,7 +271,7 @@
    "attributes": "operationId, durationMs",
    "question": "is the database slow, locked or unavailable?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "data access",
@@ -283,7 +283,7 @@
    "attributes": "query, durationMs, count",
    "question": "is the database slow, locked or unavailable?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "data access",
@@ -295,7 +295,7 @@
    "attributes": "operationId, durationMs, statements",
    "question": "is the database slow, locked or unavailable?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "data access",
@@ -307,7 +307,7 @@
    "attributes": "operationId, durationMs",
    "question": "is the database slow, locked or unavailable?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "data access",
@@ -319,7 +319,7 @@
    "attributes": "durationMs",
    "question": "is the database slow, locked or unavailable?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "data access",
@@ -331,7 +331,7 @@
    "attributes": "count, durationMs",
    "question": "is the database slow, locked or unavailable?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "data access",
@@ -343,7 +343,7 @@
    "attributes": "excType",
    "question": "is the database slow, locked or unavailable?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -355,7 +355,7 @@
    "attributes": "jobId, jobType, attempt, correlationId",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -367,7 +367,7 @@
    "attributes": "jobId, jobType, durationMs, counts",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "alerts SLI (alert rules job)",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -379,7 +379,7 @@
    "attributes": "jobId, jobType, attempt, code, excType, stack",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -391,7 +391,7 @@
    "attributes": "jobId, jobType",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -403,7 +403,7 @@
    "attributes": "jobType",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -415,7 +415,7 @@
    "attributes": "jobType, count",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -427,7 +427,7 @@
    "attributes": "jobType, ageMinutes (oldest queued job > 10 min, async-detail S6-L4-9.2)",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -439,7 +439,7 @@
    "attributes": "jobId, jobType, overdueMs (a 'running' row past its lease, taken over, async-detail S6-L3-7.3)",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -451,7 +451,7 @@
    "attributes": "outboxId, attempt, code",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "jobs and outbox",
@@ -463,7 +463,7 @@
    "attributes": "outboxId, ageHours",
    "question": "did the midnight job, auto-fetch or outbox run, finish, fail or stall?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -475,7 +475,7 @@
    "attributes": "source, host, pathTemplate, status, durationMs, attempt, breaker, vendorRequestId",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -487,7 +487,7 @@
    "attributes": "jobId, source, pagesFetched, itemsSaved, itemsRejected, blocked, fallbackUses",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "lookup SLI (facts or clear 502)",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -499,7 +499,7 @@
    "attributes": "source, retryAfter, count",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -511,7 +511,7 @@
    "attributes": "source, reason",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -523,7 +523,7 @@
    "attributes": "source, selector",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -535,7 +535,7 @@
    "attributes": "source, ageHours (a held bond's facts older than twice cache_hours, integration-detail 14.2)",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -547,7 +547,7 @@
    "attributes": "source, header",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "integrations (sync, lookup, alerts mail, update check)",
@@ -559,7 +559,7 @@
    "attributes": "source, field, rule",
    "question": "is a source failing, blocked, drifting or stale; how many vendor calls and retries?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "logging pipeline",
@@ -571,7 +571,7 @@
    "attributes": "countDebugInfo, countWarnUp",
    "question": "are log records being dropped or is volume too high?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "logging pipeline",
@@ -583,7 +583,7 @@
    "attributes": "bytes",
    "question": "are log records being dropped or is volume too high?",
    "sli": "—",
-   "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+   "volume": "see volume_estimate.per_day for its feature"
   },
   {
    "feature": "daily metrics",
@@ -592,10 +592,234 @@
    "type": "event",
    "level": "INFO",
    "unit": "ms where a durationMs field exists, else count",
-   "attributes": "once a day after the midnight job: requests — total and critical-path counts, error counts by code, by operationId and by dependency (vendor), internalError on the critical path (for the 8.5 budget), internal_error counts by fingerprint; security — counts of auth_failed, oauth_callback_rejected, mal …",
+   "attributes": "once a day after the midnight job: requests — total and critical-path counts, error counts by code, by operationId and by dependency (vendor), internalError on the critical path (for the 8.5 budget), internal_error counts by fingerprint; security — counts of auth_failed, oauth_callback_rejected, malicious_host_refused and the auth_anomaly flag; jobs — per job type queue depth, oldest age, last run, failures 7 d; outbox — pending, failed, oldest age; per vendor the 14.1 metrics; per named query calls, total ms, max ms; pool — active, idle, waiting, acquire p50 / p95; transaction counters; process — peak RSS (VmHWM), thread count, open file descriptors, gc collections per generation; requests — duration p50 / p95 per operationId; log — lines per level, bytes, rotations, max queue depth, drops",
    "question": "is anything getting worse day by day (counts, durations, errors, saturation)?",
    "sli": "daily SLI totals for every journey",
    "volume": "≤ 1 per request (request_summary), ≤ a few per job run, 1 per day (metrics_summary) — low cardinality: keys are operationId, code, source, jobType"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "requests.total",
+   "type": "counter",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "requests per operationId per day",
+   "question": "is anything getting worse day by day?",
+   "sli": "save / read / lookup SLIs",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "requests.errors",
+   "type": "counter",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "error counts by code, by operationId, by dependency (vendor)",
+   "question": "is anything getting worse day by day?",
+   "sli": "error budget / SLIs",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "requests.duration",
+   "type": "histogram (p50 / p95 per operationId)",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "ms",
+   "attributes": "request durations per operationId",
+   "question": "is anything getting worse day by day?",
+   "sli": "latency SLOs",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "internal_error.by_fingerprint",
+   "type": "counter",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "internal_error counts by fingerprint",
+   "question": "is anything getting worse day by day?",
+   "sli": "new-error review",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "security.events",
+   "type": "counter",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "auth_failed, oauth_callback_rejected, malicious_host_refused counts + auth_anomaly flag",
+   "question": "is anything getting worse day by day?",
+   "sli": "security review",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "jobs.queue",
+   "type": "gauge",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count / s",
+   "attributes": "per job type queue depth and oldest age",
+   "question": "is anything getting worse day by day?",
+   "sli": "job health",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "jobs.runs",
+   "type": "counter",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "runs, failures, timeouts per job type",
+   "question": "is anything getting worse day by day?",
+   "sli": "alerts SLI (alert rules job)",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "outbox.state",
+   "type": "gauge",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "pending / failed rows and oldest pending age",
+   "question": "is anything getting worse day by day?",
+   "sli": "feedback delivery",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "vendor.calls",
+   "type": "counter",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "calls, timeouts, retries, 429s, 4xx / 5xx, blocks, fallbacks per vendor",
+   "question": "is anything getting worse day by day?",
+   "sli": "lookup SLI, gap alerts",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "vendor.latency",
+   "type": "histogram (p95 per vendor)",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "ms",
+   "attributes": "vendor call durations",
+   "question": "is anything getting worse day by day?",
+   "sli": "lookup SLI",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "db.queries",
+   "type": "counter / histogram",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count / ms",
+   "attributes": "per named query count and time; slow queries",
+   "question": "is anything getting worse day by day?",
+   "sli": "read / save SLIs",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "db.pool",
+   "type": "gauge",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count / ms",
+   "attributes": "active, idle, waiting connections and acquire time p50 / p95",
+   "question": "is anything getting worse day by day?",
+   "sli": "saturation (USE)",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "db.transactions",
+   "type": "counter",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "transactions, rollbacks, long transactions",
+   "question": "is anything getting worse day by day?",
+   "sli": "saturation",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "process.memory",
+   "type": "gauge",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "MB",
+   "attributes": "peak RSS (rssMb)",
+   "question": "is anything getting worse day by day?",
+   "sli": "saturation (USE)",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "process.threads_fds",
+   "type": "gauge",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count",
+   "attributes": "thread count, open file descriptors, gc collections",
+   "question": "is anything getting worse day by day?",
+   "sli": "saturation",
+   "volume": "1 value per key per day inside the metrics_summary line"
+  },
+  {
+   "feature": "daily metrics (metrics_summary keys)",
+   "signal": "metric",
+   "name": "log.pipeline",
+   "type": "counter / gauge",
+   "level": "INFO (inside metrics_summary)",
+   "unit": "count / bytes",
+   "attributes": "queue depth max, dropped records by level, bytes written, rotations",
+   "question": "is anything getting worse day by day?",
+   "sli": "self-monitoring",
+   "volume": "1 value per key per day inside the metrics_summary line"
   }
- ]
+ ],
+ "volume_estimate": {
+  "method": "expected events and bytes per day for one owner, estimated before code (≈ 250 bytes per JSON line on average; metrics_summary ≈ 4 KB)",
+  "per_day": [
+   {
+    "feature": "requests",
+    "events": "≈ 300 request_summary (about 50 screen opens × 3 calls + saves + lookups) + a few validation / error lines",
+    "bytes": "≈ 80 KB"
+   },
+   {
+    "feature": "jobs and outbox",
+    "events": "≈ 20 (midnight job, alert rules, auto-fetch per source when on, outbox ticks with work)",
+    "bytes": "≈ 5 KB"
+   },
+   {
+    "feature": "integrations",
+    "events": "≈ 40 outbound_call + fetch_summary on a sync day",
+    "bytes": "≈ 12 KB"
+   },
+   {
+    "feature": "lifecycle and security",
+    "events": "≈ 5 (engine_started / stopped, oauth events rarely)",
+    "bytes": "≈ 2 KB"
+   },
+   {
+    "feature": "daily metrics",
+    "events": "1 metrics_summary",
+    "bytes": "≈ 4 KB"
+   }
+  ],
+  "total_per_day": "≈ 400 lines, ≈ 100 KB",
+  "seven_days": "≈ 0.7 MB — under the 5 MB / 7-day cap (NFR-OBS-001) with about 7× headroom; a busy month-end day (≈ 3× normal) still fits"
+ }
 }

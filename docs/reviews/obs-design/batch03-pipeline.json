@@ -2,7 +2,7 @@
  "id": "obs-checklist-batch03",
  "kind": "checklist_audit_record",
  "title": "Observability design checklist — batch 3: Telemetry Standards & Pipeline (S3)",
- "version": "0.1.0-dev.1+pipeline-self-audit",
+ "version": "0.1.0-dev.2+round-1-agy",
  "date": "2026-12-17",
  "author": "PM (Claude) — self-audit before the auditors",
  "checklist": {
@@ -11,8 +11,8 @@
   "rows": "S3 (69 of 698)"
  },
  "counts": {
-  "partial": 2,
-  "pass": 50,
+  "partial": 10,
+  "pass": 42,
   "n/a": 16,
   "pending": 1
  },
@@ -54,9 +54,9 @@
   {
    "id": "S3-L1-1.5",
    "title": "PROPAGATION",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.propagation"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.propagation: requestId instead of W3C traceparent — accepted deviation (ADR-OBS-0001)"
   },
   {
    "id": "S3-L1-1.6",
@@ -82,9 +82,9 @@
   {
    "id": "S3-L1-1.9",
    "title": "SEMCONV VERSION PINNED",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.semconv_pinned"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.semconv_pinned: logSchema pinned; OTel version pinned at the first release"
   },
   {
    "id": "S3-L1-1.10",
@@ -96,9 +96,9 @@
   {
    "id": "S3-L1-1.11",
    "title": "SDK CONFIGURATION AS FILE",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.config_file"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.decisions.config_file: by design — config.py constants built in Implementation"
   },
   {
    "id": "S3-L1-1.12",
@@ -174,8 +174,8 @@
    "id": "S3-L2-3.1",
    "title": "EMIT LIST PER FEATURE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.emit_list"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/telemetry-plan.json (49 events with full attributes + 16 metric keys)"
   },
   {
    "id": "S3-L2-3.2",
@@ -209,15 +209,15 @@
    "id": "S3-L2-3.6",
    "title": "SIGNAL TABLE FORMAT",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.table"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/telemetry-plan.json (type column: log event / counter / gauge / histogram)"
   },
   {
    "id": "S3-L2-3.7",
    "title": "NAMES CHECKED AGAINST SEMCONV",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.semconv_check"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/semconv.json (fields and events with type, unit, stability, owner; metrics added)"
   },
   {
    "id": "S3-L2-3.8",
@@ -230,8 +230,8 @@
    "id": "S3-L2-3.9",
    "title": "VOLUME ESTIMATE",
    "verdict": "pass",
-   "note": "",
-   "evidence": "observability/observability-design.json › standards_pipeline_2026_12.plan.volume"
+   "note": "round 1 (AGY) — fixed, stays pass",
+   "evidence": "observability/telemetry-plan.json volume_estimate (≈ 100 KB / day, ≈ 0.7 MB / 7 days vs 5 MB)"
   },
   {
    "id": "S3-L2-3.10",
@@ -251,7 +251,7 @@
    "id": "S3-L3-4.1",
    "title": "PIPELINE STAGES",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — by-design wording",
    "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.stages"
   },
   {
@@ -265,7 +265,7 @@
    "id": "S3-L3-4.3",
    "title": "REDACTION IN PIPELINE",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — by-design wording",
    "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.redaction"
   },
   {
@@ -300,7 +300,7 @@
    "id": "S3-L3-4.8",
    "title": "TELEMETRY NEVER BREAKS THE APP",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — by-design wording",
    "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline.never_breaks"
   },
   {
@@ -370,14 +370,14 @@
    "id": "S3-L3-5.3",
    "title": "SDK ERRORS CONTAINED",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — by-design wording",
    "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.sdk_errors"
   },
   {
    "id": "S3-L3-5.4",
    "title": "FLUSH ON SHUTDOWN",
    "verdict": "pass",
-   "note": "",
+   "note": "round 1 (AGY) — by-design wording",
    "evidence": "observability/observability-design.json › standards_pipeline_2026_12.pipeline_errors.flush"
   },
   {
@@ -411,16 +411,16 @@
   {
    "id": "S3-L4-6.3",
    "title": "MISSING SERVICE.VERSION",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.service_version"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.service_version"
   },
   {
    "id": "S3-L4-6.4",
    "title": "BLOCKING EXPORT",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.blocking_export"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.blocking_export"
   },
   {
    "id": "S3-L4-6.5",
@@ -446,16 +446,16 @@
   {
    "id": "S3-L4-6.8",
    "title": "JOBS WITHOUT CONTEXT",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.jobs_without_context"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.jobs_without_context"
   },
   {
    "id": "S3-L4-6.9",
    "title": "NO MEMORY LIMIT",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.no_memory_limit"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.no_memory_limit"
   },
   {
    "id": "S3-L4-6.10",
@@ -481,9 +481,9 @@
   {
    "id": "S3-L4-6.13",
    "title": "SILENT DATA LOSS",
-   "verdict": "pass",
-   "note": "",
-   "evidence": "avoided by design (built in Implementation): observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.silent_loss"
+   "verdict": "partial",
+   "note": "round 1 (AGY)",
+   "evidence": "by design, not built: observability/observability-design.json › standards_pipeline_2026_12.errors_avoided.silent_loss"
   },
   {
    "id": "S3-L4-7.1",
@@ -506,5 +506,14 @@
    "note": "",
    "evidence": "observability/observability-design.json › standards_pipeline_2026_12.gate.signed (PROVISIONAL)"
   }
- ]
+ ],
+ "round_1": {
+  "commit": "9b62d956",
+  "agy": "TAG: OBS-CHECKLIST-B3 FAIL — 12 disagreements: telemetry plan truncated / no metric rows / registry without type-unit (3.1, 3.6, 3.7), no volume numbers (3.9), propagation (1.5), version pin (1.9), config file (1.11), avoided rows in present tense (6.3, 6.4, 6.8, 6.9, 6.13) + present-tense pipeline wording",
+  "opencode": "pending",
+  "dispositions": [
+   "telemetry plan: full attributes, 16 metric rows, volume estimate; registry: type / unit, metrics — 3.1 / 3.6 / 3.7 / 3.9 kept pass after the fix",
+   "1.5 / 1.9 / 1.11 / 6.3 / 6.4 / 6.8 / 6.9 / 6.13 partial; by-design wording in the pipeline and collector.yaml"
+  ]
+ }
 }
