@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.2.0+foundations-section",
+ "version": "0.3.0-dev.2+agy-batch-2-r2",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -184,14 +184,14 @@
  "foundations_2026_12": {
   "note": "Foundations (checklist 08 subtab 2), 2026-12-17 — PROVISIONAL. Decided once for every seam; the masters are design/backend/integrations/integration-detail.json (S8-L2 calls, retries, transport, validation) and design/backend/integrations/integration-outline.json (S8-L1 inventory and supplier).",
   "inventory": "design/integration/catalog.json — one row per provider: interface id, purpose, tier, owner; support contact and legal basis in the vendor row (sla_support, legal_basis). Interface ids IF-EXT-001…004 come from the frozen third-party contract (design/backend/inputs/inputs.json BE-IN-14); the repository has no separate docs/planning/interface-requirements file — the vendor table is that list.",
-  "auth_to_third_parties": "sources and GitHub: anonymous (no key). Google: the owner's own OAuth grant (authorization code + PKCE, public client, scope gmail.send), refresh token in the Android Keystore (SEC-11); rotation by Google (refresh-token rules), revoked at once by disconnectGmail on suspected leak (incident-runbook). No API key exists to rotate every 90 days (outline S8-L1-1.12). The Google client id is public configuration, one per build.",
+  "auth_to_third_parties": "sources and GitHub: anonymous (no key). Google: the owner's own OAuth grant (authorization code + PKCE, public client, scope gmail.send), refresh token in the Android Keystore (SEC-11); rotation by Google (refresh-token rules), revoked at once by disconnectGmail on suspected leak (incident-runbook). No API key exists to rotate every 90 days (outline S8-L1-1.12). The Google client id is public configuration, one per build. Open: the Desktop-app OAuth client secret handling (R-03, TP3-P8 / HO-CT-08) — decided before the Gmail gateway is written.",
   "sandbox": "adapted: the public sources have no sandbox — recorded fixtures are the test double; CI and local tests never call a provider (stub server, design/backend/integrations/integration-detail.json S8-L2-3.15); the weekly live check is flag-gated and read-only (S8-L4-5.2). Google: a separate test Google account and a \"testing\" OAuth client; GitHub: read-only public API. Differences listed in S8-L4-5.3.",
   "due_diligence": "no key or data feed is issued by any vendor: sources are public, GitHub anonymous; for Google the supplier check (ISO/IEC 27001, SOC 2 — outline S8-L1-1.8) was done before the Gmail design was approved (third-party contract signed 2026-12-12).",
   "transitive": "second-order paths: phone network and DNS resolver; the Android system CA store; bot-protection / CDN layers in front of NSE and BSE (block pages — fixture common/blocked_page.html); Google Workspace infrastructure behind Gmail and OAuth; GitHub's platform behind Releases. Each ends in the same fallback (last-known data, feature off) — no second-order path reaches the owner's ledger.",
   "contract_clauses": "no negotiated agreement exists: public sources are used under their site terms; Google and GitHub under the owner's own standard terms (no DPA of ours — outline S8-L1-1.14). Right-to-audit and breach-notification SLA are not obtainable from these vendors; Google and GitHub publish incident histories (status pages). SDK / library integrity: pinned in the lock file with hashes (SEC-07, TP3-P10 — not wired).",
   "assurance": "no tier 0. Tier 1 (Google): ISO/IEC 27001 + SOC 2 reports checked yearly (outline S8-L1-1.8), subprocessor list public; GitHub (tier 2): trust center, same yearly check.",
   "sub_processors": "only Google touches personal data, under the owner's own account; its published subprocessor list and notice process apply (outline S8-L1-1.9); no other fourth party receives our data.",
-  "data_location": "Google processes Gmail in its global data centres under the owner's Google terms; the app makes no transfer of its own (data leaves only to the owner's own account). GDPR transfer rules not applicable (personal-use app, security regulation_check); India DPDP — no restricted country notified. Sources and GitHub receive no personal data.",
+  "data_location": "Gmail: processed in Google's global data centres under the owner's Google terms. Feedback: user-initiated mail from the owner's Gmail to the developer's support mailbox (integration-outline S8-L1-1.2; the developer acts as controller of what they receive). Drive backup (held behind SEC-P7): stored in the owner's own Google account region, encrypted on the phone before upload (retention-and-erasure.md S9-2.3, DBC-44). bonds.db itself stays on the phone in India. GDPR transfer rules not applicable (personal-use app, security regulation_check); India DPDP — no restricted country notified. Sources and GitHub receive no personal data.",
   "sdk_pinning": "no vendor SDK: the engine uses one HTTP client and parsers (no Google or GitHub SDK); versions pinned in the lock file with hashes and listed in the SBOM with licence check (S8-L4-5.5, SEC-07, runtime-detail S10-L4-8.2/8.3) — designed; requirements.txt today pins only flask==3.1.3 and the SBOM / licence gate is not wired (TP3-P10).",
   "concentration": "Google backs two functions (Gmail alert copies + feedback delivery; Drive backup when SEC-P7 opens) — neither is critical: alerts stay in the app and feedback waits in the outbox; Drive is held. GitHub backs one (update check). NSDL + CDSL back bond identity — mitigated by the other 9 sources and the CC0 ISIN snapshot seed (exit_plan).",
   "calls": {
@@ -199,9 +199,9 @@
    "retries": "design/backend/integrations/integration-detail.json S8-L2-3.2 + 3.11: ≤ 3 attempts, 0.5 s × 2^(n−1) full jitter capped 4 s, only idempotent calls; Gmail send never retried in-call",
    "idempotency": "design/backend/integrations/integration-detail.json S8-L2-3.5: the only outbound write is Gmail send — no vendor key exists, so at-most-once marking for alert copies and a sender lock + Message-ID from the outbox row id for feedback; inbound writes to bonds.db are natural-key upserts (S8-L5-11.3)",
    "breaker": "design/backend/integrations/integration-detail.json S8-L2-3.3: per host; sources persisted next_retry_at with backoff ± 20 %, 24 h on a block; Google / GitHub open after 3 failures for 5 min. Fail-open per seam (S8-L2-3.8): serve last-known data / keep the outbox; nothing fails closed except a 502 to the user call",
-   "polish": "design/backend/integrations/integration-detail.json S8-L2-3.4 (Retry-After honoured, token bucket per source), 3.3 (per-host breakers), 3.9 (bulkhead: one pool per host). Retry budget: at most 3 attempts per call and one call in flight per host, so retries can never exceed 2 extra calls per user action",
+   "polish": "design/backend/integrations/integration-detail.json S8-L2-3.4 (Retry-After honoured, token bucket per source), 3.3 (per-host breakers), 3.9 (bulkhead: one pool per host). Retry cap (adapted — no traffic-percentage budget): ≤ 3 attempts per source call, so at most 2 extra calls per failing source call; one user fetch can reach up to 11 sources (2 hosts at once, 1 call in flight per host), so at most 33 calls and 22 retries in the worst case; a host that keeps failing opens its breaker (S8-L2-3.3) and is skipped until next_retry_at, so later actions do not repeat the load. A global percentage budget is not used: one user on one phone, calls are few and bounded per host.",
    "deadline": "design/backend/integrations/integration-detail.json S8-L2-3.10: RequestContext.deadline 30 s for a user fetch, each attempt = min(timeout, time left)",
-   "one_layer": "in-call retries happen only in the shared outbound client (S8-L2-3.2, ≤ 3 attempts). Services never retry a call. Later re-runs are separate, scheduled attempts, not nested loops: a failed job day is claimed again at its next trigger and a failed feedback send is retried by the outbox job on a later tick (async-detail S6; Gmail send itself has 1 attempt per tick) — and the breaker (next_retry_at) blocks any re-run while it is open, so attempts never multiply.",
+   "one_layer": "in-call retries happen only in the shared outbound client (S8-L2-3.2, ≤ 3 attempts). Services never retry a call. Later re-runs are separate, scheduled attempts, not nested loops: a failed job day is claimed again at its next trigger and a failed feedback send is retried by the outbox job on a later tick (async-detail S6; Gmail send itself has 1 attempt per tick) — and the breaker (next_retry_at) blocks any re-run while it is open, so attempts never multiply. Pointers: async-detail S6-L3-6.2 (bounded retries + backoff for jobs) and S6-L3-6.11 (retry storm guard).",
    "pools": "design/backend/integrations/integration-detail.json S8-L2-3.9: one pool per host, size 1 for sources, 2 for Google; keep-alive and DNS refresh per pool in the shared client"
   },
   "transport": {
@@ -218,7 +218,7 @@
    "minimization": "least scope gmail.send (outline S8-L1-1.12); ISIN only to sources (S8-L1-1.2); outbound_call logs carry no query values, bodies, tokens or e-mail (S8-L2-3.18); fixtures hold public pages only, never owner data (S8-L4-5.3); no DLQ payload leaves the phone",
    "acl": "design/backend/integrations/integration-detail.json S8-L2-3.6: gateways return frozen dataclasses only; UTF-8, RFC 3339 UTC, money in minor units (contracts/shared-conventions.json)",
    "tolerant_reader": "design/backend/integrations/integration-detail.json S8-L4-5.8: parsers read only the fields they need and ignore unknown fields / columns",
-   "charset_time": "design/backend/integrations/integration-detail.json S8-L5-7.4 (charset from Content-Type / meta, else UTF-8; NFC) + S8-L5-10.4 (Indian number grouping with explicit locale, rupees to integer paise, per-source date formats stored as ISO dates, fetched_at as UTC epoch — never a local time without zone)"
+   "charset_time": "design/backend/integrations/integration-detail.json S8-L5-7.4 (charset from Content-Type / meta, else UTF-8; NFC) + S8-L5-10.4 (Indian number grouping, rupees to integer paise, per-source date formats stored as ISO dates, fetched_at as UTC epoch ms). Vendor timestamps (decided here, IT-1) — formats seen in the fixtures: BSE notices pubDate \"Thu, 26 Nov 2026 16:37:16 GMT\" (zoned); SEBI RSS pubDate \"26 Nov 2026 22:00:05 +0530\" and date-only \"26 Nov, 2026 +0530\" (zoned; a date-only value is kept as an ISO date); RBI RSS pubDate \"Thu, 26 Nov 2026 19:25:00\" and SEBI lastBuildDate \"26 Nov 2026 22:00:04\" (no zone). Rule: a zoned timestamp is converted to UTC as given; a zone-less one is read as India time (+05:30) and converted to UTC epoch ms on entry; API output stays RFC 3339 UTC. Not yet in S8-L5-10.4 — handoff HO-INT-01."
   },
   "support": {
    "runbook": "design/backend/integrations/integration-runbook.json cases per vendor + vendor row sla_support (status page, contact)",
@@ -229,5 +229,23 @@
    "secrets_in_config": "no provider key exists; Google tokens in the Keystore; secrets scan 0 findings (security lock_2026_12.pipeline_plan.secrets)",
    "retry_non_idempotent": "S8-L2-3.2: Gmail send is never retried in-call; feedback uses the outbox with attempts committed before the send"
   }
- }
+ },
+ "decisions": [
+  {
+   "id": "IT-1",
+   "decision": "Vendor timestamps without a zone are India time (+05:30) and are converted to UTC on entry; timestamps with a zone are converted as given.",
+   "reason": "RBI RSS pubDate and SEBI lastBuildDate carry no zone; SEBI pubDate carries +0530 (sometimes date only); BSE notices carry GMT (fixtures).",
+   "date": "2026-12-17",
+   "approval": "PROVISIONAL under the Developer's delegation"
+  }
+ ],
+ "handoffs": [
+  {
+   "id": "HO-INT-01",
+   "to": "back-end implementation (integration-detail S8-L5-10.4)",
+   "item": "Add rule IT-1 to the field cleaners: zoned vendor timestamps (BSE \"… GMT\", SEBI pubDate \"… +0530\") converted to UTC as given, date-only SEBI pubDate kept as an ISO date; zone-less ones (RBI pubDate, SEBI lastBuildDate) = +05:30 → UTC epoch ms; parser tests on rbi_rss.xml, sebi_rss.xml, bse_notices.xml.",
+   "status": "open",
+   "raised": "2026-12-17"
+  }
+ ]
 }
