@@ -146,7 +146,23 @@ jobs:
               --err-ignore contracts/oasdiff-err-ignore.txt \
               --severity-levels contracts/oasdiff-levels.txt \
               && echo "no breaking changes vs $BASE" \
-              || { echo "BREAKING CHANGE vs $BASE — MAJOR bump + 12-month deprecation window required"; exit 1; }
+              || {
+                # 0.y.z rule (SemVer §4; HO-CT-12, approved by the Developer 2026-12-17): while info.version is 0.y.z a
+                # breaking change passes ONLY when the newest contracts/changelog.json entry is marked breaking: true and
+                # carries the same MAJOR.MINOR as info.version. From 1.0.0 on, every breaking change fails as before.
+                python3 - <<'PY' || { echo "BREAKING CHANGE vs $BASE — MAJOR bump + 12-month deprecation window required"; exit 1; }
+          import json, re, sys, yaml
+          v = yaml.safe_load(open('contracts/openapi.yaml'))['info']['version']
+          m = re.match(r'(\d+)\.(\d+)\.', v)
+          last = json.load(open('contracts/changelog.json'))['entries'][-1]
+          lm = re.match(r'(\d+)\.(\d+)\.', last.get('version', ''))
+          ok = bool(m and m.group(1) == '0' and last.get('breaking') is True and lm and lm.groups() == m.groups())
+          print(f"info.version {v}; newest changelog entry {last.get('version')} breaking={last.get('breaking')}")
+          if not ok:
+              sys.exit(1)
+          print("0.y.z pre-release: breaking change recorded in changelog.json — accepted (SemVer §4)")
+          PY
+              }
           else
             echo "first-release baseline — oasdiff diff skipped"
           fi
