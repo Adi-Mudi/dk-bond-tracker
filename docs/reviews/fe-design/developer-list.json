@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.3-dev.2+part-11-points",
+ "version": "0.2.3-dev.3+screenshot-question",
  "date": "2026-12-17",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -235,7 +235,7 @@
    "page": "Settings, About, Portfolio, Dashboard, Goals",
    "point": "Not drawn behind them: email alert switched on (address, connect Google, test mail), Connect Google Drive and the page after it (last backup, restore), Privacy statement, Release notes, Feedback, License, Edit goal, the Filter button on Returns History, and the filter, search and sort buttons on Holdings. What a tap on the \"DK\" circle does is written nowhere.",
    "why": "Small pages, but each one would be a guess.",
-   "suggestion": "simple pages in the style of Settings: text pages for Privacy, Release notes and License; a form with one text field for Feedback; three rows for email alerts; the backup page is drawn when its encryption is designed (SEC-P7); Edit goal is the goal form filled in; a slide-up list for filter and sort; the search button opens Search; the DK circle opens Settings",
+   "suggestion": "simple pages in the style of Settings: text pages for Privacy, Release notes and License (Privacy also says that uninstalling the app deletes all data); a form with one text field for Feedback; three rows for email alerts; the backup page is drawn when its encryption is designed (SEC-P7); Edit goal is the goal form filled in; a slide-up list for filter and sort; the search button opens Search; the DK circle opens Settings",
    "severity": "medium (missing small screens)",
    "status": "open"
   },
@@ -273,6 +273,17 @@
    "status": "open",
    "picture": "fe-s-22-cell-selected.png",
    "caption": "The white line above the sheet."
+  },
+  {
+   "id": "FE-S-23",
+   "type": "screen",
+   "title": "Screenshots of the app: blocked or allowed?",
+   "page": "all",
+   "point": "The security rule SEC-12 blocks screenshots and the small preview in the list of open apps on pages with amounts, \"or everywhere\". Which one is not decided. Blocked means: you cannot take a screenshot of your own app there either.",
+   "why": "It protects your amounts from other apps and from people who see your open apps, but you will notice it.",
+   "suggestion": "block everywhere in the released app: simple, and no page is forgotten; the test version allows screenshots",
+   "severity": "medium (privacy)",
+   "status": "open"
   },
   {
    "id": "FE-D-01",
@@ -400,7 +411,7 @@
    "type": "document",
    "kind": "misleading",
    "title": "An older text describes an app with an internet server",
-   "point": "app_essentials.html §5, §11 and §12 speak of a server address https://api…, a login token that is renewed, one time limit of 15 seconds, an online crash service (Crashlytics, Sentry) and PAN or birth date for CDSL. Your decided design is different: the engine runs inside the phone (127.0.0.1:5000) with a one-time key, the limits are 5 seconds for reading, 10 for saving and 30 for fetching, and errors are only written to a file on the phone.",
+   "point": "app_essentials.html §1, §5, §11 and §12 speak of a server address https://api…, a login token that is renewed, limits of 5 seconds to connect and 15 to receive, an online crash service (Crashlytics, Sentry) that is silent in test versions, \"export\" settings, and PAN or birth date for CDSL. Your decided design is different: the engine runs inside the phone (127.0.0.1:5000) with a one-time key, the limits are 5 seconds for reading, 10 for saving and 30 for fetching, and errors are only written to a file on the phone, also in the test version.",
    "why": "A builder who follows this page would cut off every slow fetch after 15 seconds, or send error reports to a company outside.",
    "suggestion": "no screen changes: the later designs win (design/architecture, design/security, observability), and these parts of the page count as out of date",
    "status": "open"
@@ -485,7 +496,7 @@
    "id": "FE-B-09",
    "type": "build",
    "title": "Rules for the inside of the app that are not written",
-   "point": "Written: pages never call the engine directly, one store for shared data (Riverpod), one place for calls (Dio). Not written: one state object per page, data that cannot be changed by accident, one place that hands out the parts (so tests can replace them), and data classes made from the API contract instead of by hand.",
+   "point": "Written: pages never call the engine directly, one store for shared data (Riverpod), one place for calls (Dio). Not written: one state object per page, data that cannot be changed by accident, one place that hands out the parts (so tests can replace them), and how the data classes follow the API contract (open since the contract design, HO-CT-16).",
    "why": "Without these rules every page would be built a little differently.",
    "suggestion": "one Riverpod state class per page; data classes that cannot be changed, made from contracts/openapi.yaml; all parts handed out by Riverpod; written into the folder standard (step 5.2) before the first page",
    "status": "open"

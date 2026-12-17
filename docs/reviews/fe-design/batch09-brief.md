@@ -18,3 +18,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format (chat only) — compact
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | PASS/PARTIAL/FAIL | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 61). 5. Last line exactly: `TAG: FE-CHECKLIST-B9 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: FE-CHECKLIST-B9-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `batch09-architecture.json` › `round_1`. Check the changed rows (2.2, 3.8, 3.10, 5.3, 5.5, 6.4, 6.6, 7.4, 8.4, 8.5, 9.1, 9.4, 11.2), FE-D-12, FE-S-19, FE-B-09 and the new question FE-S-23.
