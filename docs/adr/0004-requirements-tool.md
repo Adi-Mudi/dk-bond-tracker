@@ -3,7 +3,7 @@
 - Status: accepted, PROVISIONAL (final signature of the Developer at step 6.2)
 - Date: 2026-12-18 (records the way requirements have been kept since 2026-11)
 - Deciders: PM (Claude) under the Developer's delegation
-- Context file: `docs/planning/requirements-plan.md` §10
+- Context file: `docs/planning/requirements-plan.md` §11
 
 ## Needs
 
