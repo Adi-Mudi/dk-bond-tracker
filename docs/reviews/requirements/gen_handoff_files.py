@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.3.0+map-columns-and-check"
+VERSION = "1.4.0+map-dependencies"
 
 SOURCE = {
     "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
@@ -270,17 +270,21 @@ def component_view(rows):
 
 
 MAP_BASE = ["Feature ID", "Feature Name", "Page", "Components Used", "API Endpoint", "DB Table(s)", "Depends On", "Why", "Build Order", "Status"]
-MAP_EXTRA = ["Vendor", "Processors (personal data)", "Roles allowed", "Feature flag", "NFR / security IDs", "Analytics events"]
+MAP_EXTRA = ["Needed by", "Vendor", "Processors (personal data)", "Roles allowed", "Feature flag", "NFR / security IDs", "Analytics events"]
 
 
 def feature_map(fi_rows):
     """The map keeps its ten checklist columns first (the database tools read it by column name). Derived on every run:
-    API Endpoint and DB Table(s) from the locked back-end coverage; Vendor from its gateways; Processors from
+    API Endpoint and DB Table(s) from the locked back-end coverage; Status from the Feature Inventory; Needed by from Depends On; Vendor from its gateways; Processors from
     design/integration/integration-design.json ("only Google touches personal data"); Roles allowed and Feature flag
     from the Feature Inventory."""
     cov = coverage()
     fi = {r["Feature ID"]: r for r in fi_rows}
     src = list(csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8")))
+    needed = {}
+    for r in src:
+        for d in re.findall(r"FEAT-\d{3}", r["Depends On"]):
+            needed.setdefault(d, []).append(r["Feature ID"])
     out = []
     for r in src:
         fid = r["Feature ID"]
@@ -293,8 +297,10 @@ def feature_map(fi_rows):
         if fid in ONLINE_FEATS:
             gw.append("Google")  # Drive backup (IF-EXT-002), held until SEC-P7
         gw = sorted(set(gw))
+        r["Needed by"] = ", ".join(needed.get(fid, [])) or "— (no feature depends on it)"
         r["Vendor"] = "; ".join(f"{g} gateway" for g in gw) if gw else "none"
         r["Processors (personal data)"] = ("Google (the owner's own account)" if {"Google", "Feedback desk"} & set(gw) else "none")
+        r["Status"] = fi[fid]["Status"]  # one status per feature: the Feature Inventory's (Draft → Approved → Built → Verified)
         r["Roles allowed"] = fi[fid]["Roles allowed"]
         r["Feature flag"] = fi[fid]["Feature flag"]
         r["NFR / security IDs"] = "— (not linked per feature yet)"
@@ -338,6 +344,22 @@ def validate_map(out, fi_rows, crows):
             if t not in tables: errs.append(f"map {fid}: table {t} not in the schema")
         for d in re.findall(r"FEAT-\d{3}", r["Depends On"]):
             if d not in fids: errs.append(f"map {fid}: depends on unknown {d}")
+    # Feature-Comp Map 4.6: no cycles, and Build Order is a topological order (a feature is built after what it needs).
+    rows = {dict(zip(H, x))["Feature ID"]: dict(zip(H, x)) for x in out}
+    dep = {k: re.findall(r"FEAT-\d{3}", v["Depends On"]) for k, v in rows.items()}
+    for k, ds in dep.items():
+        for d in ds:
+            if d in rows and int(rows[d]["Build Order"]) >= int(rows[k]["Build Order"]):
+                errs.append(f"map {k}: Build Order {rows[k]['Build Order']} is not after {d} ({rows[d]['Build Order']})")
+    state = {}
+    def visit(u, path):
+        state[u] = 1
+        for v in dep.get(u, []):
+            if state.get(v) == 1: errs.append("map: dependency cycle " + " → ".join(path + [v]))
+            elif v in dep and not state.get(v): visit(v, path + [v])
+        state[u] = 2
+    for k in dep:
+        if not state.get(k): visit(k, [k])
     return errs
 
 
