@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.54] - 2026-12-18 — 2.0.54+cr-013-recorded-in-database-lock
+
+### Changed
+
+- db: CR-013 recorded in database lock 02 — DBC-09 criterion wording in requirement-extraction.csv (no schema change) (53e3ff4f)
+- requirements: overview batch 2 closed (both auditors PASS) (280792b3)
+- requirements: overview batch 2 — record OpenCode round 1 (fbb02cc6)
+- requirements: overview batch 2 round 1 — reviews by area, feasibility and vague words stated honestly; DBC-09 criterion quantified (fa90899c)
+- requirements: overview batch 2 — who does what, conflicts, baseline signer; 'etc.' replaced by full lists in ES-1, ES-2, DBC-20 (193f3fe7)
+
 ## [2.0.53] - 2026-12-18 — 2.0.53+overview-batch-1-closed-both-auditors
 
 ### Changed
