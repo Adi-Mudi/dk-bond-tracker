@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.1.1+risk-offline-engine-fixes"
+VERSION = "1.1.2+online-job-wording"
 
 SOURCE = {
     "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
@@ -45,7 +45,7 @@ DRAFTED_BY = "AI (Claude), checked by AGY; line check by the Developer pending"
 
 # Engine features: the job they come from, for Offline and Risk class (they have no contract operation of their own).
 # Offline: "offline" works without the network; "partly" needs it only for the outside call; "online" is a job
-# that needs the network and waits (skips, retries) while there is none.
+# that needs the network; while offline its outside call does not happen (each job has its own retry rule).
 ENGINE = {
     "FEAT-231": ([], "partly"), "FEAT-232": ([], "offline"), "FEAT-233": (["testEmailAlert"], "online"),
     "FEAT-234": (["checkUpdates"], "online"), "FEAT-235": (["sendFeedback"], "online"), "FEAT-236": ([], "offline"),
@@ -59,7 +59,7 @@ ONLINE_FEATS = {"FEAT-163"}  # Google Drive backup connect flow (IF-EXT-002, hel
 OFFLINE_TEXT = {
     "offline": "works offline",
     "partly": "online only for the outside call (fetch, Google or update server); the rest works offline",
-    "online": "needs the network (a background job: waits and retries while offline)",
+    "online": "needs the network (a background job; while offline its outside call does not happen — retry rule per job in design/backend/async/async-catalog.json)",
 }
 
 # Risk class (Feature Inventory 3.9). All data is the owner's own financial data on the owner's own phone, so the

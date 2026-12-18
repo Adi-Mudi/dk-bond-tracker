@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.1 · 2026-12-18 |
+| Version | 0.3.2 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -101,7 +101,7 @@ draft → in-review → approved → verified; a retired version is deprecated o
 
 `docs/planning/feature-inventory.csv` has one row per feature and these columns: Feature ID, Feature Name, One-sentence description, Page, Depends On, Priority, Status, Release slice, Owner, Roles allowed, Platforms, Offline, Risk class, Size, Feature flag, Success measure, Requirement links, Source, Approved by, Drafted by, Checked.
 
-- **Derived on every run** of `gen_handoff_files.py` (never typed): Source, Approved by, Drafted by (from the page), Offline (from the outside systems the locked back end calls for the feature: works offline / online only for the outside call / a background job that needs the network and waits while offline; FEAT-163 Drive backup is online although the coverage names no gateway for it), Risk class (rule below), Requirement links (the contract operations: the interface requirements of the feature).
+- **Derived on every run** of `gen_handoff_files.py` (never typed): Source, Approved by, Drafted by (from the page), Offline (from the outside systems the locked back end calls for the feature: works offline / online only for the outside call / a background job that needs the network, with its own retry rule (FEAT-233 alert e-mail copy is sent at most once); FEAT-163 Drive backup is online although the coverage names no gateway for it), Risk class (rule below), Requirement links (the contract operations: the interface requirements of the feature).
 - **Status:** Draft, Approved, Built, Verified, Deferred, Retired. Every row is Draft until the Developer approves it line by line; FEAT-238 and FEAT-239 are Deferred (off in version 1).
 - **Priority:** Must, Should or Could, or "—" until the Developer's MoSCoW decision (OQ-02). Today every row shows "—".
 - **Release slice:** v1; three v1 rows are shown but held (FEAT-016 and FEAT-164 COMING SOON, FEAT-163 Drive backup until SEC-P7); FEAT-238 and FEAT-239 come later.
