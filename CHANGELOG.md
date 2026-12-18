@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.64] - 2026-12-18 — 2.0.64+close-documentation-batch-8-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 8 — both auditors PASS round 1; the Feature-Comp Map part is complete (82bb40a6)
+- requirements: documentation batch 8 (Feature-Comp Map 4.1–8.2) — build order follows dependencies (D8-F-01, database CR-014), Needed by, one status per feature (3620d3a2)
+
 ## [2.0.63] - 2026-12-18 — 2.0.63+close-documentation-batch-7-both-auditors
 
 ### Changed
