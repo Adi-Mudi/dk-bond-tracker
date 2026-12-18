@@ -14,7 +14,7 @@ Feature ID: FEAT-
 - [ ] Tests: unit tests for the business logic, integration tests at the boundary, an end-to-end test for a critical journey — all green
 - [ ] Review: approved by a second reviewer (AGY or OpenCode, findings fixed and re-checked); no self-approval; CI green
 - [ ] Security: dependency and static scans show 0 open high or critical findings for this change, and 0 secrets in the diff
-- [ ] Logging: authentication events, errors and significant actions log a structured entry with the W3C trace ID; no sensitive field logged
+- [ ] Logging: authentication events, errors and significant actions log a structured entry carrying the requestId / correlationId (ADR-OBS-0001: the engine's own id, no W3C traceparent); no sensitive field logged
 - [ ] Documentation: feature spec status Verified; traceability row complete (issue, test file, status Verified, build); changed contract or schema documents updated
 - [ ] Accessibility: automated checks show 0 WCAG 2.2 A / AA failures; one manual TalkBack pass recorded
 - [ ] Performance: the changed operations and screens stay within their NFR budgets

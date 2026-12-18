@@ -22,3 +22,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 30). 5. Last line exactly: `TAG: RQ-DOC-B17 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B17-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes (`documentation-batch17.json` › `round_1`; now 6 pass, 24 partial): the Feature done logging item and row 4.8 ask for the engine's requestId / correlationId (ADR-OBS-0001, no W3C traceparent); rows 3.4, 3.6, 3.7, 3.8, 3.10 and 5.2 are partial (written, not yet used); row 4.7 names SEC-P1 with SEC-P10; row 6.1 counts 22 partial rows in groups 3–5. Check these and that nothing else changed.

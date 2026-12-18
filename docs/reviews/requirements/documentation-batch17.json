@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch17",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 17, Issues & Gate groups 3 to 6",
- "version": "0.1.0-dev.1+issues-batch2-author",
+ "version": "0.1.0-dev.3+round1-fixes",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -38,9 +38,9 @@
   {
    "id": "3.4",
    "check": "DEFINITION OF READY TICKED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": ".github/ISSUE_TEMPLATE/feature_request.md; docs/planning/handoff-record.md §12",
-   "note": "the template's definition of ready (spec approved, criteria written, designs and contracts tagged) gates the Ready state"
+   "note": "the template's definition of ready (spec approved, criteria written, designs and contracts tagged) gates the Ready state — written, but not yet used: no feature issue or feature pull request exists"
   },
   {
    "id": "3.5",
@@ -52,23 +52,23 @@
   {
    "id": "3.6",
    "check": "CLOSING",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/handoff-record.md §12; .github/pull_request_template.md",
-   "note": "closed only by the pull request whose Feature done list is ticked and CI green; it sets the traceability row to Verified with the build"
+   "note": "closed only by the pull request whose Feature done list is ticked and CI green; it sets the traceability row to Verified with the build — written, but not yet used: no feature issue or feature pull request exists"
   },
   {
    "id": "3.7",
    "check": "DEPENDENCIES LINKED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": ".github/ISSUE_TEMPLATE/feature_request.md; docs/planning/handoff-record.md §12",
-   "note": "the template's Blocked by line follows the map's Depends On"
+   "note": "the template's Blocked by line follows the map's Depends On — written, but not yet used: no feature issue or feature pull request exists"
   },
   {
    "id": "3.8",
    "check": "RELEASE ASSIGNED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": ".github/ISSUE_TEMPLATE/feature_request.md",
-   "note": "the template's Planning asks for the release or milestone"
+   "note": "the template's Planning asks for the release or milestone — written, but not yet used: no feature issue or feature pull request exists"
   },
   {
    "id": "3.9",
@@ -80,9 +80,9 @@
   {
    "id": "3.10",
    "check": "REOPENED ON REGRESSION",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/handoff-record.md §12",
-   "note": "a regression reopens the issue or opens a linked defect; the traceability row goes back to Partial"
+   "note": "a regression reopens the issue or opens a linked defect; the traceability row goes back to Partial — written, but not yet used: no feature issue or feature pull request exists"
   },
   {
    "id": "4.1",
@@ -131,14 +131,14 @@
    "check": "SECURITY — NO HIGH-SEVERITY FINDINGS",
    "verdict": "partial",
    "where": ".github/pull_request_template.md; .github/dependabot.yml; .github/workflows/",
-   "note": "in the Feature done list, but the CI runs only Dependabot for dependencies; no static scan and no secret scan run yet (secret scan = open security decision SEC-P10)"
+   "note": "in the Feature done list, but the CI runs only Dependabot for dependencies; the vulnerability gate (pip-audit and osv-scanner, high / critical CVEs: SEC-P1), the static scan and the secret scan (SEC-P10) are not wired yet"
   },
   {
    "id": "4.8",
    "check": "LOGGING — EVENTS AND ERRORS ARE LOGGED AT THE DEFINED LEVEL",
    "verdict": "partial",
-   "where": ".github/pull_request_template.md; observability/observability-design.json",
-   "note": "in the Feature done list (structured entry with the W3C trace ID, no sensitive field); no feature is built yet, so the list is not yet used"
+   "where": ".github/pull_request_template.md; observability/observability-design.json; observability/adr/0001-local-telemetry-no-otel.json",
+   "note": "in the Feature done list: a structured entry carrying the requestId / correlationId, no sensitive field (ADR-OBS-0001: the engine's own id, no W3C traceparent — that only matters if a server appears, a relock trigger); no feature is built yet, so the list is not yet used"
   },
   {
    "id": "4.9",
@@ -185,9 +185,9 @@
   {
    "id": "5.2",
    "check": "CLOSED ON MERGE",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/handoff-record.md §12",
-   "note": "an issue closes only through the pull request that carries the ticked Feature done list and green CI, so the merge is the verification"
+   "note": "an issue closes only through the pull request that carries the ticked Feature done list and green CI, so the merge is the verification — written, but not yet used: no feature issue or feature pull request exists"
   },
   {
    "id": "5.3",
@@ -215,7 +215,7 @@
    "check": "ALL GROUPS TICKED",
    "verdict": "partial",
    "where": "documentation-batch16.json, this record",
-   "note": "partial rows remain (4 in groups 1–2; 16 in groups 3–5: 3.5, 4.1–4.13, 5.1, 5.3), not N/A"
+   "note": "partial rows remain (4 in groups 1–2; 22 in groups 3–5: 3.4–3.8, 3.10, 4.1–4.13, 5.1–5.3), not N/A"
   },
   {
    "id": "6.2",
@@ -226,8 +226,23 @@
   }
  ],
  "counts": {
-  "pass": 12,
-  "partial": 18
+  "pass": 6,
+  "partial": 24
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "49243453",
+  "agy": "TAG: RQ-DOC-B17 FAIL — 24/30; REAL 4.8 W3C trace ID (same as OpenCode, fixed); REAL 3.4, 3.6, 3.7, 3.8, 3.10, 5.2 should be partial (rules not yet used); MINOR 4.7 SEC-P1 missing",
+  "opencode": "TAG: RQ-DOC-B17-OC FAIL — 30/30 verdicts agreed; REAL 4.8: the logging item asked for the W3C trace ID, which ADR-OBS-0001 rejects (the engine uses its own requestId / correlationId)",
+  "dispositions": [
+   "4.8: pull request template and note use the requestId / correlationId of ADR-OBS-0001",
+   "3.4, 3.6, 3.7, 3.8, 3.10, 5.2 set to partial (written, not yet used); 6.1 count 22",
+   "4.7 names SEC-P1 with SEC-P10"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
 }
