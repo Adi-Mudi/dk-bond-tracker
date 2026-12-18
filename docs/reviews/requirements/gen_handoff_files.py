@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.2.0+component-inventory-csv-source"
+VERSION = "1.3.0+map-columns-and-check"
 
 SOURCE = {
     "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
@@ -269,33 +269,90 @@ def component_view(rows):
     return s
 
 
-def feature_map():
+MAP_BASE = ["Feature ID", "Feature Name", "Page", "Components Used", "API Endpoint", "DB Table(s)", "Depends On", "Why", "Build Order", "Status"]
+MAP_EXTRA = ["Vendor", "Processors (personal data)", "Roles allowed", "Feature flag", "NFR / security IDs", "Analytics events"]
+
+
+def feature_map(fi_rows):
+    """The map keeps its ten checklist columns first (the database tools read it by column name). Derived on every run:
+    API Endpoint and DB Table(s) from the locked back-end coverage; Vendor from its gateways; Processors from
+    design/integration/integration-design.json ("only Google touches personal data"); Roles allowed and Feature flag
+    from the Feature Inventory."""
     cov = coverage()
+    fi = {r["Feature ID"]: r for r in fi_rows}
     src = list(csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8")))
-    head = list(src[0].keys())
     out = []
     for r in src:
-        c = cov[r["Feature ID"]]
+        fid = r["Feature ID"]
+        c = cov[fid]
         ops, tabs = c["operations"].split(), c["needs_tables"].split()
         r = dict(r)
         r["API Endpoint"] = "contract: " + ", ".join(ops) if ops else "none — presentation only (no contract call)"
         r["DB Table(s)"] = ", ".join(tabs) if tabs else "none (no stored data)"
-        out.append([r[h] for h in head])
+        gw = re.findall(r"(Source|GitHub Releases|Google|Feedback desk) gateway", c["gateways"])
+        if fid in ONLINE_FEATS:
+            gw.append("Google")  # Drive backup (IF-EXT-002), held until SEC-P7
+        gw = sorted(set(gw))
+        r["Vendor"] = "; ".join(f"{g} gateway" for g in gw) if gw else "none"
+        r["Processors (personal data)"] = ("Google (the owner's own account)" if {"Google", "Feedback desk"} & set(gw) else "none")
+        r["Roles allowed"] = fi[fid]["Roles allowed"]
+        r["Feature flag"] = fi[fid]["Feature flag"]
+        r["NFR / security IDs"] = "— (not linked per feature yet)"
+        r["Analytics events"] = "none (the app sends no analytics; ADR-OBS-0001)"
+        out.append([r[h] for h in MAP_BASE + MAP_EXTRA])
     assert len(out) == len(cov) == 226, (len(out), len(cov))
-    return to_csv(head, out)
+    return out, to_csv(MAP_BASE + MAP_EXTRA, out)
+
+
+def schema_tables():
+    t = set()
+    for f in ("design/db/schema.sql",):
+        t |= set(re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?\"?([a-z_]+)", P(f).read_text(encoding="utf-8")))
+    return t
+
+
+def validate_map(out, fi_rows, crows):
+    """Feature-Comp Map 3.6: 0 blank cells, 0 IDs missing from the inventories, 0 operations missing from the contract,
+    0 tables missing from the schema."""
+    import yaml
+    errs = []
+    fids = {r["Feature ID"] for r in fi_rows}
+    cids = {r["Component ID"] for r in crows}
+    spec = yaml.safe_load(P("contracts/openapi.yaml").read_text(encoding="utf-8"))
+    ops = {o["operationId"] for v in spec["paths"].values() for o in v.values() if isinstance(o, dict) and "operationId" in o}
+    tables = schema_tables()
+    H = MAP_BASE + MAP_EXTRA
+    for row in out:
+        r = dict(zip(H, row))
+        fid = r["Feature ID"]
+        for k in H:
+            if not r[k].strip(): errs.append(f"map {fid}: blank {k}")
+        if fid not in fids: errs.append(f"map {fid}: not in the Feature Inventory")
+        for t in re.split(r"[,;]", r["Components Used"]):
+            t = t.strip()
+            if t != "local state only" and t not in cids: errs.append(f"map {fid}: component {t!r} not in the Component Inventory")
+        if r["API Endpoint"].startswith("contract: "):
+            for o in r["API Endpoint"][10:].split(", "):
+                if o not in ops: errs.append(f"map {fid}: operation {o} not in contracts/openapi.yaml")
+        for t in re.findall(r"([a-z_]+):[CRUD]+", r["DB Table(s)"]):
+            if t not in tables: errs.append(f"map {fid}: table {t} not in the schema")
+        for d in re.findall(r"FEAT-\d{3}", r["Depends On"]):
+            if d not in fids: errs.append(f"map {fid}: depends on unknown {d}")
+    return errs
 
 
 def main():
     check = "--check" in sys.argv
     rows, fi_csv = feature_inventory()
     crows, ci_csv = component_inventory()
-    errs = validate(rows) + validate_components(crows) + validate_assets()
+    mrows, map_csv = feature_map(rows)
+    errs = validate(rows) + validate_components(crows) + validate_assets() + validate_map(mrows, rows, crows)
     targets = {
         "docs/planning/feature-inventory.csv": fi_csv,
         "docs/planning/feature-inventory.html": feature_view(rows),
         "docs/planning/component-inventory.csv": ci_csv,
         "docs/planning/component-inventory.html": component_view(crows),
-        "docs/planning/feature-component-map.csv": feature_map(),
+        "docs/planning/feature-component-map.csv": map_csv,
     }
     stale = []
     for path, new in targets.items():
