@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch08",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 8, Feature–Component Map groups 4 to 8",
- "version": "0.1.0-dev.1+map-batch2-author",
+ "version": "0.1.0-dev.2+both-auditors-passed",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -16,14 +16,14 @@
    "severity": "REAL",
    "what": "FEAT-181 depends on FEAT-180 and FEAT-182 on FEAT-181, but all three had Build Order 9, so a builder could start a feature before what it needs",
    "fix": "Build Order 10 and 11; database CR-014; the map check refuses it from now on",
-   "status": "fixed, audit pending"
+   "status": "fixed and closed (both auditors PASS, round 1)"
   },
   {
    "id": "D8-F-02",
    "severity": "MINOR",
    "what": "the map said Approved for all 226 features while the Feature Inventory says Draft",
    "fix": "the map's Status is derived from the Feature Inventory",
-   "status": "fixed, audit pending"
+   "status": "fixed and closed (both auditors PASS, round 1)"
   }
  ],
  "side_effect_check": "database gen_coverage, gen_docs, gen_locks current after CR-014; back-end gen_coverage and gen_plans fresh (they skip build_order); every lock and version check passes",
@@ -188,5 +188,10 @@
   "pass": 15,
   "partial": 7
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "batch 8 CLOSED 2026-12-18 (both auditors PASS in round 1); the Feature–Component Map part is complete (40 of 40); documentation checklist 157 of 368",
+ "round_1": {
+  "commit": "3620d3a2",
+  "agy": "TAG: RQ-DOC-B8 PASS — 22/22, no findings",
+  "opencode": "TAG: RQ-DOC-B8-OC PASS — 22/22, no findings"
+ }
 }
