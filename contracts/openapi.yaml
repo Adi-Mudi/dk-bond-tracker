@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.4.1+isin-character-wording
+  version: 0.4.2-dev.1+watchlist-expiry-off-wording
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -4892,8 +4892,10 @@ paths:
                   minimum: 0
                   maximum: 90
                   default: 3
-                  description: Auto-delete watching-only watchlist bonds after N days from created_at
-                    (default 3; 0 disables; holdings never auto-deleted — BR-S23).
+                  description: COMING SOON — not used in version 1, there is no automatic Watchlist
+                    deletion; an entry stays until the owner removes it (DBC-11 supersedes WL-X7 / ST-X5).
+                    The value is stored and returned only. Planned meaning (DBC-H2) — offer watching-only
+                    bonds for deletion N days after created_at (0 disables; holdings never deleted).
                 autoFetch:
                   type: boolean
                   description: Accepted but stays false while COMING SOON (ST-D2).

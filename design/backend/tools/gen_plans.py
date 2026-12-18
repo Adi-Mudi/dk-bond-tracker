@@ -8,7 +8,7 @@ import csv, json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parents[3]; D = ROOT / 'design/backend'
-VER = '2.0.3+contract-0-4-1-plans'
+VER = '2.0.4+watchlist-expiry-off'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = json.loads((D / 'layers/layers.json').read_text())
 FEATURES = {f['feature']: f for f in L['features']}
@@ -140,7 +140,7 @@ route['totals'] = {"paths": len(o['paths']), "operations": sum(len(v) for v in o
 
 JOBS = [
  {"job": "Midnight Job Run", "door": "maintenance/jobs.py", "calls": ["PortfolioService (mark missed payment dates)", "SyncService (clear Source Snapshots older than one day)", "AlertsService (alert retention)"], "writes_own": "job_run (job_type rawDataClear)", "does": "one Job Run row per date; incremental vacuum through the shared DB writer"},
- {"job": "Watchlist expiry", "door": "maintenance/jobs.py", "calls": ["WatchlistService"], "writes_own": "job_run (job_type watchlistExpiry)", "does": "removes watching-only entries after prefs.watchlistAutoDeleteDays (ST-X5)"},
+ {"job": "Watchlist expiry", "door": "maintenance/jobs.py", "calls": ["WatchlistService"], "writes_own": "job_run (job_type watchlistExpiry)", "does": "OFF in version 1: not scheduled, nothing is deleted automatically (DBC-11; WL-X7 and ST-X5 superseded); returns as DBC-H2 (coming soon), which asks the owner before any watching-only entry is deleted"},
  {"job": "Alert rules", "door": "maintenance/jobs.py", "calls": ["AlertsService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "raise Danger, Mismatch and Reminder alerts after each Sync and at midnight"},
  {"job": "Sync on the auto-fetch setting", "door": "maintenance/jobs.py", "calls": ["SyncService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "never on app start (DS-05)"},
  {"job": "Update Check", "door": "maintenance/jobs.py", "calls": ["AboutService"], "writes_own": "— (no job_run row: the DB allows job_run only for rawDataClear and watchlistExpiry; this job writes job log lines — errors-and-logs job_logs)", "does": "once a day"},

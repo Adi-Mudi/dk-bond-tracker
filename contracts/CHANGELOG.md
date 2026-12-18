@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.4.2 — 2026-12-18 (CR-API-07, wording only)
+
+CR-API-07 (2026-12-18, requirements audit finding RQ-F-01): wording only — updatePrefs.watchlistAutoDeleteDays no longer describes an automatic deletion: it is COMING SOON, stored and returned only (DBC-11 supersedes WL-X7 / ST-X5; planned meaning with approval = DBC-H2), the same text as contracts/schemas/prefs.json; the undefined id BR-S23 is gone. layer_contract MaintenanceService.watchlist_expiry: the job is off in version 1 (regenerated from the back-end service plan, CR-BE-L-05). No path, field, type, bound or default changed; documents that name contract 0.4.1 stay valid.
+
 ## 0.4.1 — 2026-12-17 (CR-API-06, wording only)
 
 CR-API-06 (2026-12-17, Developer answer to FE-D-09 "proceed your recommendation … update in the requirements and backend and all other documents"): wording only — an ISIN is 12 characters (letters and digits), not 12 digits: lookupIsin and searchEntities summaries, search-page exactIsinDetected and exactIsinPreview descriptions, the NSDL row of the third-party contract. No path, field, type, bound or behaviour changed (the Isin pattern was already right); documents that name contract 0.4.0 stay valid.

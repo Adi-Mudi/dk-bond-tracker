@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.0+method-contracts-cr-api-05",
+ "version": "1.2.1-dev.1+watchlist-expiry-off",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -1184,7 +1184,7 @@
       "transaction": "one unit of work per called service step; outside calls before BEGIN or after COMMIT",
       "side_effects": [
        "calls WatchlistService",
-       "removes watching-only entries after prefs.watchlistAutoDeleteDays (ST-X5)"
+       "OFF in version 1: not scheduled, nothing is deleted automatically (DBC-11; WL-X7 and ST-X5 superseded); returns as DBC-H2 (coming soon), which asks the owner before any watching-only entry is deleted"
       ],
       "auth": "internal job door — no HTTP caller; runs inside the engine process"
      },
