@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 0.1.1+ownership-wording · 2026-12-18 |
-| State | pass 1 (outline) — entities, identifiers, relationships, ownership; pass 2 (attributes, rules, events) follows after the pass 1 lock |
+| Version | 0.2.0+pass2-entities-attributes · 2026-12-18 |
+| State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.1.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
 | Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |
 | Generated | by `docs/reviews/requirements/gen_domain_model.py` from the locked database design — do not edit by hand |
@@ -187,3 +187,60 @@ classDiagram
   bond_instrument "0..1" -- "*" alert : bond_instrument_id
   holding "0..1" -- "*" alert : holding_id
 ```
+
+## 7. Entity details (pass 2)
+
+Lifecycle states and their allowed transitions are in `design/db/coverage/state-models.md`; no feature may put an entity into a state that is not listed there. Volumes, history and deletion come from `design/db/coverage/entities.csv`.
+
+| Entity | Lifecycle states | Rows at launch → after 12 months (growth driver) | History rule | Optimistic locking | Reference data owner |
+|---|---|---|---|---|---|
+| Issuer Company | — (permanent) | 0 → ~50 (new issuers looked up) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Data Source | active / disabled | 11 → 11 (fixed list) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | the Developer; seeded at install, changed only by a database change request |
+| Bond Instrument | listing / liquidity values (no lifecycle) | 0 → ~50 (ISINs looked up) | full row history (via instrument_change): every fact change kept with source and time (DBC-28, B11) | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Instrument Change | — (append-only) | 0 → ~200 (fact changes found by fetch) | event log: append-only change events of official facts (B11) | none: append-only or written once, never edited | — |
+| Goal | active → achieved / archived | 0 → ~5 (goals created) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Bond Position | watching → holding → finished | 0 → ~40 (bonds saved) | full row history (via change_log): fill-once values; every fill logged (DBC-24) | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Watchlist Entry | watching → moved / removed | 0 → ~40 (bonds saved) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Holding | on-going → maturing → matured / settled; danger / delayed (derived) | 0 → ~25 (bonds bought) | audit columns + change_log: fill-once; moved / filled actions logged | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Monthly Payment | scheduled → recorded | 0 → ~300 (holdings × payout cycles) | audit columns: recorded rows never change (B7); recorded_at = the event time | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Change Log | — (append-only) | 0 → ~2,000 (user actions on positions) | event log: user actions + old/new values (DBC-24) | none: append-only or written once, never edited | — |
+| Alert | raised → read → dismissed | 0 → ~540 (payout/rating/maturity events) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Source Snapshot | — (written by a fetch, cleared after 1 day) | 0 → ≤ 11 × fetches of one day (fetches (cleared daily)) | none: raw, 1 day, never edited | none: append-only or written once, never edited | — |
+| Fetch Run | running · succeeded · partial · failed (`run_outcome`) | 0 → ~500 (manual fetches) | event log: one row per fetch | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Job Run | running · done · failed (`run_outcome`) | 0 → ~365 (nights) | event log: one row per job per date | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| App Settings | — (one row, changed in place) | 1 → 1 (single row) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Feedback Outbox | pending · sent · failed (`send_status`) | 0 → few (feedback sent) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Update Check | notChecked · upToDate · updateAvailable · error (`check_status`) | 1 → 1 (single row) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
+
+- **Every entity in a feature spec exists here first.** A feature spec that needs an entity not in this model stops until the model (and the database design) is changed by a change request and approved again.
+- **Identifiers are not guessable.** Every exposed id is a ULID: 26 characters with 80 random bits after the time part, not sequential (`design/db/conventions.md`, ADR-0002; `design/security/security-design.json`). With one owner on one phone there is no other user whose ids could be guessed.
+- **One editor.** There is one owner; the row version still stops a lost update between two screens or a screen and a background job.
+
+## 8. Attributes (pass 2)
+
+All 232 attributes of the 17 entities are listed in the data dictionary `design/db/dictionary.md` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.
+
+**The one shared type list** (`design/db/conventions.md`):
+
+| Domain | Stored as | Meaning of time / rounding |
+|---|---|---|
+| identifier | TEXT, ULID (26 characters) | — |
+| code | TEXT, a value of the signed contract's enum | — |
+| text | TEXT, UTF-8 (NFC), with a maximum length | — |
+| amount (`_minor`) | INTEGER, whole paise, ≥ 0 | money in Indian rupees (INR) only; typed amounts stored exactly; calculated amounts rounded once, half-up to the paisa (DBC-17) |
+| percent (`_percent`) | INTEGER, percent × 10,000 (0 to 1,000,000) | four decimals kept exactly; no rounding on store |
+| count | INTEGER, whole number in a range | — |
+| date (`_on`) | TEXT `YYYY-MM-DD` | a local calendar date, never a UTC instant |
+| month | TEXT `YYYY-MM` | a local calendar month |
+| instant (`_at`) | INTEGER, epoch milliseconds, UTC | an instant; the contract sends RFC 3339 with 3 fraction digits and `Z` |
+| boolean | INTEGER 0 / 1 | — |
+| document | TEXT, JSON (one column only: `bond_instrument.field_sources`) | — |
+
+- **Required or optional:** 136 required, 96 optional; every optional attribute says what NULL means.
+- **Size limits:** 31 of the 32 text attributes carry a maximum length in their CHECK; the other one, `issuer_company.normalised_name`, is derived from the company name (which has its limit) by the engine. Lists are not stored as columns; each list in the contract has a maximum page size.
+- **Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.csv`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.
+- **Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.csv`. A new value needs a contract change request and a database change request.
+- **Derived attributes:** values calculated from others (goal target, months, saved, health, pace; bond tenure; value per unit; totals) are never stored; they are computed at read time (DBC-31), and each has its formula in `design/db/coverage/data-requirements-inventory.csv` (category derived).
+- **Audit attributes:** every table that is changed carries `created_at` and `updated_at`; there is one owner, so who changed a row is always the owner and no created-by column is kept (ADR-0007). Change Log, Instrument Change and Source Snapshot are append-only or written once and carry their own time column.
+- **Multi-language:** not applicable: English only (HO-FE-04).
+- **Validity rules:** every attribute has its rule in the dictionary's CHECK column (format, range, allowed values).
