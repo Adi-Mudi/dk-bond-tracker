@@ -20,3 +20,6 @@ Round 1 fixes are in `rq-f01-watchlist-expiry.json` › `round_1`. Check: `layer
 
 ## Round 3
 AGY's round 2 minor point is fixed with **CR-BE-A-01**: `design/backend/async/async-outline.json` 1.0.2 (job list item 2 and the ordering rule say off in version 1, DBC-11; changelog entry), new pass 1 lock `design/backend/locks/s6-async-pass1-v0.2.0.json` (change_request inside), `async-detail.json` lock_basis, `be-lock.json` (s6 → v0.2.0, BE-GO-18), `design/backend/README.md`. Check that it is right, that nothing else in the outline changed, and re-run every check. Then the whole batch: is any text left that describes an automatic deletion in version 1?
+
+## Round 4
+AGY passed round 3 with no findings. OpenCode's round 3 minor point is fixed in commit `4ba6d96c`: the status line of `design/backend/async/async-outline.json` now names `design/backend/locks/s6-async-pass1-v0.2.0.json` (PROVISIONAL; v0.1.0 superseded by CR-BE-A-01). The s6 lock was re-hashed and BE-GO-18 was re-recorded once (no second decision). Check that only the status line changed in the outline, that the s6 lock checksum, `be-lock.json` and the evidence manifest match, that the record has `round_3` and `round_4`, and re-run every check. Reply PASS / PASS-WITH-MINORS / FAIL.
