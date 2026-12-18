@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.71] - 2026-12-18 — 2.0.71+flowchart-names-the-retired-data-names
+
+### Changed
+
+- planning: flowchart names the retired data names without using them (glossary check) (a26493df)
+- requirements: close documentation batch 15 — both auditors PASS round 2; the Glossary part is complete (5118b05c)
+- requirements: documentation batch 15 round 1 — D15-F-01 lists every file with a retired name (b6c9a100)
+- requirements: documentation batch 15 (Glossary 4.1–7.2) — banned deprecated names, unused term removed, AGENTS.md points to the glossary; D15-F-01 scheduled (bf1211ea)
+
 ## [2.0.70] - 2026-12-18 — 2.0.70+close-documentation-batch-14-both-auditors
 
 ### Changed
