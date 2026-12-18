@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
-"""Handoff files (requirements checklist 02 documentation, Handoff 2.3, 2.4, 2.10, 3.4).
+"""Handoff files (requirements checklist 02 documentation: Handoff 2.3, 2.4, 2.10, 3.4; Feature Inventory 2.1–2.7, 3.9, 3.10, 4.4).
 
-One source per fact, nothing typed twice:
-  * docs/planning/feature-inventory.html   (living document)  -> docs/planning/feature-inventory.csv
-  * docs/planning/component-inventory.html (living document)  -> docs/planning/component-inventory.csv
-  * design/backend/coverage/coverage.csv   (locked back-end coverage: contract operations and the
-    tables each feature reads or writes, from the locked database CRUD matrix)
-      -> the "API Endpoint" and "DB Table(s)" columns of docs/planning/feature-component-map.csv
-    (every other column of the map is kept as it is).
+Sources, nothing typed twice:
+  * docs/planning/feature-inventory.csv  — THE Feature Inventory (one living file). Edit it by hand, except the
+    derived columns below, which this tool refreshes on every run:
+      Source, Approved by, Drafted by  — from the page (locked board + area requirement document)
+      Offline                          — from the gateways of the locked back-end coverage
+      Risk class                       — from the contract operations and the rule in RISK below
+      Requirement links                — the contract operations of the feature (interface requirements)
+  * docs/planning/feature-inventory.html — a view: its table and header line are generated from the CSV.
+  * docs/planning/component-inventory.html (living document) -> docs/planning/component-inventory.csv
+  * design/backend/coverage/coverage.csv (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
+    columns of docs/planning/feature-component-map.csv (every other column of the map is kept as it is).
 
-The CSV files are generated: edit the HTML inventories or the back-end coverage, then run
     python3 -B docs/reviews/requirements/gen_handoff_files.py          # write
-    python3 -B docs/reviews/requirements/gen_handoff_files.py --check  # fail when stale
+    python3 -B docs/reviews/requirements/gen_handoff_files.py --check  # fail when stale or invalid
 """
 import csv, html, io, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.0.0+handoff-csv-and-map-operations"
+VERSION = "1.1.0+feature-inventory-csv-source"
 
-# Elicitation source of each page (Handoff 2.3): the locked board and the area requirement document.
 SOURCE = {
     "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
     "Portfolio": ("frontend/confirmed/portfolio/", "docs/requirements/portfolio_psrs_20261129.json"),
@@ -33,9 +35,40 @@ SOURCE = {
     "Essentials": ("frontend/confirmed/essentials/", "docs/requirements/essentials_psrs_20261130.json"),
     "App shell (all pages)": ("frontend/confirmed/app_frame/", "docs/requirements/app_frame_psrs_20261130.json"),
     "App frame (contract)": ("frontend/confirmed/app_frame/", "docs/requirements/app_frame_psrs_20261130.json"),
+    "Engine (no screen)": ("design/backend/async/async-catalog.json", "docs/requirements/db_claude_core_rules_psrs_20261209.json"),
 }
-APPROVED_BY = "the Developer (locked board; frontend/confirmed/STITCH_LOCK_REGISTRY.json)"
+APPROVED_BY = {
+    True: "the Developer (locked board; frontend/confirmed/STITCH_LOCK_REGISTRY.json)",
+    False: "the Developer (locked back-end design; design/backend/be-lock.json, PROVISIONAL)",
+}
 DRAFTED_BY = "AI (Claude), checked by AGY; line check by the Developer pending"
+
+# Engine features: the job they come from, for Offline and Risk class (they have no contract operation of their own).
+ENGINE = {
+    "FEAT-231": ([], False), "FEAT-232": ([], False), "FEAT-233": (["testEmailAlert"], True),
+    "FEAT-234": (["checkUpdates"], True), "FEAT-235": (["sendFeedback"], True), "FEAT-236": ([], False),
+    "FEAT-237": (["triggerSync"], True), "FEAT-238": (["autoFetchSync"], True), "FEAT-239": (["deleteWatchBond"], False),
+}
+
+# Risk class (Feature Inventory 3.9). All data is the owner's own financial data on the owner's own phone, so the
+# class sorts features by what a defect could do:
+#   High   = could leak data, lose data or misuse a credential: Google sign-in and Gmail, feedback sent out,
+#            removal or move of a bond, the privacy and lock controls, backup, and the data-clearing jobs.
+#   Normal = could write a wrong value: every other feature that changes stored data or starts a fetch.
+#   Low    = could only show a wrong or missing value or a layout fault: read-only and presentation features.
+HIGH_OPS = {"startGmailConnect", "oauthCallback", "disconnectGmail", "testEmailAlert", "sendFeedback", "retryFeedback",
+            "deleteWatchBond", "removeInvalidBond", "moveBond", "autoFetchConsent"}
+HIGH_FEATS = {"FEAT-034", "FEAT-151", "FEAT-156", "FEAT-157", "FEAT-158", "FEAT-163", "FEAT-197", "FEAT-231", "FEAT-239"}
+WRITE = re.compile(r"^(create|update|delete|set|apply|archive|dismiss|mark|clear|trigger|refresh|move|remove|autoFetch|retry|send|dismiss)")
+
+COLS = ["Feature ID", "Feature Name", "One-sentence description", "Page", "Depends On", "Priority", "Status",
+        "Release slice", "Owner", "Roles allowed", "Platforms", "Offline", "Risk class", "Size", "Feature flag",
+        "Success measure", "Requirement links", "Source", "Approved by", "Drafted by", "Checked"]
+STATUS = {"Draft", "Approved", "Built", "Verified", "Deferred", "Retired"}
+PRIORITY = {"Must", "Should", "Could", "—"}
+REQUIRED = ["Feature ID", "Feature Name", "One-sentence description", "Page", "Status", "Release slice", "Owner",
+            "Roles allowed", "Platforms", "Offline", "Risk class", "Feature flag", "Source", "Approved by", "Drafted by"]
+RESERVED = {"FEAT-227", "FEAT-228", "FEAT-229", "FEAT-230"}  # proposals FI-1 in the HTML: held, never reused
 
 
 def cells(tr):
@@ -57,14 +90,83 @@ def to_csv(header, rows):
     return b.getvalue()
 
 
-def feature_inventory():
-    head, rows = table("docs/planning/feature-inventory.html")
-    assert head == ["Feature ID", "Feature Name", "One-sentence description", "Page", "Depends On", "Priority", "Status"], head
-    out = []
+def coverage():
+    return {r["id"]: r for r in csv.DictReader(P("design/backend/coverage/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
+
+
+def derive(r, cov):
+    fid = r["Feature ID"]
+    if fid in ENGINE:
+        ops, online = ENGINE[fid]
+        links = "— (engine job, no contract operation)"
+    else:
+        c = cov[fid]
+        ops, online = c["operations"].split(), bool(c["gateways"].strip())
+        links = "interface: " + ", ".join(ops) if ops else "— (presentation only)"
+    board, doc = SOURCE[r["Page"]]
+    r["Source"] = (f"locked board {board} · {doc}" if board.startswith("frontend/") else f"locked back-end design {board} · {doc}")
+    r["Approved by"] = APPROVED_BY[board.startswith("frontend/")]
+    r["Drafted by"] = DRAFTED_BY
+    r["Offline"] = "online only for the outside call (fetch, Google or update server); the rest works offline" if online else "works offline"
+    if fid in HIGH_FEATS or HIGH_OPS & set(ops):
+        r["Risk class"] = "High"
+    elif any(WRITE.match(o) for o in ops) or fid in ENGINE:
+        r["Risk class"] = "Normal"
+    else:
+        r["Risk class"] = "Low"
+    r["Requirement links"] = links
+    return r
+
+
+def validate(rows):
+    errs = []
+    ids = [r["Feature ID"] for r in rows]
+    if len(ids) != len(set(ids)):
+        errs.append("duplicate Feature ID")
     for r in rows:
-        board, doc = SOURCE[r[3]]
-        out.append(r + [f"locked board {board} · {doc}", APPROVED_BY, DRAFTED_BY])
-    return to_csv(head + ["Source", "Approved by", "Drafted by"], out)
+        fid = r["Feature ID"]
+        if not re.fullmatch(r"FEAT-\d{3}", fid): errs.append(f"{fid}: bad ID")
+        if fid in RESERVED: errs.append(f"{fid}: reserved ID used")
+        if r["Status"] not in STATUS: errs.append(f"{fid}: status {r['Status']!r}")
+        if r["Priority"] not in PRIORITY: errs.append(f"{fid}: priority {r['Priority']!r}")
+        for k in REQUIRED:
+            if not r[k].strip(): errs.append(f"{fid}: blank {k}")
+        for d in re.findall(r"FEAT-\d{3}", r["Depends On"]):
+            if d not in ids: errs.append(f"{fid}: depends on unknown {d}")
+    return errs
+
+
+def feature_inventory():
+    rows = list(csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")))
+    assert list(rows[0].keys()) == COLS, list(rows[0].keys())
+    cov = coverage()
+    rows = [derive(dict(r), cov) for r in rows]
+    return rows, to_csv(COLS, [[r[c] for c in COLS] for r in rows])
+
+
+VIEW = ["Feature ID", "Feature Name", "One-sentence description", "Page", "Depends On", "Priority", "Status", "Release slice", "Risk class", "Offline"]
+CLS = ["id", "name", "desc", "page", "dep", "pri", "st", "sl", "risk", "off"]
+
+
+def feature_view(all_rows):
+    # The view shows the screen features only: the locked back-end design reads this table as its list of page
+    # features (design/backend/tools/gen_coverage.py, gen_plans.py) and traces the engine jobs on its own
+    # (design/backend/async/async-catalog.json). The engine features stay in the CSV.
+    s = P("docs/planning/feature-inventory.html").read_text(encoding="utf-8")
+    rows = [r for r in all_rows if r["Page"] != "Engine (no screen)"]
+    eng = [r["Feature ID"] for r in all_rows if r["Page"] == "Engine (no screen)"]
+    n = len(rows)
+    first, last = rows[0]["Feature ID"], rows[-1]["Feature ID"]
+    meta = (f'<div class="meta">{n} screen features · {first} … {last} · plus {len(eng)} engine features without a screen '
+            f'({eng[0]} … {eng[-1]}, in the CSV only) · FEAT-227 … FEAT-230 held for the proposals FI-1 · '
+            f'generated from <code>feature-inventory.csv</code> (the one living file; all columns there) by '
+            f'<code>docs/reviews/requirements/gen_handoff_files.py</code> — do not edit this table by hand</div>')
+    s = re.sub(r'<div class="meta">.*?</div>', meta, s, count=1, flags=re.S)
+    s = re.sub(r"<title>.*?</title>", f"<title>Feature Inventory (FI) — living document · {n} screen features</title>", s, count=1, flags=re.S)
+    head = "<thead><tr>" + "".join(f"<th>{html.escape(h)}</th>" for h in VIEW) + "</tr></thead>"
+    body = "\n".join("<tr>" + "".join(f'<td class="{c}">{html.escape(r[h])}</td>' for h, c in zip(VIEW, CLS)) + "</tr>" for r in rows)
+    s = re.sub(r"<thead>.*?</tbody>", head + "\n<tbody>\n" + body + "\n</tbody>", s, count=1, flags=re.S)
+    return s
 
 
 def component_inventory():
@@ -74,14 +176,13 @@ def component_inventory():
 
 
 def feature_map():
-    cov = {r["id"]: r for r in csv.DictReader(P("design/backend/coverage/coverage.csv").open(encoding="utf-8")) if r["kind"] == "feature"}
+    cov = coverage()
     src = list(csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8")))
     head = list(src[0].keys())
     out = []
     for r in src:
         c = cov[r["Feature ID"]]
-        ops = c["operations"].split()
-        tabs = c["needs_tables"].split()
+        ops, tabs = c["operations"].split(), c["needs_tables"].split()
         r = dict(r)
         r["API Endpoint"] = "contract: " + ", ".join(ops) if ops else "none — presentation only (no contract call)"
         r["DB Table(s)"] = ", ".join(tabs) if tabs else "none (no stored data)"
@@ -90,27 +191,30 @@ def feature_map():
     return to_csv(head, out)
 
 
-TARGETS = {
-    "docs/planning/feature-inventory.csv": feature_inventory,
-    "docs/planning/component-inventory.csv": component_inventory,
-    "docs/planning/feature-component-map.csv": feature_map,
-}
-
-
 def main():
     check = "--check" in sys.argv
+    rows, fi_csv = feature_inventory()
+    errs = validate(rows)
+    targets = {
+        "docs/planning/feature-inventory.csv": fi_csv,
+        "docs/planning/feature-inventory.html": feature_view(rows),
+        "docs/planning/component-inventory.csv": component_inventory(),
+        "docs/planning/feature-component-map.csv": feature_map(),
+    }
     stale = []
-    for path, make in TARGETS.items():
-        new = make()
+    for path, new in targets.items():
         old = P(path).read_text(encoding="utf-8") if P(path).exists() else None
         if new != old:
             stale.append(path)
             if not check:
                 P(path).write_text(new, encoding="utf-8")
+    for e in errs:
+        print("ERROR", e)
     if check:
-        print("handoff files:", "stale: " + ", ".join(stale) if stale else "current (3 files)")
-        sys.exit(1 if stale else 0)
-    print("handoff files written:", ", ".join(stale) or "none changed")
+        print("handoff files:", ("stale: " + ", ".join(stale)) if stale else f"current ({len(targets)} files)", f"· feature inventory {len(rows)} rows · {len(errs)} error(s)")
+        sys.exit(1 if stale or errs else 0)
+    print("handoff files written:", ", ".join(stale) or "none changed", f"· {len(errs)} error(s)")
+    sys.exit(1 if errs else 0)
 
 
 if __name__ == "__main__":

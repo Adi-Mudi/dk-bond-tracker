@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.2.0 · 2026-12-18 |
+| Version | 0.3.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -30,7 +30,7 @@ One page at a time: each page goes through all four steps (purpose line, feature
 
 | Output | File | Made by |
 |---|---|---|
-| Feature Inventory | `docs/planning/feature-inventory.html` (living document) and `feature-inventory.csv` | the CSV is generated from the HTML, with the source, approver and AI marking of each row |
+| Feature Inventory | `docs/planning/feature-inventory.csv` (the one living file, all columns; §8) and `feature-inventory.html` (a view of the screen features) | the CSV is edited by hand except its derived columns; the HTML table is generated from the CSV |
 | Component Inventory | `docs/planning/component-inventory.html` and `component-inventory.csv` | the CSV is generated from the HTML |
 | Feature–Component Map | `docs/planning/feature-component-map.csv` | the contract operations and tables are filled from the locked back-end coverage (`design/backend/coverage/coverage.csv`) |
 | Traceability rows | `docs/planning/traceability-matrix.csv` | status Draft until the feature is built and tested |
@@ -68,7 +68,7 @@ Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow,
 | 9 | About | Shows the app version, where its data comes from and update notices; the owner checks for updates or sends feedback. | 13 | yes: the feedback message (confidential, `design/db/inputs/inputs_baseline.md` §9) | — |
 | 10 | Essentials | The shared design system (elements E1–E22, the 40 component types); no screen of its own. | 5 | no | — |
 
-Features total 226 (FEAT-001 to FEAT-226). FEAT-227 to FEAT-230 are proposals inside the Feature Inventory text, not features; they wait for the Developer.
+Screen features total 226 (FEAT-001 to FEAT-226). The 9 engine features without a screen (FEAT-231 to FEAT-239, §8) are not handed off per page. FEAT-227 to FEAT-230 are proposals inside the Feature Inventory text, not features; their IDs are held and wait for the Developer.
 
 **Still to do per page before it is marked complete:**
 - **Copy deck:** every text string final and given a localisation key. The rule is set (all text through Flutter localisation resources, HO-FE-04); the key list itself does not exist yet.
@@ -96,3 +96,18 @@ draft → in-review → approved → verified; a retired version is deprecated o
 - **No design change in the handoff.** A design gap found in the handoff is written as a front-end point in `docs/planning/front-end-gaps-report.html` and `docs/reviews/fe-design/developer-list.json` (a change request for the Developer); the locked screens in `frontend/confirmed/` and `design/frontend/` are never edited. Gaps in the back-end, contract or database design get a change request against their lock (for example CR-BE-L-05, CR-API-07).
 - **Risks.** A risk found in the handoff goes into `design/architecture/risk-register.json` (ARCH-R-01 to ARCH-R-14 today, each with owner and treatment). The pre-check of 2026-12-18 found one defect (D1-F-01, the feature map named old tables and missed contract operations), fixed at once; it is not a risk.
 - **Build order.** The build order is the `Build Order` column of `feature-component-map.csv` (1 to 9). Priorities per feature are not set yet (the Feature Inventory shows "—"); the Developer approves the order after the MoSCoW decision (open-questions OQ-02).
+
+## 8. Feature Inventory columns and rules
+
+`docs/planning/feature-inventory.csv` has one row per feature and these columns: Feature ID, Feature Name, One-sentence description, Page, Depends On, Priority, Status, Release slice, Owner, Roles allowed, Platforms, Offline, Risk class, Size, Feature flag, Success measure, Requirement links, Source, Approved by, Drafted by, Checked.
+
+- **Derived on every run** of `gen_handoff_files.py` (never typed): Source, Approved by, Drafted by (from the page), Offline (from the outside systems the locked back end calls for the feature), Risk class (rule below), Requirement links (the contract operations: the interface requirements of the feature).
+- **Status:** Draft, Approved, Built, Verified, Deferred, Retired. Every row is Draft until the Developer approves it line by line; FEAT-238 and FEAT-239 are Deferred (off in version 1).
+- **Priority:** Must, Should or Could, or "—" until the Developer's MoSCoW decision (OQ-02). Today every row shows "—".
+- **Release slice:** v1; three v1 rows are shown but held (FEAT-016 and FEAT-164 COMING SOON, FEAT-163 Drive backup until SEC-P7); FEAT-238 and FEAT-239 come later.
+- **Owner** the Developer, **Roles allowed** owner (engine features: none, they run inside the engine), **Platforms** Android.
+- **Feature flag:** yes for the five held or later features, no for the rest.
+- **Risk class:** all data is the owner's own financial data on the owner's phone, so the class sorts features by what a defect could do. High = could leak data, lose data or misuse a credential (Google sign-in and Gmail, feedback sent out, removal or move of a bond, the privacy and lock controls, backup, the data-clearing jobs); Normal = could write a wrong value (every other feature that changes stored data or starts a fetch, and the other engine jobs); Low = could only show a wrong or missing value or a layout fault.
+- **Size** and **Success measure:** "—", not set yet (open-questions OQ-12 and OQ-13).
+- **Validation:** `gen_handoff_files.py --check` fails on a duplicate or malformed ID, a held ID (FEAT-227 to FEAT-230), a status or priority outside the lists, a blank required cell, or a Depends On that names no feature.
+- **Engine features** (no screen; from `design/backend/async/async-catalog.json`): FEAT-231 midnight job, FEAT-232 alert rules, FEAT-233 alert e-mail copy, FEAT-234 daily update check, FEAT-235 feedback resend, FEAT-236 first start, FEAT-237 fetch merge, FEAT-238 auto-fetch (later, DBC-H3), FEAT-239 watchlist auto-expiry (later, DBC-H2). They are not in the feature map or the traceability matrix yet: the database CRUD matrix is generated from the map, so adding them there needs a database change request (Feature-Comp Map part of this checklist).
