@@ -2,9 +2,8 @@
 """Glossary (requirements checklist 02 documentation, Glossary).
 
 docs/planning/glossary.csv is the source (edited by hand, one row per term). On every run this tool:
-  * derives three columns: Abbreviation (from "ABBR (full form)" in the term or the database glossary's
-    abbreviations), Audience (user-facing when the term is shown in the text of a locked board in
-    frontend/confirmed/, otherwise internal) and Code name (the table or column of design/db/dictionary.md
+  * derives two columns: Abbreviation (from "ABBR (full form)" in the term, the database glossary's
+    abbreviations or the ABBR table below) and Code name (the table or column of design/db/dictionary.md
     whose snake_case name equals the term);
   * sorts the rows alphabetically and checks them (one row per term, status draft / approved / deprecated,
     a deprecated term names its replacement, no definition uses its own term, no blank cell);
@@ -19,9 +18,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 SRC, OUT = "docs/planning/glossary.csv", "docs/planning/glossary.md"
-VERSION = "1.0.0+glossary-columns-and-markdown"
+VERSION = "1.1.0+audience-by-hand-full-forms"
 COLS = ["Term", "Definition", "Aliases", "Abbreviation", "Example", "Source", "Status", "Audience", "Code name", "Replaced by"]
 STATUS = {"draft", "approved", "deprecated"}
+AUDIENCE = {"user-facing", "internal"}
+# Full forms of abbreviation terms whose title does not carry them.
+ABBR = {"DB": "database", "DKBT": "DK Bond Tracker", "FAB": "floating action button", "NCD": "non-convertible debenture",
+        "PKCE": "Proof Key for Code Exchange", "PSRS": "product / software requirements suite",
+        "SLI": "service level indicator", "SLO": "service level objective"}
 
 
 def board_text():
@@ -51,16 +55,14 @@ def snake(term):
 
 
 def derive(rows):
-    text = board_text()
     tables, cols = dictionary_names()
     abbr = json.loads(P("design/db/conceptual/glossary.json").read_text(encoding="utf-8")).get("abbreviations", {})
     for r in rows:
         t = r["Term"]
         m = re.match(r"^([A-Z][A-Za-z0-9]{1,9}) \((.+)\)$", t)
-        a = f"{m.group(1)} = {m.group(2)}" if m and m.group(1).isupper() else (f"{t} = {abbr[t]}" if t in abbr and t.isupper() else "—")
+        a = (f"{m.group(1)} = {m.group(2)}" if m and m.group(1).isupper() else
+             f"{t} = {abbr[t]}" if t in abbr and t.isupper() else f"{t} = {ABBR[t]}" if t in ABBR else "—")
         r["Abbreviation"] = a
-        word = re.sub(r"\(.*?\)", "", t).strip().lower()
-        r["Audience"] = "user-facing" if len(word) > 2 and re.search(r"\b" + re.escape(word) + r"\b", text) else "internal"
         sn = snake(t)
         if sn in tables:
             r["Code name"] = f"table {sn}"
@@ -80,6 +82,9 @@ def validate(rows):
     for r in rows:
         t = r["Term"]
         if r["Status"] not in STATUS: errs.append(f"{t}: status {r['Status']!r}")
+        if r["Audience"] not in AUDIENCE: errs.append(f"{t}: audience {r['Audience']!r}")
+        if re.fullmatch(r"[A-Z]{2,6}", t) and r["Abbreviation"] == "—" and t not in ("REAL", "MINOR"):
+            errs.append(f"{t}: abbreviation without its full form")
         if r["Status"] == "deprecated" and r["Replaced by"] not in known: errs.append(f"{t}: deprecated without a known replacement")
         for k in COLS:
             if not r[k].strip(): errs.append(f"{t}: blank {k}")
@@ -98,7 +103,7 @@ def markdown(rows):
            "| Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |",
            f"| Terms | {len(rows)} · approved {sum(r['Status'] == 'approved' for r in rows)} · draft {sum(r['Status'] == 'draft' for r in rows)} · deprecated {sum(r['Status'] == 'deprecated' for r in rows)} |",
            "",
-           "Status: **approved** = approved by the Developer (PROVISIONAL until the final signature, step 6.2); **draft** = not yet reviewed, do not build from it alone; **deprecated** = replaced, use the term in Replaced by. Audience: user-facing = the word is shown on a locked board; internal = used only in documents and code.", "",
+           "Status: **approved** = approved by the Developer (PROVISIONAL until the final signature, step 6.2); **draft** = not yet reviewed, do not build from it alone; **deprecated** = replaced, use the term in Replaced by. Audience (kept by hand): user-facing = a word the owner reads on the app's screens; internal = used only in documents and code.", "",
            "| Term | Definition | Aliases | Abbreviation | Example | Status | Audience | Code name | Replaced by | Source |",
            "|---|---|---|---|---|---|---|---|---|---|"]
     esc = lambda s: s.replace("|", "\\|")
