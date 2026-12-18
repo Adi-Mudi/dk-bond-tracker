@@ -2,10 +2,12 @@
 
 | | |
 |---|---|
-| Version | 1.1.0+audience-by-hand-full-forms · 2026-12-18 |
+| Version | 1.2.0+banned-names-and-rules · 2026-12-18 |
 | Owner | the Developer (domain expert and approver); Claude keeps it current |
 | Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |
-| Terms | 210 · approved 70 · draft 131 · deprecated 9 |
+| Terms | 209 · approved 70 · draft 129 · deprecated 10 |
+
+Rules: a term is added when it first appears; a pull request that renames a term in code, specs or contracts changes this glossary in the same change (the old name stays as deprecated with Replaced by); every 90 days the owner sweeps code names, issues and documents for missing or unused terms; the check refuses a deprecated code-style name (for example BondMaster) in the living planning documents.
 
 Status: **approved** = approved by the Developer (PROVISIONAL until the final signature, step 6.2); **draft** = not yet reviewed, do not build from it alone; **deprecated** = replaced, use the term in Replaced by. Audience (kept by hand): user-facing = a word the owner reads on the app's screens; internal = used only in documents and code.
 
@@ -117,7 +119,7 @@ Status: **approved** = approved by the Developer (PROVISIONAL until the final si
 | Kit (shared component kit) | The 40-type reusable component registry used across at least 2 pages (app_components.html); promoted only after use in a second place. | component registry | — | — | draft | internal | — | — | app_essentials Essential 16 |
 | KITnn | Kit registry number (e.g. KIT33 = segmented control) cited in component inventories and maps. | kit ID | — | — | draft | internal | — | — | app_components kit registry |
 | KPI (key performance indicator) | A headline number shown on the dashboard, such as total invested or payouts received. | — | KPI = key performance indicator | — | draft | internal | — | — | added 2026-12-18 (glossary audit: an abbreviation used in other definitions); drafted by Claude |
-| Legacy ID | A historical page-local feature ID (watchlist A1–H7, goals G01–G36); retired from living-doc columns 2026-12-02 — retained only in git history and this definition. | page-local ID | — | — | draft | internal | — | — | ADR-003; FI history |
+| Legacy ID | A historical page-local feature ID (watchlist A1–H7, goals G01–G36); retired from living-doc columns 2026-12-02 — retained only in git history and this definition. | page-local ID | — | — | deprecated | internal | — | FEAT-NNN | ADR-003; FI history |
 | Living document | A document updated in place (never versioned copies); the four planning docs are living. | — | — | — | draft | internal | — | — | ADR-003 |
 | Local-first | All domain data lives in on-device SQLite; no export/CSV surfaces; no factory reset; backup via Google Drive only. | — | — | — | draft | internal | — | — | domain-model v1.1.0 |
 | Locked design | The developer has approved a design; locked screens are read-only references, edited only through the Stitch pipeline (LOCKED also names the Stitch edit-policy tag). | LOCKED, lock | — | — | draft | internal | — | — | STITCH_LOCK_REGISTRY |
@@ -166,7 +168,6 @@ Status: **approved** = approved by the Developer (PROVISIONAL until the final si
 | REAL | Audit finding severity: must be fixed before the gate can PASS. | finding severity | — | — | draft | internal | — | — | Q11 addendum |
 | Recent search | A query the user ran before. Not stored in this app, for privacy: search always opens with the empty state (SE-E1). | search history, RecentSearch | — | — | approved | internal | — | — | docs/requirements search SE-E1 · design/db field mapping · approved PROVISIONAL under the Developer's delegation 2026-12-17 (architecture lock) |
 | records change of / is recorded by | Relationship verb pair of the database model: conceptual relationship R8 (conceptual_design.md §4, §12.3). | — | — | — | draft | internal | — | — | design/db/conceptual/glossary.json v0.2.8 relationship_verbs |
-| Reference bucket (Q13) | Non-visual material (feature lists, inventories, maps, specs, audit reports, notes) — direct file edit allowed. | reference material | — | — | draft | internal | — | — | Q13 edit-channel rule |
 | reminds about / triggers | Relationship verb pair of the database model: conceptual relationship R10 (conceptual_design.md §4, §12.3). | — | — | — | draft | internal | — | — | design/db/conceptual/glossary.json v0.2.8 relationship_verbs |
 | Repository | A data-access part that reads and writes SQLite tables only, through the single database writer; never calls the network. | — | — | — | approved | internal | — | — | design/backend/backend_design_overview.html 1.6.0; Repository pattern (Microsoft DDD guide) |
 | Request ID | The ULID the engine gives each request (requestId); written on every log line of that request and returned in the Problem as correlationId, so a failure can be found in the log. | correlationId | — | — | approved | internal | — | — | design/backend Stage 9 (S11-L3-3.16) · approved PROVISIONAL under the Developer's delegation 2026-12-14 |

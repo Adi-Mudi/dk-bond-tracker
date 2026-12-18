@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 SRC, OUT = "docs/planning/glossary.csv", "docs/planning/glossary.md"
-VERSION = "1.1.0+audience-by-hand-full-forms"
+VERSION = "1.2.0+banned-names-and-rules"
 COLS = ["Term", "Definition", "Aliases", "Abbreviation", "Example", "Source", "Status", "Audience", "Code name", "Replaced by"]
 STATUS = {"draft", "approved", "deprecated"}
 AUDIENCE = {"user-facing", "internal"}
@@ -92,6 +92,17 @@ def validate(rows):
         # a match inside a code token (".staging", "problem+json", "schema_version") is not a self-reference
         if len(core) > 3 and re.search(r"(?<![\w.+/-])" + re.escape(core) + r"(?![\w+/-])", r["Definition"], re.I) and r["Status"] != "deprecated":
             errs.append(f"{t}: the definition uses the term itself (circular)")
+    # 4.8 banned synonyms: a deprecated code-style name (two or more capitals, for example BondMaster) must not
+    # appear in a living planning document; plain words such as Bond or Payment are too common to lint.
+    banned = [r["Term"] for r in rows if r["Status"] == "deprecated" and re.fullmatch(r"[A-Z][a-z]+(?:[A-Z][a-z]+)+", r["Term"])]
+    for f in sorted(P("docs/planning").glob("*")):
+        # the traceability matrix only copies requirement texts from their sources; those are fixed at the source
+        if f.suffix not in (".md", ".csv", ".html", ".yaml") or f.name.startswith("glossary") or f.name == "traceability-matrix.csv":
+            continue
+        txt = f.read_text(encoding="utf-8", errors="ignore")
+        for b in banned:
+            if re.search(r"\b" + b + r"\b", txt):
+                errs.append(f"docs/planning/{f.name}: uses the deprecated term {b}")
     return errs
 
 
@@ -103,6 +114,7 @@ def markdown(rows):
            "| Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |",
            f"| Terms | {len(rows)} · approved {sum(r['Status'] == 'approved' for r in rows)} · draft {sum(r['Status'] == 'draft' for r in rows)} · deprecated {sum(r['Status'] == 'deprecated' for r in rows)} |",
            "",
+           "Rules: a term is added when it first appears; a pull request that renames a term in code, specs or contracts changes this glossary in the same change (the old name stays as deprecated with Replaced by); every 90 days the owner sweeps code names, issues and documents for missing or unused terms; the check refuses a deprecated code-style name (for example BondMaster) in the living planning documents.", "",
            "Status: **approved** = approved by the Developer (PROVISIONAL until the final signature, step 6.2); **draft** = not yet reviewed, do not build from it alone; **deprecated** = replaced, use the term in Replaced by. Audience (kept by hand): user-facing = a word the owner reads on the app's screens; internal = used only in documents and code.", "",
            "| Term | Definition | Aliases | Abbreviation | Example | Status | Audience | Code name | Replaced by | Source |",
            "|---|---|---|---|---|---|---|---|---|---|"]
