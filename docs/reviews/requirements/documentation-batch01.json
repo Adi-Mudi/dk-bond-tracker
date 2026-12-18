@@ -1,0 +1,216 @@
+{
+ "id": "requirements-documentation-batch01",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 1, Handoff groups 1 to 3",
+ "version": "0.1.0-dev.1+handoff-batch1-author",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "new_files": [
+  "docs/planning/handoff-record.md",
+  "docs/planning/feature-inventory.csv (generated)",
+  "docs/planning/component-inventory.csv (generated)",
+  "docs/reviews/requirements/gen_handoff_files.py"
+ ],
+ "changed_files": [
+  "docs/planning/feature-component-map.csv: columns 'API Endpoint' and 'DB Table(s)' generated from design/backend/coverage/coverage.csv (every other column unchanged)"
+ ],
+ "findings": [
+  {
+   "id": "D1-F-01",
+   "severity": "REAL",
+   "what": "the feature map said 'none' for 95 features that call contract operations, named other operations for 5, and used the retired app's table names in 200 rows; a builder would wire features to the wrong operations and data",
+   "fix": "columns generated from the locked back-end coverage by gen_handoff_files.py; --check keeps them in step",
+   "status": "fixed, audit pending"
+  }
+ ],
+ "not_changed": "the front-end design (frontend/confirmed/, design/frontend/) and the two HTML inventories; no database, back-end or contract design file",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "DESIGN LOCKED BEFORE HANDOFF",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §1",
+   "note": "the formal handoff has not started; it waits for the front-end lock (3.1 batch 13) and the design overview (3.2). The inventories are drafts built 2026-12-02 from boards the Developer had already locked; the record says they do not count as handed off"
+  },
+  {
+   "id": "1.2",
+   "check": "DESIGN GATE GO RECORDED",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §1",
+   "note": "no Design Gate record yet (step 6.1)"
+  },
+  {
+   "id": "1.3",
+   "check": "FOUNDATIONS BASELINED",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §1; requirements-plan.md §11",
+   "note": "the requirements baseline tag requirements-v1.0.0 is set at step 4.3; not yet"
+  },
+  {
+   "id": "1.4",
+   "check": "DESIGN EXPORTS AT THE BASELINE",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §1; frontend/confirmed/",
+   "note": "the boards are in frontend/confirmed/, but the token file is still tokens.proposed.json and no design baseline tag exists yet"
+  },
+  {
+   "id": "1.5",
+   "check": "REVIEWERS BOOKED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §6",
+   "note": "one person holds product owner, designer, tech lead and QA lead; AGY and OpenCode review; the walkthrough slot is fixed at step 6.2. Deviation: no booking, one person"
+  },
+  {
+   "id": "2.1",
+   "check": "ORDER FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §2",
+   "note": "inventory → components → map → traceability rows → per feature spec → handoff checklist → issue"
+  },
+  {
+   "id": "2.2",
+   "check": "ONE PAGE AT A TIME",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §2, §4",
+   "note": "rule written; 10 pages listed with a 'Handed off' column"
+  },
+  {
+   "id": "2.3",
+   "check": "ELICITATION SOURCES CAPTURED",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv (Source, Approved by)",
+   "note": "every feature now names its source (locked board + area requirement document) and approver; the checklist's interview and research sources do not exist (one person, requirements-plan.md §3), and the source is per page, not per requirement ID — the link of each feature to its requirement IDs is the Traceability part of this checklist"
+  },
+  {
+   "id": "2.4",
+   "check": "OUTPUT LOCATIONS FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §3; docs/planning/*.csv",
+   "note": "feature-inventory.csv and component-inventory.csv added, generated from the two living HTML files by docs/reviews/requirements/gen_handoff_files.py (--check); map and matrix were already CSV"
+  },
+  {
+   "id": "2.5",
+   "check": "SPEC TEMPLATE FIXED",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §5",
+   "note": "the template is fixed with the Feature Spec checklist (08); one example exists (goals_feature_spec.html)"
+  },
+  {
+   "id": "2.6",
+   "check": "SPEC STATUS FLOW FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §5",
+   "note": "draft → in-review → approved → verified; deprecated / superseded; change after approval bumps the version and needs re-approval"
+  },
+  {
+   "id": "2.7",
+   "check": "TIME-BOX",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §6",
+   "note": "at most 1 working day per page: 10 pages, end at most 10 working days after the Design Gate go"
+  },
+  {
+   "id": "2.8",
+   "check": "OPEN-QUESTION LOG",
+   "verdict": "pass",
+   "where": "docs/planning/open-questions.md",
+   "note": "OQ-01..OQ-11, each with owner and decide-by"
+  },
+  {
+   "id": "2.9",
+   "check": "HANDOFF RECORD FILE",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md",
+   "note": "the file exists with pages, baselines, attendees and sign-off columns; nothing is handed off or signed yet"
+  },
+  {
+   "id": "2.10",
+   "check": "AI-DRAFTED LISTS REVIEWED",
+   "verdict": "partial",
+   "where": "feature-inventory.csv and component-inventory.csv (Drafted by)",
+   "note": "rows are now marked as AI-drafted and AGY-checked; the Developer's line-by-line check is still to come (walkthrough, step 6.2)"
+  },
+  {
+   "id": "3.1",
+   "check": "PURPOSE LINE",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §4",
+   "note": "one sentence per page, checked against the features of the page"
+  },
+  {
+   "id": "3.2",
+   "check": "FEATURES LISTED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.html; docs/planning/handoff-record.md §4",
+   "note": "226 features over 10 pages, each page has rows (9, 31, 36, 42, 36, 16, 19, 19, 13, 5)"
+  },
+  {
+   "id": "3.3",
+   "check": "COMPONENTS LISTED",
+   "verdict": "pass",
+   "where": "docs/planning/component-inventory.html; feature-component-map.csv 'Components Used'",
+   "note": "108 components (E1–E22 + kit + page parts); every map row names components or 'local state only'; the components were audited in front-end batch 06"
+  },
+  {
+   "id": "3.4",
+   "check": "MAP ROWS FILLED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "FIXED (D1-F-01): 95 rows said 'none' for a feature that calls contract operations, 5 rows named other operations than the locked back end, and 200 rows used the retired app's table names (bonds, payment_ledger, bond_master, financial_goals, notifications, alert_prefs); the two columns are now generated from the locked back-end coverage: 169 features with contract operations, 57 presentation only; tables with CRUD letters from the locked database"
+  },
+  {
+   "id": "3.5",
+   "check": "TRACEABILITY ROWS CREATED",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv",
+   "note": "226 rows, status Draft"
+  },
+  {
+   "id": "3.6",
+   "check": "PAGE MARKED COMPLETE",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §4",
+   "note": "no page is marked complete; waits for the formal handoff and the design baseline tag"
+  },
+  {
+   "id": "3.7",
+   "check": "COPY DECK WITH KEYS",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §4; design/nfr/nfr-design.json HO-FE-04",
+   "note": "the rule exists (all text through Flutter localisation resources); the key list does not exist yet"
+  },
+  {
+   "id": "3.8",
+   "check": "ANALYTICS EVENTS NAMED",
+   "verdict": "n/a",
+   "where": "docs/planning/handoff-record.md §4; ADR-OBS-0001",
+   "note": "the app sends no analytics; logs and metrics stay on the phone"
+  },
+  {
+   "id": "3.9",
+   "check": "SENSITIVE SCREEN FLAGGED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §4",
+   "note": "each page marked; protection: FLAG_SECURE (SEC-12), eye hides every amount (Q1), no export (ST-X2), allowBackup=false (SEC-13)"
+  },
+  {
+   "id": "3.10",
+   "check": "ROLES PER PAGE",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §4",
+   "note": "one role, the owner, opens every page and takes every action; no sign-in, no second role"
+  },
+  {
+   "id": "3.11",
+   "check": "MOTION AND INTERACTION SPECS",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §4; app_essentials.html §8; HO-NFR-07",
+   "note": "one set of rules for every page (300 / 400 ms, purpose only), reduced motion follows the Android setting, tap only plus TalkBack gestures"
+  }
+ ],
+ "counts": {
+  "partial": 10,
+  "pass": 15,
+  "n/a": 1
+ },
+ "result": "waiting for AGY and OpenCode"
+}
