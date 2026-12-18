@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.53] - 2026-12-18 — 2.0.53+overview-batch-1-closed-both-auditors
+
+### Changed
+
+- requirements: overview batch 1 closed (both auditors PASS) (e86cfd4c)
+- requirements: overview batch 1 round 1 — AI marking stated as not yet done; priority of superseded rows defined (10249449)
+- remove Python cache files added by mistake in edc8b139 (they are in .gitignore) (67da8749)
+- requirements: overview batch 1 round 1 — statuses in step with the RTM, rationale and dates corrected; CR-BE-C-01 superseded status in back-end coverage (f5bd8f81)
+- requirements: step 4.2 overview batch 1 — problem, stakeholders, requirements plan, assumptions, open questions; attributes on all 308 requirements (7ce0f1ae)
+
 ## [2.0.52] - 2026-12-18 — 2.0.52+test-plan-complete-batch-5-closed
 
 ### Changed
