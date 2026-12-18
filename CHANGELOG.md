@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.60] - 2026-12-18 — 2.0.60+close-documentation-batch-4-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 4 — both auditors PASS round 2; the Feature Inventory part is complete (f6ec0813)
+- requirements: documentation batch 4 round 1 — 4.2 partial (Gmail consent flow not drawn); FEAT-167 sentence from ST-X2 (D4-F-01) (d0a59799)
+- requirements: documentation batch 4 (Feature Inventory 4.1–7.2) — retirement rule and check (f3508665)
+
 ## [2.0.59] - 2026-12-18 — 2.0.59+close-documentation-batch-3-both-auditors
 
 ### Changed
