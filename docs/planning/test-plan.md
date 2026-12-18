@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · **pass 1, outline**: chapters 1 to 6, locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.1.0.json`). Pass 2 (details) follows from chapter 7 on |
-| Status | outline locked, provisional; details (chapters 7 to 15) written, in audit |
+| Version | 0.2.0 · **complete**: chapters 1 to 15. Pass 1 (chapters 1 to 6) locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.1.0.json`); the whole plan locked 2026-12-18 (`docs/planning/locks/test-plan-v0.2.0.json`) |
+| Status | all 127 checks audited in 5 batches, each passed by AGY and OpenCode; 17 checks partial and 5 not applicable, each with its reason (`docs/reviews/test-plan/`) |
 | Date | 2026-12-18 |
 | Owner (QA lead) | the Developer |
-| Approval | open: QA lead, product owner and tech lead are the same person. Outline 0.1.0 recorded PROVISIONAL on 2026-12-18; the whole plan gets its approval date and version here, final signature at step 6.2 |
+| Approval | version 0.2.0 approved PROVISIONAL on 2026-12-18 for the QA lead, product owner and tech lead (one person, the Developer); final signature at step 6.2; baselined with the requirements at step 4.3 |
 | Standard | ISO/IEC/IEEE 29119-3 test plan, 29119-2 process, ISTQB levels |
 
 This is the one test plan of the product. There is no separate company test policy, so this plan also sets the test policy and the test strategy. The older plan in `legacy/` belongs to the retired app and is reference only.
@@ -402,10 +402,11 @@ Nothing reaches the owner's phone before all of these are true:
 4. 0 open critical or major faults.
 5. Every quality target met, or its gap accepted by the Developer in writing.
 6. 0 failures of WCAG 2.2 A or AA on the five main journeys.
-7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline by severity: 7, 30 or 90 days.
+7. 0 open critical or high security findings, unless a time-limited waiver with a reason and an end date exists (deployment design, security gates; `design/backend/runtime/runtime-detail.json` S10-L4-8.1). Every security finding has an owner and a fix deadline: critical 7 days, high 30 days, medium 90 days, low by the next release (security design, patch_sla).
 8. Tests that fail now and then: not more than 2 % of all tests.
-9. Going back is not possible on Android (no downgrade), so "rollback" means: the next fixed version is built and its update tested (ARCH-R-09).
+9. The way back is tested before the release: the new APK is installed as an update over the previous release on the staging app with data and the migration passes (the roll-forward path; for the first release there is no previous release, so a fresh install with made-up data and the first migration are tested, and an update over an earlier build of the same version on staging), and the local restore drill passes within 5 minutes with no data lost (deployment design, restore_drill; Drive restore waits for SEC-P7). Going back to an older APK is impossible on Android, so a bad release that has shipped is fixed by a new version (ARCH-R-09). Until the first release has run both on staging, this item is an open condition (deployment design, rollback_proven; HO-DEP-01).
 10. The Developer signs the test report with the date. A release without this signature is not a release.
+11. Every criterion of the deployment design's release acceptance is ticked with its evidence link in the release pull request (HO-DEP-06).
 
 ## 15. Estimates, schedule and approval
 
@@ -424,7 +425,7 @@ Testing takes about 40 % of the building time of each feature; high-risk feature
 
 ### 15.3 Budget
 
-The reference phone, if a new one is needed. All tools are free.
+The budget is zero: no paid service (quality design). Costs: the reference phone, if a new one is needed. Free: all test tools, GitHub Actions and Releases, the Google test account and test mailbox. **Open:** the outside ASVS / MASVS spot check before 1.0.0 (R-05, SEC-P4): its cost is not known; a free reviewer or a budget is decided before 1.0.0.
 
 ### 15.4 Approval and changes
 
