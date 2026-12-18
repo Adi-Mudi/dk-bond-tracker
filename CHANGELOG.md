@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.52] - 2026-12-18 — 2.0.52+test-plan-complete-batch-5-closed
+
+### Changed
+
+- testing: Test Plan complete — batch 5 closed, all 127 checks audited by both auditors, whole plan locked (provisional) (e8382c5f)
+- testing: Test Plan batch 5 round 1 — first-release case of the way-back check (990d7f21)
+- testing: Test Plan batch 5 round 1 fixes — way back tested before release, costs, patch deadlines (5f6cd1c6)
+
 ## [2.0.51] - 2026-12-17 — 2.0.51+test-plan-batch-4-closed-both
 
 ### Changed
