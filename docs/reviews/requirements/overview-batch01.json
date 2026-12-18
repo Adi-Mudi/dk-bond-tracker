@@ -1,0 +1,271 @@
+{
+ "id": "requirements-overview-batch01",
+ "title": "Requirements audit (step 4.2) — overview checklist batch 1, groups 1 to 4",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/01_overview.json",
+ "new_files": [
+  "docs/planning/problem.md",
+  "docs/planning/stakeholders.md",
+  "docs/planning/requirements-plan.md",
+  "docs/planning/assumptions.md",
+  "docs/planning/open-questions.md",
+  "docs/adr/0004-requirements-tool.md"
+ ],
+ "changed_files": [
+  "PRD 1.2.1 → 1.3.0 (attributes on 260 requirements; area_index fixed)",
+  "core data rules 1.7.0 → 1.8.0 (attributes on 48 rules; report docs/reviews/db-changes/2026-12-18-requirement-attributes.md)",
+  "design/backend/be-lock.json BE-GO-14 (PRD checksum in the requirement screen)",
+  "design/backend/tools/gen_coverage.py, gen_verification_trace.py (CR-BE-C-01) and their outputs; design/backend/be-lock.json BE-GO-15"
+ ],
+ "trace": "DBC-05 end to end, see row 3.3",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "A real person has a problem worth paying dev time for",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md",
+   "note": "the owner, a private bond investor, tracks payouts and ratings by hand"
+  },
+  {
+   "id": "1.2",
+   "check": "`docs/planning/problem` states the problem, who has it, its current cost and the outcome wanted, in ≤ 1 page",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md",
+   "note": "problem, who, cost today, outcome; under one page"
+  },
+  {
+   "id": "1.3",
+   "check": "One sponsor funds the work and one product owner decides scope and priority",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md; stakeholders.md",
+   "note": "the Developer is sponsor and product owner"
+  },
+  {
+   "id": "1.4",
+   "check": "Budget, target date and team size are written as numbers",
+   "verdict": "partial",
+   "where": "docs/planning/problem.md › Numbers",
+   "note": "budget 0 and team 1 + 2 auditors written; the version 1 release date is open (OQ-01); only the engine date 2027-01-31 exists"
+  },
+  {
+   "id": "1.5",
+   "check": "The product targets web and Android, with the minimum Android version and browser set to be fixed in the Non-functional tab",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md › Platform",
+   "note": "Android only; minimum Android in the non-functional design (NFR-CMP-001 API 24, floor HO-NFR-01); web dropped by the owner's platform decision (deployment design), so no browser set"
+  },
+  {
+   "id": "1.6",
+   "check": "Each regulation is marked applies or not, with reason: GDPR, European Accessibility Act, EU CRA, sector rules",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md › Regulations",
+   "note": "GDPR, DPDP, EAA, CRA, RPwD, SEBI/RBI each marked with reason and source"
+  },
+  {
+   "id": "2.1",
+   "check": "`docs/planning/requirements-plan` names scope, stakeholders, elicitation techniques, tools, review points, baseline rule and time-box",
+   "verdict": "pass",
+   "where": "docs/planning/requirements-plan.md §1, §3, §10",
+   "note": "scope, stakeholders, techniques, tools, reviews, baseline rule, time-box"
+  },
+  {
+   "id": "2.2",
+   "check": "Requirements steps 1–2 have an end date; open items at that date go to a recorded decision, not an open-ended extension",
+   "verdict": "pass",
+   "where": "requirements-plan.md §10",
+   "note": "steps 1–2 end at step 4.3; open items go to open-questions.md with owner and date"
+  },
+  {
+   "id": "2.3",
+   "check": "Order recorded: initial requirements → foundations (Glossary, Non-functional, Interface, Design Constraints, Security, Test Plan) → Design phase → handoff inventories and RTM → per feature: Feature Spec → Handoff Checklist → build",
+   "verdict": "pass",
+   "where": "requirements-plan.md §2",
+   "note": "order recorded: all stage-3 designs before the Test Plan, constraints and audit, written with the change requests that kept them in step; the feature loop after the Design Gate"
+  },
+  {
+   "id": "2.4",
+   "check": "Per stakeholder group the techniques are named (Example: interviews, workshops, observation, document analysis, survey, prototype)",
+   "verdict": "pass",
+   "where": "requirements-plan.md §3",
+   "note": "techniques per group; interviews and workshops not possible with one person, reason written"
+  },
+  {
+   "id": "2.5",
+   "check": "Business, stakeholder and system requirements, and within system: functional, non-functional, interface and design constraint",
+   "verdict": "partial",
+   "where": "requirements-plan.md §4",
+   "note": "business needs, functional, business rules, non-functional, security, interface, features named; stakeholder requirements and design constraints are not named as kinds yet (design-constraints checklist 05 follows)"
+  },
+  {
+   "id": "2.6",
+   "check": "Each type has its own stable ID prefix, never reused: FEAT-NNN (features), FEAT-NNN.FR-n (functional requirements inside a feature), BR-n (business rules), NFR-NNN, SEC-NNN, IR-NNN, DC-NNN, CMP-NNN (components)",
+   "verdict": "partial",
+   "where": "requirements-plan.md §4",
+   "note": "one stable prefix per kind, never reused; area IDs, DBC-nn, IF-EXT-nnn and component inventory IDs kept with the reason written; design constraint IDs (DC-nnn) do not exist yet (checklist 05)"
+  },
+  {
+   "id": "2.7",
+   "check": "Each requirement carries ID, statement, rationale, source, owner, priority, status, version and verification method",
+   "verdict": "partial",
+   "where": "PRD 1.3.0 and core data rules 1.8.0 › attribute_rules",
+   "note": "ID, statement, source, owner, priority, status, version (changed date) and method on all 308; rationale on 177 (133 from the locked board, 44 from owner decisions), 131 open until the owner confirms"
+  },
+  {
+   "id": "2.8",
+   "check": "Requirements use one written template (Example: EARS patterns for system requirements, Given / When / Then for acceptance criteria)",
+   "verdict": "pass",
+   "where": "requirements-plan.md §6; PRD",
+   "note": "SHALL with one obligation; Given / When / Then"
+  },
+  {
+   "id": "2.9",
+   "check": "One priority method is written (Example: MoSCoW) with the share of Must items capped (Example: ≤ 60% of effort)",
+   "verdict": "partial",
+   "where": "requirements-plan.md §7",
+   "note": "MoSCoW from the phase; the Must cap is not met (291 of 308 version 1), question to the owner OQ-02"
+  },
+  {
+   "id": "2.10",
+   "check": "Each requirement names one method: inspection, analysis, demonstration or test",
+   "verdict": "pass",
+   "where": "requirements-plan.md §8; attribute verification_method",
+   "note": "one method per requirement (inspection, analysis or test)"
+  },
+  {
+   "id": "2.11",
+   "check": "Requirement status: draft, approved, implemented, verified, deferred, retired; spec status: draft, in-review, approved, verified, deprecated, superseded",
+   "verdict": "pass",
+   "where": "requirements-plan.md §9",
+   "note": "checklist statuses mapped to accepted, on_hold, superseded; the PRD and core data rules now carry the same status and phase as the RTM (WL-C4, WL-X7, ST-X5 superseded; DBC-04, DBC-07 split)"
+  },
+  {
+   "id": "2.12",
+   "check": "Interview, workshop and observation notes are stored with date and attendees and linked from the requirements they produced",
+   "verdict": "partial",
+   "where": "requirements-plan.md §3",
+   "note": "owner rulings are stored with dates (core data rules source, decisions-2026-12-17.md, inputs baseline); the 260 PRD requirements do not link to the note that produced them"
+  },
+  {
+   "id": "2.13",
+   "check": "Requirements drafted with AI tools are marked and each one is checked against its source by a person",
+   "verdict": "partial",
+   "where": "requirements-plan.md §10",
+   "note": "the rule is written for new and changed requirements; the existing 308 were drafted with AI help and approved per document, not marked one by one; marking before the baseline (4.3)"
+  },
+  {
+   "id": "3.1",
+   "check": "Needs listed: storage, versioning, IDs, links to design, code and tests, review comments, export",
+   "verdict": "pass",
+   "where": "docs/adr/0004-requirements-tool.md",
+   "note": "storage, versions, IDs, links, reviews, export"
+  },
+  {
+   "id": "3.2",
+   "check": "Options compared and the choice recorded in an ADR (Example: documents in the repository plus the issue tracker)",
+   "verdict": "pass",
+   "where": "docs/adr/0004-requirements-tool.md",
+   "note": "four options compared, choice A"
+  },
+  {
+   "id": "3.3",
+   "check": "One requirement is traced end to end in the chosen tool (requirement → design → test placeholder) before the baseline",
+   "verdict": "pass",
+   "where": "this record › trace",
+   "note": "DBC-05 → RTM row → contract moveBond (409 companyLimitExceeded) → design/backend/coverage/coverage.csv (watchlist_service, app_settings) → design/backend/output-gate/verification-trace.csv → TC-DBC-05 (Test Plan §8.3 example)"
+  },
+  {
+   "id": "3.4",
+   "check": "Foundation and handoff files live in `docs/planning/`; feature specs live in `docs/specs/FEAT-NNN`; both locations are recorded in AGENTS.md",
+   "verdict": "partial",
+   "where": "docs/planning/; requirements-plan.md §4",
+   "note": "foundation and handoff files are partly in docs/planning/ and partly in design/ and contracts/; docs/specs/ does not exist yet (feature loop); AGENTS.md does not record the locations"
+  },
+  {
+   "id": "4.1",
+   "check": "Glossary, Non-functional, Interface, Design Constraints, Security and Test Plan are baselined before Design starts",
+   "verdict": "partial",
+   "where": "requirements-plan.md §2",
+   "note": "foundations exist and are audited; their baseline is at step 4.3, after the designs (order written as a difference)"
+  },
+  {
+   "id": "4.2",
+   "check": "The domain model and glossary give the terms the designs use",
+   "verdict": "pass",
+   "where": "design/architecture/dk_bond_tracker_domain_model_v1.json; docs/planning/glossary.csv",
+   "note": "domain model and glossary give the terms"
+  },
+  {
+   "id": "4.3",
+   "check": "Feature Inventory, Component Inventory and Feature–Component Map are built after every design lock and the Design Gate",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.html, component-inventory.html, feature-component-map.csv",
+   "note": "built after the design locks; the Design Gate (6.1) has not happened, so they are rebuilt after it"
+  },
+  {
+   "id": "4.4",
+   "check": "The traceability matrix has one row per requirement before the first feature is built",
+   "verdict": "pass",
+   "where": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json",
+   "note": "308 rows, one per requirement, before any feature is built"
+  },
+  {
+   "id": "4.5",
+   "check": "Each feature gets its own Feature Spec in the feature loop, from designs, inventories and foundations",
+   "verdict": "pass",
+   "where": "requirements-plan.md §8",
+   "note": "rule written: one feature spec per feature in the feature loop (checklist 08)"
+  },
+  {
+   "id": "4.6",
+   "check": "A Feature Spec enters build only after its Handoff Checklist is approved",
+   "verdict": "pass",
+   "where": "requirements-plan.md §8",
+   "note": "rule written: a feature enters the build only after its handoff checklist is approved (checklist 09)"
+  },
+  {
+   "id": "4.7",
+   "check": "User documentation is written per release, before staging",
+   "verdict": "pass",
+   "where": "requirements-plan.md §8",
+   "note": "rule written: user documentation per release, before staging"
+  },
+  {
+   "id": "4.8",
+   "check": "Every Requirements tab carries all checks needed to complete it; shared checks are repeated, not linked",
+   "verdict": "pass",
+   "where": "tools/checklists/requirements/*.json",
+   "note": "each tab file carries its own checks"
+  },
+  {
+   "id": "4.9",
+   "check": "Domain Model, Non-functional, Security, Test Plan and Interface each run pass 1 (outline) and a signed pass 1 lock before pass 2 (detail) starts; each Feature Spec outline is approved before its Functional sections",
+   "verdict": "partial",
+   "where": "docs/planning/locks/test-plan-pass1-v0.1.0.json; design/nfr, design/security, contracts lock records",
+   "note": "Test Plan has its signed pass 1 lock; non-functional, security and interface have lock records in their design folders; a pass 1 lock of the domain model is not found"
+  }
+ ],
+ "counts": {
+  "pass": 21,
+  "partial": 11
+ },
+ "result": "batch 1 CLOSED 2026-12-18 (both auditors PASS)",
+ "round_1": {
+  "commit": "7ce0f1ae",
+  "agy": "TAG: RQ-OVERVIEW-B1 FAIL — 30 of 32; 2.6 missing DC/CMP/IF prefixes and 334 vs 308 test cases; 2.11 superseded status not in the PRD, DBC-04/07 phase; 2.7 seven rationales missed, DS-02..05 dates; 2.3 order wording",
+  "dispositions": [
+   "§4 adds IF-EXT, component IDs, DC open; 308 test cases (334 criteria); 2.6 partial",
+   "PRD WL-C4, WL-X7, ST-X5 superseded (WL-C4 → DBC-01); DBC-04, DBC-07 phase split; 0 differences from the RTM",
+   "rationale also from DBC-18 and DBC-32 to DBC-38 (177 derived, 131 open); changed dates read ranges (DS-01..DS-06)",
+   "§2 names all stage-3 designs and the feature loop",
+   "CR-BE-C-01: the back-end coverage and verification-trace tools gain the status superseded (the 3 replaced requirements were wrongly linked to operations); screen 166 screened, 0 fail; back-end decision BE-GO-15",
+   "§10 says what is true: no per-requirement AI marking yet, rule for new and changed ones, marking before 4.3; §7 defines none (superseded)"
+  ],
+  "opencode": "TAG: RQ-OVERVIEW-B1-OC FAIL — 32 of 32 agreed; WL-C4/WL-X7/ST-X5 status (same as AGY); plan §10 claimed a drafted_by marking that does not exist; 334 test cases"
+ },
+ "round_2": {
+  "commit": "10249449",
+  "agy": "TAG: RQ-OVERVIEW-B1R2 PASS — 32/32",
+  "opencode": "TAG: RQ-OVERVIEW-B1R2-OC PASS — 32/32"
+ }
+}
