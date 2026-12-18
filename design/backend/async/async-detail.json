@@ -2,7 +2,7 @@
   "id": "backend-async-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 4 · Async & jobs — pass 2 detail (subtab 6 groups 3–11)",
-  "version": "1.3.6+cx-s7-1",
+  "version": "1.3.7+watchlist-expiry-off",
   "stage": 4,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -309,7 +309,7 @@
     "S6-L4-8.2": {
       "title": "Missed-run policy",
       "status": "done",
-      "design": "Per job, at engine start (the 'due' rule, HO-S4-01): midnight job run — catch up every missed date oldest first, at most 366 (older ones skipped and logged), recorded in job_run.missed_dates_processed; watchlist expiry — one run for today (it removes everything past its date, so missed days need no separate run); alert rules — run once after the catch-up; alert e-mail copy — skip (copies of missed runs are not sent late); auto-fetch sync — one run if any source is due by cache_hours (never on app start while DS-05 forbids it: then at the first scheduled time); update check — one run if the last check is older than 24 h; feedback relay — one run if rows are pending; first start — runs if not complete.",
+      "design": "Per job, at engine start (the 'due' rule, HO-S4-01): midnight job run — catch up every missed date oldest first, at most 366 (older ones skipped and logged), recorded in job_run.missed_dates_processed; watchlist expiry — none in version 1 (OFF, DBC-11: no automatic deletion); with DBC-H2 one run for today (it handles everything past its date, so missed days need no separate run); alert rules — run once after the catch-up; alert e-mail copy — skip (copies of missed runs are not sent late); auto-fetch sync — one run if any source is due by cache_hours (never on app start while DS-05 forbids it: then at the first scheduled time); update check — one run if the last check is older than 24 h; feedback relay — one run if rows are pending; first start — runs if not complete.",
       "evidence": [
         "async-outline › S6-L1-1.7",
         "design/db/schema.sql job_run.missed_dates_processed"
@@ -318,7 +318,7 @@
     "S6-L4-8.3": {
       "title": "Idempotent re-run",
       "status": "done",
-      "design": "Re-running a job for the same window never duplicates data: midnight run — a 'done' (job_type, run_on) is never run again, and each of its steps is a state change, not an insert (mark missed payment dates, delete snapshots older than one day, delete alerts past retention); watchlist expiry — deletes only entries past their date; alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync — merge writes only changed values (ratingChange with its instrument_change row); update check — overwrites the single row; feedback relay — skips rows already deleted. (The midnight job's data steps here follow the DB access matrix W6 / Q7; service-layer-plan.json engine_jobs, generated from the Stage 1 job list, names its job_run row and the incremental vacuum — the two lists together are the full job.)",
+      "design": "Re-running a job for the same window never duplicates data: midnight run — a 'done' (job_type, run_on) is never run again, and each of its steps is a state change, not an insert (mark missed payment dates, delete snapshots older than one day, delete alerts past retention); watchlist expiry — off in version 1 (DBC-11); with DBC-H2 it deletes only entries the owner approved; alert rules — ON CONFLICT (uq_alert_1) DO NOTHING; sync — merge writes only changed values (ratingChange with its instrument_change row); update check — overwrites the single row; feedback relay — skips rows already deleted. (The midnight job's data steps here follow the DB access matrix W6 / Q7; service-layer-plan.json engine_jobs, generated from the Stage 1 job list, names its job_run row and the incremental vacuum — the two lists together are the full job.)",
       "evidence": [
         "async-detail › S6-L3-6.1"
       ]

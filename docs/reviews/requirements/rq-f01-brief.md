@@ -14,3 +14,6 @@ In overview batch 3 both auditors confirmed finding RQ-F-01: the locked back-end
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Findings table: `# | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 3. Last line exactly: `TAG: RQ-F01 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-F01-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `rq-f01-watchlist-expiry.json` › `round_1`. Check: `layers-detail.json` (jobs table, idempotency line), `async-detail.json` (start-up rule and idempotency line — found by the author while checking), `data-access-detail.json`, `api-detail.json`, `contracts/schemas/prefs.json` (summary) and `bond.json` (createdAt), CR-API-07 items and the re-hashed baseline, BE-GO-17. Search once more for any text that still describes an automatic deletion in version 1, and re-run every check.

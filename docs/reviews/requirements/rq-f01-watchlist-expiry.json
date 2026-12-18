@@ -1,7 +1,7 @@
 {
  "id": "requirements-rq-f01-watchlist-expiry",
  "title": "Change batch RQ-F-01 — the watchlist expiry job is off in version 1 (DBC-11)",
- "version": "0.1.0-dev.1+watchlist-expiry-off-fix",
+ "version": "0.1.0-dev.2+all-expiry-mentions-off",
  "date": "2026-12-18",
  "finding": "docs/reviews/requirements/overview-batch03.json › findings › RQ-F-01",
  "decision_source": "DBC-11 (owner ruling, core data rules): there SHALL be NO automatic deletion of Watchlist entries in MVP; supersedes WL-X7 and ST-X5; DBC-H2 (coming soon) brings an expiry that asks the owner first. Already followed by design/architecture (job \"off in version 1, DBC-11\"), contracts/catalog.json and contracts/schemas/prefs.json.",
@@ -15,7 +15,10 @@
     "design/backend/layers/layers-detail.json 1.3.12 (change_requests)",
     "design/backend/locks/s3-layers-pass1-v0.6.0.json (new pass 1 lock)",
     "design/backend/be-lock.json (s3 → v0.6.0, BE-GO-17)",
-    "design/backend/README.md"
+    "design/backend/README.md",
+    "design/backend/async/async-detail.json 1.3.7",
+    "design/backend/data-access/data-access-detail.json 1.3.5",
+    "design/backend/api/api-detail.json 1.3.4"
    ],
    "what": "the job is OFF in version 1: not scheduled, nothing deleted; designed for DBC-H2"
   },
@@ -25,7 +28,9 @@
     "contracts/openapi.yaml 0.4.2 (updatePrefs.watchlistAutoDeleteDays description)",
     "contracts/layer_contract.json 1.2.1 (regenerated: MaintenanceService.watchlist_expiry)",
     "contracts/changelog.json, contracts/CHANGELOG.md",
-    "contracts/locks/contract-baseline.json 0.3.0 (checksums, CR-API-07)"
+    "contracts/locks/contract-baseline.json 0.3.0 (checksums, CR-API-07)",
+    "contracts/schemas/prefs.json (summary)",
+    "contracts/schemas/bond.json (createdAt)"
    ],
    "what": "wording only: the setting is coming soon and stored only, as prefs.json already said; BR-S23 removed"
   }
@@ -36,5 +41,16 @@
   "no owner, layer, call or table of the back end"
  ],
  "checks": "all CI checks pass locally (database drift, docs, coverage, locks, config audit, tests; versions; repository locks; back-end locks, coverage, trace, screen, plans; contract lock; layer contract; structure on a clean copy)",
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "e713fa90",
+  "agy": "TAG: RQ-F01 FAIL — the jobs table and idempotency line of layers-detail still showed an active daily job; prefs schema summary and bond.createdAt wording; data-access-detail and api-detail mentions",
+  "dispositions": [
+   "layers-detail jobs table and idempotency line: off in version 1, DBC-H2",
+   "also found while checking: async-detail start-up rule (\"one run for today\") and idempotency line — off in version 1",
+   "contracts/schemas/prefs.json summary and bond.json createdAt: coming soon, no automatic deletion (CR-API-07 items, baseline re-hashed)",
+   "data-access-detail.json 1.3.5, api-detail.json 1.3.4, async-detail.json 1.3.7: off note",
+   "BE-GO-17 re-recorded once"
+  ]
+ }
 }

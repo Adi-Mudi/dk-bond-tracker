@@ -2,7 +2,7 @@
   "id": "backend-data-access-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 3 · Data access & transactions — pass 2 detail (subtab 5 groups 3–9)",
-  "version": "1.3.4+cx-s7-1",
+  "version": "1.3.5+watchlist-expiry-off",
   "stage": 3,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -232,7 +232,7 @@
     "S5-L3-5.8": {
       "title": "Bulk paths batched",
       "status": "done",
-      "design": "Bulk writes use executemany inside one transaction per batch, never one commit per row: the fetch merge writes source_snapshot / instrument_change rows with executemany in its one merge transaction; payment-schedule generation for a holding inserts its ≤ 120 rows in one executemany; the midnight purge and the watchlist expiry delete in batches of 500 rows (`DELETE … WHERE rowid IN (SELECT rowid … LIMIT 500)`) with a commit per batch, so a user write waits at most one batch (3.2, 3.8). There is no bulk import feature in the contract; restore is a whole-file copy (Stage 1 backup rule).",
+      "design": "Bulk writes use executemany inside one transaction per batch, never one commit per row: the fetch merge writes source_snapshot / instrument_change rows with executemany in its one merge transaction; payment-schedule generation for a holding inserts its ≤ 120 rows in one executemany; the midnight purge and the watchlist expiry (off in version 1, DBC-11; designed for DBC-H2) delete in batches of 500 rows (`DELETE … WHERE rowid IN (SELECT rowid … LIMIT 500)`) with a commit per batch, so a user write waits at most one batch (3.2, 3.8). There is no bulk import feature in the contract; restore is a whole-file copy (Stage 1 backup rule).",
       "evidence": [
         "design/db/inputs/inputs_baseline.md Q7 purge"
       ]

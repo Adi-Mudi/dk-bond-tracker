@@ -317,7 +317,7 @@
       },
       "S3-L2-4.9": {
         "title": "Idempotent on retry",
-        "design": "HTTP writes: Idempotency-Key replay + natural-key uniques (3.14). Jobs: each job is idempotent — the two jobs the DB records in job_run (rawDataClear = midnight run, watchlistExpiry) are unique per (job_type, run_on), so a second run on the same day finds its row and stops; expiry removes only entries past their date (a second run finds none); the other jobs record only job log lines and are idempotent by their own keys (6.3 jobs, batch B); alert rules insert under uq_alert_1 (a repeat raises nothing new); sync merge writes an instrument_change row only when a value really changed, so the same snapshot twice changes nothing; feedback retry re-sends only rows still pending, keyed by idempotency_key, and Gmail send uses outbox single-send + message-id dedupe (third_party_contract 3_1_3_6)."
+        "design": "HTTP writes: Idempotency-Key replay + natural-key uniques (3.14). Jobs: each job is idempotent — the two jobs the DB records in job_run (rawDataClear = midnight run, watchlistExpiry) are unique per (job_type, run_on), so a second run on the same day finds its row and stops; expiry (off in version 1, DBC-11; designed for DBC-H2) removes only entries past their date (a second run finds none); the other jobs record only job log lines and are idempotent by their own keys (6.3 jobs, batch B); alert rules insert under uq_alert_1 (a repeat raises nothing new); sync merge writes an instrument_change row only when a value really changed, so the same snapshot twice changes nothing; feedback retry re-sends only rows still pending, keyed by idempotency_key, and Gmail send uses outbox single-send + message-id dedupe (third_party_contract 3_1_3_6)."
       },
       "S3-L2-4.10": {
         "title": "Depends on interfaces",
@@ -817,10 +817,10 @@
       },
       {
         "job": "Watchlist expiry",
-        "trigger": "daily, after the midnight run",
-        "input": "today, prefs.watchlistAutoDeleteDays",
-        "retry": "next day",
-        "idempotency": "job_run row unique per (watchlistExpiry, run_on); removes only entries past their date",
+        "trigger": "not scheduled in version 1 — OFF (DBC-11: no automatic deletion; WL-X7, ST-X5 superseded); with DBC-H2 (coming soon) daily after the midnight run",
+        "input": "today, prefs.watchlistAutoDeleteDays (stored only in version 1)",
+        "retry": "next day (DBC-H2)",
+        "idempotency": "job_run row unique per (watchlistExpiry, run_on); with DBC-H2 it deletes only entries the owner approved",
         "timeout": "1 min"
       },
       {
