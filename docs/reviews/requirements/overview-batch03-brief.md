@@ -24,3 +24,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 34). 5. Last line exactly: `TAG: RQ-OVERVIEW-B3 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-OVERVIEW-B3-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `overview-batch03.json` › `round_1`. Check: `requirements-plan.md` §4 "Old IDs still cited" (BR-S23, AF-nn, PV-nn, LIQ-nn, ILF-nn → current IDs); rows 10.6 and 12.8 now partial; notes of 11.5, 10.10, 11.9; and the new finding **RQ-F-01** (`findings`): is it true that the back-end watchlist expiry job contradicts DBC-11, and is the proposed fix (a separate change batch: back-end CR, contract wording CR, no database change) right and complete?

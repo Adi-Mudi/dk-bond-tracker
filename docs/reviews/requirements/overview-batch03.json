@@ -1,7 +1,7 @@
 {
  "id": "requirements-overview-batch03",
  "title": "Requirements audit (step 4.2) — overview checklist batch 3, groups 9 to 13",
- "version": "0.1.0-dev.1+overview-self-audit",
+ "version": "0.1.0-dev.2+links-old-ids-honest",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/01_overview.json",
  "changed_files": [
@@ -68,9 +68,9 @@
   {
    "id": "10.6",
    "check": "Each requirement links up to its source and down to design, code and test; each test links back to a requirement",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "source attribute (up); RTM contract_items, design/backend/coverage/coverage.csv, design/backend/output-gate/verification-trace.csv (down); test_bindings (test back to requirement)",
-   "note": "links to code come when the code exists"
+   "note": "up: source on all 308; down: RTM contract_items, back-end coverage and verification trace for the requirements the engine serves; the 84 screen-only requirements link to their board only through docs/reviews/fe-design/requirement-screen-check.json, not in the RTM; links to code come when the code exists"
   },
   {
    "id": "10.7",
@@ -98,7 +98,7 @@
    "check": "docs/planning/locks/ holds 5 signed pass 1 lock records (Domain Model, Non-functional, Security, Test Plan, Interface) before the requirements baseline is tagged; missing or unsigned = 0",
    "verdict": "partial",
    "where": "docs/planning/locks/; design/nfr, design/security, contracts lock records",
-   "note": "the Test Plan pass 1 lock is in docs/planning/locks/; the non-functional, security and interface locks are in their design folders; the domain model has no pass 1 lock"
+   "note": "only the Test Plan has a pass 1 lock in docs/planning/locks/; the contract has pass 1 locks in contracts/locks/; the non-functional and security locks are whole-design locks, not pass 1 locks; the domain model has no pass 1 lock"
   },
   {
    "id": "11.1",
@@ -133,7 +133,7 @@
    "check": "Every feature has a stable FEAT-NNN ID and one-sentence outcome",
    "verdict": "pass",
    "where": "docs/planning/feature-inventory.html",
-   "note": "226 features, each with a FEAT-NNN ID and a one-sentence outcome"
+   "note": "226 features in the table, each with a FEAT-NNN ID and a one-sentence outcome; 4 proposed features (FEAT-227 to FEAT-230, open item FI-1) have no row yet"
   },
   {
    "id": "11.6",
@@ -215,9 +215,9 @@
   {
    "id": "12.8",
    "check": "The same requirement known by two IDs in different documents",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "PRD, core data rules, RTM",
-   "note": "absent: one ID per requirement; replaced ones point to their successor (superseded_by)"
+   "note": "one ID per requirement inside the set, but old IDs are still cited next to the current ones: BR-S23 (never defined) in the contract and the domain model, and AF-nn, PV-nn, LIQ-nn, ILF-nn from older documents (AF-nn collides with the App Frame prefix); crosswalk added to requirements-plan.md §4 \"Old IDs still cited\"; the locked files are not edited"
   },
   {
    "id": "13.1",
@@ -249,9 +249,28 @@
   }
  ],
  "counts": {
-  "pass": 18,
-  "partial": 15,
+  "pass": 16,
+  "partial": 17,
   "n/a": 1
  },
- "result": "self-audit; waiting for AGY and OpenCode"
+ "result": "self-audit; waiting for AGY and OpenCode",
+ "findings": [
+  {
+   "id": "RQ-F-01",
+   "severity": "REAL",
+   "found": "2026-12-18 while checking BR-S23 (AGY round 1, row 12.8)",
+   "what": "The locked back-end design schedules a \"Watchlist expiry\" job that removes watching-only entries after prefs.watchlistAutoDeleteDays (default 3): design/backend/async/async-catalog.json (watchlistExpiry), design/backend/tools/gen_plans.py JOBS, and the contract describes the setting as auto-delete (openapi.yaml watchlistAutoDeleteDays). The owner ruling DBC-11 says there is NO automatic deletion in version 1 (WL-X7 and ST-X5 superseded; DBC-H2 coming soon, with approval). A builder following the back-end design would delete the owner's watchlist entries.",
+   "fix": "a separate change batch after the overview: back-end CR (the job is not run in version 1; returns with DBC-H2), contract CR (wording only), database: no change needed (the column and job type stay for DBC-H2) — each audited by both auditors",
+   "status": "open"
+  }
+ ],
+ "round_1": {
+  "commit": "2bfa9e8f",
+  "agy": "TAG: RQ-OVERVIEW-B3 FAIL — 32 of 34; 10.6 no code or screen down-links; 12.8 BR-S23 and old AF/PV/LIQ/ILF IDs; 11.5 FEAT-227..230; 10.10/11.9 whole-design vs pass 1 locks",
+  "dispositions": [
+   "10.6 and 12.8 partial; crosswalk of old IDs in requirements-plan.md §4",
+   "11.5, 10.10, 11.9 notes corrected",
+   "new finding RQ-F-01: the back-end watchlist expiry job contradicts DBC-11 — separate change batch"
+  ]
+ }
 }

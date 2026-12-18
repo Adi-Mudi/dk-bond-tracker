@@ -43,6 +43,16 @@ Interviews and workshops did not happen: there is one person. Each ruling of the
 
 **Difference from the checklist:** it asks for `FEAT-NNN.FR-n`, `BR-n`, `IR-NNN` and `CMP-NNN`. The product requirements already carry stable area IDs, used in 308 RTM rows, 308 test cases (with 334 acceptance criteria) and the contract. Renaming them would break those links, so the area IDs stay. Business rules use `DBC-nn`, outside interfaces `IF-EXT-nnn`, and components the IDs of the component inventory (`CMP-` is already taken by the compatibility NFRs, `NFR-CMP-nnn`). No ID is ever reused: a replaced requirement keeps its ID with status "superseded".
 
+### Old IDs still cited
+
+Some locked designs and change logs still cite IDs from documents written before the PRD. They are not requirements of the set; this table gives the current ID for each.
+
+| Old ID | Came from | Current requirement |
+|---|---|---|
+| BR-S23 (never defined; cited in `contracts/openapi.yaml` watchlistAutoDeleteDays, the domain model and two change logs) | the watchlist auto-delete ruling of 2026-12-05 | WL-X7 and ST-X5, both superseded by DBC-11 (no automatic deletion in version 1); returns with approval as DBC-H2 (coming soon) |
+| AF-01 to AF-15, PV-nn, LIQ-nn | `docs/requirements/isin_autofetch_psrs_20261112.json` | generalised by DS-01 to DS-06 and the core data rules (for example DBC-28, DBC-39); **AF-nn with two digits is not the App Frame prefix** (AF-A, AF-X) |
+| ILF-nn | `docs/requirements/isin_lookup_forms_psrs_20261117.json` | WL-C and DBC rules that cite them (for example DBC-28 replaces ILF-05) |
+
 ## 5. What every requirement carries
 
 ID, statement, rationale, source, owner, priority, status, version and verification method. Until 2026-12-18 the PRD had only the ID, the statement (`text`), the status, the phase and the check method. Step 4.2, batch 1 added the others to all 308 requirements (`attribute_rules` in both files):
