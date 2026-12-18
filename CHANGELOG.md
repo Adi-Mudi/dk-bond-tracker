@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.69] - 2026-12-18 — 2.0.69+close-documentation-batch-13-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 13 — both auditors PASS round 3; the Traceability part is complete (d91d77aa)
+- requirements: documentation batch 13 round 2 minor — partial count in row 7.1 (fd92a5a4)
+- requirements: documentation batch 13 round 1 minors — 5.3 partial, integration_test scanned, where the check runs, 5.5 note (0a46ea6c)
+- requirements: documentation batch 13 (Traceability 4.1–7.3) — suspect links by text fingerprint, orphan test check, evidence status kept (D13-F-01) (499d99dc)
+
 ## [2.0.68] - 2026-12-18 — 2.0.68+close-documentation-batch-12-both-auditors
 
 ### Changed
