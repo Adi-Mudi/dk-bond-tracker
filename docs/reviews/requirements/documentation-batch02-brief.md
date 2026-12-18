@@ -22,3 +22,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 18). 5. Last line exactly: `TAG: RQ-DOC-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B2-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 minors are fixed (`documentation-batch02.json` › `round_1`): build order "1 to 9" in handoff-record.md §7 and row 4.6; row 6.1 says 22 partial rows in groups 1–5 (13 + 9) plus 2 in group 6 = 24; row 4.1 describes FE-S-19 as the sub-screens and flows behind rows of Settings, About, Portfolio, Dashboard and Goals, including the filter and sort sheets. Check these three and that nothing else changed; re-run every check.
