@@ -1,0 +1,116 @@
+{
+ "id": "requirements-documentation-batch14",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 14, Glossary groups 1 to 3",
+ "version": "0.1.0-dev.3+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/glossary.csv: new columns (Definition renamed from Meaning; Abbreviation, Example, Audience, Code name, Replaced by), statuses draft / approved / deprecated, 7 retired-app terms deprecated with their replacements, 3 wrong definitions corrected (Holding, TDS, Broker), 15 circular definitions reworded, 12 abbreviation terms added (210 terms)",
+  "docs/planning/glossary.md: new, generated",
+  "docs/reviews/requirements/gen_glossary.py: new generator and checks",
+  "round 1: Audience kept by hand; full forms for 8 abbreviation terms; Watch state corrected (no watch_state column); Hold deprecated → new term Move to Portfolio; FeedbackOutbox deprecated → Feedback Outbox; AppMeta removed (used in no document)"
+ ],
+ "findings": [
+  {
+   "id": "D14-F-01",
+   "severity": "REAL",
+   "what": "7 glossary terms still described the retired app's data (Bond with watch_state, BondMaster, PaymentLedgerEntry, Payment, AppPrefs, AlertPrefs, Watchlist holding set) and Holding / TDS / Broker had the old meaning (Holding = 'a Bond with watch_state=holding'); 15 definitions used their own term",
+   "fix": "deprecated with their replacements (Bond Position, Bond Instrument, Monthly Payment, App Settings, Watchlist Entry); definitions corrected from the locked database glossary; circular ones reworded; the check refuses both",
+   "status": "fixed and closed (both auditors PASS, round 2)"
+  }
+ ],
+ "not_changed": "the front-end design; every design file and lock (no tool reads the glossary's content)",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "PROBLEM STATEMENT AND STAKEHOLDER REGISTER EXIST",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md; docs/planning/stakeholders.md",
+   "note": "both exist; the first domain words (bond, holding, payout, owner) come from them and the owner's spreadsheet"
+  },
+  {
+   "id": "2.1",
+   "check": "IT IS ONE ALPHABETICAL TABLE IN ONE MARKDOWN FILE",
+   "verdict": "pass",
+   "where": "docs/planning/glossary.md; docs/planning/glossary.csv",
+   "note": "NEW: docs/planning/glossary.md is one table sorted by term, generated from the CSV source (which is also kept sorted); before, there was only the CSV"
+  },
+  {
+   "id": "2.2",
+   "check": "COLUMNS FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/glossary.md header",
+   "note": "Term, Definition, Aliases, Abbreviation, Example, Source, Status, Audience (user-facing or internal), plus Code name and Replaced by; Audience is now kept by hand (36 words the owner reads on the screens, 174 internal) after the board-text rule proved wrong (round 1)"
+  },
+  {
+   "id": "2.3",
+   "check": "ONE NAMED OWNER KEEPS IT CURRENT",
+   "verdict": "pass",
+   "where": "docs/planning/glossary.md header",
+   "note": "the Developer owns it, Claude keeps it current; a new term is added to the CSV and the Markdown regenerated"
+  },
+  {
+   "id": "2.4",
+   "check": "DOMAIN EXPERTS APPROVE",
+   "verdict": "partial",
+   "where": "docs/planning/glossary.csv Status",
+   "note": "the domain expert is the Developer; 70 terms are approved (provisionally, with their design locks) and 131 are still draft"
+  },
+  {
+   "id": "3.1",
+   "check": "EVERY TERM HAS A SHORT, CLEAR DEFINITION",
+   "verdict": "pass",
+   "where": "docs/planning/glossary.csv Definition",
+   "note": "every definition is specific to this app and one or two sentences (Data class, which had four, was shortened to two with the meaning unchanged)"
+  },
+  {
+   "id": "3.2",
+   "check": "STATES WHAT IT IS",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_glossary.py validate()",
+   "note": "FIXED (D14-F-01): 15 definitions used their own term (for example Token, Variant, Payout, Credit day); reworded with the meaning unchanged; the check now refuses a definition that uses its own term"
+  },
+  {
+   "id": "3.3",
+   "check": "ABBREVIATIONS EXPANDED",
+   "verdict": "pass",
+   "where": "docs/planning/glossary.csv Abbreviation",
+   "note": "every abbreviation term carries its full form (from its title, the database glossary or the tool's table for DB, DKBT, FAB, NCD, PKCE, PSRS, SLI, SLO); the check refuses an all-capitals term without one; 12 abbreviations used in definitions were added as draft terms"
+  },
+  {
+   "id": "3.4",
+   "check": "EXAMPLE GIVEN",
+   "verdict": "partial",
+   "where": "docs/planning/glossary.csv Example",
+   "note": "no term has an example from this app yet"
+  },
+  {
+   "id": "3.5",
+   "check": "EACH DEFINITION IS MARKED DRAFT OR APPROVED",
+   "verdict": "pass",
+   "where": "docs/planning/glossary.csv Status; docs/reviews/requirements/gen_glossary.py",
+   "note": "every term is draft, approved or deprecated (131 / 70 / 9); the check refuses other values; the old 'active' became approved"
+  }
+ ],
+ "counts": {
+  "pass": 8,
+  "partial": 2
+ },
+ "result": "batch 14 CLOSED 2026-12-18 (both auditors PASS); documentation checklist 264 of 368",
+ "round_1": {
+  "commit": "3f3d983f",
+  "agy": "TAG: RQ-DOC-B14 FAIL — 8/10; REAL 2.2 Audience from all board text marked ~30 internal terms user-facing; REAL 3.3 8 abbreviation terms without full form; MINOR Watch state named a removed column, AppMeta / FeedbackOutbox without source",
+  "opencode": "TAG: RQ-DOC-B14-OC PASS — 10/10, no findings (it confirmed the Audience marks followed the board-text rule; AGY showed the rule itself is wrong, so the fix stands)",
+  "dispositions": [
+   "2.2: Audience kept by hand (36 user-facing); stays pass",
+   "3.3: full forms added and checked; stays pass",
+   "Watch state corrected; FeedbackOutbox deprecated; AppMeta removed; Hold deprecated with the new term Move to Portfolio",
+   "gen_glossary.py 1.1.0"
+  ]
+ },
+ "round_2": {
+  "commit": "dc9d4fb6",
+  "agy": "TAG: RQ-DOC-B14R2 PASS — 10/10, no findings",
+  "opencode": "TAG: RQ-DOC-B14R2-OC PASS — 10/10, no findings"
+ }
+}
