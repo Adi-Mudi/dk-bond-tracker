@@ -25,3 +25,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 
 ## Round 2
 AGY's round 1 minors are fixed (`documentation-batch13.json` › `round_1`; now 10 pass, 7 partial): row 5.3 is partial (no app release evidence yet); `gen_traceability.py` 1.2.1 also scans `frontend/integration_test/` for orphan tests; `handoff-record.md` 0.9.1 §11 says the check is run by hand before every merge and no repository script or workflow calls it yet; row 5.5's note names the planned and archived paths. Plant an orphan `*_test.dart` under `frontend/integration_test/` in your shared clone to confirm it now fires, check nothing else changed, and re-run every check. Clone with `git clone --shared` (/tmp is small).
+
+## Round 3
+AGY's round 2 minor is fixed: row 7.1's note now reads "9 in groups 1–3; 5 in groups 4–6: 4.5, 5.1, 5.2, 5.3, 5.4". Record version 0.1.0-dev.3+partial-count-groups-4-to-6. Check that only this note, the version and the round blocks changed, and re-run `check_versions.py --base origin/feat` in the main repository.
