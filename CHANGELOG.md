@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.70] - 2026-12-18 — 2.0.70+close-documentation-batch-14-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 14 — both auditors PASS round 2; planning pages updated (70a95560)
+- requirements: documentation batch 14 round 1 — audience by hand, abbreviation full forms, Watch state, Hold → Move to Portfolio, FeedbackOutbox, AppMeta (dc9d4fb6)
+- requirements: documentation batch 14 (Glossary 1.1–3.5) — glossary columns and statuses, retired-app terms deprecated, circular definitions reworded, glossary.md (D14-F-01) (3f3d983f)
+
 ## [2.0.69] - 2026-12-18 — 2.0.69+close-documentation-batch-13-both-auditors
 
 ### Changed
