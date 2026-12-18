@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.2.0+pass2-entities-attributes · 2026-12-18 |
+| Version | 0.3.0+pass2-rules-events-retention · 2026-12-18 |
 | State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.1.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
 | Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |
@@ -244,3 +244,107 @@ All 232 attributes of the 17 entities are listed in the data dictionary `design/
 - **Audit attributes:** every table that is changed carries `created_at` and `updated_at`; there is one owner, so who changed a row is always the owner and no created-by column is kept (ADR-0007). Change Log, Instrument Change and Source Snapshot are append-only or written once and carry their own time column.
 - **Multi-language:** not applicable: English only (HO-FE-04).
 - **Validity rules:** every attribute has its rule in the dictionary's CHECK column (format, range, allowed values).
+
+## 9. Invariants (pass 2)
+
+The 38 business rules of the locked database design (`design/db/coverage/business-rules.csv`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).
+
+| Rule | Invariant | Belongs to | Enforced in | Database object | Tests | Source |
+|---|---|---|---|---|---|---|
+| B1 | one active ISIN per company (issuer code or normalised name) | Bond Position + Issuer Company | both | `tr_bond_position_bi_b1_one_active, tr_issuer_company_au_b1_rename, v_bond_position` | test_p2_rules.B1_OneActivePerCompany test_p7_audit_fixes.Rules | DBC-01 DBC-02 DBC-03 |
+| B2 | invested ≤ company limit (or acknowledged override) + Rs 5,000 at Move | Holding | both | `tr_holding_bi_b2_company_limit` | test_p2_rules.B2_CompanyLimit | DBC-04..08 |
+| B3 | one purchase per position | Holding | database | `pk_holding` | test_p2_rules.B4_B5_B6_Move | DBC-10 |
+| B4 | Move is one-way; moved_at write-once | Watchlist Entry + Holding | database | `tr_watchlist_entry_*_b4_*, tr_holding_*_b4_*` | test_p2_rules.B4_B5_B6_Move | WL-E4 |
+| B5 | a holding is never deleted | Holding | database | `tr_holding_bd_b5_permanent` | test_p2_rules.B4_B5_B6_Move | DBC-23 |
+| B6 | human-only Remove of a watching position, no trace | Watchlist Entry | both | `tr_watchlist_entry_bd_b6, fk Restrict` | test_p2_rules.B1_OneActivePerCompany test_p5_storage | DBC-11 DBC-22 |
+| B7 | entered values fill-once | Bond Position + Holding + Monthly Payment | database | `tr_*_bu_b7_fill_once` | test_p2_rules.B7_FillOnce | DBC-24 |
+| B8 | a recorded payment is one complete set (regular or early exit); TDS ≤ 10 % of interest | Monthly Payment | database | `ck_monthly_payment_recorded_at` | test_p2_rules.B8_B9_B16_Payments test_p7_audit_fixes.Rules | DBC-25 DBC-40 PF-E3 PF-E9 |
+| B9 | one payment row per holding and month | Monthly Payment | database | `uq_monthly_payment_*` | test_p2_rules.B8_B9_B16_Payments | DBC-16 |
+| B17 | nothing is recorded after a recorded final exit; at most one recorded final exit per holding | Monthly Payment | database | `tr_monthly_payment_bi_b17, tr_monthly_payment_bu_b17` | test_p13_cr011.FinalExit | DBC-37 |
+| B10 | official facts written only by the fetch merge; ISIN and issuer link never change | Bond Instrument + Issuer Company | both | `tr_bond_instrument_bu_identity, tr_issuer_company_bu_code` | test_p2_rules.Reference | DBC-28 |
+| B11 | history is append-only | Instrument Change + Change Log | database | `tr_instrument_change_*_b11, tr_change_log_*_b11` | test_p2_rules.B11_B12_History | DBC-24 DBC-28 |
+| B12 | raw data kept one day, never edited | Source Snapshot | both | `tr_source_snapshot_bu_b12, midnight job` | test_p2_rules.B11_B12_History test_p7_audit_fixes.Rules | DBC-13 DBC-14 |
+| B13 | an override needs its acknowledgement time | Bond Position | database | `ck_bond_position_limit_override_acknowledged_at` | test_p2_rules.B2_CompanyLimit | DBC-07 |
+| B14 | alert targets by type; one reminder per holding, month and type | Alert | database | `ck_alert_holding_id, uq_alert_1` | test_p2_rules.B14_Alerts test_p7_audit_fixes.Rules | DBC-41 AL-L1 |
+| B15 | a final exit counts only when recorded | Bond Position | database | `v_bond_position.is_active` | test_p2_rules.B1_OneActivePerCompany test_p4_views | DBC-37 |
+| B16 | after a recorded early exit only later unrecorded rows may be deleted | Monthly Payment | database | `tr_monthly_payment_bd_b16` | test_p2_rules.B8_B9_B16_Payments | DBC-38 |
+| R-ISIN | ISIN = 12 characters, uppercase; characters 4-7 = issuer code | Bond Instrument | database | `ck_bond_instrument_isin, tr_bond_instrument_bi_issuer_code` | test_p2_rules.Domains test_p2_rules.Reference | WL-C2 WL-X4 DBC-03 |
+| R-MONEY | money in whole paise ≥ 0; calculated amounts rounded once half-up | every entity with an amount attribute (a domain rule, §8) | both | `ck_*_minor` | test_p2_rules.Domains | DBC-17 |
+| R-PERCENT | percent stored × 10,000 within 0 … 100 % | every entity with a percent attribute (a domain rule, §8) | database | `ck_*_percent` | test_p2_rules.Domains | DBC-18 |
+| R-DATE | dates YYYY-MM-DD, months YYYY-MM, instants UTC epoch ms | every entity with a date, month or instant attribute (a domain rule, §8) | database | `ck_*_on, ck_*_payout_month, ck_*_at` | test_p2_rules.Domains | DBC-19 |
+| R-ENUM | value lists = contract enums | every entity with a code attribute (a domain rule, §8) | database | `ck_* IN (…)` | test_p2_rules.Domains | DBC-20 |
+| R-TEXT | required text is not blank; lengths limited | every entity with a text attribute (a domain rule, §8) | database | `ck_* length` | test_p7_audit_fixes.Rules | AGY P7#7 |
+| R-ALERT-HIST | alert type, severity and raised time never change | Alert | database | `tr_alert_bu_dbc30_history` | test_p7_audit_fixes.Rules | DBC-30 |
+| R-ONE-ROW | settings and update check hold exactly one row | App Settings + Update Check | database | `tr_app_settings_*_single_row, tr_update_check_*_single_row` | test_p2_rules.Technical test_p7_audit_fixes.Rules | ST-O1 AB-F2 |
+| R-NEVER-DEL | security master, companies, goals and sources are never deleted | Issuer Company + Bond Instrument + Goal + Data Source | database | `tr_*_bd_never` | test_p2_rules.Reference test_p7_audit_fixes.Rules | DBC-15 DBC-32 GL-17 |
+| R-IDEMP | feedback idempotency key is a UUID and unique | Feedback Outbox | database | `ck/uq feedback_outbox.idempotency_key` | test_p2_rules.Domains | WL-X5 PF-X5 |
+| C-GROSS | gross = received + TDS; interest = gross − principal; tdsApplied = TDS > 0 | Monthly Payment | database view | `v_payment` | test_p4_views | DBC-25 DBC-26 PF-E5 |
+| C-ACTIVE | watch state and active flag defined once | Bond Position | database view | `v_bond_position` | test_p4_views test_p7_audit_fixes.Rules | DBC-01 DBC-37 |
+| C-SCHED | scheduled gross / expected net from official facts × quantity; net = gross − 10 % TDS | Monthly Payment (with Holding and Bond Instrument facts) | service (engine) | `—` | TC-DBC-27 (engine acceptance) | DBC-27 PF-E1 |
+| C-STATUS | holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) at read time | Holding | service (engine) | `—` | TC-DBC-29 (engine acceptance) | DBC-29 PF-H3 PF-H4 |
+| C-GOAL | goal total months, target = monthly × months, saved, health, pace, missed months | Goal | service (engine) | `—` | TC-GL-14 TC-GL-15 TC-GL-08 (engine acceptance) | DBC-31 GL-14 GL-15 GL-08 GL-20 GL-21 |
+| C-TOTALS | dashboard KPIs, matrix totals, ledger sums = sums of stored rows | none stored: read-time totals over Holding and Monthly Payment | service (engine) | `— (P3 queries Q2/Q4)` | TC-PF-P3 TC-DB-R2 (engine acceptance) | DBC-17 PF-P3 DB-R2 |
+| C-CREDITDAY | credit day = holding day else official day else maturity day | Holding (with Bond Instrument facts) | service (engine) | `—` | TC-DBC-34 (engine acceptance) | DBC-34 |
+| X-MERGE | fetch merge: highest-priority source wins per field; dissenting rating kept; change history written | Bond Instrument aggregate (with Issuer Company) | service (engine) + database | `B10/B11 triggers, field_sources` | TC-DBC-41 + test_p2_rules.Reference | DBC-28 DBC-41 BR11 |
+| X-MIDNIGHT | midnight job once per date: clear raw data, purge expired alerts, checkpoint, vacuum | Job Run | service (engine) + database | `uq_job_run, incremental vacuum` | TC-DBC-14 + test_p7_audit_fixes.Migrations | DBC-14 DBC-36 DBC-43 |
+| X-REMOVE | Remove = change log → watchlist entry → position in one transaction + WAL checkpoint | Bond Position aggregate | service (engine) + database | `B6, secure_delete` | test_p5_storage | DBC-22 DBC-43 |
+| X-MOVE | Move = holding + schedule rows + moved_at + log in one transaction | Bond Position aggregate | service (engine) + database | `B2, B4, B9` | test_p2_rules.B4_B5_B6_Move | WL-E4 DBC-16 |
+
+- **Layers:** 10 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 23, the engine for 5). The contract cites the rule it upholds (a B rule or a DBC requirement) on 12 of its 50 operations. Both are open points of this model, not yet closed.
+
+## 10. Domain events (pass 2)
+
+There is no message broker. An event is an in-process callback registered with `tx.on_commit`: it runs only after the write is committed and is dropped on a rollback (`design/backend/layers/layers-detail.json` S3-L2-4.12). The one durable outbound queue is `feedback_outbox`, written in the same transaction (S3-L2-4.13). The app sends no analytics.
+
+| Event (job) | Fires when | Payload (job input, JSON Schema) | Consumer | Version |
+|---|---|---|---|---|
+| midnightJobRun | scheduler (00:00 device-local; engine-start catch-up) | runOn, missedDates | MaintenanceService.midnight_job_run → PortfolioService, SyncService, AlertsService, OauthService.retry_pending_revokes (Stage 6 D6-5, CX-S6-2) | schemaVersion 1 |
+| watchlistExpiry | none in version 1 — OFF (DBC-11: no automatic deletion; WL-X7, ST-X5 superseded). With DBC-H2 (coming soon): the scheduler after midnightJobRun | runOn | MaintenanceService.watchlist_expiry → WatchlistService | schemaVersion 1 |
+| alertRules | tx.on_commit of a sync merge; after midnightJobRun | today | MaintenanceService.alert_rules → AlertsService | schemaVersion 1 |
+| alertEmailCopy | tx.on_commit of alertRules (if e-mail alerts on) | alertIds | OauthService Gmail gateway | schemaVersion 1 |
+| autoFetchSync | scheduler per the auto-fetch setting (never at engine start, DS-05; off until DBC-H3) | sourceCodes | MaintenanceService.sync_on_the_auto_fetch_setting → SyncService | schemaVersion 1 |
+| updateCheck | scheduler (first run after 24 h) | currentVersion | MaintenanceService.update_check → AboutService | schemaVersion 1 |
+| feedbackOutboxRelay | scheduler every 15 min while rows are pending; engine start; retryFeedback request (same sender lock) | maxRows | MaintenanceService.feedback_outbox_retry → FeedbackService → feedback gateway → Google wrapper (Gmail API, both routes; Stage 6 D6-1, CX-S6-1); a row is not attempted and no attempt counted while no Gmail grant exists | schemaVersion 1 |
+| firstStart | app.py start-up (composition root) | — | MaintenanceService.first_start → SyncService, SettingsService, AboutService | schemaVersion 1 |
+
+Every payload is a closed JSON Schema (`additionalProperties: false`) with `schemaVersion` 1, so a payload with an unknown field is refused. The back-end design does not yet write the rule for adding a field (which version change it needs).
+
+## 11. Boundaries (pass 2)
+
+- **A new feature checks the model first.** Before a feature spec goes to the contract, it is checked for an entity not in this model or a changed context or ownership; if so, this model (and the database design) is changed by change request and approved again before the spec continues. A spec that names an entity without a context and ownership decision is returned.
+- **Tenancy:** not applicable: one owner on one phone; no entity is shared between tenants.
+
+## 12. Retention and delete style (pass 2)
+
+| Entity | Delete style | Retention | End of retention | Children on delete |
+|---|---|---|---|---|
+| Issuer Company | never (trigger) | permanent | none (permanent) | bond_instrument.issuer_company_id → Restrict |
+| Data Source | never (trigger) | permanent | none (permanent) | instrument_change.data_source_id → Restrict; source_snapshot.data_source_id → Restrict |
+| Bond Instrument | never (trigger) | permanent | none (permanent) | alert.bond_instrument_id → Restrict; bond_position.bond_instrument_id → Restrict; instrument_change.bond_instrument_id → Restrict; source_snapshot.bond_instrument_id → Restrict |
+| Instrument Change | never (trigger) | permanent | none (permanent) | — |
+| Goal | never (trigger; archive) | permanent | none (permanent) | bond_position.goal_id → Restrict |
+| Bond Position | hard delete by Remove only while not held (B6); no trace (DBC-22/43) | until Remove (watching) / permanent once held | delete — human Remove (watching only) | change_log.bond_position_id → Restrict; holding.bond_position_id → Restrict; watchlist_entry.bond_position_id → Restrict |
+| Watchlist Entry | hard delete by Remove (B6) | until Remove / permanent once moved | delete — human Remove | — |
+| Holding | never (B5) | permanent | none (permanent) | alert.holding_id → Restrict; monthly_payment.holding_id → Restrict |
+| Monthly Payment | hard delete of later unrecorded rows after a recorded early exit (B16); recorded rows never | permanent (later unrecorded rows deleted after early exit) | delete — early-exit clean-up (B16) | — |
+| Change Log | hard delete only with its watching position (B6) | with its position | delete — with its position (Remove) | — |
+| Alert | hard delete by the retention purge | notification_retention_days or never | delete — midnight job retention purge (notification_retention_days) | — |
+| Source Snapshot | hard delete by the midnight clear | 1 day (midnight clear) | delete — midnight job (rawDataClear, job_run) | — |
+| Fetch Run | never in MVP (kept) | permanent | none (permanent) | source_snapshot.fetch_run_id → Cascade |
+| Job Run | never | permanent | none (permanent) | — |
+| App Settings | never (trigger) | permanent | none (permanent) | — |
+| Feedback Outbox | hard delete after a successful send | until sent | delete — engine after a successful send | — |
+| Update Check | never (trigger) | permanent | none (permanent) | — |
+
+Personal data: the e-mail address is removed when the owner clears it or turns e-mail alerts off; a feedback message is deleted after it is sent (`entities.csv` erasure rules). The owner erases everything by removing records or uninstalling the app (inputs §9).
+
+## 13. Change log
+
+| Version | Date | Change | Change request |
+|---|---|---|---|
+| 0.1.0 | 2026-12-18 | pass 1 created from the locked database design (§1–§6) | — (new document) |
+| 0.1.1 | 2026-12-18 | ownership per aggregate; SEBI in the data sources (audit round 1) | — (before the pass 1 lock) |
+| 0.2.0 | 2026-12-18 | pass 1 locked; pass 2 §7 entity details, §8 attributes | — (pass 2 addition; §1–§6 unchanged) |
+| 0.3.0 | 2026-12-18 | pass 2 §9 invariants, §10 events, §11 boundaries, §12 retention and delete style, §13 change log | — (pass 2 addition; §1–§6 unchanged) |
+
+A change to §1–§6 needs a change request and a new pass 1 lock record; a database change request that changes the generated sections is named here.
