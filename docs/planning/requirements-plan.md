@@ -60,7 +60,7 @@ System requirements use the word SHALL with one obligation each (EARS style: "Wh
 
 ## 7. Priority
 
-MoSCoW, set from the phase. Version 1 (phase MVP, or the version-1 part of a split requirement) = **Must**; v1.1 = **Could**; on hold = **Won't this time**.
+MoSCoW, set from the phase and status in the RTM. Version 1 (phase MVP, or the version-1 part of a split requirement) = **Must**; v1.1 = **Could**; on hold or coming soon = **Won't this time**; a replaced requirement (status superseded) has no priority (`none (superseded)`) because it is not built.
 
 **Difference from the checklist:** it caps Must at about 60 % of the effort. Here 291 of 308 requirements are version 1. Version 1 is the owner's smallest useful app, so the cap is not met. Whether some version-1 requirements should become Should is a question for the owner (open-questions OQ-02).
 
@@ -90,6 +90,6 @@ Besides its method, every requirement has its test case (TC-…) in the PRD, run
 
 - **Tools:** JSON documents in this repository, with GitHub pull requests and issues (`docs/adr/0004-requirements-tool.md`).
 - **Reviews:** every change is audited by AGY and OpenCode in batches; the owner rules on findings that change scope.
-- **AI-written requirements:** requirements drafted by Claude are marked (`drafted_by: Claude`) and checked against their source by the owner before the baseline.
+- **AI-written requirements:** the existing 308 were drafted with AI help and approved by the owner document by document (status accepted; `approval_record` of the core data rules). They are **not yet marked one by one**. From now on, a requirement that Claude writes or changes gets `drafted_by: Claude` and stays unconfirmed until the owner has checked it against its source; marking the existing ones is done before the baseline (step 4.3).
 - **Baseline:** at step 4.3 the approved set is tagged (`requirements-v1.0.0`), with a file list and SHA-256 in `docs/planning/requirements-baseline.md`. After that, every change needs a change request with its effect on design, tests, cost and date.
 - **Time-box:** requirements steps 1–2 end at the handoff (step 4.3). An item still open then goes to `open-questions.md` with an owner and a date before the Design Gate, never into an open-ended extension.
