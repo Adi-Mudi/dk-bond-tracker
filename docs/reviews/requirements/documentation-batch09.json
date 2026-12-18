@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch09",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 9, Domain Model groups 1 to 5 (pass 1 outline)",
- "version": "0.1.0-dev.1+domain-model-batch1-author",
+ "version": "0.1.0-dev.2+agy-round1-minors",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "new_files": [
@@ -83,7 +83,7 @@
    "check": "EVERY RELATIONSHIP NAMES BOTH ENTITIES AND THE DIRECTION OF OWNERSHIP",
    "verdict": "pass",
    "where": "docs/planning/domain-model.md §4",
-   "note": "each of the 14 links names child and parent; the owner is the aggregate root for members (from conceptual §12.6), every other link is stated as a reference between two roots with the delete blocked"
+   "note": "each of the 14 links names child and parent; the Ownership column says whether both are in one aggregate (the root owns the member, from conceptual §12.6) or the link is a reference between two aggregates (naming the member and its aggregate where one end is a member), with the delete blocked"
   },
   {
    "id": "4.2",
@@ -104,7 +104,7 @@
    "check": "EVERY EXTERNAL ENTITY NAMES THE SERVICE THAT OWNS IT",
    "verdict": "pass",
    "where": "docs/planning/domain-model.md §5",
-   "note": "each outside thing names its owner (the 11 data websites, GitHub Releases, Google) and how the app gets it (explicit fetch, API call, OAuth and Gmail API; Drive held)"
+   "note": "each outside thing names its owner (the 11 data websites: NSDL, CDSL, RBI, SEBI, NSE, BSE and the rating agencies; GitHub Releases; Google) and how the app gets it (explicit fetch, API call, OAuth and Gmail API; Drive held)"
   }
  ],
  "counts": {
@@ -112,5 +112,18 @@
   "partial": 3,
   "n/a": 1
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "d852409f",
+  "agy": "TAG: RQ-DOC-B9 PASS-WITH-MINORS — 13/13; MINOR 4.1: R10 called Holding a root, and member-to-other-aggregate references were not named as such; MINOR 5.2: SEBI missing from the data-source list",
+  "opencode": "TAG: RQ-DOC-B9-OC PASS — 13/13, no findings",
+  "dispositions": [
+   "both fixed in gen_domain_model.py 0.1.1: the Ownership column now says 'X owns it' inside one aggregate, or 'a reference from A (member of the X aggregate) to B …' between aggregates; SEBI added"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
 }

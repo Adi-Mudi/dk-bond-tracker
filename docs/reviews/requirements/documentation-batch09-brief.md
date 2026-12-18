@@ -22,3 +22,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 13). 5. Last line exactly: `TAG: RQ-DOC-B9 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B9-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's two round 1 minors are fixed (`documentation-batch09.json` › `round_1`), verdicts unchanged: `domain-model.md` 0.1.1 §4 — the column is now "Ownership": inside one aggregate it says the root owns the member (R1, R5, R6, R7, R8, Source Snapshot → Fetch Run); between aggregates it says "a reference from A (member of the X aggregate) to B …" (R2, R3, R4, R9, R10, R11 and the two M:N rows); §5 — the data-source list names SEBI. Check both against `conceptual_design.md` §12.6 and the `data_source` seed, that nothing else changed, and re-run every check.

@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/domain-model.md"
-VERSION = "0.1.0+pass1-outline"
+VERSION = "0.1.1+ownership-wording"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
                   "#5b5b7a": "D · System (app operation)"}
@@ -43,7 +43,7 @@ AGGREGATE = {"watchlist_entry": "bond_position", "holding": "bond_position", "mo
              "change_log": "bond_position", "instrument_change": "bond_instrument", "source_snapshot": "fetch_run"}
 FACTS_FROM_OUTSIDE = {"issuer_company", "bond_instrument", "instrument_change", "source_snapshot"}
 EXTERNAL = [
-    ("Bond facts on the data websites", "the 11 data websites in `data_source` (the depositories NSDL and CDSL, RBI, the exchanges NSE and BSE, and the rating agencies)", "explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3)", "the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot"),
+    ("Bond facts on the data websites", "the 11 data websites in `data_source` (the depositories NSDL and CDSL, the regulators RBI and SEBI, the exchanges NSE and BSE, and the rating agencies)", "explicit fetch by the owner (triggerSync); scheduled auto-fetch is coming soon (DBC-H3)", "the app keeps its own merged copy as Bond Instrument; raw replies are kept 1 day as Source Snapshot"),
     ("App releases", "GitHub Releases", "API call by the daily update check (checkUpdates)", "the app keeps only the last check result (Update Check)"),
     ("Google account and Gmail", "Google, under the owner's own account", "OAuth sign-in and Gmail API calls (alert e-mail copy, feedback)", "the app keeps the e-mail address and grant state in App Settings; the mails live in Gmail"),
     ("Google Drive backup file", "Google Drive (appDataFolder)", "held until the backup encryption design (SEC-P7)", "out of scope for version 1"),
@@ -127,12 +127,18 @@ def build():
               "",
               "## 4. Relationships", "",
               "Read each row child → parent. Ownership follows the aggregates of the conceptual design (§12.6): inside an aggregate the root owns its members and controls their lifecycle; every other link is a plain reference between two roots. Cardinality is child end : parent end.", "",
-              "| # | Child → parent | Reading | Cardinality | Owner of the child | On delete |", "|---|---|---|---|---|---|"]
+              "| # | Child → parent | Reading | Cardinality | Ownership | On delete |", "|---|---|---|---|---|---|"]
     seen = set()
     for child, col, parent, pcol, ondel in FK:
         rid, reading, card = REL[(child, parent)]
-        owner = (title(AGGREGATE[child]) + " (aggregate root; the member is created and changed with it)") if child in AGGREGATE \
-            else "none — a reference between two roots: each keeps its own lifecycle, and the delete is blocked while the reference exists"
+        rc, rp = AGGREGATE.get(child, child), AGGREGATE.get(parent, parent)
+        member = lambda t, r: title(t) if t == r else f"{title(t)} (member of the {title(r)} aggregate)"
+        if rc == rp:
+            owner = f"{title(rc)} owns it: both are in the {title(rc)} aggregate; the member is created and changed with its root"
+        else:
+            owner = (f"none — a reference from {member(child, rc)} to {member(parent, rp)}: two aggregates, each keeps its own lifecycle; "
+                     "the delete is blocked while the reference exists" if ondel == "restrict" else
+                     f"none — a reference from {member(child, rc)} to {member(parent, rp)}; on delete {ondel}")
         lines.append(f"| {rid} | {title(child)} → {title(parent)} (`{child}.{col}`) | {reading} | {card} | {owner} | {ondel} |")
         seen.add((child, parent))
     missing = set(REL) - seen
