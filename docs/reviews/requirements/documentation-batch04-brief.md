@@ -21,3 +21,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 17). 5. Last line exactly: `TAG: RQ-DOC-B4 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B4-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes (`documentation-batch04.json` › `round_1`; now 7 pass, 10 partial): row 4.2 is partial — the e-mail alert switch, Drive connect and auto-fetch consent are listed, the Gmail connect / address / disconnect flow is not (FE-S-19, not drawn); finding D4-F-01: FEAT-167's sentence in `feature-inventory.csv` is rewritten from ST-X2 and FE-D-02 (the old colour sentence kept in Checked); row 7.1 counts 12 + 8. Check these, that no other inventory cell changed, and re-run every check (the back-end tools read the HTML).
