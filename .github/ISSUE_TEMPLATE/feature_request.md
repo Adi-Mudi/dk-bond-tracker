@@ -22,11 +22,16 @@ labels: ['type:feature']
 - Feature map row: `docs/planning/feature-component-map.csv` (components, contract operations, tables, Depends On)
 - Traceability row: `docs/planning/traceability-matrix.csv`
 - Requirement IDs (NFR, security, interface) from the feature row:
+- Architecture reference: `design/architecture/` and the back-end design section for the feature folder (`design/backend/feature-folder-map.json`)
 - Blocked by: #<!-- issues matching the map's Depends On -->
+
+## Implementation notes
+
+<!-- Optional; leave blank if none. -->
 
 ## Planning
 
-- Priority (Must / Should / Could):
+- Priority (Must / Should / Could → label priority:P1 / P2 / P3):
 - Risk class (High / Normal / Low, from the Feature Inventory):
 - Release / milestone:
 - Owner:

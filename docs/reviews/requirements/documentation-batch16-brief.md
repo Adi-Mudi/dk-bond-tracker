@@ -23,3 +23,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 14). 5. Last line exactly: `TAG: RQ-DOC-B16 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B16-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 minors are fixed (`documentation-batch16.json` › `round_1`; verdicts unchanged 10 pass, 4 partial): the feature template has an architecture-reference link and an optional "Implementation notes" section, and shows Must / Should / Could → priority:P1 / P2 / P3; `handoff-record.md` 0.10.1 §12 says what the area:* labels are (platforms and kinds of work, plus two older page labels) and that page, risk, release and owner labels wait for the Developer; notes 1.3, 1.4, 1.6, 2.2, 2.3 name their scope. Check these and that nothing else changed.

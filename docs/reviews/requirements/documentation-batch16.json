@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch16",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 16, Issues & Gate groups 1 and 2",
- "version": "0.1.0-dev.1+issues-batch1-author",
+ "version": "0.1.0-dev.2+agy-round1-minors",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -42,14 +42,14 @@
    "check": "EVERY FEATURE NAMES THE CONTRACT IT CALLS",
    "verdict": "pass",
    "where": "feature-component-map.csv API Endpoint",
-   "note": "169 name contract operations; 57 say 'none — presentation only (no contract call)'"
+   "note": "the 226 mapped screen features: 169 name contract operations, 57 say 'none — presentation only (no contract call)'; the 9 engine features name their job and tables in the traceability matrix (from async-catalog.json and the database CRUD rows)"
   },
   {
    "id": "1.4",
    "check": "EVERY FEATURE NAMES THE DATABASE TABLE(S) IT READS OR WRITES",
    "verdict": "pass",
    "where": "feature-component-map.csv DB Table(s)",
-   "note": "tables with CRUD letters, or 'none (no stored data)'"
+   "note": "the 226 mapped screen features name tables with CRUD letters or 'none (no stored data)'; the engine features' tables are in the traceability matrix"
   },
   {
    "id": "1.5",
@@ -63,7 +63,7 @@
    "check": "NEW COMPONENTS ARE FLAGGED",
    "verdict": "pass",
    "where": "component-inventory.csv Status, New or reused",
-   "note": "79 new components are proposed and name the feature they are built before"
+   "note": "the 79 new components are proposed; each names the features that use it in Used by features (11 also name the first feature in New or reused)"
   },
   {
    "id": "2.1",
@@ -77,14 +77,14 @@
    "check": "ISSUE TEMPLATE COMMITTED",
    "verdict": "pass",
    "where": ".github/ISSUE_TEMPLATE/feature_request.md; .github/ISSUE_TEMPLATE/bug_report.md",
-   "note": "FIXED: the feature template now has the fixed sections (title [FEAT-NNN], user story, acceptance criteria as checkboxes, links, planning, security impact, sub-tasks, definition of ready); the defect template has the defect fields"
+   "note": "FIXED: the feature template has the fixed sections (title [FEAT-NNN], user story, acceptance criteria as checkboxes, links including the architecture reference, optional implementation notes, planning, security impact, sub-tasks, definition of ready); the defect template has the defect fields"
   },
   {
    "id": "2.3",
    "check": "LABELS AND FIELDS FIXED",
    "verdict": "partial",
    "where": "docs/planning/handoff-record.md §12; GitHub labels",
-   "note": "type, priority and area labels exist; risk class, release and owner are fields in the issue body, not labels (creating labels changes the GitHub repository and is left to the Developer)"
+   "note": "type and priority labels exist (Must / Should / Could → priority:P1 / P2 / P3); the area:* labels name platforms and kinds of work, not pages; page, risk class, release and owner are fields in the issue body until the Developer creates labels"
   },
   {
    "id": "2.4",
@@ -126,5 +126,20 @@
   "partial": 4,
   "pass": 10
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "fd73b16e",
+  "agy": "TAG: RQ-DOC-B16 PASS-WITH-MINORS — 14/14; MINOR 2.2 implementation notes and architecture link missing; MINOR 2.3 area labels are platform labels, priority mapping not stated; MINOR 1.3/1.4/1.6 counts' scope",
+  "opencode": "TAG: RQ-DOC-B16-OC PASS — 14/14, no findings",
+  "dispositions": [
+   "feature template: architecture reference and optional implementation notes added, priority mapping shown",
+   "§12 (0.10.1): what the area labels are, Must/Should/Could → priority:P1/P2/P3",
+   "notes 1.3, 1.4, 1.6, 2.2, 2.3 corrected"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
 }

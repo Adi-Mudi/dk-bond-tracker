@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.10.0 · 2026-12-18 |
+| Version | 0.10.1 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -156,7 +156,7 @@ These rules are written once for all components; a row of the Component Inventor
 The tracker is GitHub Issues (`docs/adr/0004-requirements-tool.md`). One approved feature spec becomes one issue, from the template `.github/ISSUE_TEMPLATE/feature_request.md`; a defect uses `.github/ISSUE_TEMPLATE/bug_report.md`.
 
 - **Before any issue:** every feature has its FEAT-NNN row, its components, contract operations and tables in the feature map, and its new components flagged.
-- **Fields:** type and priority use the repository labels (`type:feature`, `type:bug`, `priority:P1`…); area labels exist for the main areas; risk class, release and owner are fields in the issue body (no labels for them yet — adding labels changes the GitHub repository and is left to the Developer).
+- **Fields:** type and priority use the repository labels: `type:feature`, `type:bug`; priority Must / Should / Could → `priority:P1` / `priority:P2` / `priority:P3` (P4–P6 are not used for features). The existing `area:*` labels name platforms and kinds of work (android, web, design, docs, tests, config, store), plus two older page labels (watchlist, portfolio); labels for the other pages, risk class, release and owner do not exist — those are fields in the issue body until the Developer creates labels (a change to the GitHub repository).
 - **Workflow states:** Ready (definition of ready ticked; spec approved) → In progress (a branch references the issue; matrix row Implemented when the code is merged) → In review (pull request open, second review) → Verified (every acceptance criterion ticked and CI green; the closing pull request sets the matrix row to Verified with the build). A row is Partial while a defect is open.
 - **Security:** a vulnerability is reported only through a private GitHub security advisory (`SECURITY.md`), never in a public issue; the feature template asks the security impact question.
 - **Commits and pull requests** name the issue (`#NNN`) and the feature ID.
