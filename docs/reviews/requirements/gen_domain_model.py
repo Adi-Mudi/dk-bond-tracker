@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/domain-model.md"
-VERSION = "0.1.1+ownership-wording"
+VERSION = "0.2.0+pass2-entities-attributes"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
                   "#5b5b7a": "D · System (app operation)"}
@@ -73,6 +73,39 @@ def definitions():
     return json.loads(P("design/db/conceptual/glossary.json").read_text(encoding="utf-8"))["definitions"]
 
 
+def dictionary_rows():
+    s = P("design/db/dictionary.md").read_text(encoding="utf-8")
+    cur, rows = None, []
+    for line in s.splitlines():
+        m = re.match(r"^## (\w+)", line)
+        if m:
+            cur = m.group(1); continue
+        m = re.match(r"^\| `([a-z_]+)` \|(.*)$", line)
+        if m and cur:
+            rows.append((cur, m.group(1), [x.strip() for x in m.group(2).split("|")]))
+    return rows
+
+
+def entity_rows():
+    import csv
+    return {r["entity"]: r for r in csv.DictReader(P("design/db/coverage/entities.csv").open(encoding="utf-8"))}
+
+
+def lifecycles():
+    """Lifecycle states: conceptual §12.2 for the conceptual entities, state-models.md for the system tables."""
+    out = {}
+    c = P("design/db/conceptual/conceptual_design.md").read_text(encoding="utf-8")
+    sec = c[c.index("### 12.2"):c.index("### 12.3")]
+    for line in sec.splitlines():
+        cells = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(cells) == 6 and cells[0] not in ("Entity", "---") and not cells[0].startswith("("):
+            out[cells[0].lower().replace(" ", "_")] = cells[4]
+    sm = P("design/db/coverage/state-models.md").read_text(encoding="utf-8")
+    for m in re.finditer(r"^## \d+\. [^(]+\(`(\w+)\.(\w+)`[^:]*: ([^)]+)\)", sm, re.M):
+        out.setdefault(m.group(1), m.group(3).strip() + f" (`{m.group(2)}`)")
+    return out
+
+
 def title(t):
     return " ".join(w.capitalize() for w in t.split("_"))
 
@@ -83,7 +116,7 @@ def build():
     lines = [f"# Domain model — DK Bond Tracker", "",
              "| | |", "|---|---|",
              f"| Version | {VERSION} · 2026-12-18 |",
-             "| State | pass 1 (outline) — entities, identifiers, relationships, ownership; pass 2 (attributes, rules, events) follows after the pass 1 lock |",
+             "| State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.1.0.json`); pass 2 (§7 onward) in progress |",
              "| Owner | the Developer (data owner); Claude keeps it generated and current |",
              "| Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |",
              "| Generated | by `docs/reviews/requirements/gen_domain_model.py` from the locked database design — do not edit by hand |",
@@ -169,7 +202,57 @@ def build():
         c, p = REL[(child, parent)][2].split(" : ")
         lines.append(f"  {parent} {mult[p]} -- {mult[c]} {child} : {col}")
     lines += ["```", ""]
+    lines += pass2(T, K)
     return "\n".join(lines), names, FK
+
+
+def pass2(T, K):
+    E, L, R = entity_rows(), lifecycles(), dictionary_rows()
+    cols = {t: [c for tt, c, _ in R if tt == t] for t, _, _ in T}
+    L.setdefault("app_settings", "— (one row, changed in place)")
+    L.setdefault("source_snapshot", "— (written by a fetch, cleared after 1 day)")
+    out = ["## 7. Entity details (pass 2)", "",
+           "Lifecycle states and their allowed transitions are in `design/db/coverage/state-models.md`; no feature may put an entity into a state that is not listed there. Volumes, history and deletion come from `design/db/coverage/entities.csv`.", "",
+           "| Entity | Lifecycle states | Rows at launch → after 12 months (growth driver) | History rule | Optimistic locking | Reference data owner |", "|---|---|---|---|---|---|"]
+    for t, _, kind in T:
+        e = E[t]
+        lock = "`row_version` (raised by 1 on every change; ADR-0008)" if "row_version" in cols[t] else "none: append-only or written once, never edited"
+        ref = "the Developer; seeded at install, changed only by a database change request" if e["category"] == "reference" else "—"
+        out.append(f"| {title(t)} | {L.get(t, '—')} | {e['rows_at_launch']} → {e['rows_12_months']} ({e['growth_driver']}) | {e['history_level']}: {e['history_reason']} | {lock} | {ref} |")
+    out += ["",
+            "- **Every entity in a feature spec exists here first.** A feature spec that needs an entity not in this model stops until the model (and the database design) is changed by a change request and approved again.",
+            "- **Identifiers are not guessable.** Every exposed id is a ULID: 26 characters with 80 random bits after the time part, not sequential (`design/db/conventions.md`, ADR-0002; `design/security/security-design.json`). With one owner on one phone there is no other user whose ids could be guessed.",
+            "- **One editor.** There is one owner; the row version still stops a lost update between two screens or a screen and a background job.",
+            "",
+            "## 8. Attributes (pass 2)", "",
+            f"All {len(R)} attributes of the {len(T)} entities are listed in the data dictionary `design/db/dictionary.md` (generated from the locked diagrams): name, meaning, domain, SQLite type, required or optional (with what NULL means), key role, foreign key with delete behaviour, default, validity rule (CHECK), privacy class and source element. This model does not copy them; it fixes the shared rules.", "",
+            "**The one shared type list** (`design/db/conventions.md`):", "",
+            "| Domain | Stored as | Meaning of time / rounding |", "|---|---|---|",
+            "| identifier | TEXT, ULID (26 characters) | — |",
+            "| code | TEXT, a value of the signed contract's enum | — |",
+            "| text | TEXT, UTF-8 (NFC), with a maximum length | — |",
+            "| amount (`_minor`) | INTEGER, whole paise, ≥ 0 | money in Indian rupees (INR) only; typed amounts stored exactly; calculated amounts rounded once, half-up to the paisa (DBC-17) |",
+            "| percent (`_percent`) | INTEGER, percent × 10,000 (0 to 1,000,000) | four decimals kept exactly; no rounding on store |",
+            "| count | INTEGER, whole number in a range | — |",
+            "| date (`_on`) | TEXT `YYYY-MM-DD` | a local calendar date, never a UTC instant |",
+            "| month | TEXT `YYYY-MM` | a local calendar month |",
+            "| instant (`_at`) | INTEGER, epoch milliseconds, UTC | an instant; the contract sends RFC 3339 with 3 fraction digits and `Z` |",
+            "| boolean | INTEGER 0 / 1 | — |",
+            "| document | TEXT, JSON (one column only: `bond_instrument.field_sources`) | — |",
+            ""]
+    req = sum(1 for _, _, f in R if f[3] == "yes")
+    txt = [(t, c, f) for t, c, f in R if f[1] == "text"]
+    lim = [x for x in txt if "length(" in x[2][8] and "<=" in x[2][8]]
+    out += [f"- **Required or optional:** {req} required, {len(R) - req} optional; every optional attribute says what NULL means.",
+            f"- **Size limits:** {len(lim)} of the {len(txt)} text attributes carry a maximum length in their CHECK; the other one, `issuer_company.normalised_name`, is derived from the company name (which has its limit) by the engine. Lists are not stored as columns; each list in the contract has a maximum page size.",
+            "- **Personal data:** every attribute has a privacy class (public, internal, confidential · personal); the classification and its basis are in `design/db/governance/classification.csv`. Personal data: only `app_settings.email_address` (needed by the e-mail alert copy, FEAT-160 / FEAT-233) and the feedback message in `feedback_outbox` (needed by feedback, FEAT-210 / FEAT-235); OAuth tokens and lock secrets live in the Android Keystore, never in the database.",
+            "- **Enumerations:** every code attribute takes the values of the signed contract's enum; all values with their meaning are in `design/db/coverage/code-lists.csv`. A new value needs a contract change request and a database change request.",
+            "- **Derived attributes:** values calculated from others (goal target, months, saved, health, pace; bond tenure; value per unit; totals) are never stored; they are computed at read time (DBC-31), and each has its formula in `design/db/coverage/data-requirements-inventory.csv` (category derived).",
+            "- **Audit attributes:** every table that is changed carries `created_at` and `updated_at`; there is one owner, so who changed a row is always the owner and no created-by column is kept (ADR-0007). Change Log, Instrument Change and Source Snapshot are append-only or written once and carry their own time column.",
+            "- **Multi-language:** not applicable: English only (HO-FE-04).",
+            "- **Validity rules:** every attribute has its rule in the dictionary's CHECK column (format, range, allowed values).",
+            ""]
+    return out
 
 
 def check_diagram(text, names):
