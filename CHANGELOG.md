@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.62] - 2026-12-18 — 2.0.62+close-documentation-batch-6-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 6 — both auditors PASS round 2; the Component Inventory part is complete (7e5155b8)
+- requirements: documentation batch 6 round 1 — long-list rule per app_essentials §16 and WL-H4 (no infinite scroll) (697311c8)
+- requirements: documentation batch 6 (Component Inventory 4.1–6.2) — rules for every component (76fc2ca6)
+
 ## [2.0.61] - 2026-12-18 — 2.0.61+close-documentation-batch-5-both-auditors
 
 ### Changed
