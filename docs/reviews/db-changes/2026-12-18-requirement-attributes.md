@@ -11,6 +11,8 @@
 
 Priority follows the RTM: 42 Must, 2 Must for the version-1 part (DBC-04, DBC-07), 4 Won't this time (DBC-H1 to DBC-H4, on hold).
 
+**Change request:** recorded as CR-013 in database lock 02 (requirements coverage) v0.5.0, pending the Developer's signature, because `design/db/coverage/requirement-extraction.csv` carries the DBC-09 criterion.
+
 Checks after the change: `design/db/tools/gen_coverage.py --check` targets met (308 of 308), config audit PASS, lock drift none, `tools/versioning/check_locks.py` 0 problems. The back-end evidence manifest was re-recorded as BE-GO-14 because the PRD checksum it stores changed.
 
 ## Addendum — overview batch 2 (same day)
