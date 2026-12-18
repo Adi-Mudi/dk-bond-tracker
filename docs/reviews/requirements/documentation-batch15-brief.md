@@ -23,3 +23,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 19). 5. Last line exactly: `TAG: RQ-DOC-B15 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B15-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Both auditors' round 1 point is fixed (`documentation-batch15.json` › `round_1`): finding D15-F-01 and row 4.2 now list every file that still uses BondMaster / PaymentLedgerEntry / AppPrefs / AlertPrefs, from a search of the whole repository except legacy/, review records and the changelog — sources to change by change request (PRD, security design, two contract schemas, design/backend/auth/auth-detail.json, backend_design_overview.html and .drawio), generated copies (back-end coverage.csv, database requirement-extraction.csv, RTM, traceability matrix) and the early domain model kept as recorded input. Re-run your own search and confirm the list is complete; nothing else changed.
