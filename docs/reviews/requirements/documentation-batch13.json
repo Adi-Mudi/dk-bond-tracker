@@ -1,0 +1,168 @@
+{
+ "id": "requirements-documentation-batch13",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 13, Traceability groups 4 to 7",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/reviews/requirements/gen_traceability.py 1.2.0: per-row version fingerprint, Verified against version column, suspect-link check, Partial / Verified need a test file, orphan test check, evidence status kept across runs",
+  "docs/planning/traceability-matrix.csv: regenerated (new column; version fingerprints)",
+  "docs/planning/handoff-record.md 0.9.0 §11: suspect links, orphan tests, where the checks run"
+ ],
+ "findings": [
+  {
+   "id": "D13-F-01",
+   "severity": "REAL",
+   "what": "the generator rebuilt Status from the sources on every run, so a row set to Implemented, Partial or Verified by hand would have fallen back to Draft",
+   "fix": "evidence statuses are kept across runs (found while testing the suspect check)",
+   "status": "fixed and closed (both auditors PASS)"
+  }
+ ],
+ "not_changed": "the front-end design; every design file and lock",
+ "rows": [
+  {
+   "id": "4.1",
+   "check": "A RED ROW IS A GAP — FIX IT BEFORE SHIPPING",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_traceability.py validate(); docs/planning/handoff-record.md §11",
+   "note": "the check refuses Partial or Verified without a test file and Verified without a build; a row without test or issue stays Draft and is not shipped (release review, §11)"
+  },
+  {
+   "id": "4.2",
+   "check": "PARTIAL COVERAGE IS MARKED HONESTLY — NOT LEFT BLANK, NOT MARKED VERIFIED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §11; docs/reviews/requirements/gen_traceability.py",
+   "note": "the rule says Partial with a note; Status is never blank (check) and Partial needs its test file"
+  },
+  {
+   "id": "4.3",
+   "check": "TEST RESULTS ARE TIED TO A SPECIFIC BUILD — NOT FLOATING",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_traceability.py validate()",
+   "note": "Verified needs Build/Commit; the evidence columns are kept by ID across runs"
+  },
+  {
+   "id": "4.4",
+   "check": "SUSPECT LINKS",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv Requirement version, Verified against version; docs/reviews/requirements/gen_traceability.py",
+   "note": "NEW: each row's version is a fingerprint of its own text; a Verified row whose text changed since it was verified is reported as suspect (tested on a planted case)"
+  },
+  {
+   "id": "4.5",
+   "check": "AUTOMATED GAP CHECK",
+   "verdict": "partial",
+   "where": "docs/reviews/requirements/gen_traceability.py validate()",
+   "note": "the check reports Partial / Verified rows without a test, orphan test files in tests/, frontend/test/, frontend/integration_test/ and backend/tests/, and features missing from the inventory (tested on planted cases); it is run by hand before every merge, not yet by a repository script or the GitHub workflow (needs the Developer's approval)"
+  },
+  {
+   "id": "5.1",
+   "check": "THE MATRIX IS REVIEWED BEFORE EVERY RELEASE — NOT ONLY AT THE END",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §11",
+   "note": "the rule is written; no app release exists yet to show it in use"
+  },
+  {
+   "id": "5.2",
+   "check": "COVERAGE STATED PER RELEASE",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §11",
+   "note": "the rule is written; no app release record exists yet"
+  },
+  {
+   "id": "5.3",
+   "check": "RELEASE COPY KEPT",
+   "verdict": "partial",
+   "where": "git tags on feat (each release, for example 2.0.68)",
+   "note": "every release tag on feat holds the matrix as of that release (git), and the rule in §11 keeps a copy with each app release, but no app release evidence bundle exists yet to show it"
+  },
+  {
+   "id": "5.4",
+   "check": "USED FOR IMPACT ANALYSIS",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §11; docs/reviews/db-changes/2026-12-18-build-order.md",
+   "note": "the rule says change requests list the matrix rows they affect, but the change requests so far (for example CR-014) do not"
+  },
+  {
+   "id": "5.5",
+   "check": "AUDIT-READY",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv; docs/reviews/requirements/gen_traceability.py",
+   "note": "the matrix is generated from the sources in about a second; its source and design links point to repository files, except references to planned paths (future backend/src wrappers, docs/features/) and a few archived research paths carried over from the PRD's DS-01..DS-06 sources"
+  },
+  {
+   "id": "6.1",
+   "check": "FEATURES ONLY",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv Kind",
+   "note": "NFR (34), security (20) and interface (4) requirements have rows, as well as the 308 product and data rules"
+  },
+  {
+   "id": "6.2",
+   "check": "VERIFIED WITHOUT A BUILD",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_traceability.py validate()",
+   "note": "0 Verified rows; the check refuses Verified without a build"
+  },
+  {
+   "id": "6.3",
+   "check": "MATRIX FILLED AT THE END",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv",
+   "note": "every row exists before any build, so each feature fills its own row as it is built"
+  },
+  {
+   "id": "6.4",
+   "check": "HAND-COPIED RESULTS",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §11",
+   "note": "no results exist yet; the descriptive columns are generated, and results are to come from CI (2.6 is partial until then)"
+  },
+  {
+   "id": "7.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "partial",
+   "where": "documentation-batch12.json, this record",
+   "note": "partial rows remain (9 in groups 1–3; 5 in groups 4–6: 4.5, 5.1, 5.2, 5.3, 5.4), not N/A"
+  },
+  {
+   "id": "7.2",
+   "check": "TRACEABILITY MATRIX IS ONE LIVING CSV FILE FOR THE WHOLE APP (RTM)",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv",
+   "note": "one file, updated in place by its generator, covering every requirement kind that has IDs"
+  },
+  {
+   "id": "7.3",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv",
+   "note": "ready as a structure; per-feature issues wait for the formal handoff after the Design Gate"
+  }
+ ],
+ "counts": {
+  "pass": 10,
+  "partial": 7
+ },
+ "result": "batch 13 CLOSED 2026-12-18 (both auditors PASS, round 3); the Traceability part is complete (35 of 35); documentation checklist 254 of 368",
+ "round_1": {
+  "commit": "499d99dc",
+  "agy": "TAG: RQ-DOC-B13 PASS-WITH-MINORS — 16/17; 5.3 partial (no app release evidence yet); MINOR 4.5: frontend/integration_test missing from the orphan scan, and 'local CI equivalent' is not a repository script; MINOR 5.5: not every link points to an existing file",
+  "opencode": "TAG: RQ-DOC-B13-OC PASS — 17/17, no findings (planted every case; all fire)",
+  "dispositions": [
+   "5.3 set to partial",
+   "gen_traceability.py 1.2.1 scans frontend/integration_test; handoff-record 0.9.1 §11 says the check is run by hand before every merge and no repository script or workflow calls it yet",
+   "5.5 note softened (planned and archived paths named)"
+  ]
+ },
+ "round_2": {
+  "commit": "0a46ea6c",
+  "agy": "TAG: RQ-DOC-B13R2 PASS-WITH-MINORS — 17/17; MINOR 7.1 count 4 → 5 in groups 4–6 (fixed)",
+  "opencode": "TAG: RQ-DOC-B13R2-OC PASS — 17/17, no findings (noted the uncommitted 'count-fix' suffix was too vague; renamed)"
+ },
+ "round_3": {
+  "commit": "fd92a5a4",
+  "agy": "TAG: RQ-DOC-B13R3 PASS — 17/17, no findings",
+  "opencode": "TAG: RQ-DOC-B13R3-OC PASS — 17/17, no findings"
+ }
+}
