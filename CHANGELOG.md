@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.56] - 2026-12-18 — 2.0.56+async-outline-status-line-names
+
+### Fixed
+
+- design: async outline status line names the s6 lock v0.2.0 (OpenCode round 3 minor) (4ba6d96c)
+- design: CR-BE-A-01 — the pass 1 async outline says the watchlist expiry job is off in version 1 (s6 lock v0.2.0, BE-GO-18) (048257b1)
+- design: RQ-F-01 round 1 — every remaining expiry mention says off in version 1 (layers jobs table, async start-up rule, data access, API, prefs and bond schemas) (bdd9ccff)
+- design: watchlist expiry job off in version 1 as DBC-11 rules — CR-BE-L-05 (back end, s3 lock v0.6.0), CR-API-07 (contract 0.4.2, wording only) (e713fa90)
+
 ## [2.0.55] - 2026-12-18 — 2.0.55+overview-checklist-complete-batch-3-closed
 
 ### Changed
