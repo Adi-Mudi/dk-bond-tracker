@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.66] - 2026-12-18 — 2.0.66+close-documentation-batch-10-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 10 — both auditors PASS round 1; planning pages updated (c2bca231)
+- requirements: documentation batch 10 (Domain Model 6.1–8.12) — pass 2 entity details and attributes (c85d6570)
+
 ## [2.0.65] - 2026-12-18 — 2.0.65+close-documentation-batch-9-both-auditors
 
 ### Changed
