@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-18 |
+| Version | 0.2.0 · 2026-12-18 |
 | Owner | the Developer decides; Claude keeps this list current |
 | Rule | an item open at the end of the requirements steps (step 4.3) has an owner and a date before the Design Gate; it is never extended without a recorded decision (`requirements-plan.md` §11) |
 
@@ -19,3 +19,5 @@
 | OQ-09 | Which mock server is used for app tests against the contract? | the separate mock server | Developer | first app code | HO-CT-16 |
 | OQ-10 | Who does the outside security check before 1.0.0, and at what cost? | the budget is zero | Developer | before 1.0.0 | R-05, SEC-P4 |
 | OQ-11 | Confirm the assumptions A3, A4, A5 | they shape the data rules | Developer | Design Gate | `assumptions.md` |
+| OQ-12 | In what unit is each feature's size estimated (for example working days), and who estimates? | a feature enters a release slice only with a size; a slice is at most 5 working days per feature | Developer | before the first release slice is planned | `feature-inventory.csv` column Size; `handoff-record.md` §8 |
+| OQ-13 | What measure shows that each Must feature works for you (its success measure and the product goal it serves)? | the checklist asks a goal and a measure for every Must feature | Developer | with OQ-02 (MoSCoW), before the requirements baseline (4.3) | `feature-inventory.csv` column Success measure; `problem.md` |
