@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.9.1 · 2026-12-18 |
+| Version | 0.10.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -150,3 +150,14 @@ These rules are written once for all components; a row of the Component Inventor
 - **Releases:** before every release the matrix is reviewed for rows still Draft or Implemented that are meant to ship; the release record states the share of in-scope rows that are Verified and keeps a copy of the matrix at that release.
 - **Change requests** list the matrix rows they affect.
 - **Regulations:** no legal clause applies (`design/security/security-design.json` regulation check: DPDP Act personal-use exemption, GDPR, PCI DSS, NIS2, CRA, SEBI / RBI rules not applicable), so there are no compliance rows.
+
+## 12. Issues and gate rules
+
+The tracker is GitHub Issues (`docs/adr/0004-requirements-tool.md`). One approved feature spec becomes one issue, from the template `.github/ISSUE_TEMPLATE/feature_request.md`; a defect uses `.github/ISSUE_TEMPLATE/bug_report.md`.
+
+- **Before any issue:** every feature has its FEAT-NNN row, its components, contract operations and tables in the feature map, and its new components flagged.
+- **Fields:** type and priority use the repository labels (`type:feature`, `type:bug`, `priority:P1`…); area labels exist for the main areas; risk class, release and owner are fields in the issue body (no labels for them yet — adding labels changes the GitHub repository and is left to the Developer).
+- **Workflow states:** Ready (definition of ready ticked; spec approved) → In progress (a branch references the issue; matrix row Implemented when the code is merged) → In review (pull request open, second review) → Verified (every acceptance criterion ticked and CI green; the closing pull request sets the matrix row to Verified with the build). A row is Partial while a defect is open.
+- **Security:** a vulnerability is reported only through a private GitHub security advisory (`SECURITY.md`), never in a public issue; the feature template asks the security impact question.
+- **Commits and pull requests** name the issue (`#NNN`) and the feature ID.
+- **Triage:** every 14 days the owner gives each open issue without owner or priority one of both, and closes or updates issues with no change for 90 days. Issues opened before the redesign (for example #338–#340, which still plan a web version and removing data sources the current design keeps) wait for the Developer's decision — closing them changes the GitHub repository.
