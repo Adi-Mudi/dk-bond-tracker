@@ -1,7 +1,7 @@
 {
   "id": "requirements-rq-f01-watchlist-expiry",
   "title": "Change batch RQ-F-01 — the watchlist expiry job is off in version 1 (DBC-11)",
-  "version": "0.1.0-dev.7+agy-round3-pass",
+  "version": "0.1.0-dev.8+closed-both-pass",
   "date": "2026-12-18",
   "finding": "docs/reviews/requirements/overview-batch03.json › findings › RQ-F-01",
   "decision_source": "DBC-11 (owner ruling, core data rules): there SHALL be NO automatic deletion of Watchlist entries in MVP; supersedes WL-X7 and ST-X5; DBC-H2 (coming soon) brings an expiry that asks the owner first. Already followed by design/architecture (job \"off in version 1, DBC-11\"), contracts/catalog.json and contracts/schemas/prefs.json.",
@@ -52,7 +52,7 @@
     "no owner, layer, call or table of the back end"
   ],
   "checks": "all CI checks pass locally (database drift, docs, coverage, locks, config audit, tests; versions; repository locks; back-end locks, coverage, trace, screen, plans; contract lock; layer contract; structure on a clean copy)",
-  "result": "waiting for AGY and OpenCode",
+  "result": "CLOSED 2026-12-18 — both auditors PASS in round 4 (AGY RQ-F01R4, OpenCode RQ-F01R4-OC); finding RQ-F-01 in overview-batch03.json is fixed",
   "round_1": {
     "commit": "e713fa90",
     "agy": "TAG: RQ-F01 FAIL — the jobs table and idempotency line of layers-detail still showed an active daily job; prefs schema summary and bond.createdAt wording; data-access-detail and api-detail mentions",
@@ -76,9 +76,9 @@
     "agy": "TAG: RQ-F01R3 PASS — no findings; CR-BE-A-01, s6 lock v0.2.0, BE-GO-18 verified; no live text describes an automatic deletion in version 1; all checks clean"
   },
   "round_4": {
-    "commit": "(the commit that adds this entry)",
+    "commit": "97749f57 (fix in 4ba6d96c)",
     "scope": "the outline status-line fix of commit 4ba6d96c",
-    "agy": "waiting",
-    "opencode": "waiting"
+    "agy": "TAG: RQ-F01R4 PASS — no findings; only the status line changed; s6 lock, manifest, be-lock and BE-GO-18 (once) verified; all checks clean",
+    "opencode": "TAG: RQ-F01R4-OC PASS — no findings; checksums recomputed and matching; all checks clean"
   }
 }
