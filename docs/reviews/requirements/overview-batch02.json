@@ -1,0 +1,221 @@
+{
+ "id": "requirements-overview-batch02",
+ "title": "Requirements audit (step 4.2) — overview checklist batch 2, groups 5 to 8",
+ "version": "0.1.0-dev.1+overview-self-audit",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/01_overview.json",
+ "changed_files": [
+  "docs/planning/requirements-plan.md §10 who does what, conflicts, baseline signer (sections renumbered)",
+  "PRD 1.3.1 (ES-1, ES-2), core data rules 1.8.1 (DBC-20), RTM 1.3.2: \"etc.\" replaced by the full lists, drafted_by Claude",
+  "db-changes report addendum; back-end BE-GO-16"
+ ],
+ "measurements": {
+  "compound_SHALL": 32,
+  "no_SHALL": 10,
+  "vague_after_fix": 0,
+  "missing_acceptance_criteria": 0,
+  "TBD": 0,
+  "state_mentions": {
+   "loading": 4,
+   "empty": 19,
+   "error": 28,
+   "offline": 15
+  }
+ },
+ "rows": [
+  {
+   "id": "5.1",
+   "check": "`docs/planning/stakeholders` lists each group with role, interest, influence and contact",
+   "verdict": "pass",
+   "where": "docs/planning/stakeholders.md",
+   "note": "each group with role, interest, influence, contact"
+  },
+  {
+   "id": "5.2",
+   "check": "At least 1 real user per primary persona takes part in elicitation and validation",
+   "verdict": "pass",
+   "where": "stakeholders.md; requirements-plan.md §3",
+   "note": "the owner is the only user and the only persona; every requirement comes from the owner's rulings or the boards the owner approved"
+  },
+  {
+   "id": "5.3",
+   "check": "Security, privacy, accessibility, legal, operations and support each review the requirements that touch their area",
+   "verdict": "pass",
+   "where": "design/security (security, privacy), design/nfr (accessibility, legal), observability (operations), back-end feedback desk (support)",
+   "note": "each area's requirements were written and audited in its design stage; the owner approves them (PROVISIONAL)"
+  },
+  {
+   "id": "5.4",
+   "check": "An architect marks each Must requirement feasible or raises a risk",
+   "verdict": "pass",
+   "where": "design/backend/coverage/coverage-report.md; design/backend/inputs/requirement-screen.json; design/architecture/risk-register.json",
+   "note": "every one of the 308 has a back-end status (linked, inferred, no back end, deferred, superseded), 0 gaps; the screen marks 166 feasible; risks in the register"
+  },
+  {
+   "id": "6.1",
+   "check": "One person (product owner or business analyst) owns the requirement set",
+   "verdict": "pass",
+   "where": "requirements-plan.md header; stakeholders.md",
+   "note": "the Developer owns the set"
+  },
+  {
+   "id": "6.2",
+   "check": "Who writes, reviews, approves and is informed is written per requirement type",
+   "verdict": "pass",
+   "where": "requirements-plan.md §10",
+   "note": "writes, reviews, approves, informed per kind"
+  },
+  {
+   "id": "6.3",
+   "check": "Conflicting requirements go to the product owner for decision within 5 working days, recorded with reason",
+   "verdict": "pass",
+   "where": "requirements-plan.md §10",
+   "note": "to the Developer within 5 working days, recorded with reason; the losing one superseded"
+  },
+  {
+   "id": "6.4",
+   "check": "Who signs the requirements baseline is named",
+   "verdict": "pass",
+   "where": "requirements-plan.md §10",
+   "note": "the Developer signs the baseline at 4.3"
+  },
+  {
+   "id": "7.1",
+   "check": "Each requirement traces to a stakeholder need or a regulation; 0 requirements without a source",
+   "verdict": "pass",
+   "where": "attribute source on all 308",
+   "note": "0 requirements without a source"
+  },
+  {
+   "id": "7.2",
+   "check": "Each statement holds one requirement; 0 statements joining two needs with and / or",
+   "verdict": "partial",
+   "where": "PRD, core data rules",
+   "note": "32 statements hold more than one SHALL (for example AF-A11, WL-C5, PF-E8); 3 are scope notes, not requirements (WL-X6, PF-X6, GL-X6)"
+  },
+  {
+   "id": "7.3",
+   "check": "0 vague words (fast, easy, user-friendly, appropriate) unless defined by a number on the same page",
+   "verdict": "pass",
+   "where": "PRD ES-1, ES-2; core data rules DBC-20",
+   "note": "\"etc.\" replaced by the full lists (meaning unchanged, drafted_by Claude); \"About\" is a page name; DS-04 \"source-appropriate\" is defined by numbers in the same sentence"
+  },
+  {
+   "id": "7.4",
+   "check": "Each requirement has a pass condition a test, inspection, analysis or demonstration can decide",
+   "verdict": "pass",
+   "where": "PRD and core data rules acceptance_criteria",
+   "note": "all 308 have complete Given / When / Then criteria (334)"
+  },
+  {
+   "id": "7.5",
+   "check": "Requirements state what and how well, not how; design choices live in Design or as named constraints",
+   "verdict": "partial",
+   "where": "PRD screen requirements",
+   "note": "many screen requirements state sizes and colours (for example AF-A1 56px); they copy the locked front-end design, which is a constraint, but the design-constraints document that names it does not exist yet (checklist 05)"
+  },
+  {
+   "id": "7.6",
+   "check": "Each requirement says why it exists",
+   "verdict": "partial",
+   "where": "rationale_status",
+   "note": "177 have a rationale, 131 open until the owner confirms"
+  },
+  {
+   "id": "7.7",
+   "check": "The level of detail fits the requirement's level (business, stakeholder or system)",
+   "verdict": "pass",
+   "where": "PRD prd_items (business needs) and requirements (system)",
+   "note": "business needs and system requirements are kept apart"
+  },
+  {
+   "id": "7.8",
+   "check": "Each requirement states the real need of its source, confirmed by that source",
+   "verdict": "pass",
+   "where": "status accepted on all live requirements; approval_record of the core data rules",
+   "note": "approved by the owner, their source"
+  },
+  {
+   "id": "7.9",
+   "check": "Each requirement follows the template and writing rules of its document",
+   "verdict": "partial",
+   "where": "PRD, core data rules",
+   "note": "10 statements have no SHALL: WL-X6, PF-X6, GL-X6 (scope notes), GL-26, ST-X8, DBC-02, DBC-H1 to DBC-H4"
+  },
+  {
+   "id": "8.1",
+   "check": "Given / When / Then for each feature — testable, no vague words",
+   "verdict": "pass",
+   "where": "acceptance_criteria",
+   "note": "Given / When / Then on every requirement, 0 vague"
+  },
+  {
+   "id": "8.2",
+   "check": "Loading, empty, error, offline — not only the happy path",
+   "verdict": "partial",
+   "where": "PRD",
+   "note": "loading, empty, error and offline appear in few requirements (loading 4, empty 19, error 28, offline 15 mentions in 308); the locked boards show states, the requirements do not cover each page"
+  },
+  {
+   "id": "8.3",
+   "check": "Security, performance targets, accessibility bar — written, not assumed",
+   "verdict": "pass",
+   "where": "design/nfr (performance, accessibility), design/security (SEC-01 to SEC-20)",
+   "note": "written with numbers"
+  },
+  {
+   "id": "8.4",
+   "check": "0 contradicting requirements and the same term used for the same thing throughout",
+   "verdict": "partial",
+   "where": "docs/planning/front-end-gaps-report.html; open-questions.md OQ-03",
+   "note": "known contradictions between requirements and the locked screens wait for the owner's 25 answers (for example FE-S-13, FE-S-18)"
+  },
+  {
+   "id": "8.5",
+   "check": "0 TBD or TBC items at baseline, or each has an owner and a date before the Design Gate",
+   "verdict": "pass",
+   "where": "grep TBD/TBC = 0; open-questions.md",
+   "note": "0 TBD or TBC; open items have owner and date"
+  },
+  {
+   "id": "8.6",
+   "check": "Every requirement has one priority value",
+   "verdict": "pass",
+   "where": "attribute priority",
+   "note": "one value per requirement"
+  },
+  {
+   "id": "8.7",
+   "check": "Each applicable regulation maps to ≥ 1 requirement; the ASVS level and MASVS profile are named",
+   "verdict": "pass",
+   "where": "problem.md; design/security/security-design.json",
+   "note": "no regulation applies (each with reason); ASVS 5.0 L2 and MASVS v2.1 L2 are named"
+  },
+  {
+   "id": "8.8",
+   "check": "WCAG 2.2 AA is a stated requirement for web and Android",
+   "verdict": "pass",
+   "where": "design/nfr NFR-UX-001 to 006",
+   "note": "WCAG 2.2 AA stated for the Android app, adopted voluntarily; no web app"
+  },
+  {
+   "id": "8.9",
+   "check": "Each requirement document can be read by its stakeholders without the author present",
+   "verdict": "pass",
+   "where": "plain English, glossary.csv",
+   "note": "readable without the author"
+  },
+  {
+   "id": "8.10",
+   "check": "The set can be shown to meet the business goals within the budget and date",
+   "verdict": "partial",
+   "where": "problem.md; open-questions.md OQ-01",
+   "note": "budget 0 and team fit; the release date is open, so meeting it cannot be shown yet"
+  }
+ ],
+ "counts": {
+  "pass": 20,
+  "partial": 7
+ },
+ "result": "self-audit; waiting for AGY and OpenCode"
+}

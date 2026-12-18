@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.8.0+statuses-and-dates-corrected",
+ "version": "1.8.1-dev.1+etc-replaced-by-full-lists",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -501,7 +501,7 @@
   },
   {
    "id": "DBC-20",
-   "text": "Value lists (status, payout type, payout cycle, etc.) SHALL use exactly the signed contract enums and the glossary terms in front end, back end and database.",
+   "text": "Value lists (status, payout type, payout cycle and every other enum of the signed contract, contracts/openapi.yaml) SHALL use exactly the signed contract enums and the glossary terms in front end, back end and database.",
    "category": "conventions",
    "check_method": "db_review",
    "status": "accepted",
@@ -512,14 +512,15 @@
    "rationale": "set by the owner: Developer ruling 2026-12-09 (C5)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-18",
    "acceptance_criteria": [
     {
      "given": "a holding status",
      "when": "stored",
      "then": "it is one of the contract BondStatus values"
     }
-   ]
+   ],
+   "drafted_by": "Claude (wording only: \"etc.\" replaced by the full list; confirm at the baseline)"
   },
   {
    "id": "DBC-21",
@@ -1816,6 +1817,10 @@
   {
    "date": "2026-12-18",
    "note": "step 4.2 overview batch 1, round 1: DBC-04 and DBC-07 phase split as in the RTM (their phase_note already said so); rationale also from the owner approvals of DBC-18 and DBC-32 to DBC-38; changed dates read ranges."
+  },
+  {
+   "date": "2026-12-18",
+   "note": "step 4.2 overview batch 2: DBC-20 names every enum of the signed contract instead of \"etc.\"; meaning unchanged; marked drafted_by Claude."
   }
  ],
  "approval_record": {

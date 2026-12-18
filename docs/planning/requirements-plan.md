@@ -52,7 +52,7 @@ ID, statement, rationale, source, owner, priority, status, version and verificat
 - **Priority:** see §7.
 - **Version:** `changed`, the date of the last change-log entry that names the requirement (the PRD change log has dates, not numbers); the file's own version line counts up with every change.
 - **Verification method:** see §8.
-- **Rationale:** written only where it follows from the source: 133 product requirements whose locked board shows them, and 44 core data rules with a recorded owner decision. The other 131 are marked open (`rationale_status`) until a reason is written and the owner confirms it (§10).
+- **Rationale:** written only where it follows from the source: 133 product requirements whose locked board shows them, and 44 core data rules with a recorded owner decision. The other 131 are marked open (`rationale_status`) until a reason is written and the owner confirms it (§11).
 
 ## 6. How requirements are written
 
@@ -86,7 +86,19 @@ Besides its method, every requirement has its test case (TC-…) in the PRD, run
 | deferred | on_hold (and phase v1.1 for later ones) |
 | retired | superseded (with `superseded_by`) |
 
-## 10. Tools, reviews, baseline, time-box
+## 10. Who does what
+
+| Kind | Writes | Reviews | Approves | Informed |
+|---|---|---|---|---|
+| Business needs, product requirements | Claude, from the owner's rulings and the locked boards | AGY and OpenCode | the Developer | — (one person) |
+| Business rules (DBC) | Claude (database lane) | AGY and OpenCode | the Developer as data owner | back-end and front-end designs through change requests |
+| Non-functional, security, interface | Claude (their design stage) | AGY and OpenCode; AGY also as security reviewer | the Developer | the Test Plan and the RTM |
+| Design constraints | Claude (checklist 05) | AGY and OpenCode | the Developer | all designs |
+
+- **Conflicts:** when two requirements contradict each other, Claude writes both down with their sources and sends them to the Developer, who decides within 5 working days. The decision is recorded with its reason in the document it changes, and the losing requirement gets status superseded with `superseded_by`.
+- **Baseline signer:** the Developer, as product owner, architect and QA lead (one person), signs the requirements baseline record at step 4.3 (PROVISIONAL until step 6.2).
+
+## 11. Tools, reviews, baseline, time-box
 
 - **Tools:** JSON documents in this repository, with GitHub pull requests and issues (`docs/adr/0004-requirements-tool.md`).
 - **Reviews:** every change is audited by AGY and OpenCode in batches; the owner rules on findings that change scope.

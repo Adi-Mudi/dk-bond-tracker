@@ -4,7 +4,7 @@
 |---|---|
 | Version | 0.1.0 · 2026-12-18 |
 | Owner | the Developer decides; Claude keeps this list current |
-| Rule | an item open at the end of the requirements steps (step 4.3) has an owner and a date before the Design Gate; it is never extended without a recorded decision (`requirements-plan.md` §10) |
+| Rule | an item open at the end of the requirements steps (step 4.3) has an owner and a date before the Design Gate; it is never extended without a recorded decision (`requirements-plan.md` §11) |
 
 | ID | Question | Why it matters | Owner | Decide by | Details |
 |---|---|---|---|---|---|
