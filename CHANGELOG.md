@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.58] - 2026-12-18 — 2.0.58+close-documentation-batch-2-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 2 — both auditors PASS round 2; the Handoff part is complete (dbb4f86e)
+- requirements: documentation batch 2 round 1 minors — build order 1 to 9, partial count split, FE-S-19 scope (32b41a85)
+- requirements: documentation batch 2 (Handoff 4.1–6.2) — handoff record §3 versions and baselines, §7 change control, risks, build order (834dda4c)
+
 ## [2.0.57] - 2026-12-18 — 2.0.57+close-documentation-batch-1-both-auditors
 
 ### Changed
