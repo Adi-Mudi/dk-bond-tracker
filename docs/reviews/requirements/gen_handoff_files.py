@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.1.2+online-job-wording"
+VERSION = "1.1.3+retirement-check"
 
 SOURCE = {
     "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
@@ -148,6 +148,8 @@ def validate(rows):
         if r["Priority"] not in PRIORITY: errs.append(f"{fid}: priority {r['Priority']!r}")
         for k in REQUIRED:
             if not r[k].strip(): errs.append(f"{fid}: blank {k}")
+        if r["Status"] == "Retired" and not re.search(r"\d{4}-\d{2}-\d{2}.*(reason|because)", r["Checked"]):
+            errs.append(f"{fid}: Retired without a date and reason in Checked")
         for d in re.findall(r"FEAT-\d{3}", r["Depends On"]):
             if d not in ids: errs.append(f"{fid}: depends on unknown {d}")
     return errs

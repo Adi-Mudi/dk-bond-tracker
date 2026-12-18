@@ -1,0 +1,139 @@
+{
+ "id": "requirements-documentation-batch04",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 4, Feature Inventory groups 4 to 7",
+ "version": "0.1.0-dev.1+feature-inventory-batch2-author",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/reviews/requirements/gen_handoff_files.py 1.1.3: a Retired row needs a date and reason in Checked",
+  "docs/planning/handoff-record.md 0.4.0 §8: retirement rule"
+ ],
+ "findings": [],
+ "not_changed": "the front-end design, the inventory rows, the map and every design lock",
+ "rows": [
+  {
+   "id": "4.1",
+   "check": "BACKGROUND AND SYSTEM FEATURES",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv FEAT-231..239; docs/planning/handoff-record.md §8",
+   "note": "the scheduled jobs, alert rules, alert e-mail copy, update check, feedback resend, first start and fetch merge are listed (batch 3); there are no imports and no admin tasks (one owner, no server)"
+  },
+  {
+   "id": "4.2",
+   "check": "PRIVACY RIGHTS FEATURES",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv FEAT-160, 164, 167, 168, 217; decision FE-D-02; ST-X2",
+   "note": "consent: Gmail connect and disconnect (FEAT-160), auto-fetch consent (FEAT-164, coming soon); data export is forbidden by the owner's ruling (FE-D-02, ST-X2; FEAT-167, 217 record it); there is no account to delete (no sign-in, no server); records are removed by their own delete flows, no factory reset (FEAT-168)"
+  },
+  {
+   "id": "4.3",
+   "check": "ACCESSIBILITY AND LEGAL FEATURES",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv FEAT-155, 210; docs/planning/feature-inventory.html FI-1; design/nfr/nfr-design.json HO-NFR-07 (1)",
+   "note": "the privacy statement row (FEAT-155), license and feedback rows (FEAT-210, support contact = the feedback route) are listed, but the privacy statement page is only a proposal (FEAT-227, FE-S-19 not drawn) and the accessibility note in About (HO-NFR-07 (1)) has no feature row; no terms are needed (a personal app, no other users)"
+  },
+  {
+   "id": "4.4",
+   "check": "SOURCE RECORDED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv Source",
+   "note": "every row names its locked board and area requirement document, or the locked back-end design for engine features"
+  },
+  {
+   "id": "4.5",
+   "check": "GOAL LINKED",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Success measure; OQ-13",
+   "note": "no feature is Must yet (OQ-02) and no goal or measure is named (OQ-13)"
+  },
+  {
+   "id": "5.1",
+   "check": "APPROVED BY THE PRODUCT OWNER",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Status",
+   "note": "233 rows are Draft and 2 Deferred; none is Approved: the Developer's line-by-line approval comes in the handoff walkthrough (step 6.2)"
+  },
+  {
+   "id": "5.2",
+   "check": "VERSIONED IN THE REPOSITORY",
+   "verdict": "pass",
+   "where": "git history of docs/planning/feature-inventory.csv",
+   "note": "in git; every change is a commit audited by AGY and OpenCode and merged by pull request"
+  },
+  {
+   "id": "5.3",
+   "check": "FILE VALIDATES",
+   "verdict": "pass",
+   "where": "gen_handoff_files.py --check",
+   "note": "unique IDs, held IDs unused, no blank required cell, status and priority only from their lists, Depends On names real features, Retired rows need date and reason: 0 errors (run in the local CI equivalent)"
+  },
+  {
+   "id": "5.4",
+   "check": "RETIREMENT RECORDED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §8; gen_handoff_files.py validate()",
+   "note": "NEW: the rule is written (row kept, Status Retired, date and reason in Checked) and the check fails without them; no feature is retired today"
+  },
+  {
+   "id": "5.5",
+   "check": "ROLE MATRIX DERIVED",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Roles allowed",
+   "note": "one role only: the column Roles allowed is the whole matrix (owner on every screen feature; engine features run inside the engine); not yet approved by the Developer (product owner and security lead are the same person)"
+  },
+  {
+   "id": "6.1",
+   "check": "SCREEN-ONLY INVENTORY",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv; row 4.3",
+   "note": "background and privacy features are listed; the accessibility note and the privacy statement page are still missing (row 4.3)"
+  },
+  {
+   "id": "6.2",
+   "check": "FEATURE EQUALS PAGE",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv; docs/planning/feature-inventory.html FI-2",
+   "note": "no feature covers a whole page; FI-2 names some too-coarse sections (for example FEAT-155, three groups), not pages"
+  },
+  {
+   "id": "6.3",
+   "check": "REUSED IDS",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.csv; docs/planning/feature-inventory.html FI-1",
+   "note": "no ID was reused; FEAT-227..230 are held and the check refuses them"
+  },
+  {
+   "id": "6.4",
+   "check": "NO PRIORITY",
+   "verdict": "partial",
+   "where": "feature-component-map.csv Build Order; OQ-02",
+   "note": "this error is present: the map has a build order (1 to 9) while no feature has a priority; the order is not final until OQ-02"
+  },
+  {
+   "id": "6.5",
+   "check": "NO SUCCESS MEASURE",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv Success measure; OQ-13",
+   "note": "no measures yet; the Must set itself waits for OQ-02"
+  },
+  {
+   "id": "7.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "partial",
+   "where": "documentation-batch03.json, this record",
+   "note": "12 partial rows in groups 1–3 and 7 in groups 4–6, none N/A"
+  },
+  {
+   "id": "7.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv",
+   "note": "the Feature Inventory is not approved yet; the Component Inventory part is audited next as a document, its approval waits too"
+  }
+ ],
+ "counts": {
+  "pass": 8,
+  "partial": 9
+ },
+ "result": "waiting for AGY and OpenCode"
+}
