@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.6.1 · 2026-12-18 |
+| Version | 0.7.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -95,7 +95,7 @@ draft → in-review → approved → verified; a retired version is deprecated o
 
 - **No design change in the handoff.** A design gap found in the handoff is written as a front-end point in `docs/planning/front-end-gaps-report.html` and `docs/reviews/fe-design/developer-list.json` (a change request for the Developer); the locked screens in `frontend/confirmed/` and `design/frontend/` are never edited. Gaps in the back-end, contract or database design get a change request against their lock (for example CR-BE-L-05, CR-API-07).
 - **Risks.** A risk found in the handoff goes into `design/architecture/risk-register.json` (ARCH-R-01 to ARCH-R-14 today, each with owner and treatment). The pre-check of 2026-12-18 found one defect (D1-F-01, the feature map named old tables and missed contract operations), fixed at once; it is not a risk.
-- **Build order.** The build order is the `Build Order` column of `feature-component-map.csv` (1 to 9). Priorities per feature are not set yet (the Feature Inventory shows "—"); the Developer approves the order after the MoSCoW decision (open-questions OQ-02).
+- **Build order.** The build order is the `Build Order` column of `feature-component-map.csv` (1 to 11; FEAT-181 and FEAT-182 moved to 10 and 11 on 2026-12-18 so that every feature comes after what it depends on, database CR-014). The map check refuses a dependency cycle or a feature built before what it needs. The longest dependency chain has 11 features: FEAT-152 → 153 → 155 → 160 → 161 → 172 → 174 → 178 → 180 → 181 → 182 (Settings rows, then the Alerts page); it is not scheduled first yet. Priorities per feature are not set yet (the Feature Inventory shows "—"); the Developer approves the order after the MoSCoW decision (open-questions OQ-02).
 
 ## 8. Feature Inventory columns and rules
 
