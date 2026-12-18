@@ -1,0 +1,21 @@
+# Open questions — DK Bond Tracker
+
+| | |
+|---|---|
+| Version | 0.1.0 · 2026-12-18 |
+| Owner | the Developer decides; Claude keeps this list current |
+| Rule | an item open at the end of the requirements steps (step 4.3) has an owner and a date before the Design Gate; it is never extended without a recorded decision (`requirements-plan.md` §10) |
+
+| ID | Question | Why it matters | Owner | Decide by | Details |
+|---|---|---|---|---|---|
+| OQ-01 | What is the planned release date of version 1? | the problem statement and the effort plan need a target date | Developer | Design Gate | engine working code is planned for 2027-01-31 (back-end inputs, milestones) |
+| OQ-02 | Should some version-1 requirements be "Should" instead of "Must"? | the checklist caps Must at about 60 % of the effort; today 291 of 308 are Must | Developer | requirements baseline (4.3) | `requirements-plan.md` §7 |
+| OQ-03 | The 25 open points of the front-end gaps report | they change requirements and tests, for example FE-S-18 (link to goal), FE-S-15 (correcting a payment), FE-S-13 (untrue texts), FE-S-23 (screenshots) | Developer | before the front-end lock (step 3.1, batch 13) | `docs/planning/front-end-gaps-report.html`; `docs/reviews/fe-design/developer-list.json` |
+| OQ-04 | The app icon and the app name | blocker before implementation (FE-D-08) | Developer | after all checks, before the Design Gate | suggestion: white "DK" on teal, "DK Bond Tracker" |
+| OQ-05 | Which phone is the reference phone? | speed and device tests need it | Developer | before the first test on a phone | HO-NFR-04, Test Plan TP-02 |
+| OQ-06 | Which build is measured for the quality targets? | only a debuggable build's log can be read | Developer | final signature (6.2) | OD-OBS-1 |
+| OQ-07 | The backup encryption design | Google Drive backup is in version 1 but held until then | Developer | final signature (6.2) | SEC-P7, ARCH-R-01 |
+| OQ-08 | The lowest Android version: API 24 or API 28? | compatibility tests and the build | Developer | first build | HO-NFR-01 |
+| OQ-09 | Which mock server is used for app tests against the contract? | the separate mock server | Developer | first app code | HO-CT-16 |
+| OQ-10 | Who does the outside security check before 1.0.0, and at what cost? | the budget is zero | Developer | before 1.0.0 | R-05, SEC-P4 |
+| OQ-11 | Confirm the assumptions A3, A4, A5 | they shape the data rules | Developer | Design Gate | `assumptions.md` |
