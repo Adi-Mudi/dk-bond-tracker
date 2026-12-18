@@ -9,7 +9,9 @@ Sources, nothing typed twice:
       Risk class                       — from the contract operations and the rule in RISK below
       Requirement links                — the contract operations of the feature (interface requirements)
   * docs/planning/feature-inventory.html — a view: its table and header line are generated from the CSV.
-  * docs/planning/component-inventory.html (living document) -> docs/planning/component-inventory.csv
+  * docs/planning/component-inventory.csv — THE Component Inventory (derived: Design link, Used by features,
+    Drafted by); docs/planning/component-inventory.html is a view generated from it.
+  * docs/planning/asset-inventory.csv — icons, fonts and images with source and licence (checked for blanks).
   * design/backend/coverage/coverage.csv (locked back-end coverage) -> the "API Endpoint" and "DB Table(s)"
     columns of docs/planning/feature-component-map.csv (every other column of the map is kept as it is).
 
@@ -21,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.1.3+retirement-check"
+VERSION = "1.2.0+component-inventory-csv-source"
 
 SOURCE = {
     "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
@@ -188,10 +190,83 @@ def feature_view(all_rows):
     return s
 
 
+CCOLS = ["Component ID", "Component", "Size", "Shared or page-specific", "Variants", "States", "New or reused",
+         "Status", "Replaced by", "Flutter widget", "Design link", "Used by features", "Owner", "Drafted by"]
+CSTATUS = {"proposed", "stable", "deprecated"}
+SIZES = {"atom", "molecule", "organism"}
+PAGE_DIR = {"Watchlist": "watchlist", "Portfolio": "portfolio", "Goals": "goals", "Goals page": "goals", "Dashboard": "dashboard",
+            "Alerts": "alerts", "Search": "search", "Settings": "settings", "About": "about", "App frame": "app_frame"}
+
+
+def design_link(r):
+    cid, where = r["Component ID"], r["Shared or page-specific"]
+    if cid.startswith("KIT"):
+        return "frontend/confirmed/essentials/app_components.html"
+    if where == "shared" or cid.startswith("E"):
+        return "frontend/confirmed/essentials/app_essentials.html"
+    return f"frontend/confirmed/{PAGE_DIR[where.split(' · ')[-1]]}/"
+
+
 def component_inventory():
-    head, rows = table("docs/planning/component-inventory.html")
-    assert head == ["Component", "Size", "Shared or page-specific", "Variants", "States", "New or reused"], head
-    return to_csv(head + ["Drafted by"], [r + [DRAFTED_BY] for r in rows])
+    """docs/planning/component-inventory.csv is THE Component Inventory; Design link, Used by features and Drafted by
+    are derived on every run (from the ID and page, and from the Components Used column of the feature map)."""
+    rows = list(csv.DictReader(P("docs/planning/component-inventory.csv").open(encoding="utf-8")))
+    assert list(rows[0].keys()) == CCOLS, list(rows[0].keys())
+    used = {}
+    for m in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8")):
+        for t in re.split(r"[,;]", m["Components Used"]):
+            used.setdefault(t.strip(), []).append(m["Feature ID"])
+    for r in rows:
+        r["Design link"] = design_link(r)
+        f = used.get(r["Component ID"], [])
+        r["Used by features"] = ", ".join(f) if f else "— (used by no feature)"
+        r["Drafted by"] = DRAFTED_BY
+    return rows, to_csv(CCOLS, [[r[c] for c in CCOLS] for r in rows])
+
+
+def validate_components(rows):
+    errs, ids, widgets = [], [r["Component ID"] for r in rows], [r["Flutter widget"] for r in rows]
+    if len(ids) != len(set(ids)): errs.append("duplicate Component ID")
+    if len(widgets) != len(set(widgets)): errs.append("duplicate Flutter widget name")
+    for r in rows:
+        cid = r["Component ID"]
+        if r["Status"] not in CSTATUS: errs.append(f"{cid}: status {r['Status']!r}")
+        if r["Size"] not in SIZES: errs.append(f"{cid}: size {r['Size']!r}")
+        if r["Status"] == "deprecated" and r["Replaced by"] in ("", "—"): errs.append(f"{cid}: deprecated without Replaced by")
+        if not re.fullmatch(r"Dk[A-Z][A-Za-z0-9]*", r["Flutter widget"]): errs.append(f"{cid}: widget name {r['Flutter widget']!r}")
+        for k in CCOLS:
+            if not r[k].strip(): errs.append(f"{cid}: blank {k}")
+        if not (P(r["Design link"])).exists(): errs.append(f"{cid}: design link missing {r['Design link']}")
+    return errs
+
+
+def validate_assets():
+    errs = []
+    for a in csv.DictReader(P("docs/planning/asset-inventory.csv").open(encoding="utf-8")):
+        for k in ("Asset", "Kind", "Used for", "Source", "Licence", "Status"):
+            if not a[k].strip(): errs.append(f"asset {a['Asset'] or '?'}: blank {k}")
+    return errs
+
+
+CVIEW = ["Component", "Size", "Shared or page-specific", "Variants", "States", "New or reused", "Status", "Flutter widget"]
+CCLS = ["name", "size", "shared", "var", "stt", "nr", "cst", "wid"]
+
+
+def component_view(rows):
+    # The first six columns keep their order: docs/reviews/fe-design/check_components.py reads cells 0, 2 and 3.
+    s = P("docs/planning/component-inventory.html").read_text(encoding="utf-8")
+    n = len(rows)
+    meta = (f'<div class="meta">{n} components · generated from <code>component-inventory.csv</code> (the one living file; all columns '
+            f'there) by <code>docs/reviews/requirements/gen_handoff_files.py</code> — do not edit this table by hand · design system: '
+            f'essentials E1–E22 + 40-type kit</div>')
+    s = re.sub(r'<div class="meta">.*?</div>', meta, s, count=1, flags=re.S)
+    s = re.sub(r"<title>.*?</title>", f"<title>Component Inventory (CI) — living document · {n} components</title>", s, count=1, flags=re.S)
+    head = "<thead><tr>" + "".join(f"<th>{html.escape(h)}</th>" for h in CVIEW) + "</tr></thead>"
+    def cell(r, h):
+        return f"{r['Component ID']} · {r['Component']}" if h == "Component" else r[h]
+    body = "\n".join("<tr>" + "".join(f'<td class="{c}">{html.escape(cell(r, h))}</td>' for h, c in zip(CVIEW, CCLS)) + "</tr>" for r in rows)
+    s = re.sub(r"<thead>.*?</tbody>", head + "\n<tbody>\n" + body + "\n</tbody>", s, count=1, flags=re.S)
+    return s
 
 
 def feature_map():
@@ -213,11 +288,13 @@ def feature_map():
 def main():
     check = "--check" in sys.argv
     rows, fi_csv = feature_inventory()
-    errs = validate(rows)
+    crows, ci_csv = component_inventory()
+    errs = validate(rows) + validate_components(crows) + validate_assets()
     targets = {
         "docs/planning/feature-inventory.csv": fi_csv,
         "docs/planning/feature-inventory.html": feature_view(rows),
-        "docs/planning/component-inventory.csv": component_inventory(),
+        "docs/planning/component-inventory.csv": ci_csv,
+        "docs/planning/component-inventory.html": component_view(crows),
         "docs/planning/feature-component-map.csv": feature_map(),
     }
     stale = []
