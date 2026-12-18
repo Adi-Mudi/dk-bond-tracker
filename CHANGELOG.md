@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.68] - 2026-12-18 — 2.0.68+close-documentation-batch-12-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 12 — both auditors PASS round 2; planning pages updated (336397f3)
+- requirements: documentation batch 12 round 1 — engine job design links, NFR and interface sources, tier 1 two methods, defect check; 3.3, 3.5, 3.7 partial (fa66a7a5)
+- requirements: documentation batch 12 (Traceability 1.1–3.8) — one matrix for every feature and requirement kind (D12-F-01), traceability rules (0c28b30a)
+
 ## [2.0.67] - 2026-12-18 — 2.0.67+close-documentation-batch-11-both-auditors
 
 ### Changed
