@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.4.0 · 2026-12-18 |
+| Version | 0.5.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -31,7 +31,7 @@ One page at a time: each page goes through all four steps (purpose line, feature
 | Output | File | Made by |
 |---|---|---|
 | Feature Inventory | `docs/planning/feature-inventory.csv` (the one living file, all columns; §8) and `feature-inventory.html` (a view of the screen features) | the CSV is edited by hand except its derived columns; the HTML table is generated from the CSV |
-| Component Inventory | `docs/planning/component-inventory.html` and `component-inventory.csv` | the CSV is generated from the HTML |
+| Component Inventory | `docs/planning/component-inventory.csv` (the one living file, all columns; §9) and `component-inventory.html` (a view) | the CSV is edited by hand except its derived columns; the HTML table is generated from it |
 | Feature–Component Map | `docs/planning/feature-component-map.csv` | the contract operations and tables are filled from the locked back-end coverage (`design/backend/coverage/coverage.csv`) |
 | Traceability rows | `docs/planning/traceability-matrix.csv` | status Draft until the feature is built and tested |
 
@@ -112,3 +112,14 @@ draft → in-review → approved → verified; a retired version is deprecated o
 - **Retirement:** a retired feature keeps its row and its ID for ever; its Status becomes Retired and the column Checked gets the date and the reason (`2026-12-31 retired, reason: …`). No feature is retired today.
 - **Validation:** `gen_handoff_files.py --check` fails on a duplicate or malformed ID, a held ID (FEAT-227 to FEAT-230), a status or priority outside the lists, a blank required cell, a Depends On that names no feature, or a Retired row without a date and reason.
 - **Engine features** (no screen; from the jobs of `design/backend/async/async-catalog.json`, and FEAT-237 from `design/backend/service-layer-plan.json` SyncService.trigger_sync with `design/db/coverage/crud-matrix.csv` SYS-FETCH-MERGE; each names the features it depends on): FEAT-231 midnight job, FEAT-232 alert rules, FEAT-233 alert e-mail copy, FEAT-234 daily update check, FEAT-235 feedback resend, FEAT-236 first start, FEAT-237 fetch merge, FEAT-238 auto-fetch (later, DBC-H3), FEAT-239 watchlist auto-expiry (later, DBC-H2). They are not in the feature map or the traceability matrix yet: the database CRUD matrix is generated from the map, so adding them there needs a database change request (Feature-Comp Map part of this checklist).
+
+## 9. Component Inventory columns and rules
+
+`docs/planning/component-inventory.csv` has one row per component: Component ID, Component, Size, Shared or page-specific, Variants, States, New or reused, Status, Replaced by, Flutter widget, Design link, Used by features, Owner, Drafted by.
+
+- **Component ID:** the code the locked boards and the feature map already use (E1–E22 essentials, KIT nn kit types, page codes such as W4, G5, D6, F13, Q-IDX, SET-AF). They are stable and never reused. The checklist's example form CMP-NNN is not used: renaming would break every reference in the boards and the map.
+- **Derived on every run** (never typed): Design link (E and shared → `app_essentials.html`, KIT → `app_components.html`, page-specific → the page's board folder), Used by features (from the Components Used column of the feature map), Drafted by.
+- **Status:** proposed (new, still to build: 79), stable (reused from the design system or kit: 28), deprecated (1: E7 check-in form, no longer used; it names its replacement). The check fails on any other value and on a deprecated row without Replaced by.
+- **Flutter widget:** the planned class name, `Dk` + the component name (a proposal drafted by Claude; the Developer confirms it with the code). The check fails on a duplicate or malformed name.
+- **Owner:** the Developer.
+- **Assets:** `docs/planning/asset-inventory.csv` lists the fonts and icons with source and licence (Inter and JetBrains Mono: SIL Open Font License 1.1; Material Symbols Outlined: Apache License 2.0; the app icon is open, OQ-04). The check fails on a blank cell.
