@@ -144,7 +144,7 @@ These rules are written once for all components; a row of the Component Inventor
 - **Who sets Verified:** the Developer as QA lead, in the same pull request that closes the feature's issue, only with the test file and the build or commit it passed on; the check refuses Verified without both. A test that covers the happy path but not every edge case sets Partial with a note, never Verified and never blank.
 - **Defects:** a failed test that becomes a bug puts the bug link in Defect and the row moves to Partial; when the bug is closed and the test passes on a named build, the row moves to Verified.
 - **Suspect links:** when a requirement's version changes, its row drops from Verified to Partial until its tests run again.
-- **High risk:** High-risk features and every security requirement are verified by test and by review.
+- **High risk:** High-risk features, every security requirement and the tier 1 interfaces (IF-EXT-002, IF-EXT-004) are verified by test and by review. Product, data-rule and NFR requirements carry no risk class yet.
 - **Releases:** before every release the matrix is reviewed for rows still Draft or Implemented that are meant to ship; the release record states the share of in-scope rows that are Verified and keeps a copy of the matrix at that release.
 - **Change requests** list the matrix rows they affect.
 - **Regulations:** no legal clause applies (`design/security/security-design.json` regulation check: DPDP Act personal-use exemption, GDPR, PCI DSS, NIS2, CRA, SEBI / RBI rules not applicable), so there are no compliance rows.

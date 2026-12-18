@@ -20,13 +20,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/traceability-matrix.csv"
-VERSION = "1.0.0+all-requirement-kinds"
+VERSION = "1.1.0+sources-design-links-defects"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date", "Note"]
 HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date"]
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
+# Engine features: their job (design/backend/async/async-catalog.json) and the database CRUD row that realises it.
+ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("alertRules", "SYS-ALERT-RULES"),
+              "FEAT-233": ("alertEmailCopy", None), "FEAT-234": ("updateCheck", "CON-checkUpdates"),
+              "FEAT-235": ("feedbackOutboxRelay", "CON-sendFeedback"), "FEAT-236": ("firstStart", "SYS-INSTALL"),
+              "FEAT-237": ("triggerSync (SyncService.trigger_sync)", "SYS-FETCH-MERGE"), "FEAT-238": ("autoFetchSync", None),
+              "FEAT-239": ("watchlistExpiry", None)}
+
+
+def crud_tables(row_id):
+    for r in csv.DictReader(P("design/db/coverage/crud-matrix.csv").open(encoding="utf-8")):
+        if r["feature_id"] == row_id:
+            return ", ".join(f"{k}:{v}" for k, v in r.items() if k not in ("feature_id", "feature", "build_order", "page", "note") and v)
+    return None
 
 
 def load(p):
@@ -62,8 +75,12 @@ def build():
     fmap = {r["Feature ID"]: r for r in csv.DictReader(P("docs/planning/feature-component-map.csv").open(encoding="utf-8"))}
     for f in csv.DictReader(P("docs/planning/feature-inventory.csv").open(encoding="utf-8")):
         m = fmap.get(f["Feature ID"])
-        design = (f"components {m['Components Used']}; {m['API Endpoint']}; tables {m['DB Table(s)']}" if m
-                  else "engine job (design/backend/async/async-catalog.json); not yet in the feature map")
+        if m:
+            design = f"components {m['Components Used']}; {m['API Endpoint']}; tables {m['DB Table(s)']}"
+        else:
+            job, crud = ENGINE_JOB[f["Feature ID"]]
+            tabs = crud_tables(crud) if crud else None
+            design = f"job {job} (design/backend/async/async-catalog.json); " + (f"tables {tabs} (database CRUD row {crud})" if tabs else "tables: none of its own (see the job's consumer)") + "; no screen"
         rows.append({"ID": f["Feature ID"], "Kind": "feature", "Requirement version": "feature-inventory.csv (git history)",
                      "Description": f"{f['Feature Name']} — {f['One-sentence description']}", "Source": f["Source"],
                      "Design element": design,
@@ -89,7 +106,8 @@ def build():
     for n in walk(nfr, lambda x: re.fullmatch(r"NFR-[A-Z]+-\d{3}", str(x.get("id", ""))) and "statement" in x):
         rows.append({"ID": n["id"], "Kind": "nfr", "Requirement version": f"nfr-design.json {nfr.get('version', '—')}",
                      "Description": f"{n['statement']} (metric: {n.get('metric', '—')}; threshold: {n.get('threshold', '—')})",
-                     "Source": "design/nfr/nfr-design.json baseline NFR register", "Design element": n.get("coverage", "—"),
+                     "Source": f"NFR register (design/nfr/nfr-design.json), status {n.get('status', '—')}; need: {n.get('rationale', '—')}",
+                     "Design element": f"— (not yet linked to a design element; register coverage: {n.get('coverage', '—')})",
                      "Verification method": n.get("verification", "—"), "Test case": "— (Test Plan §9)",
                      "Status": "Draft", "Owner": "Developer", "Note": f"priority {n.get('priority', '—')}"})
     # security
@@ -101,15 +119,22 @@ def build():
                      "Test case": "— (Test Plan §9)", "Status": "Draft", "Owner": "Developer", "Note": "high risk: two methods"})
     # interfaces
     cat = load("design/integration/catalog.json")
+    need = {}
+    for m in fmap.values():
+        for g in re.findall(r"(Source|GitHub Releases|Google|Feedback desk) gateway", m.get("Vendor", "")):
+            need.setdefault(g, []).append(m["Feature ID"])
+    GW = {"IF-EXT-001": ["Source"], "IF-EXT-002": ["Google"], "IF-EXT-003": ["GitHub Releases"], "IF-EXT-004": ["Google", "Feedback desk"]}
     seen = {}
     for s in cat["seams"]:
         seen.setdefault(s["interface_id"], []).append(s)
     for iid, ss in sorted(seen.items()):
         providers = ", ".join(sorted({x["provider"] for x in ss}))
         rows.append({"ID": iid, "Kind": "interface", "Requirement version": f"integration catalog.json {cat.get('version', '—')}",
-                     "Description": f"{ss[0]['purpose']} ({providers})", "Source": "design/integration/catalog.json",
+                     "Description": f"{ss[0]['purpose']} ({providers})",
+                     "Source": ("needed by FEAT-163 (Google Drive backup, held until SEC-P7)" if iid == "IF-EXT-002" else
+                                "needed by " + ", ".join(sorted({x for g in GW[iid] for x in need.get(g, [])})) + " (feature map Vendor column)") + "; design/integration/catalog.json",
                      "Design element": "; ".join(sorted({x.get('wrapper', '—') for x in ss})),
-                     "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)",
+                     "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)" + (" and review (privacy and security review, tier 1)" if any(x.get("tier") == "1" for x in ss) else ""),
                      "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"{len(ss)} seam(s)"})
     for r in rows:
         r.update(old.get(r["ID"], {h: "—" for h in HAND}))
@@ -128,6 +153,8 @@ def validate(rows):
             if not str(r[k]).strip(): errs.append(f"{r['ID']}: blank {k}")
         if r["Status"] == "Verified" and (r["Test file"] in ("", "—") or r["Build/Commit"] in ("", "—")):
             errs.append(f"{r['ID']}: Verified without a test file and a build")  # Traceability 4.3, 6.2
+        if r["Defect"] not in ("", "—") and (r["Status"] not in ("Partial", "Verified") or r["Test file"] in ("", "—")):
+            errs.append(f"{r['ID']}: a defect without its failing test and a Partial or Verified status")  # Traceability 3.5
         if r["Kind"] == "feature" and r["ID"] not in feats:
             errs.append(f"{r['ID']}: not in the Feature Inventory")
     return errs

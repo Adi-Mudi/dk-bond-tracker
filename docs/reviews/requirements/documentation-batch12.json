@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch12",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 12, Traceability groups 1 to 3",
- "version": "0.1.0-dev.1+traceability-batch1-author",
+ "version": "0.1.0-dev.2+agy-round1-fixes",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -102,14 +102,14 @@
    "check": "UPWARD LINK",
    "verdict": "pass",
    "where": "docs/planning/traceability-matrix.csv Source",
-   "note": "every row names its source: the locked board and area document, the requirement's own source (owner ruling, PSRS), the NFR register, the security standard it maps to, or the integration catalog"
+   "note": "every row names where it came from: features their locked board and area document; requirements their own source (owner ruling, PSRS); NFR rows the Developer-signed NFR register status and the need it serves; security rows the standard they map to; interfaces the features that need them (from the map's Vendor column)"
   },
   {
    "id": "3.3",
    "check": "DESIGN LINK",
    "verdict": "partial",
    "where": "docs/planning/traceability-matrix.csv Design element",
-   "note": "every row names its design elements (components, operations, tables; contract items; controls; wrappers), but no design baseline tag exists yet"
+   "note": "features name components, operations and tables (engine features their job and database CRUD row); requirements their contract items; security rows the security design; interfaces their wrappers; but the 34 NFR rows are not yet linked to a design element (the register has no such field; marked so), and no design baseline tag exists yet"
   },
   {
    "id": "3.4",
@@ -121,9 +121,9 @@
   {
    "id": "3.5",
    "check": "A FAILED TEST THAT BECOMES A BUG LINKS BACK THROUGH THE ROW",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/traceability-matrix.csv Defect; docs/planning/handoff-record.md §11",
-   "note": "the Defect column and the rule exist (bug link, Partial, Verified on a named build when closed); no defect exists yet"
+   "note": "the Defect column, the rule in §11 and a check (a defect needs its failing test and a Partial or Verified status) exist, but no test, result or defect exists yet, so the lineage is not shown in use"
   },
   {
    "id": "3.6",
@@ -135,9 +135,9 @@
   {
    "id": "3.7",
    "check": "RISK-WEIGHTED DEPTH",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/traceability-matrix.csv Verification method",
-   "note": "the 25 High-risk features and all 20 security requirements name two methods (test and review)"
+   "note": "the 25 High-risk features, the 20 security requirements and the two tier 1 interfaces (IF-EXT-002, IF-EXT-004) name two methods; the 308 product and data-rule requirements and the 34 NFR rows carry no risk class yet, so their depth is not risk-weighted"
   },
   {
    "id": "3.8",
@@ -148,9 +148,26 @@
   }
  ],
  "counts": {
-  "pass": 10,
-  "partial": 7,
+  "pass": 8,
+  "partial": 9,
   "n/a": 1
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "0c28b30a",
+  "agy": "TAG: RQ-DOC-B12 FAIL — 15/18; REAL 3.3 NFR rows carried coverage tags and engine features no job or table; REAL 3.5 pass without lineage, no dangling-defect check; MINOR 3.2 NFR and interface sources named the file; MINOR 3.7 tier 1 interfaces one method, RTM/NFR no risk",
+  "opencode": "TAG: RQ-DOC-B12-OC PASS — 18/18, no findings (confirmed register scope: NFR-P*, NA markers and SEC-P* are process items, not requirement rows)",
+  "dispositions": [
+   "3.3: engine features name their job and database CRUD row; NFR rows say 'not yet linked to a design element' instead of the coverage tag; note corrected (stays partial)",
+   "3.5: partial; validate() now refuses a defect without its failing test and a Partial or Verified status",
+   "3.2: NFR source = signed register status + need; interface source = the features that need it (IF-EXT-002 only FEAT-163); stays pass",
+   "3.7: tier 1 interfaces get test and review; partial because RTM and NFR rows carry no risk class",
+   "gen_traceability.py 1.1.0"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
 }
