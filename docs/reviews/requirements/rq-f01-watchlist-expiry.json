@@ -1,0 +1,84 @@
+{
+  "id": "requirements-rq-f01-watchlist-expiry",
+  "title": "Change batch RQ-F-01 — the watchlist expiry job is off in version 1 (DBC-11)",
+  "version": "0.1.0-dev.8+closed-both-pass",
+  "date": "2026-12-18",
+  "finding": "docs/reviews/requirements/overview-batch03.json › findings › RQ-F-01",
+  "decision_source": "DBC-11 (owner ruling, core data rules): there SHALL be NO automatic deletion of Watchlist entries in MVP; supersedes WL-X7 and ST-X5; DBC-H2 (coming soon) brings an expiry that asks the owner first. Already followed by design/architecture (job \"off in version 1, DBC-11\"), contracts/catalog.json and contracts/schemas/prefs.json.",
+  "change_requests": [
+    {
+      "id": "CR-BE-L-05",
+      "files": [
+        "design/backend/tools/gen_plans.py",
+        "design/backend/service-layer-plan.json (generated)",
+        "design/backend/async/async-catalog.json 1.0.2",
+        "design/backend/layers/layers-detail.json 1.3.12 (change_requests)",
+        "design/backend/locks/s3-layers-pass1-v0.6.0.json (new pass 1 lock)",
+        "design/backend/be-lock.json (s3 → v0.6.0, BE-GO-17)",
+        "design/backend/README.md",
+        "design/backend/async/async-detail.json 1.3.7",
+        "design/backend/data-access/data-access-detail.json 1.3.5",
+        "design/backend/api/api-detail.json 1.3.4"
+      ],
+      "what": "the job is OFF in version 1: not scheduled, nothing deleted; designed for DBC-H2"
+    },
+    {
+      "id": "CR-API-07",
+      "files": [
+        "contracts/openapi.yaml 0.4.2 (updatePrefs.watchlistAutoDeleteDays description)",
+        "contracts/layer_contract.json 1.2.1 (regenerated: MaintenanceService.watchlist_expiry)",
+        "contracts/changelog.json, contracts/CHANGELOG.md",
+        "contracts/locks/contract-baseline.json 0.3.0 (checksums, CR-API-07)",
+        "contracts/schemas/prefs.json (summary)",
+        "contracts/schemas/bond.json (createdAt)"
+      ],
+      "what": "wording only: the setting is coming soon and stored only, as prefs.json already said; BR-S23 removed"
+    },
+    {
+      "id": "CR-BE-A-01",
+      "files": [
+        "design/backend/async/async-outline.json 1.0.2 (job list item 2, ordering rule, changelog)",
+        "design/backend/locks/s6-async-pass1-v0.2.0.json (new pass 1 lock)",
+        "design/backend/async/async-detail.json (lock_basis)",
+        "design/backend/be-lock.json (s6 → v0.2.0, BE-GO-18)",
+        "design/backend/README.md"
+      ],
+      "what": "the pass 1 async outline says the job is OFF in version 1 (DBC-11), designed for DBC-H2"
+    }
+  ],
+  "not_changed": [
+    "database: the column app_settings.watchlist_auto_delete_days and the job type watchlistExpiry stay for DBC-H2 (design/db/adr/0010); no table, column, trigger, default or index changed",
+    "no path, field, type, bound or default of the contract",
+    "no owner, layer, call or table of the back end"
+  ],
+  "checks": "all CI checks pass locally (database drift, docs, coverage, locks, config audit, tests; versions; repository locks; back-end locks, coverage, trace, screen, plans; contract lock; layer contract; structure on a clean copy)",
+  "result": "CLOSED 2026-12-18 — both auditors PASS in round 4 (AGY RQ-F01R4, OpenCode RQ-F01R4-OC); finding RQ-F-01 in overview-batch03.json is fixed",
+  "round_1": {
+    "commit": "e713fa90",
+    "agy": "TAG: RQ-F01 FAIL — the jobs table and idempotency line of layers-detail still showed an active daily job; prefs schema summary and bond.createdAt wording; data-access-detail and api-detail mentions",
+    "dispositions": [
+      "layers-detail jobs table and idempotency line: off in version 1, DBC-H2",
+      "also found while checking: async-detail start-up rule (\"one run for today\") and idempotency line — off in version 1",
+      "contracts/schemas/prefs.json summary and bond.json createdAt: coming soon, no automatic deletion (CR-API-07 items, baseline re-hashed)",
+      "data-access-detail.json 1.3.5, api-detail.json 1.3.4, async-detail.json 1.3.7: off note",
+      "BE-GO-17 re-recorded once"
+    ],
+    "opencode": "TAG: RQ-F01-OC PASS — no findings; the reply names e713fa90 but describes texts of the round 1 fix (async-detail 1.3.7), so round 2 re-checks the fixed commit"
+  },
+  "round_2": {
+    "commit": "2bbef092",
+    "agy": "TAG: RQ-F01R2 PASS-WITH-MINORS — the pass 1 async outline (s6) still scheduled the job; fixed with CR-BE-A-01 and lock s6 v0.2.0 (BE-GO-18)",
+    "opencode": "TAG: RQ-F01R2-OC FAIL — same point as AGY (async-outline.json still scheduled the job); already fixed by CR-BE-A-01; OpenCode confirms its round 1 PASS had read the uncommitted tree"
+  },
+  "round_3": {
+    "commit": "7b3b2c90",
+    "opencode": "TAG: RQ-F01R3-OC PASS-WITH-MINORS — the outline status line still named lock v0.1.0; fixed (names v0.2.0), s6 lock re-hashed, BE-GO-18 re-recorded once",
+    "agy": "TAG: RQ-F01R3 PASS — no findings; CR-BE-A-01, s6 lock v0.2.0, BE-GO-18 verified; no live text describes an automatic deletion in version 1; all checks clean"
+  },
+  "round_4": {
+    "commit": "97749f57 (fix in 4ba6d96c)",
+    "scope": "the outline status-line fix of commit 4ba6d96c",
+    "agy": "TAG: RQ-F01R4 PASS — no findings; only the status line changed; s6 lock, manifest, be-lock and BE-GO-18 (once) verified; all checks clean",
+    "opencode": "TAG: RQ-F01R4-OC PASS — no findings; checksums recomputed and matching; all checks clean"
+  }
+}

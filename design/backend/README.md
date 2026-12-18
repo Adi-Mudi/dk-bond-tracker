@@ -59,7 +59,8 @@ design/backend/
 │   ├── s3-layers-pass1-v0.1.0.json  # signed by the Developer
 │   ├── s3-layers-pass1-v0.2.0.json  # CR-BE-L-01 (provisional signature)
 │   ├── s3-layers-pass1-v0.3.0.json  # CR-BE-L-02 (provisional signature)
-│   ├── s3-layers-pass1-v0.5.0.json  # CR-BE-L-04 re-lock (provisional signature)
+│   ├── s3-layers-pass1-v0.5.0.json  # CR-BE-L-04 re-lock (history)
+│   ├── s3-layers-pass1-v0.6.0.json  # CR-BE-L-05 re-lock: watchlist expiry off in version 1 (provisional signature)
 │   ├── s4-api-pass1-v0.1.0.json     # Stage 2 pass 1 (provisional signature)
 │   ├── s5-data-access-pass1-v0.1.0.json  # Stage 3 pass 1 (superseded by v0.2.0)
 │   ├── s5-data-access-pass1-v0.2.0.json  # Stage 3 pass 1 after CR-S3-01 (provisional signature)
@@ -67,7 +68,7 @@ design/backend/
 │   ├── s8-integrations-pass1-v0.1.0.json  # Stage 6 pass 1 (provisional signature)
 │   ├── s9-errors-pass1-v0.1.0.json  # Stage 7 pass 1 (provisional signature)
 │   ├── s10-runtime-pass1-v0.1.0.json  # Stage 8 pass 1 (provisional signature)
-│   └── s6-async-pass1-v0.1.0.json   # Stage 4 pass 1 (provisional signature)
+│   └── s6-async-pass1-v0.1.0.json and v0.2.0 (CR-BE-A-01)   # Stage 4 pass 1 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json
 │   ├── 0002-feature-folders-and-table-owners.json

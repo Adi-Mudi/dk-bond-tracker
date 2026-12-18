@@ -9,14 +9,14 @@
   "baseline": {
     "evidence_manifest": {
       "path": "design/backend/output-gate/evidence-manifest.json",
-      "sha256": "04705963e02d7d294744471f68cad24082b08af6698faa931b8d175f8f59275f",
-      "artifacts": 82
+      "sha256": "8f505685650c5b543616814c2a886705b50c0d266ddbfce9fdaf9ea2224136ed",
+      "artifacts": 84
     },
     "pass1_locks": {
-      "s3": "design/backend/locks/s3-layers-pass1-v0.5.0.json",
+      "s3": "design/backend/locks/s3-layers-pass1-v0.6.0.json",
       "s4": "design/backend/locks/s4-api-pass1-v0.1.0.json",
       "s5": "design/backend/locks/s5-data-access-pass1-v0.2.0.json",
-      "s6": "design/backend/locks/s6-async-pass1-v0.1.0.json",
+      "s6": "design/backend/locks/s6-async-pass1-v0.2.0.json",
       "s7": "design/backend/locks/s7-auth-pass1-v0.1.0.json",
       "s8": "design/backend/locks/s8-integrations-pass1-v0.1.0.json",
       "s9": "design/backend/locks/s9-errors-pass1-v0.1.0.json",
@@ -605,6 +605,74 @@
       ],
       "baseline_sha256": "04705963e02d7d294744471f68cad24082b08af6698faa931b8d175f8f59275f",
       "supersedes_baseline": "625311d3b72354536277a044fb7a79f7ec8346baef093ad2ca639488cfdd00d2",
+      "next_milestone": {
+        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+        "owner": "Developer",
+        "date": "build milestone 2027-01-31 (inputs P5)"
+      }
+    },
+    {
+      "id": "BE-GO-17",
+      "date": "2026-12-18",
+      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+      "outcome": "Conditional Go (unchanged)",
+      "rationale": "CR-BE-L-05 and CR-API-07 (requirements audit finding RQ-F-01): the watchlist expiry job is OFF in version 1 (DBC-11: no automatic deletion; WL-X7, ST-X5 superseded); it returns as DBC-H2 with the owner's approval. Stated in gen_plans.py (plans 2.0.4), service-layer-plan.json, async-catalog.json, async-detail.json (start-up and idempotency), layers-detail.json (jobs table), data-access-detail.json, api-detail.json and the layer contract; contract wording follows prefs.json (openapi, prefs summary, bond.createdAt); s3 pass 1 lock v0.6.0. No owner, layer, call, table or field changed. PROVISIONAL.",
+      "conditions": [
+        {
+          "id": "Developer final signature",
+          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+          "owner": "Developer",
+          "due": "end of Stage 9"
+        },
+        {
+          "id": "Glossary approval",
+          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+          "owner": "Developer",
+          "due": "final sign-off"
+        },
+        {
+          "id": "DV-1 / DV-2",
+          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+          "owner": "Developer",
+          "due": "final sign-off"
+        }
+      ],
+      "baseline_sha256": "211775dc42544cc2212a12fd788120377634a603ec55538e745e6f98963ec623",
+      "supersedes_baseline": "04705963e02d7d294744471f68cad24082b08af6698faa931b8d175f8f59275f",
+      "next_milestone": {
+        "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
+        "owner": "Developer",
+        "date": "build milestone 2027-01-31 (inputs P5)"
+      }
+    },
+    {
+      "id": "BE-GO-18",
+      "date": "2026-12-18",
+      "decider": "Adi-Mudi (Developer) — PROVISIONAL, recorded by Claude under delegation",
+      "outcome": "Conditional Go (unchanged)",
+      "rationale": "CR-BE-A-01 (change batch RQ-F-01, round 2 and 3): the pass 1 async outline also says the watchlist expiry job is OFF in version 1 (DBC-11); with DBC-H2 it runs after the midnight job and asks the owner first; its status line names the new lock. New pass 1 lock s6-async-pass1-v0.2.0. No owner, door, queue, priority or table changed. PROVISIONAL.",
+      "conditions": [
+        {
+          "id": "Developer final signature",
+          "item": "one signature over every PROVISIONAL lock, gate and acceptance (be-lock)",
+          "owner": "Developer",
+          "due": "end of Stage 9"
+        },
+        {
+          "id": "Glossary approval",
+          "item": "15 new terms and the 'job door' alias in docs/planning/glossary.csv, marked active PROVISIONAL",
+          "owner": "Developer",
+          "due": "final sign-off"
+        },
+        {
+          "id": "DV-1 / DV-2",
+          "item": "accept the two order deviations recorded in layers/three-layer-rules.json (subtab 1 written last; Layers pass 1 committed 43 min before the Inputs gate commit)",
+          "owner": "Developer",
+          "due": "final sign-off"
+        }
+      ],
+      "baseline_sha256": "8f505685650c5b543616814c2a886705b50c0d266ddbfce9fdaf9ea2224136ed",
+      "supersedes_baseline": "211775dc42544cc2212a12fd788120377634a603ec55538e745e6f98963ec623",
       "next_milestone": {
         "what": "back-end build phase: spike SP-1 (engine embedding on the reference phone), then the first feature folder by api-route-plan.json",
         "owner": "Developer",
