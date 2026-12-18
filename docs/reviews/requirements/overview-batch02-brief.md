@@ -23,3 +23,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 27). 5. Last line exactly: `TAG: RQ-OVERVIEW-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-OVERVIEW-B2-OC <…>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `overview-batch02.json` › `round_1`. Check: `requirements-plan.md` §10 (features, components, outside interfaces; reviews by area, no support desk); rows 5.3, 5.4, 7.3 now partial and 8.1 with the DBC-09 fix; the DBC-09 criterion in the core data rules (1.8.1) and the regenerated `design/db/coverage/requirement-extraction.csv`; the database change report (rows 5 and 6); the state counts (occurrences and requirements). Re-run the checks.

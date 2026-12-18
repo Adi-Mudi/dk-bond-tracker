@@ -18,5 +18,6 @@ Checks after the change: `design/db/tools/gen_coverage.py --check` targets met (
 | # | Change | Why |
 |---|---|---|
 | 5 | DBC-20 text: "(status, payout type, payout cycle, etc.)" → "(status, payout type, payout cycle and every other enum of the signed contract, contracts/openapi.yaml)"; file 1.8.0 → 1.8.1; marked `drafted_by: Claude` | overview checklist 7.3: no vague words; the meaning is unchanged |
+| 6 | DBC-09 acceptance criterion: "several companies are bought" → "2 or more companies are bought in that month"; marked `drafted_by: Claude` | overview checklist 8.1: no vague words in criteria; meaning unchanged (audit round 1) |
 
-The RTM row of DBC-20 carries the same text. Still no table, column, trigger or index changed.
+The RTM row of DBC-20 carries the same text; `design/db/coverage/requirement-extraction.csv` and `coverage_tracker.csv` are regenerated with the new wording. Still no table, column, trigger or index changed.

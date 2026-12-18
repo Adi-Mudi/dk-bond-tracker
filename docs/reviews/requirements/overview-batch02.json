@@ -1,7 +1,7 @@
 {
  "id": "requirements-overview-batch02",
  "title": "Requirements audit (step 4.2) — overview checklist batch 2, groups 5 to 8",
- "version": "0.1.0-dev.1+overview-self-audit",
+ "version": "0.1.0-dev.2+reviews-feasibility-vague-honest",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/01_overview.json",
  "changed_files": [
@@ -12,14 +12,30 @@
  "measurements": {
   "compound_SHALL": 32,
   "no_SHALL": 10,
-  "vague_after_fix": 0,
+  "vague_after_fix": {
+   "count": 3,
+   "ids": [
+    "WL-X3",
+    "PF-X3",
+    "GL-X3"
+   ],
+   "word": "normal (local) load"
+  },
   "missing_acceptance_criteria": 0,
   "TBD": 0,
   "state_mentions": {
-   "loading": 4,
-   "empty": 19,
-   "error": 28,
-   "offline": 15
+   "occurrences": {
+    "loading": 4,
+    "empty": 19,
+    "error": 28,
+    "offline": 15
+   },
+   "requirements": {
+    "loading": 3,
+    "empty": 14,
+    "error": 14,
+    "offline": 10
+   }
   }
  },
  "rows": [
@@ -40,16 +56,16 @@
   {
    "id": "5.3",
    "check": "Security, privacy, accessibility, legal, operations and support each review the requirements that touch their area",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/security (security, privacy), design/nfr (accessibility, legal), observability (operations), back-end feedback desk (support)",
-   "note": "each area's requirements were written and audited in its design stage; the owner approves them (PROVISIONAL)"
+   "note": "security, non-functional (accessibility, legal), observability (operations) and integration audited in their design stages; privacy, legal and support self-assessed by the Developer (no support desk: output-gate support handover); the product requirements touching these areas finish review in step 4.2 and OQ-03 (requirements-plan.md §10)"
   },
   {
    "id": "5.4",
    "check": "An architect marks each Must requirement feasible or raises a risk",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/backend/coverage/coverage-report.md; design/backend/inputs/requirement-screen.json; design/architecture/risk-register.json",
-   "note": "every one of the 308 has a back-end status (linked, inferred, no back end, deferred, superseded), 0 gaps; the screen marks 166 feasible; risks in the register"
+   "note": "back-end: 166 product requirements screened feasible (requirement-screen.json); core data rules: database inputs baseline §4; 2 deferred (ST-D1, DBC-44) held on SEC-P7; the 84 screen-only Must requirements are not screened one by one, and some wait on OQ-03, HO-NFR-04/05; system risks in the risk register"
   },
   {
    "id": "6.1",
@@ -96,9 +112,9 @@
   {
    "id": "7.3",
    "check": "0 vague words (fast, easy, user-friendly, appropriate) unless defined by a number on the same page",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "PRD ES-1, ES-2; core data rules DBC-20",
-   "note": "\"etc.\" replaced by the full lists (meaning unchanged, drafted_by Claude); \"About\" is a page name; DS-04 \"source-appropriate\" is defined by numbers in the same sentence"
+   "note": "\"etc.\" replaced in ES-1, ES-2, DBC-20; DBC-09 criterion quantified; still vague: \"normal (local) load\" in WL-X3, PF-X3, GL-X3 (1-second targets) — the load must be defined in line with NFR-PERF-001 and NFR-CAP-001, done in the non-functional checklist (03), not invented here"
   },
   {
    "id": "7.4",
@@ -147,14 +163,14 @@
    "check": "Given / When / Then for each feature — testable, no vague words",
    "verdict": "pass",
    "where": "acceptance_criteria",
-   "note": "Given / When / Then on every requirement, 0 vague"
+   "note": "Given / When / Then on every requirement; the one vague criterion (DBC-09 \"several\") now says \"2 or more companies … in that month\""
   },
   {
    "id": "8.2",
    "check": "Loading, empty, error, offline — not only the happy path",
    "verdict": "partial",
    "where": "PRD",
-   "note": "loading, empty, error and offline appear in few requirements (loading 4, empty 19, error 28, offline 15 mentions in 308); the locked boards show states, the requirements do not cover each page"
+   "note": "loading, empty, error and offline: 4, 19, 28 and 15 occurrences in 3, 14, 14 and 10 of the 308 requirements; the locked boards show states, the requirements do not cover each page"
   },
   {
    "id": "8.3",
@@ -214,8 +230,18 @@
   }
  ],
  "counts": {
-  "pass": 20,
-  "partial": 7
+  "pass": 17,
+  "partial": 10
  },
- "result": "self-audit; waiting for AGY and OpenCode"
+ "result": "self-audit; waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "193f3fe7",
+  "agy": "TAG: RQ-OVERVIEW-B2 FAIL — 23 of 27; 5.3 false support-desk claim; 5.4 feasibility only for 166; 8.1 DBC-09 \"several\"; 7.3 \"normal load\" in WL-X3, PF-X3, GL-X3; RACI rows; state counts",
+  "dispositions": [
+   "§10 adds features, components, outside interfaces and the reviews by area (no support desk)",
+   "5.3, 5.4, 7.3 partial with accurate notes",
+   "DBC-09 criterion \"2 or more companies … in that month\" (core data rules 1.8.1, report addendum)",
+   "state mentions given as occurrences and requirements"
+  ]
+ }
 }

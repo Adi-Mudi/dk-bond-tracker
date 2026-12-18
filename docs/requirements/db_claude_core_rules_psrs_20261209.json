@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.8.1-dev.1+etc-replaced-by-full-lists",
+ "version": "1.8.1-dev.2+dbc-09-criterion-quantified",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -270,14 +270,15 @@
    "rationale": "set by the owner: Developer ruling 2026-12-09 (L-6)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-18",
    "acceptance_criteria": [
     {
      "given": "any month",
-     "when": "several companies are bought",
+     "when": "2 or more companies are bought in that month",
      "then": "no monthly total check runs"
     }
-   ]
+   ],
+   "drafted_by": "Claude (wording only: \"several\" replaced by \"2 or more\"; confirm at the baseline)"
   },
   {
    "id": "DBC-10",
@@ -1214,7 +1215,7 @@
    "id": "TC-DBC-09",
    "title": "There SHALL be no monthly or portfolio-wide investment limit in MVP.",
    "type": "db_review",
-   "steps": "Given any month; when several companies are bought.",
+   "steps": "Given any month; when 2 or more companies are bought in that month.",
    "expected": "no monthly total check runs",
    "status": "planned"
   },
@@ -1821,6 +1822,10 @@
   {
    "date": "2026-12-18",
    "note": "step 4.2 overview batch 2: DBC-20 names every enum of the signed contract instead of \"etc.\"; meaning unchanged; marked drafted_by Claude."
+  },
+  {
+   "date": "2026-12-18",
+   "note": "step 4.2 overview batch 2, round 1: DBC-09 criterion \"several companies\" → \"2 or more companies … in that month\"; meaning unchanged; drafted_by Claude."
   }
  ],
  "approval_record": {

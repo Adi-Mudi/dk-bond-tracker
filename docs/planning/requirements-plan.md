@@ -94,6 +94,9 @@ Besides its method, every requirement has its test case (TC-…) in the PRD, run
 | Business rules (DBC) | Claude (database lane) | AGY and OpenCode | the Developer as data owner | back-end and front-end designs through change requests |
 | Non-functional, security, interface | Claude (their design stage) | AGY and OpenCode; AGY also as security reviewer | the Developer | the Test Plan and the RTM |
 | Design constraints | Claude (checklist 05) | AGY and OpenCode | the Developer | all designs |
+| Features, components, outside interfaces | Claude (feature inventory, component inventory, third-party contract) | AGY and OpenCode | the Developer | the RTM and the feature map |
+
+**Reviews by area.** Security, non-functional (performance, accessibility, legal), observability (operations) and integration were each written and audited by AGY and OpenCode in their own design stage. Privacy, legal and support are self-assessed by the Developer: there is no other person, and no support desk (the Developer is builder, operator and only user; `design/backend/output-gate/output-gate.json`, support handover). The product requirements that touch these areas (hidden amounts, consent, accessibility of each page) are reviewed now, in step 4.2, and through the open front-end points (open-questions OQ-03).
 
 - **Conflicts:** when two requirements contradict each other, Claude writes both down with their sources and sends them to the Developer, who decides within 5 working days. The decision is recorded with its reason in the document it changes, and the losing requirement gets status superseded with `superseded_by`.
 - **Baseline signer:** the Developer, as product owner, architect and QA lead (one person), signs the requirements baseline record at step 4.3 (PROVISIONAL until step 6.2).
