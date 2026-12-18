@@ -1,0 +1,145 @@
+{
+ "id": "requirements-documentation-batch16",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 16, Issues & Gate groups 1 and 2",
+ "version": "0.1.0-dev.3+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  ".github/ISSUE_TEMPLATE/feature_request.md: rewritten (one issue per FEAT-NNN, fixed sections, security impact question, definition of ready)",
+  ".github/ISSUE_TEMPLATE/bug_report.md: rewritten (defect fields, severity scale from the observability design, label type:bug)",
+  "docs/planning/handoff-record.md 0.10.0: new §12 issues and gate rules"
+ ],
+ "findings": [
+  {
+   "id": "D16-F-01",
+   "severity": "MINOR",
+   "what": "the bug template labelled new issues type:defect, a label that does not exist in the repository (the label is type:bug), and asked for no build, environment, severity or evidence",
+   "fix": "template rewritten with type:bug and the defect fields",
+   "status": "fixed and closed (both auditors PASS, round 2)"
+  }
+ ],
+ "for_the_developer": [
+  "open issues #338, #339, #340 (2026-11-23/24) still plan a web version and removing data sources RBI / NSE / BSE that the current design keeps; close or update them (a change on GitHub, not done here)"
+ ],
+ "not_changed": "the front-end design; every design file and lock; no GitHub label or issue changed; no workflow changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "EVERY FEATURE ON EVERY PAGE HAS A STABLE FEAT-NNN ID",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv; feature-inventory.html FI-1, FI-4",
+   "note": "every listed feature has a stable ID, but the inventory is not complete for every page: FI-1 (four proposed features) and FI-4 (missing hidden-state rows) are open"
+  },
+  {
+   "id": "1.2",
+   "check": "EVERY FEATURE IS CONNECTED TO AT LEAST ONE COMPONENT",
+   "verdict": "partial",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "204 screen features name components; 22 rules or behaviours say 'local state only' (no component), and the 9 engine features are not in the map"
+  },
+  {
+   "id": "1.3",
+   "check": "EVERY FEATURE NAMES THE CONTRACT IT CALLS",
+   "verdict": "pass",
+   "where": "feature-component-map.csv API Endpoint",
+   "note": "the 226 mapped screen features: 169 name contract operations, 57 say 'none — presentation only (no contract call)'; the 9 engine features name their job and tables in the traceability matrix (from async-catalog.json and the database CRUD rows)"
+  },
+  {
+   "id": "1.4",
+   "check": "EVERY FEATURE NAMES THE DATABASE TABLE(S) IT READS OR WRITES",
+   "verdict": "pass",
+   "where": "feature-component-map.csv DB Table(s)",
+   "note": "the 226 mapped screen features name tables with CRUD letters or 'none (no stored data)'; the engine features' tables are in the traceability matrix"
+  },
+  {
+   "id": "1.5",
+   "check": "NO ORPHANED COMPONENTS",
+   "verdict": "pass",
+   "where": "component-inventory.csv Used by features",
+   "note": "every component is used by a feature except E7, which is deprecated"
+  },
+  {
+   "id": "1.6",
+   "check": "NEW COMPONENTS ARE FLAGGED",
+   "verdict": "pass",
+   "where": "component-inventory.csv Status, New or reused",
+   "note": "the 79 new components are proposed; each names the features that use it in Used by features (11 also name the first feature in New or reused)"
+  },
+  {
+   "id": "2.1",
+   "check": "TRACKER SELECTED AND RECORDED",
+   "verdict": "pass",
+   "where": "docs/adr/0004-requirements-tool.md",
+   "note": "GitHub pull requests and issues chosen over the other options and recorded"
+  },
+  {
+   "id": "2.2",
+   "check": "ISSUE TEMPLATE COMMITTED",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md; .github/ISSUE_TEMPLATE/bug_report.md",
+   "note": "FIXED: the feature template has the fixed sections (title [FEAT-NNN], user story, acceptance criteria as checkboxes, links including the architecture reference, optional implementation notes, planning, security impact, sub-tasks, definition of ready); the defect template has the defect fields"
+  },
+  {
+   "id": "2.3",
+   "check": "LABELS AND FIELDS FIXED",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §12; GitHub labels",
+   "note": "type and priority labels exist (Must / Should / Could → priority:P1 / P2 / P3); the area:* labels name platforms and kinds of work, not pages; page, risk class, release and owner are fields in the issue body until the Developer creates labels"
+  },
+  {
+   "id": "2.4",
+   "check": "WORKFLOW STATES FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §12",
+   "note": "Ready → In progress → In review → Verified, each mapped to the spec and matrix status (Implemented on merge, Partial while a defect is open, Verified with the build)"
+  },
+  {
+   "id": "2.5",
+   "check": "PRIVATE SECURITY ISSUES",
+   "verdict": "pass",
+   "where": "SECURITY.md; .github/ISSUE_TEMPLATE/bug_report.md",
+   "note": "vulnerabilities go to a private GitHub security advisory, never a public issue; the defect template says so"
+  },
+  {
+   "id": "2.6",
+   "check": "DEFECT TEMPLATE FIELDS",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/bug_report.md",
+   "note": "FIXED: steps, expected result, actual result, build or commit, device and Android version, install type, severity (Sev0–Sev3 as in the observability design), evidence, and the feature or requirement it belongs to; its label is now type:bug (it named type:defect, which does not exist)"
+  },
+  {
+   "id": "2.7",
+   "check": "SECURITY IMPACT QUESTION",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md",
+   "note": "FIXED: the feature template asks whether the change touches authentication, authorisation, personal data or secrets"
+  },
+  {
+   "id": "2.8",
+   "check": "TRIAGE CADENCE",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §12",
+   "note": "the 14-day triage rule is written, but it has not run, and issues opened before the redesign (#338–#340) still plan a web version and other outdated work; they wait for the Developer's decision"
+  }
+ ],
+ "counts": {
+  "partial": 4,
+  "pass": 10
+ },
+ "result": "batch 16 CLOSED 2026-12-18 (both auditors PASS); documentation checklist 297 of 368",
+ "round_1": {
+  "commit": "fd73b16e",
+  "agy": "TAG: RQ-DOC-B16 PASS-WITH-MINORS — 14/14; MINOR 2.2 implementation notes and architecture link missing; MINOR 2.3 area labels are platform labels, priority mapping not stated; MINOR 1.3/1.4/1.6 counts' scope",
+  "opencode": "TAG: RQ-DOC-B16-OC PASS — 14/14, no findings",
+  "dispositions": [
+   "feature template: architecture reference and optional implementation notes added, priority mapping shown",
+   "§12 (0.10.1): what the area labels are, Must/Should/Could → priority:P1/P2/P3",
+   "notes 1.3, 1.4, 1.6, 2.2, 2.3 corrected"
+  ]
+ },
+ "round_2": {
+  "commit": "07bb764e",
+  "agy": "TAG: RQ-DOC-B16R2 PASS — 14/14, no findings",
+  "opencode": "TAG: RQ-DOC-B16R2-OC PASS — 14/14, no findings"
+ }
+}
