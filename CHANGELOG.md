@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.65] - 2026-12-18 — 2.0.65+close-documentation-batch-9-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 9 — both auditors PASS round 2; domain model pass 1 locked (PROVISIONAL) (a72e2239)
+- requirements: documentation batch 9 round 1 minors — ownership per aggregate, SEBI in the data sources (248b6586)
+- requirements: documentation batch 9 (Domain Model 1.1–5.2) — domain model pass 1 generated from the locked database design (d852409f)
+
 ## [2.0.64] - 2026-12-18 — 2.0.64+close-documentation-batch-8-both-auditors
 
 ### Changed
