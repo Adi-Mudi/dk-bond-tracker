@@ -23,3 +23,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 26). 5. Last line exactly: `TAG: RQ-DOC-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B1-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1 fixes are in `documentation-batch01.json` › `round_1` (now 12 pass, 13 partial, 1 n/a). Check `docs/planning/handoff-record.md` 0.1.1 §4: the protection paragraph cites FE-S-02 and FE-D-02 (not Q1 / Q3) and lists FE-S-23 and the Search / Goals masking fixes as open; About is sensitive (feedback message); the motion paragraph has the 150 / 300 / 400 ms scale of `app_essentials.html` §8; the gesture paragraph follows §13 (tap, scroll, sheet drag-down keeps entries, remove = type the ISIN + hold 2 s, banned gestures, system edge swipe) with the hold-2 s feedback gap, FE-B-11 and HO-NFR-07 (2) open. Rows 3.3, 3.9 and 3.11 are now partial with those reasons. Is anything still untrue or missing, and is any other verdict wrong? Re-run every check.

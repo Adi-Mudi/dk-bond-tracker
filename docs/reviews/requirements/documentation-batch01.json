@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch01",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 1, Handoff groups 1 to 3",
- "version": "0.1.0-dev.1+handoff-batch1-author",
+ "version": "0.1.0-dev.2+agy-round1-fixes",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "new_files": [
@@ -146,9 +146,9 @@
   {
    "id": "3.3",
    "check": "COMPONENTS LISTED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/component-inventory.html; feature-component-map.csv 'Components Used'",
-   "note": "108 components (E1–E22 + kit + page parts); every map row names components or 'local state only'; the components were audited in front-end batch 06"
+   "note": "108 components (E1–E22 + kit + page parts) and every map row names components or 'local state only'; but FE-D-11 (OQ-03) says the three component lists disagree (22 / 40 / 25 shared) and filter chips, the back bar and setting rows are drawn on several pages but in no list as shared (shared-components.proposed.json waits for approval), and FE-S-01 says loading, empty and error states are not drawn on Dashboard, Portfolio and Goals; closes in step 3.1"
   },
   {
    "id": "3.4",
@@ -188,9 +188,9 @@
   {
    "id": "3.9",
    "check": "SENSITIVE SCREEN FLAGGED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/handoff-record.md §4",
-   "note": "each page marked; protection: FLAG_SECURE (SEC-12), eye hides every amount (Q1), no export (ST-X2), allowBackup=false (SEC-13)"
+   "note": "each page marked (About now yes: the feedback message); protections named with the right IDs (SEC-12, FE-S-02, ST-X2 / FE-D-02, SEC-13); still open: FE-S-23 (scope of screenshot blocking) and the Search / Goals board fixes for full masking (FE-S-02, FE-S-03), step 3.1"
   },
   {
    "id": "3.10",
@@ -202,15 +202,29 @@
   {
    "id": "3.11",
    "check": "MOTION AND INTERACTION SPECS",
-   "verdict": "pass",
-   "where": "docs/planning/handoff-record.md §4; app_essentials.html §8; HO-NFR-07",
-   "note": "one set of rules for every page (300 / 400 ms, purpose only), reduced motion follows the Android setting, tap only plus TalkBack gestures"
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §4; app_essentials.html §8, §13; HO-NFR-07",
+   "note": "timing 150 / 300 / 400 ms (§8) and the gesture map (§13: tap, scroll, sheet drag-down keeps entries, remove = typed ISIN + hold 2 s, banned gestures) now written per the boards; still open: hold-2 s progress feedback not designed (§13 part 5), help-tool tap fallback (FE-B-11), reduced motion to be built (HO-NFR-07 (2))"
   }
  ],
  "counts": {
-  "partial": 10,
-  "pass": 15,
+  "partial": 13,
+  "pass": 12,
   "n/a": 1
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "345aae24",
+  "agy": "TAG: RQ-DOC-B1 FAIL — 23/26; 3.3 partial (FE-D-11 component lists, FE-S-01 states); 3.9 partial (FE-S-23 open, Search/Goals masking, wrong IDs Q1/Q3, About feedback sensitive); 3.11 partial (gesture map §13, 150 ms tier, hold-2s feedback gap, HO-NFR-07 (2))",
+  "dispositions": [
+   "all three accepted: 3.3, 3.9, 3.11 set to partial",
+   "handoff-record.md 0.1.1: IDs FE-S-02 / FE-D-02, open items FE-S-23 and the Search / Goals masking, About sensitive (feedback), timing 150/300/400 ms, gesture map §13 with open items"
+  ],
+  "opencode": "TAG: RQ-DOC-B1-OC PASS-WITH-MINORS — 26/26; MINOR 3.9: 'Q1' / 'Q3' are not the decisions behind the eye and no-export protections (already fixed with AGY's point: FE-S-02, FE-D-02)"
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
 }

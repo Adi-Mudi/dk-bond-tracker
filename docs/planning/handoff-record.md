@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-18 |
+| Version | 0.1.1 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -43,9 +43,15 @@ Generator: `python3 -B docs/reviews/requirements/gen_handoff_files.py` (`--check
 
 One role only: **the owner** (one person, one phone, no other users; `problem.md`). The owner may open every page and take every action on it. There is no sign-in and no second role.
 
-Sensitive = shows the owner's money, holdings or personal data. Protection on every sensitive page: no screenshots in the app switcher (FLAG_SECURE, SEC-12), the eye button hides every amount fully (front-end decision Q1, 2026-12-17), no export or share of anything (ST-X2, Q3), no Android backup of app data (allowBackup=false, SEC-13).
+Sensitive = shows or sends the owner's money, holdings or personal data. Protection planned for every sensitive page: no screenshots in the app switcher (FLAG_SECURE, SEC-12), the eye button hides every amount fully (front-end decision FE-S-02, 2026-12-17), no export or share of anything (ST-X2, decision FE-D-02), no Android backup of app data (allowBackup=false, SEC-13).
 
-Motion on every page: the rules of `frontend/confirmed/essentials/app_essentials.html` §8 (sheets and dialogs 300 ms, page push and pop 400 ms, every animation has a purpose) and reduced motion: animations follow the Android "remove animations" setting (HO-NFR-07). Gestures: tap only, plus TalkBack swipe and double-tap; no page has its own swipe gesture.
+**Still open (step 3.1, open-questions OQ-03):** FE-S-23 — screenshots blocked on the money pages only or everywhere (this sets the scope of SEC-12); the locked Search and Goals boards still show amounts in the old way and wait for the full-masking fix of FE-S-02 / FE-S-03 (`docs/reviews/fe-design/decisions-2026-12-17.md`).
+
+Motion on every page: the timing scale of `frontend/confirmed/essentials/app_essentials.html` §8 (small elements such as buttons, chips and toggles 150 ms; sheets and dialogs 300 ms; page push and pop 400 ms; ease-in-out; every animation has a purpose). Reduced motion: animations follow the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter).
+
+Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow, vertical scroll, a sheet is dismissed by dragging it down and keeps what was typed, and **remove** a bond = Details → ⋮ → Remove → type the full ISIN → hold 2 s. Banned: swipe-to-delete, pull-to-refresh (the sync button only), double-tap, pinch, drag to reorder; the system owns the edge swipe. TalkBack: swipe to move, double-tap to activate.
+
+**Still open (step 3.1):** the feedback while holding 2 s (progress ring) is not designed yet (§13 part 5), and the tap fallback of the help tool is not written (FE-B-11).
 
 | # | Page | Purpose (what it shows, what the owner can do) | Features | Sensitive | Handed off |
 |---|---|---|---|---|---|
@@ -57,7 +63,7 @@ Motion on every page: the rules of `frontend/confirmed/essentials/app_essentials
 | 6 | Alerts | Lists alerts by severity (rating danger, rating mismatch, payout reminders); the owner filters them, opens the advisory or the bond, or dismisses an alert. | 16 | yes | — |
 | 7 | Search | Finds holdings, watched bonds and goals by name or ISIN; the owner opens a result, or fetches an unknown ISIN from the depository and adds it to the watchlist. | 19 | yes | — |
 | 8 | Settings | Shows the owner's preferences (hide amounts, app lock, alert switches, e-mail alerts through Gmail, Google Drive backup, auto-fetch coming soon); the owner changes them. | 19 | yes: the Gmail address | — |
-| 9 | About | Shows the app version, where its data comes from and update notices; the owner checks for updates or sends feedback. | 13 | no | — |
+| 9 | About | Shows the app version, where its data comes from and update notices; the owner checks for updates or sends feedback. | 13 | yes: the feedback message (confidential, `design/db/inputs/inputs_baseline.md` §9) | — |
 | 10 | Essentials | The shared design system (elements E1–E22, the 40 component types); no screen of its own. | 5 | no | — |
 
 Features total 226 (FEAT-001 to FEAT-226). FEAT-227 to FEAT-230 are proposals inside the Feature Inventory text, not features; they wait for the Developer.
