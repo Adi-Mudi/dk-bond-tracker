@@ -1,0 +1,90 @@
+# Handoff record — DK Bond Tracker
+
+| | |
+|---|---|
+| Version | 0.1.1 · 2026-12-18 |
+| State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
+| Owner | the Developer signs; Claude keeps this record current |
+| Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
+
+## 1. When the handoff runs
+
+The handoff turns the locked design into the inventories, the map and the traceability rows. Its entry conditions are not met yet:
+
+| Entry | State |
+|---|---|
+| All pages and components designed and approved | front-end lock (step 3.1, batch 13) and design overview (step 3.2) still open |
+| Design Gate record says go, names the design baseline tag | not yet (step 6.1) |
+| Foundations carry the requirements baseline tag | not yet: `requirements-v1.0.0` is set at step 4.3 |
+| Stitch screens and the token set exported for the tagged design version | the locked boards are in `frontend/confirmed/`; the token file is still `docs/reviews/fe-design/tokens.proposed.json`; the design baseline tag comes with the Design Gate |
+
+The drafts were built early, from the boards that the Developer had already locked, so that the database, back-end and contract designs could trace every feature. They are re-checked page by page in the formal handoff (§4); nothing in them counts as handed off before that.
+
+## 2. Order
+
+1. Feature Inventory → 2. Component Inventory → 3. Feature–Component Map → 4. traceability rows → then, per feature, in build order: Feature Spec → Handoff Checklist → issue.
+
+One page at a time: each page goes through all four steps (purpose line, features, components, map and traceability rows) and is marked complete before the next page starts.
+
+## 3. Output files (one file each, never copied per sprint or per page)
+
+| Output | File | Made by |
+|---|---|---|
+| Feature Inventory | `docs/planning/feature-inventory.html` (living document) and `feature-inventory.csv` | the CSV is generated from the HTML, with the source, approver and AI marking of each row |
+| Component Inventory | `docs/planning/component-inventory.html` and `component-inventory.csv` | the CSV is generated from the HTML |
+| Feature–Component Map | `docs/planning/feature-component-map.csv` | the contract operations and tables are filled from the locked back-end coverage (`design/backend/coverage/coverage.csv`) |
+| Traceability rows | `docs/planning/traceability-matrix.csv` | status Draft until the feature is built and tested |
+
+Generator: `python3 -B docs/reviews/requirements/gen_handoff_files.py` (`--check` fails when a CSV is stale).
+
+**AI marking:** every inventory row was drafted with AI help (Claude) and checked by AGY against the boards. The `Drafted by` column says so. The Developer's line-by-line check is still to come; it is part of the handoff walkthrough (§6).
+
+## 4. Pages
+
+One role only: **the owner** (one person, one phone, no other users; `problem.md`). The owner may open every page and take every action on it. There is no sign-in and no second role.
+
+Sensitive = shows or sends the owner's money, holdings or personal data. Protection planned for every sensitive page: no screenshots in the app switcher (FLAG_SECURE, SEC-12), the eye button hides every amount fully (front-end decision FE-S-02, 2026-12-17), no export or share of anything (ST-X2, decision FE-D-02), no Android backup of app data (allowBackup=false, SEC-13).
+
+**Still open (step 3.1, open-questions OQ-03):** FE-S-23 — screenshots blocked on the money pages only or everywhere (this sets the scope of SEC-12); the locked Search and Goals boards still show amounts in the old way and wait for the full-masking fix of FE-S-02 / FE-S-03 (`docs/reviews/fe-design/decisions-2026-12-17.md`).
+
+Motion on every page: the timing scale of `frontend/confirmed/essentials/app_essentials.html` §8 (small elements such as buttons, chips and toggles 150 ms; sheets and dialogs 300 ms; page push and pop 400 ms; ease-in-out; every animation has a purpose). Reduced motion: animations follow the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter).
+
+Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow, vertical scroll, a sheet is dismissed by dragging it down and keeps what was typed, and **remove** a bond = Details → ⋮ → Remove → type the full ISIN → hold 2 s. Banned: swipe-to-delete, pull-to-refresh (the sync button only), double-tap, pinch, drag to reorder; the system owns the edge swipe. TalkBack: swipe to move, double-tap to activate.
+
+**Still open (step 3.1):** the feedback while holding 2 s (progress ring) is not designed yet (§13 part 5), and the tap fallback of the help tool is not written (FE-B-11).
+
+| # | Page | Purpose (what it shows, what the owner can do) | Features | Sensitive | Handed off |
+|---|---|---|---|---|---|
+| 1 | App frame | The same top bar and bottom bar on every page: app name, sync, eye, bell, avatar; five items to move between pages. | 9 (App shell 5, App frame 4) | yes: the eye hides amounts | — |
+| 2 | Dashboard | Shows the total of the portfolio, the payouts received and coming, and the cashflow by month; the owner opens a holding or the returns history. | 31 | yes | — |
+| 3 | Portfolio | Lists the bonds the owner holds with their payouts; the owner opens a bond, edits a payment, searches, filters and sorts. | 36 | yes | — |
+| 4 | Watchlist | Lists bonds the owner is watching; the owner adds a bond, reads the advisory, moves a bond to the portfolio or removes it. | 42 | yes | — |
+| 5 | Goals | Shows the owner's money goals and how far each has come; the owner adds, edits or archives a goal and sees the bonds linked to it. | 36 | yes | — |
+| 6 | Alerts | Lists alerts by severity (rating danger, rating mismatch, payout reminders); the owner filters them, opens the advisory or the bond, or dismisses an alert. | 16 | yes | — |
+| 7 | Search | Finds holdings, watched bonds and goals by name or ISIN; the owner opens a result, or fetches an unknown ISIN from the depository and adds it to the watchlist. | 19 | yes | — |
+| 8 | Settings | Shows the owner's preferences (hide amounts, app lock, alert switches, e-mail alerts through Gmail, Google Drive backup, auto-fetch coming soon); the owner changes them. | 19 | yes: the Gmail address | — |
+| 9 | About | Shows the app version, where its data comes from and update notices; the owner checks for updates or sends feedback. | 13 | yes: the feedback message (confidential, `design/db/inputs/inputs_baseline.md` §9) | — |
+| 10 | Essentials | The shared design system (elements E1–E22, the 40 component types); no screen of its own. | 5 | no | — |
+
+Features total 226 (FEAT-001 to FEAT-226). FEAT-227 to FEAT-230 are proposals inside the Feature Inventory text, not features; they wait for the Developer.
+
+**Still to do per page before it is marked complete:**
+- **Copy deck:** every text string final and given a localisation key. The rule is set (all text through Flutter localisation resources, HO-FE-04); the key list itself does not exist yet.
+- **Analytics events:** not applicable. The app sends no analytics; logs and metrics stay on the phone (ADR-OBS-0001, `design/architecture/architecture-design.json`).
+- **Marked complete:** the date and the design baseline tag, written in the table above.
+
+## 5. Feature Spec status
+
+draft → in-review → approved → verified; a retired version is deprecated or superseded. A change after approval raises the version and needs approval again. The spec template is fixed with the Feature Spec checklist (`tools/checklists/requirements/08_feature-spec.json`); the first example is `frontend/confirmed/goals/goals_feature_spec.html`.
+
+## 6. Walkthrough, time-box, sign-off
+
+- **Who:** the Developer (product owner, designer, tech lead and QA lead: one person), with AGY and OpenCode as reviewers. No other person to book.
+- **When:** after the Design Gate go, at step 6.2, together with the final signature.
+- **Time-box:** at most 1 working day per page: 10 pages, so the handoff ends at most 10 working days after the Design Gate go. A question still open then goes to `open-questions.md` with an owner and a date.
+- **Open questions:** `docs/planning/open-questions.md` (owner and decide-by date on each).
+- **Sign-off:** not signed.
+
+| Date | Pages | Design baseline | Requirements baseline | Attendees | Signed |
+|---|---|---|---|---|---|
+| — | — | — | — | — | — |
