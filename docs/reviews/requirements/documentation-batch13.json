@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch13",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 13, Traceability groups 4 to 7",
- "version": "0.1.0-dev.1+traceability-batch2-author",
+ "version": "0.1.0-dev.2+agy-round1-minors",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -53,7 +53,7 @@
    "check": "AUTOMATED GAP CHECK",
    "verdict": "partial",
    "where": "docs/reviews/requirements/gen_traceability.py validate()",
-   "note": "the check reports Partial / Verified rows without a test, orphan test files and features missing from the inventory (both tested on planted cases), but it runs in the local CI equivalent, not yet in the GitHub workflow (needs the Developer's approval)"
+   "note": "the check reports Partial / Verified rows without a test, orphan test files in tests/, frontend/test/, frontend/integration_test/ and backend/tests/, and features missing from the inventory (tested on planted cases); it is run by hand before every merge, not yet by a repository script or the GitHub workflow (needs the Developer's approval)"
   },
   {
    "id": "5.1",
@@ -72,9 +72,9 @@
   {
    "id": "5.3",
    "check": "RELEASE COPY KEPT",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "git tags on feat (each release, for example 2.0.68)",
-   "note": "every release tag holds the matrix as of that release; the rule in §11 keeps a copy with each app release"
+   "note": "every release tag on feat holds the matrix as of that release (git), and the rule in §11 keeps a copy with each app release, but no app release evidence bundle exists yet to show it"
   },
   {
    "id": "5.4",
@@ -88,7 +88,7 @@
    "check": "AUDIT-READY",
    "verdict": "pass",
    "where": "docs/planning/traceability-matrix.csv; docs/reviews/requirements/gen_traceability.py",
-   "note": "the matrix is generated from the sources in seconds and every link points to a file in the repository"
+   "note": "the matrix is generated from the sources in about a second; its source and design links point to repository files, except references to planned paths (future backend/src wrappers, docs/features/) and a few archived research paths carried over from the PRD's DS-01..DS-06 sources"
   },
   {
    "id": "6.1",
@@ -141,8 +141,23 @@
   }
  ],
  "counts": {
-  "pass": 11,
-  "partial": 6
+  "pass": 10,
+  "partial": 7
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "499d99dc",
+  "agy": "TAG: RQ-DOC-B13 PASS-WITH-MINORS — 16/17; 5.3 partial (no app release evidence yet); MINOR 4.5: frontend/integration_test missing from the orphan scan, and 'local CI equivalent' is not a repository script; MINOR 5.5: not every link points to an existing file",
+  "opencode": "TAG: RQ-DOC-B13-OC PASS — 17/17, no findings (planted every case; all fire)",
+  "dispositions": [
+   "5.3 set to partial",
+   "gen_traceability.py 1.2.1 scans frontend/integration_test; handoff-record 0.9.1 §11 says the check is run by hand before every merge and no repository script or workflow calls it yet",
+   "5.5 note softened (planned and archived paths named)"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
 }

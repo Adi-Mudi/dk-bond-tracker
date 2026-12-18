@@ -22,3 +22,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 17). 5. Last line exactly: `TAG: RQ-DOC-B13 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B13-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 minors are fixed (`documentation-batch13.json` › `round_1`; now 10 pass, 7 partial): row 5.3 is partial (no app release evidence yet); `gen_traceability.py` 1.2.1 also scans `frontend/integration_test/` for orphan tests; `handoff-record.md` 0.9.1 §11 says the check is run by hand before every merge and no repository script or workflow calls it yet; row 5.5's note names the planned and archived paths. Plant an orphan `*_test.dart` under `frontend/integration_test/` in your shared clone to confirm it now fires, check nothing else changed, and re-run every check. Clone with `git clone --shared` (/tmp is small).

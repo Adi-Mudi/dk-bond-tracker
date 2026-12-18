@@ -20,14 +20,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/traceability-matrix.csv"
-VERSION = "1.2.0+suspect-links-orphan-tests"
+VERSION = "1.2.1+integration-test-folder"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
         "Verified against version", "Note"]
 HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date", "Verified against version"]
 # App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
-TEST_DIRS = ["tests", "frontend/test", "backend/tests"]
+TEST_DIRS = ["tests", "frontend/test", "frontend/integration_test", "backend/tests"]
 TEST_EXEMPT = {"frontend/test/widget_test.dart": "the Flutter project template; removed when the first real widget test lands"}
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
