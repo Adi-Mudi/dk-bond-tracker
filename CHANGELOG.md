@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.61] - 2026-12-18 — 2.0.61+close-documentation-batch-5-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 5 — both auditors PASS round 1; planning pages updated (224ef0d6)
+- requirements: documentation batch 5 (Component Inventory 1.1–3.8) — the CSV is the one living file with IDs, status, widget names, design links; asset inventory (49587837)
+
 ## [2.0.60] - 2026-12-18 — 2.0.60+close-documentation-batch-4-both-auditors
 
 ### Changed
