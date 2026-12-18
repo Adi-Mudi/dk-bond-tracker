@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.59] - 2026-12-18 — 2.0.59+close-documentation-batch-3-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 3 — both auditors PASS round 3; planning pages updated (7dc73b3a)
+- requirements: documentation batch 3 round 2 minor — neutral wording for background jobs offline (FEAT-233 is at most once) (9f81fcf0)
+- requirements: documentation batch 3 round 1 — risk rule counts table writes and outside calls, three offline values, FEAT-237 source, engine Depends On, FEAT-231/235 sentences (54469d66)
+- requirements: documentation batch 3 (Feature Inventory 1.1–3.11) — the CSV is the one living file with all columns, status list, risk class, offline, engine features FEAT-231..239; OQ-12, OQ-13 (07afe17f)
+
 ## [2.0.58] - 2026-12-18 — 2.0.58+close-documentation-batch-2-both-auditors
 
 ### Changed
