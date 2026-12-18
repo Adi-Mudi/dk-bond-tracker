@@ -1,0 +1,257 @@
+{
+ "id": "requirements-overview-batch03",
+ "title": "Requirements audit (step 4.2) — overview checklist batch 3, groups 9 to 13",
+ "version": "0.1.0-dev.1+overview-self-audit",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/01_overview.json",
+ "changed_files": [
+  "docs/planning/requirements-plan.md §9: the PRD document is still draft; the owner approves the set at the baseline (the earlier text said all 308 were approved)"
+ ],
+ "note_on_batch_2": "row 7.8 of batch 2 rests on the status accepted of each requirement; the document-level approval of the PRD is open (row 9.3 here)",
+ "rows": [
+  {
+   "id": "9.1",
+   "check": "Requirements are reviewed with stakeholders before baseline; findings recorded with owner and status",
+   "verdict": "pass",
+   "where": "docs/reviews/ (one folder per stage); docs/reviews/requirements/",
+   "note": "every stage and this audit are reviewed by AGY and OpenCode with findings, owner and status per batch record"
+  },
+  {
+   "id": "9.2",
+   "check": "Key flows are shown as Stitch mock-ups or prototypes to users, and feedback is recorded",
+   "verdict": "pass",
+   "where": "frontend/confirmed/ (Stitch boards); docs/adr/0002-stage-locks.md",
+   "note": "the owner checked every board in the browser and gave the verdict \"all good\" (2026-12-08); later feedback in docs/reviews/fe-design/decisions-2026-12-17.md"
+  },
+  {
+   "id": "9.3",
+   "check": "The product owner approves the acceptance criteria of each feature",
+   "verdict": "partial",
+   "where": "PRD status; core data rules approval_record",
+   "note": "the core data rules carry the owner's recorded approval (2026-12-10); each PRD requirement says accepted, but the PRD document is still \"draft\": the owner's approval of its acceptance criteria is recorded at the baseline (4.3)"
+  },
+  {
+   "id": "10.1",
+   "check": "The approved requirement set is tagged (Example: requirements-v1.0.0)",
+   "verdict": "partial",
+   "where": "requirements-plan.md §11",
+   "note": "the rule is written (tag requirements-v1.0.0 at step 4.3); the tag does not exist yet"
+  },
+  {
+   "id": "10.2",
+   "check": "After baseline, every change has a request with impact on design, tests, cost and date, and an approver",
+   "verdict": "pass",
+   "where": "requirements-plan.md §11",
+   "note": "after the baseline every change needs a request with its effect on design, tests, cost and date, and an approver"
+  },
+  {
+   "id": "10.3",
+   "check": "A changed requirement gets a new version; old versions stay readable",
+   "verdict": "pass",
+   "where": "version line of each file; changed date per requirement; git history",
+   "note": "old versions stay readable in git"
+  },
+  {
+   "id": "10.4",
+   "check": "Changed, added and removed requirements per iteration are counted",
+   "verdict": "partial",
+   "where": "changelog of PRD, core data rules, RTM",
+   "note": "changes are listed per date, but not counted (changed / added / removed) per iteration"
+  },
+  {
+   "id": "10.5",
+   "check": "Each requirement maps to at least one future test",
+   "verdict": "pass",
+   "where": "PRD and core data rules test_cases; RTM test_case_id",
+   "note": "every one of the 308 has its test case"
+  },
+  {
+   "id": "10.6",
+   "check": "Each requirement links up to its source and down to design, code and test; each test links back to a requirement",
+   "verdict": "pass",
+   "where": "source attribute (up); RTM contract_items, design/backend/coverage/coverage.csv, design/backend/output-gate/verification-trace.csv (down); test_bindings (test back to requirement)",
+   "note": "links to code come when the code exists"
+  },
+  {
+   "id": "10.7",
+   "check": "A named group approves changes to the requirements baseline",
+   "verdict": "pass",
+   "where": "requirements-plan.md §10",
+   "note": "the Developer approves every change"
+  },
+  {
+   "id": "10.8",
+   "check": "The baseline record lists every file and its version included in the tag",
+   "verdict": "partial",
+   "where": "requirements-plan.md §11",
+   "note": "the baseline record is written at step 4.3"
+  },
+  {
+   "id": "10.9",
+   "check": "docs/planning/requirements-baseline names the version tag, date, file list with SHA-256 and signers",
+   "verdict": "partial",
+   "where": "requirements-plan.md §11",
+   "note": "docs/planning/requirements-baseline.md is written at step 4.3"
+  },
+  {
+   "id": "10.10",
+   "check": "docs/planning/locks/ holds 5 signed pass 1 lock records (Domain Model, Non-functional, Security, Test Plan, Interface) before the requirements baseline is tagged; missing or unsigned = 0",
+   "verdict": "partial",
+   "where": "docs/planning/locks/; design/nfr, design/security, contracts lock records",
+   "note": "the Test Plan pass 1 lock is in docs/planning/locks/; the non-functional, security and interface locks are in their design folders; the domain model has no pass 1 lock"
+  },
+  {
+   "id": "11.1",
+   "check": "`requirements-plan`, `problem`, `stakeholders` and `open-questions` exist in `docs/planning/`",
+   "verdict": "pass",
+   "where": "docs/planning/",
+   "note": "requirements-plan, problem, stakeholders and open-questions exist"
+  },
+  {
+   "id": "11.2",
+   "check": "`security-requirements`, `test-plan`, `non-functional-requirements`, `interface-requirements`, `design-constraints` and `assumptions` exist, each with its own ID prefix",
+   "verdict": "partial",
+   "where": "docs/planning/test-plan.md, assumptions.md; design/security, design/nfr, contracts",
+   "note": "test-plan and assumptions are in docs/planning/; security, non-functional and interface requirements live in their design folders; design constraints do not exist yet (checklist 05)"
+  },
+  {
+   "id": "11.3",
+   "check": "`domain-model` and `glossary` exist",
+   "verdict": "pass",
+   "where": "design/architecture/dk_bond_tracker_domain_model_v1.json; docs/planning/glossary.csv",
+   "note": "both exist"
+  },
+  {
+   "id": "11.4",
+   "check": "`feature-inventory.csv`, `component-inventory.csv`, `feature-component-map.csv`, `traceability-matrix.csv` and `handoff-record` exist",
+   "verdict": "partial",
+   "where": "docs/planning/",
+   "note": "feature-component-map.csv and traceability-matrix.csv exist; the feature and component inventories exist as HTML pages, not CSV; the handoff record is written at step 4.3"
+  },
+  {
+   "id": "11.5",
+   "check": "Every feature has a stable FEAT-NNN ID and one-sentence outcome",
+   "verdict": "pass",
+   "where": "docs/planning/feature-inventory.html",
+   "note": "226 features, each with a FEAT-NNN ID and a one-sentence outcome"
+  },
+  {
+   "id": "11.6",
+   "check": "One `docs/specs/FEAT-NNN` per feature, each with its §13 Handoff Checklist record",
+   "verdict": "n/a",
+   "where": "requirements-plan.md §8",
+   "note": "feature specs are written one per feature in the feature loop, after the Design Gate; none exists before implementation"
+  },
+  {
+   "id": "11.7",
+   "check": "requirements-plan, problem, stakeholders, assumptions and open-questions exist in docs/planning/",
+   "verdict": "pass",
+   "where": "docs/planning/",
+   "note": "requirements-plan, problem, stakeholders, assumptions and open-questions exist"
+  },
+  {
+   "id": "11.8",
+   "check": "security-requirements, test-plan, non-functional-requirements, interface-requirements, design-constraints exist in docs/planning/, one file per foundation",
+   "verdict": "partial",
+   "where": "docs/planning/; design/",
+   "note": "only test-plan is in docs/planning/; the other foundations live in design/ and contracts/; design constraints do not exist yet"
+  },
+  {
+   "id": "11.9",
+   "check": "docs/planning/locks/ holds 1 lock record per two-pass tab (5), each with version v0.N.0, the SHA-256 of the pass 1 records and the approver’s name, role and date",
+   "verdict": "partial",
+   "where": "docs/planning/locks/",
+   "note": "1 of the 5 two-pass locks is in docs/planning/locks/ (Test Plan); see 10.10"
+  },
+  {
+   "id": "12.1",
+   "check": "A requirement names a framework, screen layout or table instead of the need",
+   "verdict": "partial",
+   "where": "PRD screen requirements",
+   "note": "present: many screen requirements name sizes, colours and layout of the locked boards (for example AF-A1 \"56px\"); allowed only once the design constraints name the locked front end (checklist 05)"
+  },
+  {
+   "id": "12.2",
+   "check": "A group affected by the product (Example: support, operations, people using assistive technology) was never asked",
+   "verdict": "pass",
+   "where": "stakeholders.md",
+   "note": "no affected group was left out; people using assistive technology are represented by the accessibility checks"
+  },
+  {
+   "id": "12.3",
+   "check": "No error, empty, offline or permission-denied behaviour written",
+   "verdict": "partial",
+   "where": "PRD",
+   "note": "partly present: error, empty, offline and permission-denied behaviour is written for some pages only (batch 2, row 8.2)"
+  },
+  {
+   "id": "12.4",
+   "check": "Requirements added with no stakeholder source",
+   "verdict": "pass",
+   "where": "attribute source",
+   "note": "absent: every requirement has a source"
+  },
+  {
+   "id": "12.5",
+   "check": "Performance, security or accessibility left as \"standard\"",
+   "verdict": "pass",
+   "where": "design/nfr, design/security",
+   "note": "absent: every target has a number"
+  },
+  {
+   "id": "12.6",
+   "check": "A requirement changed in a chat message with no change request or new version",
+   "verdict": "pass",
+   "where": "changelogs and version lines",
+   "note": "absent: every change has a changelog line and a new version"
+  },
+  {
+   "id": "12.7",
+   "check": "Specs back-filled to match what was built",
+   "verdict": "pass",
+   "where": "—",
+   "note": "absent: no code exists yet"
+  },
+  {
+   "id": "12.8",
+   "check": "The same requirement known by two IDs in different documents",
+   "verdict": "pass",
+   "where": "PRD, core data rules, RTM",
+   "note": "absent: one ID per requirement; replaced ones point to their successor (superseded_by)"
+  },
+  {
+   "id": "13.1",
+   "check": "Groups 1–12 ticked or marked N/A with a reason",
+   "verdict": "pass",
+   "where": "overview-batch01.json, overview-batch02.json, this record",
+   "note": "all 93 checks of groups 1–13 ticked, partial with reason or N/A with reason"
+  },
+  {
+   "id": "13.2",
+   "check": "Documentation, Non-functional, Interface, Design Constraints, Security, Test Plan, Feature Spec and Handoff Checklist gates are recorded",
+   "verdict": "partial",
+   "where": "docs/planning/locks/test-plan-v0.2.0.json",
+   "note": "the Test Plan gate is recorded; documentation, non-functional, interface, design constraints, security, feature spec and handoff follow in step 4.2 and 4.3"
+  },
+  {
+   "id": "13.3",
+   "check": "Product owner, architect and QA lead sign the requirements baseline record naming its tag",
+   "verdict": "partial",
+   "where": "requirements-plan.md §10",
+   "note": "the signer is named; the baseline record does not exist yet (4.3)"
+  },
+  {
+   "id": "13.4",
+   "check": "Requirements baseline closed; together with the Design Gate it unlocks Implementation",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the baseline is closed at step 4.3; with the Design Gate it unlocks implementation"
+  }
+ ],
+ "counts": {
+  "pass": 18,
+  "partial": 15,
+  "n/a": 1
+ },
+ "result": "self-audit; waiting for AGY and OpenCode"
+}

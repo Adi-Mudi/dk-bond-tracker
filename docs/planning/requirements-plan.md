@@ -80,7 +80,7 @@ Besides its method, every requirement has its test case (TC-…) in the PRD, run
 
 | Checklist status | Status here |
 |---|---|
-| draft | not used: all 308 were approved by the owner |
+| draft | each requirement carries accepted, but the PRD as a document is still `draft`: the owner approves the set at the baseline (step 4.3). The core data rules carry their recorded approval (2026-12-10) |
 | approved | accepted |
 | implemented, verified | set in the RTM when the code exists and its test has passed |
 | deferred | on_hold (and phase v1.1 for later ones) |
