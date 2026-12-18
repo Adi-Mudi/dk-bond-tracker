@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.5.0 · 2026-12-18 |
+| Version | 0.6.1 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -123,3 +123,15 @@ draft → in-review → approved → verified; a retired version is deprecated o
 - **Flutter widget:** the planned class name, `Dk` + the component name (a proposal drafted by Claude; the Developer confirms it with the code). The check fails on a duplicate or malformed name.
 - **Owner:** the Developer.
 - **Assets:** `docs/planning/asset-inventory.csv` lists the fonts and icons with source and licence (Inter and JetBrains Mono: SIL Open Font License 1.1; Material Symbols Outlined: Apache License 2.0; the app icon is open, OQ-04). The check fails on a blank cell.
+
+## 10. Rules for every component
+
+These rules are written once for all components; a row of the Component Inventory states only where a component differs. Today no row differs.
+
+- **Text size and direction:** text grows to 200 % system size on every page with nothing overlapping, cut off or overflowing (`frontend/confirmed/essentials/app_essentials.html`, text scaling; Test Plan 9.5, NFR-UX-003). English only, so no right-to-left layout (HO-FE-04); the widget tests use a pseudo-locale with every text 40 % longer.
+- **Theme:** one theme, Nordic Mist Light, for every component (decision FE-D-03 "one theme now; more themes coming soon", ST-X8). No dark mode in version 1.
+- **Reduced motion:** every animated component follows the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter); timings in `app_essentials.html` §8.
+- **Platform:** Android only (`problem.md`); there is no web version, so no component has a web difference.
+- **Touch and spoken name:** every tap target is at least 48 × 48 dp (a small visual keeps an invisible 48 dp hit area); every icon button has a spoken label that says its action, decorative icons have none (`app_essentials.html`, accessibility). The role, label source and focus order of each component are not written per row yet.
+- **Tests:** every component is tested with widget tests and golden files at level L2, with touch area, spoken name and contrast checked in every widget test (Test Plan, `docs/adr/0003-test-tools.md`). The test names per shared component are not written yet.
+- **Long lists:** the capacity limits are 500 bonds, 10,000 ledger rows, 1,000 alerts and 5,000 cached bond rows, with scrolling at p99 100 ms or less (`design/nfr/nfr-design.json`); lists show all rows with a scroll-to-top button at today's sizes (14 to 50 bonds) and switch to a Load More button beyond 100 rows (`app_essentials.html` §16, scroll and lists; for the ledger the requirement WL-H4 says Load More beyond 100 rows, never infinite scroll). No page uses infinite scroll. The behaviour of each list component is not written per row yet.
