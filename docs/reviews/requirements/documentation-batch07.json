@@ -1,0 +1,160 @@
+{
+ "id": "requirements-documentation-batch07",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 7, Feature–Component Map groups 1 to 3",
+ "version": "0.1.0-dev.2+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/feature-component-map.csv: FEAT-194 Components Used loses 'AA'; six derived columns added after the ten checklist columns (Vendor, Processors (personal data), Roles allowed, Feature flag, NFR / security IDs, Analytics events)",
+  "docs/reviews/requirements/gen_handoff_files.py 1.3.0: map columns and validate_map()"
+ ],
+ "findings": [
+  {
+   "id": "D7-F-01",
+   "severity": "REAL",
+   "what": "FEAT-194 named a component 'AA' that is in no inventory (since 2026-12-02); 'AA' is the credit-rating text on the Search board, which E13 (status pill) draws, as on FEAT-199; E13 is already on the row",
+   "fix": "'AA' removed; the new map check refuses unknown component IDs",
+   "status": "fixed and closed (both auditors PASS, round 1)"
+  }
+ ],
+ "side_effect_check": "database gen_coverage, gen_docs and gen_locks stay current (they read the map by column name); back-end checks fresh",
+ "not_changed": "the front-end design, the inventories (except derived columns), every design lock",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "BOTH INVENTORIES APPROVED",
+   "verdict": "partial",
+   "where": "documentation-batch04.json 7.2; documentation-batch06.json 6.2",
+   "note": "neither inventory exit is ticked: no row is approved by the Developer yet"
+  },
+  {
+   "id": "1.2",
+   "check": "CONTRACT AND SCHEMA LOCKED",
+   "verdict": "partial",
+   "where": "git tag db-schema-v1.0.0; contracts/locks/contract-baseline.json",
+   "note": "the schema has a tag (db-schema-v1.0.0) and the contract a provisional lock baseline, but no frozen contract tag exists for the current contract 0.4.2; all locks are provisional until step 6.2"
+  },
+  {
+   "id": "2.1",
+   "check": "ONE LIVING CSV FOR THE WHOLE APP",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "one file, updated in place, never split"
+  },
+  {
+   "id": "2.2",
+   "check": "COLUMNS FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv header",
+   "note": "the ten checklist columns come first with the exact names, one row per FEAT-NNN; six policy columns follow (the database tools read the map by column name)"
+  },
+  {
+   "id": "2.3",
+   "check": "EVERY CELL FILLED",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_handoff_files.py validate_map()",
+   "note": "0 blank cells, checked on every run"
+  },
+  {
+   "id": "2.4",
+   "check": "STABLE IDS, NEVER NAMES",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "rows use FEAT-NNN and component IDs; names appear only in the Feature Name column"
+  },
+  {
+   "id": "2.5",
+   "check": "OPERATION IDS",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv API Endpoint; contracts/openapi.yaml 0.4.2",
+   "note": "operationIds generated from the locked back-end coverage; the check fails on any operation not in the contract"
+  },
+  {
+   "id": "2.6",
+   "check": "MESSAGE AND VENDOR COLUMNS",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Vendor",
+   "note": "NEW: the Vendor column names the gateway (Source 34 rows, GitHub Releases 3, Google and the feedback desk 4); the app has no message broker, its background jobs run inside the engine, so no feature publishes to a channel"
+  },
+  {
+   "id": "2.7",
+   "check": "MAP PER FEATURE ASKED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "each row names its components, contract operations and tables with CRUD letters"
+  },
+  {
+   "id": "2.8",
+   "check": "REQUIREMENT AND POLICY COLUMNS",
+   "verdict": "partial",
+   "where": "docs/planning/feature-component-map.csv Roles allowed, Feature flag, Processors, Analytics events, NFR / security IDs",
+   "note": "NEW: roles, feature flag, processors (Google, the owner's own account: FEAT-118, 160, 163, 210; from integration-design 'only Google touches personal data') and analytics (none) are filled; NFR and security IDs are not linked per feature"
+  },
+  {
+   "id": "2.9",
+   "check": "CHANGES REVIEWED",
+   "verdict": "pass",
+   "where": "CODEOWNERS (/docs/ @Adi-Mudi); pull requests into feat",
+   "note": "every change is a commit audited by AGY and OpenCode and merged by pull request; the code owner is named in CODEOWNERS"
+  },
+  {
+   "id": "2.10",
+   "check": "BASELINE NAMED",
+   "verdict": "partial",
+   "where": "handoff-record.md §3",
+   "note": "a CSV has no header line for tags; the design and contract baseline tags do not exist yet; the handoff record names where they will be written"
+  },
+  {
+   "id": "3.1",
+   "check": "FORWARD CHECK",
+   "verdict": "partial",
+   "where": "docs/planning/feature-component-map.csv; feature-inventory.csv FEAT-231..239",
+   "note": "all 226 screen features link components, operations and tables; the 9 engine features are not in the map: adding them changes the database CRUD matrix that is generated from the map, which needs a database change request (the database design already covers the same jobs as its SYS rows)"
+  },
+  {
+   "id": "3.2",
+   "check": "BACKWARD CHECK",
+   "verdict": "pass",
+   "where": "component-inventory.csv Used by features",
+   "note": "every component except E7 is used by at least one feature; E7 is the one orphan and is marked deprecated (not needed: goal progress is tracked automatically)"
+  },
+  {
+   "id": "3.3",
+   "check": "NO EMPTY ROWS",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "no empty row: 22 rows say 'local state only' and the presentation-only rows say 'none — presentation only (no contract call)'"
+  },
+  {
+   "id": "3.4",
+   "check": "MANY-TO-MANY REALITY",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv; component-inventory.csv Used by features",
+   "note": "features use several components and components serve several features; both directions are written (map and Used by features)"
+  },
+  {
+   "id": "3.5",
+   "check": "COVERAGE QUESTION ANSWERED",
+   "verdict": "pass",
+   "where": "this record (findings, observations)",
+   "note": "the gaps are listed and handled: the unknown component 'AA' (fixed, D7-F-01), the orphan E7 (deprecated), the 9 engine features (3.1), FEAT-118's processors come from the back end linking it to every operation"
+  },
+  {
+   "id": "3.6",
+   "check": "AUTOMATED CHECK",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_handoff_files.py validate_map()",
+   "note": "NEW: 0 blank cells, 0 feature or component IDs missing from the inventories, 0 operations missing from contracts/openapi.yaml, 0 tables missing from design/db/schema.sql; it found the 'AA' defect on its first run"
+  }
+ ],
+ "counts": {
+  "partial": 5,
+  "pass": 13
+ },
+ "result": "batch 7 CLOSED 2026-12-18 (both auditors PASS in round 1); documentation checklist 135 of 368",
+ "round_1": {
+  "commit": "fdf984cb",
+  "agy": "TAG: RQ-DOC-B7 PASS — 18/18, no findings",
+  "opencode": "TAG: RQ-DOC-B7-OC PASS — 18/18, no findings"
+ }
+}
