@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.67] - 2026-12-18 — 2.0.67+close-documentation-batch-11-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 11 — both auditors PASS round 2; the Domain Model part is complete (2864e4e9)
+- requirements: documentation batch 11 round 1 — e-mail address kept until cleared or uninstall (retention-and-erasure.md) (a8aba9a0)
+- requirements: documentation batch 11 (Domain Model 9.1–14.3) — invariants, domain events, boundaries, retention and delete style, change log (4eab30b3)
+
 ## [2.0.66] - 2026-12-18 — 2.0.66+close-documentation-batch-10-both-auditors
 
 ### Changed
