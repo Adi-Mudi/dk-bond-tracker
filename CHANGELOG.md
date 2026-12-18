@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.63] - 2026-12-18 — 2.0.63+close-documentation-batch-7-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 7 — both auditors PASS round 1; planning pages updated (0c12d233)
+- requirements: documentation batch 7 (Feature-Comp Map 1.1–3.6) — map check, vendor and policy columns, FEAT-194 unknown component (D7-F-01) (fdf984cb)
+
 ## [2.0.62] - 2026-12-18 — 2.0.62+close-documentation-batch-6-both-auditors
 
 ### Changed
