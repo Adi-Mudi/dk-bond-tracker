@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.1 · 2026-12-18 |
+| Version | 0.2.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -36,6 +36,8 @@ One page at a time: each page goes through all four steps (purpose line, feature
 | Traceability rows | `docs/planning/traceability-matrix.csv` | status Draft until the feature is built and tested |
 
 Generator: `python3 -B docs/reviews/requirements/gen_handoff_files.py` (`--check` fails when a CSV is stale).
+
+**Versions and baselines of the outputs:** the two HTML inventories carry no version number, only their build date (2026-12-02); the map and the matrix have none. At the formal handoff, each output gets the design baseline tag and the requirements baseline tag it was built from (in the HTML header line, and for the CSV files in this table); none exists yet.
 
 **AI marking:** every inventory row was drafted with AI help (Claude) and checked by AGY against the boards. The `Drafted by` column says so. The Developer's line-by-line check is still to come; it is part of the handoff walkthrough (§6).
 
@@ -88,3 +90,9 @@ draft → in-review → approved → verified; a retired version is deprecated o
 | Date | Pages | Design baseline | Requirements baseline | Attendees | Signed |
 |---|---|---|---|---|---|
 | — | — | — | — | — | — |
+
+## 7. Change control and risks during the handoff
+
+- **No design change in the handoff.** A design gap found in the handoff is written as a front-end point in `docs/planning/front-end-gaps-report.html` and `docs/reviews/fe-design/developer-list.json` (a change request for the Developer); the locked screens in `frontend/confirmed/` and `design/frontend/` are never edited. Gaps in the back-end, contract or database design get a change request against their lock (for example CR-BE-L-05, CR-API-07).
+- **Risks.** A risk found in the handoff goes into `design/architecture/risk-register.json` (ARCH-R-01 to ARCH-R-14 today, each with owner and treatment). The pre-check of 2026-12-18 found one defect (D1-F-01, the feature map named old tables and missed contract operations), fixed at once; it is not a risk.
+- **Build order.** The build order is the `Build Order` column of `feature-component-map.csv` (1 to 4). Priorities per feature are not set yet (the Feature Inventory shows "—"); the Developer approves the order after the MoSCoW decision (open-questions OQ-02).
