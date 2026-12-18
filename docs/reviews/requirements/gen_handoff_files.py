@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
-VERSION = "1.1.0+feature-inventory-csv-source"
+VERSION = "1.1.1+risk-offline-engine-fixes"
 
 SOURCE = {
     "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
@@ -44,10 +44,22 @@ APPROVED_BY = {
 DRAFTED_BY = "AI (Claude), checked by AGY; line check by the Developer pending"
 
 # Engine features: the job they come from, for Offline and Risk class (they have no contract operation of their own).
+# Offline: "offline" works without the network; "partly" needs it only for the outside call; "online" is a job
+# that needs the network and waits (skips, retries) while there is none.
 ENGINE = {
-    "FEAT-231": ([], False), "FEAT-232": ([], False), "FEAT-233": (["testEmailAlert"], True),
-    "FEAT-234": (["checkUpdates"], True), "FEAT-235": (["sendFeedback"], True), "FEAT-236": ([], False),
-    "FEAT-237": (["triggerSync"], True), "FEAT-238": (["autoFetchSync"], True), "FEAT-239": (["deleteWatchBond"], False),
+    "FEAT-231": ([], "partly"), "FEAT-232": ([], "offline"), "FEAT-233": (["testEmailAlert"], "online"),
+    "FEAT-234": (["checkUpdates"], "online"), "FEAT-235": (["sendFeedback"], "online"), "FEAT-236": ([], "offline"),
+    "FEAT-237": (["triggerSync"], "partly"), "FEAT-238": (["autoFetchSync"], "online"), "FEAT-239": (["deleteWatchBond"], "offline"),
+}
+ENGINE_SOURCE = {  # the locked back-end design each engine feature comes from
+    "FEAT-237": "locked back-end design design/backend/service-layer-plan.json (SyncService.trigger_sync) · design/db/coverage/crud-matrix.csv (SYS-FETCH-MERGE)",
+}
+# Screen features whose outside call is not a gateway in the back-end coverage (held features).
+ONLINE_FEATS = {"FEAT-163"}  # Google Drive backup connect flow (IF-EXT-002, held until SEC-P7)
+OFFLINE_TEXT = {
+    "offline": "works offline",
+    "partly": "online only for the outside call (fetch, Google or update server); the rest works offline",
+    "online": "needs the network (a background job: waits and retries while offline)",
 }
 
 # Risk class (Feature Inventory 3.9). All data is the owner's own financial data on the owner's own phone, so the
@@ -59,7 +71,9 @@ ENGINE = {
 HIGH_OPS = {"startGmailConnect", "oauthCallback", "disconnectGmail", "testEmailAlert", "sendFeedback", "retryFeedback",
             "deleteWatchBond", "removeInvalidBond", "moveBond", "autoFetchConsent"}
 HIGH_FEATS = {"FEAT-034", "FEAT-151", "FEAT-156", "FEAT-157", "FEAT-158", "FEAT-163", "FEAT-197", "FEAT-231", "FEAT-239"}
-WRITE = re.compile(r"^(create|update|delete|set|apply|archive|dismiss|mark|clear|trigger|refresh|move|remove|autoFetch|retry|send|dismiss)")
+# Normal: writes stored data (a C, U or D letter in the coverage tables) or starts an outside call (a gateway, or an
+# operation that fetches: checkUpdates, lookupIsin and the write-named operations).
+WRITE = re.compile(r"^(create|update|delete|set|apply|archive|dismiss|mark|clear|trigger|refresh|move|remove|autoFetch|retry|send|checkUpdates|lookupIsin)")
 
 COLS = ["Feature ID", "Feature Name", "One-sentence description", "Page", "Depends On", "Priority", "Status",
         "Release slice", "Owner", "Roles allowed", "Platforms", "Offline", "Risk class", "Size", "Feature flag",
@@ -97,20 +111,23 @@ def coverage():
 def derive(r, cov):
     fid = r["Feature ID"]
     if fid in ENGINE:
-        ops, online = ENGINE[fid]
+        ops, mode = ENGINE[fid]
+        writes = False
         links = "— (engine job, no contract operation)"
     else:
         c = cov[fid]
-        ops, online = c["operations"].split(), bool(c["gateways"].strip())
+        ops = c["operations"].split()
+        mode = "partly" if (c["gateways"].strip() or fid in ONLINE_FEATS) else "offline"
+        writes = bool(re.search(r":[A-Z]*[CUD]", c["needs_tables"]))
         links = "interface: " + ", ".join(ops) if ops else "— (presentation only)"
     board, doc = SOURCE[r["Page"]]
-    r["Source"] = (f"locked board {board} · {doc}" if board.startswith("frontend/") else f"locked back-end design {board} · {doc}")
+    r["Source"] = ENGINE_SOURCE.get(fid) or (f"locked board {board} · {doc}" if board.startswith("frontend/") else f"locked back-end design {board} · {doc}")
     r["Approved by"] = APPROVED_BY[board.startswith("frontend/")]
     r["Drafted by"] = DRAFTED_BY
-    r["Offline"] = "online only for the outside call (fetch, Google or update server); the rest works offline" if online else "works offline"
+    r["Offline"] = OFFLINE_TEXT[mode]
     if fid in HIGH_FEATS or HIGH_OPS & set(ops):
         r["Risk class"] = "High"
-    elif any(WRITE.match(o) for o in ops) or fid in ENGINE:
+    elif writes or mode != "offline" or any(WRITE.match(o) for o in ops) or fid in ENGINE:
         r["Risk class"] = "Normal"
     else:
         r["Risk class"] = "Low"
