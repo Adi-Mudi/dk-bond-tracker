@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.72] - 2026-12-18 — 2.0.72+close-documentation-batch-16-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 16 — both auditors PASS round 2; planning pages updated (c9507890)
+- requirements: documentation batch 16 round 1 minors — template implementation notes and architecture link, label meaning and priority mapping, count scopes (07bb764e)
+- requirements: documentation batch 16 (Issues & Gate 1.1–2.8) — feature and defect issue templates, issue rules (D16-F-01) (fd73b16e)
+
 ## [2.0.71] - 2026-12-18 — 2.0.71+flowchart-names-the-retired-data-names
 
 ### Changed
