@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.2 · 2026-12-18 |
+| Version | 0.4.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -109,5 +109,6 @@ draft → in-review → approved → verified; a retired version is deprecated o
 - **Feature flag:** yes for the five held or later features, no for the rest.
 - **Risk class:** all data is the owner's own financial data on the owner's phone, so the class sorts features by what a defect could do. High = could leak data, lose data or misuse a credential (Google sign-in and Gmail, feedback sent out, removal or move of a bond, the privacy and lock controls, backup, the data-clearing jobs); Normal = could write a wrong value or start a wrong outside call (every other feature that creates, changes or deletes stored data — a C, U or D letter in the locked coverage tables — or calls an outside system, and the other engine jobs); Low = could only show a wrong or missing value or a layout fault.
 - **Size** and **Success measure:** "—", not set yet (open-questions OQ-12 and OQ-13).
-- **Validation:** `gen_handoff_files.py --check` fails on a duplicate or malformed ID, a held ID (FEAT-227 to FEAT-230), a status or priority outside the lists, a blank required cell, or a Depends On that names no feature.
+- **Retirement:** a retired feature keeps its row and its ID for ever; its Status becomes Retired and the column Checked gets the date and the reason (`2026-12-31 retired, reason: …`). No feature is retired today.
+- **Validation:** `gen_handoff_files.py --check` fails on a duplicate or malformed ID, a held ID (FEAT-227 to FEAT-230), a status or priority outside the lists, a blank required cell, a Depends On that names no feature, or a Retired row without a date and reason.
 - **Engine features** (no screen; from the jobs of `design/backend/async/async-catalog.json`, and FEAT-237 from `design/backend/service-layer-plan.json` SyncService.trigger_sync with `design/db/coverage/crud-matrix.csv` SYS-FETCH-MERGE; each names the features it depends on): FEAT-231 midnight job, FEAT-232 alert rules, FEAT-233 alert e-mail copy, FEAT-234 daily update check, FEAT-235 feedback resend, FEAT-236 first start, FEAT-237 fetch merge, FEAT-238 auto-fetch (later, DBC-H3), FEAT-239 watchlist auto-expiry (later, DBC-H2). They are not in the feature map or the traceability matrix yet: the database CRUD matrix is generated from the map, so adding them there needs a database change request (Feature-Comp Map part of this checklist).
