@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.55] - 2026-12-18 — 2.0.55+overview-checklist-complete-batch-3-closed
+
+### Changed
+
+- requirements: overview checklist complete — batch 3 closed (both auditors PASS) (03890c2d)
+- requirements: overview batch 3 — record OpenCode round 1 (cf6ac106)
+- requirements: overview batch 3 round 1 — old-ID crosswalk, honest links; finding RQ-F-01 (watchlist expiry job vs DBC-11) (c3d088eb)
+- requirements: overview batch 3 self-audit (groups 9-13); plan states the PRD document is still draft (2bfa9e8f)
+
 ## [2.0.54] - 2026-12-18 — 2.0.54+cr-013-recorded-in-database-lock
 
 ### Changed
