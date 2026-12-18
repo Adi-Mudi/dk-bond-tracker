@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.0+pass2-rules-events-retention · 2026-12-18 |
+| Version | 0.3.1+email-retention-wording · 2026-12-18 |
 | State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.1.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
 | Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |
@@ -336,7 +336,7 @@ Every payload is a closed JSON Schema (`additionalProperties: false`) with `sche
 | Feedback Outbox | hard delete after a successful send | until sent | delete — engine after a successful send | — |
 | Update Check | never (trigger) | permanent | none (permanent) | — |
 
-Personal data: the e-mail address is removed when the owner clears it or turns e-mail alerts off; a feedback message is deleted after it is sent (`entities.csv` erasure rules). The owner erases everything by removing records or uninstalling the app (inputs §9).
+Personal data (`design/db/governance/retention-and-erasure.md`): the e-mail address is kept until the owner clears it or uninstalls the app; switching e-mail alerts off only stops the sending (consent withdrawn), it does not delete the address. A feedback message is deleted from the database after a successful send. The owner erases everything else by removing records or uninstalling the app (inputs §9).
 
 ## 13. Change log
 
@@ -346,5 +346,6 @@ Personal data: the e-mail address is removed when the owner clears it or turns e
 | 0.1.1 | 2026-12-18 | ownership per aggregate; SEBI in the data sources (audit round 1) | — (before the pass 1 lock) |
 | 0.2.0 | 2026-12-18 | pass 1 locked; pass 2 §7 entity details, §8 attributes | — (pass 2 addition; §1–§6 unchanged) |
 | 0.3.0 | 2026-12-18 | pass 2 §9 invariants, §10 events, §11 boundaries, §12 retention and delete style, §13 change log | — (pass 2 addition; §1–§6 unchanged) |
+| 0.3.1 | 2026-12-18 | §12: the e-mail address is kept until cleared or uninstall; alerts off only stops sending (audit round 1) | — (pass 2 wording) |
 
 A change to §1–§6 needs a change request and a new pass 1 lock record; a database change request that changes the generated sections is named here.

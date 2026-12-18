@@ -1,7 +1,7 @@
 {
  "id": "requirements-documentation-batch11",
  "title": "Requirements audit (step 4.2) — documentation checklist batch 11, Domain Model groups 9 to 14 (pass 2 relationships, invariants, events, retention)",
- "version": "0.1.0-dev.1+domain-model-batch3-author",
+ "version": "0.1.0-dev.2+agy-round1-fix",
  "date": "2026-12-18",
  "checklist": "tools/checklists/requirements/02_documentation.json",
  "changed_files": [
@@ -99,8 +99,8 @@
    "id": "12.4",
    "check": "RETENTION PER ENTITY",
    "verdict": "pass",
-   "where": "docs/planning/domain-model.md §12",
-   "note": "every entity states retention and end-of-retention action; the two personal-data holders: the e-mail address is removed when cleared or e-mail alerts are off, a feedback message is deleted after it is sent"
+   "where": "docs/planning/domain-model.md §12; design/db/governance/retention-and-erasure.md",
+   "note": "every entity states retention and end-of-retention action; the two personal-data holders: the e-mail address is kept until the owner clears it or uninstalls (switching e-mail alerts off only stops sending), a feedback message is deleted after a successful send"
   },
   {
    "id": "12.5",
@@ -199,5 +199,18 @@
   "partial": 6,
   "n/a": 1
  },
- "result": "waiting for AGY and OpenCode"
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "4eab30b3",
+  "agy": "TAG: RQ-DOC-B11 FAIL — 25/26; REAL 12.4: §12 said the e-mail address is removed when e-mail alerts are turned off; retention-and-erasure.md keeps it until cleared or uninstall (alerts off only stops sending)",
+  "opencode": "TAG: RQ-DOC-B11-OC PASS — 26/26, no findings (it read the old e-mail sentence as matching; AGY's finding stands, because retention-and-erasure.md keeps the address until it is cleared or the app is uninstalled)",
+  "dispositions": [
+   "accepted and fixed: §12 now follows retention-and-erasure.md (domain-model 0.3.1, change log entry); row 12.4 note and source corrected; verdict stays pass"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
 }

@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/domain-model.md"
-VERSION = "0.3.0+pass2-rules-events-retention"
+VERSION = "0.3.1+email-retention-wording"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
                   "#5b5b7a": "D · System (app operation)"}
@@ -329,7 +329,7 @@ def pass2_rules(T, E):
         e = E[t]
         out.append(f"| {title(t)} | {e['deletion_type']} | {e['retention']} | {e['end_of_retention_action']} | {e['children_on_delete']} |")
     out += ["",
-            "Personal data: the e-mail address is removed when the owner clears it or turns e-mail alerts off; a feedback message is deleted after it is sent (`entities.csv` erasure rules). The owner erases everything by removing records or uninstalling the app (inputs §9).",
+            "Personal data (`design/db/governance/retention-and-erasure.md`): the e-mail address is kept until the owner clears it or uninstalls the app; switching e-mail alerts off only stops the sending (consent withdrawn), it does not delete the address. A feedback message is deleted from the database after a successful send. The owner erases everything else by removing records or uninstalling the app (inputs §9).",
             "",
             "## 13. Change log", "",
             "| Version | Date | Change | Change request |", "|---|---|---|---|",
@@ -337,6 +337,7 @@ def pass2_rules(T, E):
             "| 0.1.1 | 2026-12-18 | ownership per aggregate; SEBI in the data sources (audit round 1) | — (before the pass 1 lock) |",
             "| 0.2.0 | 2026-12-18 | pass 1 locked; pass 2 §7 entity details, §8 attributes | — (pass 2 addition; §1–§6 unchanged) |",
             "| 0.3.0 | 2026-12-18 | pass 2 §9 invariants, §10 events, §11 boundaries, §12 retention and delete style, §13 change log | — (pass 2 addition; §1–§6 unchanged) |",
+            "| 0.3.1 | 2026-12-18 | §12: the e-mail address is kept until cleared or uninstall; alerts off only stops sending (audit round 1) | — (pass 2 wording) |",
             "",
             "A change to §1–§6 needs a change request and a new pass 1 lock record; a database change request that changes the generated sections is named here.",
             ""]

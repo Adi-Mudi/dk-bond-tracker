@@ -23,3 +23,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 26). 5. Last line exactly: `TAG: RQ-DOC-B11 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B11-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 finding is fixed (`documentation-batch11.json` › `round_1`): `domain-model.md` 0.3.1 §12 now says, from `design/db/governance/retention-and-erasure.md`, that the e-mail address is kept until the owner clears it or uninstalls the app, and that switching e-mail alerts off only stops the sending (consent withdrawn) without deleting the address; the change log has a 0.3.1 entry; row 12.4's note and source follow (verdict pass). Check the sentence against `retention-and-erasure.md` (retention table and "Consent and withdrawal"), `PATCH /prefs` in `contracts/openapi.yaml` (emailAddress null clears) and `entities.csv`; confirm nothing else changed and re-run every check.
