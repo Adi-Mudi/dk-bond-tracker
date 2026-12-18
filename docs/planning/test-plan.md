@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · **pass 1, outline**: chapters 1 to 6, locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.1.0.json`). Pass 2 (details) follows from chapter 7 on |
-| Status | outline locked, provisional; details (chapters 7 to 15) written, in audit |
+| Version | 0.2.0 · **complete**: chapters 1 to 15. Pass 1 (chapters 1 to 6) locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.1.0.json`); the whole plan locked 2026-12-18 (`docs/planning/locks/test-plan-v0.2.0.json`) |
+| Status | all 127 checks audited in 5 batches, each passed by AGY and OpenCode; 17 checks partial and 5 not applicable, each with its reason (`docs/reviews/test-plan/`) |
 | Date | 2026-12-18 |
 | Owner (QA lead) | the Developer |
-| Approval | open: QA lead, product owner and tech lead are the same person. Outline 0.1.0 recorded PROVISIONAL on 2026-12-18; the whole plan gets its approval date and version here, final signature at step 6.2 |
+| Approval | version 0.2.0 approved PROVISIONAL on 2026-12-18 for the QA lead, product owner and tech lead (one person, the Developer); final signature at step 6.2; baselined with the requirements at step 4.3 |
 | Standard | ISO/IEC/IEEE 29119-3 test plan, 29119-2 process, ISTQB levels |
 
 This is the one test plan of the product. There is no separate company test policy, so this plan also sets the test policy and the test strategy. The older plan in `legacy/` belongs to the retired app and is reference only.
