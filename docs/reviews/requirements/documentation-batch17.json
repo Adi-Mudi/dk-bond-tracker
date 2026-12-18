@@ -1,0 +1,233 @@
+{
+ "id": "requirements-documentation-batch17",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 17, Issues & Gate groups 3 to 6",
+ "version": "0.1.0-dev.1+issues-batch2-author",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  ".github/pull_request_template.md: issue and feature ID lines; new Feature done list (the 13 items of group 4)",
+  "docs/planning/handoff-record.md 0.11.0 §12: one issue per feature, links, commits, closing, regressions"
+ ],
+ "findings": [],
+ "for_the_developer": [
+  "38 open GitHub issues, most from the retired app (for example #118 file export, now forbidden; #199 SECURITY.md, already done; #338–#340 web version) — triage, close or update them (a GitHub change, not done here)"
+ ],
+ "not_changed": "the front-end design; every design file and lock; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "3.1",
+   "check": "TITLE",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md; docs/planning/handoff-record.md §12",
+   "note": "the template title is [FEAT-NNN] plus the plain description"
+  },
+  {
+   "id": "3.2",
+   "check": "BODY",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md",
+   "note": "user story, numbered acceptance criteria as checkboxes, links (spec, contract via the map row, architecture reference), optional implementation notes"
+  },
+  {
+   "id": "3.3",
+   "check": "SUB-TASKS",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md; docs/planning/handoff-record.md §12",
+   "note": "steps over one day are checkboxes inside the issue; a separate issue only for a step released on its own"
+  },
+  {
+   "id": "3.4",
+   "check": "DEFINITION OF READY TICKED",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md; docs/planning/handoff-record.md §12",
+   "note": "the template's definition of ready (spec approved, criteria written, designs and contracts tagged) gates the Ready state"
+  },
+  {
+   "id": "3.5",
+   "check": "COMMITS AND PULL REQUESTS REFERENCE THE ISSUE",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md; docs/planning/handoff-record.md §12",
+   "note": "the rule is written and the pull request template asks for the issue and the FEAT-NNN, but no check fails a feature commit without them"
+  },
+  {
+   "id": "3.6",
+   "check": "CLOSING",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §12; .github/pull_request_template.md",
+   "note": "closed only by the pull request whose Feature done list is ticked and CI green; it sets the traceability row to Verified with the build"
+  },
+  {
+   "id": "3.7",
+   "check": "DEPENDENCIES LINKED",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md; docs/planning/handoff-record.md §12",
+   "note": "the template's Blocked by line follows the map's Depends On"
+  },
+  {
+   "id": "3.8",
+   "check": "RELEASE ASSIGNED",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md",
+   "note": "the template's Planning asks for the release or milestone"
+  },
+  {
+   "id": "3.9",
+   "check": "REQUIREMENT IDS LINKED",
+   "verdict": "pass",
+   "where": ".github/ISSUE_TEMPLATE/feature_request.md",
+   "note": "the template's Links ask for the NFR, security and interface IDs of the feature's row"
+  },
+  {
+   "id": "3.10",
+   "check": "REOPENED ON REGRESSION",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §12",
+   "note": "a regression reopens the issue or opens a linked defect; the traceability row goes back to Partial"
+  },
+  {
+   "id": "4.1",
+   "check": "ALL ACCEPTANCE CRITERIA IN THE ISSUE ARE TICKED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "NEW: first item of the Feature done list; no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.2",
+   "check": "FRONT END — ESSENTIALS AND DESIGN LEVELS CHECKED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "in the Feature done list; no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.3",
+   "check": "CONTRACT — BOTH FORMS CHOSEN AND UNIVERSAL CHECK PASSED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "in the Feature done list (contract type, contract check, integration test); no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.4",
+   "check": "DATABASE — TABLE AND COLUMN QUESTIONS ANSWERED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md; db/changelog/",
+   "note": "in the Feature done list (per-table and per-column questions, a Liquibase changeset in db/changelog/); no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.5",
+   "check": "TESTS — UNIT, INTEGRATION AND E2E FOR CRITICAL JOURNEYS",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md; docs/planning/test-plan.md",
+   "note": "in the Feature done list, levels from the Test Plan; no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.6",
+   "check": "CODE REVIEW — PULL REQUEST APPROVED BY A SECOND REVIEWER",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "in the Feature done list; the second reviewer is AGY or OpenCode (one person, so no second human; GitHub cannot record their approval); no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.7",
+   "check": "SECURITY — NO HIGH-SEVERITY FINDINGS",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md; .github/dependabot.yml; .github/workflows/",
+   "note": "in the Feature done list, but the CI runs only Dependabot for dependencies; no static scan and no secret scan run yet (secret scan = open security decision SEC-P10)"
+  },
+  {
+   "id": "4.8",
+   "check": "LOGGING — EVENTS AND ERRORS ARE LOGGED AT THE DEFINED LEVEL",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md; observability/observability-design.json",
+   "note": "in the Feature done list (structured entry with the W3C trace ID, no sensitive field); no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.9",
+   "check": "DOCUMENTATION UPDATED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "in the Feature done list (spec Verified, traceability row complete, contract and schema documents); no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.10",
+   "check": "ACCESSIBILITY — WCAG 2.2 AA CHECKS PASSED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "in the Feature done list (0 A / AA failures, one TalkBack pass); no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.11",
+   "check": "PERFORMANCE BUDGET MET",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "in the Feature done list; no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.12",
+   "check": "PRODUCT OWNER ACCEPTED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md",
+   "note": "in the Feature done list (the Developer on the staging build); no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "4.13",
+   "check": "FLAG STATE RECORDED",
+   "verdict": "partial",
+   "where": ".github/pull_request_template.md; .github/ISSUE_TEMPLATE/feature_request.md",
+   "note": "in the Feature done list and the template's Planning; no feature is built yet, so the list is not yet used"
+  },
+  {
+   "id": "5.1",
+   "check": "ONE ISSUE FOR A WHOLE PAGE",
+   "verdict": "partial",
+   "where": "GitHub issue #339",
+   "note": "this error is present in an old issue: #339 tracks the remaining designs of 14 page families in one issue (opened before the redesign; for the Developer to close or split)"
+  },
+  {
+   "id": "5.2",
+   "check": "CLOSED ON MERGE",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §12",
+   "note": "an issue closes only through the pull request that carries the ticked Feature done list and green CI, so the merge is the verification"
+  },
+  {
+   "id": "5.3",
+   "check": "WORK WITHOUT AN ISSUE",
+   "verdict": "partial",
+   "where": "git log",
+   "note": "this error is present: the pre-implementation design and audit work is merged through pull requests that reference no issue (the batch records are the work orders); feature work will need issues (3.5)"
+  },
+  {
+   "id": "5.4",
+   "check": "PUBLIC VULNERABILITY REPORT",
+   "verdict": "pass",
+   "where": "GitHub open issues; SECURITY.md",
+   "note": "none of the 38 open issues describes a vulnerability (#199 only asks to add SECURITY.md, which exists)"
+  },
+  {
+   "id": "5.5",
+   "check": "STALE BACKLOG",
+   "verdict": "pass",
+   "where": "GitHub open issues",
+   "note": "no open issue is older than 90 days without an update (the oldest update is 2026-11-09); most of the 38 open issues belong to the retired app and wait for the Developer's triage"
+  },
+  {
+   "id": "6.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "partial",
+   "where": "documentation-batch16.json, this record",
+   "note": "partial rows remain (4 in groups 1–2; 16 in groups 3–5: 3.5, 4.1–4.13, 5.1, 5.3), not N/A"
+  },
+  {
+   "id": "6.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §12",
+   "note": "no feature issue exists yet; the first one follows the formal handoff after the Design Gate"
+  }
+ ],
+ "counts": {
+  "pass": 12,
+  "partial": 18
+ },
+ "result": "waiting for AGY and OpenCode"
+}
