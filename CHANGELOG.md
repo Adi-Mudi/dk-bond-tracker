@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.57] - 2026-12-18 — 2.0.57+close-documentation-batch-1-both-auditors
+
+### Changed
+
+- requirements: close documentation batch 1 — both auditors PASS round 2; planning pages updated (54eae547)
+- requirements: documentation batch 1 round 1 — 3.3, 3.9, 3.11 partial; handoff record cites FE-S-02 / FE-D-02, open screenshot and masking points, gesture map and timing scale (dc12f6b8)
+- requirements: documentation batch 1 (Handoff 1.1–3.11) — handoff record, inventory CSVs, feature map operations and tables from the locked back end (D1-F-01) (345aae24)
+
 ## [2.0.56] - 2026-12-18 — 2.0.56+async-outline-status-line-names
 
 ### Fixed
