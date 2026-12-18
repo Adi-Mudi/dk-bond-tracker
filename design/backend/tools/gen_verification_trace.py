@@ -33,6 +33,8 @@ def verification(row):
     services = row["services"].split()
     if status == "no-backend":
         return "front-end widget / screen test (frontend lane); nothing stored, no back-end test"
+    if status == "superseded":
+        return "not built: replaced by a newer rule (RTM status superseded); verified through the replacing rule"
     if status == "deferred":
         return "not verified in v1: the contract holds the operation (SEC-P7); verified when the hold lifts"
     parts = [f"contract test of {' '.join(ops)} (Schemathesis on merge to feat)"]

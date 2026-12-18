@@ -14,7 +14,7 @@ All requirements of version 1 of the Android app with its embedded engine: 260 p
 
 Initial requirements (area documents, consolidated into the PRD on 2026-11-30) → foundations: glossary, non-functional (`design/nfr/`), interface (`contracts/`), design constraints, security (`design/security/`), Test Plan (`docs/planning/test-plan.md`) → design (database, back end, architecture, integration, deployment, observability; front end locked by the Developer) → requirements audit (step 4.2) → handoff and baseline (step 4.3) → Design Gate (6.1) → implementation.
 
-The checklist puts the foundations before design. In this project the database and back-end designs were made first and locked, and the foundations were audited after them. Where a foundation changed a design, a change request was written (for example CR-API-06, CR-012, CR-BE-L-04).
+The checklist puts the foundations before design. In this project the designs (database, back end, contract, architecture, integration, non-functional, deployment, observability) were made and locked first, and the Test Plan, the design constraints and the requirements audit come after them. After the Design Gate, each feature runs the feature loop: feature spec → handoff checklist → build. Where a foundation changed a design, a change request was written (for example CR-API-06, CR-012, CR-BE-L-04).
 
 ## 3. How requirements were gathered
 
@@ -37,8 +37,11 @@ Interviews and workshops did not happen: there is one person. Each ruling of the
 | Security | `SEC-nn` | SEC-02 | `design/security/` |
 | Interface | operation id in the contract | createPayment | `contracts/openapi.yaml` |
 | Feature | `FEAT-nnn` | FEAT-164 | feature inventory, `x-feature-ids` in the contract |
+| Outside interface | `IF-EXT-nnn` | IF-EXT-001 | `contracts/third_party_contract.json` |
+| Component | a group letter and a number | E1, W12 | `docs/planning/component-inventory.html` |
+| Design constraint | `DC-nnn` | — | **not written yet**: comes with the design-constraints checklist (05) |
 
-**Difference from the checklist:** it asks for `FEAT-NNN.FR-n` and `BR-n`. The product requirements already carry stable area IDs, used in 308 RTM rows, 334 test cases and the contract. Renaming them would break those links, so the area IDs stay. Business rules use `DBC-nn`. No ID is ever reused: a replaced requirement keeps its ID with status "superseded".
+**Difference from the checklist:** it asks for `FEAT-NNN.FR-n`, `BR-n`, `IR-NNN` and `CMP-NNN`. The product requirements already carry stable area IDs, used in 308 RTM rows, 308 test cases (with 334 acceptance criteria) and the contract. Renaming them would break those links, so the area IDs stay. Business rules use `DBC-nn`, outside interfaces `IF-EXT-nnn`, and components the IDs of the component inventory (`CMP-` is already taken by the compatibility NFRs, `NFR-CMP-nnn`). No ID is ever reused: a replaced requirement keeps its ID with status "superseded".
 
 ## 5. What every requirement carries
 
@@ -49,7 +52,7 @@ ID, statement, rationale, source, owner, priority, status, version and verificat
 - **Priority:** see §7.
 - **Version:** `changed`, the date of the last change-log entry that names the requirement (the PRD change log has dates, not numbers); the file's own version line counts up with every change.
 - **Verification method:** see §8.
-- **Rationale:** written only where it follows from the source: 133 product requirements whose locked board shows them, and 36 core data rules with a recorded owner ruling. The other 139 are marked open (`rationale_status`) until a reason is written and the owner confirms it (§10).
+- **Rationale:** written only where it follows from the source: 133 product requirements whose locked board shows them, and 44 core data rules with a recorded owner decision. The other 131 are marked open (`rationale_status`) until a reason is written and the owner confirms it (§10).
 
 ## 6. How requirements are written
 
