@@ -30,7 +30,13 @@ def card(x):
         choice = "No decision needed: the look stays the same."
     else:
         choice = "<b>Your decision:</b> ☐ do as suggested &nbsp; ☐ leave as it is &nbsp; ☐ something else"
-    return (f'<article id="{x["id"]}"><h3><span class="id">{x["id"]}</span> {e(x["title"])}</h3><p class="tags">{tags}</p>{pic}<dl>'
+    state = "done" if x.get("status") == "decided" else "build" if x["type"] == "build" and not x.get("decision") else ""
+    badge = {"done": '<span class="badge ok">✓ Confirmed</span>', "build": '<span class="badge">No decision needed</span>'}.get(state, "")
+    if not state and x.get("status") in ("waiting", "blocker", "on hold"):
+        badge = f'<span class="badge wait">{e(x["status"].capitalize())}</span>'
+    elif not state:
+        badge = '<span class="badge ask">Your answer needed</span>'
+    return (f'<article id="{x["id"]}" class="{state}"><h3><span class="id">{x["id"]}</span> {e(x["title"])} {badge}</h3><p class="tags">{tags}</p>{pic}<dl>'
             + "".join(f"<dt>{a}</dt><dd>{e(b)}</dd>" for a, b in rows) + f'</dl><p class="choice">{choice}</p></article>')
 
 
@@ -56,7 +62,10 @@ article{{padding:16px 18px;margin:0 0 14px}}.box{{padding:14px 18px;margin:14px 
 .tag.sev{{color:var(--red);border-color:var(--red)}}.tag.mis{{color:var(--amber);border-color:var(--amber)}}
 figure{{margin:8px 0 12px}}img{{max-width:min(100%,430px);border:1px solid var(--line);border-radius:8px;display:block}}figcaption{{color:var(--mute);font-size:13px;margin-top:4px}}
 dl{{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0}}dt{{font-weight:600}}dd{{margin:0;overflow-wrap:anywhere}}
-.choice{{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}}ul{{margin:6px 0 0;padding-left:20px}}
+.choice{{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}}
+article.done,article.build{{opacity:.5;background:#f6f8fa}}article.done:hover,article.build:hover{{opacity:1}}
+.badge{{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:middle;border:1px solid var(--line);color:var(--mute)}}
+.badge.ok{{color:var(--teal);border-color:var(--teal)}}.badge.ask{{color:#fff;background:var(--red);border-color:var(--red)}}.badge.wait{{color:var(--amber);border-color:var(--amber)}}ul{{margin:6px 0 0;padding-left:20px}}
 @media (max-width:640px){{.tiles{{grid-template-columns:1fr 1fr}}dl{{grid-template-columns:1fr;gap:0}}dd{{margin-bottom:8px}}}}
 </style></head><body><main>
 <h1>Front-end gaps report</h1>
@@ -65,6 +74,7 @@ dl{{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0}}dt{{font
 This report only lists places where something does not match, is missing, or could mislead the person who builds the app.</div>
 <div class="tiles"><div><b>{n["screen"]}</b><span>about the screens</span></div><div><b>{n["document"]}</b><span>about the texts beside them, {mis} misleading</span></div>
 <div><b>{n["build"]}</b><span>only for the builder</span></div><div><b>{done} of 13</b><span>parts checked</span></div></div>
+<div class="box"><b>How to read this page:</b> the points you already confirmed are dimmed and marked <span class="badge ok">✓ Confirmed</span> ({sum(x.get("status") == "decided" for x in items)}); notes only for the builder are dimmed too <span class="badge">No decision needed</span> ({sum(x["type"] == "build" and not x.get("decision") for x in items)}). Points marked <span class="badge ask">Your answer needed</span> ({len([x for x in items if x["type"] != "build" and not x.get("decision")])}) and <span class="badge wait">On hold / Waiting / Blocker</span> ({sum(x.get("status") in ("waiting", "blocker", "on hold") for x in items)}) are shown normally.</div>
 <p class="lead">The report grows until all 13 parts are checked. <b>Still waiting for your answer: {", ".join(f'<a href="#{i}">{i}</a>' for i in open_)}.</b> FE-D-08 (app icon and name) blocks implementation until you lock it.</p>
 {block("screen", "About the screens", "These would change something you see. Nothing is changed without you.")}
 {block("document", "About the texts beside the screens", "The screens stay exactly as they are. These are missing, out-of-date or contradicting texts.")}
