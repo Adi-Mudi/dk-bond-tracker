@@ -17,3 +17,6 @@ In overview batch 3 both auditors confirmed finding RQ-F-01: the locked back-end
 
 ## Round 2
 Round 1 fixes are in `rq-f01-watchlist-expiry.json` › `round_1`. Check: `layers-detail.json` (jobs table, idempotency line), `async-detail.json` (start-up rule and idempotency line — found by the author while checking), `data-access-detail.json`, `api-detail.json`, `contracts/schemas/prefs.json` (summary) and `bond.json` (createdAt), CR-API-07 items and the re-hashed baseline, BE-GO-17. Search once more for any text that still describes an automatic deletion in version 1, and re-run every check.
+
+## Round 3
+AGY's round 2 minor point is fixed with **CR-BE-A-01**: `design/backend/async/async-outline.json` 1.0.2 (job list item 2 and the ordering rule say off in version 1, DBC-11; changelog entry), new pass 1 lock `design/backend/locks/s6-async-pass1-v0.2.0.json` (change_request inside), `async-detail.json` lock_basis, `be-lock.json` (s6 → v0.2.0, BE-GO-18), `design/backend/README.md`. Check that it is right, that nothing else in the outline changed, and re-run every check. Then the whole batch: is any text left that describes an automatic deletion in version 1?

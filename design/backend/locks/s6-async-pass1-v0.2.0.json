@@ -1,0 +1,46 @@
+{
+  "id": "backend-lock-s6-pass1-v0.2.0",
+  "kind": "pass1_lock_record",
+  "standard": "IEEE 828-2012 baselines · EIA-649C",
+  "checkpoint": "S6-L1-2.2",
+  "subtab": "6 Backend Async & jobs",
+  "stage": 4,
+  "pass": 1,
+  "version": "0.2.0+async-pass1-relock",
+  "supersedes": "design/backend/locks/s6-async-pass1-v0.1.0.json (PROVISIONAL)",
+  "change_request": {
+    "id": "CR-BE-A-01",
+    "date": "2026-12-18",
+    "pass1_file": "design/backend/async/async-outline.json",
+    "change": "job list (2) and the ordering rule: the watchlist expiry job is OFF in version 1 (DBC-11: no automatic deletion; WL-X7, ST-X5 superseded); with DBC-H2 (coming soon) it runs right after the midnight job and asks the owner first",
+    "pass2_impact": "none beyond what change batch RQ-F-01 already wrote in async-catalog.json 1.0.2 and async-detail.json 1.3.7; no owner, door, queue, priority or table changed",
+    "found_by": "AGY, change batch RQ-F-01 round 2 (minor)",
+    "status": "PROVISIONAL"
+  },
+  "records": [
+    {
+      "path": "design/backend/async/async-outline.json",
+      "sha256": "89819201ed255ba5d1b4edd3488971bfc51e204d9318df08f6b27b3c78651252"
+    },
+    {
+      "path": "design/backend/async/pass1-walkthrough.json",
+      "sha256": "66406951c5728dfebf0f14f5770b598ebbe3a8acfa51e41b66049a9eff96641c"
+    },
+    {
+      "path": "design/backend/adr/0005-job-door-database-durability.json",
+      "sha256": "e1187c53ef0e1a60715b5ab737529e2b0e3f3f5df189b47aed7a85848fb8c485"
+    }
+  ],
+  "approver": {
+    "name": "Adi-Mudi",
+    "role": "Developer / product owner",
+    "date": "2026-12-18",
+    "status": "PROVISIONAL — recorded by Claude under the Developer's full-access delegation of 2026-12-17; final Developer sign-off pending (Stage 6.2)"
+  },
+  "rules": [
+    "Pass 2 (groups 3–11 of subtab 6) starts only after this record (S6-L1-2.3).",
+    "After the lock, a change to a pass 1 record needs a change request with its pass 2 impact and a new lock record v0.3.0 (S6-L1-2.4).",
+    "The SHA-256 values must match the files; re-hash only through a new lock version."
+  ],
+  "hashed_on": "2026-12-18, with CR-BE-A-01"
+}

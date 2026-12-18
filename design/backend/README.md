@@ -68,7 +68,7 @@ design/backend/
 │   ├── s8-integrations-pass1-v0.1.0.json  # Stage 6 pass 1 (provisional signature)
 │   ├── s9-errors-pass1-v0.1.0.json  # Stage 7 pass 1 (provisional signature)
 │   ├── s10-runtime-pass1-v0.1.0.json  # Stage 8 pass 1 (provisional signature)
-│   └── s6-async-pass1-v0.1.0.json   # Stage 4 pass 1 (provisional signature)
+│   └── s6-async-pass1-v0.1.0.json and v0.2.0 (CR-BE-A-01)   # Stage 4 pass 1 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json
 │   ├── 0002-feature-folders-and-table-owners.json

@@ -2,7 +2,7 @@
   "id": "backend-async-outline",
   "kind": "pass1_outline",
   "title": "Stage 4 · Async & jobs — pass 1 outline (subtab 6 group 1)",
-  "version": "1.0.1+pass1-locked",
+  "version": "1.0.2+watchlist-expiry-off",
   "status": "pass 1 outline — audited (round 1, minors only), locked by design/backend/locks/s6-async-pass1-v0.1.0.json (PROVISIONAL)",
   "stage": 4,
   "pass": 1,
@@ -45,7 +45,7 @@
     },
     "S6-L1-1.4": {
       "title": "Ordering need",
-      "outline": "Per job type: midnight job — ordered by date (missed dates oldest first; key = run_on); watchlist expiry — after the midnight run of the same day; alert rules — after the sync or midnight run that triggered them; alert e-mail copy — after the alert rules commit; feedback outbox — oldest submitted_at first, no per-message order needed; sync, update check, first start — no ordering. One job thread runs one job at a time, so these 'after' rules hold by the queue order alone; no partition key is needed.",
+      "outline": "Per job type: midnight job — ordered by date (missed dates oldest first; key = run_on); watchlist expiry (off in version 1, DBC-11; DBC-H2) — after the midnight run of the same day; alert rules — after the sync or midnight run that triggered them; alert e-mail copy — after the alert rules commit; feedback outbox — oldest submitted_at first, no per-message order needed; sync, update check, first start — no ordering. One job thread runs one job at a time, so these 'after' rules hold by the queue order alone; no partition key is needed.",
       "evidence": [
         "layers-detail › cross_cutting jobs trigger column"
       ]
@@ -66,7 +66,7 @@
     },
     "S6-L1-1.7": {
       "title": "Schedule list",
-      "outline": "Times are device-local (the user's day); the UTC equivalent is local time minus the device's UTC offset (India IST: 00:00 local = 18:30 UTC the day before). Owner of every job = backend lane (MaintenanceService). (1) midnight job run — 00:00 local daily; catch-up of every missed date at engine start; max runtime 5 min. (2) watchlist expiry — right after (1) each day; catch-up with (1); 1 min. (3) alert rules — after each sync and after (1); 1 min. (4) alert e-mail copy — after (3) commits, if e-mail alerts are on; 30 s. (5) sync on the auto-fetch setting — per the user's setting, never at engine start (DS-05), off until DBC-H3; 30 s per source, 5 min per run. (6) update check — once a day, first engine run after 24 h since the last check; 30 s. (7) feedback outbox retry — every 15 min while rows are pending; 30 s per message. (8) first start — once, at the first start; 1 min.",
+      "outline": "Times are device-local (the user's day); the UTC equivalent is local time minus the device's UTC offset (India IST: 00:00 local = 18:30 UTC the day before). Owner of every job = backend lane (MaintenanceService). (1) midnight job run — 00:00 local daily; catch-up of every missed date at engine start; max runtime 5 min. (2) watchlist expiry — OFF in version 1 (DBC-11: no automatic deletion; WL-X7, ST-X5 superseded); with DBC-H2 (coming soon, asks the owner first) right after (1) each day; catch-up with (1); 1 min. (3) alert rules — after each sync and after (1); 1 min. (4) alert e-mail copy — after (3) commits, if e-mail alerts are on; 30 s. (5) sync on the auto-fetch setting — per the user's setting, never at engine start (DS-05), off until DBC-H3; 30 s per source, 5 min per run. (6) update check — once a day, first engine run after 24 h since the last check; 30 s. (7) feedback outbox retry — every 15 min while rows are pending; 30 s per message. (8) first start — once, at the first start; 1 min.",
       "evidence": [
         "layers-detail › cross_cutting jobs (trigger, timeout)",
         "service-layer-plan › engine_jobs"
@@ -122,6 +122,11 @@
       "date": "2026-12-15",
       "version": "1.0.1+pass1-locked",
       "note": "Round 1 fixes (citation, walkthrough record); pass 1 locked PROVISIONAL"
+    },
+    {
+      "date": "2026-12-18",
+      "version": "1.0.2+watchlist-expiry-off",
+      "note": "CR-BE-A-01 (change batch RQ-F-01): the watchlist expiry job is OFF in version 1 (DBC-11); with DBC-H2 it runs after the midnight job and asks the owner first; re-locked as s6-async-pass1-v0.2.0"
     }
   ],
   "round_1": {

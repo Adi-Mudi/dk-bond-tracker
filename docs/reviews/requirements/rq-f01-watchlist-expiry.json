@@ -1,7 +1,7 @@
 {
  "id": "requirements-rq-f01-watchlist-expiry",
  "title": "Change batch RQ-F-01 — the watchlist expiry job is off in version 1 (DBC-11)",
- "version": "0.1.0-dev.3+round-1-both-replies",
+ "version": "0.1.0-dev.4+async-outline-relocked",
  "date": "2026-12-18",
  "finding": "docs/reviews/requirements/overview-batch03.json › findings › RQ-F-01",
  "decision_source": "DBC-11 (owner ruling, core data rules): there SHALL be NO automatic deletion of Watchlist entries in MVP; supersedes WL-X7 and ST-X5; DBC-H2 (coming soon) brings an expiry that asks the owner first. Already followed by design/architecture (job \"off in version 1, DBC-11\"), contracts/catalog.json and contracts/schemas/prefs.json.",
@@ -33,6 +33,17 @@
     "contracts/schemas/bond.json (createdAt)"
    ],
    "what": "wording only: the setting is coming soon and stored only, as prefs.json already said; BR-S23 removed"
+  },
+  {
+   "id": "CR-BE-A-01",
+   "files": [
+    "design/backend/async/async-outline.json 1.0.2 (job list item 2, ordering rule, changelog)",
+    "design/backend/locks/s6-async-pass1-v0.2.0.json (new pass 1 lock)",
+    "design/backend/async/async-detail.json (lock_basis)",
+    "design/backend/be-lock.json (s6 → v0.2.0, BE-GO-18)",
+    "design/backend/README.md"
+   ],
+   "what": "the pass 1 async outline says the job is OFF in version 1 (DBC-11), designed for DBC-H2"
   }
  ],
  "not_changed": [
@@ -53,5 +64,9 @@
    "BE-GO-17 re-recorded once"
   ],
   "opencode": "TAG: RQ-F01-OC PASS — no findings; the reply names e713fa90 but describes texts of the round 1 fix (async-detail 1.3.7), so round 2 re-checks the fixed commit"
+ },
+ "round_2": {
+  "commit": "2bbef092",
+  "agy": "TAG: RQ-F01R2 PASS-WITH-MINORS — the pass 1 async outline (s6) still scheduled the job; fixed with CR-BE-A-01 and lock s6 v0.2.0 (BE-GO-18)"
  }
 }
