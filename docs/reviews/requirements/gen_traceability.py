@@ -20,12 +20,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/traceability-matrix.csv"
-VERSION = "1.1.0+sources-design-links-defects"
+VERSION = "1.2.0+suspect-links-orphan-tests"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
-        "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date", "Note"]
-HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date"]
+        "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
+        "Verified against version", "Note"]
+HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date", "Verified against version"]
+# App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
+TEST_DIRS = ["tests", "frontend/test", "backend/tests"]
+TEST_EXEMPT = {"frontend/test/widget_test.dart": "the Flutter project template; removed when the first real widget test lands"}
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
+EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
 # Engine features: their job (design/backend/async/async-catalog.json) and the database CRUD row that realises it.
 ENGINE_JOB = {"FEAT-231": ("midnightJobRun", "SYS-MIDNIGHT"), "FEAT-232": ("alertRules", "SYS-ALERT-RULES"),
@@ -40,6 +45,12 @@ def crud_tables(row_id):
         if r["feature_id"] == row_id:
             return ", ".join(f"{k}:{v}" for k, v in r.items() if k not in ("feature_id", "feature", "build_order", "page", "note") and v)
     return None
+
+
+def fp(*parts):
+    """Requirement version of one row: a short fingerprint of its own text, so only a real change makes a link suspect."""
+    import hashlib
+    return "text " + hashlib.sha256(" | ".join(str(x) for x in parts).encode("utf-8")).hexdigest()[:10]
 
 
 def load(p):
@@ -64,7 +75,9 @@ def old_rows():
     key = "ID" if rows and "ID" in rows[0] else "Feature ID"
     out = {}
     for r in rows:
-        out[r[key]] = {h: r.get(h if h != "GitHub Issue" else "GitHub Issue", "—") or "—" for h in HAND}
+        out[r[key]] = {h: r.get(h, "—") or "—" for h in HAND}
+        if r.get("Status") in EVIDENCE_STATUS:  # set by hand from test evidence: kept across runs
+            out[r[key]]["Status"] = r["Status"]
     return out
 
 
@@ -81,7 +94,7 @@ def build():
             job, crud = ENGINE_JOB[f["Feature ID"]]
             tabs = crud_tables(crud) if crud else None
             design = f"job {job} (design/backend/async/async-catalog.json); " + (f"tables {tabs} (database CRUD row {crud})" if tabs else "tables: none of its own (see the job's consumer)") + "; no screen"
-        rows.append({"ID": f["Feature ID"], "Kind": "feature", "Requirement version": "feature-inventory.csv (git history)",
+        rows.append({"ID": f["Feature ID"], "Kind": "feature", "Requirement version": fp(f["Feature Name"], f["One-sentence description"], f["Page"], f["Depends On"]),
                      "Description": f"{f['Feature Name']} — {f['One-sentence description']}", "Source": f["Source"],
                      "Design element": design,
                      "Verification method": "test (widget or integration test per the Test Plan levels L2 / L3)" + (" and review (AGY and OpenCode, high risk)" if f["Risk class"] == "High" else ""),
@@ -95,7 +108,7 @@ def build():
             attrs[r["id"]] = (r, p.split("/")[-1], d["version"])
     for r in load("docs/requirements/dk_bond_tracker_global_rtm_20261130.json")["rows"]:
         a, f, v = attrs[r["requirement_id"]]
-        rows.append({"ID": r["requirement_id"], "Kind": "requirement", "Requirement version": f"{f} {v} · changed {a.get('changed', '—')}",
+        rows.append({"ID": r["requirement_id"], "Kind": "requirement", "Requirement version": f"{fp(r['requirement_text'], a.get('acceptance_criteria', ''))} · changed {a.get('changed', '—')}",
                      "Description": r["requirement_text"], "Source": a.get("source", "—"),
                      "Design element": ("contract: " + ", ".join(r["contract_items"])) if isinstance(r["contract_items"], list) else r["contract_items"],
                      "Verification method": a.get("verification_method", "—"), "Test case": r["test_case_id"],
@@ -104,7 +117,7 @@ def build():
     # non-functional
     nfr = load("design/nfr/nfr-design.json")
     for n in walk(nfr, lambda x: re.fullmatch(r"NFR-[A-Z]+-\d{3}", str(x.get("id", ""))) and "statement" in x):
-        rows.append({"ID": n["id"], "Kind": "nfr", "Requirement version": f"nfr-design.json {nfr.get('version', '—')}",
+        rows.append({"ID": n["id"], "Kind": "nfr", "Requirement version": fp(n["statement"], n.get("metric"), n.get("threshold"), n.get("conditions")),
                      "Description": f"{n['statement']} (metric: {n.get('metric', '—')}; threshold: {n.get('threshold', '—')})",
                      "Source": f"NFR register (design/nfr/nfr-design.json), status {n.get('status', '—')}; need: {n.get('rationale', '—')}",
                      "Design element": f"— (not yet linked to a design element; register coverage: {n.get('coverage', '—')})",
@@ -113,7 +126,7 @@ def build():
     # security
     sec = load("design/security/security-design.json")
     for s in walk(sec, lambda x: re.fullmatch(r"SEC-\d+", str(x.get("id", ""))) and "text" in x):
-        rows.append({"ID": s["id"], "Kind": "security", "Requirement version": f"security-design.json {sec.get('version', '—')}",
+        rows.append({"ID": s["id"], "Kind": "security", "Requirement version": fp(s["text"]),
                      "Description": s["text"], "Source": s.get("maps_to", "—"), "Design element": "design/security/security-design.json controls",
                      "Verification method": "test (security tests, Test Plan §9) and review (AGY as security reviewer)",
                      "Test case": "— (Test Plan §9)", "Status": "Draft", "Owner": "Developer", "Note": "high risk: two methods"})
@@ -129,7 +142,7 @@ def build():
         seen.setdefault(s["interface_id"], []).append(s)
     for iid, ss in sorted(seen.items()):
         providers = ", ".join(sorted({x["provider"] for x in ss}))
-        rows.append({"ID": iid, "Kind": "interface", "Requirement version": f"integration catalog.json {cat.get('version', '—')}",
+        rows.append({"ID": iid, "Kind": "interface", "Requirement version": fp(*[ss[0].get(k) for k in ("purpose", "data_class", "style", "contract")]),
                      "Description": f"{ss[0]['purpose']} ({providers})",
                      "Source": ("needed by FEAT-163 (Google Drive backup, held until SEC-P7)" if iid == "IF-EXT-002" else
                                 "needed by " + ", ".join(sorted({x for g in GW[iid] for x in need.get(g, [])})) + " (feature map Vendor column)") + "; design/integration/catalog.json",
@@ -153,10 +166,24 @@ def validate(rows):
             if not str(r[k]).strip(): errs.append(f"{r['ID']}: blank {k}")
         if r["Status"] == "Verified" and (r["Test file"] in ("", "—") or r["Build/Commit"] in ("", "—")):
             errs.append(f"{r['ID']}: Verified without a test file and a build")  # Traceability 4.3, 6.2
+        if r["Status"] == "Verified" and r["Verified against version"] != r["Requirement version"]:
+            errs.append(f"{r['ID']}: suspect — verified against {r['Verified against version']!r}, requirement is now {r['Requirement version']!r}")  # 4.4
+        if r["Status"] in ("Partial", "Verified") and r["Test file"] in ("", "—"):
+            errs.append(f"{r['ID']}: {r['Status']} without a test file")  # 4.1, 4.2
         if r["Defect"] not in ("", "—") and (r["Status"] not in ("Partial", "Verified") or r["Test file"] in ("", "—")):
             errs.append(f"{r['ID']}: a defect without its failing test and a Partial or Verified status")  # Traceability 3.5
         if r["Kind"] == "feature" and r["ID"] not in feats:
             errs.append(f"{r['ID']}: not in the Feature Inventory")
+    # 4.5 / 3.4: every app test file names the matrix row it verifies (its file name or a "traces:" line)
+    ids = set(ids)
+    for d in TEST_DIRS:
+        for f in sorted(P(d).rglob("*")) if P(d).exists() else []:
+            rel = f.relative_to(ROOT).as_posix()
+            if not f.is_file() or not re.search(r"(^test_.*\.py|_test\.dart|\.test\.[jt]s)$", f.name) or rel in TEST_EXEMPT:
+                continue
+            text = f.name + " " + "".join(f.read_text(encoding="utf-8", errors="ignore").splitlines(True)[:20])
+            if not any(i in text for i in re.findall(r"[A-Z]+-[A-Z0-9-]*\d", text) if i in ids):
+                errs.append(f"{rel}: test file names no matrix row (orphan test)")
     return errs
 
 

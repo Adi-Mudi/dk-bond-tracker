@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.8.0 · 2026-12-18 |
+| Version | 0.9.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -143,7 +143,9 @@ These rules are written once for all components; a row of the Component Inventor
 - **Status:** Draft, Implemented, Partial, Verified, Deferred, Retired; the check refuses any other value.
 - **Who sets Verified:** the Developer as QA lead, in the same pull request that closes the feature's issue, only with the test file and the build or commit it passed on; the check refuses Verified without both. A test that covers the happy path but not every edge case sets Partial with a note, never Verified and never blank.
 - **Defects:** a failed test that becomes a bug puts the bug link in Defect and the row moves to Partial; when the bug is closed and the test passes on a named build, the row moves to Verified.
-- **Suspect links:** when a requirement's version changes, its row drops from Verified to Partial until its tests run again.
+- **Suspect links:** every row's Requirement version is a short fingerprint of its own text (plus the date it changed, where the source has one). When a row is set to Verified, Verified against version records that fingerprint; if the text changes later, the check flags the row as suspect until it is tested again and moved back to Partial or re-verified.
+- **Orphan tests:** every test file in the app's test folders (`tests/`, `frontend/test/`, `backend/tests/`) names the matrix row it verifies in its file name or a `traces:` line; the check refuses an orphan. The Flutter template `frontend/test/widget_test.dart` is exempt until the first real widget test replaces it.
+- **Where the checks run:** `gen_traceability.py --check` runs in the local CI equivalent; adding it to the GitHub workflow needs the Developer's approval (workflows are not changed without it).
 - **High risk:** High-risk features, every security requirement and the tier 1 interfaces (IF-EXT-002, IF-EXT-004) are verified by test and by review. Product, data-rule and NFR requirements carry no risk class yet.
 - **Releases:** before every release the matrix is reviewed for rows still Draft or Implemented that are meant to ship; the release record states the share of in-scope rows that are Verified and keeps a copy of the matrix at that release.
 - **Change requests** list the matrix rows they affect.
