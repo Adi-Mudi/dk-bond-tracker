@@ -22,3 +22,6 @@ PASS = the verdict is right and the evidence says what the row claims. PARTIAL =
 ## 3. Reply format — at most 6000 characters
 1. Audited commit. 2. Only rows you disagree with (id, your verdict). 3. Findings table: `# | id | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 4. Counts (agreed / disagreed of 19). 5. Last line exactly: `TAG: RQ-DOC-B6 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B6-OC <PASS|PASS-WITH-MINORS|FAIL>` (OpenCode).
 6. Delivery: send the complete reply to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+OpenCode's round 1 finding is fixed: `handoff-record.md` 0.6.1 §10 "Long lists" now says lists show all rows with scroll-to-top at today's sizes (14–50 bonds) and switch to a Load More button beyond 100 rows (`app_essentials.html` §16), the ledger rule WL-H4 says never infinite scroll, and no page uses infinite scroll; row 4.12's note follows (verdict unchanged). Check this against `app_essentials.html` §16 and WL-H4, that nothing else changed, and re-run every check.
