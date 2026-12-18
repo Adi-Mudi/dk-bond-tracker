@@ -1,0 +1,173 @@
+{
+ "id": "requirements-documentation-batch12",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 12, Traceability groups 1 to 3",
+ "version": "0.1.0-dev.3+both-auditors-passed",
+ "date": "2026-12-18",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/traceability-matrix.csv: rebuilt — one row per feature and per requirement of every kind (601 rows, 16 columns); the evidence columns of the feature rows are kept",
+  "docs/reviews/requirements/gen_traceability.py: new generator and checks",
+  "docs/planning/handoff-record.md 0.8.0: new §11 traceability rules"
+ ],
+ "findings": [
+  {
+   "id": "D12-F-01",
+   "severity": "REAL",
+   "what": "the traceability matrix covered features only; the 308 requirements, the NFR, security and interface requirements had no row in it, so 'how do I know this works?' could not be answered from one file",
+   "fix": "generated from all sources by gen_traceability.py",
+   "status": "fixed and closed (both auditors PASS, round 2)"
+  }
+ ],
+ "not_changed": "the front-end design; every design file and lock; the RTM JSON stays the requirements' own record",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "REQUIREMENT IDS EXIST",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv",
+   "note": "every row has a stable ID: FEAT-NNN, the PRD and DBC IDs, NFR-xxx-nnn, SEC-nn, IF-EXT-nnn"
+  },
+  {
+   "id": "1.2",
+   "check": "TEST PLAN BASELINED",
+   "verdict": "pass",
+   "where": "docs/planning/test-plan.md; docs/planning/locks/test-plan-v0.2.0.json",
+   "note": "the Test Plan names the levels L1–L5 and is locked (PROVISIONAL until step 6.2)"
+  },
+  {
+   "id": "2.1",
+   "check": "ONE ROW PER FEATURE ID — KEEP IT IN ONE CSV FILE",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv; docs/reviews/requirements/gen_traceability.py",
+   "note": "FIXED: one CSV for the whole app with 601 rows (235 features and every requirement); before, it held the 226 features only and the requirements lived in the RTM JSON"
+  },
+  {
+   "id": "2.2",
+   "check": "ROWS FOR EVERY REQUIREMENT TYPE",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv Kind",
+   "note": "features, product and data-rule requirements (308), non-functional (34), security (20) and outside interfaces (4) have rows; design constraints have no IDs yet (checklist 05 is still to be audited)"
+  },
+  {
+   "id": "2.3",
+   "check": "COLUMNS FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv header",
+   "note": "the reference set (ID, description, GitHub issue, test file, status, defect, owner, build) plus requirement version, source, design element, verification method, test result date, kind and test case"
+  },
+  {
+   "id": "2.4",
+   "check": "STATUS VOCABULARY",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/gen_traceability.py validate()",
+   "note": "Draft, Implemented, Partial, Verified, Deferred, Retired only (today 592 Draft, 6 Deferred, 3 Retired); the check refuses other values"
+  },
+  {
+   "id": "2.5",
+   "check": "UPDATE RULE",
+   "verdict": "pass",
+   "where": "docs/planning/handoff-record.md §11",
+   "note": "Verified is set by the Developer as QA lead in the pull request that closes the issue, with test file and build; the check refuses Verified without both"
+  },
+  {
+   "id": "2.6",
+   "check": "RESULTS PUBLISHED BY CI",
+   "verdict": "partial",
+   "where": "docs/planning/handoff-record.md §11",
+   "note": "no code and no test results exist yet; CI does not yet write results into the matrix or a linked report"
+  },
+  {
+   "id": "2.7",
+   "check": "ACCEPTANCE-CRITERION ROWS",
+   "verdict": "partial",
+   "where": "docs/requirements/dk_bond_tracker_global_rtm_20261130.json (test_case_id, acceptance_count)",
+   "note": "each requirement has one test case that covers its acceptance criteria; a criterion is not yet traced to its own test"
+  },
+  {
+   "id": "2.8",
+   "check": "VERSION HISTORY",
+   "verdict": "pass",
+   "where": "git history of docs/planning/traceability-matrix.csv",
+   "note": "every change is a commit, so any past state can be shown"
+  },
+  {
+   "id": "3.1",
+   "check": "EVERY FEATURE ID IS STABLE AND MATCHES THE FEATURE SPEC EXACTLY",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv",
+   "note": "the IDs are stable and equal to the Feature Inventory's, but no feature spec, issue or test file exists yet to match them"
+  },
+  {
+   "id": "3.2",
+   "check": "UPWARD LINK",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv Source",
+   "note": "every row names where it came from: features their locked board and area document; requirements their own source (owner ruling, PSRS); NFR rows the Developer-signed NFR register status and the need it serves; security rows the standard they map to; interfaces the features that need them (from the map's Vendor column)"
+  },
+  {
+   "id": "3.3",
+   "check": "DESIGN LINK",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv Design element",
+   "note": "features name components, operations and tables (engine features their job and database CRUD row); requirements their contract items; security rows the security design; interfaces their wrappers; but the 34 NFR rows are not yet linked to a design element (the register has no such field; marked so), and no design baseline tag exists yet"
+  },
+  {
+   "id": "3.4",
+   "check": "NO ORPHAN TEST — EVERY TEST FILE LINKS BACK TO A FEATURE ROW",
+   "verdict": "partial",
+   "where": "design/db/physical/tests; design/db/coverage/business-rules.csv",
+   "note": "the only tests today are the database tests; they link to the business rules (B1–B17 …), not yet to matrix rows"
+  },
+  {
+   "id": "3.5",
+   "check": "A FAILED TEST THAT BECOMES A BUG LINKS BACK THROUGH THE ROW",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv Defect; docs/planning/handoff-record.md §11",
+   "note": "the Defect column, the rule in §11 and a check (a defect needs its failing test and a Partial or Verified status) exist, but no test, result or defect exists yet, so the lineage is not shown in use"
+  },
+  {
+   "id": "3.6",
+   "check": "REGULATION ROWS",
+   "verdict": "n/a",
+   "where": "docs/planning/handoff-record.md §11; design/security/security-design.json regulation check",
+   "note": "no legal clause applies (personal-use exemption under the DPDP Act; GDPR, PCI DSS, NIS2, CRA, SEBI / RBI rules not applicable)"
+  },
+  {
+   "id": "3.7",
+   "check": "RISK-WEIGHTED DEPTH",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv Verification method",
+   "note": "the 25 High-risk features, the 20 security requirements and the two tier 1 interfaces (IF-EXT-002, IF-EXT-004) name two methods; the 308 product and data-rule requirements and the 34 NFR rows carry no risk class yet, so their depth is not risk-weighted"
+  },
+  {
+   "id": "3.8",
+   "check": "SPEC ID MATCHES THREE PLACES",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv; feature-inventory.csv",
+   "note": "every feature has one row in both files (0 orphans either way), but no docs/specs/FEAT-NNN exists yet"
+  }
+ ],
+ "counts": {
+  "pass": 8,
+  "partial": 9,
+  "n/a": 1
+ },
+ "result": "batch 12 CLOSED 2026-12-18 (both auditors PASS); documentation checklist 237 of 368",
+ "round_1": {
+  "commit": "0c28b30a",
+  "agy": "TAG: RQ-DOC-B12 FAIL — 15/18; REAL 3.3 NFR rows carried coverage tags and engine features no job or table; REAL 3.5 pass without lineage, no dangling-defect check; MINOR 3.2 NFR and interface sources named the file; MINOR 3.7 tier 1 interfaces one method, RTM/NFR no risk",
+  "opencode": "TAG: RQ-DOC-B12-OC PASS — 18/18, no findings (confirmed register scope: NFR-P*, NA markers and SEC-P* are process items, not requirement rows)",
+  "dispositions": [
+   "3.3: engine features name their job and database CRUD row; NFR rows say 'not yet linked to a design element' instead of the coverage tag; note corrected (stays partial)",
+   "3.5: partial; validate() now refuses a defect without its failing test and a Partial or Verified status",
+   "3.2: NFR source = signed register status + need; interface source = the features that need it (IF-EXT-002 only FEAT-163); stays pass",
+   "3.7: tier 1 interfaces get test and review; partial because RTM and NFR rows carry no risk class",
+   "gen_traceability.py 1.1.0"
+  ]
+ },
+ "round_2": {
+  "commit": "fa66a7a5",
+  "agy": "TAG: RQ-DOC-B12R2 PASS — 18/18, no findings",
+  "opencode": "TAG: RQ-DOC-B12R2-OC PASS — 18/18, no findings"
+ }
+}

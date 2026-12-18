@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.7.0 · 2026-12-18 |
+| Version | 0.8.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -135,3 +135,16 @@ These rules are written once for all components; a row of the Component Inventor
 - **Touch and spoken name:** every tap target is at least 48 × 48 dp (a small visual keeps an invisible 48 dp hit area); every icon button has a spoken label that says its action, decorative icons have none (`app_essentials.html`, accessibility). The role, label source and focus order of each component are not written per row yet.
 - **Tests:** every component is tested with widget tests and golden files at level L2, with touch area, spoken name and contrast checked in every widget test (Test Plan, `docs/adr/0003-test-tools.md`). The test names per shared component are not written yet.
 - **Long lists:** the capacity limits are 500 bonds, 10,000 ledger rows, 1,000 alerts and 5,000 cached bond rows, with scrolling at p99 100 ms or less (`design/nfr/nfr-design.json`); lists show all rows with a scroll-to-top button at today's sizes (14 to 50 bonds) and switch to a Load More button beyond 100 rows (`app_essentials.html` §16, scroll and lists; for the ledger the requirement WL-H4 says Load More beyond 100 rows, never infinite scroll). No page uses infinite scroll. The behaviour of each list component is not written per row yet.
+
+## 11. Traceability rules
+
+`docs/planning/traceability-matrix.csv` is the one matrix for the whole app: a row for every feature (235) and every requirement — product and data rules (308), non-functional (34), security (20) and outside interfaces (4). Design constraints get rows when their checklist (05) gives them IDs. `docs/reviews/requirements/gen_traceability.py` rebuilds the descriptive columns from their sources on every run and keeps the evidence columns (Test file, GitHub Issue, Defect, Build/Commit, Test result date) by ID.
+
+- **Status:** Draft, Implemented, Partial, Verified, Deferred, Retired; the check refuses any other value.
+- **Who sets Verified:** the Developer as QA lead, in the same pull request that closes the feature's issue, only with the test file and the build or commit it passed on; the check refuses Verified without both. A test that covers the happy path but not every edge case sets Partial with a note, never Verified and never blank.
+- **Defects:** a failed test that becomes a bug puts the bug link in Defect and the row moves to Partial; when the bug is closed and the test passes on a named build, the row moves to Verified.
+- **Suspect links:** when a requirement's version changes, its row drops from Verified to Partial until its tests run again.
+- **High risk:** High-risk features, every security requirement and the tier 1 interfaces (IF-EXT-002, IF-EXT-004) are verified by test and by review. Product, data-rule and NFR requirements carry no risk class yet.
+- **Releases:** before every release the matrix is reviewed for rows still Draft or Implemented that are meant to ship; the release record states the share of in-scope rows that are Verified and keeps a copy of the matrix at that release.
+- **Change requests** list the matrix rows they affect.
+- **Regulations:** no legal clause applies (`design/security/security-design.json` regulation check: DPDP Act personal-use exemption, GDPR, PCI DSS, NIS2, CRA, SEBI / RBI rules not applicable), so there are no compliance rows.
