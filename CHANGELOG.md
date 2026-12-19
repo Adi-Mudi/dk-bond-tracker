@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.74] - 2026-12-19 — 2.0.74+change-batch-fe-ans-1-closed
+
+### Changed
+
+- requirements: change batch FE-ANS-1 closed — both auditors passed round 3; planning pages (2d3d8aa7)
+- requirements: change batch FE-ANS-1 round 2 — glossary words in the core data rules (DBC-12, DBC-36, DBC-H3) and business needs (PRD-WL-1, PRD-AL-1, PRD-SE-2) (7a61d86b)
+- requirements: change batch FE-ANS-1 round 1 — glossary words complete in 27 more requirements and 18 features (₹ format, Received, Data and backup, Saved so far, Nothing found, Month by month); BondMaster → Bond Instrument in DS-03, DS-04, DS-06 (24dc808b)
+- requirements: FE-ANS-1 brief — auditors never run rm; Claude clears the clone folders before each dispatch (2c9aeb85)
+- requirements: change batch FE-ANS-1 — back-end plan and layers versions raised for the relock (f1f8b633)
+- requirements: change batch FE-ANS-1 — Developer front-end answers in the requirements (PRD 1.4: no share, More sheet, NSDL and payment correction COMING SOON, ask once before saving, glossary words); DB CR-015 coverage only, CR-BE-L-06, contract 0.4.3 CR-API-08 wording only (5f5f1ce1)
+
 ## [2.0.73] - 2026-12-19 — 2.0.73+documentation-batch-17-closed-both-auditors
 
 ### Changed
