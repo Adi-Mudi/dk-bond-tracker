@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.99] - 2026-12-19 — 2.0.99+feature-spec-batch-5-closed-both
+
+### Changed
+
+- requirements: feature-spec batch 5 closed — both auditors passed; planning pages (9e609190)
+- requirements: feature-spec batch 5 — OpenCode round 1 recorded; round 2 brief (2b745137)
+- requirements: feature-spec batch 5 round 1 — FR-010, FR range line, reviewer not owner (lint 1.4.1) (9e546f35)
+- requirements: feature-spec batch 5 (Requirement Rules) — FR table, Reviewer field, classification rules, lint 1.4.0, pilot FEAT-009 §2 §4 §9 (0f7ac8fc)
+
 ## [2.0.98] - 2026-12-19 — 2.0.98+feature-spec-batch-4-closed-both
 
 ### Changed
