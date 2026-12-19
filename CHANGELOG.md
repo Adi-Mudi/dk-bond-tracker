@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.77] - 2026-12-19 — 2.0.77+non-functional-batch-2-closed-both
+
+### Changed
+
+- requirements: non-functional batch 2 closed — both auditors passed; planning pages (c6b2442b)
+- requirements: non-functional batch 2 round 2 — limits register notes the watchlist expiry job is off in version 1 (CR-NFR-02) (9961ebbd)
+- requirements: non-functional batch 2 round 1 — CR-NFR-02 (version 1 not on Play; watchlist expiry off), consent quotes, SEC-P7 notes, per-model line (7e679914)
+- requirements: non-functional batch 2 (groups 7–10) — §14 targets by checklist topic, quoted from the locked designs (written after the pass 1 lock) (a68b33be)
+- requirements: non-functional requirements pass 1 locked (provisional) — category registry with owners and priorities in §3; lock record non-functional-pass1-v0.1.0 (78bbc943)
+
 ## [2.0.76] - 2026-12-19 — 2.0.76+non-functional-batch-1-closed-both
 
 ### Changed
