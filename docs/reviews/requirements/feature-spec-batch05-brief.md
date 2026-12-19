@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 3 Requir
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 51. Last line exactly: `TAG: RQ-FS-B5 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-FS-B5-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY PASS-WITH-MINORS (stale "FR-001 to FR-006" line; FR-006 dropped the "no lookup during the wait" behaviour that AC-7 (2) asserts; the lint accepted an empty or owner reviewer), OpenCode PASS. Fixes (9e546f35): FEAT-009 0.6.1 — FR-010 "While a source's wait time is running, the app shall send no lookup" (Should, derived from SEC-18 and DS-05), AC-7 names FR-006 and FR-010, the range line says FR-001 to FR-010; lint 1.4.1 fails an approved spec whose reviewer is empty, pending or the owner. Check each fix, that nothing else changed (`git diff 0f7ac8fc <commit>`), and re-run the checks. Never run rm.
