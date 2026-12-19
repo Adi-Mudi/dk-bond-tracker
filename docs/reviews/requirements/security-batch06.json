@@ -1,0 +1,196 @@
+{
+ "id": "requirements-security-batch06",
+ "title": "Requirements audit (step 4.2) — security checklist batch 6 (step 4.2 batch 36), groups 16–18 (22 checks)",
+ "version": "0.1.0-dev.2+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/06_security.json",
+ "changed_files": [
+  "docs/planning/security-requirements.md §13 product obligations, abuse cases and verification, with the per-SEC verification table and three process rules (generated)",
+  "docs/reviews/requirements/gen_security_requirements.py: §13 topic map, VERIFY table, rules",
+  "docs/reviews/requirements/gen_traceability.py 1.4.2: the 20 security rows take their verification method from VERIFY (one source)",
+  "docs/planning/traceability-matrix.csv: regenerated (security rows' method, test case and note)"
+ ],
+ "findings": [
+  {
+   "id": "D36-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "18.1: every SEC row had the same generic method (test and review) — no method per requirement",
+   "fix": "VERIFY table in §13; the traceability matrix uses it"
+  }
+ ],
+ "for_the_developer": [
+  "16.3: should the app be able to require a minimum version (block use of an old APK with a known security hole)? Today it only tells the owner about a new release."
+ ],
+ "open_items_cited": [
+  "HO-SEC-06 (SECURITY.md patch SLA and support period)",
+  "OQ-10 (outside security check)"
+ ],
+ "not_changed": "the security design, the pass 1 chapters, the front-end design; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "16.1",
+   "check": "SECURE BY DEFAULT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 16.1",
+   "note": "shipped defaults: app lock ON, e-mail alerts OFF, auto-fetch OFF, debug OFF, least Google scope"
+  },
+  {
+   "id": "16.2",
+   "check": "ATTACK SURFACE LIMITED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 16.2",
+   "note": "debug off in release, no admin interface, engine bound to 127.0.0.1, only the launcher activity exported"
+  },
+  {
+   "id": "16.3",
+   "check": "SECURITY UPDATES",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §13 16.3",
+   "note": "fixes ship as a new signed APK on GitHub Releases with the daily update check; the app cannot require a minimum version (no forced-update rule designed)"
+  },
+  {
+   "id": "16.4",
+   "check": "SUPPORT PERIOD STATED",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §13 16.4",
+   "note": "SECURITY.md says the latest release is supported; a stated support period per version is pending (HO-SEC-06)"
+  },
+  {
+   "id": "16.5",
+   "check": "VULNERABILITY DISCLOSURE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §13 16.5",
+   "note": "SECURITY.md contact (private GitHub advisory); patch SLA written in the design but not yet published in SECURITY.md (HO-SEC-06); no website, so no security.txt"
+  },
+  {
+   "id": "16.6",
+   "check": "INCIDENT AND BREACH NOTIFICATION",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §13 16.6",
+   "note": "regulation screen: GDPR, NIS2 not applicable, CRA only on commercial EU placement (re-check trigger), DPDP personal-use exemption"
+  },
+  {
+   "id": "16.7",
+   "check": "EMAIL AUTHENTICITY",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §13 16.7",
+   "note": "mail only from the owner's own Gmail; no product mail domain"
+  },
+  {
+   "id": "16.8",
+   "check": "DOMAIN PROTECTION",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §13 16.8",
+   "note": "no product domain"
+  },
+  {
+   "id": "16.9",
+   "check": "DENIAL-OF-SERVICE RESILIENCE",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §13 16.9",
+   "note": "no public endpoint (loopback only)"
+  },
+  {
+   "id": "17.1",
+   "check": "ABUSE CASES ARE WRITTEN PER RISK AREA",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 17.1",
+   "note": "system abuse cases in threat-model.json and application abuse; one abuse case per money / credential / personal-data feature when it builds"
+  },
+  {
+   "id": "17.2",
+   "check": "BUSINESS-FLOW LIMITS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §13 17.2",
+   "note": "no sign-up, invitation, posting or coupon flow; business limits (one ISIN per company, Move limit, manual fetch only) quoted"
+  },
+  {
+   "id": "17.3",
+   "check": "SMS AND EMAIL COST ABUSE",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §13 17.3",
+   "note": "no SMS, one-time code or invitation; alert mail only to the owner from the owner's Gmail; test e-mail rate-grouped"
+  },
+  {
+   "id": "17.4",
+   "check": "USER CONTENT ABUSE",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §13 17.4",
+   "note": "nothing posted for others; feedback goes privately to the Developer"
+  },
+  {
+   "id": "18.1",
+   "check": "METHOD PER REQUIREMENT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 18.1",
+   "note": "verification table: SEC-01…20 each with method, check and test-plan section; the traceability matrix now carries the same per-row method"
+  },
+  {
+   "id": "18.2",
+   "check": "ASVS CHECKLIST MAPPED",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §13 18.2",
+   "note": "ASVS chapters V1–V17 and MASVS groups each mapped to a design answer; not item by item (same partial as batch 1)"
+  },
+  {
+   "id": "18.3",
+   "check": "SECURITY ACCEPTANCE CRITERIA PER FEATURE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §13 18.3",
+   "note": "rule 1 written; the feature specs that must apply it come next (checklist 08)"
+  },
+  {
+   "id": "18.4",
+   "check": "SECURITY TESTS IN THE TEST PLAN",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 18.4",
+   "note": "test plan §9.2: SAST, dependency and secret scans, ZAP / Schemathesis, nonce test per operation, data-rule tests, misuse cases"
+  },
+  {
+   "id": "18.5",
+   "check": "INDEPENDENT TEST BEFORE FIRST RELEASE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §13 18.5",
+   "note": "outside ASVS / MASVS spot check before 1.0.0 is planned; who and at what cost is open (OQ-10)"
+  },
+  {
+   "id": "18.6",
+   "check": "TRACEABILITY ROWS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 18.6",
+   "note": "20 security rows in the traceability matrix"
+  },
+  {
+   "id": "18.7",
+   "check": "SECURITY REVIEW FOR HIGH-RISK FEATURES",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 18.7",
+   "note": "rule 2: recorded AGY / OpenCode security review before merge for lock, nonce, Google, crypto, backup and personal-data features"
+  },
+  {
+   "id": "18.8",
+   "check": "RE-TEST CADENCE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §13 18.8",
+   "note": "outside check repeated after a major architecture change; no 12-month repeat set"
+  },
+  {
+   "id": "18.9",
+   "check": "SECURITY REQUIREMENT COVERAGE MEASURED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §13 18.9",
+   "note": "rule 3: each release record reports SEC rows Verified out of 20"
+  }
+ ],
+ "counts": {
+  "pass": 8,
+  "partial": 7,
+  "n/a": 7
+ },
+ "result": "security batch 6 CLOSED 2026-12-19 (both auditors PASS in round 1); security checklist 143 of 159",
+ "round_1": {
+  "commit": "bd85c137",
+  "agy": "TAG: RQ-SEC-B6 PASS — 22/22, no findings",
+  "opencode": "TAG: RQ-SEC-B6-OC PASS — 22/22, no findings"
+ }
+}

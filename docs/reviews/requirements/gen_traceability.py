@@ -18,11 +18,13 @@ evidence columns (GitHub Issue, Test file, Defect, Build/Commit, Test result dat
 """
 import csv, io, json, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_security_requirements import VERIFY  # one source for the SEC verification methods
 
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/traceability-matrix.csv"
-VERSION = "1.4.1+security-current-wording"
+VERSION = "1.4.2+security-verification-methods"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
@@ -132,8 +134,8 @@ def build():
     for s in ([{**base.get(c["id"], {}), "text": c["text"], "maps_to": c["source"]} for c in cur] if cur else base.values()):
         rows.append({"ID": s["id"], "Kind": "security", "Requirement version": fp(s["text"]),
                      "Description": s["text"], "Source": s.get("maps_to", "—"), "Design element": "design/security/security-design.json controls",
-                     "Verification method": "test (security tests, Test Plan §9) and review (AGY as security reviewer)",
-                     "Test case": "— (Test Plan §9)", "Status": "Draft", "Owner": "Developer", "Note": "high risk: two methods"})
+                     "Verification method": VERIFY[s["id"]][0] + " — " + VERIFY[s["id"]][1] + " (Test Plan " + VERIFY[s["id"]][2] + ")",
+                     "Test case": "— (Test Plan " + VERIFY[s["id"]][2] + ")", "Status": "Draft", "Owner": "Developer", "Note": "method from docs/planning/security-requirements.md §13"})
     # interfaces
     cat = load("design/integration/catalog.json")
     need = {}

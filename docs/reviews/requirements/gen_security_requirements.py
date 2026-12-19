@@ -138,6 +138,60 @@ MOBILE = [  # checklist groups 14 (logging and detection) and 15 (Android app, M
     ("15.12 Push content", ["NOTE:not applicable in version 1 — no push and no phone pop-up notifications (OD-AR-1, decided by the Developer 2026-12-17); in-app alert texts carry no values (title ≤ 80, message ≤ 300 characters — design/backend/integrations/integration-detail.json)"]),
 ]
 
+VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, scan, code review, outside test) and where the test plan holds it
+    "SEC-01": ("scan + code review", "import-boundary check in CI (no screen reads the database); review of every data path", "§7.3, §9.2"),
+    "SEC-02": ("automated test + outside test", "device tests of the app lock (success, failure, timeout, background); outside spot check before 1.0.0", "§9.2 (TR-13)"),
+    "SEC-03": ("automated test", "widget tests: every money value masked while hide amounts is on; stored values unchanged", "§9.15"),
+    "SEC-04": ("automated test + code review", "route-vs-spec parity test (no export or share route exists); review of every outbound path", "§8.4, §9.15"),
+    "SEC-05": ("automated test + scan", "provider contract tests with saved answers; bandit-class scan for string-built SQL", "§9.2, §9.20"),
+    "SEC-06": ("scan", "static scan of the release APK (MobSF-class) and the SDK adoption review (CR-SEC-03)", "§9.2"),
+    "SEC-07": ("scan", "pip-audit and osv-scanner on every pull request, blocking high and critical", "§9.2"),
+    "SEC-08": ("automated test + code review", "scripts/check-release-signature.sh on every release APK; review of the release workflow", "§9.6, §9.2"),
+    "SEC-09": ("automated test", "error-body tests and generated requests (Schemathesis, ZAP API scan): no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
+    "SEC-10": ("code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"),
+    "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; outside spot check", "§9.2 (TR-14), §9.14"),
+    "SEC-12": ("automated test", "device test: screenshots and the recent-apps view blocked on money screens and the e-mail screen", "§9.15"),
+    "SEC-13": ("scan", "manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback)", "§9.2"),
+    "SEC-14": ("scan + automated test", "APK network hand check and ZAP; device test: no plain-text traffic leaves the phone", "§9.2"),
+    "SEC-15": ("automated test + outside test", "nonce tests on every operation (missing or wrong → 401); Google grant tests (expired, revoked, disconnect revokes)", "§9.2, §9.20"),
+    "SEC-16": ("automated test", "one test per core data rule in the engine (held-bond and goal delete refused, official facts read-only)", "§9.2"),
+    "SEC-17": ("code review + scan", "review that bonds.db stays in app-private storage; MASTG storage hand check of the release APK", "§9.2"),
+    "SEC-18": ("automated test", "generated requests against every operation (bounds, closed fields) and rate-group 429 tests", "§8.6, §9.2"),
+    "SEC-19": ("scan", "secret scan of the repository on every pull request (SEC-P10)", "§9.2"),
+    "SEC-20": ("automated test", "faults on purpose (slow or down source, size cap) and outside-service tests with saved answers", "§9.13, §9.20"),
+}
+
+VERIFY_RULES = [  # checklist 18.3, 18.7, 18.9 — process rules this document sets
+    "Each feature spec lists, as acceptance criteria, the SEC requirements it touches (written with the feature specs, requirements checklist 08).",
+    "A feature that touches the app lock, the nonce, the Google connection, cryptography, the backup or personal data (the e-mail address, feedback) gets a recorded security review by AGY or OpenCode before it merges; the test plan §7.5 rule covers its tests.",
+    "Each release record reports how many of the 20 SEC requirements have passing evidence (traceability matrix rows with Status Verified) out of 20.",
+]
+
+OBLIG = [  # checklist groups 16 (product obligations), 17 (abuse cases), 18 (verification plan)
+    ("16.1 Secure by default", ["OVERVIEW:secure_by_default"]),
+    ("16.2 Attack surface limited", [f"{AP}.config.floor", f"{AP}.headers_errors.mobile_hardening"]),
+    ("16.3 Security updates", ["NOTE:security fixes ship as a new signed APK on GitHub Releases, and the app's once-a-day update check tells the owner (SEC-08); the app cannot require a minimum version — no forced-update rule is designed for version 1"]),
+    ("16.4 Support period stated", [f"{DO}.vulnerability.support_period"]),
+    ("16.5 Vulnerability disclosure", [f"{DO}.vulnerability.intake", f"{DO}.vulnerability.patch_sla", "NOTE:there is no product website, so no security.txt; SECURITY.md is the published contact"]),
+    ("16.6 Incident and breach notification", [f"{DO}.incident.regulatory_clocks"]),
+    ("16.7 Email authenticity", ["NOTE:not applicable — the app sends mail only from the owner's own Gmail account; there is no product mail domain"]),
+    ("16.8 Domain protection", ["NOTE:not applicable — the product has no domain; it is published on GitHub Releases"]),
+    ("16.9 Denial-of-service resilience", ["NOTE:not applicable — there is no public endpoint; the engine listens only on 127.0.0.1 inside the phone"]),
+    ("17.1 Abuse cases are written per risk area", [f"{DO}.threat_model.abuse_cases", f"{AP}.abuse.abuse_cases"]),
+    ("17.2 Business-flow limits", [f"{AP}.abuse.bots", f"{AP}.abuse.business_limits"]),
+    ("17.3 SMS and email cost abuse", ["NOTE:not applicable — no SMS, one-time code or invitation exists; alert e-mail goes only to the owner's own address from the owner's own Gmail, and the test e-mail is in a rate group"]),
+    ("17.4 User content abuse", ["NOTE:not applicable — nothing is posted for others; feedback goes privately to the Developer"]),
+    ("18.1 Method per requirement", ["NOTE:each SEC requirement has its method in the verification table below"]),
+    ("18.2 ASVS checklist mapped", [f"{LK}.asvs", "NOTE:the mapping is per ASVS chapter (and MASVS group) to a design answer and SEC requirements; a line-by-line item map is not kept"]),
+    ("18.3 Security acceptance criteria per feature", ["NOTE:rule 1 below; the feature specs are written next (requirements checklist 08)"]),
+    ("18.4 Security tests in the test plan", ["NOTE:the test plan §9.2 holds static analysis, dependency and secret scans, the dynamic scan, the nonce test on every operation (the one role), one test per core data rule and the misuse cases T-01 to T-03"]),
+    ("18.5 Independent test before first release", [f"{DO}.dynamic.external_check", "NOTE:who does it and at what cost is still open (OQ-10)"]),
+    ("18.6 Traceability rows", ["NOTE:every SEC requirement has a row in docs/planning/traceability-matrix.csv (20 security rows)"]),
+    ("18.7 Security review for high-risk features", ["NOTE:rule 2 below"]),
+    ("18.8 Re-test cadence", [f"{DO}.dynamic.external_check", "NOTE:the outside check is repeated after a major architecture change, but no 12-month repeat is set"]),
+    ("18.9 Security requirement coverage measured", ["NOTE:rule 3 below"]),
+]
+
 def dig(node, path):
     for key in path.split("."):
         node = node[key]
@@ -322,6 +376,23 @@ def build():
     a("Pass 2. Each checklist topic with what the security design settles, quoted from its one source.")
     a("")
     topics(MOBILE)
+    a("## 13. Product obligations, abuse cases and verification")
+    a("")
+    a("Pass 2. Each checklist topic with what the security design settles, quoted from its one source.")
+    a("")
+    topics(OBLIG)
+    a("### Verification table (18.1)")
+    a("")
+    a("| SEC | Method | Check | Test plan |")
+    a("|---|---|---|---|")
+    for sid, (m, how, where) in VERIFY.items():
+        a(f"| {sid} | {m} | {cell(how)} | {where} |")
+    a("")
+    a("### Rules this document sets")
+    a("")
+    for i, r in enumerate(VERIFY_RULES, 1):
+        a(f"{i}. {r}")
+    a("")
     return "\n".join(L)
 
 
