@@ -1,7 +1,7 @@
 {
  "id": "requirements-interface-batch02",
  "title": "Requirements audit (step 4.2) — interface checklist batch 2 (step 4.2 batch 25), groups 7–10 (29 checks)",
- "version": "0.1.0-dev.2+agy-round1-fixed",
+ "version": "0.1.0-dev.3+opencode-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/04_interface.json",
  "changed_files": [
@@ -141,7 +141,7 @@
    "check": "PROVEN BY A CONTRACT TEST OR SAVED FIXTURE",
    "verdict": "partial",
    "where": "docs/planning/interface-requirements.md §10 Proof",
-   "note": "proof named for every interface: contract tests (IR-002), 28 saved provider samples (IR-003), stub server (IR-004); still missing: the GitHub release sample, the Gmail test mailbox (TP3-P6), the Drive proof (held by SEC-P7)"
+   "note": "proof named for every interface: Spectral and oasdiff in CI with Schemathesis planned for the engine (IR-002), 28 saved provider samples (IR-003), stub server (IR-004); still missing: Schemathesis wiring, the GitHub release sample, the Gmail test mailbox (TP3-P6), the Drive proof (held by SEC-P7)"
   },
   {
    "id": "10.1",
@@ -229,9 +229,15 @@
  "round_1": {
   "commit": "285668ce",
   "agy": "TAG: RQ-IF-B2 PASS-WITH-MINORS — 29/29 agreed; MINOR 1 'only the ISIN' in §10 IR-003, §12 and row 10.8 contradicts §9 (rating sites send issuer names, bulk / RSS feeds send no ISIN)",
-  "opencode": "waiting",
+  "opencode": "TAG: RQ-IF-B2-OC PASS-WITH-MINORS — 29/29 agreed; MINOR 1 §10 IR-002 proof said Schemathesis runs in CI, but only Spectral and oasdiff are wired",
   "dispositions": [
-   "AGY 1: §10 IR-003, §12 Minimum data and row 10.8 say public lookup values only (ISIN or public issuer / company name; none for bulk and RSS feeds; no personal data)"
+   "AGY 1: §10 IR-003, §12 Minimum data and row 10.8 say public lookup values only (ISIN or public issuer / company name; none for bulk and RSS feeds; no personal data)",
+   "OpenCode 1: §10 IR-002 proof says Spectral and oasdiff run in CI today and Schemathesis is planned for the engine; row 9.4 lists the Schemathesis wiring as missing"
   ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
  }
 }

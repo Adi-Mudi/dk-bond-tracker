@@ -17,3 +17,6 @@ Checklist: `tools/checklists/requirements/04_interface.json`, groups 7–10 (7.1
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 29. Last line exactly: `TAG: RQ-IF-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-IF-B2-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Both auditors passed round 1 with one minor each (record › `round_1` › dispositions): §10 IR-003 and §12 say public lookup values (ISIN or public issuer / company name; none for bulk and RSS feeds), row 10.8 follows; §10 IR-002 proof says Spectral and oasdiff run in CI and Schemathesis is planned, row 9.4 follows. Check these, that nothing else changed (`git diff 285668ce <commit>`), and re-run the checks. Never run rm.
