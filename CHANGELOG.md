@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.95] - 2026-12-19 — 2.0.95+feature-spec-batch-1-closed-both
+
+### Changed
+
+- requirements: feature-spec batch 1 closed — both auditors passed; planning pages (b7c271d7)
+- requirements: feature-spec batch 1 — OpenCode round 1 recorded; titles; round 2 brief (4caf2782)
+- requirements: feature-spec batch 1 round 1 — lint on authored text, every scaffold linted, request shape in §11 (9e3956b7)
+- requirements: feature-spec batch 1 (Overview) — template 1.0.0, scaffold, lint, pilot FEAT-009 (55a065c2)
+
 ## [2.0.94] - 2026-12-19 — 2.0.94+security-checklist-complete-batch-7-closed
 
 ### Changed
