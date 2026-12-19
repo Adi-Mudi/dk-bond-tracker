@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.79] - 2026-12-19 — 2.0.79+non-functional-batch-4-closed-both
+
+### Changed
+
+- requirements: non-functional batch 4 closed — both auditors passed; planning pages (5cefbd0e)
+- requirements: non-functional batch 4 round 2 — record not_changed follows CR-NFR-04 (8d574cda)
+- requirements: non-functional batch 4 round 1 — accurate solution-free list (§15 14.6), HO-NFR-09 extended (CR-NFR-04), Test Plan mapping wording (b39d62cb)
+- requirements: non-functional batch 4 (groups 14–17) — §15 how the requirements are written, verified and kept (9868811a)
+
 ## [2.0.78] - 2026-12-19 — 2.0.78+non-functional-batch-3-closed-both
 
 ### Changed
