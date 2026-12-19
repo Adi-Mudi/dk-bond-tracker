@@ -2,7 +2,7 @@
  "id": "front-end-design",
  "kind": "lock_record",
  "title": "Front-end design — lock record (fe-lock)",
- "version": "1.0.0-dev.1+front-end-baseline",
+ "version": "1.0.0-dev.2+waivers-complete",
  "date": "2026-12-19",
  "standard": "IEEE 828-2012 · EIA-649C",
  "design_version": "Stitch active project 16804812002355326779, screens as frontend/confirmed/STITCH_LOCK_REGISTRY.json (18 locked screens, updated 2026-11-30); boards exported to frontend/confirmed/",
@@ -430,10 +430,22 @@
    "expiry": "before step 6.2"
   },
   {
-   "item": "FE-D-08 app icon and name",
+   "item": "before implementation: FE-D-08 app icon and name, FE-S-08 start, locked-app and fault screens with animation, FE-S-09 the complete payout schedule; and FE-D-06 a seal on the locked files (waiting)",
    "owner": "the Developer",
-   "reason": "blocks implementation",
+   "reason": "each needs the Developer's decision or a new drawing; FE-D-08, FE-S-08 and FE-S-09 block implementation (AGENTS.md, developer list)",
    "expiry": "before implementation"
+  },
+  {
+   "item": "on hold: FE-S-07 two Watchlist menu items that lead nowhere yet; FE-B-01 larger touch areas for small buttons",
+   "owner": "the Developer",
+   "reason": "held by the Developer's decision",
+   "expiry": "before step 6.2"
+  },
+  {
+   "item": "open builder notes FE-B-03 … FE-B-11 (process death in the background, own icons and shades, one error message, detail of every part, small behaviour rules, board notes, inside-app rules incl. immutable models, dependency injection and the generated client, page speed rules, help tools)",
+   "owner": "the Developer (decides); the builder follows the proposals",
+   "reason": "rules for the builder, no screen change; proposals written in the gaps report",
+   "expiry": "before step 6.2"
   },
   {
    "item": "no clickable prototype; the owner reviewed the static boards (S3-L2-4.2)",
@@ -446,12 +458,18 @@
    "owner": "the Developer",
    "reason": "the boards are locked; the build uses the glossary words in screen-texts.proposed.json (CR-API-06)",
    "expiry": "next design version"
+  },
+  {
+   "item": "design tokens are a proposal (FE-D-01): docs/reviews/fe-design/tokens.proposed.json is not in force until the Developer says yes; two values are chosen and drawn nowhere (FE-S-11 smallest text 11, FE-S-12 field border)",
+   "owner": "the Developer",
+   "reason": "no design/frontend/tokens.json exists yet",
+   "expiry": "before step 6.2"
   }
  ],
  "open_risks": "the 14 gaps of the front-end checklist batches 1–12 (gap verdicts), each with its proposal in the gaps report",
  "change_control": {
   "path": "a change after the lock is a written request in the gaps report or a decision record, with its impact and the Developer's approval",
-  "classes": "copy and token changes: the Developer approves after one auditor's check; a new page, pattern or flow: the Developer approves after both auditors' review",
+  "classes": "copy and token changes: both auditors check the changed items, then the Developer approves; a new page, pattern or flow: both auditors re-audit the affected checklist subtabs, then the Developer approves (AGENTS.md dual-auditor rule)",
   "new_version": "each approved change re-exports the board, raises this record's version and gets a new release tag",
   "drift_check": "built screens are compared with the locked boards during the build (golden files, Test Plan §9.11)",
   "reopen": "a failed owner usability round, a new platform, a legal change, or a new Android design requirement"
