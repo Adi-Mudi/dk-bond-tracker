@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Implementation readiness</title>
+<style>
+:root{--bg:#ffffff;--card:#f6f8fa;--line:#d0d7de;--text:#1f2328;--muted:#57606a;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--accent:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#18202a;--line:#2a3542;--text:#e6edf3;--muted:#9aa7b4;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--accent:#58a6ff}}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:980px;margin:0 auto} h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.lead{color:var(--muted)} .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.verdict{font-size:20px;font-weight:600;color:var(--warn)} table{border-collapse:collapse;width:100%;font-size:14px} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--card)} .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600} code{font-size:13px}
+.wrap{overflow-x:auto}
+</style></head><body><main>
+<h1>Implementation readiness — DK Bond Tracker</h1>
+<p class="lead">2026-12-19 · branch contract-upgrade → feat · prepared by the PM (Claude) under the Developer's full-access delegation of 2026-12-17 · every sign-off so far is PROVISIONAL until the Developer signs below (step 6.2)</p>
+
+<div class="card"><div class="verdict">Proposed decision: Conditional Go</div>
+<p>Every pre-implementation audit step is complete and passed by both independent auditors (AGY and OpenCode). The design set is fit to start the build <b>once the eight conditions below are met</b>. A missed date is a hold: the build does not start on the affected area until the condition is closed or you move the date.</p></div>
+
+<h2>1. What is done</h2>
+<div class="wrap"><table><tr><th>Step</th><th>Checks</th><th>Result</th></tr>
+<tr><td>Stage 1 · contract design</td><td>981</td><td class="ok">locked (stage 6 component contract blocked — C6)</td></tr>
+<tr><td>Stage 2 · documents back in step</td><td>—</td><td class="ok">done</td></tr>
+<tr><td>3.1 Front-end audit and lock</td><td>557</td><td class="ok">locked, 101 files, 7 waivers</td></tr>
+<tr><td>3.2 Design overview</td><td>30</td><td class="ok">19 pass, 11 partial</td></tr>
+<tr><td>3.2–3.7 Architecture, security, integration, non-functional, deployment, observability</td><td>1,835</td><td class="ok">locked</td></tr>
+<tr><td>4.1 Test Plan</td><td>127</td><td class="ok">locked</td></tr>
+<tr><td>4.2 Requirements audit (7 checklists)</td><td>1,307</td><td class="ok">complete</td></tr>
+<tr><td>4.3 Requirements handoff</td><td>76</td><td class="ok">adopted; run on the pilot FEAT-009</td></tr>
+<tr><td>5.1 Overview (libraries, app architecture)</td><td>112</td><td class="ok">68 pass, 44 partial</td></tr>
+<tr><td>5.2 Folder lock</td><td>18</td><td class="ok">8 pass, 10 partial</td></tr>
+<tr><td>5.3 Agents lock</td><td>507</td><td class="ok">86 pass, 421 partial — most of the AI set-up is still to build (C4)</td></tr>
+<tr><td>6.1 Design Gate</td><td>70</td><td class="ok">46 pass, 24 partial — Conditional Go</td></tr></table></div>
+<p>All records: <code>docs/reviews/</code>. All locks: <code>docs/planning/locks/</code>, <code>design/*/lock-record.json</code>, <code>contracts/locks/</code>, <code>docs/specs/locks/</code> — <code>tools/versioning/check_locks.py</code> reports 39 records, 0 problems.</p>
+
+<h2>2. Conditions before the build (C1–C8)</h2>
+<div class="wrap"><table><tr><th>ID</th><th>What</th><th>Owner</th><th>Due (proposed)</th></tr><tr><td>C1</td><td>FE-D-08 app icon and name; FE-S-08 start, lock and fault screens; FE-S-09 complete payout schedule</td><td>the Developer</td><td>before implementation — proposed 2026-12-31</td></tr><tr><td>C2</td><td>the 17 open front-end answers; FE-D-01 tokens; FE-D-06 seal; FE-S-07 and FE-B-01 (on hold); builder notes FE-B-03 … FE-B-11</td><td>the Developer</td><td>before step 6.2 — proposed 2026-12-31</td></tr><tr><td>C3</td><td>OQ-01 release date, OQ-02 priority, OQ-10 outside security check, OQ-12 size, OQ-13 success measure; the Android floor (HO-NFR-01); the phone model; APK and memory budgets (HO-NFR-05)</td><td>the Developer</td><td>before step 6.2 — proposed 2026-12-31</td></tr><tr><td>C4</td><td>agents set-up — every item of the for_the_developer lists of docs/reviews/agents/batch01…batch04: docs/ai/ policy, tool register, vendor terms, skills and training; agent identity with short-lived scoped tokens, kill switch, spend caps; the MCP tool-server allow-list register; committed agent settings and sandbox; provenance rules (Signed-off-by, session links, generated-file markers); folder data classes and the AI-exclusion rule; mistake register, guards, guard tests, hidden-text scan, AI build-gate and cross-CLI proofs; pre-push hooks and server rules for the git flow, HO-DEP-02 branch and tag protection; monthly AI measures; AGENTS.md additions and fixes (incl. Q9); the one-maintainer approval adaptation</td><td>the Developer (approves); the PM drafts</td><td>before the first build task — proposed 2027-01-05</td></tr><tr><td>C5</td><td>iteration 0: lock files and exact pins, CI scans and SBOM (TP3-P10), check_locks and the Flutter import check in CI, design stage in structure-check.yml, HO-NFR-08 64-bit and 16 KB checks, walking skeleton</td><td>the Developer with the build agents</td><td>first implementation step — proposed 2027-01-08</td></tr><tr><td>C6</td><td>stage 6 component contract (HO-FE-01 … 03, 05); alignment handoffs HO-CT-01, 06, 09, 10, 14, HO-OBS-01, 03, 05, OR-02; SEC-18/20 timeout values (TP3-P2); HO-AR-03, 04; HO-NFR-09; SEC-P7 Drive cipher; HO-CT-16 the separate mock-server decision</td><td>the Developer (approves change requests); the PM drafts</td><td>before the features that use them — proposed 2027-01-15</td></tr><tr><td>C7</td><td>records to finish: design-gate file linking all ten areas, requirements-baseline record, design-status page refresh, docs/README.md map sync, docs/restructure/ run record and exit, ADR-0001 manifest version and checker rule key, adoption-rule additions (LIB-4.3, 5.5, 5.6, 6.4), SVGs for the DSL, PlantUML and draw.io diagrams, reopen triggers in the security and integration lock records, owner and due date per finding</td><td>the PM (Claude)</td><td>before step 6.2 — proposed 2026-12-31</td></tr><tr><td>C8</td><td>FEAT-009: the builder walkthrough and the feature issue</td><td>the Developer</td><td>when FEAT-009 enters the build</td></tr></table></div>
+
+<h2>3. Decide before implementation (reminder)</h2>
+<div class="card"><ul>
+<li><b>FE-D-08</b> app icon and app name — <span class="bad">blocks implementation</span></li>
+<li><b>FE-S-08</b> start, lock and fault screens with animation — blocks implementation</li>
+<li><b>FE-S-09</b> the complete payout schedule — blocks implementation</li>
+<li><b>FE-D-06</b> a seal on the locked files</li>
+<li>Your other open answers: the 17 front-end points (<code>docs/planning/front-end-gaps-report.html</code>); OQ-02 priority, OQ-12 size, OQ-13 success measure, OQ-10 outside security check, OQ-01 release date; the Android floor (7 or 9); your phone model; fingerprint key (security 6.13); forced update (security 16.3); whether the requirement checkers run in a GitHub workflow</li>
+<li>Approval of the AGENTS.md additions (security rules, folder map, forbidden actions, stop-and-ask, test-first, dependency and attribution rules) — I have not changed AGENTS.md without you</li></ul></div>
+
+<h2>4. How implementation starts</h2>
+<ol><li><b>Iteration 0</b> (C5): lock files and exact pins, CI scans and SBOM, the lock check and the Flutter import check in CI, the design stage in the structure check, a walking skeleton.</li>
+<li>Agents set-up (C4) before the first build task.</li>
+<li>Then the feature loop: each feature gets its spec from the template (<code>docs/specs/README.md</code>, scaffold <code>gen_feature_spec.py</code>, lint <code>check_feature_specs.py</code>), the handoff checklist, approval, then build — in the build order of the feature–component map. The pilot spec FEAT-009 shows a finished spec.</li></ol>
+
+<h2>5. Signature (step 6.2)</h2>
+<div class="card"><p>I have read this document and the conditions. Decision: ☐ Go &nbsp; ☐ Conditional Go (conditions C1–C8, dates as written or changed below) &nbsp; ☐ No-go</p>
+<p>Date changes: ____________________________</p>
+<p>Signed: ____________________ (Adi-Mudi, the Developer — product owner, architect, security lead) &nbsp; Date: __________</p></div>
+</main></body></html>
