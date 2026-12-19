@@ -14,3 +14,6 @@ Checklist: `tools/checklists/design/01_overview.json` (one subtab, groups 1–6)
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 30. Last line exactly: `TAG: DO-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: DO-B1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY FAIL (REAL: 3.2 passed while the stage 6 component contract is blocked; REAL: 5.2 "avoided" while cross-design handoffs are open; minors on 5.3, 4.7, 3.9, 4.6, 6.3, 1.1), OpenCode PASS. Fixes: 3.2 and 5.2 partial with the open items named; the notes and evidence corrected (19 pass, 11 partial). Check each fix and that nothing else changed (`git diff eb8b0a67 <commit> -- docs/reviews/design-overview/`). Never run rm.
