@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.5.0 |
+| Spec version | 0.5.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -20,7 +20,7 @@
 | Owner | the Developer |
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
-| Content hash | 7908022b565ec35e12040bb182e8ecd4bd07cd25894e011d1f356bc1b277158c |
+| Content hash | 721d135140d442e4c6edef9cb7a44a93cae8ed756377eae18ec6df28026c048a |
 
 ## 1. Goal and non-goals
 
@@ -284,19 +284,21 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | FEAT-009.TC-20 | AC-8 | positive | the engine was restarted by the test after the app read its nonce | 1. Type INE002Z08143. 2. Tap Fetch. | the engine log shows one `auth_failed` and then one answered lookup; the label reads "Found (NSDL/BSE)" | integration | feature, regression · automated | critical |
 | FEAT-009.TC-21 | AC-8 | negative | the engine answers 401 to every request | 1. Type INE002Z08143. 2. Tap Fetch. | the engine receives exactly two lookups (the first and one resend) and no third; the label reads "Offline" with the AC-3 banner | widget | feature · automated | critical |
 | FEAT-009.TC-22 | XC-1 | positive | the project source tree | 1. Run the import-boundary check. | it reports 0 screen files that open `bonds.db` | static | regression · automated | critical |
-| FEAT-009.TC-23 | XC-2 | positive | hide amounts is on; the label reads "Found (NSDL/BSE)" | 1. Look at Face value. 2. Take a screenshot. | Face value shows masked; Android blocks the screenshot | manual | feature · manual only | scheduled |
+| FEAT-009.TC-23 | XC-2 | negative | hide amounts is on; the label reads "Found (NSDL/BSE)" | 1. Look at Face value. 2. Take a screenshot. | Face value shows masked; Android blocks the screenshot | manual | feature · manual only | scheduled |
 | FEAT-009.TC-24 | XC-3 | negative | the fake source answers a page 1 byte over its size cap | 1. Type INE002Z08143. 2. Tap Fetch. | the label reads "Offline" with the banner; no fact from that page shows | integration | feature, regression · automated | critical |
-| FEAT-009.TC-25 | XC-4 | positive | the fake engine answers 502 `fetchFailed` with the detail "The provider did not answer in time." | 1. Type INE002Z08143. 2. Tap Fetch. | the screen shows the Offline banner text of §2 and not the problem detail | widget | feature · automated | scheduled |
+| FEAT-009.TC-25 | XC-4 | negative | the fake engine answers 502 `fetchFailed` with the detail "The provider did not answer in time." | 1. Type INE002Z08143. 2. Tap Fetch. | the screen shows the Offline banner text of §2 and not the problem detail | widget | feature · automated | scheduled |
 | FEAT-009.TC-26 | XC-5 | negative | the source list holds one address starting with http:// | 1. Type INE002Z08143. 2. Tap Fetch. | the engine log shows the allow-list refusal for that address and no plain-HTTP call | integration | regression · automated | critical |
 | FEAT-009.TC-27 | XC-6 | negative | the engine is running | 1. Send `GET /watch/lookup?isin=INE002Z08143` without the nonce header. | the answer is 401; the log shows `auth_failed` and no `outbound_call` | contract | regression · automated | critical |
 | FEAT-009.TC-28 | XC-7 | negative | the engine is running | 1. Send `POST /bonds` with a valid body plus `couponPercent`. | the answer is 400 `validationError` | contract | regression · automated | critical |
 | FEAT-009.TC-29 | XC-8 | negative | the engine is running | 1. Send `GET /watch/lookup?isin=INE002Z0814` (11 characters) with the nonce. | the answer is 400 `validationError`; the log shows no `outbound_call` | contract | regression · automated | critical |
-| FEAT-009.TC-30 | XC-9 | positive | TalkBack is on; the add form is open | 1. Swipe through the form. 2. Tap Fetch for INE002Z08143. | TalkBack reads "ISIN, text field", "Fetch, button", then "Found (NSDL/BSE)" once | manual | feature · manual only | scheduled |
+| FEAT-009.TC-30 | XC-9 | positive | TalkBack is on; the add form is open; the fake source returns the saved answer | 1. Swipe through the form. 2. Double-tap Fetch for INE002Z08143. 3. Swipe right once after the state is read. | TalkBack reads "ISIN, text field", "Fetch, button", then "Found (NSDL/BSE)" once; after step 3 focus is on the first fact | manual | feature · manual only | scheduled |
 | FEAT-009.TC-31 | XC-10 | positive | the 412 dp reference phone at 200 % text | 1. Open the add form. 2. Measure Fetch and Retry. 3. Measure the state text contrast. | targets ≥ 48 × 48 dp; contrast meets WCAG 2.2 AA; every label shows in full | widget | regression · automated | scheduled |
-| FEAT-009.TC-32 | XC-11 | positive | a hardware keyboard; "Remove animations" on | 1. Press Tab three times. 2. Press Enter on Fetch. | focus reaches the ISIN field, Fetch, Retry in order; Enter starts the lookup; "Checking" shows as a still mark | manual | feature · manual only | scheduled |
+| FEAT-009.TC-32 | XC-11 | positive | a hardware keyboard; "Remove animations" on; the label reads "Offline" with the banner and Retry | 1. Press Tab three times. 2. Press Enter on Fetch. | focus reaches the ISIN field, Fetch, Retry in order; Enter starts the lookup; "Checking" shows as a still mark | manual | feature · manual only | scheduled |
 | FEAT-009.TC-33 | XC-13 | positive | the engine log is empty | 1. Tap Fetch for INE002Z08143. | the log holds one `request_summary` line and one `outbound_call` line per source call; the text INE002Z08143 is in none of them | integration | regression · automated | critical |
 | FEAT-009.TC-34 | XC-14 | boundary | the fake source never answers | 1. Tap Fetch. 2. Start a timer. | the "Offline" answer arrives at no more than 30 s, in 20 of 20 runs | integration | regression · automated | scheduled |
 | FEAT-009.TC-35 | XC-8 | negative | the fake engine answers 400 `validationError` to a lookup | 1. Type INE002Z08143. 2. Tap Fetch. | the app returns to the idle state; the field shows "Enter the 12-character ISIN, for example INE601U07238." | widget | feature · automated | scheduled |
+| FEAT-009.TC-36 | XC-7 | negative | the label reads "Found (NSDL/BSE)" for INE002Z08143 | 1. Tap the Coupon field. | Coupon stays read-only with its auto chip; no keyboard opens; the value is unchanged | widget | feature, regression · automated | critical |
+| FEAT-009.TC-37 | XC-1 | negative | a test copy of the source tree with one planted screen file that opens `bonds.db` | 1. Run the import-boundary check. | it reports exactly 1 violation, naming the planted file | static | regression · automated | critical |
 
 ### Coverage per criterion
 
@@ -310,7 +312,17 @@ Every test case verifies exactly one criterion. Common to all cases unless a row
 | AC-6 | TC-15 | TC-16 | not applicable — no range |
 | AC-7 | TC-17 | TC-19 | TC-18 |
 | AC-8 | TC-20 | TC-21 | not applicable — no range |
-| XC-1 … XC-11, XC-13, XC-14 | one case each (TC-22 to TC-34), and XC-8 a second (TC-35, the app side); the security rows are negative cases by their nature | — | XC-14 is a boundary case |
+| XC-1 (SEC-01) | TC-22 | TC-37 | not applicable |
+| XC-2 (SEC-03, SEC-12) | — | TC-23 | not applicable |
+| XC-3 (SEC-05, SEC-20) | — | TC-24 | not applicable |
+| XC-4 (SEC-09) | — | TC-25 | not applicable |
+| XC-5 (SEC-14) | — | TC-26 | not applicable |
+| XC-6 (SEC-15) | — | TC-27 | not applicable |
+| XC-7 (SEC-16) | — | TC-28, TC-36 | not applicable |
+| XC-8 (SEC-18) | — | TC-29, TC-35 | not applicable |
+| XC-9, XC-10, XC-11 (accessibility) | TC-30, TC-31, TC-32 | not applicable — no input to reject | not applicable |
+| XC-13 (audit) | TC-33 | not applicable | not applicable |
+| XC-14 (performance) | — | — | TC-34 |
 | XC-12 | none — no personal data, nothing to test | — | — |
 
 Known coverage gaps: none — every criterion has at least one case.
@@ -319,7 +331,7 @@ Known coverage gaps: none — every criterion has at least one case.
 
 | TC | Status | Environment | Date | Tester | Defect |
 |---|---|---|---|---|---|
-| TC-1 … TC-35 | unexecuted | — | — | — | — |
+| TC-1 … TC-37 | unexecuted | — | — | — | — |
 
 The traceability matrix row of FEAT-009 points to these cases; a run updates this table and the matrix in the same change. When a criterion changes, its cases are marked "reassess" here before the next sign-off.
 
@@ -366,3 +378,4 @@ Not required: FEAT-009 is risk class Normal; the Test Plan §9.10 charter applie
   6. 0.4.1 · 2026-12-19 · audit round 1: the 401 retry rule written once (§3 row 12 = §5); data lines with their rule and the §7 table identical; cross-cutting criteria numbered.
   7. 0.4.2 · 2026-12-19 · the flow diagram shows the 400 return to Idle and the 401 resend.
   8. 0.5.0 · 2026-12-19 · §8 test cases (35, each for one criterion; coverage, results); AC-8 engine restarted; XC-8 names the app side; AC-1 uses the fixture ISIN INE002Z08143.
+  9. 0.5.1 · 2026-12-19 · audit round 1: XC-7 read-only field case (TC-36), XC-1 planted-violation case (TC-37); every security criterion has a negative case; TC-30 checks focus on the first fact; TC-32 starts from Offline.
