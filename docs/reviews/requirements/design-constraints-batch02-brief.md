@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/05_design-constraints.json`, groups 5�
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 28. Last line exactly: `TAG: RQ-DC-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DC-B2-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: OpenCode PASS; AGY FAIL — fixed (record › `round_1` › dispositions): DC-026 wording (folders kebab-case, language standards, CI commit check), the OQ-10 conflict in §7, the 12-month cap on event-bound review dates (now enforced by the checker). Check these, that nothing else changed (`git diff 27fed654 <commit>`), try the new date cap on a broken scratch copy, and re-run the checks. Never run rm.

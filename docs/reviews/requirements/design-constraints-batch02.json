@@ -1,7 +1,7 @@
 {
  "id": "requirements-design-constraints-batch02",
  "title": "Requirements audit (step 4.2) — design-constraints checklist batch 2 (step 4.2 batch 29), groups 5–8 (28 checks)",
- "version": "0.1.0-dev.1+internal-forces-governance",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/05_design-constraints.json",
  "changed_files": [
@@ -9,7 +9,20 @@
   "docs/reviews/requirements/check_design_constraints.py: the two new columns and the internal-force categories",
   "docs/planning/requirements-plan.md: 27 constraints"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D29-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "DC-026 said kebab-case file names and a commit-message hook; only folders are kebab-case and Conventional Commits are checked in CI",
+   "fix": "DC-026 reworded (folders kebab-case, language standards for files, CI commit check)"
+  },
+  {
+   "id": "D29-F-02",
+   "kind": "REAL (AGY 2)",
+   "what": "§7 missed the zero-budget vs outside security check conflict (OQ-10)",
+   "fix": "added to §7 Conflicts"
+  }
+ ],
  "for_the_developer": [
   "DC-025: the SBOM licence step in CI is designed but not wired (TP3-P10)"
  ],
@@ -55,7 +68,7 @@
    "check": "CONVENTIONS",
    "verdict": "pass",
    "where": "docs/planning/design-constraints.md DC-021, DC-026",
-   "note": "version scheme and tags; plain English, kebab-case, Conventional Commits, no comments in code"
+   "note": "version scheme and tags (DC-021); plain English, kebab-case folder names, each language's file-name and code standard (PEP 8 via ruff, Flutter lints), Conventional Commits checked in CI (version-check.yml), no comments in code (DC-026)"
   },
   {
    "id": "5.7",
@@ -188,14 +201,14 @@
    "check": "REVIEW DATE SET",
    "verdict": "pass",
    "where": "docs/planning/design-constraints.md §3 Review date",
-   "note": "every row ≤ 12 months (2027-03-19) or an earlier event (checked)"
+   "note": "every row ≤ 12 months: 2027-03-19, or an event capped 'or 2027-12-19, whichever is first'; the checker refuses a date more than 12 months after the version date"
   },
   {
    "id": "8.3",
    "check": "TWO CONSTRAINTS IN CONFLICT = ESCALATE TO A DECISION",
    "verdict": "pass",
    "where": "docs/planning/design-constraints.md §7 Conflicts",
-   "note": "the Android floor conflict is escalated as a decision (NFR-P1 / P2, HO-NFR-01); the front-end lock vs no-share conflict was settled by FE-S-06"
+   "note": "the Android floor conflict escalated as a decision (NFR-P1 / P2, HO-NFR-01); the front-end lock vs no-share settled by FE-S-06; the zero budget vs the outside security spot check (SEC-P4, R-05) escalated as OQ-10"
   },
   {
    "id": "8.4",
@@ -217,7 +230,17 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
+  "commit": "27fed654",
+  "agy": "TAG: RQ-DC-B2 FAIL — 25/28 agreed (5.6, 8.2, 8.3 partial); REAL 1 DC-026 naming scope and commit check; REAL 2 OQ-10 budget conflict missing from §7; MINOR 3 event-bound review dates without a 12-month cap",
+  "opencode": "TAG: RQ-DC-B2-OC PASS — 28/28 agreed, no findings",
+  "dispositions": [
+   "AGY 1: DC-026 — kebab-case folder names; file names and code follow PEP 8 (ruff) and the Flutter lints; Conventional Commits checked by version-check.yml in CI; row 5.6 rewritten",
+   "AGY 2: §7 Conflicts names DC-016 vs DC-024 (SEC-P4, R-05) escalated as OQ-10; row 8.3 rewritten",
+   "AGY 3: the six event-bound review dates carry 'or 2027-12-19, whichever is first'; check_design_constraints.py refuses a date more than 12 months after the version date; row 8.2 rewritten"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
   "agy": "waiting",
   "opencode": "waiting"
  }
