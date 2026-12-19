@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.100] - 2026-12-19 — 2.0.100+feature-spec-batch-6-closed-both
+
+### Changed
+
+- requirements: feature-spec batch 6 closed — both auditors passed; planning pages (55921435)
+- requirements: feature-spec batch 6 — OpenCode round 1 recorded; round 2 brief (a5bf988b)
+- requirements: feature-spec batch 6 round 1 — FEAT-198 link wording, FR-010 in DS-05 row, how-to title (3d542a39)
+- requirements: feature-spec batch 6 (Impact & Launch) — template §11, derived dependency grid, lint 1.5.0, pilot FEAT-009 §4 §12 (71b416a9)
+
 ## [2.0.99] - 2026-12-19 — 2.0.99+feature-spec-batch-5-closed-both
 
 ### Changed
