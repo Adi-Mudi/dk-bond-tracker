@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.102] - 2026-12-19 — 2.0.102+front-end-batch-13-closed-both
+
+### Changed
+
+- fe-design: front-end batch 13 closed — both auditors passed; front-end checklist complete; planning pages (bigger batches from here) (a6404862)
+- fe-design: front-end batch 13 — OpenCode round 1 recorded; round 2 brief (9f53f593)
+- fe-design: front-end batch 13 round 1 — waivers complete, token parity partial, two auditors for every change (4036a076)
+- fe-design: front-end batch 13 — the front-end lock record (101 files, waivers, change control; provisional) (a09c814d)
+
 ## [2.0.101] - 2026-12-19 — 2.0.101+feature-spec-checklist-complete-batch-7
 
 ### Changed
