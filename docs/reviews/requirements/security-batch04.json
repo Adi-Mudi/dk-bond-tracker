@@ -1,0 +1,225 @@
+{
+ "id": "requirements-security-batch04",
+ "title": "Requirements audit (step 4.2) — security checklist batch 4 (step 4.2 batch 34), groups 10–13 (26 checks)",
+ "version": "0.1.0-dev.2+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/06_security.json",
+ "changed_files": [
+  "docs/planning/security-requirements.md §11 API protection, secrets, external calls and supply chain (generated)",
+  "docs/reviews/requirements/gen_security_requirements.py: §11 topic map",
+  "design/security/security-design.json 1.2.3-dev.1 and design/security/lock-record.json 1.0.3-dev.1: CR-SEC-03 — the package adoption rule also reviews an SDK's collected data and permissions"
+ ],
+ "findings": [
+  {
+   "id": "D34-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "12.5: the package adoption rule checked maintenance, licence and Scorecard, but not the data an SDK collects or the permissions it asks for",
+   "fix": "CR-SEC-03, one review item added (PROVISIONAL)"
+  }
+ ],
+ "open_items_cited": [
+  "TP3-P2 (rate-group numbers signed)",
+  "TP3-P10 (CI scanners, secrets scan and SBOM wired at implementation step 1)",
+  "TP3-P9 (first yearly supplier review)"
+ ],
+ "for_the_developer": [],
+ "not_changed": "the pass 1 chapters, the front-end design; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "10.1",
+   "check": "ALL EXTERNAL INPUT IS UNTRUSTED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.1",
+   "note": "every body validates against the contract (additionalProperties false, bounds) before use; parameterised SQL only; provider responses validated before storing"
+  },
+  {
+   "id": "10.2",
+   "check": "ERROR RESPONSES NEVER LEAK INTERNALS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.2",
+   "note": "Problem Details with code and safe title only; stack traces, SQL, paths go to the log"
+  },
+  {
+   "id": "10.3",
+   "check": "RATE LIMITS AS NUMBERS",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §11 10.3",
+   "note": "20 operations answer 429 with Retry-After; outbound numbers written (30 per minute per source, 60 s cooldown, GitHub once a day); the read-group number is not yet written (TP3-P2); per-IP n/a on loopback"
+  },
+  {
+   "id": "10.4",
+   "check": "OUTPUT ENCODING",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.4",
+   "note": "JSON only; Flutter UI with no HTML / URL / shell sinks; parameterised SQL; vendor text shown as plain text"
+  },
+  {
+   "id": "10.5",
+   "check": "BROWSER PROTECTIONS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §11 10.5",
+   "note": "no HTML is served (CSP not applicable); X-Frame-Options DENY and nosniff are still set on every response"
+  },
+  {
+   "id": "10.6",
+   "check": "FILE UPLOADS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §11 10.6",
+   "note": "no upload operation exists"
+  },
+  {
+   "id": "10.7",
+   "check": "SERVER-SIDE REQUEST FORGERY",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.7",
+   "note": "outbound host allow-list; no user-given URL is ever fetched"
+  },
+  {
+   "id": "10.8",
+   "check": "MASS ASSIGNMENT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.8",
+   "note": "request schemas list only bindable fields; ids, timestamps, official facts and derived values are never accepted"
+  },
+  {
+   "id": "10.9",
+   "check": "SAFE DESERIALIZATION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.9",
+   "note": "JSON into typed models only; no pickle, unsafe YAML or native object deserialization"
+  },
+  {
+   "id": "10.10",
+   "check": "LOG INJECTION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.10",
+   "note": "each log line is one json.dumps object (control characters escaped, CWE-117); user input is never logged as a value"
+  },
+  {
+   "id": "10.11",
+   "check": "MORE SECURITY HEADERS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.11",
+   "note": "nosniff on every response; Referrer-Policy and Permissions-Policy apply to web pages, none served"
+  },
+  {
+   "id": "10.12",
+   "check": "THIRD-PARTY SCRIPTS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §11 10.12",
+   "note": "no web app, no external script"
+  },
+  {
+   "id": "10.13",
+   "check": "RESOURCE LIMITS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 10.13",
+   "note": "body ≤ 64 KiB (413), page maxima per list, no uploads, rate groups"
+  },
+  {
+   "id": "10.14",
+   "check": "REAL-TIME CHANNELS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §11 10.14",
+   "note": "no WebSocket or WebRTC (request / response HTTP only)"
+  },
+  {
+   "id": "11.1",
+   "check": "SECRETS NEVER ENTER THE REPOSITORY",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §11 11.1",
+   "note": ".env.example names only; Actions secrets for CI; repository scan 2026-12-17 found 0; the CI secrets scan is designed, not wired (SEC-P10, TP3-P10)"
+  },
+  {
+   "id": "11.2",
+   "check": "NO SECRETS IN THE APP",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 11.2",
+   "note": "no service account or API key in the app; sources and GitHub anonymous; the Google client id is public configuration; no bundled GitHub token"
+  },
+  {
+   "id": "11.3",
+   "check": "ROTATION PERIODS",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §11 11.3",
+   "note": "rotation triggers per secret type; maximum lifetime fixed for the nonce and by Google for its tokens, not for the release signing key"
+  },
+  {
+   "id": "11.4",
+   "check": "NO DEFAULT CREDENTIALS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 11.4",
+   "note": "no accounts, no default credentials, no admin interface"
+  },
+  {
+   "id": "12.1",
+   "check": "VENDOR DATA VALIDATED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 12.1",
+   "note": "provider responses validate against contracts/schemas/provider/ before storing"
+  },
+  {
+   "id": "12.2",
+   "check": "INBOUND WEBHOOKS VERIFIED",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §11 12.2",
+   "note": "no inbound webhooks (pull only)"
+  },
+  {
+   "id": "12.3",
+   "check": "SUPPLIER SECURITY REQUIREMENTS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §11 12.3",
+   "note": "no vendor handles personal data under a contract of ours (S8-L1-1.14)"
+  },
+  {
+   "id": "12.4",
+   "check": "SUPPLIER CONTRACT TERMS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §11 12.4",
+   "note": "no negotiated vendor contract; standard terms recorded in contracts/third_party_contract.json with a yearly review"
+  },
+  {
+   "id": "12.5",
+   "check": "THIRD-PARTY SDK REVIEW",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §11 12.5",
+   "note": "adoption rule (CR-SEC-03): an SDK is reviewed for the data it collects and the permissions it asks for; a tracker or a new permission is refused"
+  },
+  {
+   "id": "13.1",
+   "check": "DEPENDENCIES ARE PINNED AND SCANNED",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §11 13.1",
+   "note": "pubspec.lock committed, requirements.lock with hashes designed; the HIGH / CRITICAL blocking scan is designed, not wired (TP3-P10); Dependabot active"
+  },
+  {
+   "id": "13.2",
+   "check": "SBOM PER RELEASE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §11 13.2",
+   "note": "CycloneDX SBOM per CI build designed, not wired (TP3-P10)"
+  },
+  {
+   "id": "13.3",
+   "check": "NO KNOWN EXPLOITABLE VULNERABILITIES AT RELEASE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §11 13.3",
+   "note": "patch SLA and not-affected record written; the release gate depends on the scanners, designed but not wired (TP3-P10)"
+  }
+ ],
+ "counts": {
+  "pass": 13,
+  "partial": 6,
+  "n/a": 7
+ },
+ "result": "security batch 4 CLOSED 2026-12-19 (both auditors PASS in round 1); security checklist 103 of 159",
+ "round_1": {
+  "commit": "b9495c20",
+  "agy": "TAG: RQ-SEC-B4 PASS — 26/26, no findings (noted the brief said 24)",
+  "opencode": "TAG: RQ-SEC-B4-OC PASS — 26/26, no findings (noted the brief said 24)",
+  "dispositions": [
+   "brief count corrected to 26 in the closing commit"
+  ]
+ }
+}

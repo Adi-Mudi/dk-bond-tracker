@@ -87,6 +87,36 @@ DATA = [  # checklist groups 8 (authorization) and 9 (data protection and privac
     ("9.15 Data location and transfers", ["NOTE:the owner's data is stored and processed only on the owner's phone; sent e-mail alerts are kept by Google in the owner's own Gmail account; the regulation screen (§1) finds GDPR not applicable and the India DPDP Act 2023 personal / domestic exemption, so no EEA transfer is in scope"]),
 ]
 
+DO, LK = "devsecops_2026_12", "lock_2026_12"
+SUPPLY = [  # checklist groups 10 (API protection), 11 (secrets), 12 (external calls), 13 (supply chain)
+    ("10.1 All external input is untrusted", [f"{DT}.inflow.validation", f"{AP}.input_output.validation", f"{AP}.input_output.injection"]),
+    ("10.2 Error responses never leak internals", [f"{AP}.headers_errors.error_hygiene"]),
+    ("10.3 Rate limits as numbers", [f"{AP}.abuse.rate_limits", "NOTE:outbound numbers are written: each data source has a token bucket of 30 calls per minute (data_source.minute_request_limit) and a 60-second cooldown (DS-05), the GitHub update check runs once a day (contracts/third_party_contract.json); the engine's own read-group limit has no written number yet — it is signed with the group defaults (TP3-P2); per-IP limits do not apply (one caller on loopback)"]),
+    ("10.4 Output encoding", [f"{AP}.input_output.output_encoding", f"{AP}.input_output.injection"]),
+    ("10.5 Browser protections", [f"{AP}.headers_errors.csp", f"{AP}.headers_errors.security_headers"]),
+    ("10.6 File uploads", [f"{AP}.input_output.uploads"]),
+    ("10.7 Server-side request forgery", [f"{DT}.inflow.ssrf"]),
+    ("10.8 Mass assignment", [f"{AP}.authorization.mass_assignment"]),
+    ("10.9 Safe deserialization", [f"{AP}.input_output.deserialization"]),
+    ("10.10 Log injection", [f"{AP}.logging.hygiene", "NOTE:every log line is one json.dumps object, so newlines and control characters inside values are escaped and cannot start a new line (CWE-117); the message is a fixed event name, never user text (design/backend/errors-logs/errors-detail.json › S9-L4-6.8)"]),
+    ("10.11 More security headers", [f"{AP}.headers_errors.security_headers", "NOTE:Referrer-Policy and Permissions-Policy apply to web pages; the engine serves none"]),
+    ("10.12 Third-party scripts", ["NOTE:not applicable — no web app and no external script; the Flutter UI is compiled into the APK"]),
+    ("10.13 Resource limits", [f"{AP}.abuse.caps", f"{DT}.inflow.ingest_caps"]),
+    ("10.14 Real-time channels", ["NOTE:not applicable — no WebSocket or WebRTC exists (the contract is request / response HTTP only)"]),
+    ("11.1 Secrets never enter the repository", [f"{DT}.rest_and_keys.secrets_in_git", f"{LK}.pipeline_plan.secrets"]),
+    ("11.2 No secrets in the app", [f"{IA}.machine_identity", "NOTE:no vendor key exists in the engine; sources and GitHub are anonymous; the Google client id is public configuration; no GitHub token is bundled (design/backend/integrations/integration-outline.json › S8-L1-1.12)"]),
+    ("11.3 Rotation periods", [f"{DT}.rest_and_keys.rotation", f"{DO}.incident.post_mortem_rotation", "NOTE:rotation triggers are written per secret type; a maximum lifetime is fixed for the nonce (one run) and set by Google for its tokens, but not for the release signing key, which is rotated only on exposure or a maintainer change"]),
+    ("11.4 No default credentials", [f"{AP}.config.floor"]),
+    ("12.1 Vendor data validated", [f"{DT}.inflow.third_party"]),
+    ("12.2 Inbound webhooks verified", [f"{AP}.integrity.webhooks"]),
+    ("12.3 Supplier security requirements", ["NOTE:not applicable — no vendor handles personal data under a contract of ours: mail goes from the owner's own Gmail account under the owner's Google terms; data sources and GitHub get no personal data (design/backend/integrations/integration-outline.json › S8-L1-1.14)"]),
+    ("12.4 Supplier contract terms", ["NOTE:not applicable — no vendor contract is negotiated: the data sources are public websites and Google and GitHub are used under their standard terms; each vendor's terms and review date are kept in contracts/third_party_contract.json (first review TP3-P9)"]),
+    ("12.5 Third-party SDK review", [f"{DO}.pipeline.dependency_health"]),
+    ("13.1 Dependencies are pinned and scanned", [f"{DT}.inflow.dependencies", f"{DO}.pipeline.sast_and_sca"]),
+    ("13.2 SBOM per release", [f"{DO}.build_integrity.sbom"]),
+    ("13.3 No known exploitable vulnerabilities at release", [f"{DO}.vulnerability.patch_sla", f"{DO}.vulnerability.vex", "NOTE:the release gate on zero known exploitable vulnerabilities depends on the scanners, which are designed but not wired (TP3-P10)"]),
+]
+
 def dig(node, path):
     for key in path.split("."):
         node = node[key]
@@ -259,6 +289,11 @@ def build():
     a("Pass 2. Each checklist topic with what the security design settles, quoted from its one source.")
     a("")
     topics(DATA)
+    a("## 11. API protection, secrets, external calls and supply chain")
+    a("")
+    a("Pass 2. Each checklist topic with what the security design settles, quoted from its one source.")
+    a("")
+    topics(SUPPLY)
     return "\n".join(L)
 
 
