@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.88] - 2026-12-19 — 2.0.88+security-batch-1-closed-both-auditors
+
+### Changed
+
+- requirements: security batch 1 closed — both auditors passed; planning pages (269c9177)
+- requirements: security batch 1 round 1 — CR-SEC-01 current requirement wording (A16, ASVS 5.0), notes column, formatting; traceability reads A16 (15f0d988)
+- requirements: security checklist batch 1 (groups 1–4) — security-requirements.md generated from the locked security design (baseline, tailoring, SEC-01…20, compliance matrix, threat feed) (dcfd66ce)
+
 ## [2.0.87] - 2026-12-19 — 2.0.87+design-constraints-batch-3-closed-both
 
 ### Changed
