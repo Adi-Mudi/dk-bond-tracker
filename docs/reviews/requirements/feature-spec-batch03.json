@@ -1,7 +1,7 @@
 {
  "id": "requirements-feature-spec-batch03",
  "title": "Requirements audit (step 4.2) — feature-spec checklist batch 3 (step 4.2 batch 40), Functional subtab groups 4–10 (43 checks)",
- "version": "0.1.0-dev.1+paths-edges-data",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 2 Functional, groups 4–10; once per project)",
  "approach": "Rules into the template (README §5 rules 7–8, §7 paths, §8 flow edges, §9 roles and data) and the lint 1.2.0; the pilot FEAT-009 0.4.0 shows them (§5, §6, §7; numbered outcomes and data lines in §2).",
@@ -10,7 +10,26 @@
   "docs/reviews/requirements/check_feature_specs.py 1.2.0",
   "docs/specs/FEAT-009.md 0.4.0"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D40-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "§3 row 12 forbade retrying a 401 while §5 and the contract client action retry once after re-reading the nonce",
+   "fix": "row 12 states the one retry with the new nonce and forbids the old nonce and a third send"
+  },
+  {
+   "id": "D40-F-02",
+   "kind": "MINOR (AGY round 1)",
+   "what": "AC data lines and the §7 table differed; AC-6 'none' had no reason; rule IDs missing",
+   "fix": "identical lines with rule IDs; the lint compares §2 and §7"
+  },
+  {
+   "id": "D40-F-03",
+   "kind": "MINOR (AGY round 1)",
+   "what": "the lint skipped spaced slashes and the cross-cutting rows; XC-2 and XC-11 had unnumbered outcomes and a negative-only clause",
+   "fix": "README rule 7 covers cross-cutting criteria; lint 1.2.1 checks XC rows for Given / When / Then with numbered outcomes and finds spaced slashes; all 14 XC rows rewritten with positive numbered outcomes"
+  }
+ ],
  "for_the_developer": [],
  "not_changed": "the front-end design, the contract; no workflow, GitHub issue or label changed",
  "rows": [
@@ -75,7 +94,7 @@
    "check": "EVERY FAILURE THE CLIENT MUST HANDLE LISTED",
    "verdict": "pass",
    "where": "docs/specs/FEAT-009.md §5 Failures the app handles",
-   "note": "validationError, authRequired, rateLimited, fetchFailed, internalError and any other problem — each with the app's action (contract client actions)"
+   "note": "validationError, authRequired, rateLimited, fetchFailed, internalError and any other problem — each with the app's action (contract client actions); the 401 rule is the same in §3 row 12 (re-read the nonce and send exactly once more, never with the old nonce, never a third time)"
   },
   {
    "id": "5.7",
@@ -166,7 +185,7 @@
    "check": "DATA LINE PER ACCEPTANCE CRITERION",
    "verdict": "pass",
    "where": "docs/specs/FEAT-009.md §2 (Data: on every AC) and §7 Data per criterion",
-   "note": "element IDs D-lookup.state, D-lookup.duplicateInWatchlist, D-lookup.staleData with R; B10; 'none' with reason for AC-5…AC-7"
+   "note": "every AC ends with Data: element, action and rule (B10, or \"no rule applies (read only)\", or \"none\" with its reason); the §7 table repeats each line exactly (the lint compares them)"
   },
   {
    "id": "7.5",
@@ -322,8 +341,11 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
+  "commit": "8feb7b51",
+  "agy": "TAG: RQ-FS-B3 FAIL — 41/43; REAL 1 401 retry contradiction (5.6); MINOR 2 data lines (7.4); MINOR 3 lint slash and XC rows",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1–3 fixed as D40-F-01…03; FEAT-009 0.4.1; lint 1.2.1"
+  ]
  }
 }

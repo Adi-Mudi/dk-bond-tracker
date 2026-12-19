@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.2.0+paths-edges-data"
+VERSION = "1.2.1+xc-shape-data-sync"
 S5_PARTS = ["### Happy path", "**Starting state:**", "**Finished when:**", "### Alternate routes", "### Error path for every step",
             "### Failures the app handles", "### Screen states", "### Flow diagram"]
 S7_PARTS = ["### Roles", "### Data collected and where it lives", "### Data per criterion", "### New data elements",
@@ -118,8 +118,18 @@ def lint_text(fid, text, src, name=None):
                 errs.append(f"{fid}: AC-{n} has no 'Data:' line (README §5 rule 8)")
             if not re.search(r"\bthen\b.*\(1\)", line):
                 errs.append(f"{fid}: AC-{n} does not number its outcomes (1), (2) … (README §5 rule 7)")
-        bare = re.sub(r'"[^"]*"|`[^`]*`|\([^()]*/[^()]*\)', "", s2.split("### Cross-cutting criteria", 1)[0])
-        for m in re.finditer(r"[A-Za-z]/[A-Za-z]", bare):
+        for xid, xc_text in re.findall(r"^\| " + re.escape(fid) + r"\.XC-(\d+) \| [^|]+ \| (.+) \|$", s2, re.M):
+            if not xc_text.startswith("none —") and not re.search(r"\bGiven\b.*\bwhen\b.*\bthen \(1\)", xc_text):
+                errs.append(f"{fid}: XC-{xid} is not Given / When / Then with numbered outcomes (README §5 rule 7)")
+        s7 = section_text(text, 7)
+        if s7 != g.PASS2_TEXT:
+            table = dict(re.findall(r"^\| AC-(\d+) \| (.+?) \|$", s7, re.M))
+            for n, line in acs:
+                data = line.split("Data:", 1)[-1].strip()
+                if table.get(n, "").strip() != data:
+                    errs.append(f"{fid}: §7 'Data per criterion' row AC-{n} ≠ the §2 data line")
+        bare = re.sub(r'"[^"]*"|`[^`]*`', "", s2)
+        for m in re.finditer(r"[A-Za-z]\s*/\s*[A-Za-z]", bare):
             errs.append(f"{fid}: §2 has a slash between words ({bare[max(0, m.start() - 15):m.end() + 15]!r}) — write 'and' or 'or'")
         if [int(n) for n, _ in acs] != list(range(1, len(acs) + 1)):
             errs.append(f"{fid}: AC numbers are not 1..n in order")
