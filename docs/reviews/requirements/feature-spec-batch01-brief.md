@@ -13,7 +13,7 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 1 Overvi
 Record: `docs/reviews/requirements/feature-spec-batch01.json` (47 pass, 6 partial). Locked front-end design is read-only.
 
 ## 1. What to audit
-- For each of the 53 rows: is the verdict right and the evidence real? Are the 5 partials honest?
+- For each of the 53 rows: is the verdict right and the evidence real? Are the 6 partials honest?
 - Is the "once per project" reading of the checklist correct (the workOrder in the checklist JSON), and is it a fair way to tick the per-spec checks (template rule + lint + pilot)?
 - The pilot: is every header and §11 value true against its source (feature inventory, feature-component map, component inventory, coverage, contract, schema, classification, entities, glossary)? Is §1 a fair problem, goal and non-goals (check the named FEAT codes, DBC-12, DBC-28)? Are the derived SEC / NFR / IR / DC IDs sensible for this feature, and are the rules in the scaffold sound?
 - The lint: does it catch what it claims (try mentally: a wrong heading, a stale hash, a banned word, a drifted §11 line, pass 2 text before approval)? Does its banned-word list wrongly hit legitimate text?

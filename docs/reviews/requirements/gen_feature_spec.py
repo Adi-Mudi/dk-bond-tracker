@@ -47,10 +47,12 @@ def load():
            "pii": {(r["table"], r["column"]) for r in rows("design/db/governance/classification.csv") if r["personal_data"].startswith("yes")},
            "terms": {r["Term"] for r in rows("docs/planning/glossary.csv")}}
     ops = {}
-    for path, methods in yaml.safe_load(open(P("contracts/openapi.yaml"), encoding="utf-8"))["paths"].items():
+    spec = yaml.safe_load(open(P("contracts/openapi.yaml"), encoding="utf-8"))
+    for path, methods in spec["paths"].items():
         for m, op in methods.items():
             if isinstance(op, dict) and op.get("operationId"):
-                ops[op["operationId"]] = (m.upper(), path, sorted(k for k in op.get("responses", {}) if k != "default"), op.get("x-feature-ids", []))
+                ops[op["operationId"]] = (m.upper(), path, sorted(k for k in op.get("responses", {}) if k != "default"),
+                                          op.get("x-feature-ids", []), request_shape(spec, methods.get("parameters", []) + op.get("parameters", []), op.get("requestBody")))
     src["ops"] = ops
     src["schema"] = set(re.findall(r"CREATE TABLE (?:IF NOT EXISTS )?(\w+)", P("design/db/schema.sql").read_text(encoding="utf-8")))
     return src
@@ -58,6 +60,23 @@ def load():
 
 def comps_of(m):
     return [x.strip() for x in m.get("Components Used", "").split(",") if x.strip() and x.strip() not in ("—", "local state only")]
+
+
+def request_shape(spec, params, body):
+    """Parameter names with their place and the body fields (* = required), read from the contract."""
+    out = []
+    for prm in params:
+        if "$ref" in prm:
+            prm = spec["components"]["parameters"][prm["$ref"].split("/")[-1]]
+        out.append(f"{prm['name']} ({prm['in']}{', required' if prm.get('required') else ''})")
+    if body:
+        sch = body.get("content", {}).get("application/json", {}).get("schema", {})
+        if "$ref" in sch:
+            out.append(f"body {sch['$ref'].split('/')[-1]}")
+        else:
+            req = set(sch.get("required", []))
+            out.append("body {" + ", ".join(f + ("*" if f in req else "") for f in sch.get("properties", {})) + "}")
+    return "; ".join(out) or "no parameters, no body"
 
 
 def tables(cov):
@@ -154,7 +173,7 @@ def outline(fid, src):
         board = f["Source"].split(" · ")[0].replace("locked board ", "")
         L.append(f"- **Front end:** page {f['Page']}, locked board `{board}`; components {names}; states — {states}.")
     if ops:
-        L.append("- **Contract:** " + "; ".join(f"`{o}` {src['ops'][o][0]} {src['ops'][o][1]} → {', '.join(src['ops'][o][2])}" for o in ops) + " — linked, never copied: `contracts/openapi.yaml`.")
+        L.append("- **Contract:** " + "; ".join(f"`{o}` {src['ops'][o][0]} {src['ops'][o][1]}, request: {src['ops'][o][4]} → {', '.join(src['ops'][o][2])}" for o in ops) + " (* = required) — linked, never copied: `contracts/openapi.yaml`.")
     else:
         L.append("- **Contract:** none — the feature calls no operation (presentation only).")
     if tbs:
@@ -229,13 +248,15 @@ def check_all(src):
             if t not in src["ent"]:
                 errs.append(f"{fid}: table {t} has no domain entity")
         try:
-            outline(fid, src)
+            import check_feature_specs as lint_mod
+            errs += [f"scaffold {e}" for e in lint_mod.lint_text(fid, render(fid, src), src)]
         except Exception as e:  # noqa: BLE001
-            errs.append(f"{fid}: outline cannot be derived ({e})")
+            errs.append(f"{fid}: scaffold cannot be derived ({e})")
     return errs
 
 
 def main():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     src = load()
     if "--check" in sys.argv:
         errs = check_all(src)

@@ -20,7 +20,7 @@
 | Owner | the Developer |
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
-| Content hash | 5c699fcf22d61f157a4b2711b68b5447c81fd7c1cbf9a78b11dfe96ff475e9fc |
+| Content hash | 42edd835a041a1477fa845c0ff1c98beb64f3df3d65c8ea8fce89ca44d9a5cad |
 
 ## 1. Goal and non-goals
 
@@ -74,7 +74,7 @@
 ## 11. Four-layer outline
 
 - **Front end:** page Watchlist, locked board `frontend/confirmed/watchlist/`; components E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons; states — E9: default · focused · filled · invalid · disabled; edge: long text truncates; W3: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value.
-- **Contract:** `createBond` POST /bonds → 201, 400, 401, 409, 413, 415, 422, 500; `lookupIsin` GET /watch/lookup → 200, 400, 401, 429, 500, 502 — linked, never copied: `contracts/openapi.yaml`.
+- **Contract:** `createBond` POST /bonds, request: Idempotency-Key (header, required); body {isin*, company, name, amount, watchState*, expectedYieldPercent, qty, broker, sourceNote} → 201, 400, 401, 409, 413, 415, 422, 500; `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502 (* = required) — linked, never copied: `contracts/openapi.yaml`.
 - **Database:** `data_source` R, `issuer_company` CU, `bond_instrument` CU, `fetch_run` C, `source_snapshot` C, `instrument_change` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
 - **Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules. Outside call: Source gateways.
 - **Privacy:** no PII — none of the feature's tables holds a personal-data column (`design/db/governance/classification.csv`).

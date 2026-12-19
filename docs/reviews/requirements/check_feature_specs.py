@@ -2,7 +2,8 @@
 """Feature spec lint (requirements checklist 08: 2.4, 2.5, 3.x, 4.x, 6.4, 7.6, 8.x, 9.2; template docs/specs/README.md).
 
 Every docs/specs/FEAT-NNN.md is checked: file name = header code = a registry row; the fixed header fields and the
-13 headings in order; the content hash; banned vague words; glossary terms; the derived header fields and §11 lines
+13 headings in order; the content hash; banned vague words in the authored text (the user story and every section
+except the derived §11, whose words come from the locked sources); glossary terms; the derived header fields and §11 lines
 still match the locked sources (gen_feature_spec.py); no pass 2 content before the outline approval; no scaffold
 mark left after pass 1; a retired feature has a Retired spec.
 
@@ -14,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.0.0+lint"
+VERSION = "1.0.1+authored-sections-only"
 BANNED = ["fast", "quickly", "slow", "user-friendly", "user friendly", "easy", "easily", "simple", "simply", "intuitive",
           "robust", "seamless", "appropriate", "appropriately", "adequate", "flexible", "efficient", "as needed",
           "if possible", "where possible", "as appropriate", "etc.", "and so on", "tbd", "tbc", "to be decided",
@@ -36,9 +37,12 @@ def section_text(text, n):
 
 
 def lint(path, src):
+    return lint_text(path.stem, path.read_text(encoding="utf-8"), src, path.name)
+
+
+def lint_text(fid, text, src, name=None):
     errs = []
-    fid = path.stem
-    text = path.read_text(encoding="utf-8")
+    path = Path(name or f"{fid}.md")
     inv = src["inv"].get(fid)
     if not re.fullmatch(r"FEAT-\d{3}", fid) or inv is None:
         return [f"{path.name}: the file name is not a feature code of docs/planning/feature-inventory.csv"]
@@ -61,8 +65,8 @@ def lint(path, src):
         errs.append(f"{fid}: spec version {hv.get('Spec version')!r} is not MAJOR.MINOR.PATCH")
     if hv.get("Content hash") != g.body_hash(text):
         errs.append(f"{fid}: content hash does not match the body (edit without a new version, or hash not refreshed)")
-    body = text.split("\n## 1. ", 1)[-1].lower()
-    plain = re.sub(r"`[^`]*`", "", body)
+    authored = "\n".join(section_text(text, n) for n in range(1, 14) if n != 11)
+    plain = re.sub(r"`[^`]*`", "", authored.lower() + "\n" + hv.get("User story", "").lower())
     for w in BANNED:
         if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", plain):
             errs.append(f"{fid}: banned word {w!r} in the body")
