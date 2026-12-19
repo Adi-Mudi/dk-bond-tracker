@@ -1,7 +1,7 @@
 {
  "id": "requirements-design-constraints-batch03",
  "title": "Requirements audit (step 4.2) — design-constraints checklist batch 3 (step 4.2 batch 30), groups 9–13 (25 checks, the last)",
- "version": "0.1.0-dev.1+flow-lifecycle-lock",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/05_design-constraints.json",
  "changed_files": [
@@ -14,9 +14,17 @@
   "docs/reviews/requirements/design-constraints-batch01.json: row 3.4 section number follows (§9)",
   ".github/pull_request_template.md: Feature done item 'no design constraint broken'"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D30-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "§7b and row 9.4 said check_design_constraints.py runs in CI; no workflow runs it",
+   "fix": "reworded: it runs in the local check run before every merge; a workflow step needs the Developer's approval"
+  }
+ ],
  "for_the_developer": [
-  "decide the Android floor (NFR-P1 / NFR-P2) and OQ-10 (who does the outside security check, at what cost)"
+  "decide the Android floor (NFR-P1 / NFR-P2) and OQ-10 (who does the outside security check, at what cost)",
+  "approve (or not) adding the requirement checkers (check_design_constraints, check_interface_requirements, gen_* --check) as a GitHub workflow step; today they run locally before every merge"
  ],
  "not_changed": "the front-end design; every design file; no workflow, GitHub issue or label changed (the pull-request template is not a workflow)",
  "rows": [
@@ -46,7 +54,7 @@
    "check": "AUTOMATED WHERE CHECKABLE",
    "verdict": "partial",
    "where": "docs/planning/design-constraints.md §7b",
-   "note": "in CI today: version scheme and commits, folder names, no legacy code, this registry; with the app build: the licence allow-list, the platform floor, native-library alignment, the release signature"
+   "note": "in CI today: version scheme and commits, folder names, no legacy code; this registry's check runs locally before every merge (not a workflow step yet — needs the Developer's approval); with the app build: the licence allow-list, the platform floor, native-library alignment, the release signature"
   },
   {
    "id": "9.5",
@@ -202,7 +210,15 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
+  "commit": "27766865",
+  "agy": "TAG: RQ-DC-B3 FAIL — 25/25 agreed; REAL 1 §7b and row 9.4 claimed check_design_constraints.py runs in CI (no workflow runs it)",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1: §7b and row 9.4 say the registry check runs locally before every merge and is not yet a workflow step (a workflow change needs the Developer's approval); for_the_developer asks for that approval"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
   "agy": "waiting",
   "opencode": "waiting"
  }

@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/05_design-constraints.json`, groups 9 
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 25. Last line exactly: `TAG: RQ-DC-B3 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DC-B3-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 finding is fixed (record › `round_1` › dispositions): §7b and row 9.4 now say the registry check runs locally before every merge and is not yet a workflow step (a workflow change needs the Developer's approval); the lock checksum is re-taken. OpenCode: if your round 1 reply is not sent, audit this commit and include round 1 items. Check that no other CI claim in §7b is untrue, and re-run the checks. Never run rm.
