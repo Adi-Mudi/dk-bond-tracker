@@ -4,6 +4,29 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.104] - 2026-12-19 — 2.0.104+flowchart-links-the-final-readiness-document
+
+### Changed
+
+- planning: flowchart links the final readiness document (both auditors passed) (984b2674)
+- readiness round 2 brief (162dc3fe)
+- planning: readiness — database and back-end rows (19e637ed)
+- planning: readiness round 1 — design count 2,035, every open decision listed, locks with conditions; flowchart 100% (292803a5)
+- planning: implementation readiness — the final document for the Developer's signature (step 6.2) (a9bdad60)
+- steps 5.2, 5.3 and 6.1 closed — both auditors passed; planning pages: every audit step complete (2582bb95)
+- design-gate: OpenCode round 1 — conditions name HO-CT-16 and every agents deliverable (d650a2bb)
+- design-gate: round 1 — 8 rows partial, eight owned and dated conditions (6d051744)
+- agents: batch D round 1 — 2 rows partial, list completed (e32e3a1c)
+- design-gate: Design Gate (step 6.1) — one batch, 70 checks, proposed Conditional Go (a9374edb)
+- agents: batch C round 1 — 8 rows partial, list expanded; batch D tightened before audit (6ed3d4da)
+- agents: batch B round 1 fixed; batch C tightened before audit; folder lock OpenCode round 1 recorded (1c6110f9)
+- agents: batch A round 1 — 12 rows partial, developer list expanded (8564e33e)
+- agents: agents lock batch C — reviewing AI output, agents per phase (104 checks) (2052047b)
+- agents: agents lock batch B — permissions and sandbox, prompting and context (114 checks) (67e1e2ee)
+- agents: agents lock (step 5.3) batch A — overview, tool selection, rule files (104 checks) (d20b73e9)
+- 5.1 closed (both auditors passed); folder lock round 1 — 1.3, 2.3, 3.1, 4.2, 4.6 partial (f583dcd7)
+- folder-lock: folder lock (step 5.2) — one batch, 18 checks (2de8e03f)
+
 ## [2.0.103] - 2026-12-19 — 2.0.103+design-overview-3-2-and-handoff
 
 ### Changed
