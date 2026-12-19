@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/04_interface.json`, groups 17 (lifecyc
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 20. Last line exactly: `TAG: RQ-IF-B4 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-IF-B4-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 minors are fixed (record › `round_1` › dispositions): the lock's open_items list every open id the document cites, and the checker now enforces it; §10 IR-007 timing reworded; lock checksum re-taken. OpenCode: if your round 1 reply is not sent, audit this commit and include round 1 items. Re-run the checks. Never run rm.
