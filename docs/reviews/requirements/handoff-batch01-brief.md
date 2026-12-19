@@ -14,3 +14,6 @@ Checklist: `tools/checklists/requirements/09_handoff-checklist.json` 1.0.0 (grou
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 76. Last line exactly: `TAG: HO-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: HO-B1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY FAIL (REAL: 2.4 passed while the project gates the build, not the Approved status; minors: rules for 2.8, 8.6, 9.6 missing from README §12 rule 14, the readiness line contradicted 10.2, 8.3 and 8.4 notes, short evidence labels), OpenCode PASS. Fixes (71c5568f): 2.4 partial; README rule 14 extended; FEAT-009 0.9.1 readiness names every open handoff line (§13 only; lock v0.9.1 keeps the §1–§12 hash); notes and paths corrected (61 pass, 15 partial). Check each fix and that nothing else changed (`git diff 54e15378 <commit>`). Never run rm.
