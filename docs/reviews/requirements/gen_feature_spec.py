@@ -123,6 +123,7 @@ IR_RULES = [
     ("IR-003", lambda f, c: "Source" in gw(c)),
     ("IR-004", lambda f, c: "Google" in gw(c)),
     ("IR-007", lambda f, c: "GitHub" in gw(c)),
+    ("IR-011", lambda f, c: f["Page"] not in SCREENLESS),
 ]
 DC_RULES = [
     ("DC-001", lambda f, c: True),
@@ -223,7 +224,7 @@ def render(fid, src, authored=None):
         elif i == 13:
             B.append(a.get("s13", "- **Outline approval:** pending.\n- **Version history:** 0.1.0 · scaffold from the locked sources.") + "\n")
         else:
-            B.append(PASS2_TEXT + "\n")
+            B.append(a.get(f"s{i}", PASS2_TEXT) + "\n")
     body = "\n".join(B)
     head["Content hash"] = hashlib.sha256(body.encode("utf-8")).hexdigest()
     lines = [f"# {fid} {f['Feature Name']}", "", "| | |", "|---|---|"] + [f"| {k} | {head[k]} |" for k in HEADER]
