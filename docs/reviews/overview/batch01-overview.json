@@ -2,7 +2,7 @@
  "id": "overview-batch01",
  "kind": "checklist_audit_record",
  "title": "Overview checklists (step 5.1) — one batch, 112 checks: Adding a Library or Framework (75, LIB) and App Architecture (37, AA)",
- "version": "0.1.0-dev.1+library-rules-app-shape",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklists": [
   "tools/checklists/overview/01_overall-flow.json (only the 'Adding a Library or Framework' subtab has checkpoints)",
@@ -96,9 +96,9 @@
   {
    "id": "LIB-4.3",
    "check": "MAINTAINED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
-   "note": "release in the last 12 months"
+   "note": "the adoption rule checks a release in the last 12 months; it does not require 2 or more maintainers or a verified publisher"
   },
   {
    "id": "LIB-4.4",
@@ -110,9 +110,9 @@
   {
    "id": "LIB-4.5",
    "check": "NO OPEN CRITICAL OR HIGH ADVISORIES",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1",
-   "note": "HIGH or CRITICAL advisory blocks (designed; wiring TP3-P10)"
+   "note": "a HIGH or CRITICAL advisory blocks the merge — designed; the scan is wired at implementation start (TP3-P10)"
   },
   {
    "id": "LIB-4.6",
@@ -159,16 +159,16 @@
   {
    "id": "LIB-5.5",
    "check": "SECURITY RECORD SCORED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
-   "note": "security record: Scorecard ≥ 5 and no open HIGH or CRITICAL advisory; secure defaults: no tracker, no new permission (CR-SEC-03)"
+   "note": "the rule checks the OpenSSF Scorecard (≥ 5) and open advisories; no Best Practices badge, security policy or fix time of the last 3 vulnerabilities, and no scored evaluation"
   },
   {
    "id": "LIB-5.6",
    "check": "SECURE DEFAULTS SCORED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
-   "note": "security record: Scorecard ≥ 5 and no open HIGH or CRITICAL advisory; secure defaults: no tracker, no new permission (CR-SEC-03)"
+   "note": "no scored evaluation; the rule refuses trackers and new permissions but names no unsafe options"
   },
   {
    "id": "LIB-5.7",
@@ -222,9 +222,9 @@
   {
    "id": "LIB-6.4",
    "check": "PERMISSIONS AND NATIVE CODE CHECKED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
-   "note": "permissions and SDK data checked (CR-SEC-03)"
+   "note": "the change request records permissions and SDK data; no merged-manifest diff or reading of native code and install scripts (no spike yet)"
   },
   {
    "id": "LIB-6.5",
@@ -271,23 +271,23 @@
   {
    "id": "LIB-8.1",
    "check": "ADDED BY THE PACKAGE MANAGER WITH AN EXACT VERSION",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
-   "note": "exact versions with hashes"
+   "note": "exact pins are the design (runtime S10-L2-4.1); today requirements-dev.txt leaves pytest-cov unpinned and frontend/pubspec.yaml uses caret ranges — fixed when the code starts (TP3-P10)"
   },
   {
    "id": "LIB-8.2",
    "check": "LOCK FILE IN THE SAME PULL REQUEST",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
-   "note": "lock file in the same pull request"
+   "note": "pubspec.lock is committed; backend/requirements.lock does not exist yet (made at implementation start, TP3-P10)"
   },
   {
    "id": "LIB-8.3",
    "check": "NATIVE ANDROID LIBRARIES VERIFIED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/backend/runtime/runtime-detail.json",
-   "note": "serious_python native packaging pinned; the release build is signed in CI"
+   "note": "no Gradle version catalog or verification-metadata.xml in frontend/android/; 64-bit and 16 KB page checks open until the first release build (HO-NFR-08, DC-003)"
   },
   {
    "id": "LIB-8.4",
@@ -320,9 +320,9 @@
   {
    "id": "LIB-9.1",
    "check": "DEPENDENCY REVIEW ON THE PULL REQUEST",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": ".github/dependabot.yml; design/backend/runtime/runtime-detail.json S10-L4-8.1",
-   "note": "dependency review on the pull request (designed)"
+   "note": "Dependabot opens weekly pull requests; no dependency-review job in .github/workflows/ yet (TP3-P10)"
   },
   {
    "id": "LIB-9.2",
@@ -348,9 +348,9 @@
   {
    "id": "LIB-9.5",
    "check": "INTEGRITY AND PROVENANCE VERIFIED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
-   "note": "--require-hashes and the committed pubspec.lock"
+   "note": "hash checking (--require-hashes) is designed; the lock file and its wiring come at implementation start (TP3-P10)"
   },
   {
    "id": "LIB-9.6",
@@ -453,23 +453,23 @@
   {
    "id": "LIB-12.2",
    "check": "RELEASE CADENCE AND SUPPORT",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/adr/0003-test-tools.md; ADR-BE-0008",
-   "note": "pinned, supported versions"
+   "note": "versions are pinned; release cadence, support dates and the effort of the last 3 major upgrades are not recorded (HO-NFR-08 end-of-support list open)"
   },
   {
    "id": "LIB-12.3",
    "check": "TOOLING AND TESTING SUPPORT",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/adr/0003-test-tools.md",
-   "note": "tooling and testing per level"
+   "note": "tools are chosen per level (ADR-0003); debugger, profiler and test support are confirmed only by the walking skeleton, not yet run"
   },
   {
    "id": "LIB-12.4",
    "check": "OBSERVABILITY SUPPORT",
    "verdict": "pass",
    "where": "observability/",
-   "note": "local logs and metrics designed"
+   "note": "local logs and metrics designed; the OpenTelemetry pipeline is not shipped by design (EX-01, ADR-OBS-0001)"
   },
   {
    "id": "LIB-12.5",
@@ -502,9 +502,9 @@
   {
    "id": "LIB-13.4",
    "check": "FLOATING VERSION",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
-   "note": "avoided — exact pins"
+   "note": "not yet avoided in the repository: caret ranges in pubspec.yaml, unpinned pytest-cov, no backend lock file (TP3-P10)"
   },
   {
    "id": "LIB-13.5",
@@ -608,8 +608,8 @@
    "id": "AA-2.4",
    "check": "OBJECT ACCESS CHECKED IN THE SERVICE",
    "verdict": "pass",
-   "where": "security §10 8.3",
-   "note": "one owner; service rules"
+   "where": "design/backend/auth/auth-detail.json S7-L3-5.1; security-design.json top_risks API1 BOLA",
+   "note": "one owner owns every record; access rules in the services"
   },
   {
    "id": "AA-2.5",
@@ -644,7 +644,7 @@
    "check": "TIMEOUT PER HOP",
    "verdict": "pass",
    "where": "integration-detail S8-L2-3.1, 3.10",
-   "note": "timeout per outbound call; 30 s deadline"
+   "note": "timeout per outbound call and the 30 s deadline; the numbers are defaults until TP3-P2"
   },
   {
    "id": "AA-3.1",
@@ -719,9 +719,9 @@
   {
    "id": "AA-5.4",
    "check": "ONE STATUS PER PLANNING TAB",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/planning/design-status.html; sequence page",
-   "note": "one status per tab"
+   "note": "lock records exist with PROVISIONAL status, but no design-gate file listing all locks and no requirements-baseline file yet (steps 4.3 and 6.1); docs/planning/design-status.html is stale"
   },
   {
    "id": "AA-5.5",
@@ -795,13 +795,48 @@
   }
  ],
  "counts": {
-  "pass": 82,
-  "partial": 30
+  "pass": 68,
+  "partial": 44
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
- }
+  "commit": "9555f557",
+  "agy": "TAG: OV-B1 FAIL — 99/112; 13 rows should be partial; minors",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY fixed as OV1-F-01…05"
+  ]
+ },
+ "findings": [
+  {
+   "id": "OV1-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "lock files, exact pins, hashes, Gradle verification and PR dependency review passed although designed, not wired",
+   "fix": "LIB-8.1, 8.2, 8.3, 9.1, 9.5, 13.4 partial with the repository state"
+  },
+  {
+   "id": "OV1-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "LIB-4.3, 5.5, 5.6, 6.4 asked more than the adoption rule covers",
+   "fix": "partial, naming what is covered and what is not"
+  },
+  {
+   "id": "OV1-F-03",
+   "kind": "REAL (AGY round 1)",
+   "what": "LIB-12.2, 12.3 passed with no support dates and no spike",
+   "fix": "partial"
+  },
+  {
+   "id": "OV1-F-04",
+   "kind": "REAL (AGY round 1)",
+   "what": "AA-5.4 passed with no design-gate or baseline file and a stale status page",
+   "fix": "partial"
+  },
+  {
+   "id": "OV1-F-05",
+   "kind": "MINOR (AGY round 1)",
+   "what": "LIB-12.4, LIB-4.5, AA-2.4, AA-2.9 notes",
+   "fix": "notes corrected; LIB-4.5 partial (scan not wired)"
+  }
+ ]
 }
