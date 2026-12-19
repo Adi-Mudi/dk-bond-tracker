@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the interface requirements (requirements checklist 04; docs/planning/interface-requirements.md).
 
+  * every inventory id appears in the N² matrix (§5);
   * every arrow of the context diagram carries an IR-NNN id and every id is one inventory row (0 arrows without a row,
     0 rows without an arrow), ids unique, never IR-000;
   * every row has all inventory columns filled; direction, criticality and status use the allowed words;
@@ -71,6 +72,10 @@ def main():
         errs.append(f"arrow {a} has no inventory row")
     for i in sorted(set(ids) - set(arrows)):
         errs.append(f"inventory row {i} has no arrow on the context diagram")
+    n2 = t.split("## 5. N² matrix", 1)[1].split("\n## ", 1)[0] if "## 5. N² matrix" in t else ""
+    for i in ids:
+        if i not in n2:
+            errs.append(f"{i} does not appear in the N² matrix (§5)")
     seams = {s["interface_id"] for s in json.loads((ROOT / "design/integration/catalog.json").read_text(encoding="utf-8"))["seams"]}
     design_ids = set(re.findall(r"IF-EXT-\d{3}", " ".join(r["Design ID"] for r in rows)))
     for s in sorted(seams - design_ids):

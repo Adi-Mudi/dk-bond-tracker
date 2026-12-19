@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/04_interface.json`, groups 1–6 (1.1�
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 27. Last line exactly: `TAG: RQ-IF-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-IF-B1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 findings are fixed (record › `round_1` › dispositions): the N² matrix has assistive technology and the checker requires every IR id in it; IR-010 (class, direction, health), IR-006 (classes and fields), IR-005 (both mailboxes). OpenCode: if your round 1 reply is not sent, audit this commit and include round 1 items. Re-check every row's direction and class against §3 and §5 and the sources, and re-run the checks. Never run rm.

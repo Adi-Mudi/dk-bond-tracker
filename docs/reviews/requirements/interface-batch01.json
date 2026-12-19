@@ -1,14 +1,33 @@
 {
  "id": "requirements-interface-batch01",
  "title": "Requirements audit (step 4.2) — interface checklist batch 1 (step 4.2 batch 24), groups 1–6 (27 checks)",
- "version": "0.1.0-dev.1+interface-inventory",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/04_interface.json",
  "changed_files": [
   "docs/planning/interface-requirements.md 0.1.0: entry inputs, order, context diagram, inventory of 11 interfaces (IR-001…011), N² matrix, classification by type, one-home rules",
   "docs/reviews/requirements/check_interface_requirements.py: diagram ↔ inventory both ways, columns and allowed words, every catalog seam, every architecture data flow, the contract operation count; runs before every merge"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D24-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "IR-011 missing from the N² matrix",
+   "fix": "assistive technology row and column; the checker requires every IR id in §5"
+  },
+  {
+   "id": "D24-F-02",
+   "kind": "REAL (AGY 2)",
+   "what": "IR-010 data class internal (an incident bonds.db copy is confidential), direction inconsistent, health endpoint mixed in",
+   "fix": "confidential with fields; out in §3–§5; health named as an IR-002 operation"
+  },
+  {
+   "id": "D24-F-03",
+   "kind": "REAL (AGY 3)",
+   "what": "IR-006 did not name its confidential fields or its restricted grant",
+   "fix": "restricted drive.appdata grant + confidential email_address, feedback_outbox + internal ledger"
+  }
+ ],
  "for_the_developer": [
   "counterpart contacts: the public sources, Google and GitHub have no named person who approves changes (public terms and support only)"
  ],
@@ -40,7 +59,7 @@
    "check": "FORMAT",
    "verdict": "pass",
    "where": "docs/planning/interface-requirements.md §4, §5",
-   "note": "one document with the inventory table and the N² matrix (7 systems, each cell names what flows)"
+   "note": "one document with the inventory table and the N² matrix (8 systems including assistive technology; every IR id appears in it, checked)"
   },
   {
    "id": "2.2",
@@ -180,7 +199,7 @@
    "check": "IDENTITY AND PARTIES",
    "verdict": "pass",
    "where": "docs/planning/interface-requirements.md §4",
-   "note": "id, name, type, direction, counterpart and contact on every row"
+   "note": "id, name, type, direction, counterpart and contact on every row; directions agree across §3, §4 and §5 (IR-010 is out: the Developer pulls the logs); IR-005 names both mailboxes"
   },
   {
    "id": "6.2",
@@ -194,7 +213,7 @@
    "check": "DATA CLASS",
    "verdict": "pass",
    "where": "docs/planning/interface-requirements.md §4",
-   "note": "highest class with the fields that carry it"
+   "note": "highest class with the fields that carry it (for example IR-006 restricted drive.appdata grant + confidential email_address and feedback_outbox rows; IR-010 confidential in an incident bonds.db copy)"
   },
   {
    "id": "6.4",
@@ -210,7 +229,18 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
+  "commit": "f0343edf",
+  "agy": "TAG: RQ-IF-B1 FAIL — 24/27 agreed (2.1, 6.1, 6.3 partial); REAL 1 IR-011 not in the N² matrix; REAL 2 IR-010 class, direction and health conflation; REAL 3 IR-006 fields and restricted grant; MINOR 4 the developer mailbox for feedback",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1: §5 has 8 systems with assistive technology; check_interface_requirements.py fails when an IR id is missing from §5",
+   "AGY 2: IR-010 renamed 'Phone → Developer: log pull over USB', direction out in §3, §4 and §5, class confidential (incident bonds.db copy: email_address, feedback_outbox; logs internal); §6 says the health endpoint is an IR-002 operation",
+   "AGY 3: IR-006 class = restricted (drive.appdata grant) + confidential (email_address, feedback_outbox rows, encrypted) + internal (ledger), as catalog IF-EXT-002",
+   "AGY 4: IR-005 'E-mail from the owner's Gmail' names the owner's mailbox (alert copies) and the developer mailbox (feedback) in §3, §4, §5 and §6"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
   "agy": "waiting",
   "opencode": "waiting"
  }
