@@ -1,0 +1,372 @@
+{
+ "id": "requirements-feature-spec-batch02",
+ "title": "Requirements audit (step 4.2) — feature-spec checklist batch 2 (step 4.2 batch 39), Functional subtab groups 1–3 (49 checks)",
+ "version": "0.1.0-dev.1+criteria-edge-cases",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 2 Functional, groups 1–3; once per project)",
+ "approach": "The rules go into the template (README §5 §2 criteria, §6 §3 edge cases) and the lint (five parts of §2, 3 to 8 Given / When / Then criteria, a cross-cutting row per security ID, the 27 edge kinds with marks); the pilot FEAT-009 shows them in full (6 FR, 7 AC, 14 cross-cutting criteria, 27 edge rows).",
+ "changed_files": [
+  "docs/specs/README.md §5, §6",
+  "docs/reviews/requirements/check_feature_specs.py 1.1.0",
+  "docs/reviews/requirements/gen_feature_spec.py (authored pass 2 sections in the scaffold renderer)",
+  "docs/specs/FEAT-009.md 0.3.0 (§2, §3)"
+ ],
+ "findings": [],
+ "for_the_developer": [],
+ "not_changed": "the front-end design, the contract; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "OVERVIEW SECTIONS COMPLETE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header, §1, §11",
+   "note": "written in batch 1 (pass 1)"
+  },
+  {
+   "id": "1.2",
+   "check": "SCREENS AND CONTRACT AT BASELINE",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md header; frontend/confirmed/STITCH_LOCK_REGISTRY.json; contracts/locks/contract-baseline.json",
+   "note": "the watchlist board is locked; the contract is at its PROVISIONAL baseline 0.4.3 but its baseline tag is still pending (written at landing, contract-baseline baseline_tag)"
+  },
+  {
+   "id": "1.3",
+   "check": "SPEC OUTLINE APPROVAL RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13; git log",
+   "note": "outline approved 2026-12-19 in the batch 1 commit; §2 and §3 are written in this later commit"
+  },
+  {
+   "id": "2.1",
+   "check": "NO VAGUE WORDS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; lint",
+   "note": "no vague word (lint, authored text); every limit is a number (30 s, 45 s, 12 characters, 48 dp)"
+  },
+  {
+   "id": "2.2",
+   "check": "OUTCOMES, NOT DESIGN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "criteria state results; no colour, font or layout — the board holds those"
+  },
+  {
+   "id": "2.3",
+   "check": "EACH CRITERION STANDS ALONE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "each criterion carries its own starting state and expected text; AC-4 and XC-3 restate the texts instead of pointing to other criteria"
+  },
+  {
+   "id": "2.4",
+   "check": "QUALITY OVER QUANTITY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "7 functional criteria, each precise"
+  },
+  {
+   "id": "2.5",
+   "check": "UNHAPPY PATHS INCLUDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2, §3",
+   "note": "Not Found, Offline, Retry, invalid ISIN, double tap and wait time are criteria; malformed and oversized answers are XC-3"
+  },
+  {
+   "id": "2.6",
+   "check": "WRITTEN BEFORE THE FEATURE IS BUILT",
+   "verdict": "pass",
+   "where": "repository",
+   "note": "no code of the feature exists; criteria are written in pass 2 before the build (README §5 rule 6)"
+  },
+  {
+   "id": "2.7",
+   "check": "ACCESSIBILITY CRITERIA ARE WRITTEN LIKE ANY OTHER CRITERION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-9, XC-10",
+   "note": "TalkBack announcements, focus order and the WCAG 2.2 AA bar (NFR-UX-002) as Given / When / Then"
+  },
+  {
+   "id": "2.8",
+   "check": "SECURITY CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-1…XC-8; lint",
+   "note": "one criterion per SEC id of the header; the lint fails a missing one"
+  },
+  {
+   "id": "2.9",
+   "check": "PRIVACY CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-12",
+   "note": "no personal data: no consent, retention or deletion applies — stated with the reason"
+  },
+  {
+   "id": "2.10",
+   "check": "EVENT-DRIVEN WORDING FOR SYSTEM BEHAVIOUR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Functional requirements",
+   "note": "FR-001…FR-006 in EARS (When / If … then / While)"
+  },
+  {
+   "id": "2.11",
+   "check": "COPY AND LOCALISATION CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Criteria that do not apply",
+   "note": "one supported locale (English, Test Plan §9.5, pseudo-locale test); no right-to-left; the exact English copy is written"
+  },
+  {
+   "id": "2.12",
+   "check": "AUDIT AND ANALYTICS CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-13",
+   "note": "the request_summary log line; no analytics event exists"
+  },
+  {
+   "id": "2.13",
+   "check": "FIELD VALIDATION RULES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Terms, AC-5",
+   "note": "the one input (ISIN): required, 12 characters, pattern, capitals; exact failure message"
+  },
+  {
+   "id": "2.14",
+   "check": "DEFAULT VALUES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Criteria that do not apply",
+   "note": "empty ISIN field and no state on open"
+  },
+  {
+   "id": "2.15",
+   "check": "LIST BEHAVIOUR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Criteria that do not apply",
+   "note": "none — no list in the feature"
+  },
+  {
+   "id": "2.16",
+   "check": "NOTIFICATION CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Criteria that do not apply",
+   "note": "none — no alert or e-mail"
+  },
+  {
+   "id": "2.17",
+   "check": "DESTRUCTIVE ACTIONS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Criteria that do not apply",
+   "note": "none — the lookup deletes and stores nothing"
+  },
+  {
+   "id": "2.18",
+   "check": "ACCESSIBILITY DETAILS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-10, XC-11",
+   "note": "48 dp targets, 200 % text, hardware keyboard order and Enter, reduced motion"
+  },
+  {
+   "id": "2.19",
+   "check": "PERFORMANCE CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-14",
+   "note": "every answer within the 30-second deadline, 100 % of runs (NFR-PERF-003)"
+  },
+  {
+   "id": "3.1",
+   "check": "EMPTY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 1",
+   "note": "empty field → field message, no lookup"
+  },
+  {
+   "id": "3.2",
+   "check": "DUPLICATE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 2",
+   "note": "duplicate flag; the banner is FEAT-011"
+  },
+  {
+   "id": "3.3",
+   "check": "PERMISSION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 3",
+   "note": "no nonce → 401, no source called"
+  },
+  {
+   "id": "3.4",
+   "check": "API FAILURE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 4",
+   "note": "502 ×3 → Offline within the deadline"
+  },
+  {
+   "id": "3.5",
+   "check": "CONCURRENCY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 5",
+   "note": "double tap → one lookup"
+  },
+  {
+   "id": "3.6",
+   "check": "BOUNDARY VALUES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 6",
+   "note": "11 / 12 / 13 characters"
+  },
+  {
+   "id": "3.7",
+   "check": "MALFORMED DATA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 7",
+   "note": "unexpected page → nothing shown, Offline"
+  },
+  {
+   "id": "3.8",
+   "check": "TESTABLE SCENES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 8",
+   "note": "every row is a scene with a setup and a result"
+  },
+  {
+   "id": "3.9",
+   "check": "TIMING & INTERRUPTION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 9",
+   "note": "leaving mid-Checking: nothing stored, typed value kept"
+  },
+  {
+   "id": "3.10",
+   "check": "SPECIAL CHARACTERS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 10",
+   "note": "spaces, lower case, emoji"
+  },
+  {
+   "id": "3.11",
+   "check": "THREE KINDS OF EMPTY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 11",
+   "note": "null, absent and empty-string facts"
+  },
+  {
+   "id": "3.12",
+   "check": "TIME",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 12",
+   "note": "29 Feb 2028, 23:59:59 IST"
+  },
+  {
+   "id": "3.13",
+   "check": "MUST-NOT RULES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 13",
+   "note": "must not retry 400 / 401, double-send, fetch at start, edit facts"
+  },
+  {
+   "id": "3.14",
+   "check": "BLOCKERS VS ACCEPTED RISKS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 14",
+   "note": "every row marked; layout change = accepted risk with owner"
+  },
+  {
+   "id": "3.15",
+   "check": "STATE CHECK",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 15",
+   "note": "six states with text and button state"
+  },
+  {
+   "id": "3.16",
+   "check": "NETWORK LOSS MID-ACTION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 16",
+   "note": "nothing stored, retry safe, Retry on reconnect"
+  },
+  {
+   "id": "3.17",
+   "check": "SCALE LIMITS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 17",
+   "note": "31st call in a minute → wait message"
+  },
+  {
+   "id": "3.18",
+   "check": "ROLE CHANGE MID-SESSION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 18",
+   "note": "not applicable — one role"
+  },
+  {
+   "id": "3.19",
+   "check": "PARTIAL SUCCESS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 19",
+   "note": "NSDL answers, BSE times out"
+  },
+  {
+   "id": "3.20",
+   "check": "COMBINED CONDITIONS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 20",
+   "note": "airplane mode during Checking of a duplicate"
+  },
+  {
+   "id": "3.21",
+   "check": "ERROR COPY WRITTEN IN THE SPEC",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 21",
+   "note": "exact copy in §2"
+  },
+  {
+   "id": "3.22",
+   "check": "OFFLINE AND SYNC CONFLICT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 22",
+   "note": "nothing queued; online only"
+  },
+  {
+   "id": "3.23",
+   "check": "APP LIFECYCLE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 23",
+   "note": "rotation, background, process death"
+  },
+  {
+   "id": "3.24",
+   "check": "RATE LIMIT REACHED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 24",
+   "note": "429 → wait message"
+  },
+  {
+   "id": "3.25",
+   "check": "EDIT CONFLICT MESSAGE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 25",
+   "note": "not applicable — no record edited"
+  },
+  {
+   "id": "3.26",
+   "check": "OTHER TENANT'S DATA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 26",
+   "note": "not applicable — one owner"
+  },
+  {
+   "id": "3.27",
+   "check": "DEEP LINK INTO THE FEATURE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 row 27",
+   "note": "not applicable — app and engine ship together (EX-8); no deep link"
+  }
+ ],
+ "counts": {
+  "pass": 48,
+  "partial": 1
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}

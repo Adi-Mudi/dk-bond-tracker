@@ -15,7 +15,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.0.1+authored-sections-only"
+VERSION = "1.1.0+criteria-and-edge-cases"
+EDGE_KINDS = ["Empty", "Duplicate", "Permission", "Outside-call failure", "Concurrency", "Boundary values", "Malformed data",
+              "Timing and interruption", "Special characters", "Three kinds of empty", "Time", "Must-not rules",
+              "Blockers versus accepted risks", "State check", "Network loss mid-action", "Scale limits",
+              "Role change mid-session", "Partial success", "Combined conditions", "Error copy", "Offline and sync conflict",
+              "App lifecycle", "Rate limit reached", "Edit conflict", "Other user's data", "Deep link into the feature",
+              "Old app version"]
 BANNED = ["fast", "quickly", "slow", "user-friendly", "user friendly", "easy", "easily", "simple", "simply", "intuitive",
           "robust", "seamless", "appropriate", "appropriately", "adequate", "flexible", "efficient", "as needed",
           "if possible", "where possible", "as appropriate", "etc.", "and so on", "tbd", "tbc", "to be decided",
@@ -91,6 +97,28 @@ def lint_text(fid, text, src, name=None):
         content = section_text(text, n)
         if not approved and content != g.PASS2_TEXT:
             errs.append(f"{fid}: §{n} holds pass 2 content before the outline approval (README rule 10)")
+    s2, s3 = section_text(text, 2), section_text(text, 3)
+    if s2 != g.PASS2_TEXT:
+        for part in ("### Terms used in the criteria", "### Functional requirements", "### Acceptance criteria", "### Cross-cutting criteria", "### Criteria that do not apply"):
+            if part not in s2:
+                errs.append(f"{fid}: §2 misses the part {part!r} (README §5)")
+        acs = re.findall(r"^\d+\. \*\*" + re.escape(fid) + r"\.AC-(\d+)[^*]*\*\*(.*)$", s2, re.M)
+        if not 3 <= len(acs) <= 8:
+            errs.append(f"{fid}: §2 has {len(acs)} acceptance criteria, not 3 to 8")
+        for n, line in acs:
+            if not re.search(r"\bGiven\b.*\bwhen\b.*\bthen\b", line):
+                errs.append(f"{fid}: AC-{n} is not Given / When / Then")
+        if [int(n) for n, _ in acs] != list(range(1, len(acs) + 1)):
+            errs.append(f"{fid}: AC numbers are not 1..n in order")
+        xc = s2.split("### Cross-cutting criteria", 1)[-1]
+        for i in [x.strip() for x in hv.get("Security", "").split(",") if x.strip()]:
+            if i not in xc:
+                errs.append(f"{fid}: §2 has no cross-cutting criterion for {i}")
+    if s3 != g.PASS2_TEXT:
+        rows3 = re.findall(r"^\| \d+ \| ([^|]+?) \| .* \| (Blocker|Accepted risk[^|]*|Not applicable[^|]*) \|$", s3, re.M)
+        kinds = [k_.strip() for k_, _ in rows3]
+        if kinds != EDGE_KINDS:
+            errs.append(f"{fid}: §3 kinds {kinds} ≠ the README §6 list in order")
     if hv.get("Status") != "Draft-outline" and g.TODO in text:
         errs.append(f"{fid}: scaffold mark {g.TODO} left after pass 1")
     if approved and hv.get("Status") == "Draft-outline":

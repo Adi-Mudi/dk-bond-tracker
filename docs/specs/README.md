@@ -79,3 +79,20 @@ The scaffold reads only locked or living sources and never invents a value:
 - **Domain entities:** the glossary term of each table in `design/db/coverage/entities.csv`.
 - **Observability:** `request_summary` for each operation, plus the gateway events when the feature calls outside (`design/backend/errors-logs/errors-detail.json` event catalog).
 - **Security, NFR, interface and constraint IDs:** by the rules `SEC_RULES`, `NFR_RULES`, `IR_RULES` and `DC_RULES` in the scaffold (for example: a feature that calls the public sources gets SEC-05, SEC-14, SEC-20, IR-003, DC-010, DC-019). The author checks every derived ID in pass 1 and may add one with a reason; the lint reports a derived ID that is missing.
+
+## 5. How to write §2 Acceptance criteria
+
+1. **Terms first.** Every word a criterion depends on (for example "valid", the deadline) is defined once at the top of §2.
+2. **Functional requirements.** `FEAT-NNN.FR-nnn`, one behaviour each, in EARS form (When / While / If … then / Where … the app shall …), with the PRD or security ID it realises. Numbers are local to the spec.
+3. **Acceptance criteria.** 3 to 8 per feature, `FEAT-NNN.AC-n`, each Given / When / Then, one condition, the owner or the system as the actor, an outcome the owner can see or a tester can measure, independent of the others. No colours, sizes or layout — the locked board holds those. Every unhappy path of §3 that a user meets has a criterion. Exact user-facing copy is written in the criterion.
+4. **Cross-cutting criteria.** A table `FEAT-NNN.XC-n` with one row per security requirement the feature touches (every ID of the header Security field), plus accessibility (what TalkBack reads, focus order, contrast, 48 dp targets, 200 % text), privacy (consent, retention, deletion of the feature's personal data, or "none" with the reason), audit and analytics events, and the performance limit with its percentile. These rows sit outside the 3-to-8 count.
+5. **Criteria that do not apply.** Copy and localisation, defaults, lists (sort, filters, page size, empty and end of list), notifications (trigger, recipient, content, opt-out), destructive actions (confirmation or undo) and system behaviour — each answered, or "none" with the reason.
+6. Criteria are written in pass 2, before any code of the feature exists (README rule 10).
+
+## 6. How to write §3 Edge cases
+
+A table with one row per kind below, in this order; each row is a scene a tester can set up, the expected result, and its mark — **Blocker**, **Accepted risk** (with its owner) or **Not applicable** (with the reason):
+
+Empty · Duplicate · Permission · Outside-call failure · Concurrency · Boundary values · Malformed data · Timing and interruption · Special characters · Three kinds of empty · Time · Must-not rules · Blockers versus accepted risks · State check · Network loss mid-action · Scale limits · Role change mid-session · Partial success · Combined conditions · Error copy · Offline and sync conflict · App lifecycle · Rate limit reached · Edit conflict · Other user's data · Deep link into the feature · Old app version.
+
+The lint checks that §2 has its five parts, 3 to 8 criteria in Given / When / Then, a cross-cutting row for every security ID of the header, and that §3 has every kind with a mark.
