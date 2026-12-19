@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 5 Review
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 71. Last line exactly: `TAG: RQ-FS-B7 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-FS-B7-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY PASS-WITH-MINORS (two assumption lists in §9; no "who" in the decision log; the 5.4 note claimed a header pointer; the lint missed the §10 "Where" field), OpenCode PASS. Fixes (6299ef97): FEAT-009 0.8.1 (wording only) — one assumptions list in the "We assume … because … If not …" form, the decision log has a Who column; new lock record `docs/specs/locks/FEAT-009-v0.8.1.json` (supersedes v0.8.0); the 5.4 note corrected; lint 1.6.1 checks "Where". Also in the range: ff8f5530 updates only the planning pages (the order actually followed). Check each fix, that nothing else changed (`git diff fe4be18d <commit>`), and re-run the checks. Never run rm.
