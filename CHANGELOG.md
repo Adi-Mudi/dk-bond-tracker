@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.75] - 2026-12-19 — 2.0.75+documentation-batch-18-closed-both-auditors
+
+### Changed
+
+- requirements: documentation batch 18 closed — both auditors passed round 2; documentation checklist complete (368 of 368) (e6e13079)
+- requirements: documentation batch 18 — OpenCode round 1 recorded; round 2 brief (a79e551c)
+- requirements: documentation batch 18 round 1 — alert history default 90 days (owner setting), template plan path, record file list (48226dde)
+- requirements: documentation batch 18 (User Docs, 41 checks) — user docs plan, article check, version-1 release note template without the CSV backup flow (D18-F-01) (986a5012)
+
 ## [2.0.74] - 2026-12-19 — 2.0.74+change-batch-fe-ans-1-closed
 
 ### Changed
