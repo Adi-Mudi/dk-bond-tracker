@@ -1,0 +1,186 @@
+{
+ "id": "requirements-interface-batch04",
+ "title": "Requirements audit (step 4.2) — interface checklist batch 4 (step 4.2 batch 27), groups 17–20 (20 checks, the last)",
+ "version": "0.1.0-dev.3+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/04_interface.json",
+ "changed_files": [
+  "docs/planning/interface-requirements.md 0.2.0: §14 lifecycle, §15 approval and baseline; §10 and §12 reworded so timeouts and retry caps stay in the designs (19.2)",
+  "docs/reviews/requirements/gen_interface_sections.py: §9 labelled quoted design context",
+  "docs/planning/locks/interface-requirements-v0.2.0.json: whole document lock (§1–§15), PROVISIONAL"
+ ],
+ "findings": [
+  {
+   "id": "D27-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "§10 and §12 stated timeouts and retry counts (app timeouts, ≤ 3 attempts, ≤ 3 redirects, 5 attempts, 15-minute relay) as requirements — common error 19.2",
+   "fix": "reworded to response-time needs and failure expectations; the numbers stay in the designs"
+  }
+ ],
+ "for_the_developer": [
+  "every open item of the whole-document lock (docs/planning/locks/interface-requirements-v0.2.0.json › open_items): TP3-P6, HO-INT-03, HO-CT-07, DB-HO-02, HO-SEC-04, TP3-P9, SEC-P7 / TP3-P1, notice periods, OD-AR-1, R-01, bounce replies"
+ ],
+ "not_changed": "the front-end design; every design file; the pass 1 chapters (§1–§7); no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "17.1",
+   "check": "NEW INTERFACE = REGISTRY ROW FIRST, THEN DESIGN, THEN CODE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §14; check_interface_requirements.py",
+   "note": "rule written; the checker fails when a catalog seam or architecture flow has no row, so a silent integration cannot pass"
+  },
+  {
+   "id": "17.2",
+   "check": "REMOVAL OR BREAKING CHANGE = CONTRACT VERSION BUMP",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §14",
+   "note": "MAJOR with a 12-month deprecation window for IR-002; a dropped outside interface is retired in §4, never deleted"
+  },
+  {
+   "id": "17.3",
+   "check": "CHANGE NOTICE AGREED",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §14",
+   "note": "subscriptions recorded (GitHub status and REST changelog, Google status and release notes, OAuth client e-mails; public sources: parse failure and weekly live check); the counterparts' notice periods are not recorded"
+  },
+  {
+   "id": "18.1",
+   "check": "EVERY INTERFACE CLASSIFIED WITH ONE HOME",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4, §6",
+   "note": "one type and one design home per interface"
+  },
+  {
+   "id": "18.2",
+   "check": "EVERY EXTERNAL INTERFACE HAS A REGISTRY ROW",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4",
+   "note": "direction, criticality and data class for IR-003…007; every catalog seam covered (checked)"
+  },
+  {
+   "id": "18.3",
+   "check": "EVERY SPEC CARRIES ITS INTERFACE LINES",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv API Endpoint and Vendor",
+   "note": "contract operations and external gateways per feature; the feature specs carry the same lines (checklist 08)"
+  },
+  {
+   "id": "18.4",
+   "check": "PROOF PLANNED FOR EVERY BOUNDARY",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §10 Proof, §13.6",
+   "note": "a proof is named for every interface (missing pieces marked with their due point)"
+  },
+  {
+   "id": "18.5",
+   "check": "COUNTERPARTS AGREED",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §15",
+   "note": "the public sources, Google and GitHub publish terms, limits and change channels but confirm nothing in writing to a single user"
+  },
+  {
+   "id": "18.6",
+   "check": "APPROVED AND BASELINED",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §15; docs/planning/locks/interface-requirements-v0.2.0.json",
+   "note": "approved by the product owner, architect and security lead (all the Developer, PROVISIONAL) and locked; the baseline tag comes at step 4.3"
+  },
+  {
+   "id": "19.1",
+   "check": "HIDDEN INTERFACE",
+   "verdict": "pass",
+   "where": "check_interface_requirements.py; docs/planning/interface-requirements.md §3",
+   "note": "not present: every outside call is an arrow and a row (checked against the catalog and the architecture flows)"
+  },
+  {
+   "id": "19.2",
+   "check": "DESIGN IN REQUIREMENTS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §10, §12",
+   "note": "not present: §10 and §12 state response-time needs and failure expectations; timeouts, retry and redirect caps are left to the designs (reworded in this batch); §9 is labelled quoted design context"
+  },
+  {
+   "id": "19.3",
+   "check": "AMBIGUOUS FORMATS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §11; design/nfr/nfr-design.json interop.standards",
+   "note": "not present: RFC 3339 UTC timestamps, dates YYYY-MM-DD, money as integer minor units + ISO 4217, UTF-8 JSON"
+  },
+  {
+   "id": "19.4",
+   "check": "NO DENIED-PERMISSION PATH",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6, §10 IR-009",
+   "note": "not present: biometric absent or declined → the device credential; no other device feature is used"
+  },
+  {
+   "id": "19.5",
+   "check": "PERSONAL DATA TO A VENDOR WITHOUT AGREEMENT",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 Legal basis",
+   "note": "not present: personal data goes only to Google, inside the owner's own account under Google's terms (the owner is the data subject); market sources and GitHub receive none"
+  },
+  {
+   "id": "19.6",
+   "check": "SPREADSHEET FORMULA INJECTION",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.1",
+   "note": "no export exists (FE-S-06)"
+  },
+  {
+   "id": "19.7",
+   "check": "PERMISSION ASKED AT LAUNCH",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.3",
+   "note": "not present: INTERNET and USE_BIOMETRIC are install-time permissions; no runtime prompt at first start"
+  },
+  {
+   "id": "19.8",
+   "check": "UNBUDGETED PAID API",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 cost",
+   "note": "not present: no paid interface; monthly cap 0; Gmail send warning above 50 a day"
+  },
+  {
+   "id": "19.9",
+   "check": "DETAIL WRITTEN BEFORE THE OUTLINE LOCK",
+   "verdict": "pass",
+   "where": "docs/planning/locks/interface-requirements-pass1-v0.1.0.json; git log",
+   "note": "not present: all detail (§9–§15) committed after the pass 1 lock; §1–§7 unchanged since (check_locks)"
+  },
+  {
+   "id": "20.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "interface batches 1–4",
+   "note": "groups 1–19 ticked or n/a with a reason"
+  },
+  {
+   "id": "20.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §15",
+   "note": "approved (PROVISIONAL) and locked; the baseline tag at step 4.3; Design may detail each interface in its home"
+  }
+ ],
+ "counts": {
+  "pass": 15,
+  "partial": 4,
+  "n/a": 1
+ },
+ "result": "interface batch 4 CLOSED 2026-12-19 (both auditors PASS); interface checklist 105 of 105 (complete)",
+ "round_1": {
+  "commit": "cfd49eab",
+  "agy": "TAG: RQ-IF-B4 PASS-WITH-MINORS — 20/20 agreed; MINOR 1 lock open_items missed HO-CT-07, DB-HO-02, HO-SEC-04, TP3-P9; MINOR 2 §10 IR-007 still said 'deadline 30 s'",
+  "opencode": "(redirected to 9fb9e81c; OpenCode audited both rounds together)",
+  "dispositions": [
+   "AGY 1: open_items now list every open id the document cites (HO-CT-07, DB-HO-02, HO-SEC-04, TP3-P9, and TP3-P1 with SEC-P7 — found by the same scan); check_interface_requirements.py fails when a cited open id is missing from the lock",
+   "AGY 2: §10 IR-007 timing says the schedule and timeout are designed in the async design; lock checksum re-taken (0.2.0-dev.2)"
+  ]
+ },
+ "round_2": {
+  "commit": "9fb9e81c",
+  "agy": "TAG: RQ-IF-B4R2 PASS — 20/20, no findings",
+  "opencode": "TAG: RQ-IF-B4-OC PASS — both rounds, 20/20 agreed; group 19 swept; open-item check break-tested"
+ }
+}

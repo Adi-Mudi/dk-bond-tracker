@@ -8,6 +8,7 @@
   * every seam of design/integration/catalog.json (IF-EXT-nnn) appears in the Design ID column;
   * every data flow of the architecture context (design/architecture/architecture-design.json › context.pass2.data_flows)
     is mapped to an IR row in FLOW_MAP below — a new flow in the architecture fails this check until it is mapped;
+  * every open handoff or item id cited (HO-*, TP3-P*, DB-HO-*, SEC-P*, OD-*) is in the whole-document lock's open_items;
   * the operation count stated for IR-002 equals the operations in contracts/openapi.yaml.
 
 Usage: python3 -B docs/reviews/requirements/check_interface_requirements.py
@@ -92,6 +93,12 @@ def main():
     ir2 = next((r for r in rows if r["ID"] == "IR-002"), None)
     if ir2 and f"{n_ops} operations" not in ir2["Status"]:
         errs.append(f"IR-002 status must name the {n_ops} operations of contracts/openapi.yaml")
+    lock = ROOT / "docs/planning/locks/interface-requirements-v0.2.0.json"
+    if lock.exists():
+        listed = " ".join(json.loads(lock.read_text(encoding="utf-8")).get("open_items", []))
+        for oid in sorted(set(re.findall(r"\b(HO-[A-Z]+-\d+|TP3-P\d+|DB-HO-\d+|SEC-P\d+|OD-[A-Z]+-\d+)\b", t))):
+            if oid not in listed:
+                errs.append(f"{oid} is cited in the document but missing from the lock's open_items")
     for e in errs:
         print("ERROR", e)
     print(f"interface requirements: {len(rows)} interfaces · {len(set(arrows))} diagram arrows · {len(flows)} architecture flows mapped · {len(errs)} error(s)")
