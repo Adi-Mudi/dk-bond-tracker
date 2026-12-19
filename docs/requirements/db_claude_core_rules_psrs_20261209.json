@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.8.1+dbc-09-criterion-quantified",
+ "version": "1.9.0-dev.1+glossary-words-sync-list",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -326,7 +326,7 @@
   },
   {
    "id": "DBC-12",
-   "text": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh icon. No automatic or midnight re-fetch in MVP.",
+   "text": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated Sync icon. No automatic or midnight re-fetch in MVP.",
    "category": "fetch",
    "check_method": "db_review",
    "status": "accepted",
@@ -337,7 +337,7 @@
    "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D5); contract prefs.autoFetchComingSoon = true (ST-D2)",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the app is idle overnight",
@@ -865,7 +865,7 @@
   },
   {
    "id": "DBC-36",
-   "text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the feed hides alerts raised before that time. Rows are removed only by the retention purge.",
+   "text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the alert list hides alerts raised before that time. Rows are removed only by the retention purge.",
    "category": "alert",
    "check_method": "db_review",
    "status": "accepted",
@@ -876,12 +876,12 @@
    "rationale": "set by the owner: Developer approval 2026-12-10 (L5 validation, design/db/logical/L5_validation.md); Contract clearAlerts ('rows kept, cleared-through timestamp advances'); L5 G4",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-10",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "5 alerts in the feed",
+     "given": "5 alerts in the list",
      "when": "the user taps Clear all",
-     "then": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown"
+     "then": "the list is empty, the 5 rows still exist, and a new alert raised later is shown"
     }
    ]
   },
@@ -1104,7 +1104,7 @@
   },
   {
    "id": "DBC-H3",
-   "text": "Automatic fetch (scheduled refresh of tracked bonds).",
+   "text": "Automatic fetch (scheduled Sync of tracked bonds).",
    "category": "coming_soon",
    "check_method": "db_review",
    "status": "on_hold",
@@ -1115,7 +1115,7 @@
    "rationale": "set by the owner: Contract prefs.autoFetchComingSoon (ST-D2); developer ruling 2026-12-09",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "auto-fetch enabled",
@@ -1237,7 +1237,7 @@
   },
   {
    "id": "TC-DBC-12",
-   "title": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh",
+   "title": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated Sync",
    "type": "db_review",
    "steps": "Given the app is idle overnight; when midnight passes.",
    "expected": "no fetch runs",
@@ -1429,7 +1429,7 @@
   },
   {
    "id": "TC-DBC-H3",
-   "title": "Automatic fetch (scheduled refresh of tracked bonds).",
+   "title": "Automatic fetch (scheduled Sync of tracked bonds).",
    "type": "db_review",
    "steps": "Given auto-fetch enabled; when the schedule fires.",
    "expected": "tracked bonds are re-fetched",
@@ -1463,8 +1463,8 @@
    "id": "TC-DBC-36",
    "title": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings;",
    "type": "db_review",
-   "steps": "Given 5 alerts in the feed; when the user taps Clear all.",
-   "expected": "the feed is empty, the 5 rows still exist, and a new alert raised later is shown",
+   "steps": "Given 5 alerts in the list; when the user taps Clear all.",
+   "expected": "the list is empty, the 5 rows still exist, and a new alert raised later is shown",
    "status": "planned"
   },
   {
@@ -1826,6 +1826,10 @@
   {
    "date": "2026-12-18",
    "note": "step 4.2 overview batch 2, round 1: DBC-09 criterion \"several companies\" → \"2 or more companies … in that month\"; meaning unchanged; drafted_by Claude."
+  },
+  {
+   "date": "2026-12-19",
+   "note": "change batch FE-ANS-1 round 2 (OpenCode minor 1, FE-S-14 glossary words): DBC-12, DBC-36, DBC-H3 — the dedicated Sync icon (not refresh), scheduled Sync, the alert list (not feed); meaning unchanged."
   }
  ],
  "approval_record": {

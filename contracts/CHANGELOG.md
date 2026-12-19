@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.4.3 — 2026-12-19 (CR-API-08, wording only)
+
+CR-API-08 (2026-12-19, Developer answer FE-S-06 of 2026-12-18 written into the requirements, change batch FE-ANS-1): wording only — info.description no longer says the Share-prospectus action was routed to the front-end lane for a Stitch edit: the action is not built, nothing is ever shared from the app (PRD WL-F2, AF-A11), and the contract stays no-export and no-share. search-page.total no longer names the INDEXED chip, which SE-R1 no longer has (Developer answer FE-S-14). No path, field, type, bound, default or behaviour changed; documents that name contract 0.4.2 stay valid.
+
 ## 0.4.2 — 2026-12-18 (CR-API-07, wording only)
 
 CR-API-07 (2026-12-18, requirements audit finding RQ-F-01): wording only — updatePrefs.watchlistAutoDeleteDays no longer describes an automatic deletion: it is COMING SOON, stored and returned only (DBC-11 supersedes WL-X7 / ST-X5; planned meaning with approval = DBC-H2), the same text as contracts/schemas/prefs.json; the undefined id BR-S23 is gone; the prefs schema summary and bond.createdAt no longer mention an active auto-delete sweep. layer_contract MaintenanceService.watchlist_expiry: the job is off in version 1 (regenerated from the back-end service plan, CR-BE-L-05). No path, field, type, bound or default changed; documents that name contract 0.4.1 stay valid.

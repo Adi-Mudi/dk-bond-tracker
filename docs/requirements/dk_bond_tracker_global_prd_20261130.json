@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.3.1+etc-replaced-by-full-lists",
+ "version": "1.4.0-dev.3+business-needs-glossary-words",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -39,10 +39,10 @@
  },
  "totals": {
   "areas": 11,
-  "requirements": 260,
-  "acceptance_criteria": 281,
-  "test_cases": 260,
-  "bindings": 260,
+  "requirements": 262,
+  "acceptance_criteria": 286,
+  "test_cases": 262,
+  "bindings": 262,
   "prd_items": 19
  },
  "area_index": [
@@ -102,6 +102,7 @@
     "WL-D6",
     "WL-D7",
     "WL-D8",
+    "WL-D9",
     "WL-E1",
     "WL-E2",
     "WL-E3",
@@ -128,7 +129,7 @@
     "WL-X6",
     "WL-X7"
    ],
-   "count": 54
+   "count": 55
   },
   {
    "area": "Portfolio",
@@ -165,6 +166,7 @@
     "PF-E7",
     "PF-E8",
     "PF-E9",
+    "PF-E10",
     "PF-X1",
     "PF-X2",
     "PF-X3",
@@ -172,7 +174,7 @@
     "PF-X5",
     "PF-X6"
    ],
-   "count": 36
+   "count": 37
   },
   {
    "area": "Dashboard",
@@ -403,7 +405,7 @@
   },
   {
    "id": "PRD-WL-1",
-   "text": "Core loop MVP: add a bond, see it in the integrated ledger, convert to portfolio or remove it.",
+   "text": "Core loop MVP: add a bond, see it in the integrated ledger, move it to Portfolio or remove it.",
    "area": "Watchlist"
   },
   {
@@ -443,7 +445,7 @@
   },
   {
    "id": "PRD-AL-1",
-   "text": "Design-only alerts upgrade: quiet zero state, glanceable severity feed (danger-level including rating downgrades, red outline), day-word timestamps, one-tap Dismiss/Open, single-card advisory with direct actions — preserving existing alerts.py severity + notification routes.",
+   "text": "Design-only alerts upgrade: quiet zero state, glanceable severity list (danger-level including rating downgrades, red outline), day-word timestamps, one-tap Dismiss/Open, single-card advisory with direct actions — preserving existing alerts.py severity + notification routes.",
    "area": "Alerts"
   },
   {
@@ -458,7 +460,7 @@
   },
   {
    "id": "PRD-SE-2",
-   "text": "Research-backed search UX: clear + Cancel on field, never dead-end zero results, query visible with nearest match + one action, privacy masking default, Nordic Mist only.",
+   "text": "Research-backed search UX: clear + Cancel on field, never dead-end zero results, search text visible with nearest match + one action, privacy masking default, Nordic Mist only.",
    "area": "Search"
   },
   {
@@ -600,7 +602,7 @@
   },
   {
    "id": "AF-A6",
-   "text": "Bottom navigation SHALL be exactly 5 destinations: Dashboard, Portfolio, Watchlist, Goals, More — active = page indicator; More opens the secondary sheet.",
+   "text": "Bottom navigation SHALL be exactly 5 destinations: Dashboard, Portfolio, Watchlist, Goals, More — active = page indicator; More opens a sheet that slides up with four rows in the Settings-row style: Alerts, Search, Settings, About.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -608,16 +610,22 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/app_frame_psrs_20261130.json · board frontend/confirmed/app_frame/static_layout.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-05, 2026-12-18)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any screen",
      "when": "bottom nav renders",
      "then": "5 items in that order; active item highlighted as page indicator"
+    },
+    {
+     "given": "any screen",
+     "when": "More is tapped",
+     "then": "a sheet slides up with exactly four rows in the Settings-row style — Alerts, Search, Settings, About — and each row opens its page"
     }
-   ]
+   ],
+   "rationale": "the owner decided this in the front-end answers (FE-S-05, docs/reviews/fe-design/developer-list.json)"
   },
   {
    "id": "AF-A7",
@@ -706,7 +714,7 @@
   },
   {
    "id": "AF-A11",
-   "text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain export/CSV surfaces (no-export ruling).",
+   "text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain any export, CSV, share or send action (no-export ruling; nothing is ever shared from the app — the only copy that leaves the phone is the owner's Google Drive backup, ST-D1).",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -714,15 +722,15 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/app_frame_psrs_20261130.json · board frontend/confirmed/app_frame/static_layout.html",
-   "rationale": "the owner approved this on the locked board frontend/confirmed/app_frame/static_layout.html",
-   "rationale_status": "derived from the source",
+   "rationale": "the owner decided this in the front-end answers (FE-S-06, docs/reviews/fe-design/developer-list.json)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-06, 2026-12-18)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the spec is scanned",
-     "when": "theme/export tokens are checked",
-     "then": "single Nordic palette table, no switcher, no CSV/export controls anywhere in the spec"
+     "when": "theme, export and share tokens are checked",
+     "then": "single Nordic palette table, no switcher, no CSV, export, share or send control anywhere in the spec"
     }
    ]
   },
@@ -1356,6 +1364,29 @@
    ]
   },
   {
+   "id": "WL-D9",
+   "text": "Version 1 SHALL show the Browse NSDL Depository List button in the ledger footer disabled, with a COMING SOON label as Settings shows for Auto-fetch (ST-D2); tapping it does nothing. The list itself comes with WL-D8 in a later version.",
+   "category": "coming_soon",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "MVP",
+   "priority": "Must",
+   "owner": "Developer",
+   "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html · developer answer FE-S-10 (docs/reviews/fe-design/developer-list.json)",
+   "rationale": "the owner decided this in the front-end answers (FE-S-10, docs/reviews/fe-design/developer-list.json)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-10, 2026-12-18)",
+   "verification_method": "inspection",
+   "changed": "2026-12-19",
+   "acceptance_criteria": [
+    {
+     "given": "the ledger footer in version 1",
+     "when": "it renders and the button is tapped",
+     "then": "Browse NSDL Depository List shows disabled with a COMING SOON label; nothing opens"
+    }
+   ],
+   "drafted_by": "Claude"
+  },
+  {
    "id": "WL-E1",
    "text": "Move to Portfolio SHALL capture purchased quantity, invested amount, execution date and broker reference.",
    "category": "conversion",
@@ -1421,7 +1452,7 @@
   },
   {
    "id": "WL-E4",
-   "text": "Confirm Move SHALL create a held position with a broker record note.",
+   "text": "Move to Portfolio SHALL first ask once — \"Move <bond> to Portfolio? It cannot be changed later.\" with Move to Portfolio and Go back — and only on Move to Portfolio create a holding with a broker record note; Go back returns to the form without writing (a confirmed move is never changed, DBC-24).",
    "category": "conversion",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1429,20 +1460,26 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-15, 2026-12-18)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "a valid move form",
-     "when": "Confirm is tapped",
-     "then": "the row becomes HELD/On-going and carries the broker note"
+     "when": "Move to Portfolio is tapped",
+     "then": "the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with Move to Portfolio and Go back"
+    },
+    {
+     "given": "the question is showing",
+     "when": "Move to Portfolio is tapped",
+     "then": "the row becomes HELD/On-going and carries the broker note; Go back returns to the form and writes nothing"
     }
-   ]
+   ],
+   "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)"
   },
   {
    "id": "WL-F1",
-   "text": "Delete SHALL be buried: Details, overflow menu, bottom sheet, guarded dialog — never on-card.",
+   "text": "Remove SHALL be buried: Details, overflow menu, bottom sheet, guarded dialog — never on-card.",
    "category": "removal",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1453,18 +1490,18 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any watch card",
      "when": "inspected",
-     "then": "no on-card delete exists; the four-step chain is reachable"
+     "then": "no on-card Remove exists; the four-step chain is reachable"
     }
    ]
   },
   {
    "id": "WL-F2",
-   "text": "The overflow sheet SHALL list View history, Edit target, Share prospectus and Remove with destructive styling.",
+   "text": "The overflow sheet SHALL list exactly three actions — View history, Edit target and Remove, with Remove in destructive styling — and no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
    "category": "removal",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1472,16 +1509,17 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-06, 2026-12-18)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the detail overflow menu",
      "when": "opened",
-     "then": "four actions show with Remove styled red"
+     "then": "three actions show — View history, Edit target, Remove — with Remove styled red; no share, export or send action exists"
     }
-   ]
+   ],
+   "rationale": "the owner decided this in the front-end answers (FE-S-06, docs/reviews/fe-design/developer-list.json)"
   },
   {
    "id": "WL-F3",
@@ -1605,10 +1643,10 @@
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "refresh or first load runs",
+     "given": "a Sync or first load runs",
      "when": "the ledger renders",
      "then": "grey skeleton cards matching W1 layout appear until data lands"
     }
@@ -1722,7 +1760,7 @@
   },
   {
    "id": "WL-H7",
-   "text": "Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown (429).",
+   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429).",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1732,7 +1770,7 @@
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any watchlist screen",
@@ -1764,7 +1802,7 @@
   },
   {
    "id": "WL-X2",
-   "text": "Save/Move/Delete SHALL persist through the local repository (bonds.db) — UI never writes storage directly.",
+   "text": "Save, Move to Portfolio and Remove SHALL persist through the local repository (bonds.db) — UI never writes storage directly.",
    "category": "interface",
    "check_method": "code_review",
    "status": "accepted",
@@ -1774,10 +1812,10 @@
    "source": "docs/requirements/watchlist_psrs_20261126.json · board frontend/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "save/move/delete",
+     "given": "save, move or remove",
      "when": "the write path is traced",
      "then": "all writes go through the repository layer; no direct storage calls in UI code"
     }
@@ -1817,12 +1855,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/watchlist/watchlist_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any amount/date/ISIN rendered",
      "when": "inspected",
-     "then": "₹1,00,000 grouping, 15 Nov 2024 format, uppercase ISIN throughout"
+     "then": "₹ 1,00,000 grouping, 15 Nov 2024 format, uppercase ISIN throughout"
     }
    ]
   },
@@ -1934,7 +1972,7 @@
   },
   {
    "id": "PF-A4",
-   "text": "Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown.",
+   "text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1944,7 +1982,7 @@
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any portfolio screen",
@@ -1955,7 +1993,7 @@
   },
   {
    "id": "PF-H1",
-   "text": "The Holdings pane SHALL show filter chips (All Holdings 14 · Active Accruing 12 · Maturing / Redeemed) and a Showing X of 14 caption that reflects the active filter.",
+   "text": "The Holdings pane SHALL show filter chips (All Holdings 14 · On-going 12 · Maturing / Matured) and a Showing X of 14 caption that reflects the active filter.",
    "category": "holdings",
    "check_method": "ui_review",
    "status": "accepted",
@@ -1966,7 +2004,7 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "holdings pane with 14 holdings",
@@ -2085,7 +2123,7 @@
   },
   {
    "id": "PF-H7",
-   "text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹4,00,000, SBI ₹3,00,000, Shree ₹2,00,000).",
+   "text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹ 4,00,000, SBI ₹ 3,00,000, Shree ₹ 2,00,000).",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2095,7 +2133,7 @@
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "holdings pane",
@@ -2128,7 +2166,7 @@
   },
   {
    "id": "PF-P2",
-   "text": "Each matrix cell SHALL show one of: Due (red pill), Sched (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
+   "text": "Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
    "category": "payout",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2139,18 +2177,18 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "payout matrix incl. matured rows",
      "when": "cells render",
-     "then": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount"
+     "then": "each cell shows exactly one state — Due/Scheduled/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount"
     }
    ]
   },
   {
    "id": "PF-P3",
-   "text": "The TOTAL INFLOW row SHALL equal the column sum of Paid/Sched amounts for each month.",
+   "text": "The TOTAL INFLOW row SHALL equal the column sum of Paid and Scheduled amounts for each month.",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
@@ -2161,7 +2199,7 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "matrix with known cell values",
@@ -2282,7 +2320,7 @@
   },
   {
    "id": "PF-D4",
-   "text": "Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Refresh Depository Feeds action.",
+   "text": "Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Sync this bond action.",
    "category": "detail",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2292,12 +2330,12 @@
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "bond detail",
      "when": "viewed",
-     "then": "all four facts visible; refresh button present and tappable"
+     "then": "all four facts visible; Sync this bond button present and tappable"
     }
    ]
   },
@@ -2413,7 +2451,7 @@
   },
   {
    "id": "PF-E5",
-   "text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
+   "text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹ 0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
    "category": "logic",
    "check_method": "logic_review",
    "status": "accepted",
@@ -2424,10 +2462,10 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "interest payment of ₹41,175 with TDS on",
+     "given": "interest payment of ₹ 41,175 with TDS on",
      "when": "the equation renders",
      "then": "INTEREST 41,175 + TDS 4,575 = TOTAL 45,750 and the badge shows reconciled"
     },
@@ -2483,7 +2521,7 @@
   },
   {
    "id": "PF-E8",
-   "text": "Confirm & Save SHALL persist the payment once (submit lock) and close the sheet; Cancel SHALL close without writing.",
+   "text": "Save payment SHALL first ask once — \"Save ₹ <amount> for <month>? It cannot be changed later.\" with Save payment and Go back — and only on Save payment persist the payment once (submit lock) and close the sheet; Go back returns to the sheet and Cancel closes it, both without writing (a saved payment is never changed, DBC-24).",
    "category": "payment",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2491,16 +2529,22 @@
    "priority": "Must",
    "owner": "Developer",
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
-   "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-15, 2026-12-18)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "valid payment sheet",
-     "when": "Confirm tapped",
-     "then": "button locks, payment saved once, sheet closes, matrix cell updates; Cancel writes nothing"
+     "when": "Save payment is tapped",
+     "then": "the question \"Save ₹ <amount> for <month>? It cannot be changed later.\" shows with Save payment and Go back"
+    },
+    {
+     "given": "the question is showing",
+     "when": "Save payment is tapped",
+     "then": "button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing"
     }
-   ]
+   ],
+   "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)"
   },
   {
    "id": "PF-E9",
@@ -2525,8 +2569,31 @@
    ]
   },
   {
+   "id": "PF-E10",
+   "text": "COMING SOON: a later version SHALL let the owner correct a saved payment while the old value stays in the history. Not in version 1: version 1 keeps a saved payment unchanged (DBC-24, PF-E8); the correction needs a change to the core data rules and the database first.",
+   "category": "coming_soon",
+   "check_method": "ui_review",
+   "status": "accepted",
+   "phase": "v1.1",
+   "priority": "Could",
+   "owner": "Developer",
+   "source": "docs/requirements/portfolio_psrs_20261129.json · developer answer FE-S-15 (docs/reviews/fe-design/developer-list.json)",
+   "rationale": "the owner decided this in the front-end answers (FE-S-15, docs/reviews/fe-design/developer-list.json)",
+   "rationale_status": "confirmed by the owner (front-end answer FE-S-15, 2026-12-18)",
+   "verification_method": "inspection",
+   "changed": "2026-12-19",
+   "acceptance_criteria": [
+    {
+     "given": "a later version with the correction built",
+     "when": "the owner corrects a saved payment",
+     "then": "the new value is used in every total and the old value stays visible in the history"
+    }
+   ],
+   "drafted_by": "Claude"
+  },
+  {
    "id": "PF-X1",
-   "text": "Depository refresh SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with an error state.",
+   "text": "Sync this bond SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with an error state.",
    "category": "interface",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2536,11 +2603,11 @@
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "bond detail",
-     "when": "Refresh Depository Feeds tapped and the fetch fails",
+     "when": "Sync this bond is tapped and the fetch fails",
      "then": "facts stay on screen, an error state shows, retry available"
     }
    ]
@@ -2557,10 +2624,10 @@
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "Confirm & Save",
+     "given": "Save payment",
      "when": "the write path is traced",
      "then": "all writes go through the repository layer; no direct storage calls in UI code"
     }
@@ -2568,7 +2635,7 @@
   },
   {
    "id": "PF-X3",
-   "text": "The payment sheet SHALL open within 1 second and Confirm SHALL complete within 1 second under normal load.",
+   "text": "The payment sheet SHALL open within 1 second and Save payment SHALL complete within 1 second under normal load.",
    "category": "performance",
    "check_method": "test",
    "status": "accepted",
@@ -2578,12 +2645,12 @@
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "payment cell tapped",
      "when": "timed",
-     "then": "sheet visible ≤1s; confirm round-trip ≤1s"
+     "then": "sheet visible ≤1s; Save payment round-trip ≤1s"
     }
    ]
   },
@@ -2600,18 +2667,18 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any amount/date rendered",
      "when": "inspected",
-     "then": "₹1,00,000 grouping and 15 Nov 2024 format throughout"
+     "then": "₹ 1,00,000 grouping and 15 Nov 2024 format throughout"
     }
    ]
   },
   {
    "id": "PF-X5",
-   "text": "The page SHALL be local-first: all features except depository refresh work offline; Confirm SHALL never double-post.",
+   "text": "The page SHALL be local-first: all features except Sync work offline; Save payment SHALL never double-post.",
    "category": "attribute",
    "check_method": "test",
    "status": "accepted",
@@ -2621,12 +2688,12 @@
    "source": "docs/requirements/portfolio_psrs_20261129.json · board frontend/confirmed/portfolio/portfolio_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "airplane mode",
-     "when": "holdings, detail and payment edit used",
-     "then": "all work; only refresh fails; double-tap on Confirm posts one payment only"
+     "when": "holdings, detail and the payment sheet are used",
+     "then": "all work; only Sync fails; double-tap on Save payment posts one payment only"
     }
    ]
   },
@@ -2722,7 +2789,7 @@
   },
   {
    "id": "DB-A4",
-   "text": "The app bar sync control SHALL refresh dashboard data on demand.",
+   "text": "The app bar Sync control SHALL get new dashboard data on demand.",
    "category": "shell",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2732,12 +2799,12 @@
    "source": "docs/requirements/dashboard_psrs_20261130.json · board frontend/confirmed/dashboard/dashboard_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "a dashboard screen",
-     "when": "the user taps sync",
-     "then": "data refreshes in place; no navigation away; badge/counts update"
+     "when": "the user taps Sync",
+     "then": "the data updates in place; no navigation away; badge/counts update"
     }
    ]
   },
@@ -2754,12 +2821,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/dashboard/dashboard_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the Dashboard root",
      "when": "it is rendered",
-     "then": "two KPI cards show Outstanding ₹ 19.68L and Next Payout ₹ 32.8k side by side, same size, same position on every visit"
+     "then": "two KPI cards show Outstanding ₹ 19.68 L and Next Payout ₹ 32,800 side by side, same size, same position on every visit"
     },
     {
      "given": "any window of the review board",
@@ -2808,18 +2875,18 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/dashboard/dashboard_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the Dashboard root",
      "when": "it is rendered",
-     "then": "one summary bar shows On-going (10), Upcoming ₹ 32.8k, Interest recd ₹ 1,35,870 in a single constant row above the holding cards"
+     "then": "one summary bar shows On-going (10), Upcoming ₹ 32,800, Interest received ₹ 1,35,870 in a single constant row above the holding cards"
     }
    ]
   },
   {
    "id": "DB-O4",
-   "text": "Each holding card in the overview list SHALL show name, status pill, ISIN and instrument line, and one amounts row (Invested + Recd/date).",
+   "text": "Each holding card in the overview list SHALL show name, status pill, ISIN and instrument line, and one amounts row (Invested + Received/date).",
    "category": "overview",
    "check_method": "ui_review",
    "status": "accepted",
@@ -2830,12 +2897,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/dashboard/dashboard_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the Dashboard root",
      "when": "the holding list renders",
-     "then": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Recd ₹ (received), Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards"
+     "then": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Received ₹, Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards"
     }
    ]
   },
@@ -3042,7 +3109,7 @@
   },
   {
    "id": "DB-C1",
-   "text": "The Cashflow view SHALL show a Cashflow Rhythm card with Monthly Run-rate and Tax TDS metrics.",
+   "text": "The Cashflow view SHALL show a Cashflow Rhythm card with Monthly Run-rate and TDS metrics.",
    "category": "cashflow",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3053,12 +3120,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/dashboard/dashboard_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the Cashflow view",
      "when": "it is rendered",
-     "then": "rhythm card shows Monthly Run-rate ₹ 32,850 and Tax TDS -₹ 3,285 with a trend icon, in the same KPI-pair positions as other windows"
+     "then": "rhythm card shows Monthly Run-rate ₹ 32,850 and TDS -₹ 3,285 with a trend icon, in the same KPI-pair positions as other windows"
     }
    ]
   },
@@ -3210,12 +3277,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/dashboard/dashboard_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "Holding Detail is opened",
      "when": "it is rendered",
-     "then": "KPI cards show Invested ₹ 10,00,000 and Next Payout ₹ 32.8k / 24 Oct 2024 in the same fixed positions as every other window's KPI pair"
+     "then": "KPI cards show Invested ₹ 10,00,000 and Next Payout ₹ 32,800 / 24 Oct 2024 in the same fixed positions as every other window's KPI pair"
     }
    ]
   },
@@ -3453,7 +3520,7 @@
   },
   {
    "id": "ST-O3",
-   "text": "The overview SHALL group Alerts & Communications, Vault & Data Management, and System & Trust rows with their badges.",
+   "text": "The overview SHALL group Alerts & Communications, Data and backup, and System & Trust rows with their badges.",
    "category": "overview",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3464,7 +3531,7 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/settings/settings_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the Settings root renders",
@@ -3551,12 +3618,12 @@
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "Privacy and General subscreen",
      "when": "it is rendered",
-     "then": "spec rows: Version 1.0.4-dev (#4102), Storage Engine IndexedDB AES-256, Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave"
+     "then": "spec rows: Version 1.0.4-dev (#4102), Storage Engine SQLite on this phone (Android file encryption, AES-256), Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave"
     }
    ]
   },
@@ -3598,12 +3665,12 @@
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "Notifications subscreen",
      "when": "it is rendered",
-     "then": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Watch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled ECS credits), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled"
+     "then": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled payouts), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled"
     }
    ]
   },
@@ -3619,12 +3686,12 @@
    "source": "docs/requirements/settings_psrs_20261130.json · board frontend/confirmed/settings/settings_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "Notifications subscreen",
      "when": "it is rendered",
-     "then": "Notification History row: Audit Log Retention 90 Days; footer callout: Alerts run locally; zero server telemetry"
+     "then": "Notification History row: Keep old alerts for 90 Days; footer callout: Alerts are made on this phone. Nothing is sent to anyone."
     }
    ]
   },
@@ -3748,7 +3815,7 @@
   },
   {
    "id": "ST-X3",
-   "text": "Settings SHALL NOT offer factory reset / delete-all-data (developer ruling: personal tracker keeps only the existing per-item delete flows).",
+   "text": "Settings SHALL NOT offer factory reset / delete-all-data (developer ruling: personal tracker keeps only the existing per-item Remove flows).",
    "category": "cross-cutting",
    "check_method": "ui_review",
    "status": "accepted",
@@ -3759,7 +3826,7 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/settings/settings_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the settings design is scanned",
@@ -3850,7 +3917,7 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/alerts/alerts_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "empty state",
@@ -3860,7 +3927,7 @@
     {
      "given": "active list",
      "when": "it renders",
-     "then": "chips show ALL (8) DANGER (1) MISMATCH (3) PAYOUTS (4); tapping a chip filters the feed to that severity"
+     "then": "chips show ALL (8) DANGER (1) MISMATCH (3) PAYOUTS (4); tapping a chip filters the list to that severity"
     }
    ]
   },
@@ -4199,7 +4266,7 @@
   },
   {
    "id": "SE-F1",
-   "text": "The search field SHALL include magnifier icon, query input, clear (X) control, and a Cancel button (Apple HIG).",
+   "text": "The search field SHALL include magnifier icon, search text, clear (X) control, and a Cancel button (Apple HIG).",
    "category": "field",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4210,23 +4277,23 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any search screen",
      "when": "the field renders",
-     "then": "field shows magnifier + query (or placeholder Search bonds, ISIN, goals…) + clear X; Cancel sits to the right of the field"
+     "then": "field shows magnifier + search text (or placeholder Search bonds, ISIN, goals…) + clear X; Cancel sits to the right of the field"
     },
     {
      "given": "the user taps clear",
-     "when": "query is cleared",
+     "when": "the search text is cleared",
      "then": "input empties; scope pills and zero-state remain; Cancel exits search mode"
     }
    ]
   },
   {
    "id": "SE-F2",
-   "text": "Scope pills SHALL filter results by entity with live counts: All, Portfolio, Watchlist, Goals — All active by default; changing scope keeps the query and updates counts.",
+   "text": "Scope pills SHALL filter results by entity with live counts: All, Portfolio, Watchlist, Goals — All active by default; changing scope keeps the search text and updates counts.",
    "category": "field",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4237,7 +4304,7 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any search screen",
@@ -4247,13 +4314,13 @@
     {
      "given": "the user switches scope",
      "when": "a non-All pill is tapped",
-     "then": "query text stays; counts and results update to that entity"
+     "then": "search text stays; counts and results update to that entity"
     }
    ]
   },
   {
    "id": "SE-E1",
-   "text": "First open SHALL show a calm zero state: No recent searches + helper describing what to query.",
+   "text": "First open SHALL show a calm zero state: No recent searches + helper describing what can be searched.",
    "category": "first_open",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4263,18 +4330,18 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the user opens search with no history",
      "when": "the screen renders",
-     "then": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-character ISIN codes (e.g. INE306N...), or mapped financial milestones"
+     "then": "zero-state block shows history icon, headline No recent searches, helper Search by bond name, company, ISIN (12 characters) or goal."
     }
    ]
   },
   {
    "id": "SE-E2",
-   "text": "First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Depository Covenants, Financial Goals with subtitles.",
+   "text": "First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Bond facts, Financial Goals with subtitles.",
    "category": "first_open",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4284,18 +4351,18 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the user opens search",
      "when": "capabilities render",
-     "then": "three rows: 12# 12-character ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools"
+     "then": "three rows: 12# 12-character ISIN lookup — Fetch one ISIN from NSDL/CDSL; Bond facts — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools"
     }
    ]
   },
   {
    "id": "SE-R1",
-   "text": "Results SHALL show a match status line with total count and INDEXED chip.",
+   "text": "Results SHALL show a match status line with the total count.",
    "category": "results",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4305,18 +4372,18 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "a query matches items",
+     "given": "a search matches items",
      "when": "results render",
-     "then": "status line reads N matches found across active ledger & watch with INDEXED chip"
+     "then": "status line reads N matches found across holdings and watchlist; no extra status label"
     }
    ]
   },
   {
    "id": "SE-R2",
-   "text": "Results SHALL be grouped by entity with section headers and counts: Portfolio Holdings, Watchlist Candidates, Linked Financial Goals.",
+   "text": "Results SHALL be grouped by entity with section headers and counts: Portfolio Holdings, Watchlist, Linked Financial Goals.",
    "category": "results",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4326,12 +4393,12 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "the query Tata matches 4 items",
+     "given": "the search Tata matches 4 items",
      "when": "results render",
-     "then": "sections appear in order: PORTFOLIO HOLDINGS (2) DIRECT DEMAT, WATCHLIST CANDIDATES (1) MONITORED, LINKED FINANCIAL GOALS (1) ALLOCATION"
+     "then": "sections appear in order: PORTFOLIO HOLDINGS (2), WATCHLIST (1), LINKED FINANCIAL GOALS (1), with no extra labels"
     }
    ]
   },
@@ -4358,7 +4425,7 @@
   },
   {
    "id": "SE-R4",
-   "text": "Watchlist candidate cards SHALL show name, mono ISIN, yield chip, Watchlist pill, broker line, and View Covenants link.",
+   "text": "Watchlist cards SHALL show name, mono ISIN, yield chip, Watchlist pill, broker line, and View bond link.",
    "category": "results",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4368,18 +4435,18 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the Watchlist section renders",
      "when": "card appears",
-     "then": "Tata Motors Finance Limited · INE601U07238 · 9.60% p.a. chip · Watchlist pill · Broker: Grip / Zerodha · View Covenants → link"
+     "then": "Tata Motors Finance Limited · INE601U07238 · 9.60% p.a. chip · Watchlist pill · Broker: Grip / Zerodha · View bond → link"
     }
    ]
   },
   {
    "id": "SE-R5",
-   "text": "Linked goal cards SHALL show goal name, target line, progress percent, and masked mapped yield.",
+   "text": "Linked goal cards SHALL show goal name, target line, progress percent, and masked Saved so far amount.",
    "category": "results",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4389,12 +4456,12 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the Linked Goals section renders",
      "when": "card appears",
-     "then": "Child Higher Education Fund · Target: Oct 2028 · 2 Linked Tata Bonds · 57.5% progress · Mapped Yield ₹ •••• with the target amount hidden too (SE-R6)"
+     "then": "Child Higher Education Fund · Target: Oct 2028 · 2 Linked Tata Bonds · 57.5% progress · Saved so far ₹ •••• with the target amount hidden too (SE-R6)"
     }
    ]
   },
@@ -4421,7 +4488,7 @@
   },
   {
    "id": "SE-N1",
-   "text": "When the query is an exact 12-character ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
+   "text": "When the search text is an exact 12-character ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
    "category": "no_result",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4432,10 +4499,10 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "the user queries INE641A07137",
+     "given": "the user searches INE641A07137",
      "when": "detection runs",
      "then": "badges Exact ISIN Detected (green) and DIRECT FETCH READY appear above the result card"
     }
@@ -4487,7 +4554,7 @@
   },
   {
    "id": "SE-N4",
-   "text": "Zero local matches SHALL show a recovery block: headline, helper stating the query, and Register New ISIN action — never a dead end (research rule).",
+   "text": "Zero local matches SHALL show a recovery block: headline, helper stating the search, and Register New ISIN action — never a dead end (research rule).",
    "category": "no_result",
    "check_method": "ui_review",
    "status": "accepted",
@@ -4497,12 +4564,12 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "no local bond/goal matches",
      "when": "recovery renders",
-     "then": "search_off icon, headline No matches found in active ledger, helper We couldn't find an existing bond or goal matching this query in your local storage, outline action + Register New ISIN to Watchlist"
+     "then": "search_off icon, headline Nothing found., helper No bond or goal matches your search., outline action + Register New ISIN to Watchlist"
     }
    ]
   },
@@ -4518,12 +4585,12 @@
    "source": "docs/requirements/search_psrs_20261130.json · board frontend/confirmed/search/search_all_sections.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the no-result screen renders",
      "when": "callout appears",
-     "then": "info line: Search indexes local IndexedDB ledger, NSDL master database, and goal allocation pipelines simultaneously"
+     "then": "info line: Search looks through your holdings, watchlist, saved bond facts and goals on this phone"
     }
    ]
   },
@@ -4758,12 +4825,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/about/about_all_sections.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "the modal is triggered",
      "when": "it renders",
-     "then": "auto_awesome icon, Update available, v1.0.4 → v1.0.5, body Automated Section 193 10% TDS calculation toggle…, close X top-right; card radius 16 over dimmed scrim"
+     "then": "auto_awesome icon, Update available, v1.0.4 → v1.0.5, body Automated 10% TDS calculation toggle…, close X top-right; card radius 16 over dimmed scrim"
     }
    ]
   },
@@ -5105,10 +5172,10 @@
    "source": "docs/requirements/goals_psrs_20261129.json · board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "first load/refresh",
+     "given": "first load or a Sync",
      "when": "loading runs",
      "then": "skeleton cards matching card layout until data lands"
     }
@@ -5234,12 +5301,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "amount ₹50,000 and 22 months",
+     "given": "amount ₹ 50,000 and 22 months",
      "when": "viewed",
-     "then": "target shows ₹11,00,000; read-only"
+     "then": "target shows ₹ 11,00,000; read-only"
     }
    ]
   },
@@ -5298,12 +5365,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any goal state",
      "when": "menu opened",
-     "then": "exactly Edit + Archive; no delete affordance anywhere"
+     "then": "exactly Edit + Archive; no Remove or delete action anywhere"
     }
    ]
   },
@@ -5373,7 +5440,7 @@
   },
   {
    "id": "GL-19",
-   "text": "Detail SHALL show month-wise derivation rows: Month, Target, Invested, Returns, Running Total (dim) (FR5).",
+   "text": "Detail SHALL show Month by month rows: Month, Target, Invested, Returns, Running Total (dim) (FR5).",
    "category": "table",
    "check_method": "ui_review",
    "status": "accepted",
@@ -5384,7 +5451,7 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "detail opened",
@@ -5469,12 +5536,12 @@
    "source": "docs/requirements/goals_psrs_20261129.json · board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "linked bonds exist",
      "when": "row viewed then tapped",
-     "then": "total interest (e.g. ₹1,42,500) shown; tap opens detail"
+     "then": "total interest (e.g. ₹ 1,42,500) shown; tap opens detail"
     }
    ]
   },
@@ -5555,12 +5622,12 @@
    "rationale": "the owner approved this on the locked board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "derived from the source",
    "verification_method": "analysis",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
-     "given": "create or edit form with amount ₹50,000 and dates spanning 22 months",
+     "given": "create or edit form with amount ₹ 50,000 and dates spanning 22 months",
      "when": "the amount is entered",
-     "then": "target auto-derives as ₹11,00,000 read-only; the form never offers a target input"
+     "then": "target auto-derives as ₹ 11,00,000 read-only; the form never offers a target input"
     }
    ]
   },
@@ -5609,7 +5676,7 @@
   },
   {
    "id": "GL-33",
-   "text": "Manual sync SHALL spin until refresh completes or errors.",
+   "text": "Manual Sync SHALL spin until the Sync completes or errors.",
    "category": "state",
    "check_method": "ui_review",
    "status": "accepted",
@@ -5619,7 +5686,7 @@
    "source": "docs/requirements/goals_psrs_20261129.json · board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any goals screen",
@@ -5693,7 +5760,7 @@
   },
   {
    "id": "GL-X4",
-   "text": "Money SHALL use ₹ with Indian digit grouping (₹20,00,000); dates DD Mon YYYY; exactly one months signal per card.",
+   "text": "Money SHALL use ₹ with Indian digit grouping (₹ 20,00,000); dates DD Mon YYYY; exactly one months signal per card.",
    "category": "data",
    "check_method": "ui_review",
    "status": "accepted",
@@ -5703,7 +5770,7 @@
    "source": "docs/requirements/goals_psrs_20261129.json · board frontend/confirmed/goals/goals_single_page_base.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-11-30",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "any money/date/signal",
@@ -6032,7 +6099,7 @@
   },
   {
    "id": "DS-03",
-   "text": "The system SHALL merge the 10 BondMaster instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
    "category": "logic",
    "check_method": "test",
    "status": "accepted",
@@ -6042,18 +6109,18 @@
    "source": "design/backend/research/agy_scraping_research_20261125.json · board frontend/confirmed/—",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
-   "changed": "2026-12-13",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "an ISIN lookup returning partial or overlapping facts across NSDL, CDSL, exchanges, and rating agencies plus existing user-edited fields",
-     "when": "the cross-source merger builds the BondMaster/prefill payload",
+     "when": "the cross-source merger builds the Bond Instrument / prefill payload",
      "then": "each of the 10 facts follows the NSDL -> CDSL -> exchange/rating-agency priority order and any field marked fieldSources='user' retains its user value unchanged"
     }
    ]
   },
   {
    "id": "DS-04",
-   "text": "Each of the 11 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached BondMaster data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "text": "Each of the 11 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
    "category": "data",
    "check_method": "test",
    "status": "accepted",
@@ -6063,11 +6130,11 @@
    "source": "design/backend/research/agy_scraping_research_20261125.json · board frontend/confirmed/—",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "test",
-   "changed": "2026-12-13",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "one or more data sources fail (HTTP 403/418/429/5xx, WAF HTML block page, malformed body, or timeout) while another source or local cache has data",
-     "when": "an ISIN lookup or manual refresh runs",
+     "when": "a Fetch of one ISIN or a manual Sync runs",
      "then": "the failing source records its isolated error state and retry availability without aborting other sources, last-known cached data remains intact, and permanent 404/401/418 errors are not retried"
     }
    ]
@@ -6095,7 +6162,7 @@
   },
   {
    "id": "DS-06",
-   "text": "Every fetched instrument fact stored in BondMaster or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
+   "text": "Every fetched instrument fact stored in the Bond Instrument or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
    "category": "provenance",
    "check_method": "ui_review",
    "status": "accepted",
@@ -6105,7 +6172,7 @@
    "source": "design/backend/research/agy_scraping_research_20261125.json · board frontend/confirmed/—",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-13",
+   "changed": "2026-12-19",
    "acceptance_criteria": [
     {
      "given": "a bond fact populated from any of the 11 sources or the bundled CC0 snapshot",
@@ -6250,7 +6317,7 @@
    "title": "AF-A6 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A6. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "5 items in that order; active item highlighted as page indicator",
+   "expected": "5 items in that order; active item highlighted as page indicator; a sheet slides up with exactly four rows in the Settings-row style — Alerts, Search, Settings, About — and each row opens its page",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6295,7 +6362,7 @@
    "title": "AF-A11 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AF-A11. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "single Nordic palette table, no switcher, no CSV/export controls anywhere in the spec",
+   "expected": "single Nordic palette table, no switcher, no CSV, export, share or send control anywhere in the spec",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6561,6 +6628,15 @@
    "status": "planned"
   },
   {
+   "id": "TC-WL-D9",
+   "title": "NSDL browse shown as COMING SOON (WL-D9)",
+   "type": "ui",
+   "steps": "1. Open the Watchlist ledger. 2. Tap Browse NSDL Depository List.",
+   "expected": "the button is disabled with a COMING SOON label and nothing opens",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
    "id": "TC-WL-E1",
    "title": "Move form inputs (WL-E1)",
    "type": "ui",
@@ -6592,7 +6668,7 @@
    "title": "Confirm Move (WL-E4)",
    "type": "ui",
    "steps": "1. Fill valid form. 2. Confirm.",
-   "expected": "the row becomes HELD/On-going and carries the broker note",
+   "expected": "the question \"Move <bond> to Portfolio? It cannot be changed later.\" shows with Move to Portfolio and Go back; the row becomes HELD/On-going and carries the broker note; Go back returns to the form and writes nothing",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6601,7 +6677,7 @@
    "title": "Buried delete chain (WL-F1)",
    "type": "ui",
    "steps": "1. Inspect cards for delete. 2. Walk Details to dialog.",
-   "expected": "no on-card delete exists; the four-step chain is reachable",
+   "expected": "no on-card Remove exists; the four-step chain is reachable",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6610,7 +6686,7 @@
    "title": "Overflow sheet actions (WL-F2)",
    "type": "ui",
    "steps": "1. Open overflow menu.",
-   "expected": "four actions show with Remove styled red",
+   "expected": "three actions show — View history, Edit target, Remove — with Remove styled red; no share, export or send action exists",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6754,7 +6830,7 @@
    "title": "data check (WL-X4)",
    "type": "ui",
    "steps": "1. Prepare the state described by WL-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "₹1,00,000 grouping, 15 Nov 2024 format, uppercase ISIN throughout",
+   "expected": "₹ 1,00,000 grouping, 15 Nov 2024 format, uppercase ISIN throughout",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6889,7 +6965,7 @@
    "title": "payout check (PF-P2)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-P2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "each cell shows exactly one state — Due/Sched/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount",
+   "expected": "each cell shows exactly one state — Due/Scheduled/Paid/Settled/— — with the correct colour; Paid shows ✓ + amount",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -6952,7 +7028,7 @@
    "title": "detail check (PF-D4)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-D4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all four facts visible; refresh button present and tappable",
+   "expected": "all four facts visible; Sync this bond button present and tappable",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7033,7 +7109,7 @@
    "title": "payment check (PF-E8)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-E8. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "button locks, payment saved once, sheet closes, matrix cell updates; Cancel writes nothing",
+   "expected": "the question \"Save ₹ <amount> for <month>? It cannot be changed later.\" shows with Save payment and Go back; button locks, payment saved once, sheet closes, matrix cell updates; Go back returns to the sheet and Cancel closes it, both writing nothing",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7043,6 +7119,15 @@
    "type": "logic",
    "steps": "1. Prepare the state described by PF-E9. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
    "expected": "exit save requires the remark; a regular payment cannot save while exit mode is active",
+   "level": "LOCAL",
+   "status": "planned"
+  },
+  {
+   "id": "TC-PF-E10",
+   "title": "payment correction (PF-E10, later version)",
+   "type": "uat",
+   "steps": "1. Save a payment. 2. Correct it. 3. Open the history.",
+   "expected": "the new value is used in every total and the old value stays visible in the history",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7069,7 +7154,7 @@
    "title": "performance check (PF-X3)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-X3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "sheet visible ≤1s; confirm round-trip ≤1s",
+   "expected": "sheet visible ≤1s; Save payment round-trip ≤1s",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7078,7 +7163,7 @@
    "title": "data check (PF-X4)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-X4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "₹1,00,000 grouping and 15 Nov 2024 format throughout",
+   "expected": "₹ 1,00,000 grouping and 15 Nov 2024 format throughout",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7087,7 +7172,7 @@
    "title": "attribute check (PF-X5)",
    "type": "ui",
    "steps": "1. Prepare the state described by PF-X5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "all work; only refresh fails; double-tap on Confirm posts one payment only",
+   "expected": "all work; only Sync fails; double-tap on Save payment posts one payment only",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7132,7 +7217,7 @@
    "title": "DB-A4 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-A4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "data refreshes in place; no navigation away; badge/counts update",
+   "expected": "the data updates in place; no navigation away; badge/counts update",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7141,7 +7226,7 @@
    "title": "DB-O1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-O1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "two KPI cards show Outstanding ₹ 19.68L and Next Payout ₹ 32.8k side by side, same size, same position on every visit",
+   "expected": "two KPI cards show Outstanding ₹ 19.68 L and Next Payout ₹ 32,800 side by side, same size, same position on every visit",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7159,7 +7244,7 @@
    "title": "DB-O3 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-O3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "one summary bar shows On-going (10), Upcoming ₹ 32.8k, Interest recd ₹ 1,35,870 in a single constant row above the holding cards",
+   "expected": "one summary bar shows On-going (10), Upcoming ₹ 32,800, Interest received ₹ 1,35,870 in a single constant row above the holding cards",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7168,7 +7253,7 @@
    "title": "DB-O4 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-O4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Recd ₹ (received), Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards",
+   "expected": "every card shows: company name, 4-tier status pill, INE… • instrument line, then Invested ₹ and either Received ₹, Maturity/Next date (active), or Settled date (matured) — identical anatomy for all cards",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7258,7 +7343,7 @@
    "title": "DB-C1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-C1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "rhythm card shows Monthly Run-rate ₹ 32,850 and Tax TDS -₹ 3,285 with a trend icon, in the same KPI-pair positions as other windows",
+   "expected": "rhythm card shows Monthly Run-rate ₹ 32,850 and TDS -₹ 3,285 with a trend icon, in the same KPI-pair positions as other windows",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7321,7 +7406,7 @@
    "title": "DB-D3 check",
    "type": "uat",
    "steps": "1. Prepare the state described by DB-D3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "KPI cards show Invested ₹ 10,00,000 and Next Payout ₹ 32.8k / 24 Oct 2024 in the same fixed positions as every other window's KPI pair",
+   "expected": "KPI cards show Invested ₹ 10,00,000 and Next Payout ₹ 32,800 / 24 Oct 2024 in the same fixed positions as every other window's KPI pair",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7456,7 +7541,7 @@
    "title": "ST-P4 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-P4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "spec rows: Version 1.0.4-dev (#4102), Storage Engine IndexedDB AES-256, Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave",
+   "expected": "spec rows: Version 1.0.4-dev (#4102), Storage Engine SQLite on this phone (Android file encryption, AES-256), Depository Standard SEBI / RBI FY 26-27; callout: Offline by design — master encryption keys never leave device secure hardware enclave",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7474,7 +7559,7 @@
    "title": "ST-N2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-N2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Watch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled ECS credits), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled",
+   "expected": "Alert Preferences (Local) · 3 Active shows three switch rows all ON: Danger and Rating Mismatch Alerts (CRISIL/ICRA negative outlook & downgrade advisories), Payout & Coupon Reminders (3-day advance notice for scheduled payouts), Depository Mismatch Alerts (Flag CAS discrepancies between NSDL/CDSL); caption Defaults: all alerts enabled",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7483,7 +7568,7 @@
    "title": "ST-N3 check",
    "type": "uat",
    "steps": "1. Prepare the state described by ST-N3. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Notification History row: Audit Log Retention 90 Days; footer callout: Alerts run locally; zero server telemetry",
+   "expected": "Notification History row: Keep old alerts for 90 Days; footer callout: Alerts are made on this phone. Nothing is sent to anyone.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7573,7 +7658,7 @@
    "title": "AL-F1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AL-F1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "chips show ALL (0) DANGER (0) MISMATCH (0) PAYOUTS (0), ALL active | THEN: chips show ALL (8) DANGER (1) MISMATCH (3) PAYOUTS (4); tapping a chip filters the feed to that severity",
+   "expected": "chips show ALL (0) DANGER (0) MISMATCH (0) PAYOUTS (0), ALL active; chips show ALL (8) DANGER (1) MISMATCH (3) PAYOUTS (4); tapping a chip filters the list to that severity",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7717,7 +7802,7 @@
    "title": "SE-F1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-F1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "field shows magnifier + query (or placeholder Search bonds, ISIN, goals…) + clear X; Cancel sits to the right of the field | THEN: input empties; scope pills and zero-state remain; Cancel exits search mode",
+   "expected": "field shows magnifier + search text (or placeholder Search bonds, ISIN, goals…) + clear X; Cancel sits to the right of the field | THEN: input empties; scope pills and zero-state remain; Cancel exits search mode",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7726,7 +7811,7 @@
    "title": "SE-F2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-F2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "four pills render fully visible below the field (no clipping/overlap): All always shows its count (e.g. All (0) / All (4)); Portfolio / Watchlist / Goals show (n) counts when they have matches, and render without a count when zero — All is active by default | THEN: query text stays; counts and results update to that entity",
+   "expected": "four pills render fully visible below the field (no clipping/overlap): All always shows its count (e.g. All (0) / All (4)); Portfolio / Watchlist / Goals show (n) counts when they have matches, and render without a count when zero — All is active by default | THEN: search text stays; counts and results update to that entity",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7735,7 +7820,7 @@
    "title": "SE-E1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-E1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "zero-state block shows history icon, headline No recent searches, helper Query corporate bonds, 12-character ISIN codes (e.g. INE306N...), or mapped financial milestones",
+   "expected": "zero-state block shows history icon, headline No recent searches, helper Search by bond name, company, ISIN (12 characters) or goal.",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7744,7 +7829,7 @@
    "title": "SE-E2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-E2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "three rows: 12# 12-character ISIN lookup — Instant NSDL/CDSL fetch & depository master sync; Depository Covenants — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools",
+   "expected": "three rows: 12# 12-character ISIN lookup — Fetch one ISIN from NSDL/CDSL; Bond facts — Coupon schedules, CRISIL/ICRA rating revisions; Financial Goals — Map payouts directly into targeted retirement pools",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7753,7 +7838,7 @@
    "title": "SE-R1 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-R1. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "status line reads N matches found across active ledger & watch with INDEXED chip",
+   "expected": "status line reads N matches found across holdings and watchlist; no extra status label",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7762,7 +7847,7 @@
    "title": "SE-R2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-R2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "sections appear in order: PORTFOLIO HOLDINGS (2) DIRECT DEMAT, WATCHLIST CANDIDATES (1) MONITORED, LINKED FINANCIAL GOALS (1) ALLOCATION",
+   "expected": "sections appear in order: PORTFOLIO HOLDINGS (2), WATCHLIST (1), LINKED FINANCIAL GOALS (1), with no extra labels",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7780,7 +7865,7 @@
    "title": "SE-R4 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-R4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Tata Motors Finance Limited · INE601U07238 · 9.60% p.a. chip · Watchlist pill · Broker: Grip / Zerodha · View Covenants → link",
+   "expected": "Tata Motors Finance Limited · INE601U07238 · 9.60% p.a. chip · Watchlist pill · Broker: Grip / Zerodha · View bond → link",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7789,7 +7874,7 @@
    "title": "SE-R5 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-R5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "Child Higher Education Fund · Target: Oct 2028 · 2 Linked Tata Bonds · 57.5% progress · Mapped Yield ₹ •••• with the target amount hidden too (SE-R6)",
+   "expected": "Child Higher Education Fund · Target: Oct 2028 · 2 Linked Tata Bonds · 57.5% progress · Saved so far ₹ •••• with the target amount hidden too (SE-R6)",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7834,7 +7919,7 @@
    "title": "SE-N4 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-N4. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "search_off icon, headline No matches found in active ledger, helper We couldn't find an existing bond or goal matching this query in your local storage, outline action + Register New ISIN to Watchlist",
+   "expected": "search_off icon, headline Nothing found., helper No bond or goal matches your search., outline action + Register New ISIN to Watchlist",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7843,7 +7928,7 @@
    "title": "SE-N5 check",
    "type": "uat",
    "steps": "1. Prepare the state described by SE-N5. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "info line: Search indexes local IndexedDB ledger, NSDL master database, and goal allocation pipelines simultaneously",
+   "expected": "info line: Search looks through your holdings, watchlist, saved bond facts and goals on this phone",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -7942,7 +8027,7 @@
    "title": "AB-U2 check",
    "type": "uat",
    "steps": "1. Prepare the state described by AB-U2. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "auto_awesome icon, Update available, v1.0.4 → v1.0.5, body Automated Section 193 10% TDS calculation toggle…, close X top-right; card radius 16 over dimmed scrim",
+   "expected": "auto_awesome icon, Update available, v1.0.4 → v1.0.5, body Automated 10% TDS calculation toggle…, close X top-right; card radius 16 over dimmed scrim",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8140,7 +8225,7 @@
    "title": "logic check (GL-15)",
    "type": "logic",
    "steps": "1. Prepare the state described by GL-15. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "target shows ₹11,00,000; read-only",
+   "expected": "target shows ₹ 11,00,000; read-only",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8167,7 +8252,7 @@
    "title": "lifecycle check (GL-17)",
    "type": "ui",
    "steps": "1. Prepare the state described by GL-17. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "exactly Edit + Archive; no delete affordance anywhere",
+   "expected": "exactly Edit + Archive; no Remove or delete action anywhere",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8239,7 +8324,7 @@
    "title": "linked check (GL-22)",
    "type": "ui",
    "steps": "1. Prepare the state described by GL-22. 2. Apply the trigger. 3. Observe the outcome and the error path if any.",
-   "expected": "total interest (e.g. ₹1,42,500) shown; tap opens detail",
+   "expected": "total interest (e.g. ₹ 1,42,500) shown; tap opens detail",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8275,7 +8360,7 @@
    "title": "logic check (GL-25)",
    "type": "logic",
    "steps": "1. Open create form. 2. Enter amount and dates only. 3. Attempt to find a target input.",
-   "expected": "target auto-derives as ₹11,00,000 read-only; the form never offers a target input",
+   "expected": "target auto-derives as ₹ 11,00,000 read-only; the form never offers a target input",
    "level": "LOCAL",
    "status": "planned"
   },
@@ -8743,6 +8828,11 @@
    "covers": "full"
   },
   {
+   "requirement_id": "WL-D9",
+   "test_case_id": "TC-WL-D9",
+   "covers": "full"
+  },
+  {
    "requirement_id": "WL-E1",
    "test_case_id": "TC-WL-E1",
    "covers": "full"
@@ -9010,6 +9100,11 @@
   {
    "requirement_id": "PF-E9",
    "test_case_id": "TC-PF-E9",
+   "covers": "full"
+  },
+  {
+   "requirement_id": "PF-E10",
+   "test_case_id": "TC-PF-E10",
    "covers": "full"
   },
   {
@@ -9887,6 +9982,18 @@
   {
    "date": "2026-12-18",
    "note": "step 4.2 overview batch 2: ES-1 and ES-2 name the full lists (app_essentials.html, app_components.html) instead of \"etc.\"; meaning unchanged; marked drafted_by Claude."
+  },
+  {
+   "date": "2026-12-19",
+   "note": "change batch FE-ANS-1 (developer front-end answers 2026-12-18): WL-F2 no Share prospectus and AF-A11 no share, export or send action (FE-S-06); AF-A6 the More sheet (FE-S-05); new WL-D9 Browse NSDL button disabled with COMING SOON (FE-S-10); PF-E8 and WL-E4 ask once before saving, new PF-E10 payment correction COMING SOON (FE-S-15); glossary words in WL-F1, WL-X2, WL-H1, WL-H7, PF-A4, GL-12, GL-33, DB-A4, PF-H1, PF-P2, PF-P3, PF-D4, PF-X1, PF-X2, PF-X3, PF-X5, DB-O4, DB-C1, ST-N2, AL-F1, SE-E1, SE-E2, SE-R1, SE-R2, SE-R4 (FE-S-14: the requirement follows the glossary, the locked board stays the reference)."
+  },
+  {
+   "date": "2026-12-19",
+   "note": "change batch FE-ANS-1 round 1 (AGY finding: the FE-S-14 sweep was incomplete): glossary words also in WL-X4, PF-H7, PF-E5, PF-X4, DB-O1, DB-O3, DB-D3, ST-O3, ST-P4, ST-N3, ST-X3, SE-F1, SE-F2, SE-R5, SE-N1, SE-N4, SE-N5, AB-U2, GL-15, GL-17, GL-19, GL-22, GL-25, GL-X4, DS-03, DS-04, DS-06 — ₹ followed by a space, ₹ 32,800 and ₹ 19.68 L (no k), Received, Data and backup, Keep old alerts for, Alerts are made on this phone, search text instead of query, Saved so far, Nothing found, Month by month, Remove, manual Sync, no Section 193; the retired name BondMaster replaced by Bond Instrument in DS-03, DS-04, DS-06 (part of finding D15-F-01); Storage Engine is SQLite on the phone, not IndexedDB."
+  },
+  {
+   "date": "2026-12-19",
+   "note": "change batch FE-ANS-1 round 2 (OpenCode minor 2): business needs PRD-WL-1 (move it to Portfolio, not convert), PRD-AL-1 (severity list), PRD-SE-2 (search text) use the glossary words."
   }
  ],
  "attribute_rules": {

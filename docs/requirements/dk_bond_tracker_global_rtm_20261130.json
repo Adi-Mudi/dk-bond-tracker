@@ -2,20 +2,20 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.3.2+etc-replaced-by-full-lists",
+ "version": "1.4.0-dev.3+business-needs-glossary-words",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
  "derived_from": "Developer Q4: single global RTM after consolidation (2026-11-30); ISO/IEC/IEEE 29148 computed traceability — requirement ↔ test_case with area routing",
  "totals": {
-  "rows": 308,
+  "rows": 310,
   "areas": 12,
-  "requirements": 308,
-  "test_cases": 308,
-  "bindings": 308,
-  "covered_requirements": 308,
+  "requirements": 310,
+  "test_cases": 310,
+  "bindings": 310,
+  "covered_requirements": 310,
   "uncovered_requirements": 0,
-  "covered": 308,
+  "covered": 310,
   "uncovered": 0,
   "superseded": 3,
   "on_hold": 4
@@ -88,10 +88,10 @@
   {
    "requirement_id": "AF-A6",
    "area": "App frame",
-   "requirement_text": "Bottom navigation SHALL be exactly 5 destinations: Dashboard, Portfolio, Watchlist, Goals, More — active = page indicator; More opens the secondary sheet.",
+   "requirement_text": "Bottom navigation SHALL be exactly 5 destinations: Dashboard, Portfolio, Watchlist, Goals, More — active = page indicator; More opens a sheet that slides up with four rows in the Settings-row style: Alerts, Search, Settings, About.",
    "test_case_id": "TC-AF-A6",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation/layout only (design/backend/coverage/coverage.csv: no-backend)"
@@ -143,7 +143,7 @@
   {
    "requirement_id": "AF-A11",
    "area": "App frame",
-   "requirement_text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain export/CSV surfaces (no-export ruling).",
+   "requirement_text": "The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain any export, CSV, share or send action (no-export ruling; nothing is ever shared from the app — the only copy that leaves the phone is the owner's Google Drive backup, ST-D1).",
    "test_case_id": "TC-AF-A11",
    "covers": "full",
    "acceptance_count": 1,
@@ -522,6 +522,17 @@
    "contract_items": "none — presentation/layout only (design/backend/coverage/coverage.csv: no-backend)"
   },
   {
+   "requirement_id": "WL-D9",
+   "area": "Watchlist",
+   "requirement_text": "Version 1 SHALL show the Browse NSDL Depository List button in the ledger footer disabled, with a COMING SOON label as Settings shows for Auto-fetch (ST-D2); tapping it does nothing. The list itself comes with WL-D8 in a later version.",
+   "test_case_id": "TC-WL-D9",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "MVP",
+   "status": "accepted",
+   "contract_items": "none — presentation/layout only (design/backend/coverage/coverage.csv: no-backend)"
+  },
+  {
    "requirement_id": "WL-E1",
    "area": "Watchlist",
    "requirement_text": "Move to Portfolio SHALL capture purchased quantity, invested amount, execution date and broker reference.",
@@ -562,10 +573,10 @@
   {
    "requirement_id": "WL-E4",
    "area": "Watchlist",
-   "requirement_text": "Confirm Move SHALL create a held position with a broker record note.",
+   "requirement_text": "Move to Portfolio SHALL first ask once — \"Move <bond> to Portfolio? It cannot be changed later.\" with Move to Portfolio and Go back — and only on Move to Portfolio create a holding with a broker record note; Go back returns to the form without writing (a confirmed move is never changed, DBC-24).",
    "test_case_id": "TC-WL-E4",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -575,7 +586,7 @@
   {
    "requirement_id": "WL-F1",
    "area": "Watchlist",
-   "requirement_text": "Delete SHALL be buried: Details, overflow menu, bottom sheet, guarded dialog — never on-card.",
+   "requirement_text": "Remove SHALL be buried: Details, overflow menu, bottom sheet, guarded dialog — never on-card.",
    "test_case_id": "TC-WL-F1",
    "covers": "full",
    "acceptance_count": 1,
@@ -586,7 +597,7 @@
   {
    "requirement_id": "WL-F2",
    "area": "Watchlist",
-   "requirement_text": "The overflow sheet SHALL list View history, Edit target, Share prospectus and Remove with destructive styling.",
+   "requirement_text": "The overflow sheet SHALL list exactly three actions — View history, Edit target and Remove, with Remove in destructive styling — and no Share prospectus or any other share, export or send action (nothing is ever shared from the app).",
    "test_case_id": "TC-WL-F2",
    "covers": "full",
    "acceptance_count": 1,
@@ -732,7 +743,7 @@
   {
    "requirement_id": "WL-H7",
    "area": "Watchlist",
-   "requirement_text": "Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown (429).",
+   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429).",
    "test_case_id": "TC-WL-H7",
    "covers": "full",
    "acceptance_count": 1,
@@ -763,7 +774,7 @@
   {
    "requirement_id": "WL-X2",
    "area": "Watchlist",
-   "requirement_text": "Save/Move/Delete SHALL persist through the local repository (bonds.db) — UI never writes storage directly.",
+   "requirement_text": "Save, Move to Portfolio and Remove SHALL persist through the local repository (bonds.db) — UI never writes storage directly.",
    "test_case_id": "TC-WL-X2",
    "covers": "full",
    "acceptance_count": 1,
@@ -864,7 +875,7 @@
   {
    "requirement_id": "PF-A4",
    "area": "Portfolio",
-   "requirement_text": "Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown.",
+   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown.",
    "test_case_id": "TC-PF-A4",
    "covers": "full",
    "acceptance_count": 1,
@@ -878,7 +889,7 @@
   {
    "requirement_id": "PF-H1",
    "area": "Portfolio",
-   "requirement_text": "The Holdings pane SHALL show filter chips (All Holdings 14 · Active Accruing 12 · Maturing / Redeemed) and a Showing X of 14 caption that reflects the active filter.",
+   "requirement_text": "The Holdings pane SHALL show filter chips (All Holdings 14 · On-going 12 · Maturing / Matured) and a Showing X of 14 caption that reflects the active filter.",
    "test_case_id": "TC-PF-H1",
    "covers": "full",
    "acceptance_count": 1,
@@ -954,7 +965,7 @@
   {
    "requirement_id": "PF-H7",
    "area": "Portfolio",
-   "requirement_text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹4,00,000, SBI ₹3,00,000, Shree ₹2,00,000).",
+   "requirement_text": "The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹ 4,00,000, SBI ₹ 3,00,000, Shree ₹ 2,00,000).",
    "test_case_id": "TC-PF-H7",
    "covers": "full",
    "acceptance_count": 1,
@@ -978,7 +989,7 @@
   {
    "requirement_id": "PF-P2",
    "area": "Portfolio",
-   "requirement_text": "Each matrix cell SHALL show one of: Due (red pill), Sched (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
+   "requirement_text": "Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Settled (grey), or — for no activity.",
    "test_case_id": "TC-PF-P2",
    "covers": "full",
    "acceptance_count": 1,
@@ -991,7 +1002,7 @@
   {
    "requirement_id": "PF-P3",
    "area": "Portfolio",
-   "requirement_text": "The TOTAL INFLOW row SHALL equal the column sum of Paid/Sched amounts for each month.",
+   "requirement_text": "The TOTAL INFLOW row SHALL equal the column sum of Paid and Scheduled amounts for each month.",
    "test_case_id": "TC-PF-P3",
    "covers": "full",
    "acceptance_count": 1,
@@ -1066,7 +1077,7 @@
   {
    "requirement_id": "PF-D4",
    "area": "Portfolio",
-   "requirement_text": "Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Refresh Depository Feeds action.",
+   "requirement_text": "Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Sync this bond action.",
    "test_case_id": "TC-PF-D4",
    "covers": "full",
    "acceptance_count": 1,
@@ -1148,7 +1159,7 @@
   {
    "requirement_id": "PF-E5",
    "area": "Portfolio",
-   "requirement_text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
+   "requirement_text": "Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross interest → INTEREST + TDS ₹ 0 = TOTAL (e.g. 45,750 + 0 = 45,750).",
    "test_case_id": "TC-PF-E5",
    "covers": "full",
    "acceptance_count": 2,
@@ -1187,10 +1198,10 @@
   {
    "requirement_id": "PF-E8",
    "area": "Portfolio",
-   "requirement_text": "Confirm & Save SHALL persist the payment once (submit lock) and close the sheet; Cancel SHALL close without writing.",
+   "requirement_text": "Save payment SHALL first ask once — \"Save ₹ <amount> for <month>? It cannot be changed later.\" with Save payment and Go back — and only on Save payment persist the payment once (submit lock) and close the sheet; Go back returns to the sheet and Cancel closes it, both without writing (a saved payment is never changed, DBC-24).",
    "test_case_id": "TC-PF-E8",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -1211,9 +1222,20 @@
    ]
   },
   {
+   "requirement_id": "PF-E10",
+   "area": "Portfolio",
+   "requirement_text": "COMING SOON: a later version SHALL let the owner correct a saved payment while the old value stays in the history. Not in version 1: version 1 keeps a saved payment unchanged (DBC-24, PF-E8); the correction needs a change to the core data rules and the database first.",
+   "test_case_id": "TC-PF-E10",
+   "covers": "full",
+   "acceptance_count": 1,
+   "phase": "v1.1",
+   "status": "accepted",
+   "contract_items": "none in version 1 — a correction needs a contract and database change when it is built"
+  },
+  {
    "requirement_id": "PF-X1",
    "area": "Portfolio",
-   "requirement_text": "Depository refresh SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with an error state.",
+   "requirement_text": "Sync this bond SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with an error state.",
    "test_case_id": "TC-PF-X1",
    "covers": "full",
    "acceptance_count": 1,
@@ -1240,7 +1262,7 @@
   {
    "requirement_id": "PF-X3",
    "area": "Portfolio",
-   "requirement_text": "The payment sheet SHALL open within 1 second and Confirm SHALL complete within 1 second under normal load.",
+   "requirement_text": "The payment sheet SHALL open within 1 second and Save payment SHALL complete within 1 second under normal load.",
    "test_case_id": "TC-PF-X3",
    "covers": "full",
    "acceptance_count": 1,
@@ -1265,7 +1287,7 @@
   {
    "requirement_id": "PF-X5",
    "area": "Portfolio",
-   "requirement_text": "The page SHALL be local-first: all features except depository refresh work offline; Confirm SHALL never double-post.",
+   "requirement_text": "The page SHALL be local-first: all features except Sync work offline; Save payment SHALL never double-post.",
    "test_case_id": "TC-PF-X5",
    "covers": "full",
    "acceptance_count": 1,
@@ -1324,7 +1346,7 @@
   {
    "requirement_id": "DB-A4",
    "area": "Dashboard",
-   "requirement_text": "The app bar sync control SHALL refresh dashboard data on demand.",
+   "requirement_text": "The app bar Sync control SHALL get new dashboard data on demand.",
    "test_case_id": "TC-DB-A4",
    "covers": "full",
    "acceptance_count": 1,
@@ -1378,7 +1400,7 @@
   {
    "requirement_id": "DB-O4",
    "area": "Dashboard",
-   "requirement_text": "Each holding card in the overview list SHALL show name, status pill, ISIN and instrument line, and one amounts row (Invested + Recd/date).",
+   "requirement_text": "Each holding card in the overview list SHALL show name, status pill, ISIN and instrument line, and one amounts row (Invested + Received/date).",
    "test_case_id": "TC-DB-O4",
    "covers": "full",
    "acceptance_count": 1,
@@ -1503,7 +1525,7 @@
   {
    "requirement_id": "DB-C1",
    "area": "Dashboard",
-   "requirement_text": "The Cashflow view SHALL show a Cashflow Rhythm card with Monthly Run-rate and Tax TDS metrics.",
+   "requirement_text": "The Cashflow view SHALL show a Cashflow Rhythm card with Monthly Run-rate and TDS metrics.",
    "test_case_id": "TC-DB-C1",
    "covers": "full",
    "acceptance_count": 1,
@@ -1723,7 +1745,7 @@
   {
    "requirement_id": "ST-O3",
    "area": "Settings",
-   "requirement_text": "The overview SHALL group Alerts & Communications, Vault & Data Management, and System & Trust rows with their badges.",
+   "requirement_text": "The overview SHALL group Alerts & Communications, Data and backup, and System & Trust rows with their badges.",
    "test_case_id": "TC-ST-O3",
    "covers": "full",
    "acceptance_count": 1,
@@ -1891,7 +1913,7 @@
   {
    "requirement_id": "ST-X3",
    "area": "Settings",
-   "requirement_text": "Settings SHALL NOT offer factory reset / delete-all-data (developer ruling: personal tracker keeps only the existing per-item delete flows).",
+   "requirement_text": "Settings SHALL NOT offer factory reset / delete-all-data (developer ruling: personal tracker keeps only the existing per-item Remove flows).",
    "test_case_id": "TC-ST-X3",
    "covers": "full",
    "acceptance_count": 1,
@@ -2142,7 +2164,7 @@
   {
    "requirement_id": "SE-F1",
    "area": "Search",
-   "requirement_text": "The search field SHALL include magnifier icon, query input, clear (X) control, and a Cancel button (Apple HIG).",
+   "requirement_text": "The search field SHALL include magnifier icon, search text, clear (X) control, and a Cancel button (Apple HIG).",
    "test_case_id": "TC-SE-F1",
    "covers": "full",
    "acceptance_count": 2,
@@ -2153,7 +2175,7 @@
   {
    "requirement_id": "SE-F2",
    "area": "Search",
-   "requirement_text": "Scope pills SHALL filter results by entity with live counts: All, Portfolio, Watchlist, Goals — All active by default; changing scope keeps the query and updates counts.",
+   "requirement_text": "Scope pills SHALL filter results by entity with live counts: All, Portfolio, Watchlist, Goals — All active by default; changing scope keeps the search text and updates counts.",
    "test_case_id": "TC-SE-F2",
    "covers": "full",
    "acceptance_count": 2,
@@ -2166,7 +2188,7 @@
   {
    "requirement_id": "SE-E1",
    "area": "Search",
-   "requirement_text": "First open SHALL show a calm zero state: No recent searches + helper describing what to query.",
+   "requirement_text": "First open SHALL show a calm zero state: No recent searches + helper describing what can be searched.",
    "test_case_id": "TC-SE-E1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2177,7 +2199,7 @@
   {
    "requirement_id": "SE-E2",
    "area": "Search",
-   "requirement_text": "First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Depository Covenants, Financial Goals with subtitles.",
+   "requirement_text": "First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Bond facts, Financial Goals with subtitles.",
    "test_case_id": "TC-SE-E2",
    "covers": "full",
    "acceptance_count": 1,
@@ -2188,7 +2210,7 @@
   {
    "requirement_id": "SE-R1",
    "area": "Search",
-   "requirement_text": "Results SHALL show a match status line with total count and INDEXED chip.",
+   "requirement_text": "Results SHALL show a match status line with the total count.",
    "test_case_id": "TC-SE-R1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2201,7 +2223,7 @@
   {
    "requirement_id": "SE-R2",
    "area": "Search",
-   "requirement_text": "Results SHALL be grouped by entity with section headers and counts: Portfolio Holdings, Watchlist Candidates, Linked Financial Goals.",
+   "requirement_text": "Results SHALL be grouped by entity with section headers and counts: Portfolio Holdings, Watchlist, Linked Financial Goals.",
    "test_case_id": "TC-SE-R2",
    "covers": "full",
    "acceptance_count": 1,
@@ -2227,7 +2249,7 @@
   {
    "requirement_id": "SE-R4",
    "area": "Search",
-   "requirement_text": "Watchlist candidate cards SHALL show name, mono ISIN, yield chip, Watchlist pill, broker line, and View Covenants link.",
+   "requirement_text": "Watchlist cards SHALL show name, mono ISIN, yield chip, Watchlist pill, broker line, and View bond link.",
    "test_case_id": "TC-SE-R4",
    "covers": "full",
    "acceptance_count": 1,
@@ -2240,7 +2262,7 @@
   {
    "requirement_id": "SE-R5",
    "area": "Search",
-   "requirement_text": "Linked goal cards SHALL show goal name, target line, progress percent, and masked mapped yield.",
+   "requirement_text": "Linked goal cards SHALL show goal name, target line, progress percent, and masked Saved so far amount.",
    "test_case_id": "TC-SE-R5",
    "covers": "full",
    "acceptance_count": 1,
@@ -2266,7 +2288,7 @@
   {
    "requirement_id": "SE-N1",
    "area": "Search",
-   "requirement_text": "When the query is an exact 12-character ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
+   "requirement_text": "When the search text is an exact 12-character ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready badges.",
    "test_case_id": "TC-SE-N1",
    "covers": "full",
    "acceptance_count": 1,
@@ -2310,7 +2332,7 @@
   {
    "requirement_id": "SE-N4",
    "area": "Search",
-   "requirement_text": "Zero local matches SHALL show a recovery block: headline, helper stating the query, and Register New ISIN action — never a dead end (research rule).",
+   "requirement_text": "Zero local matches SHALL show a recovery block: headline, helper stating the search, and Register New ISIN action — never a dead end (research rule).",
    "test_case_id": "TC-SE-N4",
    "covers": "full",
    "acceptance_count": 1,
@@ -2816,7 +2838,7 @@
   {
    "requirement_id": "GL-19",
    "area": "Goals",
-   "requirement_text": "Detail SHALL show month-wise derivation rows: Month, Target, Invested, Returns, Running Total (dim) (FR5).",
+   "requirement_text": "Detail SHALL show Month by month rows: Month, Target, Invested, Returns, Running Total (dim) (FR5).",
    "test_case_id": "TC-GL-19",
    "covers": "full",
    "acceptance_count": 1,
@@ -2955,7 +2977,7 @@
   {
    "requirement_id": "GL-33",
    "area": "Goals",
-   "requirement_text": "Manual sync SHALL spin until refresh completes or errors.",
+   "requirement_text": "Manual Sync SHALL spin until the Sync completes or errors.",
    "test_case_id": "TC-GL-33",
    "covers": "full",
    "acceptance_count": 1,
@@ -3007,7 +3029,7 @@
   {
    "requirement_id": "GL-X4",
    "area": "Goals",
-   "requirement_text": "Money SHALL use ₹ with Indian digit grouping (₹20,00,000); dates DD Mon YYYY; exactly one months signal per card.",
+   "requirement_text": "Money SHALL use ₹ with Indian digit grouping (₹ 20,00,000); dates DD Mon YYYY; exactly one months signal per card.",
    "test_case_id": "TC-GL-X4",
    "covers": "full",
    "acceptance_count": 1,
@@ -3189,7 +3211,7 @@
   {
    "requirement_id": "DS-03",
    "area": "Data Sources",
-   "requirement_text": "The system SHALL merge the 10 BondMaster instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
+   "requirement_text": "The system SHALL merge the 10 Bond Instrument facts (company, coupon_percent, payout_cycle, face_value, rating, rating_agency, issuer_type, secured, listing_status, maturity_date) using a deterministic cross-source priority order extending AF-06: core depository/instrument facts SHALL resolve in order NSDL (live API / bulk CSV / CC0 snapshot) -> CDSL -> NSE -> BSE (with RBI/SEBI supplying regulatory/G-sec context only), credit rating & rating_agency facts SHALL resolve in order NSDL -> CDSL -> rating agencies (CRISIL -> Acuite -> ICRA -> CARE -> India Ratings, preferring freshest verified rationale date), and user-edited values (fieldSources='user') SHALL never be overwritten by fetched facts.",
    "test_case_id": "TC-DS-03",
    "covers": "full",
    "acceptance_count": 1,
@@ -3206,7 +3228,7 @@
   {
    "requirement_id": "DS-04",
    "area": "Data Sources",
-   "requirement_text": "Each of the 11 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached BondMaster data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
+   "requirement_text": "Each of the 11 data sources SHALL enforce a source-appropriate cache TTL/refresh cadence (ISIN static facts 7–30 days, rating rationales 24 hours–7 days, regulatory RSS 1–6 hours, liquidity daily on-demand) and isolate failures per source (generalizing WL-X1/PF-X1/AF-02/AF-06): response validation SHALL classify WAF/HTML blocks, malformed payloads, timeouts, and HTTP 403/418/429/5xx errors without crashing or blocking bond entry, preserve last-known cached Bond Instrument data, expose per-source error state with manual retry, apply bounded exponential backoff with jitter honoring Retry-After, and never retry permanent 404/401/418 responses.",
    "test_case_id": "TC-DS-04",
    "covers": "full",
    "acceptance_count": 1,
@@ -3236,7 +3258,7 @@
   {
    "requirement_id": "DS-06",
    "area": "Data Sources",
-   "requirement_text": "Every fetched instrument fact stored in BondMaster or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
+   "requirement_text": "Every fetched instrument fact stored in the Bond Instrument or surfaced to Bond prefill/detail SHALL carry per-value provenance naming its originating source identifier (nsdl, cdsl, bse, nse, rbi, sebi, crisil, icra, care, acuite, india_ratings, or snapshot) and UTC as-of date (fetched_at), extend fieldSources (fetch | user | default) across all 11 sources, and display both source badge and as-of date online and offline (extending WL-C6/WL-C14/AF-01/AF-14/PV-05).",
    "test_case_id": "TC-DS-06",
    "covers": "full",
    "acceptance_count": 1,
@@ -3390,7 +3412,7 @@
   {
    "requirement_id": "DBC-12",
    "area": "Core data rules",
-   "requirement_text": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh icon. No automatic or midnight re-fetch in MVP.",
+   "requirement_text": "Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated Sync icon. No automatic or midnight re-fetch in MVP.",
    "test_case_id": "TC-DBC-12",
    "covers": "full",
    "acceptance_count": 1,
@@ -3668,7 +3690,7 @@
   {
    "requirement_id": "DBC-36",
    "area": "Core data rules",
-   "requirement_text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the feed hides alerts raised before that time. Rows are removed only by the retention purge.",
+   "requirement_text": "Clear all alerts SHALL keep the alert rows and store one cleared-at time in App Settings; the alert list hides alerts raised before that time. Rows are removed only by the retention purge.",
    "test_case_id": "TC-DBC-36",
    "covers": "full",
    "acceptance_count": 1,
@@ -3796,7 +3818,7 @@
   {
    "requirement_id": "DBC-H3",
    "area": "Core data rules",
-   "requirement_text": "Automatic fetch (scheduled refresh of tracked bonds).",
+   "requirement_text": "Automatic fetch (scheduled Sync of tracked bonds).",
    "test_case_id": "TC-DBC-H3",
    "covers": "full",
    "acceptance_count": 1,
@@ -3896,6 +3918,18 @@
   {
    "date": "2026-12-18",
    "note": "ES-1, ES-2 and DBC-20 texts follow their source (the full lists instead of \"etc.\"; step 4.2 overview batch 2)."
+  },
+  {
+   "date": "2026-12-19",
+   "note": "change batch FE-ANS-1 (developer front-end answers 2026-12-18): WL-F2 no Share prospectus and AF-A11 no share, export or send action (FE-S-06); AF-A6 the More sheet (FE-S-05); new WL-D9 Browse NSDL button disabled with COMING SOON (FE-S-10); PF-E8 and WL-E4 ask once before saving, new PF-E10 payment correction COMING SOON (FE-S-15); glossary words in WL-F1, WL-X2, WL-H1, WL-H7, PF-A4, GL-12, GL-33, DB-A4, PF-H1, PF-P2, PF-P3, PF-D4, PF-X1, PF-X2, PF-X3, PF-X5, DB-O4, DB-C1, ST-N2, AL-F1, SE-E1, SE-E2, SE-R1, SE-R2, SE-R4 (FE-S-14: the requirement follows the glossary, the locked board stays the reference)."
+  },
+  {
+   "date": "2026-12-19",
+   "note": "change batch FE-ANS-1 round 1 (AGY finding: the FE-S-14 sweep was incomplete): glossary words also in WL-X4, PF-H7, PF-E5, PF-X4, DB-O1, DB-O3, DB-D3, ST-O3, ST-P4, ST-N3, ST-X3, SE-F1, SE-F2, SE-R5, SE-N1, SE-N4, SE-N5, AB-U2, GL-15, GL-17, GL-19, GL-22, GL-25, GL-X4, DS-03, DS-04, DS-06 — ₹ followed by a space, ₹ 32,800 and ₹ 19.68 L (no k), Received, Data and backup, Keep old alerts for, Alerts are made on this phone, search text instead of query, Saved so far, Nothing found, Month by month, Remove, manual Sync, no Section 193; the retired name BondMaster replaced by Bond Instrument in DS-03, DS-04, DS-06 (part of finding D15-F-01); Storage Engine is SQLite on the phone, not IndexedDB."
+  },
+  {
+   "date": "2026-12-19",
+   "note": "change batch FE-ANS-1 round 2 (OpenCode minor 1, FE-S-14 glossary words): DBC-12, DBC-36, DBC-H3 — the dedicated Sync icon (not refresh), scheduled Sync, the alert list (not feed); meaning unchanged. change batch FE-ANS-1 round 2 (OpenCode minor 2): business needs PRD-WL-1 (move it to Portfolio, not convert), PRD-AL-1 (severity list), PRD-SE-2 (search text) use the glossary words."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/coverage/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."
