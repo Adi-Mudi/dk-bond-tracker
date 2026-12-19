@@ -43,6 +43,22 @@ Quality goals → category registry → targets per category → owners and prio
 | QS-5 | the engine | writes a log line | any | no private value written | 0 amounts / ISINs / tokens in logs (NFR-OBS-003); ≤ 7 days, ≤ 5 MB (NFR-OBS-001) |
 | QS-6 | a new release | is installed over the old one | existing data | data kept, migrations applied | 100 % rows preserved (NFR-CMP-002); 100 % migration paths tested (NFR-FLX-001) |
 
+### Category registry, owners and priorities
+
+| ISO/IEC 25010:2023 category | Verdict | Owner | Requirements | Must | Should | Not a concern |
+|---|---|---|---|---|---|---|
+| ISO 25010-1 functional suitability | REQUIREMENT | PM = the Developer (product role; drafted by Claude) | 1 | 1 | 0 | 0 |
+| ISO 25010-2 performance efficiency | REQUIREMENT | W = the Developer (build role: app and engine) | 4 | 3 | 1 | 0 |
+| ISO 25010-3 compatibility | REQUIREMENT | W = the Developer (build role: app and engine) | 2 | 2 | 0 | 2 |
+| ISO 25010-4 interaction capability (usability + accessibility) | REQUIREMENT | PM = the Developer (product role; drafted by Claude) | 7 | 4 | 3 | 1 |
+| ISO 25010-5 reliability | REQUIREMENT | W = the Developer (build role: app and engine) | 8 | 5 | 3 | 1 |
+| ISO 25010-6 security | REQUIREMENT (by reference — one source) | Developer = the Developer | 1 | 1 | 0 | 0 |
+| ISO 25010-7 maintainability | REQUIREMENT | PM = the Developer (product role; drafted by Claude) | 6 | 3 | 3 | 1 |
+| ISO 25010-8 flexibility (adaptability/scalability/installability) | REQUIREMENT | W = the Developer (build role: app and engine) | 5 | 3 | 2 | 2 |
+| ISO 25010-9 safety | NA_DECISION | PM = the Developer (product role; drafted by Claude) | 0 | 0 | 0 | 1 |
+
+Must = blocks the release exit gate; Should = tracked and degrades gracefully (register NFR.12). Priority is set with the target, never during an incident.
+
 ## 4. One measurable form
 
 Every requirement uses the register template: NFR-ID | category | statement ('shall', one obligation) | metric (SLI) | threshold (number+unit+percentile) | conditions (load/device/state) | verification (test/inspection/analysis/demonstration) | owner (category owner applies) | priority | status | coverage (existing doc ref or 'new') | rationale. In the tables below: **Scale** = the metric that is counted, **Meter** = how and where it is measured, **Target** = the threshold (number, unit, percentile), **Condition** = load, device and state.

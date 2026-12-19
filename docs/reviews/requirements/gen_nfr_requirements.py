@@ -89,6 +89,16 @@ def build():
     for s in ov["scenarios"]:
         a(f"| {cell(s['id'])} | {cell(s.get('source'))} | {cell(s.get('stimulus'))} | {cell(s.get('environment'))} | {cell(s.get('response'))} | {cell(s.get('measure'))} |")
     a("")
+    a("### Category registry, owners and priorities")
+    a("")
+    a("| ISO/IEC 25010:2023 category | Verdict | Owner | Requirements | Must | Should | Not a concern |")
+    a("|---|---|---|---|---|---|---|")
+    for c in cats:
+        pr = [str(r.get("priority", "")) for r in c["requirements"]]
+        a(f"| {c['iso']} | {c['verdict']} | {c['owner']} = {OWNER_ROLE.get(c['owner'], c['owner'])} | {len(c['requirements'])} | {sum(x.startswith('Must') for x in pr)} | {sum(x.startswith('Should') for x in pr)} | {len(c['na'])} |")
+    a("")
+    a("Must = blocks the release exit gate; Should = tracked and degrades gracefully (register NFR.12). Priority is set with the target, never during an incident.")
+    a("")
     a("## 4. One measurable form")
     a("")
     a(f"Every requirement uses the register template: {sec['2_method']['record_template']}. In the tables below: **Scale** = the metric that is counted, **Meter** = how and where it is measured, **Target** = the threshold (number, unit, percentile), **Condition** = load, device and state.")
