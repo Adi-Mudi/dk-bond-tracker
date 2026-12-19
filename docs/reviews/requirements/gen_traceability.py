@@ -21,10 +21,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_security_requirements import VERIFY  # one source for the SEC verification methods
 
+
+def spec_cases(fid):
+    """The test cases of the feature's spec (docs/specs/FEAT-NNN.md §8), or the note that the spec comes in the feature loop."""
+    p = Path(__file__).resolve().parents[3] / "docs/specs" / f"{fid}.md"
+    if not p.exists():
+        return "— (written with the feature spec)"
+    ids = [int(n) for n in re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \|", p.read_text(encoding="utf-8"), re.M)]
+    return f"{fid}.TC-{min(ids)} … TC-{max(ids)} (docs/specs/{fid}.md §8)" if ids else "— (written with the feature spec)"
+
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/traceability-matrix.csv"
-VERSION = "1.4.2+security-verification-methods"
+VERSION = "1.5.0+feature-spec-test-cases"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
@@ -102,7 +111,7 @@ def build():
                      "Description": f"{f['Feature Name']} — {f['One-sentence description']}", "Source": f["Source"],
                      "Design element": design,
                      "Verification method": "test (widget or integration test per the Test Plan levels L2 / L3)" + (" and review (AGY and OpenCode, high risk)" if f["Risk class"] == "High" else ""),
-                     "Test case": "— (written with the feature spec)", "Status": f["Status"], "Owner": f["Owner"],
+                     "Test case": spec_cases(f["Feature ID"]), "Status": f["Status"], "Owner": f["Owner"],
                      "Note": f"risk {f['Risk class']}; priority {f['Priority']}"})
     # requirements (RTM) with attributes from the PRD and the core data rules
     attrs = {}

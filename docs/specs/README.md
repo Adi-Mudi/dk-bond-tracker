@@ -112,3 +112,16 @@ A table with these seven edges, each answered: Abandonment and return · Prerequ
 Six parts: **Roles** (the permission-based view and the new versus returning owner), **Data collected and where it lives** (input → field → rules → table), **Data per criterion** (the data line of every criterion), **New data elements** (definition, type and size, allowed values, required, owner and privacy class — or "none"), **History and deletion** (what is kept as history or audit and how the data is deleted) and **Error paths, their tests and safe answers**.
 
 The lint checks the parts of §5 and §7, the seven edges of §6, a "Data:" line in every acceptance criterion that the §7 table repeats exactly, Given / When / Then with numbered outcomes in every acceptance and cross-cutting criterion, and no slash between words (with or without spaces) in §2 outside quoted copy and code.
+
+## 10. How to write §8 Test cases
+
+1. **One criterion per case.** Each case `FEAT-NNN.TC-n` verifies exactly one acceptance or cross-cutting criterion; one criterion can have several cases. A case with no criterion is not allowed; a criterion with no case blocks the spec's approval.
+2. **Positive, negative and boundary.** Every acceptance criterion has at least one positive and one negative case, and a boundary case or "not applicable" with the reason, shown in a coverage table. Security, permission and data-integrity criteria always have a negative case.
+3. **Shape.** Given (the starting state, named data), numbered steps with one action each, Then (the observable result with exact text, status code or count). One scenario per case.
+4. **Attributes.** Level (static, unit, widget, contract, integration, manual exploratory or manual), tags (feature, regression or smoke) with the automation status (automated, manual only or candidate), priority (critical: every build; scheduled: on a schedule), owner. Common test data, setup and the state after the test may be written once above the table; test data is synthetic, never production personal data.
+5. **Results.** A results table per case: status (passed, failed, blocked, unexecuted), environment, date, tester, defect. A run updates it and the traceability matrix in the same change; a changed criterion marks its cases "reassess". Known gaps are rows, never left out.
+6. **Names in code.** Automated cases live in the repository and carry the IDs in their names (for example `test_FEAT009_AC1_TC1_found`); manual cases live in the spec. Tests describe behaviour, not SQL or internal method names; contract tests check status codes.
+7. **Written at spec time** with the criteria, before any code, and reviewed by someone other than their author (§10 of the spec).
+8. **Exploratory charter.** A high-risk feature adds a time-boxed charter (Test Plan §9.10); other features say "not required" with the risk class.
+
+The lint checks that every case names one existing criterion, every acceptance and cross-cutting criterion (except a "none" row) has a case, every acceptance criterion has a negative case, the kind, level and tags use the words above, and the coverage and results tables exist.
