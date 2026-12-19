@@ -1,6 +1,6 @@
 # Change batch audit · FE-ANS-1 — the Developer's front-end answers written into the requirements
 
-**Identical brief for both auditors (AGY and OpenCode). READ-ONLY: no file created, edited, moved or deleted in the repository; no git command that moves HEAD. To run anything, use the shared clone `/tmp/audit_agy` (AGY) or `/tmp/audit_oc` (OpenCode): `rm -rf /tmp/audit_agy && git clone --shared --quiet . /tmp/audit_agy && git -C /tmp/audit_agy checkout --quiet <commit>` (`/tmp` is a small tmpfs, so always `--shared`). Run every script inside the clone. Report in your reply only.**
+**Identical brief for both auditors (AGY and OpenCode). READ-ONLY: no file created, edited, moved or deleted in the repository; no git command that moves HEAD. To run anything, use a shared clone: `git clone --shared --quiet . /tmp/audit_agy && git -C /tmp/audit_agy checkout --quiet <commit>` (AGY; OpenCode uses `/tmp/audit_oc`). **Never run `rm`**: Claude deletes these folders before each dispatch. If the folder already exists, clone into a new name (`/tmp/audit_agy2`, `/tmp/audit_agy3`, …) instead of deleting it. `/tmp` is a small tmpfs, so always `--shared`. Run every script inside the clone. Report in your reply only.**
 
 Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message.
 
