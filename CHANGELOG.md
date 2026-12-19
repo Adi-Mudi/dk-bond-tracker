@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.73] - 2026-12-19 — 2.0.73+documentation-batch-17-closed-both-auditors
+
+### Changed
+
+- requirements: documentation batch 17 closed — both auditors passed round 2; planning pages 327 of 368 (1359362a)
+- requirements: documentation batch 17 record version label names the change (5d52976f)
+- requirements: documentation batch 17 round 1 — requestId instead of W3C trace ID, unused rules partial, SEC-P1 (3d1fbe6e)
+- front-end: FE-S-10 decided — Browse NSDL button shown disabled with COMING SOON in version 1 (5bf1eb52)
+- front-end: FE-S-10 picture — the Browse NSDL button on the locked Watchlist board (7d106d3f)
+- front-end: Developer answers 2026-12-18 (FE-S-05, 06, 14, 15 decided; FE-S-07 on hold; FE-S-08, 09 before implementation); post-v1 checkpoint list; AGENTS.md pointer (c9d674b4)
+- front-end: gaps report dims the points the Developer confirmed and the builder-only notes; open points marked 'Your answer needed' (174cf896)
+- requirements: documentation batch 17 (Issues & Gate 3.1–6.2) — Feature done list in the pull request template, issue rules (49243453)
+
 ## [2.0.72] - 2026-12-18 — 2.0.72+close-documentation-batch-16-both-auditors
 
 ### Changed
