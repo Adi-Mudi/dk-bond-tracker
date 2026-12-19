@@ -2,7 +2,7 @@
  "id": "agents-batch04",
  "kind": "checklist_audit_record",
  "title": "Agents lock (step 5.3) — batch D of 4: mistake register, guards, guard tests, guards gate, AI build gate, agents lock (185 checks)",
- "version": "0.1.0-dev.2+tightened-before-audit",
+ "version": "0.1.0-dev.3+agy-round1-fixed",
  "date": "2026-12-19",
  "checklists": [
   "tools/checklists/agents/07_mistakes-guards.json (4 subtabs)",
@@ -10,7 +10,12 @@
  ],
  "for_the_developer": [
   "an agent mistake register (classes, severity, intake, root cause, lifecycle) and the guard framework: one guard per rule, one hook runner, the same guards in CI, guard tests per mistake",
-  "the AI build gate proofs on the real set-up (permissions, secret read, egress, injection canary, destructive command, unlisted tool server, kill switch, spend cap, session log), then the agents lock signature and baseline tag"
+  "the AI build gate proofs on the real set-up (permissions, secret read, egress, injection canary, destructive command, unlisted tool server, kill switch, spend cap, session log), then the agents lock signature and baseline tag",
+  "CLI adapters that call the shared guards, with the known hook gaps per CLI recorded",
+  "a separate guard-tests CI job and a mutation check of the guards every 90 days",
+  "pre-push hooks and server rules for the git flow (no push to the main branch, no force push, no tag outside feat — HO-DEP-02)",
+  "guard ID, mistake-register ID and the allowed alternative in every block message",
+  "the cross-CLI proof and the reopen triggers of the agents lock"
  ],
  "rows": [
   {
@@ -361,9 +366,9 @@
    "id": "07-Guards-&-con-2.6",
    "subtab": "Agents — Guards & configuration (every CLI)",
    "check": "REASON PRINTED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "tools/versioning/check_versions.py, check_locks.py, tools/structure/check_structure.py",
-   "note": "each prints the reason"
+   "note": "the existing checks print the path and reason, but no guard ID, mistake-register ID or allowed alternative"
   },
   {
    "id": "07-Guards-&-con-2.7",
@@ -409,9 +414,9 @@
    "id": "07-Guards-&-con-3.3",
    "subtab": "Agents — Guards & configuration (every CLI)",
    "check": "GIT FLOW GUARD",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": ".github/workflows/version-check.yml, tag-check.yml",
-   "note": "git-flow guards: version-check and tag-check in CI"
+   "note": "version-check runs on pull requests and tag-check checks only the tag name; nothing blocks a push to the main branch, a force push, a wrong merge or a tag outside feat (no pre-push hook, server rules open, HO-DEP-02)"
   },
   {
    "id": "07-Guards-&-con-3.4",
@@ -1495,14 +1500,37 @@
   }
  ],
  "counts": {
-  "partial": 171,
-  "pass": 14
+  "partial": 173,
+  "pass": 12
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
+  "commit": "6ed3d4da",
+  "agy": "TAG: AG-D FAIL — 183/185; 2 rows partial; list",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY fixed as AGD-F-01…03"
+  ]
  },
- "note_self_check": "tightened before audit after batches B and C: rows resting on an untracked hook or wording without a register moved to partial"
+ "note_self_check": "tightened before audit after batches B and C: rows resting on an untracked hook or wording without a register moved to partial",
+ "findings": [
+  {
+   "id": "AGD-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "3.3 git-flow guard passed on checks that block nothing",
+   "fix": "partial"
+  },
+  {
+   "id": "AGD-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "2.6 reason printed passed without guard or register IDs",
+   "fix": "partial"
+  },
+  {
+   "id": "AGD-F-03",
+   "kind": "MINOR (AGY round 1)",
+   "what": "developer list missed five items",
+   "fix": "added"
+  }
+ ]
 }
