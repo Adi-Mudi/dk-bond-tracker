@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/03_non-functional.json`, groups 14–1
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 18. Last line exactly: `TAG: RQ-NFR-B4 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-NFR-B4-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 findings are fixed (record › `round_1` › dispositions): §15 14.6 now lists every record whose statement names the solution and quotes HO-NFR-09, which CR-NFR-04 extends (NFR design 0.8.4, lock record 1.0.6, handoff wording only); §15 16.2 reworded. OpenCode: if your round 1 reply is not sent, audit this commit and include round 1 items. Check the 14.6 list against all 34 statements, that CR-NFR-04 touched only the handoff text, and re-run the checks. Never run rm.

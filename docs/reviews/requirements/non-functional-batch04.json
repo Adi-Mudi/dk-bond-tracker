@@ -1,16 +1,24 @@
 {
  "id": "requirements-non-functional-batch04",
  "title": "Requirements audit (step 4.2) — non-functional checklist batch 4 (step 4.2 batch 22), groups 14–17 (18 checks)",
- "version": "0.1.0-dev.1+writing-verification-lifecycle",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/03_non-functional.json",
  "changed_files": [
   "docs/planning/non-functional-requirements.md §15 'How the requirements are written, verified and kept' (groups 14–17), quoted from the register rules and the locked NFR design; two counted lines (rationales, traceability rows)",
-  "docs/reviews/requirements/gen_nfr_requirements.py: lifecycle topic map, register-rule, alignment and counted sources"
+  "docs/reviews/requirements/gen_nfr_requirements.py: lifecycle topic map, register-rule, alignment and counted sources",
+  "design/nfr/nfr-design.json 0.8.4 and design/nfr/lock-record.json 1.0.6: CR-NFR-04 handoff wording only — HO-NFR-09 also proposes the solution-free rewrites and the FLX-002 condition update"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D22-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "§15 14.6 named only three solution-bound records and said HO-NFR-09 proposed their rewrite; HO-NFR-09 only covered the splits, and six statements name the solution (plus FLX-002's retired workflow)",
+   "fix": "accurate list in §15 14.6; HO-NFR-09 extended by CR-NFR-04"
+  }
+ ],
  "for_the_developer": [
-  "HO-NFR-09: split NFR-FLX-002, NFR-CAP-002, NFR-MNT-003 into singular, solution-free records at final sign-off",
+  "HO-NFR-09 (extended by CR-NFR-04): at final sign-off split NFR-FLX-002, NFR-CAP-002, NFR-MNT-003 into singular records, reword MNT-003 to the two-auditor gate, close UX-002 as AA, rewrite solution-free NFR-CAP-002, REL-006, MNT-002, UX-005, UX-006, FLX-001, and update NFR-FLX-002's condition (android-release.yml retired)",
   "waiver maximum: the checklist asks for an expiry ≤ 90 days; the security waiver path asks for an expiry date or named event, without a maximum (W-01 runs to 2027-12-17)"
  ],
  "not_changed": "the front-end design; every target, threshold and NFR ID; the pass 1 chapters (§1–§7); no design file changed in this batch; no workflow, GitHub issue or label changed",
@@ -55,7 +63,7 @@
    "check": "SOLUTION-FREE",
    "verdict": "partial",
    "where": "docs/planning/non-functional-requirements.md §15 14.6",
-   "note": "three records name part of the solution (NFR-CAP-002 SQLite single writer, NFR-REL-006 WAL recovery, NFR-MNT-002 coding rule); rewrite proposed with HO-NFR-09"
+   "note": "six statements name the solution or a design element (NFR-CAP-002, REL-006, MNT-002, UX-005, UX-006, FLX-001); tools in conditions are the measuring environment; NFR-FLX-002's condition names the retired android-release.yml; HO-NFR-09 (extended by CR-NFR-04) proposes the rewrite at final sign-off"
   },
   {
    "id": "15.1",
@@ -76,7 +84,7 @@
    "check": "TEST PLAN VERIFIES EACH APPLICABLE TARGET",
    "verdict": "pass",
    "where": "docs/planning/non-functional-requirements.md §15 16.2; docs/planning/test-plan.md",
-   "note": "every NFR prefix routed to a check and level; the Test Plan maps every category and its NFR ids to levels L1–L6"
+   "note": "every NFR prefix routed to a check and level; the Test Plan maps every category to levels L1–L6, by prefix (PERF, CAP, UX, REL, MNT, OBS) and by id for the others"
   },
   {
    "id": "16.3",
@@ -149,7 +157,16 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
+  "commit": "9868811a",
+  "agy": "TAG: RQ-NFR-B4 FAIL — 18/18 agreed; REAL 1 14.6 misstated HO-NFR-09 and missed technology-naming records (UX-005, MNT-004, REL-001, FLX-002 retired workflow); MINOR 2 16.2 overstated the per-id mapping in the Test Plan",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1: §15 14.6 lists the six statements that name the solution (CAP-002, REL-006, MNT-002, UX-005, UX-006, FLX-001), separates tools named only as measuring conditions (MNT-004, REL-001, CMP-002) and names FLX-002's retired android-release.yml; HO-NFR-09 now proposes all of it (CR-NFR-04, lock record 1.0.6) and §15 quotes it; row 14.6 and for_the_developer rewritten",
+   "AGY 2: §15 16.2 says the Test Plan maps by prefix and by id; row 16.2 rewritten"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
   "agy": "waiting",
   "opencode": "waiting"
  }
