@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.87] - 2026-12-19 — 2.0.87+design-constraints-batch-3-closed-both
+
+### Changed
+
+- requirements: design-constraints batch 3 closed — both auditors passed; design-constraints checklist complete (81 of 81) (929b2a80)
+- requirements: design-constraints batch 3 round 1 — the registry check runs locally before every merge, not yet in a workflow (2546a5ed)
+- requirements: design-constraints batch 3 (groups 9–13) — flow, lifecycle, approval, registry locked (provisional); traceability rows for DC-001…027 (27766865)
+
 ## [2.0.86] - 2026-12-19 — 2.0.86+design-constraints-batch-2-closed-both
 
 ### Changed
