@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 2 Functi
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 49. Last line exactly: `TAG: RQ-FS-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-FS-B2-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY FAIL (REAL: XC-7 put Company among the facts createBond refuses; REAL: "Found (NSDL)" / "Found (BSE)" has no contract field and differs from the board; MINOR: record §3 pointers off by one; MINOR: XC-13 missed outbound_call, IR-011 not in the header, "Checking..." vs board "Checking"), OpenCode PASS. Fixes (3286566b): FEAT-009 0.3.1 — Terms split fetched facts from official bond facts (DBC-28 list from createBond), used in FR-002, XC-7, the user story and §1 (outline re-approved PROVISIONAL); labels "Found (NSDL/BSE)" and "Checking" as the board; XC-13 names outbound_call; the scaffold adds IR-011 to every screen feature; record pointers 3.8–3.27 corrected. Check each fix, that nothing else changed (`git diff 1d5aab28 <commit>`), and re-run the checks. Never run rm.
