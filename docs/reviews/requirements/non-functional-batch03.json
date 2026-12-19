@@ -1,7 +1,7 @@
 {
  "id": "requirements-non-functional-batch03",
  "title": "Requirements audit (step 4.2) — non-functional checklist batch 3 (step 4.2 batch 21), groups 11–13 (23 checks)",
- "version": "0.1.0-dev.1+topics-groups-11-13",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/03_non-functional.json",
  "changed_files": [
@@ -120,7 +120,7 @@
    "check": "BUILD AND DEPLOY TIMES",
    "verdict": "pass",
    "where": "docs/planning/non-functional-requirements.md §14 13.1",
-   "note": "CI ≤ 15 min (NFR-MNT-004); change lead time ≤ 1 day; release built by CI from the tag"
+   "note": "limits written: CI ≤ 15 min (NFR-MNT-004; the workflows set no timeout-minutes yet), change lead time ≤ 1 day and roll-forward recovery ≤ 1 day; the CI APK build is not wired yet (release.yml publishes the tag and notes; the legacy android-release workflow was retired)"
   },
   {
    "id": "13.2",
@@ -193,8 +193,11 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
+  "commit": "38cf1484",
+  "agy": "TAG: RQ-NFR-B3 PASS-WITH-MINORS — 23/23 agreed; MINOR 1 row 13.1 note said 'release built by CI from the tag', which is not wired yet",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1: row 13.1 note follows §14 13.1 (CI ≤ 15 min, no timeout-minutes yet, lead time and recovery ≤ 1 day, CI APK build not wired)"
+  ]
  }
 }
