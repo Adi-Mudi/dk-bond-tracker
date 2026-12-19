@@ -1,7 +1,7 @@
 {
  "id": "requirements-feature-spec-batch01",
  "title": "Requirements audit (step 4.2) — feature-spec checklist batch 1 (step 4.2 batch 38), Overview subtab (53 checks)",
- "version": "0.1.0-dev.2+agy-round1-fixed",
+ "version": "0.1.0-dev.3+opencode-round1-recorded",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 1 Overview; cadence once per project)",
  "approach": "The checklist runs once per project (workOrder cadence). Its output is the spec system: the template docs/specs/README.md 1.0.0, the scaffold gen_feature_spec.py (fills the header and §11 from the locked sources; --check proves every one of the 235 features derives cleanly), the lint check_feature_specs.py and one pilot spec docs/specs/FEAT-009.md. The specs of the other features are written in the feature loop after the Design Gate (requirements-plan), each through the scaffold and the lint.",
@@ -192,14 +192,14 @@
   },
   {
    "id": "5.2",
-   "check": "NON-GOALS LISTED",
+   "check": "NON-GOALS LISTED — WHAT THIS FEATURE DELIBERATELY DOES NOT DO",
    "verdict": "pass",
    "where": "docs/specs/FEAT-009.md §1",
    "note": "7 non-goals, each pointing to the feature that owns it"
   },
   {
    "id": "5.3",
-   "check": "STRANGER TEST",
+   "check": "STRANGER TEST — A STRANGER CAN READ THE GOAL AND KNOW WHEN THE FEATURE IS DONE",
    "verdict": "pass",
    "where": "docs/specs/README.md rule 13; docs/specs/FEAT-009.md §1",
    "note": "stranger test is a review item; the pilot goal names the observable finish"
@@ -220,7 +220,7 @@
   },
   {
    "id": "6.3",
-   "check": "A DROPPED FEATURE KEEPS ITS CODE",
+   "check": "A DROPPED FEATURE KEEPS ITS CODE — MARKED RETIRED, NOT DELETED",
    "verdict": "pass",
    "where": "docs/specs/README.md rule 2; lint",
    "note": "status Retired, never reused; the lint fails a retired feature whose spec is not Retired"
@@ -234,14 +234,14 @@
   },
   {
    "id": "6.5",
-   "check": "ONE REGISTRY HOLDS EVERY CODE",
+   "check": "ONE REGISTRY HOLDS EVERY CODE — NO DUPLICATES POSSIBLE",
    "verdict": "pass",
    "where": "docs/specs/README.md rule 2; scaffold",
    "note": "the scaffold refuses a code that is not in the registry"
   },
   {
    "id": "6.6",
-   "check": "THE CODE IS THE POINTER",
+   "check": "THE CODE IS THE POINTER — TEXT IS NEVER COPIED BETWEEN DOCUMENTS",
    "verdict": "pass",
    "where": "docs/specs/README.md rule 3",
    "note": "other documents point by code with the plain title, never copied text"
@@ -416,11 +416,17 @@
  "round_1": {
   "commit": "55a065c2",
   "agy": "TAG: RQ-FS-B1 FAIL — 52/53; REAL 1 lint banned word on derived §11 for FEAT-153/155 scaffolds; MINOR 2 request shape (7.3 disagreed); MINOR 3 6.7 count 74 not 77",
-  "opencode": "waiting",
+  "opencode": "TAG: RQ-FS-B1-OC PASS-WITH-MINORS — 53/53; MINOR 1 five check titles abbreviated (5.2, 5.3, 6.3, 6.5, 6.6); brief said 5 partials",
   "dispositions": [
    "AGY 1: banned scan on authored text only; --check lints all 235 scaffolds",
    "AGY 2: request shape added to the §11 contract line; 7.3 stays pass with the shape now present",
-   "AGY 3: 6.7 note says 74 of 169"
+   "AGY 3: 6.7 note says 74 of 169",
+   "OpenCode 1: every check title copied from the checklist (5 rows); the brief's partial count was already corrected to 6"
   ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "waiting",
+  "opencode": "waiting"
  }
 }

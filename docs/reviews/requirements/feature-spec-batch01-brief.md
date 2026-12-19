@@ -22,3 +22,6 @@ Record: `docs/reviews/requirements/feature-spec-batch01.json` (47 pass, 6 partia
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 53. Last line exactly: `TAG: RQ-FS-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-FS-B1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY FAIL (REAL: the lint scanned the derived §11 for banned words, so the FEAT-153 / FEAT-155 scaffolds failed; MINOR: no request shape in the §11 contract line; MINOR: 6.7 count 74 not 77), OpenCode PASS-WITH-MINORS (five abbreviated check titles). Fixes: the banned-word scan covers only authored text; `gen_feature_spec.py --check` now lints all 235 rendered scaffolds; the §11 contract line carries the request shape (parameters with place, body fields, * = required) read from the contract; FEAT-009 regenerated; 6.7 says 74; titles copied from the checklist; brief count 6. Check each fix, that nothing else changed (`git diff 55a065c2 <commit>`), and re-run the checks. Never run rm.
