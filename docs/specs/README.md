@@ -88,6 +88,8 @@ The scaffold reads only locked or living sources and never invents a value:
 4. **Cross-cutting criteria.** A table `FEAT-NNN.XC-n` with one row per security requirement the feature touches (every ID of the header Security field), plus accessibility (what TalkBack reads, focus order, contrast, 48 dp targets, 200 % text), privacy (consent, retention, deletion of the feature's personal data, or "none" with the reason), audit and analytics events, and the performance limit with its percentile. These rows sit outside the 3-to-8 count.
 5. **Criteria that do not apply.** Copy and localisation, defaults, lists (sort, filters, page size, empty and end of list), notifications (trigger, recipient, content, opt-out), destructive actions (confirmation or undo) and system behaviour — each answered, or "none" with the reason.
 6. Criteria are written in pass 2, before any code of the feature exists (README rule 10).
+7. **Shape of one criterion.** One sentence with a named starting state, the actor in active voice and the action; each outcome after "then" is numbered (1), (2), … and is separately pass or fail; each outcome is something the owner sees or a tester measures. Numbers carry their unit and population (for example "within 30 seconds, for every Fetch"). No slash between words — write "and" or "or" (a slash inside quoted screen copy is kept as the screen shows it). No outcome is only a negative: a "no …" outcome sits beside a positive one.
+8. **Data line.** Every criterion ends with "Data:" and the data elements it reads or writes — the element ID of `design/db/coverage/data-requirements-inventory.csv`, the action (C, R, U or D) and the rule ID — or "none" with the reason.
 
 ## 6. How to write §3 Edge cases
 
@@ -96,3 +98,17 @@ A table with one row per kind below, in this order; each row is a scene a tester
 Empty · Duplicate · Permission · Outside-call failure · Concurrency · Boundary values · Malformed data · Timing and interruption · Special characters · Three kinds of empty · Time · Must-not rules · Blockers versus accepted risks · State check · Network loss mid-action · Scale limits · Role change mid-session · Partial success · Combined conditions · Error copy · Offline and sync conflict · App lifecycle · Rate limit reached · Edit conflict · Other user's data · Deep link into the feature · Old app version.
 
 The lint checks that §2 has its five parts, 3 to 8 criteria in Given / When / Then, a cross-cutting row for every security ID of the header, and that §3 has every kind with a mark.
+
+## 7. How to write §5 Paths
+
+Six parts, in this order: **Happy path** (one sentence, then the starting state — data, permissions and steps already done —, the numbered steps and "Finished when" with an observable end), **Alternate routes** (a table: route, what decides it, steps, end state), **Error path for every step** (a table: step, failure, what decides it, what the owner sees — the exact text —, what the owner can do; no dead end), **Failures the app handles** (every error code of the contract operations, with the app's action), **Screen states** (idle, loading, empty, error, partial, success, conflict, offline — each shown or "none" with the reason) and **Flow diagram** (a Mermaid state or activity diagram matching the written paths, when the flow has more than one branch).
+
+## 8. How to write §6 Flow edges
+
+A table with these seven edges, each answered: Abandonment and return · Prerequisites · Multi-actor steps · Timing and expiry · Reversal · Cross-device continuation · End states (every terminal state with its stored state and its message).
+
+## 9. How to write §7 Roles and data
+
+Six parts: **Roles** (the permission-based view and the new versus returning owner), **Data collected and where it lives** (input → field → rules → table), **Data per criterion** (the data line of every criterion), **New data elements** (definition, type and size, allowed values, required, owner and privacy class — or "none"), **History and deletion** (what is kept as history or audit and how the data is deleted) and **Error paths, their tests and safe answers**.
+
+The lint checks the parts of §5 and §7, the seven edges of §6, a "Data:" line in every criterion, numbered outcomes after "then", and no slash between words in §2 outside quoted copy and code.
