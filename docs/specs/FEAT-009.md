@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.7.0 |
+| Spec version | 0.7.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | 22651ed304dafa8f7ac057ae7ce56028983557cce796ab84f6f57e976eb3ecee |
+| Content hash | 073117c37e5b9ac781519f6dec1739a6dbb72e720f28aea32e986d284261046d |
 
 ## 1. Goal and non-goals
 
@@ -147,7 +147,7 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 |---|---|---|
 | DBC-12 | Facts are fetched only when the owner asks; no fetch at engine start or on a schedule in version 1. | FR-001; §3 row 12 |
 | DBC-28 (rule B10) | Official bond facts are written only by the fetch merge; the owner never edits them. | XC-7; non-goal 6 |
-| DS-05 | Each source has a token bucket and a 60-second cooldown; robots.txt is obeyed. | FR-006; §3 row 16 |
+| DS-05 | Each source has a token bucket and a 60-second cooldown; robots.txt is obeyed. | FR-006, FR-010; §3 row 16 |
 
 ### Dependencies
 
@@ -179,7 +179,7 @@ What crosses each link, and whether this feature's change crosses it:
 - **Shared operations** (`createBond`, `lookupIsin` with FEAT-010 to FEAT-014, FEAT-020 to FEAT-022, FEAT-118, FEAT-199): they read or write through the same contract operations, which this feature leaves as they are.
 - **Shared tables:** the operations listed above read the tables the save path writes; this feature adds no column and changes no rule, so no reader sees a different shape.
 
-Result: no dependent is affected; one level further (FEAT-198 → FEAT-200) is reached through FEAT-200 and is not affected either.
+Result: no dependent is affected. FEAT-198 Exact ISIN Detected + Direct Fetch badges is FEAT-200's other prerequisite; it appears in the two-level grid and is not affected either.
 
 ## 5. Paths
 
@@ -460,7 +460,7 @@ None — the feature adds no table, column or rule; the locked schema (`design/d
 | Privacy | no personal data (§11) — the record of processing is unchanged | accept — no impact |
 | Store and legal | no new permission or collected data; no Play Data safety form (GitHub Releases, ADR-0007) | accept — no impact |
 | Cost | 0 money per month — the sources are free public sites (DC-016) | accept — no impact |
-| Support and docs | one how-to article "How to add a bond by ISIN" in `docs/user/how-to/` with the feature's pull request, and one release-note line | do — in the feature pull request |
+| Support and docs | the how-to article "How to Fetch the facts of one ISIN" (`docs/planning/user-docs-plan.md`) in `docs/user/how-to/` with the feature's pull request, and one release-note line | do — in the feature pull request |
 | Old app versions | none in use: app and engine ship together (EX-8); a minimum-version rule is open (security requirement 16.3) | accept — no impact |
 
 Every decision above: the PM (Claude) for the Developer, 2026-12-19, PROVISIONAL until step 6.2.
@@ -511,3 +511,4 @@ All three hold, so no deprecation window is needed.
   10. 0.6.0 · 2026-12-19 · requirement rules: FR table with priority, source, derived, rationale, status, verification and criteria (FR-007 to FR-009 split out, one behaviour each); §4 business rules; §9 open questions, assumptions, decision log; header Reviewer.
   11. 0.6.1 · 2026-12-19 · FR-010 (no lookup while the wait time runs) split from FR-006; the EARS range line says FR-001 to FR-010.
   12. 0.7.0 · 2026-12-19 · §4 dependencies (scaffold grid and what crosses each link) and §12 impact and launch.
+  13. 0.7.1 · 2026-12-19 · FEAT-198 named as FEAT-200's other prerequisite; DS-05 row names FR-010; the how-to article title from the user docs plan.

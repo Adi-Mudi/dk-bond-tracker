@@ -1,7 +1,7 @@
 {
  "id": "requirements-feature-spec-batch06",
  "title": "Requirements audit (step 4.2) — feature-spec checklist batch 6 (step 4.2 batch 43), Impact & Launch subtab (70 checks)",
- "version": "0.1.0-dev.1+dependency-grid-launch-records",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 4 Impact & Launch; once per project)",
  "approach": "Rules into the template (README §11: §4 dependencies, §12 six parts), the scaffold derives the §4 dependency lines (operation → features, table → other operations, two-level feature grid from the map), the lint 1.5.0 checks §4 lines against the sources and the §12 parts; the pilot FEAT-009 0.7.0 shows them. Migration, parallel-window and rollout-stage checks do not apply to this feature (no schema or contract change, sideloaded APK); the template states each rule for a feature where they apply.",
@@ -9,9 +9,16 @@
   "docs/specs/README.md §11",
   "docs/reviews/requirements/gen_feature_spec.py (dependencies)",
   "docs/reviews/requirements/check_feature_specs.py 1.5.0",
-  "docs/specs/FEAT-009.md 0.7.0 (§4 dependencies, §12)"
+  "docs/specs/FEAT-009.md 0.7.1 (§4 dependencies, §12)"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D43-F-01",
+   "kind": "MINOR (AGY round 1)",
+   "what": "§4 result line called FEAT-198 downstream of FEAT-200; DS-05 row missed FR-010; the how-to title was not the user docs plan's",
+   "fix": "FEAT-198 named as FEAT-200's other prerequisite; DS-05 names FR-006 and FR-010; 'How to Fetch the facts of one ISIN'"
+  }
+ ],
  "for_the_developer": [
   "OQ-13 (with OQ-02): the success measure and its review date for each feature (8.2, 8.4, 9.3)"
  ],
@@ -514,8 +521,11 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
+  "commit": "71b416a9",
+  "agy": "TAG: RQ-FS-B6 PASS-WITH-MINORS — 70/70; MINOR 1 FEAT-198 direction, FR-010 in DS-05 row, how-to title",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1 fixed as D43-F-01; FEAT-009 0.7.1"
+  ]
  }
 }
