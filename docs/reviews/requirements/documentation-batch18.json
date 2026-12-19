@@ -1,0 +1,328 @@
+{
+ "id": "requirements-documentation-batch18",
+ "title": "Requirements audit (step 4.2) — documentation checklist batch 18, User Docs (41 checks, the last part)",
+ "version": "0.1.0-dev.1+user-docs-plan",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/02_documentation.json",
+ "changed_files": [
+  "docs/planning/user-docs-plan.md 0.1.0: the user-docs plan (audience, docs as code, four types, style guide, release rule, planned articles, legal, quality rules, article format, upkeep, gate)",
+  "docs/reviews/requirements/check_user_docs.py: article check (header, type = folder, How to titles, alt text, version-tagged screenshots, retired words, no share wording); runs before every merge",
+  "docs/release_note_template.json 2: version-1 template; the retired app's CSV backup flow removed (FE-S-06); scripts/release-checklist.sh still finds signing_model and migration_flow",
+  "tools/structure/structure.json: docs/user/ is a closed folder, so the plan lives in docs/planning/; new conditional entry docs/user/index.md (when the first article exists)",
+  "docs/user/admin/.gitkeep removed (no admin role)",
+  "docs/planning/pre-implementation-flowchart.html, pre-implementation-sequence.html, design-status.html: status"
+ ],
+ "findings": [
+  {
+   "id": "D18-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "docs/release_note_template.json still described the retired app: 'download the backup CSV' and restore it — against the no-export ruling (FE-S-06, ST-D1)",
+   "fix": "template rewritten for version 1"
+  }
+ ],
+ "for_the_developer": [
+  "9.5: the locked screens have no help entry; a help link per screen needs a front-end decision after version 1",
+  "articles are written per release as features ship; this batch fixes the plan only"
+ ],
+ "not_changed": "the front-end design; every design file and lock; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "FEATURE INVENTORY APPROVED",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §11; docs/planning/feature-inventory.csv",
+   "note": "the plan is built from the feature list; the list is approved PROVISIONAL until the final signature (step 6.2)"
+  },
+  {
+   "id": "2.1",
+   "check": "AUDIENCE ANALYSIS",
+   "verdict": "pass",
+   "where": "docs/planning/user-docs-plan.md §1",
+   "note": "one owner: tasks, skill level (knows Indian bonds, daily Android user), language English en-IN, large text and TalkBack"
+  },
+  {
+   "id": "2.2",
+   "check": "DOCS AS CODE",
+   "verdict": "pass",
+   "where": "docs/planning/user-docs-plan.md §2; .github/pull_request_template.md",
+   "note": "articles in docs/user/ under git, same pull request and review as code; docs updated in the same change; check_user_docs.py"
+  },
+  {
+   "id": "2.3",
+   "check": "FOUR DOC TYPES",
+   "verdict": "pass",
+   "where": "docs/planning/user-docs-plan.md §3; docs/reviews/requirements/check_user_docs.py",
+   "note": "folders tutorials/, how-to/, reference/, explanation/; one type per article, checked (Type = folder)"
+  },
+  {
+   "id": "2.4",
+   "check": "DOCS SHIP WITH THE RELEASE",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §5",
+   "note": "rule written (articles merged in the feature pull request, published in the GitHub Release); not yet used: no release with docs"
+  },
+  {
+   "id": "2.5",
+   "check": "NAMED OWNER",
+   "verdict": "pass",
+   "where": "docs/planning/user-docs-plan.md header",
+   "note": "the Developer owns the user-docs set"
+  },
+  {
+   "id": "2.6",
+   "check": "STYLE GUIDE",
+   "verdict": "pass",
+   "where": "docs/planning/user-docs-plan.md §4",
+   "note": "one style guide for screens and docs: app_essentials §9, the word list of screen-texts.proposed.json, the glossary's user-facing terms"
+  },
+  {
+   "id": "2.7",
+   "check": "INFORMATION ARCHITECTURE",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §3",
+   "note": "navigation by the four types and the main tasks; docs/user/index.md is written with the first article; search = GitHub repository search (no analytics, ADR-OBS-0001)"
+  },
+  {
+   "id": "2.8",
+   "check": "DOCS PER APP VERSION",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §5, §9",
+   "note": "every article states App version (checked); older versions read from the release tag; no article yet"
+  },
+  {
+   "id": "3.1",
+   "check": "THREE TO FIVE ONBOARDING GUIDES",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §6 Getting started",
+   "note": "5 guides planned (T1–T5) with the outcome of each; written when the features ship, steps run on the release build (Q4)"
+  },
+  {
+   "id": "4.1",
+   "check": "ONE TASK-FOCUSED ARTICLE PER CORE TASK",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §6 How-to",
+   "note": "20 how-to articles planned from the feature list, task titles 'How to …' (checked); written per release"
+  },
+  {
+   "id": "5.1",
+   "check": "TOP BLOCKERS AND ERROR MESSAGES MAPPED TO FIX STEPS",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §6 Troubleshooting; docs/reviews/fe-design/screen-texts.proposed.json error_messages",
+   "note": "one article per real message (20), starting from the exact text; first 7 named; Feedback questions first"
+  },
+  {
+   "id": "6.1",
+   "check": "SETTINGS, ROLES AND LIMITS DOCUMENTED FOR LOOKUP",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §6 Reference",
+   "note": "planned tables: Settings with defaults (ST-*, ST-X4), limits and rules (DBC-01, 05..08, 11, 24, 33), roles (one owner), messages, accessibility"
+  },
+  {
+   "id": "6.2",
+   "check": "CONCEPTS EXPLAINED",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §6 Explanation",
+   "note": "10 explanation articles planned with the glossary's user-facing terms"
+  },
+  {
+   "id": "6.3",
+   "check": "ADMINISTRATOR GUIDE",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md §1",
+   "note": "no admin role: one owner, no accounts; the empty admin/ folder is removed"
+  },
+  {
+   "id": "6.4",
+   "check": "DEVELOPER DOCS FOR PUBLIC APIS",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md §1; contracts/openapi.yaml",
+   "note": "the API is not public: the engine listens only on the phone's loopback with a per-run nonce"
+  },
+  {
+   "id": "7.1",
+   "check": "ONE USER-FACING SUMMARY PER RELEASE",
+   "verdict": "partial",
+   "where": "docs/release_note_template.json 2; docs/planning/user-docs-plan.md §5",
+   "note": "template rewritten for version 1: New, Improved, Fixed, Removed, Changes to know, Coming soon, Known issues, APK SHA-256; owner's words; per release"
+  },
+  {
+   "id": "7.2",
+   "check": "MIGRATION AND DEPRECATION NOTES",
+   "verdict": "partial",
+   "where": "docs/release_note_template.json (changes_to_know, migration_flow)",
+   "note": "section with the date and what to do; the old CSV backup flow of the retired app is removed (FE-S-06)"
+  },
+  {
+   "id": "7.3",
+   "check": "STORE LISTING ALIGNED",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md §5; design/deployment/deployment-design.json",
+   "note": "no Play store listing: the APK is published on GitHub Releases only"
+  },
+  {
+   "id": "8.1",
+   "check": "LEGAL PAGES LINKED",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §7",
+   "note": "privacy statement in Settings (ST-O3), licence and source in About, support = Feedback page, security = SECURITY.md; accessibility statement and privacy page planned in reference/"
+  },
+  {
+   "id": "8.2",
+   "check": "SECURITY INFORMATION FOR USERS",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md §7; docs/planning/problem.md",
+   "note": "the EU CRA does not apply; support period (latest release, SECURITY.md), security contact and secure-use settings are written anyway"
+  },
+  {
+   "id": "9.1",
+   "check": "PLAIN LANGUAGE",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §4, Q1; check_user_docs.py",
+   "note": "rules written; the check refuses deprecated and retired words; no article yet"
+  },
+  {
+   "id": "9.2",
+   "check": "ACCESSIBLE DOCS",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md Q2; check_user_docs.py",
+   "note": "headings in order, alt text on every image (checked), no PDF; the accessibility reference page is planned"
+  },
+  {
+   "id": "9.3",
+   "check": "LOCALISED",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md Q3; design/nfr/nfr-design.json i18n",
+   "note": "the app is English only"
+  },
+  {
+   "id": "9.4",
+   "check": "STEPS TESTED",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md Q4; check_user_docs.py",
+   "note": "'Steps tested on X.Y.Z' required on tutorials and how-to (checked); no release build yet"
+  },
+  {
+   "id": "9.5",
+   "check": "IN-APP HELP LINKS",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md Q5",
+   "note": "the locked screens have no help entry; a help link per screen needs a front-end decision (for the Developer, after version 1)"
+  },
+  {
+   "id": "9.6",
+   "check": "VIDEO CAPTIONS",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md Q6",
+   "note": "no videos in version 1; rule kept for later"
+  },
+  {
+   "id": "9.7",
+   "check": "REVIEWED TRANSLATIONS",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md Q3",
+   "note": "no translations (English only)"
+  },
+  {
+   "id": "9.8",
+   "check": "FEEDBACK WIDGET",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md Q7",
+   "note": "each article ends with a pointer to About › Feedback, the app's only channel; the docs collect nothing"
+  },
+  {
+   "id": "9.9",
+   "check": "SUPPORT TEAM KNOWLEDGE",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md Q8",
+   "note": "the owner is support; reference/known-issues.md planned with workaround and error text"
+  },
+  {
+   "id": "10.1",
+   "check": "NAMED OWNER KEPT",
+   "verdict": "pass",
+   "where": "docs/planning/user-docs-plan.md header, §10",
+   "note": "owner named in the plan, like the glossary owner"
+  },
+  {
+   "id": "10.2",
+   "check": "VERSION-TAGGED SCREENSHOTS",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §9; check_user_docs.py",
+   "note": "screenshot names carry -vX.Y.Z (checked); replaced in the release that changes the screen; none yet"
+  },
+  {
+   "id": "10.3",
+   "check": "TICKET-FEEDBACK LOOP",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §10",
+   "note": "Feedback without an article becomes an issue labelled type:docs and area:docs, article within the next release"
+  },
+  {
+   "id": "10.4",
+   "check": "STALE-ARTICLE SWEEP",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §10",
+   "note": "every 90 days with the glossary sweep, Last checked updated (checked format)"
+  },
+  {
+   "id": "10.5",
+   "check": "SEARCH GAPS TRACKED",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md §10; ADR-OBS-0001",
+   "note": "no docs search analytics; the app sends nothing"
+  },
+  {
+   "id": "11.1",
+   "check": "FEATURE PAGES INSTEAD OF TASKS",
+   "verdict": "pass",
+   "where": "check_user_docs.py",
+   "note": "not present; guarded: a how-to title must start with 'How to'"
+  },
+  {
+   "id": "11.2",
+   "check": "DOCS BEHIND THE RELEASE",
+   "verdict": "pass",
+   "where": "docs/planning/user-docs-plan.md §5",
+   "note": "not present (no release yet); guarded: the article is merged in the feature pull request"
+  },
+  {
+   "id": "11.3",
+   "check": "INACCESSIBLE DOCS",
+   "verdict": "pass",
+   "where": "check_user_docs.py; docs/planning/user-docs-plan.md Q2",
+   "note": "not present; guarded: alt text checked, no PDFs"
+  },
+  {
+   "id": "11.4",
+   "check": "STORE LISTING OUT OF DATE",
+   "verdict": "n/a",
+   "where": "docs/planning/user-docs-plan.md §5",
+   "note": "no store listing"
+  },
+  {
+   "id": "12.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "groups 1–11 ticked or n/a with a reason"
+  },
+  {
+   "id": "12.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/user-docs-plan.md §11",
+   "note": "per release: articles merged and release notes published linking docs/user/index.md; no release yet"
+  }
+ ],
+ "counts": {
+  "partial": 22,
+  "pass": 10,
+  "n/a": 9
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}
