@@ -1,0 +1,409 @@
+{
+ "id": "requirements-feature-spec-batch05",
+ "title": "Requirements audit (step 4.2) — feature-spec checklist batch 5 (step 4.2 batch 42), Requirement Rules subtab (51 checks)",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 3 Requirement Rules; once per project)",
+ "approach": "Rules into the template (README §5 rules 2, 9, 10; header field Reviewer) and the lint 1.4.0 (FR table shape, not all Must, FR ↔ criterion links, an approved spec names a reviewer); the scaffold carries the Reviewer field; the pilot FEAT-009 0.6.0 shows the FR table (9 FRs), §4 business rules and §9.",
+ "changed_files": [
+  "docs/specs/README.md (header Reviewer; §5 rules 2, 9, 10)",
+  "docs/reviews/requirements/check_feature_specs.py 1.4.1",
+  "docs/reviews/requirements/gen_feature_spec.py (Reviewer field)",
+  "docs/specs/FEAT-009.md 0.6.1"
+ ],
+ "findings": [
+  {
+   "id": "D42-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "FR-002 and FR-004 each bundled two behaviours (5.3)",
+   "fix": "split out FR-008 (locked chip) and FR-009 (facts kept); the old numbers keep their first behaviour"
+  },
+  {
+   "id": "D42-F-02",
+   "kind": "MINOR (AGY round 1)",
+   "what": "the EARS range line still said FR-001 to FR-006; FR-006 dropped the 'no lookup during the wait' behaviour that AC-7 (2) asserts; the lint accepted an empty reviewer or the owner as reviewer",
+   "fix": "FR-010 (no lookup while the wait runs), AC-7 names FR-006 and FR-010; the range line says FR-001 to FR-010; lint 1.4.1 fails an approved spec with an empty, pending or owner reviewer"
+  }
+ ],
+ "for_the_developer": [
+  "9.4: as the builder, confirm at step 6.2 that every FR of a spec is buildable within the stack"
+ ],
+ "not_changed": "the front-end design, the contract; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "FORMAT",
+   "verdict": "pass",
+   "where": "docs/specs/README.md rule 1",
+   "note": "rules applied inside each spec; no separate requirements file"
+  },
+  {
+   "id": "1.2",
+   "check": "COUNT & NAMING",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 2; docs/specs/FEAT-009.md §2",
+   "note": "one spec per feature; FEAT-009.FR-001 … FR-009 (zero-padded n)"
+  },
+  {
+   "id": "1.3",
+   "check": "LOCATION",
+   "verdict": "pass",
+   "where": "docs/specs/README.md",
+   "note": "specs in docs/specs/, foundations in docs/planning/"
+  },
+  {
+   "id": "2.1",
+   "check": "FUNCTIONAL — WHAT THE SYSTEM DOES",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 9; docs/specs/FEAT-009.md §2",
+   "note": "functional = a behaviour with a pass or fail test (FR table)"
+  },
+  {
+   "id": "2.2",
+   "check": "NON-FUNCTIONAL — HOW WELL IT BEHAVES",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 9",
+   "note": "numbers live in docs/planning/non-functional-requirements.md; the header names the NFR IDs"
+  },
+  {
+   "id": "2.3",
+   "check": "INTERFACE — TALKS TO SOMETHING OUTSIDE",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 9",
+   "note": "outside systems live in the contract and docs/planning/interface-requirements.md; the header names the IR IDs"
+  },
+  {
+   "id": "2.4",
+   "check": "DESIGN CONSTRAINTS — FORCED LIMITS",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 9",
+   "note": "forced limits live in docs/planning/design-constraints.md; the header names the DC IDs"
+  },
+  {
+   "id": "2.5",
+   "check": "BUSINESS RULES — POLICIES THE SYSTEM ENFORCES",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 10; docs/specs/FEAT-009.md §4",
+   "note": "adapted: business rules keep their global IDs DBC-nn (owner the Developer, source the core data rules) instead of BR-n; §4 lists the ones the feature obeys"
+  },
+  {
+   "id": "2.6",
+   "check": "DATA REQUIREMENTS — WHAT MUST BE STORED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §7",
+   "note": "data needs from the data inventory (element IDs, rules)"
+  },
+  {
+   "id": "3.1",
+   "check": "FUNCTIONAL ITEMS LIVE IN THE THE FEATURE SPEC ACCEPTANCE CRITERIA SECTION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "the FRs and their Given / When / Then criteria are in the spec"
+  },
+  {
+   "id": "3.2",
+   "check": "NON-FUNCTIONAL NUMBERS LIVE IN THE NFR TAB",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header NFR, §2 XC-14",
+   "note": "targets stay in the NFR document; the spec records which apply"
+  },
+  {
+   "id": "3.3",
+   "check": "INTERFACE DETAIL LIVES IN CONTRACT + THE INTERFACE INVENTORY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11 Contract",
+   "note": "only the contract line; detail in contracts/openapi.yaml"
+  },
+  {
+   "id": "3.4",
+   "check": "CONSTRAINTS LIVE IN THE DESIGN CONSTRAINTS TAB",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header Constraints",
+   "note": "DC IDs only"
+  },
+  {
+   "id": "4.1",
+   "check": "THE PASS/FAIL TEST",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 9",
+   "note": "pass or fail → functional"
+  },
+  {
+   "id": "4.2",
+   "check": "THE NUMBER TEST",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 9",
+   "note": "number or quality word → non-functional"
+  },
+  {
+   "id": "4.3",
+   "check": "THE OUTSIDE TEST",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 9",
+   "note": "outside → interface; unsure → functional, flagged for review in §9"
+  },
+  {
+   "id": "5.1",
+   "check": "FR-NNN INSIDE EACH FEATURE SPEC",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "numbering restarts per feature; criteria name the same FR IDs"
+  },
+  {
+   "id": "5.2",
+   "check": "IDENTIFIERS ARE STABLE ONCE WRITTEN",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 2; docs/specs/FEAT-009.md §2 note",
+   "note": "numbers never reused; FR-008 and FR-009 were split out as new numbers"
+  },
+  {
+   "id": "5.3",
+   "check": "ONE REQUIREMENT = ONE BEHAVIOR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "one behaviour per FR (FR-002 / FR-008 and FR-004 / FR-009 split)"
+  },
+  {
+   "id": "6.1",
+   "check": "GIVEN / WHEN / THEN FORM",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "each FR is realised by Given / When / Then criteria named in its row (the criteria are the requirement's test form)"
+  },
+  {
+   "id": "6.2",
+   "check": "VAGUE WORDS ARE BANNED",
+   "verdict": "pass",
+   "where": "lint BANNED",
+   "note": "banned in authored text"
+  },
+  {
+   "id": "6.3",
+   "check": "HAPPY PATH AND FAILURE PATH BOTH WRITTEN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "success FRs (001, 002, 008) and failure FRs (003, 004, 005, 006, 007, 009)"
+  },
+  {
+   "id": "6.4",
+   "check": "REQUIREMENT ATTRIBUTES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 FR table",
+   "note": "priority, source, rationale, status, verification for every FR"
+  },
+  {
+   "id": "6.5",
+   "check": "EARS FOR SYSTEM BEHAVIOUR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "EARS: When, If … then, While"
+  },
+  {
+   "id": "6.6",
+   "check": "PRIORITY PER FR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; lint",
+   "note": "Must, Should or Could per FR"
+  },
+  {
+   "id": "6.7",
+   "check": "DERIVED REQUIREMENTS MARKED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "FR-006 derived from SEC-18 and DS-05; FR-007 from the contract (SEC-15)"
+  },
+  {
+   "id": "6.8",
+   "check": "VERIFICATION METHOD PER FR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "test for every FR"
+  },
+  {
+   "id": "7.1",
+   "check": "EVERY FR MAPS TO AT LEAST ONE TEST",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2, §8; traceability matrix",
+   "note": "FR → criteria → cases; the matrix row names TC-1 … TC-37"
+  },
+  {
+   "id": "7.2",
+   "check": "ORPHAN TESTS ARE FORBIDDEN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8; lint",
+   "note": "every case names a criterion, every criterion names an FR"
+  },
+  {
+   "id": "7.3",
+   "check": "STATUS FLOWS WITH EVIDENCE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 note",
+   "note": "Draft → Implemented → Partial → Verified only on a passing named build"
+  },
+  {
+   "id": "8.1",
+   "check": "A STRANGER CAN TEST IT WITHOUT EXPLANATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "criteria give the starting state, input and exact result"
+  },
+  {
+   "id": "8.2",
+   "check": "IT CAN BE FALSIFIED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "each can fail"
+  },
+  {
+   "id": "9.1",
+   "check": "ONE MEANING PER SENTENCE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; lint",
+   "note": "no slash and no 'and/or'"
+  },
+  {
+   "id": "9.2",
+   "check": "NO HIDDEN ASSUMPTIONS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Given clauses, §9 Assumptions",
+   "note": "actor, state and environment named; assumptions written"
+  },
+  {
+   "id": "9.3",
+   "check": "NO BLOCKING OPEN QUESTIONS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §9",
+   "note": "no blocking open question"
+  },
+  {
+   "id": "9.4",
+   "check": "FEASIBLE",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §11",
+   "note": "partial: every FR uses operations and gateways that exist in the locked contract and back-end design; the Developer's own confirmation as builder comes with the final signature (step 6.2)"
+  },
+  {
+   "id": "9.5",
+   "check": "NECESSARY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Source",
+   "note": "every FR has a source"
+  },
+  {
+   "id": "9.6",
+   "check": "CONSISTENT SET",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2, §3 row 12, §5",
+   "note": "no contradiction (the 401 rule and the fetched-facts terms fixed in earlier rounds)"
+  },
+  {
+   "id": "10.1",
+   "check": "WRITTEN BEFORE THE BUILD STARTS",
+   "verdict": "pass",
+   "where": "repository",
+   "note": "written before any code"
+  },
+  {
+   "id": "10.2",
+   "check": "A CHANGE BUMPS THE VERSION AND RE-OPENS TESTS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13; docs/specs/README.md rule 11",
+   "note": "edits raise the version; cases marked 'reassess'"
+  },
+  {
+   "id": "10.3",
+   "check": "A NAMED REVIEWER APPROVED THE SET",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header Reviewer",
+   "note": "AGY and OpenCode, not the author"
+  },
+  {
+   "id": "11.1",
+   "check": "EVERY REQUIREMENT CLASSIFIED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 note; header",
+   "note": "all FRs functional; NFR, IR, DC in their homes"
+  },
+  {
+   "id": "11.2",
+   "check": "EVERY FR NUMBERED AND MAPPED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; traceability matrix",
+   "note": "FR IDs in §2, each with test cases"
+  },
+  {
+   "id": "11.3",
+   "check": "QUALITY GATES PASSED",
+   "verdict": "pass",
+   "where": "this record; lint",
+   "note": "gates checked; no blocking question"
+  },
+  {
+   "id": "11.4",
+   "check": "REVIEWER RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header Reviewer, Spec version",
+   "note": "named reviewers and date; version 0.6.0"
+  },
+  {
+   "id": "12.1",
+   "check": "GLOBAL FR NUMBERS",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 2",
+   "note": "avoided — local numbers"
+  },
+  {
+   "id": "12.2",
+   "check": "NFR WRITTEN AS FR",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "avoided — numbers referenced in XC rows, not written as FRs"
+  },
+  {
+   "id": "12.3",
+   "check": "BUSINESS RULE HIDDEN IN A SCREEN",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §5 rule 10; docs/specs/FEAT-009.md §4",
+   "note": "avoided — rules in the global catalog"
+  },
+  {
+   "id": "12.4",
+   "check": "ALL FRS MUST",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; lint",
+   "note": "avoided — FR-006 is Should; the lint refuses all-Must"
+  },
+  {
+   "id": "13.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "groups 1–12 each have a verdict"
+  },
+  {
+   "id": "13.2",
+   "check": "EXIT TICKS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "every requirement classified, numbered and through the gates (9.4 waits for the builder's confirmation)"
+  }
+ ],
+ "counts": {
+  "pass": 50,
+  "partial": 1
+ },
+ "result": "feature-spec batch 5 CLOSED 2026-12-19 (both auditors PASS); Requirement Rules subtab complete; feature-spec checklist 248 of 389",
+ "round_1": {
+  "commit": "0f7ac8fc",
+  "agy": "TAG: RQ-FS-B5 PASS-WITH-MINORS — 51/51; MINOR 1 stale FR range; MINOR 2 reviewer check, FR-006 missing the no-lookup behaviour",
+  "opencode": "TAG: RQ-FS-B5-OC PASS — 51/51, no findings",
+  "dispositions": [
+   "AGY 1–2 fixed as D42-F-02; FEAT-009 0.6.1; lint 1.4.1"
+  ]
+ },
+ "round_2": {
+  "commit": "2b745137",
+  "agy": "TAG: RQ-FS-B5R2 PASS — 51/51, both minors verified",
+  "opencode": "TAG: RQ-FS-B5R2-OC PASS — two fixes correct and proven, diff scope exact"
+ }
+}
