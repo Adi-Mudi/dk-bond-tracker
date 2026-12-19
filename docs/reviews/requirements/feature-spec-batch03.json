@@ -1,0 +1,357 @@
+{
+ "id": "requirements-feature-spec-batch03",
+ "title": "Requirements audit (step 4.2) — feature-spec checklist batch 3 (step 4.2 batch 40), Functional subtab groups 4–10 (43 checks)",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 2 Functional, groups 4–10; once per project)",
+ "approach": "Rules into the template (README §5 rules 7–8, §7 paths, §8 flow edges, §9 roles and data) and the lint 1.2.0; the pilot FEAT-009 0.4.0 shows them (§5, §6, §7; numbered outcomes and data lines in §2).",
+ "changed_files": [
+  "docs/specs/README.md §5 rules 7–8, §7, §8, §9",
+  "docs/reviews/requirements/check_feature_specs.py 1.2.0",
+  "docs/specs/FEAT-009.md 0.4.0"
+ ],
+ "findings": [
+  {
+   "id": "D40-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "§3 row 12 forbade retrying a 401 while §5 and the contract client action retry once after re-reading the nonce",
+   "fix": "row 12 states the one retry with the new nonce and forbids the old nonce and a third send"
+  },
+  {
+   "id": "D40-F-02",
+   "kind": "MINOR (AGY round 1)",
+   "what": "AC data lines and the §7 table differed; AC-6 'none' had no reason; rule IDs missing",
+   "fix": "identical lines with rule IDs; the lint compares §2 and §7"
+  },
+  {
+   "id": "D40-F-03",
+   "kind": "MINOR (AGY round 1)",
+   "what": "the lint skipped spaced slashes and the cross-cutting rows; XC-2 and XC-11 had unnumbered outcomes and a negative-only clause",
+   "fix": "README rule 7 covers cross-cutting criteria; lint 1.2.1 checks XC rows for Given / When / Then with numbered outcomes and finds spaced slashes; all 14 XC rows rewritten with positive numbered outcomes"
+  }
+ ],
+ "for_the_developer": [],
+ "not_changed": "the front-end design, the contract; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "4.1",
+   "check": "SINGLE HAPPY PATH NAMED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Happy path",
+   "note": "one sentence: valid ISIN a source knows → Fetch → Found (NSDL/BSE) with the facts"
+  },
+  {
+   "id": "4.2",
+   "check": "STARTING STATE DEFINED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Starting state",
+   "note": "app unlocked, engine ready with nonce, add form open, field empty, online, no wait time"
+  },
+  {
+   "id": "4.3",
+   "check": "DEFINE WHAT COUNTS AS FINISHED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Finished when",
+   "note": "label Found (NSDL/BSE), locked chip, facts with auto chip; nothing stored until Save (FEAT-021)"
+  },
+  {
+   "id": "5.1",
+   "check": "EVERY ALTERNATE VALID ROUTE LISTED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Alternate routes",
+   "note": "A1 Retry after Offline, A2 lower case or spaces, A3 a second ISIN before saving — each with steps and end state"
+  },
+  {
+   "id": "5.2",
+   "check": "STATE WHAT DECIDES WHICH ROUTE IS TAKEN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Alternate routes, error table",
+   "note": "each route and failure names the condition that decides it"
+  },
+  {
+   "id": "5.3",
+   "check": "EVERY AMBIGUOUS TERM IN THE FLOW DEFINED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Terms",
+   "note": "valid ISIN, fetch deadline, fetched facts, official bond facts defined once"
+  },
+  {
+   "id": "5.4",
+   "check": "ERROR PATH FOR EVERY HAPPY PATH STEP",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Error path for every step",
+   "note": "steps 1, 2, 4, 5, 6 each have their failures; step 3 is the app's own check and its failure is step 1's row"
+  },
+  {
+   "id": "5.5",
+   "check": "COVER BOUNDARY VALUES: ZERO, ONE, AND MORE THAN ONE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3 rows 5, 6, 16",
+   "note": "zero (empty field), one (single lookup), more than one (double tap, 31 calls a minute); 11 / 12 / 13 characters"
+  },
+  {
+   "id": "5.6",
+   "check": "EVERY FAILURE THE CLIENT MUST HANDLE LISTED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Failures the app handles",
+   "note": "validationError, authRequired, rateLimited, fetchFailed, internalError and any other problem — each with the app's action (contract client actions); the 401 rule is the same in §3 row 12 (re-read the nonce and send exactly once more, never with the old nonce, never a third time)"
+  },
+  {
+   "id": "5.7",
+   "check": "STATE WHAT THE USER SEES AND CAN DO AT EVERY FAILURE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 error table",
+   "note": "exact text and the next action for every failure; no dead end"
+  },
+  {
+   "id": "5.8",
+   "check": "COVER THE FULL SET OF SCREEN STATES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Screen states",
+   "note": "idle, loading, empty, error, partial, success, conflict, offline"
+  },
+  {
+   "id": "6.1",
+   "check": "ABANDONMENT AND RETURN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §6",
+   "note": "nothing stored; kept in memory while the app lives; empty form after Android stops the app"
+  },
+  {
+   "id": "6.2",
+   "check": "PREREQUISITE HANDLING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §6",
+   "note": "Fetch only on the open add form after the app lock and engine are ready; invalid ISIN blocked"
+  },
+  {
+   "id": "6.3",
+   "check": "MULTI-ACTOR STEPS",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §6",
+   "note": "owner, engine, public sources; a silent source ends in Offline at 30 s"
+  },
+  {
+   "id": "6.4",
+   "check": "TIMING AND EXPIRY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §6",
+   "note": "30-second deadline; Retry-After wait; the preview does not expire while the form is open"
+  },
+  {
+   "id": "6.5",
+   "check": "REVERSAL",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §6",
+   "note": "nothing to reverse — the lookup stores nothing"
+  },
+  {
+   "id": "6.6",
+   "check": "CROSS-DEVICE CONTINUATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §6",
+   "note": "not supported — one owner, one phone, nothing stored until Save"
+  },
+  {
+   "id": "6.7",
+   "check": "END STATES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §6",
+   "note": "six end states with stored state and message"
+  },
+  {
+   "id": "7.1",
+   "check": "PERMISSION-BASED VIEW",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §7 Roles",
+   "note": "one role; no hidden part; no nonce → 401"
+  },
+  {
+   "id": "7.2",
+   "check": "NEW USER VERSUS RETURNING USER",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §7 Roles",
+   "note": "first use reaches the form from the empty state 'Add first bond'; same lookup and defaults"
+  },
+  {
+   "id": "7.3",
+   "check": "SHOW WHAT DATA IS COLLECTED AND WHERE IT LIVES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §7 Data collected",
+   "note": "ISIN → query isin → rules → stored only at Save as bond_instrument.isin"
+  },
+  {
+   "id": "7.4",
+   "check": "DATA LINE PER ACCEPTANCE CRITERION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 (Data: on every AC) and §7 Data per criterion",
+   "note": "every AC ends with Data: element, action and rule (B10, or \"no rule applies (read only)\", or \"none\" with its reason); the §7 table repeats each line exactly (the lint compares them)"
+  },
+  {
+   "id": "7.5",
+   "check": "NEW DATA ELEMENTS DEFINED IN THE SPEC",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §7 New data elements",
+   "note": "none added; the data inventory is unchanged"
+  },
+  {
+   "id": "7.6",
+   "check": "HISTORY AND DELETION NEEDS STATED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §7 History and deletion",
+   "note": "the lookup keeps nothing; the save path's history (instrument_change, B11) and the snapshot purge are named with their owner"
+  },
+  {
+   "id": "7.7",
+   "check": "EVERY ERROR PATH MUST HAVE A TEST — AND MUST NOT LEAK INTERNALS",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §7 Error paths, their tests and safe answers; XC-4",
+   "note": "every error answer is one of the three §2 texts (safe); the test case per error path is written with §8 in the next batch"
+  },
+  {
+   "id": "7.8",
+   "check": "FLOW DIAGRAM",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5 Flow diagram",
+   "note": "Mermaid state diagram matching the happy, alternate and error paths"
+  },
+  {
+   "id": "8.1",
+   "check": "EVERY CRITERION CAN BE ANSWERED PASS OR FAIL",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "each numbered outcome is yes or no"
+  },
+  {
+   "id": "8.2",
+   "check": "A STRANGER CAN TEST IT WITHOUT EXPLANATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "starting state, input value and exact expected text are in each criterion"
+  },
+  {
+   "id": "8.3",
+   "check": "IT CAN BE FALSIFIED — OR IT IS NOT A CRITERION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "each criterion can fail (wrong label, a second request, a different message)"
+  },
+  {
+   "id": "8.4",
+   "check": "POSITIVE PROOF CAN BE OBTAINED FROM THE WORDING ALONE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "exact texts and values; no inference needed"
+  },
+  {
+   "id": "9.1",
+   "check": "EVERY VAGUE WORD IS REPLACED WITH A NUMBER",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; lint",
+   "note": "no vague word; every limit a number"
+  },
+  {
+   "id": "9.2",
+   "check": "NUMBERS CARRY UNITS AND A POPULATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Terms, XC-14",
+   "note": "the deadline is 30 seconds for every Fetch; XC-14 100 % of runs; 45 seconds from Retry-After"
+  },
+  {
+   "id": "9.3",
+   "check": "BAN OPEN-ENDED AND ESCAPE-CLAUSE WORDS",
+   "verdict": "pass",
+   "where": "lint BANNED",
+   "note": "escape words refused in authored text"
+  },
+  {
+   "id": "9.4",
+   "check": "MAKE LOGIC EXPLICIT — NO SLASHES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2; lint",
+   "note": "no slash between words outside quoted screen copy; the lint refuses one"
+  },
+  {
+   "id": "9.5",
+   "check": "NO NEGATIVE-ONLY CRITERIA",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "each 'no …' outcome sits beside a positive one (AC-5, AC-6, AC-7); XC-4 rewritten as a positive"
+  },
+  {
+   "id": "10.1",
+   "check": "ONE CONDITION PER CRITERION — ONE SENTENCE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "one sentence per criterion with numbered outcomes, each separately pass or fail (README §5 rule 7, the Given / When / Then form of 10.7)"
+  },
+  {
+   "id": "10.2",
+   "check": "STATE THE OUTCOME THE USER CAN OBSERVE — NOT THE IMPLEMENTATION",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "outcomes the owner sees; no implementation named"
+  },
+  {
+   "id": "10.3",
+   "check": "STARTING STATE AND ACTION NAMED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "each Given names the form, network and source state"
+  },
+  {
+   "id": "10.4",
+   "check": "NAME WHO DOES THE ACTION — ACTIVE VOICE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "the owner and the app are named as actors"
+  },
+  {
+   "id": "10.5",
+   "check": "EACH CRITERION NAMES SOMETHING VISIBLE OR MEASURABLE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "labels, chips, messages, number of requests"
+  },
+  {
+   "id": "10.6",
+   "check": "CRITERIA ARE INDEPENDENT OF EACH OTHER",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "no criterion refers to another"
+  },
+  {
+   "id": "10.7",
+   "check": "FORMAT CHOSEN — CHECKLIST OR GIVEN/WHEN/THEN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "Given / When / Then chosen; each then-outcome numbered"
+  },
+  {
+   "id": "10.8",
+   "check": "TERMS DEFINED ONCE, AT THE TOP",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 Terms",
+   "note": "terms defined once at the top and used the same way"
+  }
+ ],
+ "counts": {
+  "pass": 42,
+  "partial": 1
+ },
+ "result": "feature-spec batch 3 CLOSED 2026-12-19 (both auditors PASS); feature-spec checklist 145 of 389",
+ "round_1": {
+  "commit": "8feb7b51",
+  "agy": "TAG: RQ-FS-B3 FAIL — 41/43; REAL 1 401 retry contradiction (5.6); MINOR 2 data lines (7.4); MINOR 3 lint slash and XC rows",
+  "opencode": "TAG: RQ-FS-B3-OC PASS-WITH-MINORS — 43/43; MINOR 1 the diagram had no Checking → Idle edge for 400",
+  "dispositions": [
+   "AGY 1–3 fixed as D40-F-01…03; FEAT-009 0.4.1; lint 1.2.1",
+   "OpenCode 1: diagram gains Checking → Idle (400, field message) and Checking → Checking (401 resend); the 400 row names the idle state; FEAT-009 0.4.2"
+  ]
+ },
+ "round_2": {
+  "commit": "076748d8",
+  "agy": "TAG: RQ-FS-B3R2 PASS — 43/43, all fixes verified",
+  "opencode": "TAG: RQ-FS-B3R2-OC PASS — four fixes correct and proven, diff scope exact"
+ }
+}

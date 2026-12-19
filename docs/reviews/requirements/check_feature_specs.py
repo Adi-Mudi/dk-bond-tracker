@@ -15,7 +15,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.1.0+criteria-and-edge-cases"
+VERSION = "1.2.1+xc-shape-data-sync"
+S5_PARTS = ["### Happy path", "**Starting state:**", "**Finished when:**", "### Alternate routes", "### Error path for every step",
+            "### Failures the app handles", "### Screen states", "### Flow diagram"]
+S7_PARTS = ["### Roles", "### Data collected and where it lives", "### Data per criterion", "### New data elements",
+            "### History and deletion", "### Error paths, their tests and safe answers"]
+FLOW_EDGES = ["Abandonment and return", "Prerequisites", "Multi-actor steps", "Timing and expiry", "Reversal",
+              "Cross-device continuation", "End states"]
 EDGE_KINDS = ["Empty", "Duplicate", "Permission", "Outside-call failure", "Concurrency", "Boundary values", "Malformed data",
               "Timing and interruption", "Special characters", "Three kinds of empty", "Time", "Must-not rules",
               "Blockers versus accepted risks", "State check", "Network loss mid-action", "Scale limits",
@@ -108,6 +114,23 @@ def lint_text(fid, text, src, name=None):
         for n, line in acs:
             if not re.search(r"\bGiven\b.*\bwhen\b.*\bthen\b", line):
                 errs.append(f"{fid}: AC-{n} is not Given / When / Then")
+            if "Data:" not in line:
+                errs.append(f"{fid}: AC-{n} has no 'Data:' line (README §5 rule 8)")
+            if not re.search(r"\bthen\b.*\(1\)", line):
+                errs.append(f"{fid}: AC-{n} does not number its outcomes (1), (2) … (README §5 rule 7)")
+        for xid, xc_text in re.findall(r"^\| " + re.escape(fid) + r"\.XC-(\d+) \| [^|]+ \| (.+) \|$", s2, re.M):
+            if not xc_text.startswith("none —") and not re.search(r"\bGiven\b.*\bwhen\b.*\bthen \(1\)", xc_text):
+                errs.append(f"{fid}: XC-{xid} is not Given / When / Then with numbered outcomes (README §5 rule 7)")
+        s7 = section_text(text, 7)
+        if s7 != g.PASS2_TEXT:
+            table = dict(re.findall(r"^\| AC-(\d+) \| (.+?) \|$", s7, re.M))
+            for n, line in acs:
+                data = line.split("Data:", 1)[-1].strip()
+                if table.get(n, "").strip() != data:
+                    errs.append(f"{fid}: §7 'Data per criterion' row AC-{n} ≠ the §2 data line")
+        bare = re.sub(r'"[^"]*"|`[^`]*`', "", s2)
+        for m in re.finditer(r"[A-Za-z]\s*/\s*[A-Za-z]", bare):
+            errs.append(f"{fid}: §2 has a slash between words ({bare[max(0, m.start() - 15):m.end() + 15]!r}) — write 'and' or 'or'")
         if [int(n) for n, _ in acs] != list(range(1, len(acs) + 1)):
             errs.append(f"{fid}: AC numbers are not 1..n in order")
         xc = s2.split("### Cross-cutting criteria", 1)[-1]
@@ -119,6 +142,17 @@ def lint_text(fid, text, src, name=None):
         kinds = [k_.strip() for k_, _ in rows3]
         if kinds != EDGE_KINDS:
             errs.append(f"{fid}: §3 kinds {kinds} ≠ the README §6 list in order")
+    for n, parts in ((5, S5_PARTS), (7, S7_PARTS)):
+        sx = section_text(text, n)
+        if sx != g.PASS2_TEXT:
+            for part in parts:
+                if part not in sx:
+                    errs.append(f"{fid}: §{n} misses the part {part!r} (README §{n + 2})")
+    s6 = section_text(text, 6)
+    if s6 != g.PASS2_TEXT:
+        edges = re.findall(r"^\| ([^|]+?) \| .+ \|$", s6, re.M)
+        if [e for e in edges if e not in ("Edge", "---")] != FLOW_EDGES:
+            errs.append(f"{fid}: §6 edges ≠ the README §8 list in order")
     if hv.get("Status") != "Draft-outline" and g.TODO in text:
         errs.append(f"{fid}: scaffold mark {g.TODO} left after pass 1")
     if approved and hv.get("Status") == "Draft-outline":
