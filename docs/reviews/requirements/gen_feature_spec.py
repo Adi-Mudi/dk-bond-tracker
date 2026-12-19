@@ -28,7 +28,7 @@ SECTIONS = ["1. Goal and non-goals", "2. Acceptance criteria", "3. Edge cases", 
 PASS2 = {2, 3, 4, 5, 6, 7, 8, 9, 10, 12}
 PASS2_TEXT = "*Pass 2 — written in the feature loop after the outline approval in §13.*"
 TODO = "✎"
-STATUSES = ["Draft-outline", "Draft", "Approved", "Deprecated", "Superseded", "Retired"]
+STATUSES = ["Draft-outline", "Draft", "In review", "Approved", "Verified", "Deprecated", "Superseded", "Retired"]
 MONEY_PAGES = {"Dashboard", "Portfolio", "Watchlist", "Goals"}
 SCREENLESS = {"Engine (no screen)", "App frame (contract)"}
 

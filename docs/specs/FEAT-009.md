@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.7.1 |
-| Status | Draft |
+| Spec version | 0.8.0 |
+| Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
 | Page and design | Watchlist · `frontend/confirmed/watchlist/` · E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | 073117c37e5b9ac781519f6dec1739a6dbb72e720f28aea32e986d284261046d |
+| Content hash | 1a47441b814ac00e11a2448599cb4e272de6836ee94f7715cd936fb9583bc0e8 |
 
 ## 1. Goal and non-goals
 
@@ -409,9 +409,53 @@ None blocking. No question stops this spec's approval.
 | 2026-12-19 | Fetched facts and official bond facts are told apart. | `createBond` accepts Company but refuses the official bond facts (DBC-28) |
 | 2026-12-19 | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
 
+### Assumptions in full
+
+1. We assume the public sources stay reachable without sign-in and keep their answer shape, because the integration design reads them as public pages (assumption A6). If that is not true, §3 row 13 (layout change) and the source gateway must be revisited.
+2. We assume the saved fixture `nsdl_web_api_ine002z08143.json` shows the live NSDL answer shape, because it was recorded from the live source for the integration design. If that is not true, the §8 cases that use it must be revisited.
+
+### Unknowns
+
+None open: this spec holds no clarification marker (README §12 rule 10), and no unknown can change the architecture, a security boundary, the cost or a criterion. The one technical unknown — the source answer shape — was checked against the saved live answer (the fixture above).
+
+### Boundaries for the builder
+
+1. Do not change `lookupIsin`, `createBond` or any contract file — the contract is locked; a needed change is a contract change request first.
+2. Do not add a table, column or migration — the schema is locked.
+3. Do not touch the locked board or another feature's screens (DC-014).
+4. Do not add a package without the adoption rule (security design, CR-SEC-03).
+5. Do not let the shell read `bonds.db` (SEC-01).
+
 ## 10. Review record
 
-*Pass 2 — written in the feature loop after the outline approval in §13.*
+### Review record
+
+| Field | Value |
+|---|---|
+| Spec version reviewed | 0.8.0 (lock record `docs/specs/locks/FEAT-009-v0.8.0.json`) |
+| Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
+| Reviewers by role | AGY — tester and security reviewer; OpenCode — developer reviewer; the Developer — product owner (PROVISIONAL, final at step 6.2). No designer: the feature changes no screen (the board is locked). |
+| Where | the feature-spec audit records `docs/reviews/requirements/feature-spec-batch01.json` … `batch07.json` and their pull requests into `feat` |
+| In review → verdict | 2026-12-19 → 2026-12-19 (within the 2 working days) |
+| Outcome | approved with conditions |
+| Rationale | every review item below passes; two conditions remain that need the Developer, none of them changes a criterion |
+| Open risks | a source changes its page layout — accepted risk, owner the Developer (§3 row 13) |
+| Conditions and deadlines | (1) the success measure and its review date (OQ-13) — before the requirements baseline, step 4.3; (2) the builder confirms every FR is buildable — at step 6.2 |
+| Follow-ups | the how-to article "How to Fetch the facts of one ISIN" ships in the feature's pull request |
+
+### Review items
+
+| Item | Status | Note |
+|---|---|---|
+| Clarity | pass | terms defined once; exact copy; no slash or vague word (lint) |
+| Completeness | pass | every step has its error path; screen states, edges and limits written (§3, §5, §6) |
+| Consistency | pass | one 401 rule; labels as the board; fetched versus official bond facts; contract and business rules agree |
+| Correctness | pass | every number has its source (30 s ADR-BE-0004, 30 calls a minute DS-05, 12 characters Isin) |
+| Testability | pass | 37 cases, each for one criterion (§8) |
+| Scope | pass | one problem; seven named non-goals |
+| Contracts and data | pass | no contract or schema change (§12) |
+| Release safety | pass | roll forward, health signals, guardrails written (§12) |
+| Dependencies | pass | the sources (owner the Developer; fallback: Offline with Retry and the facts kept); FEAT-200 unaffected (§4) |
 
 ## 11. Four-layer outline
 
@@ -497,18 +541,20 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
-- **Approval of the whole spec:** pending — after pass 2 and its review (§10).
+- **Approval of the whole spec:** version 0.8.0 approved with conditions on 2026-12-19 (§10), PROVISIONAL; locked by `docs/specs/locks/FEAT-009-v0.8.0.json` (SHA-256 of §1–§12, checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
+- **Readiness:** conditionally ready — ready to build once the two conditions of §10 are met; nothing else blocks.
 - **Version history:**
   1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
   2. 0.2.0 · 2026-12-19 · pass 1 written (user story, §1) and the outline approved PROVISIONAL — the pilot spec of template 1.0.0.
-  3. 0.3.0 · 2026-12-19 · pass 2 started after the outline approval: §2 acceptance criteria (6 FR, 7 AC, 14 cross-cutting) and §3 edge cases (27 kinds).
-  4. 0.3.1 · 2026-12-19 · audit round 1: fetched facts and official bond facts told apart (Company is saved, DBC-28 facts are refused); state labels as the locked board ("Checking", "Found (NSDL/BSE)"); outbound_call log scrubbing; IR-011 in the header; the same wording fix in the user story and §1, outline re-approved PROVISIONAL the same day.
+  3. 0.3.0 · 2026-12-19 · pass 2 started after the outline approval: §2 acceptance criteria and §3 edge cases.
+  4. 0.3.1 · 2026-12-19 · audit round 1: fetched facts and official bond facts told apart; state labels as the locked board; outbound_call log scrubbing; IR-011 in the header; the same wording fix in the user story and §1, outline re-approved PROVISIONAL the same day.
   5. 0.4.0 · 2026-12-19 · §5 paths, §6 flow edges, §7 roles and data; criteria number their outcomes and carry a data line.
-  6. 0.4.1 · 2026-12-19 · audit round 1: the 401 retry rule written once (§3 row 12 = §5); data lines with their rule and the §7 table identical; cross-cutting criteria numbered.
+  6. 0.4.1 · 2026-12-19 · audit round 1: the 401 retry rule written once; data lines with their rule and the §7 table identical; cross-cutting criteria numbered.
   7. 0.4.2 · 2026-12-19 · the flow diagram shows the 400 return to Idle and the 401 resend.
-  8. 0.5.0 · 2026-12-19 · §8 test cases (35, each for one criterion; coverage, results); AC-8 engine restarted; XC-8 names the app side; AC-1 uses the fixture ISIN INE002Z08143.
-  9. 0.5.1 · 2026-12-19 · audit round 1: XC-7 read-only field case (TC-36), XC-1 planted-violation case (TC-37); every security criterion has a negative case; TC-30 checks focus on the first fact; TC-32 starts from Offline.
-  10. 0.6.0 · 2026-12-19 · requirement rules: FR table with priority, source, derived, rationale, status, verification and criteria (FR-007 to FR-009 split out, one behaviour each); §4 business rules; §9 open questions, assumptions, decision log; header Reviewer.
-  11. 0.6.1 · 2026-12-19 · FR-010 (no lookup while the wait time runs) split from FR-006; the EARS range line says FR-001 to FR-010.
-  12. 0.7.0 · 2026-12-19 · §4 dependencies (scaffold grid and what crosses each link) and §12 impact and launch.
-  13. 0.7.1 · 2026-12-19 · FEAT-198 named as FEAT-200's other prerequisite; DS-05 row names FR-010; the how-to article title from the user docs plan.
+  8. 0.5.0 · 2026-12-19 · §8 test cases; AC-8 engine restarted; XC-8 names the app side; AC-1 uses the fixture ISIN INE002Z08143.
+  9. 0.5.1 · 2026-12-19 · audit round 1: XC-7 read-only field case, XC-1 planted-violation case; every security criterion has a negative case.
+  10. 0.6.0 · 2026-12-19 · requirement rules: the FR table; §4 business rules; §9; header Reviewer.
+  11. 0.6.1 · 2026-12-19 · FR-010 split from FR-006; the EARS range line.
+  12. 0.7.0 · 2026-12-19 · §4 dependencies and §12 impact and launch.
+  13. 0.7.1 · 2026-12-19 · FEAT-198 named as FEAT-200's other prerequisite; FR-010 in the DS-05 row; the how-to article title.
+  14. 0.8.0 · 2026-12-19 · §9 assumptions in full, unknowns, boundaries; §10 review record; approved with conditions and locked.

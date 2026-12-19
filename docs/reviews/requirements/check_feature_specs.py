@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.5.0+impact-launch"
+VERSION = "1.6.0+review-approval"
 S12_PARTS = ["### Breaking-change test", "### Parallel window", "### Data migration", "### Downstream impact",
              "### Additive changes", "### Launch records"]
 S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
@@ -188,6 +188,26 @@ def lint_text(fid, text, src, name=None):
         for part in S12_PARTS:
             if part not in s12:
                 errs.append(f"{fid}: §12 misses the part {part!r} (README §11)")
+    if hv.get("Status") in ("In review", "Approved", "Verified") and "NEEDS CLARIFICATION" in text:
+        errs.append(f"{fid}: a NEEDS CLARIFICATION marker remains in a spec that is {hv.get('Status')}")
+    for m in re.finditer(r"STALE(?! since \d{4}-\d{2}-\d{2}, owner \S)", text):
+        errs.append(f"{fid}: STALE marker without 'since YYYY-MM-DD, owner NAME'")
+    s10 = section_text(text, 10)
+    if s10 != g.PASS2_TEXT:
+        for part in ("### Review record", "### Review items"):
+            if part not in s10:
+                errs.append(f"{fid}: §10 misses the part {part!r} (README §12)")
+        for fld in ("Spec version reviewed", "Review checklist", "Reviewers by role", "In review → verdict", "Outcome", "Rationale", "Open risks", "Conditions and deadlines", "Follow-ups"):
+            if f"| {fld} |" not in s10:
+                errs.append(f"{fid}: §10 record misses the field {fld!r}")
+    if hv.get("Status") in ("Approved", "Verified"):
+        s13 = section_text(text, 13)
+        if not re.search(r"\*\*Readiness:\*\* (ready|conditionally ready|not ready)", s13):
+            errs.append(f"{fid}: §13 states no readiness (ready, conditionally ready, not ready)")
+        if f"docs/specs/locks/{fid}-v{hv.get('Spec version')}.json" not in s13:
+            errs.append(f"{fid}: §13 names no lock record for version {hv.get('Spec version')}")
+        elif not g.P(f"docs/specs/locks/{fid}-v{hv.get('Spec version')}.json").exists():
+            errs.append(f"{fid}: lock record docs/specs/locks/{fid}-v{hv.get('Spec version')}.json is missing")
     s8 = section_text(text, 8)
     if s8 != g.PASS2_TEXT:
         for part in S8_PARTS:

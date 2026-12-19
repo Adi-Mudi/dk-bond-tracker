@@ -34,7 +34,7 @@ A table with these rows, in this order:
 |---|---|
 | Feature | `FEAT-NNN` and the plain title, exactly as in the feature inventory |
 | Spec version | `MAJOR.MINOR.PATCH`; 0.x while Draft; a change after approval raises it |
-| Status | Draft-outline · Draft · Approved · Deprecated · Superseded · Retired |
+| Status | Draft-outline · Draft · In review · Approved · Verified · Deprecated · Superseded · Retired |
 | Template | the template version this spec follows |
 | User story | As the owner (or the system actor and its trigger), I want …, so that … |
 | Page and design | the page and the locked board folder (`frontend/confirmed/…`), the components by ID and name |
@@ -144,3 +144,24 @@ The lint checks that every case names one existing criterion, every acceptance a
 6. **Launch records** — analytics events, success metric with a number and a date, rollout, post-launch review date, guardrail metrics, experiment, health signals and alerts, rollback path, flag removal date, rollout stages, kill switch tested, store review lead time, user communication, support, localisation, sunset plan — each answered or "not applicable" with the reason.
 
 The lint checks that §4 holds the scaffold's dependency lines and that §12 has its six parts.
+
+## 12. Review, approval and change
+
+This section is the **review checklist** (template 1.0.0); every review record names it.
+
+1. **Reviewers by role:** the product owner, a developer and a tester review every spec; a security reviewer joins for high-risk features and a designer when the feature changes a screen. In this project the Developer is the product owner and approves; AGY reviews as tester and security reviewer and OpenCode as developer — the author never approves alone (README rule 13; header Reviewer ≠ Owner).
+2. **Time limit:** a spec in review gets its verdict within 2 working days.
+3. **In the repository:** comments and the verdict are recorded on the pull request that changes the spec, and in §10.
+4. **A gate:** no build starts before an approval is recorded; a review run beside the coding is not a review.
+5. **Review items:** clarity, completeness, consistency, correctness, testability, scope, contracts and data, release safety, dependencies — each ends as pass, blocker, accepted risk (with its reason and owner) or not applicable (with the reason). Effort follows the risk class: a Low-risk feature gets the core items (clarity, completeness, testability), a High-risk one the whole list.
+6. **Automatic blockers**, known before the review starts: contract behaviour left open, a dependency with no fallback, a stateful change with no rollback, an unmeasurable criterion, a NEEDS CLARIFICATION marker, a lint error. Blocked means no coding at all until the changed sections pass a new review.
+7. **The record** (§10): spec version reviewed, review checklist, reviewers by role, where, dates (in review → verdict, so time in review is measured), outcome (approved, approved with conditions, blocked), rationale, open risks with their owner, conditions with deadlines, follow-ups.
+8. **Approval is tied to a version and a hash:** an approved spec has a lock record `docs/specs/locks/FEAT-NNN-vX.Y.Z.json` holding the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`); §13 names it, the readiness (Ready, Conditionally ready with its conditions, Not ready) and the dated version history.
+9. **After approval:** every change is a new version with its date and reason and a new review of the changed sections — a wording-only change is re-checked by a reviewer, a behavioural change gets the full review. The old version stays in git history; a superseded spec points to its successor; a retired spec moves to `docs/archive/specs/`, read-only.
+10. **Unknowns:** an unclear point is marked `NEEDS CLARIFICATION:` with the question, never guessed; open questions sit in §9 with the section they block, an owner and a date; a deferred one names what triggers it. Assumptions are written "We assume X because Y. If X is not true, Z must be revisited." No marker may remain in an approved spec.
+11. **Boundaries:** §9 names what the builder must not touch, change or add.
+12. **Living document:** one owner keeps the spec current; it changes in the same pull request as the code; a divergence is fixed where it arose; a known-stale section carries `STALE since YYYY-MM-DD, owner NAME` until updated; a release, contract change, deprecation or screen rewrite triggers a review; before sign-off the spec is compared with the finished code.
+13. **Definition of Ready:** lint 0 errors; approved and locked; readiness Ready, or Conditionally ready with no condition that changes a criterion; open questions empty or deferred; the handoff checklist (requirements checklist 09) run for the feature with every item ticked or not applicable with a reason. The feature issue is then created from the approved version and names its lock record; AI agents build only from that locked version.
+14. **Measures:** defects traced to a spec gap are counted per release in the release record and fed back into this template; time in review comes from the §10 dates.
+
+The lint checks the status words, the §10 parts, the readiness line, no NEEDS CLARIFICATION marker in an In review, Approved or Verified spec, and every STALE marker's date and owner.
