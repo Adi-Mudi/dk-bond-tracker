@@ -1,0 +1,156 @@
+{
+ "id": "requirements-non-functional-batch04",
+ "title": "Requirements audit (step 4.2) — non-functional checklist batch 4 (step 4.2 batch 22), groups 14–17 (18 checks)",
+ "version": "0.1.0-dev.1+writing-verification-lifecycle",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/03_non-functional.json",
+ "changed_files": [
+  "docs/planning/non-functional-requirements.md §15 'How the requirements are written, verified and kept' (groups 14–17), quoted from the register rules and the locked NFR design; two counted lines (rationales, traceability rows)",
+  "docs/reviews/requirements/gen_nfr_requirements.py: lifecycle topic map, register-rule, alignment and counted sources"
+ ],
+ "findings": [],
+ "for_the_developer": [
+  "HO-NFR-09: split NFR-FLX-002, NFR-CAP-002, NFR-MNT-003 into singular, solution-free records at final sign-off",
+  "waiver maximum: the checklist asks for an expiry ≤ 90 days; the security waiver path asks for an expiry date or named event, without a maximum (W-01 runs to 2027-12-17)"
+ ],
+ "not_changed": "the front-end design; every target, threshold and NFR ID; the pass 1 chapters (§1–§7); no design file changed in this batch; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "14.1",
+   "check": "EVERY NFR IS A NUMBER WITH A UNIT AND CONDITIONS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 14.1; §9",
+   "note": "rule NFR.2; 34 of 34 records carry metric, numeric threshold with unit and conditions; no adjective targets"
+  },
+  {
+   "id": "14.2",
+   "check": "PERCENTILE AND ENVIRONMENT STATED",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 14.2",
+   "note": "rule NFR.3; p95 / p99 or worst-of-n, never a mean; every result names build, device, Android version, data set and network"
+  },
+  {
+   "id": "14.3",
+   "check": "ONE REQUIREMENT = ONE MEASURABLE CLAIM",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §15 14.3; §8 A7",
+   "note": "three records are compound (NFR-FLX-002, NFR-CAP-002, NFR-MNT-003); the split is proposed to the Developer at final sign-off (HO-NFR-09), the approved register is not edited before that"
+  },
+  {
+   "id": "14.4",
+   "check": "METER NAMED",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 14.4",
+   "note": "each metric defined once (unit, percentile, window, measuring point); tool classes named; screen-open tool choice open (NFR-P3)"
+  },
+  {
+   "id": "14.5",
+   "check": "RATIONALE AND SOURCE",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 14.5",
+   "note": "34 of 34 records carry a rationale (counted by the generator); source = ISO 25010 category and coverage field; the Developer approved every number"
+  },
+  {
+   "id": "14.6",
+   "check": "SOLUTION-FREE",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §15 14.6",
+   "note": "three records name part of the solution (NFR-CAP-002 SQLite single writer, NFR-REL-006 WAL recovery, NFR-MNT-002 coding rule); rewrite proposed with HO-NFR-09"
+  },
+  {
+   "id": "15.1",
+   "check": "MUST AND PLAN LEVELS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 15.1",
+   "note": "decided: each threshold is the minimum and the target; no stretch values (optional, 'where useful')"
+  },
+  {
+   "id": "16.1",
+   "check": "FEATURE SPEC NOTES WHICH TARGETS APPLY",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §15 16.1",
+   "note": "the definition of done requires the applicable NFR checks; the feature specs themselves come with the feature-spec checklist (08)"
+  },
+  {
+   "id": "16.2",
+   "check": "TEST PLAN VERIFIES EACH APPLICABLE TARGET",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 16.2; docs/planning/test-plan.md",
+   "note": "every NFR prefix routed to a check and level; the Test Plan maps every category and its NFR ids to levels L1–L6"
+  },
+  {
+   "id": "16.3",
+   "check": "RESULTS RECORDED AGAINST THE BUILD",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §15 16.3",
+   "note": "rule written (every result names the build, device, data, network; evidence kept with the release); no build exists yet, so no results"
+  },
+  {
+   "id": "16.4",
+   "check": "VERIFICATION METHOD PER NFR",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 16.4; §9",
+   "note": "rule NFR.4; each record's verification field (test, inspection, analysis, demonstration) with its environment"
+  },
+  {
+   "id": "16.5",
+   "check": "FITNESS FUNCTIONS IN CI",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §15 16.5",
+   "note": "layer guard wired (import-linter, 18 contracts) and query budgets designed to fail the build; lint, coverage and accessibility gates not wired yet (R-01, HO-FE-07); APK size budget open (HO-NFR-05)"
+  },
+  {
+   "id": "16.6",
+   "check": "PRODUCTION MEASUREMENT",
+   "verdict": "n/a",
+   "where": "docs/planning/non-functional-requirements.md §15 16.6",
+   "note": "no production telemetry by design (privacy; ADR-OBS-0001) and no Play console (ADR-0007); runtime targets are measured on the reference device every release instead"
+  },
+  {
+   "id": "16.7",
+   "check": "TRACEABILITY ROWS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 16.7",
+   "note": "34 nfr rows in the traceability matrix for 34 records (counted)"
+  },
+  {
+   "id": "17.1",
+   "check": "QUARTERLY TARGET REVIEW",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 17.1",
+   "note": "rule NFR.10: one review record per quarter, last 2026-12-02, next due 2027-02-28"
+  },
+  {
+   "id": "17.2",
+   "check": "A TARGET CHANGE BUMPS A VERSION AND RE-OPENS TESTS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §15 17.2",
+   "note": "rule NFR.9: changes bump the version and re-approve; a changed number re-opens its proving test and records the new baseline against the build"
+  },
+  {
+   "id": "17.3",
+   "check": "WAIVERS EXPIRE",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §15 17.3; design/security/risks.json waiver_path",
+   "note": "a waiver needs a named approver and an expiry date or named event; no waiver at lock; the ≤ 90-day maximum is not written (the existing W-01 runs to 2027-12-17)"
+  },
+  {
+   "id": "17.4",
+   "check": "MONTHLY NFR REPORT",
+   "verdict": "n/a",
+   "where": "docs/planning/non-functional-requirements.md §15 17.4",
+   "note": "no runtime measurement in production (no telemetry), so nothing to report monthly; adapted: the quarterly review table (target vs last measured) and the release Test Summary Report"
+  }
+ ],
+ "counts": {
+  "pass": 10,
+  "partial": 6,
+  "n/a": 2
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}

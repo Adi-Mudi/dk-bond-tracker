@@ -82,6 +82,29 @@ TOPICS = [  # checklist topic -> fields of the locked design that set it (one so
 ]
 
 
+VR = "verification_2026_12"
+LIFECYCLE = [  # how the requirements are written, verified and kept (checklist groups 14–17)
+    ("14.1 Every NFR is a number with a unit and conditions", ["RULE:NFR.2", f"{OV}.requirement_form"]),
+    ("14.2 Percentile and environment stated", ["RULE:NFR.3", f"{VR}.measurement.percentiles", f"{VR}.measurement.environment"]),
+    ("14.3 One requirement = one measurable claim", ["CA:A7_requirement_quality"]),
+    ("14.4 Meter named", [f"{OV}.metric_definitions", f"{VR}.measurement.tools", f"{VR}.measurement.as_defined"]),
+    ("14.5 Rationale and source", ["COUNT:rationale", f"{OV}.requirement_form"]),
+    ("14.6 Solution-free", ["NOTE:three records name part of the solution: NFR-CAP-002 (the SQLite single-writer design that meets it), NFR-REL-006 (WAL recovery) and NFR-MNT-002 (a coding rule); HO-NFR-09 proposes the singular, solution-free rewrite to the Developer at final sign-off"]),
+    ("15.1 Must and plan levels", [f"{OV}.levels"]),
+    ("16.1 Feature spec notes which targets apply", [f"{VR}.ci.dod", "NOTE:the feature specs are written with the feature-spec checklist (requirements 08); each spec records the categories that apply and any stricter per-feature target"]),
+    ("16.2 Test plan verifies each applicable target", [f"{VR}.plan.matrix", "NOTE:docs/planning/test-plan.md maps every ISO 25010 category and its NFR ids to test levels (L1–L6)"]),
+    ("16.3 Results recorded against the build", [f"{VR}.measurement.environment", f"{VR}.production.retention"]),
+    ("16.4 Verification method per NFR", [f"{VR}.rigour.method", "RULE:NFR.4"]),
+    ("16.5 Fitness functions in CI", [f"{VR}.ci.perf_budget", f"{VR}.ci.quality_gate", f"{VR}.ci.a11y_gate", f"{CM}.code_quality.fitness"]),
+    ("16.6 Production measurement", [f"{VR}.measurement.field", f"{VR}.production.continuous"]),
+    ("16.7 Traceability rows", ["COUNT:traceability"]),
+    ("17.1 Quarterly target review", ["RULE:NFR.10", f"{VR}.production.quarterly"]),
+    ("17.2 A target change bumps a version and re-opens tests", ["RULE:NFR.9"]),
+    ("17.3 Waivers expire", [f"{VR}.ci.exceptions", "lock_2026_12.risk.waivers"]),
+    ("17.4 Monthly NFR report", [f"{VR}.production.service_report", f"{VR}.production.drift"]),
+]
+
+
 def dig(node, path):
     for k in path.split("."):
         node = node[k]
@@ -106,6 +129,21 @@ def topic_text(n, ref, sec, prd, recs, nas):
     if kind == "HO":
         h = next(x for x in n["handoffs"] if x["id"] == rest)
         return f"{h['item']} (to {h['to']}, {h['status']})", f"design/nfr/nfr-design.json › handoffs › {rest}"
+    if kind == "RULE":
+        r = next(x for x in n["baseline_nfr_register"]["rules"] if x["id"] == rest)
+        return r["rule"], f"register rule {rest}"
+    if kind == "CA":
+        v = n["current_alignment_2026_12"][rest]
+        return " ".join(str(v[x]) for x in ("check", "now", "resolution") if x in v), f"design/nfr/nfr-design.json › current_alignment_2026_12 › {rest}"
+    if kind == "COUNT" and rest == "rationale":
+        missing = [r["id"] for r in recs if not r.get("rationale")]
+        return f"{len(recs) - len(missing)} of {len(recs)} records carry a rationale" + (f"; missing: {', '.join(missing)}" if missing else "") + "; the register approver is the Developer (who asked for every number)", "register records (counted)"
+    if kind == "COUNT" and rest == "traceability":
+        import csv
+        rows = [r for r in csv.DictReader(open(ROOT / "docs/planning/traceability-matrix.csv", encoding="utf-8")) if r["Kind"] == "nfr"]
+        ids = {r["ID"] for r in rows}
+        missing = [r["id"] for r in recs if r["id"] not in ids]
+        return f"{len(rows)} nfr rows in docs/planning/traceability-matrix.csv for {len(recs)} records" + (f"; missing: {', '.join(missing)}" if missing else "; every record has its row"), "docs/planning/traceability-matrix.csv (counted)"
     if kind == "NOTE":
         return "Note — " + rest, "this document"
     if kind == "OPEN":
@@ -279,6 +317,17 @@ def build():
     a("Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with what the locked designs set for it, quoted from its one source. \"Not applicable\" lines are decisions with their reason.")
     a("")
     for title, refs in TOPICS:
+        a(f"### {title}")
+        a("")
+        for ref in refs:
+            txt, where = topic_text(n, ref, sec, prd, recs, nas)
+            a(f"- {cell(txt)} — *{where}*")
+        a("")
+    a("## 15. How the requirements are written, verified and kept")
+    a("")
+    a("Each topic of checklist groups 14–17 with the rule or design part that settles it, quoted from its one source.")
+    a("")
+    for title, refs in LIFECYCLE:
         a(f"### {title}")
         a("")
         for ref in refs:
