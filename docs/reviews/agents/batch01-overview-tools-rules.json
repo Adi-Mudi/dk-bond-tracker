@@ -2,7 +2,7 @@
  "id": "agents-batch01",
  "kind": "checklist_audit_record",
  "title": "Agents lock (step 5.3) — batch A of 4: overview, tool selection, rule files (104 checks)",
- "version": "0.1.0-dev.1+agents-overview-tools-rules",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklists": [
   "tools/checklists/agents/01_overview.json",
@@ -10,8 +10,13 @@
   "03_rule-files.json"
  ],
  "for_the_developer": [
-  "an AI use policy and tool register (docs/ai/): approved CLIs and model versions, vendor terms (training, retention, region), exit plan",
-  "AGENTS.md additions after your approval: security rules (secrets, untrusted content), test-first, dependency rule, attribution, owner and 90-day review line; removal of stale rules (Q9 dev target, Waydroid, fleet roles)"
+  "docs/ai/: an AI use policy, a tool register (approved CLIs and pinned model versions), vendor terms per tool (training, retention, region, DPA, output terms, licence limits, exit plan), owner duties, training and skills per role",
+  "committed agent settings and guards (.agents/ or per-CLI files in git), guard tests and a mistake register; tracked pointer files for each CLI",
+  "CODEOWNERS entry and a security sign-off for agent permissions; guard changes need the AI owner",
+  "a tool decision with ≥ 2 options compared and a pilot with a security test and a rule-read test per tool",
+  "folder data classes (Restricted folders) and an AI-exclusion rule",
+  "CI checks: check_locks.py and the rule file and pointer files in a workflow; hidden-text scan",
+  "AGENTS.md (after your approval): folder map pointer, security rules (secrets, untrusted content), forbidden actions (lock files, lints, tests, CI, migrations), stop-and-ask rule, rule-edit-only-when-asked rule, test-first, dependency rule, attribution, one short section per phase, owner and 90-day review line; removal of copied facts and stale rules (Q9 dev target, Waydroid, fleet roles)"
  ],
  "rows": [
   {
@@ -73,9 +78,9 @@
   {
    "id": "01-2.6",
    "check": "PIPELINE IS THE LAST WORD",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": ".github/workflows/",
-   "note": "CI checks (version, tag, structure, contract, locks) decide merges"
+   "note": "CI decides merges for version, tag, structure (overview, requirements) and contract lint; no workflow runs check_locks.py (HO-AR-05, HO-CT-16) and required status checks are a repository setting"
   },
   {
    "id": "01-2.7",
@@ -234,9 +239,9 @@
   {
    "id": "02-1.3",
    "check": "DATA CLASSES ASSIGNED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "design/db/governance/classification.csv",
-   "note": "data classes assigned in the database governance"
+   "note": "data classes exist for the database columns only; no class for repository folders that governs what may reach an AI tool"
   },
   {
    "id": "02-2.1",
@@ -255,9 +260,9 @@
   {
    "id": "02-2.3",
    "check": "READS THE SHARED RULE FILE",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "every agent reads AGENTS.md"
+   "note": "every CLI is told to read AGENTS.md, but the pointer files are not in git and the rule read is not proved per tool (02-2.6, 03-5.1, 03-5.4)"
   },
   {
    "id": "02-2.4",
@@ -346,9 +351,9 @@
   {
    "id": "02-3.5",
    "check": "RESTRICTED FOLDERS EXCLUDED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md; .gitignore",
-   "note": "legacy/ and secrets are excluded by rule (AGENTS.md, .gitignore, SEC-19)"
+   "note": "no Restricted folder class and no AI-exclusion file; legacy/ is tracked and only reference; AGENTS.md has no folder or secret exclusion rule for AI tools"
   },
   {
    "id": "02-3.6",
@@ -514,16 +519,16 @@
   {
    "id": "03-2.8",
    "check": "FOLDER MAP STATED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "folder map: AGENTS.md points to tools/structure/ and docs/README.md"
+   "note": "AGENTS.md does not state the folder map (no pointer to tools/structure/ or docs/README.md; where layers, tests and config live)"
   },
   {
    "id": "03-2.9",
    "check": "FORBIDDEN ACTIONS LISTED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "forbidden actions: legacy edits, design edits outside Stitch, workflow edits without approval"
+   "note": "AGENTS.md bans some actions (legacy edits, design outside Stitch, lanes) but not hand-editing lock files, disabling lints, skipping tests, changing CI or migrations, or secrets"
   },
   {
    "id": "03-2.10",
@@ -542,9 +547,9 @@
   {
    "id": "03-2.12",
    "check": "STOP-AND-ASK RULE",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "stop and ask: lane permission and developer rulings"
+   "note": "no stop-and-ask rule for auth, access control, personal data, migrations, CI or unclear specs"
   },
   {
    "id": "03-2.13",
@@ -556,16 +561,16 @@
   {
    "id": "03-2.14",
    "check": "BUILD SECTIONS AFTER STACK LOCK",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "build sections are added after the stack lock, at implementation start"
+   "note": "AGENTS.md gates implementation on the Design Gate and the handoff, not on a stack and foundation lock, and does not say that build sections come after it"
   },
   {
    "id": "03-2.15",
    "check": "PHASE SECTIONS",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "phase sections: design, requirements, audit, versioning"
+   "note": "AGENTS.md is not one short section per phase"
   },
   {
    "id": "03-3.1",
@@ -619,9 +624,9 @@
   {
    "id": "03-4.2",
    "check": "ONE HOME PER FACT",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "one home per fact (rules point to their records)"
+   "note": "AGENTS.md copies some facts owned elsewhere (the sequence, checkpoint IDs, the loopback URL, a data-name mapping)"
   },
   {
    "id": "03-4.3",
@@ -633,9 +638,9 @@
   {
    "id": "03-4.4",
    "check": "AGENT EDITS RULES ONLY WHEN ASKED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "AGENTS.md",
-   "note": "agents edit rules only on the Developer's order"
+   "note": "no written rule that agents edit the rule file only when explicitly asked"
   },
   {
    "id": "03-4.5",
@@ -724,9 +729,9 @@
   {
    "id": "03-6.5",
    "check": "POINTER FILE GROWS ITS OWN RULES",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "—",
-   "note": "avoided — CLAUDE.md points to AGENTS.md"
+   "note": "the pointer files are not in git, so their isolation cannot be checked"
   },
   {
    "id": "03-7.1",
@@ -744,13 +749,48 @@
   }
  ],
  "counts": {
-  "pass": 45,
-  "partial": 59
+  "pass": 33,
+  "partial": 71
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
- }
+  "commit": "d20b73e9",
+  "agy": "TAG: AG-A FAIL — 92/104; 12 rows should be partial; list incomplete",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY fixed as AGA-F-01…05"
+  ]
+ },
+ "findings": [
+  {
+   "id": "AGA-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "seven rule-file rows claimed AGENTS.md sections that are absent",
+   "fix": "partial"
+  },
+  {
+   "id": "AGA-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "01-2.6 claimed CI checks locks",
+   "fix": "partial"
+  },
+  {
+   "id": "AGA-F-03",
+   "kind": "REAL (AGY round 1)",
+   "what": "02-1.3 and 02-3.5 used database classes and .gitignore for AI exclusions",
+   "fix": "partial"
+  },
+  {
+   "id": "AGA-F-04",
+   "kind": "REAL (AGY round 1)",
+   "what": "02-2.3 and 03-6.5 contradicted the unproved rows",
+   "fix": "partial"
+  },
+  {
+   "id": "AGA-F-05",
+   "kind": "MINOR (AGY round 1)",
+   "what": "for_the_developer incomplete",
+   "fix": "expanded"
+  }
+ ]
 }
