@@ -9,7 +9,8 @@ evidence columns (GitHub Issue, Test file, Defect, Build/Commit, Test result dat
   requirement  docs/requirements/dk_bond_tracker_global_rtm_20261130.json  (attributes from the PRD and the core data rules)
   nfr          design/nfr/nfr-design.json  baseline NFR register
   security     design/security/security-design.json  security requirements SEC-nn
-  interface    design/integration/catalog.json  outside interfaces IF-EXT-nnn
+  interface    design/integration/catalog.json  outside interfaces IF-EXT-nnn (design seams)
+               docs/planning/interface-requirements.md  interface requirements IR-NNN (§4 inventory, §10 proof)
 
     python3 -B docs/reviews/requirements/gen_traceability.py          # write
     python3 -B docs/reviews/requirements/gen_traceability.py --check  # fail when stale or a gap rule breaks
@@ -20,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/traceability-matrix.csv"
-VERSION = "1.2.1+integration-test-folder"
+VERSION = "1.3.0+interface-requirement-rows"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
@@ -149,6 +150,23 @@ def build():
                      "Design element": "; ".join(sorted({x.get('wrapper', '—') for x in ss})),
                      "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)" + (" and review (privacy and security review, tier 1)" if any(x.get("tier") == "1" for x in ss) else ""),
                      "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"{len(ss)} seam(s)"})
+    # interface requirements IR-NNN (docs/planning/interface-requirements.md §4 inventory, §10 proof)
+    ir_doc = (ROOT / "docs/planning/interface-requirements.md").read_text(encoding="utf-8")
+
+    def table(section):
+        part = ir_doc.split(section, 1)[1].split("\n## ", 1)[0]
+        lines = [l for l in part.splitlines() if l.startswith("| ")]
+        head = [c.strip() for c in lines[0].strip().strip("|").split("|")]
+        return {c[0]: dict(zip(head, c)) for c in ([x.strip() for x in l.strip().strip("|").split("|")] for l in lines[1:]) if c[0].startswith("IR-")}
+    inv, stm = table("## 4. Interface inventory"), table("## 10. Interface statements")
+    for iid, r in sorted(inv.items()):
+        s = stm.get(iid, {})
+        rows.append({"ID": iid, "Kind": "interface", "Requirement version": fp(*[r.get(k) for k in ("Name", "Type", "Direction", "Highest data class (fields)")], s.get("Protocol, data and direction"), s.get("Failure expectation")),
+                     "Description": f"{r['Name']} ({r['Type']}, {r['Direction']})",
+                     "Source": f"docs/planning/interface-requirements.md §4, §10; criticality {r['Criticality (journey that stops)']}",
+                     "Design element": r["Detail designed in"] + ("" if r["Design ID"] in ("—", "") else f"; seam {r['Design ID']}"),
+                     "Verification method": s.get("Proof", "—"),
+                     "Test case": "— (Test Plan, interface level)", "Status": "Draft", "Owner": "Developer", "Note": f"status: {r['Status']}"})
     for r in rows:
         r.update(old.get(r["ID"], {h: "—" for h in HAND}))
     return rows
