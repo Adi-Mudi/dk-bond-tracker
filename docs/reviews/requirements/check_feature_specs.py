@@ -15,7 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.4.1+reviewer-not-owner"
+VERSION = "1.5.0+impact-launch"
+S12_PARTS = ["### Breaking-change test", "### Parallel window", "### Data migration", "### Downstream impact",
+             "### Additive changes", "### Launch records"]
 S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
 LEVELS = {"static", "unit", "widget", "contract", "integration", "manual exploratory", "manual"}
 S5_PARTS = ["### Happy path", "**Starting state:**", "**Finished when:**", "### Alternate routes", "### Error path for every step",
@@ -172,6 +174,20 @@ def lint_text(fid, text, src, name=None):
         edges = re.findall(r"^\| ([^|]+?) \| .+ \|$", s6, re.M)
         if [e for e in edges if e not in ("Edge", "---")] != FLOW_EDGES:
             errs.append(f"{fid}: §6 edges ≠ the README §8 list in order")
+    s4 = section_text(text, 4)
+    if s4 != g.PASS2_TEXT:
+        for part in ("### Business rules", "### Dependencies"):
+            if part not in s4:
+                errs.append(f"{fid}: §4 misses the part {part!r} (README §11)")
+        for line in g.dependencies(fid, src):
+            if line and line not in s4:
+                errs.append(f"{fid}: §4 dependency line drifted from the sources — {line[:70]}…")
+                break
+    s12 = section_text(text, 12)
+    if s12 != g.PASS2_TEXT:
+        for part in S12_PARTS:
+            if part not in s12:
+                errs.append(f"{fid}: §12 misses the part {part!r} (README §11)")
     s8 = section_text(text, 8)
     if s8 != g.PASS2_TEXT:
         for part in S8_PARTS:

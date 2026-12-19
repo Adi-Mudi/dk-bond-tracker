@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.6.1 |
+| Spec version | 0.7.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | 857c72013ca289349c3ef4dac5e9866f0bc01bbe4175eb4328344c771691c50a |
+| Content hash | 22651ed304dafa8f7ac057ae7ce56028983557cce796ab84f6f57e976eb3ecee |
 
 ## 1. Goal and non-goals
 
@@ -151,7 +151,35 @@ The rules live once in the global catalog (`design/db/coverage/business-rules.cs
 
 ### Dependencies
 
-*Written with the Impact & Launch part of the checklist.*
+| Operation | Features that use it |
+|---|---|
+| `createBond` | FEAT-009, FEAT-011, FEAT-012, FEAT-013, FEAT-014, FEAT-020, FEAT-021, FEAT-118 |
+| `lookupIsin` | FEAT-009, FEAT-010, FEAT-012, FEAT-022, FEAT-199 |
+
+| Table (this feature's CRUD) | Other operations that read or write it |
+|---|---|
+| `data_source` R | `searchEntities` |
+| `issuer_company` CU | `applyLookup`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getWatchMonths`, `moveBond`, `searchEntities` |
+| `bond_instrument` CU | `applyLookup`, `getBondDetail`, `getBondFacts`, `getBonds`, `getCashflowMatrix`, `getDashboard`, `getPayments`, `getWatchMonths`, `moveBond`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `fetch_run` C | `getAbout`, `getAlerts`, `getBond`, `getBondDetail`, `getBondFacts`, `getDashboard`, `getGoals`, `getSyncState`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `source_snapshot` C | `getBondDetail`, `getBondFacts`, `getDashboard`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync` |
+| `instrument_change` C | `getBondDetail`, `getBondFacts`, `getBondHistory`, `refreshBondFacts`, `refreshWatchlist`, `searchEntities`, `setListingStatus`, `triggerSync`, `updateBond` |
+
+| depends on → | FEAT-009 | FEAT-198 | FEAT-200 |
+|---|---|---|---|
+| FEAT-009 | — |  |  |
+| FEAT-198 |  | — |  |
+| FEAT-200 | ● | ● | — |
+
+Clients of the contract this feature uses: the Flutter app only — it is the engine's one client and ships in the same APK (assumption A5, contract EX-8); no unknown client exists.
+
+What crosses each link, and whether this feature's change crosses it:
+
+- **FEAT-200 Fetch from Depository & Add to Watchlist → FEAT-009:** FEAT-200 starts the same lookup from a Search result; it uses `lookupIsin` unchanged. This feature changes no operation, field or rule, so the link is not crossed by a change.
+- **Shared operations** (`createBond`, `lookupIsin` with FEAT-010 to FEAT-014, FEAT-020 to FEAT-022, FEAT-118, FEAT-199): they read or write through the same contract operations, which this feature leaves as they are.
+- **Shared tables:** the operations listed above read the tables the save path writes; this feature adds no column and changes no rule, so no reader sees a different shape.
+
+Result: no dependent is affected; one level further (FEAT-198 → FEAT-200) is reached through FEAT-200 and is not affected either.
 
 ## 5. Paths
 
@@ -401,7 +429,70 @@ None blocking. No question stops this spec's approval.
 
 ## 12. Impact and launch
 
-*Pass 2 — written in the feature loop after the outline approval in §13.*
+### Breaking-change test
+
+| Condition | This feature |
+|---|---|
+| Removes or renames a field, endpoint or parameter | no — it uses `lookupIsin` and `createBond` of contract 0.4.3 as they are |
+| Adds a required input | no |
+| Tightens validation | no — the ISIN pattern is the contract's own `Isin` |
+| Changes a field's type or meaning | no |
+| Alters status codes, error shapes or event behaviour | no |
+
+Result: not breaking — no contract change at all.
+
+### Parallel window
+
+Not applicable — no breaking change. There is one client, the app, and it ships in the same APK as the engine (contract EX-8), so two contract versions never run side by side.
+
+### Data migration
+
+None — the feature adds no table, column or rule; the locked schema (`design/db/schema.sql`) is used as it is, so no migration, backfill, lock or rollback script exists for it. A feature that changes the schema follows NFR-FLX-001 (tested in-place migration that keeps the data) and the database migration rules (`design/db/`), and fills this part with the 14 migration checks.
+
+### Downstream impact
+
+| Area | Impact | Decision |
+|---|---|---|
+| Tests to change | none — no code or test exists yet; the cases of §8 are new | accept — no impact |
+| Criteria to rewrite | none in other specs | accept — no impact |
+| Stored-data volume | no new table; on save the merge grows `fetch_run`, `source_snapshot` and `instrument_change` within the capacity design (≤ 500 bonds, NFR-CAP-001); raw snapshots are purged every night | accept — within the design |
+| Security | no new entry point, data flow or trust boundary: the engine ↔ market sources boundary already exists in the threat model (TB3, `design/security/threat-model.json`) | accept — no impact |
+| Privacy | no personal data (§11) — the record of processing is unchanged | accept — no impact |
+| Store and legal | no new permission or collected data; no Play Data safety form (GitHub Releases, ADR-0007) | accept — no impact |
+| Cost | 0 money per month — the sources are free public sites (DC-016) | accept — no impact |
+| Support and docs | one how-to article "How to add a bond by ISIN" in `docs/user/how-to/` with the feature's pull request, and one release-note line | do — in the feature pull request |
+| Old app versions | none in use: app and engine ship together (EX-8); a minimum-version rule is open (security requirement 16.3) | accept — no impact |
+
+Every decision above: the PM (Claude) for the Developer, 2026-12-19, PROVISIONAL until step 6.2.
+
+### Additive changes
+
+1. No existing field removed or renamed — yes, confirmed.
+2. No existing parameter made required — yes, confirmed.
+3. No existing behaviour altered — yes, confirmed.
+
+All three hold, so no deprecation window is needed.
+
+### Launch records
+
+| Record | This feature |
+|---|---|
+| Analytics events | none — the app sends no analytics (ADR-OBS-0001); evidence comes from the local log (`request_summary`, `outbound_call`) |
+| Success metric | open — the Developer's success measure for each feature is open question OQ-13 (with OQ-02) |
+| Rollout | no feature flag; the feature ships on in the version 1 APK; kill-switch owner: the Developer, by a new APK |
+| Post-launch review date | set with the success metric (OQ-13) |
+| Guardrail metrics | 0 crashes in the staging soak (NFR-REL-003); every answer within 30 seconds (XC-14) |
+| Experiment | none — not an experiment |
+| Health signals and alerts | the local log lines above; the in-app alert for a sustained `fetchFailed` (NFR-OBS-002) |
+| Rollback path | roll forward: Android installs no older version (DC-004); the lookup stores nothing, so a bad release is replaced by the next APK without data loss |
+| Flag removal date | not applicable — no flag |
+| Rollout stages | not applicable — the APK is installed by hand from GitHub Releases, all at once (ADR-0007); there is no web app |
+| Kill switch tested | not applicable — no flag |
+| Store review lead time | not applicable — no store review (GitHub Releases) |
+| User communication | the release-note line and the how-to article, with the release |
+| Support briefed | the Developer is the only support (DC-020); the how-to article is the note |
+| Localised before launch | English only (Test Plan §9.5); nothing to translate |
+| Sunset plan | not applicable — the feature is not being removed |
 
 ## 13. Approval and version history
 
@@ -419,3 +510,4 @@ None blocking. No question stops this spec's approval.
   9. 0.5.1 · 2026-12-19 · audit round 1: XC-7 read-only field case (TC-36), XC-1 planted-violation case (TC-37); every security criterion has a negative case; TC-30 checks focus on the first fact; TC-32 starts from Offline.
   10. 0.6.0 · 2026-12-19 · requirement rules: FR table with priority, source, derived, rationale, status, verification and criteria (FR-007 to FR-009 split out, one behaviour each); §4 business rules; §9 open questions, assumptions, decision log; header Reviewer.
   11. 0.6.1 · 2026-12-19 · FR-010 (no lookup while the wait time runs) split from FR-006; the EARS range line says FR-001 to FR-010.
+  12. 0.7.0 · 2026-12-19 · §4 dependencies (scaffold grid and what crosses each link) and §12 impact and launch.
