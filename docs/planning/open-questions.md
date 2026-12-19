@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.2.0 · 2026-12-18 |
+| Version | 0.2.1 · 2026-12-20 |
 | Owner | the Developer decides; Claude keeps this list current |
 | Rule | an item open at the end of the requirements steps (step 4.3) has an owner and a date before the Design Gate; it is never extended without a recorded decision (`requirements-plan.md` §11) |
 
@@ -11,7 +11,7 @@
 | OQ-01 | What is the planned release date of version 1? | the problem statement and the effort plan need a target date | Developer | Design Gate | engine working code is planned for 2027-01-31 (back-end inputs, milestones) |
 | OQ-02 | Should some version-1 requirements be "Should" instead of "Must"? | the checklist caps Must at about 60 % of the effort; today 291 of 308 are Must | Developer | requirements baseline (4.3) | `requirements-plan.md` §7 |
 | OQ-03 | The 25 open points of the front-end gaps report | they change requirements and tests, for example FE-S-18 (link to goal), FE-S-15 (correcting a payment), FE-S-13 (untrue texts), FE-S-23 (screenshots) | Developer | before the front-end lock (step 3.1, batch 13) | `docs/planning/front-end-gaps-report.html`; `docs/reviews/fe-design/developer-list.json` |
-| OQ-04 | The app icon and the app name | blocker before implementation (FE-D-08) | Developer | after all checks, before the Design Gate | suggestion: white "DK" on teal, "DK Bond Tracker" |
+| OQ-04 | The app icon (the name is decided: "DK Bond Alert", 2026-12-20) | blocker before implementation (FE-D-08) | Developer | after all checks, before the Design Gate | the Developer is designing the icon; FE-D-08 in `docs/planning/front-end-gaps-report.html` |
 | OQ-05 | Which phone is the reference phone? | speed and device tests need it | Developer | before the first test on a phone | HO-NFR-04, Test Plan TP-02 |
 | OQ-06 | Which build is measured for the quality targets? | only a debuggable build's log can be read | Developer | final signature (6.2) | OD-OBS-1 |
 | OQ-07 | The backup encryption design | Google Drive backup is in version 1 but held until then | Developer | final signature (6.2) | SEC-P7, ARCH-R-01 |
