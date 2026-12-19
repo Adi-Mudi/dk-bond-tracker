@@ -1,13 +1,14 @@
 {
  "id": "requirements-handoff-batch01",
  "title": "Requirements handoff checklist (step 4.3) — one batch, 76 checks",
- "version": "0.1.0-dev.1+handoff-run-pilot",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/09_handoff-checklist.json 1.0.0",
  "approach": "The handoff checklist runs per feature (its rules 2.1, 2.4). Once per project its version is adopted (docs/specs/README.md §12 rule 13) and it is run on the pilot spec FEAT-009; the filled copy is §13 of the spec (version 0.9.0; §1–§12 unchanged, lock record v0.9.0 with the same hash). Every other feature runs it when it enters the build.",
  "changed_files": [
-  "docs/specs/FEAT-009.md 0.9.0 (§13 handoff checklist)",
-  "docs/specs/locks/FEAT-009-v0.9.0.json"
+  "docs/specs/FEAT-009.md 0.9.1 (§13 handoff checklist, readiness line)",
+  "docs/specs/locks/FEAT-009-v0.9.0.json, FEAT-009-v0.9.1.json",
+  "docs/specs/README.md §12 rule 14 (escaped-defect lines, first-time pass share)"
  ],
  "for_the_developer": [
   "OQ-13 success measure (4.9, 4.11)",
@@ -62,9 +63,9 @@
   {
    "id": "2.4",
    "check": "GATE RULE",
-   "verdict": "pass",
-   "where": "docs/specs/README.md §12 rule 13",
-   "note": "the Definition of Ready requires this checklist before build"
+   "verdict": "partial",
+   "where": "docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md header Status",
+   "note": "adapted: the project gates the build (Definition of Ready) on this checklist, not the Approved status — FEAT-009 was approved with conditions in 0.8.x before this run"
   },
   {
    "id": "2.5",
@@ -266,7 +267,7 @@
    "id": "5.2",
    "check": "ALL STATES DESIGNED",
    "verdict": "partial",
-   "where": "front-end gaps report FE-S-01",
+   "where": "docs/planning/front-end-gaps-report.html FE-S-01",
    "note": "the Fetch states are on the board; loading, error and offline of the whole page are rules, not drawn (FE-S-01)"
   },
   {
@@ -294,7 +295,7 @@
    "id": "5.6",
    "check": "ASSETS EXPORTED WITH NAMING RULE",
    "verdict": "partial",
-   "where": "front-end gaps report FE-D-08",
+   "where": "docs/planning/front-end-gaps-report.html FE-D-08",
    "note": "the feature uses only the shared icon set; app icon and name are FE-D-08"
   },
   {
@@ -308,7 +309,7 @@
    "id": "6.1",
    "check": "ESTIMATE AND OWNER",
    "verdict": "partial",
-   "where": "feature inventory",
+   "where": "docs/planning/feature-inventory.csv",
    "note": "owner the Developer; size is '—' until OQ-12"
   },
   {
@@ -427,7 +428,7 @@
    "id": "7.4",
    "check": "HANDOFF WALKTHROUGH RECORDED",
    "verdict": "partial",
-   "where": "—",
+   "where": "docs/specs/FEAT-009.md §10",
    "note": "the live walkthrough with the builder happens when the feature enters the build; attendees, decisions and open points then go into §10"
   },
   {
@@ -469,15 +470,15 @@
    "id": "8.3",
    "check": "STATUS FLIPPED",
    "verdict": "partial",
-   "where": "docs/specs/FEAT-009.md header Status",
-   "note": "status Approved with conditions after feature-spec batch 7; this checklist was run after it (partials remain) — the build waits for the Definition of Ready"
+   "where": "docs/specs/FEAT-009.md header Status, §10 Outcome",
+   "note": "the header status is Approved (the §10 outcome is approved with conditions), set before this checklist ran; the build waits for the Definition of Ready"
   },
   {
    "id": "8.4",
    "check": "ISSUE AND TRACEABILITY ROWS CREATED",
    "verdict": "partial",
-   "where": "docs/planning/traceability-matrix.csv",
-   "note": "every FR reaches test cases in the matrix row; the feature issue is created when the feature enters the build"
+   "where": "docs/planning/traceability-matrix.csv; docs/specs/FEAT-009.md §2",
+   "note": "the matrix has one feature row for FEAT-009 naming TC-1 … TC-37; the FRs and their criteria are in the spec §2; the feature issue is created when the feature enters the build"
   },
   {
    "id": "8.5",
@@ -504,14 +505,14 @@
    "id": "9.2",
    "check": "FILE DROP HANDOFF",
    "verdict": "partial",
-   "where": "—",
+   "where": "docs/specs/FEAT-009.md §10",
    "note": "the walkthrough (7.4) is still to come"
   },
   {
    "id": "9.3",
    "check": "DESIGN STILL MOVING",
    "verdict": "pass",
-   "where": "front-end lock",
+   "where": "docs/planning/locks/front-end-design-v1.0.0.json",
    "note": "avoided — the board is locked"
   },
   {
@@ -551,13 +552,30 @@
   }
  ],
  "counts": {
-  "pass": 62,
-  "partial": 14
+  "pass": 61,
+  "partial": 15
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
- }
+  "commit": "9e7a2786",
+  "agy": "TAG: HO-B1 FAIL — 75/76; REAL 2.4; minors 2.8/8.6/9.6 rules, readiness, 8.3, 8.4, paths",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY fixed as HO1-F-01…02"
+  ]
+ },
+ "findings": [
+  {
+   "id": "HO1-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "2.4 passed while the project gates the build, not the Approved status",
+   "fix": "2.4 partial (adapted gate)"
+  },
+  {
+   "id": "HO1-F-02",
+   "kind": "MINOR (AGY round 1)",
+   "what": "2.8, 8.6, 9.6 cited rules missing from README §12 rule 14; the readiness line contradicted 10.2; 8.3 and 8.4 notes; short evidence labels",
+   "fix": "rule 14 extended; readiness names every open handoff line; notes and paths corrected"
+  }
+ ]
 }
