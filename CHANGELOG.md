@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.91] - 2026-12-19 — 2.0.91+security-batch-4-closed-both-auditors
+
+### Changed
+
+- requirements: security batch 4 closed — both auditors passed; brief count; planning pages (ff32b6cb)
+- requirements: security batch 4 (groups 10–13) — §11 API protection, secrets, suppliers, supply chain; CR-SEC-03 SDK review (b9495c20)
+
 ## [2.0.90] - 2026-12-19 — 2.0.90+security-batch-3-closed-both-auditors
 
 ### Changed
