@@ -15,7 +15,7 @@ th{background:var(--card)} .ok{color:var(--ok);font-weight:600} .bad{color:var(-
 <p class="lead">2026-12-19 · branch contract-upgrade → feat · prepared by the PM (Claude) under the Developer's full-access delegation of 2026-12-17 · every sign-off so far is PROVISIONAL until the Developer signs below (step 6.2)</p>
 
 <div class="card"><div class="verdict">Proposed decision: Conditional Go</div>
-<p>Every pre-implementation audit step is complete and passed by both independent auditors (AGY and OpenCode). The design set is fit to start the build <b>once the eight conditions below are met</b>. A missed date is a hold: the build does not start on the affected area until the condition is closed or you move the date.</p></div>
+<p>Every pre-implementation audit step is complete and passed by both independent auditors (AGY and OpenCode); the locks are PROVISIONAL and several carry conditions or open items (the stage 6 component contract is blocked). The design set is fit to start the build <b>once the eight conditions below are met</b>. A missed date is a hold: the build does not start on the affected area until the condition is closed or you move the date.</p></div>
 
 <h2>1. What is done</h2>
 <div class="wrap"><table><tr><th>Step</th><th>Checks</th><th>Result</th></tr>
@@ -23,8 +23,8 @@ th{background:var(--card)} .ok{color:var(--ok);font-weight:600} .bad{color:var(-
 <tr><td>Stage 2 · documents back in step</td><td>—</td><td class="ok">done</td></tr>
 <tr><td>3.1 Front-end audit and lock</td><td>557</td><td class="ok">locked, 101 files, 7 waivers</td></tr>
 <tr><td>3.2 Design overview</td><td>30</td><td class="ok">19 pass, 11 partial</td></tr>
-<tr><td>3.2–3.7 Architecture, security, integration, non-functional, deployment, observability</td><td>1,835</td><td class="ok">locked</td></tr>
-<tr><td>4.1 Test Plan</td><td>127</td><td class="ok">locked</td></tr>
+<tr><td>3.2 System architecture; 3.3–3.7 security, integration, non-functional, deployment, observability</td><td>2,035</td><td class="ok">locked with conditions (PROVISIONAL; open items in each lock record)</td></tr>
+<tr><td>4.1 Test Plan</td><td>127</td><td class="ok">locked with open items (105 pass, 17 partial, 5 n/a)</td></tr>
 <tr><td>4.2 Requirements audit (7 checklists)</td><td>1,307</td><td class="ok">complete</td></tr>
 <tr><td>4.3 Requirements handoff</td><td>76</td><td class="ok">adopted; run on the pilot FEAT-009</td></tr>
 <tr><td>5.1 Overview (libraries, app architecture)</td><td>112</td><td class="ok">68 pass, 44 partial</td></tr>
@@ -42,7 +42,10 @@ th{background:var(--card)} .ok{color:var(--ok);font-weight:600} .bad{color:var(-
 <li><b>FE-S-08</b> start, lock and fault screens with animation — blocks implementation</li>
 <li><b>FE-S-09</b> the complete payout schedule — blocks implementation</li>
 <li><b>FE-D-06</b> a seal on the locked files</li>
-<li>Your other open answers: the 17 front-end points (<code>docs/planning/front-end-gaps-report.html</code>); OQ-02 priority, OQ-12 size, OQ-13 success measure, OQ-10 outside security check, OQ-01 release date; the Android floor (7 or 9); your phone model; fingerprint key (security 6.13); forced update (security 16.3); whether the requirement checkers run in a GitHub workflow</li>
+<li>The open questions of <code>docs/planning/open-questions.md</code>: OQ-01 release date · OQ-02 priority (Must or Should) · OQ-03 the open front-end points · OQ-04 app icon and name (= FE-D-08) · OQ-05 reference phone · OQ-06 which build is measured for the quality targets (OD-OBS-1) · OQ-07 backup encryption design (SEC-P7) · OQ-08 lowest Android version, API 24 or 28 · OQ-09 mock server (HO-CT-16) · OQ-10 outside security check · OQ-11 confirm assumptions A3, A4, A5 · OQ-12 size unit · OQ-13 success measure</li>
+<li>Front-end: the 17 points waiting for your answer, FE-D-01 design tokens, the on-hold FE-S-07 and FE-B-01 (<code>docs/planning/front-end-gaps-report.html</code>)</li>
+<li>APK size and whole-app memory budgets (HO-NFR-05); confirmation of the provisional contract decisions OD-1 … OD-4 (<code>contracts/locks/contract-baseline.json</code>)</li>
+<li>Security: fingerprint key (6.13); forced update (16.3) — and whether the requirement checkers run in a GitHub workflow</li>
 <li>Approval of the AGENTS.md additions (security rules, folder map, forbidden actions, stop-and-ask, test-first, dependency and attribution rules) — I have not changed AGENTS.md without you</li></ul></div>
 
 <h2>4. How implementation starts</h2>
