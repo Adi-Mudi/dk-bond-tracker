@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.5.1 |
+| Spec version | 0.6.0 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -20,7 +20,8 @@
 | Owner | the Developer |
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
-| Content hash | 721d135140d442e4c6edef9cb7a44a93cae8ed756377eae18ec6df28026c048a |
+| Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
+| Content hash | a3dd44e1e068e32708853028ecc13e457bcbf8a520563a21bb1cf70cba9f6503 |
 
 ## 1. Goal and non-goals
 
@@ -46,23 +47,32 @@
 
 ### Functional requirements
 
-- **FEAT-009.FR-001** When the owner taps Fetch with a valid ISIN, the app shall send one lookup and show the state "Checking" until the answer arrives (WL-C2, WL-C3).
-- **FEAT-009.FR-002** When a source returns the bond, the app shall fill the fetched facts, mark each with the auto chip and show the ISIN as a locked chip (WL-C5, WL-C7).
-- **FEAT-009.FR-003** If no source knows the ISIN, then the app shall show "Not Found" and leave the fetched facts empty (WL-C3).
-- **FEAT-009.FR-004** If no source answers within the fetch deadline, then the app shall show "Offline", keep every fact already on the form and offer Retry (WL-C3, WL-X1).
-- **FEAT-009.FR-005** If the typed value is not a valid ISIN, then the app shall send no lookup and shall show the field message (WL-C2).
-- **FEAT-009.FR-006** While a source's wait time is running, the app shall show the wait message with the seconds left and send no lookup (SEC-18, DS-05).
+Each requirement is one behaviour, numbered inside this spec, and realised by the acceptance criteria named in its row. Type: all are functional; the numbers they depend on live in the NFR, security, interface and constraint documents named in the header.
+
+| FR | Requirement | Priority | Source | Derived | Rationale | Status | Verification | Criteria |
+|---|---|---|---|---|---|---|---|---|
+| FEAT-009.FR-001 | When the owner taps Fetch with a valid ISIN, the app shall send one lookup and show the state "Checking" until the answer arrives. | Must | WL-C2, WL-C3 | no | the owner starts every lookup by hand (DBC-12) | Draft | test | AC-1, AC-6 |
+| FEAT-009.FR-002 | When a source returns the bond, the app shall show each fetched fact with the auto chip. | Must | WL-C5, WL-C7 | no | the owner types no fact that a source has | Draft | test | AC-1, AC-4 |
+| FEAT-009.FR-003 | If no source knows the ISIN, then the app shall show "Not Found" and leave the fetched facts empty. | Must | WL-C3 | no | the owner learns at once that the ISIN is unknown | Draft | test | AC-2 |
+| FEAT-009.FR-004 | If no source answers within the fetch deadline, then the app shall show "Offline" with the banner and Retry. | Must | WL-C3, WL-X1 | no | a dead network never leaves the owner without a next step | Draft | test | AC-3, AC-4 |
+| FEAT-009.FR-005 | If the typed value is not a valid ISIN, then the app shall send no lookup and shall show the field message. | Must | WL-C2 | no | a wrong ISIN never costs a source call | Draft | test | AC-5 |
+| FEAT-009.FR-006 | While a source's wait time is running, the app shall show the wait message with the seconds left. | Should | SEC-18, DS-05 | yes — from SEC-18 and DS-05 | the app respects each source's limits | Draft | test | AC-7 |
+| FEAT-009.FR-007 | If the engine answers 401 after a restart, then the app shall read the new nonce from the start channel and send the lookup exactly once more. | Must | contract `authRequired` client action | yes — from the contract (SEC-15) | an engine restart is invisible to the owner | Draft | test | AC-8 |
+| FEAT-009.FR-008 | When a source returns the bond, the app shall show the ISIN as a locked chip. | Must | WL-C5 | no | the saved bond keeps the ISIN that was fetched | Draft | test | AC-1 |
+| FEAT-009.FR-009 | If a lookup ends "Offline", then the app shall keep every fact the form showed before it. | Must | WL-X1 | no | a failed retry never wipes what the owner already has | Draft | test | AC-3 |
+
+Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
 
 ### Acceptance criteria
 
-1. **FEAT-009.AC-1 Found** (FR-001, FR-002) — Given the add form is open, the phone is online and a source knows INE002Z08143, when the owner types " ine002z08143 " and taps Fetch, then within the fetch deadline (1) the state reads "Found (NSDL/BSE)", (2) the ISIN reads INE002Z08143 in a locked chip, and (3) each fetched fact the source returned shows with the auto chip. Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
+1. **FEAT-009.AC-1 Found** (FR-001, FR-002, FR-008) — Given the add form is open, the phone is online and a source knows INE002Z08143, when the owner types " ine002z08143 " and taps Fetch, then within the fetch deadline (1) the state reads "Found (NSDL/BSE)", (2) the ISIN reads INE002Z08143 in a locked chip, and (3) each fetched fact the source returned shows with the auto chip. Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
 2. **FEAT-009.AC-2 Not Found** (FR-003) — Given the phone is online and no source knows the valid ISIN INE000A00001, when the owner taps Fetch, then within the fetch deadline (1) the state reads "Not Found", (2) every fetched fact is empty, and (3) the ISIN field keeps INE000A00001 and stays editable. Data: R D-lookup.state; no rule applies (read only).
-3. **FEAT-009.AC-3 Offline** (FR-004) — Given the phone is in airplane mode and the form shows facts from an earlier Fetch, when the owner taps Fetch for a valid ISIN, then within the fetch deadline (1) the state reads "Offline", (2) the banner reads "Could not reach the depository. What you typed is kept." with a Retry button, and (3) every fact shown before stays shown. Data: R D-lookup.state, R D-lookup.staleData; no rule applies (read only).
-4. **FEAT-009.AC-4 Retry** (FR-004, FR-001) — Given the state is "Offline" and the source answers again, when the owner taps Retry, then (1) the app sends exactly one lookup, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown, or "Not Found". Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
+3. **FEAT-009.AC-3 Offline** (FR-004, FR-009) — Given the phone is in airplane mode and the form shows facts from an earlier Fetch, when the owner taps Fetch for a valid ISIN, then within the fetch deadline (1) the state reads "Offline", (2) the banner reads "Could not reach the depository. What you typed is kept." with a Retry button, and (3) every fact shown before stays shown. Data: R D-lookup.state, R D-lookup.staleData; no rule applies (read only).
+4. **FEAT-009.AC-4 Retry** (FR-004, FR-002) — Given the state is "Offline" and the source answers again, when the owner taps Retry, then (1) the app sends exactly one lookup, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown, or "Not Found". Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
 5. **FEAT-009.AC-5 Not a valid ISIN** (FR-005) — Given the ISIN field holds "INE601U0723" (11 characters), when the owner taps Fetch, then (1) the app sends no lookup, and (2) the field shows "Enter the 12-character ISIN, for example INE601U07238." Data: none — the app check stops the request.
 6. **FEAT-009.AC-6 One lookup at a time** (FR-001) — Given the state reads "Checking", when the owner taps Fetch again, then (1) the app sends no second lookup, and (2) the state reads "Checking" until the first answer arrives. Data: none — no second request.
 7. **FEAT-009.AC-7 Wait time** (FR-006) — Given the engine answered the last Fetch with 429 and Retry-After 45, when the owner taps Fetch within those 45 seconds, then (1) the form reads "The depository asked us to wait. Try again in 45 seconds.", and (2) the app sends the next lookup only on a tap after the 45 seconds. Data: none — the Retry-After header.
-8. **FEAT-009.AC-8 Engine restarted** (FR-001) — Given the engine restarted since the app's last request and the phone is online, when the owner taps Fetch for INE002Z08143, then (1) the app reads the new nonce from the start channel and sends the lookup exactly once more, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown. Data: none — the nonce lives only in memory.
+8. **FEAT-009.AC-8 Engine restarted** (FR-007) — Given the engine restarted since the app's last request and the phone is online, when the owner taps Fetch for INE002Z08143, then (1) the app reads the new nonce from the start channel and sends the lookup exactly once more, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown. Data: none — the nonce lives only in memory.
 
 ### Cross-cutting criteria (security, accessibility, privacy, audit, performance)
 
@@ -128,7 +138,19 @@ Each scene is testable; its mark is **Blocker** (must pass before release), **Ac
 
 ## 4. Business rules and dependencies
 
-*Pass 2 — written in the feature loop after the outline approval in §13.*
+### Business rules
+
+The rules live once in the global catalog (`design/db/coverage/business-rules.csv`, from the core data rules `docs/requirements/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
+
+| Rule | Statement | Where this feature meets it |
+|---|---|---|
+| DBC-12 | Facts are fetched only when the owner asks; no fetch at engine start or on a schedule in version 1. | FR-001; §3 row 12 |
+| DBC-28 (rule B10) | Official bond facts are written only by the fetch merge; the owner never edits them. | XC-7; non-goal 6 |
+| DS-05 | Each source has a token bucket and a 60-second cooldown; robots.txt is obeyed. | FR-006; §3 row 16 |
+
+### Dependencies
+
+*Written with the Impact & Launch part of the checklist.*
 
 ## 5. Paths
 
@@ -341,7 +363,22 @@ Not required: FEAT-009 is risk class Normal; the Test Plan §9.10 charter applie
 
 ## 9. Open questions, assumptions and decisions
 
-*Pass 2 — written in the feature loop after the outline approval in §13.*
+### Open questions
+
+None blocking. No question stops this spec's approval.
+
+### Assumptions
+
+1. The public sources stay reachable without sign-in and keep their answer shape; a changed shape is handled by the source gateway (assumption A6, `docs/planning/assumptions.md`).
+2. The saved fixture `nsdl_web_api_ine002z08143.json` shows the answer shape of the live NSDL source (integration design fixtures).
+
+### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-19 | Labels follow the locked board: "Found (NSDL/BSE)", "Checking". | the contract carries no source name; the board is locked (DC-014) |
+| 2026-12-19 | Fetched facts and official bond facts are told apart. | `createBond` accepts Company but refuses the official bond facts (DBC-28) |
+| 2026-12-19 | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
 
 ## 10. Review record
 
@@ -379,3 +416,4 @@ Not required: FEAT-009 is risk class Normal; the Test Plan §9.10 charter applie
   7. 0.4.2 · 2026-12-19 · the flow diagram shows the 400 return to Idle and the 401 resend.
   8. 0.5.0 · 2026-12-19 · §8 test cases (35, each for one criterion; coverage, results); AC-8 engine restarted; XC-8 names the app side; AC-1 uses the fixture ISIN INE002Z08143.
   9. 0.5.1 · 2026-12-19 · audit round 1: XC-7 read-only field case (TC-36), XC-1 planted-violation case (TC-37); every security criterion has a negative case; TC-30 checks focus on the first fact; TC-32 starts from Offline.
+  10. 0.6.0 · 2026-12-19 · requirement rules: FR table with priority, source, derived, rationale, status, verification and criteria (FR-007 to FR-009 split out, one behaviour each); §4 business rules; §9 open questions, assumptions, decision log; header Reviewer.

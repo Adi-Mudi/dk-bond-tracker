@@ -18,7 +18,7 @@ TEMPLATE = "1.0.0"
 
 HEADER = ["Feature", "Spec version", "Status", "Template", "User story", "Page and design", "Contract", "Tables",
           "Glossary terms", "NFR", "Security", "Interface", "Constraints", "Priority · Size · Risk class · Release slice",
-          "Feature flag", "Owner", "Drafted by", "Outline approval", "Content hash"]
+          "Feature flag", "Owner", "Drafted by", "Outline approval", "Reviewer", "Content hash"]
 DERIVED = ["Page and design", "Contract", "Tables", "Priority · Size · Risk class · Release slice", "Feature flag"]
 RULED = ["NFR", "Security", "Interface", "Constraints"]
 SECTIONS = ["1. Goal and non-goals", "2. Acceptance criteria", "3. Edge cases", "4. Business rules and dependencies",
@@ -213,7 +213,7 @@ def render(fid, src, authored=None):
             "User story": a.get("story", TODO), **d, "Glossary terms": a.get("terms", TODO),
             "NFR": ", ".join(r["NFR"]) or "none", "Security": ", ".join(r["Security"]), "Interface": ", ".join(r["Interface"]) or "none",
             "Constraints": ", ".join(r["Constraints"]), "Owner": f["Owner"], "Drafted by": a.get("drafted", "AI (Claude) scaffold; the author checks every section"),
-            "Outline approval": "pending", "Content hash": ""}
+            "Outline approval": "pending", "Reviewer": a.get("reviewer", "pending"), "Content hash": ""}
     B = []
     for i, s in enumerate(SECTIONS, 1):
         B.append(f"## {s}\n")

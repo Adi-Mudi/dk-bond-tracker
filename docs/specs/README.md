@@ -47,6 +47,7 @@ A table with these rows, in this order:
 | Owner | the person who keeps the spec current |
 | Drafted by | who drafted it, and whether AI tools were used |
 | Outline approval | the approver and the date of the pass 1 approval, or "pending" |
+| Reviewer | the named reviewers (never the author) and the date they confirmed every requirement passes the testable, unambiguous and complete gates, or "pending" |
 | Content hash | SHA-256 of the body |
 
 ## 3. Body sections
@@ -83,13 +84,16 @@ The scaffold reads only locked or living sources and never invents a value:
 ## 5. How to write §2 Acceptance criteria
 
 1. **Terms first.** Every word a criterion depends on (for example "valid", the deadline) is defined once at the top of §2.
-2. **Functional requirements.** `FEAT-NNN.FR-nnn`, one behaviour each, in EARS form (When / While / If … then / Where … the app shall …), with the PRD or security ID it realises. Numbers are local to the spec.
+2. **Functional requirements.** A table, one row per requirement `FEAT-NNN.FR-nnn` (numbers local to the spec, never reused): the requirement as one behaviour in EARS form (When, While, If … then, Where … the app shall …); priority Must, Should or Could (not all Must); source (the PRD, security or contract ID); derived — "no", or "yes — from" its parent design or constraint; rationale; status (Draft → Implemented → Partial → Verified only on a passing named build); verification method (test, inspection, analysis or demonstration); the acceptance criteria that realise it. Every requirement is realised by at least one criterion and every criterion names its requirements. Numbers (NFR), outside systems (interface) and forced limits (constraints) are not written as requirements here: they live in their own documents and the header names them.
 3. **Acceptance criteria.** 3 to 8 per feature, `FEAT-NNN.AC-n`, each Given / When / Then, one condition, the owner or the system as the actor, an outcome the owner can see or a tester can measure, independent of the others. No colours, sizes or layout — the locked board holds those. Every unhappy path of §3 that a user meets has a criterion. Exact user-facing copy is written in the criterion.
 4. **Cross-cutting criteria.** A table `FEAT-NNN.XC-n` with one row per security requirement the feature touches (every ID of the header Security field), plus accessibility (what TalkBack reads, focus order, contrast, 48 dp targets, 200 % text), privacy (consent, retention, deletion of the feature's personal data, or "none" with the reason), audit and analytics events, and the performance limit with its percentile. These rows sit outside the 3-to-8 count.
 5. **Criteria that do not apply.** Copy and localisation, defaults, lists (sort, filters, page size, empty and end of list), notifications (trigger, recipient, content, opt-out), destructive actions (confirmation or undo) and system behaviour — each answered, or "none" with the reason.
 6. Criteria are written in pass 2, before any code of the feature exists (README rule 10).
 7. **Shape of one criterion** (functional and cross-cutting alike). One sentence with a named starting state, the actor in active voice and the action; each outcome after "then" is numbered (1), (2), … and is separately pass or fail; each outcome is something the owner sees or a tester measures. Numbers carry their unit and population (for example "within 30 seconds, for every Fetch"). No slash between words — write "and" or "or" (a slash inside quoted screen copy is kept as the screen shows it). No outcome is only a negative: a "no …" outcome sits beside a positive one.
 8. **Data line.** Every acceptance criterion (AC) ends with "Data:" and the data elements it reads or writes — the element ID of `design/db/coverage/data-requirements-inventory.csv`, the action (C, R, U or D) and the rule ID — or "none" with the reason; the §7 "Data per criterion" row of the criterion repeats that text exactly.
+
+9. **Classify before writing.** Can a test pass or fail on it? → functional (a requirement here). Does it carry a number or a quality word? → non-functional (the NFR document). Does it talk to something the app does not own? → interface (the contract and the interface inventory). Is it a forced limit? → constraint (the design-constraints registry). Still unsure → write it as functional and mark it "flagged for review" in §9.
+10. **Business rules** are not hidden in one screen: they live once in the global catalog (`design/db/coverage/business-rules.csv`, core data rules DBC-nn) and §4 lists the ones the feature obeys.
 
 ## 6. How to write §3 Edge cases
 

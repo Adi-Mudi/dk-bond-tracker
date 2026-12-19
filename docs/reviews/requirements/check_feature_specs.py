@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.3.1+security-negative-cases"
+VERSION = "1.4.0+requirement-rules"
 S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
 LEVELS = {"static", "unit", "widget", "contract", "integration", "manual exploratory", "manual"}
 S5_PARTS = ["### Happy path", "**Starting state:**", "**Finished when:**", "### Alternate routes", "### Error path for every step",
@@ -80,7 +80,7 @@ def lint_text(fid, text, src, name=None):
     if hv.get("Content hash") != g.body_hash(text):
         errs.append(f"{fid}: content hash does not match the body (edit without a new version, or hash not refreshed)")
     authored = "\n".join(section_text(text, n) for n in range(1, 14) if n != 11)
-    plain = re.sub(r"`[^`]*`", "", authored.lower() + "\n" + hv.get("User story", "").lower())
+    plain = re.sub(r"`[^`]*`|\| (must|should|could) \|", "|", authored.lower() + "\n" + hv.get("User story", "").lower())
     for w in BANNED:
         if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", plain):
             errs.append(f"{fid}: banned word {w!r} in the body")
@@ -135,6 +135,23 @@ def lint_text(fid, text, src, name=None):
             errs.append(f"{fid}: §2 has a slash between words ({bare[max(0, m.start() - 15):m.end() + 15]!r}) — write 'and' or 'or'")
         if [int(n) for n, _ in acs] != list(range(1, len(acs) + 1)):
             errs.append(f"{fid}: AC numbers are not 1..n in order")
+        frs = re.findall(r"^\| " + re.escape(fid) + r"\.FR-(\d+) \| (.+?) \| (Must|Should|Could) \| ([^|]+) \| (no|yes — from [^|]+) \| ([^|]+) \| (Draft|Implemented|Partial|Verified) \| (test|inspection|analysis|demonstration) \| ([^|]+) \|$", s2, re.M)
+        if not frs:
+            errs.append(f"{fid}: §2 has no functional-requirement rows in the template shape (README §5 rule 2)")
+        elif all(f_[2] == "Must" for f_ in frs):
+            errs.append(f"{fid}: every FR is Must — priority gives no guidance")
+        fr_ids = {f_[0] for f_ in frs}
+        ac_ids = {n for n, _ in acs}
+        for f_ in frs:
+            for cr in re.findall(r"AC-(\d+)", f_[8]):
+                if cr not in ac_ids:
+                    errs.append(f"{fid}: FR-{f_[0]} names AC-{cr}, which does not exist")
+            if not re.search(r"AC-\d+", f_[8]):
+                errs.append(f"{fid}: FR-{f_[0]} is realised by no criterion")
+        for n, line in acs:
+            named = re.findall(r"FR-(\d+)", line.split("—", 1)[0])
+            if not named or any(x_ not in fr_ids for x_ in named):
+                errs.append(f"{fid}: AC-{n} names no FR or an FR that does not exist")
         xc = s2.split("### Cross-cutting criteria", 1)[-1]
         for i in [x.strip() for x in hv.get("Security", "").split(",") if x.strip()]:
             if i not in xc:
@@ -188,6 +205,8 @@ def lint_text(fid, text, src, name=None):
         for x_ in sorted(sec_xc):
             if not any(c_ == f"XC-{x_}" and kd == "negative" for _, c_, kd, _, _, _ in tcs):
                 errs.append(f"{fid}: security criterion XC-{x_} has no negative test case (README §10 rule 2)")
+    if hv.get("Status") in ("Approved",) and hv.get("Reviewer", "pending") == "pending":
+        errs.append(f"{fid}: an approved spec names no reviewer")
     if hv.get("Status") != "Draft-outline" and g.TODO in text:
         errs.append(f"{fid}: scaffold mark {g.TODO} left after pass 1")
     if approved and hv.get("Status") == "Draft-outline":
