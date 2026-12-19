@@ -623,3 +623,134 @@ Pass 2. Each checklist topic with what the security design settles, quoted from 
 ### 15.12 Push content
 
 - Note — not applicable in version 1 — no push and no phone pop-up notifications (OD-AR-1, decided by the Developer 2026-12-17); in-app alert texts carry no values (title ≤ 80, message ≤ 300 characters — design/backend/integrations/integration-detail.json) — *this document*
+
+## 13. Product obligations, abuse cases and verification
+
+Pass 2. Each checklist topic with what the security design settles, quoted from its one source.
+
+### 16.1 Secure by default
+
+- shipped defaults: biometric app lock ON, hide amounts per the owner's setting, e-mail alerts OFF until Gmail is connected, auto-fetch OFF, debug OFF and no remote logging in release, least Google scope (ST-X4 defaults). MFA: n/a (no accounts; device credential + biometric is the second factor on the phone). — *design/security/security-design.json › overview_2026_12.secure_by_default*
+
+### 16.2 Attack surface limited
+
+- no default credentials (no accounts), debug off in release, no admin interface, the engine binds 127.0.0.1 only; pipeline gates in DevSecOps (subtab 5). — *design/security/security-design.json › application_api_2026_12.config.floor*
+- release build: debuggable off (Flutter release), R8 code shrinking and obfuscation on, only the launcher activity exported, no deep links except the OAuth return path — the scaffold build.gradle.kts still signs release with the debug key and does not enable shrinking: handoff HO-SEC-05. — *design/security/security-design.json › application_api_2026_12.headers_errors.mobile_hardening*
+
+### 16.3 Security updates
+
+- Note — security fixes ship as a new signed APK on GitHub Releases, and the app's once-a-day update check tells the owner (SEC-08); the app cannot require a minimum version — no forced-update rule is designed for version 1 — *this document*
+
+### 16.4 Support period stated
+
+- the latest release is supported (SECURITY.md); a stated support period per version is added with the patch SLA — HO-SEC-06. — *design/security/security-design.json › devsecops_2026_12.vulnerability.support_period*
+
+### 16.5 Vulnerability disclosure
+
+- SECURITY.md: private GitHub security advisory or the repository owner; triage owner the Developer; coordinated disclosure (fix, release, then advisory). — *design/security/security-design.json › devsecops_2026_12.vulnerability.intake*
+- critical 7 days, high 30 days, medium 90 days, low next release — from report or disclosure; published in SECURITY.md (update pending — HO-SEC-06). — *design/security/security-design.json › devsecops_2026_12.vulnerability.patch_sla*
+- Note — there is no product website, so no security.txt; SECURITY.md is the published contact — *this document*
+
+### 16.6 Incident and breach notification
+
+- GDPR 72 h: not applicable (batch 1 regulation_check); NIS2 24 h: not applicable; EU CRA 24 h early warning for actively exploited vulnerabilities: applies only if the APK is placed on the EU market commercially — re-check trigger in regulation_check; DPDP: personal-use exemption. — *design/security/security-design.json › devsecops_2026_12.incident.regulatory_clocks*
+
+### 16.7 Email authenticity
+
+- Note — not applicable — the app sends mail only from the owner's own Gmail account; there is no product mail domain — *this document*
+
+### 16.8 Domain protection
+
+- Note — not applicable — the product has no domain; it is published on GitHub Releases — *this document*
+
+### 16.9 Denial-of-service resilience
+
+- Note — not applicable — there is no public endpoint; the engine listens only on 127.0.0.1 inside the phone — *this document*
+
+### 17.1 Abuse cases are written per risk area
+
+- system level: threat-model.json + application_api_2026_12.abuse; per feature that handles money, credentials or personal data (Move, payments, Gmail connect, feedback): one abuse case written next to its use case when the feature builds (baseline SEC.12). — *design/security/security-design.json › devsecops_2026_12.threat_model.abuse_cases*
+- flows acting on many records are the sync (triggerSync) and midnight purge — engine-internal, rate-grouped, single-writer; Move enforces step order (watch → depository check → held). No money moves. — *design/security/security-design.json › application_api_2026_12.abuse.abuse_cases*
+
+### 17.2 Business-flow limits
+
+- not applicable: no sign-up, checkout or password reset. — *design/security/security-design.json › application_api_2026_12.abuse.bots*
+- one active ISIN per company (DBC-01…03), company limit on Move (DBC-05 / 06), one purchase per position (DBC-10), manual fetch only (DBC-12), feedback outbox one send per attempt; no sign-up or refund flows. — *design/security/security-design.json › application_api_2026_12.abuse.business_limits*
+
+### 17.3 SMS and email cost abuse
+
+- Note — not applicable — no SMS, one-time code or invitation exists; alert e-mail goes only to the owner's own address from the owner's own Gmail, and the test e-mail is in a rate group — *this document*
+
+### 17.4 User content abuse
+
+- Note — not applicable — nothing is posted for others; feedback goes privately to the Developer — *this document*
+
+### 18.1 Method per requirement
+
+- Note — each SEC requirement has its method in the verification table below — *this document*
+
+### 18.2 ASVS checklist mapped
+
+- asvs-l2.csv: 17 chapters V1–V17, each applicable with a design answer or n/a with reason. — *design/security/security-design.json › lock_2026_12.asvs*
+- Note — the mapping is per ASVS chapter (and MASVS group) to a design answer and SEC requirements; a line-by-line item map is not kept — *this document*
+
+### 18.3 Security acceptance criteria per feature
+
+- Note — rule 1 below; the feature specs are written next (requirements checklist 08) — *this document*
+
+### 18.4 Security tests in the test plan
+
+- Note — the test plan §9.2 holds static analysis, dependency and secret scans, the dynamic scan, the nonce test on every operation (the one role), one test per core data rule and the misuse cases T-01 to T-03 — *this document*
+
+### 18.5 Independent test before first release
+
+- before 1.0.0 and after a major architecture change: an ASVS / MASVS spot-check of auth, backup and fetch by an outside reviewer (baseline 6_verification_and_testing_plan, Pre-release — "pending scheduling"). — *design/security/security-design.json › devsecops_2026_12.dynamic.external_check*
+- Note — who does it and at what cost is still open (OQ-10) — *this document*
+
+### 18.6 Traceability rows
+
+- Note — every SEC requirement has a row in docs/planning/traceability-matrix.csv (20 security rows) — *this document*
+
+### 18.7 Security review for high-risk features
+
+- Note — rule 2 below — *this document*
+
+### 18.8 Re-test cadence
+
+- before 1.0.0 and after a major architecture change: an ASVS / MASVS spot-check of auth, backup and fetch by an outside reviewer (baseline 6_verification_and_testing_plan, Pre-release — "pending scheduling"). — *design/security/security-design.json › devsecops_2026_12.dynamic.external_check*
+- Note — the outside check is repeated after a major architecture change, but no 12-month repeat is set — *this document*
+
+### 18.9 Security requirement coverage measured
+
+- Note — rule 3 below — *this document*
+
+### Verification table (18.1)
+
+| SEC | Method | Check | Test plan |
+|---|---|---|---|
+| SEC-01 | scan + code review | import-boundary check in CI (no screen reads the database); review of every data path | §7.3, §9.2 |
+| SEC-02 | automated test + outside test | device tests of the app lock (success, failure, timeout, background); outside spot check before 1.0.0 | §9.2 (TR-13) |
+| SEC-03 | automated test | widget tests: every money value masked while hide amounts is on; stored values unchanged | §9.15 |
+| SEC-04 | automated test + code review | route-vs-spec parity test (no export or share route exists); review of every outbound path | §8.4, §9.15 |
+| SEC-05 | automated test + scan | provider contract tests with saved answers; bandit-class scan for string-built SQL | §9.2, §9.20 |
+| SEC-06 | scan | static scan of the release APK (MobSF-class) and the SDK adoption review (CR-SEC-03) | §9.2 |
+| SEC-07 | scan | pip-audit and osv-scanner on every pull request, blocking high and critical | §9.2 |
+| SEC-08 | automated test + code review | scripts/check-release-signature.sh on every release APK; review of the release workflow | §9.6, §9.2 |
+| SEC-09 | automated test | error-body tests and generated requests (Schemathesis, ZAP API scan): no stack trace, SQL, path, ISIN or amount | §8.6, §9.2 |
+| SEC-10 | code review | the release gate record lists every security defect with its severity and its fix or waiver | §12.3 |
+| SEC-11 | automated test + scan + outside test | Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; outside spot check | §9.2 (TR-14), §9.14 |
+| SEC-12 | automated test | device test: screenshots and the recent-apps view blocked on money screens and the e-mail screen | §9.15 |
+| SEC-13 | scan | manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback) | §9.2 |
+| SEC-14 | scan + automated test | APK network hand check and ZAP; device test: no plain-text traffic leaves the phone | §9.2 |
+| SEC-15 | automated test + outside test | nonce tests on every operation (missing or wrong → 401); Google grant tests (expired, revoked, disconnect revokes) | §9.2, §9.20 |
+| SEC-16 | automated test | one test per core data rule in the engine (held-bond and goal delete refused, official facts read-only) | §9.2 |
+| SEC-17 | code review + scan | review that bonds.db stays in app-private storage; MASTG storage hand check of the release APK | §9.2 |
+| SEC-18 | automated test | generated requests against every operation (bounds, closed fields) and rate-group 429 tests | §8.6, §9.2 |
+| SEC-19 | scan | secret scan of the repository on every pull request (SEC-P10) | §9.2 |
+| SEC-20 | automated test | faults on purpose (slow or down source, size cap) and outside-service tests with saved answers | §9.13, §9.20 |
+
+### Rules this document sets
+
+1. Each feature spec lists, as acceptance criteria, the SEC requirements it touches (written with the feature specs, requirements checklist 08).
+2. A feature that touches the app lock, the nonce, the Google connection, cryptography, the backup or personal data (the e-mail address, feedback) gets a recorded security review by AGY or OpenCode before it merges; the test plan §7.5 rule covers its tests.
+3. Each release record reports how many of the 20 SEC requirements have passing evidence (traceability matrix rows with Status Verified) out of 20.
