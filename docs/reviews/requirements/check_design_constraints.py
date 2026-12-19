@@ -4,7 +4,7 @@
   * the registry table has the checklist's columns; ids DC-NNN, unique, never DC-000;
   * category is one of the taxonomy; negotiable is "no"; review date is YYYY-MM-DD or a named event;
     status starts with active, open or lifted; source, impact, owner and verification are filled;
-  * the source checklist (§4) visits every external-force category 4.1–4.18 of the checklist, each with DC ids or
+  * the source checklists (§4, §4b) visit every external-force (4.1–4.18) and internal-force (5.1–5.12) category, each with DC ids or
     "none — reason", and every DC id it names exists;
   * docs/planning/assumptions.md exists (assumptions are kept apart).
 
@@ -17,7 +17,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOC = ROOT / "docs/planning/design-constraints.md"
-COLS = ["ID", "Constraint", "Category", "Source", "Impact", "Owner", "Verification", "Negotiable", "Review date", "Status"]
+COLS = ["ID", "Constraint", "Category", "Source", "Impact", "Owner", "Verification", "Negotiable", "Review date", "Status",
+        "Cost of compliance", "Linked decisions and requirements"]
 CATS = {"legal", "platform", "contractual", "technical", "organisational", "convention", "budget", "schedule", "legacy"}
 EVENTS = {"first build", "first release", "first release build", "before each release"}
 
@@ -52,15 +53,16 @@ def main():
             errs.append(f"{r['ID']}: review date must be YYYY-MM-DD or one of {sorted(EVENTS)}")
         if not re.match(r"(active|open|lifted)\b", r["Status"]):
             errs.append(f"{r['ID']}: status must start with active, open or lifted")
-        for k in ("Constraint", "Source", "Impact", "Owner", "Verification"):
+        for k in ("Constraint", "Source", "Impact", "Owner", "Verification", "Cost of compliance", "Linked decisions and requirements"):
             if not r[k]:
                 errs.append(f"{r['ID']}: {k} is empty")
     if len(ids) != len(set(ids)):
         errs.append("duplicate DC ids")
     cl = json.loads((ROOT / "tools/checklists/requirements/05_design-constraints.json").read_text(encoding="utf-8"))
-    want = [c["id"] for L in cl["subtabs"][0]["levels"] for g in L["groups"] if g["group"] == 4 for c in g["checkpoints"]]
+    want = [c["id"] for L in cl["subtabs"][0]["levels"] for g in L["groups"] if g["group"] in (4, 5) for c in g["checkpoints"]]
     _, src = table(t, "## 4. Source checklist")
-    seen = {c[0]: c[-1] for c in src}
+    _, src2 = table(t, "## 4b. Source checklist")
+    seen = {c[0]: c[-1] for c in src + src2}
     for w in want:
         if w not in seen:
             errs.append(f"source checklist: category {w} not visited")
@@ -73,7 +75,7 @@ def main():
         errs.append("docs/planning/assumptions.md is missing")
     for e in errs:
         print("ERROR", e)
-    print(f"design constraints: {len(ids)} constraints · {len(want)} external categories visited · {len(errs)} error(s)")
+    print(f"design constraints: {len(ids)} constraints · {len(want)} external and internal categories visited · {len(errs)} error(s)")
     return 1 if errs else 0
 
 
