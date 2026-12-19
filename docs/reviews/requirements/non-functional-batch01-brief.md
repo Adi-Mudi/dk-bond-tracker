@@ -18,3 +18,6 @@ Checklist: `tools/checklists/requirements/03_non-functional.json`, groups 1–6 
 
 ## Round 2
 AGY's round 1 findings are fixed (record › `round_1` › dispositions): open versus signed sign-off items (NFR-P4 signed 2026-12-05), the new §8 "Current status of the register" from `current_alignment_2026_12`, the §1 out-of-scope note, row 4.2 and the section numbers in the rows. OpenCode: if your round 1 reply is not sent yet, audit this commit instead and include round 1 items. Check the document against the register once more (`--check` in your clone) and re-run the checks. Never run rm.
+
+## Round 3
+AGY's round 2 findings are fixed (record › `round_2` › dispositions): A8 is rendered from its own fields, the header names §9 for owners, row 6.1 cites the Test Plan §8.1. Check that every alignment note A1–A8 prints its text (no "—"), compare the whole document with the register once more, and re-run the checks. Never run rm.
