@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/03_non-functional.json`, groups 11–1
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 23. Last line exactly: `TAG: RQ-NFR-B3 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-NFR-B3-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY PASS-WITH-MINORS (row 13.1 note), OpenCode PASS. The only change is the row 13.1 note in the record (now follows §14 13.1: CI ≤ 15 min, no timeout-minutes yet, CI APK build not wired). Check it, that nothing else changed (`git diff 38cf1484 <commit>`), and re-run the checks. Never run rm.
