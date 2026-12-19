@@ -1,0 +1,208 @@
+{
+ "id": "requirements-non-functional-batch03",
+ "title": "Requirements audit (step 4.2) — non-functional checklist batch 3 (step 4.2 batch 21), groups 11–13 (23 checks)",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/03_non-functional.json",
+ "changed_files": [
+  "docs/planning/non-functional-requirements.md §14: 23 more topics (groups 11, 12, 13), quoted from the locked NFR design and register",
+  "docs/reviews/requirements/gen_nfr_requirements.py: topic map for groups 11–13",
+  "design/nfr/nfr-design.json 0.8.3 and design/nfr/lock-record.json 1.0.5: CR-NFR-03 wording only — interop.export says the no-export ruling is final (FE-S-06); it no longer says 'revisited if the owner asks'"
+ ],
+ "findings": [
+  {
+   "id": "D21-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "the NFR design called no-export 'a gap, revisited if the owner asks', against the Developer's strict ruling FE-S-06 (nothing is ever exported or shared, never to be suggested again)",
+   "fix": "CR-NFR-03, wording only"
+  }
+ ],
+ "for_the_developer": [
+  "usability numbers not set by design decision (time on task, SUS, error rate, first-time learning time) — accepted as written unless you want numbers",
+  "static analysis wiring (R-01, TP3-P10) and the duplication limit come with the first code",
+  "tablets and foldables are not in the version-1 test matrix"
+ ],
+ "not_changed": "the front-end design; every target, threshold and NFR ID; the pass 1 chapters (§1–§7); no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "11.1",
+   "check": "AVAILABILITY AS AN SLO",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 11.1",
+   "note": "adapted for an on-device app (no server uptime): per-release SLOs on the device — 100 % clean starts, warm open ≤ 2.0 s p95, lookup answers within 30 s in 99 %; error budget adapted (fail fast, no running service to burn)"
+  },
+  {
+   "id": "11.2",
+   "check": "RPO AND RTO",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 11.2",
+   "note": "RPO 0 committed writes on a crash; RTO restart ≤ 10 s, restore ≤ 5 min, MTD 1 day; the off-device RPO (last Drive backup) is unbounded while Drive is held by SEC-P7"
+  },
+  {
+   "id": "11.3",
+   "check": "DEGRADED BEHAVIOUR",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 11.3",
+   "note": "tiers per dependency; offline: all tier-1 reads and entry work, fetch answers a clear failure with last-known facts; switch-off order listed"
+  },
+  {
+   "id": "11.4",
+   "check": "DURABILITY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 11.4",
+   "note": "0 committed writes lost (one transaction per action, WAL, single writer, idempotency keys); one on-phone copy, off-device copy = Drive backup (held)"
+  },
+  {
+   "id": "11.5",
+   "check": "COMPOSITE AVAILABILITY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 11.5",
+   "note": "tier-1 dependencies are all on the phone (OS, file, engine), so no remote SLA product limits the tier-1 targets"
+  },
+  {
+   "id": "11.6",
+   "check": "SLA LOOSER THAN SLO",
+   "verdict": "n/a",
+   "where": "docs/planning/non-functional-requirements.md §14 11.6",
+   "note": "no availability is promised to anyone (one owner, no customers)"
+  },
+  {
+   "id": "11.7",
+   "check": "DETECTION AND RESPONSE TIMES",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 11.7",
+   "note": "SEV1 acknowledged the same day, restored within 1 day; SEV2 within 2 days; in-app alerts on the next open and ≤ 5 min in the foreground; no pager by design"
+  },
+  {
+   "id": "11.8",
+   "check": "MAINTENANCE WINDOWS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 11.8",
+   "note": "0: no maintenance windows; updates are installed by the owner, migrations run at start (≤ 10 s)"
+  },
+  {
+   "id": "12.1",
+   "check": "ACCESSIBILITY LEVEL",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 12.1",
+   "note": "WCAG 2.2 AA for the Android app (no web); EN 301 549 not applicable (no EU market, EAA does not apply)"
+  },
+  {
+   "id": "12.2",
+   "check": "USABILITY MEASURES",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 12.2",
+   "note": "task success 5/5 per core journey (NFR-UX-007); time on task deliberately not set and no SUS (one user) — decided with reasons, but not the three numbers the check asks for"
+  },
+  {
+   "id": "12.3",
+   "check": "LEARNABILITY",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 12.3",
+   "note": "the core journeys need no training (unaided first pass, NFR-UX-007); no time for a first-time user is written"
+  },
+  {
+   "id": "12.4",
+   "check": "USER ERROR PROTECTION",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 12.4",
+   "note": "destructive actions confirmed (type-ISIN guard, hold to confirm, ask once before saving, PF-E8 / WL-E4); no error rate per main task is targeted"
+  },
+  {
+   "id": "12.5",
+   "check": "COGNITIVE ACCESSIBILITY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 12.5",
+   "note": "one main action per screen, plain words, no memory tests, no time limits, reduced motion followed"
+  },
+  {
+   "id": "13.1",
+   "check": "BUILD AND DEPLOY TIMES",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 13.1",
+   "note": "limits written: CI ≤ 15 min (NFR-MNT-004; the workflows set no timeout-minutes yet), change lead time ≤ 1 day and roll-forward recovery ≤ 1 day; the CI APK build is not wired yet (release.yml publishes the tag and notes; the legacy android-release workflow was retired)"
+  },
+  {
+   "id": "13.2",
+   "check": "CODE QUALITY LIMITS",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 13.2",
+   "note": "coverage floors per layer (Test Plan §8.1); static analysis 0 errors to merge — designed, not wired yet (R-01, TP3-P10); no duplication limit set"
+  },
+  {
+   "id": "13.3",
+   "check": "PLATFORM FLOOR",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 13.3",
+   "note": "minimum API open (API 24 vs Android 9+, NFR-P1 / NFR-P2); target API kept current, not pinned yet (HO-NFR-01); no browsers (Android only)"
+  },
+  {
+   "id": "13.4",
+   "check": "TELEMETRY TARGETS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 13.4",
+   "note": "log retention 7 days (≤ 5 MB per file); alert surfaced on the next open and ≤ 5 min in the foreground; no remote telemetry by design"
+  },
+  {
+   "id": "13.5",
+   "check": "DELIVERY PERFORMANCE",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 13.5",
+   "note": "lead time ≤ 1 day, release when ready, change failure target 0, failed-release recovery: a roll-forward fix within 1 day"
+  },
+  {
+   "id": "13.6",
+   "check": "MODULARITY RULES",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 13.6",
+   "note": "three layers with closed boundaries, 18 import-linter contracts run by the layer-guard CI job"
+  },
+  {
+   "id": "13.7",
+   "check": "ADAPTABILITY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 13.7",
+   "note": "effort limits for planned changes (new source 1–2 days, retire ½ day, Drive enable ≈ 1 week, 10× data ≈ 2 days); small change ≤ 1 day"
+  },
+  {
+   "id": "13.8",
+   "check": "FORM FACTORS",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 13.8",
+   "note": "phones portrait and landscape, no orientation or resizability lock, layout fluid to tablet widths; tablets and foldables not in the version-1 test matrix"
+  },
+  {
+   "id": "13.9",
+   "check": "EXPORT FORMATS",
+   "verdict": "n/a",
+   "where": "docs/planning/non-functional-requirements.md §14 13.9",
+   "note": "nothing is ever exported or shared from the app (Developer ruling FE-S-06; PRD AF-A11, ST-X2); CR-NFR-03 removes the 'revisited if the owner asks' wording from the NFR design"
+  },
+  {
+   "id": "13.10",
+   "check": "SUPPORT HOURS AND RESPONSE",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 13.10",
+   "note": "support whenever the owner opens the app; first response per severity: SEV1 same day, SEV2 within 2 days, SEV3 planned release"
+  }
+ ],
+ "counts": {
+  "pass": 14,
+  "partial": 7,
+  "n/a": 2
+ },
+ "result": "non-functional batch 3 CLOSED 2026-12-19 (both auditors PASS); non-functional checklist 76 of 112",
+ "round_1": {
+  "commit": "38cf1484",
+  "agy": "TAG: RQ-NFR-B3 PASS-WITH-MINORS — 23/23 agreed; MINOR 1 row 13.1 note said 'release built by CI from the tag', which is not wired yet",
+  "opencode": "TAG: RQ-NFR-B3-OC PASS — 23/23 agreed, no findings; 48 §14 quotes traced; CR-NFR-03 wording only",
+  "dispositions": [
+   "AGY 1: row 13.1 note follows §14 13.1 (CI ≤ 15 min, no timeout-minutes yet, lead time and recovery ≤ 1 day, CI APK build not wired)"
+  ]
+ },
+ "round_2": {
+  "commit": "7d4e5230",
+  "agy": "TAG: RQ-NFR-B3R2 PASS — 23/23, no findings",
+  "opencode": "TAG: RQ-NFR-B3R2-OC PASS — no findings; diff scope exact"
+ }
+}

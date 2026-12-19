@@ -32,7 +32,7 @@ def released(v):
     return re.sub(r"-dev\.\d+", "", str(v))
 
 
-PC, RL, CM, OV = "performance_capacity_2026_12", "reliability_2026_12", "compatibility_maintainability_2026_12", "overview_2026_12"
+PC, RL, CM, OV, UA = "performance_capacity_2026_12", "reliability_2026_12", "compatibility_maintainability_2026_12", "overview_2026_12", "usability_accessibility_2026_12"
 TOPICS = [  # checklist topic -> fields of the locked design that set it (one source); "PRD:" = requirement texts
     ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export", "NOTE:the Drive backup named here is held behind SEC-P7 in version 1 (§8 A2): until the encryption spec is signed, no backup copy leaves the phone"]),
     ("7.2 Flexibility — scalability, adaptability, installability", [f"{PC}.scale.target", f"{PC}.scale.autoscaling", f"{CM}.flexibility.adaptability", f"{CM}.flexibility.installability"]),
@@ -56,6 +56,29 @@ TOPICS = [  # checklist topic -> fields of the locked design that set it (one so
     ("10.10 Scale-out time", [f"{PC}.scale.autoscaling"]),
     ("10.11 Data limits", [f"{PC}.capacity.data_growth", f"{PC}.capacity.limits_register"]),
     ("10.12 Sync time", [f"{RL}.client.offline_sync"]),
+    ("11.1 Availability as an SLO", [f"{RL}.availability.target", f"{RL}.slo.objective", f"{RL}.slo.error_budget"]),
+    ("11.2 RPO and RTO", [f"{RL}.availability.rpo_rto", f"{RL}.availability.mtd"]),
+    ("11.3 Degraded behaviour", [f"{RL}.inputs.tiers", f"{RL}.degraded.offline", f"{RL}.degraded.degradation_order"]),
+    ("11.4 Durability", [f"{RL}.recovery.durability", f"{RL}.faultlessness.integrity"]),
+    ("11.5 Composite availability", [f"{RL}.availability.chain"]),
+    ("11.6 SLA looser than SLO", [f"{RL}.slo.sla"]),
+    ("11.7 Detection and response times", [f"{RL}.readiness.severity", f"{RL}.slo.burn_alerting", "REC:NFR-OBS-002"]),
+    ("11.8 Maintenance windows", [f"{RL}.inputs.service_hours"]),
+    ("12.1 Accessibility level", [f"{UA}.conformance.wcag", f"{UA}.conformance.legal", f"{UA}.conformance.en301549"]),
+    ("12.2 Usability measures", [f"{UA}.targets.success", f"{UA}.targets.time", f"{UA}.targets.satisfaction"]),
+    ("12.3 Learnability", [f"{UA}.principles.learnability", f"{UA}.targets.time"]),
+    ("12.4 User error protection", [f"{UA}.principles.error_protection", "NOTE:no error rate per main task is targeted as a number (one user; the UAT walkthrough of NFR-UX-007 records any error it meets)"]),
+    ("12.5 Cognitive accessibility", [f"{UA}.interaction.cognitive", f"{UA}.platform.motion_time"]),
+    ("13.1 Build and deploy times", ["REC:NFR-MNT-004", f"{CM}.upkeep.delivery"]),
+    ("13.2 Code quality limits", [f"{CM}.code_quality.measures", "NOTE:coverage floors per layer are in docs/planning/test-plan.md §8.1; no duplication limit is set"]),
+    ("13.3 Platform floor", [f"{CM}.support_matrix.devices", f"{CM}.support_matrix.api_levels", f"{CM}.support_matrix.browsers"]),
+    ("13.4 Telemetry targets", ["REC:NFR-OBS-001", "REC:NFR-OBS-002"]),
+    ("13.5 Delivery performance", [f"{CM}.upkeep.delivery"]),
+    ("13.6 Modularity rules", [f"{CM}.code_quality.modularity", f"{CM}.code_quality.fitness"]),
+    ("13.7 Adaptability", [f"{CM}.inputs.change_scenarios", f"{CM}.upkeep.modifiability"]),
+    ("13.8 Form factors", [f"{CM}.support_matrix.screens", f"{CM}.support_matrix.resizability"]),
+    ("13.9 Export formats", [f"{CM}.interop.export", "NOTE:nothing is ever exported or shared from the app (Developer ruling FE-S-06, PRD AF-A11, ST-X2); there is no export format, and none is planned"]),
+    ("13.10 Support hours and response", [f"{RL}.inputs.service_hours", f"{RL}.readiness.severity"]),
 ]
 
 
@@ -253,7 +276,7 @@ def build():
            for r in json.loads((ROOT / "docs/requirements" / f).read_text(encoding="utf-8"))["requirements"]}
     a("## 14. Targets by checklist topic")
     a("")
-    a("Each topic of the non-functional checklist (groups 7 and 10) with what the locked designs set for it, quoted from its one source. \"Not applicable\" lines are decisions with their reason.")
+    a("Each topic of the non-functional checklist (groups 7, 10, 11, 12 and 13) with what the locked designs set for it, quoted from its one source. \"Not applicable\" lines are decisions with their reason.")
     a("")
     for title, refs in TOPICS:
         a(f"### {title}")
