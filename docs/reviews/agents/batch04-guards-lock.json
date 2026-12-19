@@ -2,7 +2,7 @@
  "id": "agents-batch04",
  "kind": "checklist_audit_record",
  "title": "Agents lock (step 5.3) — batch D of 4: mistake register, guards, guard tests, guards gate, AI build gate, agents lock (185 checks)",
- "version": "0.1.0-dev.1+agents-guards-lock",
+ "version": "0.1.0-dev.2+tightened-before-audit",
  "date": "2026-12-19",
  "checklists": [
   "tools/checklists/agents/07_mistakes-guards.json (4 subtabs)",
@@ -57,9 +57,9 @@
    "id": "07-Mistake-regi-2.4",
    "subtab": "Agents — Mistake register",
    "check": "PEOPLE'S MISTAKES EXCLUDED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "—",
-   "note": "not applicable as worded — no register yet; people's mistakes would stay out by the template"
+   "note": "no register yet, so the rule keeping people's mistakes out is not written"
   },
   {
    "id": "07-Mistake-regi-3.1",
@@ -481,9 +481,9 @@
    "id": "07-Guards-&-con-5.1",
    "subtab": "Agents — Guards & configuration (every CLI)",
    "check": "GUARD RUNS IN 2 PLACES",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": ".github/workflows/version-check.yml",
-   "note": "the version rule runs in two places: the local commit-msg hook and version-check in CI"
+   "note": "version-check runs in CI; the local commit-msg hook is in the developer's user-level hooks path, not in the repository, so the second place is not shared"
   },
   {
    "id": "07-Guards-&-con-5.2",
@@ -1457,9 +1457,9 @@
    "id": "09-Agents-Lock-4.1",
    "subtab": "Agents — Agents Lock",
    "check": "PROOF ON ONE CLI",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "—",
-   "note": "not yet avoided"
+   "note": "not yet avoided — no cross-CLI proof exists"
   },
   {
    "id": "09-Agents-Lock-4.2",
@@ -1495,13 +1495,14 @@
   }
  ],
  "counts": {
-  "partial": 168,
-  "pass": 17
+  "partial": 171,
+  "pass": 14
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
   "commit": "(the commit that adds this record)",
   "agy": "waiting",
   "opencode": "waiting"
- }
+ },
+ "note_self_check": "tightened before audit after batches B and C: rows resting on an untracked hook or wording without a register moved to partial"
 }
