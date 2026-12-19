@@ -1,16 +1,30 @@
 {
  "id": "requirements-non-functional-batch02",
  "title": "Requirements audit (step 4.2) — non-functional checklist batch 2 (step 4.2 batch 20), groups 7–10 (28 checks)",
- "version": "0.1.0-dev.1+topics-and-pass1-lock",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/03_non-functional.json",
  "changed_files": [
   "docs/planning/non-functional-requirements.md: §3 category registry (owner and Must/Should per category) — commit 78bbc943, before the lock",
   "docs/planning/locks/non-functional-pass1-v0.1.0.json: pass 1 lock of §1–§7 (PROVISIONAL) — commit 78bbc943",
   "docs/planning/non-functional-requirements.md §14 'Targets by checklist topic' (groups 7 and 10), quoted from the locked designs — written after the lock",
-  "docs/reviews/requirements/gen_nfr_requirements.py: registry table, §14 topic map with sources (NFR, security, deployment, observability designs, requirement texts, handoffs)"
+  "docs/reviews/requirements/gen_nfr_requirements.py: registry table, §14 topic map with sources (NFR, security, deployment, observability designs, requirement texts, handoffs)",
+  "design/nfr/nfr-design.json 0.8.2 and design/nfr/lock-record.json 1.0.4: CR-NFR-02 wording only — every 'once on Play' line says version 1 is not on Play (ADR-0007); the watchlist expiry deadline notes the job is OFF in version 1"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D20-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "the NFR design still treated Play Console vitals as the field measure ('once on Play') in 9 places, and §14 10.3 lacked the per-model line",
+   "fix": "CR-NFR-02 wording only; §14 10.3 note"
+  },
+  {
+   "id": "D20-F-02",
+   "kind": "REAL (AGY 2)",
+   "what": "§14 7.4 quoted no consent text",
+   "fix": "legal basis, consent records and the reversible-consent principle quoted"
+  }
+ ],
  "for_the_developer": [
   "APK download-size budget (HO-NFR-05, set at the first release build)",
   "reference phone (HO-NFR-04) and minimum Android level (NFR-P1 / NFR-P2), carried from batch 1"
@@ -43,7 +57,7 @@
    "check": "PRIVACY & COMPLIANCE — RETENTION, DATA RIGHTS, CONSENT",
    "verdict": "pass",
    "where": "docs/planning/non-functional-requirements.md §14 7.4",
-   "note": "retention periods (snapshots 1 day, alerts per setting, feedback until sent, logs 7 days); data requests: the owner is the only data subject and acts directly (no response clock); minimisation; consent is an action"
+   "note": "retention periods (snapshots 1 day, alerts per setting, feedback until sent, logs 7 days); data requests: the owner is the only data subject and acts directly (no response clock); minimisation; consent: legal basis and consent records quoted (Drive OAuth, feedback, e-mail alerts) and consent is an action and reversible; the Drive backup is held by SEC-P7"
   },
   {
    "id": "7.5",
@@ -148,7 +162,7 @@
    "check": "ANDROID VITALS BELOW BAD BEHAVIOUR",
    "verdict": "pass",
    "where": "docs/planning/non-functional-requirements.md §14 10.3",
-   "note": "crash rate < 1.09 %, ANR < 0.47 % of daily sessions; the per-model 8 % line has one model (the owner's phone)"
+   "note": "crash < 1.09 % and ANR < 0.47 % apply only if the app is ever on Play (CR-NFR-02); version 1 measure: 0 crashes in the 30-minute soak and the release device passes; the per-model 8 % line equals the overall line (one model in use)"
   },
   {
    "id": "10.4",
@@ -183,7 +197,7 @@
    "check": "BACKGROUND WORK",
    "verdict": "pass",
    "where": "docs/planning/non-functional-requirements.md §14 10.8",
-   "note": "job deadlines: midnight job 5 min, alert rules 1 min, alert e-mail copy 30 s …; jobs run only while the app is alive"
+   "note": "job deadlines: midnight job 5 min, alert rules 1 min, alert e-mail copy 30 s …; the watchlist expiry job is OFF in version 1 (DBC-11, CR-BE-A-01); jobs run only while the app is alive"
   },
   {
    "id": "10.9",
@@ -221,7 +235,18 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
+  "commit": "a68b33be",
+  "agy": "TAG: RQ-NFR-B2 FAIL — 26/28 agreed (7.4, 10.3 partial); REAL 1 'once on Play' quotes in §14 10.3 against ADR-0007, per-model 8 % line missing; REAL 2 no consent quote in §14 7.4; MINOR 3 Drive quotes lack the SEC-P7 hold; MINOR 4 watchlist expiry deadline without DBC-11 OFF note",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1: CR-NFR-02 rewords all 9 'once on Play' lines in the NFR design (crash/ANR, frames, field data, pre-launch report, continuous signals, legal map, targetSdk, 16 KB pages, maintenance); §14 10.3 gets the per-model note; row 10.3 rewritten",
+   "AGY 2: §14 7.4 quotes the legal basis, the consent records and the reversible-consent principle; row 7.4 rewritten",
+   "AGY 3: a SEC-P7 hold note after the Drive quotes in §14 7.1 and 7.4",
+   "AGY 4: the NFR design's async deadline line says the watchlist expiry job is OFF in version 1 (DBC-11, CR-BE-A-01), so §14 10.8 quotes it that way; row 10.8 rewritten"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
   "agy": "waiting",
   "opencode": "waiting"
  }

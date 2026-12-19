@@ -34,10 +34,10 @@ def released(v):
 
 PC, RL, CM, OV = "performance_capacity_2026_12", "reliability_2026_12", "compatibility_maintainability_2026_12", "overview_2026_12"
 TOPICS = [  # checklist topic -> fields of the locked design that set it (one source); "PRD:" = requirement texts
-    ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export"]),
+    ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export", "NOTE:the Drive backup named here is held behind SEC-P7 in version 1 (§8 A2): until the encryption spec is signed, no backup copy leaves the phone"]),
     ("7.2 Flexibility — scalability, adaptability, installability", [f"{PC}.scale.target", f"{PC}.scale.autoscaling", f"{CM}.flexibility.adaptability", f"{CM}.flexibility.installability"]),
     ("7.3 Safety — harm to people or property", ["NA:NFR-SAFE-NA1", f"{RL}.degraded.fail_safe"]),
-    ("7.4 Privacy and compliance — retention, data rights, consent", ["SEC:data_transport_2026_12.retention.periods_and_jobs", "SEC:data_transport_2026_12.retention.subject_requests", "SEC:data_transport_2026_12.retention.minimisation", f"{PC}.capacity.storage_logs"]),
+    ("7.4 Privacy and compliance — retention, data rights, consent", ["SEC:data_transport_2026_12.retention.periods_and_jobs", "SEC:data_transport_2026_12.retention.subject_requests", "SEC:data_transport_2026_12.retention.minimisation", "SEC:baseline_security_plan.ropa.legal_basis", "SEC:baseline_security_plan.erasure_map.consent_records", f"usability_accessibility_2026_12.principles.engagement", f"{PC}.capacity.storage_logs", "NOTE:the Drive backup named here is held behind SEC-P7 in version 1 (§8 A2): until the encryption spec is signed, no backup copy leaves the phone"]),
     ("7.5 Localisation — locales, text expansion, RTL", [f"{CM}.flexibility.i18n", f"{CM}.flexibility.localisation"]),
     ("7.6 Data quality — accuracy, completeness, timeliness", ["PRD:DS-03", "PRD:DS-04", "PRD:DS-06", "PRD:DBC-17", "PRD:DBC-28"]),
     ("7.7 Operability and support — deploy, rollback, support hours", [f"{CM}.upkeep.delivery", f"{CM}.upkeep.modifiability", "DEP:recovery_2026_12.errors_avoided.rollback_breaks_data", f"{RL}.inputs.service_hours", f"{RL}.readiness.severity"]),
@@ -46,7 +46,7 @@ TOPICS = [  # checklist topic -> fields of the locked design that set it (one so
     ("7.10 Supportability — diagnostics for support", ["OBS:inputs_2026_12.business.support", "OBS:response_2026_12.decisions.support_intake"]),
     ("10.1 API response time", [f"{PC}.response_time.api", f"{PC}.response_time.tail"]),
     ("10.2 Web vitals", [f"{PC}.client_vitals.web"]),
-    ("10.3 Android vitals", [f"{RL}.faultlessness.crash", f"{PC}.client_vitals.android"]),
+    ("10.3 Android vitals", [f"{RL}.faultlessness.crash", f"{PC}.client_vitals.android", "NOTE:the per-device-model line (bad behaviour below 8 % on every model) has one model in use — the owner's phone — so it equals the overall line; with no Play console in version 1 the 30-minute soak (NFR-REL-003, 0 crashes) and the release device passes are the measure"]),
     ("10.4 App start and rendering", [f"{PC}.response_time.cold_start", f"{PC}.client_vitals.tactics", "REC:NFR-CAP-003"]),
     ("10.5 Load figures", [f"{PC}.inputs.users_traffic", f"{PC}.capacity.peak", f"{PC}.capacity.data_growth"]),
     ("10.6 App size and battery", [f"{PC}.resources.mobile", f"{PC}.resources.energy", "HO:HO-NFR-05", "OPEN:no APK download-size number is set yet: HO-NFR-05 sets it at the first release build (the size is measured, then the budget is proposed to the Developer)"]),
@@ -83,6 +83,8 @@ def topic_text(n, ref, sec, prd, recs, nas):
     if kind == "HO":
         h = next(x for x in n["handoffs"] if x["id"] == rest)
         return f"{h['item']} (to {h['to']}, {h['status']})", f"design/nfr/nfr-design.json › handoffs › {rest}"
+    if kind == "NOTE":
+        return "Note — " + rest, "this document"
     if kind == "OPEN":
         return "OPEN — " + rest, "this document"
     v = dig(n, rest)

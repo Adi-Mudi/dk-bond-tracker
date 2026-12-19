@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.1+distribution-github-releases",
+ "version": "0.8.2-dev.1+play-not-used-wording",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1071,11 +1071,11 @@
    "throughput": "no throughput target beyond the peak (≈ 10 requests / s for under 1 s, one user); the latency budgets govern (design/db/inputs/inputs_baseline.md §7 \"Throughput\").",
    "tail": "p99 set for every call type (500 ms / 800 ms / 30 s) and hard maxima: app timeouts read 5 s, save 10 s, fetch 30 s; cold open as the worst of 3.",
    "end_to_end": "screen open 2.0 s = app render + loopback call(s) p95 ≤ 200 ms each + database share ≤ 13 ms; fetch 30 s = loopback + engine + up to 11 sources (each connect 5 s / read 10 s, 2 at a time) inside the 30 s request deadline (ADR-BE-0004, integration S8-L2-3.10).",
-   "async": "design/backend/async/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min, alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
+   "async": "design/backend/async/async-detail.json S6-L2-3.5 job deadlines: midnight job 5 min, watchlist expiry 1 min (the job is OFF in version 1: DBC-11, CR-BE-A-01), alert rules 1 min, alert e-mail copy 30 s, auto-fetch 30 s per source / 5 min per run, update check 30 s, feedback send 30 s per message, first start 1 min; queue wait: one job thread, jobs due at app open run within the run."
   },
   "client_vitals": {
    "web": "not applicable: no web pages (Core Web Vitals, TTFB and Lighthouse lab metrics are web metrics).",
-   "android": "Android vitals lines: cold 5 s, warm 2 s, hot 1.5 s are \"excessive\"; our targets sit below: cold ≤ 3.5 s (PERF-004), warm screen ≤ 2.0 s (PERF-001); hot start not set separately (warm covers it); frames: scroll p99 stall ≤ 100 ms at max volume (NFR-CAP-003); slow / frozen frames read from Android vitals once the app is in Play.",
+   "android": "Android vitals lines: cold 5 s, warm 2 s, hot 1.5 s are \"excessive\"; our targets sit below: cold ≤ 3.5 s (PERF-004), warm screen ≤ 2.0 s (PERF-001); hot start not set separately (warm covers it); frames: scroll p99 stall ≤ 100 ms at max volume (NFR-CAP-003); slow / frozen frames are measured on the reference device (Android vitals only if the app is ever published on Play, not in version 1, ADR-0007).",
    "tactics": "designed: engine start-up kept short (no migration on a normal start, S10-L3-5.3), the shell polls getHealth and shows the first screen from local data, no network on the main thread (all calls async to the loopback engine). Not designed yet: Baseline Profiles for the Flutter / Android build and lazy start-up work in the shell — HO-NFR-05."
   },
   "tactics": {
@@ -1267,7 +1267,7 @@
   },
   "errors_avoided": {
    "averages_only": "every target is a percentile (p95 / p99) or a worst case (max of n runs), never a mean",
-   "lab_only": "targets are checked on the reference device (L3 passes), not only on a desktop: P8 desktop timings are the database share only; field data from Android vitals once the app is on Play."
+   "lab_only": "targets are checked on the reference device (L3 passes), not only on a desktop: P8 desktop timings are the database share only; field data would come from Android vitals only if the app is ever published on Play — version 1 is not (ADR-0007), so the device passes are the evidence."
   }
  },
  "reliability_2026_12": {
@@ -1362,7 +1362,7 @@
    "chain": "hard dependencies of tier 1 are all on the phone (OS, file, engine) — no remote dependency in the chain, so the local target is not capped by any vendor; tier 2 / 3 depend on vendors without SLA and are allowed to degrade."
   },
   "faultlessness": {
-   "crash": "NFR-REL-003: 0 crashes in a 30-minute Flutter Android soak; field: crash rate < 1.09 % and ANR < 0.47 % of daily sessions (Android vitals bad-behaviour lines) once on Play.",
+   "crash": "NFR-REL-003: 0 crashes in a 30-minute Flutter Android soak; field: crash rate < 1.09 % and ANR < 0.47 % of daily sessions (Android vitals bad-behaviour lines) apply only if the app is ever published on Play — version 1 is sideloaded from GitHub Releases (ADR-0007), so the soak and the release device passes are the version-1 measure.",
    "integrity": "no lost or duplicated writes: one transaction per action (WAL, single writer, NFR-CAP-002), Idempotency-Key on every POST / PATCH (24 h replay), DB constraints and triggers (append-only history, B11) — NFR-REL-001 / REL-006; consistency rules in design/db/governance/quality-rules.md.",
    "release": "register NFR.12: a Must NFR that fails blocks the release exit gate; open critical defects block the release (Issues & Gate); the failure count in the L3 / L4 passes must not rise between release candidates."
   },
@@ -1512,12 +1512,12 @@
   "support_matrix": {
    "devices": "Android phones, Android 9+ (Android PSRS) with minSdk 24 per NFR-CMP-001 (Android 7.0) — the two disagree: the build pins the higher of the two (HO-NFR-01); floor device = the mid-range reference phone (HO-NFR-04); low-end floor (RAM) not set yet.",
    "browsers": "not applicable: no web build.",
-   "api_levels": "minSdk 24 (NFR-CMP-001) and targetSdk at Play's current requirement — not pinned in the scaffold yet (flutter.minSdkVersion / targetSdkVersion) — HO-NFR-01.",
+   "api_levels": "minSdk 24 (NFR-CMP-001) and targetSdk kept at the current Android level (Play's yearly rule followed as good practice; the app is not on Play, ADR-0007) — not pinned in the scaffold yet (flutter.minSdkVersion / targetSdkVersion) — HO-NFR-01.",
    "screens": "phones portrait and landscape; the locked layout is fluid to tablet widths (DESIGN.md §5 breakpoints) — tablets and foldables are not in the v1 test matrix (usability_accessibility_2026_12.presentation.layout).",
    "review": "the matrix is reviewed every 6 months and at each targetSdk raise (with the quarterly NFR review, NFR.10); an Android version is dropped only with a release note.",
    "web_baseline": "not applicable: no web build.",
    "behaviour_changes": "each Android release's behaviour changes (permissions, background limits, edge-to-edge, foreground services) are read before targetSdk is raised — a step in the release checklist (HO-NFR-08).",
-   "page_size": "not confirmed: the native libraries (CPython from serious_python, sqlite) must be built with 16 KB page alignment for Play — HO-NFR-08.",
+   "page_size": "not confirmed: the native libraries (CPython from serious_python, sqlite) must be built with 16 KB page alignment for Android 15+ devices with 16 KB pages (also a Play rule, if Play is ever used) — HO-NFR-08.",
    "resizability": "Android 16 ignores orientation and resizability locks on large screens; the app sets no lock and the layout is fluid (DESIGN.md §5), so it resizes."
   },
   "interop": {
@@ -1551,7 +1551,7 @@
    "reuse": "shared Flutter components from the locked component catalogue (design/frontend/components_contract.json); shared engine modules (shared/http, shared/ids, shared/paging).",
    "freshness": "Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Targets: regular updates merged at least every 30 days and no dependency more than 2 minor versions behind; security fixes by severity — critical ≤ 7 days, high ≤ 30 days, medium ≤ 90 days (design/security/security-design.json devsecops_2026_12.vulnerability.patch_sla, HO-SEC-06 (3)). The security SLA is not yet published in SECURITY.md (HO-SEC-06 open) and no dependency updates have run yet (no code).",
    "debt": "technical debt register: the open handoffs and risks (HO-*, R-*, IR-*) plus back-end TD items (design/backend/output-gate TD-n), reviewed with each release plan.",
-   "maintenance_types": "each release reserves time for corrective (Issues & Gate defects), adaptive (Android / Play changes, HO-NFR-08), perfective (owner requests) and preventive (dependency and runtime upgrades) work; the quarterly NFR review checks the balance.",
+   "maintenance_types": "each release reserves time for corrective (Issues & Gate defects), adaptive (Android platform changes, HO-NFR-08), perfective (owner requests) and preventive (dependency and runtime upgrades) work; the quarterly NFR review checks the balance.",
    "eol": "end-of-support dates are not tracked yet: Python 3.13 (security fixes to 2029-10), Flutter / Dart stable channel, SQLite, Android minSdk / targetSdk — HO-NFR-08 adds a dated runtime list reviewed each quarter.",
    "review": "adapted for one developer: every change is reviewed before merge by someone other than its author — AGY and OpenCode audit every design change against the checklists, and every code PR gets the review verdict against the coding standard (code_quality.standard: ruff / dart format / Flutter lints, no comments in delivered source NFR-MNT-002) before the Developer approves the merge into dev (AGENTS.md Q9) and the landing on feat.",
    "knowledge": "single-person areas: everything (one developer) — mitigated by the design files, ADRs and runbooks in the repository and by the AI reviewers who read them; listed as accepted.",
@@ -1580,7 +1580,7 @@
    "tools": "performance — Flutter DevTools timeline / Android Macrobenchmark for start-up and frames (tool choice NFR-P3), engine request timings in the local metrics; reliability — pytest kill / restore tests; accessibility — Flutter accessibility guideline tests + manual TalkBack + a contrast checker; maintainability — pytest, ruff, flutter analyze, import-linter; no APM or uptime pings (no server).",
    "percentiles": "p95 and p99 recorded per operation (latency budget), p95 for screens (PERF-001), worst-of-n for cold start and restart — never a mean.",
    "environment": "every result names the build, device, Android version, data set and network (reference device and profile from HO-NFR-04).",
-   "field": "not applicable as real-user monitoring: no telemetry by design (privacy); field data comes only from the Play console Android vitals (crash / ANR / start-up) once published — lab passes on the reference device are the release evidence.",
+   "field": "not applicable as real-user monitoring: no telemetry by design (privacy); no Play console in version 1 (GitHub Releases, ADR-0007), so there is no field crash / ANR / start-up data; lab passes on the reference device and the local logs are the release evidence (Play vitals only if the app is ever published there).",
    "repeatable": "warm-up 1 run discarded, then 5 opens (PERF-001), 3 cold starts (PERF-004), 5 kill restarts (REL-005), 20 runs per API operation (latency budget); allowed variance between releases ±10 % before a result is called a regression.",
    "as_defined": "each result is computed exactly as its register metric says (unit, percentile, window, measuring point) — the evaluation report quotes the metric text next to the number."
   },
@@ -1597,7 +1597,7 @@
   "other": {
    "reliability": "kill-during-write, restart, restore and source-loss results recorded against RTO (≤ 10 s, ≤ 5 min) and the SLOs (reliability_2026_12.readiness.drills).",
    "a11y_usability": "the release accessibility check and the NFR-UX-007 walkthrough are stored in the Test Summary Report and linked to their NFR ids (usability_accessibility_2026_12.automation.report).",
-   "compatibility": "install / update / uninstall smoke on the reference device and one older Android version from the matrix; the Play pre-launch report once the app is on Play.",
+   "compatibility": "install / update / uninstall smoke on the reference device and one older Android version from the matrix; the Play pre-launch report only if the app is ever published on Play (not in version 1, ADR-0007).",
    "maintainability": "L1 results and layer-guard results on every build (wired); lint results once ruff / flutter analyze are wired (R-01); coverage reported per layer once the Test Plan sets targets.",
    "android_perf": "start-up and frame jank measured on the real reference device (Macrobenchmark or the Flutter timeline — NFR-P3); the Baseline Profile benefit is checked with HO-NFR-05.",
    "l10n": "not applicable: English only (en-IN formats are covered by the formatter tests)."
@@ -1623,7 +1623,7 @@
    "service_report": "adapted: the stakeholder is the owner; the quarterly review record and the release Test Summary Report are the service level report.",
    "regression": "each release run is compared with the previous accepted run (±10 %); a worse value is flagged in the report — not automated across releases yet.",
    "breaches": "every missed target becomes an Issues & Gate record with owner and priority.",
-   "continuous": "adapted: no live telemetry; the owner sees in-app signals (sync failures, backup age, update) and the local daily metrics; Android vitals once on Play.",
+   "continuous": "adapted: no live telemetry; the owner sees in-app signals (sync failures, backup age, update) and the local daily metrics; Android vitals only if the app is ever published on Play (not in version 1, ADR-0007).",
    "retention": "evidence kept in the repository with the release (test reports, review records, CI logs linked) for the life of the product.",
    "audit": "every 12 months an independent review of NFRs, evidence and gates by the AI reviewers (AGY, OpenCode) — not the builder."
   },
@@ -1666,7 +1666,7 @@
    "open_items": "lock-record.json open_items: one list with owner, plan and due point.",
    "config_audit": "the 34 approved records are in baseline_nfr_register (deep-equal to the approved v1.0.6); nothing unapproved is in the register — 2026-12 additions live in the alignment and sections, not in the register.",
    "cross_tab": "numbers compared with Database (inputs §7, §14, topology), Back end (inputs, runtime, data-access, async), Security and Integration — all match (A6; batches 2–3 audits). Not yet comparable: System Architecture, Deployment, Observability (checklists 02, 10, 11 not done).",
-   "legal": "each duty maps to an NFR: Play target API / 64-bit / 16 KB → NFR-CMP-001 + HO-NFR-08; data protection (DPDP personal use) → NFR-SEC-001 (security design) + NFR-OBS-003; accessibility (voluntary WCAG 2.2 AA) → NFR-UX-001…006; APK signing → NFR-FLX-002.",
+   "legal": "each duty maps to an NFR: Android platform rules (target API current, 64-bit, 16 KB pages; Play is not used in version 1, ADR-0007) → NFR-CMP-001 + HO-NFR-08; data protection (DPDP personal use) → NFR-SEC-001 (security design) + NFR-OBS-003; accessibility (voluntary WCAG 2.2 AA) → NFR-UX-001…006; APK signing → NFR-FLX-002.",
    "cost": "implied cost: no infrastructure (no server, no paid service), tools free (pytest, ruff, Flutter tooling, GitHub Actions free tier), one reference phone (owned), test time ≈ 1 day per release for the device passes; budget owner: the Developer — approval PROVISIONAL with the signature.",
    "glossary": "product terms used in the targets are glossary terms in docs/planning/glossary.csv, all active: Data Source, Source Snapshot, Feedback Outbox, Outbox relay, Gateway, Sync (Sync approved PROVISIONAL at this lock). Standard quality terms are expanded once here (abbreviations)."
   },

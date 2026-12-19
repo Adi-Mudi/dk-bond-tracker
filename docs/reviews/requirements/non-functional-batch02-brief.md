@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/03_non-functional.json`, groups 7–10
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 28. Last line exactly: `TAG: RQ-NFR-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-NFR-B2-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 findings are fixed (record › `round_1` › dispositions): CR-NFR-02 in the NFR design (no "once on Play" left; watchlist expiry OFF note; lock record 1.0.4), §14 7.4 consent quotes, SEC-P7 notes in §14 7.1 and 7.4, the per-model note in §14 10.3, rows 7.4, 10.3, 10.8. OpenCode: if your round 1 reply is not sent, audit this commit and include round 1 items. Check CR-NFR-02 changed wording only (no target), and re-run the checks. Never run rm.
