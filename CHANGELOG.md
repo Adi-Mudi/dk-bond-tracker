@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.97] - 2026-12-19 — 2.0.97+feature-spec-batch-3-closed-both
+
+### Changed
+
+- requirements: feature-spec batch 3 closed — both auditors passed; planning pages (a14ac0c5)
+- requirements: feature-spec batch 3 — OpenCode round 1 (diagram 400 return); round 2 brief (076748d8)
+- requirements: feature-spec batch 3 round 1 — one 401 rule, data lines in sync, cross-cutting criteria numbered, lint 1.2.1 (7157747c)
+- requirements: feature-spec batch 3 (Functional groups 4–10) — template §7–§9, lint 1.2.0, pilot FEAT-009 paths, flow edges, roles and data (8feb7b51)
+
 ## [2.0.96] - 2026-12-19 — 2.0.96+feature-spec-batch-2-closed-both
 
 ### Changed
