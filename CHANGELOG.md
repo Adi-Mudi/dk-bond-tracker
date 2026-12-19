@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.98] - 2026-12-19 — 2.0.98+feature-spec-batch-4-closed-both
+
+### Changed
+
+- requirements: feature-spec batch 4 closed — both auditors passed; planning pages and status lines (d4193c82)
+- requirements: feature-spec batch 4 — OpenCode round 1 recorded; round 2 brief (f45dad3e)
+- requirements: feature-spec batch 4 round 1 — XC-7 field case, security negative cases, lint 1.3.1 (1bbe6733)
+- requirements: feature-spec batch 4 (Functional groups 11–18) — template §10 test cases, lint 1.3.0, traceability links spec cases, pilot FEAT-009 §8 (2db35975)
+
 ## [2.0.97] - 2026-12-19 — 2.0.97+feature-spec-batch-3-closed-both
 
 ### Changed
