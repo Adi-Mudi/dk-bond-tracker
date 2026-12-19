@@ -17,3 +17,6 @@ On 2026-12-18 the Developer answered the front-end gaps report (`docs/reviews/fe
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Findings table: `# | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 3. Last line exactly: `TAG: FE-ANS-1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: FE-ANS-1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 finding (the FE-S-14 sweep was incomplete) is fixed and widened to a full scan: record › `round_1` › dispositions lists the 27 more requirements and 18 more features. Check: is any user-facing word from `screen-texts.proposed.json` (words, unclear) still left in any PRD text or criterion or any feature (allowed: technical words listed in the disposition)? Are the ₹ format, Storage Engine wording and Bond Instrument (DS-03, DS-04, DS-06) right? Do RTM, feature-inventory.html, map names, CRUD names, traceability, DB CR-015 (lock 02 and the report) and BE-GO-19 follow? Re-run every check. Never run rm: Claude cleared `/tmp/audit_agy*` and `/tmp/audit_oc*` before this dispatch.
