@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.8.0 |
+| Spec version | 0.8.1 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | 1a47441b814ac00e11a2448599cb4e272de6836ee94f7715cd936fb9583bc0e8 |
+| Content hash | ea0d595cb8937d688b85213f8b24497cf799dc2973e7d678fa28ba72eb54fe9d |
 
 ## 1. Goal and non-goals
 
@@ -396,20 +396,15 @@ Not required: FEAT-009 is risk class Normal; the Test Plan §9.10 charter applie
 
 None blocking. No question stops this spec's approval.
 
-### Assumptions
-
-1. The public sources stay reachable without sign-in and keep their answer shape; a changed shape is handled by the source gateway (assumption A6, `docs/planning/assumptions.md`).
-2. The saved fixture `nsdl_web_api_ine002z08143.json` shows the answer shape of the live NSDL source (integration design fixtures).
-
 ### Decision log
 
-| Date | Decision | Why |
-|---|---|---|
-| 2026-12-19 | Labels follow the locked board: "Found (NSDL/BSE)", "Checking". | the contract carries no source name; the board is locked (DC-014) |
-| 2026-12-19 | Fetched facts and official bond facts are told apart. | `createBond` accepts Company but refuses the official bond facts (DBC-28) |
-| 2026-12-19 | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
+| Date | Who | Decision | Why |
+|---|---|---|---|
+| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Labels follow the locked board: "Found (NSDL/BSE)", "Checking". | the contract carries no source name; the board is locked (DC-014) |
+| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | Fetched facts and official bond facts are told apart. | `createBond` accepts Company but refuses the official bond facts (DBC-28) |
+| 2026-12-19 | the PM (Claude) for the Developer, PROVISIONAL | After a 401 the app re-reads the nonce and sends exactly once more. | the contract client action of `authRequired` |
 
-### Assumptions in full
+### Assumptions
 
 1. We assume the public sources stay reachable without sign-in and keep their answer shape, because the integration design reads them as public pages (assumption A6). If that is not true, §3 row 13 (layout change) and the source gateway must be revisited.
 2. We assume the saved fixture `nsdl_web_api_ine002z08143.json` shows the live NSDL answer shape, because it was recorded from the live source for the integration design. If that is not true, the §8 cases that use it must be revisited.
@@ -432,7 +427,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | 0.8.0 (lock record `docs/specs/locks/FEAT-009-v0.8.0.json`) |
+| Spec version reviewed | 0.8.1 (lock record `docs/specs/locks/FEAT-009-v0.8.1.json`) |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | AGY — tester and security reviewer; OpenCode — developer reviewer; the Developer — product owner (PROVISIONAL, final at step 6.2). No designer: the feature changes no screen (the board is locked). |
 | Where | the feature-spec audit records `docs/reviews/requirements/feature-spec-batch01.json` … `batch07.json` and their pull requests into `feat` |
@@ -541,7 +536,7 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
-- **Approval of the whole spec:** version 0.8.0 approved with conditions on 2026-12-19 (§10), PROVISIONAL; locked by `docs/specs/locks/FEAT-009-v0.8.0.json` (SHA-256 of §1–§12, checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
+- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL; locked by `docs/specs/locks/FEAT-009-v0.8.1.json` (SHA-256 of §1–§12, checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
 - **Readiness:** conditionally ready — ready to build once the two conditions of §10 are met; nothing else blocks.
 - **Version history:**
   1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
@@ -558,3 +553,4 @@ All three hold, so no deprecation window is needed.
   12. 0.7.0 · 2026-12-19 · §4 dependencies and §12 impact and launch.
   13. 0.7.1 · 2026-12-19 · FEAT-198 named as FEAT-200's other prerequisite; FR-010 in the DS-05 row; the how-to article title.
   14. 0.8.0 · 2026-12-19 · §9 assumptions in full, unknowns, boundaries; §10 review record; approved with conditions and locked.
+  15. 0.8.1 · 2026-12-19 · wording only (re-checked by the reviewers): one assumptions list in the "We assume … because … If not …" form; the decision log names who decided; lock record v0.8.1.

@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.6.0+review-approval"
+VERSION = "1.6.1+review-record-where"
 S12_PARTS = ["### Breaking-change test", "### Parallel window", "### Data migration", "### Downstream impact",
              "### Additive changes", "### Launch records"]
 S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
@@ -197,7 +197,7 @@ def lint_text(fid, text, src, name=None):
         for part in ("### Review record", "### Review items"):
             if part not in s10:
                 errs.append(f"{fid}: §10 misses the part {part!r} (README §12)")
-        for fld in ("Spec version reviewed", "Review checklist", "Reviewers by role", "In review → verdict", "Outcome", "Rationale", "Open risks", "Conditions and deadlines", "Follow-ups"):
+        for fld in ("Spec version reviewed", "Review checklist", "Reviewers by role", "Where", "In review → verdict", "Outcome", "Rationale", "Open risks", "Conditions and deadlines", "Follow-ups"):
             if f"| {fld} |" not in s10:
                 errs.append(f"{fid}: §10 record misses the field {fld!r}")
     if hv.get("Status") in ("Approved", "Verified"):

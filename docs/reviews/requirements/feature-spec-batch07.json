@@ -1,18 +1,26 @@
 {
  "id": "requirements-feature-spec-batch07",
  "title": "Requirements audit (step 4.2) — feature-spec checklist batch 7 (step 4.2 batch 44), Review & Approval subtab (71 checks) — the feature-spec checklist ends",
- "version": "0.1.0-dev.1+review-approval-lock-record",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/08_feature-spec.json (subtab 5 Review & Approval; once per project)",
  "approach": "Rules into the template (README §12, the review checklist; statuses In review and Verified), the lint 1.6.0 (no NEEDS CLARIFICATION in a reviewed spec, STALE markers with date and owner, §10 record fields, readiness and lock record for an approved spec), and the pilot FEAT-009 0.8.0: §9 assumptions in full, unknowns, boundaries; §10 review record and items; §13 approval with conditions; lock record docs/specs/locks/FEAT-009-v0.8.0.json.",
  "changed_files": [
   "docs/specs/README.md (statuses; §12)",
   "docs/reviews/requirements/gen_feature_spec.py (statuses)",
-  "docs/reviews/requirements/check_feature_specs.py 1.6.0",
-  "docs/specs/FEAT-009.md 0.8.0 (Approved, PROVISIONAL)",
-  "docs/specs/locks/FEAT-009-v0.8.0.json"
+  "docs/reviews/requirements/check_feature_specs.py 1.6.1",
+  "docs/specs/FEAT-009.md 0.8.1 (Approved, PROVISIONAL)",
+  "docs/specs/locks/FEAT-009-v0.8.0.json",
+  "docs/specs/locks/FEAT-009-v0.8.1.json"
  ],
- "findings": [],
+ "findings": [
+  {
+   "id": "D44-F-01",
+   "kind": "MINOR (AGY round 1)",
+   "what": "§9 had two assumption lists; the decision log had no 'who'; the 5.4 note claimed a header pointer that does not exist; the lint did not check the §10 'Where' field",
+   "fix": "one assumptions list in the 'We assume … because … If not …' form; decision log with a Who column; 5.4 note corrected; lint 1.6.1 checks 'Where'; FEAT-009 0.8.1 (wording only) with lock record v0.8.1"
+  }
+ ],
  "for_the_developer": [
   "OQ-13 success measure (condition 1 of FEAT-009's approval)",
   "confirm as the builder that every FR is buildable (condition 2, step 6.2)"
@@ -206,7 +214,7 @@
    "check": "A SHORT DECISION LOG IS KEPT AT THE TOP OF THE SPEC",
    "verdict": "pass",
    "where": "docs/specs/README.md §12 rule 10; docs/specs/FEAT-009.md §9",
-   "note": "adapted: the decision log sits in §9 of the fixed structure (the template has no free section at the top); the header points every reader to §9 and §13"
+   "note": "adapted: the decision log (date, who, decision, why) sits in §9 of the fixed structure — the template has no free section at the top; §13 holds the approval and the dated history"
   },
   {
    "id": "5.5",
@@ -523,8 +531,11 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
+  "commit": "fe4be18d",
+  "agy": "TAG: RQ-FS-B7 PASS-WITH-MINORS — 71/71; MINOR 1 duplicate assumptions, no 'who' in the decision log, 5.4 note; MINOR 2 lint missed 'Where'",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1–2 fixed as D44-F-01"
+  ]
  }
 }
