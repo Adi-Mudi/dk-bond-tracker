@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.2+watchlist-expiry-off-limits",
+ "version": "0.8.3-dev.1+export-final-ruling",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -1526,7 +1526,7 @@
    "coexistence": "one app sandbox: no background services or wake locks in v1, app-private storage only, no global settings changed, the engine binds 127.0.0.1 only; uninstall removes everything (backup in Drive stays — owner's choice).",
    "old_versions": "the engine ships inside the same APK as the shell, so app and engine are always the same version — no old client talks to a newer server; the update check tells the owner about a new release (About / update modal); no forced update.",
    "contract_tests": "shell ↔ engine: the OpenAPI contract with Spectral, oasdiff and Schemathesis against the engine in CI (contract-lint; api-detail S4-L6-8.6 with the first engine code); engine ↔ vendors: fixture parser tests (integration S8-L4-5.2).",
-   "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is held (SEC-P7); the owner is the only data subject and holds the file on the phone — stated as a gap, revisited if the owner asks."
+   "export": "no export by owner ruling (ST-D1, retention-and-erasure.md): the Drive backup is the only copy-out and it is held (SEC-P7); the owner is the only data subject and holds the file on the phone. This is final: nothing is ever exported or shared from the app (Developer ruling FE-S-06, 2026-12-18; PRD AF-A11, WL-F2)."
   },
   "flexibility": {
    "adaptability": "behaviour that differs per build is configuration, not code: config_keys table and flags in design/backend/runtime/runtime-detail.json (outline config sources); one market (India, INR) — no per-market switches needed.",
