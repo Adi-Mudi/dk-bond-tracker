@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.85] - 2026-12-19 — 2.0.85+design-constraints-batch-1-closed-both
+
+### Changed
+
+- requirements: design-constraints batch 1 closed — both auditors passed; planning pages (d189f3e3)
+- requirements: design-constraints checklist batch 1 (groups 1–4) — registry DC-001…021, source checklist, source copies; checker (7a739545)
+
 ## [2.0.84] - 2026-12-19 — 2.0.84+interface-batch-4-closed-both-auditors
 
 ### Changed
