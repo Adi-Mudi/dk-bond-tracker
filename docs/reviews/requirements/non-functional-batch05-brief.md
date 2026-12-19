@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/03_non-functional.json`, groups 18 (NF
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 18. Last line exactly: `TAG: RQ-NFR-B5 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-NFR-B5-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 findings are fixed (record › `round_1` › dispositions): the whole-document lock's open_items now list every open handoff of the NFR design (HO-NFR-01…09) and every open item of the NFR lock record, with owner and due; row 19.6 and the audit line corrected. OpenCode: if your round 1 reply is not sent, audit this commit and include round 1 items. Check the open items are complete, and re-run the checks. Never run rm.

@@ -1,7 +1,7 @@
 {
  "id": "requirements-non-functional-batch05",
  "title": "Requirements audit (step 4.2) — non-functional checklist batch 5 (step 4.2 batch 23), groups 18–20 (18 checks, the last)",
- "version": "0.1.0-dev.1+nfr-lock-and-exit",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/03_non-functional.json",
  "changed_files": [
@@ -11,7 +11,7 @@
  ],
  "findings": [],
  "for_the_developer": [
-  "the open items of the whole-document lock: NFR-P1 / P2 (minimum Android), NFR-P3 (measuring tool), HO-NFR-04 (reference phone), HO-NFR-05 (APK size and memory budgets), HO-NFR-09 (register cleanup), SEC-P7 (Drive backup), R-01 (CI gates), the waiver maximum"
+  "every open item of the whole-document lock (docs/planning/locks/non-functional-requirements-v0.2.0.json › open_items): HO-NFR-01…09, NFR-P1…P3, R-01, SEC-P7, HO-FE-04 / HO-FE-07, the observability signals per target, the waiver maximum"
  ],
  "not_changed": "the front-end design; every design file and the register; every target, threshold and NFR ID; the pass 1 chapters; no workflow, GitHub issue or label changed",
  "rows": [
@@ -97,7 +97,7 @@
    "check": "NUMBERS PUSHED TO DESIGN",
    "verdict": "partial",
    "where": "docs/planning/non-functional-requirements.md §11, §14",
-   "note": "the numbers exist in the register; three are still open: the APK size budget (HO-NFR-05), the minimum Android level (NFR-P1 / P2) and the reference phone (HO-NFR-04)"
+   "note": "the numbers exist in the register; still open: the APK size and whole-app memory budgets (HO-NFR-05), the minimum Android level and targetSdk pin (NFR-P1 / P2, HO-NFR-01) and the reference phone (HO-NFR-04)"
   },
   {
    "id": "19.7",
@@ -148,7 +148,16 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
+  "commit": "707b480f",
+  "agy": "TAG: RQ-NFR-B5 FAIL — 18/18 agreed; REAL 1 the whole-document lock's open_items missed HO-NFR-02, 03, 06, 07 / HO-FE-07, 08 and the targetSdk part of HO-NFR-01; MINOR 2 row 19.6 omitted the memory budget, batch 3 audit tag shorthand",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1: open_items are now built from every open handoff of the NFR design (HO-NFR-01…09 with owner and due) and every open item of the NFR lock record (NFR-P2 / P3, R-01, SEC-P7, HO-FE-04 / 07, observability signals), plus NFR-P1 and the waiver maximum; for_the_developer points to that list; lock record 0.2.0-dev.2",
+   "AGY 2: row 19.6 names the memory budget and the targetSdk pin; the batch 3 audit line spells RQ-NFR-B3R2-OC PASS"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
   "agy": "waiting",
   "opencode": "waiting"
  }
