@@ -129,3 +129,18 @@ The lint checks the parts of §5 and §7, the seven edges of §6, a "Data:" line
 8. **Exploratory charter.** A high-risk feature adds a time-boxed charter (Test Plan §9.10); other features say "not required" with the risk class.
 
 The lint checks that every case names one existing criterion, every acceptance and cross-cutting criterion (except a "none" row) has a case, every acceptance criterion has a negative case, the kind, level and tags use the words above, and the coverage and results tables exist.
+
+## 11. How to write §4 Business rules and dependencies and §12 Impact and launch
+
+**§4** has two parts. **Business rules** (README §5 rule 10). **Dependencies**, filled by the scaffold from the locked back-end coverage and the feature–component map: the feature's operations and every feature that uses them (the contract's clients), each table with every other operation that reads or writes it, and a grid of features (rows depend on columns, two levels of the map's links). A link is a reason to look, not proof of breakage: the author writes, under the grid, what data or behaviour crosses each link and whether this feature's change crosses it. An unknown client is written as a finding with an owner.
+
+**§12** has six parts, in this order:
+
+1. **Breaking-change test** — the five conditions (removes or renames; adds a required input; tightens validation; changes type or meaning; alters status codes, error shapes or events), each answered, and the result.
+2. **Parallel window** — when breaking: the new MAJOR contract version, the window length written before shipping, migration guidance per client; otherwise "not applicable" with the reason.
+3. **Data migration** — when the schema changes: what it does, reversible or not, existing rows, staging run on production-size data, verified backup, rollback script exercised, lock timeout ≤ 5 s, batched backfill above 100,000 rows, expand and contract, no drop in the same release, one change per file, backfill verified, monitoring with an error-rate threshold; otherwise "none" with the reason.
+4. **Downstream impact** — tests and criteria to change, stored-data volume (rows at launch and after 12 months for a new table), security, privacy, store and legal, cost, support and docs, old app versions — each with its decision (accept, mitigate or block), who decided and when.
+5. **Additive changes** — the three confirmations (no field removed, no parameter made required, no behaviour altered).
+6. **Launch records** — analytics events, success metric with a number and a date, rollout, post-launch review date, guardrail metrics, experiment, health signals and alerts, rollback path, flag removal date, rollout stages, kill switch tested, store review lead time, user communication, support, localisation, sunset plan — each answered or "not applicable" with the reason.
+
+The lint checks that §4 holds the scaffold's dependency lines and that §12 has its six parts.

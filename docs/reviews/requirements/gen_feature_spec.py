@@ -200,6 +200,37 @@ def outline(fid, src):
     return L
 
 
+def dependencies(fid, src):
+    """The §4 dependency lines: operation → features, table → other operations, and the feature grid (map links, two levels)."""
+    c = src["cov"].get(fid)
+    ops = c["operations"].split() if c and c["operations"] else []
+    tbs = tables(c)
+    by_op, op_tables = {}, {}
+    for r in src["cov"].values():
+        for o in r["operations"].split():
+            by_op.setdefault(o, set()).add(r["id"])
+            for t, _ in tables(r):
+                op_tables.setdefault(t, set()).add(o)
+    L = ["| Operation | Features that use it |", "|---|---|"]
+    L += [f"| `{o}` | {', '.join(sorted(by_op.get(o, ())))} |" for o in ops] or ["| none | — |"]
+    L += ["", "| Table (this feature's CRUD) | Other operations that read or write it |", "|---|---|"]
+    L += [f"| `{t}` {x} | {', '.join(f'`{o}`' for o in sorted(op_tables.get(t, set()) - set(ops))) or 'none'} |" for t, x in tbs] or ["| none | — |"]
+    links = {}
+    for f_, m in src["map"].items():
+        dep = [d.strip() for d in m.get("Depends On", "").split(",") if d.strip().startswith("FEAT-")]
+        links[f_] = set(dep)
+    chain, frontier = {fid}, {fid}
+    for _ in range(2):
+        nxt = {f_ for f_, deps in links.items() if deps & frontier} | {d for f_ in frontier for d in links.get(f_, set())}
+        frontier = nxt - chain
+        chain |= nxt
+    order = sorted(chain)
+    L += ["", "| depends on → | " + " | ".join(order) + " |", "|---|" + "---|" * len(order)]
+    for r_ in order:
+        L.append(f"| {r_} | " + " | ".join("●" if c_ in links.get(r_, set()) else ("—" if c_ == r_ else "") for c_ in order) + " |")
+    return L
+
+
 def body_hash(text):
     body = text.split("\n## 1. ", 1)
     return hashlib.sha256(("## 1. " + body[1]).encode("utf-8")).hexdigest() if len(body) == 2 else ""
