@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.94] - 2026-12-19 — 2.0.94+security-checklist-complete-batch-7-closed
+
+### Changed
+
+- requirements: security checklist complete — batch 7 closed, both auditors passed; lock audit; planning pages (6aa59d61)
+- requirements: security batch 7 — OpenCode round 1 recorded; round 2 brief (8876e047)
+- requirements: security batch 7 round 1 — lock open items complete (HO-CT-08); decided ids apart (5e6e0fb3)
+- requirements: security batch 7 (groups 19–21) — approval record, common errors, exit; whole-document lock v0.2.0 (provisional) (05d255a4)
+
 ## [2.0.93] - 2026-12-19 — 2.0.93+security-batch-6-closed-both-auditors
 
 ### Changed
