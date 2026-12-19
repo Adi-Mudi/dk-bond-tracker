@@ -1,0 +1,239 @@
+{
+ "id": "requirements-security-batch01",
+ "title": "Requirements audit (step 4.2) — security checklist batch 1 (step 4.2 batch 31), groups 1–4 (29 checks)",
+ "version": "0.1.0-dev.1+security-requirements-document",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/06_security.json",
+ "changed_files": [
+  "docs/planning/security-requirements.md (GENERATED, 0.1.0): baseline line, entry inputs, order, level rule, ASVS and MASVS tailoring, bug bar, exception rule, SEC-01…20 with attributes, current status, compliance matrix, threat model feed, areas",
+  "docs/reviews/requirements/gen_security_requirements.py: generator with --check (runs before every merge)"
+ ],
+ "findings": [
+  {
+   "id": "D31-F-01",
+   "kind": "OPEN (found by Claude)",
+   "what": "the baseline SEC texts (carried verbatim in the locked design) still name solutions and retired-app paths (src/validators.py, src/updater.py) and cite ASVS 4.x chapter numbers under the ASVS 5.0 baseline; alignment notes A5–A14 correct parts of them",
+   "fix": "shown with a Current reading column per SEC; 2.1, 2.5 and 2.6 stay partial; a change request on the security design rewording the SEC texts (guarantees only, ASVS 5.0 numbers) is planned for security batch 2"
+  }
+ ],
+ "for_the_developer": [
+  "a change request on the locked security design to reword SEC-01…20 as guarantees with ASVS 5.0 chapter numbers (planned in security batch 2, PROVISIONAL under the delegation)"
+ ],
+ "not_changed": "the front-end design; every design file and lock; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "PROBLEM STATEMENT AND STAKEHOLDERS BASELINED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §1",
+   "note": "problem.md and stakeholders.md exist (PROVISIONAL)"
+  },
+  {
+   "id": "1.2",
+   "check": "REGULATION SCREEN DONE",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §1",
+   "note": "DPDP, GDPR, PCI DSS, NIS2, EU CRA, SEBI / RBI each marked applies or not with the reason (none applies)"
+  },
+  {
+   "id": "1.3",
+   "check": "DATA INVENTORY DRAFTED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §1",
+   "note": "every table and column by class from design/db/governance/classification.csv (restricted, confidential, internal, public)"
+  },
+  {
+   "id": "1.4",
+   "check": "SECURITY LEAD NAMED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md header",
+   "note": "the Developer owns and approves the security requirements"
+  },
+  {
+   "id": "2.1",
+   "check": "ONE REQUIREMENTS FILE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md",
+   "note": "one generated file holds every security requirement; but several statements carry implementation choices (see 2.5)"
+  },
+  {
+   "id": "2.2",
+   "check": "ORDER FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §2",
+   "note": "classification → regulations and level → abuse and risk cases → requirements per area → feature criteria → verification → approval"
+  },
+  {
+   "id": "2.3",
+   "check": "REQUIREMENT ATTRIBUTES",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §4, §8",
+   "note": "ID, statement, source, priority, verification method, owner, status on every row; IDs stay SEC-NN (difference recorded)"
+  },
+  {
+   "id": "2.4",
+   "check": "TESTABLE STATEMENTS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §4",
+   "note": "each row has one pass condition a test or review decides; SEC-17's baseline 'open decision' is replaced by A6 (decided: Android file-based encryption + app lock), shown in the Current reading column"
+  },
+  {
+   "id": "2.5",
+   "check": "REQUIREMENTS, NOT DESIGNS",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §4",
+   "note": "several statements name the solution: SEC-11 (Keystore / EncryptedSharedPreferences), SEC-12 (FLAG_SECURE), SEC-13 (manifest flags, legacy paths), SEC-16 and SEC-18 (src/ files of the retired app), SEC-17 (SQLCipher); the guarantees behind them are right, the wording belongs to Design · Security; each row shows the alignment note that replaces part of its text"
+  },
+  {
+   "id": "2.6",
+   "check": "COMPLIANCE MATRIX",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §5",
+   "note": "one table maps each SEC to its control, regulation clause (none applies) and threats / attack patterns; but the maps_to chapter numbers are still ASVS 4.x while the baseline and tailoring use ASVS 5.0 numbering (A12)"
+  },
+  {
+   "id": "2.7",
+   "check": "ORGANISATION LIBRARY REUSED",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md",
+   "note": "no organisation security-requirement library exists (one-person project)"
+  },
+  {
+   "id": "2.8",
+   "check": "THREAT MODEL FEEDS REQUIREMENTS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §6",
+   "note": "every STRIDE threat is mitigated by a named SEC or control (status designed) or is an accepted risk with owner and review date (AR-01…)"
+  },
+  {
+   "id": "3.1",
+   "check": "THE ASVS BASELINE IS CITED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md first line",
+   "note": "Baseline = OWASP ASVS 5.0, Level 2; reviewed when data sensitivity changes"
+  },
+  {
+   "id": "3.2",
+   "check": "LEVEL RULE WRITTEN",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §3",
+   "note": "L1 no personal data, L2 personal data or accounts, L3 special-category or critical; this app is L2"
+  },
+  {
+   "id": "3.3",
+   "check": "MASVS PROFILE CHOSEN",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md first line, §3",
+   "note": "MASVS 2.1 L2 without RESILIENCE (waiver W-01, personal app, no tampering risk stated)"
+  },
+  {
+   "id": "3.4",
+   "check": "TAILORING RECORDED",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §3",
+   "note": "every ASVS chapter (17) and MASVS group (8) is marked applicable, limited, adapted or not applicable; item-level tailoring is not recorded (pass / fail per requirement at implementation, SEC-P6)"
+  },
+  {
+   "id": "3.5",
+   "check": "SECURITY BUG BAR",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §3",
+   "note": "patch deadlines critical 7 / high 30 / medium 90 days / low next release, incident severities, an open critical or high finding blocks a release (SECURITY.md update pending, HO-SEC-06)"
+  },
+  {
+   "id": "3.6",
+   "check": "EXCEPTION RULE",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §3",
+   "note": "a waiver needs an Issues & Gate record, the Developer's approval and an expiry date or named event; no ≤ 90-day maximum (W-01 runs to 2027-12-17)"
+  },
+  {
+   "id": "4.1",
+   "check": "AUTHENTICATION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "SEC-02, SEC-11, SEC-15: every operation open or protected (nonce on 48, OAuth redirects open), app lock, token lifetime and storage"
+  },
+  {
+   "id": "4.2",
+   "check": "SESSION MANAGEMENT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "app lock timeout (SEC-02), a new nonce per engine start, OAuth token rotation and revocation (SEC-15); no cookies"
+  },
+  {
+   "id": "4.3",
+   "check": "AUTHORIZATION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "one role (the shell); guards in the service and repository layer, not only on screen (SEC-16, SEC-01)"
+  },
+  {
+   "id": "4.4",
+   "check": "DATA PROTECTION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "sensitive data classed, TLS for every outside call, no passwords stored; at rest: Android file-based encryption + app lock (SEC-17 as read through A6); hide amounts (SEC-03 through A13)"
+  },
+  {
+   "id": "4.5",
+   "check": "DATA CLASSIFICATION SCHEME",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §1, §7",
+   "note": "public, internal, confidential, restricted with the protection each needs"
+  },
+  {
+   "id": "4.6",
+   "check": "API PROTECTION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "boundary validation (SEC-18), rate groups with 429, no CORS (loopback), errors reveal nothing internal (SEC-09)"
+  },
+  {
+   "id": "4.7",
+   "check": "SECRETS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "never in code or git (SEC-19); tokens and lock secrets only in the Keystore (SEC-11)"
+  },
+  {
+   "id": "4.8",
+   "check": "EXTERNAL CALLS AND DATA COLLECTION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "timeouts, payload bounds, validation before storing, the sources' terms (SEC-20, SEC-05, SEC-14)"
+  },
+  {
+   "id": "4.9",
+   "check": "DEPENDENCIES",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "versions pinned with lock files (SEC-07); vulnerability scanning in the pipeline is designed but not wired (R-01, SEC-P1)"
+  },
+  {
+   "id": "4.10",
+   "check": "ABUSE CASES",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §6, §7",
+   "note": "STRIDE threats and CAPEC attack patterns with their mitigations (loopback callers, DNS rebinding, stolen phone, scraping blocks …)"
+  },
+  {
+   "id": "4.11",
+   "check": "AI FEATURE REQUIREMENTS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §7",
+   "note": "no AI model in the app"
+  }
+ ],
+ "counts": {
+  "pass": 21,
+  "partial": 6,
+  "n/a": 2
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}
