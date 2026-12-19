@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.92] - 2026-12-19 — 2.0.92+security-batch-5-closed-both-auditors
+
+### Changed
+
+- requirements: security batch 5 closed — both auditors passed; planning pages (393ae98d)
+- requirements: security batch 5 — OpenCode round 1 recorded; round 2 brief (105af29e)
+- requirements: security batch 5 round 1 — handoff HO-SEC-07 for settings_changed (b173adb2)
+- requirements: security batch 5 (groups 14–15) — §12 logging and the Android app; CR-SEC-04 permissions, settings event, e-mail screen (84decdab)
+
 ## [2.0.91] - 2026-12-19 — 2.0.91+security-batch-4-closed-both-auditors
 
 ### Changed
