@@ -32,6 +32,66 @@ def released(v):
     return re.sub(r"-dev\.\d+", "", str(v))
 
 
+PC, RL, CM, OV = "performance_capacity_2026_12", "reliability_2026_12", "compatibility_maintainability_2026_12", "overview_2026_12"
+TOPICS = [  # checklist topic -> fields of the locked design that set it (one source); "PRD:" = requirement texts
+    ("7.1 Compatibility — interoperability, co-existence", [f"{CM}.inputs.integrations_formats", f"{CM}.interop.standards", f"{CM}.interop.coexistence", f"{CM}.interop.export"]),
+    ("7.2 Flexibility — scalability, adaptability, installability", [f"{PC}.scale.target", f"{PC}.scale.autoscaling", f"{CM}.flexibility.adaptability", f"{CM}.flexibility.installability"]),
+    ("7.3 Safety — harm to people or property", ["NA:NFR-SAFE-NA1", f"{RL}.degraded.fail_safe"]),
+    ("7.4 Privacy and compliance — retention, data rights, consent", ["SEC:data_transport_2026_12.retention.periods_and_jobs", "SEC:data_transport_2026_12.retention.subject_requests", "SEC:data_transport_2026_12.retention.minimisation", f"{PC}.capacity.storage_logs"]),
+    ("7.5 Localisation — locales, text expansion, RTL", [f"{CM}.flexibility.i18n", f"{CM}.flexibility.localisation"]),
+    ("7.6 Data quality — accuracy, completeness, timeliness", ["PRD:DS-03", "PRD:DS-04", "PRD:DS-06", "PRD:DBC-17", "PRD:DBC-28"]),
+    ("7.7 Operability and support — deploy, rollback, support hours", [f"{CM}.upkeep.delivery", f"{CM}.upkeep.modifiability", "DEP:recovery_2026_12.errors_avoided.rollback_breaks_data", f"{RL}.inputs.service_hours", f"{RL}.readiness.severity"]),
+    ("7.8 Cost and energy — run cost, carbon", [f"{PC}.resources.cost", f"{PC}.resources.energy"]),
+    ("7.9 Quality in use — effectiveness, efficiency, satisfaction, freedom from risk", [f"{OV}.quality_in_use"]),
+    ("7.10 Supportability — diagnostics for support", ["OBS:inputs_2026_12.business.support", "OBS:response_2026_12.decisions.support_intake"]),
+    ("10.1 API response time", [f"{PC}.response_time.api", f"{PC}.response_time.tail"]),
+    ("10.2 Web vitals", [f"{PC}.client_vitals.web"]),
+    ("10.3 Android vitals", [f"{RL}.faultlessness.crash", f"{PC}.client_vitals.android"]),
+    ("10.4 App start and rendering", [f"{PC}.response_time.cold_start", f"{PC}.client_vitals.tactics", "REC:NFR-CAP-003"]),
+    ("10.5 Load figures", [f"{PC}.inputs.users_traffic", f"{PC}.capacity.peak", f"{PC}.capacity.data_growth"]),
+    ("10.6 App size and battery", [f"{PC}.resources.mobile", f"{PC}.resources.energy", "HO:HO-NFR-05", "OPEN:no APK download-size number is set yet: HO-NFR-05 sets it at the first release build (the size is measured, then the budget is proposed to the Developer)"]),
+    ("10.7 Payload and request budgets", [f"{PC}.resources.payload_network"]),
+    ("10.8 Background work", [f"{PC}.response_time.async", f"{PC}.resources.mobile"]),
+    ("10.9 Server resource limits", [f"{PC}.resources.cpu_memory"]),
+    ("10.10 Scale-out time", [f"{PC}.scale.autoscaling"]),
+    ("10.11 Data limits", [f"{PC}.capacity.data_growth", f"{PC}.capacity.limits_register"]),
+    ("10.12 Sync time", [f"{RL}.client.offline_sync"]),
+]
+
+
+def dig(node, path):
+    for k in path.split("."):
+        node = node[k]
+    return node
+
+
+def topic_text(n, ref, sec, prd, recs, nas):
+    kind, _, rest = ref.partition(":") if ":" in ref.split(".")[0] else ("", "", ref)
+    if kind == "SEC":
+        return dig(json.loads((ROOT / "design/security/security-design.json").read_text(encoding="utf-8")), rest), "design/security/security-design.json › " + rest
+    if kind == "DEP":
+        return dig(json.loads((ROOT / "design/deployment/deployment-design.json").read_text(encoding="utf-8")), rest), "design/deployment/deployment-design.json › " + rest
+    if kind == "OBS":
+        return dig(json.loads((ROOT / "observability/observability-design.json").read_text(encoding="utf-8")), rest), "observability/observability-design.json › " + rest
+    if kind == "PRD":
+        return prd[rest], f"requirement {rest}"
+    if kind == "NA":
+        return next(x["decision"] for x in nas if x["id"] == rest), f"register {rest}"
+    if kind == "REC":
+        r = next(x for x in recs if x["id"] == rest)
+        return f"{r['statement']} Target: {r['threshold']} ({r['conditions']}).", f"register {rest}"
+    if kind == "HO":
+        h = next(x for x in n["handoffs"] if x["id"] == rest)
+        return f"{h['item']} (to {h['to']}, {h['status']})", f"design/nfr/nfr-design.json › handoffs › {rest}"
+    if kind == "OPEN":
+        return "OPEN — " + rest, "this document"
+    v = dig(n, rest)
+    if isinstance(v, list):
+        v = "; ".join(", ".join(f"{k}: {x[k]}" for x in [i] for k in x) if isinstance(i, dict) else str(i) for i in v)
+    return v, "design/nfr/nfr-design.json › " + rest
+
+
+
 def cell(v):
     return str(v if v not in (None, "") else "—").replace("|", "/").replace("\n", " ")
 
@@ -187,6 +247,19 @@ def build():
     a("- IDs: the checklist asks for `NFR-NNN`. The register already uses `NFR-<category>-NNN` (for example NFR-PERF-001) in the traceability matrix, the Test Plan and the designs; renaming would break those links, so the category IDs stay. No ID is ever reused.")
     a("- One source: the register in the locked NFR design is the record; this document is generated from it, so the two cannot drift (`--check`).")
     a("")
+    prd = {r["id"]: r["text"] for f in ("dk_bond_tracker_global_prd_20261130.json", "db_claude_core_rules_psrs_20261209.json")
+           for r in json.loads((ROOT / "docs/requirements" / f).read_text(encoding="utf-8"))["requirements"]}
+    a("## 14. Targets by checklist topic")
+    a("")
+    a("Each topic of the non-functional checklist (groups 7 and 10) with what the locked designs set for it, quoted from its one source. \"Not applicable\" lines are decisions with their reason.")
+    a("")
+    for title, refs in TOPICS:
+        a(f"### {title}")
+        a("")
+        for ref in refs:
+            txt, where = topic_text(n, ref, sec, prd, recs, nas)
+            a(f"- {cell(txt)} — *{where}*")
+        a("")
     return "\n".join(L)
 
 
