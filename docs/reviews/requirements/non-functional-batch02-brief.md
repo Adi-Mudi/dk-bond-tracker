@@ -18,3 +18,6 @@ Checklist: `tools/checklists/requirements/03_non-functional.json`, groups 7–10
 
 ## Round 2
 AGY's round 1 findings are fixed (record › `round_1` › dispositions): CR-NFR-02 in the NFR design (no "once on Play" left; watchlist expiry OFF note; lock record 1.0.4), §14 7.4 consent quotes, SEC-P7 notes in §14 7.1 and 7.4, the per-model note in §14 10.3, rows 7.4, 10.3, 10.8. OpenCode: if your round 1 reply is not sent, audit this commit and include round 1 items. Check CR-NFR-02 changed wording only (no target), and re-run the checks. Never run rm.
+
+## Round 3
+AGY's round 2 minor is fixed: the limits register job-deadline line in `design/nfr/nfr-design.json` says the watchlist expiry job is OFF in version 1 (CR-NFR-02, lock record 1.0.4-dev.2). Check that no unqualified watchlist-expiry mention is left, that §14 10.11 follows, and re-run the checks. Never run rm.
