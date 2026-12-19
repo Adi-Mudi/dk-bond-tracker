@@ -1,0 +1,173 @@
+{
+ "id": "requirements-security-batch05",
+ "title": "Requirements audit (step 4.2) — security checklist batch 5 (step 4.2 batch 35), groups 14–15 (18 checks)",
+ "version": "0.1.0-dev.1+logging-android",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/06_security.json",
+ "changed_files": [
+  "docs/planning/security-requirements.md §12 logging, detection and the Android app (generated)",
+  "docs/reviews/requirements/gen_security_requirements.py: §12 topic map; overview quotes",
+  "design/security/security-design.json 1.2.4-dev.1 and design/security/lock-record.json 1.0.4-dev.1: CR-SEC-04 — settings_changed event, the release permission list with purposes, FLAG_SECURE on the e-mail screen"
+ ],
+ "findings": [
+  {
+   "id": "D35-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "14.1: changes to protection settings (app lock, lock timeout, e-mail) produced no log entry",
+   "fix": "CR-SEC-04 (1)"
+  },
+  {
+   "id": "D35-F-02",
+   "kind": "REAL (found by Claude)",
+   "what": "15.6: no list of release permissions with a stated purpose",
+   "fix": "CR-SEC-04 (2)"
+  },
+  {
+   "id": "D35-F-03",
+   "kind": "REAL (found by Claude)",
+   "what": "15.4: FLAG_SECURE covered money screens only; the e-mail address (personal data) screen was not covered",
+   "fix": "CR-SEC-04 (3)"
+  }
+ ],
+ "for_the_developer": [],
+ "not_changed": "the pass 1 chapters, the front-end design (FLAG_SECURE and the log event are behaviour, not screen design); no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "14.1",
+   "check": "SECURITY EVENTS LOGGED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 14.1",
+   "note": "auth_failed, OAuth events, validation rejections, limit hits and (CR-SEC-04) settings_changed for protection settings, each with requestId and UTC time; money writes in the append-only change_log; no sign-in, admin action or export exists"
+  },
+  {
+   "id": "14.2",
+   "check": "NO SENSITIVE DATA IN LOGS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 14.2",
+   "note": "never logged: amounts, ISINs, nonce, tokens, e-mail addresses, bodies, OAuth code / state"
+  },
+  {
+   "id": "14.3",
+   "check": "LOG RETENTION AND PROTECTION",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §12 14.3",
+   "note": "request logs 7 days / 5 MB on purpose (on-device privacy), change_log kept for good and append-only; the request logs can be changed on a rooted device (accepted risk) and are shorter than the checklist's example"
+  },
+  {
+   "id": "14.4",
+   "check": "ALERTING ON ATTACKS",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §12 14.4",
+   "note": "written threshold (> 20 auth_failed or ≥ 3 rejected callbacks in 10 min) logs auth_anomaly and flags the daily summary; no one is alerted — no operator exists; the in-app view is open (OI-S7-01)"
+  },
+  {
+   "id": "14.5",
+   "check": "TIME SOURCE",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 14.5",
+   "note": "UTC timestamps on every log line; no server; the phone's clock is network-set by Android"
+  },
+  {
+   "id": "14.6",
+   "check": "INCIDENT READINESS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 14.6",
+   "note": "severity levels SEV1–3, runbook cases, contacts via SECURITY.md advisories, forensic log window written"
+  },
+  {
+   "id": "15.1",
+   "check": "SECURE STORAGE",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 15.1",
+   "note": "refresh token in Keystore-backed storage; Keystore keys non-exportable; nonce and access token only in memory; never in the database, files or logs (SEC-11)"
+  },
+  {
+   "id": "15.2",
+   "check": "NETWORK SECURITY",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 15.2",
+   "note": "cleartext off except loopback; system CAs only; pinning not used, with reason"
+  },
+  {
+   "id": "15.3",
+   "check": "PLATFORM INTERACTION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 15.3",
+   "note": "only the launcher activity exported; no deep links except the OAuth return path; no web view"
+  },
+  {
+   "id": "15.4",
+   "check": "SENSITIVE SCREENS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 15.4",
+   "note": "FLAG_SECURE on money screens (SEC-12) and, by CR-SEC-04, on the Settings screen with the e-mail address"
+  },
+  {
+   "id": "15.5",
+   "check": "RELEASE BUILD HARDENING",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 15.5",
+   "note": "debuggable off, R8 shrinking and obfuscation, no sensitive data in logs; R profile not chosen (W-01); scaffold gaps handed off (HO-SEC-05)"
+  },
+  {
+   "id": "15.6",
+   "check": "APP PRIVACY",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 15.6",
+   "note": "CR-SEC-04: release permissions exactly INTERNET and USE_BIOMETRIC, each with its purpose; no Play Data safety form (GitHub Releases, ADR-0007)"
+  },
+  {
+   "id": "15.7",
+   "check": "BACKUP EXCLUSION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §12 15.7",
+   "note": "allowBackup=false (SEC-13); tokens and keys in the Keystore are not exported"
+  },
+  {
+   "id": "15.8",
+   "check": "WEB VIEW SETTINGS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §12 15.8",
+   "note": "no web view; OAuth in Custom Tabs"
+  },
+  {
+   "id": "15.9",
+   "check": "SENSITIVE INPUT FIELDS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §12 15.9",
+   "note": "no password or one-time-code field"
+  },
+  {
+   "id": "15.10",
+   "check": "VERIFIED APP LINKS",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §12 15.10",
+   "note": "no deep link carries a token or opens a sensitive screen; the OAuth code goes to the engine on loopback"
+  },
+  {
+   "id": "15.11",
+   "check": "APP INTEGRITY CHECK",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §12 15.11",
+   "note": "R profile not chosen (W-01); no back end"
+  },
+  {
+   "id": "15.12",
+   "check": "PUSH CONTENT",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §12 15.12",
+   "note": "no push or phone pop-ups in version 1 (OD-AR-1); in-app alert texts carry no values"
+  }
+ ],
+ "counts": {
+  "pass": 11,
+  "partial": 2,
+  "n/a": 5
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}

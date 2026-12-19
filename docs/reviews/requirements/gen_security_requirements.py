@@ -117,6 +117,27 @@ SUPPLY = [  # checklist groups 10 (API protection), 11 (secrets), 12 (external c
     ("13.3 No known exploitable vulnerabilities at release", [f"{DO}.vulnerability.patch_sla", f"{DO}.vulnerability.vex", "NOTE:the release gate on zero known exploitable vulnerabilities depends on the scanners, which are designed but not wired (TP3-P10)"]),
 ]
 
+MOBILE = [  # checklist groups 14 (logging and detection) and 15 (Android app, MASVS)
+    ("14.1 Security events logged", [f"{AP}.logging.events", f"{LK}.audit_events", "NOTE:no sign-in, admin action or data export exists; the actor is always the one owner"]),
+    ("14.2 No sensitive data in logs", [f"{AP}.logging.hygiene", f"{DT}.leakage.logs"]),
+    ("14.3 Log retention and protection", [f"{DO}.incident.forensics", f"{AP}.logging.tamper", f"{LK}.audit_events"]),
+    ("14.4 Alerting on attacks", [f"{AP}.logging.denial_alerting", "NOTE:the written threshold: more than 20 auth_failed in 10 minutes, or 3 rejected OAuth callbacks in 10 minutes, logs auth_anomaly once and flags the daily summary line; no one is paged — there is no operator (design/backend/auth/auth-detail.json › S7-L5-7.10)"]),
+    ("14.5 Time source", [f"{DO}.incident.forensics", "NOTE:there is no server; the phone's clock is set by Android from the network, and every log line is written in UTC"]),
+    ("14.6 Incident readiness", [f"{DO}.incident.severity", f"{DO}.incident.actions", f"{DO}.incident.comms", f"{DO}.vulnerability.intake"]),
+    ("15.1 Secure storage", [f"{IA}.tokens_and_sessions.google_refresh_token", f"{DT}.rest_and_keys.key_lifecycle"]),
+    ("15.2 Network security", [f"{DT}.transit.android_network_config", f"{DT}.transit.pinning"]),
+    ("15.3 Platform interaction", [f"{AP}.headers_errors.mobile_hardening", f"{AP}.input_output.dom_xss"]),
+    ("15.4 Sensitive screens", [f"{DT}.leakage.client_side"]),
+    ("15.5 Release build hardening", [f"{AP}.headers_errors.mobile_hardening", "OVERVIEW:mobile_scope"]),
+    ("15.6 App privacy", [f"{DT}.transit.android_network_config", "NOTE:no Play Data safety form applies: the APK is published on GitHub Releases and sideloaded (ADR-0007)"]),
+    ("15.7 Backup exclusion", [f"{DT}.transit.android_network_config", f"{DT}.leakage.client_side"]),
+    ("15.8 Web view settings", [f"{AP}.input_output.dom_xss", "NOTE:not applicable — the app has no web view; OAuth runs in Custom Tabs"]),
+    ("15.9 Sensitive input fields", ["NOTE:not applicable — the app has no password or one-time-code field (no accounts)"]),
+    ("15.10 Verified App Links", [f"{IA}.oauth", "NOTE:the OAuth code goes to the engine on 127.0.0.1, never through a deep link; the 302 back into the app carries no token and opens no sensitive screen past the app lock"]),
+    ("15.11 App integrity check", ["OVERVIEW:mobile_scope", "NOTE:not applicable — the RESILIENCE (R) profile is not chosen (waiver W-01) and there is no back end to check"]),
+    ("15.12 Push content", ["NOTE:not applicable in version 1 — no push and no phone pop-up notifications (OD-AR-1, decided by the Developer 2026-12-17); in-app alert texts carry no values (title ≤ 80, message ≤ 300 characters — design/backend/integrations/integration-detail.json)"]),
+]
+
 def dig(node, path):
     for key in path.split("."):
         node = node[key]
@@ -275,6 +296,8 @@ def build():
             for ref in refs:
                 if ref.startswith("NOTE:"):
                     a(f"- Note — {cell(ref[5:])} — *this document*")
+                elif ref.startswith("OVERVIEW:"):
+                    a(f"- {cell(s['overview_2026_12'][ref[9:]])} — *design/security/security-design.json › overview_2026_12.{ref[9:]}*")
                 else:
                     a(f"- {cell(dig(s, ref))} — *design/security/security-design.json › {ref}*")
             a("")
@@ -294,6 +317,11 @@ def build():
     a("Pass 2. Each checklist topic with what the security design settles, quoted from its one source.")
     a("")
     topics(SUPPLY)
+    a("## 12. Logging, detection and the Android app")
+    a("")
+    a("Pass 2. Each checklist topic with what the security design settles, quoted from its one source.")
+    a("")
+    topics(MOBILE)
     return "\n".join(L)
 
 

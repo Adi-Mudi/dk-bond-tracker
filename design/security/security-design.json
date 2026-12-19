@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.3+sdk-review-cr-sec-03",
+ "version": "1.2.4-dev.1+permissions-events-cr-sec-04",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1227,7 +1227,7 @@
    "certificates": "none of our own: no server, no TLS certificate to renew; outbound trust uses the platform CA store.",
    "pinning": "not applicable with reason: outbound hosts are public websites and Google APIs that rotate certificates; Google advises against pinning its APIs; platform trust + no user-added CAs in release is the control.",
    "hsts": "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1).",
-   "android_network_config": "Existing scaffold (inspected 2026-12-17): frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
+   "android_network_config": "Existing scaffold (inspected 2026-12-17): frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock. No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
   },
   "rest_and_keys": {
    "secrets_in_git": "never: SEC-19 (.env.example names only; Actions secrets for CI); CI secret scan SEC-P10 designed, not wired (TP3-P10).",
@@ -1262,7 +1262,7 @@
    "dlp_layers": "endpoint: FLAG_SECURE on money screens (SEC-12), no export / share (ST-X2), allowBackup=false (SEC-13), clipboard not used for money values; network: outbound allow-list; e-mail: the alert e-mail body carries only the alert text the owner chose to receive. Cloud DLP not applicable (no cloud store).",
    "egress_alerting": "not applicable: no bulk export or download path exists; the only copy-out is the owner's encrypted Drive backup (SEC-P7).",
    "non_prod": "test fixtures are synthetic; a real bonds.db is never copied to development or CI (rule for the test plan).",
-   "client_side": "FLAG_SECURE (SEC-12), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
+   "client_side": "FLAG_SECURE (SEC-12) — also on the Settings screen that shows the e-mail address, the one personal-data field (CR-SEC-04), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
    "breach": "baseline breach_response + design/db/governance/retention-and-erasure.md \"Breach response\": the owner decides; supervisory 72-hour notice not applicable (personal-use exemption, no controller); if the Drive backup is exposed, it is ciphertext — the owner deletes it and rotates by disconnecting."
   }
  },
@@ -1315,7 +1315,7 @@
    "pagination": "default and maximum page size per list in the contract; ids are ULIDs (stable, not sequential)."
   },
   "logging": {
-   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
+   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded), and settings_changed (the setting's name only, never its value) when the app lock, the lock timeout, e-mail alerts or the e-mail address change (CR-SEC-04; added to the errors-and-logs vocabulary with HO-S5-06) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
    "hygiene": "never logged: amounts, ISINs, nonce, tokens, e-mail addresses, bodies, feedback text, query values, OAuth code / state (errors-and-logs logs.never_logged); retention at most 7 days / 5 MB, rotating files (design/backend/errors-logs/errors-detail.json NFR-OBS-001).",
    "denial_alerting": "not applicable as paging: no operator to page; a burst of auth_failed is counted (auth-detail 7.10) and shown in the local log — a repeated 401 after an engine restart is the expected case.",
    "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — design/backend/auth/auth-detail.json S7-L3-5.8; evidence file named in the test plan (pre-implementation Stage 4).",
