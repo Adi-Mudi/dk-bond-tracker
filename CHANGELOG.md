@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.101] - 2026-12-19 — 2.0.101+feature-spec-checklist-complete-batch-7
+
+### Changed
+
+- requirements: feature-spec checklist complete — batch 7 closed, both auditors passed; step 4.2 complete; planning pages (b14c6a80)
+- requirements: feature-spec batch 7 — OpenCode round 1 recorded; round 2 brief (933102b8)
+- requirements: feature-spec batch 7 round 1 — one assumptions list, who in the decision log, lint checks Where; FEAT-009 0.8.1 lock (6299ef97)
+- planning: flowchart and sequence show the order actually followed (4.2 → 3.1 lock → 3.2 → 4.3 → 5.x → 6.1 → 6.2) (ff8f5530)
+- requirements: feature-spec batch 7 (Review & Approval) — review checklist, lint 1.6.0, pilot FEAT-009 approved with conditions and locked (provisional) (fe4be18d)
+
 ## [2.0.100] - 2026-12-19 — 2.0.100+feature-spec-batch-6-closed-both
 
 ### Changed
