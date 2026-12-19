@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.84] - 2026-12-19 — 2.0.84+interface-batch-4-closed-both-auditors
+
+### Changed
+
+- requirements: interface batch 4 closed — both auditors passed; interface checklist complete (105 of 105) (de6102d1)
+- requirements: interface batch 4 round 1 — lock open items complete (checked), IR-007 timing left to the design (9fb9e81c)
+- requirements: interface batch 4 (groups 17–20) — lifecycle, approval, whole document locked (provisional); timeouts and retry caps left to the designs (cfd49eab)
+
 ## [2.0.83] - 2026-12-19 — 2.0.83+interface-batch-3-closed-both-auditors
 
 ### Changed
