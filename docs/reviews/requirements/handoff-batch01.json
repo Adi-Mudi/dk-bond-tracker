@@ -1,0 +1,586 @@
+{
+ "id": "requirements-handoff-batch01",
+ "title": "Requirements handoff checklist (step 4.3) — one batch, 76 checks",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/09_handoff-checklist.json 1.0.0",
+ "approach": "The handoff checklist runs per feature (its rules 2.1, 2.4). Once per project its version is adopted (docs/specs/README.md §12 rule 13) and it is run on the pilot spec FEAT-009; the filled copy is §13 of the spec (version 0.9.0; §1–§12 unchanged, lock record v0.9.0 with the same hash). Every other feature runs it when it enters the build.",
+ "changed_files": [
+  "docs/specs/FEAT-009.md 0.9.1 (§13 handoff checklist, readiness line)",
+  "docs/specs/locks/FEAT-009-v0.9.0.json, FEAT-009-v0.9.1.json",
+  "docs/specs/README.md §12 rule 14 (escaped-defect lines, first-time pass share)"
+ ],
+ "for_the_developer": [
+  "OQ-13 success measure (4.9, 4.11)",
+  "OQ-12 size (6.1)",
+  "FE-S-01 drawn states (5.2)",
+  "FE-D-01 tokens (5.4)",
+  "HO-CT-16 mock server (6.3)"
+ ],
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "SPEC IN REVIEW",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header, §13; docs/specs/locks/FEAT-009-v0.9.0.json",
+   "note": "version and content hash recorded (the spec went through review in feature-spec batches 1–7)"
+  },
+  {
+   "id": "1.2",
+   "check": "SPEC LINT PASSES",
+   "verdict": "pass",
+   "where": "check_feature_specs.py",
+   "note": "0 errors"
+  },
+  {
+   "id": "1.3",
+   "check": "FEATURE SPEC SUBTAB EXITS TICKED",
+   "verdict": "pass",
+   "where": "feature-spec batches 1–6",
+   "note": "Overview, Functional, Requirement Rules and Impact & Launch exits"
+  },
+  {
+   "id": "2.1",
+   "check": "ONE CHECKLIST FOR EVERY FEATURE",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md §13",
+   "note": "checklist 1.0.0 (tools/checklists/requirements/09_handoff-checklist.json) for every spec; the filled copy is §13"
+  },
+  {
+   "id": "2.2",
+   "check": "NOT APPLICABLE NEEDS A REASON",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13",
+   "note": "every not-applicable line has its reason"
+  },
+  {
+   "id": "2.3",
+   "check": "ORDER FIXED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13",
+   "note": "order: four-layer outline → completeness → design readiness → engineering readiness → sign-offs → approval"
+  },
+  {
+   "id": "2.4",
+   "check": "GATE RULE",
+   "verdict": "partial",
+   "where": "docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md header Status",
+   "note": "adapted: the project gates the build (Definition of Ready) on this checklist, not the Approved status — FEAT-009 was approved with conditions in 0.8.x before this run"
+  },
+  {
+   "id": "2.5",
+   "check": "SELF-CONTAINED LINES",
+   "verdict": "pass",
+   "where": "tools/checklists/requirements/09_handoff-checklist.json",
+   "note": "each line carries its own pass condition"
+  },
+  {
+   "id": "2.6",
+   "check": "EVIDENCE LINK PER TICK",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13",
+   "note": "every line names its evidence"
+  },
+  {
+   "id": "2.7",
+   "check": "RE-RUN ON A NEW VERSION",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §12 rule 9",
+   "note": "a new spec version re-runs the lines its change touches"
+  },
+  {
+   "id": "2.8",
+   "check": "CHECKLIST IMPROVED FROM ESCAPES",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §12 rule 14",
+   "note": "an escaped defect adds a line and a new checklist version"
+  },
+  {
+   "id": "3.1",
+   "check": "FRONT END",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11 Front end",
+   "note": "page, board, components, states"
+  },
+  {
+   "id": "3.2",
+   "check": "CONTRACT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11 Contract",
+   "note": "operations with method, path, request shape and every response code, linked"
+  },
+  {
+   "id": "3.3",
+   "check": "DATABASE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11 Database",
+   "note": "tables, existing, migration no"
+  },
+  {
+   "id": "3.4",
+   "check": "BACK END",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11 Back end",
+   "note": "controller → service → repository, transaction, nonce guard"
+  },
+  {
+   "id": "3.5",
+   "check": "SUPPORTING LINES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11",
+   "note": "entities, privacy, security, NFR, constraints, observability, flag"
+  },
+  {
+   "id": "4.1",
+   "check": "PROBLEM STATEMENT WRITTEN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §1",
+   "note": "one-sentence problem"
+  },
+  {
+   "id": "4.2",
+   "check": "SCOPE IN / OUT WRITTEN",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §1",
+   "note": "goal and seven non-goals"
+  },
+  {
+   "id": "4.3",
+   "check": "ACCEPTANCE CRITERIA READY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2",
+   "note": "10 FRs, 8 criteria with FR IDs, failure paths, lint 0 banned words"
+  },
+  {
+   "id": "4.4",
+   "check": "EDGE CASES LISTED BEYOND THE FOUR STATES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §3",
+   "note": "27 edge kinds as scenes"
+  },
+  {
+   "id": "4.5",
+   "check": "PATHS AND ERROR COPY COMPLETE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §5, §6",
+   "note": "paths, end states, exact copy"
+  },
+  {
+   "id": "4.6",
+   "check": "ACCESSIBILITY AND PRIVACY CRITERIA PRESENT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-9 … XC-12",
+   "note": "accessibility and privacy answered"
+  },
+  {
+   "id": "4.7",
+   "check": "EVERY FR HAS A TEST CASE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2, §8",
+   "note": "every FR through its criteria to cases; negative cases for security criteria"
+  },
+  {
+   "id": "4.8",
+   "check": "OPEN QUESTIONS: NONE BLOCKING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §9",
+   "note": "none blocking"
+  },
+  {
+   "id": "4.9",
+   "check": "SUCCESS METRIC STATED",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §12 Launch records",
+   "note": "open — OQ-13 (condition 1 of the approval)"
+  },
+  {
+   "id": "4.10",
+   "check": "ANALYTICS EVENTS LISTED WITH STABLE CODES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "none — the app sends no analytics (ADR-OBS-0001); local log lines instead"
+  },
+  {
+   "id": "4.11",
+   "check": "POST-LAUNCH REVIEW DATE SET",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "set with the success measure (OQ-13)"
+  },
+  {
+   "id": "4.12",
+   "check": "IMPACT DECISION RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12 Downstream impact",
+   "note": "each finding with decision, who and when"
+  },
+  {
+   "id": "4.13",
+   "check": "SECURITY CRITERIA PRESENT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-1 … XC-8, §8",
+   "note": "criterion and negative case per security requirement"
+  },
+  {
+   "id": "4.14",
+   "check": "PERFORMANCE CRITERIA PRESENT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §2 XC-14",
+   "note": "30 s for 100 % of runs"
+  },
+  {
+   "id": "4.15",
+   "check": "GLOSSARY TERMS USED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header Glossary terms; lint",
+   "note": "terms checked against the glossary"
+  },
+  {
+   "id": "4.16",
+   "check": "RISK CLASS SET",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header",
+   "note": "risk class Normal; review depth: full (pilot)"
+  },
+  {
+   "id": "4.17",
+   "check": "AI-DRAFTED CONTENT CHECKED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header Drafted by",
+   "note": "AI drafting marked and checked"
+  },
+  {
+   "id": "4.18",
+   "check": "READINESS RATING",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13 Readiness",
+   "note": "conditionally ready, each condition owned and dated"
+  },
+  {
+   "id": "5.1",
+   "check": "SCREENS AT THE BASELINE",
+   "verdict": "pass",
+   "where": "docs/planning/locks/front-end-design-v1.0.0.json",
+   "note": "the watchlist board is locked; no screen in progress"
+  },
+  {
+   "id": "5.2",
+   "check": "ALL STATES DESIGNED",
+   "verdict": "partial",
+   "where": "docs/planning/front-end-gaps-report.html FE-S-01",
+   "note": "the Fetch states are on the board; loading, error and offline of the whole page are rules, not drawn (FE-S-01)"
+  },
+  {
+   "id": "5.3",
+   "check": "ANNOTATIONS PRESENT",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §2 XC-9 … XC-11; front-end batch 10",
+   "note": "reading order, labels and roles are written in the spec; the boards carry no annotations of their own"
+  },
+  {
+   "id": "5.4",
+   "check": "TOKENS, NOT VALUES",
+   "verdict": "partial",
+   "where": "docs/reviews/fe-design/tokens.proposed.json",
+   "note": "the token set is a proposal until the Developer approves it (FE-D-01)"
+  },
+  {
+   "id": "5.5",
+   "check": "COPY FINAL WITH KEYS",
+   "verdict": "partial",
+   "where": "docs/reviews/fe-design/screen-texts.proposed.json; docs/specs/FEAT-009.md §2",
+   "note": "the copy is final in the spec; localisation keys are given in the build (one locale, English)"
+  },
+  {
+   "id": "5.6",
+   "check": "ASSETS EXPORTED WITH NAMING RULE",
+   "verdict": "partial",
+   "where": "docs/planning/front-end-gaps-report.html FE-D-08",
+   "note": "the feature uses only the shared icon set; app icon and name are FE-D-08"
+  },
+  {
+   "id": "5.7",
+   "check": "DATA COVERAGE CONFIRMED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §7; design/db/coverage/data-requirements-inventory.csv",
+   "note": "every element in the inventory; no new element"
+  },
+  {
+   "id": "6.1",
+   "check": "ESTIMATE AND OWNER",
+   "verdict": "partial",
+   "where": "docs/planning/feature-inventory.csv",
+   "note": "owner the Developer; size is '—' until OQ-12"
+  },
+  {
+   "id": "6.2",
+   "check": "DEPENDENCIES DELIVERED OR DATED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §4, §9",
+   "note": "the sources: owner, fallback (Offline with Retry); the engine gateway is built with the feature (build order 1)"
+  },
+  {
+   "id": "6.3",
+   "check": "CONTRACT MOCK AVAILABLE",
+   "verdict": "partial",
+   "where": "contracts/catalog.json HO-CT-16; docs/adr/0003-test-tools.md",
+   "note": "a Dart fake from the contract examples is the plan; the separate mock server is open (HO-CT-16)"
+  },
+  {
+   "id": "6.4",
+   "check": "TEST ENVIRONMENT AND DATA READY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §8; design/integration/fixtures/",
+   "note": "synthetic fixtures; fake source server written with the tests"
+  },
+  {
+   "id": "6.5",
+   "check": "TECHNICAL APPROACH NOTED",
+   "verdict": "pass",
+   "where": "docs/adr/",
+   "note": "no new pattern or library"
+  },
+  {
+   "id": "6.6",
+   "check": "ROLLOUT PLAN ONE LINE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "no flag; ships on; kill switch = new APK, owner the Developer"
+  },
+  {
+   "id": "6.7",
+   "check": "OPERABILITY READY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11, §12; design/backend/errors-logs/",
+   "note": "log lines, in-app alert, runbook in the back-end incident runbook"
+  },
+  {
+   "id": "6.8",
+   "check": "CONTRACT OPERATIONS FROZEN",
+   "verdict": "pass",
+   "where": "contracts/openapi.yaml 0.4.3",
+   "note": "both operations exist; no contract change"
+  },
+  {
+   "id": "6.9",
+   "check": "DOMAIN MODEL CURRENT",
+   "verdict": "pass",
+   "where": "docs/planning/domain-model.md",
+   "note": "no new entity or attribute"
+  },
+  {
+   "id": "6.10",
+   "check": "MIGRATION PLAN READY",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "no schema change"
+  },
+  {
+   "id": "6.11",
+   "check": "EXTERNAL INTERFACES REGISTERED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md IR-003",
+   "note": "no new external system"
+  },
+  {
+   "id": "6.12",
+   "check": "CONSTRAINTS CHECKED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header Constraints",
+   "note": "DC IDs checked; none broken"
+  },
+  {
+   "id": "6.13",
+   "check": "OLD APP VERSIONS COVERED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "app and engine ship together (EX-8)"
+  },
+  {
+   "id": "6.14",
+   "check": "FEATURE ORDER RESPECTED",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv",
+   "note": "FEAT-009 depends on no feature (build order 1)"
+  },
+  {
+   "id": "7.1",
+   "check": "SECURITY SIGN-OFF FOR HIGH-RISK FEATURES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §10",
+   "note": "AGY reviewed as security reviewer"
+  },
+  {
+   "id": "7.2",
+   "check": "PRIVACY SIGN-OFF WHEN PERSONAL DATA CHANGES",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §11 Privacy",
+   "note": "not applicable — no personal data"
+  },
+  {
+   "id": "7.3",
+   "check": "THREE AMIGOS AGREEMENT",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §10",
+   "note": "the Developer (product), OpenCode (development) and AGY (test) read and agree"
+  },
+  {
+   "id": "7.4",
+   "check": "HANDOFF WALKTHROUGH RECORDED",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §10",
+   "note": "the live walkthrough with the builder happens when the feature enters the build; attendees, decisions and open points then go into §10"
+  },
+  {
+   "id": "7.5",
+   "check": "STORE AND LEGAL UPDATES PLANNED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "not applicable — no Play form (ADR-0007); no new data or permission"
+  },
+  {
+   "id": "7.6",
+   "check": "SUPPORT AND DOCS PLANNED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "the how-to article and release note, owner the Developer, with the feature's pull request"
+  },
+  {
+   "id": "7.7",
+   "check": "COST APPROVED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §12",
+   "note": "not applicable — 0 money (DC-016)"
+  },
+  {
+   "id": "8.1",
+   "check": "REVIEWER AND DATE RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md header Reviewer, §10",
+   "note": "AGY and OpenCode, not the author; 2026-12-19"
+  },
+  {
+   "id": "8.2",
+   "check": "VERSION AND HASH RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13; lock record",
+   "note": "version and hash"
+  },
+  {
+   "id": "8.3",
+   "check": "STATUS FLIPPED",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md header Status, §10 Outcome",
+   "note": "the header status is Approved (the §10 outcome is approved with conditions), set before this checklist ran; the build waits for the Definition of Ready"
+  },
+  {
+   "id": "8.4",
+   "check": "ISSUE AND TRACEABILITY ROWS CREATED",
+   "verdict": "partial",
+   "where": "docs/planning/traceability-matrix.csv; docs/specs/FEAT-009.md §2",
+   "note": "the matrix has one feature row for FEAT-009 naming TC-1 … TC-37; the FRs and their criteria are in the spec §2; the feature issue is created when the feature enters the build"
+  },
+  {
+   "id": "8.5",
+   "check": "CHECKLIST VERSION RECORDED",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13",
+   "note": "checklist 1.0.0"
+  },
+  {
+   "id": "8.6",
+   "check": "READINESS MEASURED",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §12 rule 14",
+   "note": "time in review from the §10 dates; first-time pass share per release"
+  },
+  {
+   "id": "9.1",
+   "check": "TICKS WITHOUT EVIDENCE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13",
+   "note": "avoided — every line has evidence"
+  },
+  {
+   "id": "9.2",
+   "check": "FILE DROP HANDOFF",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §10",
+   "note": "the walkthrough (7.4) is still to come"
+  },
+  {
+   "id": "9.3",
+   "check": "DESIGN STILL MOVING",
+   "verdict": "pass",
+   "where": "docs/planning/locks/front-end-design-v1.0.0.json",
+   "note": "avoided — the board is locked"
+  },
+  {
+   "id": "9.4",
+   "check": "SILENT NOT-APPLICABLE",
+   "verdict": "pass",
+   "where": "docs/specs/FEAT-009.md §13",
+   "note": "avoided — every not-applicable has a reason"
+  },
+  {
+   "id": "9.5",
+   "check": "CONTRACT ASSUMED",
+   "verdict": "pass",
+   "where": "contracts/openapi.yaml",
+   "note": "avoided — both operations are in the frozen contract"
+  },
+  {
+   "id": "9.6",
+   "check": "CHECKLIST FROZEN IN TIME",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §12 rule 14",
+   "note": "avoided — escapes add lines"
+  },
+  {
+   "id": "10.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "groups 1–9 each answered"
+  },
+  {
+   "id": "10.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/specs/FEAT-009.md §13",
+   "note": "approved with conditions; build waits on OQ-13, OQ-12 size, the walkthrough and the front-end decisions (FE-S-01, FE-D-01)"
+  }
+ ],
+ "counts": {
+  "pass": 61,
+  "partial": 15
+ },
+ "result": "handoff checklist CLOSED 2026-12-19 (both auditors PASS); step 4.3 complete",
+ "round_1": {
+  "commit": "9e7a2786",
+  "agy": "TAG: HO-B1 FAIL — 75/76; REAL 2.4; minors 2.8/8.6/9.6 rules, readiness, 8.3, 8.4, paths",
+  "opencode": "TAG: HO-B1-OC PASS — 76/76, no findings (at 54e15378)",
+  "dispositions": [
+   "AGY fixed as HO1-F-01…02"
+  ]
+ },
+ "findings": [
+  {
+   "id": "HO1-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "2.4 passed while the project gates the build, not the Approved status",
+   "fix": "2.4 partial (adapted gate)"
+  },
+  {
+   "id": "HO1-F-02",
+   "kind": "MINOR (AGY round 1)",
+   "what": "2.8, 8.6, 9.6 cited rules missing from README §12 rule 14; the readiness line contradicted 10.2; 8.3 and 8.4 notes; short evidence labels",
+   "fix": "rule 14 extended; readiness names every open handoff line; notes and paths corrected"
+  }
+ ],
+ "round_2": {
+  "commit": "9e7a2786 / cf7290fa",
+  "agy": "TAG: HO-B1R2 PASS — 76/76",
+  "opencode": "TAG: HO-B1R2-OC PASS — 76/76"
+ }
+}

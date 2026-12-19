@@ -1,0 +1,258 @@
+{
+ "id": "design-overview-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Design overview checklist (step 3.2) — one batch, 30 checks",
+ "version": "0.1.0-dev.3+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/design/01_overview.json",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "ENTRY TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/locks/ (security, test plan, NFR, interface, constraints, domain model); docs/planning/glossary.csv and glossary.md",
+   "note": "all foundations exist, versioned and locked PROVISIONAL; the requirements baseline itself is step 4.3, next"
+  },
+  {
+   "id": "1.2",
+   "check": "PROBLEM STATED",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md",
+   "note": "one-sentence problem statement for the one owner"
+  },
+  {
+   "id": "1.3",
+   "check": "DESIGN AFTER REQUIREMENTS",
+   "verdict": "partial",
+   "where": "docs/planning/requirements-plan.md",
+   "note": "adapted: the designs were made and locked first and the requirements audit came after; every difference found was fixed by a change request in the design (for example CR-API-06…08, CR-SEC-01…04, CR-015), so design and requirements now agree before the feature loop"
+  },
+  {
+   "id": "2.1",
+   "check": "ONE ORDER FOR ALL TABS",
+   "verdict": "partial",
+   "where": "tools/checklists/design/; docs/planning/pre-implementation-sequence.html",
+   "note": "the tab order is the checklist's; the work order differed (database and back end first, front-end lock after the requirements audit) and is written in the sequence page"
+  },
+  {
+   "id": "2.2",
+   "check": "EACH TAB SELF-CONTAINED",
+   "verdict": "pass",
+   "where": "tools/checklists/design/*.json",
+   "note": "each tab has its own inputs, levels, checkpoints and exit"
+  },
+  {
+   "id": "2.3",
+   "check": "ITERATE INSIDE DESIGN",
+   "verdict": "pass",
+   "where": "design lock records; change requests",
+   "note": "later design changes reopened the affected lock by a change request (CR-*) and a new lock version; the Design Gate (6.1) runs after all"
+  },
+  {
+   "id": "3.1",
+   "check": "FRONT END LOCKED",
+   "verdict": "pass",
+   "where": "docs/planning/locks/front-end-design-v1.0.0.json",
+   "note": "locked PROVISIONAL 2026-12-19 with waivers"
+  },
+  {
+   "id": "3.2",
+   "check": "CONTRACT LOCKED",
+   "verdict": "partial",
+   "where": "contracts/locks/contract-baseline.json; contracts/locks/s6-components-pass1-blocked.json",
+   "note": "contract 0.4.3 baselined PROVISIONAL for stages 1, 2 and 5 (stages 3, 4 skipped with reason); stage 6, the component contract, is not locked — blocked on HO-FE-01 … 03 and HO-FE-05; baseline tag at landing"
+  },
+  {
+   "id": "3.3",
+   "check": "DATABASE LOCKED",
+   "verdict": "pass",
+   "where": "design/db/locks/; tag db-baseline-1.1.0",
+   "note": "conceptual, logical, physical, migrations and verification locked"
+  },
+  {
+   "id": "3.4",
+   "check": "BACK END LOCKED",
+   "verdict": "pass",
+   "where": "design/backend/be-lock.json",
+   "note": "layers, API, data access, async, auth, integrations, errors, runtime"
+  },
+  {
+   "id": "3.5",
+   "check": "SYSTEM ARCHITECTURE LOCKED",
+   "verdict": "pass",
+   "where": "design/architecture/lock-record.json",
+   "note": "context, containers, decisions, quality as one model"
+  },
+  {
+   "id": "3.6",
+   "check": "SECURITY DESIGN LOCKED",
+   "verdict": "pass",
+   "where": "design/security/lock-record.json",
+   "note": "ASVS 5.0 L2 / MASVS 2.1 L2 without R"
+  },
+  {
+   "id": "3.7",
+   "check": "INTEGRATION DESIGN LOCKED",
+   "verdict": "pass",
+   "where": "design/integration/lock-record.json",
+   "note": "every seam registered, contracted, designed for failure"
+  },
+  {
+   "id": "3.8",
+   "check": "DEPLOYMENT DESIGN LOCKED",
+   "verdict": "pass",
+   "where": "design/deployment/lock-record.json",
+   "note": "environments, pipeline, change control, rollout, recovery"
+  },
+  {
+   "id": "3.9",
+   "check": "NON-FUNCTIONAL DESIGN LOCKED",
+   "verdict": "pass",
+   "where": "design/nfr/lock-record.json",
+   "note": "every target with number, method, owner; 14 open items in design/nfr/lock-record.json (the requirements lock holds its own 17)"
+  },
+  {
+   "id": "3.10",
+   "check": "OBSERVABILITY DESIGN LOCKED",
+   "verdict": "pass",
+   "where": "observability/lock-record.json",
+   "note": "telemetry, SLOs, alerting, response readiness (local-only)"
+  },
+  {
+   "id": "4.1",
+   "check": "ALL PAGES AND COMPONENTS DESIGNED",
+   "verdict": "partial",
+   "where": "docs/planning/front-end-gaps-report.html FE-S-01",
+   "note": "states are written as rules; loading, empty and error are not drawn on every page — waiting for the Developer (FE-S-01)"
+  },
+  {
+   "id": "4.2",
+   "check": "DESIGN TOKENS FIXED ONCE",
+   "verdict": "partial",
+   "where": "docs/reviews/fe-design/tokens.proposed.json",
+   "note": "one token list exists but is a proposal until the Developer approves it (FE-D-01)"
+  },
+  {
+   "id": "4.3",
+   "check": "API CONTRACT DRAFTED",
+   "verdict": "pass",
+   "where": "contracts/openapi.yaml",
+   "note": "method, path, request, success and every error for all 50 operations"
+  },
+  {
+   "id": "4.4",
+   "check": "DATABASE TABLES SKETCHED",
+   "verdict": "pass",
+   "where": "design/db/erd/*.svg; design/db/schema.sql",
+   "note": "ER diagrams and naming rules (snake_case, id, created_at, updated_at)"
+  },
+  {
+   "id": "4.5",
+   "check": "DESIGN-ONLY CONTENT",
+   "verdict": "pass",
+   "where": "design/, contracts/, observability/",
+   "note": "designs hold decisions, plans and reviews; build evidence goes to implementation and testing"
+  },
+  {
+   "id": "4.6",
+   "check": "EVERY CHECKPOINT CITED",
+   "verdict": "pass",
+   "where": "tools/checklists/**/*.json — each checkpoint's citation field and the subtab standardsBasis",
+   "note": "every checkpoint carries its own citation; some subtabs leave standardsBasis empty, the checkpoint citations cover them"
+  },
+  {
+   "id": "4.7",
+   "check": "ONE SOURCE + ONE SVG PER DIAGRAM",
+   "verdict": "partial",
+   "where": "design/architecture/workspace.dsl, dynamic-views.dsl, dk_bond_tracker_domain_model_v1.puml; design/backend/backend_design_overview.drawio; design/db/erd/*.svg",
+   "note": "the database diagrams have source and SVG; the Structurizr sources (workspace.dsl, dynamic-views.dsl), the active PlantUML domain model and the back-end draw.io have no committed SVG yet (no export tool here); dk_bond_tracker_erd_v1.puml is a one-line retired stub; no PNG or second-tool copy is committed in design/"
+  },
+  {
+   "id": "5.1",
+   "check": "ERROR — CODING BEFORE LOCK",
+   "verdict": "pass",
+   "where": "repository",
+   "note": "avoided — no feature code is built yet"
+  },
+  {
+   "id": "5.2",
+   "check": "ERROR — DESIGNS THAT DISAGREE",
+   "verdict": "partial",
+   "where": "contracts/catalog.json handoffs; observability/lock-record.json; docs/planning/locks/non-functional-requirements-v0.2.0.json",
+   "note": "the differences found in the requirements audit were fixed by change requests; still open as tracked handoffs, owner the Developer and the back-end lane: HO-CT-01, 06, 09, 10, 14 and HO-FE-01 … 06 (contract), HO-OBS-01, 03, 05 and OR-02 (observability), HO-NFR-01 (the Android floor)"
+  },
+  {
+   "id": "5.3",
+   "check": "ERROR — NUMBERS LEFT TBD",
+   "verdict": "partial",
+   "where": "contracts/third_party_contract.json 4_open_items; design/nfr/lock-record.json; docs/planning/locks/non-functional-requirements-v0.2.0.json; docs/planning/open-questions.md",
+   "note": "open numbers with owners: SEC-18 / SEC-20 timeout and backoff values (TP3-P2; defaults written), APK size and whole-app memory budget (HO-NFR-05), the Android floor (HO-NFR-01), the release date (OQ-01), the size unit (OQ-12)"
+  },
+  {
+   "id": "5.4",
+   "check": "ERROR — SELF-REVIEW",
+   "verdict": "pass",
+   "where": "docs/reviews/*",
+   "note": "avoided — AGY and OpenCode reviewed every design; the Developer approves"
+  },
+  {
+   "id": "6.1",
+   "check": "DESIGN REVIEW RECORDED",
+   "verdict": "pass",
+   "where": "docs/reviews/* per design; this record",
+   "note": "reviewer, date and version recorded for every design"
+  },
+  {
+   "id": "6.2",
+   "check": "DESIGN GATE PASSED",
+   "verdict": "partial",
+   "where": "tools/checklists/design/12_design-gate.json",
+   "note": "the Design Gate is step 6.1, after 4.3 and 5.x"
+  },
+  {
+   "id": "6.3",
+   "check": "EXIT TICKS — EVERY ITEM ABOVE PRESENT BEFORE IMPLEMENTATION",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "every item present; partials 1.1, 1.3, 2.1, 3.2, 4.1, 4.2, 4.7, 5.2, 5.3, 6.2 and this exit carry their reasons"
+  }
+ ],
+ "counts": {
+  "partial": 11,
+  "pass": 19
+ },
+ "result": "design overview CLOSED 2026-12-19 (both auditors PASS); step 3.2 complete",
+ "round_1": {
+  "commit": "eb8b0a67",
+  "agy": "TAG: DO-B1 FAIL — 28/30; REAL 3.2 component contract blocked; REAL 5.2 open alignment handoffs; 5 minors",
+  "opencode": "TAG: DO-B1-OC PASS — 30/30, no findings",
+  "dispositions": [
+   "AGY 1–7 fixed as DO1-F-01…03"
+  ]
+ },
+ "findings": [
+  {
+   "id": "DO1-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "3.2 passed while the stage 6 component contract is blocked",
+   "fix": "3.2 partial with the stage list"
+  },
+  {
+   "id": "DO1-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "5.2 'avoided' while cross-design handoffs are still open",
+   "fix": "5.2 partial listing HO-CT, HO-FE, HO-OBS, OR-02, HO-NFR-01"
+  },
+  {
+   "id": "DO1-F-03",
+   "kind": "MINOR (AGY round 1)",
+   "what": "5.3, 4.7, 3.9, 4.6, 6.3, 1.1 notes and evidence imprecise",
+   "fix": "notes corrected (TP3-P2 is timeouts; DSL sources; 14 items; per-checkpoint citations; partial list; glossary path)"
+  }
+ ],
+ "round_2": {
+  "commit": "9e7a2786 / cf7290fa",
+  "agy": "TAG: DO-B1R2 PASS — 30/30",
+  "opencode": "TAG: DO-B1R2-OC PASS — 30/30"
+ }
+}

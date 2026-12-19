@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.8.1 |
+| Spec version | 0.9.1 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | ea0d595cb8937d688b85213f8b24497cf799dc2973e7d678fa28ba72eb54fe9d |
+| Content hash | 32d8ed7dc747eaf6fadf33d5cd3a7f60d9ab7c437294922dd0eac3cfbd082154 |
 
 ## 1. Goal and non-goals
 
@@ -536,8 +536,8 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
-- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL; locked by `docs/specs/locks/FEAT-009-v0.8.1.json` (SHA-256 of §1–§12, checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
-- **Readiness:** conditionally ready — ready to build once the two conditions of §10 are met; nothing else blocks.
+- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/specs/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
+- **Readiness:** conditionally ready — the build starts when the two conditions of §10 are met and the partial handoff lines below are closed: the size (OQ-12), the builder walkthrough, the drawn page states (FE-S-01), the approved tokens (FE-D-01) and the mock decision (HO-CT-16).
 - **Version history:**
   1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
   2. 0.2.0 · 2026-12-19 · pass 1 written (user story, §1) and the outline approved PROVISIONAL — the pilot spec of template 1.0.0.
@@ -554,3 +554,88 @@ All three hold, so no deprecation window is needed.
   13. 0.7.1 · 2026-12-19 · FEAT-198 named as FEAT-200's other prerequisite; FR-010 in the DS-05 row; the how-to article title.
   14. 0.8.0 · 2026-12-19 · §9 assumptions in full, unknowns, boundaries; §10 review record; approved with conditions and locked.
   15. 0.8.1 · 2026-12-19 · wording only (re-checked by the reviewers): one assumptions list in the "We assume … because … If not …" form; the decision log names who decided; lock record v0.8.1.
+  16. 0.9.0 · 2026-12-19 · the handoff checklist 1.0.0 run on the spec (§13); §1–§12 unchanged; lock record v0.9.0.
+  17. 0.9.1 · 2026-12-19 · audit round 1: the readiness line names every open handoff line; 2.4, 8.3, 8.4 notes; lock record v0.9.1 (same hash).
+
+### Handoff checklist (requirements checklist 09, version 1.0.0)
+
+Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partial lines are owned in §10 and §12.
+
+| Line | Check | Result | Evidence |
+|---|---|---|---|
+| 1.1 | Spec in review | pass | docs/specs/FEAT-009.md header, §13; docs/specs/locks/FEAT-009-v0.9.0.json — version and content hash recorded (the spec went through review in feature-spec batches 1–7) |
+| 1.2 | Spec lint passes | pass | check_feature_specs.py — 0 errors |
+| 1.3 | Feature spec subtab exits ticked | pass | feature-spec batches 1–6 — Overview, Functional, Requirement Rules and Impact & Launch exits |
+| 2.1 | One checklist for every feature | pass | docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md §13 — checklist 1.0.0 (tools/checklists/requirements/09_handoff-checklist.json) for every spec; the filled copy is §13 |
+| 2.2 | Not applicable needs a reason | pass | docs/specs/FEAT-009.md §13 — every not-applicable line has its reason |
+| 2.3 | Order fixed | pass | docs/specs/FEAT-009.md §13 — order: four-layer outline → completeness → design readiness → engineering readiness → sign-offs → approval |
+| 2.4 | Gate rule | partial | docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md header Status — adapted: the project gates the build (Definition of Ready) on this checklist, not the Approved status — FEAT-009 was approved with conditions in 0.8.x before this run |
+| 2.5 | Self-contained lines | pass | tools/checklists/requirements/09_handoff-checklist.json — each line carries its own pass condition |
+| 2.6 | Evidence link per tick | pass | docs/specs/FEAT-009.md §13 — every line names its evidence |
+| 2.7 | Re-run on a new version | pass | docs/specs/README.md §12 rule 9 — a new spec version re-runs the lines its change touches |
+| 2.8 | Checklist improved from escapes | pass | docs/specs/README.md §12 rule 14 — an escaped defect adds a line and a new checklist version |
+| 3.1 | Front end | pass | docs/specs/FEAT-009.md §11 Front end — page, board, components, states |
+| 3.2 | Contract | pass | docs/specs/FEAT-009.md §11 Contract — operations with method, path, request shape and every response code, linked |
+| 3.3 | Database | pass | docs/specs/FEAT-009.md §11 Database — tables, existing, migration no |
+| 3.4 | Back end | pass | docs/specs/FEAT-009.md §11 Back end — controller → service → repository, transaction, nonce guard |
+| 3.5 | Supporting lines | pass | docs/specs/FEAT-009.md §11 — entities, privacy, security, NFR, constraints, observability, flag |
+| 4.1 | Problem statement written | pass | docs/specs/FEAT-009.md §1 — one-sentence problem |
+| 4.2 | Scope in / out written | pass | docs/specs/FEAT-009.md §1 — goal and seven non-goals |
+| 4.3 | Acceptance criteria ready | pass | docs/specs/FEAT-009.md §2 — 10 FRs, 8 criteria with FR IDs, failure paths, lint 0 banned words |
+| 4.4 | Edge cases listed beyond the four states | pass | docs/specs/FEAT-009.md §3 — 27 edge kinds as scenes |
+| 4.5 | Paths and error copy complete | pass | docs/specs/FEAT-009.md §5, §6 — paths, end states, exact copy |
+| 4.6 | Accessibility and privacy criteria present | pass | docs/specs/FEAT-009.md §2 XC-9 … XC-12 — accessibility and privacy answered |
+| 4.7 | Every fr has a test case | pass | docs/specs/FEAT-009.md §2, §8 — every FR through its criteria to cases; negative cases for security criteria |
+| 4.8 | Open questions: none blocking | pass | docs/specs/FEAT-009.md §9 — none blocking |
+| 4.9 | Success metric stated | partial | docs/specs/FEAT-009.md §12 Launch records — open — OQ-13 (condition 1 of the approval) |
+| 4.10 | Analytics events listed with stable codes | pass | docs/specs/FEAT-009.md §12 — none — the app sends no analytics (ADR-OBS-0001); local log lines instead |
+| 4.11 | Post-launch review date set | partial | docs/specs/FEAT-009.md §12 — set with the success measure (OQ-13) |
+| 4.12 | Impact decision recorded | pass | docs/specs/FEAT-009.md §12 Downstream impact — each finding with decision, who and when |
+| 4.13 | Security criteria present | pass | docs/specs/FEAT-009.md §2 XC-1 … XC-8, §8 — criterion and negative case per security requirement |
+| 4.14 | Performance criteria present | pass | docs/specs/FEAT-009.md §2 XC-14 — 30 s for 100 % of runs |
+| 4.15 | Glossary terms used | pass | docs/specs/FEAT-009.md header Glossary terms; lint — terms checked against the glossary |
+| 4.16 | Risk class set | pass | docs/specs/FEAT-009.md header — risk class Normal; review depth: full (pilot) |
+| 4.17 | Ai-drafted content checked | pass | docs/specs/FEAT-009.md header Drafted by — AI drafting marked and checked |
+| 4.18 | Readiness rating | pass | docs/specs/FEAT-009.md §13 Readiness — conditionally ready, each condition owned and dated |
+| 5.1 | Screens at the baseline | pass | docs/planning/locks/front-end-design-v1.0.0.json — the watchlist board is locked; no screen in progress |
+| 5.2 | All states designed | partial | docs/planning/front-end-gaps-report.html FE-S-01 — the Fetch states are on the board; loading, error and offline of the whole page are rules, not drawn (FE-S-01) |
+| 5.3 | Annotations present | partial | docs/specs/FEAT-009.md §2 XC-9 … XC-11; front-end batch 10 — reading order, labels and roles are written in the spec; the boards carry no annotations of their own |
+| 5.4 | Tokens, not values | partial | docs/reviews/fe-design/tokens.proposed.json — the token set is a proposal until the Developer approves it (FE-D-01) |
+| 5.5 | Copy final with keys | partial | docs/reviews/fe-design/screen-texts.proposed.json; docs/specs/FEAT-009.md §2 — the copy is final in the spec; localisation keys are given in the build (one locale, English) |
+| 5.6 | Assets exported with naming rule | partial | docs/planning/front-end-gaps-report.html FE-D-08 — the feature uses only the shared icon set; app icon and name are FE-D-08 |
+| 5.7 | Data coverage confirmed | pass | docs/specs/FEAT-009.md §7; design/db/coverage/data-requirements-inventory.csv — every element in the inventory; no new element |
+| 6.1 | Estimate and owner | partial | docs/planning/feature-inventory.csv — owner the Developer; size is '—' until OQ-12 |
+| 6.2 | Dependencies delivered or dated | pass | docs/specs/FEAT-009.md §4, §9 — the sources: owner, fallback (Offline with Retry); the engine gateway is built with the feature (build order 1) |
+| 6.3 | Contract mock available | partial | contracts/catalog.json HO-CT-16; docs/adr/0003-test-tools.md — a Dart fake from the contract examples is the plan; the separate mock server is open (HO-CT-16) |
+| 6.4 | Test environment and data ready | pass | docs/specs/FEAT-009.md §8; design/integration/fixtures/ — synthetic fixtures; fake source server written with the tests |
+| 6.5 | Technical approach noted | pass | docs/adr/ — no new pattern or library |
+| 6.6 | Rollout plan one line | pass | docs/specs/FEAT-009.md §12 — no flag; ships on; kill switch = new APK, owner the Developer |
+| 6.7 | Operability ready | pass | docs/specs/FEAT-009.md §11, §12; design/backend/errors-logs/ — log lines, in-app alert, runbook in the back-end incident runbook |
+| 6.8 | Contract operations frozen | pass | contracts/openapi.yaml 0.4.3 — both operations exist; no contract change |
+| 6.9 | Domain model current | pass | docs/planning/domain-model.md — no new entity or attribute |
+| 6.10 | Migration plan ready | pass | docs/specs/FEAT-009.md §12 — no schema change |
+| 6.11 | External interfaces registered | pass | docs/planning/interface-requirements.md IR-003 — no new external system |
+| 6.12 | Constraints checked | pass | docs/specs/FEAT-009.md header Constraints — DC IDs checked; none broken |
+| 6.13 | Old app versions covered | pass | docs/specs/FEAT-009.md §12 — app and engine ship together (EX-8) |
+| 6.14 | Feature order respected | pass | docs/planning/feature-component-map.csv — FEAT-009 depends on no feature (build order 1) |
+| 7.1 | Security sign-off for high-risk features | pass | docs/specs/FEAT-009.md §10 — AGY reviewed as security reviewer |
+| 7.2 | Privacy sign-off when personal data changes | pass | docs/specs/FEAT-009.md §11 Privacy — not applicable — no personal data |
+| 7.3 | Three amigos agreement | pass | docs/specs/FEAT-009.md §10 — the Developer (product), OpenCode (development) and AGY (test) read and agree |
+| 7.4 | Handoff walkthrough recorded | partial | docs/specs/FEAT-009.md §10 — the live walkthrough with the builder happens when the feature enters the build; attendees, decisions and open points then go into §10 |
+| 7.5 | Store and legal updates planned | pass | docs/specs/FEAT-009.md §12 — not applicable — no Play form (ADR-0007); no new data or permission |
+| 7.6 | Support and docs planned | pass | docs/specs/FEAT-009.md §12 — the how-to article and release note, owner the Developer, with the feature's pull request |
+| 7.7 | Cost approved | pass | docs/specs/FEAT-009.md §12 — not applicable — 0 money (DC-016) |
+| 8.1 | Reviewer and date recorded | pass | docs/specs/FEAT-009.md header Reviewer, §10 — AGY and OpenCode, not the author; 2026-12-19 |
+| 8.2 | Version and hash recorded | pass | docs/specs/FEAT-009.md §13; lock record — version and hash |
+| 8.3 | Status flipped | partial | docs/specs/FEAT-009.md header Status, §10 Outcome — the header status is Approved (the §10 outcome is approved with conditions), set before this checklist ran; the build waits for the Definition of Ready |
+| 8.4 | Issue and traceability rows created | partial | docs/planning/traceability-matrix.csv; docs/specs/FEAT-009.md §2 — the matrix has one feature row for FEAT-009 naming TC-1 … TC-37; the FRs and their criteria are in the spec §2; the feature issue is created when the feature enters the build |
+| 8.5 | Checklist version recorded | pass | docs/specs/FEAT-009.md §13 — checklist 1.0.0 |
+| 8.6 | Readiness measured | pass | docs/specs/README.md §12 rule 14 — time in review from the §10 dates; first-time pass share per release |
+| 9.1 | Ticks without evidence | pass | docs/specs/FEAT-009.md §13 — avoided — every line has evidence |
+| 9.2 | File drop handoff | partial | docs/specs/FEAT-009.md §10 — the walkthrough (7.4) is still to come |
+| 9.3 | Design still moving | pass | docs/planning/locks/front-end-design-v1.0.0.json — avoided — the board is locked |
+| 9.4 | Silent not-applicable | pass | docs/specs/FEAT-009.md §13 — avoided — every not-applicable has a reason |
+| 9.5 | Contract assumed | pass | contracts/openapi.yaml — avoided — both operations are in the frozen contract |
+| 9.6 | Checklist frozen in time | pass | docs/specs/README.md §12 rule 14 — avoided — escapes add lines |
+| 10.1 | All groups ticked | pass | this record — groups 1–9 each answered |
+| 10.2 | Exit ticks | partial | docs/specs/FEAT-009.md §13 — approved with conditions; build waits on OQ-13, OQ-12 size, the walkthrough and the front-end decisions (FE-S-01, FE-D-01) |
