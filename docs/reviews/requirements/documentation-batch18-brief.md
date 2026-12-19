@@ -17,3 +17,6 @@ Checklist: `tools/checklists/requirements/02_documentation.json` › subtab "Doc
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings table: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 41. Last line exactly: `TAG: RQ-DOC-B18 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-DOC-B18-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Both auditors passed round 1 with minors (record › `round_1`). Fixed: `docs/planning/user-docs-plan.md` §6 (alert history 90 days by default, an owner setting of 1 to 365 days), `docs/release_note_template.json` plan field (→ docs/planning/user-docs-plan.md §5), record changed_files (design-status.html removed). Check these three, that nothing else changed (`git diff 986a5012 <commit>`), and re-run the checks. Never run rm.
