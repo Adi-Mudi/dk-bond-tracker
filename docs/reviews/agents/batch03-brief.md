@@ -5,7 +5,7 @@
 Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message.
 
 ## 0. Background
-Checklists `tools/checklists/agents/06_reviewing-ai-output.json` (70) and `08_agents-per-phase.json` (34) — row ids 06-…, 08-…. Bigger batches from 2026-12-19: the 507 agents checks go in 4 batches. Record: `docs/reviews/agents/batch03-review-phases.json` (32 pass, 72 partial). It answers against what exists — `AGENTS.md`, `docs/ai/`, `.github/workflows/`, the security and database designs. Code-review rows are partial because no code exists yet and the AI code-review plan is not written; the document-phase rules (requirements, design, release) are in force; they are listed for the Developer. Nothing else changes.
+Checklists `tools/checklists/agents/06_reviewing-ai-output.json` (70) and `08_agents-per-phase.json` (34) — row ids 06-…, 08-…. Bigger batches from 2026-12-19: the 507 agents checks go in 4 batches. Record: `docs/reviews/agents/batch03-review-phases.json` (26 pass, 78 partial). It answers against what exists — `AGENTS.md`, `docs/ai/`, `.github/workflows/`, the security and database designs. Code-review rows are partial because no code exists yet and the AI code-review plan is not written; the document-phase rules (requirements, design, release) are in force; they are listed for the Developer. Nothing else changes.
 
 ## 1. What to audit
 - For each of the 104 rows: is the verdict right and the evidence real? Is anything passed that should be partial (check AGENTS.md for each claimed rule)?

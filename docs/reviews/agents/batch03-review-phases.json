@@ -2,7 +2,7 @@
  "id": "agents-batch03",
  "kind": "checklist_audit_record",
  "title": "Agents lock (step 5.3) — batch C of 4: reviewing AI output, agents per phase (104 checks)",
- "version": "0.1.0-dev.1+agents-review-phases",
+ "version": "0.1.0-dev.2+agents-review-phases-tightened",
  "date": "2026-12-19",
  "checklists": [
   "tools/checklists/agents/06_reviewing-ai-output.json",
@@ -107,9 +107,9 @@
   {
    "id": "06-3.2",
    "check": "SAME GATES AS HUMAN CODE",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "/.github/workflows/",
-   "note": "AI-made changes pass the same CI gates"
+   "note": "AI-made changes pass the same CI gates as any change, but the lock check and the dependency and secret scans are not in CI yet (TP3-P10)"
   },
   {
    "id": "06-3.3",
@@ -303,9 +303,9 @@
   {
    "id": "06-5.17",
    "check": "NO UNREQUESTED CHANGES",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "audit replies",
-   "note": "auditors check that nothing outside the brief changed (diff scope)"
+   "note": "auditors check diff scope on document batches; no guard checks unrequested code changes"
   },
   {
    "id": "06-5.18",
@@ -380,9 +380,9 @@
   {
    "id": "06-6.5",
    "check": "MUTATION SCORE HELD",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/adr/0003-test-tools.md",
-   "note": "mutation score chosen as a measure (ADR-0003, mutmut)"
+   "note": "mutation testing is chosen (ADR-0003) but no score is held yet"
   },
   {
    "id": "06-6.6",
@@ -569,9 +569,9 @@
   {
    "id": "08-3.4",
    "check": "LOCKED DESIGN NOT EDITED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "CLAUDE.md; AGENTS.md",
-   "note": "locked designs are not edited; changes go through change requests"
+   "note": "AGENTS.md design-lock rules and lock records forbid editing locked designs; enforcement is check_locks.py, not yet in CI"
   },
   {
    "id": "08-4.1",
@@ -618,9 +618,9 @@
   {
    "id": "08-5.2",
    "check": "AGENT CANNOT MARK RESULTS",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/specs/README.md §10 rule 5",
-   "note": "results are recorded by the run, not by an agent"
+   "note": "the template says results are recorded by the run; no guard stops an agent from marking results"
   },
   {
    "id": "08-5.3",
@@ -695,9 +695,9 @@
   {
    "id": "08-9.2",
    "check": "DOCS FOLDER HOLDS NAMED RECORDS ONLY",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "tools/structure/structure.json",
-   "note": "docs/ holds named records only (structure check)"
+   "note": "the structure check keeps docs/ to named folders for the stages it runs (overview, requirements)"
   },
   {
    "id": "08-9.3",
@@ -743,13 +743,14 @@
   }
  ],
  "counts": {
-  "partial": 72,
-  "pass": 32
+  "partial": 78,
+  "pass": 26
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
   "commit": "(the commit that adds this record)",
   "agy": "waiting",
   "opencode": "waiting"
- }
+ },
+ "note_self_check": "tightened before audit after batch B round 1: rows that rested on prose, briefs or checks not in CI moved to partial"
 }
