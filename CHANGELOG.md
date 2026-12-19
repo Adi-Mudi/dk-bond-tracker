@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.90] - 2026-12-19 — 2.0.90+security-batch-3-closed-both-auditors
+
+### Changed
+
+- requirements: security batch 3 closed — both auditors passed; planning pages (472d4903)
+- requirements: security batch 3 (groups 8–9) — §10 authorization and data protection (44e8427c)
+
 ## [2.0.89] - 2026-12-19 — 2.0.89+security-batch-2-closed-both-auditors
 
 ### Changed
