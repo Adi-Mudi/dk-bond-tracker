@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.4.1 |
+| Spec version | 0.4.2 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -20,7 +20,7 @@
 | Owner | the Developer |
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
-| Content hash | 6703b810a5e959a282fb88f023ebc8eb71de20b35637b34a92491823e068b216 |
+| Content hash | e6f05f46fb26dd44b74063e949437269afa7d10fb079a3d5f40c18e191ec3c58 |
 
 ## 1. Goal and non-goals
 
@@ -160,7 +160,7 @@ The owner types a valid ISIN that a source knows, taps Fetch, and sees "Found (N
 | 1 | empty field or not a valid ISIN | the step 3 check fails | "Enter the 12-character ISIN, for example INE601U07238." under the field | correct the value and tap Fetch |
 | 2 | a second tap while "Checking" | a lookup is already running | "Checking" stays; no second request | wait for the answer |
 | 4 | the engine answers 401 (`authRequired`) | the nonce is wrong after an engine restart | "Checking" stays while the app reads the new nonce from the start channel and sends once more | nothing — the app retries once by itself (contract client action) |
-| 4 | the engine answers 400 (`validationError`) | the value passed the app check but not the engine's | "Enter the 12-character ISIN, for example INE601U07238." | correct the value and tap Fetch |
+| 4 | the engine answers 400 (`validationError`) | the value passed the app check but not the engine's | back to the idle state with "Enter the 12-character ISIN, for example INE601U07238." under the field | correct the value and tap Fetch |
 | 4 | the engine answers 429 (`rateLimited`) | a source wait time is running | "The depository asked us to wait. Try again in N seconds." (N = Retry-After) | tap Fetch after N seconds |
 | 5 | no source answers, or the phone is offline (502 `fetchFailed`) | the deadline passes or every attempt fails | "Offline" and the banner "Could not reach the depository. What you typed is kept." with Retry | tap Retry |
 | 5 | no source knows the ISIN (200, state `notFound`) | every source answered "not found" | "Not Found"; the fetched facts stay empty | change the ISIN and tap Fetch |
@@ -194,6 +194,8 @@ stateDiagram-v2
     Checking --> NotFound: every source says not found
     Checking --> Offline: deadline passes, 502 or 500
     Checking --> Wait: 429
+    Checking --> Idle: 400, field message
+    Checking --> Checking: 401, nonce re-read, sent once more
     Offline --> Checking: Retry
     Wait --> Idle: Retry-After seconds pass
     NotFound --> Checking: Fetch with another ISIN
@@ -291,3 +293,4 @@ Every row of the §5 error table gets its own test case in §8 (pass 2, written 
   4. 0.3.1 · 2026-12-19 · audit round 1: fetched facts and official bond facts told apart (Company is saved, DBC-28 facts are refused); state labels as the locked board ("Checking", "Found (NSDL/BSE)"); outbound_call log scrubbing; IR-011 in the header; the same wording fix in the user story and §1, outline re-approved PROVISIONAL the same day.
   5. 0.4.0 · 2026-12-19 · §5 paths, §6 flow edges, §7 roles and data; criteria number their outcomes and carry a data line.
   6. 0.4.1 · 2026-12-19 · audit round 1: the 401 retry rule written once (§3 row 12 = §5); data lines with their rule and the §7 table identical; cross-cutting criteria numbered.
+  7. 0.4.2 · 2026-12-19 · the flow diagram shows the 400 return to Idle and the 401 resend.

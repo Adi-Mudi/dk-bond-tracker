@@ -17,3 +17,6 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 2 Functi
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 43. Last line exactly: `TAG: RQ-FS-B3 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-FS-B3-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY FAIL (REAL: §3 row 12 forbade the 401 retry that §5 and the contract allow; MINOR: §2 data lines and the §7 table differed, AC-6 had no reason, no rule IDs; MINOR: the lint missed spaced slashes and the cross-cutting rows), OpenCode PASS-WITH-MINORS (the diagram had no 400 return to Idle). Fixes: FEAT-009 0.4.2 — one 401 rule (re-read the nonce, send exactly once more); data lines with rule IDs, identical in §2 and §7; all 14 XC rows Given / When / Then with positive numbered outcomes; the diagram shows 400 → Idle and the 401 resend; README rule 7 covers cross-cutting criteria; lint 1.2.1 (XC shape, §2 ↔ §7 data sync, spaced slashes). Check each fix, that nothing else changed (`git diff 8feb7b51 <commit>`), and re-run the checks. Never run rm.
