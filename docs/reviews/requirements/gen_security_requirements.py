@@ -34,6 +34,37 @@ AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design
 ]
 
 
+IA = "identity_access_2026_12"
+AUTH = [  # checklist groups 6 (authentication) and 7 (sessions) -> design fields that settle them (one source)
+    ("6.1 Every operation is marked open or protected", [f"{IA}.login_and_mfa", "application_api_2026_12.surface.classification", f"{IA}.roles_and_enforcement"]),
+    ("6.2 Passwords and tokens", ["NOTE:no password exists (no accounts); token lifetimes and revocation:", f"{IA}.tokens_and_sessions.nonce", f"{IA}.tokens_and_sessions.google_refresh_token"]),
+    ("6.3 Password rules", ["NOTE:not applicable — the app has no password; access is the device unlock plus the app lock"]),
+    ("6.4 Breached-password check", ["NOTE:not applicable — no password is ever set"]),
+    ("6.5 Login throttling", [f"{IA}.lockout"]),
+    ("6.6 Phishing-resistant option", [f"{IA}.login_and_mfa", "NOTE:no account and no administrator exist; the app lock is bound to the phone, and Google sign-in happens on Google's own page in the system browser"]),
+    ("6.7 Account recovery", ["NOTE:not applicable — no account exists; a lost phone is covered by the backup and restore (held, SEC-P7)"]),
+    ("6.8 Re-authentication for sensitive actions", [f"{IA}.privileged_actions"]),
+    ("6.9 App sign-in standard", [f"{IA}.oauth"]),
+    ("6.10 No account enumeration", ["NOTE:not applicable — no sign-in, sign-up or recovery endpoint exists"]),
+    ("6.11 Token validation rules", [f"{IA}.tokens_and_sessions.jwt"]),
+    ("6.12 OAuth flow checks", [f"{IA}.oauth"]),
+    ("6.13 Biometric unlock", [f"{IA}.principals", "NOTE:the checklist asks that biometrics release a Keystore key (crypto-bound), not a yes / no result; the design names a class 3 biometric or the device credential and keeps tokens in the Keystore, but does not state that the unlock itself releases the key"]),
+    ("6.14 Service-to-service identity", [f"{IA}.machine_identity", f"{IA}.tokens_and_sessions.nonce"]),
+    ("7.1 Session rules are stated once", [f"{IA}.tokens_and_sessions.session_policy"]),
+    ("7.2 Timeout numbers", [f"{IA}.tokens_and_sessions.session_policy", "NOTE:one role (the owner); the idle limit is the owner's choice (immediate, 1 min, 5 min or never) and the absolute limit is one engine run, which has no fixed number of minutes"]),
+    ("7.3 Session revocation", [f"{IA}.tokens_and_sessions.google_refresh_token", f"{IA}.tokens_and_sessions.nonce"]),
+    ("7.4 Token lifetimes", [f"{IA}.tokens_and_sessions.google_access_token", f"{IA}.tokens_and_sessions.google_refresh_token", "NOTE:Google sets its access-token lifetime (≤ 60 minutes, SEC-15) and decides refresh rotation; the checklist's ≤ 15 minutes and reuse-revokes-the-family rule are not in the app's control — accepted because the tokens never leave the phone and only send e-mail (sender_constraint)"]),
+    ("7.5 Web token storage", [f"{IA}.tokens_and_sessions.cookies", "NOTE:not applicable — no web app"]),
+    ("7.6 Cross-site request forgery", [f"{IA}.tokens_and_sessions.cookies", "NOTE:no cookie sessions; every engine call needs the custom nonce header and the engine sends no CORS headers (threat model T-02, T-03; CAPEC-62)"]),
+]
+
+
+def dig(node, path):
+    for key in path.split("."):
+        node = node[key]
+    return node
+
+
 def released(v):
     return re.sub(r"-dev\.\d+", "", str(v))
 
@@ -179,6 +210,19 @@ def build():
     a("- IDs: the checklist asks for SEC-NNN; the requirements keep SEC-NN (SEC-01…SEC-20), already cited by the traceability matrix, the Test Plan and the designs. No ID is ever reused.")
     a("- One source: the security design holds the requirements; this document is generated from it (`--check`).")
     a("")
+    a("## 9. Authentication and sessions")
+    a("")
+    a("Pass 2, written after the pass 1 lock (`docs/planning/locks/security-requirements-pass1-v0.1.0.json`). Each checklist topic with what the security design settles, quoted from its one source.")
+    a("")
+    for title, refs in AUTH:
+        a(f"### {title}")
+        a("")
+        for ref in refs:
+            if ref.startswith("NOTE:"):
+                a(f"- Note — {cell(ref[5:])} — *this document*")
+            else:
+                a(f"- {cell(dig(s, ref))} — *design/security/security-design.json › {ref}*")
+        a("")
     return "\n".join(L)
 
 

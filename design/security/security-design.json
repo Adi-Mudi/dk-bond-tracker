@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.1+requirement-wording-cr-sec-01",
+ "version": "1.2.2-dev.1+lock-timeout-values-cr-sec-02",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1187,7 +1187,7 @@
    "nonce": "type opaque random value; lifetime one engine run; rotation every run, no overlap; revocation = end the run (close the app); storage: memory in the shell and engine, never on disk or in a URL (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.1, 4.4, 4.6, 4.12)",
    "google_access_token": "memory only, sent only to Google, never accepted by the engine",
    "google_refresh_token": "Android Keystore-backed storage (SEC-11). Rotation is Google's choice — the engine cannot force it: whenever a token response carries a new refresh token, the stored one is replaced in one write. invalid_grant (revoked, expired or reused) = grant lost: the token is deleted from the SecretStore and the owner reconnects. Revoked at Google and deleted locally on disconnectGmail (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.2, 4.4, 4.18). Alignment override (OD-3, CR-API-05): a lost or revoked Gmail grant clears the Gmail grant (Prefs.gmailConnected, derived from the SecretStore) — it does NOT touch app_settings.is_drive_connected, which now means the Drive backup grant only; the locked auth-detail S7-L2-4.2 / R21 text still writes is_drive_connected — handoff HO-SEC-02.",
-   "session_policy": "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 / 5 / 15 min, ST-P3) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.11)",
+   "session_policy": "idle limit = app lock timeout (app_settings.lock_timeout: immediate / 1 min / 5 min / never, ST-P3 and the schema check ck_app_settings_lock_timeout; 'never' locks the app only at its start) enforced by the shell before any screen; absolute limit = one engine run; one client per run; \"logout all\" after suspected compromise = disconnect Gmail + close the app (new nonce) (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.11)",
    "jwt": "no JWT or ID token is issued or verified (no openid scope) — algorithm pinning, aud / iss and JWKS rows are not applicable (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.9)",
    "cookies": "none — the engine sets no cookies; the OAuth state is a single-use CSPRNG value held in engine memory"
   },
