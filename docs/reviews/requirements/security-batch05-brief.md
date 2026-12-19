@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/06_security.json`, groups 14 (logging 
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 18. Last line exactly: `TAG: RQ-SEC-B5 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-SEC-B5-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY PASS-WITH-MINORS (settings_changed was tied to HO-S5-06, already done without it), OpenCode PASS. Fix: new handoff HO-SEC-07 in `design/security/security-design.json` handoffs (event_catalog entry, FLAG_SECURE on the e-mail screen, manifest permissions); the logging line now names HO-SEC-07; lock record re-hashed. Check the fix, that nothing else changed (`git diff 84decdab <commit>`), and re-run the checks. Never run rm.
