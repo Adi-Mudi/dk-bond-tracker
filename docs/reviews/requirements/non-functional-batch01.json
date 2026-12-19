@@ -1,0 +1,237 @@
+{
+ "id": "requirements-non-functional-batch01",
+ "title": "Requirements audit (step 4.2) — non-functional checklist batch 1 (batch 19 of step 4.2), groups 1–6 (25 checks)",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/03_non-functional.json",
+ "changed_files": [
+  "docs/planning/non-functional-requirements.md (GENERATED, 0.1.0): the requirements-level view of the locked NFR register",
+  "docs/reviews/requirements/gen_nfr_requirements.py: generator with --check (runs before every merge)",
+  "design/nfr/nfr-design.json 0.8.1 and design/nfr/lock-record.json 1.0.3: CR-NFR-01 wording only (legal_obligations, store_policy follow ADR-0007: GitHub Releases, no Play policy or data safety form)"
+ ],
+ "findings": [
+  {
+   "id": "D19-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "the locked NFR design named Google Play policies and the Play data safety form as binding, but ADR-0007 publishes the APK on GitHub Releases (Play rejected for version 1)",
+   "fix": "CR-NFR-01, wording only; no target changed"
+  },
+  {
+   "id": "D19-F-02",
+   "kind": "OPEN (for the Developer)",
+   "what": "minimum Android level: NFR-CMP-001 API 24 vs Android 9+ in the Android area document and the context of use",
+   "fix": "written as an open point in the document; confirmed at the first build (NFR-P1, NFR-P2)"
+  }
+ ],
+ "for_the_developer": [
+  "phone model (reference device, HO-NFR-04)",
+  "minimum Android level (D19-F-02, NFR-P1 / NFR-P2)"
+ ],
+ "not_changed": "the front-end design; every target, threshold and NFR ID; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "PROBLEM STATEMENT AND STAKEHOLDERS BASELINED",
+   "verdict": "pass",
+   "where": "docs/planning/problem.md; stakeholders.md; feature-inventory.csv",
+   "note": "all three exist (PROVISIONAL until step 6.2)"
+  },
+  {
+   "id": "1.2",
+   "check": "USAGE ESTIMATES IN HAND",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §1",
+   "note": "1 user at launch and after 12 months (no accounts); peak ≤ 3 concurrent loopback calls + 1 job; region India; volume 500 bonds / 10,000 ledger rows"
+  },
+  {
+   "id": "1.3",
+   "check": "PLATFORMS STATED",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §1; NFR-CMP-001",
+   "note": "Android only (web dropped by the platform scope, ADR-0007 GitHub Releases); minimum level open: NFR-CMP-001 API 24 vs Android 9+ in the Android area document — confirmed at the first build (NFR-P1, NFR-P2)"
+  },
+  {
+   "id": "1.4",
+   "check": "REGULATION SCREEN DONE",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §1; docs/planning/problem.md",
+   "note": "accessibility (EAA no; WCAG 2.2 AA voluntary), privacy (DPDP personal-use exemption; GDPR as good practice), product security (CRA no) marked; Play policies corrected by CR-NFR-01 (not on Play, ADR-0007)"
+  },
+  {
+   "id": "1.5",
+   "check": "NFR STAKEHOLDERS CONSULTED",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §1; register approver",
+   "note": "all roles are the one owner (stakeholders.md); the ISO 25010 sweep was answered category by category and approved in the Developer's rulings (NFR-P4 pack signed 2026-12-05); open sign-off items are NFR-P1…P3 only (§11)"
+  },
+  {
+   "id": "2.1",
+   "check": "FORMAT DECIDED",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §9",
+   "note": "one document, one table per category: ID, statement, scale, meter and verification, target, condition, owner, priority, status"
+  },
+  {
+   "id": "2.2",
+   "check": "COUNT & NAMING",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §13",
+   "note": "one file non-functional-requirements; IDs NFR-<category>-NNN instead of NFR-NNN, kept because the matrix, Test Plan and designs already cite them (difference recorded); never reused"
+  },
+  {
+   "id": "2.3",
+   "check": "LOCATION",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md",
+   "note": "in docs/planning/ with the other requirement foundations; generated from the locked register (gen_nfr_requirements.py --check)"
+  },
+  {
+   "id": "3.1",
+   "check": "ORDER FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §2",
+   "note": "quality goals → registry → targets → owners and priorities → verification → approval and baseline"
+  },
+  {
+   "id": "3.2",
+   "check": "TOP QUALITY GOALS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §3",
+   "note": "ranked: data integrity, privacy, performance, offline use, recoverability"
+  },
+  {
+   "id": "3.3",
+   "check": "QUALITY TREE",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §3",
+   "note": "utility tree (quality → scenario QS-1…6, importance, difficulty) → scenarios → NFR records"
+  },
+  {
+   "id": "3.4",
+   "check": "TEMPLATE CHOSEN",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §3, §4",
+   "note": "register record template (metric, threshold, conditions, verification) and quality attribute scenarios (source, stimulus, environment, response, measure)"
+  },
+  {
+   "id": "3.5",
+   "check": "TRADE-OFFS RECORDED",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §6",
+   "note": "4 decided conflicts (privacy over observability, integrity over speed, freshness over battery, consistency over availability), decided by the Developer's rulings"
+  },
+  {
+   "id": "3.6",
+   "check": "REFERENCE CONDITIONS",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §5",
+   "note": "device class, data volume and per-call loopback conditions named; the reference phone model is not yet named (HO-NFR-04, the Developer's phone model is asked) and no named network profile exists for fetch"
+  },
+  {
+   "id": "3.7",
+   "check": "BASELINE MEASURED",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §7",
+   "note": "only database query times are measured (≤ 12.7 ms); no new app exists and the legacy app was not measured; the first device baseline is taken at the first build (NFR-P3)"
+  },
+  {
+   "id": "3.8",
+   "check": "COST OF EACH TARGET CHECKED",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §7",
+   "note": "budget zero; database and WAL targets shown feasible; cold open ≤ 3.5 s not yet shown — start-up spike HO-NFR-03 at Iteration 0"
+  },
+  {
+   "id": "4.1",
+   "check": "PERFORMANCE — LATENCY, THROUGHPUT, COLD START",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §5, §9 NFR-PERF-001…004",
+   "note": "screen open ≤ 2.0 s p95, cold open ≤ 3.5 s, per-call p95/p99 budgets, each with condition"
+  },
+  {
+   "id": "4.2",
+   "check": "RELIABILITY — AVAILABILITY, DOWNTIME, RPO/RTO",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-REL-001…007",
+   "note": "no-loss writes, restart ≤ 10 s, restore ≤ 5 min (local-file restore active; the Drive half of REL-002 / REL-007 and REL-004, the last-backup recovery point, are inactive until SEC-P7 — §8 A2); on-device app, no server uptime (NFR-REL-NA1)"
+  },
+  {
+   "id": "4.3",
+   "check": "CAPACITY — CONCURRENCY, GROWTH LIMITS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §1, §9 NFR-CAP-001…003",
+   "note": "volume bounds, single writer, sync-while-scrolling soak; the concurrency feeds the release load run"
+  },
+  {
+   "id": "5.1",
+   "check": "SECURITY — AUTH STRENGTH, ENCRYPTION, SESSION RULES",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-SEC-001",
+   "note": "security NFRs exist and are governed by design/security (locked); the security checklist 06 audits them"
+  },
+  {
+   "id": "5.2",
+   "check": "ACCESSIBILITY — WCAG LEVEL, CONTRAST, SCREEN READER",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-UX-001…006",
+   "note": "WCAG 2.2 AA, contrast, 200 % text, TalkBack stated; per-feature criteria in each feature spec come with the feature-spec checklist (08)"
+  },
+  {
+   "id": "5.3",
+   "check": "USABILITY — TASK COMPLETION, ERROR RATES",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-UX-007, NFR-UX-NA1",
+   "note": "measurable proxy: 5/5 core journeys unaided on the first pass in UAT; panel metric decided not a concern (no user research programme)"
+  },
+  {
+   "id": "6.1",
+   "check": "MAINTAINABILITY — COVERAGE FLOOR, BUILD TIME",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §9, §10; docs/planning/test-plan.md §8.1",
+   "note": "coverage floors per layer in the Test Plan; CI budget ≤ 15 min (NFR-MNT-004)"
+  },
+  {
+   "id": "6.2",
+   "check": "PORTABILITY — PLATFORM AND BROWSER MATRIX",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §1, §9 NFR-CMP-001, NFR-PERF-002",
+   "note": "offline behaviour a target (100 % airplane-mode smoke); no browser (Android only); the device matrix waits for the minimum level and the reference phone (NFR-P2, HO-NFR-04)"
+  },
+  {
+   "id": "6.3",
+   "check": "OBSERVABILITY — RETENTION, ALERT LATENCY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-OBS-001…003",
+   "note": "logs ≤ 7 days and ≤ 5 MB per file; alerts on the next open and ≤ 5 min while in the foreground; no sensitive values in logs"
+  }
+ ],
+ "counts": {
+  "pass": 19,
+  "partial": 6
+ },
+ "result": "non-functional batch 1 CLOSED 2026-12-19 (both auditors PASS); non-functional checklist 25 of 112",
+ "round_1": {
+  "commit": "b7debfb9",
+  "agy": "TAG: RQ-NFR-B1 FAIL — 25/25 agreed; REAL 1 NFR-P4 shown as open although SIGNED 2026-12-05 (Counts, §9 'pending NFR-P4', §10); MINOR 2 current_alignment_2026_12 not rendered (A2 SEC-P7 hold on REL-004, A7 notes), §1 quotes the baseline '248-requirement PRD'",
+  "opencode": "(redirected to the later commits; OpenCode audited all rounds together at 389bb250)",
+  "dispositions": [
+   "AGY 1: the generator splits sign-off items by status: 3 open (NFR-P1…P3), 1 signed (NFR-P4, 2026-12-05) in Counts and §11; the copied 'pending NFR-P4' verification lines carry '(NFR-P4 signed 2026-12-05: the numbers are set)'",
+   "AGY 2: new §8 'Current status of the register' renders A1–A7 of current_alignment_2026_12; §9 opens with a read-with-§8 line (REL-004 and Drive half of REL-002/007 inactive until SEC-P7; UX-002 target AA); §1 out-of-scope names the register date and the PRD's current count (262); row 4.2 qualified; section numbers in the rows follow (§8→§9, §9→§10, §12→§13)"
+  ]
+ },
+ "round_2": {
+  "commit": "399f9008",
+  "agy": "TAG: RQ-NFR-B1R2 FAIL — round 1 fixes verified; REAL 1 A8 (rollback correction) rendered blank because it uses date/change/approval; MINOR 2 header 'category owners in §8' (now §9); MINOR 3 row 6.1 Test Plan reference bumped to §9.1 by mistake",
+  "opencode": "(redirected to 389bb250)",
+  "dispositions": [
+   "AGY 1: an alignment note without now/check/resolution is rendered from all its fields (A8 now shows date, change and approval)",
+   "AGY 2: header says category owners in §9",
+   "AGY 3: row 6.1 back to docs/planning/test-plan.md §8.1"
+  ]
+ },
+ "round_3": {
+  "commit": "389bb250",
+  "agy": "TAG: RQ-NFR-B1R3 PASS — no findings; A1–A8 render, register parity 34/8/8, 3 open + 1 signed",
+  "opencode": "TAG: RQ-NFR-B1-OC PASS — all rounds, 25/25 agreed, no findings; 42 NFR ids equal both ways"
+ }
+}
