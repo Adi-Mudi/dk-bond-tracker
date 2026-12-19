@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.96] - 2026-12-19 — 2.0.96+feature-spec-batch-2-closed-both
+
+### Changed
+
+- requirements: feature-spec batch 2 closed — both auditors passed; planning pages (15d56098)
+- requirements: feature-spec batch 2 — OpenCode round 1 recorded; round 2 brief (9709eb8a)
+- requirements: feature-spec batch 2 round 1 — fetched vs official facts, board labels, outbound_call, IR-011, record pointers (3286566b)
+- requirements: feature-spec batch 2 (Functional groups 1–3) — template §5 §6, lint 1.1.0, pilot FEAT-009 criteria and edge cases (1d5aab28)
+
 ## [2.0.95] - 2026-12-19 — 2.0.95+feature-spec-batch-1-closed-both
 
 ### Changed
