@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.0+rollback-roll-forward",
+ "version": "0.8.1-dev.1+distribution-github-releases",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -834,7 +834,7 @@
   "context_of_use": "one owner tracking their own bonds on one Android phone (Android 9+ per the Android PSRS, minSdk per A4); tasks: add / watch bonds, record payments, read the dashboard and payouts, get alerts; networks: mobile data or Wi-Fi in India, often weak or offline (NFR-PERF-002 offline); setting: personal use, short sessions, one hand on a phone screen; data volume up to 500 bonds / 10,000 ledger rows (NFR-CAP-001).",
   "quality_in_use": "ISO/IEC 25019: effectiveness — core journeys completed unaided 5/5 (NFR-UX-007); efficiency — warm screen open ≤ 2.0 s p95 (NFR-PERF-001); satisfaction — no numeric target: the owner's yes / no after the NFR-UX-007 walkthrough is recorded, a rating scale is not used for one user; freedom from risk — 0 rows lost (NFR-REL-001), 0 sensitive log values (NFR-OBS-003), security by reference; context coverage — offline flows 100 % (NFR-PERF-002), max volume (NFR-CAP-001).",
   "ai_components": "not applicable: the product has no AI or machine-learning component.",
-  "legal_obligations": "Google Play policies (target API level within Play's yearly requirement, permissions declared — HO-SEC-04; data safety form), India DPDP Act 2023 (personal-use exemption, security regulation_check), app signing (APK signature, NFR-FLX-002). No customer SLA (no customers). Accessibility law: the European Accessibility Act does not apply (not placed on the EU market); India RPwD Act 2016 binds government services — WCAG 2.2 AA is adopted voluntarily (NFR-UX-002).",
+  "legal_obligations": "Distribution is the signed APK on GitHub Releases, sideloaded (ADR-0007; Google Play rejected for version 1), so no Play policy binds the release and no data safety form is needed; Play's target-API and permission rules are followed as good practice (target API level current, permissions declared — HO-SEC-04), India DPDP Act 2023 (personal-use exemption, security regulation_check), app signing (APK signature, NFR-FLX-002). No customer SLA (no customers). Accessibility law: the European Accessibility Act does not apply (not placed on the EU market); India RPwD Act 2016 binds government services — WCAG 2.2 AA is adopted voluntarily (NFR-UX-002).",
   "inputs": [
    "baseline_nfr_register (this file)",
    "docs/requirements/dk_bond_tracker_global_prd_20261130.json (functional scope)",
@@ -1496,7 +1496,7 @@
   "note": "Compatibility, Flexibility & Maintainability (checklist 09 subtab 5), 2026-12-17 — PROVISIONAL. Targets: baseline_nfr_register NFR-CMP-*, NFR-FLX-*, NFR-MNT-*; structure and tooling from the back-end design (layer contract, runtime) and AGENTS.md. Web-only rows are not applicable.",
   "inputs": {
    "usage_data": "no analytics (privacy) and one user: the support matrix is set from the product scope and the Android PSRS (Android 9+), not from usage data.",
-   "store_policy": "Google Play rules that bind the release: target API level within Play's yearly requirement, 64-bit native code (arm64-v8a) and 16 KB memory-page support for native libraries (apps targeting Android 15+). The engine ships native code (CPython via serious_python, SQLite) — 64-bit and 16 KB support must be confirmed at the first release build — HO-NFR-08.",
+   "store_policy": "No store binds the release: the APK is published on GitHub Releases and sideloaded (ADR-0007). The platform rules are still kept: target API level current (Play's yearly rule as good practice), 64-bit native code (arm64-v8a) and 16 KB memory-page support for native libraries (needed on Android 15+ devices with 16 KB pages). The engine ships native code (CPython via serious_python, SQLite) — 64-bit and 16 KB support must be confirmed at the first release build — HO-NFR-08.",
    "integrations_formats": "design/integration/catalog.json (14 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (held). Owner: the Developer.",
    "change_scenarios": [
     "a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13)",
