@@ -1,0 +1,756 @@
+{
+ "id": "agents-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Agents lock (step 5.3) — batch A of 4: overview, tool selection, rule files (104 checks)",
+ "version": "0.1.0-dev.1+agents-overview-tools-rules",
+ "date": "2026-12-19",
+ "checklists": [
+  "tools/checklists/agents/01_overview.json",
+  "02_tool-selection.json",
+  "03_rule-files.json"
+ ],
+ "for_the_developer": [
+  "an AI use policy and tool register (docs/ai/): approved CLIs and model versions, vendor terms (training, retention, region), exit plan",
+  "AGENTS.md additions after your approval: security rules (secrets, untrusted content), test-first, dependency rule, attribution, owner and 90-day review line; removal of stale rules (Q9 dev target, Waydroid, fleet roles)"
+ ],
+ "rows": [
+  {
+   "id": "01-1.1",
+   "check": "FOLDER LOCK RECORDED",
+   "verdict": "pass",
+   "where": "docs/reviews/folder-lock/batch01-lock.json",
+   "note": "folder lock audited in step 5.2"
+  },
+  {
+   "id": "01-1.2",
+   "check": "PROTECTED MAIN BRANCH",
+   "verdict": "partial",
+   "where": "—",
+   "note": "branch rules are a repository setting, not visible in the files"
+  },
+  {
+   "id": "01-1.3",
+   "check": "AI OWNER NAMED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "the Developer owns the AI set-up (AGENTS.md lane and auditor rules)"
+  },
+  {
+   "id": "01-2.1",
+   "check": "AGENTS ARE DEVELOPMENT TOOLS",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "agents build and audit; none ships in the app"
+  },
+  {
+   "id": "01-2.2",
+   "check": "ONE SETUP FOR ALL PHASES",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "one rule set: the global ~/.agents/AGENTS.md index and the project AGENTS.md"
+  },
+  {
+   "id": "01-2.3",
+   "check": "EVERY APPROVED CLI LISTED",
+   "verdict": "partial",
+   "where": "AGENTS.md Q5; dual-auditor rule",
+   "note": "AGENTS.md names the auditors AGY and OpenCode and the fleet roles; no register lists every approved CLI with its version"
+  },
+  {
+   "id": "01-2.4",
+   "check": "TOOL-NEUTRAL FIRST",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "AGENTS.md is tool-neutral"
+  },
+  {
+   "id": "01-2.5",
+   "check": "ENFORCEMENT LAYER NAMED PER RULE",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "rules do not name, one by one, whether a prompt, a hook or CI enforces them"
+  },
+  {
+   "id": "01-2.6",
+   "check": "PIPELINE IS THE LAST WORD",
+   "verdict": "pass",
+   "where": ".github/workflows/",
+   "note": "CI checks (version, tag, structure, contract, locks) decide merges"
+  },
+  {
+   "id": "01-2.7",
+   "check": "HUMAN ACCOUNTABLE",
+   "verdict": "pass",
+   "where": "AGENTS.md dual-auditor rule; DC-027",
+   "note": "the Developer approves and signs; agents never self-approve"
+  },
+  {
+   "id": "01-3.1",
+   "check": "RULE FILE AT THE ROOT",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "AGENTS.md at the root"
+  },
+  {
+   "id": "01-3.2",
+   "check": "AGENT FILES IN THE AGENT FOLDER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "agent-specific files (CLAUDE.md, CLI settings) live outside git on the developer's machine"
+  },
+  {
+   "id": "01-3.3",
+   "check": "POLICY RECORDS IN THE DOCS AI FOLDER",
+   "verdict": "partial",
+   "where": "docs/ai/README.md",
+   "note": "docs/ai/ holds only its README; no AI use policy or tool register"
+  },
+  {
+   "id": "01-3.4",
+   "check": "AGENT WORK ARTIFACTS IGNORED",
+   "verdict": "pass",
+   "where": "briefs",
+   "note": "audit clones and scratch files live in /tmp, outside the repository"
+  },
+  {
+   "id": "01-3.5",
+   "check": "PRODUCT TESTS ONLY IN THE TESTS FOLDER",
+   "verdict": "pass",
+   "where": "tools/structure/structure.json",
+   "note": "product tests go to tests/"
+  },
+  {
+   "id": "01-3.6",
+   "check": "SESSION LOGS OUTSIDE THE REPOSITORY",
+   "verdict": "pass",
+   "where": "—",
+   "note": "session logs stay outside the repository"
+  },
+  {
+   "id": "01-4.1",
+   "check": "AI OWNER DUTIES WRITTEN",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "the AI owner's duties are not written as a list"
+  },
+  {
+   "id": "01-4.2",
+   "check": "SECURITY OWNER SIGNS PERMISSIONS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no signed permission record for the agents"
+  },
+  {
+   "id": "01-4.3",
+   "check": "GUARD CHANGES NEED THE AI OWNER",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no rule that guard changes need the AI owner"
+  },
+  {
+   "id": "01-4.4",
+   "check": "EVERY USER TRAINED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "one user; no dated AI training record"
+  },
+  {
+   "id": "01-5.1",
+   "check": "OUTPUT LIST COMPLETE",
+   "verdict": "partial",
+   "where": "docs/ai/",
+   "note": "the output list (policy, register, guards, mistake register) is incomplete"
+  },
+  {
+   "id": "01-5.2",
+   "check": "AGENTS BASELINE TAGGED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no agents baseline tag yet"
+  },
+  {
+   "id": "01-6.1",
+   "check": "AGENT RULES IN ONE PHASE ONLY",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "avoided — the rules cover every phase"
+  },
+  {
+   "id": "01-6.2",
+   "check": "ONE CLI HARD-WIRED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "avoided — AGENTS.md is shared by all CLIs"
+  },
+  {
+   "id": "01-6.3",
+   "check": "AGENT FILES MIXED WITH PRODUCT CODE",
+   "verdict": "pass",
+   "where": "tools/structure/structure.json",
+   "note": "avoided — no agent file in product folders"
+  },
+  {
+   "id": "01-6.4",
+   "check": "REPORTS COMMITTED UNDER THE DOCS FOLDER",
+   "verdict": "pass",
+   "where": "docs/reviews/",
+   "note": "avoided — the review records under docs/reviews/ are project audit records, not agent session reports"
+  },
+  {
+   "id": "01-6.5",
+   "check": "LOCAL HOOK TRUSTED ALONE",
+   "verdict": "pass",
+   "where": ".github/workflows/version-check.yml",
+   "note": "avoided — the local commit-msg hook is backed by version-check in CI"
+  },
+  {
+   "id": "01-7.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "01-7.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "partials remain"
+  },
+  {
+   "id": "02-1.1",
+   "check": "OVERVIEW EXIT TICKED",
+   "verdict": "partial",
+   "where": "01 rows",
+   "note": "01 exit partial"
+  },
+  {
+   "id": "02-1.2",
+   "check": "AI USE POLICY APPROVED",
+   "verdict": "partial",
+   "where": "docs/ai/",
+   "note": "no written AI use policy"
+  },
+  {
+   "id": "02-1.3",
+   "check": "DATA CLASSES ASSIGNED",
+   "verdict": "pass",
+   "where": "design/db/governance/classification.csv",
+   "note": "data classes assigned in the database governance"
+  },
+  {
+   "id": "02-2.1",
+   "check": "USE CASES LISTED",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "use cases (design, audit, docs) are visible in AGENTS.md but not listed as such"
+  },
+  {
+   "id": "02-2.2",
+   "check": "SELECTION CRITERIA WRITTEN",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no written selection criteria"
+  },
+  {
+   "id": "02-2.3",
+   "check": "READS THE SHARED RULE FILE",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "every agent reads AGENTS.md"
+  },
+  {
+   "id": "02-2.4",
+   "check": "STOPPED BY THE SHARED GUARDS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "guards are per CLI on the developer's machine; not shared in the repository"
+  },
+  {
+   "id": "02-2.5",
+   "check": "≥ 2 OPTIONS COMPARED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no comparison of 2 or more options recorded"
+  },
+  {
+   "id": "02-2.6",
+   "check": "PILOT ON PROJECT TASKS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no pilot record"
+  },
+  {
+   "id": "02-2.7",
+   "check": "SECURITY TEST IN THE PILOT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no security test in a pilot"
+  },
+  {
+   "id": "02-2.8",
+   "check": "MODEL VERSIONS PINNED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "model versions are chosen per session; not pinned in a record"
+  },
+  {
+   "id": "02-2.9",
+   "check": "AI TOOL REGISTER",
+   "verdict": "partial",
+   "where": "docs/ai/",
+   "note": "no AI tool register"
+  },
+  {
+   "id": "02-2.10",
+   "check": "UNAPPROVED TOOLS BLOCKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no block of unapproved tools"
+  },
+  {
+   "id": "02-2.11",
+   "check": "APPROVED TOOLS LISTED",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no approved-tool list beyond AGENTS.md's auditor names"
+  },
+  {
+   "id": "02-3.1",
+   "check": "NO TRAINING ON PROJECT CODE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "vendor and data terms are not recorded (training, retention, region, DPA, output terms, licence limits, exit plan) — for the Developer"
+  },
+  {
+   "id": "02-3.2",
+   "check": "RETENTION PERIOD KNOWN",
+   "verdict": "partial",
+   "where": "—",
+   "note": "vendor and data terms are not recorded (training, retention, region, DPA, output terms, licence limits, exit plan) — for the Developer"
+  },
+  {
+   "id": "02-3.3",
+   "check": "PROCESSING REGION RECORDED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "vendor and data terms are not recorded (training, retention, region, DPA, output terms, licence limits, exit plan) — for the Developer"
+  },
+  {
+   "id": "02-3.4",
+   "check": "DPA SIGNED WHEN PERSONAL DATA MAY REACH THE TOOL",
+   "verdict": "partial",
+   "where": "—",
+   "note": "vendor and data terms are not recorded (training, retention, region, DPA, output terms, licence limits, exit plan) — for the Developer"
+  },
+  {
+   "id": "02-3.5",
+   "check": "RESTRICTED FOLDERS EXCLUDED",
+   "verdict": "pass",
+   "where": "AGENTS.md; .gitignore",
+   "note": "legacy/ and secrets are excluded by rule (AGENTS.md, .gitignore, SEC-19)"
+  },
+  {
+   "id": "02-3.6",
+   "check": "OUTPUT TERMS RECORDED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "vendor and data terms are not recorded (training, retention, region, DPA, output terms, licence limits, exit plan) — for the Developer"
+  },
+  {
+   "id": "02-3.7",
+   "check": "CLIENT AND LICENCE LIMITS CHECKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "vendor and data terms are not recorded (training, retention, region, DPA, output terms, licence limits, exit plan) — for the Developer"
+  },
+  {
+   "id": "02-3.8",
+   "check": "VENDOR EXIT PLAN",
+   "verdict": "partial",
+   "where": "—",
+   "note": "vendor and data terms are not recorded (training, retention, region, DPA, output terms, licence limits, exit plan) — for the Developer"
+  },
+  {
+   "id": "02-4.1",
+   "check": "NAMED AI OWNER",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "the Developer"
+  },
+  {
+   "id": "02-4.2",
+   "check": "AI LITERACY TRAINING DATED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no dated AI literacy training"
+  },
+  {
+   "id": "02-4.3",
+   "check": "SKILLS LIST PER ROLE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no skills list per role"
+  },
+  {
+   "id": "02-4.4",
+   "check": "REVIEWER COMPETENCE",
+   "verdict": "pass",
+   "where": "AGENTS.md dual-auditor rule",
+   "note": "AGY and OpenCode audit with the same brief; the Developer approves"
+  },
+  {
+   "id": "02-4.5",
+   "check": "NEW STARTERS PAIRED",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — one developer, no new starters"
+  },
+  {
+   "id": "02-4.6",
+   "check": "HUMAN ACCOUNTABLE",
+   "verdict": "pass",
+   "where": "DC-027",
+   "note": "the Developer is accountable"
+  },
+  {
+   "id": "02-5.1",
+   "check": "TOOL APPROVED WITHOUT A PILOT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no pilot (2.6)"
+  },
+  {
+   "id": "02-5.2",
+   "check": "TOOL CHOSEN WITHOUT RULE-FILE SUPPORT",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "avoided — every CLI reads AGENTS.md"
+  },
+  {
+   "id": "02-5.3",
+   "check": "GUARDS PROVED ON ONE TOOL ONLY",
+   "verdict": "partial",
+   "where": "—",
+   "note": "guards are not proved across CLIs"
+  },
+  {
+   "id": "02-6.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "02-6.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "partials remain"
+  },
+  {
+   "id": "03-1.1",
+   "check": "TOOL SELECTION EXIT TICKED",
+   "verdict": "partial",
+   "where": "02 rows",
+   "note": "02 exit partial"
+  },
+  {
+   "id": "03-1.2",
+   "check": "APPROVED TOOL LIST READY",
+   "verdict": "partial",
+   "where": "docs/ai/",
+   "note": "no approved tool list"
+  },
+  {
+   "id": "03-2.1",
+   "check": "PROJECT RULES FILE COMMITTED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "AGENTS.md is committed"
+  },
+  {
+   "id": "03-2.2",
+   "check": "STACK AND VERSIONS STATED",
+   "verdict": "partial",
+   "where": "AGENTS.md; runtime-detail S10-L2-4.1",
+   "note": "the stack is named (Flutter, Python 3.13) but versions are pinned in the runtime design, not in AGENTS.md"
+  },
+  {
+   "id": "03-2.3",
+   "check": "SECURITY RULES STATED",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no security rules section in AGENTS.md (secrets, untrusted content)"
+  },
+  {
+   "id": "03-2.4",
+   "check": "LAYER AND CONTRACT RULES STATED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "layer and contract rules: lane permission, contract-first, design locks"
+  },
+  {
+   "id": "03-2.5",
+   "check": "TEST-FIRST INSTRUCTION",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no test-first instruction"
+  },
+  {
+   "id": "03-2.6",
+   "check": "NO ROLE-PLAY SECURITY PROMPT",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "no role-play security prompt"
+  },
+  {
+   "id": "03-2.7",
+   "check": "BUILD AND TEST COMMANDS LISTED",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "build and test commands are not listed (no code yet; build sections come after the stack lock)"
+  },
+  {
+   "id": "03-2.8",
+   "check": "FOLDER MAP STATED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "folder map: AGENTS.md points to tools/structure/ and docs/README.md"
+  },
+  {
+   "id": "03-2.9",
+   "check": "FORBIDDEN ACTIONS LISTED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "forbidden actions: legacy edits, design edits outside Stitch, workflow edits without approval"
+  },
+  {
+   "id": "03-2.10",
+   "check": "DEPENDENCY RULE STATED",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no dependency rule in AGENTS.md (the adoption rule lives in the security design)"
+  },
+  {
+   "id": "03-2.11",
+   "check": "UNTRUSTED CONTENT RULE",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no rule for untrusted content (pasted or fetched text)"
+  },
+  {
+   "id": "03-2.12",
+   "check": "STOP-AND-ASK RULE",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "stop and ask: lane permission and developer rulings"
+  },
+  {
+   "id": "03-2.13",
+   "check": "ATTRIBUTION RULE",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no attribution rule in AGENTS.md (the commit trailer is set per CLI)"
+  },
+  {
+   "id": "03-2.14",
+   "check": "BUILD SECTIONS AFTER STACK LOCK",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "build sections are added after the stack lock, at implementation start"
+  },
+  {
+   "id": "03-2.15",
+   "check": "PHASE SECTIONS",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "phase sections: design, requirements, audit, versioning"
+  },
+  {
+   "id": "03-3.1",
+   "check": "ONE ROOT FILE",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "one root file"
+  },
+  {
+   "id": "03-3.2",
+   "check": "NESTED FILES FOR SUB-AREAS",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — no nested rule files needed yet"
+  },
+  {
+   "id": "03-3.3",
+   "check": "SIZE LIMIT",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "134 lines"
+  },
+  {
+   "id": "03-3.4",
+   "check": "OWNER AND REVIEW",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no owner and review line at the top"
+  },
+  {
+   "id": "03-3.5",
+   "check": "RULES CHECKED EVERY 90 DAYS",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no 90-day check"
+  },
+  {
+   "id": "03-3.6",
+   "check": "HIDDEN TEXT SCAN",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no hidden-text scan"
+  },
+  {
+   "id": "03-4.1",
+   "check": "RULES ONLY",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "AGENTS.md mixes rules with dated history notes"
+  },
+  {
+   "id": "03-4.2",
+   "check": "ONE HOME PER FACT",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "one home per fact (rules point to their records)"
+  },
+  {
+   "id": "03-4.3",
+   "check": "NO PROJECT OVERVIEW PROSE",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "some sections carry status prose (for example Q14 Goals on hold)"
+  },
+  {
+   "id": "03-4.4",
+   "check": "AGENT EDITS RULES ONLY WHEN ASKED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "agents edit rules only on the Developer's order"
+  },
+  {
+   "id": "03-4.5",
+   "check": "NO CONFLICTING RULES",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "Q9 (PRs target dev) and the current single-branch rule (contract-upgrade → feat) differ"
+  },
+  {
+   "id": "03-4.6",
+   "check": "AI-WRITTEN RULE TEXT REVIEWED",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "rule text written by agents is checked by the Developer"
+  },
+  {
+   "id": "03-4.7",
+   "check": "RULE FILE CHECKED IN THE PIPELINE",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "no pipeline check of the rule file"
+  },
+  {
+   "id": "03-4.8",
+   "check": "STALE RULES REMOVED",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "stale rules remain (Waydroid notes, fleet roles)"
+  },
+  {
+   "id": "03-5.1",
+   "check": "POINTER FILE PER TOOL",
+   "verdict": "partial",
+   "where": "—",
+   "note": "pointer files per tool (CLAUDE.md and others) are on the developer's machine, not in git"
+  },
+  {
+   "id": "03-5.2",
+   "check": "POINTER CHECKED IN THE PIPELINE",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no pipeline check of pointer files"
+  },
+  {
+   "id": "03-5.3",
+   "check": "NESTED RULES REACH EVERY TOOL",
+   "verdict": "pass",
+   "where": "—",
+   "note": "no nested rules yet"
+  },
+  {
+   "id": "03-5.4",
+   "check": "RULE READ PROVED PER TOOL",
+   "verdict": "partial",
+   "where": "—",
+   "note": "rule read not proved per tool"
+  },
+  {
+   "id": "03-6.1",
+   "check": "NO RULES FILE",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "avoided — AGENTS.md exists"
+  },
+  {
+   "id": "03-6.2",
+   "check": "RULES ON ONE LAPTOP",
+   "verdict": "partial",
+   "where": "—",
+   "note": "pointer files and CLI settings are only on one laptop"
+  },
+  {
+   "id": "03-6.3",
+   "check": "SECRETS IN RULE FILES",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "avoided — no secrets in AGENTS.md"
+  },
+  {
+   "id": "03-6.4",
+   "check": "RULE FILE USED AS A DIARY",
+   "verdict": "partial",
+   "where": "AGENTS.md",
+   "note": "AGENTS.md carries dated diary notes"
+  },
+  {
+   "id": "03-6.5",
+   "check": "POINTER FILE GROWS ITS OWN RULES",
+   "verdict": "pass",
+   "where": "—",
+   "note": "avoided — CLAUDE.md points to AGENTS.md"
+  },
+  {
+   "id": "03-7.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "this record",
+   "note": "every row answered"
+  },
+  {
+   "id": "03-7.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "partials remain"
+  }
+ ],
+ "counts": {
+  "pass": 45,
+  "partial": 59
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}
