@@ -10,7 +10,7 @@ DBC-08,An override SHALL NEVER carry over: every other company is checked agains
 DBC-09,There SHALL be no monthly or portfolio-wide investment limit in MVP.,— (nothing stored by design),done,done,done,done,Developer (data owner),2026-12-10
 DBC-10,MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is bloc,holding (PK = bond_position_id),done,done,done,done,Developer (data owner),2026-12-10
 DBC-11,There SHALL be NO automatic deletion of Watchlist entries in MVP: an entry stays until the,watchlist_entry,done,done,done,done,Developer (data owner),2026-12-10
-DBC-12,Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated refresh icon. No automatic ,fetch_run.trigger_code,done,done,done,done,Developer (data owner),2026-12-10
+DBC-12,Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated Sync icon. No automatic or ,fetch_run.trigger_code,done,done,done,done,Developer (data owner),2026-12-10
 DBC-13,"Each fetch SHALL store the FULL raw result per website with a FIXED, constant field set ev",source_snapshot,done,done,done,done,Developer (data owner),2026-12-10
 DBC-14,Raw scraped data (per-source snapshots) SHALL be kept for ONE day only and cleared at midn,"source_snapshot, fetch_run, job_run",done,done,done,done,Developer (data owner),2026-12-10
 DBC-15,"The merged bond record (Bond Instrument), Issuer Company and Data Source SHALL be permanen","bond_instrument, issuer_company, data_source",done,done,done,done,Developer (data owner),2026-12-10
@@ -45,7 +45,7 @@ DBC-43,"Deleting data SHALL physically overwrite it (SQLite secure_delete ON), a
 DBC-44,A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256,backup / restore (P5 §6),n/a,done,done,done,Developer (data owner),2026-12-10
 DBC-H1,"Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limi",— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase coming_soon),2026-12-10
 DBC-H2,"Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the",— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase coming_soon),2026-12-10
-DBC-H3,Automatic fetch (scheduled refresh of tracked bonds).,— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase coming_soon),2026-12-10
+DBC-H3,Automatic fetch (scheduled Sync of tracked bonds).,— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase coming_soon),2026-12-10
 DBC-H4,Multi-broker compare for the same ISIN (managed broker list).,— (coming soon / v1.1),pending,pending,pending,pending,Developer (data owner); arrives with its release (phase v1.1),2026-12-10
 IN-NFR-CAP-001,volume bounds 500 bonds / 10k ledger / 1k alerts / 5k cache,all (P3 measured at 30k payments),n/a,done,done,done,Developer (data owner),2026-12-10
 IN-NFR-CAP-002,single writer + WAL,PRAGMA journal_mode (P5),n/a,n/a,done,done,Developer (data owner),2026-12-10
