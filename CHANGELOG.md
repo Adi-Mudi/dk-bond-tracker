@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.78] - 2026-12-19 — 2.0.78+non-functional-batch-3-closed-both
+
+### Changed
+
+- requirements: non-functional batch 3 closed — both auditors passed; planning pages (5571b97d)
+- requirements: non-functional batch 3 — OpenCode round 1 recorded; round 2 brief (7d4e5230)
+- requirements: non-functional batch 3 round 1 — row 13.1 note follows §14 (2bbe0425)
+- requirements: non-functional batch 3 (groups 11–13) — §14 reliability, usability and engineering targets by topic; CR-NFR-03 export ruling final (FE-S-06) (38cf1484)
+
 ## [2.0.77] - 2026-12-19 — 2.0.77+non-functional-batch-2-closed-both
 
 ### Changed
