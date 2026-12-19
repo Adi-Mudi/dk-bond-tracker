@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/03_non-functional.json`, groups 1–6 
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 25. Last line exactly: `TAG: RQ-NFR-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-NFR-B1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+AGY's round 1 findings are fixed (record › `round_1` › dispositions): open versus signed sign-off items (NFR-P4 signed 2026-12-05), the new §8 "Current status of the register" from `current_alignment_2026_12`, the §1 out-of-scope note, row 4.2 and the section numbers in the rows. OpenCode: if your round 1 reply is not sent yet, audit this commit instead and include round 1 items. Check the document against the register once more (`--check` in your clone) and re-run the checks. Never run rm.

@@ -1,7 +1,7 @@
 {
  "id": "requirements-non-functional-batch01",
  "title": "Requirements audit (step 4.2) — non-functional checklist batch 1 (batch 19 of step 4.2), groups 1–6 (25 checks)",
- "version": "0.1.0-dev.1+nfr-requirements-document",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/03_non-functional.json",
  "changed_files": [
@@ -62,20 +62,20 @@
    "check": "NFR STAKEHOLDERS CONSULTED",
    "verdict": "pass",
    "where": "docs/planning/non-functional-requirements.md §1; register approver",
-   "note": "all roles are the one owner (stakeholders.md); the ISO 25010 sweep was answered category by category and approved in the Developer's rulings (NFR-P4 pack signed 2026-12-05)"
+   "note": "all roles are the one owner (stakeholders.md); the ISO 25010 sweep was answered category by category and approved in the Developer's rulings (NFR-P4 pack signed 2026-12-05); open sign-off items are NFR-P1…P3 only (§11)"
   },
   {
    "id": "2.1",
    "check": "FORMAT DECIDED",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §8",
+   "where": "docs/planning/non-functional-requirements.md §9",
    "note": "one document, one table per category: ID, statement, scale, meter and verification, target, condition, owner, priority, status"
   },
   {
    "id": "2.2",
    "check": "COUNT & NAMING",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §12",
+   "where": "docs/planning/non-functional-requirements.md §13",
    "note": "one file non-functional-requirements; IDs NFR-<category>-NNN instead of NFR-NNN, kept because the matrix, Test Plan and designs already cite them (difference recorded); never reused"
   },
   {
@@ -145,63 +145,63 @@
    "id": "4.1",
    "check": "PERFORMANCE — LATENCY, THROUGHPUT, COLD START",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §5, §8 NFR-PERF-001…004",
+   "where": "docs/planning/non-functional-requirements.md §5, §9 NFR-PERF-001…004",
    "note": "screen open ≤ 2.0 s p95, cold open ≤ 3.5 s, per-call p95/p99 budgets, each with condition"
   },
   {
    "id": "4.2",
    "check": "RELIABILITY — AVAILABILITY, DOWNTIME, RPO/RTO",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §8 NFR-REL-001…007",
-   "note": "no-loss writes, restart ≤ 10 s, restore ≤ 5 min, recovery point = last Drive backup (NFR-REL-004); on-device app, no server uptime (NFR-REL-NA1)"
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-REL-001…007",
+   "note": "no-loss writes, restart ≤ 10 s, restore ≤ 5 min (local-file restore active; the Drive half of REL-002 / REL-007 and REL-004, the last-backup recovery point, are inactive until SEC-P7 — §8 A2); on-device app, no server uptime (NFR-REL-NA1)"
   },
   {
    "id": "4.3",
    "check": "CAPACITY — CONCURRENCY, GROWTH LIMITS",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §1, §8 NFR-CAP-001…003",
+   "where": "docs/planning/non-functional-requirements.md §1, §9 NFR-CAP-001…003",
    "note": "volume bounds, single writer, sync-while-scrolling soak; the concurrency feeds the release load run"
   },
   {
    "id": "5.1",
    "check": "SECURITY — AUTH STRENGTH, ENCRYPTION, SESSION RULES",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §8 NFR-SEC-001",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-SEC-001",
    "note": "security NFRs exist and are governed by design/security (locked); the security checklist 06 audits them"
   },
   {
    "id": "5.2",
    "check": "ACCESSIBILITY — WCAG LEVEL, CONTRAST, SCREEN READER",
    "verdict": "partial",
-   "where": "docs/planning/non-functional-requirements.md §8 NFR-UX-001…006",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-UX-001…006",
    "note": "WCAG 2.2 AA, contrast, 200 % text, TalkBack stated; per-feature criteria in each feature spec come with the feature-spec checklist (08)"
   },
   {
    "id": "5.3",
    "check": "USABILITY — TASK COMPLETION, ERROR RATES",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §8 NFR-UX-007, NFR-UX-NA1",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-UX-007, NFR-UX-NA1",
    "note": "measurable proxy: 5/5 core journeys unaided on the first pass in UAT; panel metric decided not a concern (no user research programme)"
   },
   {
    "id": "6.1",
    "check": "MAINTAINABILITY — COVERAGE FLOOR, BUILD TIME",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §8, §9; docs/planning/test-plan.md §8.1",
+   "where": "docs/planning/non-functional-requirements.md §9, §10; docs/planning/test-plan.md §9.1",
    "note": "coverage floors per layer in the Test Plan; CI budget ≤ 15 min (NFR-MNT-004)"
   },
   {
    "id": "6.2",
    "check": "PORTABILITY — PLATFORM AND BROWSER MATRIX",
    "verdict": "partial",
-   "where": "docs/planning/non-functional-requirements.md §1, §8 NFR-CMP-001, NFR-PERF-002",
+   "where": "docs/planning/non-functional-requirements.md §1, §9 NFR-CMP-001, NFR-PERF-002",
    "note": "offline behaviour a target (100 % airplane-mode smoke); no browser (Android only); the device matrix waits for the minimum level and the reference phone (NFR-P2, HO-NFR-04)"
   },
   {
    "id": "6.3",
    "check": "OBSERVABILITY — RETENTION, ALERT LATENCY",
    "verdict": "pass",
-   "where": "docs/planning/non-functional-requirements.md §8 NFR-OBS-001…003",
+   "where": "docs/planning/non-functional-requirements.md §9 NFR-OBS-001…003",
    "note": "logs ≤ 7 days and ≤ 5 MB per file; alerts on the next open and ≤ 5 min while in the foreground; no sensitive values in logs"
   }
  ],
@@ -211,8 +211,12 @@
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
+  "commit": "b7debfb9",
+  "agy": "TAG: RQ-NFR-B1 FAIL — 25/25 agreed; REAL 1 NFR-P4 shown as open although SIGNED 2026-12-05 (Counts, §9 'pending NFR-P4', §10); MINOR 2 current_alignment_2026_12 not rendered (A2 SEC-P7 hold on REL-004, A7 notes), §1 quotes the baseline '248-requirement PRD'",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY 1: the generator splits sign-off items by status: 3 open (NFR-P1…P3), 1 signed (NFR-P4, 2026-12-05) in Counts and §11; the copied 'pending NFR-P4' verification lines carry '(NFR-P4 signed 2026-12-05: the numbers are set)'",
+   "AGY 2: new §8 'Current status of the register' renders A1–A7 of current_alignment_2026_12; §9 opens with a read-with-§8 line (REL-004 and Drive half of REL-002/007 inactive until SEC-P7; UX-002 target AA); §1 out-of-scope names the register date and the PRD's current count (262); row 4.2 qualified; section numbers in the rows follow (§8→§9, §9→§10, §12→§13)"
+  ]
  }
 }
