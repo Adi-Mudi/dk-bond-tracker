@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.11.0 · 2026-12-18 |
+| Version | 0.11.1-dev.1+interface-rows-count · 2026-12-19 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -138,7 +138,7 @@ These rules are written once for all components; a row of the Component Inventor
 
 ## 11. Traceability rules
 
-`docs/planning/traceability-matrix.csv` is the one matrix for the whole app: a row for every feature (235) and every requirement — product and data rules (308), non-functional (34), security (20) and outside interfaces (4). Design constraints get rows when their checklist (05) gives them IDs. `docs/reviews/requirements/gen_traceability.py` rebuilds the descriptive columns from their sources on every run and keeps the evidence columns (Test file, GitHub Issue, Defect, Build/Commit, Test result date) by ID.
+`docs/planning/traceability-matrix.csv` is the one matrix for the whole app: a row for every feature (235) and every requirement — product and data rules (310), non-functional (34), security (20) and interfaces (15: the 11 interface requirements IR-001…011 of `docs/planning/interface-requirements.md` and the 4 integration seams IF-EXT-001…004 that realise them). Design constraints get rows when their checklist (05) gives them IDs. `docs/reviews/requirements/gen_traceability.py` rebuilds the descriptive columns from their sources on every run and keeps the evidence columns (Test file, GitHub Issue, Defect, Build/Commit, Test result date) by ID.
 
 - **Status:** Draft, Implemented, Partial, Verified, Deferred, Retired; the check refuses any other value.
 - **Who sets Verified:** the Developer as QA lead, in the same pull request that closes the feature's issue, only with the test file and the build or commit it passed on; the check refuses Verified without both. A test that covers the happy path but not every edge case sets Partial with a note, never Verified and never blank.

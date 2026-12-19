@@ -1,0 +1,242 @@
+{
+ "id": "requirements-interface-batch03",
+ "title": "Requirements audit (step 4.2) — interface checklist batch 3 (step 4.2 batch 26), groups 11–16 (29 checks)",
+ "version": "0.1.0-dev.2+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/04_interface.json",
+ "changed_files": [
+  "docs/planning/interface-requirements.md §13 imports and exports, channels, device and platform, scope and change, screens, verification and monitoring",
+  "docs/reviews/requirements/gen_traceability.py 1.3.0: rows for the interface requirements IR-001…011 (from §4 and §10)",
+  "docs/planning/traceability-matrix.csv (regenerated: 614 rows, interface 15)",
+  "docs/planning/handoff-record.md 0.11.1: traceability counts (310 requirements, 15 interface rows)",
+  "docs/planning/pre-implementation-flowchart.html: row count note"
+ ],
+ "findings": [
+  {
+   "id": "D26-F-01",
+   "kind": "REAL (found by Claude)",
+   "what": "the traceability matrix had rows only for the 4 integration seams, not for the interface requirements IR-001…011; the handoff record still counted 308 requirements and 4 interfaces",
+   "fix": "gen_traceability.py adds IR rows; handoff record counts corrected"
+  }
+ ],
+ "for_the_developer": [
+  "e-mail bounce replies are not read by the app (an accepted gap for a one-owner app, or a later feature)"
+ ],
+ "not_changed": "the front-end design; every design file and lock; the pass 1 chapters (§1–§7); no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "11.1",
+   "check": "IMPORT VALIDATION REPORT",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.1",
+   "note": "no import exists (no file or CSV import and no export of any kind (FE-S-06; AF-A11, ST-X2)); the Drive restore (held) refuses a bad file whole"
+  },
+  {
+   "id": "11.2",
+   "check": "RE-IMPORT SAFE",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.1",
+   "note": "no import exists"
+  },
+  {
+   "id": "11.3",
+   "check": "UPLOADED FILES CHECKED",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.1",
+   "note": "no upload exists"
+  },
+  {
+   "id": "11.4",
+   "check": "EXPORT INJECTION SAFE",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.1",
+   "note": "no export exists (no file or CSV import and no export of any kind (FE-S-06; AF-A11, ST-X2))"
+  },
+  {
+   "id": "11.5",
+   "check": "EXPORT ENCODING",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.1",
+   "note": "no export exists"
+  },
+  {
+   "id": "12.1",
+   "check": "EMAIL RULES",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §13.2",
+   "note": "plain text from fixed English templates, sent from the owner's own Gmail; no marketing mail, so no unsubscribe link (opt-out in Settings); a rejected send is handled, but a later bounce reply is not read by the app"
+  },
+  {
+   "id": "12.2",
+   "check": "SMS RULES",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.2",
+   "note": "no SMS"
+  },
+  {
+   "id": "12.3",
+   "check": "PUSH RULES",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.2",
+   "note": "no push in version 1 (OD-AR-1: pop-ups COMING SOON with their own design)"
+  },
+  {
+   "id": "13.1",
+   "check": "LEAST DEVICE ACCESS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.3",
+   "note": "no camera, photos, location or microphone; permissions INTERNET and USE_BIOMETRIC only, none asked at launch"
+  },
+  {
+   "id": "13.2",
+   "check": "BACKGROUND WORK TYPES",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.3",
+   "note": "no foreground service, WorkManager job or wake lock in version 1 (ADR-BE-0008)"
+  },
+  {
+   "id": "13.3",
+   "check": "SIGN-IN PLATFORM INTERFACE",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.3",
+   "note": "no account and no password; the app lock uses BiometricPrompt or the device credential; Google sign-in in Custom Tabs"
+  },
+  {
+   "id": "13.4",
+   "check": "WEB PLATFORM LIMITS",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.3",
+   "note": "no web app"
+  },
+  {
+   "id": "13.5",
+   "check": "STABLE LINKS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.3",
+   "note": "no deep or app links; the one interface URL (the OAuth loopback redirect) stays the same, a change is a contract change"
+  },
+  {
+   "id": "14.1",
+   "check": "INTERNAL VS EXTERNAL MARKED EXPLICITLY",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4, §6, §13.4",
+   "note": "marked on every row: internal (our contract) or external (someone else's server)"
+  },
+  {
+   "id": "14.2",
+   "check": "A PROVIDER VERSION CHANGE RE-OPENS THE REQUIREMENT",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.4",
+   "note": "change watch and the deprecation-notice runbook case re-check the interface and its proof; deprecation headers counted daily"
+  },
+  {
+   "id": "14.3",
+   "check": "COMPATIBILITY RULE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.4",
+   "note": "shell and engine ship in one APK, so there is no older client (N-1 has no subject); SemVer with breaking changes only in a MAJOR and a 12-month deprecation window"
+  },
+  {
+   "id": "14.4",
+   "check": "EXIT PLAN PER VENDOR",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 Exit plan, §13.4",
+   "note": "an exit plan per vendor; vendors hold none of the owner's data except the owner's own Drive file (held)"
+  },
+  {
+   "id": "14.5",
+   "check": "PUBLIC API CATALOG",
+   "verdict": "n/a",
+   "where": "docs/planning/interface-requirements.md §13.4",
+   "note": "no public API (loopback only, per-start nonce); the internal contract is still catalogued in contracts/catalog.json"
+  },
+  {
+   "id": "14.6",
+   "check": "INTERFACE CHANGE LOG",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.4",
+   "note": "contract changelogs (IR-002), third-party contract and integration changelogs (external), git and lock records for this document"
+  },
+  {
+   "id": "15.1",
+   "check": "PLATFORM CONVENTIONS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.5",
+   "note": "Material components and the Android back behaviour (back, cancel, scrim close without change)"
+  },
+  {
+   "id": "15.2",
+   "check": "INPUT METHODS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.5",
+   "note": "touch, TalkBack, switch access and hardware keyboard on every main journey"
+  },
+  {
+   "id": "15.3",
+   "check": "STATES PER SCREEN",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.5",
+   "note": "idle, loading, empty, error, offline per component and screen; no runtime permission, so no permission-denied state; biometric-unavailable falls back to the device credential"
+  },
+  {
+   "id": "15.4",
+   "check": "LOCALES AND LAYOUT DIRECTION",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.5",
+   "note": "English only (en-IN formats); RTL not applicable"
+  },
+  {
+   "id": "16.1",
+   "check": "INTERNAL INTERFACES APPEAR AS THE SPEC CONTRACT LINE",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv API Endpoint",
+   "note": "every feature names its contract operations (or none) before code; the feature specs carry the same line (checklist 08)"
+  },
+  {
+   "id": "16.2",
+   "check": "EXTERNAL INTERFACES ARE NOTED IN THE SPEC, DETAILED IN INTEGRATION DESIGN",
+   "verdict": "pass",
+   "where": "docs/planning/feature-component-map.csv Vendor",
+   "note": "every feature names the external gateway it touches; detail in Design · Integration"
+  },
+  {
+   "id": "16.3",
+   "check": "CONTRACT TESTS + FIXTURES PROVE EACH BOUNDARY",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §10, §13.6",
+   "note": "28 saved provider samples and contract lint exist; engine contract tests (Schemathesis), the stub-server tests and the Gmail test mailbox come with the first code (R-01, TP3-P6)"
+  },
+  {
+   "id": "16.4",
+   "check": "VERIFICATION METHOD PER INTERFACE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.6",
+   "note": "method and environment per interface"
+  },
+  {
+   "id": "16.5",
+   "check": "MONITORING PLANNED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §13.6",
+   "note": "per-vendor daily metrics on the phone and the 24 h gap alert; no remote monitoring by design; IR-006 measured when SEC-P7 opens"
+  },
+  {
+   "id": "16.6",
+   "check": "TRACEABILITY ROWS",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv; gen_traceability.py 1.3.0",
+   "note": "IR-001…011 each have a row (Kind interface), next to the four integration seams"
+  }
+ ],
+ "counts": {
+  "n/a": 11,
+  "partial": 2,
+  "pass": 16
+ },
+ "result": "interface batch 3 CLOSED 2026-12-19 (both auditors PASS in round 1); interface checklist 85 of 105",
+ "round_1": {
+  "commit": "aa2a4db7",
+  "agy": "TAG: RQ-IF-B3 PASS — 29/29 agreed, no findings; 603 old traceability rows byte-identical, IR rows faithful",
+  "opencode": "TAG: RQ-IF-B3-OC PASS — 29/29 agreed, no findings; n/a reasons true; traceability fix complete"
+ }
+}
