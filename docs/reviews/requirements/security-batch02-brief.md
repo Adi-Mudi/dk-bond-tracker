@@ -17,3 +17,6 @@ Checklist: `tools/checklists/requirements/06_security.json`, groups 5 (pass 1 lo
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 24. Last line exactly: `TAG: RQ-SEC-B2 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-SEC-B2-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY PASS-WITH-MINORS (the D32-F-02 reference), OpenCode PASS. The only change is the D32-F-02 fix text in the record. Check it, that nothing else changed (`git diff 836bd382 <commit>`), and re-run the checks. Never run rm.
