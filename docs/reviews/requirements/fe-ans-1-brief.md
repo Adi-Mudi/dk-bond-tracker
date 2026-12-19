@@ -1,0 +1,19 @@
+# Change batch audit · FE-ANS-1 — the Developer's front-end answers written into the requirements
+
+**Identical brief for both auditors (AGY and OpenCode). READ-ONLY: no file created, edited, moved or deleted in the repository; no git command that moves HEAD. To run anything, use the shared clone `/tmp/audit_agy` (AGY) or `/tmp/audit_oc` (OpenCode): `rm -rf /tmp/audit_agy && git clone --shared --quiet . /tmp/audit_agy && git -C /tmp/audit_agy checkout --quiet <commit>` (`/tmp` is a small tmpfs, so always `--shared`). Run every script inside the clone. Report in your reply only.**
+
+Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message.
+
+## 0. Background
+On 2026-12-18 the Developer answered the front-end gaps report (`docs/reviews/fe-design/developer-list.json`, items FE-S-05, 06, 10, 14, 15, status decided). The rule: the locked front-end design is not touched; the requirements, back end and other documents follow the answers. Record: `docs/reviews/requirements/fe-ans-1-front-end-answers.json`. Approvals PROVISIONAL.
+
+## 1. What to audit
+- **Faithful to the answers:** read each decision in `developer-list.json`, then the changed PRD/RTM rows (record › requirement_changes). Does each requirement say what the Developer decided, no more and no less? FE-S-06 is strict: nothing is ever shared, exported or sent from the app. Is any share, export or send action left anywhere in the requirements, the feature list, the contract or the back end?
+- **Glossary words (FE-S-14):** in the requirement texts and criteria, is any user-facing word left from the "not" side of the word list (`docs/reviews/fe-design/screen-texts.proposed.json` › words, unclear)? Words in a technical sense (RSS feed of a data source, cache refresh cadence, app Update) are allowed. Are the glossary changes (Fetch, COMING SOON, Refresh and Feed deprecated, Sync) right?
+- **Quality of the new texts:** WL-D9, PF-E10, PF-E8, WL-E4, WL-F2, AF-A6, AF-A11 — one statement each, clear, testable, with matching acceptance criteria, test case and RTM row; priority and phase follow `attribute_rules`.
+- **Everything follows:** PRD and RTM totals, area_index, test cases and bindings; feature inventory (28 descriptions, 10 names), map names, CRUD names, traceability, requirements plan counts; database coverage (CR-015, report in `docs/reviews/db-changes/`); back-end coverage, requirement screen, trace, plans, s3 lock v0.7.0 (CR-BE-L-06), be-lock BE-GO-19; contract 0.4.3 (CR-API-08) and its baseline. Is anything missing or inconsistent?
+- **Nothing hidden:** no front-end design file, database table/column/rule, contract path/field/behaviour, or workflow changed.
+- Run every check in your clone: `tools/versioning/check_versions.py --base origin/feat`, `tools/versioning/check_locks.py`, `contracts/locks/check_contract_lock.py --check`, `design/backend/tools/check_locks.py --check`, `design/backend/tools/gen_coverage.py --check`, `gen_plans.py --check`, `screen_requirements.py --check`, `gen_verification_trace.py --check`, `gen_evidence_manifest.py --check`, `design/db/tools/gen_coverage.py --check`, `gen_docs.py --check`, `gen_locks.py --check`, the database tests (`python3 -B -m unittest discover -s design/db/physical/tests -p 'test_*.py'`), `docs/reviews/requirements/gen_traceability.py --check`, `gen_glossary.py --check`, `gen_handoff_files.py --check`, `gen_domain_model.py --check`, `docs/reviews/fe-design/check_components.py`.
+
+## 2. Reply format — at most 6000 characters
+1. Audited commit. 2. Findings table: `# | REAL/MINOR | what is missing or wrong | evidence | suggested fix (file)`. 3. Last line exactly: `TAG: FE-ANS-1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: FE-ANS-1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.

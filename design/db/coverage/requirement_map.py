@@ -1,6 +1,6 @@
 """Requirement → data map (HAND-MAINTAINED SOURCE for the Requirements Coverage run, checklist S4).
 
-Every requirement in scope (global PRD v1.2: 260 incl. DS-01..06 since CR-010 and AF-A12, AF-A13, ST-X7, ST-X8 since CR-012 · DB requirements v1.6: 48) is mapped to the entities it creates (C),
+Every requirement in scope (global PRD v1.4: 262 incl. DS-01..06 since CR-010 and AF-A12, AF-A13, ST-X7, ST-X8 since CR-012, WL-D9, PF-E10 since CR-015 · DB requirements v1.6: 48) is mapped to the entities it creates (C),
 reads (R), updates (U) or deletes (D) — or given a recorded "no data" reason. The generator
 (design/db/tools/gen_coverage.py) expands every acceptance criterion to its own inventory row (S4-16.2).
 Entity codes: IC issuer_company · DS data_source · BI bond_instrument · ICH instrument_change · GO goal · BP bond_position ·
@@ -12,7 +12,7 @@ Spec syntax: "BI:R HO:CU" (entity:actions) or "-<CODE>" (no data, reason below).
 NO_DATA = {
  "UI": "presentation, layout or navigation only — nothing stored",
  "NOEXP": "a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored",
- "V11": "parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data",
+ "V11": "parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data",
  "PERF": "non-functional response target — served by the P3 indexes; no element",
  "ASSUME": "scope assumption — no element",
  "FIXTURE": "design-review fixture (locked roster) — sample data, not a stored rule",
@@ -31,7 +31,7 @@ PRD = {
  "WL-C6": "BI:R", "WL-C7": "BI:R", "WL-C8": "BI:R", "WL-C9": "-V11", "WL-C10": "BI:R", "WL-C11": "BP:C", "WL-C12": "BP:R",
  "WL-C13": "BP:C", "WL-C14": "BP:C WE:C CL:C IC:C BI:C",
  "WL-D1": "BP:R WE:R HO:R BI:R IC:R", "WL-D2": "HO:R MP:R", "WL-D3": "HO:R", "WL-D4": "HO:R MP:R BI:R", "WL-D5": "BP:R WE:R BI:R",
- "WL-D6": "-V11", "WL-D7": "-V11", "WL-D8": "-V11",
+ "WL-D6": "-V11", "WL-D7": "-V11", "WL-D8": "-V11", "WL-D9": "-UI",
  "WL-E1": "HO:C", "WL-E2": "BP:U GO:R", "WL-E3": "-UI", "WL-E4": "HO:C WE:U MP:C CL:C",
  "WL-F1": "-UI", "WL-F2": "CL:R ICH:R BP:U", "WL-F3": "CL:D WE:D BP:D", "WL-F4": "-UI",
  "WL-G1": "WE:R AL:R", "WL-G2": "-UI", "WL-G3": "-UI",
@@ -43,7 +43,7 @@ PRD = {
  "PF-P1": "MP:R HO:R BI:R IC:R", "PF-P2": "MP:R", "PF-P3": "MP:R", "PF-P4": "MP:R", "PF-P5": "-UI",
  "PF-D1": "-UI", "PF-D2": "HO:R MP:R", "PF-D3": "BI:R", "PF-D4": "BI:R FR:C SS:C ICH:C", "PF-D5": "MP:R",
  "PF-E1": "MP:R BI:R HO:R", "PF-E2": "MP:U", "PF-E3": "MP:U", "PF-E4": "MP:U", "PF-E5": "MP:R", "PF-E6": "MP:U", "PF-E7": "MP:U",
- "PF-E8": "MP:U", "PF-E9": "MP:UD",
+ "PF-E8": "MP:U", "PF-E9": "MP:UD", "PF-E10": "-V11",
  "PF-X1": FETCH, "PF-X2": "MP:CU", "PF-X3": "-PERF", "PF-X4": "MP:R HO:R", "PF-X5": "MP:U", "PF-X6": "-ASSUME",
  "DB-A1": TOPBAR, "DB-A2": "-UI", "DB-A3": "-UI", "DB-A4": "FR:CR",
  "DB-O1": "HO:R MP:R", "DB-O2": "HO:R MP:R", "DB-O3": "HO:R MP:R", "DB-O4": "HO:R BI:R IC:R", "DB-O5": "HO:R MP:R", "DB-O6": "HO:R MP:R", "DB-O7": "-UI",

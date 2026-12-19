@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-18 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.2.0-dev.1+front-end-answers-counts · 2026-12-19 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns the requirement set); written by Claude |
 | Related | `problem.md`, `stakeholders.md`, `assumptions.md`, `open-questions.md`, `test-plan.md`, `glossary.csv` |
 
 ## 1. Scope
 
-All requirements of version 1 of the Android app with its embedded engine: 260 product requirements in `docs/requirements/dk_bond_tracker_global_prd_20261130.json` (PRD 1.2.1) and 48 core data rules in `docs/requirements/db_claude_core_rules_psrs_20261209.json`. Together they are the 308 rows of the traceability list (RTM 1.3.1). Not in scope: a server, a web app, other users (`problem.md`).
+All requirements of version 1 of the Android app with its embedded engine: 262 product requirements in `docs/requirements/dk_bond_tracker_global_prd_20261130.json` (PRD 1.4.0) and 48 core data rules in `docs/requirements/db_claude_core_rules_psrs_20261209.json`. Together they are the 310 rows of the traceability list (RTM 1.4.0; WL-D9 and PF-E10 added 2026-12-19 from the Developer's front-end answers FE-S-10 and FE-S-15). Not in scope: a server, a web app, other users (`problem.md`).
 
 ## 2. Order of the work
 
@@ -41,7 +41,7 @@ Interviews and workshops did not happen: there is one person. Each ruling of the
 | Component | a group letter and a number | E1, W12 | `docs/planning/component-inventory.html` |
 | Design constraint | `DC-nnn` | — | **not written yet**: comes with the design-constraints checklist (05) |
 
-**Difference from the checklist:** it asks for `FEAT-NNN.FR-n`, `BR-n`, `IR-NNN` and `CMP-NNN`. The product requirements already carry stable area IDs, used in 308 RTM rows, 308 test cases (with 334 acceptance criteria) and the contract. Renaming them would break those links, so the area IDs stay. Business rules use `DBC-nn`, outside interfaces `IF-EXT-nnn`, and components the IDs of the component inventory (`CMP-` is already taken by the compatibility NFRs, `NFR-CMP-nnn`). No ID is ever reused: a replaced requirement keeps its ID with status "superseded".
+**Difference from the checklist:** it asks for `FEAT-NNN.FR-n`, `BR-n`, `IR-NNN` and `CMP-NNN`. The product requirements already carry stable area IDs, used in 310 RTM rows, 310 test cases (with 339 acceptance criteria) and the contract. Renaming them would break those links, so the area IDs stay. Business rules use `DBC-nn`, outside interfaces `IF-EXT-nnn`, and components the IDs of the component inventory (`CMP-` is already taken by the compatibility NFRs, `NFR-CMP-nnn`). No ID is ever reused: a replaced requirement keeps its ID with status "superseded".
 
 ### Old IDs still cited
 
@@ -55,7 +55,7 @@ Some locked designs and change logs still cite IDs from documents written before
 
 ## 5. What every requirement carries
 
-ID, statement, rationale, source, owner, priority, status, version and verification method. Until 2026-12-18 the PRD had only the ID, the statement (`text`), the status, the phase and the check method. Step 4.2, batch 1 added the others to all 308 requirements (`attribute_rules` in both files):
+ID, statement, rationale, source, owner, priority, status, version and verification method. Until 2026-12-18 the PRD had only the ID, the statement (`text`), the status, the phase and the check method. Step 4.2, batch 1 added the others to all 308 requirements of that day, and the 2 added on 2026-12-19 carry them too (`attribute_rules` in both files):
 
 - **Source:** the area document (PRD › area_index) and, for screen requirements, the locked board.
 - **Owner:** the Developer.
@@ -72,7 +72,7 @@ System requirements use the word SHALL with one obligation each (EARS style: "Wh
 
 MoSCoW, set from the phase and status in the RTM. Version 1 (phase MVP, or the version-1 part of a split requirement) = **Must**; v1.1 = **Could**; on hold or coming soon = **Won't this time**; a replaced requirement (status superseded) has no priority (`none (superseded)`) because it is not built.
 
-**Difference from the checklist:** it caps Must at about 60 % of the effort. Here 291 of 308 requirements are version 1. Version 1 is the owner's smallest useful app, so the cap is not met. Whether some version-1 requirements should become Should is a question for the owner (open-questions OQ-02).
+**Difference from the checklist:** it caps Must at about 60 % of the effort. Here 292 of 310 requirements are version 1. Version 1 is the owner's smallest useful app, so the cap is not met. Whether some version-1 requirements should become Should is a question for the owner (open-questions OQ-02).
 
 ## 8. Verification methods
 

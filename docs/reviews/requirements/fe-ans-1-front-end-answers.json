@@ -1,0 +1,103 @@
+{
+ "id": "requirements-fe-ans-1-front-end-answers",
+ "title": "Change batch FE-ANS-1 — the Developer's front-end answers of 2026-12-18 written into the requirements",
+ "version": "0.1.0-dev.1+front-end-answers-written-in",
+ "date": "2026-12-19",
+ "decision_source": "docs/reviews/fe-design/developer-list.json (decided 2026-12-18): FE-S-05 More sheet, FE-S-06 nothing is ever shared, FE-S-10 Browse NSDL COMING SOON, FE-S-14 requirements use the glossary words, FE-S-15 ask once before saving and correction COMING SOON. The locked front-end design is the reference and is NOT changed (frontend/confirmed/, design/frontend/).",
+ "requirement_changes": [
+  {
+   "answer": "FE-S-06",
+   "ids": [
+    "WL-F2",
+    "AF-A11"
+   ],
+   "what": "overflow sheet lists exactly View history, Edit target, Remove — no Share prospectus; the shell has no export, CSV, share or send action; the only copy that leaves the phone is the Google Drive backup (ST-D1)"
+  },
+  {
+   "answer": "FE-S-05",
+   "ids": [
+    "AF-A6"
+   ],
+   "what": "More opens a sheet that slides up with four rows in the Settings-row style: Alerts, Search, Settings, About (second acceptance criterion)"
+  },
+  {
+   "answer": "FE-S-10",
+   "ids": [
+    "WL-D9 (new, MVP, Must)"
+   ],
+   "what": "version 1 shows Browse NSDL Depository List disabled with a COMING SOON label; the list stays WL-D8 (v1.1)"
+  },
+  {
+   "answer": "FE-S-15",
+   "ids": [
+    "PF-E8",
+    "WL-E4",
+    "PF-E10 (new, v1.1, Could, COMING SOON)"
+   ],
+   "what": "Save payment and Move to Portfolio first ask once \"… It cannot be changed later.\" with Go back (DBC-24 kept); correcting a saved payment with the old value kept in the history is a later feature"
+  },
+  {
+   "answer": "FE-S-14",
+   "ids": [
+    "WL-F1",
+    "WL-X2",
+    "WL-H1",
+    "WL-H7",
+    "PF-A4",
+    "GL-12",
+    "GL-33",
+    "DB-A4",
+    "PF-H1",
+    "PF-P2",
+    "PF-P3",
+    "PF-D4",
+    "PF-X1",
+    "PF-X2",
+    "PF-X3",
+    "PF-X5",
+    "DB-O4",
+    "DB-C1",
+    "ST-N2",
+    "AL-F1",
+    "SE-E1",
+    "SE-E2",
+    "SE-R1",
+    "SE-R2",
+    "SE-R4"
+   ],
+   "what": "glossary words: Sync (not refresh / Refresh Depository Feeds), Remove (not Delete), Save payment (not Confirm & Save), Scheduled (not Sched), On-going / Matured (not Active Accruing / Redeemed), Received (not Recd), TDS (not Tax TDS), Rating Mismatch (not Rating Watch), payout (not ECS credit), Bond facts / View bond (not Covenants), Watchlist (not Watchlist Candidates), no INDEXED / MONITORED labels, search (not query)"
+  }
+ ],
+ "word_rule": "one SHALL per requirement: the new texts are written as single statements; the back-end requirement screen counts 166 screened, 155 pass (was 154), 11 pass-with-note, 0 fail",
+ "changed_files": [
+  "docs/requirements/dk_bond_tracker_global_prd_20261130.json 1.4.0 (262 requirements, 286 criteria, test cases and bindings; changelog)",
+  "docs/requirements/dk_bond_tracker_global_rtm_20261130.json 1.4.0 (310 rows; changelog)",
+  "docs/planning/feature-inventory.csv / .html: 28 descriptions and 10 names follow (FEAT-004 More sheet, FEAT-029 COMING SOON, FEAT-033, 112 ask once, FEAT-035 three actions)",
+  "docs/planning/feature-component-map.csv: the 10 names",
+  "docs/planning/glossary.csv / .md 1.3.0: Fetch and COMING SOON added (approved, Developer answers), Refresh and Feed deprecated (→ Sync), Sync reworded (alias refresh removed); docs/reviews/requirements/gen_glossary.py version line",
+  "docs/planning/traceability-matrix.csv (regenerated: 310 requirement rows)",
+  "docs/planning/requirements-plan.md 0.2.0: counts 262 / 310 / 339 criteria / 292 of 310 version 1",
+  "design/db/coverage/requirement_map.py, requirement-extraction.csv, data-requirements-inventory.csv, crud-matrix.csv, coverage-report.md; design/db/locks/02 v0.5.0 + CR-015 (report docs/reviews/db-changes/2026-12-19-cr-015-front-end-answers.md)",
+  "design/backend coverage, requirement screen, verification trace, plans, evidence manifest; layers-detail CR-BE-L-06; new lock design/backend/locks/s3-layers-pass1-v0.7.0.json; be-lock BE-GO-19; design/backend/README.md",
+  "contracts 0.4.3 CR-API-08 wording only: openapi info.description (Share prospectus not built), schemas/search-page.json total description (no INDEXED); CHANGELOG.md, changelog.json, locks/contract-baseline.json 0.4.0"
+ ],
+ "not_changed": [
+  "the front-end design (frontend/confirmed/, design/frontend/, frontend/android): the boards keep their words; the requirement follows the glossary (FE-S-14)",
+  "database: no table, column, trigger, index or rule; schema.sql, migrations and tests untouched",
+  "contract: no path, field, type, bound, default or behaviour",
+  "the area documents docs/requirements/*_psrs_*.json: earlier inputs kept as they are; the PRD is the consolidated master (as for ST-X7, ST-X8 on 2026-12-17)",
+  "docs/planning/test-plan.md: locked (test-plan-v0.2.0); it quotes its inputs as at its lock (PRD 1.2.1); every new requirement has its test case TC-WL-D9, TC-PF-E10 in the PRD",
+  "design/architecture/dk_bond_tracker_domain_model_v1.*: the early input, kept unchanged"
+ ],
+ "open_points": [
+  "the component for the More sheet is chosen when its screen is drawn (FE-S-05 has no board yet; front-end batch 13); FEAT-004 keeps E2",
+  "contract operation browseFacts stays for WL-D8 in a later version; FEAT-029 does not call it in version 1"
+ ],
+ "findings": [],
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}

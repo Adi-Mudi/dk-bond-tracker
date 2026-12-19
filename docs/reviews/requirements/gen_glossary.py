@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 SRC, OUT = "docs/planning/glossary.csv", "docs/planning/glossary.md"
-VERSION = "1.2.0+banned-names-and-rules"
+VERSION = "1.3.0+fetch-and-coming-soon-terms"
 COLS = ["Term", "Definition", "Aliases", "Abbreviation", "Example", "Source", "Status", "Audience", "Code name", "Replaced by"]
 STATUS = {"draft", "approved", "deprecated"}
 AUDIENCE = {"user-facing", "internal"}
@@ -109,7 +109,7 @@ def validate(rows):
 def markdown(rows):
     out = ["# Glossary — DK Bond Tracker", "",
            "| | |", "|---|---|",
-           f"| Version | {VERSION} · 2026-12-18 |",
+           f"| Version | {VERSION} · 2026-12-19 |",
            "| Owner | the Developer (domain expert and approver); Claude keeps it current |",
            "| Source | `docs/planning/glossary.csv` — edit the CSV, then run `python3 -B docs/reviews/requirements/gen_glossary.py`; this file is generated |",
            f"| Terms | {len(rows)} · approved {sum(r['Status'] == 'approved' for r in rows)} · draft {sum(r['Status'] == 'draft' for r in rows)} · deprecated {sum(r['Status'] == 'deprecated' for r in rows)} |",

@@ -35,8 +35,8 @@ feature,FEAT-029,Browse NSDL Depository List,Watchlist,,linked,browseFacts,watch
 feature,FEAT-030,Conversion form (4 inputs),Watchlist,holding:C,inferred,moveBond,watchlist_service,Source gateways,
 feature,FEAT-031,Link to Goal,Watchlist,goal:R bond_position:U,inferred,browseFacts moveBond,watchlist_service,Source gateways,
 feature,FEAT-032,Update-goals detour,Watchlist,goal:C,inferred,createGoal,goals_service,,
-feature,FEAT-033,Confirm Move + broker note,Watchlist,bond_position:U watchlist_entry:U holding:C monthly_payment:C change_log:C,linked,moveBond,watchlist_service,Source gateways,
-feature,FEAT-034,4-step buried delete,Watchlist,,linked,deleteWatchBond,watchlist_service,,
+feature,FEAT-033,Move to Portfolio question + broker note,Watchlist,bond_position:U watchlist_entry:U holding:C monthly_payment:C change_log:C,linked,moveBond,watchlist_service,Source gateways,
+feature,FEAT-034,4-step buried Remove,Watchlist,,linked,deleteWatchBond,watchlist_service,,
 feature,FEAT-035,Overflow bottom-sheet actions,Watchlist,bond_position:U change_log:R instrument_change:R,linked,getBondHistory updateBond,portfolio_service,,
 feature,FEAT-036,Type-ISIN + hold-2s guard,Watchlist,bond_position:D watchlist_entry:D change_log:D,linked,deleteWatchBond,watchlist_service,,
 feature,FEAT-037,Guarded note (held never deleted),Watchlist,,linked,deleteWatchBond,watchlist_service,,
@@ -49,11 +49,11 @@ feature,FEAT-043,Scroll-to-top (TOP button),Watchlist,,no-backend,,,,presentatio
 feature,FEAT-044,Load More (>100 rows),Watchlist,bond_position:R,linked,getBonds getWatchMonths,watchlist_service,,
 feature,FEAT-045,List ordering (4-tier sort),Watchlist,holding:R monthly_payment:R,inferred,getBonds,watchlist_service,,
 feature,FEAT-046,Back/Cancel with entry preservation,Watchlist,,no-backend,,,,presentation or layout only: no table in crud-matrix
-feature,FEAT-047,Manual sync / refresh,Watchlist,bond_instrument:U fetch_run:C source_snapshot:C instrument_change:C,linked,refreshWatchlist triggerSync,sync_service watchlist_service,Source gateways,
+feature,FEAT-047,Manual Sync,Watchlist,bond_instrument:U fetch_run:C source_snapshot:C instrument_change:C,linked,refreshWatchlist triggerSync,sync_service watchlist_service,Source gateways,
 feature,FEAT-084,Top app bar,Portfolio,app_settings:R alert:R fetch_run:R,inferred,getBond,portfolio_service,,
 feature,FEAT-085,HOLDINGS | PAYOUT DETAILS tabs,Portfolio,holding:R monthly_payment:R,linked,getBonds,watchlist_service,,
 feature,FEAT-086,Bottom nav + FAB + board scroll buttons,Portfolio,,no-backend,,,,presentation or layout only: no table in crud-matrix
-feature,FEAT-087,Manual sync,Portfolio,bond_instrument:U fetch_run:C source_snapshot:C instrument_change:C,linked,triggerSync,sync_service,Source gateways,
+feature,FEAT-087,Manual Sync,Portfolio,bond_instrument:U fetch_run:C source_snapshot:C instrument_change:C,linked,triggerSync,sync_service,Source gateways,
 feature,FEAT-088,Filter chips + Showing caption,Portfolio,holding:R monthly_payment:R,inferred,getBondDetail getPayments,portfolio_service,,
 feature,FEAT-089,Holding card anatomy,Portfolio,issuer_company:R bond_instrument:R holding:R monthly_payment:R,inferred,getBondDetail getCashflowMatrix,portfolio_service,,
 feature,FEAT-090,Payout-block label logic,Portfolio,monthly_payment:R,inferred,getBondDetail,portfolio_service,,
@@ -69,7 +69,7 @@ feature,FEAT-099,Current-month-first columns,Portfolio,,no-backend,,,,presentati
 feature,FEAT-100,Push-nav to Bond Detail,Portfolio,,linked,getBond,portfolio_service,,
 feature,FEAT-101,Returns overview,Portfolio,holding:R monthly_payment:R,linked,getBondDetail,portfolio_service,,
 feature,FEAT-102,Rating audit,Portfolio,bond_instrument:R,linked,getBondDetail,portfolio_service,,
-feature,FEAT-103,Instrument facts + refresh,Portfolio,bond_instrument:RU fetch_run:C source_snapshot:C instrument_change:C,linked,getBondDetail getBondFacts refreshBondFacts setListingStatus,portfolio_service watchlist_service,Source gateways,
+feature,FEAT-103,Instrument facts + Sync this bond,Portfolio,bond_instrument:RU fetch_run:C source_snapshot:C instrument_change:C,linked,getBondDetail getBondFacts refreshBondFacts setListingStatus,portfolio_service watchlist_service,Source gateways,
 feature,FEAT-104,Payments mini-ledger,Portfolio,monthly_payment:R,linked,getBondDetail getPayments,portfolio_service,,
 feature,FEAT-105,Sheet open + cycle context,Portfolio,bond_instrument:R holding:R monthly_payment:R,inferred,getBondDetail getPayments,portfolio_service,,
 feature,FEAT-106,Amount input,Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
@@ -78,7 +78,7 @@ feature,FEAT-108,Payment type select,Portfolio,monthly_payment:U,linked,createPa
 feature,FEAT-109,Breakdown equation,Portfolio,monthly_payment:R,inferred,getCashflowMatrix,portfolio_service,,
 feature,FEAT-110,Credit date,Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
 feature,FEAT-111,Remarks chips (required),Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
-feature,FEAT-112,Confirm & Save / Cancel,Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
+feature,FEAT-112,Save payment question / Go back / Cancel,Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
 feature,FEAT-113,Exit handling,Portfolio,monthly_payment:DU,inferred,removeInvalidBond updatePayment,portfolio_service,,
 feature,FEAT-114,Depository fetch interface,Portfolio,bond_instrument:U fetch_run:C source_snapshot:C,linked,refreshBondFacts,portfolio_service,Source gateways,
 feature,FEAT-115,Repository write path,Portfolio,holding:C monthly_payment:U,inferred,moveBond updatePayment,portfolio_service watchlist_service,Source gateways,
@@ -89,7 +89,7 @@ feature,FEAT-119,Scope assumptions,Portfolio,,no-backend,,,,presentation or layo
 feature,FEAT-120,Top app bar,Dashboard,app_settings:R alert:R fetch_run:R,linked,getDashboard,dashboard_service,,
 feature,FEAT-121,Two top tabs (Dashboard | Returns History),Dashboard,,no-backend,,,,presentation or layout only: no table in crud-matrix
 feature,FEAT-122,Bottom nav (5 tabs) + FAB,Dashboard,,no-backend,,,,presentation or layout only: no table in crud-matrix
-feature,FEAT-123,Manual sync,Dashboard,bond_instrument:U fetch_run:C source_snapshot:C,linked,getDashboard triggerSync,dashboard_service sync_service,Source gateways,
+feature,FEAT-123,Manual Sync,Dashboard,bond_instrument:U fetch_run:C source_snapshot:C,linked,getDashboard triggerSync,dashboard_service sync_service,Source gateways,
 feature,FEAT-124,KPI pair (Outstanding + Next Payout),Dashboard,holding:R monthly_payment:R,inferred,getDashboard,dashboard_service,,
 feature,FEAT-125,Status filter chips with counts,Dashboard,holding:R monthly_payment:R,inferred,getDashboard,dashboard_service,,
 feature,FEAT-126,On-going summary bar,Dashboard,holding:R monthly_payment:R,inferred,getDashboard,dashboard_service,,
@@ -149,7 +149,7 @@ feature,FEAT-076,Back navigation (form & detail),Goals,,no-backend,,,,presentati
 feature,FEAT-077,Static accent totals row,Goals,goal:R,inferred,getGoals,goals_service,,
 feature,FEAT-078,Error / offline / save-failure + retry,Goals,,no-backend,,,,presentation or layout only: no table in crud-matrix
 feature,FEAT-079,Empty linked-bonds state,Goals,bond_position:R,inferred,getGoalDetail,goals_service,,
-feature,FEAT-080,Manual sync / refresh,Goals,bond_instrument:U fetch_run:C source_snapshot:C,linked,triggerSync,sync_service,Source gateways,
+feature,FEAT-080,Manual Sync,Goals,bond_instrument:U fetch_run:C source_snapshot:C,linked,triggerSync,sync_service,Source gateways,
 feature,FEAT-081,List ordering (status sort),Goals,goal:R,inferred,getGoals,goals_service,,
 feature,FEAT-082,Scroll-to-top,Goals,,no-backend,,,,presentation or layout only: no table in crud-matrix
 feature,FEAT-083,Archived / Completed visibility,Goals,goal:R,linked,getGoals,goals_service,,
@@ -175,10 +175,10 @@ feature,FEAT-188,Search field with clear X + Cancel,Search,,linked,searchEntitie
 feature,FEAT-189,Scope pills with counts,Search,goal:R bond_position:R holding:R,linked,searchEntities,search_service,Source gateways,
 feature,FEAT-190,No-recent zero state + helper,Search,,no-backend,,,,presentation or layout only: no table in crud-matrix
 feature,FEAT-191,Discovery Capabilities list,Search,,no-backend,,,,presentation or layout only: no table in crud-matrix
-feature,FEAT-192,Match status line (N matches + INDEXED),Search,goal:R bond_position:R holding:R,linked,searchEntities,search_service,Source gateways,
+feature,FEAT-192,Match status line (N matches),Search,goal:R bond_position:R holding:R,linked,searchEntities,search_service,Source gateways,
 feature,FEAT-193,Grouped sections with counts,Search,goal:R bond_position:R holding:R,linked,searchEntities,search_service,Source gateways,
 feature,FEAT-194,Portfolio result cards,Search,issuer_company:R bond_instrument:R holding:R monthly_payment:R,linked,searchEntities,search_service,Source gateways,
-feature,FEAT-195,Watchlist candidate card,Search,bond_instrument:R bond_position:R,linked,searchEntities,search_service,Source gateways,
+feature,FEAT-195,Watchlist card,Search,bond_instrument:R bond_position:R,linked,searchEntities,search_service,Source gateways,
 feature,FEAT-196,Linked goals card (progress + masked yield),Search,goal:R bond_position:R,linked,searchEntities,search_service,Source gateways,
 feature,FEAT-197,Masked amounts by privacy toggle,Search,app_settings:R,linked,getPrefs,settings_service,,
 feature,FEAT-198,Exact ISIN Detected + Direct Fetch badges,Search,bond_instrument:R,linked,searchEntities,search_service,Source gateways,
@@ -235,7 +235,7 @@ requirement,AF-A7,"The FAB SHALL be 56px circular, accent #28595B (Nordic; was #
 requirement,AF-A8,"Search and filter inputs SHALL live strictly inside the Dynamic Content Zone (16px padding, 8px grid) — never ",App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AF-A9,All interactive targets SHALL be ≥48×48px with ≥8px spacing; status is never color-only; contrast ≥4.5:1 on th,App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AF-A10,"The shell SHALL enforce the prohibited list: no navigation drawer, no duplicate tab bars, no second FAB style,",App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,AF-A11,"The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain export/CSV surface",App frame,,no-backend,,,,a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored
+requirement,AF-A11,"The shell SHALL use Nordic Mist Light only (Q12, Zero Theme Switcher) and SHALL NOT contain any export, CSV, s",App frame,,no-backend,,,,a prohibition (no export / no purge / no reset / no theme picker) — enforced by absence; nothing stored
 requirement,WL-A1,"The global top bar (AF-A2) SHALL be shown on every Watchlist screen: app name, sync, eye-off, bell with badge,",Watchlist,alert:R app_settings:R fetch_run:R,inferred,browseFacts lookupIsin,watchlist_service,Source gateways,
 requirement,WL-A2,Watchlist SHALL show sticky ADD FORM and LEDGER tabs with live counts.,Watchlist,bond_position:R watchlist_entry:R,inferred,getBonds,watchlist_service,,
 requirement,WL-A3,The stat strip SHALL show WATCHING and ALERTS counts above content.,Watchlist,alert:R watchlist_entry:R,inferred,getBonds getWatchMonths,watchlist_service,,
@@ -251,7 +251,7 @@ requirement,WL-C5,Identity fields SHALL auto-fill from fetch and the ISIN SHALL 
 requirement,WL-C6,Economics fields SHALL mark auto versus user-entered sources.,Watchlist,bond_instrument:R,linked,getBondHistory,portfolio_service,,
 requirement,WL-C7,"Issuer type, listing status and maturity date SHALL auto-fill from fetch.",Watchlist,bond_instrument:R,inferred,lookupIsin,watchlist_service,Source gateways,
 requirement,WL-C8,Add Bond SHALL show Interest Credit Day as readonly AUTO (never user-entered; the separate Move credit-day 1-3,Watchlist,bond_instrument:R,linked,createBond moveBond,watchlist_service,Source gateways,
-requirement,WL-C9,Default History SHALL be a disabled field with a COMING SOON chip until background automation ships.,Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
+requirement,WL-C9,Default History SHALL be a disabled field with a COMING SOON chip until background automation ships.,Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
 requirement,WL-C10,The Secured NCD flag SHALL display with helper text explaining the senior claim.,Watchlist,bond_instrument:R,inferred,getBondFacts,watchlist_service,,
 requirement,WL-C11,Target Invested and Planned Quantity SHALL accept user input and start empty.,Watchlist,bond_position:C,inferred,createBond,watchlist_service,,
 requirement,WL-C12,"Value per unit SHALL compute Target Invested divided by Quantity, showing an em-dash until both are present.",Watchlist,bond_position:R,inferred,getBonds,watchlist_service,,
@@ -262,15 +262,16 @@ requirement,WL-D2,"Each company card SHALL show a four-tier status pill (Danger,
 requirement,WL-D3,The card header SHALL show total invested and bond/completed/ongoing counts.,Watchlist,holding:R,linked,getBonds,watchlist_service,,
 requirement,WL-D4,"Held ISIN rows SHALL show units, settled amount and maturing countdown.",Watchlist,bond_instrument:R holding:R monthly_payment:R,linked,createBond,watchlist_service,,
 requirement,WL-D5,"Watch rows SHALL show broker, cycle/date/structure meta, yield, and Move to Portfolio plus Details actions.",Watchlist,bond_instrument:R bond_position:R watchlist_entry:R,inferred,getWatchMonths lookupIsin,watchlist_service,Source gateways,
-requirement,WL-D6,The same ISIN at multiple brokers SHALL produce a compare card with yields and Best Yield.,Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
-requirement,WL-D7,"The compare card SHALL instruct the user to buy at the broker first, then return to Move to Portfolio.",Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
-requirement,WL-D8,The page SHALL offer browsing the NSDL depository list.,Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
+requirement,WL-D6,The same ISIN at multiple brokers SHALL produce a compare card with yields and Best Yield.,Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,WL-D7,"The compare card SHALL instruct the user to buy at the broker first, then return to Move to Portfolio.",Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,WL-D8,The page SHALL offer browsing the NSDL depository list.,Watchlist,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,WL-D9,"Version 1 SHALL show the Browse NSDL Depository List button in the ledger footer disabled, with a COMING SOON ",Watchlist,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,WL-E1,"Move to Portfolio SHALL capture purchased quantity, invested amount, execution date and broker reference.",Watchlist,holding:C,linked,createBond moveBond,watchlist_service,Source gateways,
 requirement,WL-E2,Move SHALL optionally attach an existing goal.,Watchlist,bond_position:U goal:R,linked,moveBond,watchlist_service,Source gateways,
 requirement,WL-E3,The Update goals detour SHALL return to Move with all entered values intact.,Watchlist,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,WL-E4,Confirm Move SHALL create a held position with a broker record note.,Watchlist,change_log:C holding:C monthly_payment:C watchlist_entry:U,inferred,moveBond,watchlist_service,Source gateways,
-requirement,WL-F1,"Delete SHALL be buried: Details, overflow menu, bottom sheet, guarded dialog — never on-card.",Watchlist,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,WL-F2,"The overflow sheet SHALL list View history, Edit target, Share prospectus and Remove with destructive styling.",Watchlist,bond_position:U change_log:R instrument_change:R,linked,getBondHistory updateBond,portfolio_service,,
+requirement,WL-E4,"Move to Portfolio SHALL first ask once — ""Move <bond> to Portfolio? It cannot be changed later."" with Move to ",Watchlist,change_log:C holding:C monthly_payment:C watchlist_entry:U,inferred,moveBond,watchlist_service,Source gateways,
+requirement,WL-F1,"Remove SHALL be buried: Details, overflow menu, bottom sheet, guarded dialog — never on-card.",Watchlist,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
+requirement,WL-F2,"The overflow sheet SHALL list exactly three actions — View history, Edit target and Remove, with Remove in des",Watchlist,bond_position:U change_log:R instrument_change:R,linked,getBondHistory updateBond,portfolio_service,,
 requirement,WL-F3,Remove SHALL require typing the full ISIN and holding confirm for two seconds; held positions are never delete,Watchlist,bond_position:D change_log:D watchlist_entry:D,inferred,deleteWatchBond,watchlist_service,,
 requirement,WL-F4,The dialog SHALL state that held positions are never deleted from watchlist.,Watchlist,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,WL-G1,First open SHALL default to the LEDGER tab with the form hidden and zeroed notification stats.,Watchlist,alert:R watchlist_entry:R,inferred,browseFacts getWatchMonths,watchlist_service,,
@@ -282,9 +283,9 @@ requirement,WL-H3,A TOP scroll-to-top button SHALL appear after more than one sc
 requirement,WL-H4,The ledger SHALL paginate with Load More beyond 100 rows — never infinite scroll.,Watchlist,bond_position:R,inferred,getBonds,watchlist_service,,
 requirement,WL-H5,Company cards SHALL sort Danger > Maturing > On-going > Matured.,Watchlist,holding:R monthly_payment:R,inferred,getBonds,watchlist_service,,
 requirement,WL-H6,"Back/Cancel SHALL preserve entered values across form, move and goal-detour.",Watchlist,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,WL-H7,Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown (429).,Watchlist,fetch_run:CR,inferred,lookupIsin triggerSync,sync_service watchlist_service,Source gateways,
+requirement,WL-H7,Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown (429).,Watchlist,fetch_run:CR,inferred,lookupIsin triggerSync,sync_service watchlist_service,Source gateways,
 requirement,WL-X1,"ISIN lookup SHALL fetch external facts (NSDL/BSE) and, on failure, keep last-known data with an error state an",Watchlist,bond_instrument:CU data_source:R fetch_run:C instrument_change:C issuer_company:CU source_snapshot:C,inferred,applyLookup createBond lookupIsin refreshWatchlist triggerSync,sync_service watchlist_service,Source gateways,
-requirement,WL-X2,Save/Move/Delete SHALL persist through the local repository (bonds.db) — UI never writes storage directly.,Watchlist,bond_position:CU change_log:CD holding:C watchlist_entry:CDU,inferred,createBond deleteWatchBond moveBond,watchlist_service,Source gateways,
+requirement,WL-X2,"Save, Move to Portfolio and Remove SHALL persist through the local repository (bonds.db) — UI never writes sto",Watchlist,bond_position:CU change_log:CD holding:C watchlist_entry:CDU,inferred,createBond deleteWatchBond moveBond,watchlist_service,Source gateways,
 requirement,WL-X3,"The Add Bond form and ledger SHALL respond within 1 second under normal local load (save, pane switch).",Watchlist,,no-backend,,,,non-functional response target — served by the P3 indexes; no element
 requirement,WL-X4,Amounts SHALL use ₹ with Indian digit grouping; dates SHALL use DD Mon YYYY; ISINs 12-char uppercase.,Watchlist,bond_instrument:R holding:R,inferred,getBonds lookupIsin,watchlist_service,Source gateways,
 requirement,WL-X5,The page SHALL be local-first: all features except ISIN fetch work offline; Save SHALL never double-post.,Watchlist,bond_position:C,inferred,createBond,watchlist_service,,
@@ -292,8 +293,8 @@ requirement,WL-X6,"Assumption: single-user local MVP; goals integration paused p
 requirement,PF-A1,"The global top bar (AF-A2) SHALL be shown on every Portfolio screen: app name, sync, eye-off, bell with badge,",Portfolio,alert:R app_settings:R fetch_run:R,inferred,getPayoutSchedule,portfolio_service,,
 requirement,PF-A2,The HOLDINGS | PAYOUT DETAILS segmented control SHALL switch panes and show live counts (Holdings 14).,Portfolio,holding:R,inferred,getBondDetail,portfolio_service,,
 requirement,PF-A3,"The shell SHALL provide bottom navigation (Portfolio active), the FAB, and TOP/BOTTOM board scroll buttons.",Portfolio,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,PF-A4,Manual sync SHALL spin until refresh completes or errors and respect the refresh cooldown.,Portfolio,fetch_run:CR,inferred,getBond triggerSync,portfolio_service sync_service,Source gateways,
-requirement,PF-H1,The Holdings pane SHALL show filter chips (All Holdings 14 · Active Accruing 12 · Maturing / Redeemed) and a S,Portfolio,holding:R monthly_payment:R,linked,getBonds,watchlist_service,,
+requirement,PF-A4,Manual Sync SHALL spin until the Sync completes or errors and respect the Sync cooldown.,Portfolio,fetch_run:CR,inferred,getBond triggerSync,portfolio_service sync_service,Source gateways,
+requirement,PF-H1,The Holdings pane SHALL show filter chips (All Holdings 14 · On-going 12 · Maturing / Matured) and a Showing X,Portfolio,holding:R monthly_payment:R,linked,getBonds,watchlist_service,,
 requirement,PF-H2,"Each holding card SHALL show name, rating pill, ISIN • series, INVESTED amount, and a payout block (label + st",Portfolio,bond_instrument:R holding:R issuer_company:R monthly_payment:R,inferred,getBondDetail getCashflowMatrix,portfolio_service,,
 requirement,PF-H3,"The payout-block label SHALL be derived from status: NEXT PAYOUT for On-going/Maturing, MISSED PAYOUT for Dela",Portfolio,monthly_payment:R,inferred,getBondDetail,portfolio_service,,
 requirement,PF-H4,"Status pills SHALL use four states with colour+text: Delayed (red), Maturing (amber), On-going (green), Settle",Portfolio,holding:R monthly_payment:R,inferred,getBondDetail getCashflowMatrix,portfolio_service,,
@@ -301,14 +302,14 @@ requirement,PF-H5,Card rows SHALL place the status pill before the date; dates S
 requirement,PF-H6,Tapping a holding row SHALL open Bond Detail; back SHALL return to the portfolio list with position intact.,Portfolio,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,PF-H7,"The locked roster SHALL show exactly the 8 approved cards with approved amounts (incl. Nuclear ₹4,00,000, SBI ",Portfolio,,no-backend,,,,"design-review fixture (locked roster) — sample data, not a stored rule"
 requirement,PF-P1,The Cashflow Matrix SHALL render issuer/ISIN rows against month columns with a CY year selector (CY 2026).,Portfolio,bond_instrument:R holding:R issuer_company:R monthly_payment:R,linked,getCashflowMatrix,portfolio_service,,
-requirement,PF-P2,"Each matrix cell SHALL show one of: Due (red pill), Sched (date pill), Paid (green ✓ amount), Settled (grey), ",Portfolio,monthly_payment:R,linked,getCashflowMatrix,portfolio_service,,
-requirement,PF-P3,The TOTAL INFLOW row SHALL equal the column sum of Paid/Sched amounts for each month.,Portfolio,monthly_payment:R,linked,getCashflowMatrix,portfolio_service,,
+requirement,PF-P2,"Each matrix cell SHALL show one of: Due (red pill), Scheduled (date pill), Paid (green ✓ amount), Settled (gre",Portfolio,monthly_payment:R,linked,getCashflowMatrix,portfolio_service,,
+requirement,PF-P3,The TOTAL INFLOW row SHALL equal the column sum of Paid and Scheduled amounts for each month.,Portfolio,monthly_payment:R,linked,getCashflowMatrix,portfolio_service,,
 requirement,PF-P4,Tapping a cell SHALL open the Payment Edit sheet with the cell context (Cell selected: issuer · month).,Portfolio,monthly_payment:R,linked,getCashflowMatrix getPayoutSchedule,portfolio_service,,
 requirement,PF-P5,Month columns SHALL be ordered current-month-first with the current month highlighted.,Portfolio,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,PF-D1,Bond Detail SHALL be pushed from a holdings row; back SHALL return to portfolio.,Portfolio,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,PF-D2,"Returns overview SHALL show Invested, Received, percent returned, Remaining ₹, and the XIRR badge.",Portfolio,holding:R monthly_payment:R,linked,getBondDetail,portfolio_service,,
 requirement,PF-D3,Rating audit SHALL show mismatch state (e.g. Rating Mismatch: None · Audit Pass) with the agency-match note.,Portfolio,bond_instrument:R,linked,getBondDetail,portfolio_service,,
-requirement,PF-D4,"Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Refresh Deposi",Portfolio,bond_instrument:R fetch_run:C instrument_change:C source_snapshot:C,inferred,getBondDetail triggerSync,portfolio_service sync_service,Source gateways,
+requirement,PF-D4,"Instrument facts SHALL show issuer type, credit day, maturity date and payout frequency, plus a Sync this bond",Portfolio,bond_instrument:R fetch_run:C instrument_change:C source_snapshot:C,inferred,getBondDetail triggerSync,portfolio_service sync_service,Source gateways,
 requirement,PF-D5,"The payments mini-ledger SHALL order rows scheduled-first, current, old-last (caption on the card); the first ",Portfolio,monthly_payment:R,linked,getBondDetail,portfolio_service,,
 requirement,PF-E1,The Payment Edit sheet SHALL open from a matrix cell showing cycle context: Cycle #N · Scheduled Gross (Expect,Portfolio,bond_instrument:R holding:R monthly_payment:R,linked,createPayment getCashflowMatrix updatePayment,portfolio_service,,
 requirement,PF-E2,Amount input SHALL capture the bank amount with an auto-matching hint.,Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
@@ -317,18 +318,19 @@ requirement,PF-E4,"Payment type SHALL offer six options — Interest after TDS, 
 requirement,PF-E5,Breakdown equation SHALL reconcile per selected type: Interest-after-TDS → INTEREST + TDS (10%) = TOTAL; Gross,Portfolio,monthly_payment:R,inferred,getCashflowMatrix,portfolio_service,,
 requirement,PF-E6,Credit date SHALL be settable with a status chip (Scheduled).,Portfolio,monthly_payment:U,linked,createPayment,portfolio_service,,
 requirement,PF-E7,Remarks SHALL be required chips (On time · Late — bank holiday · Late — other · TDS adjusted · Other) plus an ,Portfolio,monthly_payment:U,linked,createPayment,portfolio_service,,
-requirement,PF-E8,Confirm & Save SHALL persist the payment once (submit lock) and close the sheet; Cancel SHALL close without wr,Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
+requirement,PF-E8,"Save payment SHALL first ask once — ""Save ₹ <amount> for <month>? It cannot be changed later."" with Save payme",Portfolio,monthly_payment:U,inferred,updatePayment,portfolio_service,,
 requirement,PF-E9,Exit handling SHALL require Exit Remarks (e.g. Issuer Call Option) and be mutually exclusive with a regular pa,Portfolio,monthly_payment:DU,linked,createPayment,portfolio_service,,
-requirement,PF-X1,"Depository refresh SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with",Portfolio,bond_instrument:CU data_source:R fetch_run:C instrument_change:C issuer_company:CU source_snapshot:C,linked,refreshBondFacts,portfolio_service,Source gateways,
+requirement,PF-E10,COMING SOON: a later version SHALL let the owner correct a saved payment while the old value stays in the hist,Portfolio,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,PF-X1,"Sync this bond SHALL fetch external facts for the selected ISIN and, on failure, keep last-known data with an ",Portfolio,bond_instrument:CU data_source:R fetch_run:C instrument_change:C issuer_company:CU source_snapshot:C,linked,refreshBondFacts,portfolio_service,Source gateways,
 requirement,PF-X2,Payments SHALL persist through the local repository (bonds.db) — UI never writes storage directly.,Portfolio,monthly_payment:CU,inferred,moveBond updatePayment,portfolio_service watchlist_service,Source gateways,
-requirement,PF-X3,The payment sheet SHALL open within 1 second and Confirm SHALL complete within 1 second under normal load.,Portfolio,,no-backend,,,,non-functional response target — served by the P3 indexes; no element
+requirement,PF-X3,The payment sheet SHALL open within 1 second and Save payment SHALL complete within 1 second under normal load,Portfolio,,no-backend,,,,non-functional response target — served by the P3 indexes; no element
 requirement,PF-X4,Amounts SHALL use ₹ with Indian digit grouping; dates SHALL use DD Mon YYYY.,Portfolio,holding:R monthly_payment:R,inferred,getBondDetail getPayments,portfolio_service,,
-requirement,PF-X5,The page SHALL be local-first: all features except depository refresh work offline; Confirm SHALL never double,Portfolio,monthly_payment:U,inferred,refreshBondFacts,portfolio_service,Source gateways,
+requirement,PF-X5,The page SHALL be local-first: all features except Sync work offline; Save payment SHALL never double-post.,Portfolio,monthly_payment:U,inferred,refreshBondFacts,portfolio_service,Source gateways,
 requirement,PF-X6,Assumption: single-user local MVP; cross-page portfolio aggregation and missed-payout alerts are out of scope ,Portfolio,,no-backend,,,,scope assumption — no element
 requirement,DB-A1,"The dashboard app shell SHALL show the global top bar (AF-A2): app name, sync, eye-off, notifications with bad",Dashboard,alert:R app_settings:R fetch_run:R,inferred,getDashboard,dashboard_service,,
 requirement,DB-A2,The dashboard root (window 01) SHALL present two top-level tabs — Dashboard | Returns History — with Dashboard,Dashboard,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,DB-A3,Every dashboard screen SHALL show the 5-tab bottom navigation (Dashboard · Portfolio · Watchlist · Goals · Mor,Dashboard,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,DB-A4,The app bar sync control SHALL refresh dashboard data on demand.,Dashboard,fetch_run:CR,inferred,getDashboard triggerSync,dashboard_service sync_service,Source gateways,
+requirement,DB-A4,The app bar Sync control SHALL get new dashboard data on demand.,Dashboard,fetch_run:CR,inferred,getDashboard triggerSync,dashboard_service sync_service,Source gateways,
 requirement,DB-O1,The Dashboard root SHALL show a constant KPI pair — Outstanding and Next Payout — in fixed positions at the to,Dashboard,holding:R monthly_payment:R,linked,getDashboard,dashboard_service,,
 requirement,DB-O2,"The Dashboard root SHALL show status filter chips with live counts: All (14), Danger (1), Maturing (1), Mature",Dashboard,holding:R monthly_payment:R,linked,getBonds getDashboard,dashboard_service watchlist_service,,
 requirement,DB-O3,"The Dashboard root SHALL show an On-going summary bar combining the On-going count, Upcoming amount, and Inter",Dashboard,holding:R monthly_payment:R,linked,getDashboard,dashboard_service,,
@@ -342,7 +344,7 @@ requirement,DB-R3,The Ledger view SHALL show the FY ledger header with a Filter 
 requirement,DB-R4,"Ledger rows SHALL be monthly consolidated entries WITHOUT any company names — month, interest received, TDS, s",Dashboard,monthly_payment:R,linked,getDashboard,dashboard_service,,
 requirement,DB-R5,Each ledger row SHALL carry a Due or Paid status chip.,Dashboard,monthly_payment:R,linked,getDashboard,dashboard_service,,
 requirement,DB-R6,"Ledger rows SHALL be ordered chronologically, newest month first.",Dashboard,monthly_payment:R,inferred,getDashboard,dashboard_service,,
-requirement,DB-C1,The Cashflow view SHALL show a Cashflow Rhythm card with Monthly Run-rate and Tax TDS metrics.,Dashboard,monthly_payment:R,linked,getDashboard,dashboard_service,,
+requirement,DB-C1,The Cashflow view SHALL show a Cashflow Rhythm card with Monthly Run-rate and TDS metrics.,Dashboard,monthly_payment:R,linked,getDashboard,dashboard_service,,
 requirement,DB-C2,"The Cashflow view SHALL show a month chip selector with the current month selected by default (December 2026, ",Dashboard,monthly_payment:R,linked,getDashboard,dashboard_service,,
 requirement,DB-C3,"The Cashflow view SHALL show a month summary row: month, payout count, inflow total, and TDS total for the sel",Dashboard,monthly_payment:R,linked,getDashboard,dashboard_service,,
 requirement,DB-C4,"The Cashflow view SHALL list per-payout rows for the selected month: date chip, company, status, amount — comp",Dashboard,holding:R issuer_company:R monthly_payment:R,linked,getDashboard,dashboard_service,,
@@ -395,12 +397,12 @@ requirement,SE-A1,"The global top bar (AF-A2) SHALL be shown on the Search scree
 requirement,SE-A2,Search SHALL mount in the dynamic content viewport preserving global app-bar invariance; bottom nav visible wi,Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,SE-F1,"The search field SHALL include magnifier icon, query input, clear (X) control, and a Cancel button (Apple HIG)",Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,SE-F2,"Scope pills SHALL filter results by entity with live counts: All, Portfolio, Watchlist, Goals — All active by ",Search,bond_position:R goal:R holding:R,linked,searchEntities,search_service,Source gateways,
-requirement,SE-E1,First open SHALL show a calm zero state: No recent searches + helper describing what to query.,Search,,no-backend,,,,recent searches are not stored (privacy; nothing kept)
-requirement,SE-E2,"First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Depository Covenants, Financial Goals ",Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,SE-R1,Results SHALL show a match status line with total count and INDEXED chip.,Search,bond_position:R goal:R holding:R,linked,searchEntities,search_service,Source gateways,
-requirement,SE-R2,"Results SHALL be grouped by entity with section headers and counts: Portfolio Holdings, Watchlist Candidates, ",Search,bond_position:R goal:R holding:R,linked,searchEntities,search_service,Source gateways,
+requirement,SE-E1,First open SHALL show a calm zero state: No recent searches + helper describing what can be searched.,Search,,no-backend,,,,recent searches are not stored (privacy; nothing kept)
+requirement,SE-E2,"First open SHALL list Discovery Capabilities: 12-character ISIN lookup, Bond facts, Financial Goals with subti",Search,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
+requirement,SE-R1,Results SHALL show a match status line with the total count.,Search,bond_position:R goal:R holding:R,linked,searchEntities,search_service,Source gateways,
+requirement,SE-R2,"Results SHALL be grouped by entity with section headers and counts: Portfolio Holdings, Watchlist, Linked Fina",Search,bond_position:R goal:R holding:R,linked,searchEntities,search_service,Source gateways,
 requirement,SE-R3,"Portfolio result cards SHALL show name, mono ISIN, rating chip, status pill, payout/line detail, and masked am",Search,bond_instrument:R holding:R issuer_company:R monthly_payment:R,inferred,searchEntities,search_service,Source gateways,
-requirement,SE-R4,"Watchlist candidate cards SHALL show name, mono ISIN, yield chip, Watchlist pill, broker line, and View Covena",Search,bond_instrument:R bond_position:R,inferred,searchEntities,search_service,Source gateways,
+requirement,SE-R4,"Watchlist cards SHALL show name, mono ISIN, yield chip, Watchlist pill, broker line, and View bond link.",Search,bond_instrument:R bond_position:R,inferred,searchEntities,search_service,Source gateways,
 requirement,SE-R5,"Linked goal cards SHALL show goal name, target line, progress percent, and masked mapped yield.",Search,bond_position:R goal:R,inferred,searchEntities,search_service,Source gateways,
 requirement,SE-R6,"While amounts are hidden, every amount SHALL be hidden completely (₹ ••••): no part of the real number appears",Search,app_settings:R,inferred,searchEntities,search_service,Source gateways,
 requirement,SE-N1,"When the query is an exact 12-character ISIN, the screen SHALL show Exact ISIN Detected + Direct Fetch Ready b",Search,bond_instrument:R,linked,searchEntities,search_service,Source gateways,
@@ -458,7 +460,7 @@ requirement,GL-24,Invested/returns values SHALL auto-track from portfolio source
 requirement,GL-25,The form SHALL take ONLY the monthly amount; target SHALL derive automatically as Amount x months (read-only) ,Goals,goal:C,linked,createGoal,goals_service,,
 requirement,GL-26,Psychology rules (rule): no target on reading surfaces; negative months signal takes precedence.,Goals,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,GL-31,Errors/offline/save-failure SHALL show a persistent strip with Retry; entries preserved.,Goals,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,GL-33,Manual sync SHALL spin until refresh completes or errors.,Goals,fetch_run:CR,inferred,getGoalDetail triggerSync,goals_service sync_service,Source gateways,
+requirement,GL-33,Manual Sync SHALL spin until the Sync completes or errors.,Goals,fetch_run:CR,inferred,getGoalDetail triggerSync,goals_service sync_service,Source gateways,
 requirement,GL-X1,Invested/returns/linked data SHALL come from repository queries over portfolio data; query failure SHALL keep ,Goals,bond_position:R holding:R monthly_payment:R,inferred,getGoalDetail,goals_service,,
 requirement,GL-X2,Create/edit/archive SHALL persist through the local repository — UI never writes storage directly.,Goals,goal:CU,inferred,archiveGoal createGoal,goals_service,,
 requirement,GL-X3,List render and form open SHALL complete within 1 second under normal local load.,Goals,,no-backend,,,,non-functional response target — served by the P3 indexes; no element
@@ -525,11 +527,11 @@ requirement,DBC-41,"When sources disagree on a bond's rating, the disagreeing ra
 requirement,DBC-42,"The database SHALL be one file, bonds.db, in the app's private internal storage (never shared storage, no stor",Core data rules,app_settings:R,inferred,,,,"none — storage location rule (engine runtime), no interface"
 requirement,DBC-43,"Deleting data SHALL physically overwrite it (SQLite secure_delete ON), and the engine SHALL checkpoint the wri",Core data rules,bond_position:D,inferred,,,,engine / database rule X-MIDNIGHT X-REMOVE — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)
 requirement,DBC-44,"A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on ",Core data rules,app_settings:U,deferred,,,Google gateway (Drive),contract defers Drive backup/restore ops behind SEC-P7 encryption spec (ruling 2026-12-08)
-requirement,DBC-H1,"Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the run",Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
-requirement,DBC-H2,"Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the app asks the user t",Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
-requirement,DBC-H3,Automatic fetch (scheduled refresh of tracked bonds).,Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
-requirement,DBC-H4,Multi-broker compare for the same ISIN (managed broker list).,Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
+requirement,DBC-H1,"Re-buy (top-up) of the same ISIN — many purchases per Bond Position, with the company limit applied to the run",Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,DBC-H2,"Automatic watchlist expiry WITH human approval: after N days (setting 0-90, default 3) the app asks the user t",Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,DBC-H3,Automatic fetch (scheduled refresh of tracked bonds).,Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,DBC-H4,Multi-broker compare for the same ISIN (managed broker list).,Core data rules,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
 requirement,AF-A12,"Every button, icon button, field and switch SHALL have a spoken name for the screen reader (TalkBack), and the",App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
 requirement,AF-A13,"All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping ",App frame,,no-backend,,,,"presentation, layout or navigation only — nothing stored"
-requirement,ST-X7,"COMING SOON: Settings SHALL offer a Text size option for this app only — Follow phone (default), 100 %, 130 %,",Settings,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
-requirement,ST-X8,"COMING SOON: additional themes. Version 1 ships one theme, Nordic Mist Light; the parked themes (Harbor Navy, ",Settings,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, ST-X7, ST-X8) — no MVP data"
+requirement,ST-X7,"COMING SOON: Settings SHALL offer a Text size option for this app only — Follow phone (default), 100 %, 130 %,",Settings,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
+requirement,ST-X8,"COMING SOON: additional themes. Version 1 ships one theme, Nordic Mist Light; the parked themes (Harbor Navy, ",Settings,,no-backend,,,,"parked: v1.1 / coming soon (DBC-H1..H4, WL-D6..D8, PF-E10, ST-X7, ST-X8) — no MVP data"
