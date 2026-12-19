@@ -290,3 +290,118 @@ Pass 2, written after the pass 1 lock (`docs/planning/locks/security-requirement
 
 - none — the engine sets no cookies; the OAuth state is a single-use CSPRNG value held in engine memory — *design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.cookies*
 - Note — no cookie sessions; every engine call needs the custom nonce header and the engine sends no CORS headers (threat model T-02, T-03; CAPEC-62) — *this document*
+
+## 10. Authorization and data protection
+
+Pass 2. Each checklist topic with what the security design settles, quoted from its one source.
+
+### 8.1 Authorization is enforced in the service layer
+
+- one role; dangerous functions are guarded by business rules in the services (held-bond and goal deletes refused, official facts read-only, Move limit) — SEC-16. — *design/security/security-design.json › application_api_2026_12.authorization.function*
+- One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner. — *design/security/security-design.json › identity_access_2026_12.roles_and_enforcement*
+
+### 8.2 Deny by default
+
+- the nonce guard denies before routing; an exception inside a guard or service ends in 500 with a safe body — never a default allow. — *design/security/security-design.json › application_api_2026_12.authorization.fail_closed*
+- One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner. — *design/security/security-design.json › identity_access_2026_12.roles_and_enforcement*
+
+### 8.3 Object-level checks
+
+- one owner: every object belongs to the owner, so id swap cannot reach another user's data; ids are ULIDs (26 characters, 80 random bits — shared/ids, DB ADR-0002) and every lookup still checks existence and state (404 / 409). — *design/security/security-design.json › application_api_2026_12.authorization.object*
+
+### 8.4 Field-level checks
+
+- one caller sees all of the owner's fields; hide amounts is a display choice in the shell, never a security filter (SEC-03). — *design/security/security-design.json › application_api_2026_12.authorization.field_level*
+- request schemas list only bindable fields; ids, timestamps, official facts and derived values are never accepted (CR-API-05: official facts in createBond / updateBond = 400). — *design/security/security-design.json › application_api_2026_12.authorization.mass_assignment*
+
+### 8.5 Tenant isolation
+
+- not applicable: single tenant (one owner, one phone). — *design/security/security-design.json › application_api_2026_12.authorization.tenant*
+
+### 8.6 Role matrix
+
+- One principal, one role (the shell holding the nonce) — roles.json; no superuser, no admin. Enforcement: one nonce guard middleware before routing (default deny: any route not in the 2-item public allow-list needs the nonce), then business guards in the services on every door — HTTP, jobs and first start (SEC-16; design/backend/auth/auth-outline.json › checkpoints.S7-L1-2.1 / 2.2 / 2.3). Authorization model: none beyond the nonce (single owner); object ownership checks are not needed because every object belongs to the one owner. — *design/security/security-design.json › identity_access_2026_12.roles_and_enforcement*
+- Note — one role (the shell holding the nonce) × every operation of the contract; the matrix is `design/security/roles.json` — *this document*
+
+### 8.7 Step order enforced
+
+- flows acting on many records are the sync (triggerSync) and midnight purge — engine-internal, rate-grouped, single-writer; Move enforces step order (watch → depository check → held). No money moves. — *design/security/security-design.json › application_api_2026_12.abuse.abuse_cases*
+
+### 8.8 Admin actions controlled
+
+- Note — not applicable — no administrator, no impersonation and no action across users exist (one owner) — *this document*
+
+### 8.9 Concurrency safe
+
+- every POST / PATCH write takes an Idempotency-Key (same key + same body = first answer; same key + different body = 422); DELETE /bonds/{bondId} (deleteWatchBond) is idempotent by its HTTP meaning (repeating it removes nothing more) and needs no key; the nonce is per run. — *design/security/security-design.json › application_api_2026_12.abuse.replay*
+- Note — the engine has one writer and runs each action in one transaction (NFR-CAP-002), so a check and its action on the same record cannot be raced — *this document*
+
+### 9.1 HTTPS only outside local development
+
+- every outbound call is HTTPS (market sources, Gmail API, GitHub Releases, Google OAuth); the only plain-HTTP hop is shell ↔ engine on 127.0.0.1 (crypto.exceptions). No deployed server exists. — *design/security/security-design.json › data_transport_2026_12.transit.https*
+- one: the shell ↔ engine hop is plain HTTP on 127.0.0.1 — it never leaves the phone, so TLS adds nothing (auth-outline S7-L1-1.5); compensating: loopback-only bind + nonce. Signed with this design; re-open if the API leaves loopback (EX-14). — *design/security/security-design.json › data_transport_2026_12.crypto.exceptions*
+
+### 9.2 Transport strength
+
+- TLS 1.2 minimum, 1.3 preferred, platform cipher defaults (no custom suites); certificate validation always on. — *design/security/security-design.json › data_transport_2026_12.transit.tls*
+- not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1). — *design/security/security-design.json › data_transport_2026_12.transit.hsts*
+- Existing scaffold (inspected 2026-12-17): frontend/android/app/src/main/AndroidManifest.xml sets allowBackup="false" and networkSecurityConfig; frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted="false" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04. — *design/security/security-design.json › data_transport_2026_12.transit.android_network_config*
+
+### 9.3 Encryption at rest
+
+- public / internal / confidential at rest: Android file-based encryption of the app's private storage (AES-256, platform key bound to the device credential); restricted: Android Keystore-backed storage (AES-GCM, non-exportable key, hardware-backed where available); Drive backup: cipher to be fixed by SEC-P7 (candidate AES-256-GCM with a Keystore key) — crypto-policy.json "to be fixed by SEC-P7", risks.json R-02. — *design/security/security-design.json › data_transport_2026_12.crypto.map_by_class*
+- platform envelope: FBE file keys are wrapped by keys bound to the device credential; Keystore keys live in TEE / StrongBox where available; no home-grown key store. — *design/security/security-design.json › data_transport_2026_12.rest_and_keys.envelope*
+
+### 9.4 Approved cryptography
+
+- crypto-policy.json (approved algorithms, TLS floor 1.2, owners); owner of the policy: the Developer. — *design/security/security-design.json › data_transport_2026_12.crypto.policy*
+- inventory in crypto-policy.json asymmetric_inventory: RSA / ECC inside platform TLS (outbound HTTPS) and Google OAuth, and the Developer's APK release-signing key (DKBT_RELEASE_KEYSTORE_BASE64, SEC-19; RSA or EC per the keystore). Migration to ML-KEM / ML-DSA follows the Android, Python ssl and Google platform updates and Android / Play app-signing support, on the NIST IR 8547 timeline; checked at the yearly review. — *design/security/security-design.json › data_transport_2026_12.crypto.post_quantum*
+
+### 9.5 Minimisation and retention
+
+- only what the features need: no name, phone number or account; the e-mail address only if the owner enables e-mail alerts; feedback only when the owner sends it (design/db/governance/retention-and-erasure.md ROPA). — *design/security/security-design.json › data_transport_2026_12.retention.minimisation*
+- design/db/governance/retention-and-erasure.md table: raw snapshots 1 day (midnight purge), alerts per notification_retention_days (midnight purge), feedback deleted after send, watchlist rows on Remove; holdings and payments permanent by owner ruling (DBC-23). Backups in scope: the owner's own Drive file, deleted by the owner. — *design/security/security-design.json › data_transport_2026_12.retention.periods_and_jobs*
+
+### 9.6 Data subject rights
+
+- the owner sees all data in the app directly; a 1-month controller response clock does not apply — the owner is the sole data subject and holds the device, so there is no request to another party (except sent feedback, P-02). Not offered, with reason: rectification of recorded holdings and payments (fill-once by design, DBC-23 / DBC-24 — a wrong record is removed and re-entered where the rules allow); portability (no export, ST-D1 owner ruling) — retention-and-erasure.md "Rights not offered". — *design/security/security-design.json › data_transport_2026_12.retention.subject_requests*
+- the owner is the only data subject and acts directly: Remove (no trace in bonds.db), clear the e-mail address, disconnect Gmail, uninstall / clear data (whole file; device reset = cryptographic erase). Copies outside bonds.db: older Drive backups still hold removed rows — the owner deletes the backup file, restore is never automatic and shows the backup date (retention-and-erasure.md "Backups and erasure"); sent feedback lives in the developer's e-mail / GitHub channel the owner chose — removed there on request to the developer (threat-model P-02). No request intake is needed for the local data — there is no controller other than the owner. — *design/security/security-design.json › data_transport_2026_12.retention.erasure*
+- Note — there is no export by the Developer's ruling (FE-S-06, nothing is ever exported or shared); correcting a saved payment is a later COMING SOON feature (PF-E10); the regulation screen (§1) finds no privacy law that applies — *this document*
+
+### 9.7 DPIA when required
+
+- screening done: not required — signed by the Developer (design/db/governance/retention-and-erasure.md "DPIA trigger decision", inputs_baseline §9 / §20). — *design/security/security-design.json › data_transport_2026_12.classification.dpia*
+
+### 9.8 Backups protected
+
+- Drive backup is encrypted on the phone before upload (SEC-P7) and a restore drill proves the key works (SEC-P2) — both before any backup operation ships (A7). — *design/security/security-design.json › data_transport_2026_12.rest_and_keys.backup*
+
+### 9.9 Sensitive responses not cached
+
+- every response: Cache-Control: no-store, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, set once in shared/http (auth-detail S7-L4-6.9); HSTS and CSP not applicable — no TLS origin and no HTML pages (oauthCallback answers 302). — *design/security/security-design.json › application_api_2026_12.headers_errors.security_headers*
+
+### 9.10 Secure random
+
+- type opaque random value; lifetime one engine run; rotation every run, no overlap; revocation = end the run (close the app); storage: memory in the shell and engine, never on disk or in a URL (design/backend/auth/auth-detail.json › checkpoints.S7-L2-4.1, 4.4, 4.6, 4.12) — *design/security/security-design.json › identity_access_2026_12.tokens_and_sessions.nonce*
+- one owner: every object belongs to the owner, so id swap cannot reach another user's data; ids are ULIDs (26 characters, 80 random bits — shared/ids, DB ADR-0002) and every lookup still checks existence and state (404 / 409). — *design/security/security-design.json › application_api_2026_12.authorization.object*
+
+### 9.11 Internal traffic encrypted
+
+- the one internal hop (shell ↔ engine) uses the per-run nonce as signed-identity substitute on loopback (no mTLS — one process pair on one phone). — *design/security/security-design.json › data_transport_2026_12.transit.east_west*
+- one: the shell ↔ engine hop is plain HTTP on 127.0.0.1 — it never leaves the phone, so TLS adds nothing (auth-outline S7-L1-1.5); compensating: loopback-only bind + nonce. Signed with this design; re-open if the API leaves loopback (EX-14). — *design/security/security-design.json › data_transport_2026_12.crypto.exceptions*
+
+### 9.12 Secure disposal
+
+- cryptographic erase: FBE on device reset / uninstall; deleting the backup key makes the Drive ciphertext unreadable (SEC-P7); secure_delete + WAL checkpoint for purged rows (design/db/governance/retention-and-erasure.md). — *design/security/security-design.json › data_transport_2026_12.retention.disposal*
+
+### 9.13 Consent before tracking
+
+- Note — no analytics, tracker, cookie or non-essential SDK exists (SEC-06); e-mail alerts and the Google connection start only by the owner's action and can be turned off — *this document*
+
+### 9.14 Children's data
+
+- Note — not applicable — the one user is the adult owner; the app is not offered to anyone else — *this document*
+
+### 9.15 Data location and transfers
+
+- Note — the owner's data is stored and processed only on the owner's phone; sent e-mail alerts are kept by Google in the owner's own Gmail account; the regulation screen (§1) finds GDPR not applicable and the India DPDP Act 2023 personal / domestic exemption, so no EEA transfer is in scope — *this document*

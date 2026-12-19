@@ -1,0 +1,195 @@
+{
+ "id": "requirements-security-batch03",
+ "title": "Requirements audit (step 4.2) — security checklist batch 3 (step 4.2 batch 33), groups 8–9 (24 checks)",
+ "version": "0.1.0-dev.2+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/06_security.json",
+ "changed_files": [
+  "docs/planning/security-requirements.md §10 authorization and data protection (generated)",
+  "docs/reviews/requirements/gen_security_requirements.py: §10 topic map; one shared topic writer for §9 and §10"
+ ],
+ "findings": [],
+ "for_the_developer": [],
+ "not_changed": "the security design, the pass 1 chapters, the front-end design; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "8.1",
+   "check": "AUTHORIZATION IS ENFORCED IN THE SERVICE LAYER",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 8.1",
+   "note": "the nonce guard runs before routing on every call; business rules (held-bond and goal deletes refused, official facts read-only, Move limit) are in the services, not the screens"
+  },
+  {
+   "id": "8.2",
+   "check": "DENY BY DEFAULT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 8.2",
+   "note": "the nonce guard denies before routing; any route not in the 2-item public allow-list is denied; a failure inside a guard is 500, never allow"
+  },
+  {
+   "id": "8.3",
+   "check": "OBJECT-LEVEL CHECKS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 8.3",
+   "note": "one owner owns every record, so an id swap cannot reach another user's data; ids are random ULIDs"
+  },
+  {
+   "id": "8.4",
+   "check": "FIELD-LEVEL CHECKS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 8.4",
+   "note": "one caller may read all of the owner's fields; request schemas list only writable fields (ids, timestamps, official facts and derived values rejected)"
+  },
+  {
+   "id": "8.5",
+   "check": "TENANT ISOLATION",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §10 8.5",
+   "note": "single tenant: one owner, one phone"
+  },
+  {
+   "id": "8.6",
+   "check": "ROLE MATRIX",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 8.6",
+   "note": "one role × every operation in design/security/roles.json (PROVISIONAL, in the locked security design); least privilege: no admin, no superuser"
+  },
+  {
+   "id": "8.7",
+   "check": "STEP ORDER ENFORCED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 8.7",
+   "note": "Move enforces step order; sync and the midnight purge are engine-internal and single-writer"
+  },
+  {
+   "id": "8.8",
+   "check": "ADMIN ACTIONS CONTROLLED",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §10 8.8",
+   "note": "no administrator, no impersonation, no action across users"
+  },
+  {
+   "id": "8.9",
+   "check": "CONCURRENCY SAFE",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 8.9",
+   "note": "Idempotency-Key on every write; one writer, one transaction per action (NFR-CAP-002)"
+  },
+  {
+   "id": "9.1",
+   "check": "HTTPS ONLY OUTSIDE LOCAL DEVELOPMENT",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.1",
+   "note": "every outbound call is HTTPS; the only plain-HTTP hop is shell ↔ engine on 127.0.0.1 inside the phone (written exception with compensating controls)"
+  },
+  {
+   "id": "9.2",
+   "check": "TRANSPORT STRENGTH",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.2",
+   "note": "TLS 1.2 minimum, 1.3 preferred, certificate checks always on; no cleartext except loopback in the network security config; HSTS n/a (no web origin)"
+  },
+  {
+   "id": "9.3",
+   "check": "ENCRYPTION AT REST",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.3",
+   "note": "Android file-based encryption (AES-256, keys bound to the device credential, outside the database); tokens in the Keystore"
+  },
+  {
+   "id": "9.4",
+   "check": "APPROVED CRYPTOGRAPHY",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.4",
+   "note": "crypto-policy.json lists the approved algorithms and the TLS floor; asymmetric inventory kept for post-quantum migration"
+  },
+  {
+   "id": "9.5",
+   "check": "MINIMISATION AND RETENTION",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.5",
+   "note": "no name, phone or account; e-mail only if alerts are on; retention table with periods and the midnight purge"
+  },
+  {
+   "id": "9.6",
+   "check": "DATA SUBJECT RIGHTS",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §10 9.6",
+   "note": "the owner sees, removes and clears their data directly; no export by the Developer's ruling (FE-S-06); payment correction is COMING SOON (PF-E10) — the checklist's export and full correction are not offered"
+  },
+  {
+   "id": "9.7",
+   "check": "DPIA WHEN REQUIRED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.7",
+   "note": "screening done: not required, signed by the Developer (retention-and-erasure.md DPIA trigger decision)"
+  },
+  {
+   "id": "9.8",
+   "check": "BACKUPS PROTECTED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.8",
+   "note": "Drive backup encrypted on the phone before upload with its own key (SEC-P7) and a restore drill (SEC-P2), both before any backup ships; restore only by the owner"
+  },
+  {
+   "id": "9.9",
+   "check": "SENSITIVE RESPONSES NOT CACHED",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.9",
+   "note": "Cache-Control: no-store on every response, set once in shared/http"
+  },
+  {
+   "id": "9.10",
+   "check": "SECURE RANDOM",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.10",
+   "note": "nonce from a CSPRNG ≥ 128 bits; ULIDs with 80 random bits; OAuth state single-use CSPRNG"
+  },
+  {
+   "id": "9.11",
+   "check": "INTERNAL TRAFFIC ENCRYPTED",
+   "verdict": "partial",
+   "where": "docs/planning/security-requirements.md §10 9.11",
+   "note": "no database server (SQLite in-process); the one internal hop is loopback HTTP inside the phone with the nonce — a written exception, not TLS"
+  },
+  {
+   "id": "9.12",
+   "check": "SECURE DISPOSAL",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.12",
+   "note": "cryptographic erase (FBE on reset / uninstall, deleting the backup key); SQLite secure_delete and WAL checkpoint"
+  },
+  {
+   "id": "9.13",
+   "check": "CONSENT BEFORE TRACKING",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §10 9.13",
+   "note": "no analytics, tracker, cookie or non-essential SDK (SEC-06)"
+  },
+  {
+   "id": "9.14",
+   "check": "CHILDREN'S DATA",
+   "verdict": "n/a",
+   "where": "docs/planning/security-requirements.md §10 9.14",
+   "note": "the one user is the adult owner"
+  },
+  {
+   "id": "9.15",
+   "check": "DATA LOCATION AND TRANSFERS",
+   "verdict": "pass",
+   "where": "docs/planning/security-requirements.md §10 9.15",
+   "note": "stored and processed on the owner's phone; e-mail kept by Google in the owner's account; regulation screen: GDPR not applicable, DPDP personal / domestic exemption"
+  }
+ ],
+ "counts": {
+  "pass": 18,
+  "n/a": 4,
+  "partial": 2
+ },
+ "result": "security batch 3 CLOSED 2026-12-19 (both auditors PASS in round 1); security checklist 77 of 159",
+ "round_1": {
+  "commit": "44e8427c",
+  "agy": "TAG: RQ-SEC-B3 PASS — 24/24, no findings",
+  "opencode": "TAG: RQ-SEC-B3-OC PASS — 24/24, no findings"
+ }
+}

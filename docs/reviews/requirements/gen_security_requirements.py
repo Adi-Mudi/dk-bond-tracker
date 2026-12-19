@@ -59,6 +59,34 @@ AUTH = [  # checklist groups 6 (authentication) and 7 (sessions) -> design field
 ]
 
 
+AP, DT = "application_api_2026_12", "data_transport_2026_12"
+DATA = [  # checklist groups 8 (authorization) and 9 (data protection and privacy)
+    ("8.1 Authorization is enforced in the service layer", [f"{AP}.authorization.function", f"{IA}.roles_and_enforcement"]),
+    ("8.2 Deny by default", [f"{AP}.authorization.fail_closed", f"{IA}.roles_and_enforcement"]),
+    ("8.3 Object-level checks", [f"{AP}.authorization.object"]),
+    ("8.4 Field-level checks", [f"{AP}.authorization.field_level", f"{AP}.authorization.mass_assignment"]),
+    ("8.5 Tenant isolation", [f"{AP}.authorization.tenant"]),
+    ("8.6 Role matrix", [f"{IA}.roles_and_enforcement", "NOTE:one role (the shell holding the nonce) × every operation of the contract; the matrix is `design/security/roles.json`"]),
+    ("8.7 Step order enforced", [f"{AP}.abuse.abuse_cases"]),
+    ("8.8 Admin actions controlled", ["NOTE:not applicable — no administrator, no impersonation and no action across users exist (one owner)"]),
+    ("8.9 Concurrency safe", [f"{AP}.abuse.replay", "NOTE:the engine has one writer and runs each action in one transaction (NFR-CAP-002), so a check and its action on the same record cannot be raced"]),
+    ("9.1 HTTPS only outside local development", [f"{DT}.transit.https", f"{DT}.crypto.exceptions"]),
+    ("9.2 Transport strength", [f"{DT}.transit.tls", f"{DT}.transit.hsts", f"{DT}.transit.android_network_config"]),
+    ("9.3 Encryption at rest", [f"{DT}.crypto.map_by_class", f"{DT}.rest_and_keys.envelope"]),
+    ("9.4 Approved cryptography", [f"{DT}.crypto.policy", f"{DT}.crypto.post_quantum"]),
+    ("9.5 Minimisation and retention", [f"{DT}.retention.minimisation", f"{DT}.retention.periods_and_jobs"]),
+    ("9.6 Data subject rights", [f"{DT}.retention.subject_requests", f"{DT}.retention.erasure", "NOTE:there is no export by the Developer's ruling (FE-S-06, nothing is ever exported or shared); correcting a saved payment is a later COMING SOON feature (PF-E10); the regulation screen (§1) finds no privacy law that applies"]),
+    ("9.7 DPIA when required", [f"{DT}.classification.dpia"]),
+    ("9.8 Backups protected", [f"{DT}.rest_and_keys.backup"]),
+    ("9.9 Sensitive responses not cached", [f"{AP}.headers_errors.security_headers"]),
+    ("9.10 Secure random", [f"{IA}.tokens_and_sessions.nonce", f"{AP}.authorization.object"]),
+    ("9.11 Internal traffic encrypted", [f"{DT}.transit.east_west", f"{DT}.crypto.exceptions"]),
+    ("9.12 Secure disposal", [f"{DT}.retention.disposal"]),
+    ("9.13 Consent before tracking", ["NOTE:no analytics, tracker, cookie or non-essential SDK exists (SEC-06); e-mail alerts and the Google connection start only by the owner's action and can be turned off"]),
+    ("9.14 Children's data", ["NOTE:not applicable — the one user is the adult owner; the app is not offered to anyone else"]),
+    ("9.15 Data location and transfers", ["NOTE:the owner's data is stored and processed only on the owner's phone; sent e-mail alerts are kept by Google in the owner's own Gmail account; the regulation screen (§1) finds GDPR not applicable and the India DPDP Act 2023 personal / domestic exemption, so no EEA transfer is in scope"]),
+]
+
 def dig(node, path):
     for key in path.split("."):
         node = node[key]
@@ -210,19 +238,27 @@ def build():
     a("- IDs: the checklist asks for SEC-NNN; the requirements keep SEC-NN (SEC-01…SEC-20), already cited by the traceability matrix, the Test Plan and the designs. No ID is ever reused.")
     a("- One source: the security design holds the requirements; this document is generated from it (`--check`).")
     a("")
+    def topics(items):
+        for title, refs in items:
+            a(f"### {title}")
+            a("")
+            for ref in refs:
+                if ref.startswith("NOTE:"):
+                    a(f"- Note — {cell(ref[5:])} — *this document*")
+                else:
+                    a(f"- {cell(dig(s, ref))} — *design/security/security-design.json › {ref}*")
+            a("")
+
     a("## 9. Authentication and sessions")
     a("")
     a("Pass 2, written after the pass 1 lock (`docs/planning/locks/security-requirements-pass1-v0.1.0.json`). Each checklist topic with what the security design settles, quoted from its one source.")
     a("")
-    for title, refs in AUTH:
-        a(f"### {title}")
-        a("")
-        for ref in refs:
-            if ref.startswith("NOTE:"):
-                a(f"- Note — {cell(ref[5:])} — *this document*")
-            else:
-                a(f"- {cell(dig(s, ref))} — *design/security/security-design.json › {ref}*")
-        a("")
+    topics(AUTH)
+    a("## 10. Authorization and data protection")
+    a("")
+    a("Pass 2. Each checklist topic with what the security design settles, quoted from its one source.")
+    a("")
+    topics(DATA)
     return "\n".join(L)
 
 
