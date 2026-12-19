@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.4-dev.1+permissions-events-cr-sec-04",
+ "version": "1.2.4-dev.2+handoff-ho-sec-07",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1175,6 +1175,14 @@
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 5 (S5-L1-1.5, 1.7; S5-L3-6.1, 6.5)"
+  },
+  {
+   "id": "HO-SEC-07",
+   "to": "back-end design (design/backend/errors-logs/errors-detail.json event_catalog) and the Flutter shell, via change request",
+   "item": "(1) Add the event settings_changed (fields: setting name only — app_lock, lock_timeout, email_alerts, email_address; never the value) to the errors-and-logs event_catalog, written by the prefs service on a committed change. (2) The shell sets FLAG_SECURE on the Settings screen that shows the e-mail address as on the money screens. (3) The release manifest declares exactly INTERNET and USE_BIOMETRIC (with HO-SEC-04).",
+   "status": "open",
+   "raised": "2026-12-19",
+   "source": "requirements security checklist batch 5 (CR-SEC-04; AGY round 1 MINOR 1)"
   }
  ],
  "identity_access_2026_12": {
@@ -1315,7 +1323,7 @@
    "pagination": "default and maximum page size per list in the contract; ids are ULIDs (stable, not sequential)."
   },
   "logging": {
-   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded), and settings_changed (the setting's name only, never its value) when the app lock, the lock timeout, e-mail alerts or the e-mail address change (CR-SEC-04; added to the errors-and-logs vocabulary with HO-S5-06) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
+   "events": "security events: auth_failed (401), oauth_callback_rejected, oauth_connected / disconnected / grant_lost, schema rejections (validation_rejected, errors-detail S9-L4-6.12), limit hits (409 companyLimitExceeded), and settings_changed (the setting's name only, never its value) when the app lock, the lock timeout, e-mail alerts or the e-mail address change (CR-SEC-04; to be added to the errors-and-logs event_catalog — handoff HO-SEC-07) — each with requestId and ts; the actor is always the one owner, so no actor field (auth-detail S7-L5-7.1).",
    "hygiene": "never logged: amounts, ISINs, nonce, tokens, e-mail addresses, bodies, feedback text, query values, OAuth code / state (errors-and-logs logs.never_logged); retention at most 7 days / 5 MB, rotating files (design/backend/errors-logs/errors-detail.json NFR-OBS-001).",
    "denial_alerting": "not applicable as paging: no operator to page; a burst of auth_failed is counted (auth-detail 7.10) and shown in the local log — a repeated 401 after an engine restart is the expected case.",
    "authz_tests": "planned: nonce-guard tests on every operation (missing / wrong nonce → 401, public pair excepted) and service-guard tests per DBC rule — design/backend/auth/auth-detail.json S7-L3-5.8; evidence file named in the test plan (pre-implementation Stage 4).",
