@@ -2,7 +2,24 @@
 
 ## Issue
 
-Closes #
+Closes #  <!-- the feature issue; the title of this pull request and every commit carry the issue number and the FEAT-NNN -->
+Feature ID: FEAT-
+
+## Feature done (only for a feature pull request — every box ticked before merge)
+
+- [ ] Every acceptance criterion in the issue is ticked: happy path, error cases and edge cases
+- [ ] Front end: the feature's components pass the Front End checks (states, accessibility, tokens, page and component design questions)
+- [ ] Contract: each call's contract type chosen, the contract check run, an integration test for each call
+- [ ] Database: any table or column added or changed passed the per-table and per-column questions; a Liquibase changeset in `db/changelog/` is in this pull request
+- [ ] Tests: unit tests for the business logic, integration tests at the boundary, an end-to-end test for a critical journey — all green
+- [ ] Review: approved by a second reviewer (AGY or OpenCode, findings fixed and re-checked); no self-approval; CI green
+- [ ] Security: dependency and static scans show 0 open high or critical findings for this change, and 0 secrets in the diff
+- [ ] Logging: authentication events, errors and significant actions log a structured entry carrying the requestId / correlationId (ADR-OBS-0001: the engine's own id, no W3C traceparent); no sensitive field logged
+- [ ] Documentation: feature spec status Verified; traceability row complete (issue, test file, status Verified, build); changed contract or schema documents updated
+- [ ] Accessibility: automated checks show 0 WCAG 2.2 A / AA failures; one manual TalkBack pass recorded
+- [ ] Performance: the changed operations and screens stay within their NFR budgets
+- [ ] Product owner: the Developer saw the feature on the staging build and recorded acceptance
+- [ ] Feature flag (flagged features only): flag name, default and removal issue recorded
 
 ## Gates
 

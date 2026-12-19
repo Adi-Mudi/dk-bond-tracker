@@ -2,8 +2,8 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.10+part-12-closed",
- "date": "2026-12-17",
+ "version": "0.2.11-dev.3+fe-s-10-coming-soon",
+ "date": "2026-12-18",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
   {
@@ -72,7 +72,8 @@
    "why": "It is the only way to Search, Settings and About, so the builder would have to guess how it looks.",
    "suggestion": "a simple list that slides up, with four rows in the same style as the Settings rows: Alerts, Search, Settings, About",
    "severity": "high (missing screen)",
-   "status": "open"
+   "status": "decided",
+   "decision": "Do as suggested: \"More\" opens a list that slides up with four rows in the Settings-row style — Alerts, Search, Settings, About (AF-A6). (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-06",
@@ -83,7 +84,8 @@
    "why": "A prospectus is a public document and holds none of your data, but the word \"Share\" goes against the rule as you said it.",
    "suggestion": "replace it with \"Open prospectus\", which only opens the public document in the browser",
    "severity": "medium",
-   "status": "open"
+   "status": "decided",
+   "decision": "Nothing is ever shared from the app: \"Share prospectus\" is not built, and no other share, export or send action is added. Records can be deleted only while a bond is on the watchlist; after it moves, nothing can be deleted. The only copy that leaves the phone is the backup to the owner's own Google Drive through the Google sign-in. Money data could be used for fraud, so this is strict and is not to be suggested again. (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-07",
@@ -95,8 +97,9 @@
    "suggestion": "\"Edit target\" opens the Add Bond form with the saved values; filled fields are shown locked and only empty ones can be filled, because your rule DBC-24 says entered data is never changed. \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
    "severity": "high (missing screens)",
    "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
-   "status": "open",
-   "correction": "2026-12-18: the first suggestion forgot rule DBC-24"
+   "status": "on hold",
+   "correction": "2026-12-18: the first suggestion forgot rule DBC-24",
+   "decision": "On hold: the Developer will look at it later (after version 1). (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-08",
@@ -107,7 +110,8 @@
    "why": "It is the first thing you see every day, and a locked app must not show amounts behind the window.",
    "suggestion": "one calm page for all three: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08); for a fault it adds one sentence and \"Try again\"",
    "severity": "medium (missing screen)",
-   "status": "open"
+   "status": "before implementation",
+   "decision": "Decide before implementation, together with the app icon and name (FE-D-08): the start screen, the screen behind the app lock and the fault screen, with a calm animation like the sync button. (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-09",
@@ -119,7 +123,8 @@
    "suggestion": "a long list by month that uses the same payout rows as the Cashflow page",
    "severity": "medium (missing screen)",
    "file": "frontend/confirmed/dashboard/dashboard_all_sections.html",
-   "status": "open"
+   "status": "before implementation",
+   "decision": "Decide before implementation: the complete payout schedule page. (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-10",
@@ -131,7 +136,10 @@
    "suggestion": "keep the button with a \"COMING SOON\" label, as Settings already does for Auto-fetch",
    "severity": "medium",
    "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, line 785",
-   "status": "open"
+   "status": "decided",
+   "picture": "fe-s-10-browse-nsdl.png",
+   "caption": "Locked Watchlist board (watchlist_all_sections.html): the button \"Browse NSDL Depository List\" at the bottom of the ledger (ringed in red for this report). The list it opens belongs to a later version (WL-D8) and is not drawn.",
+   "decision": "Do as suggested: version 1 keeps the button \"Browse NSDL Depository List\" but shows it disabled with a \"COMING SOON\" label, as Settings does for Auto-fetch; the list itself comes with WL-D8 in a later version. (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-11",
@@ -177,7 +185,8 @@
    "why": "One word for one thing is easier to learn.",
    "suggestion": "use the plain words in the same file, part \"unclear\", and its word list",
    "severity": "low",
-   "status": "open"
+   "status": "decided",
+   "decision": "Fix it: the requirements use the glossary words (docs/planning/glossary.md) — for example Sync for your bonds and Fetch for one ISIN; where a board uses another word, the requirement follows the glossary and the board stays as the reference. (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-15",
@@ -188,8 +197,9 @@
    "why": "Type ₹ 4,117 instead of ₹ 41,175 once, and the wrong amount stays in your totals for ever.",
    "suggestion": "keep your rule and ask once before saving: \"Save ₹ 41,175 for Dec 2026? It cannot be changed later.\" with \"Save payment\" and \"Go back\"; the same before Move. Another way is to allow a correction that keeps the old value in the history, but that changes your rule and the locked database",
    "severity": "high (your money data)",
-   "status": "open",
-   "file": "frontend/confirmed/essentials/app_essentials.html §14, Part 3; portfolio_all_sections.html, window 04"
+   "status": "decided",
+   "file": "frontend/confirmed/essentials/app_essentials.html §14, Part 3; portfolio_all_sections.html, window 04",
+   "decision": "Version 1 keeps the rule: a saved payment is never changed (DBC-24), and the app asks once before saving: \"Save ₹ … for <month>? It cannot be changed later.\" with \"Save payment\" and \"Go back\" (the same before Move). Correcting a payment, keeping the old value in the history, is a COMING SOON feature for a later version. (Developer, 2026-12-18)"
   },
   {
    "id": "FE-S-16",

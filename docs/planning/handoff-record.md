@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.10.1 · 2026-12-18 |
+| Version | 0.11.0 · 2026-12-18 |
 | State | **planned, not run.** The outputs below exist as drafts (built 2026-12-02 from the locked boards); the formal handoff runs after the Design Gate (step 6.1) |
 | Owner | the Developer signs; Claude keeps this record current |
 | Checklist | `tools/checklists/requirements/02_documentation.json` › Handoff |
@@ -159,5 +159,9 @@ The tracker is GitHub Issues (`docs/adr/0004-requirements-tool.md`). One approve
 - **Fields:** type and priority use the repository labels: `type:feature`, `type:bug`; priority Must / Should / Could → `priority:P1` / `priority:P2` / `priority:P3` (P4–P6 are not used for features). The existing `area:*` labels name platforms and kinds of work (android, web, design, docs, tests, config, store), plus two older page labels (watchlist, portfolio); labels for the other pages, risk class, release and owner do not exist — those are fields in the issue body until the Developer creates labels (a change to the GitHub repository).
 - **Workflow states:** Ready (definition of ready ticked; spec approved) → In progress (a branch references the issue; matrix row Implemented when the code is merged) → In review (pull request open, second review) → Verified (every acceptance criterion ticked and CI green; the closing pull request sets the matrix row to Verified with the build). A row is Partial while a defect is open.
 - **Security:** a vulnerability is reported only through a private GitHub security advisory (`SECURITY.md`), never in a public issue; the feature template asks the security impact question.
-- **Commits and pull requests** name the issue (`#NNN`) and the feature ID.
+- **One issue per feature:** title `[FEAT-NNN] plain description`; the body has the template's sections (user story, numbered acceptance criteria as checkboxes, links, optional implementation notes); work of more than one day is split into checkboxes inside the issue, and a separate issue only when a step can be released on its own. An issue enters Ready only when its definition of ready is ticked.
+- **Links:** the issue links its blocking issues as blocked-by, matching the map's Depends On; it names its release or milestone and the NFR, security and interface IDs of its traceability row.
+- **Commits and pull requests** name the issue (`#NNN`) and the feature ID; the pull request template asks for both.
+- **Closing:** a feature issue is closed only by the pull request whose Feature done list (`.github/pull_request_template.md`) is fully ticked and whose CI is green; that pull request sets the traceability row to Verified with the build. An issue is never closed by a merge that skips the list.
+- **Regressions:** a regression reopens the feature issue, or opens a defect that links to it; the traceability row goes back to Partial.
 - **Triage:** every 14 days the owner gives each open issue without owner or priority one of both, and closes or updates issues with no change for 90 days. Issues opened before the redesign (for example #338–#340, which still plan a web version and removing data sources the current design keeps) wait for the Developer's decision — closing them changes the GitHub repository.

@@ -25,12 +25,18 @@ def card(x):
     tags = "".join(f'<span class="tag {c}">{e(t)}</span>' for c, t in (
         ("mis", "misleading text" if x.get("kind") == "misleading" else ""), ("sev", x.get("severity", "")), ("page", x.get("page", ""))) if t)
     if x.get("decision"):
-        choice = f"<b>{dict(decided='Decided', waiting='Waiting', blocker='Blocker').get(x['status'], 'On hold')}:</b> {e(x['decision'])}"
+        choice = f"<b>{dict(decided='Decided', waiting='Waiting', blocker='Blocker').get(x['status'], 'Decide before implementation' if x['status'] == 'before implementation' else 'On hold')}:</b> {e(x['decision'])}"
     elif x["type"] == "build":
         choice = "No decision needed: the look stays the same."
     else:
         choice = "<b>Your decision:</b> ☐ do as suggested &nbsp; ☐ leave as it is &nbsp; ☐ something else"
-    return (f'<article id="{x["id"]}"><h3><span class="id">{x["id"]}</span> {e(x["title"])}</h3><p class="tags">{tags}</p>{pic}<dl>'
+    state = "done" if x.get("status") == "decided" else "build" if x["type"] == "build" and not x.get("decision") else ""
+    badge = {"done": '<span class="badge ok">✓ Confirmed</span>', "build": '<span class="badge">No decision needed</span>'}.get(state, "")
+    if not state and x.get("status") in ("waiting", "blocker", "on hold", "before implementation"):
+        badge = f'<span class="badge wait">{e(x["status"].capitalize())}</span>'
+    elif not state:
+        badge = '<span class="badge ask">Your answer needed</span>'
+    return (f'<article id="{x["id"]}" class="{state}"><h3><span class="id">{x["id"]}</span> {e(x["title"])} {badge}</h3><p class="tags">{tags}</p>{pic}<dl>'
             + "".join(f"<dt>{a}</dt><dd>{e(b)}</dd>" for a, b in rows) + f'</dl><p class="choice">{choice}</p></article>')
 
 
@@ -56,7 +62,10 @@ article{{padding:16px 18px;margin:0 0 14px}}.box{{padding:14px 18px;margin:14px 
 .tag.sev{{color:var(--red);border-color:var(--red)}}.tag.mis{{color:var(--amber);border-color:var(--amber)}}
 figure{{margin:8px 0 12px}}img{{max-width:min(100%,430px);border:1px solid var(--line);border-radius:8px;display:block}}figcaption{{color:var(--mute);font-size:13px;margin-top:4px}}
 dl{{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0}}dt{{font-weight:600}}dd{{margin:0;overflow-wrap:anywhere}}
-.choice{{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}}ul{{margin:6px 0 0;padding-left:20px}}
+.choice{{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}}
+article.done,article.build{{opacity:.5;background:#f6f8fa}}article.done:hover,article.build:hover{{opacity:1}}
+.badge{{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:1px 9px;margin-left:6px;vertical-align:middle;border:1px solid var(--line);color:var(--mute)}}
+.badge.ok{{color:var(--teal);border-color:var(--teal)}}.badge.ask{{color:#fff;background:var(--red);border-color:var(--red)}}.badge.wait{{color:var(--amber);border-color:var(--amber)}}ul{{margin:6px 0 0;padding-left:20px}}
 @media (max-width:640px){{.tiles{{grid-template-columns:1fr 1fr}}dl{{grid-template-columns:1fr;gap:0}}dd{{margin-bottom:8px}}}}
 </style></head><body><main>
 <h1>Front-end gaps report</h1>
@@ -65,6 +74,7 @@ dl{{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0}}dt{{font
 This report only lists places where something does not match, is missing, or could mislead the person who builds the app.</div>
 <div class="tiles"><div><b>{n["screen"]}</b><span>about the screens</span></div><div><b>{n["document"]}</b><span>about the texts beside them, {mis} misleading</span></div>
 <div><b>{n["build"]}</b><span>only for the builder</span></div><div><b>{done} of 13</b><span>parts checked</span></div></div>
+<div class="box"><b>How to read this page:</b> the points you already confirmed are dimmed and marked <span class="badge ok">✓ Confirmed</span> ({sum(x.get("status") == "decided" for x in items)}); notes only for the builder are dimmed too <span class="badge">No decision needed</span> ({sum(x["type"] == "build" and not x.get("decision") for x in items)}). Points marked <span class="badge ask">Your answer needed</span> ({len([x for x in items if x["type"] != "build" and not x.get("decision")])}) and <span class="badge wait">On hold / Waiting / Blocker / Before implementation</span> ({sum(x.get("status") in ("waiting", "blocker", "on hold", "before implementation") for x in items)}) are shown normally.</div>
 <p class="lead">The report grows until all 13 parts are checked. <b>Still waiting for your answer: {", ".join(f'<a href="#{i}">{i}</a>' for i in open_)}.</b> FE-D-08 (app icon and name) blocks implementation until you lock it.</p>
 {block("screen", "About the screens", "These would change something you see. Nothing is changed without you.")}
 {block("document", "About the texts beside the screens", "The screens stay exactly as they are. These are missing, out-of-date or contradicting texts.")}
@@ -73,6 +83,23 @@ This report only lists places where something does not match, is missing, or cou
 <h2>What has been checked</h2><div class="box"><ul>{"".join(f"<li>{i}. {p}: {'checked' if i <= done else 'being checked now' if i <= 12 else 'still to do'}</li>" for i, p in enumerate(PARTS, 1))}</ul></div>
 </main></body></html>
 """
+# The checkpoint list the Developer works through: what must be decided before implementation, and what is
+# rechecked after version 1 (Developer, 2026-12-18). Generated from the same source, never edited by hand.
+import yaml
+def entry(x):
+    return {"id": x["id"], "title": x["title"], "page": x.get("page") or "—", "status": x.get("status", "open"),
+            "what_was_found": x["point"], "suggestion": x["suggestion"], "decision": x.get("decision") or "—"}
+pending = [x for x in items if x["type"] != "build" and x.get("status") != "decided"]
+ck = {"id": "front-end-checkpoints", "version": d["version"], "date": d["date"],
+      "source": "docs/reviews/fe-design/developer-list.json (generated by docs/reviews/fe-design/make_report.py — do not edit by hand)",
+      "rule": "Version 1 is released first. Items under before_implementation are decided before the first line of app code; every other open item is rechecked after version 1. The locked front-end design is not edited; a decision updates the requirements and the other documents.",
+      "before_implementation": [entry(x) for x in pending if x.get("status") in ("before implementation", "blocker", "waiting")],
+      "after_version_1": [entry(x) for x in pending if x.get("status") not in ("before implementation", "blocker", "waiting")],
+      "decided": [{"id": x["id"], "title": x["title"], "decision": x["decision"]} for x in items if x.get("status") == "decided"]}
+ckp = ROOT / "docs/reviews/post-v1/checkpoints.yaml"
+ckp.parent.mkdir(parents=True, exist_ok=True)
+ckp.write_text("# Front-end checkpoints — generated, do not edit by hand\n" + yaml.safe_dump(ck, sort_keys=False, allow_unicode=True, width=120), encoding="utf-8")
+
 out = ROOT / "docs/planning/front-end-gaps-report.html"
 out.write_text(page, encoding="utf-8")
 print(f"{out.relative_to(ROOT)}: {len(items)} points, {done} of 13 parts")
