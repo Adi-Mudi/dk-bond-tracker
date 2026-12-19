@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.81] - 2026-12-19 — 2.0.81+interface-batch-1-closed-both-auditors
+
+### Changed
+
+- requirements: interface batch 1 closed — both auditors passed; planning pages (a7bfff75)
+- requirements: interface batch 1 round 1 — N² matrix with assistive technology, IR-010 class and direction, IR-006 classes, feedback mailbox (8bf97100)
+- requirements: interface checklist batch 1 (groups 1–6) — interface-requirements.md: context diagram, inventory IR-001…011, N² matrix, classification; checker (f0343edf)
+
 ## [2.0.80] - 2026-12-19 — 2.0.80+non-functional-batch-5-closed-both
 
 ### Changed
