@@ -1,0 +1,247 @@
+{
+ "id": "requirements-design-constraints-batch02",
+ "title": "Requirements audit (step 4.2) — design-constraints checklist batch 2 (step 4.2 batch 29), groups 5–8 (28 checks)",
+ "version": "0.1.0-dev.3+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/05_design-constraints.json",
+ "changed_files": [
+  "docs/planning/design-constraints.md: DC-022…027 (tools, stack, security level, licence allow-list, conventions, two auditors); columns Cost of compliance and Linked decisions and requirements on every row; §4b internal forces; §6 boundary rule; §7 governance",
+  "docs/reviews/requirements/check_design_constraints.py: the two new columns and the internal-force categories",
+  "docs/planning/requirements-plan.md: 27 constraints"
+ ],
+ "findings": [
+  {
+   "id": "D29-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "DC-026 said kebab-case file names and a commit-message hook; only folders are kebab-case and Conventional Commits are checked in CI",
+   "fix": "DC-026 reworded (folders kebab-case, language standards for files, CI commit check)"
+  },
+  {
+   "id": "D29-F-02",
+   "kind": "REAL (AGY 2)",
+   "what": "§7 missed the zero-budget vs outside security check conflict (OQ-10)",
+   "fix": "added to §7 Conflicts"
+  }
+ ],
+ "for_the_developer": [
+  "DC-025: the SBOM licence step in CI is designed but not wired (TP3-P10)"
+ ],
+ "not_changed": "the front-end design; every design file and lock; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "5.1",
+   "check": "TEAM SKILLS & STACK — WHAT WE ACTUALLY RUN",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.1; DC-023, DC-020",
+   "note": "the stack (Flutter + embedded Python 3.13 + SQLite, no second back-end language) and the one-developer team are recorded once"
+  },
+  {
+   "id": "5.2",
+   "check": "BUDGET & TIMELINE — THE ENVELOPE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.2; DC-016, DC-017",
+   "note": "0 money and back-end code by 2027-01-31; going beyond is a scope decision"
+  },
+  {
+   "id": "5.3",
+   "check": "LEGACY SYSTEMS THAT CANNOT CHANGE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.3; DC-015, DC-018",
+   "note": "legacy code reference only; the in-place update keeps the owner's data"
+  },
+  {
+   "id": "5.4",
+   "check": "MANDATED TOOLS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-022",
+   "note": "Flutter, Stitch, DrawDB, Liquibase-format SQL; a change needs the Developer's approval"
+  },
+  {
+   "id": "5.5",
+   "check": "ORGANISATION POLICIES",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.5",
+   "note": "two auditors before every merge (DC-027), front end locked (DC-014), nothing shared (DC-011)"
+  },
+  {
+   "id": "5.6",
+   "check": "CONVENTIONS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-021, DC-026",
+   "note": "version scheme and tags (DC-021); plain English, kebab-case folder names, each language's file-name and code standard (PEP 8 via ruff, Flutter lints), Conventional Commits checked in CI (version-check.yml), no comments in code (DC-026)"
+  },
+  {
+   "id": "5.7",
+   "check": "OPEN-SOURCE LICENCE POLICY",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-025",
+   "note": "allow-list recorded; strong copyleft and unknown licences fail until decided (CI step not wired yet — DC-025 open)"
+  },
+  {
+   "id": "5.8",
+   "check": "OPERATIONS LIMITS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.8",
+   "note": "no operations team or on-call (DC-020), no hosting (DC-001)"
+  },
+  {
+   "id": "5.9",
+   "check": "FIXED SCHEDULE EVENTS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.9",
+   "note": "2027-01-31; no launch event or change freeze fixed"
+  },
+  {
+   "id": "5.10",
+   "check": "TEAM LOCATION AND HOURS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.10",
+   "note": "none — one person in India, no fixed hours, no limited release window"
+  },
+  {
+   "id": "5.11",
+   "check": "BRAND AND TRADEMARK RULES",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §4b 5.11",
+   "note": "none binding yet; the app name and icon are decided before implementation (FE-D-08); source names only as data provenance"
+  },
+  {
+   "id": "5.12",
+   "check": "MANDATED SECURITY LEVEL",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-024",
+   "note": "ASVS 5.0 L2 and MASVS 2.1 L2 (RESILIENCE waived, W-01)"
+  },
+  {
+   "id": "6.1",
+   "check": "A CONSTRAINT HAS NO OPTIONS — OBEY IT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §6",
+   "note": "every registry row is a no-choice limit, owned and not re-argued"
+  },
+  {
+   "id": "6.2",
+   "check": "A DECISION HAS OPTIONS — CHOOSE AND RECORD AN ADR",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §6",
+   "note": "limit-like choices are named with their ADRs (ADR-0007, ADR-0002, NFR-UX-002, ADR-OBS-0001, ADR-BE-0006, ADR-BE-0008), not listed as constraints"
+  },
+  {
+   "id": "6.3",
+   "check": "AN ASSUMPTION IS UNPROVEN — LOG AND CONFIRM IT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §6; docs/planning/assumptions.md",
+   "note": "assumptions A1–A6 with owner and date in their own file"
+  },
+  {
+   "id": "7.1",
+   "check": "WHAT IS FORCED, IN ONE SENTENCE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3",
+   "note": "one plain sentence per row naming the specific limit"
+  },
+  {
+   "id": "7.2",
+   "check": "SOURCE NAMED AND LINKED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Source",
+   "note": "each row names its authority with a file or document reference"
+  },
+  {
+   "id": "7.3",
+   "check": "IMPACT LISTED: WHICH FEATURES, TABLES OR TABS TOUCH IT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Impact",
+   "note": "impact per row (features, interfaces, tables, designs)"
+  },
+  {
+   "id": "7.4",
+   "check": "VERIFICATION STATED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Verification",
+   "note": "check, test, review or audit per row"
+  },
+  {
+   "id": "7.5",
+   "check": "DATES STATED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Review date and Status",
+   "note": "the dated or event-bound constraints state when they bite (2027-01-31, first build, first release build, first release); the others are in force now"
+  },
+  {
+   "id": "7.6",
+   "check": "COST OF COMPLIANCE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Cost of compliance",
+   "note": "an effort estimate (none / low / medium / high with the reason) per row"
+  },
+  {
+   "id": "7.7",
+   "check": "NEGOTIABILITY CONFIRMED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7",
+   "note": "the Developer is named as the person who confirmed there is no choice for the contractual and organisational rows"
+  },
+  {
+   "id": "7.8",
+   "check": "LINKED DECISIONS",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Linked decisions and requirements",
+   "note": "ADRs and requirements per row"
+  },
+  {
+   "id": "8.1",
+   "check": "ACCEPTED-BY AND OWNER RECORDED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Owner, §7",
+   "note": "accepted by and owned by the Developer (PROVISIONAL until step 6.2)"
+  },
+  {
+   "id": "8.2",
+   "check": "REVIEW DATE SET",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3 Review date",
+   "note": "every row ≤ 12 months: 2027-03-19, or an event capped 'or 2027-12-19, whichever is first'; the checker refuses a date more than 12 months after the version date"
+  },
+  {
+   "id": "8.3",
+   "check": "TWO CONSTRAINTS IN CONFLICT = ESCALATE TO A DECISION",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7 Conflicts",
+   "note": "the Android floor conflict escalated as a decision (NFR-P1 / P2, HO-NFR-01); the front-end lock vs no-share settled by FE-S-06; the zero budget vs the outside security spot check (SEC-P4, R-05) escalated as OQ-10"
+  },
+  {
+   "id": "8.4",
+   "check": "WAIVER RULE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7 Waivers",
+   "note": "legal never; contractual with the counterparty's written agreement; organisational by the Developer in writing with an expiry"
+  },
+  {
+   "id": "8.5",
+   "check": "CONTRACT RENEWAL CHECK",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7 Renewal check",
+   "note": "no paid contract; vendor terms re-checked at the yearly supplier review (TP3-P9) and the sites' terms before each release"
+  }
+ ],
+ "counts": {
+  "pass": 28
+ },
+ "result": "design-constraints batch 2 CLOSED 2026-12-19 (both auditors PASS); design-constraints checklist 56 of 81",
+ "round_1": {
+  "commit": "27fed654",
+  "agy": "TAG: RQ-DC-B2 FAIL — 25/28 agreed (5.6, 8.2, 8.3 partial); REAL 1 DC-026 naming scope and commit check; REAL 2 OQ-10 budget conflict missing from §7; MINOR 3 event-bound review dates without a 12-month cap",
+  "opencode": "TAG: RQ-DC-B2-OC PASS — 28/28 agreed, no findings",
+  "dispositions": [
+   "AGY 1: DC-026 — kebab-case folder names; file names and code follow PEP 8 (ruff) and the Flutter lints; Conventional Commits checked by version-check.yml in CI; row 5.6 rewritten",
+   "AGY 2: §7 Conflicts names DC-016 vs DC-024 (SEC-P4, R-05) escalated as OQ-10; row 8.3 rewritten",
+   "AGY 3: the six event-bound review dates carry 'or 2027-12-19, whichever is first'; check_design_constraints.py refuses a date more than 12 months after the version date; row 8.2 rewritten"
+  ]
+ },
+ "round_2": {
+  "commit": "c0159857",
+  "agy": "TAG: RQ-DC-B2 PASS — 28/28, all three round 1 findings resolved",
+  "opencode": "TAG: RQ-DC-B2R2-OC PASS — 28/28; acknowledged that its round 1 pass missed AGY's three points; fixes verified"
+ }
+}
