@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.89] - 2026-12-19 — 2.0.89+security-batch-2-closed-both-auditors
+
+### Changed
+
+- requirements: security batch 2 closed — both auditors passed; planning pages (a3e077b5)
+- requirements: security batch 2 — OpenCode round 1 recorded; round 2 brief (2e75b5ea)
+- requirements: security batch 2 round 1 — D32-F-02 reference (c57736aa)
+- requirements: security batch 2 (groups 5–7) — §9 authentication and sessions after the pass 1 lock; CR-SEC-02 app-lock timeout values (836bd382)
+- requirements: security requirements pass 1 locked (provisional) — lock record security-requirements-pass1-v0.1.0 (18ef75bb)
+
 ## [2.0.88] - 2026-12-19 — 2.0.88+security-batch-1-closed-both-auditors
 
 ### Changed
