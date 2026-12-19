@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.82] - 2026-12-19 — 2.0.82+interface-batch-2-closed-both-auditors
+
+### Changed
+
+- requirements: interface batch 2 closed — both auditors passed; planning pages (b2dc98c0)
+- requirements: interface batch 2 — IR-002 proof wording (Schemathesis planned); round 2 brief (7a7c68e5)
+- requirements: interface batch 2 round 1 — public lookup values (not only the ISIN) to the market sources (8ccf18ce)
+- requirements: interface batch 2 (groups 7–10) — counterpart facts, interface statements, data that crosses, data rules (written after the pass 1 lock) (285668ce)
+- requirements: interface requirements pass 1 locked (provisional) — lock record interface-requirements-pass1-v0.1.0 (bd407b90)
+
 ## [2.0.81] - 2026-12-19 — 2.0.81+interface-batch-1-closed-both-auditors
 
 ### Changed
