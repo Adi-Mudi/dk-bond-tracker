@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.83] - 2026-12-19 — 2.0.83+interface-batch-3-closed-both-auditors
+
+### Changed
+
+- requirements: interface batch 3 closed — both auditors passed; planning pages (e3f79055)
+- requirements: interface batch 3 (groups 11–16) — §13 channels, platform, change, screens, verification; traceability rows for IR-001…011 (aa2a4db7)
+
 ## [2.0.82] - 2026-12-19 — 2.0.82+interface-batch-2-closed-both-auditors
 
 ### Changed
