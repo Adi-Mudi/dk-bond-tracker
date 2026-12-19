@@ -1,0 +1,261 @@
+{
+ "id": "requirements-non-functional-batch02",
+ "title": "Requirements audit (step 4.2) — non-functional checklist batch 2 (step 4.2 batch 20), groups 7–10 (28 checks)",
+ "version": "0.1.0-dev.4+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/03_non-functional.json",
+ "changed_files": [
+  "docs/planning/non-functional-requirements.md: §3 category registry (owner and Must/Should per category) — commit 78bbc943, before the lock",
+  "docs/planning/locks/non-functional-pass1-v0.1.0.json: pass 1 lock of §1–§7 (PROVISIONAL) — commit 78bbc943",
+  "docs/planning/non-functional-requirements.md §14 'Targets by checklist topic' (groups 7 and 10), quoted from the locked designs — written after the lock",
+  "docs/reviews/requirements/gen_nfr_requirements.py: registry table, §14 topic map with sources (NFR, security, deployment, observability designs, requirement texts, handoffs)",
+  "design/nfr/nfr-design.json 0.8.2 and design/nfr/lock-record.json 1.0.4: CR-NFR-02 wording only — every 'once on Play' line says version 1 is not on Play (ADR-0007); the watchlist expiry deadline notes the job is OFF in version 1"
+ ],
+ "findings": [
+  {
+   "id": "D20-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "the NFR design still treated Play Console vitals as the field measure ('once on Play') in 9 places, and §14 10.3 lacked the per-model line",
+   "fix": "CR-NFR-02 wording only; §14 10.3 note"
+  },
+  {
+   "id": "D20-F-02",
+   "kind": "REAL (AGY 2)",
+   "what": "§14 7.4 quoted no consent text",
+   "fix": "legal basis, consent records and the reversible-consent principle quoted"
+  }
+ ],
+ "for_the_developer": [
+  "APK download-size budget (HO-NFR-05, set at the first release build)",
+  "reference phone (HO-NFR-04) and minimum Android level (NFR-P1 / NFR-P2), carried from batch 1"
+ ],
+ "not_changed": "the front-end design; every target, threshold and NFR ID; no design file changed in this batch; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "7.1",
+   "check": "COMPATIBILITY — INTEROPERABILITY, CO-EXISTENCE",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.1",
+   "note": "seams and formats listed (14 catalogued seams, JSON/OpenAPI 3.1.1, RFC 3339, ISO 4217, RFC 9457, OAuth 2.0 + PKCE); one sandbox; no export by ruling"
+  },
+  {
+   "id": "7.2",
+   "check": "FLEXIBILITY — SCALABILITY, ADAPTABILITY, INSTALLABILITY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.2",
+   "note": "scale limit = the NFR-CAP-001 volume with the same screen targets; no scale-out (one phone); install, update over the old version and uninstall pass on the reference device"
+  },
+  {
+   "id": "7.3",
+   "check": "SAFETY — HARM TO PEOPLE OR PROPERTY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.3; NFR-SAFE-NA1",
+   "note": "decided not a concern with reason (no physical action, no payments, no trading); fail-safe behaviour still listed"
+  },
+  {
+   "id": "7.4",
+   "check": "PRIVACY & COMPLIANCE — RETENTION, DATA RIGHTS, CONSENT",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.4",
+   "note": "retention periods (snapshots 1 day, alerts per setting, feedback until sent, logs 7 days); data requests: the owner is the only data subject and acts directly (no response clock); minimisation; consent: legal basis and consent records quoted (Drive OAuth, feedback, e-mail alerts) and consent is an action and reversible; the Drive backup is held by SEC-P7"
+  },
+  {
+   "id": "7.5",
+   "check": "LOCALISATION — LOCALES, TEXT EXPANSION, RTL",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.5",
+   "note": "decided once: English only (en-IN formats), RTL not applicable, UI text through l10n resources"
+  },
+  {
+   "id": "7.6",
+   "check": "DATA QUALITY — ACCURACY, COMPLETENESS, TIMELINESS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.6",
+   "note": "rules for the key entity (bond facts): merge priority DS-03, freshness per source DS-04, provenance DS-06, exact money DBC-17, official facts read-only DBC-28"
+  },
+  {
+   "id": "7.7",
+   "check": "OPERABILITY & SUPPORT — DEPLOY, ROLLBACK, SUPPORT HOURS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.7",
+   "note": "deploy: CI ≤ 15 min, change lead time ≤ 1 day; rollback: never (Android forbids downgrade) — roll forward with a patch release; support: whenever the owner opens the app, SEV1 acknowledged the same day and restored within 1 day"
+  },
+  {
+   "id": "7.8",
+   "check": "COST & ENERGY — RUN COST, CARBON",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.8",
+   "note": "decided once: no run cost (no server, budget zero); energy not a measured target, no background work"
+  },
+  {
+   "id": "7.9",
+   "check": "QUALITY IN USE — EFFECTIVENESS, EFFICIENCY, SATISFACTION, FREEDOM FROM RISK",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.9",
+   "note": "ISO/IEC 25019 measures over the five core journeys: effectiveness 5/5 unaided, efficiency ≤ 2.0 s p95, satisfaction the owner's yes/no, freedom from risk via the reliability targets"
+  },
+  {
+   "id": "7.10",
+   "check": "SUPPORTABILITY — DIAGNOSTICS FOR SUPPORT",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 7.10",
+   "note": "from a report: the reference (correlationId = requestId), time, app version (About) and screen; the device is the owner's one phone"
+  },
+  {
+   "id": "8.1",
+   "check": "ONE NAMED OWNER PER CATEGORY",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §3 category registry",
+   "note": "every category has its owner role, all held by the Developer, who approves every target"
+  },
+  {
+   "id": "8.2",
+   "check": "PRIORITY STATED: MUST / SHOULD",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §3 category registry, §9",
+   "note": "every record carries Must or Should; Must = exit gate, Should = tracked (register NFR.12)"
+  },
+  {
+   "id": "9.1",
+   "check": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "pass",
+   "where": "docs/reviews/requirements/non-functional-batch01.json",
+   "note": "non-functional batch 1 walked with AGY and OpenCode in three rounds; open findings 0"
+  },
+  {
+   "id": "9.2",
+   "check": "PASS 1 LOCKED",
+   "verdict": "pass",
+   "where": "docs/planning/locks/non-functional-pass1-v0.1.0.json",
+   "note": "subtab, pass 1, v0.1.0, SHA-256 of §1–§7, approver name, role, date (PROVISIONAL until step 6.2); check_locks.py 0 problems"
+  },
+  {
+   "id": "9.3",
+   "check": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "partial",
+   "where": "lock record › deviation DV-NFR-1",
+   "note": "new pass 2 text (§14) is committed after the lock commit; the category tables pre-date the lock because they come from the register locked by the NFR design on 2026-12-17 (deviation recorded)"
+  },
+  {
+   "id": "9.4",
+   "check": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "where": "lock record › rules; design/nfr/lock-record.json changes (CR-NFR-01)",
+   "note": "rule recorded; register changes go through CR on the NFR design, chapter changes need a new record v0.2.0; checked by check_locks.py"
+  },
+  {
+   "id": "10.1",
+   "check": "API RESPONSE TIME",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §5, §14 10.1",
+   "note": "reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, fetch p95 ≤ 15 s / p99 ≤ 30 s, at the NFR-CAP-001 volume"
+  },
+  {
+   "id": "10.2",
+   "check": "WEB VITALS AT GOOD",
+   "verdict": "n/a",
+   "where": "docs/planning/non-functional-requirements.md §14 10.2",
+   "note": "no web pages"
+  },
+  {
+   "id": "10.3",
+   "check": "ANDROID VITALS BELOW BAD BEHAVIOUR",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 10.3",
+   "note": "crash < 1.09 % and ANR < 0.47 % apply only if the app is ever on Play (CR-NFR-02); version 1 measure: 0 crashes in the 30-minute soak and the release device passes; the per-model 8 % line equals the overall line (one model in use)"
+  },
+  {
+   "id": "10.4",
+   "check": "APP START AND RENDERING",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 10.4",
+   "note": "cold open ≤ 3.5 s worst of 3 (engine ≤ 2.0 s); frames: p99 stall ≤ 100 ms at the max volume (NFR-CAP-003); the reference phone itself is open (3.6)"
+  },
+  {
+   "id": "10.5",
+   "check": "LOAD FIGURES",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 10.5",
+   "note": "peak ≈ 10 requests/s for under 1 s on a screen open, 1 user, growth to 500 bonds / 10,000 ledger rows (≈ 11.6 MB at 10 years)"
+  },
+  {
+   "id": "10.6",
+   "check": "APP SIZE AND BATTERY",
+   "verdict": "partial",
+   "where": "docs/planning/non-functional-requirements.md §14 10.6",
+   "note": "battery: no background work, no wake locks; the APK download-size number is not set yet (HO-NFR-05, at the first release build)"
+  },
+  {
+   "id": "10.7",
+   "check": "PAYLOAD AND REQUEST BUDGETS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 10.7",
+   "note": "largest response ≈ 150 KB, ≤ 3 requests per screen at once, outbound page caps"
+  },
+  {
+   "id": "10.8",
+   "check": "BACKGROUND WORK",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 10.8",
+   "note": "job deadlines: midnight job 5 min, alert rules 1 min, alert e-mail copy 30 s …; the watchlist expiry job is OFF in version 1 (DBC-11, CR-BE-A-01); jobs run only while the app is alive"
+  },
+  {
+   "id": "10.9",
+   "check": "SERVER RESOURCE LIMITS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 10.9",
+   "note": "no server; the engine on the phone: peak RSS ≤ 150 MB, warning above 300 MB in a day"
+  },
+  {
+   "id": "10.10",
+   "check": "SCALE-OUT TIME",
+   "verdict": "n/a",
+   "where": "docs/planning/non-functional-requirements.md §14 10.10",
+   "note": "one process on one phone, nothing to scale out"
+  },
+  {
+   "id": "10.11",
+   "check": "DATA LIMITS",
+   "verdict": "pass",
+   "where": "docs/planning/non-functional-requirements.md §14 10.11",
+   "note": "volume bounds and the limits register (request body 64 KiB, page sizes, …)"
+  },
+  {
+   "id": "10.12",
+   "check": "SYNC TIME",
+   "verdict": "n/a",
+   "where": "docs/planning/non-functional-requirements.md §14 10.12",
+   "note": "no server copy: every write goes to the one local file, nothing to sync"
+  }
+ ],
+ "counts": {
+  "pass": 23,
+  "partial": 2,
+  "n/a": 3
+ },
+ "result": "non-functional batch 2 CLOSED 2026-12-19 (both auditors PASS); non-functional checklist 53 of 112",
+ "round_1": {
+  "commit": "a68b33be",
+  "agy": "TAG: RQ-NFR-B2 FAIL — 26/28 agreed (7.4, 10.3 partial); REAL 1 'once on Play' quotes in §14 10.3 against ADR-0007, per-model 8 % line missing; REAL 2 no consent quote in §14 7.4; MINOR 3 Drive quotes lack the SEC-P7 hold; MINOR 4 watchlist expiry deadline without DBC-11 OFF note",
+  "opencode": "(redirected to the later commits; OpenCode audited all rounds together at 9961ebbd)",
+  "dispositions": [
+   "AGY 1: CR-NFR-02 rewords all 9 'once on Play' lines in the NFR design (crash/ANR, frames, field data, pre-launch report, continuous signals, legal map, targetSdk, 16 KB pages, maintenance); §14 10.3 gets the per-model note; row 10.3 rewritten",
+   "AGY 2: §14 7.4 quotes the legal basis, the consent records and the reversible-consent principle; row 7.4 rewritten",
+   "AGY 3: a SEC-P7 hold note after the Drive quotes in §14 7.1 and 7.4",
+   "AGY 4: the NFR design's async deadline line says the watchlist expiry job is OFF in version 1 (DBC-11, CR-BE-A-01), so §14 10.8 quotes it that way; row 10.8 rewritten"
+  ]
+ },
+ "round_2": {
+  "commit": "7e679914",
+  "agy": "TAG: RQ-NFR-B2R2 PASS-WITH-MINORS — 28/28 agreed; MINOR 1 the limits register still says 'watchlist expiry 1 min' without the OFF note (§14 10.11)",
+  "opencode": "(redirected to 9961ebbd)",
+  "dispositions": [
+   "AGY 1: CR-NFR-02 also covers the limits register job-deadline line (OFF in version 1, DBC-11, CR-BE-A-01); no other unqualified mention left in the NFR design"
+  ]
+ },
+ "round_3": {
+  "commit": "9961ebbd",
+  "agy": "TAG: RQ-NFR-B2R3 PASS — 28/28, no findings",
+  "opencode": "TAG: RQ-NFR-B2-OC PASS — all rounds, 28/28 agreed; 60 §14 quotes traced to their sources; CR-NFR-02 wording only"
+ }
+}
