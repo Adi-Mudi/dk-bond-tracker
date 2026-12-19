@@ -1,0 +1,81 @@
+# Feature specs — template and rules
+
+| | |
+|---|---|
+| Template version | 1.0.0 · 2026-12-19 · PROVISIONAL (approved with the requirements baseline at step 4.3; final signature at step 6.2) |
+| Owner | the PM (Claude) keeps the template; the Developer approves every change to it |
+| Checklist | `tools/checklists/requirements/08_feature-spec.json` (once per project; this file is its output) |
+| Scaffold | `python3 -B docs/reviews/requirements/gen_feature_spec.py FEAT-NNN` writes a new spec with the header and §11 filled from the locked sources |
+| Lint | `python3 -B docs/reviews/requirements/check_feature_specs.py` — 0 errors before any review |
+
+This folder holds one feature spec per feature, `docs/specs/FEAT-NNN.md`, read by people and by AI agents. A spec is written in the feature loop: after the Design Gate, before the feature's handoff checklist (requirements checklist 09) and before any code. A template change follows the same rule as any baseline change: a change request, a new template version, approval by the Developer.
+
+## 1. Rules
+
+1. **One file per feature.** The file name is the feature code, `FEAT-NNN.md`, exactly as in `docs/planning/feature-inventory.csv` (the one registry of codes) and the traceability matrix. The name never changes.
+2. **Codes are permanent.** A code is taken from the registry, never typed from memory. It never changes and is never reused. A dropped feature keeps its row and its spec with status Retired; its spec moves to `docs/archive/specs/`.
+3. **Code and title together.** Every place that names a feature writes the code and its plain title side by side (`FEAT-009 ISIN lookup + Fetch`). Other documents point to the spec by code; they never copy its goal or criteria.
+4. **The code travels.** The contract names the feature in `x-feature-ids` on each operation; test files carry the code in their name or first line; every commit that changes the feature names the code in its message.
+5. **Fixed structure.** The metadata header and the 13 body sections below, in this order, with these headings. A section that does not apply says "none" with the reason; no section is left out or empty.
+6. **Glossary words only.** Domain words are terms of `docs/planning/glossary.csv`. A new term is added to the glossary in the same change.
+7. **Linked, not copied.** Contract operations, tables, NFR, security, interface and constraint rows are named by their ID and linked; their text is not pasted into the spec.
+8. **No vague words.** The lint refuses the words in its `BANNED` list (for example fast, easy, user-friendly, appropriate, etc., TBD). Numbers carry units.
+9. **AI drafts are marked.** The header field "Drafted by" says when AI tools drafted the spec; the author checks every section before review.
+10. **Two passes.** Pass 1 = header, §1 and §11. The Developer (product owner and tech lead) approves the outline and the date goes in §13. Only then are §2–§10 and §12 written (pass 2). The lint fails a spec whose pass 2 sections hold content while its outline approval is missing.
+11. **Content hash.** The header carries the SHA-256 of the body (everything after the header table). The lint recomputes it, so an edit without a new version is caught.
+12. **System features** (no screen: jobs, the engine) name the system actor and the trigger in the user story instead of a user role.
+13. **Two reading tests in every review (§10).** Stranger test: a person who was in no planning talk reads the goal and can say when the feature is finished. Completeness test: a developer or agent who has never seen this codebase can build the feature from the spec and pass every criterion without asking a question. A spec that fails either test is not approved.
+
+## 2. Metadata header
+
+A table with these rows, in this order:
+
+| Field | Meaning |
+|---|---|
+| Feature | `FEAT-NNN` and the plain title, exactly as in the feature inventory |
+| Spec version | `MAJOR.MINOR.PATCH`; 0.x while Draft; a change after approval raises it |
+| Status | Draft-outline · Draft · Approved · Deprecated · Superseded · Retired |
+| Template | the template version this spec follows |
+| User story | As the owner (or the system actor and its trigger), I want …, so that … |
+| Page and design | the page and the locked board folder (`frontend/confirmed/…`), the components by ID and name |
+| Contract | each operation by `operationId`, method and path, linked to `contracts/openapi.yaml` |
+| Tables | each table with its CRUD letters, linked to the locked schema |
+| Glossary terms | the glossary terms the spec uses |
+| NFR · Security · Interface · Constraints | the IDs that apply (derived by the rules in §4 of this file, checked by the author) |
+| Priority · Size · Risk class · Release slice | from the feature inventory |
+| Feature flag | from the feature inventory; name and default when yes |
+| Owner | the person who keeps the spec current |
+| Drafted by | who drafted it, and whether AI tools were used |
+| Outline approval | the approver and the date of the pass 1 approval, or "pending" |
+| Content hash | SHA-256 of the body |
+
+## 3. Body sections
+
+| § | Heading | Holds | Pass |
+|---|---|---|---|
+| 1 | Goal and non-goals | the problem in one sentence (who, which pain, what it costs today); the goal in one sentence about the outcome; the non-goals | 1 |
+| 2 | Acceptance criteria | 3 to 8 criteria with stable IDs `FEAT-NNN.AC-n`, each Given / When / Then or an input → expected-output table, outcome only, one condition each; the functional requirements `FR-NNN` they realise (numbered inside the spec) | 2 |
+| 3 | Edge cases | empty, duplicate, permission, outside-call failure, concurrency, boundary values, malformed data, time, interruption, offline, rate limit, app lifecycle — each as a testable scene or "none" with the reason | 2 |
+| 4 | Business rules and dependencies | numbered business rules (one sentence, true / false; the `DBC-nn` they come from); the dependency grid (operation → tables → other operations and features) | 2 |
+| 5 | Paths | the one happy path with its starting state and finish; every alternate route and what decides it; the error path of every step and what the owner sees and can do | 2 |
+| 6 | Flow edges | abandonment and return, prerequisites, timing and expiry, reversal, end states | 2 |
+| 7 | Roles and data | what each role sees; first use versus returning; the data per criterion, where it lives, its history and deletion | 2 |
+| 8 | Test cases | `FEAT-NNN.TC-n`, each mapped to exactly one criterion, Given / When / Then with numbered atomic steps, type, level, test data, automation status, postconditions | 2 |
+| 9 | Open questions, assumptions and decisions | numbered questions (question → owner → resolve-by date → status → section it blocks); assumptions apart from facts; a short decision log | 2 |
+| 10 | Review record | reviewers by role, date, each review item as pass · blocker · accepted risk · not applicable | 2 |
+| 11 | Four-layer outline | front end, contract, database, back end; privacy, security, non-functional, constraints, domain entities, observability, feature flag — each line filled or "none" with the reason | 1 |
+| 12 | Impact and launch | breaking-change test, data migration, downstream impact, rollout, success measure, health signals, rollback | 2 |
+| 13 | Approval and version history | the outline approval, the approval of the whole spec (version, approver, date, content hash), the dated version history with reasons | 1 and 2 |
+
+## 4. How the scaffold fills the header and §11
+
+The scaffold reads only locked or living sources and never invents a value:
+
+- **Front end:** the page and board of the feature inventory; components and their states from `docs/planning/feature-component-map.csv` and `docs/planning/component-inventory.csv`.
+- **Contract:** the operations of the locked back-end coverage (`design/backend/coverage/coverage.csv`), with method, path and response codes read from `contracts/openapi.yaml`.
+- **Database:** the tables and CRUD letters of the coverage, all in the locked schema `design/db/schema.sql`; a migration is "no" unless the feature adds a table or column.
+- **Back end:** the services of the coverage; every write is one transaction (NFR-CAP-002); every call passes the nonce guard (SEC-15) and the service rules.
+- **Privacy:** the personal-data columns of `design/db/governance/classification.csv` among the feature's tables.
+- **Domain entities:** the glossary term of each table in `design/db/coverage/entities.csv`.
+- **Observability:** `request_summary` for each operation, plus the gateway events when the feature calls outside (`design/backend/errors-logs/errors-detail.json` event catalog).
+- **Security, NFR, interface and constraint IDs:** by the rules `SEC_RULES`, `NFR_RULES`, `IR_RULES` and `DC_RULES` in the scaffold (for example: a feature that calls the public sources gets SEC-05, SEC-14, SEC-20, IR-003, DC-010, DC-019). The author checks every derived ID in pass 1 and may add one with a reason; the lint reports a derived ID that is missing.
