@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.93] - 2026-12-19 — 2.0.93+security-batch-6-closed-both-auditors
+
+### Changed
+
+- requirements: security batch 6 closed — both auditors passed; planning pages (10a0f5f1)
+- requirements: security batch 6 (groups 16–18) — §13 obligations, abuse cases, verification table; traceability methods per SEC (bd85c137)
+
 ## [2.0.92] - 2026-12-19 — 2.0.92+security-batch-5-closed-both-auditors
 
 ### Changed
