@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.103] - 2026-12-19 — 2.0.103+design-overview-3-2-and-handoff
+
+### Changed
+
+- design overview (3.2) and handoff (4.3) closed — both auditors passed; planning pages (3bda5b57)
+- overview: 5.1 round 1 — 14 rows partial with the repository state, notes corrected (5e5eedf0)
+- overview: overview checklists (step 5.1) — one batch, 112 checks (adding a library, app architecture) (9555f557)
+- requirements: handoff — OpenCode round 1 recorded; round 2 brief (cf7290fa)
+- requirements: handoff round 1 — 2.4 partial, README rule 14, readiness line; FEAT-009 0.9.1 (71c5568f)
+- design: design overview round 1 — 3.2 and 5.2 partial, notes corrected (9e7a2786)
+- requirements: handoff checklist (step 4.3) — one batch, run on the pilot FEAT-009 (§13), lock v0.9.0 (54e15378)
+- design: design overview checklist (step 3.2) — one batch, 30 checks (eb8b0a67)
+
 ## [2.0.102] - 2026-12-19 — 2.0.102+front-end-batch-13-closed-both
 
 ### Changed
