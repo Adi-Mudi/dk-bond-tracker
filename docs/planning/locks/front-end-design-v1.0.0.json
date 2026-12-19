@@ -1,0 +1,466 @@
+{
+ "id": "front-end-design",
+ "kind": "lock_record",
+ "title": "Front-end design — lock record (fe-lock)",
+ "version": "1.0.0-dev.1+front-end-baseline",
+ "date": "2026-12-19",
+ "standard": "IEEE 828-2012 · EIA-649C",
+ "design_version": "Stitch active project 16804812002355326779, screens as frontend/confirmed/STITCH_LOCK_REGISTRY.json (18 locked screens, updated 2026-11-30); boards exported to frontend/confirmed/",
+ "tag": "pending — tags are made only by release.yml when this branch lands on feat (AGENTS.md versioning rule); that release tag is the front-end baseline tag",
+ "files_scope": "every file under frontend/confirmed/ is listed; design/frontend/ and the five baseline lists are listed too",
+ "baseline_items": {
+  "design screens": "frontend/confirmed/ (boards, sources, manifests) + STITCH_LOCK_REGISTRY.json",
+  "tokens": "docs/reviews/fe-design/tokens.proposed.json (measured from the locked boards; check_tokens.py)",
+  "specs": "design/frontend/ (components contract, foundations, guidelines, pages, patterns)",
+  "copy deck": "docs/reviews/fe-design/screen-texts.proposed.json",
+  "flows": "docs/planning/app-navigation.yaml",
+  "annotations": "docs/reviews/fe-design/fe-design-record.json, shared-components.proposed.json"
+ },
+ "files": [
+  {
+   "path": "design/frontend/CHANGELOG.md",
+   "sha256": "84eba5964c9a5f6b66ea3619a92d0a2f802a83404c0c3850d265decf43f6aab7"
+  },
+  {
+   "path": "design/frontend/README.md",
+   "sha256": "e8884a46d87e4a9ab3125146629273c0a6ca37ff50b37935859e93385496b25b"
+  },
+  {
+   "path": "design/frontend/components_contract.json",
+   "sha256": "a43333357d2e5b060c3ab4c4380f4b23528b1c3dcdd9ca0a68451855b4c5c130"
+  },
+  {
+   "path": "design/frontend/foundations/themes.md",
+   "sha256": "240728687e90dd7f84ab5342dc1fda636660501b371685b45ecf9692a1623d70"
+  },
+  {
+   "path": "design/frontend/guidelines/overview.md",
+   "sha256": "1aca3e9578364e91f682e8ab92b09d24237548b468e1838dae5e1f0524734ded"
+  },
+  {
+   "path": "design/frontend/pages/README.md",
+   "sha256": "5aad42049279a4659c11da4ac97fac728cab5f4be71aed5d06b89f1d1354ebfb"
+  },
+  {
+   "path": "design/frontend/patterns/README.md",
+   "sha256": "8b58ed36fdab850b65370931486083be763912dd088846304d7f709b67d67f17"
+  },
+  {
+   "path": "design/frontend/stitch/README.md",
+   "sha256": "c5a4e0b0a45d3a88c9d5432651f268edb30a7cce965b0ea5032998aabc16784e"
+  },
+  {
+   "path": "frontend/confirmed/INDEX.json",
+   "sha256": "5fb183d3591ace3bc41c0ad2bba7ec02f2b0414a9e4c46059298d778b591dcc4"
+  },
+  {
+   "path": "frontend/confirmed/STITCH_LOCK_REGISTRY.json",
+   "sha256": "87004865f4cd27f12562a0115f056b233dc44f92c7bc5ccd23cbf7e82418e724"
+  },
+  {
+   "path": "frontend/confirmed/about/about_all_sections.html",
+   "sha256": "4e11ed4540fc8a0b6f57fafa5c2ce2fdba8c0d46d814c7ca62450a0eaba06e7e"
+  },
+  {
+   "path": "frontend/confirmed/about/about_design_notes.md",
+   "sha256": "5e1a6b94b35657c7b149acdcd80498d020a217b9b11f3607a18a51a49777f73d"
+  },
+  {
+   "path": "frontend/confirmed/about/about_manifest.csv",
+   "sha256": "38fcf690239463c8a8ac9ccceb0838dccae3f3d2c49aec93cebf55614dd930ae"
+  },
+  {
+   "path": "frontend/confirmed/about/about_stitch_source.json",
+   "sha256": "ef03047bb68078c33cead276e1ebb984058115e8d8329a09f59a8e3962f402f5"
+  },
+  {
+   "path": "frontend/confirmed/alerts/alerts_all_sections.html",
+   "sha256": "fe88b14bf6b5fd6d554aa4c1e991d58fab52f01852b63cc390e7b04eb55467d1"
+  },
+  {
+   "path": "frontend/confirmed/alerts/alerts_design_notes.md",
+   "sha256": "ab7588bec222b56c6a61e9bba9a2ff2e792f737140f9b8c02976c62ef6ca695e"
+  },
+  {
+   "path": "frontend/confirmed/alerts/alerts_manifest.csv",
+   "sha256": "0fab7d23d956d578b5e7165cf4062c639b87860abee2be87b881683586d516c8"
+  },
+  {
+   "path": "frontend/confirmed/alerts/alerts_stitch_source.json",
+   "sha256": "09719b736da119b082842911759f2e0e551aafb781d1c7ae0da007bb75609e4f"
+  },
+  {
+   "path": "frontend/confirmed/app_frame/app_frame_manifest.csv",
+   "sha256": "3dc3b570e5ac2444ae03241d1fc0baf1fe3fe5e14366e30cf55347213b0334fd"
+  },
+  {
+   "path": "frontend/confirmed/app_frame/app_frame_notes.md",
+   "sha256": "3da2b5e770da861a17b5b1578fe53b925cb7612daf0922e0846ce2c842b9f5c6"
+  },
+  {
+   "path": "frontend/confirmed/app_frame/static_layout.html",
+   "sha256": "cf8761e6a13f0b9ce837cc5b2e61d56205ea154f8a249c30da05506e9fecafaf"
+  },
+  {
+   "path": "frontend/confirmed/app_frame/static_layout_stitch_source.json",
+   "sha256": "86cdf1f52257ec652af40affddaa39c73791438b4dfdc9268cf8391e0c0baa00"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/DESIGN.md",
+   "sha256": "62cb2b3ece22a41f2930325fd5065fe7a12037209310f0bbf2c56167db4f7759"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_all_sections.html",
+   "sha256": "b4830c39e9b413dbe4ff0ed2aa4624159279416822ca3debd911a441b2f36ba1"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_cashflow_tab.html",
+   "sha256": "8feec0a3bfdaa4dfbf99485c8b18913e85fb28a5451b7251df9a96c5191c080e"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_cashflow_tab_stitch_source.json",
+   "sha256": "e48166405a137bd7e3334e0f146f0ec0dee9808ceb536a892ca29391503821bf"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_manifest.csv",
+   "sha256": "12fe6023c624ca298242a4a0c9874910782cafced5537641d5a2507b301e81ed"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_mobile.html",
+   "sha256": "636901755ff7f2a232ec3158dc0f18bebfaec758a6cbff2fb158ad240a2c5eae"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_mobile_stitch_source.json",
+   "sha256": "8986f02d517516e3aa5ec5e4aa19e9786ce198c74fa59c31e012bda891cdfbff"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_returns_mobile.html",
+   "sha256": "a7068d33c7477526394c008523cb8b119d7b62a42fdee59bac5e8412b64058c5"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_returns_mobile_stitch_source.json",
+   "sha256": "8b625c90d950bfd3412397d7356997c66f375e846223360db48f7112c7c5b650"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/dashboard_review_board_stitch_source.json",
+   "sha256": "5fc63657f03e6a3fc340ef037e0b4e57977b9b9932d9bcc3201e40778265852c"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/feedback_fix_log.md",
+   "sha256": "c6d4ff779133e6792967faca03ed56817dbcaf67ad179807241b465261dbd37f"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/navigation_flow.md",
+   "sha256": "f302185295a4d0c92cc02f1b4221f677fb2cb0584a3a48501c0552b50f3f98d9"
+  },
+  {
+   "path": "frontend/confirmed/dashboard/research_references.md",
+   "sha256": "c70520b8b0caa72bd06f3b8652acadaeaef5e2e27cc829bfdec92fa77b3a0d01"
+  },
+  {
+   "path": "frontend/confirmed/essentials/app_components.html",
+   "sha256": "d90668f39bf0ecb62e1914ac100cad0a870575cb07d3cd9cf826ced7223e5b80"
+  },
+  {
+   "path": "frontend/confirmed/essentials/app_essentials.html",
+   "sha256": "527d8e9fc4f0d58081a4e845d59936e7a542851c7b9777d4a12d44a28430b77e"
+  },
+  {
+   "path": "frontend/confirmed/essentials/app_features.html",
+   "sha256": "ccabda7f5b4de99a4418aaa599094dca562177b8c70a81ce14ed2f671a5f2243"
+  },
+  {
+   "path": "frontend/confirmed/essentials/app_structure.html",
+   "sha256": "32c6d98cbf59e0147d95642552e5d86dcb541a886479533827442a1b055d9a73"
+  },
+  {
+   "path": "frontend/confirmed/essentials/build_fix_components.html",
+   "sha256": "3c15c6619a78042db70bb7a53000fecf536522b2f2bb59b304695cb467264092"
+  },
+  {
+   "path": "frontend/confirmed/essentials/component_audit.html",
+   "sha256": "5718fd26c6b2a6e615526d3fe047a7008815fdd2fcb987a09ea7e6a82b027a3a"
+  },
+  {
+   "path": "frontend/confirmed/essentials/components_reuse_map.html",
+   "sha256": "398e806f3f68bc8ccca23b3454c53fe08dfe19fd3fbd1c34bc006e6857d31189"
+  },
+  {
+   "path": "frontend/confirmed/essentials/elements_gallery.html",
+   "sha256": "920b6eaa9fc15bde11f7acc5793f852c6f7ada45fd6547cb3e592255b1bdda9c"
+  },
+  {
+   "path": "frontend/confirmed/essentials/mandatory_bar_visual.html",
+   "sha256": "4fe07e29c7d98cf47d9315b95e7298bd958cbdea5121e32324eaa05ea1881a6f"
+  },
+  {
+   "path": "frontend/confirmed/essentials/stitch_design_md_draft.md",
+   "sha256": "6ca21e4b1398ab6071283e5255618f034c250f82aa57fe8c96fafd535311af87"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_component_designs.html",
+   "sha256": "fe8fe536e05ef83b8d646912716745522685d479d2e06b51d11bc96fda98505a"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_components.html",
+   "sha256": "72f032c73a4b32fa028c89c320d6029e08d25782543fde983ac1ed573ffee917"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_design_notes.md",
+   "sha256": "e0eb153c991ea6902c8305e83103f6dbd92a64bd566de8eb24310b14fb03623a"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_feature_spec.html",
+   "sha256": "881a4acc312e996cf1197037943db74fa0ad3da912beb06cb02ef66c9bc23da3"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_features.html",
+   "sha256": "ff62fb52f9919da778c9f62b55b44e1980c915ee37367cf203b06e6ca6e1f5f0"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_manifest.csv",
+   "sha256": "9537cd8159eb6620ed1c677075937575886a55b0a78d62e98563ca4fce340dad"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_seven_questions.html",
+   "sha256": "68d8dc62c9673c9cd4c82b9becb5e79d930a3a9a5ba95f779754471fb6f956b6"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_single_page_base.html",
+   "sha256": "4aacc0234cc49f45038dfbcd106666081f587a1547cfafcdf7906060c9d9bed2"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_single_page_stitch_source.json",
+   "sha256": "003b18c11ee0a383f63719d09ee18b09480a65dd26c021b2385b4fa4b64fe618"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_stitch_source.json",
+   "sha256": "9be0a56e2a2dad9fd2bbe1ccd72da63cc656640552d0d19f9bbfefff0cddffee"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_theme_fjord.html",
+   "sha256": "998c07a01b7a4e1c09375cbba5a3a0ad8153c3a540a732a01deee33b86bfb32d"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_theme_harbor.html",
+   "sha256": "866fb436d72fa6a0191f6326b7d99d806f0ba1e4b86808dd2d742783dcc7b4f5"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_theme_nordic.html",
+   "sha256": "a4714d256e36208f89a241336deff8187d410c860701bf25320fd727d54bc8a7"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_theme_warm.html",
+   "sha256": "44f4ed785373fd2ada76c39b7d2b9eb68e6bdeb6848f2fe13bead5c8c94a34d7"
+  },
+  {
+   "path": "frontend/confirmed/goals/goals_traceability.html",
+   "sha256": "100e367fd36763820f75aa5bec24f59814175c7246174424f415998c89152fa3"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_all_sections.html",
+   "sha256": "7efd4d47e1bc7a386a307f681fcbd9b897706869fb305a4a3fec6182d320b038"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_components.html",
+   "sha256": "7f3bd96a9787515f68f20b68a1bcc1fb5a9d924e423e5131dd4b8a85c42ea6ba"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_design_notes.md",
+   "sha256": "b396243cd0ef87cf318b81af6ecd7bd38011b373abd1b8c9f2b371cb3004ead4"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_features.html",
+   "sha256": "8bd5646ca6decfffe1bf77c94284a0f30e1fd86f70aa80ad6b4a206cdfd9cfac"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_manifest.csv",
+   "sha256": "334d9fa0ed5d7af8dadc3d58be94b3423653f0eb536899a9e94c82c0b33326b2"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_navigation_flow.md",
+   "sha256": "05f18fa48fa0e75e10bf27831053880ec2c0e5e568af9636798f7f0be65e9661"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_research_references.md",
+   "sha256": "e9bca153a4da6c1fb1a339098e0dbe7d501eed869cf6b9bcaceb5d2198f241f7"
+  },
+  {
+   "path": "frontend/confirmed/portfolio/portfolio_review_board_stitch_source.json",
+   "sha256": "5adcf41c9f962e35c23096798140505cbddd0cceadf8d032ac303e28dd2aca56"
+  },
+  {
+   "path": "frontend/confirmed/search/search_all_sections.html",
+   "sha256": "9df25952358d6fe43236213b428bafd12e37c320bf7452321660c64bac6fd6b0"
+  },
+  {
+   "path": "frontend/confirmed/search/search_design_notes.md",
+   "sha256": "5dcd43dbdd9923d1310bd3895db876de9bfe680a30d1b7c68ba5274ff5142984"
+  },
+  {
+   "path": "frontend/confirmed/search/search_manifest.csv",
+   "sha256": "0150021e07fd55ebdc252b5b7b22c8797d6ddee6d9634052c656550224b9ce43"
+  },
+  {
+   "path": "frontend/confirmed/search/search_stitch_source.json",
+   "sha256": "5845d805112612b55026defd943a75259c69f586fff0c95639733afb366587d9"
+  },
+  {
+   "path": "frontend/confirmed/settings/settings_all_sections.html",
+   "sha256": "f40c312ee37b9b91f39134152b03fa38bea9359c649a943243cc142562ae3671"
+  },
+  {
+   "path": "frontend/confirmed/settings/settings_design_notes.md",
+   "sha256": "7cb04cfeefd1212cfdc84a64f02800047f128d2b64bc0e2e6948c4acdea9871f"
+  },
+  {
+   "path": "frontend/confirmed/settings/settings_manifest.csv",
+   "sha256": "484599bc607d6cccbb7001b5c95a428b215e198f19a0a0a189476b31a56938ed"
+  },
+  {
+   "path": "frontend/confirmed/settings/settings_stitch_source.json",
+   "sha256": "5efd2d76fd328807871462eebd6be6bc9c65970816963878467363d4688a1fc0"
+  },
+  {
+   "path": "frontend/confirmed/themes/theme_proposals.html",
+   "sha256": "8a84962650b27d040d4efea733d5c91b71a1ce18e476078db54c78a3abc0f46b"
+  },
+  {
+   "path": "frontend/confirmed/themes/theme_showcase.html",
+   "sha256": "81aecd66d10a75d0377e96f988fa7d1099c97059b00d3a275ed37865191dd01c"
+  },
+  {
+   "path": "frontend/confirmed/themes/theme_showcase_stitch_source.json",
+   "sha256": "2efd2fd7b2c76788c3525c49f6c63ed5dbb86ab4bcc6f831c850215088f49f25"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_all_sections.html",
+   "sha256": "dd934c7613b098bdfd1b88eaf7387908dcac0b16a76fb82896d81dc55af954ee"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_component_designs.html",
+   "sha256": "7f189311b81de4e036d5894080407b843563acd40836e478535817483ef50df4"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_components.html",
+   "sha256": "0d651721e15847c91b808222885fb9a4a26fc36c12df9173e8581251d5937cd1"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_components_board.html",
+   "sha256": "0a74f9fc4045464a96f2bd5a8023b03afd5231bbec6286550a7714e38a82ec8f"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_components_board_stitch_source.json",
+   "sha256": "d62162cbe284b847a9818dcf16c498acab12eb83993419aba8ac8c2d15ddb435"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_design_notes.md",
+   "sha256": "41431064f88b84c024cb484c1956159cd02dc65003bf4c80d354bb0781237049"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_features.html",
+   "sha256": "9fd16ca0a8207fd3b5efc1ce2f872be364d6e90ecd09806968f156a2d81e94b3"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_features_board.html",
+   "sha256": "fe3111af28a159b7d3af63ecbaa1f5cd12ef509e18e0b696f13d5f640dd1076b"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_features_board_stitch_source.json",
+   "sha256": "c5a6cc397bc340e14949b622bccce2f7e7353f86c33f3cd1ef63962367d3d481"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_manifest.csv",
+   "sha256": "75f23210dfde5eddbb25b446304a6f382464b72eb4739d6c124a7d512eb560fd"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_navigation_flow.md",
+   "sha256": "ce0e65b8e42fcff3016513a1522c28052505a66b58743986a3592e8ddf047f84"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_research_references.md",
+   "sha256": "2fca107fdbf9a31f05e2db35f0b1b52e734a779f640a0f6882c03f652b9e5b21"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_rtm.html",
+   "sha256": "8bc52320575f44f44b2280ed4a51ceff0c89d32ed5c6ca7175ee603fad7b48e4"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_seven_questions.html",
+   "sha256": "518af079fcf5195701498bc3d10f4e64c2825fff591a3a5d917353017bf2ad22"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_stitch_source.json",
+   "sha256": "7cfd074b76e278f1cff5d2c61f4ea065a8c975721a4428ec908f3017420be5ed"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_themes_board.html",
+   "sha256": "21d01cc11e22bd1e953df677c506fefa97a905c9a5417785a953b33280607fdc"
+  },
+  {
+   "path": "frontend/confirmed/watchlist/watchlist_themes_board_stitch_source.json",
+   "sha256": "627d4753e2972246cc2cb96ac9cdd1fa10354d6d732aa568611784de1570c770"
+  },
+  {
+   "path": "docs/reviews/fe-design/tokens.proposed.json",
+   "sha256": "fd94120352c9c743f903ec95cd943068bb629b1036060a676467a7a890bbdcc8"
+  },
+  {
+   "path": "docs/reviews/fe-design/screen-texts.proposed.json",
+   "sha256": "44164ff1e0b24515791f7523ec3e5ab1922029fe261cb52464953ffb29fc6904"
+  },
+  {
+   "path": "docs/reviews/fe-design/shared-components.proposed.json",
+   "sha256": "f33e58327eababa445ffb89ef1983cdeb4555f040793dac0c78d2843f5b14b48"
+  },
+  {
+   "path": "docs/planning/app-navigation.yaml",
+   "sha256": "e69402f51618f2b2312dd70c688999c1704b0bf654e67ab76b9d9ef7638e6553"
+  },
+  {
+   "path": "docs/reviews/fe-design/fe-design-record.json",
+   "sha256": "30e088b9579599174e053de7424c2fe723ed44d66e3018a3bc496c01f65944e2"
+  }
+ ],
+ "waivers": [
+  {
+   "item": "open Developer answers in docs/planning/front-end-gaps-report.html (FE-S-01, 11, 12, 13, 17–23; FE-D-01, 07, 10–13)",
+   "owner": "the Developer",
+   "reason": "each needs the Developer's decision; the build follows the written rules until then",
+   "expiry": "before step 6.2"
+  },
+  {
+   "item": "FE-D-08 app icon and name",
+   "owner": "the Developer",
+   "reason": "blocks implementation",
+   "expiry": "before implementation"
+  },
+  {
+   "item": "no clickable prototype; the owner reviewed the static boards (S3-L2-4.2)",
+   "owner": "the Developer",
+   "reason": "one user who approved every board; the first hands-on round is owner acceptance L6",
+   "expiry": "at owner acceptance of the first release"
+  },
+  {
+   "item": "board words that differ from the glossary (S2-L1-1.7, for example '12-digit ISIN' on Search)",
+   "owner": "the Developer",
+   "reason": "the boards are locked; the build uses the glossary words in screen-texts.proposed.json (CR-API-06)",
+   "expiry": "next design version"
+  }
+ ],
+ "open_risks": "the 14 gaps of the front-end checklist batches 1–12 (gap verdicts), each with its proposal in the gaps report",
+ "change_control": {
+  "path": "a change after the lock is a written request in the gaps report or a decision record, with its impact and the Developer's approval",
+  "classes": "copy and token changes: the Developer approves after one auditor's check; a new page, pattern or flow: the Developer approves after both auditors' review",
+  "new_version": "each approved change re-exports the board, raises this record's version and gets a new release tag",
+  "drift_check": "built screens are compared with the locked boards during the build (golden files, Test Plan §9.11)",
+  "reopen": "a failed owner usability round, a new platform, a legal change, or a new Android design requirement"
+ },
+ "signers": {
+  "design lead, front-end lead, content designer, accessibility reviewer, product owner": "Adi-Mudi, the Developer (one person) — PROVISIONAL, recorded by Claude under the Developer's delegation; final signature at step 6.2",
+  "reviewers": "AGY and OpenCode (front-end batches 1–13)"
+ },
+ "rules": [
+  "frontend/confirmed/ and design/frontend/ are read-only; any change without a new record fails tools/versioning/check_locks.py."
+ ]
+}
