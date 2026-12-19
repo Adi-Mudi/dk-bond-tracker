@@ -15,3 +15,6 @@ Checklist: `tools/checklists/requirements/06_security.json`, groups 19 (approval
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 16. Last line exactly: `TAG: RQ-SEC-B7 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-SEC-B7-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY PASS-WITH-MINORS and OpenCode FAIL, one finding from both — the lock's open_items missed HO-CT-08. Fix (5e6e0fb3): open_items now lists every open id the document cites (HO-CT-08 added); decided or accepted ids (OD-3, OD-AR-1, SEC-P8, SEC-P9, W-01) are in a separate cited_decided list; the rule names both. Check that every id the document cites is in one of the two lists and each is in the right one, that nothing else changed (`git diff 05d255a4 <commit>`), and re-run the checks. Never run rm.
