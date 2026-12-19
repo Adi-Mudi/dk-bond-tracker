@@ -2,17 +2,59 @@
  "id": "design-gate-batch01",
  "kind": "checklist_audit_record",
  "title": "Design Gate (step 6.1) — one batch, 70 checks",
- "version": "0.1.0-dev.1+design-gate-review",
+ "version": "0.1.0-dev.2+agy-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/design/12_design-gate.json",
  "proposed_decision": "Conditional Go — the design set is fit to start the build once the conditions below are met; the Developer decides and signs at step 6.2",
  "conditions": [
-  "FE-D-08 app icon and name; FE-S-08 start, lock and fault screens; FE-S-09 complete payout schedule — before implementation (Developer)",
-  "the 17 open front-end answers and FE-D-01 tokens, FE-D-06 seal — before step 6.2 (Developer)",
-  "OQ-02 priority, OQ-12 size, OQ-13 success measure, OQ-10 outside security check, the Android floor (HO-NFR-01), the phone model — before step 6.2 (Developer)",
-  "the agents set-up deliverables (AI policy, tool register, committed agent settings, guards, AGENTS.md additions) — before the first build task (Developer approves)",
-  "iteration 0: lock files, CI scans and SBOM (TP3-P10), check_locks in CI, walking skeleton — first implementation step",
-  "the stage 6 component contract (HO-FE-01 … 03, 05) and the open alignment handoffs (HO-CT, HO-OBS, OR-02) — before the features that use them"
+  {
+   "id": "C1",
+   "what": "FE-D-08 app icon and name; FE-S-08 start, lock and fault screens; FE-S-09 complete payout schedule",
+   "owner": "the Developer",
+   "due": "before implementation — proposed 2026-12-31"
+  },
+  {
+   "id": "C2",
+   "what": "the 17 open front-end answers; FE-D-01 tokens; FE-D-06 seal; FE-S-07 and FE-B-01 (on hold); builder notes FE-B-03 … FE-B-11",
+   "owner": "the Developer",
+   "due": "before step 6.2 — proposed 2026-12-31"
+  },
+  {
+   "id": "C3",
+   "what": "OQ-01 release date, OQ-02 priority, OQ-10 outside security check, OQ-12 size, OQ-13 success measure; the Android floor (HO-NFR-01); the phone model; APK and memory budgets (HO-NFR-05)",
+   "owner": "the Developer",
+   "due": "before step 6.2 — proposed 2026-12-31"
+  },
+  {
+   "id": "C4",
+   "what": "agents set-up: docs/ai/ policy, tool register, vendor terms, skills and training; committed agent settings and sandbox; mistake register, guards, guard tests, AI build-gate and cross-CLI proofs; HO-DEP-02 branch and tag protection; AGENTS.md additions and fixes (incl. Q9); the one-maintainer approval adaptation",
+   "owner": "the Developer (approves); the PM drafts",
+   "due": "before the first build task — proposed 2027-01-05"
+  },
+  {
+   "id": "C5",
+   "what": "iteration 0: lock files and exact pins, CI scans and SBOM (TP3-P10), check_locks and the Flutter import check in CI, design stage in structure-check.yml, HO-NFR-08 64-bit and 16 KB checks, walking skeleton",
+   "owner": "the Developer with the build agents",
+   "due": "first implementation step — proposed 2027-01-08"
+  },
+  {
+   "id": "C6",
+   "what": "stage 6 component contract (HO-FE-01 … 03, 05); alignment handoffs HO-CT-01, 06, 09, 10, 14, HO-OBS-01, 03, 05, OR-02; SEC-18/20 timeout values (TP3-P2); HO-AR-03, 04; HO-NFR-09; SEC-P7 Drive cipher",
+   "owner": "the Developer (approves change requests); the PM drafts",
+   "due": "before the features that use them — proposed 2027-01-15"
+  },
+  {
+   "id": "C7",
+   "what": "records to finish: design-gate file linking all ten areas, requirements-baseline record, design-status page refresh, docs/README.md map sync, docs/restructure/ run record and exit, ADR-0001 manifest version and checker rule key, adoption-rule additions (LIB-4.3, 5.5, 5.6, 6.4), SVGs for the DSL, PlantUML and draw.io diagrams, reopen triggers in the security and integration lock records, owner and due date per finding",
+   "owner": "the PM (Claude)",
+   "due": "before step 6.2 — proposed 2026-12-31"
+  },
+  {
+   "id": "C8",
+   "what": "FEAT-009: the builder walkthrough and the feature issue",
+   "owner": "the Developer",
+   "due": "when FEAT-009 enters the build"
+  }
  ],
  "rows": [
   {
@@ -151,9 +193,9 @@
   {
    "id": "2.13",
    "check": "ONE LOCK RECORD PER AREA",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "the lock records listed in 2.1–2.10",
-   "note": "one record per area"
+   "note": "one lock record per area exists, but the database uses nine pass-1 lock files and no design-gate file links all ten areas"
   },
   {
    "id": "3.1",
@@ -319,9 +361,9 @@
   {
    "id": "7.4",
    "check": "TEAM AND SKILLS",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "—",
-   "note": "one developer with AI agents and two AI auditors"
+   "note": "one developer with AI agents and two AI auditors; no dated AI training or skills list per role (agents batch A)"
   },
   {
    "id": "7.5",
@@ -347,9 +389,9 @@
   {
    "id": "8.3",
    "check": "FINDINGS LOGGED",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "docs/reviews/**",
-   "note": "findings logged in every batch record"
+   "note": "findings are logged with an ID, kind and fix in every record, but without owner and due date"
   },
   {
    "id": "8.4",
@@ -368,9 +410,9 @@
   {
    "id": "9.2",
    "check": "CONDITIONS HAVE DEADLINES",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "this record",
-   "note": "conditions with deadlines listed below"
+   "note": "conditions now carry an owner and a target date; the dates are proposals for the Developer to confirm at step 6.2"
   },
   {
    "id": "9.3",
@@ -389,9 +431,9 @@
   {
    "id": "10.1",
    "check": "BUILD-TO BASELINE",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "the lock records",
-   "note": "build-to baseline = the locked set at this commit"
+   "note": "the build-to baseline is the locked set at this commit, but only db-baseline-1.1.0 is tagged and the stage 6 contract is blocked; no combined tag list yet"
   },
   {
    "id": "10.2",
@@ -424,9 +466,9 @@
   {
    "id": "11.2",
    "check": "RE-GATE TRIGGERS",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "lock records' reopen triggers",
-   "note": "re-gate triggers listed"
+   "note": "re-gate triggers are listed in seven lock records; for security and integration they sit in the design files (security-design.json lock_2026_12.reopen; integration design), not in their lock records"
   },
   {
    "id": "11.3",
@@ -459,9 +501,9 @@
   {
    "id": "12.3",
    "check": "LOCKS OUT OF SYNC",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "check_locks.py",
-   "note": "avoided — locks verified"
+   "note": "open cross-lock drift is tracked, not closed: HO-CT-01, 06, 09, 10, 14; HO-OBS-01, 03, 05, OR-02; HO-FE-01 … 06; HO-NFR-01"
   },
   {
    "id": "12.4",
@@ -487,9 +529,9 @@
   {
    "id": "13.1",
    "check": "ENTRY TICKS",
-   "verdict": "pass",
+   "verdict": "partial",
    "where": "this record",
-   "note": "entry: all design locks and steps 4.2, 4.3, 5.1, 5.2 done; 5.3 agents lock with partials"
+   "note": "every design area is locked PROVISIONAL, but the stage 6 contract is blocked and the Developer's final signature is at step 6.2"
   },
   {
    "id": "13.2",
@@ -507,13 +549,37 @@
   }
  ],
  "counts": {
-  "pass": 54,
-  "partial": 16
+  "pass": 46,
+  "partial": 24
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
-  "agy": "waiting",
-  "opencode": "waiting"
- }
+  "commit": "e32e3a1c",
+  "agy": "TAG: DG-B1 FAIL — 63/70; 7 rows partial; conditions incomplete; 11.2",
+  "opencode": "waiting",
+  "dispositions": [
+   "AGY fixed as DG1-F-01…03"
+  ]
+ },
+ "condition_rule": "a missed date is a hold: the build does not start on the affected area until the condition is closed or the Developer moves the date",
+ "findings": [
+  {
+   "id": "DG1-F-01",
+   "kind": "REAL (AGY round 1)",
+   "what": "seven rows passed too early (2.13, 7.4, 8.3, 9.2, 10.1, 12.3, 13.1)",
+   "fix": "partial"
+  },
+  {
+   "id": "DG1-F-02",
+   "kind": "REAL (AGY round 1)",
+   "what": "conditions lacked owners, dates and many open items of earlier batches",
+   "fix": "eight conditions with owner and proposed date, covering every open item; a missed date is a hold"
+  },
+  {
+   "id": "DG1-F-03",
+   "kind": "MINOR (AGY round 1)",
+   "what": "11.2 cited reopen triggers missing from two lock records",
+   "fix": "partial with where they sit"
+  }
+ ]
 }
