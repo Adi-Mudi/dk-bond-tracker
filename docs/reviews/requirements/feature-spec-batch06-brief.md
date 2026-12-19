@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 4 Impact
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 70. Last line exactly: `TAG: RQ-FS-B6 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-FS-B6-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY PASS-WITH-MINORS (FEAT-198 link direction; DS-05 row without FR-010; how-to title), OpenCode PASS-WITH-MINORS (the same how-to title). Fixes (3d542a39): FEAT-009 0.7.1 — FEAT-198 named as FEAT-200's other prerequisite; the DS-05 row names FR-006 and FR-010; §12 names "How to Fetch the facts of one ISIN" from `docs/planning/user-docs-plan.md`. Check each fix, that nothing else changed (`git diff 71b416a9 <commit>`), and re-run the checks. Never run rm.
