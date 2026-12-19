@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Check the design-constraint registry (requirements checklist 05; docs/planning/design-constraints.md).
+
+  * the registry table has the checklist's columns; ids DC-NNN, unique, never DC-000;
+  * category is one of the taxonomy; negotiable is "no"; review date is YYYY-MM-DD or a named event;
+    status starts with active, open or lifted; source, impact, owner and verification are filled;
+  * the source checklist (§4) visits every external-force category 4.1–4.18 of the checklist, each with DC ids or
+    "none — reason", and every DC id it names exists;
+  * docs/planning/assumptions.md exists (assumptions are kept apart).
+
+Usage: python3 -B docs/reviews/requirements/check_design_constraints.py
+"""
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+DOC = ROOT / "docs/planning/design-constraints.md"
+COLS = ["ID", "Constraint", "Category", "Source", "Impact", "Owner", "Verification", "Negotiable", "Review date", "Status"]
+CATS = {"legal", "platform", "contractual", "technical", "organisational", "convention", "budget", "schedule", "legacy"}
+EVENTS = {"first build", "first release", "first release build", "before each release"}
+
+
+def table(text, heading):
+    part = text.split(heading, 1)[1].split("\n## ", 1)[0]
+    lines = [l for l in part.splitlines() if l.startswith("| ")]
+    head = [c.strip() for c in lines[0].strip().strip("|").split("|")]
+    return head, [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines[1:]]
+
+
+def main():
+    errs = []
+    t = DOC.read_text(encoding="utf-8")
+    head, rows = table(t, "## 3. Registry")
+    if head != COLS:
+        errs.append(f"registry columns differ from {COLS}")
+    ids = []
+    for c in rows:
+        if len(c) != len(COLS):
+            errs.append(f"row with {len(c)} cells: {c[0]}")
+            continue
+        r = dict(zip(COLS, c))
+        ids.append(r["ID"])
+        if not re.fullmatch(r"DC-(?!000)\d{3}", r["ID"]):
+            errs.append(f"{r['ID']}: id must be DC-NNN")
+        if r["Category"] not in CATS:
+            errs.append(f"{r['ID']}: category {r['Category']!r} not in the taxonomy")
+        if r["Negotiable"] != "no":
+            errs.append(f"{r['ID']}: negotiable must be 'no' (a negotiable limit is a decision)")
+        if not (re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["Review date"]) or r["Review date"] in EVENTS):
+            errs.append(f"{r['ID']}: review date must be YYYY-MM-DD or one of {sorted(EVENTS)}")
+        if not re.match(r"(active|open|lifted)\b", r["Status"]):
+            errs.append(f"{r['ID']}: status must start with active, open or lifted")
+        for k in ("Constraint", "Source", "Impact", "Owner", "Verification"):
+            if not r[k]:
+                errs.append(f"{r['ID']}: {k} is empty")
+    if len(ids) != len(set(ids)):
+        errs.append("duplicate DC ids")
+    cl = json.loads((ROOT / "tools/checklists/requirements/05_design-constraints.json").read_text(encoding="utf-8"))
+    want = [c["id"] for L in cl["subtabs"][0]["levels"] for g in L["groups"] if g["group"] == 4 for c in g["checkpoints"]]
+    _, src = table(t, "## 4. Source checklist")
+    seen = {c[0]: c[-1] for c in src}
+    for w in want:
+        if w not in seen:
+            errs.append(f"source checklist: category {w} not visited")
+        elif not (re.search(r"DC-\d{3}", seen[w]) or seen[w].startswith("none — ")):
+            errs.append(f"source checklist {w}: needs DC ids or 'none — reason'")
+    for ref in set(re.findall(r"DC-\d{3}", " ".join(seen.values()))):
+        if ref not in ids:
+            errs.append(f"source checklist names {ref}, which is not in the registry")
+    if not (ROOT / "docs/planning/assumptions.md").exists():
+        errs.append("docs/planning/assumptions.md is missing")
+    for e in errs:
+        print("ERROR", e)
+    print(f"design constraints: {len(ids)} constraints · {len(want)} external categories visited · {len(errs)} error(s)")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

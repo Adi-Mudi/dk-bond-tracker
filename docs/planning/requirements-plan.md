@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.2.0-dev.1+front-end-answers-counts · 2026-12-19 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.2.0-dev.2+design-constraint-ids · 2026-12-19 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns the requirement set); written by Claude |
 | Related | `problem.md`, `stakeholders.md`, `assumptions.md`, `open-questions.md`, `test-plan.md`, `glossary.csv` |
 
@@ -37,11 +37,12 @@ Interviews and workshops did not happen: there is one person. Each ruling of the
 | Security | `SEC-nn` | SEC-02 | `design/security/` |
 | Interface | operation id in the contract | createPayment | `contracts/openapi.yaml` |
 | Feature | `FEAT-nnn` | FEAT-164 | feature inventory, `x-feature-ids` in the contract |
-| Outside interface | `IF-EXT-nnn` | IF-EXT-001 | `contracts/third_party_contract.json` |
+| Interface requirement | `IR-NNN` | IR-002 | `docs/planning/interface-requirements.md` (every boundary the app crosses) |
+| Outside interface | `IF-EXT-nnn` | IF-EXT-001 | `contracts/third_party_contract.json` (the integration seams that realise IR-003…007) |
 | Component | a group letter and a number | E1, W12 | `docs/planning/component-inventory.html` |
-| Design constraint | `DC-nnn` | — | **not written yet**: comes with the design-constraints checklist (05) |
+| Design constraint | `DC-nnn` | DC-001 | `docs/planning/design-constraints.md` (21 constraints, written in the design-constraints checklist 05; assumptions stay in `assumptions.md`) |
 
-**Difference from the checklist:** it asks for `FEAT-NNN.FR-n`, `BR-n`, `IR-NNN` and `CMP-NNN`. The product requirements already carry stable area IDs, used in 310 RTM rows, 310 test cases (with 339 acceptance criteria) and the contract. Renaming them would break those links, so the area IDs stay. Business rules use `DBC-nn`, outside interfaces `IF-EXT-nnn`, and components the IDs of the component inventory (`CMP-` is already taken by the compatibility NFRs, `NFR-CMP-nnn`). No ID is ever reused: a replaced requirement keeps its ID with status "superseded".
+**Difference from the checklist:** it asks for `FEAT-NNN.FR-n`, `BR-n`, `IR-NNN` and `CMP-NNN`; `IR-NNN` is used as asked for the interface requirements (2026-12-19). The product requirements already carry stable area IDs, used in 310 RTM rows, 310 test cases (with 339 acceptance criteria) and the contract. Renaming them would break those links, so the area IDs stay. Business rules use `DBC-nn`, the integration seams keep `IF-EXT-nnn` (each realises an IR row), and components the IDs of the component inventory (`CMP-` is already taken by the compatibility NFRs, `NFR-CMP-nnn`). No ID is ever reused: a replaced requirement keeps its ID with status "superseded".
 
 ### Old IDs still cited
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-18 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.2.0-dev.1+constraints-moved-to-registry · 2026-12-19 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer |
 | Sources | `design/backend/inputs/inputs.json` (assumptions A1–A6); `problem.md`; `docs/planning/test-plan.md` §2 |
 
@@ -23,10 +23,4 @@ The back-end inputs set 2026-12-20 as the date for A1–A6. Where an assumption 
 
 ## Constraints
 
-| Constraint | Value | Source |
-|---|---|---|
-| Budget | 0 per month, no paid service | `problem.md` |
-| Team | 1 person, 2 AI auditors | `problem.md` |
-| Platform | Android only, one phone, no server, no web app | `problem.md` |
-| Data | stays on the phone; no export; Google Drive backup in version 1 but held until its encryption is designed (SEC-P7) | security design; owner ruling OD-3 |
-| Front end | the locked design in `frontend/confirmed/` is not changed; requirements and other documents follow it | owner ruling, 2026-12-08 and 2026-12-17 |
+The constraints now have their own registry: `docs/planning/design-constraints.md` (DC-001 onward, with source, impact, owner, verification and review date). This file keeps only the assumptions.
