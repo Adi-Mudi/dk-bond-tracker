@@ -17,3 +17,6 @@ Checklist: `tools/checklists/requirements/08_feature-spec.json`, subtab 2 Functi
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 52. Last line exactly: `TAG: RQ-FS-B4 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-FS-B4-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Round 1: AGY FAIL (REAL: XC-7 outcome (1), the read-only field, had no case; TC-30 missed the first-fact focus; TC-32 had Retry without the Offline state. MINOR: XC-1, XC-2, XC-4 had no negative case; the lint checked negatives only on ACs), OpenCode PASS. Fixes (1bbe6733): FEAT-009 0.5.1 — TC-36 (widget: the Coupon field stays read-only), TC-37 (static: a planted import-boundary violation is caught), TC-23 and TC-25 are negative cases, the coverage table lists each security criterion's negative case, TC-30 step 3 checks focus on the first fact, TC-32 starts from Offline; lint 1.3.1 fails a security criterion without a negative case; the matrix names TC-1 … TC-37. Check each fix, that nothing else changed (`git diff 2db35975 <commit>`), and re-run the checks. Never run rm.
