@@ -1,0 +1,234 @@
+{
+ "id": "requirements-interface-batch02",
+ "title": "Requirements audit (step 4.2) — interface checklist batch 2 (step 4.2 batch 25), groups 7–10 (29 checks)",
+ "version": "0.1.0-dev.1+pass1-lock-and-detail",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/04_interface.json",
+ "changed_files": [
+  "docs/planning/locks/interface-requirements-pass1-v0.1.0.json: pass 1 lock of §1–§7 (PROVISIONAL) — commit bd407b90, before the detail",
+  "docs/planning/interface-requirements.md: §9 counterpart facts per interface (generated), §10 interface statements, §11 data that crosses (generated), §12 data rules per interface",
+  "docs/reviews/requirements/gen_interface_sections.py: generator with --check for §9 and §11 (third-party contract, integration design, architecture context, shared conventions)"
+ ],
+ "findings": [],
+ "for_the_developer": [
+  "Gmail test mailbox and Drive test account (TP3-P6, before release)",
+  "terms of use of the 10 sources still open (HO-INT-03)",
+  "W3C trace context not used, by ADR-OBS-0001 (requestId / correlationId)"
+ ],
+ "not_changed": "the front-end design; every design file and lock other than the new pass 1 record; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "7.1",
+   "check": "PASS 1 WALKTHROUGH HELD",
+   "verdict": "partial",
+   "where": "docs/planning/locks/interface-requirements-pass1-v0.1.0.json walkthrough",
+   "note": "walked by the PM with AGY and OpenCode in two rounds, open findings 0, the Developer holding our side and the owner side; the counterparts (public sites, Google, GitHub) publish terms only and take no part"
+  },
+  {
+   "id": "7.2",
+   "check": "PASS 1 LOCKED",
+   "verdict": "pass",
+   "where": "docs/planning/locks/interface-requirements-pass1-v0.1.0.json",
+   "note": "subtab, pass 1, v0.1.0, SHA-256 of §1–§7, approver name, role, date (PROVISIONAL); check_locks.py 0 problems"
+  },
+  {
+   "id": "7.3",
+   "check": "PASS 2 STARTS ONLY AFTER THE LOCK",
+   "verdict": "pass",
+   "where": "git log: bd407b90 (lock) before the §9–§12 commit",
+   "note": "the per-interface detail (§9–§12) is committed after the lock commit"
+  },
+  {
+   "id": "7.4",
+   "check": "PASS 1 CHANGES ONLY BY CHANGE REQUEST",
+   "verdict": "pass",
+   "where": "lock record rules",
+   "note": "a change to §1–§7 needs a change request with its pass 2 effect and a new record v0.2.0; checked by check_locks.py"
+  },
+  {
+   "id": "8.1",
+   "check": "VOLUME AND FREQUENCY",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §9, §10, §12",
+   "note": "overall: ≈ 300 engine requests a day, peak ≈ 10 / s for under 1 s; per interface: ≤ 30 requests / min / source (IR-003), daily (IR-007), every 15 min outbox (IR-005), warning above 50 mails a day; payload caps 64 KiB in, 2 MB / 25 MB out — no calls-per-hour figure at launch and at peak per interface"
+  },
+  {
+   "id": "8.2",
+   "check": "TIMING",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §10 Timing",
+   "note": "synchronous or asynchronous and the response time needed, per interface"
+  },
+  {
+   "id": "8.3",
+   "check": "COUNTERPART COMMITMENTS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9",
+   "note": "per vendor: availability (no SLA), status page, support, rate limits and quotas; sandbox policy"
+  },
+  {
+   "id": "8.4",
+   "check": "LEGAL BASIS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 Legal basis",
+   "note": "no personal data to the market sources or GitHub (no DPA needed); Google: the owner's own account and data; no EEA transfer in scope"
+  },
+  {
+   "id": "8.5",
+   "check": "TEST ENVIRONMENT AND ACCOUNTS",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §9 sandbox",
+   "note": "the 28 saved provider samples act as the sandbox; GitHub's public API is its own sandbox; the Gmail test mailbox and Drive test account are not yet recorded (TP3-P6, before release)"
+  },
+  {
+   "id": "8.6",
+   "check": "PINNED EXTERNAL VERSION",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 Pinned version",
+   "note": "per vendor: fixture-pinned for unversioned pages, Gmail API v1, X-GitHub-Api-Version 2022-11-28, Drive REST at wrapper build"
+  },
+  {
+   "id": "8.7",
+   "check": "COST PER CALL",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 cost",
+   "note": "no vendor costs money; monthly cap 0"
+  },
+  {
+   "id": "8.8",
+   "check": "COUNTERPART DATA LOCATION",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 data location",
+   "note": "owner data stays on the phone in India; Gmail mail in the owner's own Google account (Google's regions); market sources and GitHub receive no personal data"
+  },
+  {
+   "id": "8.9",
+   "check": "TERMS OF USE",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §9 terms of use",
+   "note": "recorded for CDSL (robots.txt allows), with the retirement rule and the own-use, no-redistribution use; the other 10 sources are open (HO-INT-03)"
+  },
+  {
+   "id": "8.10",
+   "check": "MAINTENANCE WINDOWS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9 availability, status page, support",
+   "note": "status pages named for Google and GitHub; the public sites publish no status page or maintenance windows (recorded); the app needs no window (on-device)"
+  },
+  {
+   "id": "9.1",
+   "check": "PROTOCOL + DATA + DIRECTION STATED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §10",
+   "note": "one testable sentence per interface"
+  },
+  {
+   "id": "9.2",
+   "check": "FAILURE EXPECTATION STATED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §10",
+   "note": "no data loss, no duplicate effect, a visible degraded message per interface"
+  },
+  {
+   "id": "9.3",
+   "check": "SECURITY STATED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §10",
+   "note": "authentication and the data class per interface"
+  },
+  {
+   "id": "9.4",
+   "check": "PROVEN BY A CONTRACT TEST OR SAVED FIXTURE",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §10 Proof",
+   "note": "proof named for every interface: contract tests (IR-002), 28 saved provider samples (IR-003), stub server (IR-004); still missing: the GitHub release sample, the Gmail test mailbox (TP3-P6), the Drive proof (held by SEC-P7)"
+  },
+  {
+   "id": "10.1",
+   "check": "DATA ELEMENTS DEFINED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §12",
+   "note": "contract schemas with name, type, bounds, required / optional; provider response schemas in the third-party contract"
+  },
+  {
+   "id": "10.2",
+   "check": "STANDARD FORMATS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §11",
+   "note": "RFC 3339 UTC, money as minor units + ISO 4217, camelCase JSON in UTF-8; countries, languages, phone numbers and measures do not cross"
+  },
+  {
+   "id": "10.3",
+   "check": "INTEGERS ABOVE 2^53 SAFE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §11",
+   "note": "Money.amountMinor ≤ 2^53 − 1 in the schema; no larger integer crosses"
+  },
+  {
+   "id": "10.4",
+   "check": "ERROR SHAPE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §11",
+   "note": "one RFC 9457 problem shape with a stable machine code"
+  },
+  {
+   "id": "10.5",
+   "check": "DELIVERY GUARANTEE FOR ASYNC",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §12",
+   "note": "alert copy at most once, feedback at least once with a duplicate window, no order promise; OAuth redirect state-checked"
+  },
+  {
+   "id": "10.6",
+   "check": "REPEAT-SAFE WRITES",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §11, §12",
+   "note": "Idempotency-Key on every POST / PATCH (replay 24 h); Gmail send rule for the only outward write"
+  },
+  {
+   "id": "10.7",
+   "check": "LIMITS STATED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §12",
+   "note": "request body, page sizes, rate groups; outbound response, pages, rate, attempts, redirects; Gmail daily warning"
+  },
+  {
+   "id": "10.8",
+   "check": "MINIMUM DATA",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §12",
+   "note": "ISIN only to market sources (SEC-05), nothing to GitHub, address and text only to Gmail"
+  },
+  {
+   "id": "10.9",
+   "check": "TRACE CONTEXT CROSSES",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §12",
+   "note": "the engine's requestId / correlationId follows each request (ADR-OBS-0001); no W3C traceparent, by decision — a recorded deviation"
+  },
+  {
+   "id": "10.10",
+   "check": "BULK TRANSFERS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §12",
+   "note": "8 cursor-paged list operations; bulk ISIN catalogues ≤ 25 MB"
+  },
+  {
+   "id": "10.11",
+   "check": "VENDOR ERRORS MAPPED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §9, §12",
+   "note": "every vendor failure becomes 502 fetchFailed / UpstreamFailed with last known data and a plain message; raw vendor text never reaches the owner"
+  }
+ ],
+ "counts": {
+  "partial": 6,
+  "pass": 23
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}
