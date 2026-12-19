@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.86] - 2026-12-19 — 2.0.86+design-constraints-batch-2-closed-both
+
+### Changed
+
+- requirements: design-constraints batch 2 closed — both auditors passed; planning pages (dafd385b)
+- requirements: design-constraints batch 2 round 1 — DC-026 wording, OQ-10 budget conflict, 12-month cap on review dates (checked) (c0159857)
+- requirements: design-constraints batch 2 (groups 5–8) — internal forces DC-022…027, cost and linked decisions, boundary rule, governance (27fed654)
+
 ## [2.0.85] - 2026-12-19 — 2.0.85+design-constraints-batch-1-closed-both
 
 ### Changed
