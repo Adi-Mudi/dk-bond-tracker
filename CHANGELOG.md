@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.76] - 2026-12-19 — 2.0.76+non-functional-batch-1-closed-both
+
+### Changed
+
+- requirements: non-functional batch 1 closed — both auditors passed; planning pages (2e4d834b)
+- requirements: non-functional batch 1 round 2 — A8 note rendered, owners in §9, Test Plan §8.1 reference (389bb250)
+- requirements: non-functional batch 1 round 1 — NFR-P4 shown as signed, current status of the register (A1–A7), PRD count note (399f9008)
+- requirements: non-functional checklist batch 1 (groups 1–6) — non-functional-requirements.md generated from the locked NFR register; CR-NFR-01 distribution wording (GitHub Releases, ADR-0007) (b7debfb9)
+
 ## [2.0.75] - 2026-12-19 — 2.0.75+documentation-batch-18-closed-both-auditors
 
 ### Changed
