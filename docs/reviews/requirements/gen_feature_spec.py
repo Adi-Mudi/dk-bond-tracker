@@ -123,6 +123,7 @@ IR_RULES = [
     ("IR-003", lambda f, c: "Source" in gw(c)),
     ("IR-004", lambda f, c: "Google" in gw(c)),
     ("IR-007", lambda f, c: "GitHub" in gw(c)),
+    ("IR-011", lambda f, c: f["Page"] not in SCREENLESS),
 ]
 DC_RULES = [
     ("DC-001", lambda f, c: True),
