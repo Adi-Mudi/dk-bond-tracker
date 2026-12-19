@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.4.0+requirement-rules"
+VERSION = "1.4.1+reviewer-not-owner"
 S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
 LEVELS = {"static", "unit", "widget", "contract", "integration", "manual exploratory", "manual"}
 S5_PARTS = ["### Happy path", "**Starting state:**", "**Finished when:**", "### Alternate routes", "### Error path for every step",
@@ -205,8 +205,9 @@ def lint_text(fid, text, src, name=None):
         for x_ in sorted(sec_xc):
             if not any(c_ == f"XC-{x_}" and kd == "negative" for _, c_, kd, _, _, _ in tcs):
                 errs.append(f"{fid}: security criterion XC-{x_} has no negative test case (README §10 rule 2)")
-    if hv.get("Status") in ("Approved",) and hv.get("Reviewer", "pending") == "pending":
-        errs.append(f"{fid}: an approved spec names no reviewer")
+    rev = hv.get("Reviewer", "").strip()
+    if hv.get("Status") == "Approved" and (rev in ("", "pending", g.TODO) or rev == hv.get("Owner", "").strip()):
+        errs.append(f"{fid}: an approved spec names no reviewer, or its owner as the reviewer (self-approval)")
     if hv.get("Status") != "Draft-outline" and g.TODO in text:
         errs.append(f"{fid}: scaffold mark {g.TODO} left after pass 1")
     if approved and hv.get("Status") == "Draft-outline":

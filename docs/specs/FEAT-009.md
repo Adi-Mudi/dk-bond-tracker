@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.6.0 |
+| Spec version | 0.6.1 |
 | Status | Draft |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | a3dd44e1e068e32708853028ecc13e457bcbf8a520563a21bb1cf70cba9f6503 |
+| Content hash | 857c72013ca289349c3ef4dac5e9866f0bc01bbe4175eb4328344c771691c50a |
 
 ## 1. Goal and non-goals
 
@@ -60,6 +60,7 @@ Each requirement is one behaviour, numbered inside this spec, and realised by th
 | FEAT-009.FR-007 | If the engine answers 401 after a restart, then the app shall read the new nonce from the start channel and send the lookup exactly once more. | Must | contract `authRequired` client action | yes — from the contract (SEC-15) | an engine restart is invisible to the owner | Draft | test | AC-8 |
 | FEAT-009.FR-008 | When a source returns the bond, the app shall show the ISIN as a locked chip. | Must | WL-C5 | no | the saved bond keeps the ISIN that was fetched | Draft | test | AC-1 |
 | FEAT-009.FR-009 | If a lookup ends "Offline", then the app shall keep every fact the form showed before it. | Must | WL-X1 | no | a failed retry never wipes what the owner already has | Draft | test | AC-3 |
+| FEAT-009.FR-010 | While a source's wait time is running, the app shall send no lookup. | Should | SEC-18, DS-05 | yes — from SEC-18 and DS-05 | a source that asked for a pause gets no call | Draft | test | AC-7 |
 
 Status moves Draft → Implemented → Partial → Verified only when the mapped test cases pass on a named build (§8 Results, traceability matrix). An edited requirement raises the spec version and marks its cases "reassess"; a split or merged requirement gets new numbers and the old ones are retired, never reused.
 
@@ -71,7 +72,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 4. **FEAT-009.AC-4 Retry** (FR-004, FR-002) — Given the state is "Offline" and the source answers again, when the owner taps Retry, then (1) the app sends exactly one lookup, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown, or "Not Found". Data: R D-lookup.state; R the fetched facts of `lookup.json` (preview, not stored); rule B10.
 5. **FEAT-009.AC-5 Not a valid ISIN** (FR-005) — Given the ISIN field holds "INE601U0723" (11 characters), when the owner taps Fetch, then (1) the app sends no lookup, and (2) the field shows "Enter the 12-character ISIN, for example INE601U07238." Data: none — the app check stops the request.
 6. **FEAT-009.AC-6 One lookup at a time** (FR-001) — Given the state reads "Checking", when the owner taps Fetch again, then (1) the app sends no second lookup, and (2) the state reads "Checking" until the first answer arrives. Data: none — no second request.
-7. **FEAT-009.AC-7 Wait time** (FR-006) — Given the engine answered the last Fetch with 429 and Retry-After 45, when the owner taps Fetch within those 45 seconds, then (1) the form reads "The depository asked us to wait. Try again in 45 seconds.", and (2) the app sends the next lookup only on a tap after the 45 seconds. Data: none — the Retry-After header.
+7. **FEAT-009.AC-7 Wait time** (FR-006, FR-010) — Given the engine answered the last Fetch with 429 and Retry-After 45, when the owner taps Fetch within those 45 seconds, then (1) the form reads "The depository asked us to wait. Try again in 45 seconds.", and (2) the app sends the next lookup only on a tap after the 45 seconds. Data: none — the Retry-After header.
 8. **FEAT-009.AC-8 Engine restarted** (FR-007) — Given the engine restarted since the app's last request and the phone is online, when the owner taps Fetch for INE002Z08143, then (1) the app reads the new nonce from the start channel and sends the lookup exactly once more, and (2) within the fetch deadline the state reads "Found (NSDL/BSE)" with the returned facts shown. Data: none — the nonce lives only in memory.
 
 ### Cross-cutting criteria (security, accessibility, privacy, audit, performance)
@@ -100,7 +101,7 @@ Status moves Draft → Implemented → Partial → Verified only when the mapped
 - **Lists:** none — the feature shows no list.
 - **Notifications:** none — a lookup raises no alert and sends no e-mail.
 - **Destructive actions:** none — a lookup deletes and overwrites nothing; it stores nothing (contract `lookupIsin`: nothing is saved by this call).
-- **Event-driven system behaviour:** written in EARS as FR-001 to FR-006 above.
+- **Event-driven system behaviour:** written in EARS as FR-001 to FR-010 above.
 
 ## 3. Edge cases
 
@@ -417,3 +418,4 @@ None blocking. No question stops this spec's approval.
   8. 0.5.0 · 2026-12-19 · §8 test cases (35, each for one criterion; coverage, results); AC-8 engine restarted; XC-8 names the app side; AC-1 uses the fixture ISIN INE002Z08143.
   9. 0.5.1 · 2026-12-19 · audit round 1: XC-7 read-only field case (TC-36), XC-1 planted-violation case (TC-37); every security criterion has a negative case; TC-30 checks focus on the first fact; TC-32 starts from Offline.
   10. 0.6.0 · 2026-12-19 · requirement rules: FR table with priority, source, derived, rationale, status, verification and criteria (FR-007 to FR-009 split out, one behaviour each); §4 business rules; §9 open questions, assumptions, decision log; header Reviewer.
+  11. 0.6.1 · 2026-12-19 · FR-010 (no lookup while the wait time runs) split from FR-006; the EARS range line says FR-001 to FR-010.
