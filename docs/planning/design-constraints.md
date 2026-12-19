@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0-dev.3+review-cap-and-oq-10 · 2026-12-19 · PROVISIONAL (final signature at step 6.2) |
+| Version | 0.1.0-dev.4+flow-lifecycle-approval · 2026-12-19 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns and accepts every constraint); written by Claude |
 | Sources | `docs/planning/problem.md` (law screen, budget, team) · `design/architecture/architecture-design.json` (inputs.constraints, constraints) · `design/backend/inputs/inputs.json` (milestones, decisions) · `design/nfr/nfr-design.json` · `design/security/security-design.json` · `contracts/third_party_contract.json` · `design/deployment/deployment-design.json` · the Developer's rulings |
 | Check | `python3 -B docs/reviews/requirements/check_design_constraints.py` (runs before every merge) |
@@ -96,20 +96,6 @@ Every category of the checklist is visited and marked with its constraints, or n
 | 5.11 | Brand and trademark rules | none — no brand guideline binds the app yet (the app name and icon are decided before implementation, FE-D-08); source names (NSDL, CRISIL, …) appear only as data provenance |
 | 5.12 | Mandated security level | DC-024 (ASVS 5.0 L2, MASVS 2.1 L2) |
 
-## 6. Boundary rule: constraint, decision or assumption
-
-- **A constraint has no options — obey it.** Every row of §3 is "we have no choice"; it is listed, owned and never re-argued per feature.
-- **A decision has options — choose and record an ADR.** Choices that look like limits but were picked among options are ADRs, not rows here: the hosting on the owner's phone and GitHub Releases (architecture ADR-0007), the technology stack (ADR-0002, which DC-023 now obeys), WCAG 2.2 AA (NFR-UX-002), no telemetry (ADR-OBS-0001), the loopback nonce (ADR-BE-0006), the engine embedding (ADR-BE-0008).
-- **An assumption is unproven — log and confirm it.** Beliefs live in `docs/planning/assumptions.md` (A1–A6) with an owner and a date; a confirmed assumption becomes a constraint or a requirement.
-
-## 7. Governance
-
-- **Accepted by and owner:** the Developer accepted every constraint (PROVISIONAL until the final signature at step 6.2) and answers questions about it; for the contractual and organisational rows, the Developer is also the person who confirmed there is no choice.
-- **Review date:** every row carries a re-check date within 12 months — 2027-03-19, or an event with the cap "or 2027-12-19, whichever is first" (the release date is still open, OQ-01); the checker refuses a date later than 12 months after this version.
-- **Conflicts:** two sources disagree on the Android floor (API 24 in NFR-CMP-001, Android 9+ in the Android area document); it is escalated to the Developer as a decision (NFR-P1 / NFR-P2, HO-NFR-01) and DC-002 stays open until then. The front-end lock (DC-014) against the no-share ruling (DC-011) was settled by the Developer's answer FE-S-06 (the Share prospectus action is not built). The zero budget (DC-016) against the outside security spot check before 1.0.0 that the security level asks for (DC-024; SEC-P4, R-05) is escalated to the Developer as open question OQ-10 (`docs/planning/open-questions.md`): who does it and at what cost. No other conflict is known.
-- **Waivers:** a legal constraint cannot be waived; a contractual one only with the counterparty's written agreement; an organisational one only by the Developer, in writing, with an expiry (the security waiver path, `design/security/risks.json`).
-- **Renewal check:** no paid contract exists; the vendor terms behind DC-008 and DC-009 are re-checked at the yearly supplier review at the first release of each year (TP3-P9), and the sites' terms (DC-010) before each release.
-
 ## 5. Source copies
 
 For each outside source, the clause as the design that read it recorded it, with that design's date. Verbatim copies of the outside documents themselves are not stored yet.
@@ -124,6 +110,45 @@ For each outside source, the clause as the design that read it recorded it, with
 | CDSL robots.txt | automated access allowed | integration design terms_of_use | 2026-12-17 |
 | ISO 6166 | ISIN: 12 characters (2-letter country, 9 characters, 1 check digit) | contract Isin pattern | 2026-12-17 |
 
-## 6. Difference from the checklist
+## 6. Boundary rule: constraint, decision or assumption
+
+- **A constraint has no options — obey it.** Every row of §3 is "we have no choice"; it is listed, owned and never re-argued per feature.
+- **A decision has options — choose and record an ADR.** Choices that look like limits but were picked among options are ADRs, not rows here: the hosting on the owner's phone and GitHub Releases (architecture ADR-0007), the technology stack (ADR-0002, which DC-023 now obeys), WCAG 2.2 AA (NFR-UX-002), no telemetry (ADR-OBS-0001), the loopback nonce (ADR-BE-0006), the engine embedding (ADR-BE-0008).
+- **An assumption is unproven — log and confirm it.** Beliefs live in `docs/planning/assumptions.md` (A1–A6) with an owner and a date; a confirmed assumption becomes a constraint or a requirement.
+
+## 7. Governance
+
+- **Accepted by and owner:** the Developer accepted every constraint (PROVISIONAL until the final signature at step 6.2) and answers questions about it; for the contractual and organisational rows, the Developer is also the person who confirmed there is no choice.
+- **Review date:** every row carries a re-check date within 12 months — 2027-03-19, or an event with the cap "or 2027-12-19, whichever is first" (the release date is still open, OQ-01); the checker refuses a date later than 12 months after this version.
+- **Conflicts:** two sources disagree on the Android floor (API 24 in NFR-CMP-001, Android 9+ in the Android area document); it is escalated to the Developer as a decision (NFR-P1 / NFR-P2, HO-NFR-01) and DC-002 stays open until then. The front-end lock (DC-014) against the no-share ruling (DC-011) was settled by the Developer's answer FE-S-06 (the Share prospectus action is not built). The zero budget (DC-016) against the outside security spot check before 1.0.0 that the security level asks for (DC-024; SEC-P4, R-05) is escalated to the Developer as open question OQ-10 (`docs/planning/open-questions.md`): who does it and at what cost. No other conflict is known.
+- **Waivers:** a legal constraint cannot be waived; a contractual one only with the counterparty's written agreement; an organisational one only by the Developer, in writing, with an expiry (the security waiver path, `design/security/risks.json`).
+- **Renewal check:** no paid contract exists; the vendor terms behind DC-008 and DC-009 are re-checked at the yearly supplier review at the first release of each year (TP3-P9), and the sites' terms (DC-010) before each release.
+
+## 7b. Flow and lifecycle
+
+- **Feature specs:** each feature spec carries a constraints line naming the registry rows it must obey, checked at spec approval (feature-spec checklist 08); until then the feature-component map shows the operations and vendors that constraints DC-008…012 and DC-016 touch.
+- **Other documents consume the registry:** the stack, security and test documents are locked and still state their limits in their own words; each points to this registry at its next change request and at the requirements baseline (step 4.3).
+- **A violation blocks review:** the pull-request template's "Feature done" list includes "no row of design-constraints.md is broken"; a broken constraint fails the review like a failing test.
+- **Automated where checkable:** version scheme and commit format (DC-021, DC-026: `check_versions.py`, version-check.yml), folder names and no legacy code in the build (DC-026, DC-015: the structure check, ci.yml) and this registry (`check_design_constraints.py`) run in CI today; the licence allow-list (DC-025, TP3-P10), the platform floor and native-library alignment (DC-002, DC-003: the release build checks, HO-NFR-01, HO-NFR-08) and the release signature (DC-006: scripts/check-release-signature.sh in the release job) run once the app build exists.
+- **Traceability:** every DC row has its row in `docs/planning/traceability-matrix.csv` (Kind constraint); its evidence columns hold the compliance evidence (check run, review record, test) as it is produced.
+- **New force = new row first:** when a new law, platform rule or contract appears, a row with source, impact, owner and review date is added before the next feature that touches it.
+- **Lifted constraints:** when a constraint ends (a law repealed, legacy retired), its status becomes lifted and the change is an ADR with the reason and the date; no row is ever deleted.
+- **Regulatory watch:** the Developer checks every 90 days, with the glossary and NFR sweeps, for new laws, Android platform deadlines and vendor terms; the next check is due 2027-03-19.
+- **Assumptions on time:** each assumption in `docs/planning/assumptions.md` past its confirm date is confirmed, turned into a constraint or a requirement, or raised as a risk.
+
+## 8. Approval and baseline
+
+| Role | Who | Decision | Date |
+|---|---|---|---|
+| Product owner | the Developer | approved — PROVISIONAL, recorded by Claude under the Developer's delegation; final signature at step 6.2 | 2026-12-19 |
+| Architect | the Developer | approved — PROVISIONAL, as above | 2026-12-19 |
+| Security lead | the Developer (AGY reviews as security reviewer) | approved — PROVISIONAL, as above | 2026-12-19 |
+| Legal and privacy contact | the Developer (self-assessed, `docs/planning/stakeholders.md`) | approved — PROVISIONAL, as above | 2026-12-19 |
+
+- **Open before the baseline:** DC-002 (Android floor, NFR-P1 / NFR-P2), DC-003 (16 KB pages, HO-NFR-08), DC-007 (release manifest, HO-SEC-04), DC-010 (terms of 10 sources, HO-INT-03), DC-025 (licence step in CI, TP3-P10); the conflicts of §7 waiting for the Developer (the Android floor; OQ-10).
+- **Lock:** `docs/planning/locks/design-constraints-v0.1.0.json` (the whole registry, PROVISIONAL).
+- **Baseline:** with the requirements at step 4.3; the baseline tag is the release tag of the landing that carries it. Design works within these limits.
+
+## 9. Difference from the checklist
 
 - 3.4 asks for the clause text, document version and date read of each outside source; §5 keeps the clause as the reading design recorded it, not a verbatim copy of the outside document.

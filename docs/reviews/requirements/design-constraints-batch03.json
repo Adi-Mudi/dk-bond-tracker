@@ -1,0 +1,209 @@
+{
+ "id": "requirements-design-constraints-batch03",
+ "title": "Requirements audit (step 4.2) — design-constraints checklist batch 3 (step 4.2 batch 30), groups 9–13 (25 checks, the last)",
+ "version": "0.1.0-dev.1+flow-lifecycle-lock",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/05_design-constraints.json",
+ "changed_files": [
+  "docs/planning/design-constraints.md: §7b flow and lifecycle, §8 approval and baseline; sections in order (§5 source copies before §6; the difference section is now §9)",
+  "docs/planning/locks/design-constraints-v0.1.0.json: registry lock (PROVISIONAL)",
+  "docs/reviews/requirements/gen_traceability.py 1.4.0: rows for DC-001…027 (641 rows)",
+  "docs/planning/traceability-matrix.csv (regenerated)",
+  "docs/planning/handoff-record.md 0.11.2: constraint rows in the counts",
+  "docs/planning/pre-implementation-flowchart.html: row count",
+  "docs/reviews/requirements/design-constraints-batch01.json: row 3.4 section number follows (§9)",
+  ".github/pull_request_template.md: Feature done item 'no design constraint broken'"
+ ],
+ "findings": [],
+ "for_the_developer": [
+  "decide the Android floor (NFR-P1 / NFR-P2) and OQ-10 (who does the outside security check, at what cost)"
+ ],
+ "not_changed": "the front-end design; every design file; no workflow, GitHub issue or label changed (the pull-request template is not a workflow)",
+ "rows": [
+  {
+   "id": "9.1",
+   "check": "FEATURE SPECS NOTE APPLICABLE CONSTRAINTS",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §7b",
+   "note": "the rule is written (a constraints line per spec, checked at approval); the feature specs come with checklist 08"
+  },
+  {
+   "id": "9.2",
+   "check": "STACK, SECURITY AND TEST PLAN REFERENCE THE REGISTRY",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §7b",
+   "note": "those documents are locked and state their limits in their own words; each points to the registry at its next change request and at the baseline"
+  },
+  {
+   "id": "9.3",
+   "check": "A VIOLATION BLOCKS REVIEW",
+   "verdict": "pass",
+   "where": ".github/pull_request_template.md; docs/planning/design-constraints.md §7b",
+   "note": "the Feature done list has 'no row of design-constraints.md is broken'; a broken constraint fails review like a failing test"
+  },
+  {
+   "id": "9.4",
+   "check": "AUTOMATED WHERE CHECKABLE",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §7b",
+   "note": "in CI today: version scheme and commits, folder names, no legacy code, this registry; with the app build: the licence allow-list, the platform floor, native-library alignment, the release signature"
+  },
+  {
+   "id": "9.5",
+   "check": "TRACEABILITY ROWS",
+   "verdict": "pass",
+   "where": "docs/planning/traceability-matrix.csv; gen_traceability.py 1.4.0",
+   "note": "DC-001…027 each have a row (Kind constraint)"
+  },
+  {
+   "id": "9.6",
+   "check": "COMPLIANCE EVIDENCE",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §7b; traceability evidence columns",
+   "note": "each row names its verification; the evidence columns of its traceability row fill as checks and reviews run — most have none yet"
+  },
+  {
+   "id": "10.1",
+   "check": "NEW LAW, PLATFORM OR CONTRACT ADDS A CONSTRAINT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7b",
+   "note": "a row with source, impact, owner and review date before the next feature that touches it"
+  },
+  {
+   "id": "10.2",
+   "check": "A LIFTED CONSTRAINT IS RECORDED AS A DECISION",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7b",
+   "note": "status lifted plus an ADR with the reason and date; no row deleted"
+  },
+  {
+   "id": "10.3",
+   "check": "REGULATORY WATCH",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7b",
+   "note": "the Developer every 90 days with the glossary and NFR sweeps; next due 2027-03-19"
+  },
+  {
+   "id": "10.4",
+   "check": "ASSUMPTIONS CONFIRMED ON TIME",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §7b; docs/planning/assumptions.md",
+   "note": "each assumption past its date is confirmed, turned into a constraint or requirement, or raised as a risk; none is past its date today"
+  },
+  {
+   "id": "11.1",
+   "check": "EVERY CONSTRAINT HAS SOURCE, OWNER AND REVIEW DATE",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3; check_design_constraints.py",
+   "note": "statement, source, impact, owner and review date on every row (checked)"
+  },
+  {
+   "id": "11.2",
+   "check": "CONSTRAINT-VS-DECISION BOUNDARY APPLIED",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §6",
+   "note": "obey-only items are rows; optioned items are named with their ADRs"
+  },
+  {
+   "id": "11.3",
+   "check": "EVERY APPLICABLE FEATURE SPEC NOTES ITS CONSTRAINTS",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §7b",
+   "note": "feature specs come with checklist 08"
+  },
+  {
+   "id": "11.4",
+   "check": "CONFLICTS RESOLVED WITH A NAMED DECISION",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §7",
+   "note": "the front-end lock vs no-share conflict is resolved (FE-S-06); the Android floor (NFR-P1 / P2) and the budget vs outside security check (OQ-10) wait for the Developer's decision"
+  },
+  {
+   "id": "11.5",
+   "check": "ASSUMPTIONS LOGGED",
+   "verdict": "pass",
+   "where": "docs/planning/assumptions.md",
+   "note": "A1–A6 each with an owner and a confirm date"
+  },
+  {
+   "id": "11.6",
+   "check": "APPROVED AND BASELINED",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §8; docs/planning/locks/design-constraints-v0.1.0.json",
+   "note": "approved by the product owner, architect, security lead and legal / privacy contact (all the Developer, PROVISIONAL) and locked; the baseline tag at step 4.3"
+  },
+  {
+   "id": "12.1",
+   "check": "PREFERENCE WRITTEN AS CONSTRAINT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3, §6",
+   "note": "not present: each row cites an outside rule or a written owner ruling; choices with options are ADRs"
+  },
+  {
+   "id": "12.2",
+   "check": "CONSTRAINT WITH NO SOURCE",
+   "verdict": "pass",
+   "where": "check_design_constraints.py",
+   "note": "not present: every row has a source (checked)"
+  },
+  {
+   "id": "12.3",
+   "check": "EXPIRED PLATFORM FLOOR",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3",
+   "note": "not present: no platform or store deadline has passed; the floors still open are dated with a cap"
+  },
+  {
+   "id": "12.4",
+   "check": "ASSUMPTION TREATED AS FACT",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §6",
+   "note": "not present: unproven beliefs (for example the SQLite version, the single writer) stay in assumptions.md"
+  },
+  {
+   "id": "12.5",
+   "check": "CONSTRAINT HIDDEN IN EMAIL",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3",
+   "note": "not present: the Developer's rulings (FE-S-06, DBC-11, ST-D1, OD-3, the front-end lock, D-BE0-3) are rows with their record"
+  },
+  {
+   "id": "12.6",
+   "check": "OVER-CONSTRAINING",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md §3, §6",
+   "note": "not present: the organisational rows are the owner's own written rulings; nothing beyond law, platform, contract or ruling is listed as no-choice"
+  },
+  {
+   "id": "12.7",
+   "check": "FIXED TOOL SWAPPED SILENTLY",
+   "verdict": "pass",
+   "where": "docs/planning/design-constraints.md DC-022",
+   "note": "not present: a tool change needs the Developer's approval"
+  },
+  {
+   "id": "13.1",
+   "check": "ALL GROUPS TICKED",
+   "verdict": "pass",
+   "where": "design-constraints batches 1–3",
+   "note": "groups 1–12 ticked or n/a with a reason"
+  },
+  {
+   "id": "13.2",
+   "check": "EXIT TICKS",
+   "verdict": "partial",
+   "where": "docs/planning/design-constraints.md §8",
+   "note": "approved (PROVISIONAL) and locked; the baseline tag at step 4.3; Design works within these limits"
+  }
+ ],
+ "counts": {
+  "partial": 8,
+  "pass": 17
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}
