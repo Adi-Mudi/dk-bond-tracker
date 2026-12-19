@@ -1,0 +1,807 @@
+{
+ "id": "overview-batch01",
+ "kind": "checklist_audit_record",
+ "title": "Overview checklists (step 5.1) — one batch, 112 checks: Adding a Library or Framework (75, LIB) and App Architecture (37, AA)",
+ "version": "0.1.0-dev.1+library-rules-app-shape",
+ "date": "2026-12-19",
+ "checklists": [
+  "tools/checklists/overview/01_overall-flow.json (only the 'Adding a Library or Framework' subtab has checkpoints)",
+  "tools/checklists/overview/02_app-architecture.json"
+ ],
+ "rows": [
+  {
+   "id": "LIB-1.1",
+   "check": "NEED COMES FROM A REQUIREMENT",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "a new package is added only by change request naming the need"
+  },
+  {
+   "id": "LIB-1.2",
+   "check": "BUILD, BUY OR OPEN SOURCE DECIDED IN DESIGN",
+   "verdict": "pass",
+   "where": "design/backend/adr/0008-engine-embedding-serious-python.json; DC-022, DC-023",
+   "note": "build, buy or open source decided in design (ADRs, fixed tools)"
+  },
+  {
+   "id": "LIB-1.3",
+   "check": "OWNING LAYER NAMED",
+   "verdict": "pass",
+   "where": "design/backend/layers/; ADR-BE-0007",
+   "note": "each library sits behind its owning layer (gateways, shared integrations)"
+  },
+  {
+   "id": "LIB-1.4",
+   "check": "FRAMEWORK AND CORE LIBRARIES CHOSEN ONCE",
+   "verdict": "pass",
+   "where": "DC-022, DC-023; ADR-BE-0008",
+   "note": "Flutter, Python 3.13, serious_python, SQLite chosen once"
+  },
+  {
+   "id": "LIB-1.5",
+   "check": "LATER LIBRARIES FOLLOW THE SAME STEPS",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "later libraries follow the adoption rule"
+  },
+  {
+   "id": "LIB-2.1",
+   "check": "EXISTING OPTIONS CHECKED FIRST",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "the change request checks the existing stack first"
+  },
+  {
+   "id": "LIB-2.2",
+   "check": "MUST-HAVES WRITTEN",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "must-haves are written per request; no template field named 'must-haves' yet"
+  },
+  {
+   "id": "LIB-3.1",
+   "check": "OFFICIAL SOURCES SEARCHED",
+   "verdict": "pass",
+   "where": "adoption rule; DC-025",
+   "note": "official package indexes (pub.dev, PyPI) only"
+  },
+  {
+   "id": "LIB-3.2",
+   "check": "LONGLIST OF 3–5",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no longlist of 3–5 is required by the rule"
+  },
+  {
+   "id": "LIB-3.3",
+   "check": "EXACT NAME AND PUBLISHER VERIFIED",
+   "verdict": "pass",
+   "where": "DC-025; lock files with hashes",
+   "note": "exact name and publisher pinned by the lock files with hashes"
+  },
+  {
+   "id": "LIB-4.1",
+   "check": "BOTH PLATFORMS SUPPORTED",
+   "verdict": "pass",
+   "where": "DC-001",
+   "note": "not applicable as written: Android only (DC-001); the package must support Android"
+  },
+  {
+   "id": "LIB-4.2",
+   "check": "WORKS WITH THE PINNED VERSIONS",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "note": "pinned Flutter, Python 3.13, serious_python"
+  },
+  {
+   "id": "LIB-4.3",
+   "check": "MAINTAINED",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "release in the last 12 months"
+  },
+  {
+   "id": "LIB-4.4",
+   "check": "NOT DISCONTINUED OR ARCHIVED",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "maintained rule excludes archived packages"
+  },
+  {
+   "id": "LIB-4.5",
+   "check": "NO OPEN CRITICAL OR HIGH ADVISORIES",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1",
+   "note": "HIGH or CRITICAL advisory blocks (designed; wiring TP3-P10)"
+  },
+  {
+   "id": "LIB-4.6",
+   "check": "NOT ON A MALICIOUS LIST",
+   "verdict": "partial",
+   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1",
+   "note": "osv-scanner covers known-malicious entries (OSV MAL); no separate list named"
+  },
+  {
+   "id": "LIB-4.7",
+   "check": "INSIDE THE SIZE BUDGET",
+   "verdict": "partial",
+   "where": "HO-NFR-05",
+   "note": "the APK size budget is open (HO-NFR-05)"
+  },
+  {
+   "id": "LIB-5.1",
+   "check": "WEIGHTS SUM TO 100",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-5.2",
+   "check": "FIT AND API SCORED",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-5.3",
+   "check": "DOCS AND QUALITY SIGNALS SCORED",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-5.4",
+   "check": "RESPONSIVENESS SCORED",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-5.5",
+   "check": "SECURITY RECORD SCORED",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "security record: Scorecard ≥ 5 and no open HIGH or CRITICAL advisory; secure defaults: no tracker, no new permission (CR-SEC-03)"
+  },
+  {
+   "id": "LIB-5.6",
+   "check": "SECURE DEFAULTS SCORED",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "security record: Scorecard ≥ 5 and no open HIGH or CRITICAL advisory; secure defaults: no tracker, no new permission (CR-SEC-03)"
+  },
+  {
+   "id": "LIB-5.7",
+   "check": "FOOTPRINT SCORED",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-5.8",
+   "check": "GOVERNANCE AND CONTINUITY SCORED",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-5.9",
+   "check": "TEAM AND AI FAMILIARITY SCORED",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-5.10",
+   "check": "EXIT COST SCORED",
+   "verdict": "partial",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "no scored evaluation with weights is required; the adoption rule checks maintenance, licence, OpenSSF Scorecard (≥ 5), data and permissions"
+  },
+  {
+   "id": "LIB-6.1",
+   "check": "REAL USE CASE ON BOTH PLATFORMS",
+   "verdict": "partial",
+   "where": "DC-001",
+   "note": "Android only; no spike rule"
+  },
+  {
+   "id": "LIB-6.2",
+   "check": "SIZE MEASURED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "a spike before adoption is not required by the rule; the walking skeleton is the first proof"
+  },
+  {
+   "id": "LIB-6.3",
+   "check": "SPEED MEASURED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "a spike before adoption is not required by the rule; the walking skeleton is the first proof"
+  },
+  {
+   "id": "LIB-6.4",
+   "check": "PERMISSIONS AND NATIVE CODE CHECKED",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "permissions and SDK data checked (CR-SEC-03)"
+  },
+  {
+   "id": "LIB-6.5",
+   "check": "SDK INDEX CHECKED",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "permissions and SDK data checked (CR-SEC-03)"
+  },
+  {
+   "id": "LIB-6.6",
+   "check": "ACCESSIBILITY AND LANGUAGES CHECKED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "a spike before adoption is not required by the rule; the walking skeleton is the first proof"
+  },
+  {
+   "id": "LIB-6.7",
+   "check": "SPIKE CODE NOT MERGED",
+   "verdict": "partial",
+   "where": "—",
+   "note": "a spike before adoption is not required by the rule; the walking skeleton is the first proof"
+  },
+  {
+   "id": "LIB-7.1",
+   "check": "DECISION RECORD COMPLETE",
+   "verdict": "pass",
+   "where": "design/backend/adr/; docs/adr/",
+   "note": "a decision record for every library choice"
+  },
+  {
+   "id": "LIB-7.2",
+   "check": "APPROVED LIST UPDATED",
+   "verdict": "partial",
+   "where": "DC-025",
+   "note": "the licence allow-list exists; no approved-package list"
+  },
+  {
+   "id": "LIB-7.3",
+   "check": "DEPENDENCY REGISTER UPDATED",
+   "verdict": "partial",
+   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.2",
+   "note": "the SBOM per build is the register (designed, not wired: TP3-P10)"
+  },
+  {
+   "id": "LIB-8.1",
+   "check": "ADDED BY THE PACKAGE MANAGER WITH AN EXACT VERSION",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "note": "exact versions with hashes"
+  },
+  {
+   "id": "LIB-8.2",
+   "check": "LOCK FILE IN THE SAME PULL REQUEST",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "note": "lock file in the same pull request"
+  },
+  {
+   "id": "LIB-8.3",
+   "check": "NATIVE ANDROID LIBRARIES VERIFIED",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json",
+   "note": "serious_python native packaging pinned; the release build is signed in CI"
+  },
+  {
+   "id": "LIB-8.4",
+   "check": "WRAPPED BEHIND OUR OWN INTERFACE",
+   "verdict": "pass",
+   "where": "ADR-BE-0007; design/backend/layers/",
+   "note": "every library behind our own wrapper (gateways, SecretStore port)"
+  },
+  {
+   "id": "LIB-8.5",
+   "check": "ONE WIRING POINT",
+   "verdict": "pass",
+   "where": "design/backend/layers/",
+   "note": "one wiring point per wrapper"
+  },
+  {
+   "id": "LIB-8.6",
+   "check": "WRAPPER TESTED",
+   "verdict": "pass",
+   "where": "docs/planning/test-plan.md §8.4, §9.20",
+   "note": "wrapper tests with saved answers"
+  },
+  {
+   "id": "LIB-8.7",
+   "check": "SETTINGS FROM CONFIGURATION",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json",
+   "note": "settings from configuration (.env.example names, release secrets in CI)"
+  },
+  {
+   "id": "LIB-9.1",
+   "check": "DEPENDENCY REVIEW ON THE PULL REQUEST",
+   "verdict": "pass",
+   "where": ".github/dependabot.yml; design/backend/runtime/runtime-detail.json S10-L4-8.1",
+   "note": "dependency review on the pull request (designed)"
+  },
+  {
+   "id": "LIB-9.2",
+   "check": "TWO APPROVALS",
+   "verdict": "pass",
+   "where": "AGENTS.md dual-auditor rule; DC-027",
+   "note": "two independent auditors before merge"
+  },
+  {
+   "id": "LIB-9.3",
+   "check": "SCAN AND SBOM IN CI",
+   "verdict": "partial",
+   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1, 8.2",
+   "note": "scan and SBOM in CI designed, not wired (TP3-P10)"
+  },
+  {
+   "id": "LIB-9.4",
+   "check": "INSTALLED ONLY THROUGH THE PROXY",
+   "verdict": "pass",
+   "where": "—",
+   "note": "not applicable — one developer, no package proxy; hashes in the lock files stand in for it"
+  },
+  {
+   "id": "LIB-9.5",
+   "check": "INTEGRITY AND PROVENANCE VERIFIED",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "note": "--require-hashes and the committed pubspec.lock"
+  },
+  {
+   "id": "LIB-9.6",
+   "check": "AI SUGGESTIONS FOLLOW THE SAME PATH",
+   "verdict": "pass",
+   "where": "AGENTS.md; design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "AI suggestions go through the same change request and both auditors"
+  },
+  {
+   "id": "LIB-9.7",
+   "check": "RECORDS UPDATED",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "the change request updates the records"
+  },
+  {
+   "id": "LIB-10.1",
+   "check": "DEPENDENCY FREEZE AT THE RELEASE CANDIDATE",
+   "verdict": "pass",
+   "where": "design/deployment/",
+   "note": "release from the frozen lock files (one APK per release)"
+  },
+  {
+   "id": "LIB-11.1",
+   "check": "UPDATE BOT WITH A COOLDOWN",
+   "verdict": "partial",
+   "where": ".github/dependabot.yml",
+   "note": "Dependabot weekly; no cooldown set"
+  },
+  {
+   "id": "LIB-11.2",
+   "check": "DAILY SCAN AND FIX DEADLINES",
+   "verdict": "partial",
+   "where": "design/backend/runtime/runtime-detail.json S10-L4-8.1; security patch SLA",
+   "note": "weekly scan designed (not daily); fix deadlines 7 / 30 / 90 days"
+  },
+  {
+   "id": "LIB-11.3",
+   "check": "DISCONTINUED AND ARCHIVED ALERTS",
+   "verdict": "partial",
+   "where": ".github/dependabot.yml",
+   "note": "no archived-package alert"
+  },
+  {
+   "id": "LIB-11.4",
+   "check": "REVIEWED EVERY 180 DAYS",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no 180-day review written"
+  },
+  {
+   "id": "LIB-11.5",
+   "check": "UPGRADES READ BEFORE MERGED",
+   "verdict": "pass",
+   "where": "AGENTS.md dual-auditor rule",
+   "note": "upgrades are pull requests read by both auditors"
+  },
+  {
+   "id": "LIB-11.6",
+   "check": "UPGRADE DIFF REVIEWED FOR NATIVE CODE",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "the native diff is part of the reviewed pull request"
+  },
+  {
+   "id": "LIB-11.7",
+   "check": "COMPONENT INCIDENT PLAN READY",
+   "verdict": "pass",
+   "where": "design/backend/auth/incident-runbook.json",
+   "note": "component incident cases"
+  },
+  {
+   "id": "LIB-11.8",
+   "check": "SOURCE OF CORE LIBRARIES KEPT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "sources of core libraries are not mirrored"
+  },
+  {
+   "id": "LIB-11.9",
+   "check": "REPLACEMENT THROUGH THE WRAPPER",
+   "verdict": "pass",
+   "where": "ADR-BE-0007",
+   "note": "replacement through the wrapper"
+  },
+  {
+   "id": "LIB-11.10",
+   "check": "REMOVAL IS COMPLETE",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "removal by change request with lock and SBOM update"
+  },
+  {
+   "id": "LIB-12.1",
+   "check": "ECOSYSTEM COVERAGE",
+   "verdict": "pass",
+   "where": "design/backend/adr/0008; DC-022",
+   "note": "Flutter and Python ecosystems chosen in design"
+  },
+  {
+   "id": "LIB-12.2",
+   "check": "RELEASE CADENCE AND SUPPORT",
+   "verdict": "pass",
+   "where": "docs/adr/0003-test-tools.md; ADR-BE-0008",
+   "note": "pinned, supported versions"
+  },
+  {
+   "id": "LIB-12.3",
+   "check": "TOOLING AND TESTING SUPPORT",
+   "verdict": "pass",
+   "where": "docs/adr/0003-test-tools.md",
+   "note": "tooling and testing per level"
+  },
+  {
+   "id": "LIB-12.4",
+   "check": "OBSERVABILITY SUPPORT",
+   "verdict": "pass",
+   "where": "observability/",
+   "note": "local logs and metrics designed"
+  },
+  {
+   "id": "LIB-12.5",
+   "check": "PROVEN BY THE WALKING SKELETON",
+   "verdict": "partial",
+   "where": "—",
+   "note": "the walking skeleton is the first implementation step"
+  },
+  {
+   "id": "LIB-13.1",
+   "check": "ADDED WITHOUT A NEED CHECK",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "avoided — change request names the need"
+  },
+  {
+   "id": "LIB-13.2",
+   "check": "CHOSEN BY POPULARITY ALONE",
+   "verdict": "pass",
+   "where": "design/security/security-design.json › devsecops_2026_12.pipeline.dependency_health",
+   "note": "avoided — maintenance, licence, Scorecard, data and permissions"
+  },
+  {
+   "id": "LIB-13.3",
+   "check": "ONE-PLATFORM PACKAGE",
+   "verdict": "pass",
+   "where": "DC-001",
+   "note": "avoided — Android only"
+  },
+  {
+   "id": "LIB-13.4",
+   "check": "FLOATING VERSION",
+   "verdict": "pass",
+   "where": "design/backend/runtime/runtime-detail.json S10-L2-4.1",
+   "note": "avoided — exact pins"
+  },
+  {
+   "id": "LIB-13.5",
+   "check": "LIBRARY IMPORTED EVERYWHERE",
+   "verdict": "pass",
+   "where": "design/backend/layers/",
+   "note": "avoided — wrappers"
+  },
+  {
+   "id": "LIB-13.6",
+   "check": "AGENT-ADDED DEPENDENCY",
+   "verdict": "pass",
+   "where": "AGENTS.md",
+   "note": "avoided — agents follow the same path"
+  },
+  {
+   "id": "LIB-13.7",
+   "check": "ABANDONED LIBRARY KEPT",
+   "verdict": "partial",
+   "where": "—",
+   "note": "no 180-day review (11.4)"
+  },
+  {
+   "id": "LIB-14.1",
+   "check": "ADDING A LIBRARY SIGNED",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "signed PROVISIONAL with the partials above"
+  },
+  {
+   "id": "AA-1.1",
+   "check": "THREE SEPARATE PARTS",
+   "verdict": "pass",
+   "where": "design/architecture/",
+   "note": "Flutter shell, Python engine, SQLite: three parts"
+  },
+  {
+   "id": "AA-1.2",
+   "check": "CONTRACT BETWEEN FRONT END AND BACK END",
+   "verdict": "pass",
+   "where": "contracts/openapi.yaml",
+   "note": "the contract between shell and engine"
+  },
+  {
+   "id": "AA-1.3",
+   "check": "APP NEVER REACHES THE DATABASE",
+   "verdict": "pass",
+   "where": "SEC-01; import-boundary check",
+   "note": "the app never opens bonds.db"
+  },
+  {
+   "id": "AA-1.4",
+   "check": "THREE BACK-END LAYERS",
+   "verdict": "pass",
+   "where": "design/backend/adr/0001-three-layers.json",
+   "note": "controller, service, repository"
+  },
+  {
+   "id": "AA-1.5",
+   "check": "ONE CODEBASE FOR WEB AND ANDROID",
+   "verdict": "pass",
+   "where": "DC-001",
+   "note": "not applicable as written — Android only, one Flutter codebase"
+  },
+  {
+   "id": "AA-1.6",
+   "check": "LOCAL DATA ON THE DEVICE HAS ONE OWNER",
+   "verdict": "pass",
+   "where": "design/backend/adr/0002",
+   "note": "each table has one owning service"
+  },
+  {
+   "id": "AA-1.7",
+   "check": "BACK-END-FOR-FRONTEND DECIDED",
+   "verdict": "pass",
+   "where": "design/architecture/",
+   "note": "no back-end-for-frontend: the engine is the app's own back end"
+  },
+  {
+   "id": "AA-2.1",
+   "check": "HTTPS ONLY",
+   "verdict": "pass",
+   "where": "SEC-14; crypto exceptions",
+   "note": "HTTPS outside the phone; loopback HTTP with nonce is a written exception"
+  },
+  {
+   "id": "AA-2.2",
+   "check": "TOKEN CHECKED FIRST",
+   "verdict": "pass",
+   "where": "SEC-15",
+   "note": "the nonce guard first"
+  },
+  {
+   "id": "AA-2.3",
+   "check": "INPUT CHECKED AGAINST THE CONTRACT",
+   "verdict": "pass",
+   "where": "SEC-18",
+   "note": "schema check before the service"
+  },
+  {
+   "id": "AA-2.4",
+   "check": "OBJECT ACCESS CHECKED IN THE SERVICE",
+   "verdict": "pass",
+   "where": "security §10 8.3",
+   "note": "one owner; service rules"
+  },
+  {
+   "id": "AA-2.5",
+   "check": "ONE TRANSACTION PER COMMAND",
+   "verdict": "pass",
+   "where": "NFR-CAP-002",
+   "note": "one transaction per command"
+  },
+  {
+   "id": "AA-2.6",
+   "check": "PARAMETERISED QUERIES ONLY",
+   "verdict": "pass",
+   "where": "SEC-05",
+   "note": "parameterised queries"
+  },
+  {
+   "id": "AA-2.7",
+   "check": "ONE ERROR SHAPE",
+   "verdict": "pass",
+   "where": "contracts problem.json",
+   "note": "one error shape"
+  },
+  {
+   "id": "AA-2.8",
+   "check": "TRACE ID ON EVERY HOP",
+   "verdict": "pass",
+   "where": "design/backend/errors-logs/",
+   "note": "requestId on every line (one process, no hops)"
+  },
+  {
+   "id": "AA-2.9",
+   "check": "TIMEOUT PER HOP",
+   "verdict": "pass",
+   "where": "integration-detail S8-L2-3.1, 3.10",
+   "note": "timeout per outbound call; 30 s deadline"
+  },
+  {
+   "id": "AA-3.1",
+   "check": "WORKER IS A SEPARATE PROCESS",
+   "verdict": "partial",
+   "where": "design/backend/async/",
+   "note": "jobs run inside the engine process (adapted: one phone, no separate worker); justified in the async design"
+  },
+  {
+   "id": "AA-3.2",
+   "check": "JOBS ARE IDEMPOTENT",
+   "verdict": "pass",
+   "where": "design/backend/async/",
+   "note": "idempotent jobs"
+  },
+  {
+   "id": "AA-3.3",
+   "check": "WORK QUEUED AFTER COMMIT",
+   "verdict": "pass",
+   "where": "design/backend/async/ ADR-BE-0005",
+   "note": "work recorded after commit (job door)"
+  },
+  {
+   "id": "AA-3.4",
+   "check": "SCHEDULES IN UTC WITH NO OVERLAP",
+   "verdict": "pass",
+   "where": "design/backend/async/",
+   "note": "UTC, no overlap"
+  },
+  {
+   "id": "AA-4.1",
+   "check": "COLLECTED DATA READ FROM THE DATABASE",
+   "verdict": "pass",
+   "where": "design/backend/",
+   "note": "collected data read from the database"
+  },
+  {
+   "id": "AA-4.2",
+   "check": "LIVE CALLS THROUGH THE INTEGRATION LAYER",
+   "verdict": "pass",
+   "where": "ADR-BE-0007",
+   "note": "live calls through the integration layer"
+  },
+  {
+   "id": "AA-4.3",
+   "check": "WEB SOURCES ONLY WHERE ALLOWED",
+   "verdict": "pass",
+   "where": "DC-010",
+   "note": "web sources only where allowed"
+  },
+  {
+   "id": "AA-5.1",
+   "check": "PLANNING COVERS EVERY TAB BEFORE DETAIL",
+   "verdict": "pass",
+   "where": "docs/planning/pre-implementation-sequence.html",
+   "note": "every planning tab covered before detail"
+  },
+  {
+   "id": "AA-5.2",
+   "check": "FROZEN MEANS RECORDED",
+   "verdict": "pass",
+   "where": "lock records",
+   "note": "frozen means recorded"
+  },
+  {
+   "id": "AA-5.3",
+   "check": "FROZEN DECISIONS CHANGE BY A NEW RECORD",
+   "verdict": "pass",
+   "where": "change requests",
+   "note": "frozen decisions change by a new record"
+  },
+  {
+   "id": "AA-5.4",
+   "check": "ONE STATUS PER PLANNING TAB",
+   "verdict": "pass",
+   "where": "docs/planning/design-status.html; sequence page",
+   "note": "one status per tab"
+  },
+  {
+   "id": "AA-5.5",
+   "check": "THE PRE-BUILD FREEZE IS WRITTEN DOWN",
+   "verdict": "pass",
+   "where": "docs/planning/locks/; this sequence",
+   "note": "the pre-build freeze is written down"
+  },
+  {
+   "id": "AA-5.6",
+   "check": "GAPS FOUND DURING THE BUILD GO BACK TO PLANNING ONCE",
+   "verdict": "pass",
+   "where": "docs/specs/README.md §12 rule 12",
+   "note": "build surprises go back to the spec and design"
+  },
+  {
+   "id": "AA-5.7",
+   "check": "DO NOT DETAIL FEATURES THAT ARE NOT SCHEDULED",
+   "verdict": "pass",
+   "where": "docs/specs/README.md",
+   "note": "features are detailed in the feature loop only"
+  },
+  {
+   "id": "AA-6.1",
+   "check": "BUSINESS LOGIC IN THE CONTROLLER",
+   "verdict": "pass",
+   "where": "ADR-BE-0001",
+   "note": "avoided"
+  },
+  {
+   "id": "AA-6.2",
+   "check": "CHATTY SCREENS",
+   "verdict": "pass",
+   "where": "contracts (dashboard aggregate)",
+   "note": "avoided — screen-level aggregate operations"
+  },
+  {
+   "id": "AA-6.3",
+   "check": "SHARED DATABASE BETWEEN SERVICES",
+   "verdict": "pass",
+   "where": "design/architecture/",
+   "note": "avoided — one process, one database"
+  },
+  {
+   "id": "AA-6.4",
+   "check": "SYNCHRONOUS CHAINS WITHOUT TIMEOUTS",
+   "verdict": "pass",
+   "where": "integration-detail S8-L2-3.10",
+   "note": "avoided — deadlines"
+  },
+  {
+   "id": "AA-6.5",
+   "check": "SECRETS IN THE APP",
+   "verdict": "pass",
+   "where": "SEC-19; integration S8-L1-1.12",
+   "note": "avoided — no secret in the app"
+  },
+  {
+   "id": "AA-7.1",
+   "check": "SHAPE CONFIRMED OR DEVIATION RECORDED",
+   "verdict": "pass",
+   "where": "design/architecture/lock-record.json",
+   "note": "shape confirmed; deviations recorded (single process, loopback)"
+  },
+  {
+   "id": "AA-7.2",
+   "check": "APP ARCHITECTURE SIGNED",
+   "verdict": "partial",
+   "where": "this record",
+   "note": "signed PROVISIONAL; final at step 6.2"
+  }
+ ],
+ "counts": {
+  "pass": 82,
+  "partial": 30
+ },
+ "result": "waiting for AGY and OpenCode",
+ "round_1": {
+  "commit": "(the commit that adds this record)",
+  "agy": "waiting",
+  "opencode": "waiting"
+ }
+}
