@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Feature spec lint (requirements checklist 08: 2.4, 2.5, 3.x, 4.x, 6.4, 7.6, 8.x, 9.2; template docs/specs/README.md).
+
+Every docs/specs/FEAT-NNN.md is checked: file name = header code = a registry row; the fixed header fields and the
+13 headings in order; the content hash; banned vague words; glossary terms; the derived header fields and §11 lines
+still match the locked sources (gen_feature_spec.py); no pass 2 content before the outline approval; no scaffold
+mark left after pass 1; a retired feature has a Retired spec.
+
+    python3 -B docs/reviews/requirements/check_feature_specs.py
+"""
+import hashlib, re, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_feature_spec as g  # noqa: E402
+
+VERSION = "1.0.0+lint"
+BANNED = ["fast", "quickly", "slow", "user-friendly", "user friendly", "easy", "easily", "simple", "simply", "intuitive",
+          "robust", "seamless", "appropriate", "appropriately", "adequate", "flexible", "efficient", "as needed",
+          "if possible", "where possible", "as appropriate", "etc.", "and so on", "tbd", "tbc", "to be decided",
+          "some", "several", "many", "various", "normally", "usually", "should", "may"]
+
+
+def header(text):
+    rows = re.findall(r"^\| ([^|]+?) \| (.*) \|$", text.split("\n## 1. ", 1)[0], re.M)
+    return [(k.strip(), v.strip()) for k, v in rows if k.strip()]
+
+
+def sections(text):
+    return re.findall(r"^## (.+)$", text, re.M)
+
+
+def section_text(text, n):
+    parts = re.split(r"^## \d+\. .*$", text, flags=re.M)
+    return parts[n].strip() if len(parts) > n else ""
+
+
+def lint(path, src):
+    errs = []
+    fid = path.stem
+    text = path.read_text(encoding="utf-8")
+    inv = src["inv"].get(fid)
+    if not re.fullmatch(r"FEAT-\d{3}", fid) or inv is None:
+        return [f"{path.name}: the file name is not a feature code of docs/planning/feature-inventory.csv"]
+    h = header(text)
+    keys = [k for k, _ in h]
+    if keys != g.HEADER:
+        errs.append(f"{fid}: header fields {keys} ≠ the template {g.HEADER}")
+    hv = dict(h)
+    if hv.get("Feature") != f"{fid} {inv['Feature Name']}":
+        errs.append(f"{fid}: Feature field {hv.get('Feature')!r} ≠ registry '{fid} {inv['Feature Name']}'")
+    if not text.startswith(f"# {fid} {inv['Feature Name']}\n"):
+        errs.append(f"{fid}: title line ≠ code and registry title")
+    if sections(text) != g.SECTIONS:
+        errs.append(f"{fid}: body headings ≠ the 13 template sections in order")
+    if hv.get("Template") != g.TEMPLATE:
+        errs.append(f"{fid}: template {hv.get('Template')!r} ≠ {g.TEMPLATE}")
+    if hv.get("Status") not in g.STATUSES:
+        errs.append(f"{fid}: status {hv.get('Status')!r} not in {g.STATUSES}")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", hv.get("Spec version", "")):
+        errs.append(f"{fid}: spec version {hv.get('Spec version')!r} is not MAJOR.MINOR.PATCH")
+    if hv.get("Content hash") != g.body_hash(text):
+        errs.append(f"{fid}: content hash does not match the body (edit without a new version, or hash not refreshed)")
+    body = text.split("\n## 1. ", 1)[-1].lower()
+    plain = re.sub(r"`[^`]*`", "", body)
+    for w in BANNED:
+        if re.search(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", plain):
+            errs.append(f"{fid}: banned word {w!r} in the body")
+    for t in [x.strip() for x in hv.get("Glossary terms", "").split(",") if x.strip()]:
+        if t != g.TODO and t not in src["terms"]:
+            errs.append(f"{fid}: glossary term {t!r} not in docs/planning/glossary.csv")
+    d, r = g.derived(fid, src), g.ruled(fid, src)
+    for k in g.DERIVED:
+        if hv.get(k) != d[k]:
+            errs.append(f"{fid}: header {k!r} drifted from the sources — now {d[k]!r}")
+    for k in g.RULED:
+        have = {x.strip() for x in hv.get(k, "").split(",")}
+        for i in r[k]:
+            if i not in have:
+                errs.append(f"{fid}: header {k!r} misses the derived ID {i}")
+    s11 = section_text(text, 11)
+    for line in g.outline(fid, src):
+        if line not in s11:
+            errs.append(f"{fid}: §11 line drifted from the sources — {line[:80]}…")
+    approved = hv.get("Outline approval", "pending") != "pending"
+    for n in g.PASS2:
+        content = section_text(text, n)
+        if not approved and content != g.PASS2_TEXT:
+            errs.append(f"{fid}: §{n} holds pass 2 content before the outline approval (README rule 10)")
+    if hv.get("Status") != "Draft-outline" and g.TODO in text:
+        errs.append(f"{fid}: scaffold mark {g.TODO} left after pass 1")
+    if approved and hv.get("Status") == "Draft-outline":
+        errs.append(f"{fid}: outline approved but status still Draft-outline")
+    if inv["Status"] == "Retired" and hv.get("Status") != "Retired":
+        errs.append(f"{fid}: the feature is retired in the registry but the spec is not")
+    return errs
+
+
+def main():
+    src = g.load()
+    specs = sorted(g.P("docs/specs").glob("*.md"))
+    specs = [p for p in specs if p.name != "README.md"]
+    errs = [e for p in specs for e in lint(p, src)]
+    for e in errs:
+        print("ERROR", e)
+    print(f"feature-spec lint: {len(specs)} spec(s) · {len(errs)} error(s)")
+    sys.exit(1 if errs else 0)
+
+
+if __name__ == "__main__":
+    main()
