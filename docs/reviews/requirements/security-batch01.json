@@ -1,24 +1,36 @@
 {
  "id": "requirements-security-batch01",
  "title": "Requirements audit (step 4.2) — security checklist batch 1 (step 4.2 batch 31), groups 1–4 (29 checks)",
- "version": "0.1.0-dev.1+security-requirements-document",
+ "version": "0.1.0-dev.2+cr-sec-01-and-agy-round1",
  "date": "2026-12-19",
  "checklist": "tools/checklists/requirements/06_security.json",
  "changed_files": [
   "docs/planning/security-requirements.md (GENERATED, 0.1.0): baseline line, entry inputs, order, level rule, ASVS and MASVS tailoring, bug bar, exception rule, SEC-01…20 with attributes, current status, compliance matrix, threat model feed, areas",
-  "docs/reviews/requirements/gen_security_requirements.py: generator with --check (runs before every merge)"
+  "docs/reviews/requirements/gen_security_requirements.py: generator with --check (runs before every merge)",
+  "design/security/security-design.json 1.2.1 and design/security/lock-record.json 1.0.1: CR-SEC-01 — alignment note A16 restates SEC-01…20 as guarantees with ASVS 5.0 / MASVS 2.1 sources; BondMaster → Bond Instrument outside the baseline history",
+  "docs/reviews/requirements/gen_traceability.py 1.4.1: security rows from the current wording (A16), no duplicates"
  ],
  "findings": [
   {
    "id": "D31-F-01",
-   "kind": "OPEN (found by Claude)",
-   "what": "the baseline SEC texts (carried verbatim in the locked design) still name solutions and retired-app paths (src/validators.py, src/updater.py) and cite ASVS 4.x chapter numbers under the ASVS 5.0 baseline; alignment notes A5–A14 correct parts of them",
-   "fix": "shown with a Current reading column per SEC; 2.1, 2.5 and 2.6 stay partial; a change request on the security design rewording the SEC texts (guarantees only, ASVS 5.0 numbers) is planned for security batch 2"
+   "kind": "REAL (found by Claude; AGY 1)",
+   "what": "the baseline SEC texts carried solution names, retired-app paths, the retired name BondMaster (glossary check failed on the generated document) and ASVS 4.x numbers",
+   "fix": "CR-SEC-01: A16 current wording used by the document and the traceability matrix; the baseline text stays as history"
+  },
+  {
+   "id": "D31-F-02",
+   "kind": "REAL (AGY 2)",
+   "what": "the Current reading column missed A15 (a baseline / now note) and the SEC-P items behind SEC-19",
+   "fix": "the Notes column matches the SEC id or the SEC-P ids its baseline text names, in every field of each note"
+  },
+  {
+   "id": "D31-F-03",
+   "kind": "MINOR (AGY 3)",
+   "what": "formatting: '(none in DB).OAuth tokens…', the waiver path as raw JSON pointing 'below', attack pattern ids cut to their first word",
+   "fix": "formatters fixed"
   }
  ],
- "for_the_developer": [
-  "a change request on the locked security design to reword SEC-01…20 as guarantees with ASVS 5.0 chapter numbers (planned in security batch 2, PROVISIONAL under the delegation)"
- ],
+ "for_the_developer": [],
  "not_changed": "the front-end design; every design file and lock; no workflow, GitHub issue or label changed",
  "rows": [
   {
@@ -52,9 +64,9 @@
   {
    "id": "2.1",
    "check": "ONE REQUIREMENTS FILE",
-   "verdict": "partial",
+   "verdict": "pass",
    "where": "docs/planning/security-requirements.md",
-   "note": "one generated file holds every security requirement; but several statements carry implementation choices (see 2.5)"
+   "note": "one generated file holds every security requirement as a guarantee (current wording A16, CR-SEC-01); implementation choices stay in the security design"
   },
   {
    "id": "2.2",
@@ -80,16 +92,16 @@
   {
    "id": "2.5",
    "check": "REQUIREMENTS, NOT DESIGNS",
-   "verdict": "partial",
+   "verdict": "pass",
    "where": "docs/planning/security-requirements.md §4",
-   "note": "several statements name the solution: SEC-11 (Keystore / EncryptedSharedPreferences), SEC-12 (FLAG_SECURE), SEC-13 (manifest flags, legacy paths), SEC-16 and SEC-18 (src/ files of the retired app), SEC-17 (SQLCipher); the guarantees behind them are right, the wording belongs to Design · Security; each row shows the alignment note that replaces part of its text"
+   "note": "the statements state guarantees (A16, CR-SEC-01): no file paths, libraries or flag names; the solutions are in the security design and crypto policy"
   },
   {
    "id": "2.6",
    "check": "COMPLIANCE MATRIX",
-   "verdict": "partial",
+   "verdict": "pass",
    "where": "docs/planning/security-requirements.md §5",
-   "note": "one table maps each SEC to its control, regulation clause (none applies) and threats / attack patterns; but the maps_to chapter numbers are still ASVS 4.x while the baseline and tailoring use ASVS 5.0 numbering (A12)"
+   "note": "one table maps each SEC to its ASVS 5.0 / MASVS 2.1 source, the regulation clause (none applies) and the threats and attack patterns"
   },
   {
    "id": "2.7",
@@ -226,13 +238,24 @@
   }
  ],
  "counts": {
-  "pass": 21,
-  "partial": 6,
-  "n/a": 2
+  "pass": 24,
+  "n/a": 2,
+  "partial": 3
  },
  "result": "waiting for AGY and OpenCode",
  "round_1": {
-  "commit": "(the commit that adds this record)",
+  "commit": "dcfd66ce",
+  "agy": "TAG: RQ-SEC-B1 FAIL — 29/29 agreed; REAL 1 glossary check fails (BondMaster in SEC-05, SEC-16); REAL 2 Current reading misses A15 and the SEC-P notes of SEC-19; MINOR 3 three formatting quirks",
+  "opencode": "(held: told not to audit dcfd66ce because a local check failed)",
+  "dispositions": [
+   "AGY 1 and D31-F-01: CR-SEC-01 (A16 current wording; BondMaster removed outside the baseline history); glossary check 0 errors; rows 2.1, 2.5, 2.6 now pass",
+   "AGY 2: Notes column built from every alignment-note field (A15 now on SEC-01, SEC-12; A9 on SEC-19 through SEC-P10)",
+   "AGY 3: classification line, exception rule and attack-pattern ids formatted correctly",
+   "process note: Claude dispatched dcfd66ce although the local glossary check had failed, then sent HOLD; the local run now gates every dispatch"
+  ]
+ },
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
   "agy": "waiting",
   "opencode": "waiting"
  }

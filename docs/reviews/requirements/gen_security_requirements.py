@@ -48,6 +48,20 @@ def build():
     s = json.loads((SEC / "security-design.json").read_text(encoding="utf-8"))
     ov = s["overview_2026_12"]
     reqs = s["baseline_security_plan"]["sections"]["4_security_requirements"]["requirements"]
+    ca = s["current_alignment_2026_12"]
+    cur16 = {x["id"]: x for x in ca["A16_requirement_wording"]["requirements"]}
+
+    def notes_for(r):
+        """Alignment notes (other than A16) that name this requirement, or a SEC-P item its baseline text depends on."""
+        ids = {r["id"]} | set(re.findall(r"SEC-P\d+", r["text"]))
+        out = []
+        for key, v in ca.items():
+            if key.startswith("A16"):
+                continue
+            body = json.dumps(v, ensure_ascii=False)
+            if any(re.search(r"(?<![\w-])" + re.escape(i) + r"(?![\w-])", body) for i in ids):
+                out.append(key.split("_", 1)[0])
+        return out
     asvs = list(csv.DictReader(open(SEC / "asvs-l2.csv", encoding="utf-8")))
     masvs = list(csv.DictReader(open(SEC / "masvs-l2.csv", encoding="utf-8")))
     tm = json.loads((SEC / "threat-model.json").read_text(encoding="utf-8"))
@@ -75,7 +89,8 @@ def build():
     a("- **Data inventory (by class):**")
     by = {}
     for r in cls:
-        by.setdefault(r.get("classification", "—"), []).append(f"{r.get('table')}.{r.get('column')}")
+        where = r.get("column") if str(r.get("table", "")).startswith("(") else f"{r.get('table')}.{r.get('column')}"
+        by.setdefault(r.get("classification", "—"), []).append(f"{where} {r.get('table')}" if str(r.get("table", "")).startswith("(") else where)
     for c in ("restricted", "confidential", "internal", "public"):
         if c in by:
             a(f"  - {c}: {', '.join(by[c])}")
@@ -106,25 +121,27 @@ def build():
         a(f"| {cell(r['control_group'])} | {cell(r['applicability'])} | {cell(r['evidence'])} |")
     a("")
     a(f"- **Security bug bar:** patch deadlines — {cell(s['devsecops_2026_12']['vulnerability']['patch_sla'])} Incident severity — {cell(s['devsecops_2026_12']['incident']['severity'])} A release is blocked by any open critical or high finding (pull-request template, Security item).")
-    a(f"- **Exception rule:** {cell(rk['waiver_path'])}")
+    wp = rk["waiver_path"]
+    a(f"- **Exception rule:** request — {cell(wp.get('request'))}; approver — {cell(wp.get('approver'))}; expiry — {cell(wp.get('expiry'))}; register — `design/security/risks.json` › waivers (W-01: MASVS-RESILIENCE, expiry 2027-12-17 or earlier if enterprise features arrive).")
     a("")
     a("## 4. Requirements")
     a("")
     a("Every requirement is a release gate (priority Must, NFR-SEC-001), owned by the Developer, verified by test and by review (Test Plan §9, AGY as security reviewer).")
     a("")
-    ca = s["current_alignment_2026_12"]
-    a("Read each row together with its current reading: where an alignment note of the design replaces part of the baseline text, the note wins (column Current reading).")
+    a("The statements are the current wording of the design (alignment note A16, CR-SEC-01); the approved baseline text stays in `design/security/security-design.json` as history. Column Notes names the other alignment notes that apply to a requirement.")
     a("")
-    a("| ID | Statement (baseline) | Current reading | Source | Priority | Verification | Owner | Status |")
+    a("| ID | Statement | Source | Notes | Priority | Verification | Owner | Status |")
     a("|---|---|---|---|---|---|---|---|")
     for r in reqs:
-        notes = [k.split("_", 1)[0] for k, v in ca.items() if isinstance(v, dict) and re.search(r"\b" + re.escape(r["id"]) + r"\b", str(v.get("replaces", "")))]
-        a(f"| {r['id']} | {cell(r['text'])} | {', '.join(notes) + ' (see below)' if notes else 'as stated'} | {cell(r.get('maps_to'))} | Must | test (security tests, Test Plan §9) and review (AGY) | the Developer | designed |")
+        cur = cur16[r["id"]]
+        a(f"| {r['id']} | {cell(cur['text'])} | {cell(cur['source'])} | {', '.join(notes_for(r)) or '—'} | Must | test (security tests, Test Plan §9) and review (AGY) | the Developer | designed |")
     a("")
-    a("**Current status of the baseline (current_alignment_2026_12):**")
+    a("**Alignment notes of the design (current_alignment_2026_12, A16 is the table above):**")
     a("")
     for k, v in s["current_alignment_2026_12"].items():
-        txt = v.get("text") if isinstance(v, dict) else v
+        if k.startswith("A16"):
+            continue
+        txt = (v.get("text") or v.get("now")) if isinstance(v, dict) else v
         if isinstance(v, dict) and not txt:
             txt = "; ".join(f"{x}: {v[x]}" for x in v if x != "replaces")
         a(f"- **{k.split('_', 1)[0]}** ({k.split('_', 1)[1].replace('_', ' ')}): {cell(txt)}")
@@ -135,8 +152,8 @@ def build():
     a("|---|---|---|---|")
     for r in reqs:
         threats = [t["id"] for t in tm["stride"] if r["id"] in str(t.get("mitigation", ""))]
-        pats = [p["id"].split(" ")[0] for p in tm["attack_patterns"] if r["id"] in str(p.get("control", ""))]
-        a(f"| {r['id']} | {cell(r.get('maps_to'))} | none applies (§1) | {', '.join(threats + pats) or '—'} |")
+        pats = [p["id"] for p in tm["attack_patterns"] if r["id"] in str(p.get("control", ""))]
+        a(f"| {r['id']} | {cell(cur16[r['id']]['source'])} | none applies (§1) | {', '.join(threats + pats) or '—'} |")
     a("")
     a("## 6. Threat model feeds the requirements")
     a("")

@@ -16,3 +16,6 @@ Checklist: `tools/checklists/requirements/06_security.json`, groups 1–4 (1.1�
 
 ## 2. Reply format — at most 6000 characters
 1. Audited commit. 2. Disagreed rows: `id | your verdict | why`. 3. Findings: `# | REAL/MINOR | what | evidence | suggested fix (file)`. 4. Counts: agreed / disagreed of 29. Last line exactly: `TAG: RQ-SEC-B1 <PASS|PASS-WITH-MINORS|FAIL>` (AGY) or `TAG: RQ-SEC-B1-OC <…>` (OpenCode). Send to terminal **t29n** with `hc send t29n "$(cat <<'REPORT' … REPORT)"`, then stop.
+
+## Round 2
+Fixed (record › `round_1` › dispositions): CR-SEC-01 on the security design (alignment note A16: SEC-01…20 restated as guarantees with ASVS 5.0 / MASVS 2.1 sources; BondMaster removed outside the baseline history; security lock record 1.0.1), the generated document now uses A16 and a Notes column built from every alignment-note field, three formatting fixes, and the traceability generator reads the SEC rows from A16. OpenCode: you were told to hold on dcfd66ce — audit this commit as round 1 + 2. Check that A16 keeps the meaning of every baseline requirement (compare each pair), that the glossary check passes, and re-run every check. Never run rm.

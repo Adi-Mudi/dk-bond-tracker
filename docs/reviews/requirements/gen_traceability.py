@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/traceability-matrix.csv"
-VERSION = "1.4.0+design-constraint-rows"
+VERSION = "1.4.1+security-current-wording"
 
 COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design element", "Verification method",
         "Test case", "Test file", "GitHub Issue", "Status", "Defect", "Owner", "Build/Commit", "Test result date",
@@ -127,7 +127,9 @@ def build():
                      "Status": "Draft", "Owner": "Developer", "Note": f"priority {n.get('priority', '—')}"})
     # security
     sec = load("design/security/security-design.json")
-    for s in walk(sec, lambda x: re.fullmatch(r"SEC-\d+", str(x.get("id", ""))) and "text" in x):
+    cur = sec.get("current_alignment_2026_12", {}).get("A16_requirement_wording", {}).get("requirements")
+    base = {s["id"]: s for s in walk(sec["baseline_security_plan"], lambda x: re.fullmatch(r"SEC-\d+", str(x.get("id", ""))) and "text" in x)}
+    for s in ([{**base.get(c["id"], {}), "text": c["text"], "maps_to": c["source"]} for c in cur] if cur else base.values()):
         rows.append({"ID": s["id"], "Kind": "security", "Requirement version": fp(s["text"]),
                      "Description": s["text"], "Source": s.get("maps_to", "—"), "Design element": "design/security/security-design.json controls",
                      "Verification method": "test (security tests, Test Plan §9) and review (AGY as security reviewer)",

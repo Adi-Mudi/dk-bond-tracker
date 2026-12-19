@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.0+agy-batch-6-fixes",
+ "version": "1.2.1-dev.1+requirement-wording-cr-sec-01",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -92,6 +92,112 @@
    "baseline": "SEC-01, SEC-12, 3_assets and the access matrix call the ledger and amounts \"confidential\"",
    "now": "the ledger (holdings, payments, goals) is \"internal\" — the canonical class reconciled on 2026-12-06 (baseline data_classification note \"Canonical = internal\") and in classification.csv; read \"confidential amounts\" in SEC-01 / SEC-12 as \"internal, personal-financial amounts\". confidential = email_address and feedback text; restricted = tokens and the app-lock secret.",
    "source": "security checklist batch 6 (AGY)"
+  },
+  "A16_requirement_wording": {
+   "replaces": "baseline SEC-01…SEC-20 statement wording (solution names, retired-app src/ paths, the retired data name of the bond facts) and their maps_to chapter numbers (ASVS 4.x); the baseline text stays as history",
+   "text": "CR-SEC-01 (2026-12-19, requirements security checklist): each requirement restated as one guarantee a test or review can decide, with its ASVS 5.0 / MASVS 2.1 source; the meaning of every requirement is unchanged, and the alignment notes A5–A14 are folded in.",
+   "requirements": [
+    {
+     "id": "SEC-01",
+     "text": "Confidential and internal data rests only on the phone; screens read and write it only through the engine's service layer, never the database directly.",
+     "source": "V15 Secure Coding and Architecture; V14 Data Protection"
+    },
+    {
+     "id": "SEC-02",
+     "text": "The app shows no data until the owner unlocks it (biometric or device credential), and it locks again after the owner's chosen timeout; a failed unlock reveals nothing.",
+     "source": "V6 Authentication; V7 Session Management; MASVS-AUTH"
+    },
+    {
+     "id": "SEC-03",
+     "text": "Hide amounts masks every money value on screen while it is on (off by default; the owner may start masked) and never changes a stored value.",
+     "source": "V14 Data Protection; MASVS-PRIVACY"
+    },
+    {
+     "id": "SEC-04",
+     "text": "The only copy of the data that may leave the phone is the encrypted backup in the owner's own Drive app-data folder (held until SEC-P7); the app offers no export, share or send of the data.",
+     "source": "V14 Data Protection; MASVS-PRIVACY; owner ruling FE-S-06"
+    },
+    {
+     "id": "SEC-05",
+     "text": "Every outside response is validated against its expected shape before it is stored or shown, and every database query is parameterised; no query is built from input text.",
+     "source": "V1 Encoding and Sanitization; V2 Validation and Business Logic"
+    },
+    {
+     "id": "SEC-06",
+     "text": "The app contains no telemetry, analytics or third-party tracker.",
+     "source": "V14 Data Protection; MASVS-PRIVACY"
+    },
+    {
+     "id": "SEC-07",
+     "text": "Every dependency is pinned by a committed lock file with hashes, and a high or critical known vulnerability blocks the merge.",
+     "source": "V15 Secure Coding and Architecture (dependencies); NIST SSDF PW.4"
+    },
+    {
+     "id": "SEC-08",
+     "text": "Release builds come only from this repository's CI and carry the one release signature; the update check reads versions only from the official release channel.",
+     "source": "V15 Secure Coding and Architecture; NIST SSDF PW.3"
+    },
+    {
+     "id": "SEC-09",
+     "text": "Error answers reveal no internals — no stack trace, SQL, file path, ISIN or amount — only a stable error code and a plain message.",
+     "source": "V16 Security Logging and Error Handling"
+    },
+    {
+     "id": "SEC-10",
+     "text": "A security defect found at any gate is recorded with its severity and blocks the release until it is fixed or waived under the waiver path.",
+     "source": "process: security bug bar (devsecops_2026_12)"
+    },
+    {
+     "id": "SEC-11",
+     "text": "OAuth tokens and the app-lock secret are kept only in hardware-backed secure storage on the phone, never in the database, files or logs.",
+     "source": "V11 Cryptography; V14 Data Protection; MASVS-STORAGE"
+    },
+    {
+     "id": "SEC-12",
+     "text": "Screens that show money values cannot be captured in screenshots or in the recent-apps view.",
+     "source": "V14 Data Protection; MASVS-PLATFORM"
+    },
+    {
+     "id": "SEC-13",
+     "text": "The app's data is excluded from Android system backup, and plain-text network traffic is allowed only to the loopback address.",
+     "source": "V13 Configuration; MASVS-NETWORK"
+    },
+    {
+     "id": "SEC-14",
+     "text": "Every network call that leaves the phone uses TLS 1.2 or newer; the shell–engine hop stays on 127.0.0.1 and is protected by the per-start nonce.",
+     "source": "V12 Secure Communication; MASVS-NETWORK"
+    },
+    {
+     "id": "SEC-15",
+     "text": "Every engine call carries the per-start nonce; a Google access token lives at most 60 minutes, refresh tokens rotate, and disconnecting revokes them at Google.",
+     "source": "V10 OAuth and OIDC; V7 Session Management"
+    },
+    {
+     "id": "SEC-16",
+     "text": "Business guards hold in the engine, not only on screen: a held bond or a goal cannot be hard-deleted, and official bond facts and derived values cannot be written by any caller.",
+     "source": "V8 Authorization; V2 Validation and Business Logic"
+    },
+    {
+     "id": "SEC-17",
+     "text": "The database file stays in the app's private storage, protected at rest by Android file-based encryption and the app lock.",
+     "source": "V14 Data Protection; V11 Cryptography"
+    },
+    {
+     "id": "SEC-18",
+     "text": "The engine validates every input at its boundary (type, bounds, closed fields) before any service runs, and rate-limits each operation group.",
+     "source": "V2 Validation and Business Logic; V4 API and Web Service"
+    },
+    {
+     "id": "SEC-19",
+     "text": "No secret is ever in code or git; local settings name variables only, and release secrets live in the CI secret store.",
+     "source": "V13 Configuration; NIST SSDF PW.1"
+    },
+    {
+     "id": "SEC-20",
+     "text": "Every outside call has an explicit time limit and size limit, its data is validated before storing, and each source's terms are respected.",
+     "source": "V12 Secure Communication; V2 Validation and Business Logic"
+    }
+   ]
   }
  },
  "checklist": {
@@ -200,7 +306,7 @@
      {
       "threat": "I — depository facts spoofed/poisoned in cache",
       "mitigation": "bond_master written only by fetch pipeline (DM invariant); source+fetch_at stamped for audit",
-      "status": "designed (DM BondMaster invariants)"
+      "status": "designed (Bond Instrument invariants)"
      },
      {
       "threat": "S — secrets/credentials in repo or logs",
@@ -257,8 +363,8 @@
       "risk_area": "availability"
      },
      {
-      "abuse": "UI-bypass hard-delete of held bonds or Goals via direct service/API call, or tampering derived Goal.target_amount / BondMaster",
-      "mitigation": "service-layer guards refuse held-bond/goal deletes and reject writes to BondMaster/derived fields (SEC-16); ties Q-DELETE resolution",
+      "abuse": "UI-bypass hard-delete of held bonds or Goals via direct service/API call, or tampering derived Goal.target_amount / Bond Instrument facts",
+      "mitigation": "service-layer guards refuse held-bond/goal deletes and reject writes to Bond Instrument facts and derived fields (SEC-16); ties Q-DELETE resolution",
       "status": "pending SEC-16 + Q-DELETE",
       "asset_targeted": "ledger DB",
       "risk_area": "data integrity"
