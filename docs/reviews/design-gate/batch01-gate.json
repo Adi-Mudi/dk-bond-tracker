@@ -2,7 +2,7 @@
  "id": "design-gate-batch01",
  "kind": "checklist_audit_record",
  "title": "Design Gate (step 6.1) — one batch, 70 checks",
- "version": "0.1.0-dev.2+agy-round1-fixed",
+ "version": "0.1.0-dev.3+opencode-round1-fixed",
  "date": "2026-12-19",
  "checklist": "tools/checklists/design/12_design-gate.json",
  "proposed_decision": "Conditional Go — the design set is fit to start the build once the conditions below are met; the Developer decides and signs at step 6.2",
@@ -27,7 +27,7 @@
   },
   {
    "id": "C4",
-   "what": "agents set-up: docs/ai/ policy, tool register, vendor terms, skills and training; committed agent settings and sandbox; mistake register, guards, guard tests, AI build-gate and cross-CLI proofs; HO-DEP-02 branch and tag protection; AGENTS.md additions and fixes (incl. Q9); the one-maintainer approval adaptation",
+   "what": "agents set-up — every item of the for_the_developer lists of docs/reviews/agents/batch01…batch04: docs/ai/ policy, tool register, vendor terms, skills and training; agent identity with short-lived scoped tokens, kill switch, spend caps; the MCP tool-server allow-list register; committed agent settings and sandbox; provenance rules (Signed-off-by, session links, generated-file markers); folder data classes and the AI-exclusion rule; mistake register, guards, guard tests, hidden-text scan, AI build-gate and cross-CLI proofs; pre-push hooks and server rules for the git flow, HO-DEP-02 branch and tag protection; monthly AI measures; AGENTS.md additions and fixes (incl. Q9); the one-maintainer approval adaptation",
    "owner": "the Developer (approves); the PM drafts",
    "due": "before the first build task — proposed 2027-01-05"
   },
@@ -39,7 +39,7 @@
   },
   {
    "id": "C6",
-   "what": "stage 6 component contract (HO-FE-01 … 03, 05); alignment handoffs HO-CT-01, 06, 09, 10, 14, HO-OBS-01, 03, 05, OR-02; SEC-18/20 timeout values (TP3-P2); HO-AR-03, 04; HO-NFR-09; SEC-P7 Drive cipher",
+   "what": "stage 6 component contract (HO-FE-01 … 03, 05); alignment handoffs HO-CT-01, 06, 09, 10, 14, HO-OBS-01, 03, 05, OR-02; SEC-18/20 timeout values (TP3-P2); HO-AR-03, 04; HO-NFR-09; SEC-P7 Drive cipher; HO-CT-16 the separate mock-server decision",
    "owner": "the Developer (approves change requests); the PM drafts",
    "due": "before the features that use them — proposed 2027-01-15"
   },
@@ -556,7 +556,7 @@
  "round_1": {
   "commit": "e32e3a1c",
   "agy": "TAG: DG-B1 FAIL — 63/70; 7 rows partial; conditions incomplete; 11.2",
-  "opencode": "waiting",
+  "opencode": "TAG: DG-B1-OC FAIL — 70/70 rows agreed; REAL 1 conditions incomplete (HO-CT-16, agents deliverables)",
   "dispositions": [
    "AGY fixed as DG1-F-01…03"
   ]
@@ -573,13 +573,25 @@
    "id": "DG1-F-02",
    "kind": "REAL (AGY round 1)",
    "what": "conditions lacked owners, dates and many open items of earlier batches",
-   "fix": "eight conditions with owner and proposed date, covering every open item; a missed date is a hold"
+   "fix": "eight conditions with owner and proposed date; a missed date is a hold; after OpenCode round 1, C4 names every agents deliverable and C6 adds HO-CT-16"
   },
   {
    "id": "DG1-F-03",
    "kind": "MINOR (AGY round 1)",
    "what": "11.2 cited reopen triggers missing from two lock records",
    "fix": "partial with where they sit"
+  },
+  {
+   "id": "DG1-F-04",
+   "kind": "REAL (OpenCode round 1)",
+   "what": "the conditions missed HO-CT-16 and several agents deliverables (identity and tokens, MCP register, provenance, pre-push and server rules, folder data classes, hidden-text scan, monthly measures)",
+   "fix": "added to C6 and C4"
   }
- ]
+ ],
+ "conditions_check": "every open item of the earlier records (design overview, front-end lock, handoff, overview, folder lock, agents A–D) is in one of C1–C8; C4 names the agents lists as a whole so no item there is left out",
+ "round_2": {
+  "commit": "(the commit that adds this entry)",
+  "agy": "TAG: DG-B1R2 PASS (before the OpenCode fix)",
+  "opencode": "waiting"
+ }
 }
