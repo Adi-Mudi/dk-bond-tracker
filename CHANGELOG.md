@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.105] - 2026-12-19 — 2.0.105+readiness-the-conditions-in-three-groups
+
+### Changed
+
+- planning: readiness — the conditions in three groups (before, at the start of, during implementation) (33808e63)
+
 ## [2.0.104] - 2026-12-19 — 2.0.104+flowchart-links-the-final-readiness-document
 
 ### Changed
