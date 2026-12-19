@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [2.0.80] - 2026-12-19 — 2.0.80+non-functional-batch-5-closed-both
+
+### Changed
+
+- requirements: non-functional batch 5 closed — both auditors passed; non-functional checklist complete (112 of 112) (86fe63b2)
+- requirements: non-functional batch 5 round 1 — whole-document lock lists every open NFR handoff and item (b4de0aba)
+- requirements: non-functional batch 5 (groups 18–20) — approval and baseline (§16), whole document locked (provisional) (707b480f)
+
 ## [2.0.79] - 2026-12-19 — 2.0.79+non-functional-batch-4-closed-both
 
 ### Changed
