@@ -1,0 +1,247 @@
+{
+ "id": "requirements-interface-batch01",
+ "title": "Requirements audit (step 4.2) — interface checklist batch 1 (step 4.2 batch 24), groups 1–6 (27 checks)",
+ "version": "0.1.0-dev.3+both-auditors-passed",
+ "date": "2026-12-19",
+ "checklist": "tools/checklists/requirements/04_interface.json",
+ "changed_files": [
+  "docs/planning/interface-requirements.md 0.1.0: entry inputs, order, context diagram, inventory of 11 interfaces (IR-001…011), N² matrix, classification by type, one-home rules",
+  "docs/reviews/requirements/check_interface_requirements.py: diagram ↔ inventory both ways, columns and allowed words, every catalog seam, every architecture data flow, the contract operation count; runs before every merge"
+ ],
+ "findings": [
+  {
+   "id": "D24-F-01",
+   "kind": "REAL (AGY 1)",
+   "what": "IR-011 missing from the N² matrix",
+   "fix": "assistive technology row and column; the checker requires every IR id in §5"
+  },
+  {
+   "id": "D24-F-02",
+   "kind": "REAL (AGY 2)",
+   "what": "IR-010 data class internal (an incident bonds.db copy is confidential), direction inconsistent, health endpoint mixed in",
+   "fix": "confidential with fields; out in §3–§5; health named as an IR-002 operation"
+  },
+  {
+   "id": "D24-F-03",
+   "kind": "REAL (AGY 3)",
+   "what": "IR-006 did not name its confidential fields or its restricted grant",
+   "fix": "restricted drive.appdata grant + confidential email_address, feedback_outbox + internal ledger"
+  }
+ ],
+ "for_the_developer": [
+  "counterpart contacts: the public sources, Google and GitHub have no named person who approves changes (public terms and support only)"
+ ],
+ "not_changed": "the front-end design; every design file and lock; no workflow, GitHub issue or label changed",
+ "rows": [
+  {
+   "id": "1.1",
+   "check": "PROBLEM STATEMENT AND FEATURE LIST EXIST",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §1",
+   "note": "problem.md and feature-inventory.csv (235 features)"
+  },
+  {
+   "id": "1.2",
+   "check": "EXTERNAL PARTIES KNOWN",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §1",
+   "note": "the owner, the Developer, 11 bond data sources, Google, GitHub and Android OS, each with its owner (architecture context)"
+  },
+  {
+   "id": "1.3",
+   "check": "DATA CLASSIFICATION IN HAND",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §1",
+   "note": "public · internal · confidential · restricted from the security design, per column (classification.csv) and per field (x-data-class)"
+  },
+  {
+   "id": "2.1",
+   "check": "FORMAT",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4, §5",
+   "note": "one document with the inventory table and the N² matrix (8 systems including assistive technology; every IR id appears in it, checked)"
+  },
+  {
+   "id": "2.2",
+   "check": "COUNT & NAMING",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §8",
+   "note": "one file interface-requirements; IDs IR-NNN, never reused; the design's IF-EXT ids kept in the Design ID column"
+  },
+  {
+   "id": "2.3",
+   "check": "LOCATION",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md",
+   "note": "in docs/planning/ with the other requirement foundations"
+  },
+  {
+   "id": "3.1",
+   "check": "ORDER FIXED",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §2",
+   "note": "context diagram → inventory → classification → requirements per interface → verification → approval"
+  },
+  {
+   "id": "3.2",
+   "check": "CONTEXT DIAGRAM",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §3",
+   "note": "Mermaid system-context diagram: the app, the owner, the Developer, assistive technology and every external system; every arrow labelled with its IR id"
+  },
+  {
+   "id": "3.3",
+   "check": "ONE ROW PER INTERFACE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §3, §4; check_interface_requirements.py",
+   "note": "11 arrows = 11 rows, checked both ways before every merge"
+  },
+  {
+   "id": "3.4",
+   "check": "INTERFACE OWNER ON BOTH SIDES",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §4",
+   "note": "our owner is named on every row; counterparts are named with their terms, but the public sources have no contact and Google and GitHub offer only public support — no named person approves changes on their side"
+  },
+  {
+   "id": "3.5",
+   "check": "EXTERNAL INTERFACE SECTION",
+   "verdict": "partial",
+   "where": "docs/planning/interface-requirements.md §4; contracts/third_party_contract.json",
+   "note": "the vendor rows of the third-party contract hold purpose, limits, errors and fallback; the control section per external interface in this document comes with the per-interface requirements (batch 2)"
+  },
+  {
+   "id": "4.1",
+   "check": "USER INTERFACE → DESIGN → FRONT END",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "IR-001; detail in the locked boards (Design · Front End)"
+  },
+  {
+   "id": "4.2",
+   "check": "INTERNAL API → DESIGN → CONTRACT (OPENAPI)",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "IR-002: 50 operations of contract 0.4.3 (count checked against openapi.yaml)"
+  },
+  {
+   "id": "4.3",
+   "check": "THIRD-PARTY APIS → DESIGN → INTEGRATION",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4, §6",
+   "note": "IR-003, IR-004, IR-006, IR-007 with purpose, criticality and data crossing; detail in Design · Integration"
+  },
+  {
+   "id": "4.4",
+   "check": "ASYNC (WEBHOOKS, QUEUES, EVENTS) → DESIGN → INTEGRATION",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "the one inbound callback (the OAuth redirect to the loopback) is part of IR-004; no queues or outbound events exist"
+  },
+  {
+   "id": "4.5",
+   "check": "FILE / DATA IMPORTS → INTEGRATION + DATABASE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "IR-003 collects public pages; no file or CSV import exists (and nothing is ever exported or shared, FE-S-06)"
+  },
+  {
+   "id": "4.6",
+   "check": "DEVICE HARDWARE",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4, §6",
+   "note": "IR-009 biometrics: purpose (app lock), permission USE_BIOMETRIC (no runtime prompt), denied or absent → device credential; no camera, location or microphone"
+  },
+  {
+   "id": "4.7",
+   "check": "PLATFORM SERVICES",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "IR-008 Keystore, Custom Tabs, exit info with their fallbacks; no push, share or store services; pop-up notifications COMING SOON (OD-AR-1)"
+  },
+  {
+   "id": "4.8",
+   "check": "COMMUNICATION CHANNELS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "IR-005 e-mail: trigger, content class, sender (the owner's own Gmail), opt-out; no SMS, no push"
+  },
+  {
+   "id": "4.9",
+   "check": "OPERATIONS INTERFACES",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "IR-010: the Developer over USB; the health endpoint answers only the shell on loopback with the nonce (contract security LoopbackNonce)"
+  },
+  {
+   "id": "4.10",
+   "check": "ASSISTIVE TECHNOLOGY",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §6",
+   "note": "IR-011: every control exposes name, role and state (NFR-UX-006)"
+  },
+  {
+   "id": "5.1",
+   "check": "EVERY INTERFACE IS IDENTIFIED ONCE WITH DIRECTION AND CRITICALITY",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4, §7",
+   "note": "one row each, direction and must-work / nice-to-have checked by the script"
+  },
+  {
+   "id": "5.2",
+   "check": "REQUIREMENTS STATE WHAT CROSSES; DESIGN STATES HOW",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §7",
+   "note": "data, direction, failure expectation here; timeouts, retries, fixtures in the named designs"
+  },
+  {
+   "id": "6.1",
+   "check": "IDENTITY AND PARTIES",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4",
+   "note": "id, name, type, direction, counterpart and contact on every row; directions agree across §3, §4 and §5 (IR-010 is out: the Developer pulls the logs); IR-005 names both mailboxes"
+  },
+  {
+   "id": "6.2",
+   "check": "CRITICALITY",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4",
+   "note": "must-work or nice-to-have with the journey that stops"
+  },
+  {
+   "id": "6.3",
+   "check": "DATA CLASS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4",
+   "note": "highest class with the fields that carry it (for example IR-006 restricted drive.appdata grant + confidential email_address and feedback_outbox rows; IR-010 confidential in an incident bonds.db copy)"
+  },
+  {
+   "id": "6.4",
+   "check": "STATUS",
+   "verdict": "pass",
+   "where": "docs/planning/interface-requirements.md §4",
+   "note": "agreed (designed and locked) or planned (Drive, held by SEC-P7)"
+  }
+ ],
+ "counts": {
+  "pass": 25,
+  "partial": 2
+ },
+ "result": "interface batch 1 CLOSED 2026-12-19 (both auditors PASS); interface checklist 27 of 105",
+ "round_1": {
+  "commit": "f0343edf",
+  "agy": "TAG: RQ-IF-B1 FAIL — 24/27 agreed (2.1, 6.1, 6.3 partial); REAL 1 IR-011 not in the N² matrix; REAL 2 IR-010 class, direction and health conflation; REAL 3 IR-006 fields and restricted grant; MINOR 4 the developer mailbox for feedback",
+  "opencode": "(redirected to 8bf97100; OpenCode audited both rounds together and found the same IR-011 matrix gap as AGY 1)",
+  "dispositions": [
+   "AGY 1: §5 has 8 systems with assistive technology; check_interface_requirements.py fails when an IR id is missing from §5",
+   "AGY 2: IR-010 renamed 'Phone → Developer: log pull over USB', direction out in §3, §4 and §5, class confidential (incident bonds.db copy: email_address, feedback_outbox; logs internal); §6 says the health endpoint is an IR-002 operation",
+   "AGY 3: IR-006 class = restricted (drive.appdata grant) + confidential (email_address, feedback_outbox rows, encrypted) + internal (ledger), as catalog IF-EXT-002",
+   "AGY 4: IR-005 'E-mail from the owner's Gmail' names the owner's mailbox (alert copies) and the developer mailbox (feedback) in §3, §4, §5 and §6"
+  ]
+ },
+ "round_2": {
+  "commit": "8bf97100",
+  "agy": "TAG: RQ-IF-B1R2 PASS — 27/27, no findings",
+  "opencode": "TAG: RQ-IF-B1-OC PASS — both rounds, 27/27 agreed; no hidden boundary"
+ }
+}
