@@ -15,7 +15,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_feature_spec as g  # noqa: E402
 
-VERSION = "1.2.1+xc-shape-data-sync"
+VERSION = "1.3.0+test-cases"
+S8_PARTS = ["### Test cases", "### Coverage per criterion", "### Results", "### Exploratory charter"]
+LEVELS = {"static", "unit", "widget", "contract", "integration", "manual exploratory", "manual"}
 S5_PARTS = ["### Happy path", "**Starting state:**", "**Finished when:**", "### Alternate routes", "### Error path for every step",
             "### Failures the app handles", "### Screen states", "### Flow diagram"]
 S7_PARTS = ["### Roles", "### Data collected and where it lives", "### Data per criterion", "### New data elements",
@@ -153,6 +155,35 @@ def lint_text(fid, text, src, name=None):
         edges = re.findall(r"^\| ([^|]+?) \| .+ \|$", s6, re.M)
         if [e for e in edges if e not in ("Edge", "---")] != FLOW_EDGES:
             errs.append(f"{fid}: §6 edges ≠ the README §8 list in order")
+    s8 = section_text(text, 8)
+    if s8 != g.PASS2_TEXT:
+        for part in S8_PARTS:
+            if part not in s8:
+                errs.append(f"{fid}: §8 misses the part {part!r} (README §10)")
+        tcs = re.findall(r"^\| " + re.escape(fid) + r"\.TC-(\d+) \| ((?:AC|XC)-\d+) \| (\w+) \| .+ \| (\w[\w ]*) \| ([^|]+) \| (critical|scheduled) \|$", s8, re.M)
+        if not tcs:
+            errs.append(f"{fid}: §8 has no test case rows in the template shape")
+        s2c = section_text(text, 2)
+        acs_all = set(re.findall(re.escape(fid) + r"\.AC-(\d+)", s2c))
+        xcs_all = {x for x, tx in re.findall(r"^\| " + re.escape(fid) + r"\.XC-(\d+) \| [^|]+ \| (.+) \|$", s2c, re.M) if not tx.startswith("none —")}
+        covered = {c_ for _, c_, _, _, _, _ in tcs}
+        for n_, crit, kind, level, tags, _ in tcs:
+            if crit.startswith("AC") and crit[3:] not in acs_all or crit.startswith("XC") and crit[3:] not in xcs_all:
+                errs.append(f"{fid}: TC-{n_} names {crit}, which is not a criterion of §2")
+            if kind not in ("positive", "negative", "boundary"):
+                errs.append(f"{fid}: TC-{n_} kind {kind!r}")
+            if level.strip() not in LEVELS:
+                errs.append(f"{fid}: TC-{n_} level {level!r}")
+            if not re.search(r"(feature|regression|smoke).*· (automated|manual only|candidate)", tags):
+                errs.append(f"{fid}: TC-{n_} tags {tags!r} lack a type and an automation status")
+        for a_ in sorted(acs_all):
+            if f"AC-{a_}" not in covered:
+                errs.append(f"{fid}: AC-{a_} has no test case (README §10 rule 1)")
+            if not any(c_ == f"AC-{a_}" and kd == "negative" for _, c_, kd, _, _, _ in tcs):
+                errs.append(f"{fid}: AC-{a_} has no negative test case (README §10 rule 2)")
+        for x_ in sorted(xcs_all):
+            if f"XC-{x_}" not in covered:
+                errs.append(f"{fid}: XC-{x_} has no test case (README §10 rule 1)")
     if hv.get("Status") != "Draft-outline" and g.TODO in text:
         errs.append(f"{fid}: scaffold mark {g.TODO} left after pass 1")
     if approved and hv.get("Status") == "Draft-outline":
