@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.518",
   "phase": "requirements",
   "tab": {
     "order": 8,
     "id": "funspec",
-    "label": "Feature Spec",
-    "folder": "Workshop/04_requirements/08_feature-spec"
+    "label": "Feature Spec"
   },
-  "source": "Architecture Flow · Workshop/04_requirements/08_feature-spec · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 389,
+  "source": "Architecture Map · Requirements › Feature Spec",
+  "checkpointCount": 392,
   "subtabs": [
     {
       "order": 1,
       "label": "Overview",
-      "page": "Workshop/04_requirements/08_feature-spec/01_overview.html",
+      "subtab": "01_overview",
       "title": "Feature Spec — Overview",
       "lead": "Covers all four layers — the per-feature spec document itself: fixed syntax (13 sections) on top, each section’s checks below — checked against the syntax as you write. One file per feature (FEAT-NNN). Inventories and the handoff flow stay in the Handoff subtab; the approval gate definition stays in the Handoff Checklist. Both places, by design: the project test plan (scope, entry / exit, risks) lives in the Test Plan; the per-feature test plan is §8 Test Cases in this document; security is the same — baseline in Security, per-feature notes here. Who the industry follows: ISO/IEC/IEEE 29148 for requirement content and characteristics, user stories with acceptance criteria (Connextra form, INVEST), BDD / Gherkin and specification by example for criteria, the INCOSE Guide to Writing Requirements for wording rules, and spec-driven development practice (versioned, reviewed specs in the repository) for AI-assisted builds.",
       "levels": [
@@ -87,6 +86,12 @@
                   "title": "FEATURE SPECS NAMED BY STABLE ID",
                   "condition": "Each spec file is named FEAT-NNN inside docs/specs/. The ID matches the Feature Inventory entry and the RTM row exactly. The file name never changes after the spec is created",
                   "citation": "ISO/IEC/IEEE 29148 · IEEE 828-2012"
+                },
+                {
+                  "id": "2.6",
+                  "title": "FEATURE SPEC IS A JSON FILE",
+                  "condition": "Each spec is docs/specs/FEAT-NNN.json with a schema that requires the metadata header and the 13 sections; each requirement and each acceptance criterion is 1 record with its own ID; schema errors = 0",
+                  "citation": "JSON Schema 2020-12 · ISO/IEC/IEEE 29148"
                 }
               ]
             },
@@ -109,7 +114,7 @@
                 {
                   "id": "3.3",
                   "title": "API CONTRACTS LINKED, NOT COPIED",
-                  "condition": "The contract itself lives in the contract folder as OpenAPI YAML; the spec names the operation and links to the contract file; it does not copy it",
+                  "condition": "The contract itself lives in the contract folder as OpenAPI JSON; the spec names the operation and links to the contract file; it does not copy it",
                   "citation": "OpenAPI 3.1 · ISO/IEC/IEEE 29148"
                 },
                 {
@@ -450,14 +455,11 @@
         {
           "scope": "tab",
           "title": "Where to start — Feature Spec work order",
-          "page": "Workshop/04_requirements/08_feature-spec/01_overview.html",
           "beforeStep1": "Design Gate exit ticked and Documentation › Traceability exit ticked",
-          "startHere": "Workshop/04_requirements/08_feature-spec/01_overview.html",
           "steps": [
             {
               "step": 1,
               "work": "Overview",
-              "page": "Workshop/04_requirements/08_feature-spec/01_overview.html",
               "exitGate": "9.3",
               "cadence": "Once per project",
               "startsWhen": "Design Gate exit ticked and Documentation › Traceability exit ticked",
@@ -466,7 +468,6 @@
             {
               "step": 2,
               "work": "Functional",
-              "page": "Workshop/04_requirements/08_feature-spec/02_functional.html",
               "exitGate": "18.2",
               "cadence": "Once per project",
               "startsWhen": "Step 1 exit ticked",
@@ -475,7 +476,6 @@
             {
               "step": 3,
               "work": "Requirement Rules",
-              "page": "Workshop/04_requirements/08_feature-spec/03_requirement-rules.html",
               "exitGate": "13.2",
               "cadence": "Once per project",
               "startsWhen": "Step 2 exit ticked",
@@ -484,7 +484,6 @@
             {
               "step": 4,
               "work": "Impact & Launch",
-              "page": "Workshop/04_requirements/08_feature-spec/04_impact-and-launch.html",
               "exitGate": "10.2",
               "cadence": "Once per project",
               "startsWhen": "Step 3 exit ticked",
@@ -493,7 +492,6 @@
             {
               "step": 5,
               "work": "Review & Approval",
-              "page": "Workshop/04_requirements/08_feature-spec/05_review-and-approval.html",
               "exitGate": "10.2",
               "cadence": "Once per project",
               "startsWhen": "Step 4 exit ticked",
@@ -506,7 +504,7 @@
     {
       "order": 2,
       "label": "Functional",
-      "page": "Workshop/04_requirements/08_feature-spec/02_functional.html",
+      "subtab": "02_functional",
       "title": "Feature Spec — Functional",
       "lead": "Covers §2–§8: acceptance criteria, edge cases, full path coverage, binary pass / fail wording, criterion-to-test mapping and test cases. Every check below runs against the spec before it is locked.",
       "levels": [
@@ -663,6 +661,12 @@
                   "title": "PERFORMANCE CRITERIA",
                   "condition": "Feature-specific time limits from the NFR line are criteria with percentile and condition",
                   "citation": "ISO/IEC 25030 · ISO/IEC 25023"
+                },
+                {
+                  "id": "2.20",
+                  "title": "SEARCH RULES STATED",
+                  "condition": "Each search states: fields searched, minimum number of characters, waiting time after the last key in ms, how spelling, upper case and accents are handled, sort order, results per page, and what the user sees and can do with 0 results; N/A when the feature has no search",
+                  "citation": "ISO/IEC/IEEE 29148 §5.2.6 · ISO 9241-110:2020"
                 }
               ]
             }
@@ -855,7 +859,7 @@
                 {
                   "id": "4.1",
                   "title": "SINGLE HAPPY PATH NAMED",
-                  "condition": "There is exactly one happy path per feature: the primary expected route when everything goes right and the user is in the normal state. Alternate valid routes such as guest access or single sign-on are not happy paths — they are alternate paths listed in 5.4. Name the happy path in one sentence",
+                  "condition": "There is exactly one happy path per feature: the primary expected route when everything goes right and the user is in the normal state. Alternate valid routes such as guest access or single sign-on are not happy paths — they are alternate paths in the list of alternate valid routes. Name the happy path in one sentence",
                   "citation": "ISO/IEC/IEEE 29148 §5.2.6 complete · Cockburn use cases"
                 },
                 {
@@ -999,7 +1003,7 @@
                 {
                   "id": "7.4",
                   "title": "DATA LINE PER ACCEPTANCE CRITERION",
-                  "condition": "Each acceptance criterion lists the data elements it creates, reads, updates or deletes — element ID from design/db/coverage/data-requirements-inventory.csv, the C, R, U or D action and the rule ID it applies; criteria with neither a data line nor a \"no data\" note = 0",
+                  "condition": "Each acceptance criterion lists the data elements it creates, reads, updates or deletes — element ID from design/db/coverage/data-requirements-inventory.json, the C, R, U or D action and the rule ID it applies; criteria with neither a data line nor a \"no data\" note = 0",
                   "citation": "ISO/IEC/IEEE 29148 §6.5 · BABOK v3 §10.13 · Information Engineering CRUD matrix"
                 },
                 {
@@ -1180,7 +1184,7 @@
                 {
                   "id": "11.4",
                   "title": "A SET COUNT — 3 TO 8 CRITERIA",
-                  "condition": "A feature with more than 10 acceptance criteria is split into separate stories. Count the criteria. If the count is above 10, ask whether the story covers more than one deliverable and split accordingly before the work begins",
+                  "condition": "A feature has 3 to 8 acceptance criteria; with 9 or more it is split into separate features, or the spec records in 1 sentence why it stays whole",
                   "citation": "INCOSE Guide to Writing Requirements · ISO/IEC/IEEE 29148 §5.2.7"
                 },
                 {
@@ -1234,8 +1238,8 @@
                 },
                 {
                   "id": "12.5",
-                  "title": "NO ORPHAN TESTS — EVERY TEST MAPS BACK TO A CRITERION",
-                  "condition": "Every test in the test suite must link to at least one acceptance criterion. A test with no criterion is testing something that was never specified. Identify what it covers and add the criterion, or remove the test",
+                  "title": "NO ORPHAN TESTS — EVERY TEST CASE MAPS BACK TO A CRITERION",
+                  "condition": "Every test case written for the spec links to exactly 1 acceptance criterion; a journey test that crosses several features links to the requirements it covers. A test with no criterion is testing something that was never specified: add the criterion or remove the test",
                   "citation": "ISO/IEC/IEEE 29148 §6.5 · ISO/IEC/IEEE 29119-3"
                 },
                 {
@@ -1568,7 +1572,7 @@
     {
       "order": 3,
       "label": "Requirement Rules",
-      "page": "Workshop/04_requirements/08_feature-spec/03_requirement-rules.html",
+      "subtab": "03_requirement-rules",
       "title": "Feature Spec — Requirement Rules",
       "lead": "The type classifier and numbering rulebook for requirements: what a functional requirement is, how the requirement types split across the document set, how FR identifiers work, and the quality gates every requirement passes. The actual requirement items are written inside each feature spec — this tab teaches the rules, never the content.",
       "levels": [
@@ -1808,7 +1812,7 @@
                 {
                   "id": "7.3",
                   "title": "STATUS FLOWS WITH EVIDENCE",
-                  "condition": "Draft → Implemented → Partial → Verified only when the mapped test passes on a named build",
+                  "condition": "Draft → Approved → Implemented → Partial → Verified; Verified only when the mapped test passes on a named build",
                   "citation": "ISO/IEC/IEEE 29148 §5.2.8 · §6.5"
                 }
               ]
@@ -1877,6 +1881,12 @@
                   "title": "CONSISTENT SET",
                   "condition": "0 FRs that contradict each other, a business rule or a foundation requirement",
                   "citation": "ISO/IEC/IEEE 29148 §5.2.6 consistent"
+                },
+                {
+                  "id": "9.7",
+                  "title": "NO REQUIREMENT WRITTEN TWICE",
+                  "condition": "A script compares every requirement in docs/specs/ with all others: identical requirements = 0; pairs at 80 % or more text similarity without a recorded decision (merge or keep, with reason) = 0",
+                  "citation": "ISO/IEC/IEEE 29148 §5.2.6"
                 }
               ]
             },
@@ -2014,7 +2024,7 @@
     {
       "order": 4,
       "label": "Impact & Launch",
-      "page": "Workshop/04_requirements/08_feature-spec/04_impact-and-launch.html",
+      "subtab": "04_impact-and-launch",
       "title": "Feature Spec — Impact & Launch",
       "lead": "Covers §4 + §12: dependencies, breaking changes, data migration, downstream impact, analytics, success metric and rollout. Impact is assessed before approval; launch is designed with the spec, not after.",
       "levels": [
@@ -2061,7 +2071,7 @@
                 {
                   "id": "2.2",
                   "title": "TABLE → OTHER OPERATIONS",
-                  "condition": "For each table from 4.1: name every other operation that reads or writes the same table. Those operations can be affected by this change even if their own schema did not change. Both directions must be listed before 4.1 is done",
+                  "condition": "For each table in the list of touched tables: name every other operation that reads or writes the same table. Those operations can be affected by this change even if their own schema did not change. The work is done when both directions are listed",
                   "citation": "IEEE 828 change impact analysis · Design Structure Matrix"
                 },
                 {
@@ -2163,7 +2173,7 @@
                 {
                   "id": "4.3",
                   "title": "PUBLISH MIGRATION GUIDANCE FOR EVERY CLIENT",
-                  "condition": "Every client named in 4.5 must receive written migration guidance: what to change, what the new shape is, and by when. Guidance posted in one place that not every client reads is not complete migration guidance",
+                  "condition": "Every client in the list of contract clients must receive written migration guidance: what to change, what the new shape is, and by when. Guidance posted in one place that not every client reads is not complete migration guidance",
                   "citation": "SemVer 2.0.0 · RFC 9745 · RFC 8594"
                 }
               ]
@@ -2551,7 +2561,7 @@
     {
       "order": 5,
       "label": "Review & Approval",
-      "page": "Workshop/04_requirements/08_feature-spec/05_review-and-approval.html",
+      "subtab": "05_review-and-approval",
       "title": "Feature Spec — Review & Approval",
       "lead": "Covers §9, §10, §13 and spec governance: blocking review, no unknowns before code, the approval record in the spec, and status and version rules after approval.",
       "levels": [
@@ -2749,7 +2759,7 @@
                 {
                   "id": "5.2",
                   "title": "AN OPEN QUESTIONS LIST EXISTS, WITH EACH QUESTION LINKED TO THE SECTION IT BLOCKS",
-                  "condition": "All open questions are collected in one place, each named with the section of the spec it affects. The spec may not be marked \"Ready for Implementation\" while the open questions list is non-empty",
+                  "condition": "All open questions are collected in one place, each named with the section of the spec it affects. The spec may not be marked \"Ready for Implementation\" while a question has neither an answer nor a signed deferral with owner, decision date and what is needed to decide",
                   "citation": "ISO/IEC/IEEE 29148 · BABOK v3"
                 },
                 {
@@ -2887,8 +2897,8 @@
                 },
                 {
                   "id": "7.4",
-                  "title": "STATUS FLIPPED DRAFT → APPROVED ONLY WHEN 13.1–13.3 ARE COMPLETE",
-                  "condition": "The status field in the metadata header changes only after this record is complete — no partial approvals",
+                  "title": "STATUS CHANGED FROM IN-REVIEW TO APPROVED ONLY WITH A COMPLETE REVIEW RECORD",
+                  "condition": "The status field in the metadata header changes only after the review record is complete; partial approvals = 0",
                   "citation": "IEEE 1028 · Stage-Gate"
                 },
                 {
@@ -2942,8 +2952,8 @@
                 },
                 {
                   "id": "8.3",
-                  "title": "EVERY VERSION CARRIES A STATUS: DRAFT, APPROVED, DEPRECATED, OR SUPERSEDED",
-                  "condition": "Each version of the spec carries an explicit status. Draft: not yet reviewed. In-review: under review. Approved: locked and active. Verified: the built feature passed verification. Deprecated: still valid but being phased out. Superseded: replaced by a newer version. A spec with no status cannot be trusted to be current",
+                  "title": "EVERY VERSION CARRIES 1 STATUS FROM THE FIXED LIST",
+                  "condition": "Each version of the spec carries an explicit status. Draft: not yet reviewed. In-review: under review. Approved: locked and active. Verified: the built feature passed verification. Deprecated: still valid but being phased out. Superseded: replaced by a newer version. Retired: the feature was removed and the spec is read-only. A spec with no status cannot be trusted to be current",
                   "citation": "IEEE 828 · ISO/IEC/IEEE 29148 §6.5"
                 },
                 {

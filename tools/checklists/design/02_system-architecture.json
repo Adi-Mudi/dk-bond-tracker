@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.518",
   "phase": "design",
   "tab": {
     "order": 2,
     "id": "sysarch",
-    "label": "System Architecture",
-    "folder": "Workshop/05_design/02_system-architecture"
+    "label": "System Architecture"
   },
-  "source": "Architecture Flow · Workshop/05_design/02_system-architecture · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 272,
+  "source": "Architecture Map · Design › System Architecture",
+  "checkpointCount": 275,
   "subtabs": [
     {
       "order": 1,
       "label": "Overview",
-      "page": "Workshop/05_design/02_system-architecture/01_overview.html",
+      "subtab": "01_overview",
       "title": "System Architecture",
       "lead": "The zoomed-out map: which parts exist, where they run, and how they talk. Built on the C4 model (context → containers → components) with one Architecture Decision Record per major choice. The four core tabs design inside one app — this tab designs the system around it.",
       "levels": [
@@ -260,8 +259,8 @@
                 {
                   "id": "6.1",
                   "title": "DIAGRAMS AS CODE",
-                  "condition": "One model (Structurizr DSL, or Mermaid / PlantUML C4) generates every view; diagram source is text and diffable in pull requests",
-                  "citation": "Structurizr / C4 diagrams as code"
+                  "condition": "All architecture views use 1 tool, named in diagrams.json (Example: HTML, Mermaid, Structurizr workspace, draw.io); the source is a text file whose changes show in a pull request",
+                  "citation": "C4 model · IEEE 828-2012"
                 },
                 {
                   "id": "6.2",
@@ -272,25 +271,25 @@
                 {
                   "id": "6.3",
                   "title": "ONE MODEL, MANY VIEWS",
-                  "condition": "Each element is defined once and reused in every view, so views cannot disagree",
-                  "citation": "ISO/IEC/IEEE 42010:2022 view components · Structurizr / C4 diagrams as code"
+                  "condition": "Each element is defined once in nodes.json and reused in every view, so views cannot disagree",
+                  "citation": "ISO/IEC/IEEE 42010:2022 view components"
                 },
                 {
                   "id": "6.4",
                   "title": "ADR FORMAT",
-                  "condition": "Decisions written with the MADR 4.0 template (full or minimal) in an adr/ folder",
-                  "citation": "MADR 4.0"
+                  "condition": "Each decision is 1 JSON file in an adr/ folder with the MADR 4.0 fields: title, status, context, options, outcome, consequences; decisions with a missing field = 0",
+                  "citation": "MADR 4.0 · JSON Schema 2020-12"
                 },
                 {
                   "id": "6.5",
                   "title": "FILE SET",
-                  "condition": "sysarch-overview · workspace.dsl (or .mmd) · context-partners · container-edges · adr/* · quality-scenarios · risk-register · architecture-lock",
+                  "condition": "sysarch-overview · nodes.json · arrows.json · diagrams.json · the diagram source · context-partners · container-edges · adr/* · quality-scenarios · risk-register · architecture-lock",
                   "citation": "arc42 · IEEE 828"
                 },
                 {
                   "id": "6.6",
                   "title": "VIEWS AS CODE",
-                  "condition": "design/architecture/workspace.dsl holds the context and container views; rendered images are regenerated from it, never edited",
+                  "condition": "The diagram source named in diagrams.json holds the context and container views; an image made from it is regenerated, never edited",
                   "citation": "C4 model · ISO/IEC/IEEE 42010:2022"
                 },
                 {
@@ -298,6 +297,18 @@
                   "title": "PASS 1 LOCK RECORDS",
                   "condition": "design/architecture/locks/ holds 1 signed pass 1 lock record per two-pass subtab (4), each with version v0.N.0, the SHA-256 of the pass 1 records and the approver’s name, role and date",
                   "citation": "IEEE 828-2012 · EIA-649C"
+                },
+                {
+                  "id": "6.8",
+                  "title": "VIEW ELEMENTS CARRY THE NODE ID",
+                  "condition": "Every element in the architecture views carries its ID and name from nodes.json; elements without an ID = 0",
+                  "citation": "ISO/IEC/IEEE 42010:2022 correspondences"
+                },
+                {
+                  "id": "6.9",
+                  "title": "DECISIONS SHARE ONE SCHEMA",
+                  "condition": "All adr/ folders in the repository use the same JSON Schema and 1 number series per folder; repeated decision numbers in a folder = 0",
+                  "citation": "JSON Schema 2020-12 · IEEE 828-2012"
                 }
               ]
             },
@@ -419,14 +430,11 @@
         {
           "scope": "tab",
           "title": "Where to start — System Architecture work order: every subtab's pass 1 (outline) is locked before any pass 2 (detail) starts (work order differs from subtab order)",
-          "page": "Workshop/05_design/02_system-architecture/01_overview.html",
           "beforeStep1": "Design Overview exit ticked; the previous Design tab locked",
-          "startHere": "Workshop/05_design/02_system-architecture/01_overview.html",
           "steps": [
             {
               "step": 1,
               "work": "Overview",
-              "page": "Workshop/05_design/02_system-architecture/01_overview.html",
               "exitGate": "9.2",
               "cadence": "Once per project",
               "startsWhen": "Design Overview exit ticked; the previous Design tab locked",
@@ -435,7 +443,6 @@
             {
               "step": 2,
               "work": "Context — pass 1: system, actors, externals and boundary",
-              "page": "Workshop/05_design/02_system-architecture/02_context.html",
               "exitGate": "3.2",
               "cadence": "Once per project",
               "startsWhen": "Step 1 exit ticked",
@@ -444,7 +451,6 @@
             {
               "step": 3,
               "work": "Containers — pass 1: container list, data owners and edges",
-              "page": "Workshop/05_design/02_system-architecture/03_containers.html",
               "exitGate": "4.2",
               "cadence": "Once per project",
               "startsWhen": "Step 2 pass 1 lock ticked",
@@ -453,7 +459,6 @@
             {
               "step": 4,
               "work": "Decisions — pass 1: decision list and the 8 mandatory decisions",
-              "page": "Workshop/05_design/02_system-architecture/04_decisions.html",
               "exitGate": "4.2",
               "cadence": "Once per project",
               "startsWhen": "Step 3 pass 1 lock ticked",
@@ -462,7 +467,6 @@
             {
               "step": 5,
               "work": "Quality & risks — pass 1: top quality goals and top risks",
-              "page": "Workshop/05_design/02_system-architecture/05_quality-and-risks.html",
               "exitGate": "3.2",
               "cadence": "Once per project",
               "startsWhen": "Step 4 pass 1 lock ticked",
@@ -471,7 +475,6 @@
             {
               "step": 6,
               "work": "Context — pass 2: detail",
-              "page": "Workshop/05_design/02_system-architecture/02_context.html",
               "exitGate": "8.2",
               "cadence": "Once per project",
               "startsWhen": "Step 5 pass 1 lock ticked",
@@ -480,7 +483,6 @@
             {
               "step": 7,
               "work": "Containers — pass 2: detail",
-              "page": "Workshop/05_design/02_system-architecture/03_containers.html",
               "exitGate": "11.2",
               "cadence": "Once per project",
               "startsWhen": "Step 6 exit ticked",
@@ -489,7 +491,6 @@
             {
               "step": 8,
               "work": "Decisions — pass 2: detail",
-              "page": "Workshop/05_design/02_system-architecture/04_decisions.html",
               "exitGate": "9.2",
               "cadence": "Once per project",
               "startsWhen": "Step 7 exit ticked",
@@ -498,7 +499,6 @@
             {
               "step": 9,
               "work": "Quality & risks — pass 2: detail",
-              "page": "Workshop/05_design/02_system-architecture/05_quality-and-risks.html",
               "exitGate": "9.2",
               "cadence": "Once per project",
               "startsWhen": "Step 8 exit ticked",
@@ -507,7 +507,6 @@
             {
               "step": 10,
               "work": "Lock",
-              "page": "Workshop/05_design/02_system-architecture/06_lock.html",
               "exitGate": "6.2",
               "cadence": "Once per project",
               "startsWhen": "Step 9 exit ticked",
@@ -520,7 +519,7 @@
     {
       "order": 2,
       "label": "Context",
-      "page": "Workshop/05_design/02_system-architecture/02_context.html",
+      "subtab": "02_context",
       "title": "System context",
       "lead": "Who uses the system, what it talks to outside, and where trust boundaries and data live. C4 level 1 · arc42 context. Decided once. Pass 1 (outline: system, actors, externals and boundary) ends in a signed lock (3.2); pass 2 (detail) starts only after it.",
       "levels": [
@@ -729,9 +728,9 @@
                 },
                 {
                   "id": "6.4",
-                  "title": "GENERATED FROM THE MODEL",
-                  "condition": "The context view comes from the shared model, not a separate drawing",
-                  "citation": "Structurizr / C4 diagrams as code"
+                  "title": "TAKEN FROM THE MASTER FILES",
+                  "condition": "The context view uses the nodes and arrows of nodes.json and arrows.json; elements found only in the drawing = 0",
+                  "citation": "ISO/IEC/IEEE 42010:2022 correspondences"
                 },
                 {
                   "id": "6.5",
@@ -823,7 +822,7 @@
     {
       "order": 3,
       "label": "Containers",
-      "page": "Workshop/05_design/02_system-architecture/03_containers.html",
+      "subtab": "03_containers",
       "title": "Containers",
       "lead": "The deployable parts: apps, workers, data stores — who owns which data and how traffic flows. C4 level 2 · arc42 building blocks + runtime. Pass 1 (outline: container list, data owners and edges) ends in a signed lock (4.2); pass 2 (detail) starts only after it.",
       "levels": [
@@ -1265,7 +1264,7 @@
     {
       "order": 4,
       "label": "Decisions",
-      "page": "Workshop/05_design/02_system-architecture/04_decisions.html",
+      "subtab": "04_decisions",
       "title": "Architecture decisions",
       "lead": "One ADR per major choice. Stack and sync/async recorded once so the reasons survive the people who made them. arc42 section 9 · Nygard ADR · ISO 42010 rationale. Pass 1 (outline: decision list) ends in a signed lock (4.2); pass 2 (detail) starts only after it.",
       "levels": [
@@ -1622,7 +1621,7 @@
     {
       "order": 5,
       "label": "Quality & risks",
-      "page": "Workshop/05_design/02_system-architecture/05_quality-and-risks.html",
+      "subtab": "05_quality-and-risks",
       "title": "Quality & risks",
       "lead": "Measurable targets and what can fail: performance, availability, scaling, SPOFs, capacity, architecture security. arc42 sections 10–11 · ISO 25010 · SEI quality scenarios. Pass 1 (outline: top quality goals and top risks) ends in a signed lock (3.2); pass 2 (detail) starts only after it.",
       "levels": [
@@ -1986,7 +1985,7 @@
     {
       "order": 6,
       "label": "Lock",
-      "page": "Workshop/05_design/02_system-architecture/06_lock.html",
+      "subtab": "06_lock",
       "title": "Architecture Lock",
       "lead": "Record before build starts. Context + containers drawn, ADRs written, quality numbers set, risks owned, approvers named, diagram version pinned. Stage-gate exit · TOGAF governance · frozen-doc rule.",
       "levels": [
@@ -2086,8 +2085,8 @@
                 {
                   "id": "2.3",
                   "title": "VIEW CONSISTENCY",
-                  "condition": "Context, container, dynamic and deployment views agree, all generated from one model",
-                  "citation": "ISO/IEC/IEEE 42010:2022 correspondences · Structurizr / C4 diagrams as code"
+                  "condition": "Context, container, dynamic and deployment views agree: each is compared with nodes.json and arrows.json, differences = 0",
+                  "citation": "ISO/IEC/IEEE 42010:2022 correspondences"
                 },
                 {
                   "id": "2.4",
@@ -2106,6 +2105,12 @@
                   "title": "TERMS MATCH THE GLOSSARY",
                   "condition": "In every name in the context, container and decision records, each term is the one in the glossary in docs/planning/; new terms are added with status approved before this lock; synonyms and undefined abbreviations = 0",
                   "citation": "DDD ubiquitous language (Evans 2003) · ISO 704:2022 · ISO/IEC 11179-5:2015"
+                },
+                {
+                  "id": "2.7",
+                  "title": "NODE AND ARROW FILES AUDITED",
+                  "condition": "nodes.json and arrows.json are in the architecture baseline with version and SHA-256; arrow ends and parents missing from nodes.json = 0",
+                  "citation": "EIA-649C configuration audit"
                 }
               ]
             }

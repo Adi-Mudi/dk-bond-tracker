@@ -1,20 +1,19 @@
 {
   "$schema": "./checklist.schema.json",
-  "checklistVersion": "1.0.0",
+  "checklistVersion": "2.5.518",
   "phase": "implementation",
   "tab": {
     "order": 3,
     "id": "foundation",
-    "label": "Foundation",
-    "folder": "Workshop/06_implementation/03_foundation"
+    "label": "Foundation"
   },
-  "source": "Architecture Flow · Workshop/06_implementation/03_foundation · built by Workshop/00_workshop-tools/html-to-json-converter/html_to_json.py design",
-  "checkpointCount": 419,
+  "source": "Architecture Map · Implementation › Foundation",
+  "checkpointCount": 437,
   "subtabs": [
     {
       "order": 1,
       "label": "Repository & Scaffold",
-      "page": "Workshop/06_implementation/03_foundation/01_repository-scaffold.html",
+      "subtab": "01_repository-scaffold",
       "title": "Foundation — Repository & Scaffold",
       "lead": "Built once, before the first feature: the repository and folder scaffold every feature reuses. The folder layout comes from the Folders tab; toolchain versions come from the Stack Lock.",
       "levels": [
@@ -98,13 +97,13 @@
                 {
                   "id": "3.1",
                   "title": "REPO SCAFFOLD COMES FIRST",
-                  "condition": "Folders from the Overview tab, .gitignore, .env.example, the toolchain version file and a README with run steps, all before any feature code",
+                  "condition": "The start folders from the Folders Overview, .gitignore, .env.example, the toolchain version file and a README with run steps, all before any feature code",
                   "citation": "Thoughtworks Iteration 0 · Twelve-Factor I"
                 },
                 {
                   "id": "3.2",
-                  "title": "EVERY TOP-LEVEL FOLDER CREATED",
-                  "condition": "Every top-level folder from the Folders tab exists with a README of ≤ 5 lines stating what belongs inside",
+                  "title": "START FOLDERS CREATED, OTHERS AT THEIR TRIGGER",
+                  "condition": "Only the folders marked “From the start” in the Folders tab exist after the scaffold, each with a README of ≤ 5 lines stating what belongs inside; every other folder is created when its condition becomes true",
                   "citation": "IEEE 828 · project Folders tab"
                 },
                 {
@@ -116,7 +115,7 @@
                 {
                   "id": "3.4",
                   "title": ".ENV.EXAMPLE LISTS EVERY VARIABLE",
-                  "condition": ".env.example names every environment variable with an example value that is not a real secret",
+                  "condition": "Each app folder whose code reads an environment variable holds 1 .env.example, and the project root holds 1 for the shared scripts and the migration tool; each is built from design/backend/settings.json, names every variable that part reads and gives a placeholder, never a real secret",
                   "citation": "Twelve-Factor III · OWASP Secrets Management CS"
                 },
                 {
@@ -337,14 +336,11 @@
         {
           "scope": "tab",
           "title": "Where to start — Foundation work order",
-          "page": "Workshop/06_implementation/03_foundation/01_repository-scaffold.html",
           "beforeStep1": "Implementation Overview exit ticked",
-          "startHere": "Workshop/06_implementation/03_foundation/01_repository-scaffold.html",
           "steps": [
             {
               "step": 1,
               "work": "Repository & Scaffold",
-              "page": "Workshop/06_implementation/03_foundation/01_repository-scaffold.html",
               "exitGate": "6.2",
               "cadence": "Once per project",
               "startsWhen": "Implementation Overview exit ticked",
@@ -353,7 +349,6 @@
             {
               "step": 2,
               "work": "Front-end Foundation",
-              "page": "Workshop/06_implementation/03_foundation/02_front-end-foundation.html",
               "exitGate": "11.2",
               "cadence": "Once per project",
               "startsWhen": "Step 1 exit ticked",
@@ -362,7 +357,6 @@
             {
               "step": 3,
               "work": "Back-end Foundation",
-              "page": "Workshop/06_implementation/03_foundation/03_back-end-foundation.html",
               "exitGate": "9.2",
               "cadence": "Once per project",
               "startsWhen": "Step 2 exit ticked",
@@ -371,7 +365,6 @@
             {
               "step": 4,
               "work": "Database Foundation",
-              "page": "Workshop/06_implementation/03_foundation/04_database-foundation.html",
               "exitGate": "8.2",
               "cadence": "Once per project",
               "startsWhen": "Step 3 exit ticked",
@@ -380,7 +373,6 @@
             {
               "step": 5,
               "work": "Pipeline & Environments",
-              "page": "Workshop/06_implementation/03_foundation/05_pipeline-environments.html",
               "exitGate": "7.2",
               "cadence": "Once per project",
               "startsWhen": "Step 4 exit ticked",
@@ -389,7 +381,6 @@
             {
               "step": 6,
               "work": "Quality & Observability Baseline",
-              "page": "Workshop/06_implementation/03_foundation/06_quality-observability-baseline.html",
               "exitGate": "7.2",
               "cadence": "Once per project",
               "startsWhen": "Step 5 exit ticked",
@@ -398,7 +389,6 @@
             {
               "step": 7,
               "work": "Walking Skeleton & Foundation Lock",
-              "page": "Workshop/06_implementation/03_foundation/07_walking-skeleton-lock.html",
               "exitGate": "8.3",
               "cadence": "Once per project",
               "startsWhen": "Step 6 exit ticked",
@@ -411,7 +401,7 @@
     {
       "order": 2,
       "label": "Front-end Foundation",
-      "page": "Workshop/06_implementation/03_foundation/02_front-end-foundation.html",
+      "subtab": "02_front-end-foundation",
       "title": "Foundation — Front-end Foundation",
       "lead": "The Flutter base every screen reuses: tokens and theme, navigation shell, API client, state and form basics, build flavours, localisation, error handling and app configuration. Built once from the Front End Lock.",
       "levels": [
@@ -1114,7 +1104,7 @@
     {
       "order": 3,
       "label": "Back-end Foundation",
-      "page": "Workshop/06_implementation/03_foundation/03_back-end-foundation.html",
+      "subtab": "03_back-end-foundation",
       "title": "Foundation — Back-end Foundation",
       "lead": "The back-end base every endpoint reuses, built on the selected framework: entry point, configuration, layers, contract validation, error format, authentication skeleton, health checks and the security baseline.",
       "levels": [
@@ -1726,7 +1716,7 @@
     {
       "order": 4,
       "label": "Database Foundation",
-      "page": "Workshop/06_implementation/03_foundation/04_database-foundation.html",
+      "subtab": "04_database-foundation",
       "title": "Foundation — Database Foundation",
       "lead": "The database base every feature extends: the selected engine running from the compose file, the Liquibase master changelog and baseline, seed contexts, a fresh test database per CI run and a sized connection pool.",
       "levels": [
@@ -2200,7 +2190,7 @@
     {
       "order": 5,
       "label": "Pipeline & Environments",
-      "page": "Workshop/06_implementation/03_foundation/05_pipeline-environments.html",
+      "subtab": "05_pipeline-environments",
       "title": "Foundation — Pipeline & Environments",
       "lead": "The delivery path every change takes from the first commit: CI stages, delivery to staging, environments defined as code, secrets, and the production gate.",
       "levels": [
@@ -2261,6 +2251,30 @@
                   "title": "PIPELINE OWNER NAMED",
                   "condition": "One owner maintains the pipelines and approves changes to them",
                   "citation": "ISO/IEC 27001:2022 A.8.32 · CODEOWNERS"
+                },
+                {
+                  "id": "2.5",
+                  "title": "FIVE WORKFLOWS CREATED BY STAGE",
+                  "condition": "Master file check exists from the first record, code check and security check from the first code commit, weekly check at the Foundation lock, release before the first release; a stage gate fails when a workflow due by then is missing or does not block errors; one not yet due is recorded as not due",
+                  "citation": "NIST SSDF PO.3 · Stage-Gate"
+                },
+                {
+                  "id": "2.6",
+                  "title": "CODE CHECK WORKFLOW",
+                  "condition": "On every pull request it runs format, lint, type check, all tests and the Android and web builds; 1 failure fails the run",
+                  "citation": "DORA continuous integration capability"
+                },
+                {
+                  "id": "2.7",
+                  "title": "SECURITY CHECK WORKFLOW",
+                  "condition": "On every pull request it scans for secrets, vulnerable packages and unsafe code; a secret or a finding of CVSS 7.0 or more fails the run",
+                  "citation": "NIST SSDF PW.7 · OWASP Top 10 CI/CD Security Risks"
+                },
+                {
+                  "id": "2.8",
+                  "title": "WEEKLY CHECK WORKFLOW",
+                  "condition": "It runs on a schedule every 7 days on the main branch: new vulnerabilities, outdated packages and the slow test suites; each finding opens an issue with an owner",
+                  "citation": "NIST SSDF RV.1 · OpenSSF Scorecard"
                 }
               ]
             }
@@ -2352,6 +2366,90 @@
                   "title": "IMAGE SCAN BEFORE PUSH",
                   "condition": "Container images are scanned and a CVSS ≥ 7.0 finding blocks the push unless waived with an end date",
                   "citation": "NIST SP 800-190 · NIST SSDF RV.1"
+                },
+                {
+                  "id": "3.14",
+                  "title": "MASTER FILES VALIDATED ON EVERY PULL REQUEST",
+                  "condition": "The pipeline validates every file in master-index.json against its schema; 1 validation error fails the pull request",
+                  "citation": "JSON Schema 2020-12"
+                },
+                {
+                  "id": "3.15",
+                  "title": "REPEATED NAMES REJECTED",
+                  "condition": "A JSON object that holds the same name twice fails the pull request",
+                  "citation": "RFC 8259 §4 · RFC 7493 §2.3"
+                },
+                {
+                  "id": "3.16",
+                  "title": "RECORD IDS UNIQUE AND LINKS RESOLVED",
+                  "condition": "Record IDs used twice = 0 and links to an ID that does not exist = 0 across all master files",
+                  "citation": "ISO/IEC/IEEE 29148 traceability"
+                },
+                {
+                  "id": "3.17",
+                  "title": "BUILT FILES MATCH THEIR MASTER",
+                  "condition": "The pipeline rebuilds every built file listed in master-index.json and fails on any difference from the committed file",
+                  "citation": "IEEE 828-2012 configuration audit"
+                },
+                {
+                  "id": "3.18",
+                  "title": "EACH MASTER CHECK PROVEN",
+                  "condition": "Each master file check has 1 planted wrong record that makes it fail, kept as a test",
+                  "citation": "ISO/IEC/IEEE 29119-4"
+                },
+                {
+                  "id": "3.19",
+                  "title": "ONE DUPLICATE REPORT ON EVERY PULL REQUEST",
+                  "condition": "1 report covers features, requirements, contracts, nodes, arrows, icons, components, text keys, test cases and documents; an identical pair or a similar pair without a recorded decision fails the pull request; a record type missing from the report fails it too",
+                  "citation": "IEEE 828-2012 · CWE-1041"
+                },
+                {
+                  "id": "3.20",
+                  "title": "ARROW CHECK FAILS THE PULL REQUEST",
+                  "condition": "From the first arrow on, the script fails for: an arrow without ID, from node, to node or what passes; an end missing from nodes.json; an arrow in a diagram and not in arrows.json, or the reverse; 1 finding blocks the merge",
+                  "citation": "ISO/IEC/IEEE 42010:2022 correspondences · NIST SSDF PO.3"
+                },
+                {
+                  "id": "3.21",
+                  "title": "CONTRACT CHECK FAILS THE PULL REQUEST",
+                  "condition": "The script fails for: an arrow whose contract ID is not a parent in contracts/catalog.json; a parent without an arrow (internal layers and components excepted); a parent with 2 or more providers; a sub-contract without an existing parent; an arrow whose from or to node is not the provider or a consumer of its contract; 1 finding blocks the merge",
+                  "citation": "Open Data Contract Standard (ODCS) · ISO/IEC/IEEE 42010:2022 correspondences"
+                },
+                {
+                  "id": "3.22",
+                  "title": "HAND-KEPT COPY FAILS THE PULL REQUEST",
+                  "condition": "The script searches every page and data file for the name of a master record beside its ID; a file that holds one and is neither the master, a built file in master-index.json nor compared by a script fails the pull request",
+                  "citation": "IEEE 828-2012 configuration audit · CWE-1041"
+                },
+                {
+                  "id": "3.23",
+                  "title": "CENTRAL FILE MISSING FAILS THE PULL REQUEST",
+                  "condition": "The script fails when 1 of the record types named in the Folders Overview has no master file in master-index.json and no notUsed reason, or when a master file has no check",
+                  "citation": "IEEE 828-2012 configuration identification · NIST SSDF PO.3"
+                },
+                {
+                  "id": "3.24",
+                  "title": "ALL FINDINGS SHOWN IN ONE RUN",
+                  "condition": "Every master file check runs to its end; each finding names the file, the record ID and the broken rule; runs that stop at the first finding = 0",
+                  "citation": "DORA continuous integration · SARIF 2.1.0"
+                },
+                {
+                  "id": "3.25",
+                  "title": "KNOWN GAP HAS AN END DATE",
+                  "condition": "A finding that is allowed for now is 1 record with reason, owner and end date, at most 30 days ahead; the check fails again on the day after the end date; allowed findings without an end date = 0",
+                  "citation": "EIA-649C request for variance"
+                },
+                {
+                  "id": "3.26",
+                  "title": "END-OF-LIFE CHECK FAILS THE PULL REQUEST",
+                  "condition": "From the first deprecated item on, the script fails for: a deprecation marker in code or in a contract that is not in docs/planning/end-of-life.json; a listed item without end date, removal version or owner; an item still present in its removal version; a removal date that differs between the contract and the list; 1 finding blocks the merge",
+                  "citation": "RFC 9745 · RFC 8594 · NIST SSDF PO.3"
+                },
+                {
+                  "id": "3.27",
+                  "title": "RETENTION CHECK FAILS THE PULL REQUEST",
+                  "condition": "From the first stored personal or log data on, the script fails for: a table, log stream, topic or file store without a data class; a data class missing from design/db/governance/retention-and-erasure.json; a configured period longer than the listed one; a data class without a deletion job; 1 finding blocks the merge",
+                  "citation": "GDPR Art. 5(1)(e) · NIST SSDF PO.3"
                 }
               ]
             }
@@ -2642,7 +2740,7 @@
     {
       "order": 6,
       "label": "Quality & Observability Baseline",
-      "page": "Workshop/06_implementation/03_foundation/06_quality-observability-baseline.html",
+      "subtab": "06_quality-observability-baseline",
       "title": "Foundation — Quality & Observability Baseline",
       "lead": "What every feature inherits for testing and telemetry: a test harness per layer, a contract mock, OpenTelemetry wired in, structured logs, error tracking, dashboards and a feature-flag framework.",
       "levels": [
@@ -3043,7 +3141,7 @@
     {
       "order": 7,
       "label": "Walking Skeleton & Foundation Lock",
-      "page": "Workshop/06_implementation/03_foundation/07_walking-skeleton-lock.html",
+      "subtab": "07_walking-skeleton-lock",
       "title": "Foundation — Walking Skeleton & Foundation Lock",
       "lead": "The thinnest end-to-end slice proves every foundation part works together through the real pipeline; then the foundation is locked and later changes go through a decision record.",
       "levels": [
