@@ -2,7 +2,7 @@
  "id": "db_claude_core_rules_psrs_20261209",
  "kind": "srs_rtm",
  "title": "Core business rules for the database design (db-claude lane) — requirements & RTM",
- "version": "1.10.0-dev.1+same-isin-once-per-broker",
+ "version": "1.10.0-dev.2+four-state-names-and-danger-reason",
  "status": "approved",
  "project": "dk-bond-tracker",
  "lane": "db-claude (worktree 01_excel_dashboard-db-claude, branch db-claude)",
@@ -106,15 +106,15 @@
   },
   {
    "id": "DBC-02",
-   "text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every watching-only entry of that ISIN is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
+   "text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every watching-only entry of that ISIN is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). Until then a holding in any state (Danger, Maturing, On-going) stays active and the company stays blocked.",
    "category": "company_rule",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
-   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1)",
+   "source": "Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1); Developer answer FE-S-20 (2026-12-20): four state names",
+   "rationale": "set by the owner: Developer ruling 2026-12-09 (L0 D1); confirmed 2026-12-10 (L4 decision 1) against locked front end PF-E4 (six payment types incl. Maturity redemption, Early exit) and PF-E9 (exit details); Developer ruling 2026-12-20 (FE-S-17 and the company rule, docs/planning/v1-change-batch.md change 1); Developer answer FE-S-20 (2026-12-20): four state names",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
    "changed": "2026-12-20",
@@ -736,23 +736,43 @@
   },
   {
    "id": "DBC-29",
-   "text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
+   "text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: the newest rating change since the purchase is a downgrade; it ends with a later upgrade; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond.",
    "category": "position",
    "check_method": "db_review",
    "status": "accepted",
    "phase": "MVP",
    "priority": "Must",
    "owner": "Developer",
-   "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4",
-   "rationale": "set by the owner: Developer lock 2026-12-09 (L3 F4); PF-H3/H4",
+   "source": "Developer lock 2026-12-09 (L3 F4); PF-H3/H4; Developer answer FE-S-20 (2026-12-20): four state names",
+   "rationale": "set by the owner: Developer lock 2026-12-09 (L3 F4); PF-H3/H4; Developer answer FE-S-20 (2026-12-20): four state names",
    "rationale_status": "derived from the source",
    "verification_method": "inspection",
-   "changed": "2026-12-09",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "a holding whose last month's payment is not recorded after the credit day",
      "when": "the portfolio opens",
-     "then": "status shows Delayed without any stored status being updated"
+     "then": "status shows Danger with the reason Missed payout without any stored status being updated"
+    },
+    {
+     "given": "a holding with all payouts recorded, whose newest rating change since the purchase is a downgrade",
+     "when": "the portfolio opens",
+     "then": "status shows Danger with the reason Rating lowered; after a later upgrade it no longer shows"
+    },
+    {
+     "given": "a holding with a missed payout and a lowered rating",
+     "when": "the portfolio opens",
+     "then": "the reason Missed payout shows"
+    },
+    {
+     "given": "a holding without danger that matures in 90 days",
+     "when": "the portfolio opens",
+     "then": "status shows Maturing; at 91 days it shows On-going"
+    },
+    {
+     "given": "a holding with the final exit recorded",
+     "when": "the portfolio opens",
+     "then": "status shows Matured"
     }
    ]
   },
@@ -1403,10 +1423,10 @@
   },
   {
    "id": "TC-DBC-29",
-   "title": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger)",
+   "title": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Ma",
    "type": "db_review",
-   "steps": "Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens.",
-   "expected": "status shows Delayed without any stored status being updated",
+   "steps": "(1) Given a holding whose last month's payment is not recorded after the credit day; when the portfolio opens. (2) Given a holding with all payouts recorded, whose newest rating change since the purchase is a downgrade; when the portfolio opens. (3) Given a holding with a missed payout and a lowered rating; when the portfolio opens. (4) Given a holding without danger that matures in 90 days; when the portfolio opens. (5) Given a holding with the final exit recorded; when the portfolio opens.",
+   "expected": "(1) status shows Danger with the reason Missed payout without any stored status being updated. (2) status shows Danger with the reason Rating lowered; after a later upgrade it no longer shows. (3) the reason Missed payout shows. (4) status shows Maturing; at 91 days it shows On-going. (5) status shows Matured.",
    "status": "planned"
   },
   {
@@ -1864,6 +1884,10 @@
   {
    "date": "2026-12-20",
    "note": "the Developer's company rule of 2026-12-20: DBC-01 (one bought bond per company; before that the same ISIN once per broker on the Watchlist), DBC-02, DBC-10 (the Move keeps only the bought entry and removes the other brokers' entries), DBC-22. DBC-03, the two ways to recognise a company, is unchanged."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The 90 days before maturity are a working value, to be confirmed by the Developer."
   }
  ],
  "approval_record": {

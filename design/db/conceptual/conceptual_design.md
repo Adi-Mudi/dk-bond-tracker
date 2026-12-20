@@ -96,7 +96,7 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 - Identity: one per purchase.
 - Business attributes: broker reference, purchase date, quantity, purchase amount (invested), credit day,
   moved on, exit date, exit reason (ISIN, broker and goal come from Bond Position). *Derived at read time, not stored:* interest payout per cycle (L3 F3, DBC-27).
-- States: holding status {on-going, maturing, matured, settled, danger, delayed} — *derived at read time, not stored* (L3 F4, DBC-29).
+- States: holding status {danger, maturing, on-going, matured} — *derived at read time, not stored* (L3 F4, DBC-29).
 - Rules: created only by Move; never deleted; entered purchase details never edited; empty fields fill once.
 
 #### 3.7 Goal — master
@@ -173,7 +173,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 ## 6. Lifecycles
 
 - **Watchlist Entry:** watching → moved (Move) · watching → deleted (human Remove only). No automatic expiry in MVP.
-- **Holding:** on-going → maturing → matured → settled; side states danger / delayed (from payments or alerts). No delete.
+- **Holding:** on-going → maturing → matured; side state danger with its reason, missed payout or rating lowered. No delete.
 - **Monthly Payment:** due → scheduled → paid → settled.
 - **Fetch Run (Logical):** running → succeeded | partly succeeded | failed.
 - **Job Run (Logical):** running → done | failed (one per job type and date).
@@ -282,7 +282,7 @@ Owner of every entity: **Developer (data owner)**. Kind: **main** = stands alone
 | Instrument Change | This stores one change of a bond fact found by a fetch. | main · history | one per changed value | — (append-only) | DBC-28, DBC-41 |
 | Bond Position | This stores the owner's interest in one bond at one broker. | main · master (supertype) | one per save; ≤ 1 bought and unfinished per company (CR-016) | watching → holding → finished | DBC-01, DBC-07, DBC-35 |
 | Watchlist Entry | This stores the considering phase of a position. | main · master (subtype) | one per position | watching → moved / removed | DBC-11, DBC-22 |
-| Holding | This stores the purchase of a bond. | main · transaction (subtype) | one per position | on-going → maturing → matured / settled; danger / delayed (derived) | DBC-10, DBC-23 |
+| Holding | This stores the purchase of a bond. | main · transaction (subtype) | one per position | on-going → maturing → matured; danger / delayed (derived) | DBC-10, DBC-23 |
 | Goal | This stores a savings target of the owner. | main · master | one per goal | active → achieved / archived | GL-13..36 |
 | Monthly Payment | This stores one payout of one holding for one month. | main · transaction | one per holding and month | scheduled → recorded | DBC-16, DBC-25, DBC-40 |
 | Change Log | This stores one action on a position. | main · history | one per action | — (append-only) | DBC-24 |

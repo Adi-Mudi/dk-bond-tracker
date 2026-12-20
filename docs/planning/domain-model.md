@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.2-dev.1+company-rule-b1-b18 · 2026-12-18 |
+| Version | 0.3.2-dev.2+company-rule-and-four-states · 2026-12-18 |
 | State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.1.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
 | Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |
@@ -201,7 +201,7 @@ Lifecycle states and their allowed transitions are in `design/db/coverage/state-
 | Goal | active → achieved / archived | 0 → ~5 (goals created) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | Bond Position | watching → holding → finished | 0 → ~40 (bonds saved) | full row history (via change_log): fill-once values; every fill logged (DBC-24) | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | Watchlist Entry | watching → moved / removed | 0 → ~40 (bonds saved) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
-| Holding | on-going → maturing → matured / settled; danger / delayed (derived) | 0 → ~25 (bonds bought) | audit columns + change_log: fill-once; moved / filled actions logged | `row_version` (raised by 1 on every change; ADR-0008) | — |
+| Holding | on-going → maturing → matured; danger / delayed (derived) | 0 → ~25 (bonds bought) | audit columns + change_log: fill-once; moved / filled actions logged | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | Monthly Payment | scheduled → recorded | 0 → ~300 (holdings × payout cycles) | audit columns: recorded rows never change (B7); recorded_at = the event time | `row_version` (raised by 1 on every change; ADR-0008) | — |
 | Change Log | — (append-only) | 0 → ~2,000 (user actions on positions) | event log: user actions + old/new values (DBC-24) | none: append-only or written once, never edited | — |
 | Alert | raised → read → dismissed | 0 → ~540 (payout/rating/maturity events) | audit columns: created_at / updated_at; single user, so who = the owner | `row_version` (raised by 1 on every change; ADR-0008) | — |
@@ -282,7 +282,7 @@ The 39 business rules of the locked database design (`design/db/coverage/busines
 | C-GROSS | gross = received + TDS; interest = gross − principal; tdsApplied = TDS > 0 | Monthly Payment | database view | `v_payment` | test_p4_views | DBC-25 DBC-26 PF-E5 |
 | C-ACTIVE | watch state and active flag defined once | Bond Position | database view | `v_bond_position` | test_p4_views test_p7_audit_fixes.Rules | DBC-01 DBC-37 |
 | C-SCHED | scheduled gross / expected net from official facts × quantity; net = gross − 10 % TDS | Monthly Payment (with Holding and Bond Instrument facts) | service (engine) | `—` | TC-DBC-27 (engine acceptance) | DBC-27 PF-E1 |
-| C-STATUS | holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) at read time | Holding | service (engine) | `—` | TC-DBC-29 (engine acceptance) | DBC-29 PF-H3 PF-H4 |
+| C-STATUS | holding status (Danger with its reason, Maturing, On-going, Matured) at read time | Holding | service (engine) | `—` | TC-DBC-29 (engine acceptance) | DBC-29 PF-H3 PF-H4 |
 | C-GOAL | goal total months, target = monthly × months, saved, health, pace, missed months | Goal | service (engine) | `—` | TC-GL-14 TC-GL-15 TC-GL-08 (engine acceptance) | DBC-31 GL-14 GL-15 GL-08 GL-20 GL-21 |
 | C-TOTALS | dashboard KPIs, matrix totals, ledger sums = sums of stored rows | none stored: read-time totals over Holding and Monthly Payment | service (engine) | `— (P3 queries Q2/Q4)` | TC-PF-P3 TC-DB-R2 (engine acceptance) | DBC-17 PF-P3 DB-R2 |
 | C-CREDITDAY | credit day = holding day else official day else maturity day | Holding (with Bond Instrument facts) | service (engine) | `—` | TC-DBC-34 (engine acceptance) | DBC-34 |
@@ -291,7 +291,7 @@ The 39 business rules of the locked database design (`design/db/coverage/busines
 | X-REMOVE | Remove = change log → watchlist entry → position in one transaction + WAL checkpoint | Bond Position aggregate | service (engine) + database | `B6, secure_delete` | test_p5_storage | DBC-22 DBC-43 |
 | X-MOVE | Move = holding + schedule rows + moved_at + log in one transaction | Bond Position aggregate | service (engine) + database | `B2, B4, B9` | test_p2_rules.B4_B5_B6_Move | WL-E4 DBC-16 |
 
-- **Layers:** 10 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 24, the engine for 5). The contract cites the rule it upholds (a B rule or a DBC requirement) on 12 of its 50 operations. Both are open points of this model, not yet closed.
+- **Layers:** 10 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 24, the engine for 5). The contract cites the rule it upholds (a B rule or a DBC requirement) on 12 of its 58 operations. Both are open points of this model, not yet closed.
 
 ## 10. Domain events (pass 2)
 

@@ -1,13 +1,13 @@
 {
  "id": "dk-bond-tracker-threat-model",
  "title": "Threat model — data-flow diagram, STRIDE and LINDDUN",
- "version": "1.0.0+accepted-risks-owned",
+ "version": "1.0.1-dev.1+screenshots-allowed-backup-wording",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "source": "design/security/security-design.json (baseline Security Plan v1.1.0 + current_alignment_2026_12)",
  "method": "OWASP four questions; STRIDE per element for security, LINDDUN for privacy, on the same data-flow diagram. Re-run on every new boundary or feature (baseline 3_assets_and_threat_model.method).",
- "dfd_mermaid": "flowchart LR\n  owner((Owner)) -->|touch| shell[Flutter shell\\napp lock, FLAG_SECURE]\n  shell <-->|TB1 loopback HTTP + X-DKBT-Nonce| engine[Python engine 127.0.0.1:5000]\n  shell <-->|TB5 SecretStore| ks[(Android Keystore)]\n  engine <-->|TB2 repository layer| db[(bonds.db SQLite, FBE)]\n  engine -->|TB3 HTTPS allow-list| src[Market sources NSDL CDSL RBI ...]\n  engine -->|TB4 OAuth PKCE gmail.send| gmail[Gmail API]\n  engine -->|TB6 HTTPS GET| gh[GitHub Releases]\n  engine -.->|TB7 after SEC-P7| drive[Drive appDataFolder]\n  browser[System browser] -->|consent redirect 127.0.0.1 callback| engine",
+ "dfd_mermaid": "flowchart LR\n  owner((Owner)) -->|touch| shell[Flutter shell\\napp lock, recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+)]\n  shell <-->|TB1 loopback HTTP + X-DKBT-Nonce| engine[Python engine 127.0.0.1:5000]\n  shell <-->|TB5 SecretStore| ks[(Android Keystore)]\n  engine <-->|TB2 repository layer| db[(bonds.db SQLite, FBE)]\n  engine -->|TB3 HTTPS allow-list| src[Market sources NSDL CDSL RBI ...]\n  engine -->|TB4 OAuth PKCE gmail.send| gmail[Gmail API]\n  engine -->|TB6 HTTPS GET| gh[GitHub Releases]\n  engine -.->|TB7 after SEC-P7| drive[Drive appDataFolder]\n  browser[System browser] -->|consent redirect 127.0.0.1 callback| engine",
  "trust_boundaries": {
   "TB1": "shell ↔ engine (loopback, per-run nonce)",
   "TB2": "engine ↔ bonds.db (repository layer only)",
@@ -15,7 +15,7 @@
   "TB4": "engine ↔ Gmail API",
   "TB5": "shell ↔ Keystore",
   "TB6": "engine ↔ GitHub Releases",
-  "TB7": "engine ↔ Google Drive (held until SEC-P7)",
+  "TB7": "engine ↔ Google Drive (off until the proofs of SEC-P7 pass)",
   "TB8": "system browser → OAuth callback route"
  },
  "stride": [
@@ -112,7 +112,7 @@
    "element": "shell",
    "stride": "I",
    "threat": "app-switcher screenshot leaks amounts",
-   "mitigation": "FLAG_SECURE SEC-12",
+   "mitigation": "recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+) SEC-12",
    "status": "designed"
   },
   {
@@ -120,7 +120,7 @@
    "element": "TB7",
    "stride": "T",
    "threat": "tampered backup restored",
-   "mitigation": "encrypted backup SEC-P7 + restore validation SEC-P2; no Drive operation until then",
+   "mitigation": "encrypted backup SEC-P7 + restore validation SEC-P2; the operations stay switched off until the proofs pass",
    "status": "held"
   },
   {
@@ -245,7 +245,7 @@
   {
    "id": "ATT&CK Mobile T1513 Screen Capture",
    "applies": "yes",
-   "control": "FLAG_SECURE on money screens (SEC-12)"
+   "control": "recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+) (SEC-12)"
   },
   {
    "id": "ATT&CK Mobile T1474 Supply Chain Compromise",

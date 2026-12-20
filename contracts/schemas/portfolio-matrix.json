@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://dk-bond-tracker.local/contracts/schemas/portfolio-matrix.json",
  "title": "PortfolioCashflowMatrix",
- "description": "Portfolio Cashflow Matrix (PF-P1..P5): issuer/ISIN rows against month columns for a calendar year, cell kinds Due/Sched/Paid/Settled/none, TOTAL INFLOW row = column sums, cell context for the Payment Edit sheet.",
+ "description": "Portfolio Cashflow Matrix (PF-P1..P5): issuer/ISIN rows against month columns for a calendar year, cell kinds Due/Sched/Paid/Matured/none, TOTAL INFLOW row = column sums, cell context for the Payment Edit sheet.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -74,10 +74,10 @@
           "due",
           "sched",
           "paid",
-          "settled",
+          "matured",
           "none"
          ],
-         "description": "Cell pill (PF-P2): Due (red) | Sched (date) | Paid (green ✓ amount) | Settled (grey) | none."
+         "description": "Cell pill (PF-P2): Due (red) | Sched (date) | Paid (green ✓ amount) | Matured (grey) | none."
         },
         "date": {
          "oneOf": [
@@ -99,7 +99,7 @@
            "type": "null"
           }
          ],
-         "description": "Paid/Settled cell amount (PF-P2).",
+         "description": "Paid/Matured cell amount (PF-P2).",
          "x-data-class": "personal-financial"
         },
         "cycleNumber": {
@@ -143,7 +143,7 @@
            "type": "null"
           }
          ],
-         "description": "Existing ledger row id for PATCH /payments/{paymentId} when the cell is already Paid/Settled; null for new entries."
+         "description": "Existing ledger row id for PATCH /payments/{paymentId} when the cell is already Paid/Matured; null for new entries."
         }
        }
       },

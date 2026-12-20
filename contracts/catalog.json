@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-contract-catalog",
  "kind": "contract_catalog",
  "title": "DK Bond Tracker — contract catalog, inventory and exceptions register",
- "version": "0.1.1+third-party-lock-v0-2-0",
+ "version": "0.1.2-dev.1+backup-operations-in-contract",
  "status": "draft — contract checklist audit batch 1 (Overview); approval PROVISIONAL (Developer's delegation), final sign-off pending",
  "date": "2026-12-16",
  "owner": "Developer (contract owner; approves every contract change) — CODEOWNERS /contracts/ @Adi-Mudi",
@@ -162,10 +162,10 @@
    "data_class": "personal-financial (amounts, quantity, broker) + personal (e-mail address)",
    "volume": "peak ≈ 10 requests/s for < 1 s on screen open; average < 1/min; reads 2–20 KB (largest ≈ 150 KB), write bodies < 2 KB, body limit 64 KiB",
    "failure_path": "engine down / timeout → app shows Retry, never blocks; 502 fetchFailed keeps last-known data; 401 → re-read nonce; 409/412 → reload",
-   "latency_budget": "app→engine: reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, fetch p95 ≤ 15 s / p99 ≤ 30 s (D-BE0-1, D-BE0-6); app timeouts read 5 s, save 10 s, fetch 30 s",
+   "latency_budget": "app→engine: reads p95 ≤ 200 ms / p99 ≤ 500 ms, writes p95 ≤ 300 ms / p99 ≤ 800 ms, fetch p95 ≤ 15 s / p99 ≤ 30 s (D-BE0-1, D-BE0-6); app timeouts read 5 s, save 10 s, fetch 30 s; backup and restore 5 min (ADR-BE-0010)",
    "idempotency": "required: every POST / PATCH carries Idempotency-Key (25 operations; payments, bonds, moves, feedback)",
    "consistency": "strong — one SQLite writer, read-your-writes in the same process",
-   "features": "63 FEAT ids via x-feature-ids on the 50 operations; screen-only features use A2"
+   "features": "63 FEAT ids via x-feature-ids on the 58 operations; screen-only features use A2"
   },
   {
    "id": "A2",
@@ -327,7 +327,7 @@
    "latency_budget": "reads budget",
    "idempotency": "code is single-use",
    "consistency": "strong",
-   "features": "FEAT-160, FEAT-210 (startGmailConnect sends the browser to Google; oauthCallback receives it) — FEAT-163 is the Drive backup, held behind SEC-P7"
+   "features": "FEAT-160, FEAT-210 (startGmailConnect sends the browser to Google; oauthCallback receives it) — FEAT-163 is the Drive backup (startDriveConnect), off until the proofs of SEC-P7 pass"
   },
   {
    "id": "A11",
@@ -404,7 +404,7 @@
   {
    "id": "EX-2",
    "rule": "Overview 2.12 / 2.14 — one fragment file per feature under contracts/paths/",
-   "waiver": "one bundled openapi.yaml (41 paths, 50 operations, one developer): fragments would add a bundle step and no reader; operations carry x-feature-ids for tracing",
+   "waiver": "one bundled openapi.yaml (48 paths, 58 operations, one developer): fragments would add a bundle step and no reader; operations carry x-feature-ids for tracing",
    "owner": "Developer",
    "expiry": "revisit at Implementation · Contract Build (first feature build)"
   },
@@ -533,7 +533,7 @@
    "id": "OD-3",
    "item": "prefs.driveConnected name (it reports the Gmail grant) and Google Drive backup (not in version 1)",
    "owner": "Developer",
-   "decision": "Google Drive backup IS in version 1 as the only backup path (DATED RULING 2026-12-08; the locked Settings design shows it); its connect / backup / restore operations land with the encryption spec SEC-P7. prefs.gmailConnected added for the Gmail grant (derived from the SecretStore); prefs.driveConnected now means the Drive drive.appdata grant (false until the Drive operations ship) — CR-API-05.",
+   "decision": "Google Drive backup IS in version 1 as the only backup path (DATED RULING 2026-12-08; the locked Settings design shows it); its connect / backup / restore operations land with the encryption spec SEC-P7. prefs.gmailConnected added for the Gmail grant (derived from the SecretStore); prefs.driveConnected now means the Drive drive.appdata grant (false until the owner connects Drive) — CR-API-05. The operations were added with contract 0.5.0 (CR-API-13, 2026-12-20).",
    "status": "decided PROVISIONAL 2026-12-17 (PM under the Developer's full-access delegation; final signature Stage 6.2)"
   },
   {
@@ -818,11 +818,11 @@
     "contract": "all (contract lock)"
    },
    {
-    "path": "contracts/locks/s1-external-api-pass1-v0.1.0.json",
+    "path": "contracts/locks/s1-external-api-pass1-v0.2.0.json",
     "contract": "all (contract lock)"
    },
    {
-    "path": "contracts/locks/s2-internal-layers-pass1-v0.1.0.json",
+    "path": "contracts/locks/s2-internal-layers-pass1-v0.2.0.json",
     "contract": "all (contract lock)"
    },
    {
@@ -834,7 +834,7 @@
     "contract": "all (contract lock)"
    },
    {
-    "path": "contracts/locks/s5-third-party-pass1-v0.2.0.json",
+    "path": "contracts/locks/s5-third-party-pass1-v0.3.0.json",
     "contract": "all (contract lock)"
    },
    {
@@ -911,6 +911,26 @@
    },
    {
     "path": "contracts/schemas/portfolio-matrix.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/backup.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/backup-list.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/backup-result.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/extra-lock-check.json",
+    "contract": "CT-1"
+   },
+   {
+    "path": "contracts/schemas/restore-result.json",
     "contract": "CT-1"
    },
    {

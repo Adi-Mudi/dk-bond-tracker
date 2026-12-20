@@ -2,7 +2,7 @@
   "id": "backend_api_route_plan",
   "kind": "backend_design_route_plan",
   "title": "API route plan — every operation, one section per feature",
-  "version": "2.1.0+contract-company-rule",
+  "version": "2.2.0+backup-operations-added",
   "status": "draft",
   "stage": 2,
   "generated_by": "design/backend/tools/gen_plans.py",
@@ -10,11 +10,11 @@
     "contracts/openapi.yaml v0.5.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
+    "design/backend/layers/layers.json 2.2.0+backup-feature-added"
   ],
   "rules": [
     "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
-    "Loopback nonce guard: header X-DKBT-Nonce (LoopbackNonce), single-use per run; missing or wrong -> 401 authRequired. Exempt only on /gmail/connect and /auth/google/callback. Mechanics live in the Security Plan (SEC-15/SEC-18).",
+    "Loopback nonce guard: header X-DKBT-Nonce (LoopbackNonce), single-use per run; missing or wrong -> 401 authRequired. Exempt only on /gmail/connect, /drive/connect and /auth/google/callback. Mechanics live in the Security Plan (SEC-15/SEC-18).",
     "Idempotency-Key (UUID v4) required on every POST and PATCH write; same key + same body replays; same key + different body is refused.",
     "Schema check validates body and query against the contract before the controller runs; failure -> 400 validationError with field errors.",
     "Rate group: an operation that lists 429 checks its cooldown (SEC-18) before calling the service.",
@@ -1044,6 +1044,185 @@
             "502",
             "default"
           ]
+        },
+        {
+          "method": "GET",
+          "path": "/drive/connect",
+          "operationId": "startDriveConnect",
+          "checks": [
+            "V"
+          ],
+          "service": "OauthService.start_drive_connect",
+          "gateway": null,
+          "answers": [
+            "302",
+            "500",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/drive/disconnect",
+          "operationId": "disconnectDrive",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "OauthService.disconnect_drive",
+          "gateway": "oauth: Google gateway",
+          "answers": [
+            "204",
+            "401",
+            "500",
+            "502",
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "feature": "backup",
+      "controller": "backend/src/features/backup/controller.py (BackupController)",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/backups",
+          "operationId": "listBackups",
+          "checks": [
+            "N",
+            "V"
+          ],
+          "service": "BackupService.list_backups",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "401",
+            "409",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups",
+          "operationId": "createBackup",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "BackupService.create_backup",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/{backupId}/restore",
+          "operationId": "restoreBackup",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "BackupService.restore_backup",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "404",
+            "409",
+            "413",
+            "415",
+            "422",
+            "429",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/extra-lock",
+          "operationId": "setExtraLock",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "BackupService.set_extra_lock",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/extra-lock/remove",
+          "operationId": "removeExtraLock",
+          "checks": [
+            "N",
+            "I",
+            "V"
+          ],
+          "service": "BackupService.remove_extra_lock",
+          "gateway": "backup: Google Drive gateway",
+          "answers": [
+            "200",
+            "401",
+            "409",
+            "500",
+            "502",
+            "default"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/backups/extra-lock/check",
+          "operationId": "checkExtraLock",
+          "checks": [
+            "N",
+            "I",
+            "V",
+            "RL"
+          ],
+          "service": "BackupService.check_extra_lock",
+          "gateway": null,
+          "answers": [
+            "200",
+            "400",
+            "401",
+            "409",
+            "413",
+            "415",
+            "422",
+            "429",
+            "500",
+            "default"
+          ]
         }
       ]
     },
@@ -1119,8 +1298,8 @@
     }
   ],
   "totals": {
-    "paths": 41,
-    "operations": 50,
-    "features": 12
+    "paths": 48,
+    "operations": 58,
+    "features": 13
   }
 }

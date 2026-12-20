@@ -30,7 +30,7 @@ R-IDEMP,feedback idempotency key is a UUID and unique,WL-X5 PF-X5,database,ck/uq
 C-GROSS,gross = received + TDS; interest = gross − principal; tdsApplied = TDS > 0,DBC-25 DBC-26 PF-E5,database view,v_payment,test_p4_views,
 C-ACTIVE,watch state and active flag defined once,DBC-01 DBC-37,database view,v_bond_position,test_p4_views test_p7_audit_fixes.Rules,view v_bond_position
 C-SCHED,scheduled gross / expected net from official facts × quantity; net = gross − 10 % TDS,DBC-27 PF-E1,service (engine),—,TC-DBC-27 (engine acceptance),engine payment service
-C-STATUS,"holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) at read time",DBC-29 PF-H3 PF-H4,service (engine),—,TC-DBC-29 (engine acceptance),engine holding-status service
+C-STATUS,"holding status (Danger with its reason, Maturing, On-going, Matured) at read time",DBC-29 PF-H3 PF-H4,service (engine),—,TC-DBC-29 (engine acceptance),engine holding-status service
 C-GOAL,"goal total months, target = monthly × months, saved, health, pace, missed months",DBC-31 GL-14 GL-15 GL-08 GL-20 GL-21,service (engine),—,TC-GL-14 TC-GL-15 TC-GL-08 (engine acceptance),engine goal service
 C-TOTALS,"dashboard KPIs, matrix totals, ledger sums = sums of stored rows",DBC-17 PF-P3 DB-R2,service (engine),— (P3 queries Q2/Q4),TC-PF-P3 TC-DB-R2 (engine acceptance),engine dashboard / matrix service
 C-CREDITDAY,credit day = holding day else official day else maturity day,DBC-34,service (engine),—,TC-DBC-34 (engine acceptance),engine bond service

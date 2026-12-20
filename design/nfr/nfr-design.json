@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.4+ho-nfr-09-solution-free",
+ "version": "0.8.5-dev.1+backup-operations-in-contract",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -800,7 +800,7 @@
   },
   "A2_drive_backup_held": {
    "baseline": "NFR-REL-004 shows the age of the last Drive backup; NFR-REL-002 / REL-007 restore targets",
-   "now": "Drive backup is held behind SEC-P7 (no Drive operation in contract 0.4.0). REL-004 and the Drive half of REL-002 / REL-007 activate when SEC-P7 opens; local-file restore targets stay as written."
+   "now": "Drive backup is off until the proofs of SEC-P7 pass (contract 0.5.0 has the operations, the flag DRIVE_BACKUP is off). REL-004 and the Drive half of REL-002 / REL-007 activate when the flag is switched on; local-file restore targets stay as written."
   },
   "A3_test_baseline": {
    "baseline": "NFR-MNT-001 threshold \"0 failed (baseline: 853 passed / 432 recorded skips)\"",
@@ -1274,9 +1274,9 @@
   "note": "Reliability & Availability (checklist 09 subtab 3), 2026-12-17 — PROVISIONAL. Local-first app: no server, so availability means \"the app starts cleanly and the data is intact\". Targets: baseline_nfr_register NFR-REL-*, NFR-CAP-002; recovery: design/db/operations/topology.md, design/db/operations/backup-and-restore.md, design/db/inputs/inputs_baseline.md §14.",
   "inputs": {
    "bia": "impact of an outage over time for one owner: minutes — none (bond facts are not trading data; payments are recorded after they happen); days without the app — the owner cannot check payouts or record payments, but nothing is lost and no money moves; lost data — wrong tax and income records (the real harm). Derived: RPO = zero committed writes lost on a crash (NFR-REL-001); restart ≤ 10 s (REL-005); full restore ≤ 5 min (REL-007); maximum tolerable downtime below.",
-   "tiers": "tier 1: local ledger reads and entry (dashboard, holdings, payments, goals) — must work offline; tier 2: bond fact fetch, alerts — degrade to last-known data; tier 3: Gmail alert copy, feedback, update check, Drive backup (held) — may be off.",
+   "tiers": "tier 1: local ledger reads and entry (dashboard, holdings, payments, goals) — must work offline; tier 2: bond fact fetch, alerts — degrade to last-known data; tier 3: Gmail alert copy, feedback, update check, Drive backup (off until its proofs pass) — may be off.",
    "service_hours": "whenever the owner opens the app; no maintenance windows (updates are installed by the owner; migrations run at start, ≤ 10 s, NFR-REL-005).",
-   "dependencies": "runtime: Android OS, Keystore, the bonds.db file (app-private storage), the embedded Python engine; optional: 11 public sources (no SLA), Gmail API (no SLA for consumer use), GitHub Releases, Google Drive (held). Owners and SLAs: design/integration/catalog.json + vendor rows (sla_support).",
+   "dependencies": "runtime: Android OS, Keystore, the bonds.db file (app-private storage), the embedded Python engine; optional: 11 public sources (no SLA), Gmail API (no SLA for consumer use), GitHub Releases, Google Drive (off until its proofs pass). Owners and SLAs: design/integration/catalog.json + vendor rows (sla_support).",
    "history": "no current system and no incident history: the legacy app was not measured for MTBF / MTTR; targets come from the Developer's rulings (NFR v1.0.6) — the first measurements are the L3 soak and kill tests.",
    "fmea": [
     {
@@ -1367,18 +1367,18 @@
    "release": "register NFR.12: a Must NFR that fails blocks the release exit gate; open critical defects block the release (Issues & Gate); the failure count in the L3 / L4 passes must not rise between release candidates."
   },
   "recovery": {
-   "backup": "what: the whole bonds.db as a consistent SQLite online-backup snapshot, encrypted on the phone, SHA-256 stored (design/db/operations/backup-and-restore.md); where: the owner's Google Drive appDataFolder (off-device); how often: the owner starts it from Settings (no schedule in MVP); kept: the latest file. Status: HELD — no Drive operation until SEC-P7 decides the cipher, so v1 has no off-device backup until then.",
+   "backup": "what: the whole bonds.db as a consistent SQLite online-backup snapshot, encrypted on the phone, SHA-256 stored (design/db/operations/backup-and-restore.md); where: the owner's Google Drive appDataFolder (off-device); how often: at most once a day when something changed, after the app is opened, and on Back up now; kept: the last three, and the newest of an earlier installation (design/security/backup-encryption.md). Status: contract 0.5.0 has the operations (CR-API-13); the flag DRIVE_BACKUP stays off until the proofs in design/security/backup-encryption.md section 8 pass.",
    "restore_test": "now: test_p5_storage.py restores a snapshot and verifies it on every CI run, and the local-file restore drill on the device runs with each release and at least every 90 days while releasing (readiness.drills); Drive restore joins the drill when Drive backup is enabled (SEC-P7). Stays partial until the Test Plan schedules it and the first device drill has run.",
    "pitr": "not provided by design: recovery is to the last full backup; no WAL replay or delayed copy (the WAL is checkpointed after Remove and the midnight purge, DBC-43, so removed data cannot come back) — design/db/operations/backup-and-restore.md recovery window.",
    "dr": "strategy: backup and restore (the only one that fits one phone) — new phone → install → restore from Drive; HELD with Drive.",
-   "durability": "on the phone: one copy in app-private storage on flash with file-based encryption (no replication); off-device: one encrypted Drive copy (held). Durability target: no committed write lost while the phone works (NFR-REL-001); phone loss is covered only once Drive backup exists."
+   "durability": "on the phone: one copy in app-private storage on flash with file-based encryption (no replication); off-device: one encrypted Drive copy (off until its proofs pass). Durability target: no committed write lost while the phone works (NFR-REL-001); phone loss is covered only once Drive backup exists."
   },
   "degraded": {
    "offline": "all tier-1 reads and entry work offline after first load (NFR-PERF-002); fetch answers 502 fetchFailed with last-known data and the app shows offline / Retry; no writes are queued for a server (there is none — writes go straight to the local file).",
    "timeouts": "design/integration/integration-design.json foundations_2026_12.calls (timeouts, ≤ 3 attempts with full jitter, Retry-After, per-host breaker, deadline); app → engine timeouts read 5 s / save 10 s / fetch 30 s.",
    "idempotent": "Idempotency-Key on every POST / PATCH write (same key + same body = first answer, 24 h); DELETE is idempotent by its meaning; outbound Gmail send uses the outbox (security application_api_2026_12.abuse.replay).",
    "isolation": "design/backend/integrations/integration-detail.json S8-L2-3.3 per-host breakers, S8-L2-3.9 one pool per host, job thread separate from request threads.",
-   "degradation_order": "switch off first: Drive backup (held), Gmail alert copy and feedback (outbox waits), update check, auto-fetch; then manual fetch (last-known data); last: tier-1 local reads and entry — always kept.",
+   "degradation_order": "switch off first: Drive backup (off until its proofs pass), Gmail alert copy and feedback (outbox waits), update check, auto-fetch; then manual fetch (last-known data); last: tier-1 local reads and entry — always kept.",
    "spof": "accepted single points: the phone, the bonds.db file and the engine process — redundancy would need a second device or a server, which the product does not have; mitigated by fail-fast start, atomic writes and (when enabled) the Drive backup.",
    "fail_safe": "critical flows stop in a safe state: a failed save writes nothing (one transaction); Move verifies the holding and commits all schedule rows or none; a failed restore leaves the current file untouched (refusal, never partial — NFR-REL-002); unknown errors deny (500, no partial write). Safety as an ISO 25010 characteristic is NA (NFR-SAFE-NA1: no physical harm)."
   },
@@ -1387,7 +1387,7 @@
    "load_shedding": "429 with Retry-After on the 20 rate-grouped operations; DatabaseBusy after the 2 s acquire wait → 500 and app Retry (performance_capacity_2026_12.scale.overload).",
    "shutdown": "design/backend/runtime/runtime-detail.json S10-L3-5.4 / 5.8: Android may kill without warning, so correctness never depends on a clean stop (atomic writes, job leases taken over at next start, outbox resends); an orderly stop finishes the open transaction within the grace period.",
    "dead_letter": "feedback_outbox rows that fail 5 times stay failed, are shown to the owner and can be resent (retryFeedback); consumers are idempotent by row id (design/backend/async/async-detail.json S6-L3-6.2).",
-   "kill_switches": "runtime switches the owner controls without an update: autoFetch, emailAlert, disconnectGmail; build flags DRIVE_BACKUP (held) and DEBUG_TOOLS (design/backend/runtime/runtime-detail.json S10-L2-3.6); a source is switched off by is_enabled in a release."
+   "kill_switches": "runtime switches the owner controls without an update: autoFetch, emailAlert, disconnectGmail, disconnectDrive; build flags DRIVE_BACKUP (off until its proofs pass) and DEBUG_TOOLS (design/backend/runtime/runtime-detail.json S10-L2-3.6); a source is switched off by is_enabled in a release."
   },
   "client": {
    "process_death": "saved data survives (every save is committed); unsaved form input and screen position after Android kills the app in the background are not designed yet (Flutter state restoration) — HO-NFR-06.",
@@ -1405,7 +1405,7 @@
   "readiness": {
    "drills": "every release: kill-during-write and restart tests (REL-001/005/006), restore test (REL-002/007, local file now; Drive when enabled), source loss via the stub server and runbook cases 1–3 on a debug build (integration S8-L6-14.7) — at least once per release and no less than every 90 days while releasing.",
    "severity": "reliability incidents (defined here): SEV1 — data lost or corrupted, or the app cannot start: acknowledge the same day, restore within 1 day (MTD); SEV2 — a tier-1 flow broken or wrong totals: acknowledge within 2 days, fix in the next release; SEV3 — a tier-2 / 3 feature degraded (fetch, alerts e-mail, update check): tracked, fixed in a planned release. Security incidents use design/security/security-design.json devsecops_2026_12.incident.severity (SEV1 data exposure or signing-key leak — same day). On-call: the Developer (one person).",
-   "runbooks": "top failure modes from the FMEA: corrupt file / failed start → topology fail-fast + restore; storage full → SQLITE_FULL runbook (design/db/operations/runbooks.md); sources → integration-runbook cases 1–2; Gmail → case 3; GitHub → case 4; phone loss → Drive restore (held).",
+   "runbooks": "top failure modes from the FMEA: corrupt file / failed start → topology fail-fast + restore; storage full → SQLITE_FULL runbook (design/db/operations/runbooks.md); sources → integration-runbook cases 1–2; Gmail → case 3; GitHub → case 4; phone loss → Drive restore (off until its proofs pass).",
    "postmortems": "every SEV1 / SEV2 gets a blameless note in the Issues & Gate record with root cause and tracked actions (security devsecops_2026_12.incident.post_mortem_rotation).",
    "outage_comms": "the app itself shows what is down (sync failure strip, backup error, update modal, start-up error); release notes and SECURITY.md advisories for anything wider; sender: the Developer.",
    "review_cadence": "targets reviewed quarterly with the register (NFR.10, next 2027-02-28) and at every release against the measured L3 values; changes by change control.",
@@ -1497,7 +1497,7 @@
   "inputs": {
    "usage_data": "no analytics (privacy) and one user: the support matrix is set from the product scope and the Android PSRS (Android 9+), not from usage data.",
    "store_policy": "No store binds the release: the APK is published on GitHub Releases and sideloaded (ADR-0007). The platform rules are still kept: target API level current (Play's yearly rule as good practice), 64-bit native code (arm64-v8a) and 16 KB memory-page support for native libraries (needed on Android 15+ devices with 16 KB pages). The engine ships native code (CPython via serious_python, SQLite) — 64-bit and 16 KB support must be confirmed at the first release build — HO-NFR-08.",
-   "integrations_formats": "design/integration/catalog.json (14 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (held). Owner: the Developer.",
+   "integrations_formats": "design/integration/catalog.json (14 seams with versions: GitHub API 2022-11-28, Gmail API v1, OAuth 2.0, unversioned sources pinned by fixtures) + local formats: JSON over loopback (contracts/openapi.yaml OAS 3.1.1), SQLite 3 file format, encrypted backup file (off until its proofs pass). Owner: the Developer.",
    "change_scenarios": [
     "a new data source: one gateway module + fixtures + vendor row (≈ 1–2 days; integration S8-L1-1.13)",
     "a source retired: is_enabled off + gateway removed (≈ ½ day; outline S8-L1-1.11)",

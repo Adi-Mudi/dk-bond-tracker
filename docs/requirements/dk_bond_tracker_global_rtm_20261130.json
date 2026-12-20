@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.5.0-dev.3+depository-mismatch-alert-removed",
+ "version": "1.5.0-dev.4+four-state-names-and-backup-operations",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -1858,7 +1858,17 @@
    "acceptance_count": 7,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "none — deferred (contract defers Drive backup/restore ops behind SEC-P7 encryption spec (ruling 2)"
+   "contract_items": [
+    "startDriveConnect",
+    "oauthCallback",
+    "disconnectDrive",
+    "listBackups",
+    "createBackup",
+    "restoreBackup",
+    "setExtraLock",
+    "removeExtraLock",
+    "checkExtraLock"
+   ]
   },
   {
    "requirement_id": "ST-D2",
@@ -1885,7 +1895,8 @@
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
-    "getPrefs"
+    "getPrefs",
+    "listBackups"
    ]
   },
   {
@@ -3288,7 +3299,7 @@
   {
    "requirement_id": "DBC-02",
    "area": "Core data rules",
-   "requirement_text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every watching-only entry of that ISIN is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
+   "requirement_text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every watching-only entry of that ISIN is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). Until then a holding in any state (Danger, Maturing, On-going) stays active and the company stays blocked.",
    "test_case_id": "TC-DBC-02",
    "covers": "full",
    "acceptance_count": 4,
@@ -3609,10 +3620,10 @@
   {
    "requirement_id": "DBC-29",
    "area": "Core data rules",
-   "requirement_text": "Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated by the backend engine when read — from paid months, today's date and the credit day, as the legacy src/status.py did — and SHALL NOT be stored in the database.",
+   "requirement_text": "Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matured. The backend engine SHALL calculate it when read and SHALL NOT store it in the database. The first rule that fits applies: (1) Matured: the final exit is recorded (DBC-02); (2) Danger, reason Missed payout: a payout month is past its credit day and not recorded; (3) Danger, reason Rating lowered: the newest rating change since the purchase is a downgrade; it ends with a later upgrade; (4) Maturing: the maturity date is 90 days away or less, or has passed; (5) On-going: every other bond.",
    "test_case_id": "TC-DBC-29",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "engine / database rule C-STATUS — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
@@ -3794,7 +3805,10 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "none — Drive backup deferred behind SEC-P7 (FEAT-163); no operation in this version"
+   "contract_items": [
+    "createBackup",
+    "restoreBackup"
+   ]
   },
   {
    "requirement_id": "DBC-H1",
@@ -3854,10 +3868,10 @@
   {
    "requirement_id": "AF-A13",
    "area": "App frame",
-   "requirement_text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function.",
+   "requirement_text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function. At 100 % no text SHALL be smaller than 11, taken from one shared design values file.",
    "test_case_id": "TC-AF-A13",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 2,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": "none — presentation only in version 1"
@@ -3945,6 +3959,14 @@
   {
    "date": "2026-12-20",
    "note": "FE-S-24, the Developer 2026-12-20: Depository Mismatch Alerts removed (ST-N2, ST-O1, ST-O3, ST-X4); two alert switches. The stored sync-failure setting alertSync is another alert; it has no switch and stays on."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "DBC-29: four states (Danger with its reason, Maturing, On-going, Matured) and the exact order of the rules; Delayed and Settled are no longer states (FE-S-20). DBC-02 wording follows. The 90 days before maturity are a working value, to be confirmed by the Developer."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "ST-D1, ST-D3 and DBC-44 point to the backup operations of contract 0.5.0 (CR-API-13)."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/coverage/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

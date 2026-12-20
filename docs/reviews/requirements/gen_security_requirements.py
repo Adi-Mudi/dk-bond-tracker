@@ -17,7 +17,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SEC = ROOT / "design/security"
 OUT = ROOT / "docs/planning/security-requirements.md"
-VERSION = "0.3.0-dev.1+company-rule-wording"
+VERSION = "0.3.0-dev.2+backup-and-screenshot-wording"
 DATE = "2026-12-19"
 AREAS = [  # checklist area -> SEC ids whose statement covers it, and the design part that details it
     ("4.1 Authentication", ["SEC-02", "SEC-11", "SEC-15"], "identity_access_2026_12; design/backend/auth/"),
@@ -150,7 +150,7 @@ VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, sc
     "SEC-09": ("automated test", "error-body tests and generated requests (Schemathesis, ZAP API scan): no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
     "SEC-10": ("code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"),
     "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; outside spot check", "§9.2 (TR-14), §9.14"),
-    "SEC-12": ("automated test", "device test: screenshots and the recent-apps view blocked on money screens and the e-mail screen", "§9.15"),
+    "SEC-12": ("automated test", "device test: a screenshot works; on Android 13 and newer the recent-apps preview shows no app content", "§9.15"),
     "SEC-13": ("scan", "manifest and network-config check of the release APK (allowBackup false, cleartext only to loopback)", "§9.2"),
     "SEC-14": ("scan + automated test", "APK network hand check and ZAP; device test: no plain-text traffic leaves the phone", "§9.2"),
     "SEC-15": ("automated test + outside test", "nonce tests on every operation (missing or wrong → 401); Google grant tests (expired, revoked, disconnect revokes)", "§9.2, §9.20"),
@@ -372,7 +372,7 @@ def build():
 
     a("## 9. Authentication and sessions")
     a("")
-    a("Pass 2, written after the pass 1 lock (`docs/planning/locks/security-requirements-pass1-v0.1.0.json`). Each checklist topic with what the security design settles, quoted from its one source.")
+    a("Pass 2, written after the pass 1 lock (`docs/planning/locks/security-requirements-pass1-v0.2.0.json`). Each checklist topic with what the security design settles, quoted from its one source.")
     a("")
     topics(AUTH)
     a("## 10. Authorization and data protection")

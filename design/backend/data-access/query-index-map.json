@@ -2,7 +2,7 @@
   "id": "backend-query-index-map",
   "kind": "query_index_map",
   "checkpoint": "S5-L5-9.2",
-  "version": "1.0.1+cx-s4-5",
+  "version": "1.0.2+backup-operations-in-contract",
   "generated_by": "design/backend/tools/gen_query_index_map.py",
   "data": "DB lane P3 heavy 10-year load (random.seed(1)): 400 companies / instruments / positions, 250 holdings × 120 months = 30,000 payments, ~5,400 alerts, 20,000 change-log rows",
   "sqlite": "3.46.1",
@@ -241,7 +241,7 @@
     {
       "id": "R20",
       "repository_method": "app_settings.get",
-      "used_by": "getPrefs, updatePrefs, autoFetchConsent, autoFetchSync, testEmailAlert, startGmailConnect, oauthCallback, disconnectGmail, getDashboard",
+      "used_by": "getPrefs, updatePrefs, autoFetchConsent, autoFetchSync, testEmailAlert, startGmailConnect, oauthCallback, disconnectGmail, startDriveConnect, disconnectDrive, listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock, checkExtraLock, getDashboard",
       "sql": "SELECT id, is_amounts_hidden, is_startup_amounts_hidden, row_version FROM app_settings LIMIT 1",
       "plan": "SCAN app_settings",
       "indexes": [
@@ -253,7 +253,7 @@
     {
       "id": "R21",
       "repository_method": "app_settings.update_versioned",
-      "used_by": "updatePrefs, autoFetchConsent, oauthCallback, disconnectGmail (optimistic, S5-L1-1.4)",
+      "used_by": "updatePrefs, autoFetchConsent, oauthCallback, disconnectGmail, disconnectDrive, createBackup, setExtraLock, removeExtraLock (optimistic, S5-L1-1.4)",
       "sql": "UPDATE app_settings SET is_amounts_hidden = :h WHERE id = :id AND row_version = :v",
       "plan": "SEARCH app_settings USING INDEX sqlite_autoindex_app_settings_1 (id=?)",
       "indexes": [

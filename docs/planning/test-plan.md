@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.2.0 · **complete**: chapters 1 to 15. Pass 1 (chapters 1 to 6) locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.1.0.json`); the whole plan locked 2026-12-18 (`docs/planning/locks/test-plan-v0.2.0.json`) |
+| Version | 0.3.0 · **complete**: chapters 1 to 15. Pass 1 (chapters 1 to 6) locked 2026-12-18 (`docs/planning/locks/test-plan-pass1-v0.2.0.json`); the whole plan locked 2026-12-18 (`docs/planning/locks/test-plan-v0.3.0.json`) |
 | Status | all 127 checks audited in 5 batches, each passed by AGY and OpenCode; 17 checks partial and 5 not applicable, each with its reason (`docs/reviews/test-plan/`) |
 | Date | 2026-12-18 |
 | Owner (QA lead) | the Developer |
@@ -20,7 +20,7 @@ This is the one test plan of the product. There is no separate company test poli
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
-| Contract | `contracts/openapi.yaml` 0.4.1 (41 paths, 50 operations) | locked, provisional |
+| Contract | `contracts/openapi.yaml` 0.4.1 (48 paths, 58 operations) | locked, provisional |
 | Screens | `frontend/confirmed/`; open points in `docs/planning/front-end-gaps-report.html` | locked by the Developer; 25 answers open |
 
 ## 2. Context
@@ -30,7 +30,7 @@ This is the one test plan of the product. There is no separate company test poli
 | Test item | Baseline | What is tested |
 |---|---|---|
 | Android app (Flutter shell) | screens in `frontend/confirmed/`, map in `app-navigation.yaml` | every page, sheet and dialog of version 1, app lock, hidden amounts, offline use |
-| Engine (Python, inside the app) | `design/backend/`, contract 0.4.1 | all 50 operations, business rules, jobs, errors; the two automatic-fetch operations only as "coming soon" (they answer, but nothing is fetched) |
+| Engine (Python, inside the app) | `design/backend/`, contract 0.4.1 | all 58 operations, business rules, jobs, errors; the two automatic-fetch operations only as "coming soon" (they answer, but nothing is fetched) |
 | Database (SQLite `bonds.db`) | physical model v0.9.0, migrations in `db/changelog/` | rules, triggers, migrations, recovery after a crash |
 | Outside connections | `design/integration/` (11 bond sources, Gmail, GitHub releases) | reading saved sample pages, timeouts, failures, blocked sources |
 | Release package (APK) | `design/deployment/` | fresh install, update over an older version, signature, permissions |
@@ -45,7 +45,7 @@ This is the one test plan of the product. There is no separate company test poli
 | Later parts of WL-C13, WL-C14, DBC-04, DBC-07 (broker names to tap, source note, editable limit, limit exception) | only their version 1 part is tested |
 | On hold: DBC-H1 to DBC-H4 (with real automatic fetch) | no design yet |
 | Replaced: WL-C4, WL-X7, ST-X5 | the newer rules DBC-01 and DBC-11 are tested instead |
-| Google Drive backup and restore | part of version 1, but its encryption is not designed yet (SEC-P7); its tests are added before it ships |
+| Google Drive backup and restore | part of version 1; designed in `design/security/backup-encryption.md`; its tests are section 8 there and run before the flag DRIVE_BACKUP is switched on |
 | Other languages and right-to-left text | English (India) only |
 | Sessions with several users | one owner, one phone |
 | Files in `legacy/` | reference only |
@@ -252,7 +252,7 @@ Each criterion of version 1 has at least one test that names it (for example `TC
 | Medium | equivalence classes, boundary values, two failure cases |
 | Low | equivalence classes, one failure case |
 
-Examples: the company limit Rs 1,00,000 + Rs 5,000 is tested at 1,05,000 and 1,05,000.01 (DBC-05); TDS at 0 % and 10 % on an interest payment, and a principal payment that TDS never reduces (PF-E3); the holding status as states and their changes: On-going, Maturing, Matured, Delayed, Settled and Danger, calculated when read and never stored (DBC-29).
+Examples: the company limit Rs 1,00,000 + Rs 5,000 is tested at 1,05,000 and 1,05,000.01 (DBC-05); TDS at 0 % and 10 % on an interest payment, and a principal payment that TDS never reduces (PF-E3); the holding status as states and their changes: Danger (missed payout, rating lowered), Maturing, On-going and Matured, calculated when read and never stored (DBC-29).
 
 ### 8.4 Contract tests on both sides
 
@@ -312,7 +312,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 - **Regression set:** all automated tests. The whole set runs before every release.
 - **A test that fails and passes on the same build** is set aside with an owner and a fix date within 10 working days. It is never deleted to get green.
 - **Testing stops** when the build on `feat` is red, the check after install fails, the phone or CI is not available, or more than 3 critical faults are open. It starts again when the cause is gone.
-- **Coming-soon switches** have no "on" state in version 1: tests check that they stay off and cannot be turned on. The build flag `DRIVE_BACKUP` is held (SEC-P7) and is tested "off"; `DEBUG_TOOLS` must be off in the release build. The owner's switches (`emailAlert`, `disconnectGmail`) are tested on and off. When a switch gets a real "on", both states are tested.
+- **Coming-soon switches** have no "on" state in version 1: tests check that they stay off and cannot be turned on. The build flag `DRIVE_BACKUP` is off until the proofs of SEC-P7 pass and is tested "off" until then; `DEBUG_TOOLS` must be off in the release build. The owner's switches (`emailAlert`, `disconnectGmail`) are tested on and off. When a switch gets a real "on", both states are tested.
 - **Same result every time:** tests use a fixed clock, fixed random numbers and no network.
 - **Store tracks:** not applicable; Google Play is not used in version 1 (the APK is a GitHub Release asset, installed by hand). The staging app (`.staging`) on the reference phone takes the place of the internal and closed tracks.
 - **After a release:** the owner uses the new version for 7 days; the local metrics and the log are read once at the end.

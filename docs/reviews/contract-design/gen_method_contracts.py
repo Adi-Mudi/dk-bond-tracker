@@ -98,6 +98,11 @@ WRITES = {
     'dismissUpdate': 'update_check (Later / Remind me tomorrow) — the update query is missing in query-index-map (hand-off HO-CT-06)',
     'oauthCallback': 'app_settings Google connection columns (the stored grant) — a GET with a side effect on purpose (catalog EX-13)',
     'disconnectGmail': 'app_settings Google connection columns cleared (token deleted)',
+    'disconnectDrive': 'app_settings Drive connection column cleared (token and backup key deleted; the backups stay in Drive)',
+    'createBackup': 'app_settings backup columns (last_backup_at, snapshot_status, last_backup_schema_version, last_backup_hash_algorithm) after the upload is checked',
+    'restoreBackup': 'the whole database file, replaced in one step, only while no bond and no goal exists (BK-4)',
+    'setExtraLock': 'app_settings backup columns after the new backup is checked; the key in the SecretStore',
+    'removeExtraLock': 'app_settings backup columns after the new backup is checked; the key in the SecretStore',
     'sendFeedback': 'feedback_outbox row (202); the relay job sends it later',
     'retryFeedback': 'feedback_outbox rows updated with the send result',
     'checkUpdates': 'update_check (latest result, at most once per 24 h) — the update query is missing in query-index-map (hand-off HO-CT-06)',
@@ -108,9 +113,11 @@ FETCHES = {'refreshBondFacts', 'refreshWatchlist', 'triggerSync', 'autoFetchSync
 TX_OVERRIDE = {
     'oauthCallback': 'write: the token exchange runs first with no transaction open, then one `uow.write` stores the grant (R21; ROLLBACK on any error)',
     'checkUpdates': 'read (R22), then the outside call with no transaction open, then one `uow.write` storing the result (update query to be added, HO-CT-06)',
+    'restoreBackup': 'no row transaction: download and checks first, then every connection is closed, the checked copy replaces the empty database file in one atomic rename, and the connections open again',
+    'checkExtraLock': 'no write transaction: reads the key from the SecretStore',
     'testEmailAlert': 'no write transaction: reads prefs (R20) in autocommit, then the outside call through OauthService',
 }
-NO_SAVE = {'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)', 'lookupIsin': 'nothing saved (preview only)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
+NO_SAVE = {'checkExtraLock': 'nothing saved (compares the typed password with the key in the SecretStore)', 'testEmailAlert': 'nothing in the database; one test e-mail sent by calling OauthService (Gmail API, send-only grant)', 'lookupIsin': 'nothing saved (preview only)', 'searchEntities': 'nothing saved (local search; an exact ISIN may offer a fetch preview)'}
 
 
 def side_effects(service, method, op):
@@ -127,7 +134,7 @@ def side_effects(service, method, op):
         out.append('outside call: ' + m.group(1) + ' — before BEGIN or after COMMIT, never inside the transaction')
     if oid == 'oauthCallback':
         out.append('outside call: oauth: Google token endpoint (code + PKCE verifier exchange) — before BEGIN')
-    if oid == 'startGmailConnect':
+    if oid in ('startGmailConnect', 'startDriveConnect'):
         out.append('browser redirect to Google Sign-In (PKCE verifier kept in memory); nothing written')
     return out or (['none (read only)'] if method == 'GET' else ['none'])
 
@@ -166,7 +173,7 @@ for j in plan.get('engine_jobs', []):
 # consistency: a method that writes must have a write transaction, and one that writes nothing must not open one
 bad = []
 for r in rows:
-    if r['service'] == 'MaintenanceService':
+    if r['service'] == 'MaintenanceService' or r['method'] == 'restore_backup':  # restore replaces the whole file, no row transaction (BK-4)
         continue
     writes = any(e.startswith('writes:') for e in r['side_effects'])
     tx_write = 'uow.write' in r['transaction']

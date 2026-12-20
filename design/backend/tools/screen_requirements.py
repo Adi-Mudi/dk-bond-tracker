@@ -68,7 +68,7 @@ def screen():
             "accepted": "requirement status accepted",
         },
         "set_checks": {
-            "complete": "49 of 50 contract operations used by a feature or requirement; getHealth is an engine probe (coverage-report.md)",
+            "complete": "57 of 58 contract operations used by a feature or requirement; getHealth is an engine probe (coverage-report.md)",
             "consistent": "one conflict found and settled: display date format WL-X4 prevails over design/db/inputs/inputs_baseline.md §10 (inputs.json S2-L3-4.9)",
             "bounded": "scope and out-of-scope recorded (inputs.json scope)",
             "affordable": "no running cost; single device (inputs.json S2-L3-4.6)",

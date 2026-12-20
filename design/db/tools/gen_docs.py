@@ -293,7 +293,7 @@ FIELDS = {
  "bond": {"id": ("stored", f"{POS}.id", ""), "isin": ("stored", f"{BI}.isin", ""), "series": ("stored", f"{BI}.series", ""), "exchange": ("stored", f"{BI}.exchange", ""),
    "payoutBlock": ("derived", f"engine: next/missed/last payout from {PAY}", "DBC-31"), "company": ("stored", f"{CO}.company_name", ""), "name": ("stored", f"{BI}.bond_name", ""),
    "amount": ("stored", f"{HOLD}.invested_minor (holding) / {POS}.planned_amount_minor (watching)", "DBC-35; empty target → 0 (L6 flag)"),
-   "watchState": ("derived", "v_bond_position.watch_state", "P4"), "status": ("derived", "engine: holding status at read time", "DBC-29"),
+   "watchState": ("derived", "v_bond_position.watch_state", "P4"), "status": ("derived", "engine: holding status at read time", "DBC-29"), "dangerReason": ("derived", "engine: why the holding is in Danger", "DBC-29"),
    "creditDay": ("derived", f"{HOLD}.credit_day else {BI}.credit_day else day of {BI}.maturity_on", "DBC-34; L6 flag"), "listingStatus": ("stored", f"{BI}.listing_status", ""),
    "createdAt": ("stored", f"{POS}.saved_at", ""), "startDate": ("stored", f"{BI}.start_on", ""), "endDate": ("stored", f"{BI}.maturity_on", "end = maturity"),
    "tenureMonths": ("derived", f"engine: {BI}.start_on..maturity_on", "DBC-31"), "maturity": ("derived", f"engine: face value × quantity at maturity", "DBC-31"),
@@ -335,12 +335,17 @@ FIELDS = {
    "alertRating": ("stored", f"{ST}.is_rating_alert_on", ""), "alertSync": ("stored", f"{ST}.is_sync_alert_on", ""), "emailAlert": ("stored", f"{ST}.is_email_alert_on", ""),
    "autoFetch": ("stored", f"{ST}.is_auto_fetch_on", "coming soon (DBC-H3)"), "autoFetchComingSoon": ("constant", "feature flag in the app", "ST-D2"),
    "gmailConnected": ("derived", "Google grant in the SecretStore (Android Keystore)", "no column: read-only, never in the DB (OD-3, CR-API-05)"),
-   "driveConnected": ("stored", f"{ST}.is_drive_connected", "tokens in Android Keystore, never in the DB"), "watchlistAutoDeleteDays": ("stored", f"{ST}.watchlist_auto_delete_days", "unused in MVP (DBC-11, contract flag)")},
+   "driveConnected": ("stored", f"{ST}.is_drive_connected", "tokens in Android Keystore, never in the DB"), "extraLockOn": ("derived", "backup key in the SecretStore (Android Keystore)", "no column: read-only, never in the DB (CR-API-13)"), "watchlistAutoDeleteDays": ("stored", f"{ST}.watchlist_auto_delete_days", "unused in MVP (DBC-11, contract flag)")},
  "bond-detail": {"bond": ("stored", "bond.*", "same as bond schema"), "facts": ("stored", "bond-master.*", "same as bond-master schema"),
    "returnsOverview": ("derived", f"engine: {HOLD}.invested_minor and {PAY} rows", "DBC-31"), "ratingAudit": ("derived", f"engine: {BI}.credit_rating compared with {BI}.dissenting_rating", "DBC-41"),
    "nextPayout": ("derived", f"engine: official schedule and {PAY}", "DBC-27/31"), "recentReceipts": ("derived", f"engine: latest received {PAY} rows", "DBC-31"),
    "paymentsMiniLedger": ("derived", f"engine: {PAY} rows with their computed status", "DBC-31")},
  "bond-history-page": {"items": ("derived", "engine: change_log rows of the position, newest first", "WL-F2"), "nextCursor": ("not-stored", "paging value of this answer", "")},
+ "backup": {k: ("not-stored", "header of the backup file in the owner's Google Drive", "CR-API-13") for k in ("backupId", "createdAt", "appVersion", "hasExtraLock", "isRestorable")},
+ "backup-list": {"backups": ("not-stored", "list of the files in the hidden app folder of Google Drive", "CR-API-13")},
+ "backup-result": {"made": ("not-stored", "result of this one backup", "CR-API-13"), "backup": ("not-stored", "header of the newest backup file", "CR-API-13")},
+ "restore-result": {"createdAt": ("not-stored", "header of the restored backup file", "CR-API-13"), "bonds": ("derived", "engine: count of bond_position rows after the restore", "CR-API-13"), "goals": ("derived", "engine: count of goal rows after the restore", "CR-API-13")},
+ "extra-lock-check": {"isCorrect": ("not-stored", "result of this one check", "CR-API-13")},
  "email-test-result": {"sent": ("not-stored", "result of this one send (Gmail API)", ""), "error": ("not-stored", "problem of this one send (RFC 9457)", "")},
  "payout-schedule-page": {"items": ("derived", f"engine: {PAY} rows and the official schedule", "DBC-27/31"), "nextCursor": ("not-stored", "paging value of this answer", "")},
  "search-page": {"items": ("derived", "engine: search over bond_position, bond_instrument, goal", "same as search-result schema"), "nextCursor": ("not-stored", "paging value of this answer", ""),
@@ -348,7 +353,7 @@ FIELDS = {
    "exactIsinDetected": ("derived", "engine: 12-character ISIN check of the query", "SE-N1"), "directFetchReady": ("derived", "engine: same condition as exactIsinDetected", "SE-N1"),
    "total": ("derived", "engine: count of the matches", "SE-R1"), "exactIsinPreview": ("derived", f"engine: {BI} and {CO} row of the typed ISIN", "SE-N2"), "counts": ("derived", "engine: matches per group", "SE-R2")},
  "search-result": {k: ("derived", "engine: search over bond_position, bond_instrument, goal", "L5 searchEntities") for k in
-   ("entityType", "id", "title", "subtitle", "isin", "ratingChip", "status", "watchState", "yieldPercent", "broker", "amount", "payoutDate", "endDate", "linkedBondCount", "progressPercent", "mappedYield")},
+   ("entityType", "id", "title", "subtitle", "isin", "ratingChip", "status", "dangerReason", "watchState", "yieldPercent", "broker", "amount", "payoutDate", "endDate", "linkedBondCount", "progressPercent", "mappedYield")},
  "sync-result": {"state": ("derived", "latest fetch_run.run_outcome", ""), "success": ("derived", "fetch_run.run_outcome", ""), "lastFetched": ("derived", "latest successful fetch_run.finished_at", "DBC-14 keeps fetch_run"),
    "stale": ("derived", "failed latest fetch_run + earlier success", ""), "error": ("derived", "source_snapshot.error_message of the failed run (same day) / engine problem", "")},
 }
@@ -462,7 +467,7 @@ Generated by `design/db/tools/gen_coverage.py` (re-computes every number; `--che
 - **Glossary and domain model received (S4-1.4):** business glossary `design/db/conceptual/glossary.json` **{GLOSSARY_VERSION}** (terms + `system_terms` for the app-owned tables) mirrored in `docs/planning/glossary.csv`; Domain Model **v1.1.0** (`design/architecture/dk_bond_tracker_domain_model_v1.json`, inputs IN-09). Every `glossary_term` in the inventory is one of these terms.
 - **Element names and the glossary (S4-8.10):** entity names are glossary terms (checked by `check_levels.py --glossary` at the conceptual level). Element names are the entity term plus an ISO/IEC 11179-5 attribute name (conventions.md §2). Column `glossary_term` in the inventory names the entity term of every element.
 - **Page fields (S4-3.3):** page inputs and displays are carried by contract fields (`field-mapping.csv`, `page` column). Page-only filters, sorts, paging and guards are the `FM-page-*` rows. Page limits equal the contract limits (S4-9.4).
-- **Sources present (S4-1.3):** requirements (`docs/requirements/`), page specs: **not yet written** in `design/frontend/pages/` (a stub; owner = frontend lane; deferred to the frontend lane schedule — no date set by that lane yet), so the locked screens `frontend/confirmed/` are the page source used here, contract (`contracts/openapi.yaml`, 50 operations, 14 schemas), notifications (alert rules, DBC-30/36/41), imports/exports: none (no-export ruling).
+- **Sources present (S4-1.3):** requirements (`docs/requirements/`), page specs: **not yet written** in `design/frontend/pages/` (a stub; owner = frontend lane; deferred to the frontend lane schedule — no date set by that lane yet), so the locked screens `frontend/confirmed/` are the page source used here, contract (`contracts/openapi.yaml`, 58 operations, 14 schemas), notifications (alert rules, DBC-30/36/41), imports/exports: none (no-export ruling).
 - **NFR data needs (S4-3.7):**
 
 | NFR need | Elements affected |

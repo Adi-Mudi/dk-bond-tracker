@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-layer-contract-v1",
  "kind": "layer_contract",
  "title": "DK Bond Tracker — Level 2: Internal Layer Contract",
- "version": "1.2.1+watchlist-expiry-off",
+ "version": "1.2.2-dev.1+backup-service-and-methods",
  "status": "frozen — SIGNED 2026-12-13",
  "project": "DK Bond Tracker",
  "date": "2026-12-03",
@@ -224,6 +224,18 @@
       "gateway": "backend/src/features/feedback/gateway.py (Feedback desk)"
      },
      {
+      "service": "BackupService",
+      "file": "backend/src/features/backup/service.py",
+      "level": 1,
+      "owns_tables": {
+       "app_settings": "U"
+      },
+      "calls_services": [
+       "OauthService"
+      ],
+      "gateway": "backend/src/features/backup/gateway.py (Google Drive, hidden app folder)"
+     },
+     {
       "service": "MaintenanceService",
       "file": "backend/src/features/maintenance/service.py",
       "level": 3,
@@ -252,7 +264,7 @@
      "design/backend/service-layer-plan.json"
     ],
     "middleware_errors": "400 / 413 / 415 schema and size checks, 401 nonce guard, 429 rate group, 500 central handler — raised before or around the service, never by it",
-    "count": 56,
+    "count": 64,
     "methods": [
      {
       "service": "DashboardService",
@@ -1114,6 +1126,158 @@
       "side_effects": [
        "writes: app_settings Google connection columns cleared (token deleted)",
        "outside call: oauth: Google gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "OauthService",
+      "method": "start_drive_connect",
+      "door": "GET /drive/connect (startDriveConnect)",
+      "inputs": [
+       "none"
+      ],
+      "output": "302 (no body)",
+      "errors_raised": [
+       "none (the service raises nothing; the edge answers 500)"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "browser redirect to Google Sign-In (PKCE verifier kept in memory); nothing written"
+      ],
+      "auth": "public on purpose (browser redirect, no nonce); state + PKCE checked by the service"
+     },
+     {
+      "service": "OauthService",
+      "method": "disconnect_drive",
+      "door": "POST /drive/disconnect (disconnectDrive)",
+      "inputs": [
+       "none"
+      ],
+      "output": "204 (no body)",
+      "errors_raised": [
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings Drive connection column cleared (token and backup key deleted; the backups stay in Drive)",
+       "outside call: oauth: Google gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "BackupService",
+      "method": "list_backups",
+      "door": "GET /backups (listBackups)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 backup-list",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "read: single query in autocommit on a read connection, or `uow.read` (one snapshot) when it runs two or more queries (S5-L2-3.6)",
+      "side_effects": [
+       "outside call: backup: Google Drive gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "BackupService",
+      "method": "create_backup",
+      "door": "POST /backups (createBackup)",
+      "inputs": [
+       "body inline object (automatic)"
+      ],
+      "output": "200 backup-result",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings backup columns (last_backup_at, snapshot_status, last_backup_schema_version, last_backup_hash_algorithm) after the upload is checked",
+       "outside call: backup: Google Drive gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "BackupService",
+      "method": "restore_backup",
+      "door": "POST /backups/{backupId}/restore (restoreBackup)",
+      "inputs": [
+       "backupId (path)",
+       "body inline object (password)"
+      ],
+      "output": "200 restore-result",
+      "errors_raised": [
+       "NotFound → 404 notFound",
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "no row transaction: download and checks first, then every connection is closed, the checked copy replaces the empty database file in one atomic rename, and the connections open again",
+      "side_effects": [
+       "writes: the whole database file, replaced in one step, only while no bond and no goal exists (BK-4)",
+       "outside call: backup: Google Drive gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "BackupService",
+      "method": "set_extra_lock",
+      "door": "POST /backups/extra-lock (setExtraLock)",
+      "inputs": [
+       "body inline object (password)"
+      ],
+      "output": "200 backup-result",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings backup columns after the new backup is checked; the key in the SecretStore",
+       "outside call: backup: Google Drive gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "BackupService",
+      "method": "remove_extra_lock",
+      "door": "POST /backups/extra-lock/remove (removeExtraLock)",
+      "inputs": [
+       "none"
+      ],
+      "output": "200 backup-result",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "UpstreamFailed → 502 fetchFailed"
+      ],
+      "transaction": "write: one `uow.write` (BEGIN IMMEDIATE … COMMIT; ROLLBACK on any error); outside calls before BEGIN or after COMMIT (S5-L2-3.1)",
+      "side_effects": [
+       "writes: app_settings backup columns after the new backup is checked; the key in the SecretStore",
+       "outside call: backup: Google Drive gateway — before BEGIN or after COMMIT, never inside the transaction"
+      ],
+      "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
+     },
+     {
+      "service": "BackupService",
+      "method": "check_extra_lock",
+      "door": "POST /backups/extra-lock/check (checkExtraLock)",
+      "inputs": [
+       "body inline object (password)"
+      ],
+      "output": "200 extra-lock-check",
+      "errors_raised": [
+       "Conflict → 409 conflict",
+       "RuleViolated → 422 validationError"
+      ],
+      "transaction": "no write transaction: reads the key from the SecretStore",
+      "side_effects": [
+       "nothing saved (compares the typed password with the key in the SecretStore)"
       ],
       "auth": "X-DKBT-Nonce checked by the nonce guard before the service; one owner, no roles — no object-level rule beyond \"the record exists\" (DB ADR-0004)"
      },

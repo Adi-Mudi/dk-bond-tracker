@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.5.0-dev.3+depository-mismatch-alert-removed",
+ "version": "1.5.0-dev.4+smallest-text-size-eleven",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -6348,7 +6348,7 @@
   },
   {
    "id": "AF-A13",
-   "text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function.",
+   "text": "All text SHALL follow the font size chosen in the phone settings, up to 200 %, without cut-off or overlapping text and without losing a function. At 100 % no text SHALL be smaller than 11, taken from one shared design values file.",
    "category": "accessibility",
    "check_method": "ui_review",
    "status": "accepted",
@@ -6358,12 +6358,17 @@
    "source": "docs/requirements/app_frame_psrs_20261130.json · board frontend/confirmed/app_frame/static_layout.html",
    "rationale_status": "open: to be written and confirmed by the owner (step 4.2)",
    "verification_method": "inspection",
-   "changed": "2026-12-17",
+   "changed": "2026-12-20",
    "acceptance_criteria": [
     {
      "given": "the phone font size is set to its maximum (200 %)",
      "when": "any page opens",
      "then": "all text is larger, nothing overlaps or is cut off, every action is still reachable; rows may wrap or stack"
+    },
+    {
+     "given": "the phone font size is 100 %",
+     "when": "any page opens",
+     "then": "no text is smaller than 11 (sp), and every text size comes from the one shared design values file"
     }
    ]
   },
@@ -10150,6 +10155,10 @@
   {
    "date": "2026-12-20",
    "note": "FE-S-24, the Developer 2026-12-20: Depository Mismatch Alerts removed (ST-N2, ST-O1, ST-O3, ST-X4); two alert switches. The stored sync-failure setting alertSync is another alert; it has no switch and stays on."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "AF-A13: smallest text 11 at 100 %, from one shared design values file (FE-S-11, FE-D-01)."
   }
  ],
  "attribute_rules": {

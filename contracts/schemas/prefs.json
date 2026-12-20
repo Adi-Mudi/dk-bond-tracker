@@ -18,6 +18,7 @@
   "autoFetchComingSoon",
   "gmailConnected",
   "driveConnected",
+  "extraLockOn",
   "watchlistAutoDeleteDays",
   "emailAddress",
   "autoFetchLastSyncedAt",
@@ -173,7 +174,11 @@
   },
   "driveConnected": {
    "type": "boolean",
-   "description": "Whether Google Drive backup is connected (drive.appdata grant, app_settings.is_drive_connected). Drive is the only backup path (DATED RULING 2026-12-08); its connect / backup / restore operations land with the encryption spec SEC-P7, so this is false until then. Until CR-API-05 this field reported the Gmail grant — that meaning moved to gmailConnected (OD-3). Read-only."
+   "description": "Whether Google Drive backup is connected (drive.appdata grant, app_settings.is_drive_connected). Drive is the only backup path. Until CR-API-05 this field reported the Gmail grant; that meaning moved to gmailConnected (OD-3). Read-only."
+  },
+  "extraLockOn": {
+   "type": "boolean",
+   "description": "Whether the backups need the owner's password (extra lock). Derived from the key kept in the SecretStore, read-only; false while Drive is not connected."
   },
   "watchlistAutoDeleteDays": {
    "type": "integer",

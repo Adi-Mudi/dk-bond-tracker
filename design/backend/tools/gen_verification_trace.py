@@ -36,7 +36,7 @@ def verification(row):
     if status == "superseded":
         return "not built: replaced by a newer rule (RTM status superseded); verified through the replacing rule"
     if status == "deferred":
-        return "not verified in v1: the contract holds the operation (SEC-P7); verified when the hold lifts"
+        return "not verified in version 1: the contract does not serve it"
     parts = [f"contract test of {' '.join(ops)} (Schemathesis on merge to feat)"]
     if services:
         parts.append(f"unit + SQLite integration tests of {' '.join(services)}")

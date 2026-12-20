@@ -57,7 +57,7 @@ ENGINE_SOURCE = {  # the locked back-end design each engine feature comes from
     "FEAT-237": "locked back-end design design/backend/service-layer-plan.json (SyncService.trigger_sync) · design/db/coverage/crud-matrix.csv (SYS-FETCH-MERGE)",
 }
 # Screen features whose outside call is not a gateway in the back-end coverage (held features).
-ONLINE_FEATS = {"FEAT-163"}  # Google Drive backup connect flow (IF-EXT-002, held until SEC-P7)
+ONLINE_FEATS = {"FEAT-163"}  # Google Drive backup connect flow (IF-EXT-002, behind the flag DRIVE_BACKUP)
 OFFLINE_TEXT = {
     "offline": "works offline",
     "partly": "online only for the outside call (fetch, Google or update server); the rest works offline",
@@ -70,7 +70,7 @@ OFFLINE_TEXT = {
 #            removal or move of a bond, the privacy and lock controls, backup, and the data-clearing jobs.
 #   Normal = could write a wrong value: every other feature that changes stored data or starts a fetch.
 #   Low    = could only show a wrong or missing value or a layout fault: read-only and presentation features.
-HIGH_OPS = {"startGmailConnect", "oauthCallback", "disconnectGmail", "testEmailAlert", "sendFeedback", "retryFeedback",
+HIGH_OPS = {"startGmailConnect", "oauthCallback", "disconnectGmail", "startDriveConnect", "disconnectDrive", "createBackup", "restoreBackup", "setExtraLock", "removeExtraLock", "testEmailAlert", "sendFeedback", "retryFeedback",
             "deleteWatchBond", "removeInvalidBond", "moveBond", "autoFetchConsent"}
 HIGH_FEATS = {"FEAT-034", "FEAT-151", "FEAT-156", "FEAT-157", "FEAT-158", "FEAT-163", "FEAT-197", "FEAT-231", "FEAT-239"}
 # Normal: writes stored data (a C, U or D letter in the coverage tables) or starts an outside call (a gateway, or an
@@ -295,7 +295,7 @@ def feature_map(fi_rows):
         r["DB Table(s)"] = ", ".join(tabs) if tabs else "none (no stored data)"
         gw = re.findall(r"(Source|GitHub Releases|Google|Feedback desk) gateway", c["gateways"])
         if fid in ONLINE_FEATS:
-            gw.append("Google")  # Drive backup (IF-EXT-002), held until SEC-P7
+            gw.append("Google")  # Drive backup (IF-EXT-002), behind the flag DRIVE_BACKUP
         gw = sorted(set(gw))
         r["Needed by"] = ", ".join(needed.get(fid, [])) or "— (no feature depends on it)"
         r["Vendor"] = "; ".join(f"{g} gateway" for g in gw) if gw else "none"

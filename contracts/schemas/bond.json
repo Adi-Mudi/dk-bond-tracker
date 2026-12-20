@@ -85,7 +85,7 @@
         "missed",
         "last"
        ],
-       "description": "Payout-block label derived from status (PF-H3): next = On-going/Maturing, missed = Delayed, last = Settled AND Matured (redeemed)."
+       "description": "Payout-block label derived from status (PF-H3): missed = Danger with reason missedPayout, last = Matured, next = all others."
       },
       "date": {
        "oneOf": [
@@ -141,6 +141,17 @@
   "status": {
    "description": "Bond status computed by the engine (Danger, On-going …).",
    "$ref": "../shared-conventions.json#/$defs/BondStatus"
+  },
+  "dangerReason": {
+   "oneOf": [
+    {
+     "$ref": "../shared-conventions.json#/$defs/DangerReason"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Reason when status is Danger; null or absent for every other status (DBC-29)."
   },
   "creditDay": {
    "type": "integer",

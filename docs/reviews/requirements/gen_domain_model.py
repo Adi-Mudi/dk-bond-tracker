@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P = lambda p: ROOT / p
 OUT = "docs/planning/domain-model.md"
-VERSION = "0.3.2-dev.1+company-rule-b1-b18"
+VERSION = "0.3.2-dev.2+company-rule-and-four-states"
 
 AREA_OF_COLOUR = {"#175e7a": "A · Bond reference", "#2f7d4f": "B · Investor positions", "#7a5a17": "C · Notifications",
                   "#5b5b7a": "D · System (app operation)"}

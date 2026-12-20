@@ -8,12 +8,12 @@ import csv, json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parents[3]; D = ROOT / 'design/backend'
-VER = '2.1.0+contract-company-rule'
+VER = '2.2.0+backup-operations-added'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = json.loads((D / 'layers/layers.json').read_text())
 FEATURES = {f['feature']: f for f in L['features']}
 PAGE = {'dashboard':'Dashboard','watchlist':'Watchlist','portfolio':'Portfolio','goals':'Goals','alerts':'Alerts','search':'Search','settings':'Settings','about':'About'}
-EXEMPT = {'/gmail/connect', '/auth/google/callback'}
+EXEMPT = {'/gmail/connect', '/drive/connect', '/auth/google/callback'}
 CROSS_CUTTING = {'FEAT-118': ('portfolio', 'Idempotency-Key middleware (no double-post) — shared/http; its table effect belongs to the owner feature only')}
 # FEAT-210 is also named on the three Gmail connection calls (they make feedback by e-mail possible); only the feedback calls write feedback_outbox.
 # FEAT-186 is the shared top bar: its sync button calls triggerSync, the bell and the eye have their own calls.
@@ -21,7 +21,8 @@ NOT_OWN_TABLES = {('oauth', 'FEAT-210'), ('sync', 'FEAT-186')}
 snake = lambda s: re.sub(r'(?<!^)(?=[A-Z])', '_', s).lower()
 cls = lambda f: ''.join(w.capitalize() for w in f.split('_'))
 GATEWAY_FILE = {'sync': 'backend/src/features/sync/gateways/ (one per Data Source)', 'oauth': 'backend/src/features/oauth/gateway.py (Google OAuth + Gmail)',
-                'about': 'backend/src/features/about/gateway.py (GitHub Releases)', 'feedback': 'backend/src/features/feedback/gateway.py (Feedback desk)'}
+                'about': 'backend/src/features/about/gateway.py (GitHub Releases)', 'feedback': 'backend/src/features/feedback/gateway.py (Feedback desk)',
+                'backup': 'backend/src/features/backup/gateway.py (Google Drive, hidden app folder)'}
 
 owner, column_split = {}, {}
 for f in L['features']:
@@ -109,7 +110,8 @@ def split_access(feature, tables):
 
 def gateway(tag, p, op):
     if '502' not in op.get('responses', {}): return None
-    if p.startswith('/prefs/email') or p.startswith('/gmail'): return 'oauth: Google gateway'
+    if p.startswith('/prefs/email') or p.startswith('/gmail') or p.startswith('/drive'): return 'oauth: Google gateway'
+    if p.startswith('/backups'): return 'backup: Google Drive gateway'
     if p == '/updates': return 'about: GitHub Releases gateway'
     if p.startswith('/feedback'): return 'feedback: Feedback desk gateway'
     return 'sync: Source gateways'
@@ -122,7 +124,7 @@ def hdr(i, kind, title, stage):
 route = hdr('backend_api_route_plan','backend_design_route_plan','API route plan — every operation, one section per feature', 2)
 route['rules'] = [
  "Request ID middleware tags the request; every log line carries it (errors-and-logs.json).",
- "Loopback nonce guard: header X-DKBT-Nonce (LoopbackNonce), single-use per run; missing or wrong -> 401 authRequired. Exempt only on /gmail/connect and /auth/google/callback. Mechanics live in the Security Plan (SEC-15/SEC-18).",
+ "Loopback nonce guard: header X-DKBT-Nonce (LoopbackNonce), single-use per run; missing or wrong -> 401 authRequired. Exempt only on /gmail/connect, /drive/connect and /auth/google/callback. Mechanics live in the Security Plan (SEC-15/SEC-18).",
  "Idempotency-Key (UUID v4) required on every POST and PATCH write; same key + same body replays; same key + different body is refused.",
  "Schema check validates body and query against the contract before the controller runs; failure -> 400 validationError with field errors.",
  "Rate group: an operation that lists 429 checks its cooldown (SEC-18) before calling the service.",
@@ -176,7 +178,7 @@ for r in re.findall(r'<tr>(.*?)</tr>', h, re.S)[1:]:
     if len(c) >= 4: pages[c[3]] += 1
 fm = hdr('backend_feature_folder_map','backend_design_feature_folders','Feature-folder map — one folder per feature, three layers inside', 1)
 fm['layout'] = {"feature_folder": L['feature_folder_rule']['path'], "files_inside": L['feature_folder_rule']['files'], "rule": L['feature_folder_rule']['rule'],
-  "tests": L['feature_folder_rule']['tests'], "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback)", "job_door": "backend/src/features/maintenance/jobs.py"}
+  "tests": L['feature_folder_rule']['tests'], "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)", "job_door": "backend/src/features/maintenance/jobs.py"}
 fm['folders'] = []
 for t, l in ops.items():
     if t == 'system':
@@ -189,7 +191,7 @@ fm['folders'].append({"folder": "backend/src/features/maintenance/", "contract_t
 fm['shared_folders'] = {"backend/src/shared/": L['shared_kernel']['holds'], "rule": L['shared_kernel']['rule']}
 fm['composition_root'] = L['composition_root']['path']
 fm['not_owned_by_one_page'] = {"front_end_shell_features": pages['App shell (all pages)'] + pages['Essentials'] + pages['App frame (contract)'],
-  "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback and maintenance have no page."}
+  "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback, backup and maintenance have no page of their own."}
 fm['totals'] = {"features_on_list": sum(pages.values()), "api_calls": route['totals']['operations'], "tables": len(TABLES), "feature_folders": len(fm['folders']) - 1}
 
 if problems:

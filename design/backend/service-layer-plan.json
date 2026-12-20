@@ -2,7 +2,7 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.1.0+contract-company-rule",
+  "version": "2.2.0+backup-operations-added",
   "status": "draft",
   "stage": 1,
   "generated_by": "design/backend/tools/gen_plans.py",
@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.5.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
+    "design/backend/layers/layers.json 2.2.0+backup-feature-added"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -289,7 +289,9 @@
       "functions": [
         "start_gmail_connect",
         "oauth_callback",
-        "disconnect_gmail"
+        "disconnect_gmail",
+        "start_drive_connect",
+        "disconnect_drive"
       ],
       "owns_tables": {
         "app_settings": "U"
@@ -298,6 +300,28 @@
       "writes_via_service": {},
       "calls_services": [],
       "gateway": "backend/src/features/oauth/gateway.py (Google OAuth + Gmail)"
+    },
+    {
+      "service": "BackupService",
+      "file": "backend/src/features/backup/service.py",
+      "level": 1,
+      "functions": [
+        "list_backups",
+        "create_backup",
+        "restore_backup",
+        "set_extra_lock",
+        "remove_extra_lock",
+        "check_extra_lock"
+      ],
+      "owns_tables": {
+        "app_settings": "U"
+      },
+      "reads_by_projection": [],
+      "writes_via_service": {},
+      "calls_services": [
+        "OauthService"
+      ],
+      "gateway": "backend/src/features/backup/gateway.py (Google Drive, hidden app folder)"
     },
     {
       "service": "FeedbackService",

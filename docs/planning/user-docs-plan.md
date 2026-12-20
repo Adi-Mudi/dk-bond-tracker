@@ -78,7 +78,7 @@ One article per message of `docs/reviews/fe-design/screen-texts.proposed.json` �
 - Accessibility: what the app supports (TalkBack, large text, 48 px touch targets, no colour-only meaning).
 
 ### Explanation — one per core idea (glossary user-facing terms)
-Watchlist and Portfolio · Holding states (On-going, Maturing, Matured, Settled, Delayed, Danger) · Payouts and their states (Due, Scheduled, Current, Paid) · TDS and the reconciled total · Sync and Fetch, and where the facts come from (sources and as-of dates) · Why a saved payment cannot be changed · Move to Portfolio is one-way · Goals and Saved so far · COMING SOON · Why nothing is ever shared, and what the backup is.
+Watchlist and Portfolio · Holding states (Danger with its reason, Maturing, On-going, Matured) · Payouts and their states (Due, Scheduled, Current, Paid) · TDS and the reconciled total · Sync and Fetch, and where the facts come from (sources and as-of dates) · Why a saved payment cannot be changed · Move to Portfolio is one-way · Goals and Saved so far · COMING SOON · Why nothing is ever shared, and what the backup is.
 
 ## 7. Legal and security information
 

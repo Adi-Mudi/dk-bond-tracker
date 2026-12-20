@@ -413,19 +413,27 @@
     "Danger",
     "Maturing",
     "On-going",
-    "Matured",
-    "Delayed",
-    "Settled"
+    "Matured"
    ],
-   "description": "DM Bond.status (status engine output; exact DM strings). The engine emits all six; each page renders its locked 4-pill subset: Portfolio cards (PF-H4) = Delayed | Maturing | On-going | Settled; Dashboard cards (DB-O5) = Danger | Maturing | On-going | Matured; Watchlist company cards (WL-D2) = Delayed | Maturing | On-going | Settled. Wire values are the full set.",
+   "description": "Holding status, calculated by the engine when read (DBC-29), the same four states on every page (PF-H4, DB-O5, WL-D2). Danger carries its reason in dangerReason.",
    "x-extensible-enum": [
     "Danger",
     "Maturing",
     "On-going",
-    "Matured",
-    "Delayed",
-    "Settled"
+    "Matured"
    ]
+  },
+  "DangerReason": {
+   "type": "string",
+   "enum": [
+    "missedPayout",
+    "ratingLowered"
+   ],
+   "x-extensible-enum": [
+    "missedPayout",
+    "ratingLowered"
+   ],
+   "description": "Why a holding is in Danger (DBC-29, PF-H4): missedPayout = a payout month is past its credit day and not recorded; ratingLowered = the newest rating change since the purchase is a downgrade. When both are true, missedPayout is sent."
   },
   "PayoutCycle": {
    "type": "string",

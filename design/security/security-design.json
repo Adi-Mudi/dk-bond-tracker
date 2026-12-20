@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.5-dev.3+company-rule-and-backup-encryption",
+ "version": "1.2.5-dev.4+backup-encryption-and-screenshots-allowed",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -35,7 +35,7 @@
  "current_alignment_2026_12": {
   "A1_scope": {
    "replaces": "baseline 1_scope_and_context.in_scope",
-   "text": "In scope: the Flutter Android app shell (app lock, secure storage, Android manifest); the embedded Python 3.13 engine on 127.0.0.1 (contracts/openapi.yaml, 41 paths / 50 operations); the SQLite file bonds.db (design/db/schema.sql); outbound calls to the public market sources (NSDL, CDSL, RBI and the other contract vendors), the Gmail API (alert e-mails and feedback, scope gmail.send only — CR-API-04), GitHub Releases (update check, unauthenticated GET) and, once SEC-P7 lands, the Google Drive appDataFolder backup (OD-3, ruling 2026-12-08). The legacy code under legacy/ is not built or shipped (folder standard #348), so the legacy export / share modules are out of the product."
+   "text": "In scope: the Flutter Android app shell (app lock, secure storage, Android manifest); the embedded Python 3.13 engine on 127.0.0.1 (contracts/openapi.yaml, 48 paths / 58 operations); the SQLite file bonds.db (design/db/schema.sql); outbound calls to the public market sources (NSDL, CDSL, RBI and the other contract vendors), the Gmail API (alert e-mails and feedback, scope gmail.send only — CR-API-04), GitHub Releases (update check, unauthenticated GET) and, once SEC-P7 lands, the Google Drive appDataFolder backup (OD-3, ruling 2026-12-08). The legacy code under legacy/ is not built or shipped (folder standard #348), so the legacy export / share modules are out of the product."
   },
   "A2_data_classification": {
    "replaces": "baseline 1_scope_and_context.data_classification.pii (\"none collected\") and data_classification.per_table (old table names)",
@@ -51,7 +51,7 @@
   },
   "A5_auth": {
    "replaces": "baseline SEC-14 / SEC-15 \"Drive OAuth\" wording",
-   "text": "Engine access: loopback nonce (SEC-15). Google: one OAuth client of type Desktop app with loopback redirect http://127.0.0.1:5000/auth/google/callback, PKCE S256, scope gmail.send (drive.appdata added only with SEC-P7); refresh-token rotation replaces the stored value in one SecretStore write; disconnectGmail revokes at Google and clears the Keystore. Whether the Desktop client needs a client secret is open (TP3-P8 / HO-CT-08)."
+   "text": "Engine access: loopback nonce (SEC-15). Google: one OAuth client of type Desktop app with loopback redirect http://127.0.0.1:5000/auth/google/callback, PKCE S256, scope gmail.send (drive.appdata is a separate grant, asked by startDriveConnect only when the owner turns the backup on); refresh-token rotation replaces the stored value in one SecretStore write; disconnectGmail revokes at Google and clears the Keystore. Whether the Desktop client needs a client secret is open (TP3-P8 / HO-CT-08)."
   },
   "A6_storage_encryption": {
    "replaces": "baseline SEC-17 \"open decision\"",
@@ -114,7 +114,7 @@
     },
     {
      "id": "SEC-04",
-     "text": "The only copy of the data that may leave the phone is the encrypted backup in the owner's own Drive app-data folder (held until SEC-P7); the app offers no export, share or send of the data.",
+     "text": "The only copy of the data that may leave the phone is the encrypted backup in the owner's own Drive app-data folder (switched off until the proofs of SEC-P7 pass); the app offers no export, share or send of the data.",
      "source": "V14 Data Protection; MASVS-PRIVACY; owner ruling FE-S-06"
     },
     {
@@ -154,7 +154,7 @@
     },
     {
      "id": "SEC-12",
-     "text": "Screens that show money values cannot be captured in screenshots or in the recent-apps view.",
+     "text": "The owner can take screenshots. On Android 13 and newer the app's preview in the recent-apps view is hidden (the Developer, 2026-12-20, FE-S-23).",
      "source": "V14 Data Protection; MASVS-PLATFORM"
     },
     {
@@ -300,7 +300,7 @@
      },
      {
       "threat": "T — tampered backup restored into app",
-      "mitigation": "backup written only via Drive app-data folder with user auth; restore validates schema before import (planned check)",
+      "mitigation": "backup written only via Drive app-data folder with user auth; restore validates schema before import (design/security/backup-encryption.md section 4)",
       "status": "partial — restore-validation rule recorded here, implementation pending"
      },
      {
@@ -335,7 +335,7 @@
      },
      {
       "threat": "S — app-switcher snapshots leak amounts",
-      "mitigation": "FLAG_SECURE on confidential screens (SEC-12)",
+      "mitigation": "recent-apps preview hidden on Android 13 and newer (SEC-12); on older versions accepted, the owner can switch on Hide amounts",
       "status": "pending implementation"
      },
      {
@@ -453,7 +453,7 @@
      },
      {
       "id": "SEC-12",
-      "text": "The app sets FLAG_SECURE (no app-switcher screenshots) on screens showing confidential amounts, or globally once implemented.",
+      "text": "The app allows screenshots and hides its recent-apps preview with setRecentsScreenshotEnabled(false) on Android 13 (API 33) and newer; no FLAG_SECURE (FE-S-23).",
       "maps_to": "ASVS V13.13; Android hardening"
      },
      {
@@ -998,7 +998,7 @@
  "overview_2026_12": {
   "note": "Security Design overview (checklist 07 subtab 1), added 2026-12-17 under the Developer's full-access delegation — PROVISIONAL. Wins over the baseline plan where they differ, like current_alignment_2026_12.",
   "purpose": "This design decides how DK Bond Tracker protects the owner's bond ledger: identity and access, data and transport, application and API checks, the build pipeline and the threat model, then the security lock.",
-  "system_summary": "One person's Android app: a Flutter shell plus an embedded Python 3.13 engine on 127.0.0.1:5000 (nonce-guarded loopback API), one SQLite file bonds.db in app-private storage, outbound calls only to public market sources, the Gmail API (gmail.send), GitHub Releases and — later, behind SEC-P7 — Google Drive.",
+  "system_summary": "One person's Android app: a Flutter shell plus an embedded Python 3.13 engine on 127.0.0.1:5000 (nonce-guarded loopback API), one SQLite file bonds.db in app-private storage, outbound calls only to public market sources, the Gmail API (gmail.send), GitHub Releases and — later, behind the proofs of SEC-P7 — Google Drive.",
   "scope_out_reasons": {
    "Google account and Drive internals": "owned and secured by Google; the app sees only its own grant (gmail.send, later drive.appdata)",
    "market source systems": "external public websites; the app only reads public facts through the outbound allow-list",
@@ -1007,7 +1007,7 @@
    "iOS / web / desktop builds": "not produced (Android only)"
   },
   "mobile_scope": "MASVS v2.1 L2 alongside ASVS 5.0 L2; MASVS-RESILIENCE (R) not taken — waiver W-01 in risks.json (personal app, no anti-tamper need; device lock + app lock + Keystore are the controls).",
-  "asset_owners": "baseline 3_assets_and_threat_model.assets + threat-model.json DFD elements: ledger (bonds, payments, goals), prefs and alerts, Google OAuth refresh token (Keystore), loopback nonce (memory), Drive backup snapshot (held), market cache (public), app binary and signing key (CI secret, SEC-19), availability of the app offline. Owner of every asset: the Developer (data owner and release owner); the signing key: the Developer via GitHub Actions secrets.",
+  "asset_owners": "baseline 3_assets_and_threat_model.assets + threat-model.json DFD elements: ledger (bonds, payments, goals), prefs and alerts, Google OAuth refresh token (Keystore), loopback nonce (memory), Drive backup snapshot (off until its proofs pass), market cache (public), app binary and signing key (CI secret, SEC-19), availability of the app offline. Owner of every asset: the Developer (data owner and release owner); the signing key: the Developer via GitHub Actions secrets.",
   "stakeholders": {
    "engineering": "PM (Claude) writes the design; the back-end and front-end lanes build it",
    "security": "AGY + OpenCode audit with the same brief; the Developer approves",
@@ -1043,8 +1043,8 @@
      "A.8.5 secure authentication": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
      "A.8.8 vulnerabilities": "CVE gate + Dependabot (SEC-P1, SEC-07)",
      "A.8.11 data masking": "hide amounts (SEC-03, ST-P1)",
-     "A.8.12 data leakage prevention": "no export / share (ST-X2), FLAG_SECURE on money screens, allowBackup=false (SEC-13)",
-     "A.8.13 backup": "Drive backup encrypted, held behind SEC-P7",
+     "A.8.12 data leakage prevention": "no export / share (ST-X2), recent-apps preview hidden (setRecentsScreenshotEnabled(false), Android 13+), allowBackup=false (SEC-13)",
+     "A.8.13 backup": "Drive backup encrypted, off until the proofs of SEC-P7 pass",
      "A.8.15 logging": "no personal data in logs (SEC-09, A10_logging)",
      "A.8.20 network security": "loopback bind + outbound host allow-list",
      "A.8.24 cryptography": "crypto-policy.json",
@@ -1078,7 +1078,7 @@
   "requirements_baseline": "Security requirements SEC-01…SEC-20 (baseline 4_security_requirements, approved plan v1.0.3 → v1.1.0) each carry maps_to (ASVS / control); A12 moves chapter numbers to ASVS 5.0. Formal SEC rows in the RTM are created at implementation start (SEC-P6).",
   "top_risks": {
    "OWASP Top 10 2025": {
-    "A01 Broken Access Control": "nonce on every engine call except the two public OAuth redirects (startGmailConnect, oauthCallback — EX-13, state + PKCE instead), loopback bind, server-side checks (SEC-15, SEC-16)",
+    "A01 Broken Access Control": "nonce on every engine call except the three public OAuth redirects (startGmailConnect, startDriveConnect, oauthCallback — EX-13, state + PKCE instead), loopback bind, server-side checks (SEC-15, SEC-16)",
     "A02 Security Misconfiguration": "debug off in release, secure defaults, structure / CI checks",
     "A03 Software Supply Chain Failures": "pinned, hashed dependencies + SBOM + CVE gate (SEC-P1) and secret scanning (SEC-P10) — designed, CI wiring pending at implementation start (TP3-P10, risks.json R-01)",
     "A04 Cryptographic Failures": "crypto-policy.json; Keystore; TLS 1.2+",
@@ -1267,15 +1267,15 @@
   },
   "leakage": {
    "logs": "no amounts, ISINs, e-mail addresses, tokens or message ids in logs or error bodies (A10, SEC-09); no analytics; no support dumps.",
-   "dlp_layers": "endpoint: FLAG_SECURE on money screens (SEC-12), no export / share (ST-X2), allowBackup=false (SEC-13), clipboard not used for money values; network: outbound allow-list; e-mail: the alert e-mail body carries only the alert text the owner chose to receive. Cloud DLP not applicable (no cloud store).",
+   "dlp_layers": "endpoint: recent-apps preview hidden on Android 13 and newer (SEC-12), screenshots are the owner's choice, no export / share (ST-X2), allowBackup=false (SEC-13), clipboard not used for money values; network: outbound allow-list; e-mail: the alert e-mail body carries only the alert text the owner chose to receive. Cloud DLP not applicable (no cloud store).",
    "egress_alerting": "not applicable: no bulk export or download path exists; the only copy-out is the owner's encrypted Drive backup (SEC-P7).",
    "non_prod": "test fixtures are synthetic; a real bonds.db is never copied to development or CI (rule for the test plan).",
-   "client_side": "FLAG_SECURE (SEC-12) — also on the Settings screen that shows the e-mail address, the one personal-data field (CR-SEC-04), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
+   "client_side": "recent-apps preview hidden on every screen on Android 13 and newer (SEC-12; the owner may take screenshots, FE-S-23), no sensitive data in app logs (SEC-09), allowBackup=false (SEC-13), no clipboard copy of money values, hide amounts (SEC-03).",
    "breach": "baseline breach_response + design/db/governance/retention-and-erasure.md \"Breach response\": the owner decides; supervisory 72-hour notice not applicable (personal-use exemption, no controller); if the Drive backup is exposed, it is ciphertext — the owner deletes it and rotates by disconnecting."
   }
  },
  "application_api_2026_12": {
-  "note": "Application & API (checklist 07 subtab 4), 2026-12-17 — PROVISIONAL. The contract is the source of truth (contracts/openapi.yaml 0.4.0, 41 paths / 50 operations); back-end homes: design/backend/api/, auth/, errors-logs/.",
+  "note": "Application & API (checklist 07 subtab 4), 2026-12-17 — PROVISIONAL. The contract is the source of truth (contracts/openapi.yaml 0.4.0, 48 paths / 58 operations); back-end homes: design/backend/api/, auth/, errors-logs/.",
   "surface": {
    "classification": "every operation carries its mark in the contract: global security LoopbackNonce on 48, security: [] on the 2 OAuth redirects (EX-13); one role (the shell). A feature adds its operation to the contract first (contract change_control design_first).",
    "inventory": "contracts/openapi.yaml + contracts/catalog.json; shadow routes: the route-vs-spec parity test (design/backend/api/api-detail.json S4-L6-8.6) will fail CI on any engine route missing from the spec — it starts with the first backend code (no engine routes exist yet); per release and in the quarterly catalog-vs-route audit (catalog governance.audit_cadence) in Maintenance.",
@@ -1301,7 +1301,7 @@
    "field_level": "one caller sees all of the owner's fields; hide amounts is a display choice in the shell, never a security filter (SEC-03)."
   },
   "abuse": {
-   "rate_limits": "20 of 50 operations can answer 429 rateLimited with Retry-After and the RateLimit-Policy / RateLimit headers: the strict groups are the operations that reach outside the phone (provider fetch, Move's depository check) plus reads; justified exemptions — local CRUD writes (single writer, loopback, nonce) and the two OAuth redirects (Google rate-limits its own endpoints) — design/backend/api/api-detail.json S4-L4-6.6, auth-outline S7-L1-1.13. The group numbers are the defaults in SEC-18 / integration-detail, signed with this design (TP3-P2); contracts/openapi.yaml info.description defines the header syntax.",
+   "rate_limits": "22 of 58 operations can answer 429 rateLimited with Retry-After and the RateLimit-Policy / RateLimit headers: the strict groups are the operations that reach outside the phone (provider fetch, Move's depository check) plus reads; justified exemptions — local CRUD writes (single writer, loopback, nonce) and the two OAuth redirects (Google rate-limits its own endpoints) — design/backend/api/api-detail.json S4-L4-6.6, auth-outline S7-L1-1.13. The group numbers are the defaults in SEC-18 / integration-detail, signed with this design (TP3-P2); contracts/openapi.yaml info.description defines the header syntax.",
    "caps": "body ≤ 64 KiB (413), per-list page maxima (alerts 200, search 100, others 1000), no uploads.",
    "business_limits": "one bought bond per company; while nothing is bought, the same ISIN once per broker (DBC-01…03), company limit on Move (DBC-05 / 06), one purchase per position (DBC-10), manual fetch only (DBC-12), feedback outbox one send per attempt; no sign-up or refund flows.",
    "ssrf_ingest": "outbound host allow-list and ingest caps from data_transport_2026_12.inflow apply to every fetching operation (lookupIsin, refreshBondFacts, triggerSync, checkUpdates); no operation accepts a URL.",

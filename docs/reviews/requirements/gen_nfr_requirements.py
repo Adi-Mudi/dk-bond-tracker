@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 SRC = ROOT / "design/nfr/nfr-design.json"
 LOCK = ROOT / "design/nfr/lock-record.json"
 OUT = ROOT / "docs/planning/non-functional-requirements.md"
-VERSION = "0.2.0+approved-provisional"
+VERSION = "0.3.0-dev.1+drive-backup-wording"
 DATE = "2026-12-19"
 OWNER_ROLE = {
     "PM": "the Developer (product role; drafted by Claude)",
@@ -342,7 +342,7 @@ def build():
         a(f"| {role} | the Developer (one person holds every role, `docs/planning/stakeholders.md`) | approved — PROVISIONAL, recorded by Claude under the Developer's delegation; final signature at step 6.2 | {DATE} |")
     a("")
     a("- Every applicable category has a live number and an owner (§3, §9); the sign-off items still open are listed in §11, the handoffs in §14 and §15.")
-    a("- Locks: pass 1 `docs/planning/locks/non-functional-pass1-v0.1.0.json`; whole document `docs/planning/locks/non-functional-requirements-v0.2.0.json`. The register itself is locked by `design/nfr/lock-record.json`.")
+    a("- Locks: pass 1 `docs/planning/locks/non-functional-pass1-v0.1.0.json`; whole document `docs/planning/locks/non-functional-requirements-v0.3.0.json`. The register itself is locked by `design/nfr/lock-record.json`.")
     a("- Baseline: this document is baselined with the requirements at step 4.3; the baseline tag is the release tag of the landing that carries it (tags are made only by release.yml).")
     a("- Design · Non-functional Design allocates these targets; it was written from the same register and is locked (`design/nfr/`).")
     a("")

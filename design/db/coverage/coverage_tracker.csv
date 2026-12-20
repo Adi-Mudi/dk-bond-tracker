@@ -27,7 +27,7 @@ DBC-25,A monthly payment SHALL store only what the user CONFIRMS in the Payment 
 DBC-26,The 'TDS applied' flag SHALL NOT be stored: the 10%/0% toggle is shown ON exactly when the,monthly_payment / v_payment,done,done,done,done,Developer (data owner),2026-12-10
 DBC-27,The suggested payout per cycle (Scheduled Gross / Expected Net hint) SHALL be calculated f,bond_instrument (engine calc),done,done,done,done,Developer (data owner),2026-12-10
 DBC-28,"Official bond facts (face value, coupon rate, interest frequency, maturity date, rating, l",bond_instrument,done,done,done,done,Developer (data owner),2026-12-10
-DBC-29,"Holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) SHALL be calculated","holding, monthly_payment (engine calc)",done,done,done,done,Developer (data owner),2026-12-10
+DBC-29,"Holding status SHALL be one of four states on every page: Danger, Maturing, On-going, Matu","holding, monthly_payment (engine calc)",done,done,done,done,Developer (data owner),2026-12-10
 DBC-30,Alert severity SHALL be recorded when the alert is raised and never rewritten later (histo,alert.severity,done,done,done,done,Developer (data owner),2026-12-10
 DBC-31,"Calculated values SHALL NOT be stored: goal target amount, total months, saved amount, hea","v_payment, v_bond_position (nothing stored)",done,done,done,done,Developer (data owner),2026-12-10
 DBC-32,A merged bond record (Bond Instrument) SHALL be kept permanently for every ISIN that has b,bond_instrument,done,done,done,done,Developer (data owner),2026-12-10
@@ -59,19 +59,24 @@ IN-SEC-erasure_map,erasure per store,governance/retention-and-erasure.md,n/a,n/a
 IN-CON-problem,"contract schema problem.json (RFC 9457 error envelope: type, title, status, detail) — no data element",none — errors are not stored,n/a,n/a,n/a,done,Developer (data owner),2026-12-10
 IN-CON-about,"contract schema about.json (17 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-alert,"contract schema alert.json (10 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
-IN-CON-bond,"contract schema bond.json (35 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-backup,"contract schema backup.json (5 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-backup-list,"contract schema backup-list.json (1 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-backup-result,"contract schema backup-result.json (2 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-bond,"contract schema bond.json (36 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-bond-detail,"contract schema bond-detail.json (7 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-bond-history-page,"contract schema bond-history-page.json (2 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-bond-master,"contract schema bond-master.json (13 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-dashboard-summary,"contract schema dashboard-summary.json (11 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-email-test-result,"contract schema email-test-result.json (2 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-extra-lock-check,"contract schema extra-lock-check.json (1 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-goal,"contract schema goal.json (15 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-goal-detail,"contract schema goal-detail.json (5 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-lookup,"contract schema lookup.json (18 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-payment,"contract schema payment.json (21 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-payout-schedule-page,"contract schema payout-schedule-page.json (2 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-portfolio-matrix,"contract schema portfolio-matrix.json (4 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
-IN-CON-prefs,"contract schema prefs.json (19 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-prefs,"contract schema prefs.json (20 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-restore-result,"contract schema restore-result.json (3 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-search-page,"contract schema search-page.json (9 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
-IN-CON-search-result,"contract schema search-result.json (16 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
+IN-CON-search-result,"contract schema search-result.json (17 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10
 IN-CON-sync-result,"contract schema sync-result.json (5 fields, see field_register.csv)",see field_register.csv,n/a,done,done,done,Developer (data owner),2026-12-10

@@ -2,7 +2,7 @@
  "id": "backend_layers_detail",
  "kind": "backend_design_layers_detail",
  "title": "Backend Stage 1 — Layers: pass 2 detail record",
- "version": "1.3.14+company-rule-contract-0-5-0",
+ "version": "1.3.15+backup-operations-in-contract",
  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
  "stage": 1,
  "pass": 2,
@@ -126,6 +126,16 @@
      "new_lock": "design/backend/locks/s3-layers-pass1-v0.8.0.json",
      "found_by": "the Developer's company rule of 2026-12-20 (DBC-01, DBC-10): one bought bond per company; before that the same ISIN once per broker on the Watchlist; a Move keeps only the bought entry",
      "status": "PROVISIONAL"
+    },
+    {
+     "id": "CR-BE-L-08",
+     "date": "2026-12-20",
+     "pass1_file": "design/backend/layers/layers.json, design/backend/service-layer-plan.json and design/backend/feature-folder-map.json",
+     "change": "new feature backup (level 1): BackupService with six functions, its Google Drive gateway and the backup columns of app_settings; it calls OauthService. OauthService gets start_drive_connect and disconnect_drive.",
+     "pass2_impact": "import rules (.importlinter.ini) name the new feature; the request-reply list and the deadline rule name the backup calls (ADR-BE-0010); no new table and no new job",
+     "new_lock": "design/backend/locks/s3-layers-pass1-v0.9.0.json",
+     "found_by": "the Developer's backup decisions of 2026-12-20 (FE-S-19), contract CR-API-13",
+     "status": "PROVISIONAL"
     }
    ],
    "result": "met"
@@ -164,11 +174,11 @@
    },
    "S3-L2-3.5": {
     "title": "Authenticate at the edge",
-    "design": "The loopback nonce guard (middleware step 3) checks X-DKBT-Nonce on every operation that the contract secures with LoopbackNonce (48 of 50 operations, getHealth included) before any controller code runs; missing or wrong → 401 authRequired. The 2 OAuth browser redirects (startGmailConnect, oauthCallback) are public in the contract (security: []) and are protected instead by the PKCE verifier and the state value, checked by the oauth service. The service never re-authenticates."
+    "design": "The loopback nonce guard (middleware step 3) checks X-DKBT-Nonce on every operation that the contract secures with LoopbackNonce (55 of 58 operations, getHealth included) before any controller code runs; missing or wrong → 401 authRequired. The 3 OAuth browser redirects (startGmailConnect, startDriveConnect, oauthCallback) are public in the contract (security: []) and are protected instead by the PKCE verifier and the state value, checked by the oauth service. The service never re-authenticates."
    },
    "S3-L2-3.6": {
     "title": "One endpoint, one operation",
-    "design": "50 contract operations → 50 controller actions → each calls exactly ONE service function, as listed in design/backend/api-route-plan.json (layer_contract 1.7). An operation with two tags (for example getBonds: watchlist, portfolio) has one owning controller — the one api-route-plan.json names. Orchestration across features happens in the service along the allowed calls (layers.json features.calls_services), never in a controller."
+    "design": "58 contract operations → 50 controller actions → each calls exactly ONE service function, as listed in design/backend/api-route-plan.json (layer_contract 1.7). An operation with two tags (for example getBonds: watchlist, portfolio) has one owning controller — the one api-route-plan.json names. Orchestration across features happens in the service along the allowed calls (layers.json features.calls_services), never in a controller."
    },
    "S3-L2-3.7": {
     "title": "Status map recorded",
@@ -196,11 +206,11 @@
    },
    "S3-L2-3.13": {
     "title": "Cancellation passed down",
-    "design": "WSGI cannot see a client disconnect, so the controller passes a DEADLINE instead: RequestContext.deadline = now + the app's own timeout for the operation class (read 5 s, save 10 s, fetch 30 s — inputs.json client_behaviour). Every gateway call uses min(remaining time, its SEC-20 timeout); SQLite busy_timeout is min(remaining, 5 s); a multi-source fetch stops calling further sources once the deadline passes and merges only what it already has (idempotent merge, 4.9). So no work continues after the app has given up, except one short commit already in progress."
+    "design": "WSGI cannot see a client disconnect, so the controller passes a DEADLINE instead: RequestContext.deadline = now + the app's own timeout for the operation class (read 5 s, save 10 s, fetch 30 s — inputs.json client_behaviour; backup and restore 5 min — ADR-BE-0010). Every gateway call uses min(remaining time, its SEC-20 timeout); SQLite busy_timeout is min(remaining, 5 s); a multi-source fetch stops calling further sources once the deadline passes and merges only what it already has (idempotent merge, 4.9). So no work continues after the app has given up, except one short commit already in progress."
    },
    "S3-L2-3.14": {
     "title": "Idempotency-Key accepted",
-    "design": "All 25 POST/PATCH operations take the Idempotency-Key header (UUID v4, required by the contract). The Idempotency-Key middleware: missing or not UUID v4 → 400 validationError; first use → runs the action and stores (key → SHA-256 of method + path + body, status, response body) for 24 h; same key and same fingerprint → replays the stored response without calling the service; same key and a different fingerprint → 422 (CR-BE-02). The controller passes the key in RequestContext.idempotency_key and never deduplicates by itself. DELETE /bonds/{id} needs no key (idempotent by method). The store is in memory (one engine process); after an engine restart the durable backstop is the service's duplicate check plus the database: for createBond the B1 rule (DBC-01: one bought bond per company, and before that the same ISIN once per broker — checked first by WatchlistService, then by trigger tr_bond_position_bi_b1_one_active), because uq_bond_position_1 includes the server-set saved_at and would not catch a replay; for the others the natural keys uq_monthly_payment_1 (createPayment), uq_goal_1 (createGoal), uq_feedback_outbox_idempotency_key (sendFeedback — the feedback service saves the key itself), uq_alert_1, uq_job_run_1. A replayed write becomes 409 conflict (declared on each create in contract 0.3.1), never a second row; sendFeedback is the exception: the stored key finds the existing outbox row and the answer is 202 again while that row is pending or failed (a sent row is deleted with its key, so a replay after an engine restart can send a second copy — accepted at-least-once, Stage 4 CX-S4-4) (corrected in Stage 3, CX-S3-4)."
+    "design": "All 31 POST/PATCH operations take the Idempotency-Key header (UUID v4, required by the contract). The Idempotency-Key middleware: missing or not UUID v4 → 400 validationError; first use → runs the action and stores (key → SHA-256 of method + path + body, status, response body) for 24 h; same key and same fingerprint → replays the stored response without calling the service; same key and a different fingerprint → 422 (CR-BE-02). The controller passes the key in RequestContext.idempotency_key and never deduplicates by itself. DELETE /bonds/{id} needs no key (idempotent by method). The store is in memory (one engine process); after an engine restart the durable backstop is the service's duplicate check plus the database: for createBond the B1 rule (DBC-01: one bought bond per company, and before that the same ISIN once per broker — checked first by WatchlistService, then by trigger tr_bond_position_bi_b1_one_active), because uq_bond_position_1 includes the server-set saved_at and would not catch a replay; for the others the natural keys uq_monthly_payment_1 (createPayment), uq_goal_1 (createGoal), uq_feedback_outbox_idempotency_key (sendFeedback — the feedback service saves the key itself), uq_alert_1, uq_job_run_1. A replayed write becomes 409 conflict (declared on each create in contract 0.3.1), never a second row; sendFeedback is the exception: the stored key finds the existing outbox row and the answer is 202 again while that row is pending or failed (a sent row is deleted with its key, so a replay after an engine restart can send a second copy — accepted at-least-once, Stage 4 CX-S4-4) (corrected in Stage 3, CX-S3-4)."
    },
    "S3-L2-3.15": {
     "title": "Mapping at the edge",
@@ -216,7 +226,7 @@
    },
    "S3-L2-3.18": {
     "title": "Controller slice tests",
-    "design": "backend/tests/features/<feature>/test_controller.py: Flask test_client with the feature service replaced by a fake (constructor injection, 4.10). For each of the 50 operations: one success (status + body validated against the contract response schema), one shape failure (400 with errors[]), and each error status the contract lists for it (typed error raised by the fake → expected Problem). Middleware steps (nonce, size, content type, idempotency replay) have their own tests in backend/tests/shared/. Test tier (c) of layer_contract 5.2."
+    "design": "backend/tests/features/<feature>/test_controller.py: Flask test_client with the feature service replaced by a fake (constructor injection, 4.10). For each of the 58 operations: one success (status + body validated against the contract response schema), one shape failure (400 with errors[]), and each error status the contract lists for it (typed error raised by the fake → expected Problem). Middleware steps (nonce, size, content type, idempotency replay) have their own tests in backend/tests/shared/. Test tier (c) of layer_contract 5.2."
    },
    "S3-L2-3.19": {
     "title": "Group exit",
@@ -325,7 +335,7 @@
    },
    "S3-L2-4.6": {
     "title": "Long work enqueued",
-    "design": "Background work runs on the job door, never on the request path: midnight job, auto-fetch sync, watchlist expiry, alert rules, alert email, update check, feedback outbox retry (MaintenanceService jobs). Feedback send returns 202 and leaves the message in the outbox. Export does not exist (SEC-P8). The user-started fetches the contract defines as request-reply (lookupIsin, applyLookup, refreshBondFacts, refreshWatchlist, moveBond, triggerSync, autoFetchSync, testEmailAlert, checkUpdates, searchEntities: 200 or 502; plus retryFeedback and disconnectGmail: 204 or 502) stay synchronous on purpose because the user waits on that screen for the result; they are bounded by the 30 s deadline (3.13), do their network work outside any write transaction, and do not block other requests (WAL reads, separate request threads). Recorded as ADR-BE-0004."
+    "design": "Background work runs on the job door, never on the request path: midnight job, auto-fetch sync, watchlist expiry, alert rules, alert email, update check, feedback outbox retry (MaintenanceService jobs). Feedback send returns 202 and leaves the message in the outbox. Export does not exist (SEC-P8). The user-started fetches the contract defines as request-reply (lookupIsin, applyLookup, refreshBondFacts, refreshWatchlist, moveBond, triggerSync, autoFetchSync, testEmailAlert, checkUpdates, searchEntities: 200 or 502; plus retryFeedback, disconnectGmail and disconnectDrive: 204 or 502; plus the backup calls listBackups, createBackup, restoreBackup, setExtraLock, removeExtraLock, ADR-BE-0010) stay synchronous on purpose because the user waits on that screen for the result; they are bounded by the 30 s deadline (3.13), the four long backup calls by 5 minutes (ADR-BE-0010), do their network work outside any write transaction, and do not block other requests (WAL reads, separate request threads). Recorded as ADR-BE-0004."
    },
    "S3-L2-4.7": {
     "title": "Readable methods",
@@ -791,7 +801,7 @@
    },
    "S3-L3-6.9": {
     "title": "Audit rule",
-    "design": "Who/what/when is written by the shared audit recorder in the same transaction as the change: change_log for position actions (saved, moved, fieldFilled, limitOverride, paymentRecorded; actor user/job; old/new value ≤ 200 chars) and instrument_change for official fact changes (source, field, old/new, rating direction). Retention: instrument_change is permanent; change_log lives as long as its position (removed with a watching entry on Remove, by the owner's rule 'leave no trace', DB ADR-0003; never deleted for a holding, B11). Off-host copy: the database file is copied off the phone only by the Drive backup (FEAT-163, held behind SEC-P7) — recorded as the accepted limit of a single-device app with no server; until then the audit lives in the app sandbox."
+    "design": "Who/what/when is written by the shared audit recorder in the same transaction as the change: change_log for position actions (saved, moved, fieldFilled, limitOverride, paymentRecorded; actor user/job; old/new value ≤ 200 chars) and instrument_change for official fact changes (source, field, old/new, rating direction). Retention: instrument_change is permanent; change_log lives as long as its position (removed with a watching entry on Remove, by the owner's rule 'leave no trace', DB ADR-0003; never deleted for a holding, B11). Off-host copy: the database file is copied off the phone only by the Drive backup (FEAT-163, off until the proofs of SEC-P7 pass) — recorded as the accepted limit of a single-device app with no server; until then the audit lives in the app sandbox."
    },
    "S3-L3-6.10": {
     "title": "Timeout + bounded retry",
@@ -815,7 +825,7 @@
    },
    "S3-L3-6.15": {
     "title": "Feature flags in service",
-    "design": "No feature-flag system at MVP. The few switches are user settings (auto-fetch consent, e-mail alerts on, update check) and build-time holds (Drive backup behind SEC-P7, auto-fetch 'coming soon' DBC-H3). They are evaluated only in the owning service (SettingsService, AlertsService, MaintenanceService), never in repositories or controllers."
+    "design": "No feature-flag system at MVP. The few switches are user settings (auto-fetch consent, e-mail alerts on, update check) and build-time holds (Drive backup behind the proofs of SEC-P7, auto-fetch 'coming soon' DBC-H3). They are evaluated only in the owning service (SettingsService, AlertsService, MaintenanceService), never in repositories or controllers."
    },
    "S3-L3-6.16": {
     "title": "Error translation per layer",
@@ -1075,7 +1085,7 @@
    },
    {
     "door": "OAuth browser redirect",
-    "where": "oauth controller (startGmailConnect, oauthCallback) — REST operations, public by contract",
+    "where": "oauth controller (startGmailConnect, startDriveConnect, oauthCallback) — REST operations, public by contract",
     "reaches": "OauthService"
    }
   ],

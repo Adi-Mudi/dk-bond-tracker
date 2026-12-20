@@ -1,0 +1,65 @@
+{
+ "id": "non-functional-requirements",
+ "kind": "lock_record",
+ "title": "Non-functional requirements — whole document lock",
+ "version": "0.3.0-dev.1+backup-and-state-names-relock",
+ "date": "2026-12-20",
+ "standard": "IEEE 828-2012 · ISO/IEC/IEEE 29148 · ISO/IEC 25010:2023",
+ "subtab": "requirements/03_non-functional",
+ "document_version": "0.3.0",
+ "records": [
+  {
+   "path": "docs/planning/non-functional-requirements.md",
+   "from": "## 1. Scope, platforms, usage and laws",
+   "to": "## 16. Approval and baseline",
+   "sha256_of_text": "67b2df87397c1d83cd11248ff109e62c60632692b7b8ce96c36d55a892de3080",
+   "covers": "chapters 1–16 (generated from the locked NFR register by docs/reviews/requirements/gen_nfr_requirements.py)"
+  }
+ ],
+ "source_lock": "design/nfr/lock-record.json",
+ "audit": [
+  "batch 1 (groups 1–6): RQ-NFR-B1R3 PASS, RQ-NFR-B1-OC PASS",
+  "batch 2 (groups 7–10): RQ-NFR-B2R3 PASS, RQ-NFR-B2-OC PASS",
+  "batch 3 (groups 11–13): RQ-NFR-B3R2 PASS, RQ-NFR-B3R2-OC PASS",
+  "batch 4 (groups 14–17): RQ-NFR-B4R3 PASS, RQ-NFR-B4-OC PASS",
+  "batch 5 (groups 18–20): RQ-NFR-B5R2 PASS, RQ-NFR-B5-OC PASS"
+ ],
+ "open_items": [
+  "HO-NFR-01 — Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — the Developer picks the floor (default: 28, the stricter); then pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2. (owner: Developer + app implementation; due: first build)",
+  "HO-NFR-02 — Add the 34 NFR records to the RTM and map each to a Test Plan level (traceability need → NFR → design → test). (owner: PM; due: pre-implementation stage 4)",
+  "HO-NFR-03 — Start-up spike: measure cold open (Flutter + embedded Python engine + bonds.db) on a mid-range phone against NFR-PERF-004 (≤ 3.5 s) and record the tool (NFR-P3). (owner: implementation; due: Iteration 0)",
+  "HO-NFR-04 — Name the reference device (a mid-range Android phone: RAM, Android version, 412 dp width) and a throttled 4G network profile for fetch timings; record them in the Test Plan. (owner: PM + Developer; due: before the first L3 pass)",
+  "HO-NFR-05 — Android start-up tactics and budgets: Baseline Profiles for the release build, lazy start-up work in the shell, an APK download-size budget and a whole-app memory budget. (owner: app implementation; due: first release build)",
+  "HO-NFR-06 — Flutter state restoration: unsaved form input and screen position survive Android killing the app in the background (RestorationMixin / restorationScopeId on the entry forms). (owner: app implementation; due: first release)",
+  "HO-NFR-07 — Accessibility rules the locked boards do not yet state: (1) a short accessibility note in About (target WCAG 2.2 AA, known gaps, contact = the feedback route); (2) reduced motion — animations follow MediaQuery.disableAnimations; (3) Semantics(header: true) on page titles and section headings, and a page-level focus / reading order note per page; (4) status changes announced — SemanticsService.announce / live regions on the sync strip, toasts and form errors; (5) a 320 dp-width reflow check in the device pass. (owner: app implementation; due: first release)",
+  "HO-NFR-08 — Store and runtime upkeep: confirm 64-bit and 16 KB page-size support of the native libraries (serious_python CPython, sqlite); add an Android behaviour-changes review step before each targetSdk raise; keep a dated end-of-support list (Python, Flutter / Dart, SQLite, Android levels) reviewed each quarter. (owner: app implementation + Developer; due: first release build)",
+  "HO-NFR-09 — At final sign-off, approve a register cleanup: split NFR-FLX-002, NFR-CAP-002 and NFR-MNT-003 into singular records; reword NFR-MNT-003 to the two-auditor gate (AGY + OpenCode); close NFR-UX-002's \"AA vs AAA\" choice as AA; rewrite solution-free the records whose statement names the solution or a design element — NFR-CAP-002 (keep no corruption and no deadlock; the SQLite single writer with WAL belongs to the design), NFR-REL-006 (drop 'WAL recovery'), NFR-MNT-002 (a coding rule, kept as an engineering practice rather than a quality target), NFR-UX-005 (one navigation pattern on every page; the 5-item bar is the design), NFR-UX-006 (an accessible name on every interactive element), NFR-FLX-001 (data preserved across schema changes); and update the condition of NFR-FLX-002, which still names android-release.yml (retired 2026-12-13), to the release workflow that builds the APK once it is wired. (owner: Developer; due: final sign-off)",
+  "NFR-P2 / NFR-P3 (owner: Developer; due: first build)",
+  "R-01 (CI quality gates) (owner: Developer; due: implementation step 1)",
+  "SEC-P7 (Drive cipher) (owner: Developer; due: before any Drive operation)",
+  "HO-FE-04 / HO-FE-07 (owner: front-end owner; due: before component build)",
+  "Observability signals per target (owner: PM; due: checklist 11)",
+  "NFR-P1 — the Developer's final confirmation of the signed thresholds (with NFR-P2 / NFR-P3 above)",
+  "waiver maximum: the checklist asks for an expiry ≤ 90 days; the security waiver path asks for an expiry date or a named event, without a maximum (W-01 runs to 2027-12-17)",
+  "HO-NFR-02 note: the 34 nfr rows already exist in docs/planning/traceability-matrix.csv (generated); the per-record design element and test case are filled when the tests are written"
+ ],
+ "approver": {
+  "name": "Adi-Mudi",
+  "role": "Developer — product owner, architect, QA lead and operations lead",
+  "date": "2026-12-20",
+  "status": "PROVISIONAL — recorded by Claude under the Developer's delegation; final Developer signature at step 6.2"
+ },
+ "rules": [
+  "A change to chapters 1–16, or to the register they are generated from, needs a change request and a new record v0.4.0.",
+  "The document is baselined with the requirements at step 4.3.",
+  "Checked by tools/versioning/check_locks.py."
+ ],
+ "open_items_source": "every open handoff of design/nfr/nfr-design.json and every open item of design/nfr/lock-record.json, plus the open sign-off item NFR-P1 and the waiver maximum",
+ "supersedes": "docs/planning/locks/non-functional-requirements-v0.2.0.json (PROVISIONAL)",
+ "change": {
+  "id": "CR-NFR-05",
+  "date": "2026-12-20",
+  "class": "content follows the Developer's answers; no pass 1 decision changed",
+  "item": "the Developer's answers of 2026-12-20: Google Drive backup operations (FE-S-19, CR-API-13), four bond states with the reason of Danger (FE-S-20, CR-API-12), screenshots allowed (FE-S-23), smallest text 11 (FE-S-11)"
+ }
+}

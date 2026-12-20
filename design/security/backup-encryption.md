@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.0 · 2026-12-20 |
+| Version | 0.4.0 · 2026-12-20 |
 | Status | decided by the Developer on 2026-12-20: every backup is encrypted on the phone; Google sign-in opens it; a password is an optional extra lock, off at the start; restore only after a new installation, as WhatsApp does it. PROVISIONAL until the audit by AGY and OpenCode and the final signature |
 | Serves | ST-D1, DBC-44, SEC-04, SEC-P2, SEC-P7, OQ-07, NFR-REL-004, NFR-REL-007, ARCH-R-01 |
 | Keeps | no local file, no export, no share: the app's hidden folder in the owner's Google Drive is the only place a copy goes |
@@ -69,7 +69,7 @@ Accepted numbers are fixed per format number: a file that names other scrypt num
 ## 5. Google Drive
 
 - Permission: `drive.appdata` only, asked when backup is turned on, separate from the Gmail permission. The app sees its own hidden folder and nothing else.
-- The folder is not visible in Drive. Google deletes it when the owner removes the app under Drive, Settings, Manage apps. The backup page says this in one sentence.
+- The folder is not visible in Drive. Google deletes it when the owner removes the app, or deletes the app's hidden data, under Drive, Settings, Manage apps. The backup page says this in one sentence.
 - The Google project must be set to "In production" before the first real use: while it is "Testing", Google ends every permission after seven days and backups would stop.
 - The same Google project must be used for every release; a new project could not see the old backups.
 
@@ -96,7 +96,7 @@ Accepted numbers are fixed per format number: a file that names other scrypt num
 | Database | no change: `is_drive_connected`, `last_backup_at`, `snapshot_status`, `last_backup_schema_version` and `last_backup_hash_algorithm` exist |
 | Libraries | scrypt from Python's `hashlib`; AES-256-GCM from the `cryptography` package; no own encryption code |
 
-Operations the contract needs (next contract version): connect and disconnect Drive, turn the extra lock on or off and set its password, back up now, list backups, restore one backup. The flag `DRIVE_BACKUP` stays off until these are built and section 8 passes.
+Operations (contract 0.5.0, CR-API-13): `startDriveConnect`, `disconnectDrive`, `listBackups`, `createBackup`, `restoreBackup`, `setExtraLock`, `removeExtraLock`, `checkExtraLock`. The daily backup is `createBackup` with `automatic: true`, asked by the app after it is opened; the engine decides whether one is due. The flag `DRIVE_BACKUP` stays off until these are built and section 8 passes.
 
 ## 8. Proof before it is used with real data
 
@@ -112,4 +112,9 @@ If test 2 fails, the app shell does the locking with a maintained Dart library; 
 
 ## 9. Sources
 
-OWASP Password Storage Cheat Sheet (scrypt N = 2^17, r = 8, p = 1); NIST SP 800-38D (AES-GCM); Google, "Store application-specific data" (hidden folder, deletion, `drive.appdata`); Google Cloud help, "Manage App Audience" (seven days while in testing). Read through a web search on 2026-12-20; the numbers are checked again against the original pages at the audit.
+OWASP Password Storage Cheat Sheet (scrypt N = 2^17, r = 8, p = 1); NIST SP 800-38D (AES-GCM); Google, "Store application-specific data" (hidden folder, deletion, `drive.appdata`); Google Cloud help, "Manage App Audience" (seven days while in testing). All read on the original pages on 2026-12-20 and confirmed:
+
+- OWASP names Argon2id first and scrypt with exactly these numbers when Argon2id is not available. scrypt is used here because it is part of Python, so no further Android package is needed.
+- Google: the hidden folder is readable only by this app, its files cannot be shared or put in the trash, and it is deleted when the owner removes the app from Drive or deletes the app's data by hand.
+- Google: in "Testing" every permission for `drive.appdata` ends after seven days; only name, e-mail and profile permissions are exempt.
+- Flet lists `cryptography` 48.0.0 and 43.0.1 for Android and iOS but names no Python version, so test 2 of section 8 stays open.

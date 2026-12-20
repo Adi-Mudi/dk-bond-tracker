@@ -401,7 +401,7 @@ def openapi_ops():
     return out
 PAGE = {"about": "About", "alert": "Alerts", "bond-master": "Watchlist add form / Bond detail facts", "bond": "Watchlist · Portfolio · Dashboard cards",
         "dashboard-summary": "Dashboard", "goal-detail": "Goal detail", "goal": "Goals", "lookup": "Watchlist add form (ISIN lookup)",
-        "payment": "Portfolio payment sheet / mini-ledger", "portfolio-matrix": "Portfolio cashflow matrix", "prefs": "Settings",
+        "payment": "Portfolio payment sheet / mini-ledger", "portfolio-matrix": "Portfolio cashflow matrix", "prefs": "Settings", "backup": "Settings", "backup-list": "First start", "backup-result": "Settings", "restore-result": "First start", "extra-lock-check": "Settings",
         "search-result": "Search results", "sync-result": "App frame sync control"}
 
 def resolve(schema_dir, prop):
@@ -460,7 +460,7 @@ PAGE_EXTRA = [  # (page, page field, kind, home, note)
  ("Watchlist ledger", "Load More (100 rows per page)", "paging", "bond_position ordered by saved_at", "WL-H4"),
  ("Watchlist ledger", "ADD FORM / LEDGER live counts", "display", "count of bond_position + watchlist_entry", "WL-A2"),
  ("Watchlist remove dialog", "typed full ISIN + 2 s hold", "input (guard)", "not stored — compared with bond_instrument.isin", "WL-F3"),
- ("Portfolio holdings", "filter chips All / Active / Maturing / Redeemed", "filter", "derived holding status", "PF-H1"),
+ ("Portfolio holdings", "filter chips All / Active / Maturing / Matured", "filter", "derived holding status", "PF-H1"),
  ("Portfolio matrix", "CY year selector", "filter", "monthly_payment.payout_month (year part)", "PF-P1"),
  ("Portfolio matrix", "current-month-first column order", "sort", "monthly_payment.payout_month vs device date", "PF-P5"),
  ("Dashboard", "status filter chips with counts", "filter", "derived holding status", "DB-O2"),
@@ -504,6 +504,10 @@ OP_FIELDS = {
  ("setListingStatus", "listingStatus"): ("not-stored", "refused: official fact, read-only (DBC-28, L5 C1)", ""),
  ("applyLookup", "isin"): ("stored", "bond_instrument.isin", ""), ("autoFetchConsent", "consent"): ("stored", "app_settings.is_auto_fetch_on", "coming soon"),
  ("dismissUpdate", "mode"): ("stored", "update_check.is_update_dismissed / update_check.remind_after_at", ""),
+ ("createBackup", "automatic"): ("not-stored", "tells whether the app or the owner asks for the backup", ""),
+ ("restoreBackup", "password"): ("not-stored", "never stored, logged or sent: only the key made from it is kept in the Android Keystore", ""),
+ ("setExtraLock", "password"): ("not-stored", "never stored, logged or sent: only the key made from it is kept in the Android Keystore", ""),
+ ("checkExtraLock", "password"): ("not-stored", "never stored, logged or sent: only the key made from it is kept in the Android Keystore", ""),
  ("sendFeedback", "message"): ("stored", "feedback_outbox.message_body", ""), ("sendFeedback", "route"): ("stored", "feedback_outbox.route", ""),
 }
 def op_fields():
@@ -518,6 +522,7 @@ def op_fields():
                 name, where = (prm.get("name"), prm.get("in")) if "name" in prm else (prm["$ref"].rsplit("/", 1)[1], "query")
                 if where == "header" and name == "Idempotency-Key":
                     home = ("stored", "feedback_outbox.idempotency_key", "") if oid == "sendFeedback" else ("not-stored", "request header: engine de-duplicates the retry, not stored", "")
+                elif oid == "restoreBackup" and where == "path": home = ("not-stored", "id of the file in Google Drive", "")
                 elif where == "path": home = ("stored", "row key (id) of the addressed row", "")
                 elif oid == "oauthCallback": home = ("not-stored", "OAuth values go to the Android Keystore, never the database (SEC-15)", "")
                 else: home = ("not-stored", f"request {where} parameter: filter / sort / paging over stored columns", "")
@@ -596,7 +601,7 @@ RULES = [  # (id, statement, source, enforcement, db object, tests)
  ("C-GROSS", "gross = received + TDS; interest = gross − principal; tdsApplied = TDS > 0", "DBC-25 DBC-26 PF-E5", "database view", "v_payment", "test_p4_views"),
  ("C-ACTIVE", "watch state and active flag defined once", "DBC-01 DBC-37", "database view", "v_bond_position", "test_p4_views test_p7_audit_fixes.Rules"),
  ("C-SCHED", "scheduled gross / expected net from official facts × quantity; net = gross − 10 % TDS", "DBC-27 PF-E1", "service (engine)", "—", "TC-DBC-27 (engine acceptance)"),
- ("C-STATUS", "holding status (On-going, Maturing, Matured, Delayed, Settled, Danger) at read time", "DBC-29 PF-H3 PF-H4", "service (engine)", "—", "TC-DBC-29 (engine acceptance)"),
+ ("C-STATUS", "holding status (Danger with its reason, Maturing, On-going, Matured) at read time", "DBC-29 PF-H3 PF-H4", "service (engine)", "—", "TC-DBC-29 (engine acceptance)"),
  ("C-GOAL", "goal total months, target = monthly × months, saved, health, pace, missed months", "DBC-31 GL-14 GL-15 GL-08 GL-20 GL-21", "service (engine)", "—", "TC-GL-14 TC-GL-15 TC-GL-08 (engine acceptance)"),
  ("C-TOTALS", "dashboard KPIs, matrix totals, ledger sums = sums of stored rows", "DBC-17 PF-P3 DB-R2", "service (engine)", "— (P3 queries Q2/Q4)", "TC-PF-P3 TC-DB-R2 (engine acceptance)"),
  ("C-CREDITDAY", "credit day = holding day else official day else maturity day", "DBC-34", "service (engine)", "—", "TC-DBC-34 (engine acceptance)"),

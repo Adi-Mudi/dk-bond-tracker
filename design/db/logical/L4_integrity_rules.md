@@ -93,7 +93,7 @@ Contract errors are the Problem shape of `contracts/openapi.yaml` (`code` = vali
 
 ## 7. Developer decisions (locked 2026-12-10)
 
-1. **"Active" for B1 — CONFIRMED.** A holding stays active (company blocked) while it is On-going, Maturing or Delayed. It stops being active only when its final exit is recorded in Payment Edit: payment type **Maturity redemption** (matured) or **Early exit** (withdrawal — with Exit Date, Liquidation Proceeds, Exit Remarks). Checked against the locked front end: PF-E4 (six payment types) and PF-E9 (exit details). A watching-only entry frees its company when the human removes it. → DBC-02.
+1. **"Active" for B1 — CONFIRMED.** A holding stays active (company blocked) while it is in Danger, Maturing or On-going. It stops being active only when its final exit is recorded in Payment Edit: payment type **Maturity redemption** (matured) or **Early exit** (withdrawal — with Exit Date, Liquidation Proceeds, Exit Remarks). Checked against the locked front end: PF-E4 (six payment types) and PF-E9 (exit details). A watching-only entry frees its company when the human removes it. → DBC-02.
 2. **Remove leaves no trace — CONFIRMED.** Remove deletes the position's Change Log rows, the Watchlist entry and the Bond Position in one transaction; no "removed" record is kept. → DBC-22.
 
 ## 8. L6 dual-audit fixes (2026-12-10)

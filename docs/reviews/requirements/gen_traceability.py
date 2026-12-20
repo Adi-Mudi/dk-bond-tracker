@@ -159,7 +159,7 @@ def build():
         providers = ", ".join(sorted({x["provider"] for x in ss}))
         rows.append({"ID": iid, "Kind": "interface", "Requirement version": fp(*[ss[0].get(k) for k in ("purpose", "data_class", "style", "contract")]),
                      "Description": f"{ss[0]['purpose']} ({providers})",
-                     "Source": ("needed by FEAT-163 (Google Drive backup, held until SEC-P7)" if iid == "IF-EXT-002" else
+                     "Source": ("needed by FEAT-163 (Google Drive backup, switched off until its proofs pass)" if iid == "IF-EXT-002" else
                                 "needed by " + ", ".join(sorted({x for g in GW[iid] for x in need.get(g, [])})) + " (feature map Vendor column)") + "; design/integration/catalog.json",
                      "Design element": "; ".join(sorted({x.get('wrapper', '—') for x in ss})),
                      "Verification method": "test (contract tests against recorded fixtures, design/integration/fixtures)" + (" and review (privacy and security review, tier 1)" if any(x.get("tier") == "1" for x in ss) else ""),

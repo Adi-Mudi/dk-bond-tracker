@@ -2,7 +2,7 @@
   "id": "dk-bond-tracker-domain-model-v1",
   "kind": "domain_model",
   "title": "DK Bond Tracker — Domain Model (UML + DDD, checkpoint-complete)",
-  "version": "1.1.1+recent-search-not-stored",
+  "version": "1.1.2-dev.1+matured-state-wording",
   "status": "draft",
   "project": "DK Bond Tracker",
   "date": "2026-12-02",
@@ -217,7 +217,7 @@
         },
         {
           "name": "status",
-          "type": "enum(Danger|Maturing|On-going|Matured|Delayed|Settled)",
+          "type": "enum(Danger|Maturing|On-going|Matured)",
           "required": true,
           "default": "On-going"
         },
@@ -355,19 +355,19 @@
           "watching (candidate)",
           "holding (position)",
           "archived-via-goal-link only",
-          "settled/matured terminal by status"
+          "matured terminal by status"
         ],
         "transitions": [
           "watching -> holding : user action Move to Portfolio (explicit; never automatic)",
           "holding -> watching : user action (demote; never deletes ledger)",
-          "status field: Danger <-> Maturing <-> On-going <-> Matured <-> Delayed <-> Settled : computed by status engine from dates/payments; re-evaluated on fetch and payment edits"
+          "status field: Danger <-> Maturing <-> On-going <-> Matured : computed by status engine from dates/payments; re-evaluated on fetch and payment edits"
         ]
       },
       "invariants": [
         "Bond.isin is unique across all bonds and exactly 12 uppercase characters after normalization.",
         "Bond.credit_day is an integer between 1 and 31 inclusive.",
         "Bond.watch_state is exactly holding or watching; no code path changes it without a user action.",
-        "Bond.status is one of Danger, Maturing, On-going, Matured, Delayed, Settled.",
+        "Bond.status is one of Danger, Maturing, On-going, Matured.",
         "Bond.goal_id references an existing Goal or is null.",
         "Bond rows are never hard-deleted by the UI; removal flows act on watch candidates only and go through the guarded remove path."
       ]

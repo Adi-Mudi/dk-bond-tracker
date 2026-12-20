@@ -63,13 +63,18 @@ design/backend/
 │   ├── s3-layers-pass1-v0.6.0.json  # CR-BE-L-05 re-lock: watchlist expiry off in version 1 (provisional signature)
 │   ├── s3-layers-pass1-v0.7.0.json  # CR-BE-L-06 re-lock: plans name contract 0.4.3 (CR-API-08, wording only) (provisional signature)
 │   ├── s3-layers-pass1-v0.8.0.json  # CR-BE-L-07 re-lock: plans name contract 0.5.0 (CR-API-11, the company rule) (provisional signature)
+│   ├── s3-layers-pass1-v0.9.0.json  # CR-BE-L-08 re-lock: backup operations, four states (provisional signature)
 │   ├── s4-api-pass1-v0.1.0.json     # Stage 2 pass 1 (provisional signature)
+│   ├── s4-api-pass1-v0.2.0.json  # CR-BE-A-01 re-lock: backup operations, four states (provisional signature)
 │   ├── s5-data-access-pass1-v0.1.0.json  # Stage 3 pass 1 (superseded by v0.2.0)
 │   ├── s5-data-access-pass1-v0.2.0.json  # Stage 3 pass 1 after CR-S3-01 (provisional signature)
 │   ├── s7-auth-pass1-v0.1.0.json    # Stage 5 pass 1 (provisional signature)
+│   ├── s7-auth-pass1-v0.2.0.json  # CR-BE-AU-01 re-lock: backup operations, four states (provisional signature)
 │   ├── s8-integrations-pass1-v0.1.0.json  # Stage 6 pass 1 (provisional signature)
+│   ├── s8-integrations-pass1-v0.2.0.json  # CR-BE-I-01 re-lock: backup operations, four states (provisional signature)
 │   ├── s9-errors-pass1-v0.1.0.json  # Stage 7 pass 1 (provisional signature)
 │   ├── s10-runtime-pass1-v0.1.0.json  # Stage 8 pass 1 (provisional signature)
+│   ├── s10-runtime-pass1-v0.2.0.json  # CR-BE-R-01 re-lock: backup operations, four states (provisional signature)
 │   └── s6-async-pass1-v0.1.0.json and v0.2.0 (CR-BE-A-01)   # Stage 4 pass 1 (provisional signature)
 ├── adr/                             # decisions (MADR 4.0 fields, JSON)
 │   ├── 0001-three-layers.json
@@ -80,7 +85,8 @@ design/backend/
 │   ├── 0006-loopback-nonce-and-google-pkce.json
 │   ├── 0007-integrations-wrappers-pull-gmail-api.json
 │   ├── 0008-engine-embedding-serious-python.json
-│   └── 0009-no-application-cache.json
+│   ├── 0009-no-application-cache.json
+│   └── 0010-backup-calls-with-a-longer-deadline.json
 ├── errors-logs/                     # Stage 7 Errors & logs
 │   ├── errors-and-logs.json         # the error registry and log standard (locked, s9)
 │   ├── errors-detail.json           # pass 2 detail (groups 4–8)

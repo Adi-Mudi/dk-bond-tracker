@@ -7,21 +7,19 @@ Inputs: feature list (226), RTM (310 requirements), `design/db/coverage/crud-mat
 | Kind | Total | Linked (contract names it) | Inferred (same page, same tables) | No backend need | Deferred (contract hold) | Superseded | Gap |
 |---|---|---|---|---|---|---|---|
 | features | 226 | 77 | 92 | 57 | 0 | 0 | 0 |
-| requirements | 310 | 85 | 123 | 97 | 2 | 3 | 0 |
+| requirements | 310 | 86 | 124 | 97 | 0 | 3 | 0 |
 
 - **Linked**: the contract operation carries the FEAT id; fully traced.
 - **Inferred**: an operation on the same page serves the same tables with the needed action. The design covers it; the contract should name the FEAT id to make it linked. For a core data rule (DBC) it means an engine or database rule without its own operation; the note names it (from the RTM).
 - **No backend need**: presentation, layout, prohibition or parked (v1.1) items; nothing stored, so the front end handles them.
-- **Deferred**: the contract holds the operation back on purpose (Google Drive backup/restore, behind the SEC-P7 encryption spec, ruling 2026-12-08).
 - **Superseded**: the RTM marks the requirement as replaced by a newer rule; it is not built, and the replacing rule carries the trace.
 - **Gap**: needs data and no operation serves it.
 
-Operations used by at least one feature or requirement: 49 of 50; not used: getHealth.
+Operations used by at least one feature or requirement: 57 of 58; not used: getHealth.
 
 ## Deferred (contract hold)
 
-- **ST-D1** Data & Backup SHALL provide Google Drive-only backup, with no local file export or import anywhere. Every back (Settings)
-- **DBC-44** A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on  (Core data rules)
+None.
 
 ## Gaps
 
@@ -36,12 +34,12 @@ None.
 | App frame | 1 | 3 | 10 | 0 | 0 | 0 |
 | App frame (contract) | 2 | 1 | 1 | 0 | 0 | 0 |
 | App shell (all pages) | 0 | 3 | 2 | 0 | 0 | 0 |
-| Core data rules | 13 | 29 | 5 | 1 | 0 | 0 |
+| Core data rules | 14 | 29 | 5 | 0 | 0 | 0 |
 | Dashboard | 22 | 20 | 20 | 0 | 0 | 0 |
 | Data Sources | 0 | 5 | 1 | 0 | 0 | 0 |
 | Essentials | 0 | 0 | 10 | 0 | 0 | 0 |
 | Goals | 25 | 36 | 18 | 0 | 0 | 0 |
 | Portfolio | 29 | 28 | 16 | 0 | 0 | 0 |
 | Search | 20 | 6 | 12 | 0 | 0 | 0 |
-| Settings | 9 | 20 | 11 | 1 | 1 | 0 |
+| Settings | 9 | 21 | 11 | 0 | 1 | 0 |
 | Watchlist | 26 | 41 | 28 | 0 | 2 | 0 |

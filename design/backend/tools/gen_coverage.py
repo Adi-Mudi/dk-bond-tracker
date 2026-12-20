@@ -35,7 +35,8 @@ def gateway(path, op):
     if '502' not in op.get('responses', {}): return ''
     if path.startswith('/prefs/email'): return 'Google gateway'
     if path == '/updates': return 'GitHub Releases gateway'
-    if path.startswith('/gmail'): return 'Google gateway'
+    if path.startswith('/gmail') or path.startswith('/drive'): return 'Google gateway'
+    if path.startswith('/backups'): return 'Google Drive gateway'
     if path.startswith('/feedback'): return 'Feedback desk gateway'
     return 'Source gateways'
 
@@ -170,10 +171,6 @@ def main():
                 st, oo, note = 'inferred', sorted(set(oo) | {'triggerSync', 'refreshBondFacts', 'lookupIsin'}), 'engine rule: Sync service, source gateways, fetch policy (layers.md)'
         rows.append(['requirement', rid, q['requirement_text'][:110], area, ' '.join(f'{t}:{"".join(sorted(v))}' for t, v in needs.items()), st,
                      ' '.join(oo), ' '.join(sorted({ops[o]['folder'] + '_service' for o in oo})), ' '.join(sorted({ops[o]['gw'] for o in oo} - {''})), note])
-    HOLD = re.compile(r'google drive|drive backup|drive-only|backup to google|restore', re.I)
-    for r in rows:  # contract hold: Drive backup/restore ops deferred behind SEC-P7 (openapi.yaml header, ruling 2026-12-08)
-        if HOLD.search(r[2] + ' ' + r[9]) and r[5] in ('inferred', 'gap'):
-            r[5], r[6], r[7], r[8], r[9] = 'deferred', '', '', 'Google gateway (Drive)', 'contract defers Drive backup/restore ops behind SEC-P7 encryption spec (ruling 2026-12-08)'
     buf = io.StringIO(); w = csv.writer(buf, lineterminator='\n')
     w.writerow(['kind', 'id', 'name', 'page_or_area', 'needs_tables', 'status', 'operations', 'services', 'gateways', 'note']); w.writerows(rows)
     csv_text = buf.getvalue()
@@ -191,7 +188,6 @@ def main():
           '- **Linked**: the contract operation carries the FEAT id; fully traced.',
           '- **Inferred**: an operation on the same page serves the same tables with the needed action. The design covers it; the contract should name the FEAT id to make it linked. For a core data rule (DBC) it means an engine or database rule without its own operation; the note names it (from the RTM).',
           '- **No backend need**: presentation, layout, prohibition or parked (v1.1) items; nothing stored, so the front end handles them.',
-          '- **Deferred**: the contract holds the operation back on purpose (Google Drive backup/restore, behind the SEC-P7 encryption spec, ruling 2026-12-08).',
           '- **Superseded**: the RTM marks the requirement as replaced by a newer rule; it is not built, and the replacing rule carries the trace.',
           '- **Gap**: needs data and no operation serves it.', '',
           f'Operations used by at least one feature or requirement: {len(used & set(ops))} of {len(ops)}' + (f'; not used: {", ".join(unused)}.' if unused else '.'), '']

@@ -2,7 +2,7 @@
   "id": "backend_feature_folder_map",
   "kind": "backend_design_feature_folders",
   "title": "Feature-folder map — one folder per feature, three layers inside",
-  "version": "2.1.0+contract-company-rule",
+  "version": "2.2.0+backup-operations-added",
   "status": "draft",
   "stage": 1,
   "generated_by": "design/backend/tools/gen_plans.py",
@@ -10,7 +10,7 @@
     "contracts/openapi.yaml v0.5.0",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.1.0+pass1-audit-fixes"
+    "design/backend/layers/layers.json 2.2.0+backup-feature-added"
   ],
   "layout": {
     "feature_folder": "backend/src/features/<feature>/",
@@ -24,7 +24,7 @@
     },
     "rule": "one feature = one folder = the three roles; grow files, never the layer count",
     "tests": "backend/tests/features/<feature>/",
-    "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback)",
+    "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)",
     "job_door": "backend/src/features/maintenance/jobs.py"
   },
   "folders": [
@@ -171,7 +171,23 @@
     {
       "folder": "backend/src/features/oauth/",
       "contract_tag": "oauth",
-      "api_calls": 3,
+      "api_calls": 5,
+      "page_features": 0,
+      "page": null,
+      "files": [
+        "controller.py",
+        "service.py",
+        "repository.py",
+        "gateway.py"
+      ],
+      "owns_tables": {
+        "app_settings": "U"
+      }
+    },
+    {
+      "folder": "backend/src/features/backup/",
+      "contract_tag": "backup",
+      "api_calls": 6,
       "page_features": 0,
       "page": null,
       "files": [
@@ -239,12 +255,12 @@
   "composition_root": "backend/src/app.py (the entry point in tools/structure/structure.json)",
   "not_owned_by_one_page": {
     "front_end_shell_features": 14,
-    "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback and maintenance have no page."
+    "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback, backup and maintenance have no page of their own."
   },
   "totals": {
     "features_on_list": 226,
-    "api_calls": 50,
+    "api_calls": 58,
     "tables": 17,
-    "feature_folders": 12
+    "feature_folders": 13
   }
 }

@@ -22,7 +22,7 @@ Where it is calculated:
 | gross | **v_payment** | received + TDS |
 | `interest` | **v_payment** | gross − principal (TDS applies to this part only) |
 | `tdsApplied` | **v_payment** | TDS > 0 |
-| holding `status` (Danger / Maturing / On-going / Matured / Delayed / Settled) | engine | paid months vs **today** + credit day (holding → official → maturity day), like legacy `status.py` (DBC-29) |
+| holding `status` (Danger with its reason / Maturing / On-going / Matured) | engine | paid months vs **today** + credit day (holding → official → maturity day), like legacy `status.py` (DBC-29) |
 | `scheduledGross`, `expectedNet`, `interestPayout` (suggestion) | engine | official face value × quantity × coupon ÷ cycles per year; net = gross − 10% TDS, rounded once (DBC-27) |
 | `tenureMonths` | engine | months from start to maturity |
 | `maturity` (amount) | engine | face value × quantity |
