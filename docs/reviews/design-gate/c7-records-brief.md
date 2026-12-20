@@ -29,3 +29,7 @@ Round 1 (`a345e3ec`): AGY FAIL, OpenCode FAIL. All points fixed:
 - findings register: date raised per finding.
 
 Check: (1) each point closed, (2) no new mistake (`git diff a345e3ec <commit>`), (3) part J. C7 is shown as closed only after both pass. Never run rm.
+
+## Result
+
+Round 2 (`9080b911`): AGY PASS, OpenCode PASS-WITH-MINORS; its two wording points in the readiness document are fixed. C7 closed 2026-12-20.
