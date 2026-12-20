@@ -90,7 +90,7 @@ Every CHECK or trigger carries the rule id (B1–B16 / DBC-xx) in its name, so a
 |---|---|---|
 | Physical ERD | DrawDB MCP → snapshot `design/db/erd/physical_erd.json` (database = sqlite) | design, checked by `check_levels.py physical` |
 | Stage records | `design/db/physical/P0..P7_*.md` | decisions |
-| **Schema SSOT** | Liquibase changelog in `db/changelog/` (formatted SQL, one changeset per change) | the authority (AGENTS.md: "db/ Liquibase") |
+| **Schema SSOT** | Liquibase changelog in `db/on-device/` (formatted SQL, one changeset per change) | the authority (AGENTS.md: "db/ Liquibase") |
 | Readable snapshot | `design/db/schema.sql`, generated from Liquibase (`update-sql`), never hand-edited | review / audit |
 | On the phone | Liquibase is Java and does not run on Android. The engine applies the **same generated SQL**, versioned by `PRAGMA user_version`, in one transaction per version | migration runner (P6) |
 

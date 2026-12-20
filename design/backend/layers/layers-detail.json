@@ -2,7 +2,7 @@
  "id": "backend_layers_detail",
  "kind": "backend_design_layers_detail",
  "title": "Backend Stage 1 — Layers: pass 2 detail record",
- "version": "1.3.18+backup-operations-in-contract",
+ "version": "1.3.19+files-moved-to-the-new-folder-plan",
  "status": "pass 2 complete — all 172 checkpoints audited clean by AGY and OpenCode (rounds 1–4); Stage 1 gate PROVISIONAL pending the Developer's final sign-off",
  "stage": 1,
  "pass": 2,
@@ -44,10 +44,10 @@
   }
  ],
  "shared_terms": {
-  "RequestContext": "backend/src/shared/context/ — a frozen dataclass with request_id, deadline (monotonic seconds), idempotency_key (or null), origin ('http' or 'job'), tx (the active unit of work or null). Transport-free: it never holds a Flask object. Built by the controller (or the job door) and passed as the last argument of every service function.",
-  "feature domain file": "rules.py holds the feature's domain: value types and records (frozen dataclasses), pure rule functions, and the Protocols (ports) its service needs from its repository and gateways. It imports only the standard library and backend/src/shared. Import order inside a feature: controller → service → repository | gateway → rules (rules is the bottom; repository and gateway import rules for the record types they return).",
-  "typed errors": "backend/src/shared/errors/ — AppError and one subclass per contract code: ValidationFailed (validationError), AuthRequired (authRequired), NotFound (notFound), Conflict (conflict), RateLimited (rateLimited), UpstreamFailed (fetchFailed). Anything else is internalError.",
-  "shared folder layout": "backend/src/shared/ has one folder per concern, as tools/structure/structure.json already does for config/, health/, logging/, metrics/: context/, errors/, clock/, ids/, paging/, db/, http/, http_client/, audit/ are added the same way and registered in tools/structure/structure.json with the first backend code. A path like shared/errors/ means the module inside that folder."
+  "RequestContext": "apps/backend/src/shared/context/ — a frozen dataclass with request_id, deadline (monotonic seconds), idempotency_key (or null), origin ('http' or 'job'), tx (the active unit of work or null). Transport-free: it never holds a Flask object. Built by the controller (or the job door) and passed as the last argument of every service function.",
+  "feature domain file": "rules.py holds the feature's domain: value types and records (frozen dataclasses), pure rule functions, and the Protocols (ports) its service needs from its repository and gateways. It imports only the standard library and apps/backend/src/shared. Import order inside a feature: controller → service → repository | gateway → rules (rules is the bottom; repository and gateway import rules for the record types they return).",
+  "typed errors": "apps/backend/src/shared/errors/ — AppError and one subclass per contract code: ValidationFailed (validationError), AuthRequired (authRequired), NotFound (notFound), Conflict (conflict), RateLimited (rateLimited), UpstreamFailed (fetchFailed). Anything else is internalError.",
+  "shared folder layout": "apps/backend/src/shared/ has one folder per concern, as tools/structure/structure.json already does for config/, health/, logging/, metrics/: context/, errors/, clock/, ids/, paging/, db/, http/, http_client/, audit/ are added the same way and registered in tools/structure/structure.json with the first backend code. A path like shared/errors/ means the module inside that folder."
  },
  "lock_rules": {
   "S3-L1-2.3": {
@@ -132,7 +132,7 @@
      "date": "2026-12-20",
      "pass1_file": "design/backend/layers/layers.json, design/backend/service-layer-plan.json and design/backend/feature-folder-map.json",
      "change": "new feature backup (level 1): BackupService with six functions, its Google Drive gateway and the backup columns of app_settings; it calls OauthService. OauthService gets start_drive_connect and disconnect_drive.",
-     "pass2_impact": "import rules (.importlinter.ini) name the new feature; the request-reply list and the deadline rule name the backup calls (ADR-BE-0010); no new table and no new job",
+     "pass2_impact": "import rules (apps/backend/.importlinter.ini) name the new feature; the request-reply list and the deadline rule name the backup calls (ADR-BE-0010); no new table and no new job",
      "new_lock": "design/backend/locks/s3-layers-pass1-v0.9.0.json",
      "found_by": "the Developer's backup decisions of 2026-12-20 (FE-S-19), contract CR-API-13",
      "status": "PROVISIONAL"
@@ -143,7 +143,7 @@
  },
  "controller": {
   "group": "3 Controller — thin HTTP edge",
-  "where": "backend/src/features/<feature>/controller.py (one per contract tag: dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync, oauth, backup, feedback); the 'system' tag (getHealth) is served by backend/src/shared/health/ as an ops door (9.11).",
+  "where": "apps/backend/src/features/<feature>/controller.py (one per contract tag: dashboard, watchlist, portfolio, goals, alerts, search, settings, about, sync, oauth, backup, feedback); the 'system' tag (getHealth) is served by apps/backend/src/shared/health/ as an ops door (9.11).",
   "request_pipeline": [
    "1 Request ID middleware — new request id (ULID) into the context",
    "2 Content-type and size check — 415 / 413 / 400 (3.11)",
@@ -190,7 +190,7 @@
    },
    "S3-L2-3.9": {
     "title": "Central exception handler",
-    "design": "backend/src/shared/http/errors.py registers one handler in app.py for AppError, for werkzeug HTTPException (404 route, 405, 413, 415) and for Exception. It maps by error class using one table — the layer_contract 6_exception_map (status_map below) — logs the error once (6.12) and returns the Problem. Services raise typed errors (4.8); unknown errors become 500 internalError with detail only in the log."
+    "design": "apps/backend/src/shared/http/errors.py registers one handler in app.py for AppError, for werkzeug HTTPException (404 route, 405, 413, 415) and for Exception. It maps by error class using one table — the layer_contract 6_exception_map (status_map below) — logs the error once (6.12) and returns the Problem. Services raise typed errors (4.8); unknown errors become 500 internalError with detail only in the log."
    },
    "S3-L2-3.10": {
     "title": "Correlation id",
@@ -226,7 +226,7 @@
    },
    "S3-L2-3.18": {
     "title": "Controller slice tests",
-    "design": "backend/tests/features/<feature>/test_controller.py: Flask test_client with the feature service replaced by a fake (constructor injection, 4.10). For each of the 58 operations: one success (status + body validated against the contract response schema), one shape failure (400 with errors[]), and each error status the contract lists for it (typed error raised by the fake → expected Problem). Middleware steps (nonce, size, content type, idempotency replay) have their own tests in backend/tests/shared/. Test tier (c) of layer_contract 5.2."
+    "design": "apps/backend/tests/features/<feature>/test_controller.py: Flask test_client with the feature service replaced by a fake (constructor injection, 4.10). For each of the 58 operations: one success (status + body validated against the contract response schema), one shape failure (400 with errors[]), and each error status the contract lists for it (typed error raised by the fake → expected Problem). Middleware steps (nonce, size, content type, idempotency replay) have their own tests in apps/backend/tests/shared/. Test tier (c) of layer_contract 5.2."
    },
    "S3-L2-3.19": {
     "title": "Group exit",
@@ -310,7 +310,7 @@
  },
  "service": {
   "group": "4 Service — business + transactions",
-  "where": "backend/src/features/<feature>/service.py (class <Feature>Service) + rules.py (domain: records, pure rules, ports)",
+  "where": "apps/backend/src/features/<feature>/service.py (class <Feature>Service) + rules.py (domain: records, pure rules, ports)",
   "function_shape": "def <op>(self, input: <Op>Input, ctx: RequestContext) -> <Op>Result: check invariants (rules.py) → with self.uow.write(ctx) as tx: repository calls / joined service calls → after-commit hooks → return result.",
   "checkpoints": {
    "S3-L2-4.1": {
@@ -323,7 +323,7 @@
    },
    "S3-L2-4.3": {
     "title": "Transaction boundary here",
-    "design": "backend/src/shared/db/unit_of_work.py: `with uow.write(ctx) as tx:` runs BEGIN IMMEDIATE on the single writer connection, COMMIT on success, ROLLBACK on any exception. Repository methods take tx and only execute statements; they never call commit or rollback (layer_contract 2.7, 3.x). Reads use `uow.read(ctx)` — a deferred BEGIN on a WAL read connection, so a multi-query read sees one snapshot. Network work is never done inside a write transaction: fetch first, then one short transaction to save."
+    "design": "apps/backend/src/shared/db/unit_of_work.py: `with uow.write(ctx) as tx:` runs BEGIN IMMEDIATE on the single writer connection, COMMIT on success, ROLLBACK on any exception. Repository methods take tx and only execute statements; they never call commit or rollback (layer_contract 2.7, 3.x). Reads use `uow.read(ctx)` — a deferred BEGIN on a WAL read connection, so a multi-query read sees one snapshot. Network work is never done inside a write transaction: fetch first, then one short transaction to save."
    },
    "S3-L2-4.4": {
     "title": "Optimistic locking default",
@@ -339,7 +339,7 @@
    },
    "S3-L2-4.7": {
     "title": "Readable methods",
-    "design": "A service function handles one workflow and fits one screen (≈ 40 lines); calculations move to rules.py as pure functions. Checked by ruff mccabe max-complexity 10 on backend/src and by the layer review checklist (10.6)."
+    "design": "A service function handles one workflow and fits one screen (≈ 40 lines); calculations move to rules.py as pure functions. Checked by ruff mccabe max-complexity 10 on apps/backend/src and by the layer review checklist (10.6)."
    },
    "S3-L2-4.8": {
     "title": "Typed domain exceptions",
@@ -379,7 +379,7 @@
    },
    "S3-L2-4.17": {
     "title": "Clock and IDs injected",
-    "design": "shared/clock/ (Clock.now_utc(), Clock.today_local()) and shared/ids/ (IdGenerator.new_ulid(), DB ADR-0002) are injected through the constructor. Feature code never calls datetime.now, date.today, time.time, uuid.uuid4 or random — ruff flake8-tidy-imports banned-api for backend/src/features (group 10)."
+    "design": "shared/clock/ (Clock.now_utc(), Clock.today_local()) and shared/ids/ (IdGenerator.new_ulid(), DB ADR-0002) are injected through the constructor. Feature code never calls datetime.now, date.today, time.time, uuid.uuid4 or random — ruff flake8-tidy-imports banned-api for apps/backend/src/features (group 10)."
    },
    "S3-L2-4.18": {
     "title": "Nested-call transaction rule",
@@ -387,11 +387,11 @@
    },
    "S3-L2-4.19": {
     "title": "No hidden global state",
-    "design": "No module-level instances of services, repositories, gateways or connections; no service locator; all objects built in app.py. Checked by an AST rule in CI (no class instantiation of Service/Repository/Gateway/Connection outside backend/src/app.py) and by review (10.6)."
+    "design": "No module-level instances of services, repositories, gateways or connections; no service locator; all objects built in app.py. Checked by an AST rule in CI (no class instantiation of Service/Repository/Gateway/Connection outside apps/backend/src/app.py) and by review (10.6)."
    },
    "S3-L2-4.20": {
     "title": "Service unit tests",
-    "design": "backend/tests/features/<feature>/test_service.py and test_rules.py: every business rule id (B-, GL-, DS-, WL-, alert rules) has at least one unit test using fake repositories / gateways and a fixed clock; rules.py functions get table-driven tests. Test tier (a) (layer_contract 5.1, 5.6: every service method ≥ 1 test)."
+    "design": "apps/backend/tests/features/<feature>/test_service.py and test_rules.py: every business rule id (B-, GL-, DS-, WL-, alert rules) has at least one unit test using fake repositories / gateways and a fixed clock; rules.py functions get table-driven tests. Test tier (a) (layer_contract 5.1, 5.6: every service method ≥ 1 test)."
    },
    "S3-L2-4.21": {
     "title": "Group exit",
@@ -645,7 +645,7 @@
  ],
  "repository": {
   "group": "5 Repository — data access only",
-  "where": "backend/src/features/<feature>/repository.py (class <Feature>Repository, one per feature) — plain sqlite3 through backend/src/shared/db; no ORM",
+  "where": "apps/backend/src/features/<feature>/repository.py (class <Feature>Repository, one per feature) — plain sqlite3 through apps/backend/src/shared/db; no ORM",
   "method_shape": "def <intent>(self, tx, ...) -> <Record> | Page[<Record>] | None: one parameterised SQL statement (or one fixed batch) → map rows with a private _to_<record>(row) → return frozen records from the feature's rules.py.",
   "checkpoints": {
    "S3-L2-5.1": {
@@ -670,7 +670,7 @@
    },
    "S3-L2-5.6": {
     "title": "Schema owned by database design",
-    "design": "Indexes, triggers and migrations are owned by design/db (schema.sql, migration-plan.md; PRAGMA user_version bumped by every migration and checked at start — layer_contract 3.5). Repositories never run DDL: an AST/text check in CI rejects CREATE, ALTER, DROP or PRAGMA writes in backend/src/features (group 10). A repository that needs a new index asks the DB lane with a change request."
+    "design": "Indexes, triggers and migrations are owned by design/db (schema.sql, migration-plan.md; PRAGMA user_version bumped by every migration and checked at start — layer_contract 3.5). Repositories never run DDL: an AST/text check in CI rejects CREATE, ALTER, DROP or PRAGMA writes in apps/backend/src/features (group 10). A repository that needs a new index asks the DB lane with a change request."
    },
    "S3-L2-5.7": {
     "title": "Interface in domain, implementation in infrastructure",
@@ -682,7 +682,7 @@
    },
    "S3-L2-5.9": {
     "title": "One repository per aggregate",
-    "design": "One repository per feature, which is the aggregate boundary chosen in pass 1 (layers.json table_owner_rule): PortfolioRepository holds the position aggregate (bond_position → holding → monthly_payment, children reached through the parent id); SyncRepository holds the instrument aggregate (bond_instrument with issuer_company, source_snapshot, instrument_change) plus data_source and fetch_run; GoalsRepository (goal), WatchlistRepository (watchlist_entry), AlertsRepository (alert), FeedbackRepository (feedback_outbox), AboutRepository (update_check) and MaintenanceRepository (job_run) own one table each; SettingsRepository, OauthRepository and BackupRepository share the single app_settings row by column group; DashboardRepository and SearchRepository own no table (projections only); change_log is written only by the shared audit recorder in backend/src/shared/audit. No per-table repository classes."
+    "design": "One repository per feature, which is the aggregate boundary chosen in pass 1 (layers.json table_owner_rule): PortfolioRepository holds the position aggregate (bond_position → holding → monthly_payment, children reached through the parent id); SyncRepository holds the instrument aggregate (bond_instrument with issuer_company, source_snapshot, instrument_change) plus data_source and fetch_run; GoalsRepository (goal), WatchlistRepository (watchlist_entry), AlertsRepository (alert), FeedbackRepository (feedback_outbox), AboutRepository (update_check) and MaintenanceRepository (job_run) own one table each; SettingsRepository, OauthRepository and BackupRepository share the single app_settings row by column group; DashboardRepository and SearchRepository own no table (projections only); change_log is written only by the shared audit recorder in apps/backend/src/shared/audit. No per-table repository classes."
    },
    "S3-L2-5.10": {
     "title": "Unit of work",
@@ -706,7 +706,7 @@
    },
    "S3-L2-5.15": {
     "title": "Parameterised SQL",
-    "design": "Values are bound with ? placeholders only. Dynamic ORDER BY / column choice comes only from a fixed whitelist dict in the repository. ruff rule S608 (hard-coded SQL expression built from strings) is on for backend/src; review checklist item (10.6)."
+    "design": "Values are bound with ? placeholders only. Dynamic ORDER BY / column choice comes only from a fixed whitelist dict in the repository. ruff rule S608 (hard-coded SQL expression built from strings) is on for apps/backend/src; review checklist item (10.6)."
    },
    "S3-L2-5.16": {
     "title": "No unbounded reads",
@@ -734,11 +734,11 @@
    },
    "S3-L2-5.22": {
     "title": "Paged result type",
-    "design": "backend/src/shared/paging/: Page[T] (items: tuple[T, …], next_cursor: str | None) and PageRequest (cursor, limit). Every contract list method returns Page; the cursor is opaque (encoded last sort key + id), matching the contract envelope {items, nextCursor}."
+    "design": "apps/backend/src/shared/paging/: Page[T] (items: tuple[T, …], next_cursor: str | None) and PageRequest (cursor, limit). Every contract list method returns Page; the cursor is opaque (encoded last sort key + id), matching the contract envelope {items, nextCursor}."
    },
    "S3-L2-5.23": {
     "title": "Repository integration tests",
-    "design": "backend/tests/features/<feature>/test_repository.py: each repository against a fresh SQLite file built from design/db/schema.sql (all migrations, PRAGMA foreign_keys = ON, triggers active), one file per test (tmp_path). Includes trigger refusals mapped to Conflict (6.16)."
+    "design": "apps/backend/tests/features/<feature>/test_repository.py: each repository against a fresh SQLite file built from design/db/schema.sql (all migrations, PRAGMA foreign_keys = ON, triggers active), one file per test (tmp_path). Includes trigger refusals mapped to Conflict (6.16)."
    },
    "S3-L2-5.24": {
     "title": "Group exit",
@@ -751,7 +751,7 @@
   "placement": [
    {
     "concern": "request id, content type/size, nonce, rate group, schema check, Idempotency-Key, error mapping",
-    "where": "HTTP middleware in backend/src/shared/http (one place, registered in app.py)"
+    "where": "HTTP middleware in apps/backend/src/shared/http (one place, registered in app.py)"
    },
    {
     "concern": "unit of work, after-commit hooks, timing / metrics of service calls",
@@ -781,7 +781,7 @@
    },
    "S3-L3-6.4": {
     "title": "Folder tree matches",
-    "design": "design/backend/feature-folder-map.json (generated from layers.json) gives the same three roles for every feature: controller.py, service.py, repository.py in each feature folder (maintenance has jobs.py as its door instead of a controller), gateway.py / gateways/ only where the feature owns an outside system, and the optional helpers rules.py and schemas.py listed once in layout.files_inside for all features. Checked when code exists by a CI test comparing backend/src/features to feature-folder-map.json (group 10)."
+    "design": "design/backend/feature-folder-map.json (generated from layers.json) gives the same three roles for every feature: controller.py, service.py, repository.py in each feature folder (maintenance has jobs.py as its door instead of a controller), gateway.py / gateways/ only where the feature owns an outside system, and the optional helpers rules.py and schemas.py listed once in layout.files_inside for all features. Checked when code exists by a CI test comparing apps/backend/src/features to feature-folder-map.json (group 10)."
    },
    "S3-L3-6.5": {
     "title": "Cross-cutting defaults set",
@@ -817,7 +817,7 @@
    },
    "S3-L3-6.13": {
     "title": "Config injected, not read",
-    "design": "backend/src/shared/config/ builds one typed, frozen Settings object at start (environment + defaults); app.py passes the parts each object needs through its constructor. No os.environ / os.getenv outside shared/config/ — ruff banned-api rule for backend/src (group 10). User preferences (app_settings) are data read through SettingsService, not config."
+    "design": "apps/backend/src/shared/config/ builds one typed, frozen Settings object at start (environment + defaults); app.py passes the parts each object needs through its constructor. No os.environ / os.getenv outside shared/config/ — ruff banned-api rule for apps/backend/src (group 10). User preferences (app_settings) are data read through SettingsService, not config."
    },
    "S3-L3-6.14": {
     "title": "Authorization placement",
@@ -1020,7 +1020,7 @@
    },
    "S3-L4-8.9": {
     "title": "Dependencies point inward",
-    "design": "Applies to rules.py: it imports only the standard library and backend/src/shared (types, errors) — never flask, werkzeug, sqlite3, httpx or a repository / gateway (import-linter, group 10).",
+    "design": "Applies to rules.py: it imports only the standard library and apps/backend/src/shared (types, errors) — never flask, werkzeug, sqlite3, httpx or a repository / gateway (import-linter, group 10).",
     "result": "applied inside rules.py"
    },
    "S3-L4-8.10": {
@@ -1070,17 +1070,17 @@
    },
    {
     "door": "Job door (in-process scheduler)",
-    "where": "backend/src/features/maintenance/jobs.py → MaintenanceService",
+    "where": "apps/backend/src/features/maintenance/jobs.py → MaintenanceService",
     "reaches": "the owning feature's service functions"
    },
    {
     "door": "First start (one-shot job)",
-    "where": "backend/src/app.py start-up → MaintenanceService.first_start",
+    "where": "apps/backend/src/app.py start-up → MaintenanceService.first_start",
     "reaches": "SyncService, SettingsService, AboutService"
    },
    {
     "door": "Health (ops)",
-    "where": "backend/src/shared/health/ (GET /health)",
+    "where": "apps/backend/src/shared/health/ (GET /health)",
     "reaches": "shared db ping only — no feature service"
    },
    {
@@ -1160,15 +1160,15 @@
  },
  "enforcement": {
   "group": "10 Enforcement and tests",
-  "status_today": "No backend/src code yet (backend/src holds READMEs only); .importlinter.ini still targets the legacy root 'src' and no CI workflow runs import-linter today. Everything below is written now and switched on in the same pull request as the first backend/src code (the walking skeleton, 10.5); the guard is blocking from that first PR (no continue-on-error, because the new tree has no legacy debt — layer_contract 4.5 INT-P2 flip happens at that point).",
+  "status_today": "No apps/backend/src code yet (apps/backend/src holds READMEs only); apps/backend/.importlinter.ini still targets the legacy root 'src' and no CI workflow runs import-linter today. Everything below is written now and switched on in the same pull request as the first apps/backend/src code (the walking skeleton, 10.5); the guard is blocking from that first PR (no continue-on-error, because the new tree has no legacy debt — layer_contract 4.5 INT-P2 flip happens at that point).",
   "ci_job": {
    "name": "layer-guard",
    "workflow": ".github/workflows/ci.yml (new job)",
    "runs": [
-    "lint-imports --config .importlinter.ini",
+    "lint-imports --config apps/backend/.importlinter.ini",
     "ruff check backend (rules: C901 max-complexity 10, S608, TID251 banned-api)",
     "python3 -B tools/arch/check_backend_rules.py (AST rules)",
-    "pytest backend/tests -m 'unit or integration or web' with the tier ratio check"
+    "pytest apps/backend/tests -m 'unit or integration or web' with the tier ratio check"
    ],
    "blocking": true
   },
@@ -1272,12 +1272,12 @@
   ],
   "ast_rules": [
    "controller.py: no try statement (3.16); every function body ≤ 15 lines (3.17)",
-   "no instantiation of *Service, *Repository, *Gateway or sqlite3.connect outside backend/src/app.py and tests (4.19)",
+   "no instantiation of *Service, *Repository, *Gateway or sqlite3.connect outside apps/backend/src/app.py and tests (4.19)",
    "no SQL keywords (SELECT, INSERT, UPDATE, DELETE) in string constants outside repositories, shared/db and shared/audit (5.11)",
-   "no DDL (CREATE, ALTER, DROP) or PRAGMA writes in backend/src/features (5.6, 9.12)",
-   "backend/src/features/* folder contents match design/backend/feature-folder-map.json (6.4)",
-   "shared/ code lines ≤ 10 % of backend/src code lines (layers.json shared_kernel)",
-   "transaction control only in shared/db: no .commit(), .rollback(), BEGIN / COMMIT / ROLLBACK / SAVEPOINT statements and no `isolation_level` changes anywhere else in backend/src (Stage 3 S5-L1-1.1, CX-S3-2)",
+   "no DDL (CREATE, ALTER, DROP) or PRAGMA writes in apps/backend/src/features (5.6, 9.12)",
+   "apps/backend/src/features/* folder contents match design/backend/feature-folder-map.json (6.4)",
+   "shared/ code lines ≤ 10 % of apps/backend/src code lines (layers.json shared_kernel)",
+   "transaction control only in shared/db: no .commit(), .rollback(), BEGIN / COMMIT / ROLLBACK / SAVEPOINT statements and no `isolation_level` changes anywhere else in apps/backend/src (Stage 3 S5-L1-1.1, CX-S3-2)",
    "in repositories and shared/db: no f-string, % or .format() applied to a string containing SQL keywords, and no `SELECT *` / `.*` in SQL strings (Stage 3 S5-L3-5.1, 5.4, CX-S3-5)"
   ],
   "ruff_banned_api": [
@@ -1396,7 +1396,7 @@
   "layer_map": [
    {
     "feature": "sync",
-    "folder": "backend/src/features/sync/",
+    "folder": "apps/backend/src/features/sync/",
     "level": 0,
     "layer_1_communication": "controller.py",
     "layer_2_service": "SyncService (service.py) + rules.py",
@@ -1417,7 +1417,7 @@
    },
    {
     "feature": "oauth",
-    "folder": "backend/src/features/oauth/",
+    "folder": "apps/backend/src/features/oauth/",
     "level": 0,
     "layer_1_communication": "controller.py",
     "layer_2_service": "OauthService (service.py) + rules.py",
@@ -1433,7 +1433,7 @@
    },
    {
     "feature": "goals",
-    "folder": "backend/src/features/goals/",
+    "folder": "apps/backend/src/features/goals/",
     "level": 0,
     "layer_1_communication": "controller.py",
     "layer_2_service": "GoalsService (service.py) + rules.py",
@@ -1447,7 +1447,7 @@
    },
    {
     "feature": "feedback",
-    "folder": "backend/src/features/feedback/",
+    "folder": "apps/backend/src/features/feedback/",
     "level": 0,
     "layer_1_communication": "controller.py",
     "layer_2_service": "FeedbackService (service.py) + rules.py",
@@ -1463,7 +1463,7 @@
    },
    {
     "feature": "backup",
-    "folder": "backend/src/features/backup/",
+    "folder": "apps/backend/src/features/backup/",
     "level": 1,
     "layer_1_communication": "controller.py",
     "layer_2_service": "BackupService (service.py) + rules.py",
@@ -1481,7 +1481,7 @@
    },
    {
     "feature": "settings",
-    "folder": "backend/src/features/settings/",
+    "folder": "apps/backend/src/features/settings/",
     "level": 1,
     "layer_1_communication": "controller.py",
     "layer_2_service": "SettingsService (service.py) + rules.py",
@@ -1498,7 +1498,7 @@
    },
    {
     "feature": "portfolio",
-    "folder": "backend/src/features/portfolio/",
+    "folder": "apps/backend/src/features/portfolio/",
     "level": 1,
     "layer_1_communication": "controller.py",
     "layer_2_service": "PortfolioService (service.py) + rules.py",
@@ -1517,7 +1517,7 @@
    },
    {
     "feature": "about",
-    "folder": "backend/src/features/about/",
+    "folder": "apps/backend/src/features/about/",
     "level": 1,
     "layer_1_communication": "controller.py",
     "layer_2_service": "AboutService (service.py) + rules.py",
@@ -1535,7 +1535,7 @@
    },
    {
     "feature": "dashboard",
-    "folder": "backend/src/features/dashboard/",
+    "folder": "apps/backend/src/features/dashboard/",
     "level": 1,
     "layer_1_communication": "controller.py",
     "layer_2_service": "DashboardService (service.py) + rules.py",
@@ -1549,7 +1549,7 @@
    },
    {
     "feature": "alerts",
-    "folder": "backend/src/features/alerts/",
+    "folder": "apps/backend/src/features/alerts/",
     "level": 2,
     "layer_1_communication": "controller.py",
     "layer_2_service": "AlertsService (service.py) + rules.py",
@@ -1566,7 +1566,7 @@
    },
    {
     "feature": "watchlist",
-    "folder": "backend/src/features/watchlist/",
+    "folder": "apps/backend/src/features/watchlist/",
     "level": 2,
     "layer_1_communication": "controller.py",
     "layer_2_service": "WatchlistService (service.py) + rules.py",
@@ -1583,7 +1583,7 @@
    },
    {
     "feature": "search",
-    "folder": "backend/src/features/search/",
+    "folder": "apps/backend/src/features/search/",
     "level": 3,
     "layer_1_communication": "controller.py",
     "layer_2_service": "SearchService (service.py) + rules.py",
@@ -1598,7 +1598,7 @@
    },
    {
     "feature": "maintenance",
-    "folder": "backend/src/features/maintenance/",
+    "folder": "apps/backend/src/features/maintenance/",
     "level": 3,
     "layer_1_communication": "jobs.py (job door) + app.py first start",
     "layer_2_service": "MaintenanceService (service.py) + rules.py",
@@ -1619,7 +1619,7 @@
    },
    {
     "feature": "shared kernel (not a feature)",
-    "folder": "backend/src/shared/",
+    "folder": "apps/backend/src/shared/",
     "level": "below all features",
     "layer_1_communication": "http/ middleware, health/ (ops door)",
     "layer_2_service": "— (no business rules)",

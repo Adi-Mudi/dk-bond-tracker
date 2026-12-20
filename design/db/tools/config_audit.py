@@ -1,7 +1,7 @@
 """Schema Lock configuration audit (checklist S13-3.2, S13-6.2, S13-8.7).
 
 Builds the schema three ways and compares them, then lists the SHA-256 of every locked artefact:
-  1. the tagged changelog applied by the phone runner (db/tools/migrate.py on db/changelog/),
+  1. the tagged changelog applied by the phone runner (tools/db-changelog/migrate.py on db/on-device/),
   2. design/db/schema.sql applied directly,
   3. the physical ERD (design/db/erd/physical_erd.json) through physical/tools/gen_ddl.py (tables + indexes),
   and the data dictionary (design/db/dictionary.md: one row per column).
@@ -13,7 +13,7 @@ import glob, hashlib, json, os, re, sqlite3, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 P = lambda *a: os.path.join(ROOT, *a)
-sys.path.insert(0, P("db", "tools"))
+sys.path.insert(0, P("tools", "db-changelog"))
 import migrate  # noqa: E402
 from build_changelog import fingerprint  # noqa: E402
 
@@ -45,7 +45,7 @@ def main():
     d3 = sorted(t for t in set(db_cols) | set(dict_cols) if sorted(db_cols.get(t, [])) != sorted(dict_cols.get(t, [])))
     uv = a.execute("PRAGMA user_version").fetchone()[0]
     for x in (a, b, c): x.close()
-    files = sorted(set(glob.glob(P("db", "changelog", "**", "*.*"), recursive=True)) | {P("design", "db", "schema.sql"), P("design", "db", "dictionary.md")}
+    files = sorted(set(glob.glob(P("db", "on-device", "**", "*.*"), recursive=True)) | {P("design", "db", "schema.sql"), P("design", "db", "dictionary.md")}
                    | set(glob.glob(P("design", "db", "erd", "*_erd.*"))))
     rows = "\n".join(f"| `{os.path.relpath(f, ROOT)}` | `{hashlib.sha256(open(f, 'rb').read()).hexdigest()}` |" for f in files)
     ok = not (d1 or d2 or d3)

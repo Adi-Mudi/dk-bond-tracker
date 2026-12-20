@@ -8,7 +8,7 @@
 
 ## 1. Scope
 
-All requirements of version 1 of the Android app with its embedded engine: 262 product requirements in `docs/requirements/dk_bond_tracker_global_prd_20261130.json` (PRD 1.4.0) and 48 core data rules in `docs/requirements/db_claude_core_rules_psrs_20261209.json`. Together they are the 310 rows of the traceability list (RTM 1.4.0; WL-D9 and PF-E10 added 2026-12-19 from the Developer's front-end answers FE-S-10 and FE-S-15). Not in scope: a server, a web app, other users (`problem.md`).
+All requirements of version 1 of the Android app with its embedded engine: 262 product requirements in `docs/planning/dk_bond_tracker_global_prd_20261130.json` (PRD 1.4.0) and 48 core data rules in `docs/planning/db_claude_core_rules_psrs_20261209.json`. Together they are the 310 rows of the traceability list (RTM 1.4.0; WL-D9 and PF-E10 added 2026-12-19 from the Developer's front-end answers FE-S-10 and FE-S-15). Not in scope: a server, a web app, other users (`problem.md`).
 
 ## 2. Order of the work
 
@@ -20,7 +20,7 @@ The checklist puts the foundations before design. In this project the designs (d
 
 | Stakeholder group | Techniques | Where the notes are |
 |---|---|---|
-| Owner and user | document analysis of the owner's spreadsheet and the retired app (`legacy/`, reference only); prototypes (Stitch boards, locked in `frontend/confirmed/`); the owner's written rulings | area documents in `docs/requirements/` (`source` of the core data rules, dated rulings); `docs/reviews/fe-design/decisions-2026-12-17.md`; `design/db/inputs/inputs_baseline.md` |
+| Owner and user | document analysis of the owner's spreadsheet and the retired app (`legacy/`, reference only); prototypes (Stitch boards, locked in `design/frontend/stitch/confirmed/`); the owner's written rulings | area documents in `docs/planning/` (`source` of the core data rules, dated rulings); `docs/reviews/fe-design/decisions-2026-12-17.md`; `design/db/inputs/inputs_baseline.md` |
 | Security, privacy, accessibility, legal, operations | standards analysis (ASVS, MASVS, WCAG 2.2, ISO 25010), threat modelling | `design/security/`, `design/nfr/` |
 | Outside data sources | analysis of their public pages, saved as fixtures | `contracts/third_party_contract.json`, `design/integration/fixtures/` |
 
@@ -53,8 +53,8 @@ Some locked designs and change logs still cite IDs from documents written before
 | Old ID | Came from | Current requirement |
 |---|---|---|
 | BR-S23 (never defined; cited in `contracts/openapi.yaml` watchlistAutoDeleteDays, the domain model and two change logs) | the watchlist auto-delete ruling of 2026-12-05 | WL-X7 and ST-X5, both superseded by DBC-11 (no automatic deletion in version 1); returns with approval as DBC-H2 (coming soon) |
-| AF-01 to AF-15, PV-nn, LIQ-nn | `docs/requirements/isin_autofetch_psrs_20261112.json` | generalised by DS-01 to DS-06 and the core data rules (for example DBC-28, DBC-39); **AF-nn with two digits is not the App Frame prefix** (AF-A, AF-X) |
-| ILF-nn | `docs/requirements/isin_lookup_forms_psrs_20261117.json` | WL-C and DBC rules that cite them (for example DBC-28 replaces ILF-05) |
+| AF-01 to AF-15, PV-nn, LIQ-nn | `docs/planning/isin_autofetch_psrs_20261112.json` | generalised by DS-01 to DS-06 and the core data rules (for example DBC-28, DBC-39); **AF-nn with two digits is not the App Frame prefix** (AF-A, AF-X) |
+| ILF-nn | `docs/planning/isin_lookup_forms_psrs_20261117.json` | WL-C and DBC rules that cite them (for example DBC-28 replaces ILF-05) |
 
 ## 5. What every requirement carries
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Design proof for design/db/operations/legacy-import.md: the old app's tables (legacy/src/db.py, read only)
-are filled with test rows and imported into the real new schema (db/changelog through db/tools/migrate.py),
+are filled with test rows and imported into the real new schema (db/on-device through tools/db-changelog/migrate.py),
 with a stop at every step. Design evidence only, not the app's code. Run: python3 -B design/db/verification/legacy_import_proof.py"""
 import datetime as dt, json, os, re, secrets, sqlite3, sys, tempfile
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "db/tools"), str(ROOT / "legacy")]
+sys.path[:0] = [str(ROOT / "tools/db-changelog"), str(ROOT / "legacy")]
 import migrate                                   # new schema
 from src.db import init_db                       # old schema, reference only
 

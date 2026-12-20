@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-nfr-design",
  "kind": "nfr_design",
  "title": "Non-functional design — DK Bond Tracker",
- "version": "0.8.6+android-nine-is-the-lowest",
+ "version": "0.8.7-dev.1+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -59,7 +59,7 @@
      },
      {
       "nfr_area": "Accessibility + layout quality (48px targets, WCAG contrast, 200% font, Semantics, 412dp overflow, single nav)",
-      "home": "docs/dk_bond_tracker_test_plan_v1.json TP.10 + design rules in AGENTS.md / frontend/confirmed",
+      "home": "docs/dk_bond_tracker_test_plan_v1.json TP.10 + design rules in AGENTS.md / design/frontend/stitch/confirmed",
       "status": "COVERED as TEST rule — numeric thresholds formalized as NFR-UX-* below"
      },
      {
@@ -186,7 +186,7 @@
        "metric": "data rows preserved across update",
        "threshold": "100% rows preserved",
        "conditions": "adb install -r style update; pm clear only between TEST runs (Q8), never for delivery",
-       "verification": "update-path test + signature check (SEC-13, scripts/check-release-signature.sh)",
+       "verification": "update-path test + signature check (SEC-13, config/scripts/check-release-signature.sh)",
        "priority": "Must",
        "status": "draft",
        "coverage": "existing — Q8 + SEC-13 (referenced)",
@@ -264,7 +264,7 @@
        "metric": "pages deviating from app_frame chrome",
        "threshold": "0",
        "conditions": "all 9 pages",
-       "verification": "design review against frontend/confirmed/app_frame/",
+       "verification": "design review against design/frontend/stitch/confirmed/app_frame/",
        "priority": "Must",
        "status": "draft",
        "coverage": "existing (AGENTS app_frame acceptance bar)",
@@ -545,7 +545,7 @@
        "metric": "updates applied / rejected correctly",
        "threshold": "100% (valid sig applies, invalid refused)",
        "conditions": "in-app update flow + android-release.yml",
-       "verification": "scripts/check-release-signature.sh + updater tests (SEC-13)",
+       "verification": "config/scripts/check-release-signature.sh + updater tests (SEC-13)",
        "priority": "Must",
        "status": "draft",
        "coverage": "existing — SEC-13 (referenced)",
@@ -670,7 +670,7 @@
     },
     {
      "id": "NFR-P2",
-     "item": "Pin minSdk 28 (decided 2026-12-20) in frontend/android at the first build; the scaffold uses the Flutter default",
+     "item": "Pin minSdk 28 (decided 2026-12-20) in apps/frontend/android at the first build; the scaffold uses the Flutter default",
      "severity": "MAJOR",
      "owner": "W + Developer"
     },
@@ -808,7 +808,7 @@
   },
   "A4_minsdk": {
    "baseline": "NFR-CMP-001 minSdk 24 (legacy build.gradle); NFR-P2 confirm Flutter minSdk",
-   "now": "the scaffold frontend/android/app/build.gradle.kts uses flutter.minSdkVersion / targetSdkVersion (not pinned). NFR-P2: the Developer decided API 28 (Android 9) on 2026-12-20; it is pinned at the first build — handoff HO-NFR-01."
+   "now": "the scaffold apps/frontend/android/app/build.gradle.kts uses flutter.minSdkVersion / targetSdkVersion (not pinned). NFR-P2: the Developer decided API 28 (Android 9) on 2026-12-20; it is pinned at the first build — handoff HO-NFR-01."
   },
   "A5_signed_status": {
    "baseline": "NFR-P1 says screen-open 2.0 s, WCAG AA, soak 30 min and minSdk 24 are NOT in the NFR-P4 pack, while those records carry status signed-via-NFR-P4-pack",
@@ -837,15 +837,15 @@
   "legal_obligations": "Distribution is the signed APK on GitHub Releases, sideloaded (ADR-0007; Google Play rejected for version 1), so no Play policy binds the release and no data safety form is needed; Play's target-API and permission rules are followed as good practice (target API level current, permissions declared — HO-SEC-04), India DPDP Act 2023 (personal-use exemption, security regulation_check), app signing (APK signature, NFR-FLX-002). No customer SLA (no customers). Accessibility law: the European Accessibility Act does not apply (not placed on the EU market); India RPwD Act 2016 binds government services — WCAG 2.2 AA is adopted voluntarily (NFR-UX-002).",
   "inputs": [
    "baseline_nfr_register (this file)",
-   "docs/requirements/dk_bond_tracker_global_prd_20261130.json (functional scope)",
+   "docs/planning/dk_bond_tracker_global_prd_20261130.json (functional scope)",
    "design/security/ (security targets)",
    "design/db/inputs/inputs_baseline.md §7 (workload, latency, volume)",
    "design/backend/inputs/inputs.json quality_goals (ranked)",
-   "docs/requirements/dk_bond_tracker_android_psrs_20261109.json (Android levels)",
+   "docs/planning/dk_bond_tracker_android_psrs_20261109.json (Android levels)",
    "budget: zero (no paid service)",
    "user research: one owner — the Developer's rulings"
   ],
-  "current_state": "no new app exists yet (backend/src and frontend hold scaffolds only). Measured so far: DB query times ≤ 0.03 ms once indexed (design/db P3). The legacy app was not measured on a device for the targets; the first device baseline is taken at the first build (NFR-P3 picks the tool) — targets were set from the Developer's rulings and references, not from a measured baseline.",
+  "current_state": "no new app exists yet (apps/backend/src and frontend hold scaffolds only). Measured so far: DB query times ≤ 0.03 ms once indexed (design/db P3). The legacy app was not measured on a device for the targets; the first device baseline is taken at the first build (NFR-P3 picks the tool) — targets were set from the Developer's rulings and references, not from a measured baseline.",
   "business_outcomes": "per record rationale in the register (e.g. PERF-001: the owner opens screens many times a day; REL-001: a lost payment row is a wrong tax record; OBS-003: amounts and ISINs are private financial data); the ranked quality_goals in design/backend/inputs/inputs.json (1 data integrity, 2 privacy, 3 performance, 4 offline use, 5 recoverability).",
   "requirement_form": "every record carries id, statement, metric, threshold, conditions, verification, priority, status, rationale (checked 2026-12-17: 34 of 34 complete); owner per category; source = the ISO 25010 category and the coverage field.",
   "scenarios": [
@@ -907,7 +907,7 @@
     "consistency over availability for writes: a failed save is refused, never half-written"
    ]
   },
-  "traceability": "need → NFR: each record's rationale and category; NFR → design: back-end inputs quality_goals, DB inputs §7, security design; NFR → test: verification field + 5_verification_matrix (Test Plan levels). Gap: the RTM (docs/requirements/…_rtm_20261130.json) has no NFR rows yet and the Test Plan is not written — HO-NFR-02.",
+  "traceability": "need → NFR: each record's rationale and category; NFR → design: back-end inputs quality_goals, DB inputs §7, security design; NFR → test: verification field + 5_verification_matrix (Test Plan levels). Gap: the RTM (docs/planning/…_rtm_20261130.json) has no NFR rows yet and the Test Plan is not written — HO-NFR-02.",
   "constraints": "kept apart from quality targets, listed here: Android only (no web); Flutter shell + embedded Python 3.13 engine on loopback; SQLite file on the phone; no server, no paid service (budget zero); one user; minimum Android level. Overlap stated: the register records the minimum Android level as NFR-CMP-001 (minSdk 28) under compatibility — it is a platform constraint written in requirement form, kept there because it carries its own verification. The separate design-constraints record is written at pre-implementation stage 4 (requirements checklist 05_design-constraints.json); no file exists yet.",
   "metric_definitions": "each metric is defined once in its record (what is counted, unit, percentile, window, measuring point — e.g. PERF-001 \"warm screen-open time, p95 of 5 consecutive opens\", REL-005 \"worst case (max) of 5 kill-restart runs\"). The measuring tool for screen-open is open (NFR-P3).",
   "levels": "each threshold (all 34 records, signed or draft) is the minimum acceptable value and also the target; no stretch values are set (optional). Failing the threshold fails the requirement (register NFR.12: Must = exit gate, Should = tracked).",
@@ -993,7 +993,7 @@
   {
    "id": "HO-NFR-01",
    "to": "app implementation (first build)",
-   "item": "Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — decided 2026-12-20: API 28; now pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in frontend/android/app/build.gradle.kts; close NFR-P2.",
+   "item": "Reconcile the minimum Android level: NFR-CMP-001 says minSdk 24 (Android 7.0), the Android PSRS says Android 9+ (API 28) — decided 2026-12-20: API 28; now pin minSdk to it (or the Flutter default if higher) and targetSdk to Play's current requirement in apps/frontend/android/app/build.gradle.kts; close NFR-P2.",
    "status": "open",
    "raised": "2026-12-17"
   },
@@ -1417,13 +1417,13 @@
   }
  },
  "usability_accessibility_2026_12": {
-  "note": "Usability & Accessibility (checklist 09 subtab 4), 2026-12-17 — PROVISIONAL. Targets: baseline_nfr_register NFR-UX-001…007 (+ NFR-UX-NA1). The locked front-end design is the source of the visual and interaction rules and is not edited here: frontend/confirmed/dashboard/DESIGN.md §5, frontend/confirmed/app_frame/app_frame_notes.md, frontend/confirmed/essentials/component_audit.html, frontend/confirmed/essentials/app_essentials.html; gaps go to the front-end handoffs HO-FE-04 / HO-FE-07 (contracts/catalog.json). Web-only items are not applicable (Android app, no web pages).",
+  "note": "Usability & Accessibility (checklist 09 subtab 4), 2026-12-17 — PROVISIONAL. Targets: baseline_nfr_register NFR-UX-001…007 (+ NFR-UX-NA1). The locked front-end design is the source of the visual and interaction rules and is not edited here: design/frontend/stitch/confirmed/dashboard/DESIGN.md §5, design/frontend/stitch/confirmed/app_frame/app_frame_notes.md, design/frontend/stitch/confirmed/essentials/component_audit.html, design/frontend/stitch/confirmed/essentials/app_essentials.html; gaps go to the front-end handoffs HO-FE-04 / HO-FE-07 (contracts/catalog.json). Web-only items are not applicable (Android app, no web pages).",
   "inputs": {
    "context": "overview_2026_12.context_of_use: one owner, one Android phone, short sessions, often one hand, weak or no network; English UI; 412 dp reference width (NFR-UX-004), 360 dp smallest checked (DESIGN.md §5 \"no horizontal scroll at 360\").",
    "user_groups": "one user group: the owner (adult, financially literate, uses an Android phone daily, English; no stated disability). From the Developer's own rulings, not from wider research — a panel is NOT A CONCERN now (NFR-UX-NA1). Inclusive rules are still applied (large text, TalkBack, contrast) because the owner's needs can change.",
    "tasks": "the five core journeys of NFR-UX-007: add position, ISIN lookup, set alert, log payout, read dashboard.",
    "devices": "Android phones are the target device (portrait and landscape, touch); the locked layout is fluid to tablet / desktop widths (DESIGN.md §5) but tablets, foldables and desktop are not in the v1 test matrix; inputs: touch, plus TalkBack and Android font scaling; no analytics exist — the mix is the product scope.",
-   "baseline": "no current app: the old app was removed; the evidence is the locked design research (frontend/confirmed/dashboard/research_references.md, feedback_fix_log.md) and the component audit — no tickets, store ratings or prior accessibility audit exist."
+   "baseline": "no current app: the old app was removed; the evidence is the locked design research (design/frontend/stitch/confirmed/dashboard/research_references.md, feedback_fix_log.md) and the component audit — no tickets, store ratings or prior accessibility audit exist."
   },
   "conformance": {
    "wcag": "WCAG 2.2 Level AA (NFR-UX-002 contrast ≥ 4.5:1 normal / ≥ 3:1 large text, 7:1 targeted for body text — DESIGN.md §5; focus visible; screen-reader labels NFR-UX-006).",
@@ -1538,12 +1538,12 @@
    "flags": "design/backend/runtime/runtime-detail.json S10-L2-3.6: DRIVE_BACKUP (owner: Developer, purpose: keep Drive off until the proofs of SEC-P7 pass, removed in the release after that), DEBUG_TOOLS (debug builds only, permanent by design)."
   },
   "code_quality": {
-   "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 19 import-linter contracts in .importlinter.ini forbid upward and cross-feature imports and cycles.",
+   "modularity": "three layers with closed boundaries and feature folders (design/backend/layers, ADR-BE-0001…0003); 19 import-linter contracts in apps/backend/.importlinter.ini forbid upward and cross-feature imports and cycles.",
    "measures": "static analysis planned: ruff (with the bandit-class security rules) for Python and flutter analyze for Dart, zero errors to merge; ISO/IEC 5055 categories are covered by those rule sets — designed, not wired (R-01, TP3-P10).",
    "testability": "layers are testable in isolation (services take repositories and gateways by interface; stub HTTP server; heavy fixture database); coverage targets per layer are set in the Test Plan (not written yet — pre-implementation stage 4).",
    "analysability": "structured JSON logs with requestId (errors-logs), ADRs, the design files in the repository; target: a new reader finds the failing layer from one log line plus the error code within 30 minutes.",
    "standard": "Python: PEP 8 via ruff format + ruff check; Dart: the Flutter lints package + dart format; \"no comments in delivered source\" (NFR-MNT-002); checked in CI once code exists (R-01).",
-   "fitness": "the layer guard job (ci.yml layer-guard: import-linter on 19 contracts) — blocking from the first backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint.",
+   "fitness": "the layer guard job (ci.yml layer-guard: import-linter on 19 contracts) — blocking from the first apps/backend/src code; the method-contract generator check (gen_method_contracts.py --check) in contract-lint.",
    "docs_as_code": "README per folder, runbooks, ADRs and design files live in the repository and change in the same pull request (AGENTS.md rules; structure-check)."
   },
   "upkeep": {

@@ -39,7 +39,7 @@ One type per article (Diátaxis). The navigation follows the types and the main 
 
 ## 4. Writing rules (one style guide for docs and screens)
 
-- The screens' writing guide is the style guide for docs too: `frontend/confirmed/essentials/app_essentials.html` section 9 (voice, buttons, errors, forms, formats), the word list in `docs/reviews/fe-design/screen-texts.proposed.json` and the user-facing terms of `docs/planning/glossary.md`. One word for one thing: Sync for your bonds, Fetch for one ISIN, Remove for a watched bond, Save payment, Move to Portfolio.
+- The screens' writing guide is the style guide for docs too: `design/frontend/stitch/confirmed/essentials/app_essentials.html` section 9 (voice, buttons, errors, forms, formats), the word list in `docs/reviews/fe-design/screen-texts.proposed.json` and the user-facing terms of `docs/planning/glossary.md`. One word for one thing: Sync for your bonds, Fetch for one ISIN, Remove for a watched bond, Save payment, Move to Portfolio.
 - Plain language (ISO 24495-1): short sentences, active voice, one idea per paragraph; numbered steps, each with what the owner sees after it.
 - Amounts and dates as on the screens: ₹ followed by a space and Indian grouping (₹ 1,00,000); dates 15 Nov 2024.
 - Never describe a share, export or send action: nothing is ever shared from the app; the only copy that leaves the phone is the owner's Google Drive backup (FE-S-06).

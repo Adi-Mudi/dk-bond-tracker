@@ -2,7 +2,7 @@
   "id": "backend-errors-outline",
   "kind": "pass1_outline",
   "title": "Stage 7 · Errors & logs — pass 1 outline (subtab 9 groups 1–2)",
-  "version": "1.0.1+pass1-locked",
+  "version": "1.0.2+files-moved-to-the-new-folder-plan",
   "status": "pass 1 outline — locked by design/backend/locks/s9-errors-pass1-v0.1.0.json (PROVISIONAL)",
   "stage": 7,
   "pass": 1,
@@ -52,14 +52,14 @@
     },
     "S9-L1-1.5": {
       "title": "Raising layer named",
-      "outline": "Services, repositories and gateways raise typed errors from backend/src/shared/errors (AppError subclasses: ValidationFailed, AuthRequired, NotFound, Conflict, RateLimited, UpstreamFailed; domain subclasses such as BondNotFound, StaleRow, SourceUnavailable); middleware raises the edge ones (validation, auth, rate); only the central handler maps to HTTP.",
+      "outline": "Services, repositories and gateways raise typed errors from apps/backend/src/shared/errors (AppError subclasses: ValidationFailed, AuthRequired, NotFound, Conflict, RateLimited, UpstreamFailed; domain subclasses such as BondNotFound, StaleRow, SourceUnavailable); middleware raises the edge ones (validation, auth, rate); only the central handler maps to HTTP.",
       "evidence": [
         "layers-detail › S3-L2-4.8, shared_terms typed errors"
       ]
     },
     "S9-L1-1.6": {
       "title": "Central exception handler",
-      "outline": "backend/src/shared/http/errors.py — one handler for AppError, werkzeug HTTPException and Exception, one status table, one log line per error (layers-detail S3-L2-3.9); controllers never format errors.",
+      "outline": "apps/backend/src/shared/http/errors.py — one handler for AppError, werkzeug HTTPException and Exception, one status table, one log line per error (layers-detail S3-L2-3.9); controllers never format errors.",
       "evidence": [
         "layers-detail › S3-L2-3.9"
       ]
@@ -102,7 +102,7 @@
     },
     "S9-L1-2.3": {
       "title": "Logger library only",
-      "outline": "Python standard logging with one JSON formatter and the redaction filter in backend/src/shared/logging (layers-detail S3-L3-6.7); no print() in engine code — ruff rule T201 (flake8-print) fails the build. T201 is added to the ruff set (C901, S608, TID251) with the first backend code.",
+      "outline": "Python standard logging with one JSON formatter and the redaction filter in apps/backend/src/shared/logging (layers-detail S3-L3-6.7); no print() in engine code — ruff rule T201 (flake8-print) fails the build. T201 is added to the ruff set (C901, S608, TID251) with the first backend code.",
       "evidence": [
         "layers-detail › S3-L3-6.7"
       ]

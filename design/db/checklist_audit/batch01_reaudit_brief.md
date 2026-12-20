@@ -13,7 +13,7 @@ Everything in `design/db/checklist_audit/batch01_brief.md` still applies: the sa
   - `inputs/inputs_baseline.md` — §3 IN-10 / IN-12 pinned by commit; §12 count 71; §17 O5 due-date note;
   - `seed-data-plan.md` (reference data, no dev-only seed), `erd/README.md` (folder layout, `schema.sql` placement), coverage README due-date note.
 - **Waiting for the developer (do not count as a fix failure, but report the status):** the lock signatures, the retrospective waiver (`design/db/locks/README.md`), and the pending gate sign-offs. Judge the lock checkpoints (S1-2.14, S1-3.6, S3-8.2, S3-8.3, S3-14.1) on whether the records are complete except for the signature, and say so.
-- Read-only checks: `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `db/tools/build_changelog.py --check`, unittest (89 OK).
+- Read-only checks: `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `tools/db-changelog/build_changelog.py --check`, unittest (89 OK).
 
 ## Developer rulings to apply (they override the checklist wording)
 1. **File naming (ADR-0005):** one changeset file per change.

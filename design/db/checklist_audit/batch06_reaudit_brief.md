@@ -12,7 +12,7 @@ Everything in `design/db/checklist_audit/batch06_brief.md` still applies: the sa
   - `design/db/physical/handover.md` (P1–P11); `P3_indexes.md` §6–§7 (volumes, peak rates, index-usage review); `P1` (technical defaults); `P4` §4 (purpose, owner); `P5` §5; `P6` header; `P7` §5 (DrawDB SQL export / re-import check) and §6 (PDM summary);
   - tests: new `test_p9_concurrency.py` (WAL, busy_timeout, stale updated_at); `test_p3_indexes.py` +2 plan tests.
 - **Since batch 5:** the developer approved the B15 checker fix (`tools/` is committed in this branch); Logical v0.6.1 tags the System-area tables; all three levels report 0 errors; CR-001 on lock 05 waits for the developer's approval.
-- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `db/tools/build_changelog.py --check`, `tools/drawdb/check_levels.py` (3 levels), `tools/drawdb/check_levels.py --self-test`, unittest.
+- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `tools/db-changelog/build_changelog.py --check`, `tools/drawdb/check_levels.py` (3 levels), `tools/drawdb/check_levels.py --self-test`, unittest.
 - **Waiting for the developer:** CR-001 approval, Logical / Select / Physical gate signatures, P7 freeze approval.
 
 ## Reply

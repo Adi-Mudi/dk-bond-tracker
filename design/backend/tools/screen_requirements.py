@@ -2,7 +2,7 @@ import json, csv, re, sys, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-PRD = ROOT / "docs/requirements/dk_bond_tracker_global_prd_20261130.json"
+PRD = ROOT / "docs/planning/dk_bond_tracker_global_prd_20261130.json"
 COV = ROOT / "design/backend/coverage/coverage.csv"
 OUT = ROOT / "design/backend/inputs/requirement-screen.json"
 

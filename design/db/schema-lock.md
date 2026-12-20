@@ -1,6 +1,6 @@
 # Schema Lock — DK Bond Tracker database (checklist S13)
 
-Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0.0 superseded the same day by CR-008, minor = additive) = schema `user_version` 1 (`db/changelog/v001/`, not yet released, so regenerated) · physical v0.6.0 · logical v0.7.0 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
+Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0.0 superseded the same day by CR-008, minor = additive) = schema `user_version` 1 (`db/on-device/v001/`, not yet released, so regenerated) · physical v0.6.0 · logical v0.7.0 · conceptual v0.2.5 (CDM text v0.2.7) · requirements v1.6 · NFR v1.0.6 (pack NFR-P4).
 
 **CR-009 + CR-010 + CR-011 (2026-12-13, developer approved the db-claude database update and ordered the audit fixes — "fix and give me final DB design"; lock records 02–06 wait for the developer's signature):** CR-009 = 13 columns from the 4-way comparison (ADR-0009); CR-010 = `watchlistExpiry` job type and Data Sources DS-01..06 (ADR-0010); CR-011 = fixes from the AGY + OpenCode final audit — DS-03 merge priority seed, B17 final-exit rule, payment credit date / note empty until recorded, `field_sources` a JSON object, ST-X6 id, send_attempts traced to the contract (ADR-0011). Logical v0.9.0, Physical v0.9.0; 232 columns; 60 triggers; 304 requirements covered; checker 0/0/0; 120 tests; config audit PASS. The baseline stays `db-baseline-1.1.0` until the lock records are signed; then `db-baseline-1.2.0` (minor = additive).
 
@@ -10,7 +10,7 @@ Baseline: **db-baseline 1.1.0** (locked 2026-12-11, tag `db-baseline-1.1.0`; 1.0
 |---|---|
 | ER diagrams (3 levels, JSON + SVG) | `design/db/erd/{conceptual,logical,physical}_erd.{json,svg}`, `erd/README.md` |
 | Data dictionary and index list | `design/db/dictionary.md`, `design/db/physical/index-list.md` |
-| DDL and changelog (= the physical SQL export) | `design/db/schema.sql`, `db/changelog/` (master + `v001/`), `db/tools/migrate.py` |
+| DDL and changelog (= the physical SQL export) | `design/db/schema.sql`, `db/on-device/` (master + `v001/`), `tools/db-changelog/migrate.py` |
 | Requirements coverage | `design/db/coverage/` (coverage-report.md: every target met; gap-log.csv: 0 open gaps) |
 | Governance and operations | `design/db/governance/`, `design/db/operations/` |
 | Migration policy | `design/db/migration-plan.md` (v1.1) |

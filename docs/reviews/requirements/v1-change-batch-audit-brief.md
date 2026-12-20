@@ -14,11 +14,11 @@ Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboar
 The full list: `docs/planning/v1-change-batch.md`.
 
 ## 2. What to check
-- A. Contract: `contracts/openapi.yaml` 0.5.0 (58 operations, 48 paths). Are the eight backup operations complete, consistent with `backup-encryption.md`, and safe (password never kept or logged, 409 when data exists, wrong password told apart from a damaged file, failures change nothing)? Is every answer code justified? Can every one of the 16 pages in `frontend/confirmed/backup/` and `frontend/confirmed/email-alerts/` be built from the contract? Name any value a page shows that no operation returns.
+- A. Contract: `contracts/openapi.yaml` 0.5.0 (58 operations, 48 paths). Are the eight backup operations complete, consistent with `backup-encryption.md`, and safe (password never kept or logged, 409 when data exists, wrong password told apart from a damaged file, failures change nothing)? Is every answer code justified? Can every one of the 16 pages in `design/frontend/stitch/confirmed/backup/` and `design/frontend/stitch/confirmed/email-alerts/` be built from the contract? Name any value a page shows that no operation returns.
 - B. Encryption design: is anything in `backup-encryption.md` wrong, unsafe or impossible on Android with Python 3.13? Is the weakness of the account key stated honestly?
 - C. Four states: is DBC-29 complete (no bond without a state, none with two)? Does any current document still use the old words (settled, delayed) for a bond state, or "held until SEC-P7" for the backup?
 - D. Database: triggers of CR-016 right, also for a broker filled in later and a refused Move; CR-017 and CR-018 really change no table or column; a separate report for each in `docs/reviews/db-changes/`.
-- E. Back end: feature `backup` in layers, plans, import rules (`.importlinter.ini`), coverage and the query map; ADR-BE-0010; no operation missing from a list that names operations one by one.
+- E. Back end: feature `backup` in layers, plans, import rules (`apps/backend/.importlinter.ini`), coverage and the query map; ADR-BE-0010; no operation missing from a list that names operations one by one.
 - F. Locked front end: `git diff --stat origin/feat <commit> -- frontend design/frontend` shows only new approved pages, the app icon and label, the Goals label and corrected folder links. Nothing else changed. No `legacy/`, workflow or AGENTS.md change.
 - G. Locks and versions: run `python3 -B tools/versioning/check_versions.py --base origin/feat` (fetch the real `origin feat` first), `check_locks.py`, `contracts/locks/check_contract_lock.py --check`, `design/backend/tools/check_locks.py --check`, every `--check` generator in `design/db/tools`, `design/backend/tools` and `docs/reviews/requirements`, the database tests (`python3 -m unittest discover -s design/db/physical/tests`), and `tools/structure/check_structure.py`.
 
@@ -29,8 +29,8 @@ Known and open, not findings: the note boxes in the two ERD files (DrawDB could 
 
 ## Round 2
 Round 1 (`daf128b6`): AGY FAIL, OpenCode FAIL. All findings fixed except these, which are answered, not changed:
-- `docs/requirements/settings_psrs_20261130.json` and `portfolio_psrs_20261129.json` have `"status": "superseded"`; they are history and stay as they were. The valid text is the global PRD.
-- "64 %" on `backup_running` and "three newest backups" on `restore_choose` stay on the approved pages; `frontend/confirmed/backup/` notes tell the builder what to show.
+- `docs/planning/settings_psrs_20261130.json` and `portfolio_psrs_20261129.json` have `"status": "superseded"`; they are history and stay as they were. The valid text is the global PRD.
+- "64 %" on `backup_running` and "three newest backups" on `restore_choose` stay on the approved pages; `design/frontend/stitch/confirmed/backup/` notes tell the builder what to show.
 
 Fixed: own 502 text per backup operation; one error code per cause (`driveNotConnected`, `appNotEmpty`, `appUpdateRequired`, `backupDamaged`, `backupPasswordWrong`); `prefs.driveEmailAddress` and `prefs.lastEmailSentAt` (kept in the SecretStore, no column); password minimum only when it is set; WAL side files and the Drive checksum in `backup-encryption.md`; queries R24 to R27; old counts and "held" wording; `P2` §8 marked as history; Python bytecode removed from git.
 
@@ -47,7 +47,7 @@ New since round 2: the Developer confirmed on 2026-12-20 that Maturing starts 90
 Check: (1) each round 2 finding is closed, (2) no new mistake (`git diff 38200e8e <commit>`), (3) part G. Same reply format and TAG lines. Never run rm.
 
 ## Round 4 (small, after `a8e76c25`)
-The Developer confirmed on 2026-12-20 a help line on the fault screen: `frontend/confirmed/app-start/fault.html`, its picture, notes and source record, FE-S-08 in the developer list. Glossary 1.4.0: Danger, Maturing, Matured, On-going, Google Drive Backup reworded; new: Missed payout, Rating lowered, Restore, Extra lock, Back up now, Fault screen.
+The Developer confirmed on 2026-12-20 a help line on the fault screen: `design/frontend/stitch/confirmed/app-start/fault.html`, its picture, notes and source record, FE-S-08 in the developer list. Glossary 1.4.0: Danger, Maturing, Matured, On-going, Google Drive Backup reworded; new: Missed payout, Rating lowered, Restore, Extra lock, Back up now, Fault screen.
 Check only `git diff a8e76c25 <commit>` (words agree with DBC-29 and `backup-encryption.md`) and part G. Same reply format and TAG lines. Never run rm.
 
 ## Round 5 (small, final)

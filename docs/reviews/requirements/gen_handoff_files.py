@@ -26,21 +26,21 @@ P = lambda p: ROOT / p
 VERSION = "1.4.0+map-dependencies"
 
 SOURCE = {
-    "Watchlist": ("frontend/confirmed/watchlist/", "docs/requirements/watchlist_psrs_20261126.json"),
-    "Portfolio": ("frontend/confirmed/portfolio/", "docs/requirements/portfolio_psrs_20261129.json"),
-    "Goals": ("frontend/confirmed/goals/", "docs/requirements/goals_psrs_20261129.json"),
-    "Dashboard": ("frontend/confirmed/dashboard/", "docs/requirements/dashboard_psrs_20261130.json"),
-    "Alerts": ("frontend/confirmed/alerts/", "docs/requirements/alerts_psrs_20261130.json"),
-    "Search": ("frontend/confirmed/search/", "docs/requirements/search_psrs_20261130.json"),
-    "Settings": ("frontend/confirmed/settings/", "docs/requirements/settings_psrs_20261130.json"),
-    "About": ("frontend/confirmed/about/", "docs/requirements/about_psrs_20261130.json"),
-    "Essentials": ("frontend/confirmed/essentials/", "docs/requirements/essentials_psrs_20261130.json"),
-    "App shell (all pages)": ("frontend/confirmed/app_frame/", "docs/requirements/app_frame_psrs_20261130.json"),
-    "App frame (contract)": ("frontend/confirmed/app_frame/", "docs/requirements/app_frame_psrs_20261130.json"),
-    "Engine (no screen)": ("design/backend/async/async-catalog.json", "docs/requirements/db_claude_core_rules_psrs_20261209.json"),
+    "Watchlist": ("design/frontend/stitch/confirmed/watchlist/", "docs/planning/watchlist_psrs_20261126.json"),
+    "Portfolio": ("design/frontend/stitch/confirmed/portfolio/", "docs/planning/portfolio_psrs_20261129.json"),
+    "Goals": ("design/frontend/stitch/confirmed/goals/", "docs/planning/goals_psrs_20261129.json"),
+    "Dashboard": ("design/frontend/stitch/confirmed/dashboard/", "docs/planning/dashboard_psrs_20261130.json"),
+    "Alerts": ("design/frontend/stitch/confirmed/alerts/", "docs/planning/alerts_psrs_20261130.json"),
+    "Search": ("design/frontend/stitch/confirmed/search/", "docs/planning/search_psrs_20261130.json"),
+    "Settings": ("design/frontend/stitch/confirmed/settings/", "docs/planning/settings_psrs_20261130.json"),
+    "About": ("design/frontend/stitch/confirmed/about/", "docs/planning/about_psrs_20261130.json"),
+    "Essentials": ("design/frontend/stitch/confirmed/essentials/", "docs/planning/essentials_psrs_20261130.json"),
+    "App shell (all pages)": ("design/frontend/stitch/confirmed/app_frame/", "docs/planning/app_frame_psrs_20261130.json"),
+    "App frame (contract)": ("design/frontend/stitch/confirmed/app_frame/", "docs/planning/app_frame_psrs_20261130.json"),
+    "Engine (no screen)": ("design/backend/async/async-catalog.json", "docs/planning/db_claude_core_rules_psrs_20261209.json"),
 }
 APPROVED_BY = {
-    True: "the Developer (locked board; frontend/confirmed/STITCH_LOCK_REGISTRY.json)",
+    True: "the Developer (locked board; design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json)",
     False: "the Developer (locked back-end design; design/backend/be-lock.json, PROVISIONAL)",
 }
 DRAFTED_BY = "AI (Claude), checked by AGY; line check by the Developer pending"
@@ -123,8 +123,8 @@ def derive(r, cov):
         writes = bool(re.search(r":[A-Z]*[CUD]", c["needs_tables"]))
         links = "interface: " + ", ".join(ops) if ops else "— (presentation only)"
     board, doc = SOURCE[r["Page"]]
-    r["Source"] = ENGINE_SOURCE.get(fid) or (f"locked board {board} · {doc}" if board.startswith("frontend/") else f"locked back-end design {board} · {doc}")
-    r["Approved by"] = APPROVED_BY[board.startswith("frontend/")]
+    r["Source"] = ENGINE_SOURCE.get(fid) or (f"locked board {board} · {doc}" if board.startswith("design/frontend/stitch/confirmed/") else f"locked back-end design {board} · {doc}")
+    r["Approved by"] = APPROVED_BY[board.startswith("design/frontend/stitch/confirmed/")]
     r["Drafted by"] = DRAFTED_BY
     r["Offline"] = OFFLINE_TEXT[mode]
     if fid in HIGH_FEATS or HIGH_OPS & set(ops):
@@ -201,10 +201,10 @@ PAGE_DIR = {"Watchlist": "watchlist", "Portfolio": "portfolio", "Goals": "goals"
 def design_link(r):
     cid, where = r["Component ID"], r["Shared or page-specific"]
     if cid.startswith("KIT"):
-        return "frontend/confirmed/essentials/app_components.html"
+        return "design/frontend/stitch/confirmed/essentials/app_components.html"
     if where == "shared" or cid.startswith("E"):
-        return "frontend/confirmed/essentials/app_essentials.html"
-    return f"frontend/confirmed/{PAGE_DIR[where.split(' · ')[-1]]}/"
+        return "design/frontend/stitch/confirmed/essentials/app_essentials.html"
+    return f"design/frontend/stitch/confirmed/{PAGE_DIR[where.split(' · ')[-1]]}/"
 
 
 def component_inventory():

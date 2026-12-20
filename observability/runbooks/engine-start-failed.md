@@ -23,7 +23,7 @@ The app cannot show or save anything.
 Fix the cause in code or config; ship a fixed release through staging (deployment ADR-0001). If a migration failed, the pre-migration copy (HO-DEP-07) is the restore point.
 
 ## Escalate / declare
-The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (observability/templates/incident-note.md).
+The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.md).
 
 ## Links
 - Health view: `observability/dashboards/daily-summary.md`

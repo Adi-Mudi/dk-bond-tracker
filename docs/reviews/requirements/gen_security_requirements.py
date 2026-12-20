@@ -146,7 +146,7 @@ VERIFY = {  # checklist 18.1: one method per SEC requirement (automated test, sc
     "SEC-05": ("automated test + scan", "provider contract tests with saved answers; bandit-class scan for string-built SQL", "§9.2, §9.20"),
     "SEC-06": ("scan", "static scan of the release APK (MobSF-class) and the SDK adoption review (CR-SEC-03)", "§9.2"),
     "SEC-07": ("scan", "pip-audit and osv-scanner on every pull request, blocking high and critical", "§9.2"),
-    "SEC-08": ("automated test + code review", "scripts/check-release-signature.sh on every release APK; review of the release workflow", "§9.6, §9.2"),
+    "SEC-08": ("automated test + code review", "config/scripts/check-release-signature.sh on every release APK; review of the release workflow", "§9.6, §9.2"),
     "SEC-09": ("automated test", "error-body tests and generated requests (Schemathesis, ZAP API scan): no stack trace, SQL, path, ISIN or amount", "§8.6, §9.2"),
     "SEC-10": ("code review", "the release gate record lists every security defect with its severity and its fix or waiver", "§12.3"),
     "SEC-11": ("automated test + scan + outside test", "Google connection tests (keys only in the Keystore, never in the log); APK storage hand checks; own ASVS / MASVS check", "§9.2 (TR-14), §9.14"),

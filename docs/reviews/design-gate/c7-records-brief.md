@@ -10,7 +10,7 @@ Read-only. Never run rm. Fresh clone of the commit named in the message. Reply: 
 | D | `docs/README.md`, `docs/INDEX.json` | every folder of the repository is named, every named path exists |
 | E | `docs/restructure/2026-12-08/README.md`, ADR-0001 › Updates | true against the git history (issue #348) and the folders; the checker's rule key equals the manifest's |
 | F | `design/security/security-design.json` › `dependency_health` | covers LIB-4.3, 5.5, 5.6, 6.4; `security-requirements-v0.4.0.json` |
-| G | `design/architecture/diagrams/*.svg` | one picture per diagram, equal to its source; CR-ARCH-05: Google Drive connection and backup key in the model, partner list and edge list agree with `design/security/backup-encryption.md`; contract 0.5.0 |
+| G | `design/architecture/*.svg` | one picture per diagram, equal to its source; CR-ARCH-05: Google Drive connection and backup key in the model, partner list and edge list agree with `design/security/backup-encryption.md`; contract 0.5.0 |
 | H | reopen triggers in the security and integration lock records | same text as in their design files |
 | I | `docs/reviews/design-gate/findings-register.json` | all findings of `docs/reviews/**` with owner, date and a true status (D15-F-01 is open) |
 | J | whole repository | check_versions, check_locks, contract lock, back-end locks, all `--check` generators, database tests, structure check |

@@ -16,7 +16,7 @@ The handoff turns the locked design into the inventories, the map and the tracea
 | All pages and components designed and approved | front-end lock (step 3.1, batch 13) and design overview (step 3.2) still open |
 | Design Gate record says go, names the design baseline tag | not yet (step 6.1) |
 | Foundations carry the requirements baseline tag | not yet: `requirements-v1.0.0` is set at step 4.3 |
-| Stitch screens and the token set exported for the tagged design version | the locked boards are in `frontend/confirmed/`; the token file is still `docs/reviews/fe-design/tokens.proposed.json`; the design baseline tag comes with the Design Gate |
+| Stitch screens and the token set exported for the tagged design version | the locked boards are in `design/frontend/stitch/confirmed/`; the token file is still `docs/reviews/fe-design/tokens.proposed.json`; the design baseline tag comes with the Design Gate |
 
 The drafts were built early, from the boards that the Developer had already locked, so that the database, back-end and contract designs could trace every feature. They are re-checked page by page in the formal handoff (§4); nothing in them counts as handed off before that.
 
@@ -49,7 +49,7 @@ Sensitive = shows or sends the owner's money, holdings or personal data. Protect
 
 **Still open (step 3.1, open-questions OQ-03):** FE-S-23 — screenshots blocked on the money pages only or everywhere (this sets the scope of SEC-12); the locked Search and Goals boards still show amounts in the old way and wait for the full-masking fix of FE-S-02 / FE-S-03 (`docs/reviews/fe-design/decisions-2026-12-17.md`).
 
-Motion on every page: the timing scale of `frontend/confirmed/essentials/app_essentials.html` §8 (small elements such as buttons, chips and toggles 150 ms; sheets and dialogs 300 ms; page push and pop 400 ms; ease-in-out; every animation has a purpose). Reduced motion: animations follow the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter).
+Motion on every page: the timing scale of `design/frontend/stitch/confirmed/essentials/app_essentials.html` §8 (small elements such as buttons, chips and toggles 150 ms; sheets and dialogs 300 ms; page push and pop 400 ms; ease-in-out; every animation has a purpose). Reduced motion: animations follow the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter).
 
 Gestures (`app_essentials.html` §13, the gesture map): tap for every core flow, vertical scroll, a sheet is dismissed by dragging it down and keeps what was typed, and **remove** a bond = Details → ⋮ → Remove → type the full ISIN → hold 2 s. Banned: swipe-to-delete, pull-to-refresh (the sync button only), double-tap, pinch, drag to reorder; the system owns the edge swipe. TalkBack: swipe to move, double-tap to activate.
 
@@ -77,7 +77,7 @@ Screen features total 226 (FEAT-001 to FEAT-226). The 9 engine features without 
 
 ## 5. Feature Spec status
 
-draft → in-review → approved → verified; a retired version is deprecated or superseded. A change after approval raises the version and needs approval again. The spec template is fixed with the Feature Spec checklist (`tools/checklists/requirements/08_feature-spec.json`); the first example is `frontend/confirmed/goals/goals_feature_spec.html`.
+draft → in-review → approved → verified; a retired version is deprecated or superseded. A change after approval raises the version and needs approval again. The spec template is fixed with the Feature Spec checklist (`tools/checklists/requirements/08_feature-spec.json`); the first example is `design/frontend/stitch/confirmed/goals/goals_feature_spec.html`.
 
 ## 6. Walkthrough, time-box, sign-off
 
@@ -93,7 +93,7 @@ draft → in-review → approved → verified; a retired version is deprecated o
 
 ## 7. Change control and risks during the handoff
 
-- **No design change in the handoff.** A design gap found in the handoff is written as a front-end point in `docs/planning/front-end-gaps-report.html` and `docs/reviews/fe-design/developer-list.json` (a change request for the Developer); the locked screens in `frontend/confirmed/` and `design/frontend/` are never edited. Gaps in the back-end, contract or database design get a change request against their lock (for example CR-BE-L-05, CR-API-07).
+- **No design change in the handoff.** A design gap found in the handoff is written as a front-end point in `docs/planning/front-end-gaps-report.html` and `docs/reviews/fe-design/developer-list.json` (a change request for the Developer); the locked screens in `design/frontend/stitch/confirmed/` and `design/frontend/` are never edited. Gaps in the back-end, contract or database design get a change request against their lock (for example CR-BE-L-05, CR-API-07).
 - **Risks.** A risk found in the handoff goes into `design/architecture/risk-register.json` (ARCH-R-01 to ARCH-R-14 today, each with owner and treatment). The pre-check of 2026-12-18 found one defect (D1-F-01, the feature map named old tables and missed contract operations), fixed at once; it is not a risk.
 - **Build order.** The build order is the `Build Order` column of `feature-component-map.csv` (1 to 11; FEAT-181 and FEAT-182 moved to 10 and 11 on 2026-12-18 so that every feature comes after what it depends on, database CR-014). The map check refuses a dependency cycle or a feature built before what it needs. The longest dependency chain has 11 features: FEAT-152 → 153 → 155 → 160 → 161 → 172 → 174 → 178 → 180 → 181 → 182 (Settings rows, then the Alerts page); it is not scheduled first yet. Priorities per feature are not set yet (the Feature Inventory shows "—"); the Developer approves the order after the MoSCoW decision (open-questions OQ-02).
 
@@ -128,7 +128,7 @@ draft → in-review → approved → verified; a retired version is deprecated o
 
 These rules are written once for all components; a row of the Component Inventory states only where a component differs. Today no row differs.
 
-- **Text size and direction:** text grows to 200 % system size on every page with nothing overlapping, cut off or overflowing (`frontend/confirmed/essentials/app_essentials.html`, text scaling; Test Plan 9.5, NFR-UX-003). English only, so no right-to-left layout (HO-FE-04); the widget tests use a pseudo-locale with every text 40 % longer.
+- **Text size and direction:** text grows to 200 % system size on every page with nothing overlapping, cut off or overflowing (`design/frontend/stitch/confirmed/essentials/app_essentials.html`, text scaling; Test Plan 9.5, NFR-UX-003). English only, so no right-to-left layout (HO-FE-04); the widget tests use a pseudo-locale with every text 40 % longer.
 - **Theme:** one theme, Nordic Mist Light, for every component (decision FE-D-03 "one theme now; more themes coming soon", ST-X8). No dark mode in version 1.
 - **Reduced motion:** every animated component follows the Android "remove animations" setting (HO-NFR-07 (2), to be built in Flutter); timings in `app_essentials.html` §8.
 - **Platform:** Android only (`problem.md`); there is no web version, so no component has a web difference.
@@ -144,7 +144,7 @@ These rules are written once for all components; a row of the Component Inventor
 - **Who sets Verified:** the Developer as QA lead, in the same pull request that closes the feature's issue, only with the test file and the build or commit it passed on; the check refuses Verified without both. A test that covers the happy path but not every edge case sets Partial with a note, never Verified and never blank.
 - **Defects:** a failed test that becomes a bug puts the bug link in Defect and the row moves to Partial; when the bug is closed and the test passes on a named build, the row moves to Verified.
 - **Suspect links:** every row's Requirement version is a short fingerprint of its own text (plus the date it changed, where the source has one). When a row is set to Verified, Verified against version records that fingerprint; if the text changes later, the check flags the row as suspect until it is tested again and moved back to Partial or re-verified.
-- **Orphan tests:** every test file in the app's test folders (`tests/`, `frontend/test/`, `frontend/integration_test/`, `backend/tests/`) names the matrix row it verifies in its file name or a `traces:` line; the check refuses an orphan. The Flutter template `frontend/test/widget_test.dart` is exempt until the first real widget test replaces it.
+- **Orphan tests:** every test file in the app's test folders (`tests/`, `apps/frontend/test/`, `apps/frontend/integration_test/`, `apps/backend/tests/`) names the matrix row it verifies in its file name or a `traces:` line; the check refuses an orphan. The Flutter template `apps/frontend/test/widget_test.dart` is exempt until the first real widget test replaces it.
 - **Where the checks run:** `python3 -B docs/reviews/requirements/gen_traceability.py --check` is run by hand before every merge (it is part of the author's run of every check, which is kept outside the repository); no script or workflow in the repository calls it yet. Adding it to the GitHub workflow needs the Developer's approval (workflows are not changed without it).
 - **High risk:** High-risk features, every security requirement and the tier 1 interfaces (IF-EXT-002, IF-EXT-004) are verified by test and by review. Product, data-rule and NFR requirements carry no risk class yet.
 - **Releases:** before every release the matrix is reviewed for rows still Draft or Implemented that are meant to ship; the release record states the share of in-scope rows that are Verified and keeps a copy of the matrix at that release.

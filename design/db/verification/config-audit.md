@@ -10,14 +10,14 @@
 
 | File | SHA-256 |
 |---|---|
-| `db/changelog/connection_pragmas.sql` | `e812a0df3f9603c24a28a4320640157d347f7e2e30c94378252b53dc22a7b8bf` |
-| `db/changelog/db.changelog-master.yaml` | `0fc0f43eddeb6e9b3000da4b220ddcfcbbd2a6ce136802592862e46d828247be` |
-| `db/changelog/v001/000_on_create_notx.sql` | `68b764362de073fbe7c99c164bd0276afedca3510d7cef242bbaaa800f92cd35` |
-| `db/changelog/v001/010_tables.sql` | `c212631b4e252fa186d049bcad434752e7aad7ba39bc56c30168b3a4f02f10bb` |
-| `db/changelog/v001/020_views.sql` | `405f2b38c3c6003c6c12e7b2eb747be6131353ba4cf7deaf6239798b63ac938d` |
-| `db/changelog/v001/030_triggers.sql` | `56cffdbbdac241ee86e728dc01f4e884db95a932a9bab01aa1086a092bd0e61f` |
-| `db/changelog/v001/040_seed_reference.sql` | `19a793993d82b2dc4bff35380caca4abed5689c6f774fca0c01be8e46842a7fd` |
-| `db/changelog/v001/090_version.sql` | `63a4da0d5d0dba2e3cd9039e68ac5cbba156b346ff94f2c6c0702861318c9b24` |
+| `db/on-device/connection_pragmas.sql` | `e812a0df3f9603c24a28a4320640157d347f7e2e30c94378252b53dc22a7b8bf` |
+| `db/on-device/db.changelog-master.yaml` | `0fc0f43eddeb6e9b3000da4b220ddcfcbbd2a6ce136802592862e46d828247be` |
+| `db/on-device/v001/000_on_create_notx.sql` | `68b764362de073fbe7c99c164bd0276afedca3510d7cef242bbaaa800f92cd35` |
+| `db/on-device/v001/010_tables.sql` | `c212631b4e252fa186d049bcad434752e7aad7ba39bc56c30168b3a4f02f10bb` |
+| `db/on-device/v001/020_views.sql` | `405f2b38c3c6003c6c12e7b2eb747be6131353ba4cf7deaf6239798b63ac938d` |
+| `db/on-device/v001/030_triggers.sql` | `56cffdbbdac241ee86e728dc01f4e884db95a932a9bab01aa1086a092bd0e61f` |
+| `db/on-device/v001/040_seed_reference.sql` | `19a793993d82b2dc4bff35380caca4abed5689c6f774fca0c01be8e46842a7fd` |
+| `db/on-device/v001/090_version.sql` | `63a4da0d5d0dba2e3cd9039e68ac5cbba156b346ff94f2c6c0702861318c9b24` |
 | `design/db/dictionary.md` | `9cefb7de31c098f3055bfaab3760907ad4e526e05addc046f8984a1602dba287` |
 | `design/db/erd/conceptual_erd.json` | `7778102ff01afa35a1f2e83481aee927160018abc2ce151829bd05739f7fc575` |
 | `design/db/erd/conceptual_erd.svg` | `519fc7b2a83ff08940e3bfe45c43ba0076e34155abea36fb8c43b56b56d8db40` |

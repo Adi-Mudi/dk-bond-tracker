@@ -1,7 +1,7 @@
 """P2 rule tests — every L4 rule is tried with good data (must pass) and bad data (must be refused).
 
 Run:  python3 -m unittest design/db/physical/tests/test_p2_rules.py   (from the worktree root)
-Builds an in-memory SQLite database with the real migration (db/tools/migrate.py → db/changelog),
+Builds an in-memory SQLite database with the real migration (tools/db-changelog/migrate.py → db/on-device),
 which is generated from the design sources. Standard library only.
 """
 import os, sqlite3, subprocess, sys, tempfile, unittest
@@ -12,9 +12,9 @@ TOOLS = os.path.join(ROOT, "design", "db", "physical", "tools")
 TRIG = os.path.join(ROOT, "design", "db", "physical", "P2_triggers.sql")
 VIEWS = os.path.join(ROOT, "design", "db", "physical", "P4_views.sql")
 
-sys.path.insert(0, os.path.join(ROOT, "db", "tools"))
-import migrate  # noqa: E402  — the SAME migration the phone runs (db/changelog)
-SRC = "01JFDKBTSRC000000000000001"   # seeded reference row: NSDL (db/changelog v001 040_seed_reference.sql)
+sys.path.insert(0, os.path.join(ROOT, "tools", "db-changelog"))
+import migrate  # noqa: E402  — the SAME migration the phone runs (db/on-device)
+SRC = "01JFDKBTSRC000000000000001"   # seeded reference row: NSDL (db/on-device v001 040_seed_reference.sql)
 
 def build():
     """In-memory database built by the real migration: tables → views → triggers → seed (P6)."""

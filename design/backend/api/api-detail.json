@@ -2,7 +2,7 @@
   "id": "backend-api-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 2 · Backend API — pass 2 detail (subtab 4 groups 4–8)",
-  "version": "1.3.7+backup-operations-in-contract",
+  "version": "1.3.8+files-moved-to-the-new-folder-plan",
   "stage": 2,
   "pass": 2,
   "status": "complete — 85 checkpoints (groups 4–8) audited clean by both auditors (rounds 1–5); gate PROVISIONAL (api/pass2-review.json)",
@@ -116,7 +116,7 @@
     "S4-L2-4.5": {
       "title": "Approval recorded",
       "status": "done (provisional)",
-      "design": "Approvals before code: consumer (Flutter app — front-end lead role held by the Developer), security (Developer, Security Plan owner), tech lead (Developer). All three are recorded PROVISIONAL under the Developer's delegation of 2026-12-14 and wait for the single final sign-off at the end of the backend design. Rule: no backend/src code for the JSON API wave until that sign-off is final (blank or provisional approval = no code).",
+      "design": "Approvals before code: consumer (Flutter app — front-end lead role held by the Developer), security (Developer, Security Plan owner), tech lead (Developer). All three are recorded PROVISIONAL under the Developer's delegation of 2026-12-14 and wait for the single final sign-off at the end of the backend design. Rule: no apps/backend/src code for the JSON API wave until that sign-off is final (blank or provisional approval = no code).",
       "evidence": [
         "approvals table below",
         "design/backend/locks/s4-api-pass1-v0.1.0.json approver block"
@@ -643,10 +643,10 @@
     "S4-L6-8.2": {
       "title": "Lint green",
       "status": "done (CI rule set extended)",
-      "design": "Spectral runs in CI (.github/workflows/contract-lint.yml, on every push / PR that touches contracts/): spectral:oas plus 7 house rules at severity error in contracts/.spectral.yaml with functions in contracts/spectral/ — camelCase properties, kebab-case paths, errors only as application/problem+json, Idempotency-Key required on POST/PATCH, list GETs with cursor + limit and required {items, nextCursor}, no float money, closed request objects. A missing error media type or an inconsistent list shape now fails the build. Result on 0.3.0: 0 errors, 48 warnings — 45 operations without a description (summary only; accepted, filled when each operation is implemented) and 3 'unused' components: MethodNotAllowed and NotAcceptable (global, stated once, 6.19) and UpstreamFailed (the 12 operations with 502 write it inline; kept as the shared template). Negative test 2026-12-15: a broken copy of the contract raised exactly one error per house rule (7 / 7).",
+      "design": "Spectral runs in CI (.github/workflows/contract-lint.yml, on every push / PR that touches contracts/): spectral:oas plus 7 house rules at severity error in contracts/.spectral.yaml with functions in tools/spectral-rules/ — camelCase properties, kebab-case paths, errors only as application/problem+json, Idempotency-Key required on POST/PATCH, list GETs with cursor + limit and required {items, nextCursor}, no float money, closed request objects. A missing error media type or an inconsistent list shape now fails the build. Result on 0.3.0: 0 errors, 48 warnings — 45 operations without a description (summary only; accepted, filled when each operation is implemented) and 3 'unused' components: MethodNotAllowed and NotAcceptable (global, stated once, 6.19) and UpstreamFailed (the 12 operations with 502 write it inline; kept as the shared template). Negative test 2026-12-15: a broken copy of the contract raised exactly one error per house rule (7 / 7).",
       "evidence": [
         "contracts/.spectral.yaml",
-        "contracts/spectral/house-*.js",
+        "tools/spectral-rules/house-*.js",
         ".github/workflows/contract-lint.yml"
       ]
     },

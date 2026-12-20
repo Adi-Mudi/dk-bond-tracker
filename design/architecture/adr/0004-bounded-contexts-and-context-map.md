@@ -43,7 +43,7 @@ Chosen option: "feature contexts with one owning feature per table", because it 
 
 ### Confirmation
 
-feature-folder-map.json lists every folder and the tables it owns; the layer-guard CI job checks imports from the first engine code on (it skips while backend/src is empty).
+feature-folder-map.json lists every folder and the tables it owns; the layer-guard CI job checks imports from the first engine code on (it skips while apps/backend/src is empty).
 
 ## Pros and Cons of the Options
 
@@ -78,6 +78,6 @@ no run cost; effort is the folder structure already designed in the back end.
 
 * Reversibility: **two-way**.
 * Revisit when: a feature grows past one owner's tables, or two features need to write the same table.
-* Context map (caller → called service, design/backend/service-layer-plan.json): dashboard → sync; watchlist → sync, portfolio; portfolio → sync, goals; alerts → oauth, portfolio; search → watchlist, sync; settings → sync, oauth; about → feedback; maintenance (jobs) → portfolio, sync, alerts, watchlist, feedback, about. Upstream contexts that call no other: sync, goals, oauth, feedback. The graph has no cycles; shared kernel: backend/src/shared (config, logging, db, http middleware, audit); anticorruption layer: one gateway wrapper per source in sync (ADR-BE-0007)
+* Context map (caller → called service, design/backend/service-layer-plan.json): dashboard → sync; watchlist → sync, portfolio; portfolio → sync, goals; alerts → oauth, portfolio; search → watchlist, sync; settings → sync, oauth; about → feedback; maintenance (jobs) → portfolio, sync, alerts, watchlist, feedback, about. Upstream contexts that call no other: sync, goals, oauth, feedback. The graph has no cycles; shared kernel: apps/backend/src/shared (config, logging, db, http middleware, audit); anticorruption layer: one gateway wrapper per source in sync (ADR-BE-0007)
 * Related: ADR-BE-0002, ADR-BE-0003, design/backend/feature-folder-map.json
 * Added 2026-12-20 (the decision is unchanged): a 13th feature context, backup → oauth, with its own column group of app_settings and the Google Drive gateway (contract CR-API-13, ADR-BE-0010).

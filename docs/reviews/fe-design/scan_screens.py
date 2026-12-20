@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only facts about the locked screens, measured in a real browser (headless Chrome, 412 px wide).
 
-Reads frontend/confirmed/**, writes nothing there. Prints one JSON object per page: text contrast below WCAG AA,
+Reads design/frontend/stitch/confirmed/**, writes nothing there. Prints one JSON object per page: text contrast below WCAG AA,
 touch targets drawn below 48 x 48 dp, controls without a name in the HTML, "lorem ipsum" copy, horizontal overflow, states found.
 Usage: python3 -B docs/reviews/fe-design/scan_screens.py [width] [file ...]
 """
@@ -48,7 +48,7 @@ def scan(path, width):
 if __name__ == "__main__":
     a = sys.argv[1:]
     width = int(a.pop(0)) if a and a[0].isdigit() else 412
-    files = [Path(x) for x in a] or sorted((ROOT / "frontend/confirmed").glob("*/*all_sections.html")) + [
-        ROOT / "frontend/confirmed" / x for x in ("goals/goals_single_page_base.html", "app_frame/static_layout.html")]  # the single dashboard files repeat windows of dashboard_all_sections
+    files = [Path(x) for x in a] or sorted((ROOT / "design/frontend/stitch/confirmed").glob("*/*all_sections.html")) + [
+        ROOT / "design/frontend/stitch/confirmed" / x for x in ("goals/goals_single_page_base.html", "app_frame/static_layout.html")]  # the single dashboard files repeat windows of dashboard_all_sections
     for p in files:
         print(json.dumps({"page": p.name, **scan(p.resolve(), width)}, ensure_ascii=False))

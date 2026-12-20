@@ -12,7 +12,7 @@ Changed: `.github/pull_request_template.md` (issue and feature ID lines; a new F
 ## 1. What to audit
 The author's verdicts are in `docs/reviews/requirements/documentation-batch17.json` (12 pass, 18 partial). Look hardest at:
 - **Group 3 passes** (rules and templates written; no issue exists yet): is a pass honest for 3.1–3.4 and 3.6–3.10, and is 3.5 rightly partial?
-- **Group 4** (all partial: the Feature done list exists but no feature is built): does each list item say what its checkpoint asks; are 4.4 (Liquibase in db/changelog/), 4.6 (AGY / OpenCode as second reviewer), 4.7 (only Dependabot, no static or secret scan, SEC-P10) and 4.8 (W3C trace ID in the observability design) true?
+- **Group 4** (all partial: the Feature done list exists but no feature is built): does each list item say what its checkpoint asks; are 4.4 (Liquibase in db/on-device/), 4.6 (AGY / OpenCode as second reviewer), 4.7 (only Dependabot, no static or secret scan, SEC-P10) and 4.8 (W3C trace ID in the observability design) true?
 - **Group 5** against the live issues (read-only `gh issue list --state open --limit 200`): 5.1 (#339), 5.3 (design work without issues), 5.4, 5.5 (oldest update).
 - **Side effects:** the pull request template is not a workflow; every check.
 

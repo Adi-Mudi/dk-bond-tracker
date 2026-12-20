@@ -46,7 +46,7 @@ Chosen option: "Flutter + embedded Python (serious_python) + SQLite + OpenAPI 3.
 
 ### Confirmation
 
-today: frontend/pubspec.lock and the contract-lint CI job. By design (built in Implementation): backend/requirements.lock with pip --require-hashes, and the first build spike that must prove serious_python and the loopback start-up within NFR-PERF-004.
+today: apps/frontend/pubspec.lock and the contract-lint CI job. By design (built in Implementation): apps/backend/requirements.lock with pip --require-hashes, and the first build spike that must prove serious_python and the loopback start-up within NFR-PERF-004.
 
 ## Pros and Cons of the Options
 

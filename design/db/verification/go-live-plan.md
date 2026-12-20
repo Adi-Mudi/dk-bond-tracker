@@ -1,6 +1,6 @@
 # Go-live plan — database (checklist S12-7.x)
 
-The database ships inside the app; "go-live" = the first release build that carries `db/changelog/v001/` (build step 8).
+The database ships inside the app; "go-live" = the first release build that carries `db/on-device/v001/` (build step 8).
 
 **Rollback / revert criteria (S12-7.2)** — any one stops the release (NO-GO) or reverts it:
 - any test in `design/db/physical/tests/` fails, any `--check` reports drift or stale files, or the level checker reports an error;

@@ -315,7 +315,7 @@
   <div class="card">
     <h3>Product &amp; Requirement Sources</h3>
     <ul>
-      <li><strong>Global PRD &amp; RTM:</strong> <code>docs/requirements/dk_bond_tracker_global_prd_20261130.json</code> &amp; <code>dk_bond_tracker_global_rtm_20261130.json</code> (250 core requirements across 10 areas + 6 Data Sources <code>DS-01..06</code> = <strong>256 PRD rows</strong>).</li>
+      <li><strong>Global PRD &amp; RTM:</strong> <code>docs/planning/dk_bond_tracker_global_prd_20261130.json</code> &amp; <code>dk_bond_tracker_global_rtm_20261130.json</code> (250 core requirements across 10 areas + 6 Data Sources <code>DS-01..06</code> = <strong>256 PRD rows</strong>).</li>
       <li><strong>Feature Inventory &amp; Matrix:</strong> <code>docs/planning/feature-inventory.html</code> (<code>FEAT-001..FEAT-226</code>) &amp; <code>traceability-matrix.csv</code> (226 rows).</li>
       <li><strong>Database Core Rules PSRS:</strong> <code>db-claude/docs/requirements/db_claude_core_rules_psrs_20261209.json</code> (<strong>48 rules</strong>: <code>DBC-01..44</code> MVP + <code>DBC-H1..H4</code> coming-soon/v1.1).</li>
       <li><strong>ISIN Autofetch PSRS (Roadmap v1.1):</strong> <code>isin_autofetch_psrs_20261112.json</code> (38 reqs: <code>AF</code>, <code>LIQ</code>, <code>PC</code>, <code>PV</code>, <code>TDS</code>).</li>
@@ -432,7 +432,7 @@
     </tr>
     <tr>
       <td><strong>Liquibase Changelog &amp; <code>schema.sql</code></strong></td>
-      <td><span class="badge b-pass">YES</span> (<code>db/changelog/v001/*.sql</code> + <code>migrate.py</code> + <code>build_changelog.py</code>)</td>
+      <td><span class="badge b-pass">YES</span> (<code>db/on-device/v001/*.sql</code> + <code>migrate.py</code> + <code>build_changelog.py</code>)</td>
       <td><span class="badge b-fail">NO</span></td>
       <td><span class="badge b-fail">NO</span></td>
       <td><span class="badge b-fail">NO</span></td>
@@ -632,7 +632,7 @@
     </tr>
     <tr>
       <td><strong>Evolutionary Migrations (Liquibase + Verification)</strong></td>
-      <td>Only <code>db-claude</code> implements <code>db/changelog/db.changelog-master.yaml</code> + versioned SQL changesets + parity verification (<code>config_audit.py --check</code>) + 30k-row restore verification + EXPLAIN QUERY PLAN measurements.</td>
+      <td>Only <code>db-claude</code> implements <code>db/on-device/db.changelog-master.yaml</code> + versioned SQL changesets + parity verification (<code>config_audit.py --check</code>) + 30k-row restore verification + EXPLAIN QUERY PLAN measurements.</td>
     </tr>
   </tbody>
 </table>
@@ -741,7 +741,7 @@ ALTER TABLE app_settings ADD COLUMN last_backup_records_ingested INTEGER CHECK (
   <h3>Execution Steps to Finalize &amp; Merge</h3>
   <ol style="margin-bottom:0;">
     <li><strong>Resolve the 4 rulings in Section 9</strong> (especially <code>WL-D6</code> vs <code>DBC-01</code> and <code>RecentSearch</code> client-local ADR).</li>
-    <li><strong>Apply <code>CR-012</code> in DrawDB MCP</strong> on the <code>db-claude</code> base diagram (Logical <code>v1.0.0</code> &rarr; Physical <code>v1.0.0</code>), export fresh JSON/SVG snapshots, and regenerate <code>db/changelog/v001/*.sql</code> (since <code>v001</code> is unreleased) + <code>schema.sql</code> + <code>dictionary.md</code>.</li>
+    <li><strong>Apply <code>CR-012</code> in DrawDB MCP</strong> on the <code>db-claude</code> base diagram (Logical <code>v1.0.0</code> &rarr; Physical <code>v1.0.0</code>), export fresh JSON/SVG snapshots, and regenerate <code>db/on-device/v001/*.sql</code> (since <code>v001</code> is unreleased) + <code>schema.sql</code> + <code>dictionary.md</code>.</li>
     <li><strong>Extend pytest suite</strong> with tests for <code>alert_dedup_key</code> across all 5 alert types, <code>fetch_run.job_run_id</code>, and <code>has_auto_fetch_consent</code>, then run <code>check_levels.py</code>, <code>build_changelog.py --check</code>, <code>config_audit.py --check</code>, and <code>gen_coverage.py --check</code>.</li>
     <li><strong>Dual-Auditor Final Sign-off &amp; Developer Merge Approval</strong>: Run AGY + OpenCode check on the <code>CR-012</code> delta (tag <code>db-baseline-2.0.0</code>), then merge into <code>dev</code> (retiring the 4 comparison worktrees per Q6).</li>
   </ol>

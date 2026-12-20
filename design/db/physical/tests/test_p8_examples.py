@@ -200,7 +200,7 @@ class SpecExamples(Rows):
 class GeneratedRecords(unittest.TestCase):
     def test_docs_and_coverage_current_and_targets_met(self):   # S4-13.3: the numbers come from a script, and they are current
         import subprocess
-        needed = ["docs/requirements/dk_bond_tracker_global_prd_20261130.json", "docs/requirements/db_claude_core_rules_psrs_20261209.json",
+        needed = ["docs/planning/dk_bond_tracker_global_prd_20261130.json", "docs/planning/db_claude_core_rules_psrs_20261209.json",
                   "contracts/openapi.yaml", "docs/planning/feature-component-map.csv"]
         missing = [n for n in needed if not os.path.exists(os.path.join(ROOT, n))]
         if missing:   # a bare copy of design/db without the repo: say so instead of failing with a stack trace

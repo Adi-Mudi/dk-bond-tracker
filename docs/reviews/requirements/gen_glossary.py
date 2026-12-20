@@ -30,7 +30,7 @@ ABBR = {"DB": "database", "DKBT": "DK Bond Tracker", "FAB": "floating action but
 
 def board_text():
     out = []
-    for f in sorted(P("frontend/confirmed").rglob("*.html")):
+    for f in sorted(P("design/frontend/stitch/confirmed").rglob("*.html")):
         s = f.read_text(encoding="utf-8", errors="ignore")
         s = re.sub(r"<script.*?</script>|<style.*?</style>", " ", s, flags=re.S)
         out.append(html.unescape(re.sub(r"<[^>]+>", " ", s)))

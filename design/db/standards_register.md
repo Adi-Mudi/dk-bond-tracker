@@ -41,8 +41,8 @@
 | D37 ISO/IEC 25010:2023 / ISO 9241-210 | performance, reliability, integrity and testability targets (NFR) | inputs §7, §14 |
 | D38 ISO/IEC/IEEE 15289 / MADR 4.0 / RACI / MoSCoW / IEEE 1044 / CODEOWNERS | life-cycle records, ADR format, owner roles, priority order, finding records | DESIGN_JOURNEY, adr/, governance/access-roles.md, inputs §5, checklist_audit/ |
 | D39 OpenAPI 3.1 / JSON Schema 2020-12 / RFC 4180 / BCP 47 / W3C PROV-O / IEEE 754 | contract fields mapped to columns, CSV registers, provenance (`source_snapshot`, `field_sources`), no floats for money | coverage/field_register.csv, coverage/*.csv, P1, conventions.md |
-| D40 Android Room docs / Android offline-first | on-device schema version, atomic migration, recovery (we use our own runner `migrate.py`, not Room) | db/tools/migrate.py, ADR-0005, operations/backup-and-restore.md |
-| D41 SLSA v1.2 / FIPS 180-4 / Twelve-Factor / OWASP Proactive Controls / Fowler PoEAA / BCBS 239 / WP248 | SHA-256 lock records and changelog checksums, one schema in dev and CI, rules enforced in DB and engine, transactions, DPIA screening | locks/, db/tools/build_changelog.py, .github/workflows/db-migrate.yml, governance/ |
+| D40 Android Room docs / Android offline-first | on-device schema version, atomic migration, recovery (we use our own runner `migrate.py`, not Room) | tools/db-changelog/migrate.py, ADR-0005, operations/backup-and-restore.md |
+| D41 SLSA v1.2 / FIPS 180-4 / Twelve-Factor / OWASP Proactive Controls / Fowler PoEAA / BCBS 239 / WP248 | SHA-256 lock records and changelog checksums, one schema in dev and CI, rules enforced in DB and engine, transactions, DPIA screening | locks/, tools/db-changelog/build_changelog.py, .github/workflows/db-migrate.yml, governance/ |
 
 The citations listed here earlier without a D-entry (ISO/IEC 25010, MoSCoW, W3C PROV-O, MADR 4.0, ISO/IEC/IEEE 15289, Barker / crow's foot) now map to D35–D39 in the updated checklist (1,222 checkpoints).
 

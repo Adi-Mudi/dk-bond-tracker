@@ -96,7 +96,7 @@ def load():
     for r in re.findall(r'<tr>(.*?)</tr>', h, re.S)[1:]:
         c = [re.sub(r'\s+', ' ', H.unescape(re.sub('<[^>]+>', '', x))).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
         if len(c) >= 4: feats.append(c[:4])
-    rtm = json.load(open(ROOT / 'docs/requirements/dk_bond_tracker_global_rtm_20261130.json'))['rows']
+    rtm = json.load(open(ROOT / 'docs/planning/dk_bond_tracker_global_rtm_20261130.json'))['rows']
     rx = collections.defaultdict(list)
     for r in csv.DictReader(open(ROOT / 'design/db/coverage/requirement-extraction.csv')): rx[r['requirement_id']].append(r)
     return ops, cm, feats, rtm, rx
@@ -126,7 +126,7 @@ def serve(needs, folders, ops, linked=(), text=''):
     if missing: return 'gap', sorted(chosen), missing
     return ('inferred' if chosen else 'gap'), sorted(chosen), missing
 
-SUPERSEDED_BY = {r['id']: r['superseded_by'] for r in json.loads((ROOT / 'docs/requirements/dk_bond_tracker_global_prd_20261130.json').read_text())['requirements'] if r.get('superseded_by')}
+SUPERSEDED_BY = {r['id']: r['superseded_by'] for r in json.loads((ROOT / 'docs/planning/dk_bond_tracker_global_prd_20261130.json').read_text())['requirements'] if r.get('superseded_by')}
 
 
 def main():

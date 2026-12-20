@@ -1,10 +1,10 @@
-"""P6 migration tests — the real bonds.db creation path (db/tools/migrate.py + db/changelog).
+"""P6 migration tests — the real bonds.db creation path (tools/db-changelog/migrate.py + db/on-device).
 
 Run:  python3 -m unittest design/db/physical/tests/test_p6_migrations.py   (from the worktree root)
 """
 import os, shutil, sqlite3, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(__file__))
-from test_p2_rules import ROOT  # also puts db/tools on sys.path
+from test_p2_rules import ROOT  # also puts tools/db-changelog on sys.path
 import migrate
 
 class Migrations(unittest.TestCase):
@@ -37,7 +37,7 @@ class Migrations(unittest.TestCase):
         with self.assertRaisesRegex(migrate.MigrationError, "newer than this app"): migrate.open_db(newer)
 
     def test_failed_upgrade_rolls_back(self):
-        log = os.path.join(self.dir, "changelog"); shutil.copytree(os.path.join(ROOT, "db", "changelog"), log)
+        log = os.path.join(self.dir, "changelog"); shutil.copytree(os.path.join(ROOT, "db", "on-device"), log)
         migrate.open_db(self.path, log).close()
         os.makedirs(os.path.join(log, "v002"))
         with open(os.path.join(log, "v002", "010_bad.sql"), "w") as f:
@@ -48,7 +48,7 @@ class Migrations(unittest.TestCase):
         self.assertEqual(c.execute("SELECT count(*) FROM sqlite_schema WHERE name = 'half_done'").fetchone()[0], 0)
 
     def test_changelog_matches_design(self):     # drift guard: the changelog is exactly what the design generates
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "db", "tools", "build_changelog.py"), "--check"], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "db-changelog", "build_changelog.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 if __name__ == "__main__":

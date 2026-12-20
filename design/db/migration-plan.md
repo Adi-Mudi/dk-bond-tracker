@@ -2,10 +2,10 @@
 
 **Policy version 1.1 · 2026-12-10** (1.0 at P0/P6; 1.1 = checklist batch 9 additions). A change to this policy makes a new version and goes through change control (`design/db/locks/09_migrations_pass1_lock.md`).
 
-**Source model:** `db/changelog/v001/` is built from `design/db/erd/physical_erd.json` **v0.5.1** (tag `v0.5.1-db-claude-physical`; freeze approved by the Developer 2026-12-10, `design/db/gates.md`) through `design/db/schema.sql` and `db/tools/build_changelog.py` (`--check` = 0 drift).
+**Source model:** `db/on-device/v001/` is built from `design/db/erd/physical_erd.json` **v0.5.1** (tag `v0.5.1-db-claude-physical`; freeze approved by the Developer 2026-12-10, `design/db/gates.md`) through `design/db/schema.sql` and `tools/db-changelog/build_changelog.py` (`--check` = 0 drift).
 
-- **Order:** on-create pragmas → tables + indexes → views → triggers → seed → `user_version` (P6 §2), as changesets in `db/changelog/v001/`.
-- **Phone:** `db/tools/migrate.py` applies each version in one transaction.
+- **Order:** on-create pragmas → tables + indexes → views → triggers → seed → `user_version` (P6 §2), as changesets in `db/on-device/v001/`.
+- **Phone:** `tools/db-changelog/migrate.py` applies each version in one transaction.
 - **Rollback strategy:**
   1. **forward-only versions.** A failed version rolls back automatically: user_version and links are verified before COMMIT (P7).
   2. **A released version is never edited.** A fix is the next version (ADR-0005).
@@ -15,7 +15,7 @@
 
 ## Policies added at checklist batch 9 (2026-12-10)
 
-**Where each change is tracked — phone vs dev/CI (S11-3.2, 3.3):** the phone runs `db/tools/migrate.py`, which records only `PRAGMA user_version` (the applied version) — no per-changeset table, because a version is applied whole in one transaction or not at all. Dev and CI run Liquibase on the same files, which keeps `DATABASECHANGELOG` with id, author, checksum and time per changeset. Checksums: Liquibase checks them in CI; `build_changelog.py --check` fails if a released `vNNN/` file differs from git (frozen-version rule, ADR-0005); the phone checks only the version number, because the files ship inside the signed app.
+**Where each change is tracked — phone vs dev/CI (S11-3.2, 3.3):** the phone runs `tools/db-changelog/migrate.py`, which records only `PRAGMA user_version` (the applied version) — no per-changeset table, because a version is applied whole in one transaction or not at all. Dev and CI run Liquibase on the same files, which keeps `DATABASECHANGELOG` with id, author, checksum and time per changeset. Checksums: Liquibase checks them in CI; `build_changelog.py --check` fails if a released `vNNN/` file differs from git (frozen-version rule, ADR-0005); the phone checks only the version number, because the files ship inside the signed app.
 
 **Contexts and labels (S11-3.8):** contexts are not used — every changeset applies in every environment, and no test data is in the changelog (tests build their own rows). Labels name the kind of change: `schema,pragma` (000), `schema` (010), `schema,view` (020), `schema,rule` (030), `seed` (040), `version` (090). A `v002+` changeset carries the same labels.
 
@@ -23,7 +23,7 @@
 
 **Preconditions (S11-3.7):** `migrate.py` already refuses: SQLite < 3.37, a foreign `application_id`, a newer `user_version`, and a version that leaves broken links (`foreign_key_check` before COMMIT). A `v002+` change that assumes something about existing data (no duplicates before a UNIQUE, no NULLs before a NOT NULL) starts with a `-- precondition:` query that must return no rows (for example the duplicates a new UNIQUE would reject); `migrate.py` runs it first and aborts the whole version with a clear error if any row comes back (the Liquibase equivalent is `preConditions onFail:HALT`). SQLite allows `RAISE` only inside triggers, so the check lives in the runner — added to `migrate.py` with the first version that needs it (M7).
 
-**Release tags and rollback (S11-3.9):** forward-only (above). Each released schema version gets a git tag `db-vNNN` on the commit whose `db/changelog/vNNN/` ships, plus the app release tag.
+**Release tags and rollback (S11-3.9):** forward-only (above). Each released schema version gets a git tag `db-vNNN` on the commit whose `db/on-device/vNNN/` ships, plus the app release tag.
 
 **Existing user data in v002+ (S11-6.2, 6.3, 6.19, 7.3):**
 - expand → backfill → contract: add the new column or table first (nullable or with a default), fill it in the same version, and drop the old one only in a later version after the app no longer reads it;

@@ -6,10 +6,10 @@ Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_exc
 
 ## 0. Background
 Same method as batch 1 (`batch01-brief.md` §0). AGENTS.md "Checklist Audit Loop" applies. Print the checkpoints: `python3 -B docs/reviews/contract-design/show_batch.py 9` (checklist md5 `aaa57c731042dba2999955a41bd68819`) — audit only groups 1–4 (S9-L1-1.1 … S9-L2-4.11).
-**Scope rule (Developer 2026-12-16):** the front-end design is locked — `frontend/confirmed/` and `design/frontend/` are never edited by this lane. The component contract `design/frontend/components_contract.json` lives there, so this batch is READ-ONLY on it: gaps are recorded as hand-offs HO-FE-01…04 (`contracts/catalog.json` › handoffs) and the rows stay partial / pending. Judge whether each verdict is honest and whether every gap has a hand-off — not whether the rows are closed.
+**Scope rule (Developer 2026-12-16):** the front-end design is locked — `design/frontend/stitch/confirmed/` and `design/frontend/` are never edited by this lane. The component contract `design/frontend/components_contract.json` lives there, so this batch is READ-ONLY on it: gaps are recorded as hand-offs HO-FE-01…04 (`contracts/catalog.json` › handoffs) and the rows stay partial / pending. Judge whether each verdict is honest and whether every gap has a hand-off — not whether the rows are closed.
 
 ## 1. What to audit
-Author's verdicts: `docs/reviews/contract-design/batch09a-stage-6.json` (pass 9, partial 19, pending 3). Sources: `design/frontend/components_contract.json`, `docs/planning/component-inventory.html`, `frontend/confirmed/essentials/app_components.html`, `frontend/confirmed/STITCH_LOCK_REGISTRY.json`, `contracts/stage_selection.json`.
+Author's verdicts: `docs/reviews/contract-design/batch09a-stage-6.json` (pass 9, partial 19, pending 3). Sources: `design/frontend/components_contract.json`, `docs/planning/component-inventory.html`, `design/frontend/stitch/confirmed/essentials/app_components.html`, `design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json`, `contracts/stage_selection.json`.
 Look hardest at: rows marked pass (are they really met?); 1.3 / 4.11 stale path; 2.5 page-local count; 4.2 cap 8 vs checklist 9; 3.1 walkthrough evidence; any gap without a hand-off.
 
 ## 2. How to judge

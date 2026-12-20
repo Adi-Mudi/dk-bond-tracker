@@ -15,13 +15,13 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Input | Where | State |
 |---|---|---|
-| Requirements and acceptance criteria | `docs/requirements/` PRD 1.2.1 (260 requirements, 281 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
+| Requirements and acceptance criteria | `docs/planning/` PRD 1.2.1 (260 requirements, 281 criteria), core data rules DBC (48 rules, 53 criteria) | draft, audited in step 4.2 |
 | Traceability | RTM 1.3.1: 308 rows, one test case each. **291 belong to version 1** (287 fully, 4 in part), 10 to a later version, 4 are on hold, 3 are replaced by newer rules | in use |
 | Features | `docs/planning/feature-inventory.html` (226, and 4 proposed) | in use |
 | Quality targets | `design/nfr/nfr-design.json` (34 records with check and level) | locked, provisional |
 | Security requirements | `design/security/security-design.json` (SEC-01 to SEC-20), `threat-model.json`, `risks.json` | locked, provisional |
 | Contract | `contracts/openapi.yaml` 0.4.1 (48 paths, 58 operations) | locked, provisional |
-| Screens | `frontend/confirmed/`; open points in `docs/planning/front-end-gaps-report.html` | locked by the Developer; 25 answers open |
+| Screens | `design/frontend/stitch/confirmed/`; open points in `docs/planning/front-end-gaps-report.html` | locked by the Developer; 25 answers open |
 
 ## 2. Context
 
@@ -29,9 +29,9 @@ This is the one test plan of the product. There is no separate company test poli
 
 | Test item | Baseline | What is tested |
 |---|---|---|
-| Android app (Flutter shell) | screens in `frontend/confirmed/`, map in `app-navigation.yaml` | every page, sheet and dialog of version 1, app lock, hidden amounts, offline use |
+| Android app (Flutter shell) | screens in `design/frontend/stitch/confirmed/`, map in `app-navigation.yaml` | every page, sheet and dialog of version 1, app lock, hidden amounts, offline use |
 | Engine (Python, inside the app) | `design/backend/`, contract 0.4.1 | all 58 operations, business rules, jobs, errors; the two automatic-fetch operations only as "coming soon" (they answer, but nothing is fetched) |
-| Database (SQLite `bonds.db`) | physical model v0.9.0, migrations in `db/changelog/` | rules, triggers, migrations, recovery after a crash |
+| Database (SQLite `bonds.db`) | physical model v0.9.0, migrations in `db/on-device/` | rules, triggers, migrations, recovery after a crash |
 | Outside connections | `design/integration/` (11 bond sources, Gmail, GitHub releases) | reading saved sample pages, timeouts, failures, blocked sources |
 | Release package (APK) | `design/deployment/` | fresh install, update over an older version, signature, permissions |
 
@@ -323,7 +323,7 @@ ID, requirement, preconditions, inputs, steps, expected result, priority (P1 to 
 
 | Data | Where | Use |
 |---|---|---|
-| Reference data (the 11 sources) | `db/changelog`, `design/db/seed-data-plan.md` | every test with a database |
+| Reference data (the 11 sources) | `db/on-device`, `design/db/seed-data-plan.md` | every test with a database |
 | Rows made by each test | the test itself | L1, L3 |
 | Saved pages of the sources | `design/integration/fixtures/` | gateways, lookup, sync |
 | The 10-year heavy set (400 bonds, 30,000 monthly payments) | measured in `design/db/physical/P8_measured_baseline.md`, made by `design/db/physical/tools/p8_measure.py` | database speed |

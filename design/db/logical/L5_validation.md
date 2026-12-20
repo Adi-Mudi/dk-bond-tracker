@@ -4,9 +4,9 @@
 - Method: Connolly & Begg Step 2.3 ("check the model supports the user transactions") + CRUD matrix (DAMA-DMBOK2 data-to-process mapping).
 - Sources checked:
   - all 50 operations in the signed contract `contracts/openapi.yaml` (v0.2.9), including their request and response fields;
-  - the locked front-end boards `frontend/confirmed/watchlist|portfolio/*_all_sections.html`;
+  - the locked front-end boards `design/frontend/stitch/confirmed/watchlist|portfolio/*_all_sections.html`;
   - the page requirements (WL-, PF-, DB-, GL-, AL-, ST-, AB-);
-  - `docs/requirements/db_claude_core_rules_psrs_20261209.json` (DBC-xx).
+  - `docs/planning/db_claude_core_rules_psrs_20261209.json` (DBC-xx).
 - Question asked for every operation: **does every field it sends have a column to land in, and does every field it returns come from a column or from a backend calculation?**
 
 ## 1. Result in one line

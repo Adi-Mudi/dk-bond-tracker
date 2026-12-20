@@ -2,15 +2,15 @@
   "id": "backend_service_layer_plan",
   "kind": "backend_design_service_plan",
   "title": "Service layer plan — functions, own tables, projections, called services and gateways per service",
-  "version": "2.2.0+backup-operations-added",
+  "version": "2.2.1+files-moved-to-the-new-folder-plan",
   "status": "draft",
   "stage": 1,
   "generated_by": "design/backend/tools/gen_plans.py",
   "sources": [
-    "contracts/openapi.yaml v0.5.0",
+    "contracts/openapi.yaml v0.5.1",
     "design/db/coverage/crud-matrix.csv",
     "docs/planning/feature-inventory.html",
-    "design/backend/layers/layers.json 2.2.0+backup-feature-added"
+    "design/backend/layers/layers.json 2.2.1+files-moved-to-the-new-folder-plan"
   ],
   "rules": [
     "A service is the only place for business rules; it never builds SQL and never opens a network connection itself.",
@@ -27,7 +27,7 @@
   "services": [
     {
       "service": "DashboardService",
-      "file": "backend/src/features/dashboard/service.py",
+      "file": "apps/backend/src/features/dashboard/service.py",
       "level": 1,
       "functions": [
         "get_dashboard"
@@ -53,7 +53,7 @@
     },
     {
       "service": "WatchlistService",
-      "file": "backend/src/features/watchlist/service.py",
+      "file": "apps/backend/src/features/watchlist/service.py",
       "level": 2,
       "functions": [
         "get_bonds",
@@ -99,7 +99,7 @@
     },
     {
       "service": "PortfolioService",
-      "file": "backend/src/features/portfolio/service.py",
+      "file": "apps/backend/src/features/portfolio/service.py",
       "level": 1,
       "functions": [
         "get_bond",
@@ -140,7 +140,7 @@
     },
     {
       "service": "GoalsService",
-      "file": "backend/src/features/goals/service.py",
+      "file": "apps/backend/src/features/goals/service.py",
       "level": 0,
       "functions": [
         "get_goals",
@@ -159,7 +159,7 @@
     },
     {
       "service": "AlertsService",
-      "file": "backend/src/features/alerts/service.py",
+      "file": "apps/backend/src/features/alerts/service.py",
       "level": 2,
       "functions": [
         "get_alerts",
@@ -185,7 +185,7 @@
     },
     {
       "service": "SearchService",
-      "file": "backend/src/features/search/service.py",
+      "file": "apps/backend/src/features/search/service.py",
       "level": 3,
       "functions": [
         "search_entities"
@@ -218,7 +218,7 @@
     },
     {
       "service": "SettingsService",
-      "file": "backend/src/features/settings/service.py",
+      "file": "apps/backend/src/features/settings/service.py",
       "level": 1,
       "functions": [
         "get_prefs",
@@ -240,7 +240,7 @@
     },
     {
       "service": "AboutService",
-      "file": "backend/src/features/about/service.py",
+      "file": "apps/backend/src/features/about/service.py",
       "level": 1,
       "functions": [
         "get_about",
@@ -259,11 +259,11 @@
       "calls_services": [
         "FeedbackService"
       ],
-      "gateway": "backend/src/features/about/gateway.py (GitHub Releases)"
+      "gateway": "apps/backend/src/features/about/gateway.py (GitHub Releases)"
     },
     {
       "service": "SyncService",
-      "file": "backend/src/features/sync/service.py",
+      "file": "apps/backend/src/features/sync/service.py",
       "level": 0,
       "functions": [
         "get_sync_state",
@@ -280,11 +280,11 @@
       "reads_by_projection": [],
       "writes_via_service": {},
       "calls_services": [],
-      "gateway": "backend/src/features/sync/gateways/ (one per Data Source)"
+      "gateway": "apps/backend/src/features/sync/gateways/ (one per Data Source)"
     },
     {
       "service": "OauthService",
-      "file": "backend/src/features/oauth/service.py",
+      "file": "apps/backend/src/features/oauth/service.py",
       "level": 0,
       "functions": [
         "start_gmail_connect",
@@ -299,11 +299,11 @@
       "reads_by_projection": [],
       "writes_via_service": {},
       "calls_services": [],
-      "gateway": "backend/src/features/oauth/gateway.py (Google OAuth + Gmail)"
+      "gateway": "apps/backend/src/features/oauth/gateway.py (Google OAuth + Gmail)"
     },
     {
       "service": "BackupService",
-      "file": "backend/src/features/backup/service.py",
+      "file": "apps/backend/src/features/backup/service.py",
       "level": 1,
       "functions": [
         "list_backups",
@@ -321,11 +321,11 @@
       "calls_services": [
         "OauthService"
       ],
-      "gateway": "backend/src/features/backup/gateway.py (Google Drive, hidden app folder)"
+      "gateway": "apps/backend/src/features/backup/gateway.py (Google Drive, hidden app folder)"
     },
     {
       "service": "FeedbackService",
-      "file": "backend/src/features/feedback/service.py",
+      "file": "apps/backend/src/features/feedback/service.py",
       "level": 0,
       "functions": [
         "send_feedback",
@@ -339,11 +339,11 @@
       ],
       "writes_via_service": {},
       "calls_services": [],
-      "gateway": "backend/src/features/feedback/gateway.py (Feedback desk)"
+      "gateway": "apps/backend/src/features/feedback/gateway.py (Feedback desk)"
     },
     {
       "service": "MaintenanceService",
-      "file": "backend/src/features/maintenance/service.py",
+      "file": "apps/backend/src/features/maintenance/service.py",
       "level": 3,
       "functions": [
         "midnight_job_run",

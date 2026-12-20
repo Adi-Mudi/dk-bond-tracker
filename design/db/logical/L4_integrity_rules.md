@@ -5,7 +5,7 @@
 - Each rule names WHERE it is enforced. Two layers, both always on:
   - **DB** — the database itself refuses bad data (constraint or trigger, written in Physical/SQLite). Protects against any code bug.
   - **ENGINE** — the Python backend checks first and returns the friendly error the front end already shows.
-- Requirement links: `docs/requirements/db_claude_core_rules_psrs_20261209.json` (DBC-xx).
+- Requirement links: `docs/planning/db_claude_core_rules_psrs_20261209.json` (DBC-xx).
 
 ## 1. Required data (NOT NULL)
 

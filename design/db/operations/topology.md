@@ -35,7 +35,7 @@ Review: every release re-runs `physical/tools/p8_measure.py` and compares with `
 
 ## Connection settings and maintenance (S10-10.1)
 
-Every connection runs `db/changelog/connection_pragmas.sql` (WAL, `busy_timeout = 5000`, foreign keys ON, `secure_delete`, `trusted_schema = OFF`; details `physical/P5_storage_security.md` §2). Planner statistics: `PRAGMA optimize` on close and after the midnight job (P5 §3). Slow-query rule: the engine logs any database call ≥ 50 ms with the query name and time only (no values, no personal data); SQLite has no `pg_stat_statements` / `auto_explain`, so this log plus the per-release baseline replaces them (S10-7.3).
+Every connection runs `db/on-device/connection_pragmas.sql` (WAL, `busy_timeout = 5000`, foreign keys ON, `secure_delete`, `trusted_schema = OFF`; details `physical/P5_storage_security.md` §2). Planner statistics: `PRAGMA optimize` on close and after the midnight job (P5 §3). Slow-query rule: the engine logs any database call ≥ 50 ms with the query name and time only (no values, no personal data); SQLite has no `pg_stat_statements` / `auto_explain`, so this log plus the per-release baseline replaces them (S10-7.3).
 
 ## Platform versions (S10-7.5)
 

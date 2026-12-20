@@ -5,11 +5,11 @@
 Repository (absolute): `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message; read files with `git show <commit>:<path>`.
 
 ## 0. Background
-The app: Flutter Android app + embedded Python engine, one owner, one phone, no server, no export. The front-end design (`frontend/confirmed/`, `design/frontend/`) is LOCKED by the Developer and is good; it was never checked against its checklist. This audit reads it and changes nothing in it. A point that would change a screen goes to the Developer, so be sure before you raise one: quote the file and say what the owner would see. Checklist: `tools/checklists/design/03_front-end.json`, 13 batches; print this one with `python3 -B docs/reviews/fe-design/show_batch.py 6` (md5 `7bca8ed4afbd6d4d7f46f2f476cee701`). Verdict `gap` = missing. Approvals are PROVISIONAL; the Developer signs once at the end.
+The app: Flutter Android app + embedded Python engine, one owner, one phone, no server, no export. The front-end design (`design/frontend/stitch/confirmed/`, `design/frontend/`) is LOCKED by the Developer and is good; it was never checked against its checklist. This audit reads it and changes nothing in it. A point that would change a screen goes to the Developer, so be sure before you raise one: quote the file and say what the owner would see. Checklist: `tools/checklists/design/03_front-end.json`, 13 batches; print this one with `python3 -B docs/reviews/fe-design/show_batch.py 6` (md5 `7bca8ed4afbd6d4d7f46f2f476cee701`). Verdict `gap` = missing. Approvals are PROVISIONAL; the Developer signs once at the end.
 New in this batch, all outside the locked folders: `docs/reviews/fe-design/shared-components.proposed.json` (one list instead of three, closes CMP-P1 after approval), `check_components.py`, points FE-D-11 and FE-B-06 in `developer-list.json`. Batch 5 round 2: both wordings are corrected.
 
 ## 1. What to audit
-All 68 checkpoints S6-L1-1.1 … S6-L4-18.2. Author's verdicts and evidence: `docs/reviews/fe-design/batch06-components.json` (file names without a folder are in `frontend/confirmed/`).
+All 68 checkpoints S6-L1-1.1 … S6-L4-18.2. Author's verdicts and evidence: `docs/reviews/fe-design/batch06-components.json` (file names without a folder are in `design/frontend/stitch/confirmed/`).
 Look hardest at: the proposed list — is each part really drawn on the pages named in `used_on`, is a part missing that two pages share, is anything in `not_shared` still needed in version 1, are the 10 first parts sensible?; rows marked `pass` as "a rule for code that does not exist yet" — does the rule really exist in the cited text?; FE-D-11 and FE-B-06: true, fair, clearly worded?
 
 ## 2. How to judge

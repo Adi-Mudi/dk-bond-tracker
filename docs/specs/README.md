@@ -37,7 +37,7 @@ A table with these rows, in this order:
 | Status | Draft-outline · Draft · In review · Approved · Verified · Deprecated · Superseded · Retired |
 | Template | the template version this spec follows |
 | User story | As the owner (or the system actor and its trigger), I want …, so that … |
-| Page and design | the page and the locked board folder (`frontend/confirmed/…`), the components by ID and name |
+| Page and design | the page and the locked board folder (`design/frontend/stitch/confirmed/…`), the components by ID and name |
 | Contract | each operation by `operationId`, method and path, linked to `contracts/openapi.yaml` |
 | Tables | each table with its CRUD letters, linked to the locked schema |
 | Glossary terms | the glossary terms the spec uses |
@@ -156,7 +156,7 @@ This section is the **review checklist** (template 1.0.0); every review record n
 5. **Review items:** clarity, completeness, consistency, correctness, testability, scope, contracts and data, release safety, dependencies — each ends as pass, blocker, accepted risk (with its reason and owner) or not applicable (with the reason). Effort follows the risk class: a Low-risk feature gets the core items (clarity, completeness, testability), a High-risk one the whole list.
 6. **Automatic blockers**, known before the review starts: contract behaviour left open, a dependency with no fallback, a stateful change with no rollback, an unmeasurable criterion, a NEEDS CLARIFICATION marker, a lint error. Blocked means no coding at all until the changed sections pass a new review.
 7. **The record** (§10): spec version reviewed, review checklist, reviewers by role, where, dates (in review → verdict, so time in review is measured), outcome (approved, approved with conditions, blocked), rationale, open risks with their owner, conditions with deadlines, follow-ups.
-8. **Approval is tied to a version and a hash:** an approved spec has a lock record `docs/specs/locks/FEAT-NNN-vX.Y.Z.json` holding the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`); §13 names it, the readiness (Ready, Conditionally ready with its conditions, Not ready) and the dated version history.
+8. **Approval is tied to a version and a hash:** an approved spec has a lock record `docs/planning/locks/FEAT-NNN-vX.Y.Z.json` holding the SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`); §13 names it, the readiness (Ready, Conditionally ready with its conditions, Not ready) and the dated version history.
 9. **After approval:** every change is a new version with its date and reason and a new review of the changed sections — a wording-only change is re-checked by a reviewer, a behavioural change gets the full review. The old version stays in git history; a superseded spec points to its successor; a retired spec moves to `docs/archive/specs/`, read-only.
 10. **Unknowns:** an unclear point is marked `NEEDS CLARIFICATION:` with the question, never guessed; open questions sit in §9 with the section they block, an owner and a date; a deferred one names what triggers it. Assumptions are written "We assume X because Y. If X is not true, Z must be revisited." No marker may remain in an approved spec.
 11. **Boundaries:** §9 names what the builder must not touch, change or add.

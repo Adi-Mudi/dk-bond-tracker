@@ -2,7 +2,7 @@
   "id": "backend-runtime-outline",
   "kind": "pass1_outline",
   "title": "Stage 8 · Runtime & config — pass 1 outline (subtab 10 group 1)",
-  "version": "1.0.3+import-step-at-first-start",
+  "version": "1.0.4+files-moved-to-the-new-folder-plan",
   "status": "pass 1 outline — locked by design/backend/locks/s10-runtime-pass1-v0.2.0.json (PROVISIONAL)",
   "stage": 8,
   "pass": 1,
@@ -29,7 +29,7 @@
     "S10-L1-1.1": {
       "title": "Config in the environment",
       "status": "done (adapted)",
-      "outline": "Adapted: one APK for every device; nothing differs per deployment except buildType (release / debug). Config has three sources, read once at start into a frozen Settings object (backend/src/shared/config.py): (1) the start environment the Flutter shell passes to SeriousPython.run — DKBT_DATA_DIR (app files dir), DKBT_PORT (5000), DKBT_BUILD (release | debug), and ENGINE_LOG_LEVEL (read only when DKBT_BUILD = debug, errors-detail S9-L4-6.17; ignored in release); (2) constants in config.py (timeouts, limits, allow-list — reviewed code, 1.4); (3) the owner's settings in app_settings (prefs, via the API). No .env file ships. The nonce is not config: the engine makes it (1.2).",
+      "outline": "Adapted: one APK for every device; nothing differs per deployment except buildType (release / debug). Config has three sources, read once at start into a frozen Settings object (apps/backend/src/shared/config.py): (1) the start environment the Flutter shell passes to SeriousPython.run — DKBT_DATA_DIR (app files dir), DKBT_PORT (5000), DKBT_BUILD (release | debug), and ENGINE_LOG_LEVEL (read only when DKBT_BUILD = debug, errors-detail S9-L4-6.17; ignored in release); (2) constants in config.py (timeouts, limits, allow-list — reviewed code, 1.4); (3) the owner's settings in app_settings (prefs, via the API). No .env file ships. The nonce is not config: the engine makes it (1.2).",
       "evidence": [
         "AGENTS.md (port 5000, loopback)",
         "ADR-BE-0008"

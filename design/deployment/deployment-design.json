@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-deployment-design",
  "kind": "deployment_design",
  "title": "Deployment design — DK Bond Tracker",
- "version": "0.7.2+old-app-signing-key-kept",
+ "version": "0.7.3-dev.1+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -19,7 +19,7 @@
    "design/backend/runtime/ (config, flags, start-up, shutdown, ADR-BE-0008)",
    "observability signals: local logs and daily metrics (errors-logs, integration S8-L6) — checklist 11 not done yet"
   ],
-  "acceptance": "a release may reach the owner only when: all CI checks are green; every Must NFR has current evidence (NFR.12, nfr verification_2026_12.release.evidence); no open critical or high defect (Issues & Gate); the release load run, the device passes (start-up, kill / restore, accessibility, install / update) and the migration test on a copy of real-shaped data pass; the APK signature is verified (scripts/check-release-signature.sh). Agreed by the Developer (PROVISIONAL).",
+  "acceptance": "a release may reach the owner only when: all CI checks are green; every Must NFR has current evidence (NFR.12, nfr verification_2026_12.release.evidence); no open critical or high defect (Issues & Gate); the release load run, the device passes (start-up, kill / restore, accessibility, install / update) and the migration test on a copy of real-shaped data pass; the APK signature is verified (config/scripts/check-release-signature.sh). Agreed by the Developer (PROVISIONAL).",
   "enabling_systems": [
    {
     "system": "CI / CD",
@@ -265,7 +265,7 @@
    "pipeline_as_code": "all pipelines are .github/workflows/*.yml in the repository, changed by PR and reviewed like code."
   },
   "dependencies": {
-   "pinned": "designed: Python requirements.lock with hashes (pip-compile --generate-hashes, installed with --require-hashes — runtime-detail S10-L2-4.1); Dart / Flutter pubspec.lock; CPython 3.13 via the serious_python version pinned in pubspec.lock. Today: frontend/pubspec.lock exists for the scaffold; backend/requirements.lock and the serious_python dependency are added at implementation start (TP3-P10, ADR-BE-0008). No hidden system packages in the APK.",
+   "pinned": "designed: Python requirements.lock with hashes (pip-compile --generate-hashes, installed with --require-hashes — runtime-detail S10-L2-4.1); Dart / Flutter pubspec.lock; CPython 3.13 via the serious_python version pinned in pubspec.lock. Today: apps/frontend/pubspec.lock exists for the scaffold; apps/backend/requirements.lock and the serious_python dependency are added at implementation start (TP3-P10, ADR-BE-0008). No hidden system packages in the APK.",
    "sources": "PyPI and pub.dev only (no other registries); a new dependency is vetted before first use: maintenance, licence, OpenSSF Scorecard (security devsecops_2026_12.pipeline.dependency_health).",
    "base_images": "not applicable: no container images; the CI runner image is GitHub's ubuntu-latest (provider-managed).",
    "licences": "designed: SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3); not wired (TP3-P10)."
@@ -296,7 +296,7 @@
    "keys": "adapted: no KMS / HSM (no cloud); the release keystore lives encrypted in GitHub Actions secrets, exposed only to the release job, with two offline backups held by the Developer; one key holder (one-person team) — the two-holder rule is not possible and is recorded as an accepted risk; recovery and rotation through the incident runbook.",
    "provenance": "planned: GitHub artifact attestation (SLSA Build L2 provenance signed by the build platform) in the release job — HO-SEC-06 (2).",
    "sbom": "CycloneDX SBOM per build, archived with the release (design/backend/runtime/runtime-detail.json S10-L4-8.2) — designed, not wired (TP3-P10).",
-   "verify": "Android checks the APK signing key itself on every update (a different key is rejected); CI runs scripts/check-release-signature.sh against the expected release fingerprint before publishing; the SHA-256 in the release notes is a manual check the owner can do on the downloaded asset (the in-app update check carries no hash — contracts/schemas/about.json); provenance verification (gh attestation verify) once attestation exists (HO-SEC-06 (2)).",
+   "verify": "Android checks the APK signing key itself on every update (a different key is rejected); CI runs config/scripts/check-release-signature.sh against the expected release fingerprint before publishing; the SHA-256 in the release notes is a manual check the owner can do on the downloaded asset (the in-app update check carries no hash — contracts/schemas/about.json); provenance verification (gh attestation verify) once attestation exists (HO-SEC-06 (2)).",
    "archived": "GitHub Releases keep every APK with its tag, notes, hashes and (when wired) SBOM and provenance; the repository history is the archive of the sources.",
    "sbom_format": "CycloneDX JSON with the NTIA minimum elements (supplier, component, version, unique id (purl), dependency links, author, timestamp).",
    "reproducible": "inputs declared by the locks; byte-for-byte reproducible APKs are not targeted (Flutter / Gradle builds embed timestamps and paths) — the gap is recorded; the same tag rebuilds the same dependency set."
@@ -436,7 +436,7 @@
   },
   "migrations": {
    "tested_backup": "today: CI (db-migrate.yml) runs every migration on an empty database — Liquibase validate / update and the phone runner, compared by schema fingerprint. Designed for every v002+ version: a rehearsal on the heavy load (p3_workload.py / p8_measure.py) and on a copy of a 12-month database, time and result in the PR (design/db/migration-plan.md), plus the staging phone with synthetic data. Restore point: the release notes tell the owner to make a backup first; an automatic local copy of bonds.db before a migration is not designed yet — HO-DEP-07.",
-   "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/changelog/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); today 0 errors on an empty database in CI; the run on a populated / heavy copy is required for every v002+ (design/db/migration-plan.md) and is not wired yet (only v001 exists).",
+   "repeatable": "forward migrations run by schema version (PRAGMA user_version) per folder db/on-device/vNNN, each folder one atomic upgrade (design/db/adr/0005), recorded by the version number (the ledger); today 0 errors on an empty database in CI; the run on a populated / heavy copy is required for every v002+ (design/db/migration-plan.md) and is not wired yet (only v001 exists).",
    "order": "adapted: there is no deploy window with old code running — the app and its migrations ship as one unit, the old engine stops before the new one starts, and the new engine migrates before serving; expand-contract across versions is still used for data that later releases depend on (DB lane rules), but no old code ever reads the new schema.",
    "one_off": "deviation (recorded): migrations run inside engine start-up, before the port opens (design/backend/runtime/runtime-detail.json readiness), because a phone app has no separate admin process; the same release and config are used and the step is atomic per version.",
    "big_tables": "not applicable at this size: the largest table is ≈ 30,000 rows at 10 years (design/db/physical/P8_measured_baseline.md); a migration is one transaction well under the start-up budget (≤ 10 s, NFR-REL-005).",
@@ -544,7 +544,7 @@
    "prod_smoke": "the smoke list runs on the owner's phone right after install (and first on the staging phone).",
    "acceptance": "success measured against overview_2026_12.acceptance; a failed release is fixed forward (no reversal possible).",
    "results_record": "the transition result goes in the release verification record (HO-DEP-06) linked from the GitHub Release.",
-   "automated": "designed, not built yet (backend/src holds no code): at every start the engine will run its integrity checks and the shell its getHealth check, and the daily local metrics keep running — these act on the owner's phone after install. Separately, the Test Plan device suite (planned, pre-release on staging) automates the smoke list before the owner installs; no synthetic monitoring service exists.",
+   "automated": "designed, not built yet (apps/backend/src holds no code): at every start the engine will run its integrity checks and the shell its getHealth check, and the daily local metrics keep running — these act on the owner's phone after install. Separately, the Test Plan device suite (planned, pre-release on staging) automates the smoke list before the owner installs; no synthetic monitoring service exists.",
    "version_check": "after install the owner checks About shows the approved version (one instance); the engine refuses a schema it was not built for.",
    "slo_check": "the 7-day observation compares the release's local metrics and the NFR targets with the previous release; a drop counts as a failed release (fix forward)."
   },

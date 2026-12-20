@@ -41,8 +41,8 @@ The Developer, 2026-12-20: one company, one active bond; this core rule stands a
 | 8 | Removed from the app and never shown: the ten texts marked "remove this text" in `docs/reviews/fe-design/screen-texts.proposed.json` (changes AB-P3) | FE-S-13 |
 | 9 | Screenshots allowed; the recent-apps preview hidden on Android 13 and newer (SEC-12) | FE-S-23 |
 | 10 | Smallest text 11, from one shared design values file | FE-S-11, FE-D-01 |
-| 11 | Google Drive backup (encrypted on the phone, opened by the same Google account, optional password as extra lock, at most once a day, three copies, restore only after a new installation; `design/security/backup-encryption.md`) and email alerts stay in version 1; 16 pages confirmed (`frontend/confirmed/backup/`, `frontend/confirmed/email-alerts/`); other undrawn pages are COMING SOON | FE-S-19 |
+| 11 | Google Drive backup (encrypted on the phone, opened by the same Google account, optional password as extra lock, at most once a day, three copies, restore only after a new installation; `design/security/backup-encryption.md`) and email alerts stay in version 1; 16 pages confirmed (`design/frontend/stitch/confirmed/backup/`, `design/frontend/stitch/confirmed/email-alerts/`); other undrawn pages are COMING SOON | FE-S-19 |
 | 12 | Tap on "auto" shows the source and the day | FE-S-21 |
 | 13 | Complete payout schedule: upcoming payouts only (DB-C5) | FE-S-09 |
 | 15 | "Depository Mismatch Alerts" removed; two alert switches (ST-N2, ST-O1, ST-O3, ST-X4) | FE-S-24 |
-| 14 | Empty, loading and error pages are drawn (`frontend/confirmed/page-states/`) | FE-S-01 |
+| 14 | Empty, loading and error pages are drawn (`design/frontend/stitch/confirmed/page-states/`) | FE-S-01 |

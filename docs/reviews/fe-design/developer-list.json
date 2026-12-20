@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.15-dev.1+sealed-by-the-approval",
+ "version": "0.2.15-dev.2+files-moved-to-the-new-folder-plan",
  "date": "2026-12-20",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -16,7 +16,7 @@
    "title": "Loading, empty and error states are not drawn on every page",
    "page": "Dashboard, Portfolio, Goals; loading on every page",
    "why": "If nothing is drawn, the builder has to guess what you see while data loads or when a save fails.",
-   "decision": "Confirmed: ten pages (empty, loading, error) are in frontend/confirmed/page-states/. \"Dismiss\" stays on the error strip; the red sync mark in the top bar stays too.",
+   "decision": "Confirmed: ten pages (empty, loading, error) are in design/frontend/stitch/confirmed/page-states/. \"Dismiss\" stays on the error strip; the red sync mark in the top bar stays too.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -28,7 +28,7 @@
    "status": "decided",
    "title": "Search shows the amount it should hide",
    "page": "Search",
-   "file": "frontend/confirmed/search/search_all_sections.html, lines 373–374 and 396–397",
+   "file": "design/frontend/stitch/confirmed/search/search_all_sections.html, lines 373–374 and 396–397",
    "why": "Anyone looking at your phone can read the amount although \"hide amounts\" is on.",
    "picture": "fe-s-02-search-amounts.png",
    "caption": "The dots hide the amount; the small number beside them shows it.",
@@ -44,7 +44,7 @@
    "status": "decided",
    "title": "Goals has a different top bar: no eye icon, and the page name instead of the app name",
    "page": "Goals",
-   "file": "frontend/confirmed/goals/goals_single_page_base.html, line 1040 on",
+   "file": "design/frontend/stitch/confirmed/goals/goals_single_page_base.html, line 1040 on",
    "why": "You cannot hide your savings on this page. It also differs from your own rule AF-A1: the app name on the left, never the page name.",
    "picture": "fe-s-03-goals-top-bar.png",
    "caption": "Top: Goals. Bottom: the other pages (here Search).",
@@ -60,7 +60,7 @@
    "why": "The last item would change its name and icon while you use the app, and \"More\" would disappear there.",
    "suggestion": "use the same five items everywhere, with More highlighted",
    "severity": "medium",
-   "file": "frontend/confirmed/settings/settings_all_sections.html and frontend/confirmed/about/about_all_sections.html",
+   "file": "design/frontend/stitch/confirmed/settings/settings_all_sections.html and design/frontend/stitch/confirmed/about/about_all_sections.html",
    "status": "decided",
    "decision": "Covered by your answer that the global layout is the same for all pages: More everywhere. Requirements ST-A2 and AB-A2 say so now.",
    "decision_by": "derived from the Developer answer on FE-S-03, 2026-12-17 — please confirm"
@@ -98,7 +98,7 @@
    "why": "The builder would have to invent two screens.",
    "suggestion": "\"Edit target\" opens the Add Bond form with the saved values; filled fields are shown locked and only empty ones can be filled, because your rule DBC-24 says entered data is never changed. \"View history\" opens a simple list of changes (date, what changed, old value, new value) in the style of the Payment rows; the watched bond page uses the Bond Detail layout without the payment parts",
    "severity": "high (missing screens)",
-   "file": "frontend/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_features.html, F2 destinations; watchlist_all_sections.html, lines 1088–1092",
    "status": "decided",
    "correction": "2026-12-18: the first suggestion forgot rule DBC-24",
    "decision": "Both menu items are shown with a COMING SOON label in version 1.",
@@ -116,7 +116,7 @@
    "suggestion": "one calm page for all three: the background colour with the app icon in the middle, no amounts; it follows from the app icon you choose (FE-D-08); for a fault it adds one sentence and \"Try again\"",
    "severity": "medium (missing screen)",
    "status": "decided",
-   "decision": "Confirmed: the start screen with the turning sync sign, the locked screen and the fault screen are in frontend/confirmed/app-start/. \"Your saved data is safe.\" is added to the fault screen only when the app can be sure of it. (Developer, 2026-12-20) Added 2026-12-20: the fault screen has a help line under \"Try again\": \"Still not working? If you have a Google Drive backup, install the app again and restore it. Without a backup, do not remove the app.\""
+   "decision": "Confirmed: the start screen with the turning sync sign, the locked screen and the fault screen are in design/frontend/stitch/confirmed/app-start/. \"Your saved data is safe.\" is added to the fault screen only when the app can be sure of it. (Developer, 2026-12-20) Added 2026-12-20: the fault screen has a help line under \"Try again\": \"Still not working? If you have a Google Drive backup, install the app again and restore it. Without a backup, do not remove the app.\""
   },
   {
    "id": "FE-S-09",
@@ -127,9 +127,9 @@
    "why": "The builder would have to guess the page behind a visible link.",
    "suggestion": "a long list by month that uses the same payout rows as the Cashflow page",
    "severity": "medium (missing screen)",
-   "file": "frontend/confirmed/dashboard/dashboard_all_sections.html",
+   "file": "design/frontend/stitch/confirmed/dashboard/dashboard_all_sections.html",
    "status": "decided",
-   "decision": "Confirmed: the complete payout schedule is in frontend/confirmed/payout-schedule/. Upcoming payouts only, by month; back arrow beside the title; no round + button. (Developer, 2026-12-20)"
+   "decision": "Confirmed: the complete payout schedule is in design/frontend/stitch/confirmed/payout-schedule/. Upcoming payouts only, by month; back arrow beside the title; no round + button. (Developer, 2026-12-20)"
   },
   {
    "id": "FE-S-10",
@@ -140,7 +140,7 @@
    "why": "In version 1 you would see a button that does nothing.",
    "suggestion": "keep the button with a \"COMING SOON\" label, as Settings already does for Auto-fetch",
    "severity": "medium",
-   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, line 785",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html, line 785",
    "status": "decided",
    "picture": "fe-s-10-browse-nsdl.png",
    "caption": "Locked Watchlist board (watchlist_all_sections.html): the button \"Browse NSDL Depository List\" at the bottom of the ledger (ringed in red for this report). The list it opens belongs to a later version (WL-D8) and is not drawn.",
@@ -173,7 +173,7 @@
    "status": "decided",
    "picture": "fe-s-12-field-edge.png",
    "caption": "Left: the line as drawn. Right: the darker line #7A8696; the teal line of the fields you fill in stays.",
-   "decision": "Yes, in version 1: the darker line #7A8696 around the typing boxes (value border-field of tokens.proposed.json); cards and dividers keep the light line. Replaces the answer of the same day (light line). Changed in Stitch on the form page frontend/confirmed/page-states/error_strip_form.html, which is the example for the builder. The big locked boards keep their light line as drawn, because Stitch would draw them again as a whole; for every typing box the value border-field counts, not the board.",
+   "decision": "Yes, in version 1: the darker line #7A8696 around the typing boxes (value border-field of tokens.proposed.json); cards and dividers keep the light line. Replaces the answer of the same day (light line). Changed in Stitch on the form page design/frontend/stitch/confirmed/page-states/error_strip_form.html, which is the example for the builder. The big locked boards keep their light line as drawn, because Stitch would draw them again as a whole; for every typing box the value border-field counts, not the board.",
    "decision_by": "Developer, 2026-12-20 (after seeing input-line-preview.html)"
   },
   {
@@ -213,7 +213,7 @@
    "suggestion": "keep your rule and ask once before saving: \"Save ₹ 41,175 for Dec 2026? It cannot be changed later.\" with \"Save payment\" and \"Go back\"; the same before Move. Another way is to allow a correction that keeps the old value in the history, but that changes your rule and the locked database",
    "severity": "high (your money data)",
    "status": "decided",
-   "file": "frontend/confirmed/essentials/app_essentials.html §14, Part 3; portfolio_all_sections.html, window 04",
+   "file": "design/frontend/stitch/confirmed/essentials/app_essentials.html §14, Part 3; portfolio_all_sections.html, window 04",
    "decision": "Version 1 keeps the rule: a saved payment is never changed (DBC-24), and the app asks once before saving: \"Save ₹ … for <month>? It cannot be changed later.\" with \"Save payment\" and \"Go back\" (the same before Move). Correcting a payment, keeping the old value in the history, is a COMING SOON feature for a later version. (Developer, 2026-12-18)"
   },
   {
@@ -239,7 +239,7 @@
    "suggestion": "leave the two cards and the broker names out of version 1; alerts are on the Alerts page anyway",
    "severity": "medium",
    "status": "decided",
-   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html, windows 01 and 02",
    "picture": "fe-s-17-later-version-cards.png",
    "caption": "The two cards that belong to a later version.",
    "decision": "Version 1: the rating alert card (WL-B1, WL-B2) and the suggested broker names (WL-C13). The compare-brokers card (WL-D6, WL-D7) comes in a later version. The company rule is written out in docs/planning/v1-change-batch.md, change 1.",
@@ -255,7 +255,7 @@
    "suggestion": "take \"Link to goal\" on the Move page into version 1; nothing new has to be drawn. For bonds you already own, allow the goal to be filled once on Bond Detail: one small new row there and one new field in the engine call updateBond",
    "severity": "high (a page without data)",
    "status": "decided",
-   "file": "frontend/confirmed/watchlist/watchlist_all_sections.html, window 03",
+   "file": "design/frontend/stitch/confirmed/watchlist/watchlist_all_sections.html, window 03",
    "picture": "fe-s-18-link-to-goal.png",
    "caption": "The link on the Move to Portfolio page; it is marked for a later version.",
    "decision": "Version 1: a bond can be linked to a goal on Move to Portfolio or later in the Portfolio. Once linked, the goal is never changed (DBC-24).",
@@ -273,7 +273,7 @@
    "status": "decided",
    "picture": "fe-s-19-no-page-behind.png",
    "caption": "Rows and buttons without a drawn page behind them.",
-   "decision": "Edit goal is already designed (GL-27). Google Drive backup and email alerts are in version 1; their 16 pages are confirmed (frontend/confirmed/backup/, frontend/confirmed/email-alerts/) and the backup encryption is designed (design/security/backup-encryption.md). Everything else in this point is shown as COMING SOON.",
+   "decision": "Edit goal is already designed (GL-27). Google Drive backup and email alerts are in version 1; their 16 pages are confirmed (design/frontend/stitch/confirmed/backup/, design/frontend/stitch/confirmed/email-alerts/) and the backup encryption is designed (design/security/backup-encryption.md). Everything else in this point is shown as COMING SOON.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -361,7 +361,7 @@
   {
    "id": "FE-D-02",
    "type": "document",
-   "point": "app_structure.html describes frontend/app with a csv_export feature and the old ExportProvider. The locked folder standard uses frontend/lib with core and features, and export is forbidden (STITCH_LOCK_REGISTRY rule 2026-11-30).",
+   "point": "app_structure.html describes apps/frontend/app with a csv_export feature and the old ExportProvider. The locked folder standard uses apps/frontend/lib with core and features, and export is forbidden (STITCH_LOCK_REGISTRY rule 2026-11-30).",
    "suggestion": "mark app_structure.html as replaced by tools/structure/structure.json",
    "status": "decided",
    "title": "Old folder plan that still mentions CSV export",
@@ -373,7 +373,7 @@
   {
    "id": "FE-D-03",
    "type": "document",
-   "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/foundations/themes.md say four locked themes, three parked.",
+   "point": "Themes are described in two ways: DESIGN.md says one theme only, other themes retired; app_essentials and design/frontend/themes.md say four locked themes, three parked.",
    "suggestion": "one sentence decides it: version 1 ships Nordic Mist only; the others are kept for later or dropped",
    "status": "decided",
    "title": "One theme or four themes?",
@@ -438,7 +438,7 @@
    "status": "decided",
    "title": "No app icon and no app name in the Android project",
    "why": "The phone would show the default Flutter icon and the name \"app\".",
-   "decision": "App name DECIDED: \"DK Bond Alert\", everywhere the user sees the name: the label under the phone icon, the top bar and the About page. The locked screens still show \"DK Bond Tracker\" and are not edited; the app is built with the new name. Still to do: the requirements and the lists made from them get the new name in one update together with the other answers. App icon DECIDED: the bond document with the rupee sign, DK, a trend line and a red alert badge on teal; master frontend/confirmed/app-icon/dk_bond_alert_icon.svg, in the front-end lock 1.1.0. The Android project has the icon images and the label \"DK Bond Alert\"; the tool flutter_launcher_icons was removed, the images are kept.",
+   "decision": "App name DECIDED: \"DK Bond Alert\", everywhere the user sees the name: the label under the phone icon, the top bar and the About page. The locked screens still show \"DK Bond Tracker\" and are not edited; the app is built with the new name. Still to do: the requirements and the lists made from them get the new name in one update together with the other answers. App icon DECIDED: the bond document with the rupee sign, DK, a trend line and a red alert badge on teal; master design/frontend/stitch/confirmed/app-icon/dk_bond_alert_icon.svg, in the front-end lock 1.1.0. The Android project has the icon images and the label \"DK Bond Alert\"; the tool flutter_launcher_icons was removed, the images are kept.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -450,7 +450,7 @@
    "title": "\"12-digit ISIN\" is not correct",
    "why": "An ISIN has letters too; someone could think only numbers are allowed.",
    "page": "Search",
-   "file": "frontend/confirmed/search/search_all_sections.html",
+   "file": "design/frontend/stitch/confirmed/search/search_all_sections.html",
    "picture": "fe-d-09-search-isin-text.png",
    "caption": "Search, first open.",
    "decision": "Say \"12-character ISIN\". Corrected in the requirements, contract, back end and database lists; the screen text is written correctly when the app is built.",
@@ -495,7 +495,7 @@
    "type": "document",
    "kind": "misleading",
    "title": "Helper files point to folders that no longer exist",
-   "point": "Files in the locked folder design/frontend (guidelines/overview.md, components_contract.json and others) still name docs/design/, frontend/app and app_structure.html. The folders were renamed on 2026-12-08. The change list design/frontend/CHANGELOG.md ends on 2026-12-04.",
+   "point": "Files in the locked folder design/frontend (guidelines/overview.md, components_contract.json and others) still name docs/design/, apps/frontend/app and app_structure.html. The folders were renamed on 2026-12-08. The change list design/frontend/CHANGELOG.md ends on 2026-12-04.",
    "why": "Someone who follows these links finds nothing, or the old folder plan.",
    "suggestion": "allow me to correct only these links and the change list when the folders are locked (step 5.2); no design text and no screen changes",
    "status": "decided",

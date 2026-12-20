@@ -12,9 +12,9 @@ Print them: `python3 -B design/backend/checklist-audit/show_batch.py 3` (first 2
 ## 2. Evidence
 - **Start here:** `design/backend/layers/layers.json` 2.0.0 (pass 1 record): layers, dependency_rule, feature_folder_rule, features (table owners, allowed service calls, levels), table_owner_rule, shared_kernel, naming, composition_root, fourth_layer_check, fit_test, anti_goals, sinkhole_review, enforcement, contract_alignment.
 - Decisions: `design/backend/adr/0001-three-layers.json`, `0002-feature-folders-and-table-owners.json`, `0003-closed-layers-no-open-read-path.json`.
-- Inputs to check against: `contracts/layer_contract.json` (signed 1.0.0 — binding), `contracts/openapi.yaml` 0.2.9 (12 tags, 50 operations), `design/db/schema.sql` (17 tables), `tools/structure/structure.json` (backend/ paths), `.importlinter.ini`, `design/backend/inputs/inputs.json` (Stage 0, approved), `docs/planning/glossary.csv`.
+- Inputs to check against: `contracts/layer_contract.json` (signed 1.0.0 — binding), `contracts/openapi.yaml` 0.2.9 (12 tags, 50 operations), `design/db/schema.sql` (17 tables), `tools/structure/structure.json` (apps/backend/ paths), `apps/backend/.importlinter.ini`, `design/backend/inputs/inputs.json` (Stage 0, approved), `docs/planning/glossary.csv`.
 - Verify yourself: every one of the 17 tables has exactly one owner; the feature call graph has no cycle and the levels are right; the sinkhole count; that nothing conflicts with the signed layer contract without being recorded.
-- Known and accepted: code does not exist yet (backend/src holds READMEs only), so CI enforcement (1.12) can only be planned + tool named at this stage — judge whether the plan is concrete enough.
+- Known and accepted: code does not exist yet (apps/backend/src holds READMEs only), so CI enforcement (1.12) can only be planned + tool named at this stage — judge whether the plan is concrete enough.
 
 ## 3. How to judge
 PASS — evidence meets the condition · PARTIAL — say exactly what is missing · FAIL — missing or wrong · N/A — does not apply, with reason. Project rule (AGENTS.md Q11): one audit round; real findings get fixed, minor ones are accepted — so mark each finding **REAL** or **MINOR**.

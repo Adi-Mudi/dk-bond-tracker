@@ -4,7 +4,7 @@ Items dropped without a target: 0. Status is updated when the target closes the 
 
 | # | Item decided in Physical | Target subtab / lane | Proof expected | Status |
 |---|---|---|---|---|
-| P1 | Connection pragmas on every open (WAL, busy_timeout 5000, foreign_keys ON, secure_delete, trusted_schema OFF) | Back End (repository layer) | engine opens with `db/changelog/connection_pragmas.sql`; `test_p9_concurrency.py` shows the behaviour | open — backend lane |
+| P1 | Connection pragmas on every open (WAL, busy_timeout 5000, foreign_keys ON, secure_delete, trusted_schema OFF) | Back End (repository layer) | engine opens with `db/on-device/connection_pragmas.sql`; `test_p9_concurrency.py` shows the behaviour | open — backend lane |
 | P2 | One writer connection; every unit of work `BEGIN IMMEDIATE … COMMIT`; optimistic concurrency on `updated_at` → 409 conflict | Back End | engine tests; DB behaviour proved in `test_p9_concurrency.py` | open — backend lane |
 | P3 | Startup checks: SQLite ≥ 3.37, application_id, user_version, quick_check, foreign_key_check | Back End + Operations & Resilience | engine start test; runbook in `operations/runbooks.md` | open — backend lane |
 | P4 | `wal_checkpoint(TRUNCATE)` after Remove and the midnight purge; `incremental_vacuum`; `PRAGMA optimize` | Back End (midnight job) + Governance (erasure, DBC-43) | job test; erasure evidence in `governance/retention-and-erasure.md` | open — backend lane |

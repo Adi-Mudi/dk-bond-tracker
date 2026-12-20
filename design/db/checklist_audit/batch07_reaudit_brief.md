@@ -12,7 +12,7 @@ Everything in `design/db/checklist_audit/batch07_brief.md` still applies: the sa
   - `design/db/governance/quality-rules.md`: failed-rule path, first real-data profile, scorecard substitute, test count;
   - `design/db/governance/handover.md` (G1–G8); `operations/runbooks.md` (72-hour defect decision); `coverage/history-and-audit.md` (request_id exclusion); `dictionary.md` Retention + Lineage lines per table.
 - **Change control:** the locked files changed here are recorded as **CR-002** (locks 02, 07, 08 → v0.2.0, waiting for the developer's approval — judge as PARTIAL "waiting for developer").
-- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `db/tools/build_changelog.py --check`, `tools/drawdb/check_levels.py` (3 levels), unittest.
+- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `tools/db-changelog/build_changelog.py --check`, `tools/drawdb/check_levels.py` (3 levels), unittest.
 - **Waiting for the developer:** CR-001 and CR-002 approval, gate signatures (Select, Logical, Physical, Governance), P7 freeze approval.
 
 ## Reply

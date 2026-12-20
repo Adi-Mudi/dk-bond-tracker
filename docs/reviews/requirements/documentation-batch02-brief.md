@@ -11,7 +11,7 @@ Changed: `docs/planning/handoff-record.md` 0.2.0 — §3 now says the outputs ca
 
 ## 1. What to audit
 The author's verdicts are in `docs/reviews/requirements/documentation-batch02.json` (7 pass, 11 partial). Look hardest at:
-- **Passes:** 4.3 (is the change path real — gaps report, developer list, CRs?), 4.7 (is a pass right when the handoff has not run, and are the ARCH-R risks really owned and treated?), 5.3, 5.4 (any commit to `frontend/confirmed/` or `design/frontend/` after 2026-12-08?), 5.5.
+- **Passes:** 4.3 (is the change path real — gaps report, developer list, CRs?), 4.7 (is a pass right when the handoff has not run, and are the ARCH-R risks really owned and treated?), 5.3, 5.4 (any commit to `design/frontend/stitch/confirmed/` or `design/frontend/` after 2026-12-08?), 5.5.
 - **Partials:** is each reason true (4.1 undrawn screens FE-S-09 / FE-S-19, 4.4 what is and is not carried, 4.6 build order and OQ-02, 5.1, 6.1 count 24)?
 - **Truth of §3 and §7** of the handoff record.
 - **Side effects:** every check (`tools/versioning/check_locks.py`, `check_versions.py --base origin/feat`, `gen_handoff_files.py --check`, back-end and database checks).

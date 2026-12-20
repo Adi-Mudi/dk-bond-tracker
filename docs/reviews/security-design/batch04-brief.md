@@ -9,7 +9,7 @@ The app: Flutter Android shell + embedded Python 3.13 engine on `127.0.0.1:5000`
 Security design home: `design/security/` — `security-design.json` (approved Security Plan v1.1.0 as `baseline_security_plan`, `current_alignment_2026_12` A1…A12, and the new `overview_2026_12`), `threat-model.json`, `asvs-l2.csv`, `masvs-l2.csv`, `roles.json`, `crypto-policy.json`, `risks.json`. Back-end security homes: `design/backend/auth/`, `design/backend/integrations/`.
 
 ## 1. What to audit
-All 46 checkpoints S4-L1-1.1 … S4-L3-8.4. Author's verdicts and evidence: `docs/reviews/security-design/batch04-application.json`. New in this batch: `application_api_2026_12` and handoff HO-SEC-05 in security-design.json. Batches 1–3 are closed. Cross-check claims against contracts/openapi.yaml, design/backend/auth/auth-detail.json, design/backend/errors-logs/, design/db/schema.sql (ULID ids) and the frontend/android scaffold.
+All 46 checkpoints S4-L1-1.1 … S4-L3-8.4. Author's verdicts and evidence: `docs/reviews/security-design/batch04-application.json`. New in this batch: `application_api_2026_12` and handoff HO-SEC-05 in security-design.json. Batches 1–3 are closed. Cross-check claims against contracts/openapi.yaml, design/backend/auth/auth-detail.json, design/backend/errors-logs/, design/db/schema.sql (ULID ids) and the apps/frontend/android scaffold.
 Look hardest at: claims about the contract (415 / 406, rate groups, Idempotency-Key on every write, page maxima, security headers); 3.1 ULID non-enumerability; 4.5 CSRF reasoning; 5.5 hardening vs the real build.gradle.kts; the n/a rows; 7.6 tamper as partial.
 
 ## 2. How to judge

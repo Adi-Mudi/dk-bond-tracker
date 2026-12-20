@@ -6,7 +6,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs/planning/app-navigation.html"
 d = yaml.safe_load((ROOT / "docs/planning/app-navigation.yaml").read_text(encoding="utf-8"))
-reqs = {r["id"] for r in json.loads((ROOT / "docs/requirements/dk_bond_tracker_global_prd_20261130.json").read_text(encoding="utf-8"))["requirements"]}
+reqs = {r["id"] for r in json.loads((ROOT / "docs/planning/dk_bond_tracker_global_prd_20261130.json").read_text(encoding="utf-8"))["requirements"]}
 S = {s["id"]: (l, s) for l in d["lanes"] for s in l["screens"]}
 bad = []
 if len(S) != sum(len(l["screens"]) for l in d["lanes"]): bad.append("a screen id is used twice")

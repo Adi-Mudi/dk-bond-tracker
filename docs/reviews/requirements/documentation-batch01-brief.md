@@ -5,7 +5,7 @@
 Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message.
 
 ## 0. Background
-Step 4.2 audits the requirements against 7 checklists. The overview checklist is closed (93 of 93). This is the first batch of `tools/checklists/requirements/02_documentation.json` (md5 `451d5b8bb89b150725ab0ef5be1529bf`, 368 checkpoints): sub-tab **Handoff**, groups 1–3 (checkpoints 1.1–3.11). The checklist runs the handoff after the Design Gate; here the Design Gate (6.1) is not done yet, so entry ticks and "marked complete" stay partial. The front-end design (`frontend/confirmed/`, `design/frontend/`) is locked and is never edited.
+Step 4.2 audits the requirements against 7 checklists. The overview checklist is closed (93 of 93). This is the first batch of `tools/checklists/requirements/02_documentation.json` (md5 `451d5b8bb89b150725ab0ef5be1529bf`, 368 checkpoints): sub-tab **Handoff**, groups 1–3 (checkpoints 1.1–3.11). The checklist runs the handoff after the Design Gate; here the Design Gate (6.1) is not done yet, so entry ticks and "marked complete" stay partial. The front-end design (`design/frontend/stitch/confirmed/`, `design/frontend/`) is locked and is never edited.
 
 New: `docs/planning/handoff-record.md`; `docs/planning/feature-inventory.csv` and `component-inventory.csv` (generated from the two HTML living documents, with Source, Approved by, Drafted by); generator `docs/reviews/requirements/gen_handoff_files.py`. Changed: `docs/planning/feature-component-map.csv`, columns "API Endpoint" and "DB Table(s)" only, now generated from the locked back-end coverage `design/backend/coverage/coverage.csv` (finding D1-F-01).
 

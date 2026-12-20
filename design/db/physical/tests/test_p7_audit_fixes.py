@@ -3,7 +3,7 @@ rules both auditors listed. Run:  python3 -m unittest design/db/physical/tests/t
 """
 import os, shutil, sqlite3, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(__file__))
-from test_p2_rules import Base, ROOT, SRC, build, uid  # also puts db/tools on sys.path
+from test_p2_rules import Base, ROOT, SRC, build, uid  # also puts tools/db-changelog on sys.path
 import migrate, build_changelog
 
 def text(p):
@@ -85,7 +85,7 @@ class Migrations(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.dir)
         self.path = os.path.join(self.dir, "bonds.db")
-        self.log = os.path.join(self.dir, "db", "changelog"); shutil.copytree(os.path.join(ROOT, "db", "changelog"), self.log)
+        self.log = os.path.join(self.dir, "db", "on-device"); shutil.copytree(os.path.join(ROOT, "db", "on-device"), self.log)
 
     def v002(self, body, name="010_change.sql"):
         os.makedirs(os.path.join(self.log, "v002"), exist_ok=True)
@@ -121,9 +121,9 @@ class Migrations(unittest.TestCase):
         self.assertEqual(fresh.execute("SELECT count(*) FROM sqlite_schema WHERE name = 'ix_alert_is_read'").fetchone()[0], 1)
         out = os.path.join(self.dir, "out")
         build_changelog.main(out, self.log)
-        master = text(os.path.join(out, "db", "changelog", "db.changelog-master.yaml"))
+        master = text(os.path.join(out, "db", "on-device", "db.changelog-master.yaml"))
         self.assertIn("v001/010_tables.sql", master); self.assertIn("v002/010_change.sql", master)
-        self.assertFalse(os.path.exists(os.path.join(out, "db", "changelog", "v001")))                 # v001 frozen: not regenerated
+        self.assertFalse(os.path.exists(os.path.join(out, "db", "on-device", "v001")))                 # v001 frozen: not regenerated
         self.assertEqual(text(os.path.join(self.log, "v001", "010_tables.sql")), v001_before)
         self.assertEqual(build_changelog.schema_drift(self.log), ["ix_alert_is_read"])                # design not updated → caught
 

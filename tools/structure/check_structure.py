@@ -243,6 +243,9 @@ class Checker:
         for rel in self.files:
             if rel.split("/")[-1] in allowed:
                 continue
+            # files inside an open folder are named and written by a framework (e.g. Flutter's per-build-type Android manifests)
+            if self.inside_open_folder(rel):
+                continue
             if any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(rel.split("/")[-1], pat.replace("**/", "")) for pat in patterns):
                 continue
             digest = hashlib.sha256((self.root / rel).read_bytes()).hexdigest()

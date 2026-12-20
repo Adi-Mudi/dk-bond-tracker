@@ -2,7 +2,7 @@
   "id": "backend_errors_and_logs",
   "kind": "backend_design_errors_logs",
   "title": "Errors and logs — one error shape, closed code list, log fields",
-  "version": "1.2.1+pass1-locked",
+  "version": "1.2.2+files-moved-to-the-new-folder-plan",
   "status": "pass 1 registry — locked by design/backend/locks/s9-errors-pass1-v0.1.0.json (PROVISIONAL)",
   "stage": 7,
   "changelog": [
@@ -125,9 +125,9 @@
   ],
   "error_flow": [
     "Edge middleware raises the edge errors: ValidationFailed (content type, size, schema), AuthRequired (nonce guard), RateLimited (rate group).",
-    "Services, repositories and gateways raise AppError subclasses from backend/src/shared/errors — ValidationFailed, NotFound, Conflict, RateLimited, UpstreamFailed — usually through domain subclasses (BondNotFound, StaleRow, PaymentMonthTaken, SourceUnavailable, CooldownActive …); services never build HTTP answers.",
+    "Services, repositories and gateways raise AppError subclasses from apps/backend/src/shared/errors — ValidationFailed, NotFound, Conflict, RateLimited, UpstreamFailed — usually through domain subclasses (BondNotFound, StaleRow, PaymentMonthTaken, SourceUnavailable, CooldownActive …); services never build HTTP answers.",
     "A database trigger refusal or a row_version / If-Match mismatch is raised by the repository as Conflict.",
-    "The central handler (backend/src/shared/http/errors.py) maps each error by its base class to one Problem with the status table; werkzeug HTTPExceptions (404 route, 405, 413, 415) map to their codes; anything else becomes internalError with the full detail only in the log (one log line per error)."
+    "The central handler (apps/backend/src/shared/http/errors.py) maps each error by its base class to one Problem with the status table; werkzeug HTTPExceptions (404 route, 405, 413, 415) map to their codes; anything else becomes internalError with the full detail only in the log (one log line per error)."
   ],
   "logs": {
     "format": "one JSON line per event, app private storage",
@@ -178,5 +178,5 @@
     "HO-S7-01 (request bodies never logged; exception names = AppError subclasses)",
     "HO-S5-06, HO-S6-02 (event catalog) — in pass 2"
   ],
-  "enforcement": "Added with the first backend code (not yet in Stage 1's lists): AST rule 9 — no error code string literal outside backend/src/shared/errors; ruff T201 (flake8-print) on backend/src. Stage 1 enforcement lists (layers-detail AST rules 1–8; ruff C901, S608, TID251) are extended then."
+  "enforcement": "Added with the first backend code (not yet in Stage 1's lists): AST rule 9 — no error code string literal outside apps/backend/src/shared/errors; ruff T201 (flake8-print) on apps/backend/src. Stage 1 enforcement lists (layers-detail AST rules 1–8; ruff C901, S608, TID251) are extended then."
 }

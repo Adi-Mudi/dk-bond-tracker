@@ -4,7 +4,7 @@ Every check names its tool, the exact command or test, and the expected result. 
 
 | Group | Check | Tool / command | Expected result | When |
 |---|---|---|---|---|
-| 2 Schema | catalog diff design ↔ built DB | `python3 -B db/tools/build_changelog.py --check` | `drift: none` | now |
+| 2 Schema | catalog diff design ↔ built DB | `python3 -B tools/db-changelog/build_changelog.py --check` | `drift: none` | now |
 | 2 | constraints refuse bad data; delete rules fire; triggers | `python3 -B -m unittest design/db/physical/tests/test_p2_rules.py` (+ `test_p8_examples.py`) | all pass | now |
 | 2 | indexes used by Q1–Q12 | `test_p3_indexes.py`; `physical/tools/p8_measure.py` | plans use the named indexes; all ≤ 2 s target (measured ≤ 13 ms) | now / each release |
 | 2 | ERD = test DB; level rules | `tools/drawdb/check_levels.py conceptual … / logical … / physical …` | 0 errors at each level | now |

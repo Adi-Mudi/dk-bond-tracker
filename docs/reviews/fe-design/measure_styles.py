@@ -29,7 +29,7 @@ for(const f of top)for(const e of [f,...f.querySelectorAll('*')]){const r=e.getB
  for(const g of [s.rowGap,s.columnGap,s.paddingTop,s.paddingLeft,s.paddingBottom,s.paddingRight])if(g&&g!=='normal'&&parseFloat(g))add('gap',Math.round(parseFloat(g)*10)/10);
  if(s.boxShadow!=='none'&&/[1-9]px/.test(s.boxShadow))add('shadow',s.boxShadow.replace(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px,? ?/g,''))}
 parent.postMessage(JSON.stringify(o),'*')},2500))</script>"""
-C = S.ROOT / "frontend/confirmed"
+C = S.ROOT / "design/frontend/stitch/confirmed"
 files = sorted(C.glob("*/*all_sections.html")) + [C / "goals/goals_single_page_base.html", C / "app_frame/static_layout.html"]
 tot, per = collections.defaultdict(collections.Counter), {}
 for p in files:

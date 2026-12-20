@@ -5,14 +5,14 @@
 Repository: `/mnt/Just_Do_It/02_Devp_Soft/01_Adi-Mudi/04_Bonds/01_excel_dashboard` · branch `contract-upgrade` · audit the commit named in the dispatch message.
 
 ## 0. Background
-Checklist: `tools/checklists/design/03_front-end.json`, the last subtab "Front End Lock" (groups 1–6). Batches 1–12 are closed (`docs/reviews/fe-design/batch01…batch12`). The front-end design (`frontend/confirmed/`, `design/frontend/`) is locked and read-only. This commit adds the lock record `docs/planning/locks/front-end-design-v1.0.0.json` (101 files with SHA-256, baseline items, tag rule, waivers, open risks, change control, signers PROVISIONAL) and the record `docs/reviews/fe-design/batch13-lock.json` (21 pass, 5 partial).
+Checklist: `tools/checklists/design/03_front-end.json`, the last subtab "Front End Lock" (groups 1–6). Batches 1–12 are closed (`docs/reviews/fe-design/batch01…batch12`). The front-end design (`design/frontend/stitch/confirmed/`, `design/frontend/`) is locked and read-only. This commit adds the lock record `docs/planning/locks/front-end-design-v1.0.0.json` (101 files with SHA-256, baseline items, tag rule, waivers, open risks, change control, signers PROVISIONAL) and the record `docs/reviews/fe-design/batch13-lock.json` (21 pass, 5 partial).
 
 ## 1. What to audit
 - For each of the 26 rows: is the verdict right and the evidence real? Are the 5 partials (1.5, 1.6, 2.3, 3.5, 6.2) honest?
-- The lock record: does it list every file under `frontend/confirmed/` and `design/frontend/` (git-tracked), with the right hashes (`check_locks.py`)? Are the baseline items, waivers (owner, reason, expiry), open risks, change control and signers complete and true (`docs/planning/front-end-gaps-report.html`, `frontend/confirmed/STITCH_LOCK_REGISTRY.json`)?
+- The lock record: does it list every file under `design/frontend/stitch/confirmed/` and `design/frontend/` (git-tracked), with the right hashes (`check_locks.py`)? Are the baseline items, waivers (owner, reason, expiry), open risks, change control and signers complete and true (`docs/planning/front-end-gaps-report.html`, `design/frontend/stitch/confirmed/STITCH_LOCK_REGISTRY.json`)?
 - 1.4: does the front-end design agree with the contract, security, non-functional, observability and architecture designs as claimed?
 - 3.3: is the token list really measured from the boards (`docs/reviews/fe-design/measure_styles.py`, `check_tokens.py`)?
-- Nothing under `frontend/confirmed/` or `design/frontend/` changed (`git diff origin/feat -- frontend/confirmed design/frontend` empty).
+- Nothing under `design/frontend/stitch/confirmed/` or `design/frontend/` changed (`git diff origin/feat -- design/frontend/stitch/confirmed design/frontend` empty).
 - Run: `check_versions.py --base origin/feat` (fetch the real `origin feat` first), `check_locks.py`, `docs/reviews/fe-design/check_tokens.py`, `check_components.py`, the structure check.
 
 ## 2. Reply format — at most 6000 characters

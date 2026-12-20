@@ -4,7 +4,7 @@ Rounds: P7 dual audit (`db/` in scope) · old checklist batch 9 · updated check
 
 | # | id | finding (short) | disposition | where |
 |---|---|---|---|---|
-| 1 | S11-3.8 | contexts / labels | **fixed**: policy (no contexts, labels by change kind) + labels on every v001 changeset (v001 regenerated, unreleased) | migration-plan.md, db/tools/build_changelog.py, db/changelog/v001/ |
+| 1 | S11-3.8 | contexts / labels | **fixed**: policy (no contexts, labels by change kind) + labels on every v001 changeset (v001 regenerated, unreleased) | migration-plan.md, tools/db-changelog/build_changelog.py, db/on-device/v001/ |
 | 2 | S11-5.11 | emergency path | **fixed**: "none" with reason | migration-plan.md |
 | 3 | S11-8.15 | hand-over list | **fixed**: M1–M7 | migration-plan.md |
 | 4 | S11-8.12 | dispositions | **fixed**: this file | — |

@@ -2,7 +2,7 @@ openapi: 3.1.1
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: DK Bond Tracker — JSON API
-  version: 0.5.0+backup-errors-and-page-values
+  version: 0.5.1-dev.1+files-moved-to-the-new-folder-plan
   description: 'Layer-1 contract: the future JSON API that the Flutter app (consumer) calls over loopback HTTP.
     Contract-first — written before the JSON API wave implements it.
 
@@ -162,7 +162,7 @@ paths:
     get:
       operationId: getDashboard
       summary: 'Dashboard summary: counts, alerts badge, top holding header, recent alerts'
-      description: 'One composite read for the Dashboard screen (first load needs this call only). Handled by DashboardService.get_dashboard (backend/src/features/dashboard/). Checks: loopback nonce, schema check, rate group.'
+      description: 'One composite read for the Dashboard screen (first load needs this call only). Handled by DashboardService.get_dashboard (apps/backend/src/features/dashboard/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - dashboard
       parameters:
@@ -348,7 +348,7 @@ paths:
     get:
       operationId: getBonds
       summary: List bonds filtered by view/status/text with privacy-aware fields + chip counts
-      description: 'Cursor-paged list (items, nextCursor) with chip counts; amounts follow the hideAmounts privacy pref. Handled by WatchlistService.get_bonds (backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Cursor-paged list (items, nextCursor) with chip counts; amounts follow the hideAmounts privacy pref. Handled by WatchlistService.get_bonds (apps/backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       - portfolio
@@ -582,7 +582,7 @@ paths:
     post:
       operationId: createBond
       summary: Add a bond to the watchlist (ISIN + identity fields; 409 when the ISIN is already there at the same broker, FEAT-011, or the company has another watched ISIN or a bought bond, DBC-01)
-      description: 'Stores the ISIN, identity fields and the fill-once user fields. Official bond facts (face value, coupon, payout cycle, maturity, rating, listing status) come only from the depository sync and are read-only: they are not in this request body, so sending one is a 400 schema error (additionalProperties: false; DBC-28, CR-API-05). Entered user fields are fill-once (DBC-24). The company rule (DBC-01): while nothing of the company is bought, the same ISIN is accepted once per broker; the same broker again, another ISIN of the company, or any bond of a company with a bought bond that is not finished answers 409 conflict. Handled by WatchlistService.create_bond (backend/src/features/watchlist/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Stores the ISIN, identity fields and the fill-once user fields. Official bond facts (face value, coupon, payout cycle, maturity, rating, listing status) come only from the depository sync and are read-only: they are not in this request body, so sending one is a 400 schema error (additionalProperties: false; DBC-28, CR-API-05). Entered user fields are fill-once (DBC-24). The company rule (DBC-01): while nothing of the company is bought, the same ISIN is accepted once per broker; the same broker again, another ISIN of the company, or any bond of a company with a bought bond that is not finished answers 409 conflict. Handled by WatchlistService.create_bond (apps/backend/src/features/watchlist/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - watchlist
       x-feature-ids:
@@ -790,7 +790,7 @@ paths:
     get:
       operationId: getBond
       summary: Bond detail (facts + audit line)
-      description: 'Read-only; the ETag answers If-Match on updateBond. Handled by PortfolioService.get_bond (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
+      description: 'Read-only; the ETag answers If-Match on updateBond. Handled by PortfolioService.get_bond (apps/backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       responses:
@@ -1078,7 +1078,7 @@ paths:
       operationId: deleteWatchBond
       summary: Remove a WATCHING bond via guarded 4-step flow (type-ISIN + hold-2s, FEAT-034..037); held bonds never
         deleted -> 409 (FEAT-037, SEC-16/Q-DELETE)
-      description: 'Only a WATCHING bond is removed; a held bond answers 409 conflict and is never deleted. Handled by WatchlistService.delete_watch_bond (backend/src/features/watchlist/). Checks: loopback nonce, schema check.'
+      description: 'Only a WATCHING bond is removed; a held bond answers 409 conflict and is never deleted. Handled by WatchlistService.delete_watch_bond (apps/backend/src/features/watchlist/). Checks: loopback nonce, schema check.'
       tags:
       - watchlist
       x-feature-ids:
@@ -1157,7 +1157,7 @@ paths:
       operationId: getBondDetail
       summary: 'Holding detail: bond + facts + returns overview + rating audit + payout + receipts + mini-ledger
         (FEAT-101..105, PF-D2..D5, DB-D2..D4)'
-      description: 'One composite read for the holding detail screen. Handled by PortfolioService.get_bond_detail (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
+      description: 'One composite read for the holding detail screen. Handled by PortfolioService.get_bond_detail (apps/backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       responses:
@@ -1305,7 +1305,7 @@ paths:
     get:
       operationId: getBondHistory
       summary: 'Change history for a bond position (View history on the locked watchlist/portfolio boards)'
-      description: 'Cursor-paged change log of one bond position (change_log rows shaped for the screen). Handled by PortfolioService.get_bond_history (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
+      description: 'Cursor-paged change log of one bond position (change_log rows shaped for the screen). Handled by PortfolioService.get_bond_history (apps/backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       - watchlist
@@ -1406,7 +1406,7 @@ paths:
     post:
       operationId: refreshBondFacts
       summary: Depository fetch for one ISIN — keep last-known on failure (FEAT-114 / PF-X1)
-      description: 'Manual fetch only (DBC-12). On failure the last-known facts stay and the call answers 502 fetchFailed. Handled by PortfolioService.refresh_bond_facts (backend/src/features/portfolio/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Manual fetch only (DBC-12). On failure the last-known facts stay and the call answers 502 fetchFailed. Handled by PortfolioService.refresh_bond_facts (apps/backend/src/features/portfolio/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - portfolio
       x-feature-ids:
@@ -1520,7 +1520,7 @@ paths:
       operationId: setListingStatus
       deprecated: true
       summary: Update listing status (listed|unlisted|unknown) — deprecated
-      description: 'Deprecated (OD-2, CR-API-05): not called by the version 1 app — listing status is an official read-only fact from the depository sync (DBC-28) and no locked screen edits it. Removed in the first MAJOR after 1.0.0. Handled by PortfolioService.set_listing_status (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Deprecated (OD-2, CR-API-05): not called by the version 1 app — listing status is an official read-only fact from the depository sync (DBC-28) and no locked screen edits it. Removed in the first MAJOR after 1.0.0. Handled by PortfolioService.set_listing_status (apps/backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - portfolio
       requestBody:
@@ -1667,7 +1667,7 @@ paths:
     post:
       operationId: removeInvalidBond
       summary: Remove an invalid candidate row (portfolio invalid remove)
-      description: 'Removes a candidate row the sync marked invalid; held rows answer 409. Handled by PortfolioService.remove_invalid_bond (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Removes a candidate row the sync marked invalid; held rows answer 409. Handled by PortfolioService.remove_invalid_bond (apps/backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - portfolio
       responses:
@@ -1751,7 +1751,7 @@ paths:
     post:
       operationId: moveBond
       summary: Confirm move of a watch candidate to held (verified against depository sync)
-      description: 'Moves a watch candidate to held after the depository check. Only this entry is recorded; the other entries of the same ISIN (other brokers) are removed in the same transaction (DBC-10). Above the company limit (DBC-04 limit + DBC-05 buffer) it answers 409 companyLimitExceeded, which the app shows as an error the owner acknowledges (DBC-06). The version 1 app has no override screen (locked front-end design), so it never sends limitOverride; the optional field stays so the back end already supports DBC-07 / DBC-08 when a screen is designed (OD-1, CR-API-05). Handled by WatchlistService.move_bond (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Moves a watch candidate to held after the depository check. Only this entry is recorded; the other entries of the same ISIN (other brokers) are removed in the same transaction (DBC-10). Above the company limit (DBC-04 limit + DBC-05 buffer) it answers 409 companyLimitExceeded, which the app shows as an error the owner acknowledges (DBC-06). The version 1 app has no override screen (locked front-end design), so it never sends limitOverride; the optional field stays so the back end already supports DBC-07 / DBC-08 when a screen is designed (OD-1, CR-API-05). Handled by WatchlistService.move_bond (apps/backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       requestBody:
@@ -1990,7 +1990,7 @@ paths:
     get:
       operationId: getBondFacts
       summary: Read-only reference facts for an ISIN (bond_master cache)
-      description: 'Read-only reference facts from the local depository cache; no outside call. Handled by WatchlistService.get_bond_facts (backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Read-only reference facts from the local depository cache; no outside call. Handled by WatchlistService.get_bond_facts (apps/backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       - portfolio
@@ -2101,7 +2101,7 @@ paths:
     get:
       operationId: browseFacts
       summary: 'Paginated browse of the local NSDL depository bond-master facts (FEAT-029 Browse NSDL Depository List)'
-      description: 'Cursor-paged browse of the local depository cache; no outside call. Handled by WatchlistService.browse_facts (backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Cursor-paged browse of the local depository cache; no outside call. Handled by WatchlistService.browse_facts (apps/backend/src/features/watchlist/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       parameters:
@@ -2216,7 +2216,7 @@ paths:
     get:
       operationId: lookupIsin
       summary: 12-character ISIN lookup + fetch with four states (FEAT-009/010/012, WL-C2/C3)
-      description: 'Fetches identity facts for a 12-character ISIN and returns a preview; nothing is saved by this call. Handled by WatchlistService.lookup_isin (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, schema check, rate group.'
+      description: 'Fetches identity facts for a 12-character ISIN and returns a preview; nothing is saved by this call. Handled by WatchlistService.lookup_isin (apps/backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, schema check, rate group.'
       tags:
       - watchlist
       x-feature-ids:
@@ -2344,7 +2344,7 @@ paths:
     post:
       operationId: applyLookup
       summary: Apply fetched identity onto the form — ISIN becomes locked chip (FEAT-012)
-      description: 'Applies the fetched identity to the form; the ISIN becomes a locked chip. Handled by WatchlistService.apply_lookup (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Applies the fetched identity to the form; the ISIN becomes a locked chip. Handled by WatchlistService.apply_lookup (apps/backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       requestBody:
@@ -2495,7 +2495,7 @@ paths:
     get:
       operationId: getWatchMonths
       summary: Payout months calendar strip for the watchlist
-      description: 'Bounded list (at most 24 months). Handled by WatchlistService.get_watch_months (backend/src/features/watchlist/). Checks: loopback nonce, schema check.'
+      description: 'Bounded list (at most 24 months). Handled by WatchlistService.get_watch_months (apps/backend/src/features/watchlist/). Checks: loopback nonce, schema check.'
       tags:
       - watchlist
       responses:
@@ -2583,7 +2583,7 @@ paths:
     post:
       operationId: refreshWatchlist
       summary: Refresh watch candidates against depository (cooldown honoured)
-      description: 'Manual refresh of watch candidates (DBC-12); the source cooldown answers 429 with Retry-After. Handled by WatchlistService.refresh_watchlist (backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Manual refresh of watch candidates (DBC-12); the source cooldown answers 429 with Retry-After. Handled by WatchlistService.refresh_watchlist (apps/backend/src/features/watchlist/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - watchlist
       responses:
@@ -2683,7 +2683,7 @@ paths:
     get:
       operationId: getPayments
       summary: Payment ledger rows for a bond
-      description: 'Cursor-paged ledger rows of one bond. Handled by PortfolioService.get_payments (backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
+      description: 'Cursor-paged ledger rows of one bond. Handled by PortfolioService.get_payments (apps/backend/src/features/portfolio/). Checks: loopback nonce, schema check.'
       tags:
       - portfolio
       responses:
@@ -2803,7 +2803,7 @@ paths:
     post:
       operationId: createPayment
       summary: Log a payout — one row per (bond, month); double-tap posts exactly one (FEAT-118)
-      description: 'One row per bond and month: a second row for the same month answers 409; a replay with the same Idempotency-Key returns the first result. Handled by PortfolioService.create_payment (backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'One row per bond and month: a second row for the same month answers 409; a replay with the same Idempotency-Key returns the first result. Handled by PortfolioService.create_payment (apps/backend/src/features/portfolio/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - portfolio
       requestBody:
@@ -3298,7 +3298,7 @@ paths:
       operationId: getCashflowMatrix
       summary: 'Cashflow Matrix for a calendar year: issuer/ISIN rows × month columns with cell states and TOTAL
         INFLOW row (PF-P1..P5, FEAT-095/096/098)'
-      description: 'One calendar year (12 months) for the Cashflow Matrix screen. Handled by PortfolioService.get_cashflow_matrix (backend/src/features/portfolio/). Checks: loopback nonce, schema check, rate group.'
+      description: 'One calendar year (12 months) for the Cashflow Matrix screen. Handled by PortfolioService.get_cashflow_matrix (apps/backend/src/features/portfolio/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - portfolio
       parameters:
@@ -3397,7 +3397,7 @@ paths:
       operationId: getPayoutSchedule
       summary: 'Complete payout schedule for the View Complete Schedule link (DB-C5, FEAT-141): every scheduled/paid
         row across holdings, chronological'
-      description: 'Cursor-paged, chronological. Handled by PortfolioService.get_payout_schedule (backend/src/features/portfolio/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Cursor-paged, chronological. Handled by PortfolioService.get_payout_schedule (apps/backend/src/features/portfolio/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - portfolio
       - dashboard
@@ -3491,7 +3491,7 @@ paths:
     get:
       operationId: getGoals
       summary: List goals (status-priority order by default)
-      description: 'Cursor-paged with status counts. Handled by GoalsService.get_goals (backend/src/features/goals/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Cursor-paged with status counts. Handled by GoalsService.get_goals (apps/backend/src/features/goals/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - goals
       responses:
@@ -3646,7 +3646,7 @@ paths:
     post:
       operationId: createGoal
       summary: Create goal — client sends dates; server derives totalMonths (GL-14) and targetAmount (GL-15, read-only)
-      description: 'Server derives totalMonths and targetAmount; a goal with the same name and dates answers 409. Handled by GoalsService.create_goal (backend/src/features/goals/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Server derives totalMonths and targetAmount; a goal with the same name and dates answers 409. Handled by GoalsService.create_goal (apps/backend/src/features/goals/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - goals
       requestBody:
@@ -3798,7 +3798,7 @@ paths:
     get:
       operationId: getGoalDetail
       summary: 'Goal detail: month-wise derivation table + totals + linked bonds (GL-06, GL-19..GL-22, FEAT-053)'
-      description: 'One composite read for the goal detail screen. Handled by GoalsService.get_goal_detail (backend/src/features/goals/). Checks: loopback nonce, schema check.'
+      description: 'One composite read for the goal detail screen. Handled by GoalsService.get_goal_detail (apps/backend/src/features/goals/). Checks: loopback nonce, schema check.'
       tags:
       - goals
       responses:
@@ -4082,7 +4082,7 @@ paths:
       operationId: archiveGoal
       summary: 'Archive goal (GL-23: portfolio and linked bonds NEVER affected). Hard-delete endpoint DEFERRED pending
         Q-DELETE decision.'
-      description: 'Archive only; the portfolio and linked bonds are never changed. Handled by GoalsService.archive_goal (backend/src/features/goals/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Archive only; the portfolio and linked bonds are never changed. Handled by GoalsService.archive_goal (apps/backend/src/features/goals/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - goals
       x-open-question: Q-DELETE
@@ -4171,7 +4171,7 @@ paths:
     get:
       operationId: getAlerts
       summary: 'Alerts feed ordered by severity: Danger > Mismatch > Reminder (AL-L2) with filter chips + counts'
-      description: 'Cursor-paged (at most 200 per page), ordered by severity. Handled by AlertsService.get_alerts (backend/src/features/alerts/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Cursor-paged (at most 200 per page), ordered by severity. Handled by AlertsService.get_alerts (apps/backend/src/features/alerts/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - alerts
       responses:
@@ -4318,7 +4318,7 @@ paths:
     get:
       operationId: getAlert
       summary: Advisory detail card (FEAT-181)
-      description: 'Read-only detail of one alert. Handled by AlertsService.get_alert (backend/src/features/alerts/). Checks: loopback nonce, schema check.'
+      description: 'Read-only detail of one alert. Handled by AlertsService.get_alert (apps/backend/src/features/alerts/). Checks: loopback nonce, schema check.'
       tags:
       - alerts
       responses:
@@ -4397,7 +4397,7 @@ paths:
     post:
       operationId: dismissAlert
       summary: Dismiss this alert card (FEAT-178)
-      description: 'Dismisses one alert card. Handled by AlertsService.dismiss_alert (backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Dismisses one alert card. Handled by AlertsService.dismiss_alert (apps/backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - alerts
       responses:
@@ -4462,7 +4462,7 @@ paths:
     post:
       operationId: markAllAlertsRead
       summary: Mark all alerts read
-      description: 'Advances the read watermark; rows are kept. Handled by AlertsService.mark_all_alerts_read (backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Advances the read watermark; rows are kept. Handled by AlertsService.mark_all_alerts_read (apps/backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - alerts
       responses:
@@ -4514,7 +4514,7 @@ paths:
     post:
       operationId: clearAlerts
       summary: Clear feed via watermark — rows kept, cleared-through timestamp advances (legacy semantics)
-      description: 'Advances the cleared-through watermark; rows are kept. Handled by AlertsService.clear_alerts (backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Advances the cleared-through watermark; rows are kept. Handled by AlertsService.clear_alerts (apps/backend/src/features/alerts/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - alerts
       responses:
@@ -4566,7 +4566,7 @@ paths:
     get:
       operationId: searchEntities
       summary: Multi-entity local search; exact 12-character ISIN enables direct fetch (SE-N1/N3)
-      description: 'Local search only; an exact 12-character ISIN may offer a direct fetch preview. Handled by SearchService.search_entities (backend/src/features/search/). Outside call: sync: Source gateways. Checks: loopback nonce, schema check, rate group.'
+      description: 'Local search only; an exact 12-character ISIN may offer a direct fetch preview. Handled by SearchService.search_entities (apps/backend/src/features/search/). Outside call: sync: Source gateways. Checks: loopback nonce, schema check, rate group.'
       tags:
       - search
       x-feature-ids:
@@ -4745,7 +4745,7 @@ paths:
     get:
       operationId: getPrefs
       summary: App + alert prefs snapshot
-      description: 'Settings snapshot; gmailConnected reports the Gmail API grant, driveConnected the Drive backup grant (OD-3, CR-API-05). Handled by SettingsService.get_prefs (backend/src/features/settings/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Settings snapshot; gmailConnected reports the Gmail API grant, driveConnected the Drive backup grant (OD-3, CR-API-05). Handled by SettingsService.get_prefs (apps/backend/src/features/settings/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - settings
       responses:
@@ -5017,7 +5017,7 @@ paths:
     post:
       operationId: autoFetchConsent
       summary: Auto-fetch consent — COMING SOON, controls disabled (ST-D2, FEAT-164)
-      description: 'COMING SOON (ST-D2, DBC-12): accepted but auto-fetch stays off. Handled by SettingsService.auto_fetch_consent (backend/src/features/settings/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'COMING SOON (ST-D2, DBC-12): accepted but auto-fetch stays off. Handled by SettingsService.auto_fetch_consent (apps/backend/src/features/settings/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - settings
       x-status: coming-soon
@@ -5133,7 +5133,7 @@ paths:
     post:
       operationId: autoFetchSync
       summary: Trigger auto-fetch cycle — COMING SOON (ST-D2)
-      description: 'COMING SOON (ST-D2, DBC-12): fetching is manual in version 1. Handled by SettingsService.auto_fetch_sync (backend/src/features/settings/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'COMING SOON (ST-D2, DBC-12): fetching is manual in version 1. Handled by SettingsService.auto_fetch_sync (apps/backend/src/features/settings/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - settings
       x-status: coming-soon
@@ -5226,7 +5226,7 @@ paths:
     post:
       operationId: testEmailAlert
       summary: Send test alert email (only when emailAlert configured)
-      description: 'Sends one test message through the Gmail API with the owner''s send-only grant (ADR-BE-0007); no SMTP. Handled by SettingsService.test_email_alert (backend/src/features/settings/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Sends one test message through the Gmail API with the owner''s send-only grant (ADR-BE-0007); no SMTP. Handled by SettingsService.test_email_alert (apps/backend/src/features/settings/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - settings
       responses:
@@ -5311,7 +5311,7 @@ paths:
     get:
       operationId: getAbout
       summary: 'About payload: version + update modal data (FEAT-205/213)'
-      description: 'Version and update-modal data; no outside call. Handled by AboutService.get_about (backend/src/features/about/). Checks: loopback nonce, schema check, rate group.'
+      description: 'Version and update-modal data; no outside call. Handled by AboutService.get_about (apps/backend/src/features/about/). Checks: loopback nonce, schema check, rate group.'
       tags:
       - about
       responses:
@@ -5388,7 +5388,7 @@ paths:
     post:
       operationId: dismissUpdate
       summary: Dismiss update modal — Later or Remind me tomorrow (FEAT-213, AB-U3)
-      description: 'Records Later or Remind me tomorrow for the update modal. Handled by AboutService.dismiss_update (backend/src/features/about/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Records Later or Remind me tomorrow for the update modal. Handled by AboutService.dismiss_update (apps/backend/src/features/about/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - about
       requestBody:
@@ -5465,7 +5465,7 @@ paths:
     get:
       operationId: checkUpdates
       summary: Check GitHub Releases for a newer version (IF-EXT-003; 24h cadence SEC-18)
-      description: 'Calls GitHub Releases at most once per 24 h (rate group); on failure About keeps the last result. Handled by AboutService.check_updates (backend/src/features/about/). Outside call: about: GitHub Releases gateway. Checks: loopback nonce, schema check, rate group.'
+      description: 'Calls GitHub Releases at most once per 24 h (rate group); on failure About keeps the last result. Handled by AboutService.check_updates (apps/backend/src/features/about/). Outside call: about: GitHub Releases gateway. Checks: loopback nonce, schema check, rate group.'
       tags:
       - about
       responses:
@@ -5571,7 +5571,7 @@ paths:
       operationId: getSyncState
       summary: 'Persisted sync state for the top-bar cluster at cold start: last-fetched label + failure red (AF-A3..A5,
         FEAT-219/220)'
-      description: 'Persisted state for the top-bar sync cluster; no outside call. Handled by SyncService.get_sync_state (backend/src/features/sync/). Checks: loopback nonce, schema check.'
+      description: 'Persisted state for the top-bar sync cluster; no outside call. Handled by SyncService.get_sync_state (apps/backend/src/features/sync/). Checks: loopback nonce, schema check.'
       tags:
       - sync
       responses:
@@ -5633,7 +5633,7 @@ paths:
     post:
       operationId: triggerSync
       summary: Manual sync — spin until done/error; cooldown wait message; red until next success (FEAT-047/087/123/219/220)
-      description: 'Manual sync (DBC-12); cooldown answers 429 with Retry-After; on failure last-known data stays. Handled by SyncService.trigger_sync (backend/src/features/sync/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Manual sync (DBC-12); cooldown answers 429 with Retry-After; on failure last-known data stays. Handled by SyncService.trigger_sync (apps/backend/src/features/sync/). Outside call: sync: Source gateways. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - sync
       x-feature-ids:
@@ -5706,7 +5706,7 @@ paths:
       operationId: startGmailConnect
       summary: Start Google Sign-In / Gmail connect — browser redirect (PKCE, SEC-15) (OAuth access token lifetime
         <=60 min + rotating refresh per SEC-15)
-      description: 'Browser redirect to Google Sign-In with PKCE; no nonce (a browser cannot send it). Handled by OauthService.start_gmail_connect (backend/src/features/oauth/). Checks: schema check.'
+      description: 'Browser redirect to Google Sign-In with PKCE; no nonce (a browser cannot send it). Handled by OauthService.start_gmail_connect (apps/backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []
@@ -5743,7 +5743,7 @@ paths:
       operationId: oauthCallback
       summary: OAuth redirect callback — path FIXED (registered redirect URI). Exempt from nonce (browser redirect
         cannot attach it). (OAuth access token lifetime <=60 min + rotating refresh per SEC-15)
-      description: 'Registered redirect URI; checks state and PKCE; the state tells whether the Gmail or the Drive grant is stored; no nonce (browser redirect). GET with a side effect, on purpose (catalog EX-13): the OAuth protocol (RFC 6749 / RFC 8252) delivers the code by a browser GET, so a valid callback exchanges the single-use code and stores that grant; a forged, replayed or failed callback stores nothing (400). Handled by OauthService.oauth_callback (backend/src/features/oauth/). Checks: schema check.'
+      description: 'Registered redirect URI; checks state and PKCE; the state tells whether the Gmail or the Drive grant is stored; no nonce (browser redirect). GET with a side effect, on purpose (catalog EX-13): the OAuth protocol (RFC 6749 / RFC 8252) delivers the code by a browser GET, so a valid callback exchanges the single-use code and stores that grant; a forged, replayed or failed callback stores nothing (400). Handled by OauthService.oauth_callback (apps/backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []
@@ -5814,7 +5814,7 @@ paths:
       operationId: disconnectGmail
       summary: Disconnect Gmail — revokes token at Google AND clears Keystore copy (SEC-15) (OAuth access token
         lifetime <=60 min + rotating refresh per SEC-15)
-      description: 'Revokes the grant at Google and deletes the stored token. Handled by OauthService.disconnect_gmail (backend/src/features/oauth/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Revokes the grant at Google and deletes the stored token. Handled by OauthService.disconnect_gmail (apps/backend/src/features/oauth/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - oauth
       responses:
@@ -5880,7 +5880,7 @@ paths:
       operationId: startDriveConnect
       summary: Start Google Sign-In / Drive backup connect — browser redirect (PKCE, SEC-15) (OAuth access token lifetime
         <=60 min + rotating refresh per SEC-15)
-      description: 'Browser redirect to Google Sign-In with PKCE; no nonce (a browser cannot send it). Asks for drive.appdata only, a grant apart from Gmail; oauthCallback receives it and the state tells which grant it is. Handled by OauthService.start_drive_connect (backend/src/features/oauth/). Checks: schema check.'
+      description: 'Browser redirect to Google Sign-In with PKCE; no nonce (a browser cannot send it). Asks for drive.appdata only, a grant apart from Gmail; oauthCallback receives it and the state tells which grant it is. Handled by OauthService.start_drive_connect (apps/backend/src/features/oauth/). Checks: schema check.'
       tags:
       - oauth
       security: []
@@ -5916,7 +5916,7 @@ paths:
       operationId: disconnectDrive
       summary: Disconnect Google Drive — revokes token at Google AND clears Keystore copy (SEC-15) (OAuth access token
         lifetime <=60 min + rotating refresh per SEC-15)
-      description: 'Revokes the Drive grant at Google and deletes the stored token and the backup key from the phone. The backups stay in Drive (BK-9). Handled by OauthService.disconnect_drive (backend/src/features/oauth/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Revokes the Drive grant at Google and deletes the stored token and the backup key from the phone. The backups stay in Drive (BK-9). Handled by OauthService.disconnect_drive (apps/backend/src/features/oauth/). Outside call: oauth: Google gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - oauth
       responses:
@@ -5980,7 +5980,7 @@ paths:
     get:
       operationId: listBackups
       summary: List the backups in the owner's Drive
-      description: 'Newest first, at most four (three of this installation and the newest of an earlier one, BK-6), so no pages. Used at the first start after an installation. Handled by BackupService.list_backups (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, schema check.'
+      description: 'Newest first, at most four (three of this installation and the newest of an earlier one, BK-6), so no pages. Used at the first start after an installation. Handled by BackupService.list_backups (apps/backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, schema check.'
       tags:
       - backup
       responses:
@@ -6060,7 +6060,7 @@ paths:
     post:
       operationId: createBackup
       summary: Back up now, or the daily automatic backup
-      description: 'Copies the database in memory, encrypts it and uploads it, checks the upload, then removes the oldest of more than three (design/security/backup-encryption.md). With automatic true the engine does nothing when nothing changed or a backup was made in the last 24 hours, and answers made false. A failure changes nothing on the phone or in Drive (BK-7). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.create_backup (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Copies the database in memory, encrypts it and uploads it, checks the upload, then removes the oldest of more than three (design/security/backup-encryption.md). With automatic true the engine does nothing when nothing changed or a backup was made in the last 24 hours, and answers made false. A failure changes nothing on the phone or in Drive (BK-7). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.create_backup (apps/backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - backup
       requestBody:
@@ -6190,7 +6190,7 @@ paths:
     post:
       operationId: restoreBackup
       summary: Restore a backup (only in an empty app, first start after an installation)
-      description: 'Downloads and checks the file, then replaces the empty database in one step (design/security/backup-encryption.md section 4). Refused with 409 as soon as one bond or goal is saved (BK-4). Until the last step nothing on the phone changes. Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.restore_backup (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'Downloads and checks the file, then replaces the empty database in one step (design/security/backup-encryption.md section 4). Refused with 409 as soon as one bond or goal is saved (BK-4). Until the last step nothing on the phone changes. Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.restore_backup (apps/backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - backup
       requestBody:
@@ -6351,7 +6351,7 @@ paths:
     post:
       operationId: setExtraLock
       summary: Turn the extra lock on, or change its password
-      description: 'Makes the key from the password, makes and checks a new backup with it, then removes the older backups and the account key (BK-10). The app lock is asked by the app shell first (BK-3). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.set_extra_lock (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Makes the key from the password, makes and checks a new backup with it, then removes the older backups and the account key (BK-10). The app lock is asked by the app shell first (BK-3). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.set_extra_lock (apps/backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - backup
       requestBody:
@@ -6485,7 +6485,7 @@ paths:
     post:
       operationId: removeExtraLock
       summary: Turn the extra lock off
-      description: 'Makes a new account key, makes and checks a new backup with it, then removes the older backups (BK-10). The app lock is asked by the app shell first (BK-3). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.remove_extra_lock (backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Makes a new account key, makes and checks a new backup with it, then removes the older backups (BK-10). The app lock is asked by the app shell first (BK-3). Time limit 5 minutes (ADR-BE-0010). Handled by BackupService.remove_extra_lock (apps/backend/src/features/backup/). Outside call: backup: Google Drive gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - backup
       responses:
@@ -6589,7 +6589,7 @@ paths:
     post:
       operationId: checkExtraLock
       summary: Check that the owner still knows the password
-      description: 'For the reminder sheet: makes the key from the typed password and compares it with the key on the phone. Nothing is saved or sent. Handled by BackupService.check_extra_lock (backend/src/features/backup/). Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
+      description: 'For the reminder sheet: makes the key from the typed password and compares it with the key on the phone. Nothing is saved or sent. Handled by BackupService.check_extra_lock (apps/backend/src/features/backup/). Checks: loopback nonce, Idempotency-Key, schema check, rate group.'
       tags:
       - backup
       requestBody:
@@ -6698,7 +6698,7 @@ paths:
     post:
       operationId: sendFeedback
       summary: Send feedback (email or github route; outbox holds on failure)
-      description: 'Accepted into the feedback outbox (202); the relay job sends it later. Handled by FeedbackService.send_feedback (backend/src/features/feedback/). Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Accepted into the feedback outbox (202); the relay job sends it later. Handled by FeedbackService.send_feedback (apps/backend/src/features/feedback/). Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - feedback
       requestBody:
@@ -6793,7 +6793,7 @@ paths:
     post:
       operationId: retryFeedback
       summary: Retry pending outbox feedback
-      description: 'Retries pending outbox rows now. Handled by FeedbackService.retry_feedback (backend/src/features/feedback/). Outside call: feedback: Feedback desk gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
+      description: 'Retries pending outbox rows now. Handled by FeedbackService.retry_feedback (apps/backend/src/features/feedback/). Outside call: feedback: Feedback desk gateway. Checks: loopback nonce, Idempotency-Key, schema check.'
       tags:
       - feedback
       responses:

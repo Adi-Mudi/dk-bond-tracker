@@ -29,7 +29,10 @@ import re
 import subprocess
 import sys
 
-EXCLUDE_PREFIX = ("legacy/", "legacy2/")
+EXCLUDE_PREFIX = ("legacy/", "legacy2/",
+                  # the Developer's tools kit: its files carry the kit version (e.g. 2.5.518), set by the kit, not by this repo
+                  "tools/checklists/", "tools/drawdb/", "tools/master-files/", "tools/structure/structure",
+                  "tools/implementation-flow-checklist", "tools/work-order")
 EXCLUDE_FILES = {"tools/package.json", "tools/package-lock.json"}
 VAGUE = {
     "update", "updates", "updated", "updating", "fix", "fixes", "fixed", "change", "changes", "changed",

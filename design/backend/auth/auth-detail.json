@@ -2,7 +2,7 @@
   "id": "backend-auth-detail",
   "kind": "pass2_detail_record",
   "title": "Stage 5 · Auth & security — pass 2 detail (subtab 7 groups 4–7)",
-  "version": "1.3.5+own-security-check",
+  "version": "1.3.6+files-moved-to-the-new-folder-plan",
   "stage": 5,
   "pass": 2,
   "status": "complete — all batches audited clean; gate PROVISIONAL (pass2-review.json)",
@@ -454,7 +454,7 @@
     "S7-L5-7.2": {
       "title": "Attack tests in CI",
       "status": "done",
-      "design": "Tests that must fail closed, in backend/tests/shared and the controller slice tests: no nonce, empty, wrong, wrong length, previous-run nonce → 401 on all 48 secured operations (generated from the contract, 5.8); a forged oauthCallback (unknown, expired or reused state, wrong PKCE verifier, provider error) → 400 and nothing stored; an id from another entity or a wrong prefix → 404; unlisted methods → 405; text/plain body → 415; no Access-Control-Allow-Origin on any response; release build refuses debug (6.12); log filter drops nonce / token / Authorization. JWT cases (alg:none, wrong aud, expired) are not applicable — no JWT is accepted (4.3).",
+      "design": "Tests that must fail closed, in apps/backend/tests/shared and the controller slice tests: no nonce, empty, wrong, wrong length, previous-run nonce → 401 on all 48 secured operations (generated from the contract, 5.8); a forged oauthCallback (unknown, expired or reused state, wrong PKCE verifier, provider error) → 400 and nothing stored; an id from another entity or a wrong prefix → 404; unlisted methods → 405; text/plain body → 415; no Access-Control-Allow-Origin on any response; release build refuses debug (6.12); log filter drops nonce / token / Authorization. JWT cases (alg:none, wrong aud, expired) are not applicable — no JWT is accepted (4.3).",
       "evidence": [
         "5.8",
         "6.11, 6.12",

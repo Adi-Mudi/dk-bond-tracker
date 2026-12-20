@@ -13,12 +13,12 @@ The database design is being rebuilt from scratch for an Android bond-tracking a
 | 2 | Conceptual design + glossary | `design/db/conceptual/conceptual_design.md`, `design/db/conceptual/glossary.json` |
 | 3 | Logical ERD v0.4.0 (DrawDB JSON, 17 tables, 175 columns) | `design/db/erd/logical_erd.json` |
 | 4 | Logical stage records | `design/db/logical/L0_entry_gate.md`, `L3_normalisation.md`, `L4_integrity_rules.md`, `L5_validation.md` |
-| 5 | Requirements (DBC-01..38, H1..H4) | `docs/requirements/db_claude_core_rules_psrs_20261209.json` |
+| 5 | Requirements (DBC-01..38, H1..H4) | `docs/planning/db_claude_core_rules_psrs_20261209.json` |
 
 Reference inputs (the truth to check against; do not audit these themselves):
 - the signed API contract: `contracts/openapi.yaml`, `contracts/schemas/*.json`, `contracts/shared-conventions.json`;
-- the page requirements in `docs/requirements/` (watchlist_, portfolio_, dashboard_, goals_, alerts_, settings_, about_, isin_autofetch_);
-- the locked front-end in `frontend/confirmed/`.
+- the page requirements in `docs/planning/` (watchlist_, portfolio_, dashboard_, goals_, alerts_, settings_, about_, isin_autofetch_);
+- the locked front-end in `design/frontend/stitch/confirmed/`.
 
 Developer rulings in the DBC requirements override older page requirements. Their `supersedes_items` and `contract_flags` list the known, accepted differences, so do not re-report those.
 

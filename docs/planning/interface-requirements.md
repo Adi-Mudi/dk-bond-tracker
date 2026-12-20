@@ -4,7 +4,7 @@
 |---|---|
 | Version | 0.3.0-dev.1+drive-backup-interface-designed · 2026-12-20 · PROVISIONAL (final signature at step 6.2) |
 | Owner | the Developer (owns every interface on our side); written by Claude |
-| Sources | `design/architecture/architecture-design.json` › context (actors, external systems, data flows, classes) · `design/integration/catalog.json` (IF-EXT seams) · `contracts/openapi.yaml` and `contracts/third_party_contract.json` · `design/security/security-design.json` (data classes) · locked front-end boards `frontend/confirmed/` |
+| Sources | `design/architecture/architecture-design.json` › context (actors, external systems, data flows, classes) · `design/integration/catalog.json` (IF-EXT seams) · `contracts/openapi.yaml` and `contracts/third_party_contract.json` · `design/security/security-design.json` (data classes) · locked front-end boards `design/frontend/stitch/confirmed/` |
 | Check | `python3 -B docs/reviews/requirements/check_interface_requirements.py` (runs before every merge) |
 
 This document names every boundary the app crosses, once, with its direction, criticality, data class and status, and says where its detail is designed. It states **what** crosses; timeouts, retries, fixtures and wire formats live in the designs it points to (§7).
@@ -54,7 +54,7 @@ flowchart LR
 
 | ID | Name | Type | Direction | Counterpart and contact | Our owner | Criticality (journey that stops) | Highest data class (fields) | Status | Detail designed in | Design ID |
 |---|---|---|---|---|---|---|---|---|---|---|
-| IR-001 | Owner ↔ app screens | user interface | both | the owner (the only user; the Developer in the owner role) | the Developer | must-work (every journey) | confidential (the e-mail address typed in Settings); otherwise internal records and public market facts | agreed — locked boards | Design · Front End: `frontend/confirmed/`, `design/frontend/` | — |
+| IR-001 | Owner ↔ app screens | user interface | both | the owner (the only user; the Developer in the owner role) | the Developer | must-work (every journey) | confidential (the e-mail address typed in Settings); otherwise internal records and public market facts | agreed — locked boards | Design · Front End: `design/frontend/stitch/confirmed/`, `design/frontend/` | — |
 | IR-002 | App shell ↔ engine | internal API | both | the engine (same app, same build) | the Developer | must-work (every journey) | confidential (prefs.emailAddress, feedback text); restricted values never cross (they stay in the Keystore) | agreed — contract 0.4.3, 58 operations | Design · Contract: `contracts/openapi.yaml` | — |
 | IR-003 | Engine → public bond data sources | third-party API (collection) | out request, in response | 11 publishing bodies; public terms only, no support contact | the Developer | nice-to-have (Fetch one ISIN and Sync degrade to last known facts; a new ISIN cannot be identified without NSDL / CDSL) | public (ISIN out; public bond facts in) | agreed — designed | Design · Integration: `design/integration/`, `contracts/third_party_contract.json` | IF-EXT-001 |
 | IR-004 | Engine ↔ Google sign-in and Gmail API | third-party API + inbound callback | both | Google LLC; Google APIs Terms; public support and status pages | the Developer | nice-to-have (e-mail alert copy and feedback send wait in the outbox) | restricted (OAuth tokens, PKCE verifier — Keystore only); confidential (e-mail address, alert and feedback text) | agreed — designed | Design · Integration; `design/backend/auth/` | IF-EXT-004 |

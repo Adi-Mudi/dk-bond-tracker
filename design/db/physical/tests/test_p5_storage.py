@@ -6,7 +6,7 @@ backup snapshot + SHA-256 + verified restore (the checks the engine must run, wr
 """
 import hashlib, os, shutil, sqlite3, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(__file__))
-from test_p2_rules import PHYS, TOOLS, TRIG, VIEWS, SRC  # also puts db/tools on sys.path
+from test_p2_rules import PHYS, TOOLS, TRIG, VIEWS, SRC  # also puts tools/db-changelog on sys.path
 
 PRAGMAS = os.path.join(os.path.dirname(__file__), "..", "P5_pragmas.sql")
 APP_ID = 1145848404          # 'DKBT'
@@ -23,7 +23,7 @@ def block(name):
     return [l.split("--")[0].strip() for l in part.splitlines() if l.strip().startswith("PRAGMA")]
 
 def create(path):
-    import migrate                       # the real migration (db/tools/migrate.py), imported via test_p2_rules
+    import migrate                       # the real migration (tools/db-changelog/migrate.py), imported via test_p2_rules
     c = sqlite3.connect(path); migrate.migrate(c); c.close()
 
 def connect(path):

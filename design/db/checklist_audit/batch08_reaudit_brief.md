@@ -11,7 +11,7 @@ Everything in `design/db/checklist_audit/batch08_brief.md` still applies: the sa
   - `design/db/operations/backup-and-restore.md`: cadence, copies, failure surfacing, verification, drill cadence, restore warnings (G4), recovery window;
   - `design/db/operations/runbooks.md`: disk full, database busy; `readiness-checklist.md`: test count, freeze wording, go-live sign-off block; new `operations/handover.md` (O1–O8).
 - **Change control:** CR-003 is folded into lock 08 v0.2.0 (already pending with CR-002) — waiting for the developer's approval. The backup stale age (O3) is a developer decision (proposal 7 days).
-- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `db/tools/build_changelog.py --check`, `tools/drawdb/check_levels.py` (3 levels), unittest.
+- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `tools/db-changelog/build_changelog.py --check`, `tools/drawdb/check_levels.py` (3 levels), unittest.
 - **Waiting for the developer:** CR-001/002/003 approval, gate signatures, P7 freeze approval, the stale-age decision.
 
 ## Reply

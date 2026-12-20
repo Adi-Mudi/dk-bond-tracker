@@ -12,7 +12,7 @@ Everything in `design/db/checklist_audit/batch03_brief.md` still applies: the sa
   - `design/db/tools/gen_docs.py`: lines routed around tables and area names; `erd/*.svg` regenerated;
   - tests: `design/db/physical/tests/test_p9_lint.py` (`test_no_reserved_words`), new `test_p9_layout.py` (0 overlaps, 0 line crossings on all 3 levels) — 92 tests;
   - CI: `gen_locks.py --check` added.
-- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `db/tools/build_changelog.py --check`, unittest (92 OK).
+- **Read-only checks:** `gen_docs.py --check`, `gen_coverage.py --check`, `gen_locks.py --check`, `tools/db-changelog/build_changelog.py --check`, unittest (92 OK).
 - **Waiting for the developer (do not count as a fix failure, but report the status):** lock signatures and the retrospective waiver (`design/db/locks/README.md`), walkthrough confirmation, Select gate signature (§9). Judge S5-11.11 by whether everything else is ready, and say so.
 
 ## Reply

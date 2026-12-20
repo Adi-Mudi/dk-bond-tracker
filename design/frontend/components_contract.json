@@ -2,7 +2,7 @@
   "id": "dk-bond-tracker-components-contract-v1",
   "kind": "components_contract",
   "title": "DK Bond Tracker — Component Contract (Stage 6)",
-  "version": "1.0.1+old-folder-links-corrected",
+  "version": "1.0.2-dev.1+files-moved-to-the-new-folder-plan",
   "status": "draft",
   "project": "DK Bond Tracker",
   "date": "2026-12-04",
@@ -11,21 +11,21 @@
   "approver": "Developer (pending)",
   "standard_basis": [
     "Component checklist (developer-provided): Level 1 (1.1-1.10) + Level 2 (1.1-4.5); Stage 6 = YES in signed Stage-0 so both levels bind",
-    "Stage-6 home ruling: governed by existing design/CI homes (frontend/confirmed, component-inventory, FCM, check_flutter_imports) — this file is the ONE props-contract document (one-document rule), NOT a copy of the inventory boards (D4 pattern)",
+    "Stage-6 home ruling: governed by existing design/CI homes (design/frontend/stitch/confirmed, component-inventory, FCM, check_flutter_imports) — this file is the ONE props-contract document (one-document rule), NOT a copy of the inventory boards (D4 pattern)",
     "Born-JSON (Rule 17); Flutter skeleton reality: execution items deferred until widget code (recorded, not blank)"
   ],
   "covers": "Stage-6 component contract: Level-1 selection (framework, state rule, props cap, docs home, required-prop, golden, a11y, theming, output line) + Level-2 rules (props tables format, naming, callbacks, breaking-change, deprecation, test rules) written from the signed Stage-0. Props tables append per-component at build time (L2 1.6); until then rows are explicitly status=pending-build — never blank.",
   "sections": {
     "1_level_1": {
       "1_1_gate": "Stage 6 = YES (stage_selection.json stage_6_component, signed 2026-12-03; output line includes 'Stage 6 (Component — existing design/CI home)').",
-      "1_2_framework": "Flutter — props contract follows Flutter/Dart: named parameters, camelCase props, compile-time required (pubspec + frontend/confirmed/essentials/app_structure.html).",
+      "1_2_framework": "Flutter — props contract follows Flutter/Dart: named parameters, camelCase props, compile-time required (pubspec + design/frontend/stitch/confirmed/essentials/app_structure.html).",
       "1_3_state_rule": "Page owns state; component renders exactly what props say (Yes default). REJECTED: hidden global state inside shared components — shared widgets MUST NOT read Riverpod/providers/store directly; all data arrives via props/callbacks from the page (explicit ban, closes AGY PARTIAL).",
       "1_4_props_api_limit": "Small composable props only. MAX PROPS PER SHARED COMPONENT = 8 (single-digit cap). Giant components rejected — split into composition (include-exclude test per app-essential-elements).",
       "1_5_docs_home": "THIS FILE (design/frontend/components_contract.json) is the one props-contract home for the whole app. component-inventory.html stays the anatomy/states/page-usage inventory (not props). No Storybook; no second home.",
-      "1_6_required_prop_enforcement": "Compile-time required markers: Dart `required` named parameters on mandatory props — missing prop fails `flutter analyze`/build, never runtime. Rule NOW; enforcement activates with widget code (frontend/ skeleton today).",
-      "1_7_visual_test": "Golden/snapshot test per shared component in ONE fixed state (the locked board state); reference images committed under frontend/test/goldens/ when code lands. Policy NOW; images deferred with widget code.",
+      "1_6_required_prop_enforcement": "Compile-time required markers: Dart `required` named parameters on mandatory props — missing prop fails `flutter analyze`/build, never runtime. Rule NOW; enforcement activates with widget code (apps/frontend/ skeleton today).",
+      "1_7_visual_test": "Golden/snapshot test per shared component in ONE fixed state (the locked board state); reference images committed under apps/frontend/test/goldens/ when code lands. Policy NOW; images deferred with widget code.",
       "1_8_a11y": "Keyboard navigation + Semantics label required on every interactive component — pointers: app_essentials M5/M6/E8/E9/E15-18 + Test Plan TP.10 (one-source, not restated).",
-      "1_9_theming": "Design tokens only for color/spacing/typography; hard-coded values inside components rejected — pointers: design/frontend/foundations/themes.md + app_essentials M9 (Nordic Mist).",
+      "1_9_theming": "Design tokens only for color/spacing/typography; hard-coded values inside components rejected — pointers: design/frontend/themes.md + app_essentials M9 (Nordic Mist).",
       "1_10_output_line": "Components: Flutter, state rule: page-owns-state + component-renders-props (no hidden globals), docs: design/frontend/components_contract.json"
     },
     "2_level_2": {

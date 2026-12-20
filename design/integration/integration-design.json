@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-integration-design",
  "kind": "integration_design",
  "title": "Integration design — DK Bond Tracker",
- "version": "0.6.1+backup-operations-in-contract",
+ "version": "0.6.2-dev.1+files-moved-to-the-new-folder-plan",
  "date": "2026-12-17",
  "author": "PM (Claude)",
  "status": "draft — PROVISIONAL (Developer approval at the final sign-off)",
@@ -42,7 +42,7 @@
   },
   "standards_register": "design/integration/integration-design.json standards_register (below).",
   "vocabulary": "anti-corruption layer (the per-vendor wrapper + normaliser, S8-L2-3.6), idempotent receiver (natural-key upsert), dead-letter channel (mail outbox rows that stop retrying), claim check (not used), message channel (not used — no broker).",
-  "contract_first": "the vendor rows and fixtures were approved before any wrapper exists (backend/src holds only READMEs); parser tests run against the fixtures (S8-L5-10.5).",
+  "contract_first": "the vendor rows and fixtures were approved before any wrapper exists (apps/backend/src holds only READMEs); parser tests run against the fixtures (S8-L5-10.5).",
   "common_shapes": "engine errors to the app: RFC 9457 problem details (contracts/openapi.yaml); vendor errors are classified, never passed through (S8-L5-7.6); times RFC 3339 UTC, money integer minor units + ISO 4217 (contracts/shared-conventions.json); CloudEvents not applicable — no events cross the boundary.",
   "designed_for_failure": "each vendor row answers slow (timeout S8-L2-3.1), wrong (validation S8-L2-3.7, fill-rate S8-L5-11.2), down (fallback S8-L2-3.8, breaker S8-L2-3.3) and duplicated (natural-key upsert S8-L5-11.3, mail dedupe).",
   "roles": {
@@ -192,7 +192,7 @@
   "assurance": "no tier 0. Tier 1 (Google): ISO/IEC 27001 + SOC 2 reports checked yearly (outline S8-L1-1.8), subprocessor list public; GitHub (tier 2): trust center, same yearly check.",
   "sub_processors": "only Google touches personal data, under the owner's own account; its published subprocessor list and notice process apply (outline S8-L1-1.9); no other fourth party receives our data.",
   "data_location": "Gmail: processed in Google's global data centres under the owner's Google terms. Feedback: user-initiated mail from the owner's Gmail to the developer's support mailbox (integration-outline S8-L1-1.2; the developer acts as controller of what they receive). Drive backup (off until the proofs of SEC-P7 pass): stored in the owner's own Google account region, encrypted on the phone before upload (retention-and-erasure.md S9-2.3, DBC-44). bonds.db itself stays on the phone in India. GDPR transfer rules not applicable (personal-use app, security regulation_check); India DPDP — no restricted country notified. Sources and GitHub receive no personal data.",
-  "sdk_pinning": "no vendor SDK: the engine uses one HTTP client and parsers (no Google or GitHub SDK); versions pinned in the lock file with hashes and listed in the SBOM with licence check (S8-L4-5.5, SEC-07, runtime-detail S10-L4-8.2/8.3) — designed; requirements.txt today pins only flask==3.1.3 and the SBOM / licence gate is not wired (TP3-P10).",
+  "sdk_pinning": "no vendor SDK: the engine uses one HTTP client and parsers (no Google or GitHub SDK); versions pinned in the lock file with hashes and listed in the SBOM with licence check (S8-L4-5.5, SEC-07, runtime-detail S10-L4-8.2/8.3) — designed; apps/backend/requirements.txt today pins only flask==3.1.3 and the SBOM / licence gate is not wired (TP3-P10).",
   "concentration": "Google backs two functions (Gmail alert copies + feedback delivery; Drive backup) — neither is critical: alerts stay in the app and feedback waits in the outbox; the Drive backup is tried again later. GitHub backs one (update check). NSDL + CDSL back bond identity — mitigated by the other 9 sources and the CC0 ISIN snapshot seed (exit_plan).",
   "calls": {
    "timeouts": "design/backend/integrations/integration-detail.json S8-L2-3.1: connect 5 s, read 10 s (30 s bulk catalogs, job only)",

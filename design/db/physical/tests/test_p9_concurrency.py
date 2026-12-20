@@ -11,7 +11,7 @@ from test_p2_rules import uid  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "db", "tools"))
 import migrate  # noqa: E402  — the same migration the phone runs
-PRAGMAS = open(os.path.join(ROOT, "db", "changelog", "connection_pragmas.sql"), encoding="utf-8").read()
+PRAGMAS = open(os.path.join(ROOT, "db", "on-device", "connection_pragmas.sql"), encoding="utf-8").read()
 
 
 class Concurrency(unittest.TestCase):

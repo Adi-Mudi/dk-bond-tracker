@@ -6,7 +6,7 @@ every kind. The tool rebuilds the descriptive columns from their sources on ever
 evidence columns (GitHub Issue, Test file, Defect, Build/Commit, Test result date) of each row by its ID:
 
   feature      docs/planning/feature-inventory.csv  (+ components, operations, tables from feature-component-map.csv)
-  requirement  docs/requirements/dk_bond_tracker_global_rtm_20261130.json  (attributes from the PRD and the core data rules)
+  requirement  docs/planning/dk_bond_tracker_global_rtm_20261130.json  (attributes from the PRD and the core data rules)
   nfr          design/nfr/nfr-design.json  baseline NFR register
   security     design/security/security-design.json  security requirements SEC-nn
   interface    design/integration/catalog.json  outside interfaces IF-EXT-nnn (design seams)
@@ -40,8 +40,8 @@ COLS = ["ID", "Kind", "Requirement version", "Description", "Source", "Design el
         "Verified against version", "Note"]
 HAND = ["Test file", "GitHub Issue", "Defect", "Build/Commit", "Test result date", "Verified against version"]
 # App test folders (design-stage tests under design/ trace to the design's own rules, not to matrix rows).
-TEST_DIRS = ["tests", "frontend/test", "frontend/integration_test", "backend/tests"]
-TEST_EXEMPT = {"frontend/test/widget_test.dart": "the Flutter project template; removed when the first real widget test lands"}
+TEST_DIRS = ["tests", "apps/frontend/test", "apps/frontend/integration_test", "apps/backend/tests"]
+TEST_EXEMPT = {"apps/frontend/test/widget_test.dart": "the Flutter project template; removed when the first real widget test lands"}
 STATUS = {"Draft", "Implemented", "Partial", "Verified", "Deferred", "Retired"}
 EVIDENCE_STATUS = {"Implemented", "Partial", "Verified"}  # the source documents give Draft / Deferred / Retired
 RTM_STATUS = {"accepted": "Draft", "on_hold": "Deferred", "superseded": "Retired"}
@@ -115,11 +115,11 @@ def build():
                      "Note": f"risk {f['Risk class']}; priority {f['Priority']}"})
     # requirements (RTM) with attributes from the PRD and the core data rules
     attrs = {}
-    for p in ("docs/requirements/dk_bond_tracker_global_prd_20261130.json", "docs/requirements/db_claude_core_rules_psrs_20261209.json"):
+    for p in ("docs/planning/dk_bond_tracker_global_prd_20261130.json", "docs/planning/db_claude_core_rules_psrs_20261209.json"):
         d = load(p)
         for r in d["requirements"]:
             attrs[r["id"]] = (r, p.split("/")[-1], d["version"])
-    for r in load("docs/requirements/dk_bond_tracker_global_rtm_20261130.json")["rows"]:
+    for r in load("docs/planning/dk_bond_tracker_global_rtm_20261130.json")["rows"]:
         a, f, v = attrs[r["requirement_id"]]
         rows.append({"ID": r["requirement_id"], "Kind": "requirement", "Requirement version": f"{fp(r['requirement_text'], a.get('acceptance_criteria', ''))} · changed {a.get('changed', '—')}",
                      "Description": r["requirement_text"], "Source": a.get("source", "—"),

@@ -204,10 +204,10 @@ def lint_text(fid, text, src, name=None):
         s13 = section_text(text, 13)
         if not re.search(r"\*\*Readiness:\*\* (ready|conditionally ready|not ready)", s13):
             errs.append(f"{fid}: §13 states no readiness (ready, conditionally ready, not ready)")
-        if f"docs/specs/locks/{fid}-v{hv.get('Spec version')}.json" not in s13:
+        if f"docs/planning/locks/{fid}-v{hv.get('Spec version')}.json" not in s13:
             errs.append(f"{fid}: §13 names no lock record for version {hv.get('Spec version')}")
-        elif not g.P(f"docs/specs/locks/{fid}-v{hv.get('Spec version')}.json").exists():
-            errs.append(f"{fid}: lock record docs/specs/locks/{fid}-v{hv.get('Spec version')}.json is missing")
+        elif not g.P(f"docs/planning/locks/{fid}-v{hv.get('Spec version')}.json").exists():
+            errs.append(f"{fid}: lock record docs/planning/locks/{fid}-v{hv.get('Spec version')}.json is missing")
     s8 = section_text(text, 8)
     if s8 != g.PASS2_TEXT:
         for part in S8_PARTS:

@@ -26,7 +26,7 @@
       "verdict": "rejected — one change touches many folders"
     }
   ],
-  "decision_outcome": "backend/src/features/<feature>/ holds controller, service, repository (+ gateway, rules, schemas). Each table has one owning feature that alone writes it; other features call the owner's service to change it and may read it only through named SELECT-only projections in their own repository. Feature-to-feature calls go service → service along an acyclic graph (levels 0–3). change_log is written by the shared audit recorder.",
+  "decision_outcome": "apps/backend/src/features/<feature>/ holds controller, service, repository (+ gateway, rules, schemas). Each table has one owning feature that alone writes it; other features call the owner's service to change it and may read it only through named SELECT-only projections in their own repository. Feature-to-feature calls go service → service along an acyclic graph (levels 0–3). change_log is written by the shared audit recorder.",
   "consequences": {
     "good": [
       "no feature cycles",

@@ -8,7 +8,7 @@ import csv, json, re, sys, collections, html as H
 from pathlib import Path
 import yaml
 ROOT = Path(__file__).resolve().parents[3]; D = ROOT / 'design/backend'
-VER = '2.2.0+backup-operations-added'
+VER = '2.2.1+files-moved-to-the-new-folder-plan'
 o = yaml.safe_load(open(ROOT / 'contracts/openapi.yaml'))
 L = json.loads((D / 'layers/layers.json').read_text())
 FEATURES = {f['feature']: f for f in L['features']}
@@ -20,9 +20,9 @@ CROSS_CUTTING = {'FEAT-118': ('portfolio', 'Idempotency-Key middleware (no doubl
 NOT_OWN_TABLES = {('oauth', 'FEAT-210'), ('sync', 'FEAT-186')}
 snake = lambda s: re.sub(r'(?<!^)(?=[A-Z])', '_', s).lower()
 cls = lambda f: ''.join(w.capitalize() for w in f.split('_'))
-GATEWAY_FILE = {'sync': 'backend/src/features/sync/gateways/ (one per Data Source)', 'oauth': 'backend/src/features/oauth/gateway.py (Google OAuth + Gmail)',
-                'about': 'backend/src/features/about/gateway.py (GitHub Releases)', 'feedback': 'backend/src/features/feedback/gateway.py (Feedback desk)',
-                'backup': 'backend/src/features/backup/gateway.py (Google Drive, hidden app folder)'}
+GATEWAY_FILE = {'sync': 'apps/backend/src/features/sync/gateways/ (one per Data Source)', 'oauth': 'apps/backend/src/features/oauth/gateway.py (Google OAuth + Gmail)',
+                'about': 'apps/backend/src/features/about/gateway.py (GitHub Releases)', 'feedback': 'apps/backend/src/features/feedback/gateway.py (Feedback desk)',
+                'backup': 'apps/backend/src/features/backup/gateway.py (Google Drive, hidden app folder)'}
 
 owner, column_split = {}, {}
 for f in L['features']:
@@ -133,7 +133,7 @@ route['check_codes'] = {"N": "nonce", "I": "Idempotency-Key", "V": "schema check
 route['features'] = []
 for tag, lst in ops.items():
     feat = tag if tag != 'system' else None
-    route['features'].append({"feature": tag, "controller": f"backend/src/features/{tag}/controller.py ({cls(tag)}Controller)" if feat else "backend/src/shared/health/ (ops door, not a layer)",
+    route['features'].append({"feature": tag, "controller": f"apps/backend/src/features/{tag}/controller.py ({cls(tag)}Controller)" if feat else "apps/backend/src/shared/health/ (ops door, not a layer)",
       "operations": [{"method": m, "path": p, "operationId": op['operationId'],
         "checks": [c for c, ok in (("N", p not in EXEMPT), ("I", m in ('POST','PATCH')), ("V", True), ("RL", '429' in op.get('responses',{}))) if ok],
         "service": f"{cls(tag)}Service.{snake(op['operationId'])}" if feat else None, "gateway": gateway(tag, p, op),
@@ -163,10 +163,10 @@ svc['services'] = []
 for tag, lst in ops.items():
     if tag == 'system': continue
     own, read, via = split_access(tag, tag_tables(tag))
-    svc['services'].append({"service": f"{cls(tag)}Service", "file": f"backend/src/features/{tag}/service.py", "level": FEATURES[tag]['level'],
+    svc['services'].append({"service": f"{cls(tag)}Service", "file": f"apps/backend/src/features/{tag}/service.py", "level": FEATURES[tag]['level'],
         "functions": [snake(op['operationId']) for m,p,op in lst], "owns_tables": own, "reads_by_projection": read, "writes_via_service": via,
         "calls_services": [f"{cls(c)}Service" for c in calls[tag]], "gateway": GATEWAY_FILE.get(tag)})
-svc['services'].append({"service": "MaintenanceService", "file": "backend/src/features/maintenance/service.py", "level": FEATURES['maintenance']['level'],
+svc['services'].append({"service": "MaintenanceService", "file": "apps/backend/src/features/maintenance/service.py", "level": FEATURES['maintenance']['level'],
     "functions": [re.sub(r'[^a-z0-9]+', '_', j['job'].lower()).strip('_') for j in JOBS], "owns_tables": {"job_run": "CRU"}, "reads_by_projection": [], "writes_via_service": {},
     "calls_services": [f"{cls(c)}Service" for c in calls['maintenance']], "gateway": None})
 svc['engine_jobs'] = JOBS
@@ -178,17 +178,17 @@ for r in re.findall(r'<tr>(.*?)</tr>', h, re.S)[1:]:
     if len(c) >= 4: pages[c[3]] += 1
 fm = hdr('backend_feature_folder_map','backend_design_feature_folders','Feature-folder map — one folder per feature, three layers inside', 1)
 fm['layout'] = {"feature_folder": L['feature_folder_rule']['path'], "files_inside": L['feature_folder_rule']['files'], "rule": L['feature_folder_rule']['rule'],
-  "tests": L['feature_folder_rule']['tests'], "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)", "job_door": "backend/src/features/maintenance/jobs.py"}
+  "tests": L['feature_folder_rule']['tests'], "gateways": "inside the feature that owns the outside system (sync, oauth, about, feedback, backup)", "job_door": "apps/backend/src/features/maintenance/jobs.py"}
 fm['folders'] = []
 for t, l in ops.items():
     if t == 'system':
-        fm['folders'].append({"folder": "backend/src/shared/health/", "contract_tag": t, "api_calls": len(l), "role": "ops door, not a layer"}); continue
+        fm['folders'].append({"folder": "apps/backend/src/shared/health/", "contract_tag": t, "api_calls": len(l), "role": "ops door, not a layer"}); continue
     own, read, via = split_access(t, tag_tables(t))
-    fm['folders'].append({"folder": f"backend/src/features/{t}/", "contract_tag": t, "api_calls": len(l), "page_features": pages.get(PAGE.get(t, ''), 0), "page": PAGE.get(t),
+    fm['folders'].append({"folder": f"apps/backend/src/features/{t}/", "contract_tag": t, "api_calls": len(l), "page_features": pages.get(PAGE.get(t, ''), 0), "page": PAGE.get(t),
        "files": ["controller.py", "service.py", "repository.py"] + (["gateways/" if t == 'sync' else "gateway.py"] if t in GATEWAY_FILE else []), "owns_tables": own})
-fm['folders'].append({"folder": "backend/src/features/maintenance/", "contract_tag": None, "api_calls": 0, "page": None,
+fm['folders'].append({"folder": "apps/backend/src/features/maintenance/", "contract_tag": None, "api_calls": 0, "page": None,
    "files": ["jobs.py (job door)", "service.py", "repository.py"], "owns_tables": {"job_run": "CRU"}})
-fm['shared_folders'] = {"backend/src/shared/": L['shared_kernel']['holds'], "rule": L['shared_kernel']['rule']}
+fm['shared_folders'] = {"apps/backend/src/shared/": L['shared_kernel']['holds'], "rule": L['shared_kernel']['rule']}
 fm['composition_root'] = L['composition_root']['path']
 fm['not_owned_by_one_page'] = {"front_end_shell_features": pages['App shell (all pages)'] + pages['Essentials'] + pages['App frame (contract)'],
   "note": "App shell, Essentials and App frame features are front-end; their backend needs are covered by the shared middleware, sync and health. sync, oauth, feedback, backup and maintenance have no page of their own."}

@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Feature | FEAT-009 ISIN lookup + Fetch |
-| Spec version | 0.9.1 |
+| Spec version | 0.9.2 |
 | Status | Approved |
 | Template | 1.0.0 |
 | User story | As the owner, I want to type a bond's ISIN and tap Fetch, so that the add form fills with the bond's fetched facts without my typing them. |
-| Page and design | Watchlist · `frontend/confirmed/watchlist/` · E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons |
+| Page and design | Watchlist · `design/frontend/stitch/confirmed/watchlist/` · E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons |
 | Contract | `createBond` POST /bonds, `lookupIsin` GET /watch/lookup — `contracts/openapi.yaml` |
 | Tables | `data_source` R, `issuer_company` CU, `bond_instrument` CU, `fetch_run` C, `source_snapshot` C, `instrument_change` C — `design/db/schema.sql` |
 | Glossary terms | ISIN, Fetch, Data Source, Bond Instrument, Issuer Company, Fetch Run, Source Snapshot, Instrument Change |
@@ -21,7 +21,7 @@
 | Drafted by | AI (Claude), checked section by section by the PM before review; AGY and OpenCode review |
 | Outline approval | PROVISIONAL — Adi-Mudi (Developer), 2026-12-19; final signature at step 6.2 |
 | Reviewer | AGY and OpenCode (independent auditors, not the author) — feature-spec audits 2026-12-19; the Developer signs at step 6.2 |
-| Content hash | 32d8ed7dc747eaf6fadf33d5cd3a7f60d9ab7c437294922dd0eac3cfbd082154 |
+| Content hash | 04385e3aa6f70a944577aec5f5203680699290c2683794b9bce8c3396bc2b17c |
 
 ## 1. Goal and non-goals
 
@@ -141,7 +141,7 @@ Each scene is testable; its mark is **Blocker** (must pass before release), **Ac
 
 ### Business rules
 
-The rules live once in the global catalog (`design/db/coverage/business-rules.csv`, from the core data rules `docs/requirements/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
+The rules live once in the global catalog (`design/db/coverage/business-rules.csv`, from the core data rules `docs/planning/db_claude_core_rules_psrs_20261209.json`); this feature obeys these, owned by the Developer:
 
 | Rule | Statement | Where this feature meets it |
 |---|---|---|
@@ -427,7 +427,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 
 | Field | Value |
 |---|---|
-| Spec version reviewed | 0.8.1 (lock record `docs/specs/locks/FEAT-009-v0.8.1.json`) |
+| Spec version reviewed | 0.8.1 (lock record `docs/planning/locks/FEAT-009-v0.8.1.json`) |
 | Review checklist | `docs/specs/README.md` §12, template 1.0.0 |
 | Reviewers by role | AGY — tester and security reviewer; OpenCode — developer reviewer; the Developer — product owner (PROVISIONAL, final at step 6.2). No designer: the feature changes no screen (the board is locked). |
 | Where | the feature-spec audit records `docs/reviews/requirements/feature-spec-batch01.json` … `batch07.json` and their pull requests into `feat` |
@@ -454,7 +454,7 @@ None open: this spec holds no clarification marker (README §12 rule 10), and no
 
 ## 11. Four-layer outline
 
-- **Front end:** page Watchlist, locked board `frontend/confirmed/watchlist/`; components E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons; states — E9: default · focused · filled · invalid · disabled; edge: long text truncates; W3: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value.
+- **Front end:** page Watchlist, locked board `design/frontend/stitch/confirmed/watchlist/`; components E9 Text input, W3 Multi-Broker Compare + Radio, E8 Buttons; states — E9: default · focused · filled · invalid · disabled; edge: long text truncates; W3: default · loading (if async) · empty · error+retry; edge: long text wrap, missing value; E8: default · pressed · focused · disabled; edge: long label ellipsis, missing value.
 - **Contract:** `createBond` POST /bonds, request: Idempotency-Key (header, required); body {isin*, company, name, amount, watchState*, expectedYieldPercent, qty, broker, sourceNote} → 201, 400, 401, 409, 413, 415, 422, 500; `lookupIsin` GET /watch/lookup, request: isin (query, required) → 200, 400, 401, 429, 500, 502 (* = required) — linked, never copied: `contracts/openapi.yaml`.
 - **Database:** `data_source` R, `issuer_company` CU, `bond_instrument` CU, `fetch_run` C, `source_snapshot` C, `instrument_change` C; all existing tables of the locked schema (`design/db/schema.sql`); migration: no.
 - **Back end:** controller → service `watchlist_service` → repository; each write is one transaction (NFR-CAP-002); authorization: the nonce guard (SEC-15) before routing, then the service rules. Outside call: Source gateways.
@@ -536,7 +536,7 @@ All three hold, so no deprecation window is needed.
 ## 13. Approval and version history
 
 - **Outline approval (pass 1):** header, §1 and §11 approved PROVISIONAL on 2026-12-19 for the Developer (product owner and tech lead), recorded by the PM (Claude) under the Developer's delegation; final signature at step 6.2.
-- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/specs/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Any later edit is a new version with its reason and a new review.
+- **Approval of the whole spec:** version 0.8.1 approved with conditions on 2026-12-19 (§10), PROVISIONAL. Versions 0.9.0 and 0.9.1 add only the handoff checklist run below and this readiness line; §1–§12 are unchanged, so `docs/planning/locks/FEAT-009-v0.9.1.json` holds the same SHA-256 of §1–§12 (checked by `tools/versioning/check_locks.py`). Version 0.9.2 (2026-12-21) changes only paths in §1–§12, after the files moved to the new folder plan, so `docs/planning/locks/FEAT-009-v0.9.2.json` holds the new SHA-256. Any later edit is a new version with its reason and a new review.
 - **Readiness:** conditionally ready — the build starts when the two conditions of §10 are met and the partial handoff lines below are closed: the size (OQ-12), the builder walkthrough, the drawn page states (FE-S-01), the approved tokens (FE-D-01) and the mock decision (HO-CT-16).
 - **Version history:**
   1. 0.1.0 · 2026-12-19 · scaffold from the locked sources (gen_feature_spec.py 1.0.0).
@@ -556,6 +556,7 @@ All three hold, so no deprecation window is needed.
   15. 0.8.1 · 2026-12-19 · wording only (re-checked by the reviewers): one assumptions list in the "We assume … because … If not …" form; the decision log names who decided; lock record v0.8.1.
   16. 0.9.0 · 2026-12-19 · the handoff checklist 1.0.0 run on the spec (§13); §1–§12 unchanged; lock record v0.9.0.
   17. 0.9.1 · 2026-12-19 · audit round 1: the readiness line names every open handoff line; 2.4, 8.3, 8.4 notes; lock record v0.9.1 (same hash).
+  18. 0.9.2 · 2026-12-21 · paths only: the files moved to the new folder plan 2.5.518 (board `design/frontend/stitch/confirmed/watchlist/`, requirements in `docs/planning/`, spec locks in `docs/planning/locks/`); no requirement, criterion or test changed; lock record v0.9.2.
 
 ### Handoff checklist (requirements checklist 09, version 1.0.0)
 
@@ -563,7 +564,7 @@ Run 2026-12-19 on spec version 0.9.0, after the approval with conditions; partia
 
 | Line | Check | Result | Evidence |
 |---|---|---|---|
-| 1.1 | Spec in review | pass | docs/specs/FEAT-009.md header, §13; docs/specs/locks/FEAT-009-v0.9.0.json — version and content hash recorded (the spec went through review in feature-spec batches 1–7) |
+| 1.1 | Spec in review | pass | docs/specs/FEAT-009.md header, §13; docs/planning/locks/FEAT-009-v0.9.0.json — version and content hash recorded (the spec went through review in feature-spec batches 1–7) |
 | 1.2 | Spec lint passes | pass | check_feature_specs.py — 0 errors |
 | 1.3 | Feature spec subtab exits ticked | pass | feature-spec batches 1–6 — Overview, Functional, Requirement Rules and Impact & Launch exits |
 | 2.1 | One checklist for every feature | pass | docs/specs/README.md §12 rule 13; docs/specs/FEAT-009.md §13 — checklist 1.0.0 (tools/checklists/requirements/09_handoff-checklist.json) for every spec; the filled copy is §13 |

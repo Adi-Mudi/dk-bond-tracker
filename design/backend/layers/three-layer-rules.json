@@ -2,7 +2,7 @@
   "id": "backend-three-layer-rules",
   "kind": "rules_record",
   "title": "Three-layer rules — checklist subtab 1 (applies to every stage)",
-  "version": "1.0.3+backup-operations-in-contract",
+  "version": "1.0.4+files-moved-to-the-new-folder-plan",
   "status": "written 2026-12-15 (late — DV-1); audited 49/49 in Stage 9 batch D, PASS (BE-CHECKLIST-B12D-OC)",
   "stage": "R",
   "checklist": "tools/checklists/design/06_back-end.json v1.0.0 subtab 1 (49 checkpoints); runs once (no pass 1 lock)",
@@ -20,7 +20,7 @@
     "S1-L1-1.2": {
       "title": "Feature folders",
       "status": "done",
-      "design": "backend/src/features/<feature>/ with controller.py, service.py, repository.py (+ gateway.py where needed) — layers inside feature folders (ADR-BE-0002); feature-folder-map.json maps every feature.",
+      "design": "apps/backend/src/features/<feature>/ with controller.py, service.py, repository.py (+ gateway.py where needed) — layers inside feature folders (ADR-BE-0002); feature-folder-map.json maps every feature.",
       "evidence": [
         "adr/0002-feature-folders-and-table-owners.json",
         "feature-folder-map.json"
@@ -39,9 +39,9 @@
     "S1-L1-1.4": {
       "title": "Design before code",
       "status": "done",
-      "design": "No feature code exists: backend/ holds only README files (checked 2026-12-15); the build starts after be-lock (spike SP-1 first).",
+      "design": "No feature code exists: apps/backend/ holds only README files (checked 2026-12-15); the build starts after be-lock (spike SP-1 first).",
       "evidence": [
-        "backend/ (README files only)",
+        "apps/backend/ (README files only)",
         "output-gate spikes"
       ]
     },
@@ -419,9 +419,9 @@
     "S1-L4-6.1": {
       "title": "Upstream designs locked",
       "status": "done",
-      "design": "Front End: frontend/confirmed/INDEX.json, the confirmed page designs (last confirmed 2026-11-30). Database: LOCKED WITH CONDITIONS, db-baseline-1.1.0, signed by the Developer 2026-12-11 (design/db/gates.md). Contract: openapi.yaml 0.2.9 received as a Stage 0 input, layer_contract and third_party_contract signed 2026-12-13 (inputs P2). All before Layers pass 1 was locked (2026-12-14); the contract signatures were committed with the Inputs gate (DV-2).",
+      "design": "Front End: design/frontend/stitch/confirmed/INDEX.json, the confirmed page designs (last confirmed 2026-11-30). Database: LOCKED WITH CONDITIONS, db-baseline-1.1.0, signed by the Developer 2026-12-11 (design/db/gates.md). Contract: openapi.yaml 0.2.9 received as a Stage 0 input, layer_contract and third_party_contract signed 2026-12-13 (inputs P2). All before Layers pass 1 was locked (2026-12-14); the contract signatures were committed with the Inputs gate (DV-2).",
       "evidence": [
-        "frontend/confirmed/INDEX.json",
+        "design/frontend/stitch/confirmed/INDEX.json",
         "design/db/gates.md",
         "inputs/inputs.json pending P2"
       ]

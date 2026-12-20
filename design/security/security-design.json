@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.7+own-security-check",
+ "version": "1.2.8-dev.1+files-moved-to-the-new-folder-plan",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -230,7 +230,7 @@
   "sections": {
    "1_scope_and_context": {
     "in_scope": [
-     "Flutter frontend (frontend/app — currently skeleton; all future UI code)",
+     "Flutter frontend (apps/frontend/app — currently skeleton; all future UI code)",
      "Depository fetch pipeline (NSDL/CDSL) and cached bond_master facts",
      "Google Drive backup connect/restore flow",
      "Android app package and its update-check flow (App Release)",
@@ -340,7 +340,7 @@
      },
      {
       "threat": "T — tampered APK / allowBackup restore attack",
-      "mitigation": "allowBackup=false + networkSecurityConfig + release signature check (SEC-13; legacy manifest already had allowBackup=false — must port to frontend/app)",
+      "mitigation": "allowBackup=false + networkSecurityConfig + release signature check (SEC-13; legacy manifest already had allowBackup=false — must port to apps/frontend/app)",
       "status": "pending port to Flutter manifest"
      },
      {
@@ -458,12 +458,12 @@
      },
      {
       "id": "SEC-13",
-      "text": "Flutter AndroidManifest declares android:allowBackup=false and a networkSecurityConfig (as the legacy manifest already did), and in-app update installs verify the APK signature/checksum against scripts/check-release-signature.sh + DKBT_RELEASE_FINGERPRINT before applying.",
+      "text": "Flutter AndroidManifest declares android:allowBackup=false and a networkSecurityConfig (as the legacy manifest already did), and in-app update installs verify the APK signature/checksum against config/scripts/check-release-signature.sh + DKBT_RELEASE_FINGERPRINT before applying.",
       "maps_to": "Android manifest hardening; src/updater.py; android-release.yml"
      },
      {
       "id": "SEC-14",
-      "text": "All backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
+      "text": "All apps/backend/depository/Drive traffic uses TLS 1.2+; Drive OAuth uses PKCE; no cleartext traffic permitted (networkSecurityConfig enforce).",
       "maps_to": "ASVS V9 communication; GDPR security of processing"
      },
      {
@@ -681,7 +681,7 @@
    },
    {
     "id": "SEC-P8",
-    "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to frontend/app manifest",
+    "item": "Retire legacy export/share modules (src/export_csv.py, src/share.py, legacy android ExportProvider) and port allowBackup=false + networkSecurityConfig to apps/frontend/app manifest",
     "owner": "Developer",
     "severity": "MAJOR — closes F-02/F-03 gaps",
     "status": "DECIDED-deferred-to-phase",
@@ -1085,7 +1085,7 @@
     "A05 Injection": "parameterised SQL (SEC-05), plain-text rendering of vendor text",
     "A06 Insecure Design": "this design + threat model before code",
     "A07 Authentication Failures": "app lock (SEC-02), nonce (SEC-15), OAuth PKCE",
-    "A08 Software or Data Integrity Failures": "release APKs built and signed only by this repository's CI (SEC-08); in-app update installs verify the APK signature / checksum with scripts/check-release-signature.sh (SEC-13); the update check itself is a version compare against GitHub Releases over TLS (no signed payload); raw fetch results kept (DBC-13)",
+    "A08 Software or Data Integrity Failures": "release APKs built and signed only by this repository's CI (SEC-08); in-app update installs verify the APK signature / checksum with config/scripts/check-release-signature.sh (SEC-13); the update check itself is a version compare against GitHub Releases over TLS (no signed payload); raw fetch results kept (DBC-13)",
     "A09 Logging & Alerting Failures": "structured logs without personal data (SEC-09, A10_logging)",
     "A10 Mishandling of Exceptional Conditions": "central error handler, safe Problem bodies, fail closed"
    },
@@ -1154,7 +1154,7 @@
   },
   {
    "id": "HO-SEC-04",
-   "to": "app build (frontend/android scaffold — not the locked front-end design) at implementation start",
+   "to": "app build (apps/frontend/android scaffold — not the locked front-end design) at implementation start",
    "item": "Release manifest: add android.permission.INTERNET to src/main (today only debug / profile have it, so a release build cannot open the loopback socket) and android.permission.USE_BIOMETRIC; decide whether network_security_config keeps localhost or only 127.0.0.1; keep base-config cleartext off and no user CAs in release.",
    "status": "open",
    "raised": "2026-12-17",
@@ -1162,7 +1162,7 @@
   },
   {
    "id": "HO-SEC-05",
-   "to": "app build (frontend/android scaffold) at implementation start",
+   "to": "app build (apps/frontend/android scaffold) at implementation start",
    "item": "Release build hardening: a release signingConfig from the CI keystore (the scaffold signs release with the debug key), isMinifyEnabled + isShrinkResources (R8) with keep rules, confirm only the launcher activity is exported and the OAuth return is the only deep link.",
    "status": "open",
    "raised": "2026-12-17",
@@ -1171,7 +1171,7 @@
   {
    "id": "HO-SEC-06",
    "to": "Developer (CI / repository)",
-   "item": "(1) Pin third-party actions by commit hash and set least-privilege permissions per workflow / job; (2) add SLSA build provenance (GitHub artifact attestation) to release.yml; (3) SECURITY.md: add the patch SLA (critical 7 / high 30 / medium 90 days) and a stated support period per release. (4) Add the Android release job (build the APK once, sign with the release key from Actions secrets, verify with scripts/check-release-signature.sh, attach to the GitHub release) — release.yml today creates the release without an APK.",
+   "item": "(1) Pin third-party actions by commit hash and set least-privilege permissions per workflow / job; (2) add SLSA build provenance (GitHub artifact attestation) to release.yml; (3) SECURITY.md: add the patch SLA (critical 7 / high 30 / medium 90 days) and a stated support period per release. (4) Add the Android release job (build the APK once, sign with the release key from Actions secrets, verify with config/scripts/check-release-signature.sh, attach to the GitHub release) — release.yml today creates the release without an APK.",
    "status": "open",
    "raised": "2026-12-17",
    "source": "security checklist batch 5 (S5-L1-1.5, 1.7; S5-L3-6.1, 6.5)"
@@ -1235,7 +1235,7 @@
    "certificates": "none of our own: no server, no TLS certificate to renew; outbound trust uses the platform CA store.",
    "pinning": "not applicable with reason: outbound hosts are public websites and Google APIs that rotate certificates; Google advises against pinning its APIs; platform trust + no user-added CAs in release is the control.",
    "hsts": "not applicable: no web origin is served (the engine is loopback-only and serves no browser pages except the OAuth callback redirect on 127.0.0.1).",
-   "android_network_config": "Existing scaffold (inspected 2026-12-17): frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock. No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
+   "android_network_config": "Existing scaffold (inspected 2026-12-17): apps/frontend/android/app/src/main/AndroidManifest.xml sets allowBackup=\"false\" and networkSecurityConfig; apps/frontend/android/app/src/main/res/xml/network_security_config.xml has base-config cleartextTrafficPermitted=\"false\" and a domain-config allowing cleartext only for 127.0.0.1 and localhost (both are the loopback engine). No user-added CA trust is declared (release default = system CAs only). Release permissions (CR-SEC-04), exactly these, each with its purpose: INTERNET — the loopback engine socket and the outbound HTTPS calls (market sources, Gmail, update check); USE_BIOMETRIC — the app lock. No other permission in version 1 (no notifications — OD-AR-1; no storage, contacts, location, camera or microphone); a new permission needs a change request (devsecops_2026_12.pipeline.dependency_health). Gaps for the build: the main manifest has no INTERNET permission (only debug / profile do — a release build could not open even the loopback socket) and no USE_BIOMETRIC; whether to keep localhost or only 127.0.0.1 — handoff HO-SEC-04."
   },
   "rest_and_keys": {
    "secrets_in_git": "never: SEC-19 (.env.example names only; Actions secrets for CI); CI secret scan SEC-P10 designed, not wired (TP3-P10).",
@@ -1339,7 +1339,7 @@
   "pipeline": {
    "sast_and_sca": "designed: ruff + a security linter (bandit-class) for the engine, flutter analyze for the app, pip-audit + osv-scanner on every PR blocking HIGH / CRITICAL (A9, runtime-detail S10-L4-8.1). Not wired: ci.yml runs tests and the layer check only (TP3-P10, R-01).",
    "pre_commit": "today: a commit-msg hook (user-level hooksPath); designed: a pre-commit secret scan (gitleaks-class) and ruff before push — not set up yet (SEC-P10).",
-   "build_once": "designed: one APK per release, built and signed in CI with the release key (SEC-08, SEC-19), checked by scripts/check-release-signature.sh and attached to the GitHub release — the same file is what the owner installs, no rebuild. Not wired: release.yml today only bumps versions, tags and creates the GitHub release; no workflow builds or signs an APK yet (HO-SEC-06). No staging environment exists.",
+   "build_once": "designed: one APK per release, built and signed in CI with the release key (SEC-08, SEC-19), checked by config/scripts/check-release-signature.sh and attached to the GitHub release — the same file is what the owner installs, no rebuild. Not wired: release.yml today only bumps versions, tags and creates the GitHub release; no workflow builds or signs an APK yet (HO-SEC-06). No staging environment exists.",
    "provenance": "not yet: SLSA build provenance (GitHub artifact attestation, SLSA Build L2) planned with the release job — HO-SEC-06.",
    "dependency_health": "active: Dependabot weekly for pip, pub and GitHub Actions (.github/dependabot.yml). Designed, not wired: the SBOM licence allow-list check in CI (design/backend/runtime/runtime-detail.json S10-L4-8.3, TP3-P10). Adoption rule (decided here): a new package is added only by change request that records its maintenance activity (release in the last 12 months), licence (on the allow-list) and OpenSSF Scorecard score (≥ 5 or a written reason); for an Android or Flutter SDK it also records the data the SDK collects and the Android permissions it asks for — an SDK that adds a tracker (SEC-06) or a permission the app does not already declare is refused. The change request also records (added 2026-12-20, LIB-4.3, 5.5, 5.6, 6.4): two or more active maintainers or a verified publisher, or a written reason; the security record (a published security policy, the OpenSSF Best Practices badge when there is one, and the time the last three vulnerabilities took to fix); the unsafe options the package offers and the safe setting we use; and, for a package with native code or install scripts, what those scripts do and the difference in the merged Android manifest before and after.",
    "pipeline_hardening": "partial: release.yml sets permissions; the other workflows use the default token, and actions are pinned by major tag (actions/checkout@v4 …), not by commit hash — HO-SEC-06."
@@ -1378,7 +1378,7 @@
   },
   "build_integrity": {
    "sbom": "CycloneDX SBOM on every CI build, archived with the release (runtime-detail S10-L4-8.2) — designed, not wired (TP3-P10).",
-   "signing": "release APKs signed in CI with the release key (SEC-08 / SEC-19) and checked by scripts/check-release-signature.sh; branch protection and review on feat / main are GitHub settings (not verifiable from the repository).",
+   "signing": "release APKs signed in CI with the release key (SEC-08 / SEC-19) and checked by config/scripts/check-release-signature.sh; branch protection and review on feat / main are GitHub settings (not verifiable from the repository).",
    "scanner_owner": "the Developer owns triage of every scanner finding (Dependabot, pip-audit, osv-scanner); the PM files them as Issues & Gate records.",
    "model_kept_current": "see threat_model.definition_of_done and re_model_triggers."
   }
@@ -1455,7 +1455,7 @@
   "pipeline_plan": {
    "ci_gates": "SAST (ruff + bandit-class, flutter analyze), SCA (pip-audit + osv-scanner) blocking HIGH / CRITICAL — defined (devsecops_2026_12.pipeline), not wired (R-01). No open high-severity design finding: every T-xx has a mitigation or an accepted owner.",
    "secrets": "repository scanned 2026-12-17 (pattern scan for cloud keys, GitHub tokens, private keys and hard-coded secrets, legacy/ excluded): 0 findings; gitleaks-class CI scan designed (SEC-P10). Rotation: devsecops_2026_12.incident.post_mortem_rotation.",
-   "sbom_signing": "CycloneDX SBOM per build (runtime-detail S10-L4-8.2) and CI APK signing + verify (SEC-08, scripts/check-release-signature.sh) — defined for every release; not wired (TP3-P10, HO-SEC-06 (4)).",
+   "sbom_signing": "CycloneDX SBOM per build (runtime-detail S10-L4-8.2) and CI APK signing + verify (SEC-08, config/scripts/check-release-signature.sh) — defined for every release; not wired (TP3-P10, HO-SEC-06 (4)).",
    "dast": "devsecops_2026_12.dynamic.dast (CI loopback Schemathesis + ZAP) and external_check before 1.0.0."
   },
   "approver": "the Developer (product owner) — not the author (the PM, Claude, wrote the design; AGY and OpenCode reviewed it).",

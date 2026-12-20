@@ -20,7 +20,7 @@ Some facts may be missing or wrong.
 Follow `design/backend/integrations/integration-runbook.json` case 2 (layout changed): update the parser with a fixture test, ship the fix (roll forward).
 
 ## Escalate / declare
-The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (observability/templates/incident-note.md).
+The Developer is the only responder and decides (errors-detail S9-L6-8.7). Declare an incident when the severity is Sev0–Sev2 (observability-design response_2026_12.decisions.severity); write the incident note (docs/operations/incidents/incident-note.md).
 
 ## Links
 - Health view: `observability/dashboards/daily-summary.md`

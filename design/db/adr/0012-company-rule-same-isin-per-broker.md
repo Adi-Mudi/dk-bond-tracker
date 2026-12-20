@@ -7,4 +7,4 @@
   2. New trigger `tr_bond_position_bu_b1_same_broker`: a broker name filled in later cannot repeat a broker.
   3. New trigger `tr_holding_ai_b18_drop_other_brokers` (rule B18): creating the Holding removes the other watching entries of the ISIN with their history, in the same transaction. A refused Move removes nothing.
 - Alternatives: the service removes the entries (refused: the database keeps every other company rule itself); the entries stay with Move switched off (refused by the Developer: not needed).
-- Consequences: 62 triggers (was 60); no table, column, key, index or CHECK changed. Version 1 is not released, so `db/changelog/v001` is regenerated and no upgrade step is needed. DBC-22 names the Move as the only other removal.
+- Consequences: 62 triggers (was 60); no table, column, key, index or CHECK changed. Version 1 is not released, so `db/on-device/v001` is regenerated and no upgrade step is needed. DBC-22 names the Move as the only other removal.

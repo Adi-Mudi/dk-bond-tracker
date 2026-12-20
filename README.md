@@ -25,9 +25,9 @@
 - **One payment ledger.** Every payment is a row, not a month column — so months are not hardcoded and the history is not capped.
 - **Live dashboard and status.** Status recomputes the moment a payment changes; no open/save step.
 - **Danger means any unpaid past month**, not just the previous one.
-- **Android only.** The web app has been dropped (2026-11-24); the frontend is being rebuilt in Flutter for Android from the confirmed designs in `frontend/confirmed/`. One core of logic behind a JSON API.
-- **Design lock import rule.** Every locked design ships a complete package from Stitch into `frontend/confirmed/<page>/`: section HTMLs + review board + manifest CSV + navigation flow + design notes + research references + Stitch source JSONs + INDEX entry — nothing is ever locked with a missing piece.
-- **One mobile layout standard.** Every page is designed at 412dp with the same locked app frame (`frontend/confirmed/app_frame/`) — one row, one column, consistent chrome, sticky section tabs — so no page ever looks like a different app.
+- **Android only.** The web app has been dropped (2026-11-24); the frontend is being rebuilt in Flutter for Android from the confirmed designs in `design/frontend/stitch/confirmed/`. One core of logic behind a JSON API.
+- **Design lock import rule.** Every locked design ships a complete package from Stitch into `design/frontend/stitch/confirmed/<page>/`: section HTMLs + review board + manifest CSV + navigation flow + design notes + research references + Stitch source JSONs + INDEX entry — nothing is ever locked with a missing piece.
+- **One mobile layout standard.** Every page is designed at 412dp with the same locked app frame (`design/frontend/stitch/confirmed/app_frame/`) — one row, one column, consistent chrome, sticky section tabs — so no page ever looks like a different app.
 - **No export.** Nothing can be exported or shared from the app; the only planned backup is the owner's own Google Drive, once its encryption is decided.
 - **Privacy toggle** (the eye) in the top bar hides every amount on screen completely.
 
@@ -60,7 +60,7 @@ To stop the app, press `Ctrl+C` in the terminal.
 
 ## Android
 
-The Android app is the **official Flutter build** (`frontend/`). From `frontend/`, `flutter pub get` then `flutter build apk --debug` produces the debug APK; the Android project lives in `frontend/android/`. Release signing is configured in `frontend/android/app/build.gradle` — the keystore is deliberately not in the repository.
+The Android app is the **official Flutter build** (`apps/frontend/`). From `apps/frontend/`, `flutter pub get` then `flutter build apk --debug` produces the debug APK; the Android project lives in `apps/frontend/android/`. Release signing is configured in `apps/frontend/android/app/build.gradle` — the keystore is deliberately not in the repository.
 
 The retired Chaquopy WebView app (old engine packaged into an APK) lives in `legacy/android/` for reference only — do not build from it; Q8 (2026-12-06) retired that path.
 
@@ -105,10 +105,10 @@ If SMTP is unconfigured the app says so on the settings page rather than failing
 The folder standard lives in [`tools/structure/structure.json`](tools/structure/structure.json) and is enforced by `tools/structure/check_structure.py`; the tailoring record is [`docs/adr/0001-folder-structure.md`](docs/adr/0001-folder-structure.md).
 
 ```
-frontend/        the Flutter Android app (lib/ features-first: core/ + features/<name>)
-backend/         server code (skeleton; the Python engine converts here step by step)
+apps/frontend/        the Flutter Android app (lib/ features-first: core/ + features/<name>)
+apps/backend/         server code (skeleton; the Python engine converts here step by step)
 contracts/       API and layer contracts — machine-read source of truth (openapi.yaml, layers.md)
-design/          the design baseline: architecture/ frontend/ backend/ security/ nfr/ ... with adr/ folders
+design/          the design baseline: architecture/ apps/frontend/ apps/backend/ security/ nfr/ ... with adr/ folders
 db/              Liquibase changelogs, seeds, schema snapshot (empty — database design rebuilds from scratch)
 tests/           cross-stack tests: integration, e2e, contract, performance, accessibility, security
 docs/            people-read records: requirements, adr, reviews, release, testing, operations, evidence

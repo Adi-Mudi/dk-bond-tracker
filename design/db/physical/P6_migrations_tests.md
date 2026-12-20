@@ -5,24 +5,24 @@
 - Result:
   - `db/` now **creates the real `bonds.db`**;
   - **56 tests pass**: `python3 -m unittest discover -s design/db/physical/tests -p "test_*.py"`;
-  - the drift check is clean: `python3 db/tools/build_changelog.py --check`.
+  - the drift check is clean: `python3 tools/db-changelog/build_changelog.py --check`.
 
 > **Where this belongs (checklist S8-8.6):** P6 was written while the physical layer was built, so it records the migration runner and changelog here. The Migrations subtab owns them now: the procedure is in `design/db/migration-plan.md`, `db/README.md` and ADR-0005, and is audited in checklist batch 9. This file stays as the build record; nothing in it is a second source.
 
 ## 1. One source, two ways to apply it
 ```
 design sources (DrawDB physical_erd.json · P4_views.sql · gen_triggers.py · P5_pragmas.sql · seed list)
-        │  db/tools/build_changelog.py  (generates; --check fails on any drift)
+        │  tools/db-changelog/build_changelog.py  (generates; --check fails on any drift)
         ▼
-db/changelog/  (Liquibase formatted SQL, version folders v001, v002 …)  ──►  design/db/schema.sql (readable snapshot)
+db/on-device/  (Liquibase formatted SQL, version folders v001, v002 …)  ──►  design/db/schema.sql (readable snapshot)
         │                                         │
         ▼ phone                                   ▼ dev / CI
-db/tools/migrate.py (PRAGMA user_version)     liquibase update (needs sqlite-jdbc, §6)
+tools/db-changelog/migrate.py (PRAGMA user_version)     liquibase update (needs sqlite-jdbc, §6)
 ```
 - The changelog is **generated, never hand-edited**. A test fails if it ever differs from what the design generates.
 - **Liquibase is Java and does not run on Android**, so the phone runs the same SQL files through `migrate.py`. Liquibase is the tool for dev and CI; both apply identical statements.
 
-## 2. Version 1 (`db/changelog/v001/`)
+## 2. Version 1 (`db/on-device/v001/`)
 
 | File | Changesets | Content |
 |---|---|---|
@@ -54,7 +54,7 @@ The ids are fixed, valid 26-character ULID-style values, so every install has th
 
 **Not seeded on purpose:** the `app_settings` and `update_check` rows. Their `install_key` must be a fresh ULID **per install**, so the engine creates them on first start, and the P1 defaults fill in every setting.
 
-## 3. Phone runner rules (`db/tools/migrate.py`, standard library only)
+## 3. Phone runner rules (`tools/db-changelog/migrate.py`, standard library only)
 1. Refuse SQLite older than 3.37 (P0).
 2. A brand-new empty file gets the on-create settings first.
 3. Refuse a file whose `application_id` is not 'DKBT' ("not a DK Bond Tracker database").
@@ -79,11 +79,11 @@ Every test file now builds its database **through the real migration**, so the t
 
 ## 5. Files added in P6
 - `db/README.md`
-- `db/changelog/db.changelog-master.yaml`
-- `db/changelog/connection_pragmas.sql`
-- `db/changelog/v001/` (6 SQL files)
-- `db/tools/build_changelog.py`
-- `db/tools/migrate.py`
+- `db/on-device/db.changelog-master.yaml`
+- `db/on-device/connection_pragmas.sql`
+- `db/on-device/v001/` (6 SQL files)
+- `tools/db-changelog/build_changelog.py`
+- `tools/db-changelog/migrate.py`
 - `design/db/schema.sql` (generated snapshot)
 - `design/db/physical/tests/test_p6_migrations.py`
 
@@ -91,7 +91,7 @@ Every test file now builds its database **through the real migration**, so the t
 **Run Liquibase itself once against a test file.** Liquibase 5.0.4 is installed, but it has no SQLite driver. The `sqlite-jdbc` jar (open source, Apache-2.0, from Maven Central) has to be downloaded. P0 recorded that I would ask before downloading anything. With the jar, the check is:
 
 ```
-liquibase update --changelog-file=db/changelog/db.changelog-master.yaml --url=jdbc:sqlite:/tmp/lb_test.db
+liquibase update --changelog-file=db/on-device/db.changelog-master.yaml --url=jdbc:sqlite:/tmp/lb_test.db
 ```
 
 Then compare the resulting schema with the one `migrate.py` creates. The phone path does not depend on this step.
