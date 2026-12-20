@@ -317,7 +317,7 @@ FIELDS = {
    "rating": ("stored", f"{BI}.credit_rating", ""), "agency": ("stored", f"{BI}.rating_agency", ""), "issuerType": ("stored", f"{BI}.issuer_type", ""), "couponPercent": ("stored", f"{BI}.coupon_percent", ""),
    "faceValue": ("stored", f"{BI}.face_value_minor", ""), "payoutCycle": ("stored", f"{BI}.payout_cycle", ""), "secured": ("stored", f"{BI}.is_secured", ""),
    "maturityDate": ("stored", f"{BI}.maturity_on", ""), "creditDay": ("stored", f"{BI}.credit_day", "DBC-34 official"), "listingStatus": ("stored", f"{BI}.listing_status", ""),
-   "duplicateInWatchlist": ("derived", "v_bond_position (B1 / DBC-01)", "C4: MVP blocks per company"), "existingBroker": ("stored", f"{POS}.broker_name of the active position", ""),
+   "duplicateInWatchlist": ("derived", "v_bond_position (B1 / DBC-01)", "C4: true for the same ISIN at the same broker (DBC-01)"), "existingBroker": ("stored", f"{POS}.broker_name of the active position", ""),
    "isinLocked": ("not-stored", "UI form state", "FEAT-012"), "identitySource": ("stored", f"{BI}.field_sources", "auto vs user chips"),
    "staleData": ("derived", "latest fetch_run.run_outcome + last_fetched_at", "")},
  "payment": {"id": ("stored", f"{PAY}.id", ""), "bondId": ("stored", f"{PAY}.holding_id", "= bond_position.id"), "month": ("stored", f"{PAY}.payout_month", ""),

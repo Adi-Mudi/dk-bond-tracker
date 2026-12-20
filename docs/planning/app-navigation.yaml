@@ -3,7 +3,7 @@
 # which checks it against the requirements and writes docs/planning/app-navigation.html.
 # The locked screens in frontend/confirmed/ are the truth; this file only describes how they connect.
 id: app-navigation
-version: 1.5.0+drive-search-and-filter-routes
+version: 1.5.1-dev.1+company-rule-message
 date: 2026-12-17
 rules:
   - {text: "The same frame on every page: app name, sync, eye, bell, avatar on top; five items below.", req: AF-A2}
@@ -88,7 +88,7 @@ flows:
   - task: Look up and add a bond
     path: [watch, addbond, watch]
     end: the bond is in the Watchlist
-    fail: "Not Found, or the company already has an active bond: nothing is saved (DBC-01)"
+    fail: "Not Found, or the company rule refuses it (same broker again, another ISIN, or a bond of the company is in the Portfolio): nothing is saved (DBC-01)"
     slow: "Checking always ends, after 30 seconds at the latest, with Offline or Not Found and Retry"
     cancel: Back keeps the typed values (WL-H6)
     offline: the lookup shows Offline; saving needs the official facts first

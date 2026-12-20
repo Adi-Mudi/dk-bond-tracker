@@ -11,7 +11,7 @@ import yaml
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 P = lambda *a: os.path.join(W, *a)
 OUT = P("design/backend/data-access/service-notes.json")
-VER = "1.0.1+contract-0-4-1-notes"
+VER = "1.1.0+contract-0-5-0-company-rule"
 
 plan = json.load(open(P("design/backend/service-layer-plan.json"), encoding="utf-8"))
 qim = json.load(open(P("design/backend/data-access/query-index-map.json"), encoding="utf-8"))

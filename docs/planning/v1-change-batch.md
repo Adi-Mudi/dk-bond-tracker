@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1.0 · 2026-12-20 |
+| Version | 0.2.0 · 2026-12-20 |
 | Status | collected from the Developer's answers of 2026-12-20; applied in one batch to the requirements, the contract and the database |
 | Detail | `docs/planning/front-end-gaps-report.html` |
 
@@ -17,14 +17,14 @@ The Developer, 2026-12-20: one company, one active bond; this core rule stands a
 | 1 | Company is new | allowed on the Watchlist |
 | 2 | Same ISIN, another broker, nothing bought | allowed on the Watchlist |
 | 3 | Same ISIN, same broker again | refused |
-| 4 | Another ISIN of the same company, nothing bought | **to confirm**; today refused, proposed: stays refused |
+| 4 | Another ISIN of the same company, nothing bought | refused |
 | 5 | Buying one of the brokers' entries | allowed, once |
 | 6 | Buying a second one while the first is not finished | refused |
 | 7 | Adding any bond of a company that is in the Portfolio | refused |
-| 8 | The other brokers' entries after one is bought | **to confirm**; proposed: they stay visible, "Move to Portfolio" is switched off, the owner can remove them |
+| 8 | The other brokers' entries when one is bought | removed in the same step; only the bought one is recorded |
 | 9 | The bought bond is finished (matured or exited) | the company is free again (DBC-02) |
 
-**Places to change:** core rules DBC-01, DBC-02, DBC-03, DBC-10 and their tests; PRD, RTM and Watchlist requirements WL-C4, WL-D6, WL-D7; contract `createBond`, `moveBond` and their error texts; database trigger `tr_bond_position_bi_b1_one_active`, a new check on `holding`, the rename trigger, their tests, and a separate database report; domain model, glossary, test plan, user docs plan, traceability, coverage lists; the Add Bond message.
+**Confirmed by the Developer, 2026-12-20. Written into (change 1 done, not yet audited):** core rules DBC-01, DBC-02, DBC-03, DBC-10 and their tests; PRD, RTM and Watchlist requirements WL-C4, WL-D6, WL-D7; contract `createBond`, `moveBond` and their error texts; database trigger `tr_bond_position_bi_b1_one_active`, a new check on `holding`, the rename trigger, their tests, and a separate database report; domain model, glossary, test plan, user docs plan, traceability, coverage lists; the Add Bond message.
 
 ## Other changes
 

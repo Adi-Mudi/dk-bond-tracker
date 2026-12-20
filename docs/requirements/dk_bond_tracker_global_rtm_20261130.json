@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_rtm_20261130",
  "kind": "global_rtm",
  "title": "DK Bond Tracker — Global RTM (single traceability matrix)",
- "version": "1.4.0+business-needs-glossary-words",
+ "version": "1.5.0-dev.1+company-rule-written-out",
  "status": "draft",
  "project": "dk-bond-tracker",
  "source": "docs/requirements/dk_bond_tracker_global_prd_20261130.json (computed trace from test_bindings)",
@@ -286,7 +286,7 @@
    "acceptance_count": 1,
    "phase": "MVP",
    "status": "superseded",
-   "superseded_by": "DBC-01 (one active ISIN per issuer company)",
+   "superseded_by": "DBC-01 (one bought bond per company; the same ISIN once per broker on the Watchlist)",
    "contract_items": [
     "createBond"
    ]
@@ -3274,10 +3274,10 @@
   {
    "requirement_id": "DBC-01",
    "area": "Core data rules",
-   "requirement_text": "Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a company has an active ISIN, entering any other ISIN of the same company into the Watchlist SHALL be blocked with an error.",
+   "requirement_text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
    "test_case_id": "TC-DBC-01",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 5,
    "phase": "MVP",
    "status": "accepted",
    "contract_items": [
@@ -3288,7 +3288,7 @@
   {
    "requirement_id": "DBC-02",
    "area": "Core data rules",
-   "requirement_text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watching-only entry is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
+   "requirement_text": "A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every watching-only entry of that ISIN is removed by the human (DBC-22), or (b) a holding has its FINAL EXIT recorded in Payment Edit — payment type 'Maturity redemption' (bond matured) or 'Early exit' (withdrawal: secondary-market sale, issuer call, put exercised or other, with Exit Date, Liquidation Proceeds and Exit Remarks). While a holding is On-going, Maturing or Delayed it stays active and the company stays blocked.",
    "test_case_id": "TC-DBC-02",
    "covers": "full",
    "acceptance_count": 4,
@@ -3390,13 +3390,16 @@
   {
    "requirement_id": "DBC-10",
    "area": "Core data rules",
-   "requirement_text": "MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is blocked.",
+   "requirement_text": "Version 1 SHALL record only the entry that was bought when a bond moves to the Portfolio: one purchase per Bond Position, the same ISIN cannot be bought a second time while the first is not finished, and the other brokers' Watchlist entries of this ISIN are removed in the same step, with their history.",
    "test_case_id": "TC-DBC-10",
    "covers": "full",
-   "acceptance_count": 1,
+   "acceptance_count": 3,
    "phase": "MVP",
    "status": "accepted",
-   "contract_items": "engine / database rule B3 — no own operation; enforced inside the write operations (design/db/coverage/business-rules.csv)"
+   "contract_items": [
+    "moveBond",
+    "rules B3 B18"
+   ]
   },
   {
    "requirement_id": "DBC-11",
@@ -3529,7 +3532,7 @@
   {
    "requirement_id": "DBC-22",
    "area": "Core data rules",
-   "requirement_text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). Held positions can never be removed.",
+   "requirement_text": "Watchlist entries SHALL be deleted only by the human, through the confirmed guarded Remove flow (WL-F1..F4: type full ISIN + hold 2 s). Remove deletes the watching-only entry COMPLETELY — the entry, its position and its whole history log — and NO trace is kept (no 'removed' record). The only other removal is the Move, which drops the other brokers' entries of the bought ISIN (DBC-10). Held positions can never be removed.",
    "test_case_id": "TC-DBC-22",
    "covers": "full",
    "acceptance_count": 2,
@@ -3930,6 +3933,10 @@
   {
    "date": "2026-12-19",
    "note": "change batch FE-ANS-1 round 2 (OpenCode minor 1, FE-S-14 glossary words): DBC-12, DBC-36, DBC-H3 — the dedicated Sync icon (not refresh), scheduled Sync, the alert list (not feed); meaning unchanged. change batch FE-ANS-1 round 2 (OpenCode minor 2): business needs PRD-WL-1 (move it to Portfolio, not convert), PRD-AL-1 (severity list), PRD-SE-2 (search text) use the glossary words."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "the Developer's company rule of 2026-12-20: DBC-01 (one bought bond per company; before that the same ISIN once per broker on the Watchlist), DBC-02, DBC-10 (the Move keeps only the bought entry and removes the other brokers' entries), DBC-22. DBC-03, the two ways to recognise a company, is unchanged."
   }
  ],
  "traceability_note": "contract_items (2026-12-17, contract checklist S11-L2-4.1): each requirement links to its contract operations — from design/backend/coverage/coverage.csv for screen requirements and design/db/coverage/business-rules.csv for core data rules (DBC-*)."

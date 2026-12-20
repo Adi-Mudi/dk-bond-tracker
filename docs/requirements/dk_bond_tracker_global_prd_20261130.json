@@ -2,7 +2,7 @@
  "id": "dk_bond_tracker_global_prd_20261130",
  "kind": "global_prd",
  "title": "DK Bond Tracker — Global PRD & Requirements (single consolidated document)",
- "version": "1.4.0+business-needs-glossary-words",
+ "version": "1.5.0-dev.1+company-rule-written-out",
  "status": "draft",
  "project": "dk-bond-tracker",
  "consolidated_from": [
@@ -405,7 +405,7 @@
   },
   {
    "id": "PRD-WL-1",
-   "text": "Core loop MVP: add a bond, see it in the integrated ledger, move it to Portfolio or remove it.",
+   "text": "Core loop MVP: add a bond (the same ISIN once per broker while nothing of the company is bought), see it in the integrated ledger, move the one that was bought to Portfolio or remove it.",
    "area": "Watchlist"
   },
   {
@@ -494,6 +494,66 @@
    "area": "Data Sources"
   }
  ],
+ "core_rule": {
+  "title": "The company rule: one company, one bought bond",
+  "decided_by": "the Developer, 2026-12-20; this rule stands above every other rule",
+  "requirements": [
+   "DBC-01",
+   "DBC-02",
+   "DBC-03",
+   "DBC-10",
+   "DBC-22"
+  ],
+  "defined_in": "docs/requirements/db_claude_core_rules_psrs_20261209.json",
+  "text": "Only ONE bond per issuer company SHALL be bought and not finished at a time. While the company has no bought bond, the Watchlist accepts one ISIN of the company, once per broker; another ISIN of the company, or the same ISIN at the same broker, is refused. While the company has a bought bond that is not finished, the Watchlist refuses every bond of the company, from any broker and by any way of input.",
+  "cases": [
+   {
+    "case": 1,
+    "situation": "the company is new",
+    "result": "allowed on the Watchlist"
+   },
+   {
+    "case": 2,
+    "situation": "the same ISIN at another broker, nothing bought",
+    "result": "allowed on the Watchlist"
+   },
+   {
+    "case": 3,
+    "situation": "the same ISIN at the same broker again",
+    "result": "refused"
+   },
+   {
+    "case": 4,
+    "situation": "another ISIN of the same company, nothing bought",
+    "result": "refused"
+   },
+   {
+    "case": 5,
+    "situation": "the owner buys one of the brokers' entries (Move to Portfolio)",
+    "result": "allowed, once"
+   },
+   {
+    "case": 6,
+    "situation": "a second purchase while the first is not finished",
+    "result": "refused"
+   },
+   {
+    "case": 7,
+    "situation": "any bond of a company that has a bond in the Portfolio",
+    "result": "refused on the Watchlist, from any broker and by any way of input"
+   },
+   {
+    "case": 8,
+    "situation": "the other brokers' entries when one is bought",
+    "result": "removed in the same step; only the bought one is recorded"
+   },
+   {
+    "case": 9,
+    "situation": "the bought bond is finished (matured or exited)",
+    "result": "the company is free again"
+   }
+  ]
+ },
  "requirements": [
   {
    "id": "AF-A1",
@@ -9994,6 +10054,10 @@
   {
    "date": "2026-12-19",
    "note": "change batch FE-ANS-1 round 2 (OpenCode minor 2): business needs PRD-WL-1 (move it to Portfolio, not convert), PRD-AL-1 (severity list), PRD-SE-2 (search text) use the glossary words."
+  },
+  {
+   "date": "2026-12-20",
+   "note": "core_rule added: the company rule written out case by case (DBC-01, DBC-02, DBC-03, DBC-10, DBC-22); PRD-WL-1 names it."
   }
  ],
  "attribute_rules": {

@@ -213,7 +213,7 @@ BEGIN
   SELECT RAISE(ABORT, 'CRUD: data_source rows are never deleted');
 END;
 
--- 3. B1 + B15: one active ISIN per company (issuer code OR normalised name); 'active' is defined ONCE in v_bond_position (P4_views.sql)
+-- 3. B1 + B15: one BOUGHT bond per company (issuer code OR normalised name); while nothing is bought, the Watchlist takes the same ISIN once per broker (CR-016); 'active' is defined ONCE in v_bond_position (P4_views.sql)
 CREATE TRIGGER tr_bond_position_bi_b1_one_active
 BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
   SELECT 1
@@ -221,9 +221,20 @@ BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
        bond_instrument nb JOIN issuer_company nc ON nc.id = nb.issuer_company_id
   WHERE nb.id = NEW.bond_instrument_id
     AND v.is_active
-    AND (v.issuer_company_id = nc.id OR (v.normalised_name <> '' AND v.normalised_name = nc.normalised_name)))
+    AND (v.issuer_company_id = nc.id OR (v.normalised_name <> '' AND v.normalised_name = nc.normalised_name))
+    AND NOT (v.watch_state = 'watching' AND v.bond_instrument_id = NEW.bond_instrument_id
+             AND lower(trim(COALESCE(v.broker_name, ''))) <> lower(trim(COALESCE(NEW.broker_name, '')))))
 BEGIN
-  SELECT RAISE(ABORT, 'B1: DBC-01 this company already has an active ISIN');
+  SELECT RAISE(ABORT, 'B1: DBC-01 this company already has a bought bond, another watched ISIN, or this ISIN at the same broker');
+END;
+
+CREATE TRIGGER tr_bond_position_bu_b1_same_broker
+BEFORE UPDATE OF broker_name ON bond_position FOR EACH ROW WHEN NEW.broker_name IS NOT OLD.broker_name AND EXISTS (
+  SELECT 1 FROM v_bond_position v
+  WHERE v.bond_position_id <> NEW.id AND v.bond_instrument_id = NEW.bond_instrument_id AND v.is_active
+    AND lower(trim(COALESCE(v.broker_name, ''))) = lower(trim(COALESCE(NEW.broker_name, ''))))
+BEGIN
+  SELECT RAISE(ABORT, 'B1: DBC-01 this ISIN is already on the Watchlist at the same broker');
 END;
 
 CREATE TRIGGER tr_issuer_company_au_b1_rename
@@ -265,6 +276,23 @@ CREATE TRIGGER tr_holding_ai_b4_set_moved
 AFTER INSERT ON holding FOR EACH ROW
 BEGIN
   UPDATE watchlist_entry SET moved_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE bond_position_id = NEW.bond_position_id;
+END;
+
+CREATE TRIGGER tr_holding_ai_b18_drop_other_brokers
+AFTER INSERT ON holding FOR EACH ROW
+BEGIN
+  DELETE FROM change_log WHERE bond_position_id IN (
+    SELECT v.bond_position_id FROM v_bond_position v
+    WHERE v.bond_position_id <> NEW.bond_position_id AND v.watch_state = 'watching' AND v.is_active
+      AND v.bond_instrument_id = (SELECT p.bond_instrument_id FROM bond_position p WHERE p.id = NEW.bond_position_id));
+  DELETE FROM watchlist_entry WHERE bond_position_id IN (
+    SELECT v.bond_position_id FROM v_bond_position v
+    WHERE v.bond_position_id <> NEW.bond_position_id AND v.watch_state = 'watching' AND v.is_active
+      AND v.bond_instrument_id = (SELECT p.bond_instrument_id FROM bond_position p WHERE p.id = NEW.bond_position_id));
+  DELETE FROM bond_position WHERE bond_instrument_id = (SELECT p.bond_instrument_id FROM bond_position p WHERE p.id = NEW.bond_position_id)
+    AND id <> NEW.bond_position_id
+    AND NOT EXISTS (SELECT 1 FROM watchlist_entry w WHERE w.bond_position_id = bond_position.id)
+    AND NOT EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = bond_position.id);
 END;
 
 -- 6. B2: company limit at Move (override for this position only, else default) + fixed buffer

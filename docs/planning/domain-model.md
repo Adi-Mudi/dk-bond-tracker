@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3.1+email-retention-wording · 2026-12-18 |
+| Version | 0.3.2-dev.1+company-rule-b1-b18 · 2026-12-18 |
 | State | pass 1 (§1–§6) locked 2026-12-18 (PROVISIONAL, `docs/planning/locks/domain-model-pass1-v0.1.0.json`); pass 2 (§7 onward) in progress |
 | Owner | the Developer (data owner); Claude keeps it generated and current |
 | Reviewers | the Developer as product owner, database designer and back-end lead (one person), with AGY and OpenCode |
@@ -247,11 +247,11 @@ All 232 attributes of the 17 entities are listed in the data dictionary `design/
 
 ## 9. Invariants (pass 2)
 
-The 38 business rules of the locked database design (`design/db/coverage/business-rules.csv`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).
+The 39 business rules of the locked database design (`design/db/coverage/business-rules.csv`) are the invariants. Each is a plain, testable statement with its own tests; it belongs to the entity whose database object enforces it (two or more entities = the relationship between them).
 
 | Rule | Invariant | Belongs to | Enforced in | Database object | Tests | Source |
 |---|---|---|---|---|---|---|
-| B1 | one active ISIN per company (issuer code or normalised name) | Bond Position + Issuer Company | both | `tr_bond_position_bi_b1_one_active, tr_issuer_company_au_b1_rename, v_bond_position` | test_p2_rules.B1_OneActivePerCompany test_p7_audit_fixes.Rules | DBC-01 DBC-02 DBC-03 |
+| B1 | one bought bond per company (issuer code or normalised name); before that the same ISIN once per broker | Bond Position + Issuer Company | both | `tr_bond_position_bi_b1_one_active, tr_bond_position_bu_b1_same_broker, tr_issuer_company_au_b1_rename, v_bond_position` | test_p2_rules.B1_OneActivePerCompany test_p7_audit_fixes.Rules test_p14_cr016.CompanyRule | DBC-01 DBC-02 DBC-03 |
 | B2 | invested ≤ company limit (or acknowledged override) + Rs 5,000 at Move | Holding | both | `tr_holding_bi_b2_company_limit` | test_p2_rules.B2_CompanyLimit | DBC-04..08 |
 | B3 | one purchase per position | Holding | database | `pk_holding` | test_p2_rules.B4_B5_B6_Move | DBC-10 |
 | B4 | Move is one-way; moved_at write-once | Watchlist Entry + Holding | database | `tr_watchlist_entry_*_b4_*, tr_holding_*_b4_*` | test_p2_rules.B4_B5_B6_Move | WL-E4 |
@@ -261,6 +261,7 @@ The 38 business rules of the locked database design (`design/db/coverage/busines
 | B8 | a recorded payment is one complete set (regular or early exit); TDS ≤ 10 % of interest | Monthly Payment | database | `ck_monthly_payment_recorded_at` | test_p2_rules.B8_B9_B16_Payments test_p7_audit_fixes.Rules | DBC-25 DBC-40 PF-E3 PF-E9 |
 | B9 | one payment row per holding and month | Monthly Payment | database | `uq_monthly_payment_*` | test_p2_rules.B8_B9_B16_Payments | DBC-16 |
 | B17 | nothing is recorded after a recorded final exit; at most one recorded final exit per holding | Monthly Payment | database | `tr_monthly_payment_bi_b17, tr_monthly_payment_bu_b17` | test_p13_cr011.FinalExit | DBC-37 |
+| B18 | a Move keeps only the bought entry; the other brokers' entries of the ISIN are removed in the same step | Holding | database | `tr_holding_ai_b18_drop_other_brokers` | test_p14_cr016.CompanyRule | DBC-10 |
 | B10 | official facts written only by the fetch merge; ISIN and issuer link never change | Bond Instrument + Issuer Company | both | `tr_bond_instrument_bu_identity, tr_issuer_company_bu_code` | test_p2_rules.Reference | DBC-28 |
 | B11 | history is append-only | Instrument Change + Change Log | database | `tr_instrument_change_*_b11, tr_change_log_*_b11` | test_p2_rules.B11_B12_History | DBC-24 DBC-28 |
 | B12 | raw data kept one day, never edited | Source Snapshot | both | `tr_source_snapshot_bu_b12, midnight job` | test_p2_rules.B11_B12_History test_p7_audit_fixes.Rules | DBC-13 DBC-14 |
@@ -290,7 +291,7 @@ The 38 business rules of the locked database design (`design/db/coverage/busines
 | X-REMOVE | Remove = change log → watchlist entry → position in one transaction + WAL checkpoint | Bond Position aggregate | service (engine) + database | `B6, secure_delete` | test_p5_storage | DBC-22 DBC-43 |
 | X-MOVE | Move = holding + schedule rows + moved_at + log in one transaction | Bond Position aggregate | service (engine) + database | `B2, B4, B9` | test_p2_rules.B4_B5_B6_Move | WL-E4 DBC-16 |
 
-- **Layers:** 10 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 23, the engine for 5). The contract cites the rule it upholds (a B rule or a DBC requirement) on 12 of its 50 operations. Both are open points of this model, not yet closed.
+- **Layers:** 10 rules are enforced in both the engine's service layer and the database; the others in one place (the database for 24, the engine for 5). The contract cites the rule it upholds (a B rule or a DBC requirement) on 12 of its 50 operations. Both are open points of this model, not yet closed.
 
 ## 10. Domain events (pass 2)
 

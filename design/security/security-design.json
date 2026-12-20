@@ -2,7 +2,7 @@
  "id": "dk-bond-tracker-security-design",
  "kind": "security_design",
  "title": "DK Bond Tracker — Security design (current)",
- "version": "1.2.4+handoff-ho-sec-07",
+ "version": "1.2.5-dev.1+company-rule-wording",
  "status": "draft — PROVISIONAL (content change since the 2026-12-06 approval: needs the Developer's re-approval, plan rule 11_document_control)",
  "date": "2026-12-17",
  "author": "PM (Claude) under the Developer's full-access delegation of 2026-12-17",
@@ -1303,7 +1303,7 @@
   "abuse": {
    "rate_limits": "20 of 50 operations can answer 429 rateLimited with Retry-After and the RateLimit-Policy / RateLimit headers: the strict groups are the operations that reach outside the phone (provider fetch, Move's depository check) plus reads; justified exemptions — local CRUD writes (single writer, loopback, nonce) and the two OAuth redirects (Google rate-limits its own endpoints) — design/backend/api/api-detail.json S4-L4-6.6, auth-outline S7-L1-1.13. The group numbers are the defaults in SEC-18 / integration-detail, signed with this design (TP3-P2); contracts/openapi.yaml info.description defines the header syntax.",
    "caps": "body ≤ 64 KiB (413), per-list page maxima (alerts 200, search 100, others 1000), no uploads.",
-   "business_limits": "one active ISIN per company (DBC-01…03), company limit on Move (DBC-05 / 06), one purchase per position (DBC-10), manual fetch only (DBC-12), feedback outbox one send per attempt; no sign-up or refund flows.",
+   "business_limits": "one bought bond per company; while nothing is bought, the same ISIN once per broker (DBC-01…03), company limit on Move (DBC-05 / 06), one purchase per position (DBC-10), manual fetch only (DBC-12), feedback outbox one send per attempt; no sign-up or refund flows.",
    "ssrf_ingest": "outbound host allow-list and ingest caps from data_transport_2026_12.inflow apply to every fetching operation (lookupIsin, refreshBondFacts, triggerSync, checkUpdates); no operation accepts a URL.",
    "csrf": "not cookie-based: the nonce is a custom header a browser page cannot send cross-origin without CORS, and the engine sends no CORS headers; the two OAuth redirects are protected by single-use state + PKCE.",
    "abuse_cases": "flows acting on many records are the sync (triggerSync) and midnight purge — engine-internal, rate-grouped, single-writer; Move enforces step order (watch → depository check → held). No money moves.",

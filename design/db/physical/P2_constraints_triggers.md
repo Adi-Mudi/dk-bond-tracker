@@ -58,7 +58,7 @@ Every message starts with its rule id (e.g. `B1: DBC-01 …`), so the engine map
 |---|---|---|
 | Technical | 14 × `created_at` never changes · 14 × `updated_at` refreshed after every change | P0 §5 |
 | Reference | ISIN chars 4–7 = issuer code · ISIN / issuer link / issuer code never change · company, bond, goal, data source never deleted | L4 §4, B10, CRUD |
-| **B1 + B15** | before inserting a position: refuse if the same company (issuer code **or** normalised name) has a watching entry, or a holding **without a RECORDED** maturity redemption / early exit | DBC-01..03, DBC-37 |
+| **B1 + B15** | before inserting a position: refuse if the same company (issuer code **or** normalised name) has a watching entry of another ISIN or of the same ISIN at the same broker (CR-016), or a holding **without a RECORDED** maturity redemption / early exit | DBC-01..03, DBC-37 |
 | **B2** | before inserting a holding: invested ≤ (this position's override, else the default limit) + buffer; settings row must exist | DBC-04..08 |
 | **B4** | a holding only from an unmoved watchlist entry · `moved_at` set **automatically** by the Move, once, never faked · a new entry can't start as moved | conceptual BR4 |
 | **B5** | a holding is never deleted | DBC-23 |
@@ -81,7 +81,7 @@ Already enforced by P1 keys: **B3** one holding per position (PK), **B9** one pa
 
 ## 7. Files
 - `design/db/erd/physical_erd.json`: physical v0.2.0 (column checks, generated column, anchored table rules)
-- `design/db/physical/P2_triggers.sql`: 58 triggers since P7 (56 at P2; generated, do not hand-edit)
+- `design/db/physical/P2_triggers.sql`: 62 triggers since CR-016 (60 since CR-011, 58 at P7, 56 at P2; generated, do not hand-edit)
 - `design/db/physical/tools/gen_ddl.py`: diagram → CREATE TABLE / INDEX SQL
 - `design/db/physical/tools/gen_triggers.py`: diagram → trigger SQL
 - `design/db/physical/tests/test_p2_rules.py`: the rule tests

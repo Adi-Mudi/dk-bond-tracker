@@ -121,6 +121,13 @@
    "author": "contract-upgrade lane (CR-API-08; approval PROVISIONAL under the Developer's delegation)",
    "change": "CR-API-08 (2026-12-19, Developer answer FE-S-06 of 2026-12-18 written into the requirements, change batch FE-ANS-1): wording only — info.description no longer says the Share-prospectus action was routed to the front-end lane for a Stitch edit: the action is not built, nothing is ever shared from the app (PRD WL-F2, AF-A11), and the contract stays no-export and no-share. search-page.total no longer names the INDEXED chip, which SE-R1 no longer has (Developer answer FE-S-14). No path, field, type, bound, default or behaviour changed; documents that name contract 0.4.2 stay valid.",
    "breaking": false
+  },
+  {
+   "version": "0.5.0",
+   "date": "2026-12-20",
+   "author": "contract-upgrade lane (CR-API-11; the Developer's answer of 2026-12-20, final signature at step 6.2)",
+   "change": "CR-API-11 (2026-12-20, the Developer's company rule): createBond accepts the same ISIN once per broker while nothing of the company is bought (before: 409); the same broker again, another ISIN of the company, and any bond of a company with a bought bond that is not finished stay 409. moveBond records only the bought entry and removes the other brokers' entries of the same ISIN in the same transaction. Texts of createBond, moveBond, Conflict, lookup.duplicateInWatchlist, lookup.existingBroker and the 409 convention follow. No path, field, type, bound or error code changed; documents that name contract 0.4.3 stay valid.",
+   "breaking": false
   }
  ],
  "rules": "Contract semver: additive = MINOR; breaking (remove/rename field, tighten type, change error shape) = MAJOR + deprecation window (IR.7 / NFR.9). Every entry re-opens its proving tests before release (NFR.9). Deprecation window = minimum 12 months before removal (AGY F-CHK-11). Pre-1.0 exception (SemVer §4, approved by the Developer 2026-12-17, HO-CT-12): while the contract is 0.y.z a breaking change may ship in a MINOR bump when its entry is marked breaking: true; CI (contract-lint oasdiff step) accepts it only on that condition."

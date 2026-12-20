@@ -2,6 +2,10 @@
 
 Contract changes are recorded here per contract-lock.
 
+## 0.5.0 — 2026-12-20 (CR-API-11, behaviour)
+
+CR-API-11 (2026-12-20, the Developer's company rule): createBond accepts the same ISIN once per broker while nothing of the company is bought (before: 409); the same broker again, another ISIN of the company, and any bond of a company with a bought bond that is not finished stay 409. moveBond records only the bought entry and removes the other brokers' entries of the same ISIN in the same transaction. Texts of createBond, moveBond, Conflict, lookup.duplicateInWatchlist, lookup.existingBroker and the 409 convention follow. No path, field, type, bound or error code changed; documents that name contract 0.4.3 stay valid.
+
 ## 0.4.3 — 2026-12-19 (CR-API-08, wording only)
 
 CR-API-08 (2026-12-19, Developer answer FE-S-06 of 2026-12-18 written into the requirements, change batch FE-ANS-1): wording only — info.description no longer says the Share-prospectus action was routed to the front-end lane for a Stitch edit: the action is not built, nothing is ever shared from the app (PRD WL-F2, AF-A11), and the contract stays no-export and no-share. search-page.total no longer names the INDEXED chip, which SE-R1 no longer has (Developer answer FE-S-14). No path, field, type, bound, default or behaviour changed; documents that name contract 0.4.2 stay valid.

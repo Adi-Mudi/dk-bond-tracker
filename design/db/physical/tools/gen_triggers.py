@@ -18,15 +18,23 @@ T("tr_bond_instrument_bu_identity","BEFORE UPDATE OF isin, issuer_company_id ON 
 T("tr_issuer_company_bu_code","BEFORE UPDATE OF issuer_code ON issuer_company FOR EACH ROW WHEN NEW.issuer_code IS NOT OLD.issuer_code",R("B10","issuer code never changes"))
 for t,code in (("issuer_company","CRUD"),("bond_instrument","CRUD"),("goal","CRUD"),("data_source","CRUD")):
     T(f"tr_{t}_bd_never",f"BEFORE DELETE ON {t} FOR EACH ROW",R(code,f"{t} rows are never deleted"))
-out.append("-- 3. B1 + B15: one active ISIN per company (issuer code OR normalised name); 'active' is defined ONCE in v_bond_position (P4_views.sql)")
-T("tr_bond_position_bi_b1_one_active","""BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
+out.append("-- 3. B1 + B15: one BOUGHT bond per company (issuer code OR normalised name); while nothing is bought, the Watchlist takes the same ISIN once per broker (CR-016); 'active' is defined ONCE in v_bond_position (P4_views.sql)")
+BROKER=lambda a: f"lower(trim(COALESCE({a}.broker_name, '')))"
+T("tr_bond_position_bi_b1_one_active",f"""BEFORE INSERT ON bond_position FOR EACH ROW WHEN EXISTS (
   SELECT 1
   FROM v_bond_position v,
        bond_instrument nb JOIN issuer_company nc ON nc.id = nb.issuer_company_id
   WHERE nb.id = NEW.bond_instrument_id
     AND v.is_active
-    AND (v.issuer_company_id = nc.id OR (v.normalised_name <> '' AND v.normalised_name = nc.normalised_name)))""",
-  R("B1","DBC-01 this company already has an active ISIN"))
+    AND (v.issuer_company_id = nc.id OR (v.normalised_name <> '' AND v.normalised_name = nc.normalised_name))
+    AND NOT (v.watch_state = 'watching' AND v.bond_instrument_id = NEW.bond_instrument_id
+             AND {BROKER('v')} <> {BROKER('NEW')}))""",
+  R("B1","DBC-01 this company already has a bought bond, another watched ISIN, or this ISIN at the same broker"))
+T("tr_bond_position_bu_b1_same_broker",f"""BEFORE UPDATE OF broker_name ON bond_position FOR EACH ROW WHEN NEW.broker_name IS NOT OLD.broker_name AND EXISTS (
+  SELECT 1 FROM v_bond_position v
+  WHERE v.bond_position_id <> NEW.id AND v.bond_instrument_id = NEW.bond_instrument_id AND v.is_active
+    AND {BROKER('v')} = {BROKER('NEW')})""",
+  R("B1","DBC-01 this ISIN is already on the Watchlist at the same broker"))
 T("tr_issuer_company_au_b1_rename","""AFTER UPDATE OF company_name ON issuer_company FOR EACH ROW WHEN NEW.normalised_name <> ''
   AND NEW.normalised_name IS NOT OLD.normalised_name
   AND EXISTS (SELECT 1 FROM v_bond_position v WHERE v.is_active AND v.issuer_company_id = NEW.id)
@@ -41,6 +49,17 @@ T("tr_watchlist_entry_bi_b4_unmoved","BEFORE INSERT ON watchlist_entry FOR EACH 
 T("tr_watchlist_entry_bu_b4_moved_once","BEFORE UPDATE ON watchlist_entry FOR EACH ROW WHEN NEW.bond_position_id IS NOT OLD.bond_position_id OR (OLD.moved_at IS NOT NULL AND NEW.moved_at IS NOT OLD.moved_at) OR (NEW.moved_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = NEW.bond_position_id))",R("B4","moved_at is set once, only by a Move"))
 T("tr_holding_bi_b4_from_watchlist","BEFORE INSERT ON holding FOR EACH ROW WHEN NOT EXISTS (SELECT 1 FROM watchlist_entry w WHERE w.bond_position_id = NEW.bond_position_id AND w.moved_at IS NULL)",R("B4","only an unmoved watchlist entry can be moved to the portfolio"))
 T("tr_holding_ai_b4_set_moved","AFTER INSERT ON holding FOR EACH ROW",f"UPDATE watchlist_entry SET moved_at = {NOW} WHERE bond_position_id = NEW.bond_position_id;")
+OTHER="""SELECT v.bond_position_id FROM v_bond_position v
+    WHERE v.bond_position_id <> NEW.bond_position_id AND v.watch_state = 'watching' AND v.is_active
+      AND v.bond_instrument_id = (SELECT p.bond_instrument_id FROM bond_position p WHERE p.id = NEW.bond_position_id)"""
+T("tr_holding_ai_b18_drop_other_brokers","AFTER INSERT ON holding FOR EACH ROW",f"""DELETE FROM change_log WHERE bond_position_id IN (
+    {OTHER});
+  DELETE FROM watchlist_entry WHERE bond_position_id IN (
+    {OTHER});
+  DELETE FROM bond_position WHERE bond_instrument_id = (SELECT p.bond_instrument_id FROM bond_position p WHERE p.id = NEW.bond_position_id)
+    AND id <> NEW.bond_position_id
+    AND NOT EXISTS (SELECT 1 FROM watchlist_entry w WHERE w.bond_position_id = bond_position.id)
+    AND NOT EXISTS (SELECT 1 FROM holding h WHERE h.bond_position_id = bond_position.id);""")
 out.append("-- 6. B2: company limit at Move (override for this position only, else default) + fixed buffer")
 T("tr_holding_bi_b2_company_limit","""BEFORE INSERT ON holding FOR EACH ROW WHEN
   (SELECT count(*) FROM app_settings) = 0

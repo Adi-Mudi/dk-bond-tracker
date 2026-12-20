@@ -53,7 +53,7 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 - States: active / disabled.
 
 #### 3.1a Issuer Company — reference
-- Purpose: the company that issued a bond; anchor of the one-active-ISIN rule (BR2) and the company limit (BR9).
+- Purpose: the company that issued a bond; anchor of the company rule (BR2) and the company limit (BR9).
 - Identity: one per NSDL issuer code (ISIN characters 4-7, e.g. 601U in INE601U07238).
 - Business attributes: issuer code, company name (may be empty until the first fetch; a failed fetch never blocks Save — AF-02).
 - Retention: permanent.
@@ -79,10 +79,10 @@ Data category per DAMA: **reference** · **master** · **transaction** · **hist
 
 #### 3.4 Bond Position — master (supertype)
 - Purpose: the user's interest in one ISIN at one broker, from the day it is saved until it is closed or matures.
-- Identity: one per save (a new position each time an ISIN is saved; at most one active per company, BR2).
+- Identity: one per save (a new position each time an ISIN is saved; at most one bought and unfinished per company; before that one per broker for the same ISIN, BR2).
 - Business attributes (shared by both subtypes): ISIN, broker (free text, WL-C13), offered yield at that broker, amount considered, goal (optional, fill-once), saved on, source note.
 - Subtypes: Watchlist Entry (considering phase) and Holding (owned phase). Complete — every position starts as a Watchlist Entry;
-  sequential — Move adds the Holding and closes the Watchlist Entry as moved. One active ISIN per Issuer Company (BR2). Business attributes include the broker and the offered (expected) yield, which belong to the position, not the bond.
+  sequential — Move adds the Holding and closes the Watchlist Entry as moved. One bought bond per Issuer Company (BR2). Business attributes include the broker and the offered (expected) yield, which belong to the position, not the bond.
 
 #### 3.5 Watchlist Entry — subtype of Bond Position
 - Purpose: the considering phase of a Bond Position.
@@ -156,7 +156,7 @@ Verbs read both ways: child *verb* parent / parent *verb* child.
 | ID | Rule |
 |---|---|
 | BR1 | New ISIN → fetch across all 11 Data Sources → merged Bond Instrument → shown → Save creates Bond Position + Watchlist Entry. |
-| BR2 | One active ISIN per Issuer Company: while a company has an active Bond Position (watching or holding), any other ISIN of that company is blocked at Watchlist entry with an error. Re-buy of the same ISIN is on hold (coming soon). |
+| BR2 | One bought bond per Issuer Company (CR-016): while nothing of the company is bought, the Watchlist takes the same ISIN once per broker and blocks any other ISIN of the company; while a bought bond is not finished, every bond of the company is blocked at Watchlist entry. A Move keeps only the bought entry and removes the other brokers' entries. Re-buy of the same ISIN is on hold (coming soon). |
 | BR3 | Watchlist Entry is deleted ONLY by the human via the guarded Remove (WL-F1..F4). No automatic deletion in MVP; approval-based expiry is coming soon (DBC-H2). |
 | BR4 | Move is one-way: purchase details create a Holding; the Watchlist Entry closes as moved. No path back. |
 | BR5 | Holding is permanent: no delete anywhere. It ends by maturity redemption or early exit payment; the row stays. |
@@ -280,7 +280,7 @@ Owner of every entity: **Developer (data owner)**. Kind: **main** = stands alone
 | Issuer Company | This stores one company that issues bonds. | main · reference | one per NSDL issuer code | — (permanent) | DBC-01..03, DBC-39 |
 | Bond Instrument | This stores the merged, trusted facts of one bond (ISIN). | main · master | one per ISIN | listing / liquidity values (no lifecycle) | DBC-28, DBC-32 |
 | Instrument Change | This stores one change of a bond fact found by a fetch. | main · history | one per changed value | — (append-only) | DBC-28, DBC-41 |
-| Bond Position | This stores the owner's interest in one bond at one broker. | main · master (supertype) | one per save; ≤ 1 active per company | watching → holding → finished | DBC-01, DBC-07, DBC-35 |
+| Bond Position | This stores the owner's interest in one bond at one broker. | main · master (supertype) | one per save; ≤ 1 bought and unfinished per company (CR-016) | watching → holding → finished | DBC-01, DBC-07, DBC-35 |
 | Watchlist Entry | This stores the considering phase of a position. | main · master (subtype) | one per position | watching → moved / removed | DBC-11, DBC-22 |
 | Holding | This stores the purchase of a bond. | main · transaction (subtype) | one per position | on-going → maturing → matured / settled; danger / delayed (derived) | DBC-10, DBC-23 |
 | Goal | This stores a savings target of the owner. | main · master | one per goal | active → achieved / archived | GL-13..36 |

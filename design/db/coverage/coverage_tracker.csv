@@ -1,6 +1,6 @@
 input_id,input,tables,conceptual,logical,physical,status,owner,date
-DBC-01,Only ONE ISIN per issuer company SHALL be active (watching or holding) at a time. While a ,"issuer_company, bond_position, watchlist_entry, holding, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
-DBC-02,A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) a watc,"bond_position, monthly_payment, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
+DBC-01,Only ONE bond per issuer company SHALL be bought and not finished at a time. While the com,"issuer_company, bond_position, watchlist_entry, holding, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
+DBC-02,A company becomes free for ONE new ISIN only when its current ISIN is finished: (a) every ,"bond_position, monthly_payment, v_bond_position",done,done,done,done,Developer (data owner),2026-12-10
 DBC-03,"The same company SHALL be detected by TWO mechanisms, and EITHER one blocks the save with ","issuer_company (issuer_code, normalised_name)",done,done,done,done,Developer (data owner),2026-12-10
 DBC-04,"App Settings SHALL hold a default per-company investment limit, default Rs 1,00,000, edita",app_settings.company_limit_minor,done,done,done,done,Developer (data owner),2026-12-10
 DBC-05,"A fixed buffer of Rs 5,000 (broker charges) SHALL be added to the limit: maximum per compa",app_settings.company_limit_buffer_minor,done,done,done,done,Developer (data owner),2026-12-10
@@ -8,7 +8,7 @@ DBC-06,"At Move, an invested amount above the company maximum SHALL be blocked w
 DBC-07,The user MAY raise the limit for that ONE company only (explicit acknowledged override). T,bond_position.limit_override_*,done,done,done,done,Developer (data owner),2026-12-10
 DBC-08,An override SHALL NEVER carry over: every other company is checked against the default lim,bond_position,done,done,done,done,Developer (data owner),2026-12-10
 DBC-09,There SHALL be no monthly or portfolio-wide investment limit in MVP.,— (nothing stored by design),done,done,done,done,Developer (data owner),2026-12-10
-DBC-10,MVP SHALL allow one purchase per Bond Position; buying the same ISIN a second time is bloc,holding (PK = bond_position_id),done,done,done,done,Developer (data owner),2026-12-10
+DBC-10,Version 1 SHALL record only the entry that was bought when a bond moves to the Portfolio: ,holding (PK = bond_position_id),done,done,done,done,Developer (data owner),2026-12-10
 DBC-11,There SHALL be NO automatic deletion of Watchlist entries in MVP: an entry stays until the,watchlist_entry,done,done,done,done,Developer (data owner),2026-12-10
 DBC-12,Fetching SHALL be fully MANUAL: on ISIN entry or the dedicated Sync icon. No automatic or ,fetch_run.trigger_code,done,done,done,done,Developer (data owner),2026-12-10
 DBC-13,"Each fetch SHALL store the FULL raw result per website with a FIXED, constant field set ev",source_snapshot,done,done,done,done,Developer (data owner),2026-12-10

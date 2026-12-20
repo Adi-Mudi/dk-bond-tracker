@@ -7,7 +7,7 @@ Inputs: feature list (226), RTM (310 requirements), `design/db/coverage/crud-mat
 | Kind | Total | Linked (contract names it) | Inferred (same page, same tables) | No backend need | Deferred (contract hold) | Superseded | Gap |
 |---|---|---|---|---|---|---|---|
 | features | 226 | 77 | 92 | 57 | 0 | 0 | 0 |
-| requirements | 310 | 84 | 124 | 97 | 2 | 3 | 0 |
+| requirements | 310 | 85 | 123 | 97 | 2 | 3 | 0 |
 
 - **Linked**: the contract operation carries the FEAT id; fully traced.
 - **Inferred**: an operation on the same page serves the same tables with the needed action. The design covers it; the contract should name the FEAT id to make it linked. For a core data rule (DBC) it means an engine or database rule without its own operation; the note names it (from the RTM).
@@ -36,7 +36,7 @@ None.
 | App frame | 1 | 3 | 10 | 0 | 0 | 0 |
 | App frame (contract) | 2 | 1 | 1 | 0 | 0 | 0 |
 | App shell (all pages) | 0 | 3 | 2 | 0 | 0 | 0 |
-| Core data rules | 12 | 30 | 5 | 1 | 0 | 0 |
+| Core data rules | 13 | 29 | 5 | 1 | 0 | 0 |
 | Dashboard | 22 | 20 | 20 | 0 | 0 | 0 |
 | Data Sources | 0 | 5 | 1 | 0 | 0 | 0 |
 | Essentials | 0 | 0 | 10 | 0 | 0 | 0 |
