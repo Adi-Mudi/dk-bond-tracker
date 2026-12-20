@@ -2,7 +2,7 @@
  "id": "fe-developer-list",
  "kind": "developer_decision_list",
  "title": "Front-end audit — points for the Developer",
- "version": "0.2.12-dev.9+app-name-icon-start-and-schedule-decided",
+ "version": "0.2.12-dev.10+app-name-icon-start-and-schedule-decided",
  "date": "2026-12-20",
  "rule": "Nothing here is changed without the Developer. screen = would change how a screen looks or behaves; document = a text beside the screens is missing or out of date; build = no design change, a rule for whoever builds it.",
  "items": [
@@ -273,7 +273,7 @@
    "status": "decided",
    "picture": "fe-s-19-no-page-behind.png",
    "caption": "Rows and buttons without a drawn page behind them.",
-   "decision": "Edit goal is already designed (GL-27). Google Drive backup and email alerts are in version 1 and need their pages; the backup also needs its encryption design first (SEC-P7). Everything else in this point is shown as COMING SOON.",
+   "decision": "Edit goal is already designed (GL-27). Google Drive backup and email alerts are in version 1; their 16 pages are confirmed (frontend/confirmed/backup/, frontend/confirmed/email-alerts/) and the backup encryption is designed (design/security/backup-encryption.md). Everything else in this point is shown as COMING SOON.",
    "decision_by": "Developer, 2026-12-20"
   },
   {
@@ -333,6 +333,19 @@
    "status": "decided",
    "decision": "Screenshots are allowed. The small preview in the list of open apps is hidden where Android can do both (Android 13 and newer). The security rule SEC-12 changes with it (change request, together with the other answers).",
    "decision_by": "Developer, 2026-12-20"
+  },
+  {
+   "id": "FE-S-24",
+   "type": "screen",
+   "title": "The switch \"Depository Mismatch Alerts\" has nothing behind it",
+   "page": "Settings, Email alerts",
+   "point": "Settings and the email alert pages list three alerts. The third, Depository Mismatch Alerts, would compare the bonds with NSDL or CDSL account statements. The app reads no such statements, so this alert can never come.",
+   "why": "The owner would believe that a check is running.",
+   "suggestion": "Remove this one line in version 1; the rating alerts and the payout reminders stay.",
+   "severity": "medium (a promise the app cannot keep)",
+   "status": "before implementation",
+   "decision": "Asked on 2026-12-20: remove the line, or show it as COMING SOON?",
+   "decision_by": "Developer"
   },
   {
    "id": "FE-D-01",

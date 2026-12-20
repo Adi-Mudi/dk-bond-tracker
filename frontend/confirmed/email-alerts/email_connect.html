@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DK Bond Alert — Notifications</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#28595B",
+            "background-light": "#f6f7f7",
+            "background-dark": "#151d1d",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #18212C;
+      margin: 0;
+      padding: 0;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#18212C] antialiased">
+<div class="mx-auto bg-[#F8FAFC] flex flex-col relative w-full max-w-[390px] h-screen min-h-[884px]">
+<!-- Global Top App Bar -->
+<header class="h-[56px] w-full bg-[#FFFFFF] border-b border-[#CFD7E2] px-4 flex items-center justify-between sticky top-0 z-40">
+<div class="text-[16px] font-bold text-[#18212C] tracking-tight">
+        DK Bond Alert
+      </div>
+<div class="flex items-center gap-2.5">
+<div class="h-7 px-2.5 rounded-full bg-[#EFF2F5] border border-[#CFD7E2] flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[#28595B]" style="font-size: 14px;">sync</span>
+<span class="font-mono-num text-[11px] font-medium text-[#525F70] leading-none">2h ago</span>
+</div>
+<button aria-label="Hide balances" class="w-7 h-7 flex items-center justify-center rounded-full text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" style="font-size: 20px;">visibility_off</span>
+</button>
+<button aria-label="Notifications" class="w-7 h-7 flex items-center justify-center rounded-full text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" style="font-size: 20px;">notifications</span>
+</button>
+<div class="w-[28px] h-[28px] rounded-full bg-primary flex items-center justify-center text-[#FFFFFF] text-[11px] font-bold select-none">
+          DK
+        </div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-3 pb-20 flex flex-col">
+<!-- Sub-page Back Header -->
+<div class="flex items-center gap-1 mb-4">
+<button aria-label="Go back" class="w-12 h-12 -ml-3 flex items-center justify-center rounded-full text-[#18212C] hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" style="font-size: 22px;">arrow_back</span>
+</button>
+<h1 class="text-[20px] font-bold text-[#18212C] tracking-tight">Notifications</h1>
+</div>
+<!-- Section Label -->
+<div class="text-[11px] font-semibold uppercase text-[#525F70] tracking-wider mb-2.5 px-0.5">
+        EMAIL ALERT
+      </div>
+<!-- Email Alert Card -->
+<section class="bg-[#FFFFFF] rounded-xl border border-[#CFD7E2] p-4 space-y-4">
+<!-- Top Row -->
+<div class="min-h-[48px] flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary" style="font-size: 22px;">mail</span>
+<span class="text-[15px] font-semibold text-[#18212C]">Email alert</span>
+</div>
+<div class="flex items-center gap-2.5">
+<span class="text-[12px] font-semibold text-primary" id="switch-status-label">On</span>
+<button aria-checked="true" aria-label="Toggle email alert" class="min-h-[48px] flex items-center justify-center focus:outline-none" id="email-alert-switch" role="switch" type="button">
+<span class="w-11 h-6 rounded-full bg-primary p-0.5 flex items-center justify-end transition-colors duration-150" id="switch-track">
+<span class="w-5 h-5 rounded-full bg-[#FFFFFF] shadow-sm transition-transform duration-150" id="switch-thumb"></span>
+</span>
+</button>
+</div>
+</div>
+<!-- Status Row -->
+<div class="flex items-center">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-[#EFF2F5] border border-[#CFD7E2] text-[11px] font-semibold text-[#525F70]">
+            Not connected
+          </span>
+</div>
+<!-- Description -->
+<p class="text-[13px] text-[#525F70] leading-relaxed">Rating changes, payout reminders and mismatch alerts are sent to your Google email address.</p>
+<!-- Primary Action Button -->
+<button class="w-full min-h-[48px] rounded-xl bg-primary text-[#FFFFFF] text-[14px] font-semibold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition-all duration-150" type="button">
+<span class="material-symbols-outlined" style="font-size: 20px;">account_circle</span>
+<span>Connect Google</span>
+</button>
+</section>
+<!-- Quiet Privacy Notice -->
+<div class="mt-4 bg-[#EFF2F5] border border-[#CFD7E2] rounded-xl p-3 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary shrink-0 mt-0.5" style="font-size: 18px;">lock</span>
+<p class="text-[12px] text-[#525F70] leading-relaxed">Your Google password is never seen.</p>
+</div>
+</main>
+<!-- Global Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 h-[56px] bg-[#FFFFFF] border-t border-[#CFD7E2] flex items-center justify-around z-50 w-full max-w-[390px]">
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" href="#dashboard">
+<span class="material-symbols-outlined" style="font-size: 20px;">dashboard</span>
+<span class="text-[11px] font-medium leading-none">Dashboard</span>
+</a>
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" href="#portfolio">
+<span class="material-symbols-outlined" style="font-size: 20px;">pie_chart</span>
+<span class="text-[11px] font-medium leading-none">Portfolio</span>
+</a>
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" href="#watchlist">
+<span class="material-symbols-outlined" style="font-size: 20px;">visibility</span>
+<span class="text-[11px] font-medium leading-none">Watchlist</span>
+</a>
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#525F70] hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" href="#goals">
+<span class="material-symbols-outlined" style="font-size: 20px;">flag</span>
+<span class="text-[11px] font-medium leading-none">Goals</span>
+</a>
+<a class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-primary hover:bg-[#EFF2F5] active:scale-95 transition-all duration-150" href="#more">
+<span class="material-symbols-outlined" style="font-size: 20px; font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;">more_horiz</span>
+<span class="text-[11px] font-bold leading-none">More</span>
+</a>
+</nav>
+</div>
+<script>
+    (function () {
+      const switchBtn = document.getElementById('email-alert-switch');
+      const switchTrack = document.getElementById('switch-track');
+      const switchLabel = document.getElementById('switch-status-label');
+
+      if (!switchBtn || !switchTrack || !switchLabel) return;
+
+      switchBtn.addEventListener('click', function () {
+        const isChecked = switchBtn.getAttribute('aria-checked') === 'true';
+        const nextState = !isChecked;
+        switchBtn.setAttribute('aria-checked', String(nextState));
+
+        if (nextState) {
+          switchTrack.classList.remove('bg-[#CFD7E2]', 'justify-start');
+          switchTrack.classList.add('bg-primary', 'justify-end');
+          switchLabel.textContent = 'On';
+          switchLabel.classList.remove('text-[#525F70]');
+          switchLabel.classList.add('text-primary');
+        } else {
+          switchTrack.classList.remove('bg-primary', 'justify-end');
+          switchTrack.classList.add('bg-[#CFD7E2]', 'justify-start');
+          switchLabel.textContent = 'Off';
+          switchLabel.classList.remove('text-primary');
+          switchLabel.classList.add('text-[#525F70]');
+        }
+      });
+    })();
+  </script>
+</body></html>

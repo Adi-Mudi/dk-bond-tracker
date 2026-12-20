@@ -20,7 +20,7 @@ Operations used by at least one feature or requirement: 49 of 50; not used: getH
 
 ## Deferred (contract hold)
 
-- **ST-D1** Data & Backup SHALL provide Google Drive-only backup — no local file export/import anywhere (developer ruling: (Settings)
+- **ST-D1** Data & Backup SHALL provide Google Drive-only backup, with no local file export or import anywhere. Every back (Settings)
 - **DBC-44** A Google Drive backup SHALL be a consistent snapshot (SQLite online backup) with a SHA-256 hash, encrypted on  (Core data rules)
 
 ## Gaps

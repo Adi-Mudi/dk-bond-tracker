@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DK Bond Tracker API Contract — Compliance Report (2026-12-08)</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6475; --line:#d9dee8; --bg:#f7f8fb; --card:#ffffff;
+          --real:#b42318; --minor:#b54708; --na:#067647; --blocked:#3538cd; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); line-height:1.5; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; }
+  h2 { font-size: 1.3rem; margin: 36px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+  p, li { font-size: 0.97rem; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin: 14px 0; }
+  .verdict { font-size: 1.1rem; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; text-align: center; }
+  .stat .n { font-size: 1.6rem; font-weight: 700; }
+  .stat .l { color: var(--muted); font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); font-size: 0.9rem; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef1f6; font-weight: 600; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em;
+         background:#eef1f6; padding: 1px 4px; border-radius: 4px; }
+  pre { background:#1d2330; color:#f2f4f8; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+  .tag { display:inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; color:#fff; }
+  .REAL { background: var(--real); }
+  .MINOR { background: var(--minor); }
+  .NA { background: var(--na); }
+  .BLOCKED { background: var(--blocked); }
+  .toc a { color:#2e4fa8; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc ol { margin: 6px 0 0 18px; padding: 0; }
+  .finding { border-left: 5px solid var(--line); background: var(--card); border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+  .finding.REAL { border-left-color: var(--real); }
+  .finding.MINOR { border-left-color: var(--minor); }
+  .finding.NA { border-left-color: var(--na); }
+  .finding.BLOCKED { border-left-color: var(--blocked); }
+  .label { font-weight: 600; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: .03em; margin-top: 8px; }
+  .small { color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>DK Bond Tracker API Contract — Compliance Report</h1>
+<div class="meta">
+  Scope: <code>contracts/</code> (OpenAPI 3.1.1 v0.2.6 and its shared schemas) &middot;
+  Branch: <code>db-design-scratch</code> &middot; Date: 2026-12-08 &middot; Mode: read-only review (no contract files edited, no commits, no pushes)
+</div>
+
+<nav class="card toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#s1">Summary (read this first)</a></li>
+    <li><a href="#s2">Standards applied</a></li>
+    <li><a href="#s3">Findings at a glance</a></li>
+    <li><a href="#s4">Detailed findings with evidence</a></li>
+    <li><a href="#s5">Revision plan</a></li>
+    <li><a href="#s6">Blocked items (developer decisions needed)</a></li>
+    <li><a href="#s7">Checks run and limitations</a></li>
+    <li><a href="#s8">Sources</a></li>
+  </ol>
+</nav>
+
+<h2 id="s1">1. Summary</h2>
+<div class="card">
+  <p class="verdict">Verdict: REVISION required. No upgrade needed.</p>
+  <p>The contract is structurally sound: it is OpenAPI 3.1.1, every operation has an <code>operationId</code>, a tag and feature IDs, and security is applied globally. The gaps are in error and idempotency behaviour, and in traceability to the non-functional requirements. The fixes are small and do not change the API surface.</p>
+  <p><strong>Keep OpenAPI 3.1.1.</strong> Moving to a newer version is not needed to fix these findings.</p>
+</div>
+
+<div class="grid">
+  <div class="stat"><div class="n">43</div><div class="l">Operations reviewed</div></div>
+  <div class="stat"><div class="n">37</div><div class="l">Paths</div></div>
+  <div class="stat"><div class="n" style="color:var(--real)">4</div><div class="l">REAL findings (must fix): F-01, F-03, F-04, F-10</div></div>
+  <div class="stat"><div class="n" style="color:var(--minor)">3</div><div class="l">MINOR findings: F-02, F-05, F-06</div></div>
+  <div class="stat"><div class="n" style="color:var(--na)">3</div><div class="l">Compliant checks: F-07, F-08, F-09</div></div>
+  <div class="stat"><div class="n" style="color:var(--blocked)">5</div><div class="l">Decisions blocking work (section 6)</div></div>
+</div>
+
+<div class="card">
+  <p><strong>The four issues that matter most:</strong></p>
+  <ol>
+    <li><strong>Error media type is wrong.</strong> Every error response uses <code>application/json</code>. RFC 9457 requires <code>application/problem+json</code>. (Finding F-01)</li>
+    <li><strong>Idempotency is only half defined.</strong> The contract covers the same-key, same-body replay. It does not define the same-key, different-body case (must be 422), and it does not define the in-flight duplicate case (must be 409). (Findings F-03, F-04)</li>
+    <li><strong>No NFR traceability.</strong> The contract cites 0 NFR IDs, so the performance, reliability and security targets cannot be traced to the operations. (Finding F-10)</li>
+    <li><strong>Implementation gap (out of contract scope).</strong> The changelog says 0.2.6 validates 99 of 99 examples, but 0 of the 43 operations are implemented yet. This is recorded, not fixed here. (Finding F-12)</li>
+  </ol>
+</div>
+
+<h2 id="s2">2. Standards applied</h2>
+<table>
+  <tr><th>Standard</th><th>Version / status</th><th>What it governs for this contract</th><th>Used for</th></tr>
+  <tr><td>OpenAPI Specification</td><td>3.1 (contract uses 3.1.1)</td><td>Document structure, operations, components, security schemes</td><td>Structure checks (F-07, F-09)</td></tr>
+  <tr><td>JSON Schema</td><td>2020-12</td><td>Schema keywords, <code>$ref</code>, <code>additionalProperties</code></td><td>Problem shape (F-02)</td></tr>
+  <tr><td>RFC 9457 — Problem Details for HTTP APIs</td><td>Published standard</td><td>Error media type <code>application/problem+json</code>; members <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, <code>instance</code></td><td>F-01, F-02</td></tr>
+  <tr><td>IETF Idempotency-Key HTTP header</td><td><code>draft-ietf-httpapi-idempotency-key-header-09</code> (still a draft)</td><td>§2.3 key expiry (SHOULD document); §2.6 same key + different body → 422, concurrent duplicate → 409, missing key → 400</td><td>F-03, F-04, F-05, F-06</td></tr>
+  <tr><td>ISO/IEC/IEEE 29148:2018</td><td>Standard</td><td>Requirements traceability: each requirement and interface traceable to a source</td><td>F-10</td></tr>
+  <tr><td>ISO/IEC 25010</td><td>Standard</td><td>Product quality model: performance, reliability, security, maintainability targets</td><td>F-10 (via NFR doc)</td></tr>
+  <tr><td>OWASP API Security Top 10</td><td>2023</td><td>Auth, excessive data exposure, error information leakage</td><td>F-08 (safe 500 bodies)</td></tr>
+</table>
+<p class="small">The IETF draft is not yet an RFC. Its status is recorded as a risk: if the draft changes, the idempotency rules may need to change with it.</p>
+
+<h2 id="s3">3. Findings at a glance</h2>
+<table>
+  <tr><th>ID</th><th>Class</th><th>Area</th><th>Finding (short)</th><th>Evidence</th></tr>
+  <tr><td>F-01</td><td><span class="tag REAL">REAL</span></td><td>Errors</td><td>Error responses use <code>application/json</code>, not <code>application/problem+json</code></td><td><code>openapi.yaml</code> e.g. lines 372–381, 1640–1651; grep count of <code>problem+json</code> = 0</td></tr>
+  <tr><td>F-02</td><td><span class="tag MINOR">MINOR</span></td><td>Errors</td><td><code>Problem</code> has no <code>type</code> or <code>instance</code>; <code>additionalProperties: false</code></td><td><code>shared-conventions.json</code> line 150 (<code>Problem</code>)</td></tr>
+  <tr><td>F-03</td><td><span class="tag REAL">REAL</span></td><td>Idempotency</td><td>Same key + different body: behaviour undefined; IETF requires 422</td><td><code>shared-conventions.json</code> line 15; grep for <code>'422'</code> in <code>openapi.yaml</code> = 0</td></tr>
+  <tr><td>F-04</td><td><span class="tag REAL">REAL</span></td><td>Idempotency</td><td>No 409 for an in-flight duplicate on the 24 POST/PATCH write operations</td><td>24 POST/PATCH ops reference <code>Idempotency-Key</code>; the 409 responses present (lines 380, 500, 950, 1649, 1776) are duplicate-ISIN or edit-conflict cases, not in-flight duplicates</td></tr>
+  <tr><td>F-05</td><td><span class="tag MINOR">MINOR</span></td><td>Idempotency</td><td>Missing <code>Idempotency-Key</code>: IETF says 400 with a docs link; contract is silent</td><td><code>shared-conventions.json</code> line 15 and line 275</td></tr>
+  <tr><td>F-06</td><td><span class="tag MINOR">MINOR</span></td><td>Idempotency</td><td>Key expiry not documented (IETF §2.3, SHOULD)</td><td><code>shared-conventions.json</code> line 275 (key description has no expiry)</td></tr>
+  <tr><td>F-07</td><td><span class="tag NA">NA</span></td><td>Auth</td><td>Nonce applied globally (<code>LoopbackNonce</code>, <code>X-DKBT-Nonce</code>); 2 operations opt out</td><td>Line 50 (global security); <code>startGmailConnect</code> line 3193; <code>oauthCallback</code> line 3218</td></tr>
+  <tr><td>F-08</td><td><span class="tag NA">NA</span></td><td>Errors</td><td>500 responses carry no internal detail (SEC-09)</td><td><code>shared-conventions.json</code> line 13 (<code>error_shape</code>)</td></tr>
+  <tr><td>F-09</td><td><span class="tag NA">NA</span></td><td>Traceability</td><td>IF and SEC IDs cited in the contract all resolve to source records</td><td>IF-EXT-001..004, IF-ASYNC-001, IF-SW-003, SEC-09/15/16/18, SEC-P7/P8</td></tr>
+  <tr><td>F-10</td><td><span class="tag REAL">REAL</span></td><td>Traceability</td><td>0 NFR IDs in the contract; NFR targets cannot be traced to operations</td><td>Grep for NFR IDs in <code>contracts/</code> = 0; NFR source in <code>legacy/pre-professional/docs/planning/dk_bond_tracker_nfr_v1.json</code></td></tr>
+  <tr><td>F-11</td><td><span class="tag BLOCKED">BLOCKED</span></td><td>Decisions</td><td>Open dependencies on developer decisions (transport, Drive encryption, deletion semantics, Level-2 approval)</td><td>See section 6</td></tr>
+  <tr><td>F-12</td><td><span class="tag BLOCKED">BLOCKED</span></td><td>Implementation</td><td>0 of 43 operations implemented; changelog 0.2.6 claims 99/99 examples validate</td><td><code>contracts/changelog.json</code> (0.2.6 entry)</td></tr>
+</table>
+
+<h2 id="s4">4. Detailed findings with evidence</h2>
+
+<div class="finding REAL">
+  <h3><span class="tag REAL">REAL</span> F-01 — Error media type is not RFC 9457</h3>
+  <div class="label">Exact issue</div>
+  <p>Every error response in the contract declares its body as <code>application/json</code>. RFC 9457 requires the media type <code>application/problem+json</code> for problem details. A client that checks the media type cannot tell an error from a normal payload.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/openapi.yaml</code> lines 372–381 (the <code>'400'</code> response content is <code>application/json</code> with <code>$ref: ./schemas/problem.json</code>).</li>
+    <li><code>contracts/openapi.yaml</code> lines 1640–1651 (same pattern, <code>'409'</code> block).</li>
+    <li>Search of <code>contracts/</code> for <code>application/problem+json</code>: <strong>0 matches</strong>.</li>
+  </ul>
+  <div class="label">Why it matters</div>
+  <p>Clients and tooling (generated SDKs, the Flutter layer) cannot reliably detect error bodies by media type. This is the standard's core requirement for problem details.</p>
+  <div class="label">Fix</div>
+  <p>Change the error response content key from <code>application/json</code> to <code>application/problem+json</code> on every error response, and keep the <code>$ref</code> to <code>./schemas/problem.json</code>. This is a mechanical change across all error responses.</p>
+</div>
+
+<div class="finding MINOR">
+  <h3><span class="tag MINOR">MINOR</span> F-02 — <code>Problem</code> schema is missing the standard members</h3>
+  <div class="label">Exact issue</div>
+  <p>The shared <code>Problem</code> definition requires <code>code</code>, <code>title</code> and <code>status</code>. It does not declare <code>type</code> or <code>instance</code>. It also sets <code>additionalProperties: false</code>. Under RFC 9457, <code>type</code> defaults to <code>about:blank</code>, and <code>instance</code> is optional. With <code>additionalProperties: false</code> the schema is stricter than the RFC allows, so a server that sends <code>type</code> or <code>instance</code> is in breach of the contract.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/shared-conventions.json</code> line 150 (<code>"Problem": {</code>), <code>required</code> = code, title, status.</li>
+    <li><code>contracts/schemas/problem.json</code> — <code>$ref</code> to the shared <code>Problem</code>.</li>
+    <li>Example in <code>openapi.yaml</code> line 376–380 uses <code>code</code>, <code>title</code>, <code>status</code>, <code>detail</code>, <code>correlationId</code>, which fits the current shape but not <code>type</code>.</li>
+  </ul>
+  <div class="label">Fix</div>
+  <p>Add optional <code>type</code> (URI, default <code>about:blank</code>) and optional <code>instance</code> to <code>Problem</code>. Keep <code>code</code> as the extension member and keep <code>additionalProperties: false</code> only if extension members are not used; otherwise declare the extensions.</p>
+</div>
+
+<div class="finding REAL">
+  <h3><span class="tag REAL">REAL</span> F-03 — Same key, different body is undefined</h3>
+  <div class="label">Exact issue</div>
+  <p>The idempotency rule covers only the replay case: same key and same body returns the original result. It says nothing about the same key with a different body. IETF §2.6 requires a <strong>422</strong> response (problem type and title) in that case. Without the rule, a client that reuses a key for a different payload gets an undocumented result, and the server behaviour is unpredictable. The IETF draft also needs a request fingerprint (§2.4) to detect this case.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/shared-conventions.json</code> line 15: "<code>same key + same body = idempotent replay</code>". No other case is stated.</li>
+    <li>Search of <code>openapi.yaml</code> for <code>'422'</code>: <strong>0 matches</strong>.</li>
+  </ul>
+  <div class="label">Fix</div>
+  <p>Add to <code>x-conventions.idempotency_key</code>: "same key + different body → 422 (problem type <code>idempotency-key-reuse</code>, title <code>Idempotency-Key reused with a different request body</code>)". Add a 422 response to each of the 24 POST/PATCH operations, or to a shared component response.</p>
+</div>
+
+<div class="finding REAL">
+  <h3><span class="tag REAL">REAL</span> F-04 — In-flight duplicate has no 409</h3>
+  <div class="label">Exact issue</div>
+  <p>If a second request with the same key arrives while the first is still processing, the contract gives no response. IETF §2.6 requires a <strong>409</strong> in this case. Without it, a double-submit during a slow write can create duplicate records, which is the exact risk (FEAT-118 class) the idempotency rule exists to stop.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li>24 POST/PATCH operations reference <code>Idempotency-Key</code> (grep of <code>openapi.yaml</code>).</li>
+    <li>The 409 responses that do exist are at lines 380, 500, 950, 1649 and 1776. They describe duplicate ISIN (FEAT-011), a duplicate (bond, month) row, or edit conflicts. None describes an in-flight idempotent request.</li>
+  </ul>
+  <div class="label">Fix</div>
+  <p>Add a 409 with a clear description ("request with this Idempotency-Key is still in progress") to the 24 idempotent operations, or put it in one shared response component. Keep the existing 409 meanings; they are separate cases.</p>
+</div>
+
+<div class="finding MINOR">
+  <h3><span class="tag MINOR">MINOR</span> F-05 — Missing key is not specified</h3>
+  <div class="label">Exact issue</div>
+  <p>The contract requires <code>Idempotency-Key</code> on every write but does not say what happens when it is missing. IETF §2.6 says the server responds <strong>400</strong> and should point to documentation for the header.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/shared-conventions.json</code> line 15 (REQUIRED, no missing-key response).</li>
+    <li><code>contracts/shared-conventions.json</code> line 275 (header description: "sent as Idempotency-Key header on every write").</li>
+  </ul>
+  <div class="label">Fix</div>
+  <p>State: "missing Idempotency-Key on a write → 400 (<code>validationError</code>) with a link to the convention docs." This matches the existing <code>ErrorCode</code> enum and needs no new code.</p>
+</div>
+
+<div class="finding MINOR">
+  <h3><span class="tag MINOR">MINOR</span> F-06 — Key expiry is not documented</h3>
+  <div class="label">Exact issue</div>
+  <p>IETF §2.3 says servers SHOULD document how long an idempotency key is remembered. The contract does not say. A client cannot know whether a retry after an hour will be replayed or treated as new.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/shared-conventions.json</code> line 275: the header description has no retention or expiry value.</li>
+  </ul>
+  <div class="label">Fix</div>
+  <p>Add a retention value (for example "keys are kept for 24 hours") once the developer chooses it. The value is a product decision, so it is listed in section 6.</p>
+</div>
+
+<div class="finding NA">
+  <h3><span class="tag NA">NA — compliant</span> F-07 — Auth nonce is applied, with justified exceptions</h3>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>openapi.yaml</code> line 50 and line 3473: global security <code>LoopbackNonce</code> (header <code>X-DKBT-Nonce</code>).</li>
+    <li>Two operations set <code>security: []</code>: <code>startGmailConnect</code> (line 3193) and <code>oauthCallback</code> (line 3218). Both are browser redirects that cannot send a custom header, so the exception is justified.</li>
+    <li>Changelog 0.2.6 states 41 nonce-protected operations: 43 total minus 2 exempt = 41. Consistent.</li>
+  </ul>
+  <div class="label">Result</div>
+  <p>Compliant. Record the two exemptions in the security notes so they are reviewed each release.</p>
+</div>
+
+<div class="finding NA">
+  <h3><span class="tag NA">NA — compliant</span> F-08 — 500 responses carry no internal detail</h3>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/shared-conventions.json</code> line 13 (<code>error_shape</code>): "no stack traces, SQL, paths, ISINs or amounts in error bodies (SEC-09 one-source)".</li>
+    <li><code>openapi.yaml</code> example at line 376–380: <code>detail</code> is "Safe detail only".</li>
+  </ul>
+  <div class="label">Result</div>
+  <p>Compliant with SEC-09 and OWASP API8 (security misconfiguration / error leakage).</p>
+</div>
+
+<div class="finding NA">
+  <h3><span class="tag NA">NA — compliant</span> F-09 — IF and SEC traceability resolves</h3>
+  <div class="label">Evidence</div>
+  <ul>
+    <li>Cited IDs resolve to source records: IF-EXT-001..004, IF-ASYNC-001, IF-SW-003, SEC-09, SEC-15, SEC-16, SEC-18, SEC-P7, SEC-P8.</li>
+    <li>Source records: <code>legacy/pre-professional/docs/planning/dk_bond_tracker_interface_requirements_v1.json</code> and <code>dk_bond_tracker_security_plan_v1.json</code>.</li>
+  </ul>
+  <div class="label">Note</div>
+  <p>The IF source record says "contracts/ empty". That text is stale and should be corrected in the source record (reference doc, direct edit allowed).</p>
+</div>
+
+<div class="finding REAL">
+  <h3><span class="tag REAL">REAL</span> F-10 — No NFR traceability in the contract</h3>
+  <div class="label">Exact issue</div>
+  <p>ISO/IEC/IEEE 29148 requires each interface to trace to a requirement. ISO/IEC 25010 targets (performance, reliability, capacity, observability) are stated in the NFR document, but the contract cites none of them. Operations therefore cannot be checked against their quality targets.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li>Grep for NFR IDs (for example <code>NFR-PERF-</code>, <code>NFR-REL-</code>, <code>NFR-CAP-</code>, <code>NFR-OBS-</code>) in <code>contracts/</code>: <strong>0 matches</strong> in <code>openapi.yaml</code>.</li>
+    <li>NFR IDs do appear in other contract files: <code>api_style_selection.json</code> cites NFR-PERF-001, NFR-REL-006, NFR-CAP-001; <code>third_party_contract.json</code> cites NFR-OBS-002. The OpenAPI file, which is the main contract, does not.</li>
+  </ul>
+  <div class="label">Fix</div>
+  <p>Add <code>x-nfr-ids</code> to each operation (or at least to the performance-critical and write operations), citing the NFR IDs that apply. Add an NFR coverage check to the contract validation step.</p>
+</div>
+
+<div class="finding BLOCKED">
+  <h3><span class="tag BLOCKED">BLOCKED</span> F-11 — Open dependencies on developer decisions</h3>
+  <div class="label">Exact issue</div>
+  <p>Several contract points cannot be settled by the reviewer. They need a developer decision first. See section 6 for each item and its options.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/api_style_selection.json</code> (IF-P1 transport) and <code>IF-SW-003</code> in the IF source record.</li>
+    <li><code>contracts/layer_contract.json</code>: LC-P1, LC-P2 and LC-P3 open; the Level-2 error map is DRAFT (around lines 126–156).</li>
+    <li>SEC-P7 (Drive encryption hold); Q-DELETE (deletion semantics on <code>archiveGoal</code> and <code>deleteWatchBond</code>).</li>
+  </ul>
+</div>
+
+<div class="finding BLOCKED">
+  <h3><span class="tag BLOCKED">BLOCKED</span> F-12 — Implementation does not match the changelog claim</h3>
+  <div class="label">Exact issue</div>
+  <p>The changelog for 0.2.6 says 99 of 99 examples validate. That is a claim about the contract documents, not about running code. The reviewer found 0 of 43 operations implemented in the backend. This is an implementation gap, not a contract defect, so it is recorded and not fixed here.</p>
+  <div class="label">Evidence</div>
+  <ul>
+    <li><code>contracts/changelog.json</code>, 0.2.6 entry.</li>
+  </ul>
+  <div class="label">Action</div>
+  <p>Keep the example-validation claim, but state its scope (documents only). Track implementation coverage as a separate item.</p>
+</div>
+
+<h2 id="s5">5. Revision plan</h2>
+<p>This is a revision to <code>openapi.yaml</code> v0.2.6 and <code>shared-conventions.json</code>. It is not a version change to OpenAPI. Apply the steps in order. Each step is a separate, reviewable change.</p>
+<table>
+  <tr><th>Step</th><th>Change</th><th>Findings closed</th><th>Where</th></tr>
+  <tr><td>1</td><td>Change error responses to <code>application/problem+json</code></td><td>F-01</td><td><code>openapi.yaml</code> (all error responses)</td></tr>
+  <tr><td>2</td><td>Add optional <code>type</code> and <code>instance</code> to <code>Problem</code>; review <code>additionalProperties</code></td><td>F-02</td><td><code>shared-conventions.json</code> line 150</td></tr>
+  <tr><td>3</td><td>Define same-key-different-body → 422; add 422 to the 24 idempotent operations or a shared component</td><td>F-03</td><td><code>shared-conventions.json</code> line 15; <code>openapi.yaml</code></td></tr>
+  <tr><td>4</td><td>Define in-flight duplicate → 409; define missing key → 400</td><td>F-04, F-05</td><td><code>shared-conventions.json</code> line 15; <code>openapi.yaml</code></td></tr>
+  <tr><td>5</td><td>Document key expiry once the developer sets the value</td><td>F-06</td><td><code>shared-conventions.json</code> line 275</td></tr>
+  <tr><td>6</td><td>Add <code>x-nfr-ids</code> to operations; add NFR coverage check</td><td>F-10</td><td><code>openapi.yaml</code>; validation script</td></tr>
+  <tr><td>7</td><td>Re-validate the contract (OpenAPI lint and schema check) and record the result in the changelog with the new version</td><td>All</td><td><code>changelog.json</code></td></tr>
+</table>
+<p class="small">Compliant items F-07, F-08 and F-09 need no change. Blocked items F-11 and F-12 wait for the developer.</p>
+
+<h2 id="s6">6. Blocked items (developer decisions needed)</h2>
+<table>
+  <tr><th>Item</th><th>Decision needed</th><th>Options</th><th>Reviewer recommendation</th></tr>
+  <tr><td>IF-P1 / IF-SW-003</td><td>Transport between Flutter and the Python engine</td><td>HTTP loopback (current signed choice) or platform channel</td><td>Keep HTTP loopback. It is the frozen, signed choice in <code>api_style_selection.json</code>.</td></tr>
+  <tr><td>SEC-P7</td><td>Drive encryption hold</td><td>Hold until encryption is ready, or proceed without it</td><td>Developer to decide; the contract should record the outcome.</td></tr>
+  <tr><td>L1 TC-26 / NFR-10</td><td>Level-1 test case and NFR link</td><td>Confirm or drop</td><td>Confirm, then link to the NFR in F-10.</td></tr>
+  <tr><td>L2 TC-40 / FR-16</td><td>Level-2 test case and FR link</td><td>Confirm or drop</td><td>Developer to decide.</td></tr>
+  <tr><td>LC-P3 / Q-DELETE</td><td>Level-2 approval and deletion semantics on <code>archiveGoal</code> and <code>deleteWatchBond</code></td><td>Hard delete, soft delete (archive), or tombstone</td><td>Developer to decide. Soft delete keeps data and matches the archive wording.</td></tr>
+</table>
+<div class="card">
+  <p><strong>Design-approval conflict (not a contract issue, but it affects the frontend):</strong> <code>docs/design_catalog.json</code> lists <code>ui_frontend_design_v2</code> as pending, while <code>docs/adr/0002-stage-locks.md</code> says all 11 boards are locked. The developer needs to resolve this before design-dependent contract work.</p>
+</div>
+
+<h2 id="s7">7. Checks run and limitations</h2>
+<h3>Checks run (read-only)</h3>
+<ul>
+  <li>Read the standards: OpenAPI 3.1, JSON Schema 2020-12, RFC 9457, IETF Idempotency-Key draft-09 (read in full), ISO/IEC/IEEE 29148, OWASP API Top 10 2023.</li>
+  <li>Read <code>shared-conventions.json</code> lines 1–60 and 145–204; <code>schemas/problem.json</code>; <code>openapi.yaml</code> around lines 372–381, 1640–1651 and the security sections.</li>
+  <li>Searched <code>contracts/</code> for <code>application/problem+json</code> (0), <code>'422'</code> in <code>openapi.yaml</code> (0), <code>'409'</code> (5 occurrences), <code>Idempotency-Key</code> (24 POST/PATCH operations), and NFR IDs (0 in <code>openapi.yaml</code>).</li>
+  <li>Confirmed operation count (43), path count (37), tag count (11), and the two nonce exemptions.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+  <li><strong>No validator was run.</strong> Findings come from reading and searching the files, not from an OpenAPI lint or schema check. Run the validator before the revision to confirm these results.</li>
+  <li><strong>No tests were run.</strong> Test counts in the README (838 passed, 395 skipped) and the test plan baseline (853 passed, 432 skipped) are quoted from documents and were not re-run.</li>
+  <li><strong>The IETF idempotency draft is not final.</strong> Recommendations follow draft-09. Re-check before publishing a new contract version.</li>
+  <li><strong>Only two schema files were read</strong>: <code>shared-conventions.json</code> and <code>schemas/problem.json</code>. The other 24 files in <code>contracts/schemas/</code> and the 10 in <code>schemas/provider/</code> were not checked line by line.</li>
+  <li><strong>Implementation is out of scope.</strong> F-12 is recorded only.</li>
+  <li><strong>The requirements set has no API requirement.</strong> The PRD and RTM under <code>docs/requirements/</code> cover UI only, so traceability was checked against IF, SEC and NFR records, not an API requirement list.</li>
+</ul>
+
+<h2 id="s8">8. Sources</h2>
+<ul>
+  <li>RFC 9457 — Problem Details for HTTP APIs (IETF, published standard).</li>
+  <li>draft-ietf-httpapi-idempotency-key-header-09 — Idempotency-Key HTTP Header Field (IETF, Internet-Draft; §2.3, §2.4, §2.6, §2.7 cited).</li>
+  <li>OpenAPI Specification 3.1.x (OpenAPI Initiative).</li>
+  <li>JSON Schema 2020-12 core and validation (json-schema.org).</li>
+  <li>ISO/IEC/IEEE 29148:2018 — Requirements engineering.</li>
+  <li>ISO/IEC 25010 — Systems and software quality models.</li>
+  <li>OWASP API Security Top 10 (2023).</li>
+  <li>Repository files: <code>contracts/openapi.yaml</code>, <code>contracts/shared-conventions.json</code>, <code>contracts/schemas/problem.json</code>, <code>contracts/changelog.json</code>, <code>contracts/api_style_selection.json</code>, <code>contracts/layer_contract.json</code>, <code>contracts/third_party_contract.json</code>, <code>docs/design_catalog.json</code>, <code>docs/adr/0002-stage-locks.md</code>, <code>docs/requirements/dk_bond_tracker_global_{prd,rtm}_20261130.json</code>, and the legacy planning source records.</li>
+</ul>
+
+</main>
+</body>
+</html>
